@@ -1734,3 +1734,14 @@ nav .grup.obert .menu-grup { display: block; }
 @media (min-width: 701px) and (max-width: 1240px) { nav .pagines { gap: 6px; } nav .pag { padding: 5px 11px; font-size: .88rem; } }
 /* Portada: si l'última targeta de pàgina queda sola a la fila, ocupa tota l'amplada */
 @media (min-width: 1100px) { main.ample > .enllac-pagina:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+/* Portada: «Més context de la temporada» plegat (rànquing, satèl·lit vs. estació, la neu des del 2000) */
+details.mes-context { margin: 16px 0 4px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: linear-gradient(180deg, var(--targeta-a), var(--targeta-b)); box-shadow: var(--ombra-targeta, none); }
+details.mes-context > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 48px 14px 18px; position: relative; }
+details.mes-context > summary::-webkit-details-marker { display: none; }
+details.mes-context > summary b { color: var(--xifra); font-size: 1.02rem; }
+details.mes-context > summary span { color: var(--suau); font-size: .88rem; }
+details.mes-context > summary::after { content: ''; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid var(--neu); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+details.mes-context[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+details.mes-context > summary:hover b { color: var(--neu); }
+details.mes-context[open] { padding-bottom: 12px; }
+details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12px; margin-right: 12px; }

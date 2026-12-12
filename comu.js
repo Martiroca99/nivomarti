@@ -661,3 +661,13 @@ document.addEventListener('click', function (e) {
     g.addEventListener('focusout', function (ev) { if (!g.contains(ev.relatedTarget)) posa(false); });
   });
 })();
+
+// Si l'enllaç (#…) apunta a un bloc plegat, obre'l
+(function () {
+  function obre() {
+    var id = location.hash.slice(1), el = id && document.getElementById(id);
+    var d = el && el.closest('details');
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', obre); obre();
+})();

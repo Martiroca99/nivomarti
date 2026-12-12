@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=70">
+  <link rel="stylesheet" href="estil.css?v=71">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -70,13 +70,13 @@
         <a href="#tria">Tria un lloc</a>
         <a href="#fitxa" class="nav-lloc" hidden>La fitxa</a>
         <a href="#previsio" class="nav-lloc" hidden>Previsió</a>
-        <a href="#allaus">Allaus</a>
-        <a href="#ruta">Planifica la sortida</a>
-        <a href="#camp">Observacions de camp</a>
         <a href="#avui">On hi ha neu avui</a>
+        <a href="#allaus">Allaus</a>
         <a href="#cota-prev">Cota prevista</a>
+        <a href="#ruta">Planifica la sortida</a>
         <a href="#simulador">Simulador</a>
         <a href="#fusio">Quan es fon</a>
+        <a href="#camp">Observacions de camp</a>
         <a href="hidrologia.html">Neu i aigua →</a>
       </div>
     </nav>
@@ -168,65 +168,6 @@
   <p class="peu">Previsió: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (models ECMWF, ICON, AROME…, ajustats a l'altitud del lloc). És orientativa: abans de sortir, consulta el <a href="https://www.meteo.cat/" target="_blank" rel="noopener">Meteocat</a> i el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA</a>.</p>
 </section>
 
-<section class="dades revela" id="allaus">
-  <h2>Allaus i condicions</h2>
-  <p class="intro-clima">El perill d'allaus d'avui per zones (Butlletí de Perill d'Allaus de l'ICGC) i com ha evolucionat el gruix de neu a les estacions automàtiques d'alta muntanya els últims 10 dies.</p>
-  <p class="peu" id="al-dates"></p>
-  <p class="m-mes-avis">🔔 Vols saber quan puja el perill d'allaus o quan ve una nevada? <a href="cronica.html#avisos">Avisa'm al mòbil →</a></p>
-  <div class="grafics">
-    <div class="grafic"><h3>Perill d'allaus per zona</h3><div class="m-mapa-lloc" id="al-mapa"></div>
-      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Feble</span><span><i style="background:#ffff00"></i>2 Moderat</span><span><i style="background:#ff9900"></i>3 Marcat</span><span><i style="background:#ff0000"></i>4 Fort</span><span><i style="background:#000"></i>5 Molt fort</span><span><i style="background:#cfd6e0"></i>Sense grau</span></div></div>
-    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa"><p class="carregant">Carregant el butlletí…</p></div></div>
-    <div class="grafic ample"><h3>Gruix de neu als últims 10 dies (estacions XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
-      <p class="peu">Dades obertes de la XEMA (Meteocat), cada 30 minuts. Toca la llegenda per amagar o mostrar estacions.</p></div>
-  </div>
-</section>
-
-<section class="dades revela" id="ruta">
-  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny dret de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
-  <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa. Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p>
-  <div class="ruta-entrada">
-    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Puja un GPX</b><span>o arrossega'l aquí</span></label>
-    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibuixa-la al mapa</button>
-    <button type="button" class="m-comparteix" id="ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
-  </div>
-  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden><span>Toca el mapa per afegir punts al llarg del camí.</span><button type="button" class="m-comparteix" id="ruta-desfes" disabled>↶ Desfés</button><button type="button" class="m-comparteix ruta-primari" id="ruta-calcula" disabled>Analitza la ruta</button></div>
-  <p class="carregant" id="ruta-carrega">Carregant el relleu…</p>
-  <p class="ruta-estat" id="ruta-estat" hidden></p>
-  <div class="ruta-mapa" id="ruta-mapa"></div>
-  <div id="ruta-res" hidden>
-    <h3 class="m-h3" id="ruta-nom"></h3>
-    <div class="estat">
-      <div class="xifra"><span class="etiqueta">Distància</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
-      <div class="xifra"><span class="etiqueta">Per neu</span><span class="valor" id="ruta-neu">–</span><span class="detall" id="ruta-neu-d"></span></div>
-      <div class="xifra"><span class="etiqueta">Neu continuada des de</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
-      <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
-    </div>
-    <div class="grafics">
-      <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas></div>
-        <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>neu</span><span><i style="background:#7fb5ff"></i>clapes</span><span><i style="background:#b08560"></i>sense neu</span><span><i style="background:#e0b84a"></i>núvol</span><span><i style="background:#8a94a6"></i>fora de l'àrea</span><span><i class="fr"></i>pendent de 30° o més</span></div></div>
-      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
-      <div class="grafic"><h3>Perill d'allaus a la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
-    </div>
-  </div>
-  <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Neu: Sentinel-2 (Copernicus). Perill d'allaus: BPA (ICGC). Pendents: groc 30–35°, taronja 35–40°, vermell 40–45°, lila més de 45°. És una ajuda per preparar la sortida: no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
-</section>
-
-<section class="dades revela" id="camp">
-  <h2>Observacions de camp</h2>
-  <p class="intro-clima">El satèl·lit passa cada pocs dies i els núvols el deixen cec. Qui és a la muntanya ho veu avui. Si hi has estat, digues on començava la neu i penja'n una foto: un cop revisada, sortirà aquí perquè la vegi qui hi vagi després.</p>
-  <div class="camp-envia" id="camp-envia" hidden>
-    <button type="button" class="m-comparteix ruta-primari" id="camp-gps">📍 Soc on comença la neu</button>
-    <a class="m-comparteix" id="camp-form" href="#" target="_blank" rel="noopener">📷 Obre el formulari</a>
-    <p class="camp-estat" id="camp-estat" aria-live="polite"></p>
-  </div>
-  <p class="camp-aviat" id="camp-aviat">Aviat podràs enviar les teves observacions des d'aquí.</p>
-  <div class="camp-mapa" id="camp-mapa"></div>
-  <p class="peu">En taronja, les observacions dels últims 7 dies; en gris, les anteriors. Toca el mapa on començava la neu per enviar una observació amb el lloc i l'altitud ja posats.</p>
-  <ul class="camp-llista" id="camp-llista"><li class="carregant">Carregant…</li></ul>
-  <p class="peu">Cada observació la revisa una persona abans de publicar-la al mapa. S'envia des de GitHub, on cal un compte gratuït, i allà queda pública des del primer moment. Al web, les fotos es publiquen reduïdes i sense la ubicació ni les dades del mòbil.</p>
-</section>
-
 <section class="dades revela" id="avui">
   <h2>On hi ha neu avui</h2>
   <p class="intro-clima">Els llocs amb més neu al voltant (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
@@ -241,6 +182,20 @@
   <div class="ll-altres ll-munt"><a href="cims/pica-estats.html" data-ll="cims/pica-estats"><span>Pica d&#x27;Estats</span><b></b></a><a href="cims/comaloforno.html" data-ll="cims/comaloforno"><span>Comaloforno</span><b></b></a><a href="cims/molieres.html" data-ll="cims/molieres"><span>Tuc de Molières</span><b></b></a><a href="cims/besiberri.html" data-ll="cims/besiberri"><span>Besiberri Nord</span><b></b></a><a href="cims/peguera.html" data-ll="cims/peguera"><span>Peguera</span><b></b></a><a href="cims/puigpedros.html" data-ll="cims/puigpedros"><span>Puigpedrós</span><b></b></a><a href="cims/puigmal.html" data-ll="cims/puigmal"><span>Puigmal</span><b></b></a><a href="cims/monteixo.html" data-ll="cims/monteixo"><span>Monteixo</span><b></b></a><a href="cims/bassiero.html" data-ll="cims/bassiero"><span>Bassiero</span><b></b></a><a href="cims/bastiments.html" data-ll="cims/bastiments"><span>Bastiments</span><b></b></a><a href="cims/mauberme.html" data-ll="cims/mauberme"><span>Tuc de Maubèrme</span><b></b></a><a href="cims/mont-roig.html" data-ll="cims/mont-roig"><span>Mont-roig</span><b></b></a><a href="cims/certascan.html" data-ll="cims/certascan"><span>Pic de Certascan</span><b></b></a><a href="cims/montardo.html" data-ll="cims/montardo"><span>Montardo d&#x27;Aran</span><b></b></a><a href="cims/saloria.html" data-ll="cims/saloria"><span>Salòria</span><b></b></a><a href="cims/gra-fajol.html" data-ll="cims/gra-fajol"><span>Gra de Fajol</span><b></b></a><a href="cims/vulturo.html" data-ll="cims/vulturo"><span>Vulturó (Cadí)</span><b></b></a><a href="cims/balandrau.html" data-ll="cims/balandrau"><span>Balandrau</span><b></b></a><a href="cims/tossa-alp.html" data-ll="cims/tossa-alp"><span>Tosa d&#x27;Alp</span><b></b></a><a href="cims/pedraforca.html" data-ll="cims/pedraforca"><span>Pedraforca</span><b></b></a><a href="cims/taga.html" data-ll="cims/taga"><span>Taga</span><b></b></a></div>
   <!-- llocs:fi -->
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a></p>
+</section>
+
+<section class="dades revela" id="allaus">
+  <h2>Allaus i condicions</h2>
+  <p class="intro-clima">El perill d'allaus d'avui per zones (Butlletí de Perill d'Allaus de l'ICGC) i com ha evolucionat el gruix de neu a les estacions automàtiques d'alta muntanya els últims 10 dies.</p>
+  <p class="peu" id="al-dates"></p>
+  <p class="m-mes-avis">🔔 Vols saber quan puja el perill d'allaus o quan ve una nevada? <a href="cronica.html#avisos">Avisa'm al mòbil →</a></p>
+  <div class="grafics">
+    <div class="grafic"><h3>Perill d'allaus per zona</h3><div class="m-mapa-lloc" id="al-mapa"></div>
+      <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Feble</span><span><i style="background:#ffff00"></i>2 Moderat</span><span><i style="background:#ff9900"></i>3 Marcat</span><span><i style="background:#ff0000"></i>4 Fort</span><span><i style="background:#000"></i>5 Molt fort</span><span><i style="background:#cfd6e0"></i>Sense grau</span></div></div>
+    <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa"><p class="carregant">Carregant el butlletí…</p></div></div>
+    <div class="grafic ample"><h3>Gruix de neu als últims 10 dies (estacions XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
+      <p class="peu">Dades obertes de la XEMA (Meteocat), cada 30 minuts. Toca la llegenda per amagar o mostrar estacions.</p></div>
+  </div>
 </section>
 
 <section class="dades revela" id="cota-prev">
@@ -271,6 +226,36 @@
   <div class="m-cp-taula-cont"><table class="m-cp-taula" id="cp-taula"><tbody><tr><td class="carregant">Carregant…</td></tr></tbody></table></div>
   <p class="peu"><a href="index.html#prevista">❄ Mira la neu nova prevista punt a punt, en un mapa de tot el Pirineu →</a></p>
   <p class="peu">A cada casella: neu nova prevista a l'altitud triada i, a sota, la cota de neu més baixa del dia mentre plou o neva. Toca una zona per veure-la al gràfic. Previsió d'Open-Meteo (model de millor ajust: ECMWF, ICON, AROME…), un punt de muntanya representatiu per zona; s'actualitza cada vegada que obres la pàgina. Neu nova = precipitació × part que cau en forma de neu, amb 1 cm de neu per cada litre.</p>
+</section>
+
+<section class="dades revela" id="ruta">
+  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny dret de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
+  <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa. Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p>
+  <div class="ruta-entrada">
+    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Puja un GPX</b><span>o arrossega'l aquí</span></label>
+    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibuixa-la al mapa</button>
+    <button type="button" class="m-comparteix" id="ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
+  </div>
+  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden><span>Toca el mapa per afegir punts al llarg del camí.</span><button type="button" class="m-comparteix" id="ruta-desfes" disabled>↶ Desfés</button><button type="button" class="m-comparteix ruta-primari" id="ruta-calcula" disabled>Analitza la ruta</button></div>
+  <p class="carregant" id="ruta-carrega">Carregant el relleu…</p>
+  <p class="ruta-estat" id="ruta-estat" hidden></p>
+  <div class="ruta-mapa" id="ruta-mapa"></div>
+  <div id="ruta-res" hidden>
+    <h3 class="m-h3" id="ruta-nom"></h3>
+    <div class="estat">
+      <div class="xifra"><span class="etiqueta">Distància</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Per neu</span><span class="valor" id="ruta-neu">–</span><span class="detall" id="ruta-neu-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Neu continuada des de</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
+    </div>
+    <div class="grafics">
+      <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas></div>
+        <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>neu</span><span><i style="background:#7fb5ff"></i>clapes</span><span><i style="background:#b08560"></i>sense neu</span><span><i style="background:#e0b84a"></i>núvol</span><span><i style="background:#8a94a6"></i>fora de l'àrea</span><span><i class="fr"></i>pendent de 30° o més</span></div></div>
+      <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
+      <div class="grafic"><h3>Perill d'allaus a la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
+    </div>
+  </div>
+  <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Neu: Sentinel-2 (Copernicus). Perill d'allaus: BPA (ICGC). Pendents: groc 30–35°, taronja 35–40°, vermell 40–45°, lila més de 45°. És una ajuda per preparar la sortida: no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
 </section>
 
 <section class="dades revela" id="simulador">
@@ -319,6 +304,21 @@
   <p class="peu">«Sense mantell»: aquell hivern la franja no va arribar a tenir més de la meitat del terreny nevat. «Encara nevat al maig»: la neu hi era a l'última imatge de la temporada. L'estimació d'aquesta temporada fa servir la neu acumulada d'ERA5-Land (Copernicus) i la superfície nevada de MODIS (NASA) des del 2000, i només es mostra quan la relació entre totes dues és prou forta.</p>
 </section>
 
+<section class="dades revela" id="camp">
+  <h2>Observacions de camp</h2>
+  <p class="intro-clima">El satèl·lit passa cada pocs dies i els núvols el deixen cec. Qui és a la muntanya ho veu avui. Si hi has estat, digues on començava la neu i penja'n una foto: un cop revisada, sortirà aquí perquè la vegi qui hi vagi després.</p>
+  <div class="camp-envia" id="camp-envia" hidden>
+    <button type="button" class="m-comparteix ruta-primari" id="camp-gps">📍 Soc on comença la neu</button>
+    <a class="m-comparteix" id="camp-form" href="#" target="_blank" rel="noopener">📷 Obre el formulari</a>
+    <p class="camp-estat" id="camp-estat" aria-live="polite"></p>
+  </div>
+  <p class="camp-aviat" id="camp-aviat">Aviat podràs enviar les teves observacions des d'aquí.</p>
+  <div class="camp-mapa" id="camp-mapa"></div>
+  <p class="peu">En taronja, les observacions dels últims 7 dies; en gris, les anteriors. Toca el mapa on començava la neu per enviar una observació amb el lloc i l'altitud ja posats.</p>
+  <ul class="camp-llista" id="camp-llista"><li class="carregant">Carregant…</li></ul>
+  <p class="peu">Cada observació la revisa una persona abans de publicar-la al mapa. S'envia des de GitHub, on cal un compte gratuït, i allà queda pública des del primer moment. Al web, les fotos es publiquen reduïdes i sense la ubicació ni les dades del mòbil.</p>
+</section>
+
 <main>
   <p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades. Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
 </main>
@@ -329,7 +329,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=21"></script>
+<script src="comu.js?v=22"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
