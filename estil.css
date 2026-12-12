@@ -1491,3 +1491,4 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
   header { padding-bottom: 104px; }
   header .muntanyes { height: 116px; }
 }
+.rd-escolta { background: none; font-family: inherit; cursor: pointer; }
