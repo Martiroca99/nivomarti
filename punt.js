@@ -3,7 +3,7 @@
 //   dades/relleu/index.json + r_FILA_COL.webp  relleu Copernicus GLO-30 (~30 m), altitud = R*256 + G
 //   capa de neu del mapa (actual.json -> mapa.capes.neu_parts, 20 m, Web Mercator)
 //   perfil del dia de la zona (actual.json -> zones[zona].perfil: % nevat per franja i orientació)
-// Ús: Punt.activa(mapa)  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
+// Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
 (function () {
   'use strict';
   var ORIENT = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
@@ -189,7 +189,8 @@
     if (o.pct != null) {
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + ' % del terreny</span></div>';
     }
-    if (op.extra) { t += '<div class="punt-extra">' + op.extra + '</div>'; }
+    var ex = op.extraFn ? op.extraFn(o) : op.extra;
+    if (ex) { t += '<div class="punt-extra">' + ex + '</div>'; }
     var enllacos = [];
     if (o.alt != null) { enllacos.push('<button type="button" class="punt-3d">⛰ Mira-ho en 3D</button>'); }
     if (op.zonaBoto && o.zona) { enllacos.push('<button type="button" class="punt-zbtn">Fitxa de la zona →</button>'); }
