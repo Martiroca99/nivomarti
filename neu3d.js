@@ -28,6 +28,11 @@ function llegenda() {
 $('n3-exag').addEventListener('change', (e) => h.posaExag(e.target.checked ? 1.5 : 1));
 $('n3-mode').addEventListener('change', (e) => { h.posaMode(e.target.checked ? 'mapa' : 'real'); llegenda(); });
 $('n3-cims').addEventListener('change', (e) => h.posaCims(e.target.checked));
+$('n3-topo').addEventListener('change', (e) => {
+  const ch = e.target; ch.disabled = true;
+  h.posaTopo(ch.checked).catch(() => { ch.checked = false; $('n3-topo-ko').hidden = false; }).then(() => { ch.disabled = false; });
+});
+h.onTopoKo = () => { $('n3-topo').checked = false; $('n3-topo-ko').hidden = false; };
 function gira(on) {
   h.gira(on); $('n3-gira').setAttribute('aria-pressed', on ? 'true' : 'false');
 }

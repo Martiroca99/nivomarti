@@ -103,20 +103,23 @@
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Com ha canviat la neu en aquest bloc</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic" id="n3-dates-nota">Cada barra és la neu dins el bloc de 14 × 14 km. Toca-la per veure aquell dia en 3D.</p>
+    <p class="nota-grafic" id="n3-dates-nota">Cada barra és la neu dins el quadrat de 14 × 14 km (també les vores esvaïdes). Toca-la per veure aquell dia en 3D.</p>
   </div>
 
   <div class="n3-opcions">
     <label><input type="checkbox" id="n3-exag"> <span>Relleu exagerat (×1,5)</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Colors del mapa</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Noms dels cims</span></label>
+    <label><input type="checkbox" id="n3-topo"> <span>Topogràfic (ICGC)</span></label>
+    <span class="nota-grafic" id="n3-topo-ko" hidden>No s'ha pogut carregar el topogràfic.</span>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
 
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
-      <li><b>Relleu:</b> model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes. L'ombrejat simula una llum des del nord-oest.</li>
+      <li><b>Relleu:</b> model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes. L'ombrejat simula una llum des del nord-oest. El bloc és rodó i s'esvaeix a la vora; el relleu es dibuixa a la seva resolució completa (30 m) a l'ordinador.</li>
+      <li><b>Topogràfic:</b> el mapa topogràfic en grisos de l'ICGC (mapa base), posat a sobre del relleu. Es baixa només si l'actives.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL). Es mostren tots els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més. S'amaguen els que queden darrere d'una muntanya. L'altitud és la d'OpenStreetMap si coincideix amb el relleu (±100 m); si no, la del relleu.</li>
       <li><b>Avui:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes d'avui, amb la mateixa data. En groc, el que tapaven els núvols.</li>
       <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que el d'avui.</li>
@@ -129,13 +132,13 @@
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a> ·
-  Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap
+  Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap, ICGC
   <p class="peu-llicencia">Dades actualitzades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ca" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="comu.js?v=19"></script>
-<script type="module" src="vista3d.js?v=5"></script>
-<script type="module" src="neu3d.js?v=2"></script>
+<script type="module" src="vista3d.js?v=6"></script>
+<script type="module" src="neu3d.js?v=3"></script>
 </body>
 </html>

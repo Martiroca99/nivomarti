@@ -10,8 +10,10 @@ import * as T from './vendor/three/three-vista3d.min.js';
 const MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
 const MITJA = 7;               // km del centre a la vora (bloc de 14 x 14 km)
 const MOBIL = Math.min(screen.width, screen.height) < 700;
-const N = MOBIL ? 181 : 257;   // vèrtexs per costat (~78 m o ~55 m)
-const TEX = MOBIL ? 1024 : 1536;
+const N = MOBIL ? 321 : 468;   // vèrtexs per costat (~44 m o ~30 m, la resolució del relleu)
+const TEX = MOBIL ? 1536 : 2048; // textura (~9 m o ~7 m per píxel)
+const G = 468;                  // graella de l'ombrejat: un punt cada ~30 m, com el relleu
+const VORA = 0.8;               // el bloc és rodó i s'esvaeix des del 80 % del radi fins a la vora
 const SOL = { az: 315, alt: 45 };  // ombrejat cartogràfic clàssic: llum des del nord-oest
 const LANG = (document.documentElement.lang || 'ca').slice(0, 2);
 const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E: 'E', S: 'S', O: 'O' };
@@ -19,7 +21,7 @@ const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E
 const nf = (x) => Number(x).toLocaleString('ca-ES', { maximumFractionDigits: 0 });
 const dataCat = (iso) => { const p = String(iso).slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; };
 const json = (u) => fetch(u).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.json(); });
-const imatge = (u) => new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = u; });
+const imatge = (u, cors) => new Promise((ok, ko) => { const im = new Image(); if (cors) { im.crossOrigin = 'anonymous'; } im.onload = () => ok(im); im.onerror = ko; im.src = u; });
 const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); };
 
 // Llocs per començar o canviar de vall (un o dos per zona nivoclimàtica, per explorar)
@@ -109,7 +111,9 @@ function capaNeu(actual, g) {
 function capaImatges(parts, g, suau) {
   const tria = parts.filter((p) => { const l = p.limits; return l[0][0] < g.nord && l[1][0] > g.sud && l[0][1] < g.est && l[1][1] > g.oest; });
   const c = document.createElement('canvas'); c.width = c.height = TEX;
-  const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = !!suau;
+  // Sempre amb interpolació: les vores de la neu queden suaus (el llindar de color es fa a la textura),
+  // sense afegir detall que la imatge no té
+  const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
   return Promise.all(tria.map((p) => imatge(p.url).then((im) => {
     const l = p.limits, W = im.naturalWidth, H = im.naturalHeight;
     const ym = (lat) => (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * H;
@@ -120,7 +124,11 @@ function capaImatges(parts, g, suau) {
     const tx = (sx) => dx0 + (sx / W) * (dx1 - dx0);
     const lat = (sy) => { const yy = mercY(l[1][0]) - sy / H * (mercY(l[1][0]) - mercY(l[0][0])); return (2 * Math.atan(Math.exp(yy)) - Math.PI / 2) * 180 / Math.PI; };
     const ty = (sy) => (g.nord - lat(sy)) / (g.nord - g.sud) * TEX;
+    // Un desenfocament de mig píxel de la imatge arrodoneix l'escala dels píxels quadrats (on el navegador ho permet)
+    const esc = (tx(sx1) - tx(sx0)) / (sx1 - sx0);
+    if ('filter' in cx && esc > 1.5) { cx.filter = 'blur(' + (0.5 * esc).toFixed(1) + 'px)'; }
     cx.drawImage(im, sx0, sy0, sx1 - sx0, sy1 - sy0, tx(sx0), ty(sy0), tx(sx1) - tx(sx0), ty(sy1) - ty(sy0));
+    if ('filter' in cx) { cx.filter = 'none'; }
   }).catch(() => null))).then(() => cx.getImageData(0, 0, TEX, TEX).data);
 }
 // Superfície de cada classe dins el bloc (km²), amb el mateix criteri de colors que la textura
@@ -145,27 +153,42 @@ function terra(alt) {
   const t = Math.max(0, Math.min(1, (alt - 1300) / 1300));
   return [128 + 30 * t, 138 + 6 * t, 104 + 38 * t];
 }
-function textura(g, rel, neu, mode) {
-  const c = document.createElement('canvas'); c.width = c.height = TEX;
-  const cx = c.getContext('2d'), out = cx.createImageData(TEX, TEX), d = out.data;
+// Ombrejat i altitud en una graella de G x G (~30 m), una sola vegada per lloc
+function ombrejat(g, rel) {
+  if (rel.om) { return rel.om; }
   const az = SOL.az * Math.PI / 180, el = SOL.alt * Math.PI / 180;
   const Lx = Math.sin(az) * Math.cos(el), Ly = Math.cos(az) * Math.cos(el), Lz = Math.sin(el);
   const mx = idxRelleu.pas_lon * 111320 * Math.cos(g.lat0 * Math.PI / 180), my = idxRelleu.pas_lat * 110574;
+  const A = (x, y) => { const v = altBil(x, y); return isNaN(v) ? rel.min : v; };
+  const sh = new Float32Array(G * G), al = new Float32Array(G * G);
+  for (let j = 0; j < G; j++) {
+    const y = g.py(g.nord - (g.nord - g.sud) * j / (G - 1));
+    for (let i = 0; i < G; i++) {
+      const x = g.px(g.oest + (g.est - g.oest) * i / (G - 1));
+      const a = A(x, y), gx = (A(x + 1, y) - A(x - 1, y)) / (2 * mx), gn = (A(x, y - 1) - A(x, y + 1)) / (2 * my);
+      const s = (-gx * Lx - gn * Ly + Lz) / Math.sqrt(gx * gx + gn * gn + 1);
+      sh[j * G + i] = s < 0 ? 0 : s; al[j * G + i] = a;
+    }
+  }
+  return (rel.om = { sh, al });
+}
+function textura(g, rel, neu, mode) {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const cx = c.getContext('2d'), out = cx.createImageData(TEX, TEX), d = out.data;
+  const om = ombrejat(g, rel), SH = om.sh, AL = om.al;
   const pal = COL[mode], gris = mode === 'mapa';
-  const fora = rel.min;
-  const A = (x, y) => { const v = altBil(x, y); return isNaN(v) ? fora : v; };
   for (let j = 0; j < TEX; j++) {
-    const lat = g.nord - (g.nord - g.sud) * (j + 0.5) / TEX, y = g.py(lat);
+    const fy = (j + 0.5) / TEX * (G - 1), y0 = Math.min(G - 2, Math.floor(fy)), ty = fy - y0;
     for (let i = 0; i < TEX; i++) {
-      const lon = g.oest + (g.est - g.oest) * (i + 0.5) / TEX, x = g.px(lon);
-      const a = A(x, y), ae = A(x + 1, y), ao = A(x - 1, y), an = A(x, y - 1), as = A(x, y + 1);
-      const gx = (ae - ao) / (2 * mx), gn = (an - as) / (2 * my);   // pendent cap a l'est i cap al nord
-      const nl = Math.sqrt(gx * gx + gn * gn + 1);
-      let s = (-gx * Lx - gn * Ly + Lz) / nl; if (s < 0) { s = 0; }
+      const fx = (i + 0.5) / TEX * (G - 1), x0 = Math.min(G - 2, Math.floor(fx)), tx = fx - x0, q = y0 * G + x0;
+      const w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
+      const s = SH[q] * w00 + SH[q + 1] * w10 + SH[q + G] * w01 + SH[q + G + 1] * w11;
+      const a = AL[q] * w00 + AL[q + 1] * w10 + AL[q + G] * w01 + AL[q + G + 1] * w11;
       const k = (j * TEX + i) * 4;
       const r = neu[k], gg = neu[k + 1], b = neu[k + 2], al = neu[k + 3];
       let base = gris ? [196, 198, 202] : terra(a), col = base, llum = 0.32 + 0.78 * s;
-      if (al > 40) {
+      // Llindar a mig camí: amb la capa interpolada, la vora de la neu passa entre els píxels de 20 m
+      if (al > 110) {
         if (b > r + 40) {
           if (r < 100) { col = pal.neu; llum = gris ? 0.55 + 0.5 * s : 0.5 + 0.55 * s; }
           else { col = pal.clapes || [(base[0] + pal.neu[0]) / 2, (base[1] + pal.neu[1]) / 2, (base[2] + pal.neu[2]) / 2]; llum = 0.45 + 0.6 * s; }
@@ -183,6 +206,41 @@ function textura(g, rel, neu, mode) {
   return c;
 }
 
+// =================== TOPOGRÀFIC (ICGC) ===================
+// Mapa topogràfic en grisos de l'ICGC (mapa base, Web Mercator), retallat al bloc i multiplicat sobre la textura
+const TOPO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic-gris/MON3857NW/';
+const ZT = MOBIL ? 13 : 14;
+function capaTopo(g) {
+  const n = Math.pow(2, ZT);
+  const tx = (lon) => (lon + 180) / 360 * n, ty = (lat) => (1 - mercY(lat) / Math.PI) / 2 * n;
+  const x0 = Math.floor(tx(g.oest)), x1 = Math.floor(tx(g.est)), y0 = Math.floor(ty(g.nord)), y1 = Math.floor(ty(g.sud));
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const cx = c.getContext('2d'); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, TEX, TEX);
+  const lonT = (x) => x / n * 360 - 180, latT = (y) => { const m = Math.PI * (1 - 2 * y / n); return (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI; };
+  const X = (lon) => (lon - g.oest) / (g.est - g.oest) * TEX, Y = (lat) => (g.nord - lat) / (g.nord - g.sud) * TEX;
+  const feines = [];
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      feines.push(imatge(TOPO + ZT + '/' + x + '/' + y + '.png', true).then((im) => {
+        const a = X(lonT(x)), b = X(lonT(x + 1)), t = Y(latT(y)), u = Y(latT(y + 1));
+        cx.drawImage(im, a, t, b - a + 0.5, u - t + 0.5);
+      }));
+    }
+  }
+  // Si falla alguna peça, no es mostra a mitges
+  return Promise.all(feines).then(() => { cx.getImageData(0, 0, 1, 1); return c; });
+}
+function ambTopo(llenc, topo) {
+  const c = document.createElement('canvas'); c.width = c.height = TEX;
+  const cx = c.getContext('2d');
+  cx.drawImage(llenc, 0, 0);
+  cx.globalCompositeOperation = 'multiply';
+  if ('filter' in cx) { cx.filter = 'grayscale(1)'; }
+  cx.drawImage(topo, 0, 0, TEX, TEX);
+  return c;
+}
+
 // =================== NOMS DELS CIMS ===================
 // Cims d'OpenStreetMap (natural=peak amb nom). Se'n mostren pocs: els més alts del bloc, separats entre ells,
 // i a cada moment s'amaguen els que queden darrere d'una muntanya o es trepitgen amb un de més alt.
@@ -197,7 +255,7 @@ function triaCims(llista, g, rel) {
   const dins = [];
   llista.forEach((c) => {
     const x = (c[2] - g.lon0) * g.kmLon, z = (g.lat0 - c[1]) * g.kmLat;
-    if (Math.abs(x) > MITJA - 0.25 || Math.abs(z) > MITJA - 0.25) { return; }
+    if (Math.hypot(x, z) > MITJA * 0.86) { return; }   // no a l'anell que s'esvaeix
     // Altitud del relleu: la més alta a ~60 m del node (el node d'OSM no sempre és exactament al cim)
     const i = (x + MITJA) / (2 * MITJA) * (N - 1), j = (z + MITJA) / (2 * MITJA) * (N - 1);
     let dem = -Infinity;
@@ -297,28 +355,32 @@ function actualitzaCims(v) {
 let V = null;   // estat de la vista oberta
 
 function geometria(rel, exag) {
-  // Superfície (N x N) i parets del bloc, en km; y = altitud * exageració
-  const S = 2 * MITJA, pos = new Float32Array(N * N * 3), uv = new Float32Array(N * N * 2), idx = [];
+  // Superfície (N x N) en km; y = altitud * exageració. El bloc és rodó: el centre és opac (sup) i
+  // l'anell de fora (par) s'esvaeix cap al cel, perquè no sembli un tros de mapa retallat.
+  const S = 2 * MITJA, pos = new Float32Array(N * N * 3), uv = new Float32Array(N * N * 2), col = new Float32Array(N * N * 4);
+  const dins = [], anell = [], R = MITJA, R0 = MITJA * VORA;
   for (let j = 0; j < N; j++) {
     for (let i = 0; i < N; i++) {
-      const k = j * N + i;
-      pos[k * 3] = -MITJA + S * i / (N - 1); pos[k * 3 + 1] = rel.alt[k] / 1000 * exag; pos[k * 3 + 2] = -MITJA + S * j / (N - 1);
+      const k = j * N + i, x = -MITJA + S * i / (N - 1), z = -MITJA + S * j / (N - 1), r = Math.hypot(x, z);
+      pos[k * 3] = x; pos[k * 3 + 1] = rel.alt[k] / 1000 * exag; pos[k * 3 + 2] = z;
       uv[k * 2] = i / (N - 1); uv[k * 2 + 1] = 1 - j / (N - 1);
-      if (i < N - 1 && j < N - 1) { idx.push(k, k + N, k + 1, k + 1, k + N, k + N + 1); }
+      const f = Math.max(0, Math.min(1, (R - r) / (R - R0)));
+      col[k * 4] = col[k * 4 + 1] = col[k * 4 + 2] = 1; col[k * 4 + 3] = f * f * (3 - 2 * f);
     }
   }
+  const rr = (k) => Math.hypot(pos[k * 3], pos[k * 3 + 2]);
+  for (let j = 0; j < N - 1; j++) {
+    for (let i = 0; i < N - 1; i++) {
+      const k = j * N + i, q = [k, k + N, k + 1, k + N + 1], rm = Math.max(rr(q[0]), rr(q[1]), rr(q[2]), rr(q[3]));
+      if (Math.min(rr(q[0]), rr(q[1]), rr(q[2]), rr(q[3])) >= R) { continue; }
+      (rm <= R0 ? dins : anell).push(k, k + N, k + 1, k + 1, k + N, k + N + 1);
+    }
+  }
+  const P = new T.BufferAttribute(pos, 3), U = new T.BufferAttribute(uv, 2), C = new T.BufferAttribute(col, 4);
   const sup = new T.BufferGeometry();
-  sup.setAttribute('position', new T.BufferAttribute(pos, 3)); sup.setAttribute('uv', new T.BufferAttribute(uv, 2)); sup.setIndex(idx);
-  // Parets: la vora del relleu baixa fins a una base comuna
-  const base = (rel.min - 250) / 1000 * exag, vora = [];
-  for (let i = 0; i < N; i++) { vora.push(i); }
-  for (let j = 1; j < N; j++) { vora.push(j * N + N - 1); }
-  for (let i = N - 2; i >= 0; i--) { vora.push((N - 1) * N + i); }
-  for (let j = N - 2; j >= 0; j--) { vora.push(j * N); }
-  const pp = [], ii = [];
-  vora.forEach((k, n) => { pp.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2], pos[k * 3], base, pos[k * 3 + 2]); if (n) { const a = (n - 1) * 2; ii.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } });
+  sup.setAttribute('position', P); sup.setAttribute('uv', U); sup.setIndex(dins);
   const par = new T.BufferGeometry();
-  par.setAttribute('position', new T.Float32BufferAttribute(pp, 3)); par.setIndex(ii);
+  par.setAttribute('position', P); par.setAttribute('uv', U); par.setAttribute('color', C); par.setIndex(anell);
   return { sup, par };
 }
 
@@ -345,11 +407,13 @@ function construeix(el, g, rel, neu, op) {
 
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(42, W / H, 0.05, 200);
-  const tex = new T.CanvasTexture(textura(g, rel, neu, op.mode));
+  const llenc0 = textura(g, rel, neu, op.mode);
+  const tex = new T.CanvasTexture(llenc0);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const geo = geometria(rel, op.exag);
   const mSup = new T.Mesh(geo.sup, new T.MeshBasicMaterial({ map: tex }));
-  const mPar = new T.Mesh(geo.par, new T.MeshBasicMaterial({ color: 0x2b3747, side: T.DoubleSide }));
+  const mPar = new T.Mesh(geo.par, new T.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, depthWrite: false }));
+  mPar.renderOrder = 1;
   scene.add(mSup, mPar);
 
   // El punt triat: agulla taronja (el color del punt als altres mapes)
@@ -365,7 +429,7 @@ function construeix(el, g, rel, neu, op) {
   scene.add(agulla);
 
   // Punts cardinals a les vores del bloc
-  const cards = new T.Group(), dist = MITJA + 0.9;
+  const cards = new T.Group(), dist = MITJA + 0.5;
   [['N', 0, -dist], ['S', 0, dist], ['E', dist, 0], ['O', -dist, 0]].forEach((c) => {
     const s = etiqueta(LLETRES[c[0]], MOBIL ? 0.06 : 0.05); s.position.set(c[1], 0, c[2]); s.userData.k = c[0]; cards.add(s);
   });
@@ -377,7 +441,7 @@ function construeix(el, g, rel, neu, op) {
   controls.screenSpacePanning = false;
   controls.zoomToCursor = true;
 
-  const v = { el, renderer, scene, camera, controls, tex, mSup, mPar, agulla, cards, g, rel, neu, op, altC, anim: null, viu: true };
+  const v = { el, renderer, scene, camera, controls, tex, llenc: llenc0, mSup, mPar, agulla, cards, g, rel, neu, op, altC, anim: null, viu: true };
   posaAltures(v);
   carregaCims().then((ll) => { if (v.viu) { posaCims(v, ll); } });
   // Vista inicial: des del sud-est, a mitja alçada, mirant el punt (els vessants nord queden a la vista girant)
@@ -413,18 +477,18 @@ function destrueix(v) {
 function posaAltures(v) {
   const e = v.op.exag, yC = v.altC / 1000 * e;
   v.agulla.position.set(0, yC, 0);
-  const yCards = (v.rel.min - 250) / 1000 * e;
+  const yCards = v.rel.min / 1000 * e;
   v.cards.children.forEach((s) => { s.position.y = yCards + 0.2; });
   alturesCims(v);
-  v.controls.target.set(0, (v.rel.min - 250 + v.rel.max) / 2000 * e, 0);   // centre del bloc, de la base al cim més alt
+  v.controls.target.set(0, (v.rel.min + v.rel.max) / 2000 * e, 0);   // centre del bloc, del punt més baix al cim més alt
 }
 
 // Enquadra el bloc sencer (i les lletres dels punts cardinals) tan gran com es pugui i centrat a la pantalla.
 // Torna el punt on mira la càmera i la distància.
 function enquadra(v, dir) {
-  const e = v.op.exag, base = (v.rel.min - 250) / 1000 * e, dalt = v.rel.max / 1000 * e, M = MITJA, L = MITJA + 0.9;
+  const e = v.op.exag, base = v.rel.min / 1000 * e, dalt = v.rel.max / 1000 * e, M = MITJA * 0.93, L = MITJA + 0.5;
   const punts = [];
-  [-M, M].forEach((x) => [-M, M].forEach((z) => [base, dalt].forEach((y) => punts.push(new T.Vector3(x, y, z)))));
+  for (let a = 0; a < 16; a++) { const x = M * Math.sin(a * Math.PI / 8), z = M * Math.cos(a * Math.PI / 8); punts.push(new T.Vector3(x, base, z), new T.Vector3(x, dalt, z)); }
   [[0, -L], [0, L], [L, 0], [-L, 0]].forEach((c) => punts.push(new T.Vector3(c[0], base + 0.2, c[1])));
   const cam = v.camera.clone(), q = new T.Vector3(), t = new T.Vector3(0, (base + dalt) / 2, 0);
   const posa = (d) => { cam.position.copy(t).addScaledVector(dir, d); cam.lookAt(t); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); };
@@ -433,7 +497,9 @@ function enquadra(v, dir) {
     punts.forEach((p) => { q.copy(p).project(cam); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
     return { x0, x1, y0, y1 };
   };
-  const cap = (d) => { posa(d); const c = caixa(); return c.x1 - c.x0 <= 1.84 && c.y1 - c.y0 <= 1.56; };
+  // En vertical hi ha el títol a dalt i els botons a baix: el bloc ha de quedar més petit i una mica amunt
+  const maxY = cam.aspect < 1 ? 1.2 : 1.4, amunt = cam.aspect < 1 ? 0.1 : 0.02;
+  const cap = (d) => { posa(d); const c = caixa(); return c.x1 - c.x0 <= 1.84 && c.y1 - c.y0 <= maxY; };
   let d = 30;
   for (let it = 0; it < 3; it++) {
     let lo = 3, hi = 90;
@@ -442,7 +508,7 @@ function enquadra(v, dir) {
     // Desplaça el punt de mira perquè el bloc quedi centrat (amb una mica més d'aire a dalt, on hi ha el títol)
     const c = caixa(), th = Math.tan(cam.fov * Math.PI / 360) * d;
     const up = new T.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), dreta = new T.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
-    t.addScaledVector(dreta, (c.x0 + c.x1) / 2 * th * cam.aspect).addScaledVector(up, ((c.y0 + c.y1) / 2 + 0.04) * th);
+    t.addScaledVector(dreta, (c.x0 + c.x1) / 2 * th * cam.aspect).addScaledVector(up, ((c.y0 + c.y1) / 2 - amunt) * th);
   }
   return { t, d };
 }
@@ -472,15 +538,27 @@ function miraDes(v, costat, directe) {
 }
 
 function refesTextura(v, llenc) {
-  const nova = new T.CanvasTexture(llenc || textura(v.g, v.rel, v.neu, v.op.mode));
+  let c = llenc || textura(v.g, v.rel, v.neu, v.op.mode);
+  v.llenc = c;
+  if (v.op.topo && v.topo) { c = ambTopo(c, v.topo); }
+  const nova = new T.CanvasTexture(c);
   nova.colorSpace = T.SRGBColorSpace; nova.anisotropy = v.tex.anisotropy;
-  v.mSup.material.map = nova; v.mSup.material.needsUpdate = true; v.tex.dispose(); v.tex = nova;
+  v.mSup.material.map = nova; v.mSup.material.needsUpdate = true;
+  v.mPar.material.map = nova; v.mPar.material.needsUpdate = true;
+  v.tex.dispose(); v.tex = nova;
+}
+// Activa o treu el topogràfic; torna una promesa (falla si no s'han pogut baixar les peces)
+function posaTopo(v, on) {
+  v.op.topo = !!on;
+  if (!on) { refesTextura(v, v.llenc); return Promise.resolve(); }
+  const p = v.topo ? Promise.resolve(v.topo) : (v.topoP || (v.topoP = capaTopo(v.g)));
+  return p.then((t) => { v.topo = t; if (v.viu && v.op.topo) { refesTextura(v, v.llenc); } }, (e) => { v.topoP = null; v.op.topo = false; throw e; });
 }
 function refesGeometria(v) {
   const geo = geometria(v.rel, v.op.exag);
   v.mSup.geometry.dispose(); v.mPar.geometry.dispose();
   v.mSup.geometry = geo.sup; v.mPar.geometry = geo.par;
-  const dy = (v.rel.min - 250 + v.rel.max) / 2000 * v.op.exag - v.controls.target.y;
+  const dy = (v.rel.min + v.rel.max) / 2000 * v.op.exag - v.controls.target.y;
   posaAltures(v); v.camera.position.y += dy;
 }
 
@@ -526,11 +604,12 @@ function obre(lat, lon, opcions) {
         '<label><input type="checkbox" id="v3d-exag"> <span>Relleu exagerat (×1,5)</span></label>' +
         '<label><input type="checkbox" id="v3d-mode"> <span>Colors del mapa</span></label>' +
         '<label><input type="checkbox" id="v3d-cims" checked> <span>Noms dels cims</span></label>' +
+        '<label><input type="checkbox" id="v3d-topo"> <span>Topogràfic (ICGC)</span></label>' +
       '</div>' +
       '<div class="v3d-llegenda" id="v3d-llegenda"></div>' +
       '<p class="v3d-nota"><a class="v3d-pagina" id="v3d-pagina" href="neu3d.html">Obre-ho a la pàgina 3D: compara amb les setmanes anteriors →</a></p>' +
-      '<p class="v3d-nota" id="v3d-nota">Arrossega per girar, pessiga o fes servir la roda per apropar-te. Bloc de 14 × 14 km.</p>' +
-      '<p class="v3d-nota v3d-font">Relleu: Copernicus GLO-30 (~30 m). Neu: la mateixa capa de Sentinel-2 (20 m) que els mapes d\'avui. Noms dels cims: © OpenStreetMap (ODbL).</p>' +
+      '<p class="v3d-nota" id="v3d-nota">Arrossega per girar, pessiga o fes servir la roda per apropar-te. Vista de 14 km d'amplada.</p>' +
+      '<p class="v3d-nota v3d-font">Relleu: Copernicus GLO-30 (~30 m). Neu: la mateixa capa de Sentinel-2 (20 m) que els mapes d\'avui. Noms dels cims: © OpenStreetMap (ODbL). Topogràfic: © ICGC.</p>' +
     '</div>';
   document.body.appendChild(caixa);
   document.documentElement.classList.add('v3d-obert');
@@ -571,6 +650,10 @@ function obre(lat, lon, opcions) {
         llegenda(caixa, op.mode);
         caixa.querySelectorAll('.v3d-mira button').forEach((b) => b.addEventListener('click', () => miraDes(v, b.dataset.c)));
         caixa.querySelector('#v3d-exag').addEventListener('change', (e) => { op.exag = e.target.checked ? 1.5 : 1; refesGeometria(v); });
+        caixa.querySelector('#v3d-topo').addEventListener('change', (e) => {
+          const ch = e.target; ch.disabled = true;
+          posaTopo(v, ch.checked).catch(() => { ch.checked = false; sub.textContent = 'No s\'ha pogut carregar el topogràfic.'; }).then(() => { ch.disabled = false; });
+        });
         caixa.querySelector('#v3d-cims').addEventListener('change', (e) => { op.cims = e.target.checked; if (v.cims) { v.cims.visible = op.cims; } });
         caixa.querySelector('#v3d-mode').addEventListener('change', (e) => { op.mode = e.target.checked ? 'mapa' : 'real'; refesTextura(v); llegenda(caixa, op.mode); });
         if (rel.forats > 0.15) {
@@ -592,7 +675,7 @@ function llegenda(caixa, mode) {
 // const h = Vista3D.munta(element); await h.lloc(lat, lon); await h.capa('2026-11-29', [{url, limits}], true); h.mostra('2026-11-29')
 function munta(el) {
   let dades = null;
-  const h = { v: null, g: null, rel: null, actual: null, exag: 1, mode: 'real', cims: true, clau: 'avui', cau: {}, llencs: {}, torn: 0 };
+  const h = { v: null, g: null, rel: null, actual: null, exag: 1, mode: 'real', cims: true, topo: false, clau: 'avui', cau: {}, llencs: {}, torn: 0 };
   h.dades = () => dades || (dades = Promise.all([json('dades/actual.json'), json('dades/relleu/index.json')]).then(([a, i]) => { h.actual = a; idxRelleu = i; return a; }));
   h.suporta = suportaWebGL;
   h.lloc = (lat, lon) => {
@@ -606,6 +689,7 @@ function munta(el) {
         if (h.v) { destrueix(h.v); }
         h.g = g; h.rel = rel; h.cau = { avui: neu }; h.llencs = {}; h.clau = 'avui';
         h.v = construeix(el, g, rel, neu, { exag: h.exag, mode: h.mode, cims: h.cims });
+        if (h.topo) { posaTopo(h.v, true).catch(() => { h.topo = false; if (h.onTopoKo) { h.onTopoKo(); } }); }
         return { alt: rel.alt[Math.floor(N / 2) * N + Math.floor(N / 2)], data: h.actual.mapa ? h.actual.mapa.data : h.actual.data };
       });
     });
@@ -624,7 +708,7 @@ function munta(el) {
     if (!h.llencs[k]) {
       h.llencs[k] = textura(h.g, h.rel, h.cau[clau], h.mode);
       // Només uns quants llenços a la memòria (cada un ocupa uns quants MB)
-      const ks = Object.keys(h.llencs); if (ks.length > (MOBIL ? 6 : 5)) { delete h.llencs[ks[0]]; }
+      const ks = Object.keys(h.llencs); if (ks.length > 4) { delete h.llencs[ks[0]]; }
     }
     refesTextura(h.v, h.llencs[k]);
   };
@@ -632,6 +716,7 @@ function munta(el) {
   h.posaExag = (x) => { h.exag = x; if (h.v) { h.v.op.exag = x; refesGeometria(h.v); } };
   h.posaMode = (m) => { h.mode = m; if (h.v) { h.v.op.mode = m; h.mostra(h.clau); } };
   h.posaCims = (on) => { h.cims = !!on; if (h.v) { h.v.op.cims = h.cims; if (h.v.cims) { h.v.cims.visible = h.cims; } } };
+  h.posaTopo = (on) => { h.topo = !!on; return h.v ? posaTopo(h.v, h.topo).catch((e) => { h.topo = false; throw e; }) : Promise.resolve(); };
   h.gira = (on) => { if (h.v) { h.v.controls.autoRotate = !!on; h.v.controls.autoRotateSpeed = 0.7; } };
   h.camera = () => (h.v ? { az: h.v.controls.getAzimuthalAngle(), po: h.v.controls.getPolarAngle(), di: h.v.controls.getDistance() } : null);
   h.posaCamera = (c) => {
