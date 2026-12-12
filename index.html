@@ -146,32 +146,6 @@
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <div class="resposta-dia espera" id="resposta-dia">
-    <h3>Avui al Pirineu</h3>
-    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
-    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta">🥾 Planifica una sortida</a><a class="rd-boto" href="muntanya.html#avui">📍 On hi ha neu, lloc a lloc</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram">📱 Story d'avui</a></div>
-  </div>
-  <div class="estat">
-    <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
-    <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de neu (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
-      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
-  </div>
-  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="clima.html">
-    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
-    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
-    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <figure class="mapa-neu" id="mapa-neu" hidden>
     <div class="mapa-caixa">
       <div class="mapa-int" id="mapa-int" hidden></div>
@@ -201,6 +175,32 @@
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Neu nova prevista</b> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>. Precipitació i isoterma de 0 °C previstes hora a hora per Open-Meteo (el model de més resolució a cada punt: AROME, ICON, ECMWF…) en una graella de 0,1° (uns 10 km), interpolades a cada punt del relleu (Copernicus DEM). A cada hora, per sota de la cota de neu (isoterma − 300 m) plou, per sobre de la isoterma neva del tot i entremig és barreja; 1 litre fa 1 cm de neu. Són les mateixes regles que la cota prevista d'<a href="muntanya.html#cota-prev">A la muntanya</a>, que de moment s'equivoca uns 400 m de mitjana i sol donar la cota massa baixa (<a href="validacio.html#productes">validació</a>): als fons de vall la neu pot ser menys. No té en compte el vent, la fusió ni la neu que ja hi ha. Es torna a calcular cada vegada que obres la pàgina.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
+  <div class="resposta-dia espera" id="resposta-dia">
+    <h3>Avui al Pirineu</h3>
+    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
+    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta">🥾 Planifica una sortida</a><a class="rd-boto" href="muntanya.html#avui">📍 On hi ha neu, lloc a lloc</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram">📱 Story d'avui</a></div>
+  </div>
+  <div class="estat">
+    <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de neu (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
+      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
+  </div>
+  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="clima.html">
+    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
+    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
+    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Abans i ara</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrossega la línia per comparar l'última imatge amb l'anterior.</p>

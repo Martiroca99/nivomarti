@@ -147,32 +147,6 @@
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <div class="resposta-dia espera" id="resposta-dia">
-    <h3>Hoy en el Pirineo</h3>
-    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
-    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta">🥾 Planifica una salida</a><a class="rd-boto" href="es/muntanya.html#avui">📍 Dónde hay nieve, lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story de hoy</a></div>
-  </div>
-  <div class="estat">
-    <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
-    <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
-      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
-  </div>
-  <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
-    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
-    <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
-    <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <figure class="mapa-neu" id="mapa-neu" hidden>
     <div class="mapa-caixa">
       <div class="mapa-int" id="mapa-int" hidden></div>
@@ -202,6 +176,32 @@
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Nieve nueva prevista</b> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>. Precipitación e isoterma de 0 °C previstas hora a hora por Open-Meteo (el modelo de más resolución en cada punto: AROME, ICON, ECMWF…) en una malla de 0,1° (unos 10 km), interpoladas a cada punto del relieve (Copernicus DEM). En cada hora, por debajo de la cota de nieve (isoterma − 300 m) llueve, por encima de la isoterma nieva del todo y en medio es mezcla; 1 litro da 1 cm de nieve. Son las mismas reglas que la cota prevista de <a href="es/muntanya.html#cota-prev">En la montaña</a>, que de momento se equivoca unos 400 m de media y suele dar la cota demasiado baja (<a href="es/validacio.html#productes">validación</a>): en los fondos de valle puede haber menos nieve. No tiene en cuenta el viento, la fusión ni la nieve que ya hay. Se vuelve a calcular cada vez que abres la página.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
+  <div class="resposta-dia espera" id="resposta-dia">
+    <h3>Hoy en el Pirineo</h3>
+    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
+    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta">🥾 Planifica una salida</a><a class="rd-boto" href="es/muntanya.html#avui">📍 Dónde hay nieve, lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story de hoy</a></div>
+  </div>
+  <div class="estat">
+    <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
+      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
+  </div>
+  <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
+    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
+    <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
+    <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Antes y ahora</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrastra la línea para comparar la última imagen con la anterior.</p>

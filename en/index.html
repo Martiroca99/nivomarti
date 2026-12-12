@@ -147,32 +147,6 @@
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <div class="resposta-dia espera" id="resposta-dia">
-    <h3>Today in the Pyrenees</h3>
-    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
-    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta">🥾 Plan an outing</a><a class="rd-boto" href="en/muntanya.html#avui">📍 Where the snow is, place by place</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram">📱 Today's story</a></div>
-  </div>
-  <div class="estat">
-    <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
-    <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-cota-et">Snow line (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-orient-et">Snow line by aspect</span>
-      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
-  </div>
-  <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="en/clima.html">
-    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
-    <b id="avanc-t">How has snow changed since 2000?</b>
-    <span class="sub" id="avanc-s">Trend, record seasons, water in the snow and the 0 °C isotherm · on the Climate and trends page</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">normal</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <figure class="mapa-neu" id="mapa-neu" hidden>
     <div class="mapa-caixa">
       <div class="mapa-int" id="mapa-int" hidden></div>
@@ -202,6 +176,32 @@
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
+  <div class="resposta-dia espera" id="resposta-dia">
+    <h3>Today in the Pyrenees</h3>
+    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
+    <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta">🥾 Plan an outing</a><a class="rd-boto" href="en/muntanya.html#avui">📍 Where the snow is, place by place</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram">📱 Today's story</a></div>
+  </div>
+  <div class="estat">
+    <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-cota-et">Snow line (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
+    <div class="xifra"><span class="etiqueta" id="e-orient-et">Snow line by aspect</span>
+      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
+  </div>
+  <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="en/clima.html">
+    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
+    <b id="avanc-t">How has snow changed since 2000?</b>
+    <span class="sub" id="avanc-s">Trend, record seasons, water in the snow and the 0 °C isotherm · on the Climate and trends page</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">normal</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Then and now</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Drag the line to compare the latest image with the previous one.</p>
