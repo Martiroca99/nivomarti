@@ -37,7 +37,7 @@ const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://regi
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
 const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
-const E = { actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'relleu', gira: null };
+const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'relleu', gira: null };
 
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
@@ -58,6 +58,20 @@ ml.addProtocol('neu', demanaTessela);
 ml.addProtocol('dem', demanaTessela);
 let versioNeu = 0;
 const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + '/{z}/{x}/{y}';
+
+// =================== CAPES DE RELLEU (ter://tipus/clau/versió/z/x/y) ===================
+// Terreny d'allaus nevat (pendent > 30° amb la neu de la data triada) i hores de sol al solstici (terreny.js)
+const ATR_TER = 'Pendent i sol: càlcul propi amb Copernicus GLO-30';
+async function tesselaTerreny(params) {
+  const m = params.url.match(/^ter:\/\/([^/]+)\/([^/]+)\/[^/]+\/(\d+)\/(\d+)\/(\d+)/);
+  const T = 512, capa = capes[m[2]];
+  const img = await window.Terreny.tessela(m[1], Number(m[3]), Number(m[4]), Number(m[5]), T, capa ? capa.parts : []);
+  const c = new OffscreenCanvas(T, T); c.getContext('2d').putImageData(img, 0, 0);
+  return { data: await createImageBitmap(c) };
+}
+if (window.Terreny) { ml.addProtocol('ter', tesselaTerreny); }
+let versioTer = 0;
+const urlTer = () => 'ter://' + (E.capa === 'cap' ? 'sol' : E.capa) + '/' + E.clau + '/' + versioTer + '/{z}/{x}/{y}';
 
 // =================== NOMS DELS CIMS ===================
 // Rètols fets al navegador (sense fonts externes); el mapa tria quins hi caben (els més alts primer)
@@ -114,6 +128,7 @@ function estil(limits) {
       orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: ATR_ICGC },
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: ATR_ICGC },
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 13, bounds, attribution: ATR_NEU },
+      ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
       'ruta-punts': { type: 'geojson', data: BUIT }
@@ -126,6 +141,7 @@ function estil(limits) {
       { id: 'orto', type: 'raster', source: 'orto', layout: { visibility: 'none' } },
       { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' }, paint: { 'raster-saturation': -1 } },
       { id: 'neu', type: 'raster', source: 'neu', paint: { 'raster-fade-duration': 0 } },
+      { id: 'terreny', type: 'raster', source: 'ter', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.95 } },
       // L'ombrejat va per sobre de la neu: així la neu també té relleu
       { id: 'ombra', type: 'hillshade', source: 'demo', paint: { 'hillshade-method': 'igor', 'hillshade-illumination-direction': 315,
         'hillshade-exaggeration': 0.5, 'hillshade-shadow-color': '#33425a', 'hillshade-highlight-color': 'rgba(255,255,255,0.5)' } },
@@ -167,7 +183,7 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    aplicaFons(); aplicaCims(); activaCams();
+    aplicaFons(); aplicaCims(); activaCams(); aplicaCapa();
   });
   mapa.on('moveend', desaURL);
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
@@ -178,7 +194,7 @@ function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidd
 
 // ---------- Opcions ----------
 function aplicaFons() {
-  if (!mapa || !mapa.isStyleLoaded()) { return; }
+  if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
   mapa.setLayoutProperty('orto', 'visibility', f === 'orto' ? 'visible' : 'none');
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
@@ -191,9 +207,34 @@ $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ s
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); });
 function aplicaCims() { if (mapa && mapa.isStyleLoaded()) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
+// ---------- Capa de relleu: cap / terreny d'allaus nevat / hores de sol ----------
+function aplicaCapa() {
+  if (!mapa || !mapa.getLayer('terreny')) { return; }
+  const c = E.capa;
+  versioTer++;
+  if (c !== 'cap') { mapa.getSource('ter').setTiles([urlTer()]); }
+  mapa.setLayoutProperty('terreny', 'visibility', c === 'cap' ? 'none' : 'visible');
+  mapa.setPaintProperty('terreny', 'raster-opacity', c === 'sol' ? 0.8 : 0.95);
+  mapa.setLayoutProperty('neu', 'visibility', c === 'sol' ? 'none' : 'visible');   // amb el sol, la neu s'amaga perquè no es barregin colors
+  llegenda();
+  if (c !== 'cap' && mapa.getZoom() < 10) { mapa.easeTo({ zoom: 10.5, duration: reduit ? 0 : 800 }); }
+}
+document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.capa = r.value; aplicaCapa(); desaURL(); } }));
 function refesNeu() { versioNeu++; if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(E.clau)]); } }
 function llegenda() {
   const q = (c) => '<i style="background:' + c + '"></i>';
+  const nota = $('n3-capa-nota');
+  if (E.capa !== 'cap' && window.Terreny) {
+    $('n3-llegenda').innerHTML = window.Terreny.llegenda(E.capa);
+    $('n3-llegenda').classList.toggle('n3-llegenda-sol', E.capa === 'sol');
+    nota.hidden = false;
+    nota.innerHTML = E.capa === 'allaus'
+      ? '<b>Terreny d\'allaus nevat</b> <a class="beta" href="com-funciona.html#terreny" title="Estimació encara no validada. Mira com es calcula.">BETA</a> <span>Vessants de més de 30° on Sentinel-2 veu neu. Les allaus poden baixar molt més avall d\'on es desprenen. No és un mapa de perill: mira el butlletí d\'allaus.</span>'
+      : '<b>Hores de sol el 21 de desembre</b> <span>El dia més curt de l\'any: sol directe en un dia serè, comptant les ombres de les muntanyes. A les obagues no hi toca gairebé mai i la neu hi aguanta setmanes més.</span>';
+    return;
+  }
+  $('n3-llegenda').classList.remove('n3-llegenda-sol');
+  nota.hidden = true;
   $('n3-llegenda').innerHTML = E.mode === 'mapa'
     ? '<span>' + q('#1d4ed8') + 'Neu</span><span>' + q('#93c5fd') + 'Clapes de neu</span><span>' + q('#fcd34d') + 'Núvol: no es veu</span>'
     : '<span>' + q('#f6f9ff') + 'Neu</span><span>' + q('#c7cfd4') + 'Clapes de neu</span><span>' + q('#e8cf63') + 'Núvol: no es veu</span>';
@@ -253,6 +294,7 @@ function triaData(d) {
   if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }], suau: true }; enviaCapa(clau); }
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
+  if (mapa && E.capa === 'allaus' && mapa.getSource('ter')) { mapa.getSource('ter').setTiles([urlTer()]); }
   $('n3-data').innerHTML = d.ara
     ? '<b>Avui</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
@@ -279,6 +321,7 @@ function desaURL() {
   let hs = '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + '&zm=' + mapa.getZoom().toFixed(2) + '&b=' + Math.round(mapa.getBearing()) + '&p=' + Math.round(mapa.getPitch());
   if (E.clau !== 'avui') { hs += '&d=' + E.clau; }
   if (E.fons !== 'relleu') { hs += '&f=' + E.fons; }
+  if (E.capa !== 'cap') { hs += '&c=' + E.capa; }
   history.replaceState(null, '', hs);
 }
 $('n3-comparteix').addEventListener('click', () => {
@@ -301,6 +344,7 @@ function llegeixURL() {
   if (p.p && isFinite(p.p)) { out.p = Number(p.p); }
   if (p.d && /^\d{4}-\d\d-\d\d$/.test(p.d)) { out.clau = p.d; }
   if (p.f === 'orto' || p.f === 'topo') { out.fons = p.f; }
+  if (p.c === 'allaus' || p.c === 'sol') { out.capa = p.c; }
   if (out.lat != null && !out.nom) { const l = LLOCS.find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
 }
@@ -547,6 +591,7 @@ if (!suportaWebGL()) {
 } else {
   const u = llegeixURL();
   if (u.lat == null) { u.lat = LLOCS[0].lat; u.lon = LLOCS[0].lon; u.nom = LLOCS[0].nom; }
+  if (u.capa && window.Terreny) { E.capa = u.capa; const r = document.querySelector('input[name="n3-capa"][value="' + u.capa + '"]'); if (r) { r.checked = true; } }
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || 'Pirineu català';
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null)]).then(([actual, dates, ir]) => {

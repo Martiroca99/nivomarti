@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=68">
+  <link rel="stylesheet" href="estil.css?v=69">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -163,6 +163,8 @@
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Mètode estàndard</td><td class="ajusta">Gradient de temperatura amb l'altitud, estacions XEMA</td><td class="ajusta">Encara no comparada amb sondejos</td></tr>
       <tr><td class="ajusta">Perill d'allaus i gruix de neu a les estacions</td><td>Font oficial</td><td class="ajusta">ICGC i Meteocat</td><td class="ajusta">La de cada organisme</td></tr>
       <tr><td class="ajusta">Pendents del planificador</td><td>Mètode estàndard</td><td class="ajusta">Relleu Copernicus de 30 m; 30° com a llindar de terreny d'allaus (McClung i Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relleu de 30 m suavitza els pendents: el real pot ser més dret</td></tr>
+      <tr><td class="ajusta">Terreny d'allaus nevat (capa dels mapes)</td><td><span class="beta">BETA</span></td><td class="ajusta">Pendent de més de 30° (McClung i Schaerer, <i>The Avalanche Handbook</i>) on el mapa de Sentinel-2 veu neu</td><td class="ajusta">Hereta la validació del mapa, però a les obagues dretes la detecció és menys segura i el relleu de 30 m suavitza els pendents</td></tr>
+      <tr><td class="ajusta">Hores de sol a l'hivern (capa dels mapes)</td><td>Mètode estàndard</td><td class="ajusta">Posició del sol i ombres del relleu de 30 m, el 21 de desembre en un dia serè</td><td class="ajusta">Càlcul geomètric: no compta núvols ni boira</td></tr>
       <tr><td class="ajusta">Aigua a la neu (Sentinel-2 + estacions)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densitat de la neu de Sturm et al. (2010) i gruix de les estacions XEMA</td><td class="ajusta">Feta: no encerta el volum de cada zona. Comparada amb la CHE (programa ERHIN, 101 setmanes), segueix bé com puja i baixa (r = 0,93). Les zones no són les mateixes conques: en total dona un 54 % del volum de la CHE, i per km², un 90 %. Per això només se'n dona l'ordre de magnitud</td></tr>
       <tr><td class="ajusta">Quan es fondrà la neu</td><td><span class="beta">BETA</span></td><td class="ajusta">Mediana de les primaveres vistes per Sentinel-2 des del 2017 (poques temporades)</td><td class="ajusta">Feta: a les estacions la neu dura uns 19 dies més que a la franja (mediana, 67 casos), i d'una temporada a l'altra la data real s'allunya de mitjana 20 dies de la típica</td></tr>
       <tr><td class="ajusta">Cota de neu prevista i neu nova</td><td><span class="beta">BETA</span></td><td class="ajusta">Isoterma de 0 °C prevista (Open-Meteo) menys 300 m, dins el rang de 150–460 m mesurat per White et al. (2010) als EUA; 1 mm de precipitació = 1 cm de neu</td><td class="ajusta">Feta amb 82 nevades: la previsió s'equivoca de mitjana uns 400 m i sol donar la cota massa baixa. Amb la isoterma observada, els 300 m tampoc no es confirmen al Pirineu</td></tr>
@@ -241,6 +243,13 @@
     </tbody></table></div>
   <p class="peu">Validació pròpia amb la sèrie Sentinel-2 del web (temporades 2017–2026, sense Earth Engine): <code>qualitat/proves/confianca.py</code>. L'error sota núvols es mesura comparant el % nevat de cada dia ennuvolat amb la interpolació entre els dies clars del voltant (6 dies o menys). Els dies compten en hora de Catalunya, des del dia de la imatge fins avui.</p>
 
+
+  <h3 id="terreny">Terreny d'allaus nevat i hores de sol</h3>
+  <p>Al mapa de la portada (botó de capes) i a <a href="neu3d.html">Neu en 3D</a> hi ha dues capes calculades amb el relleu Copernicus GLO-30 (~30 m). Totes dues es fan un sol cop, fora d'Earth Engine, i es dibuixen al navegador.</p>
+  <ul>
+    <li><b>Terreny d'allaus nevat</b> <span class="beta">BETA</span><b>:</b> els vessants de més de 30° on la imatge de Sentinel-2 del dia veu neu (o clapes, més transparents). El 30° és el llindar habitual per sota del qual les allaus de placa gairebé no es desprenen (McClung i Schaerer, <i>The Avalanche Handbook</i>). Els colors segueixen les classes de pendent dels mapes per a l'esquí de muntanya (30–35°, 35–40°, 40–45° i més de 45°, com els de swisstopo). El pendent es calcula amb el mètode de Horn (1981). En gris, els vessants drets tapats per núvols. <b>No és un mapa de perill:</b> no diu si la neu és estable, les allaus poden arribar molt més avall d'on es desprenen i el relleu de 30 m suavitza els canals i ressalts estrets. Per sortir a la muntanya, el butlletí d'allaus.</li>
+    <li><b>Hores de sol a l'hivern:</b> les hores de sol directe que rep cada punt el 21 de desembre, el dia més curt de l'any, en un dia serè. Cada 5 minuts, de la sortida a la posta, es calcula la posició del sol (declinació −23,44°, latitud de cada punt) i es mira si el vessant està de cara al sol i si cap muntanya el tapa en aquella direcció, fins a 40 km (el mètode de les ombres projectades sobre un model d'elevacions, com a Dozier i Frew, 1990). No compta núvols, boira ni la refracció de l'atmosfera. Un terreny pla i obert hi té unes 9 hores; per sobre de 1.500 m, un de cada cinc punts del mapa en rep menys d'una. Per això la neu hi aguanta setmanes més.</li>
+  </ul>
 
   <h2 id="limitacions">Limitacions</h2>
   <p>Com d'encertada és la detecció de neu comparada amb el gruix mesurat a les estacions meteorològiques? Ho expliquem a la pàgina de <a href="validacio.html">validació</a>.</p>

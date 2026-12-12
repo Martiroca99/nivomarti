@@ -163,7 +163,8 @@
         }
       }
       if (o.zona && o.alt != null) { o.pct = pctFranja(actual, o.zona, o.alt, o.or4); }
-      return neu(actual, lat, lon).then(function (n) { o.neu = n; return o; });
+      var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
+      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; } return o; });
     });
   }
 
@@ -178,6 +179,9 @@
       }
     } else {
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';
+    }
+    if (o.sol != null) {
+      t += '<div class="punt-sol"><span aria-hidden="true">☀</span> <span>Sol el 21 de desembre:</span> <span>' + (Math.round(o.sol * 2) / 2).toLocaleString('ca-ES') + ' h</span></div>';
     }
     if (o.zona) { t += '<div class="punt-zona">' + esc(o.zona) + '</div>'; }
     if (o.neu) {

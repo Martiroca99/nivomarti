@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=68">
+  <link rel="stylesheet" href="estil.css?v=69">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -106,12 +106,19 @@
       <label><input type="radio" name="n3-fons" value="orto"> <span>Ortofoto (ICGC)</span></label>
       <label><input type="radio" name="n3-fons" value="topo"> <span>Topogràfic (ICGC)</span></label>
     </div>
+    <div class="n3-fons n3-capa" role="radiogroup" aria-label="Capa sobre el relleu">
+      <span>Mostra:</span>
+      <label><input type="radio" name="n3-capa" value="cap" checked> <span>Només la neu</span></label>
+      <label><input type="radio" name="n3-capa" value="allaus"> <span>Terreny d'allaus nevat</span></label>
+      <label><input type="radio" name="n3-capa" value="sol"> <span>Hores de sol a l'hivern</span></label>
+    </div>
     <label><input type="checkbox" id="n3-mode"> <span>Neu amb els colors del mapa</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Noms dels cims</span></label>
     <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
     <label><input type="checkbox" id="n3-exag"> <span>Relleu exagerat (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
+  <p class="nota-grafic n3-capa-nota" id="n3-capa-nota" hidden></p>
 
   <div class="n3-ruta">
     <div class="n3-ruta-cap">
@@ -147,6 +154,8 @@
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
       <li><b>Webcams:</b> en blau, les del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.</li>
       <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat.</li>
+      <li><b>Terreny d'allaus nevat</b> <span class="beta">BETA</span><b>:</b> els vessants de més de 30° on la imatge de Sentinel-2 de la data triada veu neu, pintats per classes de pendent (30–35°, 35–40°, 40–45° i més de 45°). El pendent surt del relleu GLO-30, que suavitza els canals i els ressalts estrets: pot ser més dret del que diu. Les allaus també arriben a terreny pla per sota. No és un mapa de perill: el perill del dia és al butlletí d'allaus.</li>
+      <li><b>Hores de sol a l'hivern:</b> les hores de sol directe el 21 de desembre en un dia serè, calculades cada 5 minuts amb la posició del sol i les ombres que fan les muntanyes fins a 40 km. Mostra per què la neu aguanta a les obagues. <a href="com-funciona.html#terreny">Com es calcula</a>.</li>
       <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
     </ul>
   </details>
@@ -161,6 +170,7 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=7"></script>
+<script src="terreny.js?v=1"></script>
+<script type="module" src="neu3d.js?v=8"></script>
 </body>
 </html>
