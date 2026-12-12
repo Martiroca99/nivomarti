@@ -6,6 +6,13 @@
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  // Etiquetes de mes de l'eix X: totes a l'ordinador, una de cada dues als gràfics estrets (mòbil) perquè no es trepitgin
+  function etiquetaMes(scale, d) {
+    if (d.slice(3) !== '01') { return null; }
+    var m = Number(d.slice(0, 2)) - 1;
+    if (scale.chart.width < 420 && m % 2) { return null; }
+    return MESOS[m];
+  }
   var TOT = "Tota l'àrea";
   // Per sota d'aquesta mitjana (mm d'aigua) el «% del normal» és soroll: es mostra «–»
   var MIN_MITJANA = 5;
@@ -266,7 +273,7 @@
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Marge alt'; } } },
           tooltip: { filter: function (it) { return it.raw != null && it.dataset.label !== 'Marge alt'; }, callbacks: { label: function (x) { return x.dataset.label.replace('Marge orientatiu', 'Marge baix') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return dies[i].slice(3) === '01' ? MESOS[Number(dies[i].slice(0, 2)) - 1] : null; } }, grid: { color: s.gr } },
+        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var u = ultimAlta(E.actual);
@@ -293,7 +300,7 @@
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Màxim' && l.text !== 'P90'; } } },
           tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label.replace('Mínim–màxim', 'Mínim').replace('8 de cada 10 anys (P10–P90)', 'P10') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return dies[i].slice(3) === '01' ? MESOS[Number(dies[i].slice(0, 2)) - 1] : null; } }, grid: { color: s.gr } },
+        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var st = estat(t, E.zona);
@@ -327,7 +334,7 @@
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } }, tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, j) { return dies[j].slice(3) === '01' ? MESOS[Number(dies[j].slice(0, 2)) - 1] : null; } }, grid: { color: s.gr } },
+        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, j) { return etiquetaMes(this, dies[j]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt() + ' acumulats', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
   }

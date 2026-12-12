@@ -641,5 +641,11 @@ document.addEventListener('click', function (e) {
       marca();
     });
     document.body.appendChild(a);
+    // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
+    marca();
+    var fora = function () { if (!a.parentNode) { return; } a.classList.add('fora'); setTimeout(function () { a.remove(); }, 300); window.removeEventListener('scroll', desplaca); };
+    var y0 = window.scrollY, desplaca = function () { if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
+    window.addEventListener('scroll', desplaca, { passive: true });
+    setTimeout(fora, 12000);
   }, 1800);
 })();
