@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d27a3903"></script>
+  <script src="i18n/en.js?v=96a86b53"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in 3D · Snow in Numbers</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=59">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
+  <link rel="stylesheet" href="estil.css?v=60">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -50,8 +50,8 @@
   <div class="contingut">
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="neu3d.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/neu3d.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/neu3d.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>Snow in 3D</h1>
-    <p class="subtitol">Spin the Pyrenean valleys and see where the snow is on each slope</p>
-    <p class="tecnic">Sentinel-2 snow (20 m) on Copernicus GLO-30 terrain (30 m) — today and previous weeks, all in your browser</p>
+    <p class="subtitol">Fly over the Pyrenees and see where there is snow on every slope</p>
+    <p class="tecnic">Sentinel-2 snow (20 m) on the terrain of the whole Pyrenees, with free navigation — today and previous weeks</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -81,50 +81,55 @@
 </header>
 
 <section class="dades revela visible" id="neu3d">
-  <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped on the terrain. Pick a valley or a point on the map, spin it with your finger or mouse and see which slopes have snow. Below you can step through previous weeks to see how it has changed.</p>
+  <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees. Go wherever you like: drag to move, rotate and tilt with two fingers (or the right mouse button) and zoom in to see every slope. Below you can step through the previous weeks.</p>
 
   <div class="n3-barra">
-    <label class="n3-tria">Place: <select id="n3-lloc"></select></label>
-    <button type="button" class="m-comparteix" id="n3-mapa-boto" aria-expanded="false">📍 Pick it on the map</button>
+    <label class="n3-tria"><span class="v3d-amaga">Place</span><select id="n3-lloc"></select></label>
     <button type="button" class="m-comparteix" id="n3-comparteix">Copy the link</button>
   </div>
-  <div class="n3-mapa" id="n3-mapa" hidden></div>
-  <p class="peu n3-mapa-peu" id="n3-mapa-peu" hidden>Tap any mountain point: the 3D block will centre there.</p>
 
   <div class="n3-escena-caixa">
-    <div class="n3-escena" id="n3-escena"><div class="v3d-carrega" id="n3-carrega"><span class="v3d-roda" aria-hidden="true"></span><span>Building the terrain…</span></div></div>
+    <div class="n3-escena" id="n3-escena"></div>
+    <div class="v3d-carrega" id="n3-carrega"><span class="v3d-roda" aria-hidden="true"></span><span>Loading the 3D map…</span></div>
     <div class="n3-sobre">
-      <div class="n3-titol"><b id="n3-nom">–</b> <span id="n3-sub"></span></div>
+      <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
     </div>
     <div class="n3-controls">
       <div class="v3d-mira" role="group" aria-label="Look at slopes facing"><span>Look at slopes facing:</span>
-        <button type="button" data-c="N" id="n3-c-N">N</button><button type="button" data-c="E" id="n3-c-E">E</button><button type="button" data-c="S" id="n3-c-S">S</button><button type="button" data-c="O" id="n3-c-O">O</button></div>
+        <button type="button" data-c="N">N</button><button type="button" data-c="E">E</button><button type="button" data-c="S">S</button><button type="button" data-c="O">O</button></div>
       <button type="button" class="n3-gira" id="n3-gira" aria-pressed="false">⟳ Auto-rotate</button>
     </div>
   </div>
-
-  <div class="n3-dates">
-    <div class="n3-dates-cap"><h3>How the snow has changed in this block</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Play the weeks</button></div>
-    <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic" id="n3-dates-nota">Each bar is the snow inside the 14 × 14 km block. Tap it to see that day in 3D.</p>
-  </div>
+  <p class="nota-grafic" id="n3-avis" hidden>Part of the terrain could not be loaded: some areas may look flat.</p>
 
   <div class="n3-opcions">
-    <label><input type="checkbox" id="n3-exag"> <span>Exaggerated relief (×1.5)</span></label>
-    <label><input type="checkbox" id="n3-mode"> <span>Map colours</span></label>
+    <div class="n3-fons" role="radiogroup" aria-label="Map background">
+      <span>Background:</span>
+      <label><input type="radio" name="n3-fons" value="relleu" checked> <span>Terrain</span></label>
+      <label><input type="radio" name="n3-fons" value="orto"> <span>Orthophoto (ICGC)</span></label>
+      <label><input type="radio" name="n3-fons" value="topo"> <span>Topographic map (ICGC)</span></label>
+    </div>
+    <label><input type="checkbox" id="n3-mode"> <span>Snow in map colours</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Peak names</span></label>
+    <label><input type="checkbox" id="n3-exag"> <span>Exaggerated relief (×1.5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
+  </div>
+
+  <div class="n3-dates">
+    <div class="n3-dates-cap"><h3>How the snow has changed</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Play the weeks</button></div>
+    <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
+    <p class="nota-grafic">Each bar is the snow-covered area of the whole map between 1,000 and 3,200 m, the same as «The season week by week» on the home page. Tap it to see that day in 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
-      <li><b>Terrain:</b> Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and route planner. The shading simulates light from the north-west.</li>
-      <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence). All the peaks that fit without overlapping are shown, highest first; zoom in and more appear. Those hidden behind a mountain are left out. The altitude is OpenStreetMap's if it agrees with the terrain (±100 m); otherwise, the terrain's.</li>
-      <li><b>Today:</b> the same Sentinel-2 snow layer (20 m) as all of today's maps, with the same date. In yellow, what was hidden by cloud.</li>
+      <li><b>Today:</b> the same Sentinel-2 snow layer (20 m) as all of today's maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
       <li><b>Previous weeks:</b> the weekly maps from «The season week by week» (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than today's.</li>
-      <li><b>Bars:</b> the snow-covered area inside the block, counted on the weekly maps (today's too, using today's weekly map), so they all share the same resolution and can be compared.</li>
+      <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Shading simulates light from the north-west, and background colours go from meadow (valleys) to rock (peaks).</li>
+      <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image, not today's: today's snow is the Sentinel-2 layer.</li>
+      <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
       <li>The satellite sees whether there is snow, not how much: for depth, see the stations in <a href="en/muntanya.html">In the mountains</a>.</li>
     </ul>
   </details>
@@ -132,13 +137,12 @@
 
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">
-  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap
+  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Copernicus DEM GLO-30, EU-DEM, ICGC, OpenStreetMap
   <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="vista3d.js?v=5"></script>
-<script type="module" src="neu3d.js?v=2"></script>
+<script type="module" src="neu3d.js?v=4"></script>
 </body>
 </html>
