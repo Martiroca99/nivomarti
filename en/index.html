@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d5b1e139"></script>
+  <script src="i18n/en.js?v=718e4ff0"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -414,7 +414,7 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="punt.js?v=8"></script>
-<script src="neu-prevista.js?v=1"></script>
+<script src="neu-prevista.js?v=2"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1453,11 +1453,13 @@
     L.control.scale({ imperial: false }).addTo(mapaL);
     // Neu en 3D (neu3d.html): si t'has apropat, el centre del mapa; si no, un lloc de la zona triada
     if (window.L) {
-      var Boto3d = L.Control.extend({ options: { position: 'topleft' }, onAdd: function () {
-        var b = L.DomUtil.create('button', 'boto-3d');
+      // Eines del mapa: botons petits just a sota del de capes, perquè no tapin el mapa
+      var Boto3d = L.Control.extend({ options: { position: 'topright' }, onAdd: function () {
+        var b = L.DomUtil.create('button', 'eina-mapa eina-3d');
         b.type = 'button';
-        b.innerHTML = '<span aria-hidden="true">⛰</span> <span>Neu en 3D</span><span class="xip-nou">Nou</span>';
-        b.title = 'Gira la muntanya en 3D i mira on hi ha neu a cada vessant';
+        b.innerHTML = '<span class="eina-ic" aria-hidden="true">⛰</span><span class="eina-nom">3D</span><i class="eina-nou" aria-hidden="true"></i>';
+        b.title = 'Neu en 3D: gira la muntanya i mira on hi ha neu a cada vessant';
+        b.setAttribute('aria-label', 'Neu en 3D');
         L.DomEvent.disableClickPropagation(b);
         L.DomEvent.on(b, 'click', function () {
           // La pàgina «Neu en 3D»: si t'has apropat, centrada on mires; si no, en una vall de la zona triada
@@ -1470,7 +1472,7 @@
       new Boto3d().addTo(mapaL);
     }
     if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
-    mapaL.fitBounds(m.limits, { paddingTopLeft: [0, 46] });   // deixa lloc al botó «Neu en 3D»
+    mapaL.fitBounds(m.limits);
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
