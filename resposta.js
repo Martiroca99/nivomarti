@@ -23,7 +23,9 @@
   // Les frases es munten aquí en cada idioma (el traductor automàtic no pot amb frases fetes a trossos)
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { loc: 'ca-ES', mesos: MESOS, i: ' i ', obagues: 'cap als <b>{0} m</b> a les obagues', eo: 'cap als {0} m als vessants est i oest',
+    ca: {
+      desde: 'Des de la imatge del {0}, el gruix de neu a les estacions automàtiques d\'alta muntanya {1}', puja: 'ha pujat a <b>{0} de {1}</b> estacions (fins a <b>+{2} cm</b> a {3})', baixa2: 'ha baixat a {0} de {1} estacions (fins a −{2} cm a {3})', igual: 's\'ha mantingut (canvis de menys de 5 cm a les {0} estacions amb dades)', xema: 'Meteocat, XEMA',
+      loc: 'ca-ES', mesos: MESOS, i: ' i ', obagues: 'cap als <b>{0} m</b> a les obagues', eo: 'cap als {0} m als vessants est i oest',
       cap: 'Ara gairebé no hi ha neu al Pirineu català.', comenca: 'La cota de neu (on més de la meitat del terreny és nevat) és {0}.', comencaTot: 'La cota de neu (on més de la meitat del terreny és nevat) és cap als <b>{0} m</b>.',
       solana: ' A les solanes, cap als {0} m.', solanaPoca: ' A les solanes la neu no arriba a cobrir la meitat del terreny.', imatge: 'Imatge del {0}', fa: ', fa {0} dies', ahir: ', d\'ahir', avui: ', d\'avui',
       graus: GRAUS, noGrau: 'El butlletí d\'allaus d\'avui no dona grau de perill (hi ha poca neu).', perill: 'Perill d\'allaus {0} <b>{1}</b>',
@@ -31,7 +33,9 @@
       senseA: 'sense grau a {0}', senseResta: 'a la resta, sense grau (poca neu)', senseGrau: 'sense grau', detall: 'Detall →', bpa: 'Consulta el perill d\'allaus d\'avui al <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de l\'ICGC</a>.',
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0} m.',
       neva: 'Pròxims 3 dies: fins a <b>{0} cm de neu nova</b> a {1} m ({2})', baixa: ', amb la cota de neu baixant fins als {0} m', prev: 'Previsió per zones →' },
-    es: { loc: 'es-ES', mesos: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'],
+    es: {
+      desde: 'Desde la imagen del {0}, el espesor de nieve en las estaciones automáticas de alta montaña {1}', puja: 'ha subido en <b>{0} de {1}</b> estaciones (hasta <b>+{2} cm</b> en {3})', baixa2: 'ha bajado en {0} de {1} estaciones (hasta −{2} cm en {3})', igual: 'se ha mantenido (cambios de menos de 5 cm en las {0} estaciones con datos)', xema: 'Meteocat, XEMA',
+      loc: 'es-ES', mesos: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'],
       i: ' y ', obagues: 'hacia los <b>{0} m</b> en las umbrías', eo: 'hacia los {0} m en las vertientes este y oeste',
       cap: 'Ahora casi no hay nieve en el Pirineo catalán.', comenca: 'La cota de nieve (donde más de la mitad del terreno está nevado) está {0}.', comencaTot: 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los <b>{0} m</b>.',
       solana: ' En las solanas, hacia los {0} m.', solanaPoca: ' En las solanas la nieve no llega a cubrir la mitad del terreno.', imatge: 'Imagen del {0}', fa: ', hace {0} días', ahir: ', de ayer', avui: ', de hoy',
@@ -40,7 +44,9 @@
       senseA: 'sin grado en {0}', senseResta: 'en el resto, sin grado (poca nieve)', senseGrau: 'sin grado', detall: 'Detalle →', bpa: 'Consulta el peligro de aludes de hoy en el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín del ICGC</a>.',
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0} m.',
       neva: 'Próximos 3 días: hasta <b>{0} cm de nieve nueva</b> a {1} m ({2})', baixa: ', con la cota de nieve bajando hasta los {0} m', prev: 'Previsión por zonas →' },
-    en: { loc: 'en-GB', mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    en: {
+      desde: 'Since the {0} image, snow depth at the high-mountain automatic stations {1}', puja: 'has risen at <b>{0} of {1}</b> stations (up to <b>+{2} cm</b> at {3})', baixa2: 'has dropped at {0} of {1} stations (down to −{2} cm at {3})', igual: 'has held steady (changes under 5 cm at the {0} stations with data)', xema: 'Meteocat, XEMA',
+      loc: 'en-GB', mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       i: ' and ', obagues: 'at around <b>{0} m</b> on north-facing slopes', eo: 'around {0} m on east and west slopes',
       cap: 'There is hardly any snow in the Catalan Pyrenees right now.', comenca: 'The snow line (where more than half the ground is snow-covered) is {0}.', comencaTot: 'The snow line (where more than half the ground is snow-covered) is at around <b>{0} m</b>.',
       solana: ' On south-facing slopes, around {0} m.', solanaPoca: ' On south-facing slopes snow covers less than half the ground.', imatge: 'Image from {0}', fa: ', {0} days ago', ahir: ', yesterday', avui: ', today',
@@ -78,6 +84,44 @@
     else if (!parts.length) { t = f(L.comencaTot, nf(arrod(z.cota))); }
     else { t = f(L.comenca, llista(parts)) + (s != null ? f(L.solana, nf(arrod(s))) : L.solanaPoca); }
     linia('rd-cota', t + ' <span class="rd-d">' + f(L.imatge, quan) + (dies > 1 ? f(L.fa, dies) : dies === 1 ? L.ahir : L.avui) + '.</span>');
+  }
+
+  // ---------- 1b. Des de la imatge: què ha canviat el gruix a les estacions XEMA (Meteocat) ----------
+  // La xifra del satèl·lit és de l'última imatge clara; si té 2 dies o més, es diu com ha anat el gruix mesurat
+  // des d'aleshores a les estacions automàtiques de 1.400 m o més (variable 38, lectures filtrades amb netejaGruix).
+  var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/', V_GRUIX = '38', ALT_XEMA = 1400, LLINDAR = 5;
+  function socrata(t, p) { return json(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  function desDe(a) {
+    var ini = new Date(a.data + 'T11:00:00Z'), dies = (Date.now() - ini.getTime()) / 86400000;
+    if (dies < 1.5 || dies > 20 || !window.netejaGruix) { return; }
+    var desde = ini.toISOString().slice(0, 19);
+    socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'",
+      $order: 'data_lectura', $limit: 50000 }).then(function (r) {
+      var per = {};
+      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura) }); });
+      var codis = Object.keys(per);
+      if (!codis.length) { throw new Error('buit'); }
+      return socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (est) {
+        var canvis = [];
+        est.forEach(function (e) {
+          if (Number(e.altitud) < ALT_XEMA) { return; }
+          var s = netejaGruix(per[e.codi_estacio] || []);
+          if (s.length < 4 || s[0].x - ini.getTime() > 12 * 3600000 || Date.now() - s[s.length - 1].x > 12 * 3600000) { return; }
+          var p0 = s[0].y, p1 = s[s.length - 1].y;
+          if (p0 < 1 && p1 < 1) { return; }   // sense neu ni abans ni ara: no compta
+          canvis.push({ nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), d: Math.round(p1 - p0) });
+        });
+        if (canvis.length < 3) { return; }
+        var d = new Date(a.data + 'T12:00:00'), quan = d.getDate() + ' ' + L.mesos[d.getMonth()];
+        var up = canvis.filter(function (c) { return c.d >= LLINDAR; }), dn = canvis.filter(function (c) { return c.d <= -LLINDAR; });
+        var max = function (v, sgn) { return v.reduce(function (m, c) { return !m || sgn * c.d > sgn * m.d ? c : m; }, null); };
+        var t;
+        if (up.length && up.length >= dn.length) { var m = max(up, 1); t = f(L.puja, up.length, canvis.length, nf(m.d), m.nom); }
+        else if (dn.length) { var n = max(dn, -1); t = f(L.baixa2, dn.length, canvis.length, nf(-n.d), n.nom); }
+        else { t = f(L.igual, canvis.length); }
+        linia('rd-desde', f(L.desde, quan, t) + '. <span class="rd-d">' + L.xema + '.</span> <a href="#observacio">' + L.detall + '</a>');
+      });
+    }).catch(function () {});
   }
 
   // ---------- 2. Allaus ----------
@@ -158,6 +202,7 @@
       if (!a || a.exemple) { return; }
       $('resposta-dia').hidden = false;
       cota(a);
+      desDe(a);
       allaus();
       previsio();
     }).catch(function () {});
