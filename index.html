@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=62">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -179,6 +179,7 @@
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span><i class="m-dubte"></i> núvol / possible neu</span> <span><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span></span>
       <span class="peu-mapa" id="mapa-ajuda" hidden>Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si avui hi ha neu, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Neu nova prevista</b> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>. Precipitació i isoterma de 0 °C previstes hora a hora per Open-Meteo (el model de més resolució a cada punt: AROME, ICON, ECMWF…) en una graella de 0,1° (uns 10 km), interpolades a cada punt del relleu (Copernicus DEM). A cada hora, per sota de la cota de neu (isoterma − 300 m) plou, per sobre de la isoterma neva del tot i entremig és barreja; 1 litre fa 1 cm de neu. Són les mateixes regles que la cota prevista d'<a href="muntanya.html#cota-prev">A la muntanya</a>, que de moment s'equivoca uns 400 m de mitjana i sol donar la cota massa baixa (<a href="validacio.html#productes">validació</a>): als fons de vall la neu pot ser menys. No té en compte el vent, la fusió ni la neu que ja hi ha. Es torna a calcular cada vegada que obres la pàgina.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
   <div class="comp-bloc" id="comp-bloc" hidden>
@@ -411,7 +412,8 @@
 <script src="comu.js?v=20"></script>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
+<script src="neu-prevista.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1185,6 +1187,8 @@
     if (esperantMapa) { return; }
     var lloc = document.getElementById('mapa-int');
     if (!('IntersectionObserver' in window)) { creaMapa(m); return; }
+    // Enllaç directe a la neu prevista (p. ex. des d'A la muntanya): el mapa es crea ja i s'hi va
+    if (/[#&]prevista\b/.test(location.hash)) { creaMapa(m); setTimeout(function () { lloc.scrollIntoView({ block: 'center' }); }, 300); return; }
     esperantMapa = true;
     var obs = new IntersectionObserver(function (ent) {
       if (!ent.some(function (e) { return e.isIntersecting; })) { return; }
@@ -1244,11 +1248,12 @@
       } });
       new Boto3d().addTo(mapaL);
     }
+    if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits, { paddingTopLeft: [0, 46] });   // deixa lloc al botó «Neu en 3D»
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });

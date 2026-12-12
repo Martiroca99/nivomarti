@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=0decab56"></script>
+  <script src="i18n/en.js?v=19192ffd"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with usual and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
+  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with normal and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Snow in Numbers · Area, snow line and aspect">
   <meta name="twitter:description" content="Snow-covered area, snow line and aspect in the Catalan Pyrenees, updated every day with new Sentinel-2 images.">
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=62">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -164,7 +164,7 @@
         <div class="fz-xifres">
           <div><span class="etiqueta">Snow cover now</span><b id="fz-pct">–</b><span class="detall" id="fz-ha"></span></div>
           <div><span class="etiqueta" id="fz-cota-et">Snow line</span><b id="fz-cota">–</b><span class="detall" id="fz-cota-d"></span></div>
-          <div><span class="etiqueta">Vs. usual</span><b id="fz-hab">–</b><span class="detall" id="fz-hab-d"></span></div>
+          <div><span class="etiqueta">Vs. normal</span><b id="fz-hab">–</b><span class="detall" id="fz-hab-d"></span></div>
         </div>
         <div class="fz-orient" id="fz-orient-bloc"><span class="etiqueta" id="fz-orient-et">Snow line by aspect (m)</span><div class="orients" id="fz-orient"></div></div>
         <div class="fz-graf">
@@ -173,17 +173,18 @@
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>This season</span><span><i class="l-mitj"></i>Mean</span><span><i class="l-rang"></i>Min–max</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this area</button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener"><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
       <span class="peu-mapa" id="mapa-ajuda" hidden>Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="comp-bloc" id="comp-bloc" hidden>
-    <h3>Before and now</h3>
+    <h3>Then and now</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Drag the line to compare the latest image with the previous one.</p>
     <div class="comparador" id="comparador-neu">
       <img class="abans" id="comp-img-abans" alt="Previous satellite image" loading="lazy" decoding="async">
@@ -212,7 +213,7 @@
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
     <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> snow <span><i class="m-dubte"></i> no clear image</span></span>
-      <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2). The last frame is the latest image, the same one as in the card and in «Before and now».</span></p>
+      <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2). The last frame is the latest image, the same one as in the card and in “Then and now”.</span></p>
   </div>
 
   <div class="barra" style="margin-top:18px">
@@ -410,7 +411,8 @@
 <script src="comu.js?v=20"></script>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
+<script src="neu-prevista.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1184,6 +1186,8 @@
     if (esperantMapa) { return; }
     var lloc = document.getElementById('mapa-int');
     if (!('IntersectionObserver' in window)) { creaMapa(m); return; }
+    // Enllaç directe a la neu prevista (p. ex. des d'A la muntanya): el mapa es crea ja i s'hi va
+    if (/[#&]prevista\b/.test(location.hash)) { creaMapa(m); setTimeout(function () { lloc.scrollIntoView({ block: 'center' }); }, 300); return; }
     esperantMapa = true;
     var obs = new IntersectionObserver(function (ent) {
       if (!ent.some(function (e) { return e.isIntersecting; })) { return; }
@@ -1243,11 +1247,12 @@
       } });
       new Boto3d().addTo(mapaL);
     }
+    if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits, { paddingTopLeft: [0, 46] });   // deixa lloc al botó «Neu en 3D»
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });

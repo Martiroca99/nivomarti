@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=0decab56"></script>
+  <script src="i18n/en.js?v=19192ffd"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in 3D · Snow in Numbers</title>
@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with usual and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
+  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with normal and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Snow in 3D · Snow in Numbers">
   <meta name="twitter:description" content="Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=62">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -119,14 +119,14 @@
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>How the snow has changed</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Play the weeks</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Each bar is the snow-covered area of the whole map between 1,000 and 3,200 m, the same as «The season week by week» on the home page. Tap it to see that day in 3D.</p>
+    <p class="nota-grafic">Each bar is the snow-covered area of the whole map between 1,000 and 3,200 m, the same as “The season week by week” on the home page. Tap it to see that day in 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
       <li><b>Today:</b> the same Sentinel-2 snow layer (20 m) as all of today's maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
-      <li><b>Previous weeks:</b> the weekly maps from «The season week by week» (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than today's.</li>
+      <li><b>Previous weeks:</b> the weekly maps from “The season week by week” (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than today's.</li>
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Shading simulates light from the north-west, and background colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image, not today's: today's snow is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
@@ -143,6 +143,6 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=4"></script>
+<script type="module" src="neu3d.js?v=5"></script>
 </body>
 </html>

@@ -430,7 +430,12 @@
       if (!best || best.km > 40) { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'Cap estació amb gruix a prop'; return; }
       var h = Math.round((Date.now() - best.g.t) / 3600000);
       $('k-gruix').innerHTML = nf(best.g.val) + '<span class="unitat">cm</span>';
-      $('k-gruix-d').textContent = best.nom + ' (' + nf(best.alt) + ' m, a ' + nf(best.km) + ' km) · fa ' + (h < 1 ? 'menys d\'1 h' : h + ' h');
+      // Trossos separats perquè idioma.js els pugui traduir (el nom de l'estació no es tradueix)
+      var kd = $('k-gruix-d'), sp = function (t) { var e = document.createElement('span'); e.textContent = t; return e; };
+      kd.textContent = best.nom + ' ';
+      kd.appendChild(sp('(' + nf(best.alt) + ' m, a ' + nf(best.km) + ' km)'));
+      kd.appendChild(document.createTextNode(' · '));
+      kd.appendChild(sp(h < 1 ? 'fa menys d\'1 h' : 'fa ' + h + ' h'));
     }).catch(function () { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'No s\'han pogut obtenir les dades'; });
   }
 
