@@ -3,7 +3,8 @@
 Fa una sola consulta a Overpass (tourism=alpine_hut amb nom, dins el rectangle del mapa de neu) i desa
 dades/refugis.json: [[nom, lat, lon, altitud_o_null, web_o_null, slug_meteocat_o_null], ...]. Només es
 desen els refugis que tenen pàgina pròpia (etiqueta website/contact:website d'OSM) o predicció del Meteocat
-(llista PREDICCIO_METEOCAT, comprovada a meteo.cat/prediccio/pirineu/refugis/<slug>): així cada refugi de la
+(llista PREDICCIO_METEOCAT, comprovada a meteo.cat/prediccio/pirineu/refugis/<slug>), i dels que no tenen
+predicció, només els que són a ALT_MIN metres o més amunt (amb altitud a OSM): així cada refugi de la
 fitxa porta un enllaç útil, i els refugis lliures sense informació no hi surten. Les dades són
 © OpenStreetMap contributors (ODbL). S'executa a mà (workflow refugis.yml); els refugis gairebé no canvien.
 """
@@ -12,6 +13,7 @@ import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAIXA = (42.05, 0.55, 42.95, 2.50)   # sud, oest, nord, est (el mateix que scripts/cims_osm.py)
 CONSULTA = '[out:json][timeout:120];nwr["tourism"="alpine_hut"]["name"](%s,%s,%s,%s);out center tags;' % CAIXA
+ALT_MIN = 1200                       # refugis de muntanya: fora els albergs i cases de colònies de les valls
 SERVIDORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 
 # Refugis amb predicció del Meteocat (slug de https://www.meteo.cat/prediccio/pirineu/refugis/<slug>) i les
@@ -72,12 +74,14 @@ def main():
             continue
         p = pla(nom)
         slug = next((s for s, claus in PREDICCIO_METEOCAT.items() if s not in usats and any(c in p for c in claus)), None)
-        w = web(t)
+        w, alt = web(t), altitud(t)
         if not slug and not w:
+            continue
+        if not slug and (alt is None or alt < ALT_MIN):   # sense altitud no se sap si és un refugi de muntanya
             continue
         if slug:
             usats.add(slug)
-        refugis.append([nom, round(lat, 4), round(lon, 4), altitud(t), w, slug])
+        refugis.append([nom, round(lat, 4), round(lon, 4), alt, w, slug])
     refugis.sort(key=lambda r: pla(r[0]))
     out = os.path.join(ARREL, 'dades', 'refugis.json')
     json.dump({'font': '© OpenStreetMap contributors (ODbL); predicció: Servei Meteorològic de Catalunya',

@@ -2283,5 +2283,16 @@
  "Evolució de la temporada": "Season evolution",
  "Nevades i fusions marcades al gràfic de superfície": "Snowfalls and melt spells marked on the area chart",
  "Canvi entre imatges seguides (≤ 50 % sense dades) ≥ percentil 90 del soroll de la zona, i ERA5-Land ≥ 0,5 mm de neu caiguda (nevada) o de fusió algun dia": "Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and ERA5-Land ≥ 0.5 mm of snowfall (snowfall) or melt on some day",
- "Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ 1.900 m): el 79 % dels intervals marcats com a nevada tenen ≥ 5 cm de neu nova (23 % dels no marcats) i el 55 % dels de fusió perden ≥ 5 cm (35 % dels no marcats)": "Noise of each zone measured between images with no snowfall or melt. With the zone's XEMA stations (≥ 1,900 m): 79 % of intervals marked as snowfall have ≥ 5 cm of new snow (23 % of unmarked ones) and 55 % of melt intervals lose ≥ 5 cm (35 % of unmarked ones)"
+ "Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ 1.900 m): el 79 % dels intervals marcats com a nevada tenen ≥ 5 cm de neu nova (23 % dels no marcats) i el 55 % dels de fusió perden ≥ 5 cm (35 % dels no marcats)": "Noise of each zone measured between images with no snowfall or melt. With the zone's XEMA stations (≥ 1,900 m): 79 % of intervals marked as snowfall have ≥ 5 cm of new snow (23 % of unmarked ones) and 55 % of melt intervals lose ≥ 5 cm (35 % of unmarked ones)",
+ "Refugis a prop": "Nearby mountain huts",
+ "Distància en línia recta. Refugis d'<a href=\"https://www.openstreetmap.org/\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> que tenen web o predicció del <a href=\"https://www.meteo.cat/prediccio/pirineu\" target=\"_blank\" rel=\"noopener\">Meteocat</a>. La neu és la del satèl·lit en un radi de 500 m, a la mateixa imatge que la resta de la fitxa. Abans de pujar-hi, confirma que el refugi és obert.": "Straight-line distance. Huts from <a href=\"https://www.openstreetmap.org/\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> that have a website or a <a href=\"https://www.meteo.cat/prediccio/pirineu\" target=\"_blank\" rel=\"noopener\">Meteocat</a> forecast. Snow is what the satellite sees within 500 m, in the same image as the rest of the card. Before heading up, check that the hut is open.",
+ "a 3,2 km": "3.2 km away",
+ "320 m més amunt": "320 m higher",
+ "320 m més avall": "320 m lower",
+ "És aquest mateix lloc": "This very place",
+ "85 % nevat al voltant": "85 % snow-covered around it",
+ "Predicció del Meteocat →": "Meteocat forecast →",
+ "Web del refugi →": "Hut website →",
+ "Terreny nevat en un radi de 500 m del refugi, segons l'última imatge Sentinel-2": "Snow-covered ground within 500 m of the hut, from the latest Sentinel-2 image",
+ "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "There is no hut within 25 km of this place."
 }

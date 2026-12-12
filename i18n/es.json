@@ -2273,5 +2273,16 @@
  "Evolució de la temporada": "Evolución de la temporada",
  "Nevades i fusions marcades al gràfic de superfície": "Nevadas y fusiones marcadas en el gráfico de superficie",
  "Canvi entre imatges seguides (≤ 50 % sense dades) ≥ percentil 90 del soroll de la zona, i ERA5-Land ≥ 0,5 mm de neu caiguda (nevada) o de fusió algun dia": "Cambio entre imágenes consecutivas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y ERA5-Land ≥ 0,5 mm de nieve caída (nevada) o de fusión algún día",
- "Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ 1.900 m): el 79 % dels intervals marcats com a nevada tenen ≥ 5 cm de neu nova (23 % dels no marcats) i el 55 % dels de fusió perden ≥ 5 cm (35 % dels no marcats)": "Ruido de cada zona medido entre imágenes sin nevada ni fusión. Con las estaciones XEMA de la zona (≥ 1.900 m): el 79 % de los intervalos marcados como nevada tienen ≥ 5 cm de nieve nueva (23 % de los no marcados) y el 55 % de los de fusión pierden ≥ 5 cm (35 % de los no marcados)"
+ "Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ 1.900 m): el 79 % dels intervals marcats com a nevada tenen ≥ 5 cm de neu nova (23 % dels no marcats) i el 55 % dels de fusió perden ≥ 5 cm (35 % dels no marcats)": "Ruido de cada zona medido entre imágenes sin nevada ni fusión. Con las estaciones XEMA de la zona (≥ 1.900 m): el 79 % de los intervalos marcados como nevada tienen ≥ 5 cm de nieve nueva (23 % de los no marcados) y el 55 % de los de fusión pierden ≥ 5 cm (35 % de los no marcados)",
+ "Refugis a prop": "Refugios cercanos",
+ "Distància en línia recta. Refugis d'<a href=\"https://www.openstreetmap.org/\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> que tenen web o predicció del <a href=\"https://www.meteo.cat/prediccio/pirineu\" target=\"_blank\" rel=\"noopener\">Meteocat</a>. La neu és la del satèl·lit en un radi de 500 m, a la mateixa imatge que la resta de la fitxa. Abans de pujar-hi, confirma que el refugi és obert.": "Distancia en línea recta. Refugios de <a href=\"https://www.openstreetmap.org/\" target=\"_blank\" rel=\"noopener\">OpenStreetMap</a> que tienen web o predicción del <a href=\"https://www.meteo.cat/prediccio/pirineu\" target=\"_blank\" rel=\"noopener\">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.",
+ "a 3,2 km": "a 3,2 km",
+ "320 m més amunt": "320 m más arriba",
+ "320 m més avall": "320 m más abajo",
+ "És aquest mateix lloc": "Es este mismo lugar",
+ "85 % nevat al voltant": "85 % nevado alrededor",
+ "Predicció del Meteocat →": "Predicción del Meteocat →",
+ "Web del refugi →": "Web del refugio →",
+ "Terreny nevat en un radi de 500 m del refugi, segons l'última imatge Sentinel-2": "Terreno nevado en un radio de 500 m del refugio, según la última imagen Sentinel-2",
+ "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "No hay ningún refugio a menos de 25 km de este lugar."
 }
