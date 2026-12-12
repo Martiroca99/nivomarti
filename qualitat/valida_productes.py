@@ -447,39 +447,116 @@ def dispersio_habitual():
 
 # ---------- 5. Soroll de la superfície entre imatges seguides sense nevada
 def soroll_superficie():
+    """Canvi de superfície entre imatges seguides (<= 6 dies) sense nevada ni fusió apreciable (ERA5-Land < 0,5 mm
+    cada dia), per a tota l'àrea i per a cada zona. El p90 de cada zona és el llindar de les nevades i fusions
+    marcades al gràfic de superfície de la portada (index.html, episodisTemporada)."""
     serie = llegeix('serie.json')
     per_t = {}
     for d in serie['dies']:
         per_t.setdefault(temporada(d['data']), []).append(d)
-    canvis = []
+    canvis = {}
     for t, dies in per_t.items():
         try:
             c = llegeix('clima', 'temporada_%d.json' % t)
         except OSError:
             continue
         ini = dt.date.fromisoformat(c['inici'])
-        neu = (c['era5'].get(ZT) or {}).get('neu') or []
-        fus = (c['era5'].get(ZT) or {}).get('fusio') or []
         dies = sorted(dies, key=lambda d: d['data'])
-        for a, b in zip(dies, dies[1:]):
-            da, db = dt.date.fromisoformat(a['data']), dt.date.fromisoformat(b['data'])
-            if (db - da).days > 6:
-                continue
-            ii = range((da - ini).days + 1, (db - ini).days + 1)
-            if any(i >= len(neu) or neu[i] is None or neu[i] >= 0.5 for i in ii):
-                continue
-            if any(i >= len(fus) or fus[i] is None or fus[i] >= 0.5 for i in ii):
-                continue
-            va, vb = a['zones'][ZT].get('neu_est_ha'), b['zones'][ZT].get('neu_est_ha')
-            if va is None or vb is None:
-                continue
-            canvis.append(abs(vb - va) / 100)
-    if not canvis:
-        return None
-    s = sorted(canvis)
-    return {'n': len(s), 'mediana_km2': round(st.median(s)), 'p80_km2': round(s[int(0.8 * (len(s) - 1))]),
-            'p90_km2': round(s[int(0.9 * (len(s) - 1))])}
+        for z in serie.get('zones') or [ZT]:
+            neu = (c['era5'].get(z) or {}).get('neu') or []
+            fus = (c['era5'].get(z) or {}).get('fusio') or []
+            for a, b in zip(dies, dies[1:]):
+                da, db = dt.date.fromisoformat(a['data']), dt.date.fromisoformat(b['data'])
+                if (db - da).days > 6:
+                    continue
+                ii = range((da - ini).days + 1, (db - ini).days + 1)
+                if any(i >= len(neu) or neu[i] is None or neu[i] >= 0.5 for i in ii):
+                    continue
+                if any(i >= len(fus) or fus[i] is None or fus[i] >= 0.5 for i in ii):
+                    continue
+                va = (a['zones'].get(z) or {}).get('neu_est_ha')
+                vb = (b['zones'].get(z) or {}).get('neu_est_ha')
+                if va is None or vb is None:
+                    continue
+                canvis.setdefault(z, []).append(abs(vb - va) / 100)
 
+    def estad(v):
+        s = sorted(v)
+        return {'n': len(s), 'mediana_km2': round(st.median(s)), 'p80_km2': round(s[int(0.8 * (len(s) - 1))]),
+                'p90_km2': round(s[int(0.9 * (len(s) - 1))])}
+    if not canvis.get(ZT):
+        return None
+    out = estad(canvis[ZT])
+    out['zones'] = {z: estad(v) for z, v in canvis.items() if len(v) >= 5}
+    return out
+
+
+# ---------- 5b. Nevades i fusions marcades al gràfic de superfície (index.html, calculaEpisodis)
+EPISODI_ERA5_MM, EPISODI_MAX_NUVOLS, EPISODI_GRUIX_CM, EPISODI_ALT_MIN = 0.5, 50, 5, 1900
+
+
+def valida_episodis(est, gruix, soroll):
+    """Mateixa regla que la portada: imatges seguides de la zona amb ≤ 50 % sense dades; nevada si la superfície
+    creix ≥ p90 del soroll de la zona i ERA5-Land té ≥ 0,5 mm de neu caiguda algun dia; fusió si baixa el mateix i hi
+    ha fusió. Per a cada interval, mira les estacions XEMA de la zona (≥ 1.900 m): nevada confirmada si alguna
+    guanya ≥ 5 cm dins l'interval; fusió confirmada si alguna en perd ≥ 5 cm entre les dues dates. Compara amb els
+    intervals sense marca (el que passaria per atzar)."""
+    zs = (soroll or {}).get('zones') or {}
+    serie = llegeix('serie.json')
+    per_t = {}
+    for d in serie['dies']:
+        per_t.setdefault(temporada(d['data']), []).append(d)
+    cnt = {k: {'n': 0, 'puja': 0, 'baixa': 0} for k in ('neu', 'fusio', 'cap')}
+    for t, dies in per_t.items():
+        try:
+            c = llegeix('clima', 'temporada_%d.json' % t)
+        except OSError:
+            continue
+        ini = dt.date.fromisoformat(c['inici'])
+        for z in serie.get('zones') or []:
+            if z == ZT or z not in zs:
+                continue
+            sts = [k for k, e in est.items() if e.get('zona') == z and e['alt'] >= EPISODI_ALT_MIN]
+            neu = (c['era5'].get(z) or {}).get('neu') or []
+            fus = (c['era5'].get(z) or {}).get('fusio') or []
+            bons = [d for d in sorted(dies, key=lambda d: d['data'])
+                    if (d['zones'].get(z) or {}).get('neu_est_ha') is not None
+                    and (d['zones'][z].get('pct_sense_dades') or 0) <= EPISODI_MAX_NUVOLS]
+            for a, b in zip(bons, bons[1:]):
+                da, db = dt.date.fromisoformat(a['data']), dt.date.fromisoformat(b['data'])
+                ii = range((da - ini).days + 1, (db - ini).days + 1)
+                dv = (b['zones'][z]['neu_est_ha'] - a['zones'][z]['neu_est_ha']) / 100
+                tipus = 'cap'
+                if dv >= zs[z]['p90_km2'] and any(i < len(neu) and (neu[i] or 0) >= EPISODI_ERA5_MM for i in ii):
+                    tipus = 'neu'
+                elif dv <= -zs[z]['p90_km2'] and any(i < len(fus) and (fus[i] or 0) >= EPISODI_ERA5_MM for i in ii):
+                    tipus = 'fusio'
+                puja, baixa = [], []
+                for k in sts:
+                    g = gruix.get(k, {})
+                    ga = g.get(da.isoformat())
+                    if ga is None:
+                        continue
+                    dins = [g.get((da + dt.timedelta(n)).isoformat()) for n in range(1, (db - da).days + 1)]
+                    dins = [v for v in dins if v is not None]
+                    if dins:
+                        puja.append(max(dins) - ga)
+                    gb = g.get(db.isoformat())
+                    if gb is not None:
+                        baixa.append(gb - ga)
+                if not puja and not baixa:
+                    continue
+                cnt[tipus]['n'] += 1
+                if puja and max(puja) >= EPISODI_GRUIX_CM:
+                    cnt[tipus]['puja'] += 1
+                if baixa and min(baixa) <= -EPISODI_GRUIX_CM:
+                    cnt[tipus]['baixa'] += 1
+    pc = lambda a, b: round(100 * a / b) if b else None
+    return {'gruix_cm': EPISODI_GRUIX_CM, 'alt_min': EPISODI_ALT_MIN,
+            'nevades': {'n': cnt['neu']['n'], 'amb_neu_nova_pct': pc(cnt['neu']['puja'], cnt['neu']['n'])},
+            'fusions': {'n': cnt['fusio']['n'], 'amb_baixada_pct': pc(cnt['fusio']['baixa'], cnt['fusio']['n'])},
+            'sense_marca': {'n': cnt['cap']['n'], 'amb_neu_nova_pct': pc(cnt['cap']['puja'], cnt['cap']['n']),
+                            'amb_baixada_pct': pc(cnt['cap']['baixa'], cnt['cap']['n'])}}
 
 # ---------- 6. Sentinel-2 i MODIS: mateixos dies, gruix i desnivell dins d'un píxel de 500 m
 FRANGES_GRUIX = [(2, 10), (10, 30), (30, 60), (60, None)]
@@ -588,6 +665,7 @@ def main():
            'soroll_superficie': soroll_superficie(),
            's2_modis': s2_modis()}
     out['cota_prevista'] = valida_previsio(out['regla_isoterma'].get('casos', []))
+    out['episodis'] = valida_episodis(est, gruix, out['soroll_superficie'])
     with open(D('validacio_productes.json'), 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     sense = dict(out)

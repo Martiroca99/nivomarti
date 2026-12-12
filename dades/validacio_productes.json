@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-12T12:45Z",
+ "generat": "2026-12-12T18:21Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -3022,7 +3022,57 @@
   "n": 18,
   "mediana_km2": 68,
   "p80_km2": 104,
-  "p90_km2": 124
+  "p90_km2": 124,
+  "zones": {
+   "Ribagorçana - Vall Fosca": {
+    "n": 19,
+    "mediana_km2": 13,
+    "p80_km2": 23,
+    "p90_km2": 34
+   },
+   "Vessant Nord del Cadí - Moixeró": {
+    "n": 58,
+    "mediana_km2": 4,
+    "p80_km2": 11,
+    "p90_km2": 14
+   },
+   "Ter - Freser": {
+    "n": 52,
+    "mediana_km2": 7,
+    "p80_km2": 22,
+    "p90_km2": 41
+   },
+   "Prepirineu": {
+    "n": 73,
+    "mediana_km2": 6,
+    "p80_km2": 22,
+    "p90_km2": 26
+   },
+   "Tota l'àrea": {
+    "n": 18,
+    "mediana_km2": 68,
+    "p80_km2": 104,
+    "p90_km2": 124
+   },
+   "Aran - Franja Nord de la Pallaresa": {
+    "n": 20,
+    "mediana_km2": 31,
+    "p80_km2": 43,
+    "p90_km2": 74
+   },
+   "Pallaresa": {
+    "n": 20,
+    "mediana_km2": 13,
+    "p80_km2": 24,
+    "p90_km2": 31
+   },
+   "Perafita - Puigpedrós": {
+    "n": 19,
+    "mediana_km2": 2,
+    "p80_km2": 5,
+    "p90_km2": 11
+   }
+  }
  },
  "s2_modis": {
   "mcnemar": {
@@ -3096,5 +3146,22 @@
   "p75": 35.0,
   "p90": 430.0,
   "font": "Open-Meteo, API de previsions històriques"
+ },
+ "episodis": {
+  "gruix_cm": 5,
+  "alt_min": 1900,
+  "nevades": {
+   "n": 249,
+   "amb_neu_nova_pct": 79
+  },
+  "fusions": {
+   "n": 338,
+   "amb_baixada_pct": 55
+  },
+  "sense_marca": {
+   "n": 597,
+   "amb_neu_nova_pct": 23,
+   "amb_baixada_pct": 35
+  }
  }
 }

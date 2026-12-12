@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=67e41198"></script>
+  <script src="i18n/en.js?v=c041b4ee"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=63">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -223,7 +223,7 @@
     <label class="sel-compara">Compare with: <select id="sel-compara"><option value="">none</option></select></label></div>
   </div>
   <div class="grafics">
-    <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-sup"></canvas></div></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>What it shows.</b> The snow-covered area of the zone (km²) in each Sentinel-2 image of the season, with the main snowfalls and melt spells marked on top.</p><p><b>How to read it.</b> Blue bands are snowfalls and orange bands are melt spells: periods between two images in which the snow gained or lost more area than the normal noise between images. The numbers match the list below the chart; tap one to see that day's profile.</p><p><b>Rule (BETA).</b> Consecutive images with at least half of the zone visible are compared. It is a snowfall if the area grows by more than the 90th percentile of the zone's noise (changes between consecutive images with no snowfall or melt) and ERA5-Land shows snowfall (≥ 0.5 mm on some day); it is a melt spell if it drops by the same amount and ERA5-Land shows melt. When the zone has an XEMA station, the measured change in snow depth is added.</p><p><b>Caution.</b> Things can happen between two images that are not seen: a snowfall followed by melt cancel out. The band marks the period between images, not the exact day.</p><p class="ajuda-mes"><a href="en/com-funciona.html#parametres">All parameters →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Snow line (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>What it shows.</b> The altitude above which more than half of the ground is snow-covered, computed from each Sentinel-2 image of the season.</p><p><b>How to read it.</b> The lower the line, the lower the snow reaches. The N, E, S and W buttons show each aspect: on north-facing slopes the snow line is usually lower than on south-facing ones.</p><p><b>Caveat.</b> It only appears when there is enough snow and the curve fits well (R² ≥ 0.7). Between two cloud-free images the line just joins the dots: it doesn't know what happened in between.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>There is no data for this season yet.</span></div></div></div>
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Caveat.</b> Sentinel-2 only has seasons since 2017, so “usual” means “usual in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% snow cover by altitude band</h3><div class="ajuda" id="aj-perfil" hidden><p><b>What it shows.</b> For a given day, what percentage of the ground is snow-covered in each 100 m elevation band.</p><p><b>How to read it.</b> Bars grow with altitude. Where a bar passes 50 % is the snow line. The N, E, S and W buttons split the aspects.</p><p><b>Caveat.</b> Low bands have a lot of forest, which hides part of the snow. The highest bands have little area, so the % can jump a lot from one day to the next.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-franja">More in the glossary →</a></p></div><label class="sel-dia">Day: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>This season's profile is still being calculated.</span></div></div><p class="nota-grafic">Pick the day from the drop-down or tap a point on the season charts.</p></div>
@@ -685,6 +685,8 @@
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
       scales: { x: eixTemps, y: { min: 1000, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
 
+    episodisPinta();
+
     // --- Comparació amb les altres temporades (mateix eix 1 nov. - 1 juny)
     pintaComparacio(zona, temp, anyIni, iniMs, eixTemps, colorNeu, colorText, tempB, colorB);
     pintaRanking(zona, temp);
@@ -1030,6 +1032,126 @@
     });
   }
 
+  // --- Nevades i fusions principals de la temporada (BETA), marcades al gràfic de superfície.
+  // Regla (també a com-funciona.html#parametres): imatges Sentinel-2 seguides de la zona amb almenys la meitat visible;
+  // nevada si la superfície creix més que el p90 del soroll de la zona (dades/validacio_productes.json, soroll_superficie)
+  // i ERA5-Land té ≥ EPISODI_ERA5_MM de neu caiguda algun dia de l'interval; fusió si baixa el mateix i ERA5-Land hi té fusió.
+  var EPISODI_ERA5_MM = 0.5, EPISODI_MAX_NUVOLS = 50, EPISODI_PRINCIPALS = 3;
+  var climaTemp = {}, sorollZones = null, episodisActuals = null;
+  carrega('dades/validacio_productes.json').then(function (v) {
+    sorollZones = (v && v.soroll_superficie && v.soroll_superficie.zones) || {};
+    if (serie) { episodisPinta(); }
+  }).catch(function () { sorollZones = {}; });
+  function climaDe(anyIni) {
+    if (!climaTemp[anyIni]) { climaTemp[anyIni] = carrega('dades/clima/temporada_' + anyIni + '.json').catch(function () { delete climaTemp[anyIni]; return null; }); }
+    return climaTemp[anyIni];
+  }
+  function sumaDies(ms) { var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function calculaEpisodis(zona, temp, clima) {
+    var s = sorollZones && sorollZones[zona], e = clima && clima.era5 && clima.era5[zona];
+    if (!s || !s.p90_km2 || !e) { return []; }
+    var ini = aMs(clima.inici), DIA = 86400000;
+    var dies = serie.dies.filter(function (d) {
+      var z = d.zones[zona];
+      return temporadaDe(d.data) === temp && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= EPISODI_MAX_NUVOLS);
+    });
+    var trams = [];
+    for (var k = 1; k < dies.length; k++) {
+      var a = dies[k - 1], b = dies[k];
+      var dv = (b.zones[zona].neu_est_ha - a.zones[zona].neu_est_ha) / 100;
+      var i0 = Math.round((aMs(a.data) - ini) / DIA) + 1, i1 = Math.round((aMs(b.data) - ini) / DIA);
+      var neu = 0, fus = 0, maxNeu = 0, diaNeu = null, hiHaNeu = false, hiHaFus = false;
+      for (var i = i0; i <= i1; i++) {
+        var n = (e.neu || [])[i], f = (e.fusio || [])[i];
+        if (n != null) { neu += n; if (n >= EPISODI_ERA5_MM) { hiHaNeu = true; } if (n > maxNeu) { maxNeu = n; diaNeu = i; } }
+        if (f != null) { fus += f; if (f >= EPISODI_ERA5_MM) { hiHaFus = true; } }
+      }
+      var tipus = dv >= s.p90_km2 && hiHaNeu ? 'neu' : dv <= -s.p90_km2 && hiHaFus ? 'fusio' : null;
+      if (!tipus) { continue; }
+      var ant = trams[trams.length - 1];
+      if (ant && ant.tipus === tipus && ant.b === a.data) {   // trams seguits del mateix tipus: un sol episodi
+        ant.b = b.data; ant.dv += dv; ant.neu += neu; ant.fus += fus;
+        if (maxNeu > ant.maxNeu) { ant.maxNeu = maxNeu; ant.diaNeu = sumaDies(ini + diaNeu * DIA); }
+      } else {
+        trams.push({ tipus: tipus, a: a.data, b: b.data, dv: dv, neu: neu, fus: fus, maxNeu: maxNeu, diaNeu: diaNeu == null ? null : sumaDies(ini + diaNeu * DIA) });
+      }
+    }
+    // Principals: les EPISODI_PRINCIPALS nevades i fusions més grans, numerades per ordre de data
+    ['neu', 'fusio'].forEach(function (t) {
+      trams.filter(function (x) { return x.tipus === t; }).sort(function (x, y) { return Math.abs(y.dv) - Math.abs(x.dv); })
+        .slice(0, EPISODI_PRINCIPALS).forEach(function (x) { x.principal = true; });
+    });
+    var n = 0;
+    trams.forEach(function (x) { if (x.principal) { x.num = ++n; } });
+    return trams;
+  }
+  function dataCurtaEp(d) { var p = d.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
+  function colorsEp() { return fosc() ? { neu: '#5aa2ff', fusio: '#f08c3c' } : { neu: '#1f6feb', fusio: '#e8590c' }; }
+  // Canvi de gruix a l'estació XEMA de la zona durant l'episodi: nevada = màxim dins l'interval − gruix del primer dia
+  function canviGruix(gruix, ep) {
+    var g = {}; gruix.forEach(function (p) { g[p.x] = p.y; });
+    var a = g[ep.a]; if (a == null) { return null; }
+    if (ep.tipus === 'neu') {
+      var max = null; gruix.forEach(function (p) { if (p.x > ep.a && p.x <= ep.b && (max == null || p.y > max)) { max = p.y; } });
+      return max == null ? null : Math.round(max - a);
+    }
+    return g[ep.b] == null ? null : Math.round(g[ep.b] - a);
+  }
+  function episodisPinta() {
+    var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
+    var cont = document.getElementById('sup-ep'), clau = zona + '|' + temp;
+    episodisPinta.clau = clau;
+    if (!sorollZones) { return; }
+    climaDe(Number(temp.slice(0, 4))).then(function (clima) {
+      if (episodisPinta.clau !== clau) { return; }
+      var eps = clima ? calculaEpisodis(zona, temp, clima) : [];
+      episodisActuals = { clau: clau, llista: eps };
+      var g = grafics['g-sup'];
+      if (g) {
+        // Al quadre d'informació de la imatge que tanca l'episodi
+        g.data.datasets[0].data.forEach(function (p) {
+          if (p.notaEp) { p.nota = p.notaOrig; delete p.notaEp; }
+          var ep = eps.filter(function (x) { return x.b === p.x; })[0];
+          if (ep) {
+            p.notaOrig = p.nota; p.notaEp = true;
+            p.nota = (ep.tipus === 'neu' ? 'Nevada des del ' : 'Fusió des del ') + dataCurtaEp(ep.a) + ': ' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²';
+          }
+        });
+        g.$episodis = eps; g.update('none');
+      }
+      cont.hidden = !eps.some(function (x) { return x.principal; });
+      if (cont.hidden) { cont.innerHTML = ''; return; }
+      var c = colorsEp();
+      cont.innerHTML = '<span class="ep-cap"><span class="ep-ll"><i style="background:' + c.neu + '"></i><span>Nevades</span></span>' +
+        '<span class="ep-ll"><i style="background:' + c.fusio + '"></i><span>Fusions</span></span>' +
+        '<a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></span>';
+      eps.filter(function (x) { return x.principal; }).forEach(function (ep) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'ep ep-' + ep.tipus; b.dataset.d = ep.b;
+        b.title = 'Mostra el perfil del ' + dataLlarga(ep.b);
+        b.innerHTML = '<b style="background:' + c[ep.tipus] + '">' + ep.num + '</b><span class="ep-dates">' +
+          (ep.a.slice(0, 7) === ep.b.slice(0, 7) ? Number(ep.a.slice(8, 10)) : dataCurtaEp(ep.a)) + '–' + dataCurtaEp(ep.b) + '</span>' +
+          '<span class="ep-km">' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²</span>' +
+          (ep.tipus === 'neu' && ep.diaNeu ? '<span class="ep-era5" title="Dia amb més neu caiguda segons ERA5-Land">' + 'sobretot el ' + dataCurtaEp(ep.diaNeu) + '</span>' : '') +
+          '<span class="ep-xema" hidden></span>';
+        b.addEventListener('click', function () { triaDia(aMs(ep.b)); var gp = document.getElementById('g-perfil'); if (gp) { gp.closest('.grafic').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+        cont.appendChild(b);
+      });
+      // Gruix de l'estació XEMA de la zona (la mateixa consulta que el gràfic «Satèl·lit vs. gruix»)
+      var est = ESTACIONS_NEU.filter(function (x) { return x[0] === estTriada && x[3] === zona; })[0] || ESTACIONS_NEU.filter(function (x) { return x[3] === zona; })[0];
+      if (!est) { return; }
+      gruixTemporada(est[0], Number(temp.slice(0, 4))).then(function (gruix) {
+        if (episodisPinta.clau !== clau || !gruix.length) { return; }
+        cont.querySelectorAll('button.ep').forEach(function (bt, i) {
+          var ep = eps.filter(function (x) { return x.principal; })[i], dg = ep && canviGruix(gruix, ep), sp = bt.querySelector('.ep-xema');
+          if (dg == null || !sp) { return; }
+          sp.hidden = false; sp.title = 'Canvi de gruix mesurat a l\'estació XEMA';
+          sp.textContent = (dg > 0 ? '+' : dg < 0 ? '−' : '') + Math.abs(dg) + ' cm (' + est[1] + ')';
+        });
+      }).catch(function () {});
+    });
+  }
+
   // Xifres que compten fins al valor la primera vegada (sense animació si es prefereix moviment reduït)
   var REDUIT = window.matchMedia('(prefers-reduced-motion: reduce)').matches, comptats = {};
   function compta(el, valor, sufix) {
@@ -1097,6 +1219,36 @@
       beforeDatasetDraw: function (ch, args) { var a = ch.$tall; if (a && !a.tots && a.sets[args.index]) { retalla(ch, a); } },
       afterDatasetDraw: function (ch, args) { var a = ch.$tall; if (a && !a.tots && a.sets[args.index]) { ch.ctx.restore(); } },
       beforeEvent: function (ch) { if (ch.$tall) { return false; } }   // sense tooltips de dades encara no dibuixades
+    });
+    // Franges de les nevades (blau) i fusions (taronja) BETA, darrere les línies; número a les principals
+    Chart.register({
+      id: 'episodis',
+      beforeDatasetsDraw: function (ch) {
+        var eps = ch.$episodis, ca = ch.chartArea, x = ch.scales.x;
+        if (!eps || !eps.length || !x) { return; }
+        var ctx = ch.ctx, c = colorsEp(), lim = ch.$tall ? x.getPixelForValue(ch.$tall.t) : Infinity;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(ca.left, ca.top, Math.max(0, Math.min(ca.right, lim) - ca.left), ca.bottom - ca.top); ctx.clip();
+        eps.forEach(function (ep) {
+          var x0 = x.getPixelForValue(aMs(ep.a)), x1 = x.getPixelForValue(aMs(ep.b));
+          ctx.fillStyle = c[ep.tipus] + (ep.principal ? '22' : '0e');
+          ctx.fillRect(x0, ca.top, Math.max(1, x1 - x0), ca.bottom - ca.top);
+        });
+        var r = 8, ultim = -Infinity, fila = 0;
+        eps.forEach(function (ep) {
+          if (!ep.principal) { return; }
+          var xm = (x.getPixelForValue(aMs(ep.a)) + x.getPixelForValue(aMs(ep.b))) / 2;
+          fila = xm - ultim < 2 * r + 2 ? 1 - fila : 0;   // dos números massa junts: el segon, una mica més avall
+          ultim = xm;
+          if (xm > lim) { return; }
+          var y = ca.top + r + 2 + fila * (2 * r + 2);
+          ctx.beginPath(); ctx.arc(xm, y, r, 0, 2 * Math.PI); ctx.fillStyle = c[ep.tipus]; ctx.fill();
+          ctx.lineWidth = 1.5; ctx.strokeStyle = fosc() ? '#1b2330' : '#fff'; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(ep.num), xm, y + 0.5);
+        });
+        ctx.restore();
+      }
     });
   }
   function aturaAnimacio(restaura) {

@@ -1,0 +1,31 @@
+name: Refugis (OpenStreetMap)
+
+# Baixa una sola vegada els refugis amb web o predicció del Meteocat, d'OpenStreetMap, per a la fitxa de cada lloc
+# (dades/refugis.json). Només cal tornar-lo a executar a mà si es vol refrescar.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/refugis_osm.py']
+
+permissions:
+  contents: write
+
+jobs:
+  refugis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Baixa els refugis
+        run: python scripts/refugis_osm.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Desa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dades/refugis.json
+          if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
+          git commit -q -m "Refugis (OpenStreetMap)"
+          git push -q origin HEAD:${GITHUB_REF_NAME}

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=ece62ea4"></script>
+  <script src="i18n/es.js?v=c842f305"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=63">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -170,6 +170,7 @@
       <tr><td class="ajusta">Agua en la nieve (Sentinel-2 + estaciones)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densidad de la nieve de Sturm et al. (2010) y espesor de las estaciones XEMA</td><td class="ajusta">Hecha: no acierta el volumen de cada zona. Comparada con la CHE (programa ERHIN, 101 semanas), sigue bien cómo sube y baja (r = 0,93). Las zonas no son las mismas cuencas: en total da un 54 % del volumen de la CHE, y por km², un 90 %. Por eso solo se da el orden de magnitud</td></tr>
       <tr><td class="ajusta">Cuándo se fundirá la nieve</td><td><span class="beta">BETA</span></td><td class="ajusta">Mediana de las primaveras vistas por Sentinel-2 desde 2017 (pocas temporadas)</td><td class="ajusta">Hecha: en las estaciones la nieve dura unos 19 días más que en la franja (mediana, 67 casos), y de una temporada a otra la fecha real se aleja de media 20 días de la típica</td></tr>
       <tr><td class="ajusta">Cota de nieve prevista y nieve nueva</td><td><span class="beta">BETA</span></td><td class="ajusta">Isoterma de 0 °C prevista (Open-Meteo) menos 300 m, dentro del rango de 150–460 m medido por White et al. (2010) en EE. UU.; 1 mm de precipitación = 1 cm de nieve</td><td class="ajusta">Hecha con 82 nevadas: la previsión se equivoca de media unos 400 m y suele dar la cota demasiado baja. Con la isoterma observada, los 300 m tampoco se confirman en el Pirineo</td></tr>
+      <tr><td class="ajusta">Nevadas y fusiones de la temporada</td><td><span class="beta">BETA</span></td><td class="ajusta">Cambio de superficie Sentinel-2 entre imágenes consecutivas mayor que el ruido medido en cada zona, con la nieve caída o la fusión de ERA5-Land</td><td class="ajusta">Hecha con las estaciones XEMA: el 79 % de las nevadas marcadas traen nieve nueva a la estación (el 23 % cuando no se marca ninguna). Las fusiones aciertan menos (55 %, frente al 35 %): a menudo la nieve se funde más abajo de las estaciones</td></tr>
       <tr><td class="ajusta">Simulador de cota</td><td><span class="beta">BETA</span></td><td class="ajusta">Simulación con el relieve: no es una medida ni una previsión</td><td class="ajusta">No se aplica</td></tr>
     </tbody></table></div>
   <p class="peu">Las referencias completas y el detalle de cada umbral están en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF)</a>.</p>
@@ -207,6 +208,8 @@
       <tr><td class="ajusta">«Muy por debajo / muy por encima» (crónica)</td><td class="ajusta">Por debajo del 50 % o por encima del 150 %</td><td class="ajusta">La temporada más pobre y la más rica en la misma fecha quedan, de mediana, en el 51 % y el 167 %</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr class="grup"><th colspan="4">Crónica semanal</th></tr>
       <tr><td class="ajusta">«Semana estable»</td><td class="ajusta">Cambio &lt; 100 km²</td><td class="ajusta">Entre imágenes seguidas sin nevada ni fusión, la superficie varía 68 km² de mediana y 104 km² en el percentil 80 (18 parejas): un cambio menor puede ser ruido</td><td><span class="estat-ok">Validación propia</span></td></tr>
+      <tr class="grup"><th colspan="4">Evolución de la temporada</th></tr>
+      <tr><td class="ajusta">Nevadas y fusiones marcadas en el gráfico de superficie</td><td class="ajusta">Cambio entre imágenes consecutivas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y ERA5-Land ≥ 0,5 mm de nieve caída (nevada) o de fusión algún día</td><td class="ajusta">Ruido de cada zona medido entre imágenes sin nevada ni fusión. Con las estaciones XEMA de la zona (≥ 1.900 m): el 79 % de los intervalos marcados como nevada tienen ≥ 5 cm de nieve nueva (23 % de los no marcados) y el 55 % de los de fusión pierden ≥ 5 cm (35 % de los no marcados)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Clima (MODIS, ERA5-Land, estaciones)</th></tr>
       <tr><td class="ajusta">Nieve MODIS</td><td class="ajusta">NDSI_Snow_Cover ≥ 40</td><td class="ajusta">Hall et al. (2002). Validación con las estaciones: 86,6 % de acierto, kappa 0,73</td><td><span class="estat-ok">Validado</span></td></tr>
       <tr><td class="ajusta">Día MODIS válido</td><td class="ajusta">≥ 50 % sin nubes</td><td class="ajusta">Los días que la cumplen se parecen más a Sentinel-2 (error cuadrático de 8,6 a 7,1 puntos)</td><td>Valor elegido, sin prueba propia</td></tr>

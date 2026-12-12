@@ -1515,6 +1515,34 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
   header .muntanyes { height: 116px; }
 }
 .rd-escolta { background: none; font-family: inherit; cursor: pointer; }
+
+/* Nevades i fusions principals de la temporada (BETA), sota el gràfic de superfície */
+.ep-llista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; font-size: .78rem; text-align: left; hyphens: manual; }
+.ep-cap { display: inline-flex; align-items: center; gap: 10px; margin-right: 4px; color: var(--suau); }
+.ep-ll { display: inline-flex; align-items: center; gap: 5px; }
+.ep-ll i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; opacity: .45; }
+.ep-cap .beta { margin-left: 0; }
+.ep { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 1px solid var(--targeta-vora); border-radius: 999px;
+      background: transparent; color: var(--text); font: inherit; font-size: .78rem; line-height: 1.35; cursor: pointer; white-space: nowrap; }
+.ep:hover, .ep:focus-visible { border-color: var(--neu); background: color-mix(in srgb, var(--neu) 7%, transparent); }
+.ep b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: .68rem; }
+.ep-km { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ep-era5, .ep-xema { color: var(--suau); }
+.ep-xema::before, .ep-era5::before { content: "· "; }
+@media (max-width: 600px) { .ep-era5 { display: none; } }
+
+/* A la muntanya · refugis a prop a la fitxa del lloc */
+.m-refugis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.m-refugi { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--targeta-vora); border-radius: 10px; text-align: left; hyphens: manual; }
+.m-refugi-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.m-refugi-cap b { font-size: .95rem; line-height: 1.25; }
+.m-refugi-alt { flex: none; font-size: .8rem; color: var(--suau); font-variant-numeric: tabular-nums; }
+.m-refugi-dades { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .8rem; color: var(--suau); }
+.m-refugi-dades span + span::before { content: "· "; margin-left: -6px; }
+.m-refugi-enllacos { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; font-size: .82rem; font-weight: 600; }
+.m-refugi-enllacos a { color: var(--neu); text-decoration: none; }
+.m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: var(--neu); background: color-mix(in srgb, var(--neu) 10%, transparent); }
+.m-refugi-enllacos a:hover { text-decoration: underline; }
 /* Neu nova prevista 24–72 h (neu-prevista.js), capa del mapa de la portada */
 .boto-prev { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; color: #1f4f9e; background: #fff; border: 1px solid #b9cdea; border-radius: 999px; box-shadow: 0 2px 8px rgba(12,42,82,.18); cursor: pointer; }
 .boto-prev:hover { border-color: #1f6feb; }
