@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=f82e65bb"></script>
+  <script src="i18n/es.js?v=2cce2e0b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=68">
+  <link rel="stylesheet" href="estil.css?v=69">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -415,6 +415,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="punt.js?v=8"></script>
 <script src="neu-prevista.js?v=2"></script>
+<script src="terreny.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1450,6 +1451,51 @@
     });
     mapaL.on('overlayadd', function (e) { if (e.layer === rgb) { neu.bringToFront(); } });
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
+    // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
+    if (window.Terreny) {
+      var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
+        .map(function (p) { return { url: p.fitxer + v, limits: p.limits }; });
+      mapaL.createPane('terreny').style.zIndex = 450;   // per sobre de la neu, per sota de les zones i els punts
+      var tAllaus = Terreny.capaLeaflet('allaus', partsNeu, { pane: 'terreny', opacity: 0.95, attribution: 'Pendent: Copernicus GLO-30' });
+      var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: 'Sol: càlcul propi amb Copernicus GLO-30' });
+      ctrlCapes.addOverlay(tAllaus, 'Terreny d\'allaus nevat <span class="beta">BETA</span>');
+      ctrlCapes.addOverlay(tSol, 'Hores de sol a l\'hivern');
+      var Llegenda = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () {
+        var d = L.DomUtil.create('div', 'terreny-caixa'); d.hidden = true; L.DomEvent.disableClickPropagation(d); return d;
+      } });
+      // Al mòbil la llegenda va sota el mapa, perquè no el tapi
+      var caixaT;
+      if (window.matchMedia('(max-width: 600px)').matches) {
+        caixaT = document.createElement('div'); caixaT.className = 'terreny-caixa terreny-fora'; caixaT.hidden = true;
+        var mi = document.getElementById('mapa-int'); mi.parentNode.insertBefore(caixaT, mi.nextSibling);
+      } else { caixaT = new Llegenda().addTo(mapaL).getContainer(); }
+      var pintaLleg = function () {
+        var a = mapaL.hasLayer(tAllaus), s = mapaL.hasLayer(tSol), html = '';
+        if (a) {
+          html += '<b>Terreny d\'allaus nevat</b> <a class="beta" href="es/com-funciona.html#terreny" title="Estimació encara no validada. Mira com es calcula.">BETA</a>' +
+            '<div class="terreny-lleg">' + Terreny.llegenda('allaus') + '</div>' +
+            '<p>Vessants de més de 30° amb neu a la imatge del ' + dataLlarga(m.data) + '. No és un mapa de perill: mira el butlletí d\'allaus.</p>';
+        }
+        if (s) {
+          html += '<b>Hores de sol el 21 de desembre</b><div class="terreny-lleg">' + Terreny.llegenda('sol') + '</div>' +
+            '<p>Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
+        }
+        if ((a || s) && mapaL.getZoom() < Terreny.ZMIN) { html += '<p class="terreny-apropa">Apropa\'t al mapa per veure-la.</p>'; }
+        if (a || s) { html += '<a class="terreny-mes" href="es/com-funciona.html#terreny">Com es calcula</a>'; }
+        caixaT.innerHTML = html; caixaT.hidden = !(a || s);
+      };
+      var neuAbansSol = false;   // amb les hores de sol, la neu s'amaga perquè no es barregin els colors; després torna
+      mapaL.on('overlayadd', function (e) {
+        if (e.layer === tSol) { neuAbansSol = mapaL.hasLayer(neu); if (neuAbansSol) { mapaL.removeLayer(neu); } }
+        if (e.layer === neu && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
+        if (e.layer === tAllaus && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
+        if (e.layer === tSol && mapaL.hasLayer(tAllaus)) { mapaL.removeLayer(tAllaus); }
+        if ((e.layer === tAllaus || e.layer === tSol) && mapaL.getZoom() < Terreny.ZMIN) { mapaL.setZoomAround(mapaL.getCenter(), Terreny.ZMIN); }
+        pintaLleg();
+      });
+      mapaL.on('overlayremove', function (e) { if (e.layer === tSol && neuAbansSol && !mapaL.hasLayer(neu)) { neuAbansSol = false; mapaL.addLayer(neu); } pintaLleg(); });
+      mapaL.on('zoomend', pintaLleg);
+    }
     L.control.scale({ imperial: false }).addTo(mapaL);
     // Neu en 3D (neu3d.html): si t'has apropat, el centre del mapa; si no, un lloc de la zona triada
     if (window.L) {
