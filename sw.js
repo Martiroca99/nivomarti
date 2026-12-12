@@ -11,10 +11,14 @@
  *   fitxers, dades, relleu i el mapa topogràfic de l'ICGC de la zona. No es toca en actualitzar i es
  *   fa servir sempre com a últim recurs quan no hi ha xarxa (també per a les tessel·les de l'ICGC).
  *
+ * - Avisos natius (cronica.js): ntfy.sh envia cada avís per Web Push; aquí es mostra com a
+ *   notificació i, en tocar-la, s'obre la pàgina de l'avís. La memòria cau 'avisos' (no comença
+ *   per neu-) guarda el tema per renovar la subscripció quan ntfy avisa que caducarà.
+ *
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v3';
+var VERSIO = 'v4';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -162,4 +166,50 @@ self.addEventListener('fetch', function (e) {
   } else if (/\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) {
     e.respondWith(estatic(req, e));
   }
+});
+
+// ---- Avisos natius (Web Push via ntfy.sh) ----
+function renovaAvisos() {
+  return caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) {
+    if (!r) { return; }
+    return r.json().then(function (cfg) {
+      return self.registration.pushManager.getSubscription().then(function (sub) {
+        if (!sub) { return; }
+        var j = sub.toJSON();
+        return fetch(cfg.servidor + '/v1/webpush', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [cfg.tema] }) })
+          .then(function () {
+            cfg.quan = Date.now();
+            return caches.open('avisos').then(function (c) { return c.put('config', new Response(JSON.stringify(cfg))); });
+          });
+      });
+    });
+  }).catch(function () {});
+}
+
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  if (d.event === 'subscription_expiring') { e.waitUntil(renovaAvisos()); return; }
+  var m = d.message || {};
+  if (d.event && d.event !== 'message') { return; }
+  var icona = new URL('img/app/icona-192.png', self.location).href;
+  e.waitUntil(self.registration.showNotification(m.title || 'La neu en xifres', {
+    body: m.message || '',
+    icon: m.icon || icona,
+    badge: icona,
+    tag: m.id || undefined,
+    data: { url: m.click || new URL('cronica.html#avisos', self.location).href }
+  }));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || new URL('./', self.location).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (llista) {
+    for (var i = 0; i < llista.length; i++) {
+      if (llista[i].url === url && 'focus' in llista[i]) { return llista[i].focus(); }
+    }
+    return self.clients.openWindow(url);
+  }));
 });

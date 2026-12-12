@@ -1683,3 +1683,6 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 @media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
 #f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
 .ll-altres a { align-items: center; }
+.av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
+.av-boto { font-size: .95rem; padding: 7px 14px; }
+.av-estat { color: var(--suau); font-size: .9rem; text-align: left; }

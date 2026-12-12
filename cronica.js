@@ -112,7 +112,6 @@
   function posaTema(base) {
     var tema = base + '-' + LANG;
     Array.prototype.forEach.call(document.querySelectorAll('.av-tema'), function (el) { el.textContent = tema; });
-    document.getElementById('av-web').href = 'https://ntfy.sh/' + tema;
     return tema;
   }
   var tema = posaTema('neu-en-xifres');
@@ -123,7 +122,7 @@
     }).catch(function () {});
   });
   fetch('dades/avisos.json').then(function (r) { return r.json(); }).then(function (d) {
-    if (d.tema) { tema = posaTema(d.tema); }
+    if (d.tema) { tema = posaTema(d.tema); natiu(d.tema + '-' + LANG); } else { natiu(tema); }
     var v = d.darrers || [];
     llista.innerHTML = v.length ? v.map(function (a) {
       var dia = new Date(a.data).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -132,5 +131,119 @@
       return '<li><a href="' + esc(u) + '"><span class="cr-arxiu-data">' + esc(dia) + '</span> ' + esc(t) + '</a></li>';
     }).join('') : '<li class="carregant">' + M.cap + '</li>';
     llista.setAttribute('translate', 'no');
-  }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; });
+  }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; natiu(tema); });
+
+  // Avisos natius (Web Push): el navegador es subscriu al mateix tema de ntfy, sense app ni servidor propi.
+  // ntfy.sh guarda la subscripció i envia cada avís al servei de notificacions del mòbil (Google, Apple, Mozilla).
+  var NTFY = 'https://ntfy.sh';
+  var T = {
+    ca: { activa: '🔔 Activa els avisos en aquest aparell', desactiva: 'Desactiva-ls', fet: '✓ Avisos activats en aquest aparell.', fent: 'Activant…',
+      no: 'Aquest navegador no pot rebre avisos. Fes servir l\'app ntfy (a sota).', ios: 'A l\'iPhone primer afegeix el web a la pantalla d\'inici («Instal·la l\'app», al peu) i obre\'l des d\'allà.',
+      bloc: 'Has blocat les notificacions d\'aquest web. Activa-les a la configuració del navegador i torna-ho a provar.', error: 'No s\'ha pogut activar. Torna-ho a provar d\'aquí a una estona.', baixa: 'Avisos desactivats en aquest aparell.' },
+    es: { activa: '🔔 Activa los avisos en este dispositivo', desactiva: 'Desactívalos', fet: '✓ Avisos activados en este dispositivo.', fent: 'Activando…',
+      no: 'Este navegador no puede recibir avisos. Usa la app ntfy (abajo).', ios: 'En el iPhone, primero añade la web a la pantalla de inicio («Instala la app», al pie) y ábrela desde allí.',
+      bloc: 'Has bloqueado las notificaciones de esta web. Actívalas en la configuración del navegador y vuelve a probar.', error: 'No se ha podido activar. Vuelve a probar dentro de un rato.', baixa: 'Avisos desactivados en este dispositivo.' },
+    en: { activa: '🔔 Turn on alerts on this device', desactiva: 'Turn them off', fet: '✓ Alerts are on for this device.', fent: 'Turning on…',
+      no: 'This browser can\'t receive alerts. Use the ntfy app (below).', ios: 'On iPhone, first add the site to your Home Screen («Install the app», at the bottom) and open it from there.',
+      bloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', error: 'Couldn\'t turn them on. Please try again later.', baixa: 'Alerts are off for this device.' }
+  }[LANG];
+  var fetNatiu = false;
+  function natiu(temaNatiu) {
+    if (fetNatiu) { return; }
+    fetNatiu = true;
+    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat');
+    if (!boto) { return; }
+    boto.setAttribute('translate', 'no'); estat.setAttribute('translate', 'no');
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var pot = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    function diu(t) { estat.textContent = t || ''; }
+    if (!pot) { diu(ios && !dins ? T.ios : T.no); return; }
+    function clau(txt) {
+      var b = atob(txt.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((txt.length + 3) % 4));
+      var u = new Uint8Array(b.length);
+      for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); }
+      return u;
+    }
+    // Clau pública VAPID de ntfy.sh: es llegeix del servidor, així si la canvien seguim funcionant
+    function clauServidor() {
+      return fetch(NTFY + '/v1/config').then(function (r) { if (!r.ok) { throw 0; } return r.json(); })
+        .then(function (c) { if (!c.web_push_public_key) { throw 0; } return c.web_push_public_key; })
+        .catch(function () {
+          return fetch(NTFY + '/config.js').then(function (r) { return r.text(); }).then(function (t) {
+            var m = /"web_push_public_key"\s*:\s*"([^"]+)"/.exec(t);
+            if (!m) { throw new Error('sense clau'); }
+            return m[1];
+          });
+        });
+    }
+    function registra(sub, metode) {
+      var j = sub.toJSON();
+      // text/plain: així el navegador no fa la consulta prèvia CORS; ntfy llegeix el JSON igualment
+      return fetch(NTFY + '/v1/webpush', { method: metode || 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [temaNatiu] }) })
+        .then(function (r) { if (!r.ok) { throw new Error('ntfy ' + r.status); } });
+    }
+    // El service worker també ho necessita per renovar la subscripció quan ntfy avisa que caduca
+    function desa(on) {
+      return caches.open('avisos').then(function (c) {
+        return on ? c.put('config', new Response(JSON.stringify({ servidor: NTFY, tema: temaNatiu, quan: Date.now() })))
+          : c.delete('config');
+      }).catch(function () {});
+    }
+    function mostra(on) {
+      boto.hidden = false;
+      boto.disabled = false;
+      boto.textContent = on ? T.desactiva : T.activa;
+      boto.dataset.on = on ? '1' : '';
+      diu(on ? T.fet : '');
+    }
+    var reg;
+    navigator.serviceWorker.ready.then(function (r) {
+      reg = r;
+      return r.pushManager.getSubscription();
+    }).then(function (sub) {
+      var on = !!sub && Notification.permission === 'granted';
+      mostra(on);
+      if (on) {
+        // Renova en silenci cada setmana (ntfy esborra les subscripcions que no es renoven en 60 dies)
+        caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) { return r ? r.json() : null; })
+          .then(function (cfg) {
+            if (!cfg || cfg.tema !== temaNatiu || Date.now() - cfg.quan > 7 * 864e5) {
+              return registra(sub).then(function () { return desa(true); });
+            }
+          }).catch(function () {});
+      }
+    }).catch(function () { diu(T.no); });
+    boto.addEventListener('click', function () {
+      if (!reg) { return; }
+      boto.disabled = true;
+      if (boto.dataset.on) {
+        reg.pushManager.getSubscription().then(function (sub) {
+          if (!sub) { return; }
+          return registra(sub, 'DELETE').catch(function () {}).then(function () { return sub.unsubscribe(); });
+        }).then(function () { return desa(false); }).then(function () { mostra(false); diu(T.baixa); })
+          .catch(function () { mostra(true); });
+        return;
+      }
+      diu(T.fent);
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') { throw new Error(p === 'denied' ? 'bloc' : 'no'); }
+        return reg.pushManager.getSubscription();
+      }).then(function (sub) {
+        return sub || clauServidor().then(function (k) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clau(k) });
+        });
+      }).then(function (sub) {
+        return registra(sub).then(function () { return desa(true); });
+      }).then(function () {
+        mostra(true);
+        if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'avisos-natius', event: true }); }
+      }).catch(function (e) {
+        mostra(false);
+        diu(e && e.message === 'bloc' ? T.bloc : (ios && !dins ? T.ios : T.error));
+      });
+    });
+  }
 })();

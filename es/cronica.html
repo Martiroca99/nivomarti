@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=9a5fb4b1"></script>
+  <script src="i18n/es.js?v=f82e65bb"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crónica semanal · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=67">
+  <link rel="stylesheet" href="estil.css?v=68">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
@@ -117,13 +117,17 @@
     <li><b>⚠️ Sube el peligro de aludes:</b> el boletín del ICGC llega a grado 3 (notable) o más, y es más alto que el día anterior.</li>
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
-  <p>Usamos <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificaciones gratuita y de código abierto: no hace falta registrarse ni dar ningún correo, y puedes darte de baja cuando quieras. Son pocos avisos: como mucho uno o dos por semana en invierno.</p>
+  <p>Son pocos avisos, como mucho uno o dos por semana en invierno, y puedes darte de baja cuando quieras. No hace falta registrarse ni dar ningún correo.</p>
+  <h3 class="m-h3">En el móvil, sin instalar nada más</h3>
+  <p>Toca el botón y acepta el permiso de notificaciones: los avisos te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle. En el iPhone, antes añade la web a la pantalla de inicio («Instala la app», al pie de la página) y ábrela desde allí.</p>
+  <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Activa los avisos en este dispositivo</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
+  <h3 class="m-h3">Con la app ntfy</h3>
+  <p>Si lo prefieres, también puedes recibirlos con <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificaciones gratuita y de código abierto (es el mismo servicio que usa el botón de arriba).</p>
   <ol class="av-passos">
     <li>Instala la app ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
     <li>Toca «+» y suscríbete al tema <code class="av-tema" translate="no">neu-en-xifres-es</code> <button type="button" class="m-comparteix av-copia" id="av-copia">Copia el nombre</button></li>
-    <li>Ya está: los avisos te llegarán al móvil, y si tocas uno se abre la página con el detalle.</li>
+    <li>Ya está: los avisos te llegarán al móvil.</li>
   </ol>
-  <p class="cr-rss"><a class="m-comparteix" id="av-web" href="https://ntfy.sh/neu-en-xifres-ca" target="_blank" rel="noopener">🔔 Recíbelos también en el navegador</a></p>
   <h3 class="m-h3">Últimos avisos</h3>
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Cargando…</li></ul>
 
@@ -138,6 +142,6 @@
 
 <script src="comu.js?v=20"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="cronica.js?v=4"></script>
+<script src="cronica.js?v=5"></script>
 </body>
 </html>
