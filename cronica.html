@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=67">
+  <link rel="stylesheet" href="estil.css?v=68">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
@@ -113,13 +113,17 @@
     <li><b>⚠️ Puja el perill d'allaus:</b> el butlletí de l'ICGC arriba a grau 3 (marcat) o més, i és més alt que el dia anterior.</li>
     <li><b>📰 Hi ha crònica nova:</b> cada dilluns, quan s'escriu la crònica de la setmana.</li>
   </ul>
-  <p>Fem servir <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificacions gratuïta i de codi obert: no cal registrar-se ni donar cap correu, i et pots donar de baixa quan vulguis. Són pocs avisos: com a molt un o dos per setmana a l'hivern.</p>
+  <p>Són pocs avisos, com a molt un o dos per setmana a l'hivern, i et pots donar de baixa quan vulguis. No cal registrar-se ni donar cap correu.</p>
+  <h3 class="m-h3">Al mòbil, sense instal·lar res més</h3>
+  <p>Toca el botó i accepta el permís de notificacions: els avisos t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall. A l'iPhone, abans afegeix el web a la pantalla d'inici («Instal·la l'app», al peu de la pàgina) i obre'l des d'allà.</p>
+  <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Activa els avisos en aquest aparell</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
+  <h3 class="m-h3">Amb l'app ntfy</h3>
+  <p>Si ho prefereixes, també els pots rebre amb <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificacions gratuïta i de codi obert (és el mateix servei que fa arribar el botó d'abans).</p>
   <ol class="av-passos">
     <li>Instal·la l'app ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
     <li>Toca «+» i subscriu-te al tema <code class="av-tema" translate="no">neu-en-xifres-ca</code> <button type="button" class="m-comparteix av-copia" id="av-copia">Copia el nom</button></li>
-    <li>Ja està: els avisos t'arribaran al mòbil, i si en toques un s'obre la pàgina amb el detall.</li>
+    <li>Ja està: els avisos t'arribaran al mòbil.</li>
   </ol>
-  <p class="cr-rss"><a class="m-comparteix" id="av-web" href="https://ntfy.sh/neu-en-xifres-ca" target="_blank" rel="noopener">🔔 Rep-los també al navegador</a></p>
   <h3 class="m-h3">Últims avisos</h3>
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Carregant…</li></ul>
 
@@ -134,6 +138,6 @@
 
 <script src="comu.js?v=20"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="cronica.js?v=4"></script>
+<script src="cronica.js?v=5"></script>
 </body>
 </html>
