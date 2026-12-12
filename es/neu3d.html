@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b11cd6f6"></script>
+  <script src="i18n/es.js?v=17a7eefb"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nieve en 3D · La nieve en cifras</title>
@@ -112,6 +112,7 @@
     </div>
     <label><input type="checkbox" id="n3-mode"> <span>Nieve con los colores del mapa</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Nombres de las cumbres</span></label>
+    <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
     <label><input type="checkbox" id="n3-exag"> <span>Relieve exagerado (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
@@ -148,6 +149,7 @@
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. El sombreado simula una luz desde el noroeste y los colores de fondo van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo, no de hoy: la nieve de hoy es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
+      <li><b>Webcams:</b> en azul, las del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), con la imagen en directo; en gris, cámaras 360° de Roundshot y de 3Cat, que no tienen licencia abierta y se abren en su web. La posición es aproximada.</li>
       <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido.</li>
       <li>El satélite ve si hay nieve, no cuánta: para el espesor, mira las estaciones en <a href="es/muntanya.html">En la montaña</a>.</li>
     </ul>
@@ -162,6 +164,6 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=6"></script>
+<script type="module" src="neu3d.js?v=7"></script>
 </body>
 </html>
