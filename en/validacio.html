@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c3fc8b2e"></script>
+  <script src="i18n/en.js?v=c041b4ee"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Validation · Snow in Numbers</title>
@@ -15,16 +15,16 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Snow in Numbers">
   <meta property="og:title" content="Validation · Snow in Numbers">
-  <meta property="og:description" content="Snow-covered area, snow line and aspect in the Catalan Pyrenees, updated every day with new Sentinel-2 images.">
+  <meta property="og:description" content="Is the satellite right? Comparison with snow depth measured at XEMA weather stations.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/validacio.html">
-  <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
+  <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/validacio_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with usual and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
+  <meta property="og:image:alt" content="Validation · Snow in Numbers. Is the satellite right? Comparison with snow depth measured at XEMA weather stations.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Validation · Snow in Numbers">
-  <meta name="twitter:description" content="Snow-covered area, snow line and aspect in the Catalan Pyrenees, updated every day with new Sentinel-2 images.">
-  <meta name="twitter:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
+  <meta name="twitter:description" content="Is the satellite right? Comparison with snow depth measured at XEMA weather stations.">
+  <meta name="twitter:image" content="https://martiroca99.github.io/nivomarti/img/og/validacio_en.jpg">
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="en/manifest.webmanifest">
   <link rel="icon" href="img/app/favicon-32.png" type="image/png" sizes="32x32">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=63">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
@@ -107,7 +107,7 @@
   <div class="targetes targetes-v revela">
     <div class="targeta">
       <h3>1 · The reference: snow depth</h3>
-      <p>XEMA stations in the Pyrenees and Pre-Pyrenees, above 1,000 m, with an ultrasonic snow depth sensor (Catalan government open data). For each day, readings between 9 and 13 h UTC, when the satellites pass over, are averaged. <b>There is snow on the ground if the depth is 2 cm or more</b>, above the sensor noise.</p>
+      <p>XEMA stations in the Pyrenees and Pre-Pyrenees, above 1,000 m, with an ultrasonic snow depth sensor (Catalan government open data). For each day, readings between 09:00 and 13:00 UTC, when the satellites pass over, are averaged. <b>There is snow on the ground if the depth is 2 cm or more</b>, above the sensor noise.</p>
     </div>
     <div class="targeta">
       <h3>2 · The satellite: the same calculation as the website</h3>
@@ -133,9 +133,9 @@
     <thead><tr><th>Product</th><th class="n">Pairs</th><th class="n">Accuracy</th><th class="n">95 % interval</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detection</th><th class="n">False alarm</th><th class="n">Bias</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="nota-grafic"><b>Bias</b>: days the satellite says snow divided by days with snow. Above 1 means it overestimates; below 1, that it underestimates. The "same days" rows compare Sentinel-2 and MODIS only on the days and stations both see clearly, so the comparison is fair.</p>
+  <p class="nota-grafic"><b>Bias</b>: days the satellite says snow divided by days with snow. Above 1 means it overestimates; below 1, that it underestimates. The “same days” rows compare Sentinel-2 and MODIS only on the days and stations both see clearly, so the comparison is fair.</p>
 
-  <h3 id="s2-modis">Why Sentinel-2 and MODIS do not say the same</h3>
+  <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
   <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>They are not the same days.</b> <span id="sm-dies">Calculating…</span></li>
@@ -209,7 +209,7 @@
 
   <h2 id="limitacions">Limitations</h2>
   <ul class="v-limits">
-    <li><b>A point versus a pixel.</b> The sensor measures snow over a few square metres; Sentinel-2 sees 400 m² and MODIS 25 hectares. Around a station snow can vary a lot because of wind, terrain or sun. Some "errors" are real differences between the point and the pixel.</li>
+    <li><b>A point versus a pixel.</b> The sensor measures snow over a few square metres; Sentinel-2 sees 400 m² and MODIS 25 hectares. Around a station snow can vary a lot because of wind, terrain or sun. Some “errors” are real differences between the point and the pixel.</li>
     <li><b>Stations are not just anywhere.</b> They sit on flat, open sites, most between 2,100 and 2,550 m. There are almost none in forest, on steep slopes or above 2,600 m, terrain where detection is harder (forest) or where there is more snow (summits). The results cannot be directly extrapolated to that terrain.</li>
     <li><b>What is validated is mainly the presence of snow.</b> The site's snow-covered area and snow line come from adding up millions of pixels; here we check the basic piece, whether each pixel is correctly classified (the snow line and the melt dates are checked separately, under <a href="en/validacio.html#productes">Other products</a>). Errors of isolated pixels tend to cancel out in the sums, but a systematic bias does not.</li>
     <li><b>Clear days only.</b> When the satellite sees clouds no comparison is possible. If the cloud mask lets a cloud through as snow, or hides snow as cloud, this is only partly visible (see the clouds section).</li>
@@ -235,7 +235,7 @@
 
 <footer data-dades="dades/validacio.json" data-camp="generat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>
-  <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a></p>
+  <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 

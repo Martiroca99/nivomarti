@@ -256,6 +256,7 @@ def genera(idioma, dic, falten):
         for prop in ('canonical', ):
             nou = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
         nou = nou.replace('/img/og.jpg"', '/img/og_%s.jpg"' % idioma)   # targeta per a xarxes en l'idioma (xarxes/targeta.py)
+        nou = re.sub(r'/img/og/([\w-]+)\.jpg"', lambda m: '/img/og/%s_%s.jpg"' % (m.group(1), idioma), nou)   # targeta pròpia de la pàgina
         # App instal·lable: manifest de l'idioma (es/manifest.webmanifest) i nom a la pantalla d'inici
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
