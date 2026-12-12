@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c041b4ee"></script>
+  <script src="i18n/en.js?v=9344409c"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=63">
+  <link rel="stylesheet" href="estil.css?v=64">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -186,6 +186,7 @@
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Then and now</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Drag the line to compare the latest image with the previous one.</p>
+    <div class="comp-tria" id="comp-tria-bloc" hidden><label for="comp-tria">Compare today's with:</label> <select id="comp-tria"></select></div>
     <div class="comparador" id="comparador-neu">
       <img class="abans" id="comp-img-abans" alt="Previous satellite image" loading="lazy" decoding="async">
       <img class="despres" id="comp-img-ara" alt="Latest satellite image" loading="lazy" decoding="async">
@@ -528,6 +529,7 @@
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
+    document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
     var rangComp = document.querySelector('#comparador-neu input');
     rangComp.addEventListener('input', function () {
       var c = document.getElementById('comparador-neu'), v = Number(rangComp.value);
@@ -1174,11 +1176,78 @@
     for (var i = serie.dies.length - 1; i >= 0; i--) { if (serie.dies[i].data === d) { return serie.dies[i].visible || 0; } }
     return 0;
   }
+  // A més de l'imatge clara anterior, es pot triar qualsevol setmana dels mapes setmanals (els del timelapse,
+  // dades/timelapse/index.json): llavors totes dues bandes són mapes setmanals (mateix estil i resolució).
+  var compIdx = null, compIdxDemanat = false, compArgs = null;
+  function setmanesComp() {
+    if (!compIdx) { return []; }
+    var out = [];
+    Object.keys(compIdx.temporades || {}).sort().reverse().forEach(function (a) {
+      (compIdx.temporades[a] || []).forEach(function (f) {
+        if (f.f && !f.amaga && !f.ara && (f.vist == null || f.vist * 100 >= ABANS_MIN_VISIBLE)) { out.push({ a: a, f: f }); }
+      });
+    });
+    return out;
+  }
+  function araSetmanal() {
+    if (!compIdx) { return null; }
+    var anys = Object.keys(compIdx.temporades || {}).sort().reverse();
+    for (var i = 0; i < anys.length; i++) {
+      var l = (compIdx.temporades[anys[i]] || []).filter(function (f) { return f.f && !f.amaga; });
+      if (l.length) { return l[l.length - 1]; }
+    }
+    return null;
+  }
+  function omplTriaComp(potAnterior, ant) {
+    var sel = document.getElementById('comp-tria'), set = setmanesComp(), valor = sel.value, h = '';
+    if (potAnterior) { h += '<option value="">Imatge clara anterior · ' + dataLlarga(ant.data) + '</option>'; }
+    var perTemp = {};
+    set.forEach(function (x) { (perTemp[x.a] = perTemp[x.a] || []).push(x.f); });
+    Object.keys(perTemp).sort().reverse().forEach(function (a) {
+      h += '<optgroup label="Mapes setmanals · temporada ' + a + '-' + String(Number(a) + 1).slice(2) + '">' +
+        perTemp[a].slice().reverse().map(function (f) { return '<option value="' + f.d + '">Mapa setmanal del ' + dataLlarga(f.d) + '</option>'; }).join('') + '</optgroup>';
+    });
+    if (sel.innerHTML !== h) { sel.innerHTML = h; }
+    if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
+    document.getElementById('comp-tria-bloc').hidden = !set.length || !araSetmanal();
+    return sel.value;
+  }
+  function pintaSetmanaComp(d) {
+    var w = setmanesComp().filter(function (x) { return x.f.d === d; })[0], ara = araSetmanal();
+    if (!w || !ara) { return false; }
+    var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+    var fons = 'url("' + compIdx.fons + '") 0 0 / 100% 100% no-repeat #d6d6d3';
+    ia.style.background = fons; ib.style.background = fons;
+    if (ia.getAttribute('src') !== w.f.f) { ia.src = w.f.f; }
+    if (ib.getAttribute('src') !== ara.f) { ib.src = ara.f; }
+    ib.onload = null;
+    if (compIdx.mida) { document.getElementById('comparador-neu').style.setProperty('--ratio', compIdx.mida[0] + ' / ' + compIdx.mida[1]); }
+    document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(w.f.d);
+    document.getElementById('comp-et-ara').textContent = 'Ara · ' + dataLlarga(ara.d) + ' ▶';
+    var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); };
+    var xifres = w.f.neu_ha != null && ara.neu_ha != null ? ' Superfície nevada: ' + km(w.f.neu_ha) + ' km² el ' + dataLlarga(w.f.d) + ' i ' + km(ara.neu_ha) + ' km² ara.' : '';
+    document.getElementById('comp-explica').textContent = 'Esquerra: mapa setmanal del ' + dataLlarga(w.f.d) + '. Dreta: última imatge, del ' + dataLlarga(ara.d) +
+      '. Tot el Pirineu; en blau, la neu detectada per Sentinel-2.' + xifres +
+      ' Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
+    document.getElementById('comparador-neu').classList.add('comp-setmanal');
+    return true;
+  }
   function pintaAbansAra(m, zona) {
+    compArgs = [m, zona];
+    if (!compIdxDemanat) {
+      compIdxDemanat = true;
+      fetch('dades/timelapse/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+        .then(function (d) { compIdx = d; pintaAbansAra.apply(null, compArgs); }).catch(function () {});
+    }
     var bloc = document.getElementById('comp-bloc'), ant = m.anterior;
     var ara = visibleDia(m.data) >= ABANS_MIN_VISIBLE ? m : m.clara;
-    if (!ant || !ant.fitxer || !ara || !ara.fitxer || ant.data >= ara.data ||
-        visibleDia(ant.data) < ABANS_MIN_VISIBLE || visibleDia(ara.data) < ABANS_MIN_VISIBLE) { bloc.hidden = true; return; }
+    var potAnterior = !(!ant || !ant.fitxer || !ara || !ara.fitxer || ant.data >= ara.data ||
+        visibleDia(ant.data) < ABANS_MIN_VISIBLE || visibleDia(ara.data) < ABANS_MIN_VISIBLE);
+    var tria = omplTriaComp(potAnterior, ant);
+    if (tria && pintaSetmanaComp(tria)) { bloc.hidden = false; return; }
+    if (!potAnterior) { bloc.hidden = true; return; }
+    document.getElementById('comparador-neu').classList.remove('comp-setmanal');
+    document.getElementById('comp-img-abans').style.background = ''; document.getElementById('comp-img-ara').style.background = '';
     var perZona = (ant.zones || {})[zona] && (ara.zones || {})[zona];
     var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.data);
     var fn = (perZona ? ara.zones[zona] : ara.fitxer) + '?v=' + encodeURIComponent(ara.data);

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c842f305"></script>
+  <script src="i18n/es.js?v=e2395eb7"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Laboratorio de datos · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=63">
+  <link rel="stylesheet" href="estil.css?v=64">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/laboratori.html">
@@ -69,6 +69,7 @@
         <a href="es/laboratori.html#gruix-cota" data-mode="g">Espesor por cota</a>
         <a href="es/laboratori.html#temporades" data-mode="t">Temporada a temporada</a>
         <a href="es/laboratori.html#semblants" data-mode="p">Temporadas parecidas</a>
+        <a href="es/laboratori.html#zones" data-mode="z">Zona contra zona</a>
         <a href="es/laboratori.html#com-funciona-lab">Cómo funciona</a>
       </div>
     </nav>
@@ -93,6 +94,7 @@
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="g" aria-pressed="false">Espesor por cota</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="t" aria-pressed="false">Temporada a temporada</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="p" aria-pressed="false">Temporadas parecidas</button>
+    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="z" aria-pressed="false">Zona contra zona</button>
   </div>
 
   <div class="lab-mode" id="mode-s">
@@ -181,6 +183,26 @@
     </div>
   </div>
 
+  <div class="lab-mode" id="mode-z" hidden>
+    <h2 id="zones">Zona contra zona</h2>
+    <div class="grafics">
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dos zonas, una al lado de la otra</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Qué muestra.</b> Las cifras de la última imagen Sentinel-2 de dos zonas, las mismas de la portada, y cómo ha ido la temporada en cada una.</p><p><b>Cómo leerlo.</b> Se compara el % de cada zona que está nevado, porque las zonas no tienen el mismo tamaño. La línea discontinua es lo habitual de cada zona para esa fecha (media de las otras temporadas Sentinel-2). Las barras de abajo dicen qué parte del terreno está nevada a cada altitud.</p><p><b>Cuidado.</b> La cota de nieve solo aparece cuando es fiable (como en la portada). Una zona más alta tiene más nieve sin que haya nevado más: por eso también se compara con su habitual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
+        <div class="lab-corbes lab-tria">
+          <label>Zona A: <select id="z-a"></select></label>
+          <label>Zona B: <select id="z-b"></select></label>
+        </div>
+        <p class="lab-veredicte" id="z-veredicte"></p>
+        <div class="lab-zones" id="z-fitxes"></div>
+        <h4 class="lab-zones-t">La temporada en cada zona</h4>
+        <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Cargando…</span></div></div>
+        <h4 class="lab-zones-t" id="z-franges-t">Terreno nevado por altitud</h4>
+        <div class="lloc lab-lloc lab-lloc-z"><canvas id="g-lab-zf"></canvas></div>
+        <p class="nota-grafic" id="z-nota"></p>
+        <div class="lab-accions" data-mode="z"></div>
+      </div>
+    </div>
+  </div>
+
   <details class="parametres lab-com" id="com-funciona-lab">
     <summary>Cómo funciona el laboratorio</summary>
     <p>El laboratorio no calcula ningún dato nuevo: usa los mismos ficheros que el resto de la web y puedes descargarlos en CSV.</p>
@@ -206,6 +228,6 @@
 <script src="comu.js?v=20"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="laboratori.js?v=5"></script>
+<script src="laboratori.js?v=6"></script>
 </body>
 </html>

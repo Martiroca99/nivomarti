@@ -2370,5 +2370,20 @@
  "Predicció del Meteocat →": "Predicción del Meteocat →",
  "Web del refugi →": "Web del refugio →",
  "Terreny nevat en un radi de 500 m del refugi, segons l'última imatge Sentinel-2": "Terreno nevado en un radio de 500 m del refugio, según la última imagen Sentinel-2",
- "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "No hay ningún refugio a menos de 25 km de este lugar."
+ "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "No hay ningún refugio a menos de 25 km de este lugar.",
+ "Compara la d'ara amb:": "Compara la de ahora con:",
+ "Zona contra zona": "Zona contra zona",
+ "Dues zones, una al costat de l'altra": "Dos zonas, una al lado de la otra",
+ "<b>Què mostra.</b> Les xifres de l'última imatge Sentinel-2 de dues zones, les mateixes de la portada, i com ha anat la temporada a cadascuna.": "<b>Qué muestra.</b> Las cifras de la última imagen Sentinel-2 de dos zonas, las mismas de la portada, y cómo ha ido la temporada en cada una.",
+ "<b>Com llegir-lo.</b> Es compara el % de cada zona que és nevat, perquè les zones no fan la mateixa mida. La línia discontínua és l'habitual de cada zona per a aquella data (mitjana de les altres temporades Sentinel-2). Les barres de sota diuen quina part del terreny és nevat a cada altitud.": "<b>Cómo leerlo.</b> Se compara el % de cada zona que está nevado, porque las zonas no tienen el mismo tamaño. La línea discontinua es lo habitual de cada zona para esa fecha (media de las otras temporadas Sentinel-2). Las barras de abajo dicen qué parte del terreno está nevada a cada altitud.",
+ "<b>Compte.</b> La cota de neu només surt quan és fiable (com a la portada). Una zona més alta té més neu sense que hagi nevat més: per això també es compara amb el seu habitual.": "<b>Cuidado.</b> La cota de nieve solo aparece cuando es fiable (como en la portada). Una zona más alta tiene más nieve sin que haya nevado más: por eso también se compara con su habitual.",
+ "Zona A:": "Zona A:",
+ "Zona B:": "Zona B:",
+ "La temporada a cada zona": "La temporada en cada zona",
+ "Terreny nevat per altitud": "Terreno nevado por altitud",
+ "Imatge clara anterior · 30 nov. 2026": "Imagen despejada anterior · 30 nov. 2026",
+ "Mapes setmanals · temporada 2026-27": "Mapas semanales · temporada 2026-27",
+ "Mapa setmanal del 8 nov. 2026": "Mapa semanal del 8 nov. 2026",
+ "Esquerra: mapa setmanal del 8 nov. 2026. Dreta: última imatge, del 7 des. 2026. Tot el Pirineu; en blau, la neu detectada per Sentinel-2. Superfície nevada: 93 km² el 8 nov. 2026 i 766 km² ara. Els mapes setmanals agafen, a cada punt, l'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.": "Izquierda: mapa semanal del 8 nov. 2026. Derecha: última imagen, del 7 dic. 2026. Todo el Pirineo; en azul, la nieve detectada por Sentinel-2. Superficie nevada: 93 km² el 8 nov. 2026 y 766 km² ahora. Los mapas semanales toman, en cada punto, la última observación sin nubes de los 14 días anteriores y tienen menos detalle que las imágenes del día.",
+ "Esquerra: mapa setmanal del 8 nov. 2026. Dreta: última imatge, del 7 des. 2026. Tot el Pirineu; en blau, la neu detectada per Sentinel-2. Els mapes setmanals agafen, a cada punt, l'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.": "Izquierda: mapa semanal del 8 nov. 2026. Derecha: última imagen, del 7 dic. 2026. Todo el Pirineo; en azul, la nieve detectada por Sentinel-2. Los mapas semanales toman, en cada punto, la última observación sin nubes de los 14 días anteriores y tienen menos detalle que las imágenes del día."
 }
