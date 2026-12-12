@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6a0cdd87"></script>
+  <script src="i18n/en.js?v=d27a3903"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in 3D · Snow in Numbers</title>
@@ -113,6 +113,7 @@
   <div class="n3-opcions">
     <label><input type="checkbox" id="n3-exag"> <span>Exaggerated relief (×1.5)</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Map colours</span></label>
+    <label><input type="checkbox" id="n3-cims" checked> <span>Peak names</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
 
@@ -120,6 +121,7 @@
     <summary>How the 3D view works</summary>
     <ul>
       <li><b>Terrain:</b> Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and route planner. The shading simulates light from the north-west.</li>
+      <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence). All the peaks that fit without overlapping are shown, highest first; zoom in and more appear. Those hidden behind a mountain are left out. The altitude is OpenStreetMap's if it agrees with the terrain (±100 m); otherwise, the terrain's.</li>
       <li><b>Today:</b> the same Sentinel-2 snow layer (20 m) as all of today's maps, with the same date. In yellow, what was hidden by cloud.</li>
       <li><b>Previous weeks:</b> the weekly maps from «The season week by week» (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than today's.</li>
       <li><b>Bars:</b> the snow-covered area inside the block, counted on the weekly maps (today's too, using today's weekly map), so they all share the same resolution and can be compared.</li>
@@ -130,13 +132,13 @@
 
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">
-  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Copernicus DEM GLO-30
+  <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap
   <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="comu.js?v=19"></script>
-<script type="module" src="vista3d.js?v=4"></script>
-<script type="module" src="neu3d.js?v=1"></script>
+<script type="module" src="vista3d.js?v=5"></script>
+<script type="module" src="neu3d.js?v=2"></script>
 </body>
 </html>

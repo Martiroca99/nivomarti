@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c3499d30"></script>
+  <script src="i18n/es.js?v=2e630d9a"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nieve en 3D · La nieve en cifras</title>
@@ -113,6 +113,7 @@
   <div class="n3-opcions">
     <label><input type="checkbox" id="n3-exag"> <span>Relieve exagerado (×1,5)</span></label>
     <label><input type="checkbox" id="n3-mode"> <span>Colores del mapa</span></label>
+    <label><input type="checkbox" id="n3-cims" checked> <span>Nombres de las cumbres</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
 
@@ -120,6 +121,7 @@
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
       <li><b>Relieve:</b> modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas. El sombreado simula una luz desde el noroeste.</li>
+      <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL). Se muestran todas las que caben sin solaparse, primero las más altas; si te acercas, aparecen más. Se ocultan las que quedan detrás de una montaña. La altitud es la de OpenStreetMap si coincide con el relieve (±100 m); si no, la del relieve.</li>
       <li><b>Hoy:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas de hoy, con la misma fecha. En amarillo, lo que tapaban las nubes.</li>
       <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que el de hoy.</li>
       <li><b>Barras:</b> la superficie con nieve dentro del bloque, contada sobre los mapas semanales (también la de hoy, con el mapa semanal de hoy), para que todas tengan la misma resolución y se puedan comparar.</li>
@@ -130,13 +132,13 @@
 
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">
-  <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a> · Datos: Copernicus Sentinel-2, Copernicus DEM GLO-30
+  <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a> · Datos: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap
   <p class="peu-llicencia">Datos actualizados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="comu.js?v=19"></script>
-<script type="module" src="vista3d.js?v=4"></script>
-<script type="module" src="neu3d.js?v=1"></script>
+<script type="module" src="vista3d.js?v=5"></script>
+<script type="module" src="neu3d.js?v=2"></script>
 </body>
 </html>
