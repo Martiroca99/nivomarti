@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c842f305"></script>
+  <script src="i18n/es.js?v=2e7b299c"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nieve en 3D · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=63">
+  <link rel="stylesheet" href="estil.css?v=64">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -116,6 +116,24 @@
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
 
+  <div class="n3-ruta">
+    <div class="n3-ruta-cap">
+      <h3>Tu ruta en 3D</h3>
+      <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Sube un GPX</label>
+      <button type="button" class="m-comparteix" id="n3-ruta-exemple">Prueba con un ejemplo (Núria – Puigmal)</button>
+      <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Quita la ruta</button>
+    </div>
+    <p class="nota-grafic" id="n3-ruta-estat" hidden></p>
+    <div id="n3-ruta-res" hidden>
+      <p class="n3-ruta-nom"><b id="n3-ruta-nom"></b> · <span id="n3-ruta-data"></span></p>
+      <div class="n3-ruta-xifres" id="n3-ruta-xifres"></div>
+      <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas>
+      <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
+      <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>nieve</span><span><i style="background:#7fb5ff"></i>manchas</span><span><i style="background:#b08560"></i>sin nieve</span><span><i style="background:#e0b84a"></i>nube</span><span><i style="background:#8a94a6"></i>fuera del área</span><span><i class="fr"></i>pendiente de 30° o más</span></div>
+      <p class="nota-grafic">En el mapa, la ruta es naranja y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. No sustituye el boletín de aludes ni tu criterio en la montaña.</p>
+    </div>
+  </div>
+
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Cómo ha cambiado la nieve</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Pasa las semanas</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Fechas"></div>
@@ -130,6 +148,7 @@
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. El sombreado simula una luz desde el noroeste y los colores de fondo van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo, no de hoy: la nieve de hoy es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
+      <li><b>Tu ruta:</b> el GPX se lee en tu navegador y no se envía a ningún sitio. Cada 25 m se mira la altitud y la pendiente (GLO-30, ~30 m; pendiente máxima en ~60 m alrededor) y si hay nieve, igual que en «Planifica la salida». La nieve es la del día que tengas elegido.</li>
       <li>El satélite ve si hay nieve, no cuánta: para el espesor, mira las estaciones en <a href="es/muntanya.html">En la montaña</a>.</li>
     </ul>
   </details>
@@ -143,6 +162,6 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=5"></script>
+<script type="module" src="neu3d.js?v=6"></script>
 </body>
 </html>
