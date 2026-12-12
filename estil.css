@@ -1061,6 +1061,8 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .cr-titol { margin: .3rem 0 .9rem; font-size: 1.6rem; line-height: 1.25; }
 .cr-titol::after { display: none; }
 .cr-cos p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 .8rem; }
+.cr-records { margin: 0 0 1rem; padding: .55rem .8rem; border-left: 3px solid var(--neu); background: var(--targeta-a); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
+.cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
 .cr-grafic { margin: 1rem 0; }
 .cr-lloc { height: 240px; }
 .cr-nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: .6rem; }

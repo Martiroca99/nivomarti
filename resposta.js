@@ -2,6 +2,7 @@
 //   1. des de quina cota hi ha neu (Sentinel-2, actual.json, per orientació)
 //   2. el perill d'allaus d'avui (BPA de l'ICGC), resumit per zones
 //   3. què diu la previsió dels pròxims 3 dies (Open-Meteo, un punt per zona; mateix càlcul que la Cota prevista d'A la muntanya)
+//   i, només quan n'hi ha, els rècords (dades/records.json, xarxes/records.py: regles a com-funciona.html#glossari-record)
 // L'anomalia respecte a l'habitual és al requadre de just a sota (targetaHabitual).
 (function () {
   'use strict';
@@ -24,7 +25,7 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
-      escolta: '🔊 Escolta-ho', atura: '■ Atura', veu: 'ca-ES',
+      escolta: '🔊 Escolta-ho', atura: '■ Atura', veu: 'ca-ES', record: 'Com es decideix →',
       nadal: 'Per Nadal, des del 2000, la neu ha cobert de mitjana el <b>{0} %</b> del Pirineu català el dia 25 (satèl·lit MODIS, context climàtic). El Nadal més blanc, el del {1} ({2} %); el que menys, el del {3} ({4} %).', clima: 'Clima i tendències →',
       desde: 'Des de la imatge del {0}, el gruix de neu a les estacions automàtiques d\'alta muntanya {1}', puja: 'ha pujat a <b>{0} de {1}</b> estacions (fins a <b>+{2} cm</b> a {3})', baixa2: 'ha baixat a {0} de {1} estacions (fins a −{2} cm a {3})', igual: 's\'ha mantingut (canvis de menys de 5 cm a les {0} estacions amb dades)', xema: 'Meteocat, XEMA',
       loc: 'ca-ES', mesos: MESOS, i: ' i ', obagues: 'cap als <b>{0} m</b> a les obagues', eo: 'cap als {0} m als vessants est i oest',
@@ -36,7 +37,7 @@
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0} m.',
       neva: 'Pròxims 3 dies: fins a <b>{0} cm de neu nova</b> a {1} m ({2})', baixa: ', amb la cota de neu baixant fins als {0} m', prev: 'Previsió per zones →' },
     es: {
-      escolta: '🔊 Escúchalo', atura: '■ Para', veu: 'es-ES',
+      escolta: '🔊 Escúchalo', atura: '■ Para', veu: 'es-ES', record: 'Cómo se decide →',
       nadal: 'En Navidad, desde el 2000, la nieve ha cubierto de media el <b>{0} %</b> del Pirineo catalán el día 25 (satélite MODIS, contexto climático). La Navidad más blanca, la de {1} ({2} %); la que menos, la de {3} ({4} %).', clima: 'Clima y tendencias →',
       desde: 'Desde la imagen del {0}, el espesor de nieve en las estaciones automáticas de alta montaña {1}', puja: 'ha subido en <b>{0} de {1}</b> estaciones (hasta <b>+{2} cm</b> en {3})', baixa2: 'ha bajado en {0} de {1} estaciones (hasta −{2} cm en {3})', igual: 'se ha mantenido (cambios de menos de 5 cm en las {0} estaciones con datos)', xema: 'Meteocat, XEMA',
       loc: 'es-ES', mesos: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'],
@@ -49,7 +50,7 @@
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0} m.',
       neva: 'Próximos 3 días: hasta <b>{0} cm de nieve nueva</b> a {1} m ({2})', baixa: ', con la cota de nieve bajando hasta los {0} m', prev: 'Previsión por zonas →' },
     en: {
-      escolta: '🔊 Listen', atura: '■ Stop', veu: 'en-GB',
+      escolta: '🔊 Listen', atura: '■ Stop', veu: 'en-GB', record: 'How it is decided →',
       nadal: 'On Christmas Day since 2000, snow has covered on average <b>{0} %</b> of the Catalan Pyrenees (MODIS satellite, climate context). The whitest Christmas was {1} ({2} %); the least snowy, {3} ({4} %).', clima: 'Climate and trends →',
       desde: 'Since the {0} image, snow depth at the high-mountain automatic stations {1}', puja: 'has risen at <b>{0} of {1}</b> stations (up to <b>+{2} cm</b> at {3})', baixa2: 'has dropped at {0} of {1} stations (down to −{2} cm at {3})', igual: 'has held steady (changes under 5 cm at the {0} stations with data)', xema: 'Meteocat, XEMA',
       loc: 'en-GB', mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -238,6 +239,25 @@
     acc.appendChild(b);
   }
 
+  // Rècords: frases ja escrites en ca/es/en per xarxes/records.py, només si són de la mateixa imatge que la portada.
+  // Se'n mostren com a màxim dues (Sentinel-2 sempre primer); la font va dins la mateixa frase.
+  function records(a) {
+    json('dades/records.json').then(function (r) {
+      var v = (r && r.imatge === a.data && r.records) || [];
+      if (!v.length) { return; }
+      var ic = $('rd-record') && $('rd-record').querySelector('.rd-ic');
+      if (ic) { ic.textContent = /max|aviat/.test(v[0].id) ? '📈' : '📉'; }
+      linia('rd-record', v.slice(0, 2).map(function (x) { return x.text[LANG] || x.text.ca; }).join(' ') +
+        ' <a href="com-funciona.html#glossari-record">' + L.record + '</a>');
+    }).catch(function () {});
+  }
+
+  // Story d'avui en l'idioma de la pàgina (xarxes/story.py: img/story.jpg, story_es.jpg, story_en.jpg)
+  function story() {
+    var b = $('rd-story');
+    if (b && LANG !== 'ca') { b.href = 'img/story_' + LANG + '.jpg'; }
+  }
+
   function init() {
     if (!$('resposta-dia')) { return; }
     json('dades/actual.json').then(function (a) {
@@ -248,6 +268,8 @@
       allaus();
       previsio();
       nadal();
+      records(a);
+      story();
       escolta();
     }).catch(function () {});
   }
