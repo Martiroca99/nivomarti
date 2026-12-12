@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=96a86b53"></script>
+  <script src="i18n/en.js?v=2436bbc7"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data lab · Snow in Numbers</title>
@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with usual and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
+  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with normal and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Data lab · Snow in Numbers">
   <meta name="twitter:description" content="Overlay zones, seasons and sources, find similar seasons and download your own Pyrenees snow chart.">
@@ -98,12 +98,12 @@
   <div class="lab-mode" id="mode-s">
     <h2 id="series">Day-by-day series</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compare curves</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>What it shows.</b> Each curve is one variable, for one zone or station and one season. All seasons are drawn on the same calendar (1 October to 31 July) so they can be overlaid.</p><p><b>How to read it.</b> If two curves have different units, the second one uses the right-hand axis. “Show usual” adds what is normal for that date, and “Difference from usual” plots how far each day is from it.</p><p><b>Careful.</b> Sentinel-2 only sees the ground on clear days, so its points are further apart. MODIS and ERA5-Land are climate context: they have less detail and are not the site's reference figure.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compare curves</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>What it shows.</b> Each curve is one variable, for one zone or station and one season. All seasons are drawn on the same calendar (1 October to 31 July) so they can be overlaid.</p><p><b>How to read it.</b> If two curves have different units, the second one uses the right-hand axis. “Show normal” adds what is normal for that date, and “Difference from normal” plots how far each day is from it.</p><p><b>Careful.</b> Sentinel-2 only sees the ground on clear days, so its points are further apart. MODIS and ERA5-Land are climate context: they have less detail and are not the site's reference figure.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
         <div class="lab-corbes" id="s-corbes"></div>
         <div class="lab-opcions">
           <button type="button" class="boto-play" id="s-afegeix">+ Add a curve</button>
-          <label><input type="checkbox" id="s-habitual"> Show usual</label>
-          <label><input type="checkbox" id="s-dif"> Difference from usual</label>
+          <label><input type="checkbox" id="s-habitual"> Show normal</label>
+          <label><input type="checkbox" id="s-dif"> Difference from normal</label>
         </div>
         <p class="lab-veredicte" id="s-titol"></p>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-s"></canvas><div class="sense-dades" id="s-buit" hidden><span id="s-buit-t">Loading…</span></div></div>
@@ -189,7 +189,7 @@
       <li><b>XEMA stations</b>: snow depth measured every day, with the same filter for faulty readings as the rest of the site. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
       <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (0.41 below 1,900 m, rising to 1 at 2,200 m).</li>
       <li><b>MODIS</b> (since 2000) and <b>ERA5-Land</b> (model) are climate context: useful for comparing with the past, but with less detail.</li>
-      <li><b>The usual</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated every 2 days from 1 November, the same calculation as the home page's “% of usual snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
+      <li><b>The usual</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated every 2 days from 1 November, the same calculation as the home page's “% of normal snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
       <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only.</li>
       <li><b>Similarity</b> between seasons is the mean absolute difference between the two curves over the same days (at least 8 out of 10 days must overlap).</li>
     </ul>
