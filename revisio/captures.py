@@ -126,7 +126,11 @@ def main():
                 res = {'pagina': idioma + (pag or 'index.html'), 'url': url, 'fitxer': nom + '.jpg', 'problemes': []}
                 pg = ctx.new_page()
                 try:
-                    resp = pg.goto(url + '?captura=' + AVUI.strftime('%Y%m%d%H'), wait_until='networkidle', timeout=60000)
+                    resp = pg.goto(url + '?captura=' + AVUI.strftime('%Y%m%d%H'), wait_until='load', timeout=60000)
+                    try:   # vídeos de webcams i fonts externes lentes poden no deixar mai la xarxa quieta
+                        pg.wait_for_load_state('networkidle', timeout=20000)
+                    except Exception:
+                        pass
                     if not resp or resp.status >= 400:
                         res['problemes'].append(f'la pàgina respon {resp.status if resp else "res"}')
                         resultats.append(res)
