@@ -1,4 +1,4 @@
-"""Noms i altituds dels cims del Pirineu català per a la vista 3D (vista3d.js), d'OpenStreetMap.
+"""Noms i altituds dels cims del Pirineu català per al mapa 3D (neu3d.js), d'OpenStreetMap.
 
 Fa una sola consulta a Overpass (natural=peak amb nom, dins el rectangle del mapa de neu) i desa
 dades/cims.json: [[nom, lat, lon, altitud_o_null], ...], ordenat per altitud, només dins les peces del

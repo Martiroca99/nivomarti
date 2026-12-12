@@ -220,21 +220,9 @@
     return p;
   }
 
-  // Neu en 3D (vista3d.js + three.js): només es descarrega quan algú l'obre
-  var carrega3d = null;
-  function obre3d(lat, lon, op) {
-    if (!carrega3d) {
-      carrega3d = new Promise(function (ok, ko) {
-        if (window.Vista3D) { ok(); return; }
-        window.addEventListener('vista3d-llesta', function () { ok(); }, { once: true });
-        var s = document.createElement('script'); s.type = 'module'; s.src = 'vista3d.js?v=5';
-        s.onerror = function () { carrega3d = null; ko(); };
-        document.head.appendChild(s);
-      });
-    }
-    return carrega3d.then(function () { window.Vista3D.obre(lat, lon, op); }, function () {
-      alert('No s\'ha pogut carregar la vista 3D. Comprova la connexió.');
-    });
+  // Neu en 3D: obre la pàgina del mapa 3D centrada en el punt (relativa a la pàgina actual, per a es/ i en/)
+  function obre3d(lat, lon) {
+    location.href = new URL('neu3d.html', location.href).href + '#ll=' + Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4) + '&zm=13.4&p=62';
   }
 
   function activa(mapa, op) {
