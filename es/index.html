@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=19f48483"></script>
+  <script src="i18n/es.js?v=3063dc34"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=60">
+  <link rel="stylesheet" href="estil.css?v=61">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -180,6 +180,7 @@
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> nieve detectada <span><i class="m-clapes"></i> manchas de nieve</span> <span><i class="m-dubte"></i> nube / posible nieve</span> <span><i class="m-fora"></i> <span id="mapa-fora">fuera del ámbito</span></span></span>
       <span class="peu-mapa" id="mapa-ajuda" hidden>Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si hoy hay nieve, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Nieve nueva prevista</b> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>. Precipitación e isoterma de 0 °C previstas hora a hora por Open-Meteo (el modelo de más resolución en cada punto: AROME, ICON, ECMWF…) en una malla de 0,1° (unos 10 km), interpoladas a cada punto del relieve (Copernicus DEM). En cada hora, por debajo de la cota de nieve (isoterma − 300 m) llueve, por encima de la isoterma nieva del todo y en medio es mezcla; 1 litro da 1 cm de nieve. Son las mismas reglas que la cota prevista de <a href="es/muntanya.html#cota-prev">En la montaña</a>, que de momento se equivoca unos 400 m de media y suele dar la cota demasiado baja (<a href="es/validacio.html#productes">validación</a>): en los fondos de valle puede haber menos nieve. No tiene en cuenta el viento, la fusión ni la nieve que ya hay. Se vuelve a calcular cada vez que abres la página.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="comp-bloc" id="comp-bloc" hidden>
@@ -410,7 +411,8 @@
 <script src="comu.js?v=20"></script>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
+<script src="neu-prevista.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1184,6 +1186,8 @@
     if (esperantMapa) { return; }
     var lloc = document.getElementById('mapa-int');
     if (!('IntersectionObserver' in window)) { creaMapa(m); return; }
+    // Enllaç directe a la neu prevista (p. ex. des d'A la muntanya): el mapa es crea ja i s'hi va
+    if (/[#&]prevista\b/.test(location.hash)) { creaMapa(m); setTimeout(function () { lloc.scrollIntoView({ block: 'center' }); }, 300); return; }
     esperantMapa = true;
     var obs = new IntersectionObserver(function (ent) {
       if (!ent.some(function (e) { return e.isIntersecting; })) { return; }
@@ -1243,11 +1247,12 @@
       } });
       new Boto3d().addTo(mapaL);
     }
+    if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits, { paddingTopLeft: [0, 46] });   // deixa lloc al botó «Neu en 3D»
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });
