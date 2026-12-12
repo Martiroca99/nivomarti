@@ -1,0 +1,94 @@
+"""Refugis de muntanya del Pirineu català per a la fitxa de cada lloc (muntanya.js, «Refugis a prop»), d'OpenStreetMap.
+
+Fa una sola consulta a Overpass (tourism=alpine_hut amb nom, dins el rectangle del mapa de neu) i desa
+dades/refugis.json: [[nom, lat, lon, altitud_o_null, web_o_null, slug_meteocat_o_null], ...]. Només es
+desen els refugis que tenen pàgina pròpia (etiqueta website/contact:website d'OSM) o predicció del Meteocat
+(llista PREDICCIO_METEOCAT, comprovada a meteo.cat/prediccio/pirineu/refugis/<slug>): així cada refugi de la
+fitxa porta un enllaç útil, i els refugis lliures sense informació no hi surten. Les dades són
+© OpenStreetMap contributors (ODbL). S'executa a mà (workflow refugis.yml); els refugis gairebé no canvien.
+"""
+import json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CAIXA = (42.05, 0.55, 42.95, 2.50)   # sud, oest, nord, est (el mateix que scripts/cims_osm.py)
+CONSULTA = '[out:json][timeout:120];nwr["tourism"="alpine_hut"]["name"](%s,%s,%s,%s);out center tags;' % CAIXA
+SERVIDORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+
+# Refugis amb predicció del Meteocat (slug de https://www.meteo.cat/prediccio/pirineu/refugis/<slug>) i les
+# paraules del nom que els identifiquen a OSM (sense accents, en minúscula). Comprovats el desembre del 2026.
+PREDICCIO_METEOCAT = {
+    'refugi-damitges': ['amitges'], 'refugi-colomers': ['colomers'], 'refugi-colomina': ['colomina'],
+    'refugi-restanca': ['restanca'], 'refugi-saboredo': ['saboredo'], 'refugi-ventosa-i-calvell': ['ventosa'],
+    'refugi-destany-llong': ['estany llong'], 'refugi-ernest-mallafre': ['mallafre'],
+    'refugi-josep-maria-blanc': ['josep maria blanc', 'josep m. blanc'], 'refugi-de-certascan': ['certascan'],
+    'refugi-vallferrera': ['vallferrera'], 'refugi-mont-roig-enric-pujol': ['mont-roig', 'montroig', 'enric pujol'],
+    'baborte': ['baborte'], 'refugi-conangles': ['conangles'], 'refugi-estanys-de-la-pera': ['estanys de la pera', 'la pera'],
+    'refugi-de-malniu': ['malniu'], 'refugi-cap-del-rec': ['cap del rec'], 'refugi-lluis-estasen': ['estasen'],
+    'refugi-prat-daguilo': ["prat d'aguilo", 'prat aguilo'], 'refugi-serra-densija': ['ensija'],
+    'refugi-de-rebost': ['rebost'], 'refugi-sant-jordi-font-del-faig': ['sant jordi'],
+    'refugi-el-serrat-de-les-esposes': ['esposes'], 'refugi-niu-de-laliga': ["niu de l'aliga"],
+    'refugi-dulldeter': ['ulldeter'], 'refugi-coma-de-vaca': ['coma de vaca'], 'xalet-refugi-pere-carne': ['pere carne'],
+}
+
+
+def pla(t):
+    t = unicodedata.normalize('NFD', t.lower().replace('’', "'"))
+    return ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+
+
+def altitud(t):
+    m = re.match(r'^\s*(\d{3,4})(?:[.,]\d+)?\s*(m)?\s*$', t.get('ele', '') or '')
+    return int(m.group(1)) if m else None
+
+
+def web(t):
+    w = (t.get('website') or t.get('contact:website') or t.get('url') or '').split(';')[0].strip()
+    if w and not w.startswith('http'):
+        w = 'https://' + w
+    return w if re.match(r'^https?://[^\s"<>]+$', w) else None
+
+
+def baixa():
+    dades = urllib.parse.urlencode({'data': CONSULTA}).encode()
+    for intent in range(3):
+        for s in SERVIDORS:
+            try:
+                req = urllib.request.Request(s, data=dades, headers={'User-Agent': 'neu-en-xifres/1.0'})
+                return json.load(urllib.request.urlopen(req, timeout=180))
+            except Exception as e:  # noqa: BLE001
+                print('Error a', s, e, file=sys.stderr)
+        time.sleep(20)
+    raise SystemExit('Overpass no respon')
+
+
+def main():
+    els = baixa()['elements']
+    refugis, usats = [], set()
+    for e in els:
+        t = e.get('tags', {})
+        nom = (t.get('name') or t.get('name:ca') or '').split(';')[0].strip()
+        lat, lon = e.get('lat', (e.get('center') or {}).get('lat')), e.get('lon', (e.get('center') or {}).get('lon'))
+        if not nom or lat is None:
+            continue
+        p = pla(nom)
+        slug = next((s for s, claus in PREDICCIO_METEOCAT.items() if s not in usats and any(c in p for c in claus)), None)
+        w = web(t)
+        if not slug and not w:
+            continue
+        if slug:
+            usats.add(slug)
+        refugis.append([nom, round(lat, 4), round(lon, 4), altitud(t), w, slug])
+    refugis.sort(key=lambda r: pla(r[0]))
+    out = os.path.join(ARREL, 'dades', 'refugis.json')
+    json.dump({'font': '© OpenStreetMap contributors (ODbL); predicció: Servei Meteorològic de Catalunya',
+               'refugis': refugis}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(len(refugis), 'refugis;', sum(1 for r in refugis if r[5]), 'amb predicció del Meteocat')
+    falten = sorted(set(PREDICCIO_METEOCAT) - usats)
+    if falten:
+        print('Sense refugi a OSM:', ', '.join(falten))
+    for r in refugis:
+        print('-', r)
+
+
+if __name__ == '__main__':
+    main()
