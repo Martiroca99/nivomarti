@@ -1515,3 +1515,18 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
   header .muntanyes { height: 116px; }
 }
 .rd-escolta { background: none; font-family: inherit; cursor: pointer; }
+
+/* Nevades i fusions principals de la temporada (BETA), sota el gràfic de superfície */
+.ep-llista { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 4px; font-size: .78rem; text-align: left; hyphens: manual; }
+.ep-cap { display: inline-flex; align-items: center; gap: 10px; margin-right: 4px; color: var(--suau); }
+.ep-ll { display: inline-flex; align-items: center; gap: 5px; }
+.ep-ll i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; opacity: .45; }
+.ep-cap .beta { margin-left: 0; }
+.ep { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 1px solid var(--targeta-vora); border-radius: 999px;
+      background: transparent; color: var(--text); font: inherit; font-size: .78rem; line-height: 1.35; cursor: pointer; white-space: nowrap; }
+.ep:hover, .ep:focus-visible { border-color: var(--neu); background: color-mix(in srgb, var(--neu) 7%, transparent); }
+.ep b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: .68rem; }
+.ep-km { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ep-era5, .ep-xema { color: var(--suau); }
+.ep-xema::before, .ep-era5::before { content: "· "; }
+@media (max-width: 600px) { .ep-era5 { display: none; } }

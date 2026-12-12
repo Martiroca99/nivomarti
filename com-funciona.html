@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=60">
+  <link rel="stylesheet" href="estil.css?v=61">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -166,6 +166,7 @@
       <tr><td class="ajusta">Aigua a la neu (Sentinel-2 + estacions)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densitat de la neu de Sturm et al. (2010) i gruix de les estacions XEMA</td><td class="ajusta">Feta: no encerta el volum de cada zona. Comparada amb la CHE (programa ERHIN, 101 setmanes), segueix bé com puja i baixa (r = 0,93). Les zones no són les mateixes conques: en total dona un 54 % del volum de la CHE, i per km², un 90 %. Per això només se'n dona l'ordre de magnitud</td></tr>
       <tr><td class="ajusta">Quan es fondrà la neu</td><td><span class="beta">BETA</span></td><td class="ajusta">Mediana de les primaveres vistes per Sentinel-2 des del 2017 (poques temporades)</td><td class="ajusta">Feta: a les estacions la neu dura uns 19 dies més que a la franja (mediana, 67 casos), i d'una temporada a l'altra la data real s'allunya de mitjana 20 dies de la típica</td></tr>
       <tr><td class="ajusta">Cota de neu prevista i neu nova</td><td><span class="beta">BETA</span></td><td class="ajusta">Isoterma de 0 °C prevista (Open-Meteo) menys 300 m, dins el rang de 150–460 m mesurat per White et al. (2010) als EUA; 1 mm de precipitació = 1 cm de neu</td><td class="ajusta">Feta amb 82 nevades: la previsió s'equivoca de mitjana uns 400 m i sol donar la cota massa baixa. Amb la isoterma observada, els 300 m tampoc no es confirmen al Pirineu</td></tr>
+      <tr><td class="ajusta">Nevades i fusions de la temporada</td><td><span class="beta">BETA</span></td><td class="ajusta">Canvi de superfície Sentinel-2 entre imatges seguides més gran que el soroll mesurat de cada zona, amb la neu caiguda o la fusió d'ERA5-Land</td><td class="ajusta">Feta amb les estacions XEMA: el 79 % de les nevades marcades porten neu nova a l'estació (el 23 % quan no se'n marca cap). Les fusions encerten menys (55 %, davant del 35 %): sovint la neu es fon més avall de les estacions</td></tr>
       <tr><td class="ajusta">Simulador de cota</td><td><span class="beta">BETA</span></td><td class="ajusta">Simulació amb el relleu: no és una mesura ni una previsió</td><td class="ajusta">No s'hi aplica</td></tr>
     </tbody></table></div>
   <p class="peu">Les referències completes i el detall de cada llindar són a la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota tècnica del mètode (PDF)</a>.</p>
@@ -203,6 +204,8 @@
       <tr><td class="ajusta">«Molt per sota / molt per sobre» (crònica)</td><td class="ajusta">Per sota del 50 % o per sobre del 150 %</td><td class="ajusta">La temporada més pobra i la més rica a la mateixa data queden, de mediana, al 51 % i al 167 %</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr class="grup"><th colspan="4">Crònica setmanal</th></tr>
       <tr><td class="ajusta">«Setmana estable»</td><td class="ajusta">Canvi &lt; 100 km²</td><td class="ajusta">Entre imatges seguides sense nevada ni fusió, la superfície varia 68 km² de mediana i 104 km² al percentil 80 (18 parelles): un canvi més petit pot ser soroll</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
+      <tr class="grup"><th colspan="4">Evolució de la temporada</th></tr>
+      <tr><td class="ajusta">Nevades i fusions marcades al gràfic de superfície</td><td class="ajusta">Canvi entre imatges seguides (≤ 50 % sense dades) ≥ percentil 90 del soroll de la zona, i ERA5-Land ≥ 0,5 mm de neu caiguda (nevada) o de fusió algun dia</td><td class="ajusta">Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ 1.900 m): el 79 % dels intervals marcats com a nevada tenen ≥ 5 cm de neu nova (23 % dels no marcats) i el 55 % dels de fusió perden ≥ 5 cm (35 % dels no marcats)</td><td><a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Clima (MODIS, ERA5-Land, estacions)</th></tr>
       <tr><td class="ajusta">Neu MODIS</td><td class="ajusta">NDSI_Snow_Cover ≥ 40</td><td class="ajusta">Hall et al. (2002). Validació amb les estacions: 86,6 % d'encert, kappa 0,73</td><td><span class="estat-ok">Validat</span></td></tr>
       <tr><td class="ajusta">Dia MODIS vàlid</td><td class="ajusta">≥ 50 % sense núvols</td><td class="ajusta">Els dies que la compleixen s'assemblen més a Sentinel-2 (error quadràtic de 8,6 a 7,1 punts)</td><td>Valor triat, sense prova pròpia</td></tr>
