@@ -92,6 +92,7 @@ def files():
     er = vp.get('erhin') or {}
     hab = (vp.get('habitual') or {}).get("Tota l'àrea") or {}
     so = vp.get('soroll_superficie') or {}
+    ep = vp.get('episodis') or {}
     # Prova de l'indicador de confiança (qualitat/proves/confianca.py): error de l'estimació sota núvols segons la part visible
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'proves', 'confianca.json'), encoding='utf-8') as fh:
@@ -143,6 +144,11 @@ def files():
          ('La temporada més pobra i la més rica a la mateixa data queden, de mediana, al %s %% i al %s %%' % (hab.get('minim_pct'), hab.get('maxim_pct'))) if hab else 'Valors triats', 'propi'),
         ('Crònica setmanal', '«Setmana estable»', 'Canvi < %s km²' % py('scripts/cronica.py', 'CANVI'), 'scripts/cronica.py',
          ('Entre imatges seguides sense nevada ni fusió, la superfície varia %s km² de mediana i %s km² al percentil 80 (%s parelles): un canvi més petit pot ser soroll' % (so.get('mediana_km2'), so.get('p80_km2'), so.get('n'))) if so else '', 'propi'),
+        ('Evolució de la temporada', 'Nevades i fusions marcades al gràfic de superfície',
+         'Canvi entre imatges seguides (≤ %s %% sense dades) ≥ percentil 90 del soroll de la zona, i ERA5-Land ≥ %s mm de neu caiguda (nevada) o de fusió algun dia' % (js('index.html', 'EPISODI_MAX_NUVOLS'), n(js('index.html', 'EPISODI_ERA5_MM'))), 'index.html',
+         ('Soroll de cada zona mesurat entre imatges sense nevada ni fusió. Amb les estacions XEMA de la zona (≥ %s m): el %s %% dels intervals marcats com a nevada tenen ≥ %s cm de neu nova (%s %% dels no marcats) i el %s %% dels de fusió perden ≥ %s cm (%s %% dels no marcats)' % (
+             n(ep['alt_min']), ep['nevades']['amb_neu_nova_pct'], ep['gruix_cm'], ep['sense_marca']['amb_neu_nova_pct'],
+             ep['fusions']['amb_baixada_pct'], ep['gruix_cm'], ep['sense_marca']['amb_baixada_pct'])) if ep else 'Sense validar', 'beta'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Validació amb les estacions: 86,6 % d\'encert, kappa 0,73', 'ok'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Dia MODIS vàlid', '≥ %s %% sense núvols' % n(round(100 * py('scripts/clima_neu.py', 'MIN_CLAR'))), 'scripts/clima_neu.py', 'Els dies que la compleixen s\'assemblen més a Sentinel-2 (error quadràtic de 8,6 a 7,1 punts)', 'triat'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Albedo de la neu', 'Només píxels amb NDSI ≥ %s' % n(py('scripts/clima_neu.py', 'NDSI_ALBEDO') / 100), 'scripts/clima_neu.py', 'Filtre nostre per treure bosc i clapes, sense prova separada', 'beta'),

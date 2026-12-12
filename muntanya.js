@@ -330,6 +330,7 @@
     gruix(ll);
     bpa(ll);
     webcam(ll);
+    refugis(ll);
     previsio(ll);
     if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
     $('fitxa').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -478,6 +479,33 @@
       '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=carregant>La webcam no respon ara mateix.</p>\'">' +
       '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + ' m · a ' + nf(best.km) + ' km del lloc</span></div></a>' +
       '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), s\'actualitza cada pocs minuts.</p>';
+  }
+
+  // Refugis a prop (dades/refugis.json, d'OpenStreetMap amb scripts/refugis_osm.py): els 3 més propers en 25 km,
+  // amb l'enllaç a la predicció del Meteocat per a refugis i a la web del refugi, i la neu del satèl·lit al voltant
+  var REFUGIS_MAX_KM = 25, REFUGIS_N = 3, refugisDades = null;
+  function refugis(ll) {
+    var cont = $('f-refugis');
+    if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return []; }); }
+    refugisDades.then(function (llista) {
+      if (actualLloc !== ll) { return; }
+      var a_prop = llista.map(function (r) { return { r: r, km: km(ll.lat, ll.lon, r[1], r[2]) }; })
+        .filter(function (x) { return x.km <= REFUGIS_MAX_KM; })
+        .sort(function (a, b) { return a.km - b.km; }).slice(0, REFUGIS_N);
+      if (!a_prop.length) { cont.innerHTML = '<p class="carregant">No hi ha cap refugi a menys de 25 km d\'aquest lloc.</p>'; return; }
+      cont.innerHTML = a_prop.map(function (x) {
+        var r = x.r, dif = r[3] != null && ll.alt != null ? r[3] - ll.alt : null;
+        var aqui = x.km < 1 && (dif == null || Math.abs(dif) < 100);   // les coordenades dels llocs són aproximades
+        var zr = zonaDe(r[1], r[2]), neu = zr && zr.dins ? neuLocal(r[1], r[2], 500) : null;   // fora de l'àrea d'estudi no hi ha mapa de neu
+        var dist = aqui ? '<span>És aquest mateix lloc</span>' :
+          '<span>a ' + nf(x.km, x.km < 10 ? 1 : 0) + ' km</span>' + (dif == null || Math.abs(dif) < 50 ? '' : '<span>' + nf(Math.abs(dif)) + (dif > 0 ? ' m més amunt' : ' m més avall') + '</span>');
+        var enll = (r[5] ? '<a href="https://www.meteo.cat/prediccio/pirineu/refugis/' + encodeURIComponent(r[5]) + '" target="_blank" rel="noopener">Predicció del Meteocat →</a>' : '') +
+          (r[4] ? '<a href="' + esc(r[4]) + '" target="_blank" rel="noopener">Web del refugi →</a>' : '');
+        return '<div class="m-refugi"><div class="m-refugi-cap"><b translate="no">' + esc(r[0]) + '</b>' + (r[3] != null ? '<span class="m-refugi-alt">' + nf(r[3]) + ' m</span>' : '') + '</div>' +
+          '<div class="m-refugi-dades">' + dist + '</div>' + (neu && neu.dubte <= 30 ? '<span class="m-refugi-neu" title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + ' % nevat al voltant</span>' : '') +
+          '<div class="m-refugi-enllacos">' + enll + '</div></div>';
+      }).join('');
+    });
   }
 
   // Previsió Open-Meteo a l'altitud del lloc
