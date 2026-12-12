@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=71">
+  <link rel="stylesheet" href="estil.css?v=72">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -184,6 +184,15 @@
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a></p>
 </section>
 
+<div class="grup-pest" id="eines">
+<div class="pest-barra" role="tablist" aria-label="Eines per a la sortida">
+  <button type="button" role="tab" data-pest="allaus">⚠️ Allaus</button>
+  <button type="button" role="tab" data-pest="cota-prev">🌨 Cota prevista</button>
+  <button type="button" role="tab" data-pest="ruta">🥾 Planifica la sortida</button>
+  <button type="button" role="tab" data-pest="simulador">🎚️ Simulador</button>
+  <button type="button" role="tab" data-pest="fusio">💧 Quan es fon</button>
+  <button type="button" role="tab" data-pest="camp">📷 Observacions</button>
+</div>
 <section class="dades revela" id="allaus">
   <h2>Allaus i condicions</h2>
   <p class="intro-clima">El perill d'allaus d'avui per zones (Butlletí de Perill d'Allaus de l'ICGC) i com ha evolucionat el gruix de neu a les estacions automàtiques d'alta muntanya els últims 10 dies.</p>
@@ -318,6 +327,7 @@
   <ul class="camp-llista" id="camp-llista"><li class="carregant">Carregant…</li></ul>
   <p class="peu">Cada observació la revisa una persona abans de publicar-la al mapa. S'envia des de GitHub, on cal un compte gratuït, i allà queda pública des del primer moment. Al web, les fotos es publiquen reduïdes i sense la ubicació ni les dades del mòbil.</p>
 </section>
+</div>
 
 <main>
   <p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades. Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
@@ -329,7 +339,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=22"></script>
+<script src="comu.js?v=24"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

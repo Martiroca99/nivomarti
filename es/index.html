@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=57bb8ab5"></script>
+  <script src="i18n/es.js?v=501d085b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=71">
+  <link rel="stylesheet" href="estil.css?v=72">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -231,6 +231,11 @@
     <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
     <span class="fl" aria-hidden="true">→</span>
   </a>
+  <div class="grup-pest" id="pest-mapes">
+  <div class="pest-barra dins" role="tablist" aria-label="Mapas de la temporada">
+    <button type="button" role="tab" data-pest="comp-bloc">Antes y ahora</button>
+    <button type="button" role="tab" data-pest="tl-bloc">La temporada semana a semana</button>
+  </div>
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Antes y ahora</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrastra la línea para comparar la última imagen con la anterior.</p>
@@ -263,6 +268,7 @@
     </div>
     <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> nieve <span><i class="m-dubte"></i> sin ninguna imagen despejada</span></span>
       <span>Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2). El último fotograma es la última imagen, la misma de la tarjeta y de «Antes y ahora».</span></p>
+  </div>
   </div>
 
   <div class="barra" style="margin-top:18px">
@@ -462,7 +468,7 @@
 </footer>
 
 
-<script src="comu.js?v=23" defer></script>
+<script src="comu.js?v=24" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
