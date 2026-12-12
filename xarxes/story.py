@@ -1,0 +1,289 @@
+"""Story diària per a Instagram (1080×1920) amb les xifres i el mapa de l'última imatge.
+
+Genera img/story.jpg (català), img/story_es.jpg i img/story_en.jpg. No fa cap crida a Earth Engine:
+llegeix dades/actual.json, dades/serie.json, dades/mapa_neu.jpg (el mateix mapa de la portada) i
+dades/records.json (xarxes/records.py). Les xifres són exactament les de la portada i la targeta (targeta.py).
+Estil de les stories del web: nit blava amb estrelles, muntanyes de la capçalera (index.html), Inter.
+Tot es dibuixa al doble de mida i es redueix al final, perquè les vores quedin nítides.
+
+Ús: python xarxes/story.py   (després de targeta.py i records.py)
+"""
+import json
+import os
+import random
+import re
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from targeta import ZONA, font, num, data_llarga, respecte_habitual, mostra_cota  # noqa: E402
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+W, H, S = 1080, 1920, 2           # mida final i factor de supermostreig
+ZONES_CURT = {
+    'Aran - Franja Nord de la Pallaresa': 'Aran', 'Ribagorçana - Vall Fosca': 'Ribagorçana', 'Pallaresa': 'Pallaresa',
+    'Perafita - Puigpedrós': 'Perafita-Puigpedrós', 'Vessant Nord del Cadí - Moixeró': 'Cadí-Moixeró',
+    'Ter - Freser': 'Ter-Freser', 'Prepirineu': 'Prepirineu',
+}
+TXT = {
+    'ca': {'marca': 'La neu en xifres', 'ull': 'La neu avui al Pirineu', 'img': 'Imatge Sentinel-2 del {d}',
+           'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'cota': 'cota de neu',
+           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'massa poca neu per donar-la',
+           'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
+           'web': 'martiroca99.github.io/nivomarti'},
+    'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve hoy en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
+           'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
+           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'demasiada poca nieve para darla',
+           'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
+           'web': 'martiroca99.github.io/nivomarti/es'},
+    'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees today', 'img': 'Sentinel-2 image from {d}',
+           'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'cota': 'snow line',
+           'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow to give it',
+           'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
+           'web': 'martiroca99.github.io/nivomarti/en'},
+}
+BLANC, SUAU, BLAU_CLAR, NAVY = (255, 255, 255), (219, 231, 247), (156, 196, 255), (11, 46, 94)
+
+
+def f(pes, mida):
+    return font(pes, mida * S)
+
+
+def dec(n, ll):
+    s = f'{n:.0f}' if n >= 10 else f'{n:.1f}'
+    return s if ll == 'en' else s.replace('.', ',')
+
+
+# ---------------------------------------------------------------- fons
+def fons():
+    w, h = W * S, H * S
+    parades = [(0, (11, 26, 54)), (.38, (27, 58, 107)), (.70, (43, 98, 164)), (1, (122, 174, 224))]
+    col = Image.new('RGB', (1, h))
+    for y in range(h):
+        t = y / (h - 1)
+        for (t0, c0), (t1, c1) in zip(parades, parades[1:]):
+            if t <= t1:
+                k = (t - t0) / (t1 - t0)
+                col.putpixel((0, y), tuple(round(a + (b - a) * k) for a, b in zip(c0, c1)))
+                break
+    im = col.resize((w, h)).convert('RGBA')
+    # resplendor suau a dalt a la dreta (com el radial-gradient de les stories)
+    llum = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(llum).ellipse([860 * S - 700 * S, 260 * S - 520 * S, 860 * S + 700 * S, 260 * S + 520 * S], fill=70)
+    llum = llum.filter(ImageFilter.GaussianBlur(160 * S))
+    im = Image.composite(Image.new('RGBA', (w, h), (120, 150, 200, 255)), im, llum)
+    # estrelles (sempre les mateixes)
+    dr = ImageDraw.Draw(im, 'RGBA')
+    rnd = random.Random(7)
+    for _ in range(60):       # només on no hi ha text: franja de dalt i costat dret de la xifra gran
+        x, y, r = rnd.uniform(0, w), rnd.uniform(0, 120 * S), rnd.uniform(1.0, 2.6) * S
+        if rnd.random() < .55:
+            x, y = rnd.uniform(700 * S, w), rnd.uniform(180 * S, 540 * S)
+            if y < 340 * S:
+                continue
+        dr.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, rnd.randint(60, 150)))
+    return im
+
+
+def camins(d):
+    """Llista de polígons d'un camí SVG fet només de M, L i Z."""
+    pols, cur = [], []
+    for cmd, xs in re.findall(r'([MLZ])([^MLZ]*)', d):
+        nums = [float(v) for v in re.findall(r'-?\d+\.?\d*', xs)]
+        if cmd == 'M':
+            if cur:
+                pols.append(cur)
+            cur = list(zip(nums[0::2], nums[1::2]))
+        elif cmd == 'L':
+            cur += list(zip(nums[0::2], nums[1::2]))
+        else:
+            if cur:
+                pols.append(cur)
+            cur = []
+    if cur:
+        pols.append(cur)
+    return pols
+
+
+def muntanyes(im, y0, alt):
+    """Les muntanyes de la capçalera del web (index.html), estirades a l'amplada de la story."""
+    svg = re.search(r'<svg class="muntanyes".*?</svg>', open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read(), re.S).group()
+    clips = {m.group(1): m.group(2) for m in re.finditer(r'<clipPath id="([^"]+)"><path d="([^"]+)"/></clipPath>', svg)}
+    cos = re.sub(r'<clipPath.*?</clipPath>', '', svg, flags=re.S)
+    w = W * S
+    sx, sy = w / 1440, alt * S / 220
+
+    def mascara(d):
+        m = Image.new('L', im.size, 0)
+        dm = ImageDraw.Draw(m)
+        for p in camins(d):
+            dm.polygon([(x * sx, y0 * S + y * sy) for x, y in p], fill=255)
+        return m
+    for m in re.finditer(r'<path ([^>]*?)/?>', cos):
+        at = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        if 'fill' not in at:
+            continue
+        c = at['fill'].lstrip('#')
+        rgb = tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+        a = float(at.get('fill-opacity', 1))
+        forma = mascara(at['d'])
+        cl = re.search(r'url\(#([^)]+)\)', at.get('clip-path', ''))
+        if cl and cl.group(1) in clips:
+            from PIL import ImageChops
+            forma = ImageChops.multiply(forma, mascara(clips[cl.group(1)]))
+        capa = Image.new('RGBA', im.size, rgb + (0,))
+        capa.putalpha(forma.point(lambda v: round(v * a)))
+        im.alpha_composite(capa)
+
+
+# ---------------------------------------------------------------- peces
+def caixa(im, xy, radi, ple, vora=None, ombra=0):
+    x0, y0, x1, y1 = [v * S for v in xy]
+    if ombra:
+        o = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(o).rounded_rectangle([x0, y0 + ombra * S * .4, x1, y1 + ombra * S * .4], radi * S, fill=(5, 20, 50, 110))
+        im.alpha_composite(o.filter(ImageFilter.GaussianBlur(ombra * S)))
+    c = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(c).rounded_rectangle([x0, y0, x1, y1], radi * S, fill=ple, outline=vora, width=2 * S if vora else 0)
+    im.alpha_composite(c)
+
+
+def text(dr, xy, t, fnt, fill, anchor='la', espai=0):
+    x, y = xy[0] * S, xy[1] * S
+    if not espai:
+        dr.text((x, y), t, font=fnt, fill=fill, anchor=anchor)
+        return dr.textlength(t, font=fnt) / S
+    for ch in t:                      # lletres espaiades (com l'eyebrow de les stories)
+        dr.text((x, y), ch, font=fnt, fill=fill, anchor=anchor)
+        x += dr.textlength(ch, font=fnt) + espai * S
+    return (x / S) - xy[0]
+
+
+def parteix(dr, t, fnt, ample):
+    """Parteix un text en línies que caben en `ample` píxels (finals)."""
+    linies, ara = [], ''
+    for p in t.split():
+        prova = (ara + ' ' + p).strip()
+        if dr.textlength(prova, font=fnt) / S <= ample or not ara:
+            ara = prova
+        else:
+            linies.append(ara)
+            ara = p
+    return linies + ([ara] if ara else [])
+
+
+def sense_html(t):
+    return re.sub(r'<[^>]+>', '', t)
+
+
+# ---------------------------------------------------------------- story
+def pinta(ll, act, hab, terc, mapa, recs, base):
+    t = TXT[ll]
+    z = act['zones'][ZONA]
+    im = base.copy()
+    dr = ImageDraw.Draw(im)
+    X0, X1 = 80, W - 80
+
+    # capçalera
+    dr.text((X0 * S, 150 * S), '❄', font=_dejavu(40), fill=BLANC, anchor='lm')
+    text(dr, (X0 + 52, 150), t['marca'], f('b', 34), BLANC, 'lm')
+    text(dr, (X1, 150), 'Copernicus Sentinel-2', f('m', 26), SUAU, 'rm')
+
+    text(dr, (X0, 250), t['ull'].upper(), f('b', 30), BLAU_CLAR, espai=4)
+    text(dr, (X0, 302), t['img'].format(d=data_llarga(act['data'], ll)), f('m', 36), SUAU)
+
+    # xifra gran
+    km2 = num(z['neu_est_ha'] / 100, ll)
+    w = text(dr, (X0 - 6, 360), km2, f('b', 190), BLANC)
+    text(dr, (X0 + w + 18, 498), 'km²', f('b', 70), BLANC, 'ls')
+    for k, lin in enumerate(parteix(dr, t['neu'].format(p=dec(z['pct_nevat'], ll)), f('m', 36), X1 - X0)):
+        text(dr, (X0, 590 + k * 48), lin, f('m', 36), SUAU)
+
+    # dues fitxes: % de l'habitual i cota (les mateixes regles que la portada)
+    y = 680
+    fitxes = []
+    if hab is not None:
+        lo, hi = terc if terc else (85, 115)
+        estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
+        fitxes.append((f'{hab} %', t['hab'], estat))
+    if mostra_cota(z) and z.get('cota'):
+        fitxes.append((num(z['cota'], ll) + ' m', t['cota'], ''))
+    else:
+        fitxes.append(('–', t['cota'], t['nocota']))
+    amp = (X1 - X0 - 24 * (len(fitxes) - 1)) / len(fitxes)
+    for k, (v, e, e2) in enumerate(fitxes):
+        x = X0 + k * (amp + 24)
+        caixa(im, (x, y, x + amp, y + 190), 30, (255, 255, 255, 26), (255, 255, 255, 60))
+        dr = ImageDraw.Draw(im)
+        text(dr, (x + 34, y + 30), v, f('b', 76), BLANC)
+        text(dr, (x + 36, y + 124), e + (' · ' + e2 if e2 else ''), f('m', 27), BLAU_CLAR)
+
+    # mapa (el de la portada) en una targeta blanca
+    y = 905
+    mw = X1 - X0 - 24
+    mh = round(mw * mapa.height / mapa.width)
+    caixa(im, (X0, y, X1, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
+    m = mapa.resize((mw * S, mh * S), Image.LANCZOS)
+    mk = Image.new('L', m.size, 0)
+    ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 22 * S, fill=255)
+    im.paste(m, ((X0 + 12) * S, (y + 12) * S), mk)
+    dr = ImageDraw.Draw(im)
+    text(dr, (W / 2, y + mh + 24 + 29), t['mapa'], f('m', 25), (70, 90, 120), 'mm')
+
+    # destacat: el primer rècord (Sentinel-2 primer) o, si no n'hi ha, les zones amb més neu
+    y = y + mh + 24 + 58 + 30
+    if recs:
+        cos = sense_html(recs[0]['text'][ll])
+        titol = t['record']
+    else:
+        zs = sorted(((ZONES_CURT[n], v['pct_nevat']) for n, v in act['zones'].items() if n in ZONES_CURT and v.get('pct_nevat') is not None),
+                    key=lambda p: -p[1])[:3]
+        cos = ' · '.join(f'{n} {dec(p, ll)} %' for n, p in zs)
+        titol = t['zones']
+    lins = parteix(dr, cos, f('m', 33), X1 - X0 - 68)[:3]
+    alt = 64 + 46 * len(lins) + 22
+    caixa(im, (X0, y, X1, y + alt), 30, (255, 255, 255, 26), (255, 255, 255, 60))
+    dr = ImageDraw.Draw(im)
+    text(dr, (X0 + 34, y + 28), titol.upper(), f('b', 24), BLAU_CLAR, espai=3)
+    for k, lin in enumerate(lins):
+        text(dr, (X0 + 34, y + 66 + 46 * k), lin, f('m', 33), BLANC)
+
+    # peu: muntanyes, font i adreça (tot per sobre dels ~1750 px, on Instagram hi posa els seus botons)
+    muntanyes(im, 1630, 290)
+    dr = ImageDraw.Draw(im)
+    pf = f('b', 34)
+    pw = dr.textlength(t['web'], font=pf) / S
+    caixa(im, (W / 2 - pw / 2 - 40, 1664, W / 2 + pw / 2 + 40, 1744), 40, NAVY + (255,), ombra=14)
+    dr = ImageDraw.Draw(im)
+    text(dr, (W / 2, 1704), t['web'], pf, BLANC, 'mm')
+    return im.convert('RGB').resize((W, H), Image.LANCZOS)
+
+
+def _dejavu(mida):
+    from PIL import ImageFont
+    for p in ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf']:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, mida * S)
+    return font('b', mida * S)
+
+
+def main():
+    act = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
+    serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
+    hab, terc = respecte_habitual(serie, act['data'])
+    try:
+        rec = json.load(open(os.path.join(ARREL, 'dades', 'records.json'), encoding='utf-8'))
+        recs = rec['records'] if rec.get('imatge') == act['data'] else []
+    except (OSError, ValueError, KeyError):
+        recs = []
+    mapa = Image.open(os.path.join(ARREL, 'dades', 'mapa_neu.jpg')).convert('RGB')
+    base = fons()
+    for ll, nom in [('ca', 'story.jpg'), ('es', 'story_es.jpg'), ('en', 'story_en.jpg')]:
+        pinta(ll, act, hab, terc, mapa, recs, base).save(os.path.join(ARREL, 'img', nom), quality=90, optimize=True, progressive=True)
+    print('Story feta:', act['data'], 'rècords', len(recs))
+
+
+if __name__ == '__main__':
+    main()

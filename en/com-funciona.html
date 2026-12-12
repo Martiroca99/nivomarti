@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=f9f2f8aa"></script>
+  <script src="i18n/en.js?v=c3e0c8f1"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=64">
+  <link rel="stylesheet" href="estil.css?v=65">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -299,6 +299,7 @@
       <tr><td class="ajusta"><a href="dades/swe_alta.json"><code>swe_alta.json</code></a><br><code>swe_alta/temporada_AAAA.json</code></td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Snow water by basin and by band, week by week (Sentinel-2 + XEMA snow depth), with ERA5-Land alongside and the model's cross-validation.</td><td class="ajusta">Every Monday</td></tr>
       <tr><td class="ajusta"><a href="dades/fusio.json"><code>fusio.json</code></a></td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Typical date when the snow melts, and its range, by zone, aspect and 100 m band (Sentinel-2, since 2017).</td><td class="ajusta">Daily</td></tr>
       <tr><td class="ajusta"><a href="dades/validacio.json"><code>validacio.json</code></a></td><td>Validation</td><td class="ajusta">The metrics of the <a href="en/validacio.html">validation</a> of Sentinel-2 and MODIS against XEMA stations (accuracy, kappa, detection, false alarms), by altitude, month and season.</td><td class="ajusta">Monthly (on the 1st)</td></tr>
+      <tr><td class="ajusta"><a href="dades/records.json"><code>records.json</code></a></td><td>Own data</td><td class="ajusta">Today's <a href="en/com-funciona.html#glossari-record">records</a>, if any: sentence in ca/es/en, satellite, date and value. The list is usually empty.</td><td class="ajusta">Daily</td></tr>
       <tr><td class="ajusta"><a href="dades/zones.geojson"><code>zones.geojson</code></a></td><td>Own data</td><td class="ajusta">The boundaries of the seven snow-climate zones, as GeoJSON.</td><td class="ajusta">Does not change</td></tr>
     </tbody></table></div>
 <details class="parametres" id="camps"><summary>What each field means</summary>
@@ -338,13 +339,17 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <p class="peu">This is how it will look:</p>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="Snow in Numbers"></iframe>
 
+  <h3 id="story">Today's story, for social media</h3>
+  <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the % of usual, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp. The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p>
+  <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 In Catalan</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 In Spanish</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
+
   <h3 id="panell">All of today's figures on one sheet</h3>
   <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> puts all of today's figures by zone on a single landscape A4 page, ready to print or save as PDF: snow-covered area and % of usual (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, forecast new snow, snow depth at XEMA stations and water in the snow (BETA).</p>
 
   <h2 id="glossari">Glossary</h2>
   <p>The technical terms used on the site, explained in a few words. Each term has its own link, for example <code>com-funciona.html#glossari-ndsi</code>.</p>
   <p class="glossari-index" role="navigation" aria-label="Glossary index">
-    <a href="en/com-funciona.html#glossari-albedo">Albedo</a> <a href="en/com-funciona.html#glossari-bandes">Bands</a> <a href="en/com-funciona.html#glossari-biaix">Bias</a> <a href="en/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="en/com-funciona.html#glossari-cota-de-neu">Snow line</a> <a href="en/com-funciona.html#glossari-detecciofa">Detection and false alarm</a> <a href="en/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="en/com-funciona.html#glossari-exactitud">Overall accuracy</a> <a href="en/com-funciona.html#glossari-f1">F1</a> <a href="en/com-funciona.html#glossari-franja">Elevation band</a> <a href="en/com-funciona.html#glossari-fusio">Melt</a> <a href="en/com-funciona.html#glossari-gruix">Snow depth</a> <a href="en/com-funciona.html#glossari-habitual">% of normal</a> <a href="en/com-funciona.html#glossari-hm3">hm³</a> <a href="en/com-funciona.html#glossari-isoterma">0 °C isotherm</a> <a href="en/com-funciona.html#glossari-kappa">Kappa</a> <a href="en/com-funciona.html#glossari-loso">Cross-validation (LOSO)</a> <a href="en/com-funciona.html#glossari-mde">DEM</a> <a href="en/com-funciona.html#glossari-modis">MODIS</a> <a href="en/com-funciona.html#glossari-ndsi">NDSI</a> <a href="en/com-funciona.html#glossari-orientacio">Aspect</a> <a href="en/com-funciona.html#glossari-percentil">Percentile</a> <a href="en/com-funciona.html#glossari-r2">R²</a> <a href="en/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="en/com-funciona.html#glossari-superficie">Snow-covered area</a> <a href="en/com-funciona.html#glossari-swe">SWE</a> <a href="en/com-funciona.html#glossari-temporada">Season</a> <a href="en/com-funciona.html#glossari-tendencia">Trend</a> <a href="en/com-funciona.html#glossari-xema">XEMA</a> <a href="en/com-funciona.html#glossari-zona">Snow-climate zone</a>
+    <a href="en/com-funciona.html#glossari-albedo">Albedo</a> <a href="en/com-funciona.html#glossari-bandes">Bands</a> <a href="en/com-funciona.html#glossari-biaix">Bias</a> <a href="en/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="en/com-funciona.html#glossari-cota-de-neu">Snow line</a> <a href="en/com-funciona.html#glossari-detecciofa">Detection and false alarm</a> <a href="en/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="en/com-funciona.html#glossari-exactitud">Overall accuracy</a> <a href="en/com-funciona.html#glossari-f1">F1</a> <a href="en/com-funciona.html#glossari-franja">Elevation band</a> <a href="en/com-funciona.html#glossari-fusio">Melt</a> <a href="en/com-funciona.html#glossari-gruix">Snow depth</a> <a href="en/com-funciona.html#glossari-habitual">% of normal</a> <a href="en/com-funciona.html#glossari-hm3">hm³</a> <a href="en/com-funciona.html#glossari-isoterma">0 °C isotherm</a> <a href="en/com-funciona.html#glossari-kappa">Kappa</a> <a href="en/com-funciona.html#glossari-loso">Cross-validation (LOSO)</a> <a href="en/com-funciona.html#glossari-mde">DEM</a> <a href="en/com-funciona.html#glossari-modis">MODIS</a> <a href="en/com-funciona.html#glossari-ndsi">NDSI</a> <a href="en/com-funciona.html#glossari-orientacio">Aspect</a> <a href="en/com-funciona.html#glossari-percentil">Percentile</a> <a href="en/com-funciona.html#glossari-r2">R²</a> <a href="en/com-funciona.html#glossari-record">Record</a> <a href="en/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="en/com-funciona.html#glossari-superficie">Snow-covered area</a> <a href="en/com-funciona.html#glossari-swe">SWE</a> <a href="en/com-funciona.html#glossari-temporada">Season</a> <a href="en/com-funciona.html#glossari-tendencia">Trend</a> <a href="en/com-funciona.html#glossari-xema">XEMA</a> <a href="en/com-funciona.html#glossari-zona">Snow-climate zone</a>
   </p>
 
   <h3>Snow</h3>
@@ -373,6 +378,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dd>Elevation where the daily mean temperature is 0 °C. It is computed every day from the Pyrenean <a href="en/com-funciona.html#glossari-xema">XEMA</a> stations above 900 m, by fitting a straight line between temperature and elevation. Above it, it freezes on average; it indicates the elevation where snow can last.</dd>
     <dt id="glossari-habitual">% of normal</dt>
     <dd>Today's snow-covered area divided by the average for the same date in previous seasons. 100 % means the usual amount of snow; 80 %, 20 % below. The reference is the seasons since 2017 seen by Sentinel-2, and the figure is the same across the whole site.</dd>
+    <dt id="glossari-record">Record</dt>
+    <dd>A sentence shown on the home page, the chronicle and the story only when the current snow is truly exceptional. It is computed automatically every day with fixed, conservative rules. <b>Sentinel-2</b> (since 2017): the snow-covered area of the latest image must be the largest or smallest of all seasons for that time of year, more than 10 % ahead of the next one, with at least 6 seasons having an image within 8 days to compare. <b>MODIS</b> (since 2000, climate context): the % snow cover on that calendar day must be the highest or lowest in the record, or not seen for 10 seasons or more; it is also reported when snow covers 25 % or 50 % of the Pyrenees earlier or later than in 10 seasons or more. In autumn, when there is normally almost no snow, nothing is said. Each sentence says which satellite it comes from, and figures from the two are never mixed (see <a href="en/validacio.html">Validation</a>). The data are in <a href="dades/records.json"><code>records.json</code></a>.</dd>
     <dt id="glossari-temporada">Season</dt>
     <dd>A whole winter, named after the two years it spans: the 2025-26 season runs from autumn 2025 to summer 2026. Season charts run from 1 October to 31 July, and averages and validation from 1 November to 1 June.</dd>
   </dl>
