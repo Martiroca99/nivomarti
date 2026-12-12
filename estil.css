@@ -1480,3 +1480,14 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 }
 /* Cel darrere el bloc 3D (el llenç és transparent): sense forats negres al voltant */
 .v3d-escena, .n3-escena { background: radial-gradient(ellipse 85% 70% at 50% 58%, #35597f 0%, #1a3354 50%, #0d1e34 100%); }
+
+/* Sprint Nadal (des. 2026) · polit: avisos més discrets i capçalera mòbil compacta */
+.novetat { animation: novetat-entra .5s cubic-bezier(.2, .9, .3, 1.3) both; }
+.novetat-xip, .xip-nou { animation: none; }
+@media (max-width: 600px) {
+  .novetat { left: auto; right: 10px; max-width: calc(100vw - 20px); padding: 6px 6px 6px 10px; gap: 8px; border-radius: 999px; }
+  .novetat-vull { display: none; }
+  header .tecnic { display: none; }
+  header { padding-bottom: 104px; }
+  header .muntanyes { height: 116px; }
+}
