@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=57">
+  <link rel="stylesheet" href="estil.css?v=59">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -97,7 +97,7 @@
         <a class="pag" href="en/clima.html">Climate and trends</a>
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
-        <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
+        <a class="pag destacada" href="en/laboratori.html">Data lab</a>
         <a class="pag" href="en/cronica.html">Chronicle</a>
         <a class="pag" href="en/com-funciona.html">How it works</a>
         <a class="pag" href="en/validacio.html">Validation</a>
@@ -132,6 +132,7 @@
   <div class="resposta-dia" id="resposta-dia" hidden>
     <h3>Today in the Pyrenees</h3>
     <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
     <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta">🥾 Plan an outing</a><a class="rd-boto" href="en/muntanya.html#avui">📍 Where the snow is, place by place</a></div>
@@ -360,7 +361,7 @@
   </a>
 
   <a class="enllac-pagina revela" href="en/laboratori.html">
-    <strong>Data lab <span class="xip-nou">New</span></strong>
+    <strong>Data lab</strong>
     <span>Compare zones, seasons and sources, see snow depth by altitude and make your own chart.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
@@ -405,7 +406,7 @@
 </footer>
 
 
-<script src="comu.js?v=19"></script>
+<script src="comu.js?v=20"></script>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="punt.js?v=6"></script>
@@ -638,6 +639,8 @@
     var llegendaComp = { display: !!tempB, position: 'bottom', labels: { color: colorText, usePointStyle: true, pointStyle: 'line', boxWidth: 26,
                          filter: function (it) { return /^\d{4}-\d{4}$/.test(it.text); }, sort: function (a, b) { return a.datasetIndex - b.datasetIndex; } } };
     function etiquetaB(it) { return it.raw && it.raw.dia ? ' (' + dataLlarga(it.raw.dia) + ')' : ''; }
+    // Un punt a cada imatge Sentinel-2 (no al punt d'inici afegit): es veu on hi ha dada i on la línia només uneix imatges
+    function puntImatge(c) { var r = c.raw; return r && r.y != null && r.x !== iniMs && r.nota !== 'Inici de temporada' ? 2.5 : 0; }
     // Les línies comencen l'1 de novembre: si la primera dada és posterior, s'hi afegeix un punt d'inici
     function ambInici(pts, y) {
       var primer = pts.filter(function (p) { return p.y != null; })[0];
@@ -648,7 +651,7 @@
     }
 
     var setsSup = [{ label: tempB ? temp : 'Neu estimada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
-        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1 }];
+        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu }];
     if (tempB) {
       setsSup.push({ label: tempB, data: ambInici(puntsB(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorB, backgroundColor: colorB, fill: false, borderWidth: 2, spanGaps: true, order: 0 });
@@ -663,7 +666,7 @@
 
     // Total: línia gruixuda al davant; orientacions: línies fines. Línies contínues, sense buits.
     var sets = [{ label: tempB ? temp : 'Total', data: suavitza(ambInici(punts(function (r) { return valorCota(r, r); }), 3100)),
-                  borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, spanGaps: true, order: 0 }];
+                  borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, spanGaps: true, order: 0, pointRadius: puntImatge }];
     ORIENT.forEach(function (o) {
       sets.push({ label: o[0], data: suavitza(ambInici(punts(function (r) { return valorCota(r, (r.orient || {})[o[0]]); }), 3100)),
         borderColor: o[2] + 'cc', backgroundColor: o[2], borderWidth: 1.2, spanGaps: true, order: 1,
@@ -677,7 +680,7 @@
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
-      scales: { x: eixTemps, y: { min: 1000, max: 3100, ticks: { stepSize: 300 }, title: { display: true, text: 'm' } } } }), titolData) });
+      scales: { x: eixTemps, y: { min: 1000, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
 
     // --- Comparació amb les altres temporades (mateix eix 1 nov. - 1 juny)
     pintaComparacio(zona, temp, anyIni, iniMs, eixTemps, colorNeu, colorText, tempB, colorB);
@@ -1546,6 +1549,6 @@
 </script>
 <script src="observacio.js?v=4"></script>
 <script src="timelapse.js?v=3" defer></script>
-<script src="resposta.js?v=3" defer></script>
+<script src="resposta.js?v=4" defer></script>
 </body>
 </html>
