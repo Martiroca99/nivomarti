@@ -241,6 +241,7 @@
         $('k-anom-d').textContent = s2 ? 'Encara no hi ha prou imatges per comparar' : '';
       }
       $('r-quant').textContent = q; $('r-comp').textContent = c;
+      $('h-resposta').classList.remove('espera');
       // 3. Dates: cada xifra porta la seva
       $('r-data').textContent = [a ? 'Aigua: setmana del ' + diaMes(a.d) : '', s2 ? 'Neu: Sentinel-2, ' + diaMes(s2.data) : ''].filter(Boolean).join(' · ');
     });

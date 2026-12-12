@@ -1,6 +1,7 @@
 :root {
   color-scheme: light dark;
   --neu: #1f6feb;
+  --neu-text: #1c69e0;   /* el mateix blau, un pèl més fosc per al text petit sobre fons gris (contrast AA) */
   --text: #1d2330;
   --suau: #5b6475;
   --fons: #f6f8fb;
@@ -19,6 +20,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="clar"]) {
     --neu: #5aa2ff;
+    --neu-text: #5aa2ff;
     --text: #dfe7f2;
     --suau: #9aabc2;
     --fons: #15243a;
@@ -37,6 +39,7 @@
 }
 :root[data-tema="fosc"] {
   --neu: #5aa2ff;
+  --neu-text: #5aa2ff;
   --text: #dfe7f2;
   --suau: #9aabc2;
   --fons: #15243a;
@@ -517,6 +520,7 @@ header .primer-pla { fill: var(--terra); }
 /* Botó per reproduir la temporada */
 .boto-play { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--neu);
   background: transparent; color: var(--neu); cursor: pointer; white-space: nowrap; }
+.cita .boto-play, a code { color: var(--neu-text); }
 .boto-play[aria-pressed="true"] { background: var(--neu); color: #fff; }
 .barra .accions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .portada .contingut-portada { animation: none; } .portada { transition: opacity .3s; } }
@@ -1008,6 +1012,11 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .rd-accions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .rd-boto { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--neu); color: var(--neu); font-weight: 600; font-size: .92rem; text-decoration: none; transition: background .2s, color .2s; }
 .rd-boto:hover, .rd-boto:focus-visible { background: var(--neu); color: #fff; }
+/* Espai reservat mentre arriben les dades: la pàgina no salta quan apareix la resposta del dia */
+.resposta-dia.espera { min-height: 12.5rem; }
+.resposta-dia.espera { display: flex; flex-direction: column; }
+.resposta-dia.espera .rd-accions { margin-top: auto; }
+@media (max-width: 600px) { .resposta-dia.espera { min-height: 24rem; } }
 @media (max-width: 700px) { .resposta-dia { padding: 14px 14px 12px; } .rd-l { font-size: .96rem; } }
 
 /* A la muntanya: Planifica la sortida (ruta.js) */
@@ -1060,6 +1069,9 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .cr-data { margin: 0; font-size: .85rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--suau); }
 .cr-titol { margin: .3rem 0 .9rem; font-size: 1.6rem; line-height: 1.25; }
 .cr-titol::after { display: none; }
+/* Espai reservat mentre arriba la crònica: el que hi ha a sota no salta */
+.cr-cos:empty { min-height: 22rem; }
+@media (max-width: 600px) { .cr-cos:empty { min-height: 100vh; } }
 .cr-cos p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 .8rem; }
 .cr-records { margin: 0 0 1rem; padding: .55rem .8rem; border-left: 3px solid var(--neu); background: var(--targeta-a); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
 .cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
@@ -1184,6 +1196,12 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
   border-right: 1px solid var(--targeta-vora); border-bottom: 1px solid var(--targeta-vora); }
 .resposta-cap { margin: 0 0 4px; font-size: .85rem; color: var(--suau); font-weight: 600; }
 .resposta-text { margin: 0; font-size: 1.22rem; line-height: 1.45; color: var(--text); font-weight: 500; }
+/* Espais reservats mentre arriben les dades: res no salta (mida de la resposta habitual) */
+.resposta.espera .resposta-text { min-height: 2.9em; }
+@media (max-width: 600px) { .resposta.espera .resposta-text { min-height: 7.25em; } .resposta.espera .resposta-cap { min-height: 3em; } }
+.tria-clima select:empty { min-width: 10em; }
+#h-xips:empty { min-height: 58px; }
+@media (max-width: 600px) { #h-xips:empty { min-height: 130px; } }
 .resposta-text #r-quant { font-weight: 700; color: var(--xifra); }
 .xifra .detall span { display: inline; }
 .com-llegir { margin: 16px 0 4px; padding: 12px 18px; border-radius: 12px; border: 1px dashed var(--targeta-vora); }
