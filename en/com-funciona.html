@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=455abafe"></script>
+  <script src="i18n/en.js?v=560b243c"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=68">
+  <link rel="stylesheet" href="estil.css?v=69">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -58,7 +58,7 @@
         <a class="pag" href="en/clima.html">Climate and trends</a>
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
-        <a class="pag destacada" href="en/laboratori.html">Data lab</a>
+        <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
         <a class="pag" href="en/cronica.html">Chronicle</a>
         <a class="pag" href="en/com-funciona.html" aria-current="page">How it works</a>
         <a class="pag" href="en/validacio.html">Validation</a>
@@ -167,6 +167,8 @@
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature lapse rate, XEMA stations</td><td class="ajusta">Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
       <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m terrain model smooths slopes: the real one may be steeper</td></tr>
+      <tr><td class="ajusta">Snow-covered avalanche terrain (map layer)</td><td><span class="beta">BETA</span></td><td class="ajusta">Slopes steeper than 30° (McClung and Schaerer, <i>The Avalanche Handbook</i>) where the Sentinel-2 map sees snow</td><td class="ajusta">Inherits the map validation, but on steep north-facing slopes detection is less reliable and the 30 m terrain model smooths slopes</td></tr>
+      <tr><td class="ajusta">Winter sun hours (map layer)</td><td>Standard method</td><td class="ajusta">Sun position and terrain shadows from the 30 m model, on 21 December on a clear day</td><td class="ajusta">Geometric calculation: ignores clouds and fog</td></tr>
       <tr><td class="ajusta">Snow water (Sentinel-2 + stations)</td><td><span class="beta">BETA</span></td><td class="ajusta">Snow density from Sturm et al. (2010) and XEMA station snow depth</td><td class="ajusta">Done: it does not get each zone's volume right. Compared with the CHE (ERHIN programme, 101 weeks), it follows the rises and falls well (r = 0.93). The zones are not the same basins: in total it gives 54 % of the CHE volume, and per km², 90 %. That is why only the order of magnitude is given</td></tr>
       <tr><td class="ajusta">When the snow will melt</td><td><span class="beta">BETA</span></td><td class="ajusta">Median of the springs seen by Sentinel-2 since 2017 (few seasons)</td><td class="ajusta">Done: at the stations snow lasts about 19 days longer than in the band (median, 67 cases), and from one season to the next the real date is on average 20 days away from the typical one</td></tr>
       <tr><td class="ajusta">Forecast snow line and new snow</td><td><span class="beta">BETA</span></td><td class="ajusta">Forecast 0 °C level (Open-Meteo) minus 300 m, within the 150–460 m range measured by White et al. (2010) in the USA; 1 mm of precipitation = 1 cm of snow</td><td class="ajusta">Done with 82 snowfalls: the forecast is off by about 400 m on average and tends to put the snow line too low. With the observed isotherm, the 300 m offset is not confirmed in the Pyrenees either</td></tr>
@@ -245,6 +247,13 @@
     </tbody></table></div>
   <p class="peu">Our own validation with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). Days are counted in Catalan time, from the image date to today.</p>
 
+
+  <h3 id="terreny">Snow-covered avalanche terrain and sun hours</h3>
+  <p>The home page map (layers button) and <a href="en/neu3d.html">Snow in 3D</a> have two layers computed from the Copernicus GLO-30 terrain model (~30 m). Both are computed once, outside Earth Engine, and drawn in the browser.</p>
+  <ul>
+    <li><b>Snow-covered avalanche terrain</b> <span class="beta">BETA</span><b>:</b> slopes steeper than 30° where the day’s Sentinel-2 image sees snow (or patchy snow, more transparent). 30° is the usual threshold below which slab avalanches rarely release (McClung and Schaerer, <i>The Avalanche Handbook</i>). The colours follow the slope classes of ski touring maps (30–35°, 35–40°, 40–45° and over 45°, like swisstopo’s). Slope is computed with Horn’s method (1981). In grey, steep slopes hidden by clouds. <b>This is not a danger map:</b> it does not say whether the snowpack is stable, avalanches can run much further down than where they release, and the 30 m terrain model smooths narrow gullies and steps. Before heading into the mountains, check the avalanche bulletin.</li>
+    <li><b>Winter sun hours:</b> the hours of direct sun each point gets on 21 December, the shortest day of the year, on a clear day. Every 5 minutes from sunrise to sunset, the sun’s position is computed (declination −23.44°, latitude of each point) and we check whether the slope faces the sun and whether any mountain blocks it in that direction, up to 40 km away (the method of cast shadows on an elevation model, as in Dozier and Frew, 1990). It ignores clouds, fog and atmospheric refraction. Flat open ground gets about 9 hours; above 1,500 m, one in five points on the map gets less than one. That is why snow lasts weeks longer there.</li>
+  </ul>
 
   <h2 id="limitacions">Limitations</h2>
   <p>How accurate is the snow detection compared with the snow depth measured at weather stations? We explain it on the <a href="en/validacio.html">validation</a> page.</p>

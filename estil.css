@@ -1107,7 +1107,7 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .punt-pop { font-size: .88rem; line-height: 1.4; }
 .punt-pop > div + div { margin-top: .25rem; }
 .punt-alt b { font-size: 1.25rem; color: var(--xifra); font-variant-numeric: tabular-nums; }
-.punt-rel, .punt-zona, .punt-pct, .punt-neu small { color: var(--suau); }
+.punt-rel, .punt-sol, .punt-zona, .punt-pct, .punt-neu small { color: var(--suau); }
 .punt-zona { font-size: .8rem; }
 .punt-pend { color: #c2410c; font-weight: 600; }
 [data-tema="fosc"] .punt-pend { color: #fb923c; }
@@ -1704,3 +1704,22 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
 .av-boto { font-size: .95rem; padding: 7px 14px; }
 .av-estat { color: var(--suau); font-size: .9rem; text-align: left; }
+/* Capes de relleu dels mapes (terreny.js): terreny d'allaus nevat i hores de sol a l'hivern */
+.terreny-caixa { max-width: 250px; padding: 8px 10px 7px; border-radius: 10px; background: color-mix(in srgb, var(--targeta-b) 94%, transparent);
+  color: var(--text); box-shadow: var(--ombra-hover); font-size: .74rem; line-height: 1.35; text-align: left; hyphens: none; }
+.terreny-caixa b { font-size: .8rem; }
+.terreny-caixa p { margin: 4px 0 2px; color: var(--suau); text-align: left; }
+.terreny-caixa .terreny-apropa { color: var(--text); font-weight: 600; }
+.terreny-caixa .terreny-mes { color: var(--neu); font-size: .72rem; }
+.terreny-caixa b + .beta, .terreny-caixa b + a.beta { margin-left: 2px; }
+.terreny-caixa > b:not(:first-child) { display: inline-block; margin-top: 6px; }
+.terreny-lleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; }
+.terreny-lleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+.terreny-rampa { display: block; width: 100%; height: 10px; border-radius: 5px; border: 1px solid rgba(0,0,0,.12); }
+.terreny-eix { display: flex; justify-content: space-between; width: 100%; font-size: .68rem; color: var(--suau); }
+.leaflet-control-layers .beta { font-size: .56rem; margin-left: 2px; }
+
+.n3-llegenda.n3-llegenda-sol { display: block; width: min(320px, 100%); }
+.n3-capa-nota { margin-top: .4rem; }
+.terreny-caixa.terreny-fora { max-width: none; margin: 8px 0 4px; box-shadow: none; border: 1px solid var(--targeta-vora); font-size: .8rem; }
+.terreny-caixa.terreny-fora p { margin: 3px 0; }
