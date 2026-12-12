@@ -24,6 +24,8 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
+      escolta: '🔊 Escolta-ho', atura: '■ Atura', veu: 'ca-ES',
+      nadal: 'Per Nadal, des del 2000, la neu ha cobert de mitjana el <b>{0} %</b> del Pirineu català el dia 25 (satèl·lit MODIS, context climàtic). El Nadal més blanc, el del {1} ({2} %); el que menys, el del {3} ({4} %).', clima: 'Clima i tendències →',
       desde: 'Des de la imatge del {0}, el gruix de neu a les estacions automàtiques d\'alta muntanya {1}', puja: 'ha pujat a <b>{0} de {1}</b> estacions (fins a <b>+{2} cm</b> a {3})', baixa2: 'ha baixat a {0} de {1} estacions (fins a −{2} cm a {3})', igual: 's\'ha mantingut (canvis de menys de 5 cm a les {0} estacions amb dades)', xema: 'Meteocat, XEMA',
       loc: 'ca-ES', mesos: MESOS, i: ' i ', obagues: 'cap als <b>{0} m</b> a les obagues', eo: 'cap als {0} m als vessants est i oest',
       cap: 'Ara gairebé no hi ha neu al Pirineu català.', comenca: 'La cota de neu (on més de la meitat del terreny és nevat) és {0}.', comencaTot: 'La cota de neu (on més de la meitat del terreny és nevat) és cap als <b>{0} m</b>.',
@@ -34,6 +36,8 @@
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0} m.',
       neva: 'Pròxims 3 dies: fins a <b>{0} cm de neu nova</b> a {1} m ({2})', baixa: ', amb la cota de neu baixant fins als {0} m', prev: 'Previsió per zones →' },
     es: {
+      escolta: '🔊 Escúchalo', atura: '■ Para', veu: 'es-ES',
+      nadal: 'En Navidad, desde el 2000, la nieve ha cubierto de media el <b>{0} %</b> del Pirineo catalán el día 25 (satélite MODIS, contexto climático). La Navidad más blanca, la de {1} ({2} %); la que menos, la de {3} ({4} %).', clima: 'Clima y tendencias →',
       desde: 'Desde la imagen del {0}, el espesor de nieve en las estaciones automáticas de alta montaña {1}', puja: 'ha subido en <b>{0} de {1}</b> estaciones (hasta <b>+{2} cm</b> en {3})', baixa2: 'ha bajado en {0} de {1} estaciones (hasta −{2} cm en {3})', igual: 'se ha mantenido (cambios de menos de 5 cm en las {0} estaciones con datos)', xema: 'Meteocat, XEMA',
       loc: 'es-ES', mesos: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'],
       i: ' y ', obagues: 'hacia los <b>{0} m</b> en las umbrías', eo: 'hacia los {0} m en las vertientes este y oeste',
@@ -45,6 +49,8 @@
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0} m.',
       neva: 'Próximos 3 días: hasta <b>{0} cm de nieve nueva</b> a {1} m ({2})', baixa: ', con la cota de nieve bajando hasta los {0} m', prev: 'Previsión por zonas →' },
     en: {
+      escolta: '🔊 Listen', atura: '■ Stop', veu: 'en-GB',
+      nadal: 'On Christmas Day since 2000, snow has covered on average <b>{0} %</b> of the Catalan Pyrenees (MODIS satellite, climate context). The whitest Christmas was {1} ({2} %); the least snowy, {3} ({4} %).', clima: 'Climate and trends →',
       desde: 'Since the {0} image, snow depth at the high-mountain automatic stations {1}', puja: 'has risen at <b>{0} of {1}</b> stations (up to <b>+{2} cm</b> at {3})', baixa2: 'has dropped at {0} of {1} stations (down to −{2} cm at {3})', igual: 'has held steady (changes under 5 cm at the {0} stations with data)', xema: 'Meteocat, XEMA',
       loc: 'en-GB', mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       i: ' and ', obagues: 'at around <b>{0} m</b> on north-facing slopes', eo: 'around {0} m on east and west slopes',
@@ -196,6 +202,42 @@
     }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; } });
   }
 
+  // ---------- 4. Nadal (del 15 de desembre al 6 de gener): quanta neu hi sol haver el dia 25, segons MODIS des del 2000 ----------
+  // dades/clima/nadal.json el fa scripts/nadal.py a partir de les sèries de Clima i tendències (sense Earth Engine).
+  function nadal() {
+    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(5);
+    if (!(avui >= '12-15' || avui <= '01-06')) { return; }
+    json('dades/clima/nadal.json').then(function (n) {
+      var r = n.resum && n.resum["Tota l'àrea"]; if (!r) { return; }
+      linia('rd-nadal', f(L.nadal, nf(r.mitjana), r.max[0], nf(r.max[1]), r.min[0], nf(r.min[1])) + ' <a href="clima.html">' + L.clima + '</a>');
+    }).catch(function () {});
+  }
+
+  // ---------- 5. Escolta-ho: el navegador llegeix en veu alta «Avui al Pirineu» (síntesi de veu del sistema, sense cap servei extern) ----------
+  function escolta() {
+    var acc = document.querySelector('#resposta-dia .rd-accions');
+    if (!acc || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) { return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'rd-boto rd-escolta'; b.textContent = L.escolta; b.setAttribute('translate', 'no');
+    b.addEventListener('click', function () {
+      var ss = window.speechSynthesis;
+      if (ss.speaking) { ss.cancel(); b.textContent = L.escolta; return; }
+      var text = [].map.call(document.querySelectorAll('#resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
+        var c = el.cloneNode(true);
+        [].forEach.call(c.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
+        return c.textContent.replace(/\s+/g, ' ').trim();
+      }).join(' ');
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = L.veu; u.rate = 1;
+      var v = ss.getVoices().filter(function (x) { return x.lang && x.lang.replace('_', '-').toLowerCase().indexOf(L.veu.slice(0, 2).toLowerCase()) === 0; })[0];
+      if (v) { u.voice = v; }
+      u.onend = u.onerror = function () { b.textContent = L.escolta; };
+      b.textContent = L.atura;
+      ss.speak(u);
+    });
+    acc.appendChild(b);
+  }
+
   function init() {
     if (!$('resposta-dia')) { return; }
     json('dades/actual.json').then(function (a) {
@@ -205,6 +247,8 @@
       desDe(a);
       allaus();
       previsio();
+      nadal();
+      escolta();
     }).catch(function () {});
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
