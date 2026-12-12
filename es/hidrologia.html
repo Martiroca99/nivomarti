@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=69">
+  <link rel="stylesheet" href="estil.css?v=70">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -95,10 +95,10 @@
   <label>Unidades: <select id="h-unitat"><option value="hm3">Volumen (hm³)</option><option value="mm">Lámina de agua (mm)</option></select></label>
 </div>
 
-<section class="dades revela" id="reserva">
+<section class="dades revela visible" id="reserva">
   <h2>Cuánta agua hay ahora en la nieve</h2>
   <div class="avis" id="h-avis" hidden></div>
-  <div class="resposta" id="h-resposta" aria-live="polite">
+  <div class="resposta espera" id="h-resposta" aria-live="polite">
     <p class="resposta-cap"><span id="r-zona"></span> · <span id="r-data"></span></p>
     <p class="resposta-text"><span id="r-quant">Cargando…</span> <span id="r-comp"></span></p>
   </div>
@@ -228,6 +228,6 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="hidrologia.js?v=13"></script>
+<script src="hidrologia.js?v=14"></script>
 </body>
 </html>
