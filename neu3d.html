@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=69">
+  <link rel="stylesheet" href="estil.css?v=71">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -57,9 +57,14 @@
         <a class="pag" href="hidrologia.html">Hidrologia nival</a>
         <a class="pag destacada" href="laboratori.html">Laboratori <span class="xip-nou">Nou</span></a>
         <a class="pag" href="cronica.html">Crònica</a>
-        <a class="pag" href="com-funciona.html">Com funciona</a>
-        <a class="pag" href="validacio.html">Validació</a>
-        <a class="pag" href="sobre.html">Sobre el projecte</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Mètode</button>
+          <div class="menu-grup">
+            <a href="com-funciona.html">Com funciona</a>
+            <a href="validacio.html">Validació</a>
+            <a href="sobre.html">Sobre el projecte</a>
+          </div>
+        </div>
       </div>
           </nav>
   </div>
@@ -169,7 +174,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=22"></script>
 <script src="terreny.js?v=1"></script>
 <script type="module" src="neu3d.js?v=8"></script>
 </body>

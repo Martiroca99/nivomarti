@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=560b243c"></script>
+  <script src="i18n/en.js?v=6cb9452a"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in 3D · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=69">
+  <link rel="stylesheet" href="estil.css?v=71">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -61,9 +61,14 @@
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
         <a class="pag" href="en/cronica.html">Chronicle</a>
-        <a class="pag" href="en/com-funciona.html">How it works</a>
-        <a class="pag" href="en/validacio.html">Validation</a>
-        <a class="pag" href="en/sobre.html">About</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
+          <div class="menu-grup">
+            <a href="en/com-funciona.html">How it works</a>
+            <a href="en/validacio.html">Validation</a>
+            <a href="en/sobre.html">About</a>
+          </div>
+        </div>
       </div>
           </nav>
   </div>
@@ -172,7 +177,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=22"></script>
 <script src="terreny.js?v=1"></script>
 <script type="module" src="neu3d.js?v=8"></script>
 </body>

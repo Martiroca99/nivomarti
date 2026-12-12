@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=68">
+  <link rel="stylesheet" href="estil.css?v=71">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/estacions/sant-joan-erm.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/estacions/sant-joan-erm.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/estacions/sant-joan-erm.html">
@@ -57,9 +57,14 @@
         <a class="pag" href="hidrologia.html">Hidrologia nival</a>
         <a class="pag destacada" href="laboratori.html">Laboratori <span class="xip-nou">Nou</span></a>
         <a class="pag" href="cronica.html">Crònica</a>
-        <a class="pag" href="com-funciona.html">Com funciona</a>
-        <a class="pag" href="validacio.html">Validació</a>
-        <a class="pag" href="sobre.html">Sobre el projecte</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Mètode</button>
+          <div class="menu-grup">
+            <a href="com-funciona.html">Com funciona</a>
+            <a href="validacio.html">Validació</a>
+            <a href="sobre.html">Sobre el projecte</a>
+          </div>
+        </div>
       </div>
     </nav>
   </div>
@@ -107,9 +112,9 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=22"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "sant-joan-erm", "lat": 42.388, "lon": 1.287, "caixa": [[42.3965, 1.2626], [42.4242, 1.2876]]};</script>
 <script src="llocs.js?v=1"></script>
 </body>
