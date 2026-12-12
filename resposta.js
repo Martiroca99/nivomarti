@@ -261,20 +261,30 @@
   function init() {
     if (!$('resposta-dia')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
-    var amaga = function () { $('resposta-dia').hidden = true; $('resposta-dia').classList.remove('espera'); };
+    var amaga = function () { $('resposta-dia').hidden = true; $('resposta-dia').classList.remove('espera'); if (window.carregaScripts) { window.carregaScripts(); } };
     (pre || json('dades/actual.json')).then(function (a) {
       if (!a || a.exemple) { amaga(); return; }
       $('resposta-dia').hidden = false;
       $('resposta-dia').classList.remove('espera');
       cota(a);
-      desDe(a);
-      allaus();
-      previsio();
-      nadal();
-      records(a);
-      story();
-      escolta();
+      // Un cop dibuixada la línia d'avui, es demanen el mapa i els gràfics de la portada (index.html: carregaScripts)
+      if (window.carregaScripts) { requestAnimationFrame(function () { setTimeout(window.carregaScripts, 0); }); }
+      // La primera línia surt tan aviat com hi ha les dades; la resta, quan la pàgina ja és llegida
+      // (fan servir funcions de comu.js, que es carrega al final).
+      despres(function () {
+        desDe(a);
+        allaus();
+        previsio();
+        nadal();
+        records(a);
+        story();
+        escolta();
+      });
     }).catch(function () { if ($('resposta-dia').classList.contains('espera')) { amaga(); } });
   }
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+  function despres(fn) {
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fn); } else { fn(); }
+  }
+  // S'inclou amb async just després del bloc «Avui al Pirineu»: si el bloc ja hi és, comença de seguida.
+  if ($('resposta-dia') && $('rd-cota')) { init(); } else { despres(init); }
 })();
