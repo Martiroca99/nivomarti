@@ -655,7 +655,7 @@ section[hidden] { display: none !important; }
 .m-atles-cont { position: relative; }
 .m-atles { display: block; width: 100%; cursor: crosshair; }
 .m-atles-info { font-size: .8rem; color: var(--suau); margin: 2px 0 0; }
-.m-atles-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--fons); color: var(--text, inherit); border: 1px solid var(--targeta-vora); border-radius: 8px; padding: 6px 9px; font-size: .82rem; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 14px rgba(15,23,42,.18); }
+.m-atles-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--fons); color: var(--text); border: 1px solid var(--targeta-vora); border-radius: 8px; padding: 6px 9px; font-size: .82rem; line-height: 1.35; white-space: nowrap; box-shadow: 0 4px 14px rgba(15,23,42,.18); }
 .m-atles-tip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .m-atles-llegenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0 60px; font-size: .78rem; color: var(--suau); }
 .m-atles-grad { display: inline-block; width: 160px; height: 10px; border-radius: 3px; }
@@ -1595,3 +1595,14 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 @media (max-width: 600px) { .n3-ruta { padding: .8rem .75rem; } .n3-ruta-perfil { height: 150px; } }
 .n3-ruta-xifres b small { display: block; font-size: .78rem; font-weight: 500; color: var(--suau); }
 .n3-ruta .ruta-llegenda i.fr { height: 4px; background: #e5383b; }
+
+/* ---- Neu en 3D: webcams ---- */
+.n3-cam-pop .maplibregl-popup-content { padding: 10px 12px 10px; border-radius: 12px; background: var(--targeta-b); color: var(--text); box-shadow: 0 6px 22px rgba(10,22,40,.25); font-size: .86rem; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.n3-cam-pop .maplibregl-popup-tip { border-top-color: var(--targeta-b); border-bottom-color: var(--targeta-b); }
+.n3-cam-pop .maplibregl-popup-close-button { font-size: 18px; padding: 0 6px; color: var(--suau); }
+.n3-cam-img img { display: block; width: 100%; max-width: 276px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--targeta-a); }
+.n3-cam-pop b { padding-right: 18px; }
+.n3-cam-peu { color: var(--suau); font-size: .8rem; }
+.n3-cam-enl { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.n3-cam-enl .cam-tipus { min-width: 38px; font-size: .7rem; }
+.n3-cam-ko { margin: 0; color: var(--suau); }

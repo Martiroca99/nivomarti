@@ -2385,5 +2385,7 @@
  "Predicció del Meteocat →": "Meteocat forecast →",
  "Web del refugi →": "Hut website →",
  "Terreny nevat en un radi de 500 m del refugi, segons l'última imatge Sentinel-2": "Snow-covered ground within 500 m of the hut, from the latest Sentinel-2 image",
- "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "There is no hut within 25 km of this place."
+ "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "There is no hut within 25 km of this place.",
+ "Webcams": "Webcams",
+ "<b>Webcams:</b> en blau, les del <a href=\"https://www.projecte4estacions.com/\" target=\"_blank\" rel=\"noopener\">Projecte 4 Estacions</a> (CC BY-NC-SA), amb la imatge en directe; en gris, càmeres 360° de Roundshot i de 3Cat, que no tenen llicència oberta i s'obren a la seva web. La posició és aproximada.": "<b>Webcams:</b> in blue, those of <a href=\"https://www.projecte4estacions.com/\" target=\"_blank\" rel=\"noopener\">Projecte 4 Estacions</a> (CC BY-NC-SA), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate."
 }
