@@ -39,16 +39,41 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=71">
   <script>
-  // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb els scripts: la resposta del dia surt abans.
+  // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
+  // Els scripts grossos (mapa, gràfics) i la sèrie es demanen just després que surti la línia d'avui (carregaScripts),
+  // perquè al mòbil no li treguin amplada de banda; el codi que els necessita s'apunta amb quanScripts(fn).
   (function () {
-    if (!window.fetch) { return; }
-    var pre = {};
-    ['dades/actual.json', 'dades/serie.json'].forEach(function (f) {
-      pre[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
-      pre[f].catch(function () {});
-    });
+    var pre = {}, cua = [], fet = false, comencat = false;
+    function demana(f) {
+      if (!pre[f] && window.fetch) {
+        pre[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+        pre[f].catch(function () {});
+      }
+    }
+    demana('dades/actual.json');
     window.dadesPrecarregades = function (f) { return pre[f] ? pre[f].then(function (t) { return JSON.parse(t); }) : null; };
+    function acaba() {
+      fet = true;
+      cua.splice(0).forEach(function (fn) { try { fn(); } catch (e) { setTimeout(function () { throw e; }); } });
+    }
+    window.quanScripts = function (fn) { if (fet) { fn(); } else { cua.push(fn); } };
+    window.carregaScripts = function () {
+      if (comencat) { return; }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', window.carregaScripts); return; }
+      comencat = true;
+      demana('dades/serie.json');
+      var llista = window.scriptsDiferits || [];
+      if (!llista.length) { acaba(); return; }
+      llista.forEach(function (src, i) {
+        var s = document.createElement('script');
+        s.src = src; s.async = false;                       // en ordre, com si fossin al final de la pàgina
+        if (i === llista.length - 1) { s.onload = s.onerror = acaba; }
+        document.body.appendChild(s);
+      });
+    };
+    // Per si la línia d'avui no arriba (sense dades o sense resposta.js), es carreguen igualment
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(window.carregaScripts, 1000); });
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -84,10 +109,13 @@
   // si encara no existeix, el mapa de sempre
   var dpr = Math.min(window.devicePixelRatio || 1, 3), vw = innerWidth * dpr, vh = innerHeight * dpr;
   var fitxer = vw < vh * 0.8 ? 'portada_alta' : (Math.max(vw, vh * 1.74) > 2300 ? 'portada_gran' : 'portada_ampla');
+  // La imatge (uns 230 kB, a resolució completa) es demana just després del primer dibuix de la pàgina:
+  // així no treu amplada de banda als scripts i a les dades d'avui, i es veu igual de nítida.
   var fons = new Image();
   fons.onload = function () { p.style.backgroundImage = 'url(' + fons.src + ')'; };
   fons.onerror = function () { p.style.backgroundImage = 'url(dades/mapa_neu.jpg)'; };
-  fons.src = 'dades/' + fitxer + '.webp';
+  var demana = function () { requestAnimationFrame(function () { setTimeout(function () { fons.src = 'dades/' + fitxer + '.webp'; }, 0); }); };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', demana); } else { demana(); }
   p.hidden = false;
   var tanca = function () { p.classList.add('fora'); setTimeout(function () { p.hidden = true; }, 700); };
   p.addEventListener('click', tanca);
@@ -186,6 +214,7 @@
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
     <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta">🥾 Plan an outing</a><a class="rd-boto" href="en/muntanya.html#avui">📍 Where the snow is, place by place</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram">📱 Today's story</a></div>
   </div>
+  <script src="resposta.js?v=8" async></script>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -433,17 +462,16 @@
 </footer>
 
 
-<script src="comu.js?v=22"></script>
+<script src="comu.js?v=23" defer></script>
 
-<script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=8"></script>
-<script src="neu-prevista.js?v=2"></script>
-<script src="terreny.js?v=1"></script>
-<script src="camp.js?v=2"></script>
-<script src="vendor/chart.umd.js"></script>
-<script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script>
-(function () {
+// Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
+// (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=2', 'terreny.js?v=1', 'camp.js?v=2',
+  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=4'];
+</script>
+<script>
+quanScripts(function () {
   var ZONA_TOTA = "Tota l'àrea";
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = [['N', '#1f6feb', '#7048e8'], ['E', '#2e9d52', '#2f9e44'], ['S', '#e5484d', '#e03131'], ['O', '#f59f00', '#f08c00']];
@@ -1782,12 +1810,12 @@
                   x: { title: { display: true, text: 'Cota (m)' },
                        ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 6, callback: function (v, i) { return etiq[i].split('–')[0]; } } } } }) });
   }
-})();
+});
 </script>
 <script>
 // Recuadre de la neu respecte a l'habitual (el valor ve de pintaComparacio, Sentinel-2)
 // i gràfic de la tendència des del 2000 (dies de neu per temporada, tota l'àrea)
-(function () {
+quanScripts(function () {
   var ZT = "Tota l'àrea";
   function j(f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.json(); }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -1865,10 +1893,8 @@
     resum = r;
     pintaTendencia();
   }).catch(function () {});
-})();
+});
 </script>
-<script src="observacio.js?v=4"></script>
 <script src="timelapse.js?v=3" defer></script>
-<script src="resposta.js?v=7" defer></script>
 </body>
 </html>
