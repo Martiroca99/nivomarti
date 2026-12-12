@@ -1644,3 +1644,42 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .mapa-neu .llegenda-mapa { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 .mapa-neu .llegenda-mapa > span { white-space: nowrap; }
 @media (max-width: 700px) { .mapa-int .leaflet-control-scale { display: none; } }   /* al mòbil l'atribució la tapava */
+
+
+/* Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, scripts/llocs.py) */
+.ll-molla { font-size: .82rem; color: var(--suau); margin: 0 0 4px; }
+.ll-molla a { color: var(--neu); text-decoration: none; }
+.ll-molla a:hover { text-decoration: underline; }
+.ll-temp { display: block; width: 100%; height: auto; margin-top: 4px; }
+.ll-reixa { stroke: var(--vora); stroke-width: 1; }
+.ll-eix { fill: var(--suau); font-size: 11px; font-family: inherit; }
+.ll-banda { fill: rgba(31, 111, 235, .14); }
+.ll-mitjana { fill: none; stroke: var(--suau); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ll-meva { fill: none; stroke: var(--neu); stroke-width: 2.5; stroke-linejoin: round; }
+.ll-punt { fill: var(--neu); }
+.ll-ara { fill: var(--neu); stroke: var(--targeta-b); stroke-width: 2.5; }
+.ll-llegenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .78rem; color: var(--suau); margin-top: 2px; }
+.ll-llegenda i { display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; }
+.ll-q-meva { background: var(--neu); height: 3px !important; vertical-align: 3px !important; }
+.ll-q-banda { background: rgba(31, 111, 235, .18); }
+.ll-q-mitj { border-top: 2px dashed var(--suau); height: 0 !important; vertical-align: 3px !important; }
+.ll-barres { display: grid; gap: 8px; margin: 8px 0 4px; }
+.ll-barra { display: grid; grid-template-columns: 7.5em 1fr 4.5em; align-items: center; gap: 10px; font-size: .88rem; }
+.ll-barra span { color: var(--suau); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ll-barra div { height: 14px; border-radius: 7px; background: var(--terra); overflow: hidden; }
+.ll-barra i { display: block; height: 100%; border-radius: 7px; }
+.ll-barra b { text-align: right; color: var(--xifra); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ll-botons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px; margin: 14px 0 4px; }
+.ll-botons .v3d-obre { margin: 0; text-decoration: none; }
+.ll-botons small, .v3d-obre small { font-weight: 400; color: var(--suau); }
+.ll-altres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 6px 14px; margin: 8px 0 4px; }
+.ll-altres a { display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid var(--targeta-vora); border-radius: 8px;
+               background: var(--targeta-b); color: var(--text); text-decoration: none; font-size: .9rem; text-align: left; hyphens: none; }
+.ll-altres a:hover { border-color: var(--neu); }
+.ll-altres b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) { .ll-barra { grid-template-columns: 7.6em 1fr 3.6em; gap: 8px; font-size: .8rem; } }
+.ll-eix { font-size: 13px; }
+.ll-pag .m-frase, .ll-pag .m-explica, .ll-pag .xifra .detall { text-align: left; hyphens: manual; }
+@media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
+#f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
+.ll-altres a { align-items: center; }

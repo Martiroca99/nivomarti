@@ -1,0 +1,527 @@
+"""Pàgines dels cims i de les estacions d'esquí (cims/*.html, estacions/*.html, en català, castellà i anglès)
+i dades/llocs.json amb la neu d'avui de cada lloc. Sense Earth Engine: només fitxers que ja hi ha al repositori.
+
+Fonts (totes ja al web):
+  muntanya.js -> LLOCS         llista de cims i estacions (una sola llista per a tot el web)
+  dades/actual.json            última imatge Sentinel-2: perfils de % nevat per zona, franja i orientació, cota
+  dades/mapa_neu_capa.png      capa de neu de vista general (la mateixa xifra que muntanya.html, funció avalua)
+  dades/neu/neu_F_C.png        capa de neu de 20 m (Web Mercator): neu, clapes, núvol
+  dades/relleu/                relleu Copernicus GLO-30 (~30 m): altitud i orientació de cada punt de les pistes
+  dades/perfils.json           perfils de totes les imatges Sentinel-2 des del 2017 (per a «l'habitual»)
+  dades/pistes_osm.json        pistes d'esquí d'OpenStreetMap (scripts/pistes_osm.py)
+
+Mètode (documentat a la pàgina, BETA):
+  Cim: xifra principal = exactament la de muntanya.html (mitjana del % nevat de la franja i orientació de la ruta
+       a la zona i dels píxels nevats a 500 m). Estat del cim = la mateixa regla que punt.js (3 x 3 píxels de 20 m).
+  Estació: % de neu sobre les pistes = píxels de 20 m que toquen una pista (neu = 1, clapes = 0,5; núvol a part).
+  Habitual: el % nevat de la zona a l'altitud i orientació del lloc (o de cada punt de les pistes) a cada imatge
+       Sentinel-2 des del 2017, interpolat al mateix dia de la temporada; mitjana i terç central de les altres
+       temporades, i la mateixa regla de judici que la portada (index.html, judiciHabitual).
+"""
+import datetime as dt, html, json, math, os, re, sys
+from PIL import Image
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = 'https://martiroca99.github.io/nivomarti/'
+IDIOMES = ['ca', 'es', 'en']
+LOCALE = {'ca': 'ca_ES', 'es': 'es_ES', 'en': 'en_GB'}
+TOT = "Tota l'àrea"
+ORDRE = ['total', 'N', 'E', 'S', 'O']
+
+# Estacions amb domini esquiable a OpenStreetMap (landuse=winter_sports): les pistes de dins el domini són de l'estació.
+# Les altres agafen les pistes a menys de RADI_KM del punt de LLOCS que no són de cap domini.
+DOMINIS = {
+    'baqueira': 'Baqueira/Beret', 'boi-taull': "Estació d'esquí Boí-Taüll", 'espot': 'Espot Esquí', 'port-aine': 'Port Ainé',
+    'tavascan': "Estació d'esquí Tavascan", 'port-comte': "Estació d'esquí Port del Comte", 'masella': "Estació d'esquí de Masella",
+    'la-molina': "Estació d'esquí de la Molina", 'vallter': 'Vallter 2000'
+}
+RADI_KM = 4.0
+
+
+def ruta(*c):
+    return os.path.join(ARREL, *c)
+
+
+def llegeix(*c):
+    return json.load(open(ruta(*c), encoding='utf-8'))
+
+
+# =============================== LLOCS (de muntanya.js) ===============================
+def llocs():
+    src = open(ruta('muntanya.js'), encoding='utf-8').read()
+    bloc = src[src.index('var LLOCS = ['):src.index('].map(function (l)')]
+    out = []
+    for m in re.finditer(r"\['([\w-]+)', (\"[^\"]*\"|'(?:[^'\\]|\\.)*'), '(cim|estacio|refugi)', ([\d.]+), ([\d.]+), (\d+), '(\w)'\]", bloc):
+        nom = m.group(2)[1:-1].replace("\\'", "'")
+        out.append({'id': m.group(1), 'nom': nom, 'tipus': m.group(3), 'lat': float(m.group(4)), 'lon': float(m.group(5)),
+                    'alt': int(m.group(6)), 'or': m.group(7)})
+    return out
+
+
+# =============================== GEOMETRIA ===============================
+def dins_anell(x, y, a):
+    dins, j = False, len(a) - 1
+    for i in range(len(a)):
+        if (a[i][1] > y) != (a[j][1] > y) and x < (a[j][0] - a[i][0]) * (y - a[i][1]) / (a[j][1] - a[i][1]) + a[i][0]:
+            dins = not dins
+        j = i
+    return dins
+
+
+def km(a, b, c, d):
+    return math.hypot((a - c) * 110.574, (b - d) * 111.320 * math.cos(math.radians((a + c) / 2)))
+
+
+class Zones:
+    def __init__(self):
+        self.f = []
+        for f in llegeix('dades', 'zones.geojson')['features']:
+            g = f['geometry']
+            pols = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
+            anells = [p[0] for p in pols]
+            caixes = [(min(c[0] for c in a), min(c[1] for c in a), max(c[0] for c in a), max(c[1] for c in a)) for a in anells]
+            self.f.append((f['properties']['nom'], anells, caixes))
+
+    def de(self, lat, lon):
+        """Com muntanya.js zonaDe: la zona que el conté o, si cap, la més propera (dins=False)."""
+        millor, dmin = None, 1e9
+        for nom, anells, caixes in self.f:
+            for a, cx in zip(anells, caixes):
+                if cx[0] <= lon <= cx[2] and cx[1] <= lat <= cx[3] and dins_anell(lon, lat, a):
+                    return {'nom': nom, 'dins': True}
+        for nom, anells, _ in self.f:
+            for a in anells:
+                for c in a:
+                    d = km(lat, lon, c[1], c[0])
+                    if d < dmin:
+                        dmin, millor = d, {'nom': nom, 'dins': False, 'km': d}
+        return millor
+
+
+# =============================== CAPES DE NEU ===============================
+def merc(lat):
+    r = math.radians(lat)
+    return math.log(math.tan(math.pi / 4 + r / 2))
+
+
+class Neu20:
+    """Capa de 20 m (peces Web Mercator). Classe d'un píxel: 'neu', 'clapes', 'nuvol' o None (sense neu o fora)."""
+
+    def __init__(self, mapa):
+        self.parts = []
+        for p in mapa['capes']['neu_parts']:
+            im = Image.open(ruta(p['fitxer'])).convert('RGBA')
+            self.parts.append((p['limits'], im.size, im.load()))
+
+    def pixel(self, lat, lon):
+        for l, (w, h), px in self.parts:
+            if l[0][0] <= lat <= l[1][0] and l[0][1] <= lon <= l[1][1]:
+                x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * w
+                y = (merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h
+                return px, w, h, x, y
+        return None
+
+    @staticmethod
+    def classe(c):
+        r, g, b, a = c
+        if a <= 40:
+            return None
+        if b > r + 40:
+            return 'neu' if r < 100 else 'clapes'
+        if r > 150 and g > 120 and b < 140:
+            return 'nuvol'
+        return None
+
+    def estat(self, lat, lon):
+        """La mateixa regla que punt.js (finestra de 3 x 3 píxels)."""
+        q = self.pixel(lat, lon)
+        if not q:
+            return None
+        px, w, h, x, y = q
+        n = cl = nv = tot = 0
+        for j in (-1, 0, 1):
+            for i in (-1, 0, 1):
+                X, Y = int(math.floor(x)) + i, int(math.floor(y)) + j
+                if X < 0 or Y < 0 or X >= w or Y >= h:
+                    continue
+                tot += 1
+                k = self.classe(px[X, Y])
+                n += k == 'neu'
+                cl += k == 'clapes'
+                nv += k == 'nuvol'
+        if not tot:
+            return None
+        if n / tot >= 0.45:
+            return 'neu'
+        if (n + cl) / tot >= 0.3:
+            return 'clapes'
+        if nv / tot >= 0.45:
+            return 'nuvol'
+        return 'sense'
+
+    def clau(self, lat, lon):
+        q = self.pixel(lat, lon)
+        if not q:
+            return None
+        px, w, h, x, y = q
+        X, Y = int(x), int(y)
+        if X < 0 or Y < 0 or X >= w or Y >= h:
+            return None
+        return (id(px), X, Y), self.classe(px[X, Y])
+
+
+class NeuGeneral:
+    """dades/mapa_neu_capa.png amb la mateixa lectura que muntanya.js (neuLocal): així la xifra és idèntica."""
+
+    def __init__(self, mapa):
+        im = Image.open(ruta(mapa['capes']['neu'])).convert('RGBA')
+        self.w, self.h = im.size
+        self.px = im.load()
+        self.lim = mapa['limits']
+
+    def local(self, lat, lon, radi):
+        s, w, n, e = self.lim[0][0], self.lim[0][1], self.lim[1][0], self.lim[1][1]
+        if lat < s or lat > n or lon < w or lon > e:
+            return None
+        px, py = (lon - w) / (e - w) * self.w, (n - lat) / (n - s) * self.h
+        rx = radi / (111320 * math.cos(math.radians(lat))) / ((e - w) / self.w)
+        ry = radi / 110574 / ((n - s) / self.h)
+        tot = neu = dubte = 0
+        for y in range(math.floor(py - ry), math.ceil(py + ry) + 1):
+            for x in range(math.floor(px - rx), math.ceil(px + rx) + 1):
+                if x < 0 or y < 0 or x >= self.w or y >= self.h:
+                    continue
+                dx, dy = (x - px) / rx, (y - py) / ry
+                if dx * dx + dy * dy > 1:
+                    continue
+                r, g, b, a = self.px[x, y]
+                tot += 1
+                if a > 40:
+                    if b > r + 40:
+                        neu += 1 if r < 100 else 0.5
+                    elif r > 150 and g > 120 and b < 110:
+                        dubte += 1
+                    else:
+                        neu += 0.5
+        return {'neu': 100 * neu / tot, 'dubte': 100 * dubte / tot} if tot else None
+
+
+# =============================== RELLEU ===============================
+class Relleu:
+    def __init__(self):
+        self.idx = llegeix('dades', 'relleu', 'index.json')
+        self.peces = {}
+
+    def _peca(self, k):
+        if k not in self.peces:
+            if k not in self.idx['peces']:
+                self.peces[k] = None
+            else:
+                im = Image.open(ruta('dades', 'relleu', 'r_%s.webp' % k)).convert('RGB')
+                self.peces[k] = (im.size[0], im.load())
+        return self.peces[k]
+
+    def alt_pix(self, x, y):
+        I = self.idx
+        if x < 0 or y < 0 or x >= I['ample'] or y >= I['alt']:
+            return None
+        P = I['peca']
+        p = self._peca('%d_%d' % (y // P, x // P))
+        if not p:
+            return None
+        r, g, _ = p[1][x % P, y % P]
+        v = r * 256 + g
+        return v if v > 0 else None
+
+    def punt(self, lat, lon):
+        """Altitud (píxel més proper) i orientació de 4 sectors (Horn), o None."""
+        I = self.idx
+        X, Y = int((lon - I['oest']) / I['pas_lon']), int((I['nord'] - lat) / I['pas_lat'])
+        z = [self.alt_pix(X + i, Y + j) for j in (-1, 0, 1) for i in (-1, 0, 1)]
+        if any(v is None for v in z):
+            a = self.alt_pix(X, Y)
+            return (a, None) if a else None
+        ddx = I['pas_lon'] * 111320 * math.cos(math.radians(lat))
+        ddy = I['pas_lat'] * 110574
+        gx = ((z[2] + 2 * z[5] + z[8]) - (z[0] + 2 * z[3] + z[6])) / (8 * ddx)
+        gn = ((z[0] + 2 * z[1] + z[2]) - (z[6] + 2 * z[7] + z[8])) / (8 * ddy)
+        pend = math.degrees(math.atan(math.hypot(gx, gn)))
+        az = (math.degrees(math.atan2(-gx, -gn)) + 360) % 360
+        return z[4], (None if pend < 4 else ['N', 'E', 'S', 'O'][int(round(az / 90)) % 4])
+
+
+# =============================== PERFILS I HABITUAL ===============================
+def franja(alt):
+    return max(0, min(21, int(math.floor((alt - 1000) / 100))))
+
+
+def valor_perfil(fila, i):
+    """Com muntanya.js pctFranja: si la franja no té dada en aquesta orientació, la de sota més propera."""
+    for k in range(i, -1, -1):
+        if fila[k] is not None:
+            return fila[k]
+    return None
+
+
+def temporada(d):
+    return d.year if d.month >= 8 else d.year - 1
+
+
+class Habitual:
+    def __init__(self):
+        p = llegeix('dades', 'perfils.json')
+        self.ordre = p['ordre']
+        self.dies = sorted(p['dies'].items())
+
+    def serie(self, zona, mostres):
+        """mostres: [(franja, orientació o None, pes)] -> [(data, % nevat ponderat)] a cada imatge."""
+        out = []
+        for d, zs in self.dies:
+            z = zs.get(zona)
+            if not z:
+                continue
+            sv = sp = 0
+            for i, o, pes in mostres:
+                fila = z[self.ordre.index(o)] if o and o in self.ordre else z[0]
+                v = valor_perfil(fila, i)
+                if v is None and fila is not z[0]:
+                    v = valor_perfil(z[0], i)
+                if v is not None:
+                    sv += v * pes
+                    sp += pes
+            if sp:
+                out.append((dt.date.fromisoformat(d), sv / sp))
+        return out
+
+    @staticmethod
+    def dia_temporada(d):
+        return (d - dt.date(temporada(d), 11, 1)).days
+
+    @staticmethod
+    def interpola(pts, x, forat=30):
+        """pts = [(dia de temporada, valor)] ordenats; None si x cau fora o entre imatges massa separades."""
+        for (xa, va), (xb, vb) in zip(pts, pts[1:]):
+            if xa <= x <= xb:
+                if xb - xa > forat:
+                    return None
+                return va if xb == xa else va + (vb - va) * (x - xa) / (xb - xa)
+        for xa, va in pts:
+            if xa == x:
+                return va
+        return None
+
+    def compara(self, serie, avui):
+        """% d'avui (de la mateixa sèrie) vs mitjana i terç central de les altres temporades al mateix dia."""
+        per = {}
+        for d, v in serie:
+            if -10 <= self.dia_temporada(d) <= 225:
+                per.setdefault(temporada(d), []).append((self.dia_temporada(d), v))
+        t0 = temporada(avui)
+        x = self.dia_temporada(avui)
+        meva = per.get(t0, [])
+        v_avui = self.interpola(meva, x) if meva else None
+        altres = {t: self.interpola(p, x) for t, p in per.items() if t != t0}
+        vals = sorted(v for v in altres.values() if v is not None)
+        if v_avui is None or len(vals) < 3:
+            return None
+        mitj = sum(vals) / len(vals)
+        terc = None
+        if len(vals) >= 5:
+            terc = [vals[js_round((len(vals) - 1) / 3)], vals[js_round(2 * (len(vals) - 1) / 3)]]
+        if mitj < 10:
+            jud = 'poca_base'      # habitualment gairebé sense neu: un % de l'habitual no té sentit
+        else:
+            pc = 100 * v_avui / mitj
+            lo, hi = (100 * terc[0] / mitj, 100 * terc[1] / mitj) if terc and terc[0] else (85, 115)
+            jud = 'molt_menys' if pc <= 50 else 'molt_mes' if pc >= 150 else 'menys' if pc < lo else 'mes' if pc > hi else 'normal'
+        return {'avui': round(v_avui), 'mitjana': round(mitj), 'terc': [round(t) for t in terc] if terc else None,
+                'n': len(vals), 'des_de': min(t for t, v in altres.items() if v is not None),
+                'fins': max(t for t, v in altres.items() if v is not None), 'judici': jud}
+
+    def corba(self, serie, avui):
+        """Per al gràfic: aquesta temporada (punts a cada imatge) i les altres (mitjana i terç central cada 4 dies)."""
+        t0 = temporada(avui)
+        per = {}
+        for d, v in serie:
+            per.setdefault(temporada(d), []).append((self.dia_temporada(d), v))
+        meva = [(x, round(v, 1)) for x, v in per.get(t0, []) if 0 <= x <= 212]
+        banda = []
+        for x in range(0, 213, 4):
+            vals = sorted(v for t, p in per.items() if t != t0 for v in [self.interpola(p, x, 40)] if v is not None)
+            if len(vals) >= 3:
+                lo = vals[js_round((len(vals) - 1) / 3)] if len(vals) >= 5 else vals[0]
+                hi = vals[js_round(2 * (len(vals) - 1) / 3)] if len(vals) >= 5 else vals[-1]
+                banda.append((x, round(sum(vals) / len(vals), 1), round(lo, 1), round(hi, 1)))
+        return {'meva': meva, 'banda': banda}
+
+
+def js_round(x):
+    return int(math.floor(x + 0.5))
+
+
+# =============================== CÀLCUL PER LLOC ===============================
+def mostres_pistes(pistes_lloc, neu, rel, zones):
+    """Punts cada ~15 m al llarg de cada pista; un sol cop per píxel de 20 m."""
+    vist, out = set(), []
+    for _, _, l in pistes_lloc:
+        for (a, b), (c, d) in zip(l, l[1:]):
+            n = max(1, int(km(a, b, c, d) * 1000 / 15))
+            for k in range(n + 1):
+                lat, lon = a + (c - a) * k / n, b + (d - b) * k / n
+                q = neu.clau(lat, lon)
+                if not q or q[0] in vist:
+                    continue
+                vist.add(q[0])
+                z = zones.de(lat, lon)
+                if not z or not z['dins']:
+                    continue
+                r = rel.punt(lat, lon)
+                out.append({'lat': lat, 'lon': lon, 'neu': q[1], 'zona': z['nom'], 'alt': r[0] if r else None, 'or': r[1] if r else None})
+    return out
+
+
+def assigna_pistes(estacions, osm, zones):
+    dominis = {}
+    for nom, anell in osm['dominis']:
+        dominis.setdefault(nom, []).append([[p[1], p[0]] for p in anell])
+
+    def de_domini(lat, lon):
+        for nom, anells in dominis.items():
+            if any(dins_anell(lon, lat, a) for a in anells):
+                return nom
+        return None
+    per = {e['id']: [] for e in estacions}
+    tipus_de = {}
+    for nom, tip, l in osm['pistes']:
+        if len(l) < 2:
+            continue
+        m = l[len(l) // 2]
+        dom = de_domini(m[0], m[1])
+        for e in estacions:
+            if dom is not None:
+                ok = DOMINIS.get(e['id']) == dom
+            else:
+                ok = e['id'] not in DOMINIS and km(e['lat'], e['lon'], m[0], m[1]) < RADI_KM
+            if ok:
+                per[e['id']].append((nom, tip, l))
+                tipus_de.setdefault(e['id'], set()).add(tip[:1])
+    # Una estació d'alpí compta les pistes d'alpí; si només en té de nòrdic, aquestes
+    out = {}
+    for k, ps in per.items():
+        alpi = [p for p in ps if p[1].startswith('d')]
+        out[k] = (alpi, 'alpi') if alpi else ([p for p in ps if p[1].startswith('n')], 'nordic')
+    return out
+
+
+def calcula():
+    actual = llegeix('dades', 'actual.json')
+    mapa = actual['mapa']
+    data = dt.date.fromisoformat(mapa['data'])
+    zones, rel, hab = Zones(), Relleu(), Habitual()
+    neu, gen = Neu20(mapa), NeuGeneral(mapa)
+    L = llocs()
+    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}}
+
+    for ll in [x for x in L if x['tipus'] == 'cim']:
+        lat, lon = ll['lat'], ll['lon']
+        z = zones.de(ll['lat'], ll['lon'])
+        if not z or (not z['dins'] and z['km'] > 1.5):     # cims de la ratlla (Pica d'Estats...): la zona tocant
+            print('Fora de les zones:', ll['nom'], file=sys.stderr)
+            continue
+        perf = actual['zones'].get(z['nom'], {}).get('perfil')
+        i = franja(ll['alt'])
+        pf = valor_perfil(perf[ll['or']] if perf and perf.get(ll['or']) else perf['total'], i) if perf else None
+        loc = gen.local(ll['lat'], ll['lon'], 500) if z['dins'] else None   # com muntanya.js avalua
+        pct = pf if loc is None else loc['neu'] if pf is None else 0.5 * pf + 0.5 * loc['neu']
+        zon = actual['zones'][z['nom']]
+        orz = zon.get('orient', {}).get(ll['or'], {})
+        serie = hab.serie(z['nom'], [(i, ll['or'], 1)])
+        c = {'nom': ll['nom'], 'alt': ll['alt'], 'lat': round(lat, 5), 'lon': round(lon, 5), 'or': ll['or'], 'zona': z['nom'],
+             'pct': None if pct is None else js_round(pct), 'franja': pf, 'local': None if loc is None else round(loc['neu']),
+             'cim': neu.estat(lat, lon), 'ratlla': not z['dins'], 'cota_or': orz.get('cota'), 'cota_or_text': orz.get('cota_text'),
+             'cota_zona': zon.get('cota'),
+             'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
+        res['cims'][ll['id']] = c
+
+    osm = llegeix('dades', 'pistes_osm.json')
+    ests = [x for x in L if x['tipus'] == 'estacio']
+    assig = assigna_pistes(ests, osm, zones)
+    for e in ests:
+        ps, mena = assig[e['id']]
+        mostres = mostres_pistes(ps, neu, rel, zones)
+        if len(mostres) < 30:
+            print('Sense prou pistes a OSM:', e['nom'], len(mostres), file=sys.stderr)
+            continue
+        vis = [m for m in mostres if m['neu'] != 'nuvol']
+        val = sum(1 if m['neu'] == 'neu' else 0.5 if m['neu'] == 'clapes' else 0 for m in vis)
+        alts = sorted(m['alt'] for m in mostres if m['alt'])
+        zc = {}
+        for m in mostres:
+            zc[m['zona']] = zc.get(m['zona'], 0) + 1
+        zona = max(zc, key=zc.get)
+        # Habitual: la sèrie de perfils ponderada amb les franges i orientacions dels punts de les pistes
+        pes = {}
+        for m in mostres:
+            if m['alt'] and m['zona'] == zona:
+                k = (franja(m['alt']), m['or'])
+                pes[k] = pes.get(k, 0) + 1
+        serie = hab.serie(zona, [(k[0], k[1], v) for k, v in pes.items()])
+        ors = {}
+        for m in mostres:
+            if m['or']:
+                ors[m['or']] = ors.get(m['or'], 0) + 1
+        def pct_banda(lo, hi):
+            b = [m for m in vis if m['alt'] and lo <= m['alt'] < hi]
+            if len(b) < 15:
+                return None
+            return js_round(100 * sum(1 if m['neu'] == 'neu' else 0.5 if m['neu'] == 'clapes' else 0 for m in b) / len(b))
+        bandes = []
+        if alts:
+            a0 = int(alts[0] // 100 * 100)
+            for lo in range(a0, int(alts[-1]) + 1, 200):
+                bandes.append([lo, lo + 200, pct_banda(lo, lo + 200)])
+        noms = sorted({p[0] for p in ps if p[0]})
+        desa_pistes(e['id'], ps)
+        res['estacions'][e['id']] = {
+            'nom': e['nom'], 'lat': e['lat'], 'lon': e['lon'], 'zona': zona, 'mena': mena,
+            'pct': js_round(100 * val / len(vis)) if len(vis) >= 0.3 * len(mostres) else None,
+            'neu': js_round(100 * sum(m['neu'] == 'neu' for m in vis) / len(vis)) if vis else None,
+            'clapes': js_round(100 * sum(m['neu'] == 'clapes' for m in vis) / len(vis)) if vis else None,
+            'nuvol': js_round(100 * (len(mostres) - len(vis)) / len(mostres)),
+            'alt_min': int(round(alts[int(0.02 * len(alts))], -1)) if alts else None,
+            'alt_max': int(round(alts[int(0.98 * len(alts)) - 1], -1)) if alts else None,
+            'ha_pistes': round(len(mostres) * 0.04),     # píxels de 20 m (0,04 ha) que toquen una pista
+            'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
+            'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
+            'contorn': contorn(mostres)}
+    return res
+
+
+def desa_pistes(idd, ps):
+    """Traçat de les pistes per al mapa de la pàgina de l'estació (dades/pistes/ID.json), a 4 decimals (~10 m)."""
+    d = ruta('dades', 'pistes')
+    os.makedirs(d, exist_ok=True)
+    linies = []
+    for _, _, l in ps:
+        q = []
+        for a, b in l:
+            p = [round(a, 4), round(b, 4)]
+            if not q or q[-1] != p:
+                q.append(p)
+        if len(q) >= 2:
+            linies.append(q)
+    json.dump(linies, open(os.path.join(d, idd + '.json'), 'w'), separators=(',', ':'))
+
+
+def contorn(mostres):
+    """Caixa de les pistes, per centrar el mapa."""
+    la = [m['lat'] for m in mostres]
+    lo = [m['lon'] for m in mostres]
+    return [[round(min(la), 4), round(min(lo), 4)], [round(max(la), 4), round(max(lo), 4)]]
+
+
+if __name__ == '__main__':
+    r = calcula()
+    json.dump(r, open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    from llocs_pagines import escriu
+    escriu(r)
