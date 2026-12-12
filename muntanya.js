@@ -44,29 +44,30 @@
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
-  // [id, nom, tipus, lat, lon, altitud, orientació principal (de la ruta o de les pistes)] · coordenades aproximades
+  // [id, nom, tipus, lat, lon, altitud, orientació principal (de la ruta o de les pistes)] · cims: coordenades del cim a OpenStreetMap
+  // (dades/cims.json); estacions i refugis: aproximades. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
   var LLOCS = [
-    ['pica-estats', "Pica d'Estats", 'cim', 42.6667, 1.3978, 3143, 'S'],
-    ['montardo', "Montardo d'Aran", 'cim', 42.6390, 0.8620, 2833, 'S'],
-    ['besiberri', 'Besiberri Nord', 'cim', 42.6050, 0.8240, 3009, 'E'],
-    ['comaloforno', 'Comaloforno', 'cim', 42.5860, 0.8170, 3029, 'E'],
-    ['molieres', 'Tuc de Molières', 'cim', 42.6270, 0.7380, 3010, 'N'],
-    ['mauberme', 'Tuc de Maubèrme', 'cim', 42.7900, 0.9170, 2880, 'N'],
-    ['bassiero', 'Bassiero', 'cim', 42.5970, 0.9880, 2903, 'N'],
-    ['peguera', 'Peguera', 'cim', 42.5340, 1.0330, 2982, 'N'],
-    ['mont-roig', 'Mont-roig', 'cim', 42.6370, 1.1530, 2864, 'S'],
-    ['certascan', 'Pic de Certascan', 'cim', 42.7070, 1.2880, 2853, 'S'],
-    ['monteixo', 'Monteixo', 'cim', 42.6750, 1.3380, 2905, 'E'],
-    ['saloria', 'Salòria', 'cim', 42.5740, 1.3940, 2789, 'O'],
-    ['puigpedros', 'Puigpedrós', 'cim', 42.4930, 1.7390, 2914, 'E'],
-    ['tossa-alp', "Tosa d'Alp", 'cim', 42.3220, 1.8820, 2536, 'N'],
-    ['vulturo', 'Vulturó (Cadí)', 'cim', 42.2867, 1.5631, 2648, 'S'],
-    ['pedraforca', 'Pedraforca', 'cim', 42.2399, 1.7020, 2506, 'N'],
-    ['puigmal', 'Puigmal', 'cim', 42.3830, 2.1170, 2910, 'O'],
-    ['bastiments', 'Bastiments', 'cim', 42.4208, 2.2397, 2881, 'S'],
-    ['gra-fajol', 'Gra de Fajol', 'cim', 42.4120, 2.2810, 2714, 'O'],
-    ['balandrau', 'Balandrau', 'cim', 42.3640, 2.2460, 2585, 'N'],
-    ['taga', 'Taga', 'cim', 42.2887, 2.2240, 2040, 'S'],
+    ['pica-estats', "Pica d'Estats", 'cim', 42.6670, 1.3979, 3143, 'S'],
+    ['montardo', "Montardo d'Aran", 'cim', 42.6333, 0.8753, 2833, 'S'],
+    ['besiberri', 'Besiberri Nord', 'cim', 42.6053, 0.8263, 3009, 'E'],
+    ['comaloforno', 'Comaloforno', 'cim', 42.5914, 0.8278, 3029, 'E'],
+    ['molieres', 'Tuc de Molières', 'cim', 42.6295, 0.6986, 3010, 'N'],
+    ['mauberme', 'Tuc de Maubèrme', 'cim', 42.7938, 0.9171, 2880, 'N'],
+    ['bassiero', 'Bassiero', 'cim', 42.6067, 0.9954, 2903, 'N'],
+    ['peguera', 'Peguera', 'cim', 42.5405, 1.0120, 2982, 'N'],
+    ['mont-roig', 'Mont-roig', 'cim', 42.7107, 1.1768, 2864, 'S'],
+    ['certascan', 'Pic de Certascan', 'cim', 42.7120, 1.2777, 2853, 'S'],
+    ['monteixo', 'Monteixo', 'cim', 42.6017, 1.3616, 2905, 'E'],
+    ['saloria', 'Salòria', 'cim', 42.5145, 1.3851, 2789, 'O'],
+    ['puigpedros', 'Puigpedrós', 'cim', 42.4876, 1.7619, 2914, 'E'],
+    ['tossa-alp', "Tosa d'Alp", 'cim', 42.3206, 1.8927, 2536, 'N'],
+    ['vulturo', 'Vulturó (Cadí)', 'cim', 42.2858, 1.6364, 2648, 'S'],
+    ['pedraforca', 'Pedraforca', 'cim', 42.2399, 1.7029, 2506, 'N'],
+    ['puigmal', 'Puigmal', 'cim', 42.3833, 2.1168, 2910, 'O'],
+    ['bastiments', 'Bastiments', 'cim', 42.4262, 2.2329, 2881, 'S'],
+    ['gra-fajol', 'Gra de Fajol', 'cim', 42.4155, 2.2478, 2714, 'O'],
+    ['balandrau', 'Balandrau', 'cim', 42.3701, 2.2196, 2585, 'N'],
+    ['taga', 'Taga', 'cim', 42.2808, 2.2099, 2040, 'S'],
     ['baqueira', 'Baqueira Beret', 'estacio', 42.6980, 0.9420, 2200, 'N'],
     ['boi-taull', 'Boí Taüll', 'estacio', 42.4790, 0.8650, 2400, 'N'],
     ['espot', 'Espot Esquí', 'estacio', 42.5560, 1.0670, 2100, 'N'],
@@ -323,6 +324,7 @@
       $('k-cota-d').textContent = c ? (c.or ? fw(LW.vessants, LW.or[c.or]) + ': ' : '') + cotaText(c.text) : '';
     }
 
+    paginaLloc(ll);
     mapaDelLloc(ll);
     grafics(ll);
     gruix(ll);
@@ -515,6 +517,29 @@
     if (c >= 2) { return ['⛅', 'Núvols']; }
     return ['☀', 'Serè'];
   }
+
+  // ---------- Pàgines dels cims i estacions (scripts/llocs.py, dades/llocs.json) ----------
+  var LL = null, PRE = LANG === 'ca' ? '' : LANG + '/';
+  function colorLl(p) { return p == null ? '#8a94a6' : color(p); }
+  function pintaLlocs() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ll]'), function (a) {
+      var k = a.getAttribute('data-ll').split('/'), c = LL[k[0]] && LL[k[0]][k[1]], b = a.querySelector('b');
+      if (!c) { a.hidden = true; return; }
+      if (b) { b.textContent = c.pct == null ? '–' : nfl(c.pct) + ' %'; b.style.color = colorLl(c.pct); }
+    });
+  }
+  function paginaLloc(ll) {
+    var el = $('f-pagina'), k = ll.tipus === 'cim' ? 'cims' : ll.tipus === 'estacio' ? 'estacions' : null;
+    var c = LL && k && LL[k][ll.id];
+    el.hidden = !c;
+    if (!c) { return; }
+    var a = el.querySelector('a');
+    a.href = PRE + k + '/' + ll.id + '.html';
+    a.textContent = k === 'cims' ? { ca: 'Pàgina del cim: la temporada comparada amb altres anys →', es: 'Página de la cumbre: la temporada comparada con otros años →', en: 'Peak page: this season compared with other years →' }[LANG]
+      : fw({ ca: 'A les pistes hi ha neu al {0} % · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0} % · página de la estación →', en: 'Snow on {0} % of the slopes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
+    a.setAttribute('translate', 'no');
+  }
+  json('dades/llocs.json').then(function (d) { LL = d; pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
 
   // ---------- Rànquing ----------
   function ranquing() {

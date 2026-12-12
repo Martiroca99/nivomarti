@@ -12,6 +12,8 @@ on:
       - 'scripts/timelapse_ara.py'
       - 'scripts/fusio.py'
       - 'scripts/cronica.py'
+      - 'scripts/llocs.py'
+      - 'scripts/llocs_pagines.py'
       - '.github/workflows/actualitza.yml'
   workflow_dispatch:
     inputs:
@@ -82,7 +84,8 @@ jobs:
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
-            git add cronica.xml
+            python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
+            git add cronica.xml cims estacions es/cims es/estacions en/cims en/estacions sitemap.xml muntanya.html
             git add dades/
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Dades de neu actualitzades ($(date -u +%Y-%m-%d))"
