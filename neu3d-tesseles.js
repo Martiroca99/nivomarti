@@ -3,7 +3,7 @@
 //   dem://z/x/y          relleu Copernicus GLO-30 del web (dades/relleu) reprojectat a Web Mercator, codificació
 //                        Terrarium; on no n'hi ha, les Terrain Tiles d'AWS
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
-// Missatges: {tipus:'config', base, dem, idxRel} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url}
+// Missatges: {tipus:'config', base, dem, idxRel} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau}
 const T_DEM = 256, T_NEU = 512;
 let BASE = '', DEM = '', idxRel = null;
 const capes = {};
@@ -126,9 +126,76 @@ async function tesselaRelleu(url) {
   return createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
+// ---------- Perfil d'una ruta (GPX) ----------
+// Mateix criteri que «Planifica la sortida» (ruta.js): altitud bilineal del GLO-30, pendent de Horn, pendent màxim
+// en ~60 m al voltant de cada punt i estat de la neu en una finestra de 3 × 3 píxels.
+const pixNeu = {};
+function pixelsNeu(u) {
+  return pixNeu[u] || (pixNeu[u] = bitmap(u).then((im) => {
+    const c = new OffscreenCanvas(im.width, im.height), cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(im, 0, 0);
+    return { w: im.width, h: im.height, d: cx.getImageData(0, 0, im.width, im.height).data };
+  }, () => null));
+}
+async function neuEn(capa, lat, lon) {
+  const p = capa && capa.parts.find((q) => lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]);
+  if (!p) { return null; }
+  const q = await pixelsNeu(p.url); if (!q) { return null; }
+  const l = p.limits, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.w;
+  const y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * q.h;
+  let neu = 0, clapes = 0, nuvol = 0, tot = 0;
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      const X = Math.floor(x) + i, Y = Math.floor(y) + j; if (X < 0 || Y < 0 || X >= q.w || Y >= q.h) { continue; }
+      const k = (Y * q.w + X) * 4, r = q.d[k], g = q.d[k + 1], b = q.d[k + 2], a = q.d[k + 3];
+      tot++;
+      if (a > 40) { if (b > r + 40) { if (r < 100) { neu++; } else { clapes++; } } else if (r > 150 && g > 120 && b < 140) { nuvol++; } }
+    }
+  }
+  if (!tot) { return null; }
+  if (neu / tot >= 0.45) { return 'neu'; }
+  if ((neu + clapes) / tot >= 0.3) { return 'clapes'; }
+  if (nuvol / tot >= 0.45) { return 'nuvol'; }
+  return 'sense';
+}
+async function perfil(punts, clau) {
+  const P = idxRel ? idxRel.peca : 512, pc = {};
+  const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat;
+  if (idxRel) {
+    const ks = new Set();
+    punts.forEach((p) => { const X = gx(p.lon), Y = gy(p.lat); for (const dy of [-4, 4]) { for (const dx of [-4, 4]) { ks.add(Math.floor((Y + dy) / P) + '_' + Math.floor((X + dx) / P)); } } });
+    const ll = [...ks]; const ps = await Promise.all(ll.map(pecaRel)); ll.forEach((k, i) => { pc[k] = ps[i]; });
+  }
+  const alt = (X, Y) => { if (X < 0 || Y < 0) { return null; } const p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)]; if (!p) { return null; } const v = p.alt[(Y % P) * p.w + (X % P)]; return v > 0 ? v : null; };
+  const pend = (X, Y, lat) => {
+    const z = [];
+    for (let j = -1; j <= 1; j++) { for (let i = -1; i <= 1; i++) { const v = alt(X + i, Y + j); if (v == null) { return null; } z.push(v); } }
+    const dx = idxRel.pas_lon * 111320 * Math.cos(lat * Math.PI / 180), dy = idxRel.pas_lat * 110574;
+    const a = ((z[2] + 2 * z[5] + z[8]) - (z[0] + 2 * z[3] + z[6])) / (8 * dx), b = ((z[0] + 2 * z[1] + z[2]) - (z[6] + 2 * z[7] + z[8])) / (8 * dy);
+    return Math.atan(Math.sqrt(a * a + b * b)) * 180 / Math.PI;
+  };
+  const capa = capes[clau] || capes.avui, out = [];
+  for (const p of punts) {
+    let a = null, pm = null;
+    if (idxRel) {
+      const X = gx(p.lon) - 0.5, Y = gy(p.lat) - 0.5, X0 = Math.floor(X), Y0 = Math.floor(Y), fx = X - X0, fy = Y - Y0;
+      const v = [alt(X0, Y0), alt(X0 + 1, Y0), alt(X0, Y0 + 1), alt(X0 + 1, Y0 + 1)];
+      if (v.every((q) => q != null)) { a = v[0] * (1 - fx) * (1 - fy) + v[1] * fx * (1 - fy) + v[2] * (1 - fx) * fy + v[3] * fx * fy; }
+      const Xc = Math.floor(gx(p.lon)), Yc = Math.floor(gy(p.lat));
+      for (let j = -2; j <= 2; j++) { for (let i = -2; i <= 2; i++) { if (i * i + j * j > 5) { continue; } const s = pend(Xc + i, Yc + j, p.lat); if (s != null && (pm == null || s > pm)) { pm = s; } } }
+    }
+    out.push({ alt: a, pmax: pm, neu: await neuEn(capa, p.lat, p.lon) });
+  }
+  return out;
+}
+
 self.onmessage = async (e) => {
   const d = e.data;
   if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; idxRel = d.idxRel; return; }
+  if (d.tipus === 'perfil') {
+    try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
+    return;
+  }
   if (d.tipus === 'capa') { capes[d.clau] = { parts: d.parts, suau: d.suau }; return; }
   if (d.tipus === 'tessel·la') {
     try {

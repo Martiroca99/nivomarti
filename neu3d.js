@@ -42,10 +42,10 @@ const E = { actual: null, clau: 'avui', dates: [], play: null, avuiData: null, m
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=1', import.meta.url));
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=2', import.meta.url));
 const pendents = new Map();
 let idTessela = 0;
-treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok({ data: e.data.bm }); } };
+treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };
 function demanaTessela(params, abort) {
   return new Promise((ok, ko) => {
     const id = ++idTessela; pendents.set(id, { ok, ko });
@@ -103,6 +103,7 @@ const caixa = $('n3-escena');
 function suportaWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 
 let mapa = null;
+const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
   const bounds = [limits[0][1], limits[0][0], limits[1][1], limits[1][0]];
   return {
@@ -113,7 +114,9 @@ function estil(limits) {
       orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: ATR_ICGC },
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: ATR_ICGC },
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 13, bounds, attribution: ATR_NEU },
-      cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM }
+      cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
+      ruta: { type: 'geojson', data: BUIT },
+      'ruta-punts': { type: 'geojson', data: BUIT }
     },
     layers: [
       { id: 'fons', type: 'background', paint: { 'background-color': '#9aa37f' } },
@@ -126,6 +129,14 @@ function estil(limits) {
       // L'ombrejat va per sobre de la neu: així la neu també té relleu
       { id: 'ombra', type: 'hillshade', source: 'demo', paint: { 'hillshade-method': 'igor', 'hillshade-illumination-direction': 315,
         'hillshade-exaggeration': 0.5, 'hillshade-shadow-color': '#33425a', 'hillshade-highlight-color': 'rgba(255,255,255,0.5)' } },
+      // Ruta GPX: taronja, i vermella on passa per terreny de 30° o més
+      { id: 'ruta-vora', type: 'line', source: 'ruta', layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#0a1628', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 14, 8] } },
+      { id: 'ruta', type: 'line', source: 'ruta', layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['case', ['get', 'dret'], '#e5383b', '#ff9f1c'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 2.2, 14, 4.5] } },
+      { id: 'ruta-punts', type: 'circle', source: 'ruta-punts',
+        paint: { 'circle-radius': ['case', ['==', ['get', 't'], 'cursor'], 6, 5], 'circle-color': ['match', ['get', 't'], 'inici', '#2fbf71', 'fi', '#0a1628', '#ffffff'],
+          'circle-stroke-color': ['match', ['get', 't'], 'cursor', '#e5383b', '#ffffff'], 'circle-stroke-width': 2, 'circle-pitch-alignment': 'viewport' } },
       ...NIVELLS.map((n, k) => ({ id: 'cims' + k, type: 'symbol', source: 'cims', minzoom: n[0], filter: ['==', ['get', 'niv'], k],
         layout: { 'icon-image': ['concat', 'cim:', ['to-string', ['get', 'i']]], 'icon-anchor': 'bottom', 'icon-padding': MOBIL ? 6 : 10,
           'symbol-sort-key': ['get', 'ord'], 'icon-allow-overlap': false } }))
@@ -247,6 +258,7 @@ function triaData(d) {
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   pintaBarres(); desaURL();
+  if (ruta && ruta.clau !== clau) { carregaRuta(ruta.text, true); }   // la neu sota la ruta, del dia triat
 }
 function atura() {
   if (E.play) { clearTimeout(E.play); E.play = null; }
@@ -292,6 +304,162 @@ function llegeixURL() {
   if (out.lat != null && !out.nom) { const l = LLOCS.find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
 }
+
+
+// ---------- Ruta GPX ----------
+// La traça es llegeix al navegador (no s'envia enlloc). Mostres cada 25 m amb el mateix criteri que «Planifica la sortida».
+const PAS_RUTA = 25;
+const COL_NEU = { neu: '#1f6feb', clapes: '#7fb5ff', sense: '#b08560', nuvol: '#e0b84a', fora: '#8a94a6' };
+let ruta = null;
+const TR_RUTA = {
+  es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',
+    'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100 km).': 'La ruta es demasiado larga (más de 100 km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
+    'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
+    'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu d\'avui': 'Nieve de hoy', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
+    'fins a': 'hasta', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área' },
+  en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
+    'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100 km).': 'The route is too long (over 100 km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
+    'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
+    'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu d\'avui': 'Today\'s snow', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
+    'fins a': 'up to', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area' }
+};
+const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
+function distM(a, b) { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
+function llegeixGpx(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
+  const n = doc.querySelector('trk > name, rte > name, metadata > name');
+  let pts = [...doc.querySelectorAll('trkpt')]; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
+  let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter((p) => isFinite(p.lat) && isFinite(p.lon));
+  if (!l.length) {   // KML: <coordinates>lon,lat,alt …</coordinates>
+    [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) { l.push({ lat: v[1], lon: v[0] }); } }));
+  }
+  if (l.length < 2) { throw new Error(t('No hi he trobat cap traça (calen almenys dos punts).')); }
+  return { nom: n ? n.textContent.trim() : '', punts: l };
+}
+function remostreja(l) {
+  const out = [{ lat: l[0].lat, lon: l[0].lon, d: 0 }]; let acum = 0, seg = 0;
+  for (let i = 1; i < l.length; i++) {
+    const a = l[i - 1], b = l[i], dd = distM(a, b); if (!dd) { continue; }
+    let t = PAS_RUTA - seg;
+    while (t <= dd) { const f = t / dd; out.push({ lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f, d: acum + t }); t += PAS_RUTA; }
+    seg = dd - (t - PAS_RUTA); acum += dd;
+  }
+  const u = l[l.length - 1]; if (acum - out[out.length - 1].d > 1) { out.push({ lat: u.lat, lon: u.lon, d: acum }); }
+  return out;
+}
+function demanaPerfil(punts) {
+  return new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballador.postMessage({ tipus: 'perfil', id, punts: punts.map((p) => ({ lat: p.lat, lon: p.lon })), clau: E.clau }); });
+}
+const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + ' km';
+async function carregaRuta(text, quiet) {
+  const est = $('n3-ruta-estat'); if (!quiet) { est.hidden = false; est.textContent = t('Analitzant la ruta…'); }
+  let g; try { g = llegeixGpx(text); } catch (e) { est.textContent = e.message; return; }
+  const m = remostreja(g.punts);
+  if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100 km).'); return; }
+  let pf; try { pf = await demanaPerfil(m); } catch (e) { est.textContent = t('No s\'ha pogut analitzar la ruta.'); return; }
+  m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a : null; } p.neu = p.neu || 'fora'; });
+  ruta = { nom: g.nom, m, clau: E.clau, text };
+  if (!quiet) { $('n3-nom').textContent = g.nom || t('La teva ruta'); }
+  pintaRuta(); resumRuta(); est.hidden = true;
+  if (quiet) { return; }
+  const b = new ml.LngLatBounds(); m.forEach((p) => b.extend([p.lon, p.lat]));
+  aturaGir();
+  mapa.fitBounds(b, { padding: MOBIL ? 40 : 80, pitch: 55, bearing: mapa.getBearing(), duration: reduit ? 0 : 1500, maxZoom: 14 });
+}
+function pintaRuta() {
+  if (!mapa || !ruta || !mapa.getSource('ruta')) { return; }
+  const m = ruta.m, fs = []; let cur = null;
+  for (let i = 1; i < m.length; i++) {
+    const dret = (m[i].pmax || 0) >= 30 || (m[i - 1].pmax || 0) >= 30;
+    if (!cur || cur.properties.dret !== dret) { cur = { type: 'Feature', properties: { dret }, geometry: { type: 'LineString', coordinates: [[m[i - 1].lon, m[i - 1].lat]] } }; fs.push(cur); }
+    cur.geometry.coordinates.push([m[i].lon, m[i].lat]);
+  }
+  mapa.getSource('ruta').setData({ type: 'FeatureCollection', features: fs });
+  posaPunts(null);
+}
+function posaPunts(cursor) {
+  if (!mapa || !mapa.getSource('ruta-punts')) { return; }
+  const m = ruta ? ruta.m : [], pt = (p, t) => ({ type: 'Feature', properties: { t }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } });
+  const fs = m.length ? [pt(m[0], 'inici'), pt(m[m.length - 1], 'fi')] : [];
+  if (cursor) { fs.push(pt(cursor, 'cursor')); }
+  mapa.getSource('ruta-punts').setData({ type: 'FeatureCollection', features: fs });
+}
+function resumRuta() {
+  const m = ruta.m; let puja = 0, max = -1, neu = 0, dret = 0, dretNeu = 0;
+  const suau = m.map((p, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(m.length - 1, i + 2); k++) { if (m[k].alt != null) { s += m[k].alt; n++; } } return n ? s / n : null; });
+  for (let i = 1; i < m.length; i++) {
+    const p = m[i], dd = p.d - m[i - 1].d;
+    if (p.alt != null) { max = Math.max(max, p.alt); }
+    if (suau[i] != null && suau[i - 1] != null && suau[i] > suau[i - 1]) { puja += suau[i] - suau[i - 1]; }
+    const ambNeu = p.neu === 'neu' || p.neu === 'clapes';
+    if (ambNeu) { neu += dd; }
+    if ((p.pmax || 0) >= 30) { dret += dd; if (ambNeu) { dretNeu += dd; } }
+  }
+  const tot = m[m.length - 1].d;
+  $('n3-ruta-nom').textContent = ruta.nom || t('La teva ruta');
+  $('n3-ruta-xifres').innerHTML = [
+    [t('Distància'), kmTxt(tot)], [t('Desnivell positiu'), nf(puja) + ' m'], [t('Altitud màxima'), max > 0 ? nf(max) + ' m' : '–'],
+    [t('Per neu'), nf(neu / tot * 100) + ' %'], [t('Terreny de 30° o més'), dret ? kmTxt(dret) + (dretNeu ? ' <small>' + kmTxt(dretNeu) + ' ' + t('amb neu') + '</small>' : '') : t('cap tram')]
+  ].map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('');
+  $('n3-ruta-data').textContent = ruta.clau === 'avui' ? t('Neu d\'avui') + ' (Sentinel-2, ' + dataCat(E.avuiData) + ')' : t('Neu del mapa setmanal del') + ' ' + dataCat(ruta.clau);
+  $('n3-ruta-res').hidden = false; $('n3-ruta-treu').hidden = false;
+  dibuixaPerfil();
+}
+function dibuixaPerfil(cursor) {
+  const cv = $('n3-ruta-perfil'); if (!ruta || !cv.offsetWidth) { return; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 3), W = cv.offsetWidth, H = cv.offsetHeight;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  const m = ruta.m, alts = m.map((p) => p.alt).filter((a) => a != null); if (!alts.length) { return; }
+  const fosc = document.documentElement.getAttribute('data-tema') === 'fosc' || (!document.documentElement.getAttribute('data-tema') && matchMedia('(prefers-color-scheme: dark)').matches);
+  const tx = fosc ? '#9fb0c8' : '#5b6b82', lin = fosc ? 'rgba(255,255,255,.12)' : 'rgba(10,22,40,.1)';
+  let a0 = Math.min(...alts), a1 = Math.max(...alts); const pas = a1 - a0 > 900 ? 500 : a1 - a0 > 350 ? 200 : 100;
+  a0 = Math.floor(a0 / pas) * pas; a1 = Math.ceil((a1 + 1) / pas) * pas;
+  const L = 44, R = 8, T = 8, B = 30, w = W - L - R, h = H - T - B, tot = m[m.length - 1].d;
+  const X = (d) => L + d / tot * w, Y = (a) => T + h - (a - a0) / (a1 - a0) * h;
+  cx.font = '11px system-ui, sans-serif'; cx.fillStyle = tx; cx.strokeStyle = lin; cx.lineWidth = 1; cx.textAlign = 'right'; cx.textBaseline = 'middle';
+  for (let a = a0; a <= a1; a += pas) { cx.beginPath(); cx.moveTo(L, Y(a) + 0.5); cx.lineTo(W - R, Y(a) + 0.5); cx.stroke(); cx.fillText(nf(a), L - 6, Y(a)); }
+  // Àrea pintada segons la neu (un polígon per tram del mateix color, sense costures)
+  cx.globalAlpha = 0.85;
+  for (let i = 1; i < m.length;) {
+    if (m[i - 1].alt == null || m[i].alt == null) { i++; continue; }
+    const c = m[i].neu, i0 = i - 1;
+    while (i < m.length && m[i].neu === c && m[i].alt != null) { i++; }
+    cx.fillStyle = COL_NEU[c] || COL_NEU.fora; cx.beginPath(); cx.moveTo(X(m[i0].d), T + h);
+    for (let k = i0; k < i; k++) { cx.lineTo(X(m[k].d), Y(m[k].alt)); }
+    cx.lineTo(X(m[i - 1].d), T + h); cx.fill();
+  }
+  cx.globalAlpha = 1; cx.strokeStyle = fosc ? '#e8eef7' : '#0a1628'; cx.lineWidth = 1.4; cx.beginPath();
+  let ini = true; m.forEach((p) => { if (p.alt == null) { ini = true; return; } if (ini) { cx.moveTo(X(p.d), Y(p.alt)); ini = false; } else { cx.lineTo(X(p.d), Y(p.alt)); } }); cx.stroke();
+  // Trams de 30° o més: franja vermella a sota
+  cx.fillStyle = '#e5383b';
+  for (let i = 1; i < m.length; i++) { if ((m[i].pmax || 0) >= 30) { cx.fillRect(X(m[i - 1].d), T + h + 2, Math.max(1, X(m[i].d) - X(m[i - 1].d)), 4); } }
+  // Eix de distàncies
+  cx.fillStyle = tx; cx.textAlign = 'center'; cx.textBaseline = 'top';
+  const pk = tot > 20000 ? 5000 : tot > 8000 ? 2000 : tot > 3000 ? 1000 : 500;
+  for (let d = 0; d <= tot; d += pk) { cx.fillText(nf(d / 1000, 1) + (d + pk > tot ? ' km' : ''), X(d), T + h + 9); }
+  if (cursor) { cx.strokeStyle = '#e5383b'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(X(cursor.d) + 0.5, T); cx.lineTo(X(cursor.d) + 0.5, T + h); cx.stroke(); }
+}
+function cursorPerfil(ev) {
+  if (!ruta) { return; }
+  const cv = $('n3-ruta-perfil'), r = cv.getBoundingClientRect(), L = 44, R = 8, m = ruta.m, tot = m[m.length - 1].d;
+  const d = Math.max(0, Math.min(tot, (ev.clientX - r.left - L) / (r.width - L - R) * tot)), p = m[Math.min(m.length - 1, Math.round(d / PAS_RUTA))];
+  dibuixaPerfil(p); posaPunts(p);
+  const NEU_TXT = { neu: 'neu', clapes: 'clapes', sense: 'sense neu', nuvol: 'núvol', fora: 'fora de l\'àrea' };
+  $('n3-ruta-punt').textContent = kmTxt(p.d) + ' · ' + (p.alt != null ? nf(p.alt) + ' m' : '–') + (p.pmax != null ? ' · ' + t('fins a') + ' ' + nf(p.pmax) + '°' : '') + ' · ' + t(NEU_TXT[p.neu]);
+}
+function treuRuta() {
+  ruta = null; $('n3-ruta-res').hidden = true; $('n3-ruta-treu').hidden = true; $('n3-ruta-estat').hidden = true; $('n3-ruta-fitxer').value = '';
+  if (mapa && mapa.getSource('ruta')) { mapa.getSource('ruta').setData(BUIT); mapa.getSource('ruta-punts').setData(BUIT); }
+}
+$('n3-ruta-fitxer').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) { f.text().then(carregaRuta); } });
+$('n3-ruta-exemple').addEventListener('click', () => { fetch('dades/relleu/exemple-nuria-puigmal.gpx').then((r) => r.text()).then(carregaRuta).catch(() => {}); });
+$('n3-ruta-treu').addEventListener('click', treuRuta);
+const pcv = $('n3-ruta-perfil');
+pcv.addEventListener('pointermove', cursorPerfil); pcv.addEventListener('pointerdown', cursorPerfil);
+pcv.addEventListener('pointerleave', () => { dibuixaPerfil(); posaPunts(null); $('n3-ruta-punt').textContent = ''; });
+window.addEventListener('resize', () => dibuixaPerfil());
 
 // ---------- Inici ----------
 llegenda();

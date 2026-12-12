@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panell tècnic · La neu en xifres</title>
+<!-- Panell tècnic: totes les xifres d'avui per zona en un sol full A4 apaïsat, per imprimir o desar en PDF.
+     Les xifres de Sentinel-2 són les mateixes que la portada (actual.json, serie.json, avui.json) i el mateix
+     càlcul de «% de l'habitual», cota, confiança, aigua (swe_alta.json), perill d'allaus (BPA de l'ICGC),
+     previsió (Open-Meteo, el mateix càlcul que «Avui al Pirineu») i gruix de les estacions XEMA (Meteocat).
+     Sense Earth Engine. Ús: panell.html?idioma=ca|es|en -->
+<style>
+  @page { size: A4 landscape; margin: 7mm 8mm; }
+  :root { --blau: #1d4ed8; --fosc: #0d3b7a; --suau: #5b6475; --vora: #d4e2f1; --fons: #f4f8fd; --ambre: #b45309; --verd: #047857; --vermell: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9eef5; color: #1d2330; font: 8.4pt/1.32 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .eines { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding: 9px; background: #0d3b7a; color: #fff; font-size: 10pt; }
+  .eines button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 8px; border: 0; background: #fff; color: #0d3b7a; cursor: pointer; }
+  .eines a { color: #cfe0ff; }
+  .eines .idiomes a { margin: 0 3px; text-decoration: none; } .eines .idiomes a[aria-current] { color: #fff; font-weight: 800; text-decoration: underline; }
+  .full { width: 297mm; height: 210mm; margin: 12px auto; padding: 7mm 8mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 2.4mm; overflow: hidden; }
+  .cap { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--blau); padding-bottom: 4px; }
+  .cap .marca { font-size: 14pt; font-weight: 800; color: var(--fosc); line-height: 1.1; }
+  .cap .marca small { font-size: 9pt; font-weight: 600; color: var(--suau); margin-left: 8px; }
+  .cap .dates { text-align: right; font-size: 8pt; color: var(--suau); }
+  .cap .dates b { color: #1d2330; font-size: 9pt; }
+  h2 { font-size: 9pt; margin: 0 0 3px; color: var(--fosc); text-transform: uppercase; letter-spacing: .04em; }
+  .xifres { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .xifra { background: var(--fons); border: 1px solid var(--vora); border-radius: 6px; padding: 4px 7px; }
+  .xifra .et { display: block; font-size: 7pt; color: var(--suau); text-transform: uppercase; letter-spacing: .03em; }
+  .xifra b { display: block; font-size: 13pt; color: var(--fosc); line-height: 1.15; white-space: nowrap; }
+  .xifra .d { font-size: 7.2pt; color: var(--suau); display: block; }
+  .baix { color: var(--ambre) !important; } .alt { color: var(--verd) !important; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 2.6px 4px; border-bottom: 1px solid var(--vora); text-align: right; white-space: nowrap; }
+  thead th { color: var(--suau); font-weight: 600; font-size: 7pt; line-height: 1.15; vertical-align: bottom; white-space: normal; }
+  thead tr.grup th { text-align: center; color: var(--fosc); font-weight: 700; border-bottom: 1.5px solid var(--blau); padding-bottom: 1px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.sep, th.sep { border-left: 1px solid var(--vora); }
+  .zones td { font-size: 8.3pt; }
+  .zones tr.tot td { font-weight: 700; background: var(--fons); }
+  .zones td small { color: var(--suau); font-size: 6.8pt; font-weight: 400; }
+  .grau { display: inline-block; min-width: 15px; height: 15px; line-height: 15px; border-radius: 50%; text-align: center; font-weight: 800; font-size: 7.5pt; color: #1d2330; border: 1px solid rgba(0,0,0,.25); font-style: normal; }
+  .g0 { background: #fff; color: var(--suau); }
+  .conf { display: inline-block; padding: 0 5px; border-radius: 8px; font-size: 6.8pt; font-weight: 700; line-height: 13px; }
+  .conf.alta { background: #dcfce7; color: #166534; } .conf.mitjana { background: #fef3c7; color: #92400e; } .conf.baixa { background: #fee2e2; color: #991b1b; }
+  .beta { display: inline-block; font-size: 6pt; font-weight: 800; color: #6d28d9; border: 1px solid #c4b5fd; border-radius: 4px; padding: 0 3px; line-height: 10px; vertical-align: 1px; }
+  .baix-sota { display: grid; grid-template-columns: 96mm 1fr 50mm; gap: 5mm; flex: 1; min-height: 0; }
+  .mapa-neu { position: relative; background: #eef3f9; border: 1px solid var(--vora); border-radius: 5px; overflow: hidden; }
+  .mapa-neu img { width: 100%; display: block; }
+  .mapa-neu svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mapa-neu svg text { font: 700 30px sans-serif; fill: #0d3b7a; paint-order: stroke; stroke: #fff; stroke-width: 7px; text-anchor: middle; }
+  .peu { font-size: 6.9pt; color: var(--suau); margin: 2px 0 0; line-height: 1.3; }
+  .estacions td, .estacions th { padding: 1.6px 3px; font-size: 7.3pt; }
+  .estacions td:nth-child(2) { color: var(--suau); }
+  .puja { color: var(--blau); font-weight: 700; } .cau { color: var(--ambre); }
+  .rosa text { font: 600 8px sans-serif; text-anchor: middle; fill: #1d2330; }
+  .rosa text.clar { fill: #fff; } .rosa text.ll { font-size: 10px; fill: var(--suau); }
+  .notes { font-size: 6.8pt; color: var(--suau); line-height: 1.32; }
+  .notes p { margin: 0 0 3px; }
+  .notes b { color: #1d2330; }
+  .peu-full { display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--suau); border-top: 1px solid var(--vora); padding-top: 2px; }
+  .pendent { color: var(--suau); font-style: italic; }
+  .error { text-align: center; padding: 40px; }
+  @media print {
+    body { background: #fff; }
+    .eines { display: none; }
+    .full { margin: 0; box-shadow: none; width: auto; height: 195mm; padding: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen and (max-width: 1150px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px; } }
+</style>
+</head>
+<body>
+<div class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></div>
+<div id="fulls"><p class="error">…</p></div>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  // Sense ?idioma=, el de la pàgina d'on es ve (es/… o en/…)
+  var deRef = /\/(es|en)\//.exec(document.referrer || '');
+  var L = (q.get('idioma') || q.get('lang') || (deRef ? deRef[1] : 'ca')).slice(0, 2);
+  if (['ca', 'es', 'en'].indexOf(L) < 0) { L = 'ca'; }
+  var LOC = L === 'en' ? 'en-GB' : 'ca-ES';           // números: 2.294 en ca i es, 2,294 en anglès
+  var LOCD = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[L];
+  var WEB = 'martiroca99.github.io/nivomarti/';
+  var T = {
+    ca: { marca: 'La neu en xifres', sub: 'Panell tècnic · Pirineu de Catalunya', imatge: 'Imatge Sentinel-2 del {0}', fet: 'Generat el {0}, {1} h (hora de Catalunya)', desa: 'Desa en PDF', torna: '← La neu en xifres',
+      k: { sup: 'Superfície nevada', hab: 'Respecte a l\'habitual', cota: 'Cota de neu (50 %)', allaus: 'Perill d\'allaus avui', prev: 'Neu nova prevista 72 h', xema: 'Gruix màxim XEMA', aigua: 'Aigua a la neu' },
+      nevat: '{0} % del terreny nevat', rang: 'Sentinel-2, mitjana {0}', obaga: 'obaga (N) {0} · solana (S) {1}', poca: 'poca neu', fins: 'grau màxim, a {0}', senseGrau: 'sense grau', noBpa: 'BPA no disponible',
+      prevD: 'a 2.000 m, màx. a {0}', prevNo: 'sense nevades importants', aiguaD: 'rang 80 %: {0}–{1} hm³ · setmana del {2}', xemaD: '{0} · {1} m', estD: '{0} estacions ≥ 1.400 m',
+      g: { zona: 'Zona', s2: 'Sentinel-2 · imatge del {0}', hab: 'Habitual', cota: 'Cota de neu 50 % (m)', allaus: 'BPA', prev: 'Previsió 72 h', xema: 'XEMA ara', aigua: 'Aigua' },
+      c: { km2: 'Neu km²', pct: '% nevat', vis: '% visible', conf: 'Confiança', hab: '% de l\'habitual', tot: 'Total', allaus: 'Grau', cm: 'Neu nova a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Gruix màx. (cm)', hm3: 'hm³' },
+      or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'mitjana', baixa: 'baixa' }, tot: 'Tot el Pirineu de Catalunya',
+      graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, jud: { molt_menys: 'molt per sota', menys: 'per sota', normal: 'normal', mes: 'per sobre', molt_mes: 'molt per sobre' },
+      mapa: 'Mapa de neu', mapaPeu: 'Neu a l\'última imatge (blau) i les 7 zones nivoclimàtiques. Mapa a 20 m; xifres sobre una graella de 30 m.',
+      est: 'Estacions XEMA (gruix de neu)', estC: { nom: 'Estació', alt: 'Alt. (m)', zona: 'Zona', ara: 'Ara (cm)', d24: 'Δ 24 h', dIm: 'Δ des del {0}', hora: 'Lectura' },
+      estPeu: 'Meteocat, XEMA (variable 38), estacions de 1.400 m o més dins de les zones. Lectures filtrades amb el control de qualitat del web (pics del sensor descartats).', mes: 'i {0} més amb menys gruix', estNo: 'Les dades de la XEMA no s\'han pogut carregar.', carregant: 'Carregant…',
+      rosa: 'Neu per orientació i altitud', rosaPeu: '% nevat de tot el Pirineu de Catalunya. De fora a dins: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 i més de 2.700 m.',
+      notes: 'Com llegir-ho', notesTxt: [
+        '<b>Sentinel-2</b> (ESA/Copernicus): neu amb l\'índex NDSI i la màscara de núvols Cloud Score+. Sota núvols, la neu s\'estima amb el relleu i la cota. Validat amb 18 estacions XEMA (87 % d\'encert).',
+        '<b>Cota 50 %</b>: altitud per sobre de la qual més de la meitat del terreny és nevat. «≈» = on comença la neu, quan cap franja arriba al 50 %.',
+        '<b>Habitual</b>: superfície nevada a la mateixa data, mitjana de les altres temporades Sentinel-2 (des del 2017). Per sota / per sobre = fora del terç central d\'aquelles temporades.',
+        '<b>Confiança</b>: alta, imatge de 5 dies o menys i almenys la meitat de la zona visible; mitjana, 6–10 dies; baixa, més de 10 dies o menys de la meitat visible.',
+        '<b>Previsió</b>: model Open-Meteo en un punt de muntanya per zona; neu nova a 2.000 m amb la isoterma de 0 °C menys 300 m. <b>Allaus</b>: grau principal del BPA de l\'ICGC (bpa.icgc.cat), que mana sempre.',
+        '<b>Aigua</b> <span class="beta">BETA</span>: Sentinel-2 + gruix XEMA, estimació setmanal no validada en volum; només l\'ordre de magnitud.'],
+      cita: 'Roca Camps, M. (2026). La neu en xifres. Dades CC BY-NC 4.0.', error: 'No s\'han pogut carregar les dades del panell.' },
+    es: { marca: 'La nieve en cifras', sub: 'Panel técnico · Pirineo de Cataluña', imatge: 'Imagen Sentinel-2 del {0}', fet: 'Generado el {0}, {1} h (hora peninsular)', desa: 'Guardar en PDF', torna: '← La nieve en cifras',
+      k: { sup: 'Superficie nevada', hab: 'Respecto a lo habitual', cota: 'Cota de nieve (50 %)', allaus: 'Peligro de aludes hoy', prev: 'Nieve nueva, 72 h', xema: 'Espesor máximo XEMA', aigua: 'Agua en la nieve' },
+      nevat: '{0} % del terreno nevado', rang: 'Sentinel-2, media {0}', obaga: 'umbría (N) {0} · solana (S) {1}', poca: 'poca nieve', fins: 'grado máximo, en {0}', senseGrau: 'sin grado', noBpa: 'BPA no disponible',
+      prevD: 'a 2.000 m, máx. en {0}', prevNo: 'sin nevadas importantes', aiguaD: 'rango 80 %: {0}–{1} hm³ · semana del {2}', xemaD: '{0} · {1} m', estD: '{0} estaciones ≥ 1.400 m',
+      g: { zona: 'Zona', s2: 'Sentinel-2 · imagen del {0}', hab: 'Habitual', cota: 'Cota de nieve 50 % (m)', allaus: 'BPA', prev: 'Previsión 72 h', xema: 'XEMA ahora', aigua: 'Agua' },
+      c: { km2: 'Nieve km²', pct: '% nevado', vis: '% visible', conf: 'Confianza', hab: '% de lo habitual', tot: 'Total', allaus: 'Grado', cm: 'Nieve nueva a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Espesor máx. (cm)', hm3: 'hm³' },
+      or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'media', baixa: 'baja' }, tot: 'Todo el Pirineo de Cataluña',
+      graus: { 1: 'débil', 2: 'moderado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, jud: { molt_menys: 'muy por debajo', menys: 'por debajo', normal: 'normal', mes: 'por encima', molt_mes: 'muy por encima' },
+      mapa: 'Mapa de nieve', mapaPeu: 'Nieve en la última imagen (azul) y las 7 zonas nivoclimáticas. Mapa a 20 m; cifras sobre una cuadrícula de 30 m.',
+      est: 'Estaciones XEMA (espesor de nieve)', estC: { nom: 'Estación', alt: 'Alt. (m)', zona: 'Zona', ara: 'Ahora (cm)', d24: 'Δ 24 h', dIm: 'Δ desde el {0}', hora: 'Lectura' },
+      estPeu: 'Meteocat, XEMA (variable 38), estaciones de 1.400 m o más dentro de las zonas. Lecturas filtradas con el control de calidad de la web (picos del sensor descartados).', mes: 'y {0} más con menos espesor', estNo: 'No se han podido cargar los datos de la XEMA.', carregant: 'Cargando…',
+      rosa: 'Nieve por orientación y altitud', rosaPeu: '% nevado de todo el Pirineo de Cataluña. De fuera a dentro: 1.500–1.800, 1.800–2.100, 2.100–2.400, 2.400–2.700 y más de 2.700 m.',
+      notes: 'Cómo leerlo', notesTxt: [
+        '<b>Sentinel-2</b> (ESA/Copernicus): nieve con el índice NDSI y la máscara de nubes Cloud Score+. Bajo nubes, la nieve se estima con el relieve y la cota. Validado con 18 estaciones XEMA (87 % de acierto).',
+        '<b>Cota 50 %</b>: altitud por encima de la cual más de la mitad del terreno está nevado. «≈» = donde empieza la nieve, cuando ninguna franja llega al 50 %.',
+        '<b>Habitual</b>: superficie nevada en la misma fecha, media de las otras temporadas Sentinel-2 (desde 2017). Por debajo / por encima = fuera del tercio central de esas temporadas.',
+        '<b>Confianza</b>: alta, imagen de 5 días o menos y al menos la mitad de la zona visible; media, 6–10 días; baja, más de 10 días o menos de la mitad visible.',
+        '<b>Previsión</b>: modelo Open-Meteo en un punto de montaña por zona; nieve nueva a 2.000 m con la isoterma de 0 °C menos 300 m. <b>Aludes</b>: grado principal del BPA del ICGC (bpa.icgc.cat), que manda siempre.',
+        '<b>Agua</b> <span class="beta">BETA</span>: Sentinel-2 + espesor XEMA, estimación semanal no validada en volumen; solo el orden de magnitud.'],
+      cita: 'Roca Camps, M. (2026). La neu en xifres. Datos CC BY-NC 4.0.', error: 'No se han podido cargar los datos del panel.' },
+    en: { marca: 'Snow in Numbers', sub: 'Technical panel · Catalan Pyrenees', imatge: 'Sentinel-2 image from {0}', fet: 'Generated on {0}, {1} (Catalan time)', desa: 'Save as PDF', torna: '← Snow in Numbers',
+      k: { sup: 'Snow-covered area', hab: 'Compared with usual', cota: 'Snow line (50 %)', allaus: 'Avalanche danger', prev: 'New snow, 72 h', xema: 'Max XEMA snow depth', aigua: 'Water in the snow' },
+      nevat: '{0} % of ground snow-covered', rang: 'Sentinel-2, {0} mean', obaga: 'north (N) {0} · south (S) {1}', poca: 'little snow', fins: 'highest level, in {0}', senseGrau: 'no level', noBpa: 'BPA unavailable',
+      prevD: 'at 2,000 m, max in {0}', prevNo: 'no significant snowfall', aiguaD: '80 % range: {0}–{1} hm³ · week of {2}', xemaD: '{0} · {1} m', estD: '{0} stations ≥ 1,400 m',
+      g: { zona: 'Zone', s2: 'Sentinel-2 · image from {0}', hab: 'Usual', cota: 'Snow line 50 % (m)', allaus: 'BPA', prev: 'Forecast 72 h', xema: 'XEMA now', aigua: 'Water' },
+      c: { km2: 'Snow km²', pct: '% snow', vis: '% visible', conf: 'Confidence', hab: '% of usual', tot: 'All', allaus: 'Level', cm: 'New snow at 2,000 m (cm)', cotaP: 'Lowest snow line (m)', est: 'Stns', gmax: 'Max depth (cm)', hm3: 'hm³' },
+      or: { N: 'N', E: 'E', S: 'S', O: 'W' }, conf: { alta: 'high', mitjana: 'medium', baixa: 'low' }, tot: 'All Catalan Pyrenees',
+      graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, jud: { molt_menys: 'well below', menys: 'below', normal: 'normal', mes: 'above', molt_mes: 'well above' },
+      mapa: 'Snow map', mapaPeu: 'Snow in the latest image (blue) and the 7 snow-climate zones. Map at 20 m; figures on a 30 m grid.',
+      est: 'XEMA stations (snow depth)', estC: { nom: 'Station', alt: 'Elev. (m)', zona: 'Zone', ara: 'Now (cm)', d24: 'Δ 24 h', dIm: 'Δ since {0}', hora: 'Reading' },
+      estPeu: 'Meteocat, XEMA (variable 38), stations at 1,400 m or higher inside the zones. Readings filtered with the site\'s quality control (sensor spikes removed).', mes: '+ {0} more with less snow', estNo: 'XEMA data could not be loaded.', carregant: 'Loading…',
+      rosa: 'Snow by aspect and elevation', rosaPeu: '% snow cover, all Catalan Pyrenees. Outside to centre: 1,500–1,800, 1,800–2,100, 2,100–2,400, 2,400–2,700 and above 2,700 m.',
+      notes: 'How to read it', notesTxt: [
+        '<b>Sentinel-2</b> (ESA/Copernicus): snow from the NDSI index and the Cloud Score+ cloud mask. Under clouds, snow is estimated from terrain and snow line. Validated against 18 XEMA stations (87 % agreement).',
+        '<b>50 % snow line</b>: elevation above which more than half of the ground is snow-covered. "≈" = where snow begins, when no band reaches 50 %.',
+        '<b>Usual</b>: snow-covered area on the same date, mean of the other Sentinel-2 seasons (since 2017). Below / above = outside the middle third of those seasons.',
+        '<b>Confidence</b>: high, image 5 days old or less and at least half the zone visible; medium, 6–10 days; low, over 10 days or less than half visible.',
+        '<b>Forecast</b>: Open-Meteo model at one mountain point per zone; new snow at 2,000 m using the 0 °C freezing level minus 300 m. <b>Avalanches</b>: main level from the ICGC bulletin (bpa.icgc.cat), which always prevails.',
+        '<b>Water</b> <span class="beta">BETA</span>: Sentinel-2 + XEMA depth, weekly estimate not validated in volume; order of magnitude only.'],
+      cita: 'Roca Camps, M. (2026). La neu en xifres. Data CC BY-NC 4.0.', error: 'The panel data could not be loaded.' }
+  }[L];
+
+  var TOT = "Tota l'àrea";
+  // Zona, punt de muntanya representatiu (el mateix que resposta.js i A la muntanya > Cota prevista), nom curt i número del mapa
+  var ZONES = [
+    ['Aran - Franja Nord de la Pallaresa', 42.70, 0.95, 'Aran'],
+    ['Ribagorçana - Vall Fosca', 42.55, 0.90, 'Ribagorçana'],
+    ['Pallaresa', 42.60, 1.20, 'Pallaresa'],
+    ['Perafita - Puigpedrós', 42.45, 1.72, 'Perafita-Puigpedrós'],
+    ['Vessant Nord del Cadí - Moixeró', 42.31, 1.72, 'Cadí-Moixeró'],
+    ['Ter - Freser', 42.38, 2.15, 'Ter-Freser'],
+    ['Prepirineu', 42.22, 1.75, 'Prepirineu']
+  ];
+  function curt(k) { var n = ZONES[k][3]; return n === 'Prepirineu' && L !== 'ca' ? (L === 'es' ? 'Prepirineo' : 'Pre-Pyrenees') : n; }
+  var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
+  var COLORS = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
+  var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/', V_GRUIX = '38', ALT_XEMA = 1400;
+  // Mateixes regles que la portada (index.html): cota fiable, «on comença la neu», confiança (comu.js window.CONFIANCA)
+  var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7, LLINDAR_INICI = 20, COTA_TOP = 3100;
+  var CONF = { diesAlta: 5, diesMitjana: 10, minVisible: 50 };
+  // Previsió: el mateix càlcul que resposta.js
+  var ALT = 2000, MARGE = 300, PLUJA = 0.1, HORES = 72;
+
+  document.documentElement.lang = L;
+  var $ = function (id) { return document.getElementById(id); };
+  $('desa').textContent = T.desa;
+  $('desa').onclick = function () { window.print(); };
+  $('torna').textContent = T.torna; $('torna').href = L === 'ca' ? './' : L + '/';
+  $('idiomes').innerHTML = ['ca', 'es', 'en'].map(function (l) { return '<a href="?idioma=' + l + '"' + (l === L ? ' aria-current="page"' : '') + '>' + l.toUpperCase() + '</a>'; }).join('·');
+
+  function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
+  function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function nfs(x) { return x > 0 ? '+' + nf(x) : x < 0 ? '−' + nf(-x) : '0'; }
+  function arrod(v, p) { return Math.round(v / p) * p; }
+  // Volum experimental: una xifra significativa (la mateixa regla que hidrologia.js fmtAprox)
+  function aprox(v) { if (v < 10) { return nf(Math.max(1, Math.round(v))); } var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)); return nf(Math.round(v / p) * p); }
+  function dt(iso, llarg) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LOCD, llarg ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function json(u, nc) { return fetch(u, nc ? { cache: 'no-cache' } : undefined).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+  function bola(g) { return g ? '<i class="grau" style="background:' + COLORS[g] + (g === 5 ? ';color:#fff' : '') + '">' + g + '</i>' : '<i class="grau g0">–</i>'; }
+  function omple(cls, html) { [].forEach.call(document.querySelectorAll('.' + cls), function (el) { el.innerHTML = html; }); }
+
+  // ---------- Regles de la portada ----------
+  function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
+  function temporadaDe(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
+  function fiable(z) { return z && z.pct_nevat != null && z.pct_nevat >= MIN_PCT_COTA && (z.r2 == null || z.r2 >= MIN_R2_COTA); }
+  function iniciNeu(llista, franges) {
+    if (!llista) { return null; }
+    for (var i = 0; i < llista.length; i++) {
+      if (Number(franges[i].split('-')[0]) >= COTA_TOP) { break; }
+      if (llista[i] != null && llista[i] >= LLINDAR_INICI) { return Number(franges[i].split('-')[0]); }
+    }
+    return null;
+  }
+  // Cota d'una zona com a la fitxa de zona de la portada: 50 % si és fiable; si no, «≈ on comença la neu»
+  function cotes(z) {
+    var pf = z.perfil, fr = pf && pf.franges, out = { tot: '–', or: {} }, perInici = false;
+    var c50 = fiable(z) && z.cota != null ? z.cota : null, ci = pf ? iniciNeu(pf.total, fr) : null;
+    var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(c); };
+    if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { out.tot = '<small>' + T.poca + '</small>'; out.sense = true; }
+    else if (c50 != null) { out.tot = fmt(c50); }
+    else if (ci != null) { perInici = true; out.tot = '≈ ' + nf(ci); }
+    ['N', 'E', 'S', 'O'].forEach(function (o) {
+      var v = (z.orient || {})[o], c5 = !out.sense && !perInici && fiable(z) && v && v.cota != null ? v.cota : null;
+      if (out.sense) { out.or[o] = '–'; return; }
+      if (c5 != null) { out.or[o] = fmt(c5); return; }
+      var c = pf ? iniciNeu(pf[o], fr) : null;
+      out.or[o] = c == null ? '–' : '≈ ' + nf(c);
+    });
+    return out;
+  }
+  function confianca(dataISO, visible) {
+    var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    var dies = Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
+    var vis = visible == null ? null : Math.round(visible);
+    return { dies: dies, vis: vis, nivell: (vis != null && vis < CONF.minVisible) || dies > CONF.diesMitjana ? 'baixa' : dies > CONF.diesAlta ? 'mitjana' : 'alta' };
+  }
+  // % de l'habitual: sèrie interpolada cada 2 dies des de l'1 de novembre i mitjana de les altres temporades (index.html habitualZona)
+  var PAS_COMP = 2, N_COMP = 106;
+  function habitualZona(serie, zona, dataAct) {
+    function interp(t) {
+      var ini = Date.UTC(Number(t.slice(0, 4)), 10, 1);
+      var pts = serie.filter(function (d) { return temporadaDe(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
+        .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
+      if (pts.length < 3) { return null; }
+      if (pts[0][0] > 0) { pts.unshift([0, 0]); }
+      var out = [], j = 0;
+      for (var i = 0; i <= N_COMP; i++) {
+        var x = i * PAS_COMP;
+        while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
+        var a = pts[j], b = pts[j + 1];
+        if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
+        out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
+      }
+      return out;
+    }
+    var actT = temporadaDe(dataAct), anys = [];
+    serie.forEach(function (d) { var t = temporadaDe(d.data); if (t !== actT && anys.indexOf(t) < 0) { anys.push(t); } });
+    anys.sort();
+    var altres = anys.map(interp).filter(Boolean), meva = interp(actT) || [];
+    for (var k = meva.length - 1; k >= 0; k--) {
+      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
+      if (meva[k] != null && v.length >= 3) {
+        var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+        if (!mj) { continue; }
+        var vk = v.slice().sort(function (a, b) { return a - b; });
+        var terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / mj), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / mj)] : null;
+        var r = Math.round(100 * meva[k] / mj), lo = terc ? terc[0] : 85, hi = terc ? terc[1] : 115;
+        return { r: r, jud: r <= 50 ? 'molt_menys' : r >= 150 ? 'molt_mes' : r < lo ? 'menys' : r > hi ? 'mes' : 'normal',
+                 rang: anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) };
+      }
+    }
+    return null;
+  }
+  function habTxt(h) { return h ? '<span class="' + (/menys/.test(h.jud) ? 'baix' : /mes/.test(h.jud) ? 'alt' : '') + '">' + h.r + ' %</span> <small>' + T.jud[h.jud] + '</small>' : '–'; }
+  // Aigua: última setmana de la millor estimació (Sentinel-2 + XEMA) de swe_alta.json, com hidrologia.js
+  function aigua(sa, zona) {
+    var anys = Object.keys(sa.temporades || {}).sort(), t = sa.temporades[anys[anys.length - 1]], s = t && t.zones[zona];
+    if (!s) { return null; }
+    for (var i = s.mm.length - 1; i >= 0; i--) { if (s.mm[i] != null) { return { hm3: s.mm[i] * sa.arees_km2[zona] / 1000, dia: t.dies[i] }; } }
+    return null;
+  }
+  function aiguaTxt(a) { return !a ? '–' : a.hm3 < 0.5 ? '&lt; 1' : '≈ ' + aprox(a.hm3); }
+
+  // ---------- Mapa ----------
+  function my(lat) { var r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); }
+  function zonesSvg(geo, lim) {
+    if (!geo || !lim) { return ''; }
+    var y0 = my(lim[1][0]), y1 = my(lim[0][0]), x0 = lim[0][1], x1 = lim[1][1], W = 1000, H = W * (y0 - y1) / ((x1 - x0) * Math.PI / 180);
+    var px = function (c) { return [(c[0] - x0) / (x1 - x0) * W, (y0 - my(c[1])) / (y0 - y1) * H]; };
+    var d = '', et = '';
+    geo.features.forEach(function (f) {
+      var g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates, k = -1, sx = 0, sy = 0, n = 0;
+      ZONES.forEach(function (z, i) { if (norm(z[0]) === norm(f.properties.nom)) { k = i; } });
+      polys.forEach(function (pl) { pl.forEach(function (anell) { d += 'M' + anell.map(function (c) { var p = px(c); return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L') + 'Z'; }); });
+      // Número de la zona al centre del seu polígon més gran
+      var gran = polys.slice().sort(function (a, b) { return b[0].length - a[0].length; })[0][0];
+      gran.forEach(function (c) { var p = px(c); sx += p[0]; sy += p[1]; n++; });
+      if (k >= 0 && n) { et += '<text x="' + (sx / n).toFixed(0) + '" y="' + (sy / n + 10).toFixed(0) + '">' + (k + 1) + '</text>'; }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H.toFixed(1) + '" preserveAspectRatio="none"><path d="' + d + '" fill="none" stroke="#c2410c" stroke-width="2" stroke-linejoin="round"/>' + et + '</svg>';
+  }
+  function dinsPoligon(pt, geo) {     // [lon, lat] → índex de zona o -1 (ray casting)
+    var k = -1;
+    geo.features.forEach(function (f) {
+      var g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates, dins = false;
+      polys.forEach(function (pl) { pl.forEach(function (r) {
+        for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+          if ((r[i][1] > pt[1]) !== (r[j][1] > pt[1]) && pt[0] < (r[j][0] - r[i][0]) * (pt[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) { dins = !dins; }
+        }
+      }); });
+      if (dins) { ZONES.forEach(function (z, i) { if (norm(z[0]) === norm(f.properties.nom)) { k = i; } }); }
+    });
+    return k;
+  }
+  // Rosa nival (la mateixa que butlleti.html i A la muntanya)
+  function rosa(perfil) {
+    var FR = [[1500, 1800], [1800, 2100], [2100, 2400], [2400, 2700], [2700, 3200]], OR = ['N', 'E', 'S', 'O'];
+    var cx = 110, cy = 110, r0 = 16, w = 17, s = '';
+    function mitjana(or, a, b) { var v = []; perfil.franges.forEach(function (f, i) { var lo = +f.split('-')[0]; if (lo >= a && lo < b && perfil[or] && perfil[or][i] != null) { v.push(perfil[or][i]); } }); return v.length ? v.reduce(function (x, y) { return x + y; }, 0) / v.length : null; }
+    function p(r, a) { return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+    OR.forEach(function (or, k) {
+      var mig = -Math.PI / 2 + k * Math.PI / 2, a1 = mig - Math.PI / 4, a2 = mig + Math.PI / 4;
+      FR.forEach(function (fr, j) {
+        var v = mitjana(or, fr[0], fr[1]), r2 = r0 + (FR.length - j) * w, r1 = r2 - w;
+        s += '<path d="M' + p(r2, a1) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p(r2, a2) + 'L' + p(r1, a2) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p(r1, a1) + 'Z" fill="' + (v == null ? '#fff' : '#1d4ed8') + '" fill-opacity="' + (v == null ? 1 : (0.06 + 0.94 * v / 100).toFixed(2)) + '" stroke="' + (v == null ? '#d4e2f1' : '#fff') + '" stroke-width="1.2"/>';
+        if (v != null) { var rm = (r1 + r2) / 2; s += '<text x="' + (cx + rm * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rm * Math.sin(mig) + 3).toFixed(1) + '"' + (v >= 55 ? ' class="clar"' : '') + '>' + Math.round(v) + '</text>'; }
+      });
+      var rl = r0 + FR.length * w + 9;
+      s += '<text class="ll" x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '">' + T.or[or] + '</text>';
+    });
+    return '<svg class="rosa" viewBox="-6 -6 232 232" width="150" height="150" style="margin:0 auto">' + s + '</svg>';
+  }
+
+  // ---------- Dades en directe (cada bloc falla sol, sense tombar el panell) ----------
+  function allaus() {
+    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    return json(BPA_API + avui + ';1').then(function (b) {
+      if (!b || !b.length) { throw new Error('buit'); }
+      var g = ZONES.map(function (z) {
+        var x = b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0];
+        return x ? Number(x.grau_perill_primari) || 0 : 0;
+      });
+      g.forEach(function (v, k) { omple('al-' + k, bola(v)); });
+      var mx = Math.max.apply(null, g), on = ZONES.map(function (z, k) { return g[k] === mx ? curt(k) : null; }).filter(Boolean);
+      omple('al-t', bola(mx));
+      omple('k-allaus', mx ? bola(mx) + ' ' + T.graus[mx] : T.senseGrau);
+      omple('k-allaus-d', mx ? fw(T.fins, on.length === 7 ? T.tot : on.join(', ')) : 'BPA, ICGC');
+    }).catch(function () { omple('al', '<span class="pendent">–</span>'); omple('k-allaus', '–'); omple('k-allaus-d', T.noBpa); });
+  }
+  function previsio() {
+    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZONES.map(function (z) { return z[1]; }).join(',') +
+      '&longitude=' + ZONES.map(function (z) { return z[2]; }).join(',') + '&hourly=freezing_level_height,precipitation&timezone=Europe%2FMadrid&forecast_days=4';
+    return json(u).then(function (r) {
+      var d = Array.isArray(r) ? r : [r], ara = Date.now(), millor = null, cotaTot = null;
+      d.forEach(function (z, k) {
+        var h = z.hourly, cm = 0, n = 0, cotaMin = null;
+        h.time.forEach(function (t, i) {
+          var ms = new Date(t).getTime(); if (ms < ara - 3600000 || n >= HORES) { return; }
+          n++;
+          var fz = h.freezing_level_height[i], pr = h.precipitation[i] || 0;
+          if (pr && fz != null) { cm += pr * Math.max(0, Math.min(1, (ALT - (fz - MARGE)) / MARGE)); }
+          if (pr >= PLUJA && fz != null) { var c = Math.max(0, fz - MARGE); cotaMin = cotaMin == null ? c : Math.min(cotaMin, c); }
+        });
+        var cmA = cm < 1 ? 0 : cm < 5 ? Math.round(cm) : arrod(cm, 5);
+        omple('pr-' + k, nf(cmA));
+        omple('pc-' + k, cotaMin == null ? '–' : nf(arrod(cotaMin, 100)));
+        if (!millor || cm > millor.cm) { millor = { cm: cm, k: k }; }
+        if (cotaMin != null) { cotaTot = cotaTot == null ? cotaMin : Math.min(cotaTot, cotaMin); }
+      });
+      var mcm = !millor || millor.cm < 1 ? 0 : millor.cm < 5 ? Math.round(millor.cm) : arrod(millor.cm, 5);
+      omple('pr-t', nf(mcm)); omple('pc-t', cotaTot == null ? '–' : nf(arrod(cotaTot, 100)));
+      omple('k-prev', nf(mcm) + ' cm');
+      omple('k-prev-d', mcm ? fw(T.prevD, curt(millor.k)) : T.prevNo);
+    }).catch(function () { omple('pr', '–'); omple('k-prev', '–'); omple('k-prev-d', 'Open-Meteo'); });
+  }
+  function socrata(t, p) { return json(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  function xema(dataIm, geo) {
+    var ara = Date.now(), dIm = (ara - Date.parse(dataIm + 'T11:00:00Z')) / 86400000, ambIm = dIm >= 1.5 && dIm <= 20;
+    var ini = new Date(ambIm ? Date.parse(dataIm + 'T11:00:00Z') : ara - 2 * 86400000).toISOString().slice(0, 19);
+    return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + ini + "'", $order: 'data_lectura', $limit: 50000 }).then(function (r) {
+      var per = {};
+      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura) }); });
+      var codis = Object.keys(per);
+      if (!codis.length) { throw new Error('buit'); }
+      return socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (est) {
+        var files = [];
+        est.forEach(function (e) {
+          var alt = Number(e.altitud), k = geo ? dinsPoligon([Number(e.longitud), Number(e.latitud)], geo) : -1;
+          if (alt < ALT_XEMA || k < 0) { return; }
+          var s = window.netejaGruix ? window.netejaGruix(per[e.codi_estacio] || []) : per[e.codi_estacio] || [];
+          if (!s.length || ara - s[s.length - 1].x > 12 * 3600000) { return; }
+          var u = s[s.length - 1], fa24 = s.filter(function (p) { return p.x <= u.x - 24 * 3600000; }).pop();
+          var d24 = fa24 && u.x - fa24.x < 27 * 3600000 ? Math.round(u.y - fa24.y) : null;
+          var dI = ambIm && s[0].x - Date.parse(dataIm + 'T11:00:00Z') <= 12 * 3600000 ? Math.round(u.y - s[0].y) : null;
+          files.push({ nom: String(e.nom_estacio).replace(/\s*\(.*\)\s*$/, ''), alt: alt, k: k, ara: Math.round(u.y), d24: d24, dI: dI, t: u.x });
+        });
+        if (!files.length) { throw new Error('cap'); }
+        files.sort(function (a, b) { return b.ara - a.ara || b.alt - a.alt; });
+        // Per zona: nombre d'estacions i gruix màxim
+        ZONES.forEach(function (z, k) {
+          var v = files.filter(function (f) { return f.k === k; });
+          omple('xn-' + k, v.length ? nf(v.length) : '0');
+          omple('xg-' + k, v.length ? nf(Math.max.apply(null, v.map(function (f) { return f.ara; }))) : '–');
+        });
+        omple('xn-t', nf(files.length)); omple('xg-t', nf(files[0].ara));
+        omple('k-xema', nf(files[0].ara) + ' cm');
+        omple('k-xema-d', fw(T.xemaD, files[0].nom, nf(files[0].alt)) + ' · ' + fw(T.estD, files.length));
+        var dc = function (v) { return v == null ? '–' : '<span class="' + (v >= 5 ? 'puja' : v <= -5 ? 'cau' : '') + '">' + nfs(v) + '</span>'; };
+        var hora = function (ms) { return new Date(ms).toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); };
+        var MAXF = 10, mostra = files.slice(0, MAXF);
+        $('estacions').innerHTML = '<table class="estacions"><thead><tr><th>' + T.estC.nom + '</th><th>' + T.estC.zona + '</th><th>' + T.estC.alt + '</th><th>' + T.estC.ara + '</th><th>' + T.estC.d24 + '</th>' +
+          (ambIm ? '<th>' + fw(T.estC.dIm, dt(dataIm)) + '</th>' : '') + '<th>' + T.estC.hora + '</th></tr></thead><tbody>' +
+          mostra.map(function (f) { return '<tr><td>' + f.nom + '</td><td>' + (f.k + 1) + '</td><td>' + nf(f.alt) + '</td><td><b>' + nf(f.ara) + '</b></td><td>' + dc(f.d24) + '</td>' + (ambIm ? '<td>' + dc(f.dI) + '</td>' : '') + '<td>' + hora(f.t) + '</td></tr>'; }).join('') +
+          '</tbody></table>' + (files.length > MAXF ? '<p class="peu">' + fw(T.mes, files.length - MAXF) + '</p>' : '');
+      });
+    }).catch(function () {
+      omple('xema', '–'); omple('k-xema', '–'); omple('k-xema-d', 'Meteocat, XEMA');
+      $('estacions').innerHTML = '<p class="pendent">' + T.estNo + '</p>';
+    });
+  }
+
+  // ---------- Panell ----------
+  Promise.all([json('dades/actual.json', 1), json('dades/serie.json', 1), json('dades/swe_alta.json', 1), json('dades/avui.json', 1).catch(function () { return null; }), json('dades/zones.geojson').catch(function () { return null; })]).then(function (r) {
+    var act = r[0], serie = r[1].dies.filter(function (d) { return dinsTemporada(d.data); }), sa = r[2], avui = r[3], geo = r[4];
+    var im = act.data, zt = act.zones[TOT];
+    var nomZ = [TOT].concat(ZONES.map(function (z) { return z[0]; }));
+    var hab = {}, conf = {}, aig = {};
+    nomZ.forEach(function (n) {
+      var z = act.zones[n] || {};
+      hab[n] = habitualZona(serie, n, im);
+      conf[n] = confianca(im, n === TOT ? act.visible : z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades);
+      aig[n] = aigua(sa, n);
+    });
+    // El % de l'habitual de tot el Pirineu és el de la portada (avui.json): si per algun motiu no coincideix, mana avui.json
+    if (avui && avui.data === im && avui.habitual != null && hab[TOT] && hab[TOT].r !== avui.habitual) { console.warn('habitual', hab[TOT].r, avui.habitual); hab[TOT].r = avui.habitual; }
+
+    var ct = cotes(zt), cN = ct.or.N, cS = ct.or.S;
+    var at = aig[TOT];
+    var kpi = function (et, val, det, cls) { return '<div class="xifra"><span class="et">' + et + '</span><b class="' + (cls || '') + '">' + val + '</b><span class="d' + (cls ? ' ' + cls + '-d' : '') + '">' + det + '</span></div>'; };
+    var hT = hab[TOT];
+    var xifres = [
+      kpi(T.k.sup, nf(zt.neu_est_ha / 100) + ' km²', fw(T.nevat, nf(zt.pct_nevat, 1))),
+      kpi(T.k.hab, hT ? '<span class="' + (/menys/.test(hT.jud) ? 'baix' : /mes/.test(hT.jud) ? 'alt' : '') + '">' + hT.r + ' %</span>' : '–', hT ? T.jud[hT.jud] + ' · ' + fw(T.rang, hT.rang) : ''),
+      kpi(T.k.cota, ct.sense ? ct.tot : ct.tot + ' m', fw(T.obaga, cN !== '–' ? cN + ' m' : '–', cS !== '–' ? cS + ' m' : T.poca)),
+      kpi(T.k.allaus, '<span class="pendent">…</span>', T.carregant, 'k-allaus'),
+      kpi(T.k.prev, '<span class="pendent">…</span>', T.carregant, 'k-prev'),
+      kpi(T.k.xema, '<span class="pendent">…</span>', T.carregant, 'k-xema'),
+      kpi(T.k.aigua + ' <span class="beta">BETA</span>', at ? (at.hm3 < 0.5 ? '&lt; 1' : '≈ ' + aprox(at.hm3)) + ' hm³' : '–', at ? fw(T.aiguaD, aprox(at.hm3 * sa.factor_baix), aprox(at.hm3 * sa.factor_alt), dt(at.dia)) : '')
+    ].join('');
+
+    var fila = function (n, k) {
+      var z = act.zones[n] || {}, c = cotes(z), cf = conf[n], id = k == null ? 't' : k;
+      return '<tr' + (k == null ? ' class="tot"' : '') + '><td>' + (k == null ? T.tot : (k + 1) + '. ' + curt(k)) + '</td>' +
+        '<td class="sep">' + (z.neu_est_ha != null ? nf(z.neu_est_ha / 100) : '–') + '</td><td>' + (z.pct_nevat != null ? nf(z.pct_nevat, 1) : '–') + '</td>' +
+        '<td>' + (cf.vis != null ? nf(cf.vis) : '–') + '</td><td><span class="conf ' + cf.nivell + '">' + T.conf[cf.nivell] + '</span></td>' +
+        '<td class="sep">' + habTxt(hab[n]) + '</td>' +
+        '<td class="sep">' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td>' + c.or[o] + '</td>'; }).join('') +
+        '<td class="sep al al-' + id + '"><span class="pendent">…</span></td>' +
+        '<td class="sep pr pr-' + id + '"><span class="pendent">…</span></td><td class="pr pc-' + id + '"></td>' +
+        '<td class="sep xema xn-' + id + '"><span class="pendent">…</span></td><td class="xema xg-' + id + '"></td>' +
+        '<td class="sep">' + aiguaTxt(aig[n]) + '</td></tr>';
+    };
+    var taula = '<table class="zones"><thead><tr class="grup"><th></th><th class="sep" colspan="4">' + fw(T.g.s2, dt(im)) + '</th><th class="sep">' + T.g.hab + '</th><th class="sep" colspan="5">' + T.g.cota + '</th><th class="sep">' + T.g.allaus + '</th><th class="sep" colspan="2">' + T.g.prev + '</th><th class="sep" colspan="2">' + T.g.xema + '</th><th class="sep">' + T.g.aigua + ' <span class="beta">BETA</span></th></tr>' +
+      '<tr><th>' + T.g.zona + '</th><th class="sep">' + T.c.km2 + '</th><th>' + T.c.pct + '</th><th>' + T.c.vis + '</th><th>' + T.c.conf + '</th><th class="sep">' + T.c.hab + '</th><th class="sep">' + T.c.tot + '</th>' +
+      ['N', 'E', 'S', 'O'].map(function (o) { return '<th>' + T.or[o] + '</th>'; }).join('') + '<th class="sep">' + T.c.allaus + '</th><th class="sep">' + T.c.cm + '</th><th>' + T.c.cotaP + '</th><th class="sep">' + T.c.est + '</th><th>' + T.c.gmax + '</th><th class="sep">' + T.c.hm3 + '</th></tr></thead><tbody>' +
+      fila(TOT, null) + ZONES.map(function (z, k) { return fila(z[0], k); }).join('') + '</tbody></table>';
+
+    var mapa = act.mapa && act.mapa.capes && act.mapa.data === im ? '<div class="mapa-neu"><img src="' + act.mapa.capes.neu + '?v=' + encodeURIComponent(im) + '" alt="">' + zonesSvg(geo, act.mapa.limits) + '</div>' : '';
+    var ara = new Date();
+    var fet = fw(T.fet, ara.toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), ara.toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
+    var cT = conf[TOT];
+    $('fulls').innerHTML = '<section class="full">' +
+      '<div class="cap"><div class="marca">' + T.marca + '<small>' + T.sub + '</small></div><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' +
+      '<div class="xifres">' + xifres + '</div>' + taula +
+      '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
+        '<div><h2>' + T.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + T.estPeu + '</p>' + '<div class="notes" style="margin-top:4px">' + T.notesTxt.slice(2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + '</div>' +
+        '<div><h2>' + T.rosa + '</h2>' + (zt.perfil ? rosa(zt.perfil) : '') + '<p class="peu">' + T.rosaPeu + '</p></div></div>' +
+      '<div class="peu-full"><span>' + T.cita + '</span><span>' + WEB + 'panell.html' + (L === 'ca' ? '' : '?idioma=' + L) + '</span></div></section>';
+    document.title = T.marca + ' · ' + T.sub + ' · ' + dt(im, true);
+    allaus(); previsio(); xema(im, geo);
+  }).catch(function (e) { console.error(e); $('fulls').innerHTML = '<p class="error">' + T.error + '</p>'; });
+})();
+</script>
+<script>
+// CÒPIA de comu.js (window.netejaGruix): el panell no carrega comu.js (avisos d'app i novetats). Si es canvia allà, s'ha de canviar aquí.
+// Control de qualitat del gruix de neu de la XEMA (variable 38): treu les lectures errònies del sensor.
+// punts: [{x: temps en ms, y: cm}] ordenats per temps. Retorna una còpia sense les lectures dolentes.
+// 1) Fora de rang: valors no numèrics, negatius (es posen a 0) i > 400 cm (com el filtre del servidor).
+// 2) Pics: una lectura que s'allunya en el mateix sentit de la mediana de les lectures d'abans i de les d'després
+//    (finestra de 3 h) més de 8 cm + 10 % del gruix es descarta. Una nevada real puja de mica en mica i es queda,
+//    per això no la toca. A la vora de la sèrie (només hi ha lectures d'un costat) el marge és de 20 cm + 10 %.
+// Per a sèries diàries, opcions {finestra: 3 * 86400000, marge: 15}.
+window.netejaGruix = function (punts, op) {
+  op = op || {};
+  var F = op.finestra || 3 * 3600000, M = op.marge == null ? 8 : op.marge, MV = op.margeVora || 20, MAX = op.max || 400;
+  var p = punts.filter(function (q) { return isFinite(q.y) && q.y <= MAX; })
+    .map(function (q) { return { x: q.x, y: Math.max(0, q.y) }; });
+  function mediana(v) { v.sort(function (a, b) { return a - b; }); var n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; }
+  var dolent = p.map(function (q, i) {
+    var abans = [], despres = [], j;
+    for (j = i - 1; j >= 0 && q.x - p[j].x <= F; j--) { abans.push(p[j].y); }
+    for (j = i + 1; j < p.length && p[j].x - q.x <= F; j++) { despres.push(p[j].y); }
+    var a = abans.length >= 2 ? mediana(abans) : null, d = despres.length >= 2 ? mediana(despres) : null;
+    if (a != null && d != null) {
+      var da = q.y - a, dd = q.y - d, m = M + 0.1 * Math.max(a, d);
+      return (da > m && dd > m) || (da < -m && dd < -m);
+    }
+    var r = a != null ? a : d;
+    return r != null && Math.abs(q.y - r) > MV + 0.1 * r;
+  });
+  return p.filter(function (q, i) { return !dolent[i]; });
+};
+</script>
+</body>
+</html>
