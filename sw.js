@@ -14,7 +14,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v2';
+var VERSIO = 'v3';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -156,7 +156,7 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate' || /\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) {
     e.respondWith(pagina(req, e));
-  } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/og/.test(cami)) {
+  } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa
     e.respondWith(xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e));
   } else if (/\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) {

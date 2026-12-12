@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=65">
+  <link rel="stylesheet" href="estil.css?v=66">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -131,11 +131,12 @@
   <div class="resposta-dia" id="resposta-dia" hidden>
     <h3>Avui al Pirineu</h3>
     <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta">🥾 Planifica una sortida</a><a class="rd-boto" href="muntanya.html#avui">📍 On hi ha neu, lloc a lloc</a></div>
+    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta">🥾 Planifica una sortida</a><a class="rd-boto" href="muntanya.html#avui">📍 On hi ha neu, lloc a lloc</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram">📱 Story d'avui</a></div>
   </div>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -1708,6 +1709,6 @@
 </script>
 <script src="observacio.js?v=4"></script>
 <script src="timelapse.js?v=3" defer></script>
-<script src="resposta.js?v=6" defer></script>
+<script src="resposta.js?v=7" defer></script>
 </body>
 </html>

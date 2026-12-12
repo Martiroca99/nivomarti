@@ -7,9 +7,9 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'ca-ES';
   var T = {
-    ca: { setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.' },
-    es: { setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.' },
-    en: { setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The chronicle could not be loaded.', cap: 'There are no chronicles yet.' }
+    ca: { setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
+    es: { setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
+    en: { setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The chronicle could not be loaded.', cap: 'There are no chronicles yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }
@@ -30,6 +30,7 @@
       $('cr-cos').innerHTML = (c.paragrafs[LANG] || c.paragrafs.ca).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       $('cr-cos').setAttribute('translate', 'no');
       grafic(c);
+      records(dia === index[0].data);
       var i = index.findIndex(function (e) { return e.data === dia; });
       $('cr-ant').hidden = i < 0 || i >= index.length - 1;
       $('cr-seg').hidden = i <= 0;
@@ -40,6 +41,23 @@
       if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }).catch(function () { $('cr-data').textContent = L.error; });
+  }
+
+  // Rècords d'ara (dades/records.json, xarxes/records.py), només a la crònica més nova: són de l'última imatge, no de la setmana.
+  // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
+  function records(mostra) {
+    var el = $('cr-records');
+    el.hidden = true;
+    if (!mostra) { return; }
+    json('dades/records.json').then(function (r) {
+      var v = (r && r.records) || [];
+      if (!v.length) { return; }
+      el.innerHTML = '<b>' + esc(L.rec) + ':</b> ' + v.slice(0, 3).map(function (x) {
+        return esc(x.text[LANG] || x.text.ca).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
+      }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
+      el.setAttribute('translate', 'no');
+      el.hidden = false;
+    }).catch(function () {});
   }
 
   function grafic(c) {
