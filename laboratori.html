@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=65">
+  <link rel="stylesheet" href="estil.css?v=66">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/laboratori.html">
@@ -65,6 +65,7 @@
         <a href="#gruix-cota" data-mode="g">Gruix per cota</a>
         <a href="#temporades" data-mode="t">Temporada a temporada</a>
         <a href="#semblants" data-mode="p">Temporades semblants</a>
+        <a href="#zones" data-mode="z">Zona contra zona</a>
         <a href="#com-funciona-lab">Com funciona</a>
       </div>
     </nav>
@@ -89,6 +90,7 @@
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="g" aria-pressed="false">Gruix per cota</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="t" aria-pressed="false">Temporada a temporada</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="p" aria-pressed="false">Temporades semblants</button>
+    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="z" aria-pressed="false">Zona contra zona</button>
   </div>
 
   <div class="lab-mode" id="mode-s">
@@ -177,6 +179,26 @@
     </div>
   </div>
 
+  <div class="lab-mode" id="mode-z" hidden>
+    <h2 id="zones">Zona contra zona</h2>
+    <div class="grafics">
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dues zones, una al costat de l'altra</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Què mostra.</b> Les xifres de l'última imatge Sentinel-2 de dues zones, les mateixes de la portada, i com ha anat la temporada a cadascuna.</p><p><b>Com llegir-lo.</b> Es compara el % de cada zona que és nevat, perquè les zones no fan la mateixa mida. La línia discontínua és l'habitual de cada zona per a aquella data (mitjana de les altres temporades Sentinel-2). Les barres de sota diuen quina part del terreny és nevat a cada altitud.</p><p><b>Compte.</b> La cota de neu només surt quan és fiable (com a la portada). Una zona més alta té més neu sense que hagi nevat més: per això també es compara amb el seu habitual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div></div>
+        <div class="lab-corbes lab-tria">
+          <label>Zona A: <select id="z-a"></select></label>
+          <label>Zona B: <select id="z-b"></select></label>
+        </div>
+        <p class="lab-veredicte" id="z-veredicte"></p>
+        <div class="lab-zones" id="z-fitxes"></div>
+        <h4 class="lab-zones-t">La temporada a cada zona</h4>
+        <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Carregant…</span></div></div>
+        <h4 class="lab-zones-t" id="z-franges-t">Terreny nevat per altitud</h4>
+        <div class="lloc lab-lloc lab-lloc-z"><canvas id="g-lab-zf"></canvas></div>
+        <p class="nota-grafic" id="z-nota"></p>
+        <div class="lab-accions" data-mode="z"></div>
+      </div>
+    </div>
+  </div>
+
   <details class="parametres lab-com" id="com-funciona-lab">
     <summary>Com funciona el laboratori</summary>
     <p>El laboratori no calcula cap dada nova: fa servir els mateixos fitxers que la resta del web i els pots descarregar en CSV.</p>
@@ -203,6 +225,6 @@
 <script src="comu.js?v=20"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="laboratori.js?v=5"></script>
+<script src="laboratori.js?v=6"></script>
 </body>
 </html>

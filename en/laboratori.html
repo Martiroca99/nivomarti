@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c2e38dd4"></script>
+  <script src="i18n/en.js?v=d5b1e139"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data lab · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=65">
+  <link rel="stylesheet" href="estil.css?v=66">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/laboratori.html">
@@ -69,6 +69,7 @@
         <a href="en/laboratori.html#gruix-cota" data-mode="g">Depth by altitude</a>
         <a href="en/laboratori.html#temporades" data-mode="t">Season by season</a>
         <a href="en/laboratori.html#semblants" data-mode="p">Similar seasons</a>
+        <a href="en/laboratori.html#zones" data-mode="z">Zone vs zone</a>
         <a href="en/laboratori.html#com-funciona-lab">How it works</a>
       </div>
     </nav>
@@ -93,6 +94,7 @@
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="g" aria-pressed="false">Depth by altitude</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="t" aria-pressed="false">Season by season</button>
     <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="p" aria-pressed="false">Similar seasons</button>
+    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="z" aria-pressed="false">Zone vs zone</button>
   </div>
 
   <div class="lab-mode" id="mode-s">
@@ -181,6 +183,26 @@
     </div>
   </div>
 
+  <div class="lab-mode" id="mode-z" hidden>
+    <h2 id="zones">Zone vs zone</h2>
+    <div class="grafics">
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Two zones side by side</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>What it shows.</b> The figures from the latest Sentinel-2 image for two zones, the same as on the home page, and how the season has gone in each.</p><p><b>How to read it.</b> The % of each zone that is snow-covered is compared, because zones differ in size. The dashed line is what is usual for each zone on that date (mean of the other Sentinel-2 seasons). The bars below show how much of the ground is snow-covered at each altitude.</p><p><b>Caution.</b> The snow line is only shown when reliable (as on the home page). A higher zone has more snow without having had more snowfall: that is why each is also compared with its own usual.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
+        <div class="lab-corbes lab-tria">
+          <label>Zone A: <select id="z-a"></select></label>
+          <label>Zone B: <select id="z-b"></select></label>
+        </div>
+        <p class="lab-veredicte" id="z-veredicte"></p>
+        <div class="lab-zones" id="z-fitxes"></div>
+        <h4 class="lab-zones-t">The season in each zone</h4>
+        <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Loading…</span></div></div>
+        <h4 class="lab-zones-t" id="z-franges-t">Snow-covered ground by altitude</h4>
+        <div class="lloc lab-lloc lab-lloc-z"><canvas id="g-lab-zf"></canvas></div>
+        <p class="nota-grafic" id="z-nota"></p>
+        <div class="lab-accions" data-mode="z"></div>
+      </div>
+    </div>
+  </div>
+
   <details class="parametres lab-com" id="com-funciona-lab">
     <summary>How the data lab works</summary>
     <p>The lab computes no new data: it uses the same files as the rest of the site, and you can download them as CSV.</p>
@@ -206,6 +228,6 @@
 <script src="comu.js?v=20"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="laboratori.js?v=5"></script>
+<script src="laboratori.js?v=6"></script>
 </body>
 </html>

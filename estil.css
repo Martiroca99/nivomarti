@@ -508,6 +508,11 @@ header .primer-pla { fill: var(--terra); }
 .comp-bloc h3 { margin: 0 0 2px; }
 #comparador-neu { aspect-ratio: var(--ratio, 16 / 9); margin-top: 8px; }
 #comparador-neu img { object-fit: fill; }
+.comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-tria[hidden] { display: none; }
+.comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
+#comparador-neu.comp-setmanal { background: #d6d6d3; }
+@media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
 
 /* Botó per reproduir la temporada */
 .boto-play { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--neu);
@@ -1578,6 +1583,31 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .np-fora .np-cap { flex: 1 1 auto; font-size: .9rem; }
 .np-fora .np-hores { flex: 0 0 172px; margin: 0; }
 .np-fora .np-escala, .np-fora .np-resum { flex: 1 1 100%; margin: 0; }
+
+/* Laboratori · zona contra zona */
+.lab-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
+.lab-zona { border: 1px solid var(--targeta-vora); border-top: 4px solid var(--zc); border-radius: 12px; padding: 10px 12px; background: var(--targeta-a); min-width: 0; }
+.lab-zona-cap { display: flex; align-items: center; gap: 8px; font-size: .95rem; line-height: 1.25; }
+.lab-zona-lletra { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--zc); color: #fff; font-size: .78rem; font-weight: 700; display: grid; place-items: center; }
+.lab-zona-gran { font-size: 2.1rem; font-weight: 700; color: var(--zc); line-height: 1.1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.lab-zona-gran small { font-size: 1.1rem; }
+.lab-zona-sub { font-size: .8rem; color: var(--suau); margin-bottom: 6px; }
+.lab-zona dl { margin: 0; display: grid; gap: 3px; }
+.lab-zona dl div { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; border-top: 1px dashed var(--targeta-vora); padding-top: 3px; }
+.lab-zona dt { color: var(--suau); text-align: left; }
+.lab-zona dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-zona-hab { margin-top: 8px; display: inline-block; font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--targeta-b); border: 1px solid var(--targeta-vora); }
+.lab-zones-t { margin: 12px 0 4px; font-size: 1rem; }
+.lab-zones-t[hidden], .lab-lloc[hidden] { display: none; }
+.lab-lloc-z { height: 380px !important; }
+@media (max-width: 600px) {
+  .lab-zones { gap: 6px; }
+  .lab-zona { padding: 8px; }
+  .lab-zona-cap { font-size: .82rem; }
+  .lab-zona-gran { font-size: 1.6rem; }
+  .lab-zona dl div { flex-direction: column; gap: 0; font-size: .8rem; }
+  .lab-zona dd { text-align: left; white-space: normal; }
+}
 
 /* ---- Neu en 3D: la teva ruta (GPX) ---- */
 .n3-ruta { margin: 1.1rem 0 1.3rem; padding: .9rem 1rem 1rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-b); box-shadow: var(--ombra-targeta); }
