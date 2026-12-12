@@ -17,9 +17,10 @@
                r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.7,
                a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
     }
-    var actiu = true;
+    var actiu = true, portada = document.getElementById('portada');
     function pas() {
-      if (actiu) {
+      // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
+      if (actiu && (!portada || portada.hidden || portada.classList.contains('fora'))) {
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
