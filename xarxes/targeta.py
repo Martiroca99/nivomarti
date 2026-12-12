@@ -2,6 +2,8 @@
 
 Genera img/og.jpg (català), img/og_es.jpg i img/og_en.jpg a partir de
 dades/actual.json i dades/serie.json. No fa cap crida a Earth Engine.
+També fa una targeta pròpia per a cada pàgina (img/og/<pàgina>.jpg, _es, _en): el títol i la idea
+de la pàgina amb una franja de l'última imatge Sentinel-2 (les mateixes xifres que la portada).
 També escriu dades/avui.json (uns pocs kB), les xifres d'avui per al widget incrustable (widget.html):
 les mateixes que la portada, amb el % respecte a l'habitual calculat aquí una sola vegada.
 El fons (cel + muntanyes) és xarxes/fons.png.
@@ -148,6 +150,111 @@ def pinta(llengua, act, hab, terc, fons):
     return im.convert('RGB')
 
 
+# Targeta pròpia de cada pàgina: títol, frase curta i una franja amb les xifres de l'última imatge.
+# Els títols són els de cada pàgina; les frases, la idea de og:description en versió curta.
+PAGINES = {
+    'clima': {'ca': ('Clima i tendències', 'Com ha canviat la neu al Pirineu des del 2000: tendència, temporades rècord, aigua a la neu i fusió.'),
+              'es': ('Clima y tendencias', 'Cómo ha cambiado la nieve en el Pirineo desde 2000: tendencia, temporadas récord, agua en la nieve y fusión.'),
+              'en': ('Climate and trends', 'How snow in the Pyrenees has changed since 2000: trend, record seasons, water in the snow and melt.')},
+    'muntanya': {'ca': ('A la muntanya', 'Hi haurà neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.'),
+                 'es': ('En la montaña', '¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.'),
+                 'en': ('In the mountains', "Will there be snow where you're going? Pick a summit, a resort or a hut and get everything on one card.")},
+    'neu3d': {'ca': ('Neu en 3D', 'Gira les valls del Pirineu en 3D i mira on hi ha neu a cada vessant, avui i les setmanes anteriors.'),
+              'es': ('Nieve en 3D', 'Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, hoy y las semanas anteriores.'),
+              'en': ('Snow in 3D', 'Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.')},
+    'hidrologia': {'ca': ('Hidrologia nival', "Quanta aigua guarda la neu del Pirineu? Volum, conques i embassaments."),
+                   'es': ('Hidrología nival', '¿Cuánta agua guarda la nieve del Pirineo? Volumen, cuencas y embalses.'),
+                   'en': ('Snow hydrology', 'How much water does the Pyrenean snowpack hold? Volume, basins and reservoirs.')},
+    'laboratori': {'ca': ('Laboratori de dades', 'Superposa zones, temporades i fonts, busca temporades semblants i descarrega el teu gràfic.'),
+                   'es': ('Laboratorio de datos', 'Superpone zonas, temporadas y fuentes, busca temporadas parecidas y descarga tu gráfico.'),
+                   'en': ('Data lab', 'Overlay zones, seasons and sources, find similar seasons and download your own chart.')},
+    'cronica': {'ca': ('Crònica setmanal', 'Com ha anat la setmana per a la neu al Pirineu català, explicat cada dilluns.'),
+                'es': ('Crónica semanal', 'Cómo ha ido la semana para la nieve en el Pirineo catalán, explicado cada lunes.'),
+                'en': ('Weekly chronicle', 'How the week went for snow in the Catalan Pyrenees, told every Monday.')},
+    'com-funciona': {'ca': ('Com funciona', "Com es detecta la neu amb Sentinel-2, com es calcula la cota i quines limitacions té."),
+                     'es': ('Cómo funciona', 'Cómo se detecta la nieve con Sentinel-2, cómo se calcula la cota y qué limitaciones tiene.'),
+                     'en': ('How it works', 'How snow is detected with Sentinel-2, how the snow line is computed and what the limitations are.')},
+    'validacio': {'ca': ('Validació', 'Encerta el satèl·lit? Comparació amb el gruix de neu mesurat a les estacions XEMA.'),
+                  'es': ('Validación', '¿Acierta el satélite? Comparación con el espesor de nieve medido en las estaciones XEMA.'),
+                  'en': ('Validation', 'Is the satellite right? Comparison with snow depth measured at XEMA weather stations.')},
+    'sobre': {'ca': ('Sobre el projecte', "Qui fa La neu en xifres, per què existeix, d'on surten les dades i com citar-lo."),
+              'es': ('Sobre el proyecto', 'Quién hace La neu en xifres, por qué existe, de dónde salen los datos y cómo citarlo.'),
+              'en': ('About', 'Who makes La neu en xifres, why it exists, where the data come from and how to cite it.')},
+    'sortida': {'ca': ('Les meves sortides', 'Els teus llocs i rutes desats, amb la neu i el mapa a punt per quan no hi ha cobertura.'),
+                'es': ('Mis salidas', 'Tus lugares y rutas guardados, con la nieve y el mapa listos para cuando no hay cobertura.'),
+                'en': ('My saved trips', 'Your saved places and routes, with snow and map ready for when there is no signal.')},
+    'premsa': {'ca': ('Premsa', 'Logo, imatges en alta resolució i xifres clau de La neu en xifres, a punt per descarregar.'),
+               'es': ('Prensa', 'Logo, imágenes en alta resolución y cifras clave de La neu en xifres, listas para descargar.'),
+               'en': ('Press', 'Logo, high-resolution images and key figures from La neu en xifres, ready to download.')},
+}
+FRANJA = {
+    'ca': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevats', 'hab': "{v} % de l'habitual",
+           'val': 'Sentinel-2 encerta el {p} % dels dies', 'val2': '{n} comparacions amb {e} estacions XEMA'},
+    'es': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevados', 'hab': '{v} % de lo habitual',
+           'val': 'Sentinel-2 acierta el {p} % de los días', 'val2': '{n} comparaciones con {e} estaciones XEMA'},
+    'en': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² of snow', 'hab': '{v} % of usual',
+           'val': 'Sentinel-2 is right on {p} % of days', 'val2': '{n} comparisons with {e} XEMA stations'},
+}
+
+
+def data_curta(d, llengua):
+    dt = date.fromisoformat(d)
+    return f'{dt.day} {MESOS["en"][dt.month - 1]}' if llengua == 'en' else f'{dt.day} {MESOS[llengua][dt.month - 1]}'
+
+
+def parteix(dr, text, f, ample):
+    linies, ara = [], ''
+    for p in text.split():
+        prova = (ara + ' ' + p).strip()
+        if dr.textlength(prova, font=f) <= ample or not ara:
+            ara = prova
+        else:
+            linies.append(ara)
+            ara = p
+    return linies + ([ara] if ara else [])
+
+
+def pinta_pagina(llengua, pag, act, hab, val, fons):
+    titol, frase = PAGINES[pag][llengua]
+    t, fr = TXT[llengua], FRANJA[llengua]
+    im = fons.copy().convert('RGBA')
+    capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dr = ImageDraw.Draw(capa)
+    blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
+
+    dr.text((82, 64), TITOL[llengua].upper(), font=font('b', 22), fill=neu)
+    ft = font('b', 72)
+    while dr.textlength(titol, font=ft) > 1040:
+        ft = font('b', ft.size - 4)
+    dr.text((78, 96), titol, font=ft, fill=blanc)
+    ff = font('m', 29)
+    y = 200
+    for lin in parteix(dr, frase, ff, 1000)[:2]:
+        dr.text((82, y), lin, font=ff, fill=suau)
+        y += 40
+
+    # Franja: les xifres de l'última imatge (o, a Validació, el resultat de la validació)
+    z = act['zones'][ZONA]
+    if pag == 'validacio' and val:
+        trossos = [fr['val'].format(p=round(100 * val['exactitud'])), fr['val2'].format(n=num(val['n'], llengua), e=val['estacions'])]
+    else:
+        trossos = [fr['img'].format(d=data_curta(act['data'], llengua)), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
+        if hab is not None:
+            trossos.append(fr['hab'].format(v=hab))
+    fp = font('m', 24)
+    text = '  ·  '.join(trossos)
+    w = dr.textlength(text, font=fp)
+    x0, y0 = 80, max(y + 22, 306)
+    dr.rounded_rectangle((x0, y0, x0 + w + 62, y0 + 50), radius=25, fill=(255, 255, 255, 34), outline=(255, 255, 255, 60), width=1)
+    dr.ellipse((x0 + 18, y0 + 20, x0 + 28, y0 + 30), fill=neu + (255,))
+    dr.text((x0 + 38, y0 + 25), text, font=fp, fill=blanc, anchor='lm')
+
+    web = t['web'].rstrip('/') + '/' + pag + '.html'
+    wweb = dr.textlength(web, font=font('m', 22))
+    dr.text((1200 - 40 - wweb, 600 - 6), web, font=font('m', 22), fill=(40, 70, 110), anchor='ls')
+    return Image.alpha_composite(im, capa).convert('RGB')
+
+
 def main():
     act = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
@@ -157,6 +264,17 @@ def main():
     fons = Image.open(os.path.join(ARREL, 'xarxes', 'fons.png')).convert('RGB')
     for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
         pinta(ll, act, hab, terc, fons).save(os.path.join(ARREL, 'img', nom), quality=86, optimize=True, progressive=True)
+    val = None
+    try:
+        v = json.load(open(os.path.join(ARREL, 'dades', 'validacio.json'), encoding='utf-8'))
+        val = dict(v['s2']['global'], estacions=v['n_estacions'])
+    except (OSError, KeyError, ValueError):
+        pass
+    os.makedirs(os.path.join(ARREL, 'img', 'og'), exist_ok=True)
+    for pag in PAGINES:
+        for ll in ('ca', 'es', 'en'):
+            nom = pag + ('' if ll == 'ca' else '_' + ll) + '.jpg'
+            pinta_pagina(ll, pag, act, hab, val, fons).save(os.path.join(ARREL, 'img', 'og', nom), quality=86, optimize=True, progressive=True)
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
     for nom, z in act['zones'].items():
         avui['zones'][nom] = {'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
