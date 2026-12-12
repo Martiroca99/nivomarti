@@ -167,7 +167,7 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    aplicaFons(); aplicaCims();
+    aplicaFons(); aplicaCims(); activaCams();
   });
   mapa.on('moveend', desaURL);
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
@@ -316,12 +316,12 @@ const TR_RUTA = {
     'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100 km).': 'La ruta es demasiado larga (más de 100 km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu d\'avui': 'Nieve de hoy', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
-    'fins a': 'hasta', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área' },
+    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100 km).': 'The route is too long (over 100 km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu d\'avui': 'Today\'s snow', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
-    'fins a': 'up to', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area' }
+    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
 function distM(a, b) { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
@@ -460,6 +460,85 @@ const pcv = $('n3-ruta-perfil');
 pcv.addEventListener('pointermove', cursorPerfil); pcv.addEventListener('pointerdown', cursorPerfil);
 pcv.addEventListener('pointerleave', () => { dibuixaPerfil(); posaPunts(null); $('n3-ruta-punt').textContent = ''; });
 window.addEventListener('resize', () => dibuixaPerfil());
+
+// ---------- Webcams ----------
+// Projecte 4 Estacions (CC BY-NC-SA): la imatge es mostra aquí. Roundshot i 3Cat no tenen llicència oberta: només enllaç.
+// Coordenades aproximades: [id, nom, lat, lon, altitud] (les mateixes que «A la muntanya»)
+const CAMS_4E = 'https://app.projecte4estacions.com/snapshots/';
+const WEBCAMS = [
+  ['refugiamitges', "Refugi d'Amitges", 42.5933, 0.9867, 2365], ['peulla', 'La Peülla (Alt Àneu)', 42.6640, 1.0500, 2300],
+  ['boi-taull-mulleres', 'Boí Taüll - Cap de Mulleres', 42.4750, 0.8700, 2280], ['refugicolomers', 'Refugi de Colomèrs', 42.6267, 0.9300, 2135],
+  ['refugimalniu', 'Refugi de Malniu', 42.4664, 1.7808, 2125], ['portdelcomte1', 'Port del Comte - El Querol', 42.1800, 1.5600, 2110],
+  ['bonaigua', 'Port de la Bonaigua', 42.6630, 1.0030, 2070], ['lles-estacio', 'Lles de Cerdanya', 42.4280, 1.6630, 1960],
+  ['tuixentlavansa', 'Tuixent - La Vansa', 42.2360, 1.5810, 1930], ['aransa-estacio', 'Aransa', 42.4205, 1.6894, 1895],
+  ['refugirasos', 'Refugi Rasos de Peguera', 42.1406, 1.7522, 1760], ['santjoan-estacio', "Sant Joan de l'Erm", 42.3880, 1.2870, 1725],
+  ['viros-estacio', 'Virós-Vallferrera', 42.5300, 1.3000, 1680], ['montgarri', 'Montgarri', 42.7630, 0.9930, 1650],
+  ['vall-isil', 'Sorpe', 42.6250, 1.1100, 1640], ['espitau-vielha', 'Espitau de Vielha', 42.6270, 0.7630, 1620],
+  ['taull', 'Taüll', 42.5190, 0.8480, 1550], ['meranges', 'Meranges', 42.4470, 1.7860, 1550],
+  ['boi', 'Boí', 42.5220, 0.8340, 1270], ['planoles', 'Planoles', 42.3160, 2.1030, 1265],
+  ['pedraforca', 'Pedraforca - Saldes', 42.2260, 1.7050, 1265], ['areu', 'Àreu', 42.5940, 1.3300, 1250],
+  ['erill', 'Erill la Vall', 42.5260, 0.8280, 1250], ['tuixentpoble', 'Tuixent', 42.2330, 1.5700, 1195],
+  ['mollo', 'Molló', 42.3480, 2.4050, 1190], ['isil', 'Isil', 42.6900, 1.0900, 1165],
+  ['ribes', 'Ribes de Freser', 42.3060, 2.1680, 1140], ['vielha', 'Vielha', 42.7020, 0.7950, 980],
+  ['esterri', "Esterri d'Àneu", 42.6280, 1.1240, 950], ['font-romeu', 'Font Romeu', 42.5100, 2.0300, 2126],
+  ['porte-mine-haut', 'Portè Pimorent', 42.5300, 1.8300, 2479], ['pas-casa', 'Pas de la Casa', 42.5420, 1.7330, 2503]
+];
+const CAMS_ENLLAC = [
+  { nom: 'Baqueira Beret', lat: 42.700, lon: 0.935, e: [['360°', 'Baqueira (Roundshot)', 'https://baqueira.roundshot.com/'], ['TV3', 'Baqueira 2.500 m (3Cat)', 'https://www.3cat.cat/el-temps/vaqueira/camera/18/']] },
+  { nom: 'La Molina', lat: 42.330, lon: 1.915, e: [['360°', "Niu de l'Àliga (Roundshot)", 'https://fgc.roundshot.com/niu-d-aliga/'], ['360°', 'Cap de Comella (Roundshot)', 'https://fgc.roundshot.com/cap-de-comella-superior/']] },
+  { nom: 'Vallter', lat: 42.426, lon: 2.265, e: [['360°', 'Pla de Morens (Roundshot)', 'https://fgc.roundshot.com/pla-de-morens/']] },
+  { nom: 'Vall de Núria', lat: 42.397, lon: 2.153, e: [['TV3', 'Vall de Núria (3Cat)', 'https://www.3cat.cat/3catinfo/el-temps/camera/vall-de-nuria-2-000/12/'], ['360°', 'Núria i altres de FGC (Roundshot)', 'https://fgc.roundshot.com/']] },
+  { nom: 'Vielha', lat: 42.702, lon: 0.795, e: [['TV3', 'Vielha (3Cat)', 'https://www.3cat.cat/3catinfo/el-temps/camera/Vielha/17/']] },
+  { nom: 'Port del Comte', lat: 42.180, lon: 1.560, e: [['TV3', 'Port del Comte (3Cat)', 'https://www.3cat.cat/3catinfo/el-temps/camera/port-comte/43/']] }
+];
+const escH = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function camsGeo() {
+  const fs = WEBCAMS.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c[3], c[2]] }, properties: { k: 'c' + i, tipus: '4e' }, enl: [] }));
+  CAMS_ENLLAC.forEach((l, i) => {
+    const prop = fs.find((f) => f.properties.tipus === '4e' && distM({ lat: l.lat, lon: l.lon }, { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }) < 3000);
+    if (prop) { prop.enl.push(i); } else { fs.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [l.lon, l.lat] }, properties: { k: 'l' + i, tipus: 'enllac' }, enl: [i] }); }
+  });
+  fs.forEach((f) => { f.properties.enl = f.enl.join(','); delete f.enl; });
+  return { type: 'FeatureCollection', features: fs };
+}
+function iconaCam(color) {
+  const d = 2, R = 13 * d, c = document.createElement('canvas'); c.width = c.height = R * 2 + 4 * d;
+  const cx = c.getContext('2d'), o = c.width / 2;
+  cx.fillStyle = color; cx.strokeStyle = '#fff'; cx.lineWidth = 2 * d;
+  cx.beginPath(); cx.arc(o, o, R, 0, Math.PI * 2); cx.fill(); cx.stroke();
+  cx.fillStyle = '#fff';   // càmera: cos + objectiu
+  cx.beginPath(); cx.roundRect(o - 7 * d, o - 4.5 * d, 14 * d, 10 * d, 2 * d); cx.fill();
+  cx.fillRect(o - 3 * d, o - 6.5 * d, 6 * d, 2.5 * d);
+  cx.fillStyle = color; cx.beginPath(); cx.arc(o, o + 0.5 * d, 3.2 * d, 0, Math.PI * 2); cx.fill();
+  return cx.getImageData(0, 0, c.width, c.height);
+}
+let popCam = null;
+function obreCam(f) {
+  const pr = f.properties, enl = String(pr.enl || '').split(',').filter(Boolean).map(Number).map((i) => CAMS_ENLLAC[i]);
+  let h = '';
+  if (pr.tipus === '4e') {
+    const c = WEBCAMS[Number(pr.k.slice(1))], r = Math.floor(Date.now() / 600000);
+    h += '<a class="n3-cam-img" href="' + CAMS_4E + c[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener"><img alt="' + escH(c[1]) + '" src="' + CAMS_4E + c[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.outerHTML=\'<p class=n3-cam-ko>' + escH(t('La webcam no respon ara mateix.')) + '</p>\'"></a>' +
+      '<b>' + escH(c[1]) + '</b><span class="n3-cam-peu">' + nf(c[4]) + ' m · <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a></span>';
+  } else { h += '<b>' + escH(enl[0].nom) + '</b>'; }
+  enl.forEach((l) => l.e.forEach((x) => { h += '<a class="n3-cam-enl" href="' + x[2] + '" target="_blank" rel="noopener"><span class="cam-tipus ' + (x[0] === 'TV3' ? 'tv3' : 'rs') + '">' + x[0] + '</span>' + escH(x[1]) + ' ↗</a>'; }));
+  if (popCam) { popCam.remove(); }
+  popCam = new ml.Popup({ className: 'n3-cam-pop', maxWidth: '300px', offset: 16 }).setLngLat(f.geometry.coordinates).setHTML(h).addTo(mapa);
+}
+function aplicaCams() { if (mapa && mapa.getLayer('cams')) { mapa.setLayoutProperty('cams', 'visibility', $('n3-cams').checked ? 'visible' : 'none'); if (!$('n3-cams').checked && popCam) { popCam.remove(); } } }
+$('n3-cams').addEventListener('change', aplicaCams);
+function activaCams() {
+  mapa.addImage('cam-4e', iconaCam('#1f6feb'), { pixelRatio: 2 });
+  mapa.addImage('cam-enllac', iconaCam('#5b6b82'), { pixelRatio: 2 });
+  mapa.addSource('cams', { type: 'geojson', data: camsGeo() });
+  mapa.addLayer({ id: 'cams', type: 'symbol', source: 'cams', minzoom: 8.5,
+    layout: { 'icon-image': ['match', ['get', 'tipus'], '4e', 'cam-4e', 'cam-enllac'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.75, 13, 1],
+      'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+  mapa.on('click', 'cams', (e) => { if (e.features && e.features[0]) { aturaGir(); obreCam(e.features[0]); } });
+  mapa.on('mouseenter', 'cams', () => { mapa.getCanvas().style.cursor = 'pointer'; });
+  mapa.on('mouseleave', 'cams', () => { mapa.getCanvas().style.cursor = ''; });
+  aplicaCams();
+}
 
 // ---------- Inici ----------
 llegenda();
