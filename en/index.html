@@ -38,6 +38,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=69">
+  <script>
+  // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb els scripts: la resposta del dia surt abans.
+  // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
+  (function () {
+    if (!window.fetch) { return; }
+    var pre = {};
+    ['dades/actual.json', 'dades/serie.json'].forEach(function (f) {
+      pre[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+      pre[f].catch(function () {});
+    });
+    window.dadesPrecarregades = function (f) { return pre[f] ? pre[f].then(function (t) { return JSON.parse(t); }) : null; };
+  })();
+  </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -104,7 +117,7 @@
         <a class="pag" href="en/sobre.html">About</a>
       </div>
       <div class="seccions"><span class="et-seccions">On this page:</span>
-        <a href="en/#estat" id="nav-estat" hidden>Current status</a>
+        <a href="en/#estat" id="nav-estat">Current status</a>
         <a href="en/#visor">Viewer</a>
         <a href="en/#observacio">Live observation</a>
       </div>
@@ -123,13 +136,13 @@
 </svg>
 </header>
 
-<section class="dades revela" id="estat" hidden>
+<section class="dades revela visible" id="estat">
   <div class="barra">
     <h2>Current state of the snowpack</h2>
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <div class="resposta-dia" id="resposta-dia" hidden>
+  <div class="resposta-dia espera" id="resposta-dia">
     <h3>Today in the Pyrenees</h3>
     <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
@@ -291,7 +304,7 @@
       <div class="xifra"><span class="etiqueta">Depth now (automatic sensor)</span><span class="valor" id="g-ara">–</span><span class="detall" id="g-ara-d"></span></div>
       <div class="xifra"><span class="etiqueta">Station</span><span class="valor" id="g-alt" style="font-size:1.3rem">–</span><span class="detall" id="g-info"></span></div>
     </div>
-    <div class="imatge-blanca"><a id="g-enllac" target="_blank" rel="noopener"><img id="g-img" alt="Chart of snow depth evolution (ICGC)"></a></div>
+    <div class="imatge-blanca"><a id="g-enllac" target="_blank" rel="noopener" aria-label="Chart of snow depth evolution (ICGC)"><img id="g-img" alt="Chart of snow depth evolution (ICGC)"></a></div>
     <p class="obs-peu" id="g-peu">Source: Institut Cartogràfic i Geològic de Catalunya (ICGC) · InfoGruixNEU. Live depth: Catalan Meteorological Service (XEMA, open data).</p>
   </div>
 
@@ -496,6 +509,8 @@
   function netejaNom(n) { Object.keys(NOMS_BONS).forEach(function (k) { n = n.split(k).join(NOMS_BONS[k]); }); return n; }
 
   function carrega(f) {
+    var pre = window.dadesPrecarregades && window.dadesPrecarregades(f);
+    if (pre) { return pre; }
     return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.json(); });
   }
 
@@ -505,11 +520,11 @@
       var z = actual && actual.zones && actual.zones[document.getElementById('sel-zona').value];
       if (z) { pintaCotes(z); } }
   }).catch(function () {});
+  // La secció ja es veu mentre es carreguen les dades (així la pàgina no salta quan arriben); si no n'hi ha, s'amaga
+  function amagaEstat() { document.getElementById('estat').hidden = true; document.getElementById('nav-estat').hidden = true; }
   Promise.all([carrega('dades/serie.json'), carrega('dades/actual.json')]).then(function (res) {
     serie = res[0]; actual = res[1];
-    if (!serie.dies || !serie.dies.length) { return; }
-    document.getElementById('estat').hidden = false;
-    document.getElementById('nav-estat').hidden = false;
+    if (!serie.dies || !serie.dies.length) { amagaEstat(); return; }
     if (serie.exemple || actual.exemple) {
       var av = document.getElementById('avis-exemple');
       av.hidden = false;
@@ -550,8 +565,11 @@
       setTimeout(function () { var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ block: 'center' }); } }, 400);
     }
     pinta();
-    carrega('dades/perfils.json').then(function (p) { perfils = p; clauPerfil = ''; pinta(); }).catch(function () {});
-  }).catch(function () { /* sense dades: la secció queda amagada */ });
+    // Els perfils de tots els dies (gran) només calen per triar un dia anterior: es baixen quan la pàgina ja s'ha
+    // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)
+    var perfilsAra = function () { carrega('dades/perfils.json').then(function (p) { perfils = p; clauPerfil = ''; pinta(); }).catch(function () {}); };
+    if (document.readyState === 'complete') { setTimeout(perfilsAra, 0); } else { window.addEventListener('load', function () { setTimeout(perfilsAra, 0); }); }
+  }).catch(amagaEstat);   // sense dades: la secció s'amaga
 
   function opcionsBase(extra) {
     var c = fosc() ? '#9aabc2' : '#5b6475', g = fosc() ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
@@ -1220,6 +1238,7 @@
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
     var fons = 'url("' + compIdx.fons + '") 0 0 / 100% 100% no-repeat #d6d6d3';
     ia.style.background = fons; ib.style.background = fons;
+    ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
     if (ia.getAttribute('src') !== w.f.f) { ia.src = w.f.f; }
     if (ib.getAttribute('src') !== ara.f) { ib.src = ara.f; }
     ib.onload = null;
@@ -1233,6 +1252,21 @@
       ' Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
     document.getElementById('comparador-neu').classList.add('comp-setmanal');
     return true;
+  }
+  // Les dues imatges grans del comparador es baixen quan el bloc s'acosta a la pantalla (no competeixen amb les
+  // dades d'avui en obrir la pàgina); 'loading=lazy' sol les baixa massa aviat al mòbil
+  var compAprop = !('IntersectionObserver' in window);
+  function posaImatgeComp(img, u) {
+    if (!u) { return; }
+    if (compAprop) { if (img.getAttribute('src') !== u) { img.src = u; } } else { img.setAttribute('data-src', u); }
+  }
+  if (!compAprop) {
+    var ioComp = new IntersectionObserver(function (e) {
+      if (!e.some(function (x) { return x.isIntersecting; })) { return; }
+      compAprop = true; ioComp.disconnect();
+      ['comp-img-abans', 'comp-img-ara'].forEach(function (id) { var i = document.getElementById(id); posaImatgeComp(i, i.getAttribute('data-src') || ''); });
+    }, { rootMargin: '600px 0px' });
+    ioComp.observe(document.getElementById('comp-bloc'));
   }
   function pintaAbansAra(m, zona) {
     compArgs = [m, zona];
@@ -1254,8 +1288,8 @@
     var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.data);
     var fn = (perZona ? ara.zones[zona] : ara.fitxer) + '?v=' + encodeURIComponent(ara.data);
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
-    if (ia.getAttribute('src') !== fa) { ia.src = fa; }
-    if (ib.getAttribute('src') !== fn) { ib.src = fn; }
+    posaImatgeComp(ia, fa);
+    posaImatgeComp(ib, fn);
     ib.onload = function () { if (ib.naturalWidth) { document.getElementById('comparador-neu').style.setProperty('--ratio', ib.naturalWidth + ' / ' + ib.naturalHeight); } };
     if (ib.complete) { ib.onload(); }
     // Deixar clar quina imatge és quina: rètols amb fletxa i una frase amb les dues dates
