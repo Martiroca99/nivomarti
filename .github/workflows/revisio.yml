@@ -60,3 +60,32 @@ jobs:
           name: revisio
           path: revisio.json
           retention-days: 14
+
+  # Captures de totes les pàgines al mòbil (ca, es, en) per veure si alguna cosa s'ha trencat
+  # (zones en blanc, text tallat, pàgina més ampla que la pantalla, imatges trencades).
+  # En paral·lel amb la revisió; només dona avisos, mai fa fallar l'execució.
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: revisio
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instal·la dependències
+        run: |
+          pip install -q pillow playwright
+          python -m playwright install --with-deps chromium
+      - name: Fes les captures
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: python revisio/captures.py
+      - name: Desa les captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: captures/
+          retention-days: 14
