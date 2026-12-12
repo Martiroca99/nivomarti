@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c3e0c8f1"></script>
+  <script src="i18n/en.js?v=c2e38dd4"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in 3D · Snow in Numbers</title>
@@ -112,6 +112,7 @@
     </div>
     <label><input type="checkbox" id="n3-mode"> <span>Snow in map colours</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Peak names</span></label>
+    <label><input type="checkbox" id="n3-cams" checked> <span>Webcams</span></label>
     <label><input type="checkbox" id="n3-exag"> <span>Exaggerated relief (×1.5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
@@ -148,6 +149,7 @@
       <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Shading simulates light from the north-west, and background colours go from meadow (valleys) to rock (peaks).</li>
       <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image, not today's: today's snow is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
+      <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
       <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in «Plan your outing». The snow is from the day you have selected.</li>
       <li>The satellite sees whether there is snow, not how much: for depth, see the stations in <a href="en/muntanya.html">In the mountains</a>.</li>
     </ul>
@@ -162,6 +164,6 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=6"></script>
+<script type="module" src="neu3d.js?v=7"></script>
 </body>
 </html>
