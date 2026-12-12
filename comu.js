@@ -649,3 +649,15 @@ document.addEventListener('click', function (e) {
     setTimeout(fora, 12000);
   }, 1800);
 })();
+
+// Menú: desplegable «Mètode» (clic o teclat; es tanca en clicar fora o amb Esc)
+(function () {
+  document.querySelectorAll('nav .grup').forEach(function (g) {
+    var b = g.querySelector('.grup-boto');
+    function posa(obert) { g.classList.toggle('obert', obert); b.setAttribute('aria-expanded', obert ? 'true' : 'false'); }
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); posa(!g.classList.contains('obert')); });
+    document.addEventListener('click', function (ev) { if (!g.contains(ev.target)) posa(false); });
+    g.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { posa(false); b.focus(); } });
+    g.addEventListener('focusout', function (ev) { if (!g.contains(ev.relatedTarget)) posa(false); });
+  });
+})();

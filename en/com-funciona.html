@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=69">
+  <link rel="stylesheet" href="estil.css?v=70">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -60,9 +60,14 @@
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
         <a class="pag" href="en/cronica.html">Chronicle</a>
-        <a class="pag" href="en/com-funciona.html" aria-current="page">How it works</a>
-        <a class="pag" href="en/validacio.html">Validation</a>
-        <a class="pag" href="en/sobre.html">About</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
+          <div class="menu-grup">
+            <a href="en/com-funciona.html" aria-current="page">How it works</a>
+            <a href="en/validacio.html">Validation</a>
+            <a href="en/sobre.html">About</a>
+          </div>
+        </div>
       </div>
       <div class="seccions"><span class="et-seccions">On this page:</span>
         <a href="en/com-funciona.html#resum">In 5 steps</a>
@@ -460,7 +465,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=21"></script>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
