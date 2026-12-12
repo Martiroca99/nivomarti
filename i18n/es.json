@@ -2375,5 +2375,7 @@
  "Predicció del Meteocat →": "Predicción del Meteocat →",
  "Web del refugi →": "Web del refugio →",
  "Terreny nevat en un radi de 500 m del refugi, segons l'última imatge Sentinel-2": "Terreno nevado en un radio de 500 m del refugio, según la última imagen Sentinel-2",
- "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "No hay ningún refugio a menos de 25 km de este lugar."
+ "No hi ha cap refugi a menys de 25 km d'aquest lloc.": "No hay ningún refugio a menos de 25 km de este lugar.",
+ "Totes les xifres d'avui en un full": "Todas las cifras de hoy en una hoja",
+ "Per a tècnics i serveis de muntanya: el <a href=\"panell.html\" target=\"_blank\" rel=\"noopener\">panell tècnic</a> reuneix en una sola pàgina A4 apaïsada, per imprimir o desar en PDF, totes les xifres d'avui per zona: superfície nevada i % de l'habitual (Sentinel-2), cota de neu per orientació, confiança, perill d'allaus del BPA, neu nova prevista, gruix a les estacions XEMA i aigua a la neu (BETA).": "Para técnicos y servicios de montaña: el <a href=\"panell.html\" target=\"_blank\" rel=\"noopener\">panel técnico</a> reúne en una sola página A4 apaisada, para imprimir o guardar en PDF, todas las cifras de hoy por zona: superficie nevada y % de lo habitual (Sentinel-2), cota de nieve por orientación, confianza, peligro de aludes del BPA, nieve nueva prevista, espesor en las estaciones XEMA y agua en la nieve (BETA)."
 }
