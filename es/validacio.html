@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=3063dc34"></script>
+  <script src="i18n/es.js?v=3f1db164"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Validación · La nieve en cifras</title>
@@ -116,7 +116,7 @@
     </div>
     <div class="targeta">
       <h3>3 · Las métricas</h3>
-      <p>Cada pareja es un acierto o un error. Con la matriz de confusión se calculan la <b>exactitud global</b> (% de aciertos, con intervalo de confianza del 95 %), el <b>kappa</b> (aciertos por encima de los que se harían por azar: más de 0,8 es un acuerdo muy bueno), el <b>F1</b>, la <b>probabilidad de detección</b> (de cada 100 días con nieve, cuántos la ve el satélite) y la <b>falsa alarma</b> (de cada 100 días que el satélite dice nieve, cuántos no la hay).</p>
+      <p>Cada pareja es un acierto o un error. Con la matriz de confusión se calculan la <b>exactitud global</b> (% de aciertos, con intervalo de confianza del 95 %), el <b>kappa</b> (aciertos por encima de los que se darían por azar: más de 0,8 es un acuerdo muy bueno), el <b>F1</b>, la <b>probabilidad de detección</b> (de cada 100 días con nieve, en cuántos la ve el satélite) y la <b>falsa alarma</b> (de cada 100 días en que el satélite dice que hay nieve, en cuántos no la hay).</p>
     </div>
   </div>
 
@@ -133,17 +133,17 @@
     <thead><tr><th>Producto</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">Intervalo 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detección</th><th class="n">Falsa alarma</th><th class="n">Sesgo</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="nota-grafic"><b>Sesgo</b>: días que el satélite dice nieve dividido por los días que la hay. Más de 1 significa que la sobreestima; menos de 1, que la subestima. Las filas «mismos días» comparan Sentinel-2 y MODIS solo los días y estaciones que ambos ven despejados, para que la comparación sea justa.</p>
+  <p class="nota-grafic"><b>Sesgo</b>: días en que el satélite dice que hay nieve divididos por los días en que la hay. Más de 1 significa que la sobreestima; menos de 1, que la subestima. Las filas «mismos días» comparan Sentinel-2 y MODIS solo en los días y estaciones que ambos ven despejados, para que la comparación sea justa.</p>
 
   <h3 id="s2-modis">Por qué Sentinel-2 y MODIS no dicen lo mismo</h3>
-  <p>Todas las cifras de hoy de la web salen de Sentinel-2. MODIS aparece solo como contexto climático, porque tiene una imagen cada día desde el 2000 (la serie de <a href="es/clima.html">Clima y tendencias</a>). Con las estaciones, los dos aciertan un porcentaje de días parecido, pero no se pueden leer igual:</p>
+  <p>Todas las cifras de hoy de la web salen de Sentinel-2. MODIS aparece solo como contexto climático, porque tiene una imagen cada día desde 2000 (la serie de <a href="es/clima.html">Clima y tendencias</a>). Con las estaciones, los dos aciertan un porcentaje de días parecido, pero no se pueden leer igual:</p>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>No son los mismos días.</b> <span id="sm-dies">Calculando…</span></li>
     <li><b>MODIS se deja la nieve fina y a manchas.</b> <span id="sm-clapes">Calculando…</span> Un píxel de MODIS mezcla nieve, roca, hierba y bosque, y cuanta menos nieve hay dentro del píxel, más bajo es su NDSI (Salomonson y Appel, 2004): con el umbral de 0,4, un píxel nevado solo en parte queda como «sin nieve» (Hall y Riggs, 2007).</li>
     <li><b>Un píxel de MODIS no cabe en una franja de altitud.</b> <span id="sm-relleu">Calculando…</span></li>
-    <li><b>Cada uno se compara con un «normal» distinto.</b> La portada compara la nieve de hoy con las temporadas de Sentinel-2 (desde el 2017); Clima y tendencias sitúa la temporada entre las de MODIS (desde el 2000). Con períodos de referencia distintos, el «más o menos de lo habitual» de una página y de la otra puede no coincidir.</li>
+    <li><b>Cada uno se compara con un «normal» distinto.</b> La portada compara la nieve de hoy con las temporadas de Sentinel-2 (desde 2017); Clima y tendencias sitúa la temporada entre las de MODIS (desde 2000). Con períodos de referencia distintos, el «más o menos de lo habitual» de una página y de la otra puede no coincidir.</li>
   </ul>
-  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con los pares de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
+  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con las parejas de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
 
   <div class="grafics">
     <div class="grafic"><h3>Por altitud de la estación</h3>
