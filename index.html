@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=71">
+  <link rel="stylesheet" href="estil.css?v=72">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -230,6 +230,11 @@
     <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
     <span class="fl" aria-hidden="true">→</span>
   </a>
+  <div class="grup-pest" id="pest-mapes">
+  <div class="pest-barra dins" role="tablist" aria-label="Mapes de la temporada">
+    <button type="button" role="tab" data-pest="comp-bloc">Abans i ara</button>
+    <button type="button" role="tab" data-pest="tl-bloc">La temporada setmana a setmana</button>
+  </div>
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Abans i ara</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrossega la línia per comparar l'última imatge amb l'anterior.</p>
@@ -262,6 +267,7 @@
     </div>
     <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> neu <span><i class="m-dubte"></i> sense cap imatge clara</span></span>
       <span>Cada setmana mostra l'última observació sense núvols de cada punt dels 14 dies anteriors (Sentinel-2). L'últim fotograma és la darrera imatge, la mateixa de la targeta i d'«Abans i ara».</span></p>
+  </div>
   </div>
 
   <div class="barra" style="margin-top:18px">
@@ -463,7 +469,7 @@
 </footer>
 
 
-<script src="comu.js?v=23" defer></script>
+<script src="comu.js?v=24" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui

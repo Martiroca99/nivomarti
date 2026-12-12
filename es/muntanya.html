@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=57bb8ab5"></script>
+  <script src="i18n/es.js?v=501d085b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>En la montaña · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=71">
+  <link rel="stylesheet" href="estil.css?v=72">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -188,6 +188,15 @@
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a></p>
 </section>
 
+<div class="grup-pest" id="eines">
+<div class="pest-barra" role="tablist" aria-label="Herramientas para la salida">
+  <button type="button" role="tab" data-pest="allaus">⚠️ Aludes</button>
+  <button type="button" role="tab" data-pest="cota-prev">🌨 Cota prevista</button>
+  <button type="button" role="tab" data-pest="ruta">🥾 Planifica la salida</button>
+  <button type="button" role="tab" data-pest="simulador">🎚️ Simulador</button>
+  <button type="button" role="tab" data-pest="fusio">💧 Cuándo se funde</button>
+  <button type="button" role="tab" data-pest="camp">📷 Observaciones</button>
+</div>
 <section class="dades revela" id="allaus">
   <h2>Aludes y condiciones</h2>
   <p class="intro-clima">El peligro de aludes de hoy por zonas (Boletín de Peligro de Aludes del ICGC) y cómo ha evolucionado el espesor de nieve en las estaciones automáticas de alta montaña los últimos 10 días.</p>
@@ -322,6 +331,7 @@
   <ul class="camp-llista" id="camp-llista"><li class="carregant">Cargando…</li></ul>
   <p class="peu">Cada observación la revisa una persona antes de publicarla en el mapa. Se envía desde GitHub, donde hace falta una cuenta gratuita, y allí queda pública desde el primer momento. En la web, las fotos se publican reducidas y sin la ubicación ni los datos del móvil. El formulario está en catalán.</p>
 </section>
+</div>
 
 <main>
   <p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsión y altitudes de Open-Meteo; superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas. Esta página no sustituye al boletín de aludes ni a tu criterio en la montaña.</p>
@@ -333,7 +343,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=22"></script>
+<script src="comu.js?v=24"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

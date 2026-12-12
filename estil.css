@@ -1763,3 +1763,24 @@ details.mes-context[open] > summary::after { transform: rotate(-135deg); margin-
 details.mes-context > summary:hover b { color: var(--neu); }
 details.mes-context[open] { padding-bottom: 12px; }
 details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12px; margin-right: 12px; }
+
+/* Pestanyes: diverses seccions en un sol bloc (A la muntanya: eines de la sortida; portada: Abans i ara / setmana a setmana) */
+.pest-barra { position: sticky; top: 0; z-index: 1100; max-width: 1200px; margin: 6px auto 0; padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap;
+  background: var(--pagina); border: 1px solid var(--pagina-vora); border-bottom: 0; border-radius: 14px 14px 0 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pest-barra button { font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; padding: 7px 14px; border-radius: 999px; color: var(--text);
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); white-space: nowrap; transition: background .15s, color .15s, box-shadow .15s; }
+.pest-barra button:hover { border-color: var(--neu); color: var(--neu); }
+.pest-barra button[aria-selected="true"] { color: #fff; border-color: transparent; background: linear-gradient(135deg, #3b82f6, #22d3ee); box-shadow: 0 4px 14px rgba(34, 211, 238, .3); }
+.grup-pest > section.dades { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.grup-pest > .pest-amagada { display: none !important; }
+@media (max-width: 600px) {
+  .pest-barra { margin: 6px 8px 0; padding: 8px 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pest-barra::-webkit-scrollbar { display: none; }
+  .pest-barra button { flex-shrink: 0; font-size: .86rem; padding: 6px 12px; }
+}
+/* Pestanyes dins d'una secció (portada) */
+.pest-barra.dins { position: static; margin: 18px 0 10px; padding: 0; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.grup-pest > .comp-bloc > h3, .grup-pest > .tl-bloc > .barra > h3 { display: none; }
+.grup-pest > .tl-bloc > .barra { justify-content: flex-end; }
+.grup-pest > .comp-bloc, .grup-pest > .tl-bloc { margin-top: 0; }
+.grup-pest > section { scroll-margin-top: 64px; }

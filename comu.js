@@ -672,3 +672,46 @@ document.addEventListener('click', function (e) {
   }
   window.addEventListener('hashchange', obre); obre();
 })();
+
+// Pestanyes: <div class="grup-pest"> amb una .pest-barra de botons data-pest="id" i, a dins, els blocs amb aquests id.
+// Només se'n veu un; un enllaç #id (o a qualsevol cosa de dins) obre la pestanya que toca. Recorda l'última triada.
+(function () {
+  document.querySelectorAll('.grup-pest').forEach(function (cont) {
+    var botons = [].slice.call(cont.querySelectorAll('.pest-barra [data-pest]'));
+    var panells = botons.map(function (b) { return document.getElementById(b.getAttribute('data-pest')); });
+    var clau = 'pest-' + (cont.id || '');
+    function activa(id, desa) {
+      var trobat = false;
+      botons.forEach(function (b, i) {
+        var si = b.getAttribute('data-pest') === id; trobat = trobat || si;
+        b.setAttribute('aria-selected', si ? 'true' : 'false'); b.tabIndex = si ? 0 : -1;
+        if (panells[i]) { panells[i].classList.toggle('pest-amagada', !si); if (si) { panells[i].classList.add('visible'); } }
+      });
+      if (!trobat) { return false; }
+      if (desa) { try { localStorage.setItem(clau, id); } catch (e) {} }
+      window.dispatchEvent(new Event('resize'));
+      return true;
+    }
+    function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
+    function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
+    botons.forEach(function (b, i) {
+      b.setAttribute('aria-controls', b.getAttribute('data-pest'));
+      b.addEventListener('click', function () {
+        activa(b.getAttribute('data-pest'), true);
+        var barra = cont.querySelector('.pest-barra'), r = barra.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.5) { barra.scrollIntoView({ block: 'start' }); }
+      });
+      b.addEventListener('keydown', function (ev) {
+        var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0; if (!d) { return; }
+        var n = botons[(i + d + botons.length) % botons.length]; n.focus(); n.click();
+      });
+    });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (a) { perHash(a.getAttribute('href')); }
+    });
+    window.addEventListener('hashchange', function () { var el = perHash(location.hash); if (el) { el.scrollIntoView(); } });
+    var inicial = perHash(location.hash);
+    if (!inicial) { var desat = null; try { desat = localStorage.getItem(clau); } catch (e) {} if (!desat || !activa(desat, false)) { activa(botons[0].getAttribute('data-pest'), false); } }
+    else { setTimeout(function () { inicial.scrollIntoView(); }, 300); }
+  });
+})();

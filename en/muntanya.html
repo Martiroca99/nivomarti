@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6cb9452a"></script>
+  <script src="i18n/en.js?v=3a2beb05"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In the mountains · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=71">
+  <link rel="stylesheet" href="estil.css?v=72">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -188,6 +188,15 @@
   <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
 </section>
 
+<div class="grup-pest" id="eines">
+<div class="pest-barra" role="tablist" aria-label="Trip tools">
+  <button type="button" role="tab" data-pest="allaus">⚠️ Avalanches</button>
+  <button type="button" role="tab" data-pest="cota-prev">🌨 Snow line forecast</button>
+  <button type="button" role="tab" data-pest="ruta">🥾 Plan your trip</button>
+  <button type="button" role="tab" data-pest="simulador">🎚️ Simulator</button>
+  <button type="button" role="tab" data-pest="fusio">💧 When it melts</button>
+  <button type="button" role="tab" data-pest="camp">📷 Observations</button>
+</div>
 <section class="dades revela" id="allaus">
   <h2>Avalanches and conditions</h2>
   <p class="intro-clima">Today's avalanche danger by zone (ICGC Avalanche Danger Bulletin) and how snow depth has changed at the high-mountain automatic stations over the last 10 days.</p>
@@ -322,6 +331,7 @@
   <ul class="camp-llista" id="camp-llista"><li class="carregant">Loading…</li></ul>
   <p class="peu">Every observation is reviewed by a person before it appears on the map. It's sent through GitHub, which needs a free account, and is public there from the start. On the site, photos are published resized, without location or phone data. The form is in Catalan.</p>
 </section>
+</div>
 
 <main>
   <p class="peu m-credits">Sources: Sentinel-2 snow (Copernicus) processed with Google Earth Engine; depth and wind from XEMA (Meteocat, open data); avalanche danger from the BPA (ICGC); webcams from Projecte 4 Estacions (CC BY-NC-SA); forecast and altitudes from Open-Meteo; MODIS snow cover (NASA); ICGC basemaps. Place coordinates are approximate. This page does not replace the avalanche bulletin or your own judgement in the mountains.</p>
@@ -333,7 +343,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=22"></script>
+<script src="comu.js?v=24"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
