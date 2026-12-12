@@ -16,6 +16,30 @@
   // ---------- frases amb valors: es tradueixen aquí (els textos fixos els tradueix i18n/idioma.js amb i18n/*.json)
   var IDI = (document.documentElement.lang || 'ca').slice(0, 2);
   var FR = {
+    "molt per sota de l'habitual": ["muy por debajo de lo habitual", "well below usual"],
+    "molt per sobre de l'habitual": ["muy por encima de lo habitual", "well above usual"],
+    "per sota de l'habitual": ["por debajo de lo habitual", "below usual"],
+    "per sobre de l'habitual": ["por encima de lo habitual", "above usual"],
+    'dins del que és habitual': ["dentro de lo habitual", "within the usual range"],
+    'Superfície nevada': ["Superficie nevada", "Snow-covered area"],
+    'Cota de neu': ["Cota de nieve", "Snow line"],
+    'gairebé sense neu': ["casi sin nieve", "almost no snow"],
+    'no arriba al 50 % nevat': ["no llega al 50 % nevado", "under 50 % snow-covered"],
+    'no fiable avui': ["no fiable hoy", "not reliable today"],
+    'Cota a les obagues (N)': ["Cota en las umbrías (N)", "Snow line on shady slopes (N)"],
+    'Cota a les solanes (S)': ["Cota en las solanas (S)", "Snow line on sunny slopes (S)"],
+    "Respecte a l'habitual": ["Respecto a lo habitual", "Compared with usual"],
+    'de la zona nevada · {0}': ["de la zona nevada · {0}", "of zone snow-covered · {0}"],
+    '{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.': ["{0}: {1} tiene un {2} % del terreno nevado y {3}, un {4} %.", "{0}: {1} has {2} % of its ground snow-covered and {3}, {4} %."],
+    'Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.': ["Respecto a lo habitual para esta fecha, {0} está al {1} % y {2}, al {3} %.", "Compared with what is usual for this date, {0} is at {1} % and {2} at {3} %."],
+    'Habitual · {0}': ["Habitual · {0}", "Usual · {0}"],
+    '% de la zona nevat': ["% de la zona nevado", "% of zone snow-covered"],
+    'Última imatge': ["Última imagen", "Latest image"],
+    '{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}': ["{0} contra {1} · % de la zona nevado (Sentinel-2) · temporada {2}", "{0} vs. {1} · % of zone snow-covered (Sentinel-2) · {2} season"],
+    'Terreny nevat per altitud · {0}': ["Terreno nevado por altitud · {0}", "Snow-covered ground by altitude · {0}"],
+    "Xifres de l'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.": ["Cifras de la última imagen Sentinel-2, las mismas de la portada. Se compara el % de cada zona, porque no tienen el mismo tamaño.", "Figures from the latest Sentinel-2 image, the same as on the home page. The % of each zone is compared, because zones differ in size."],
+    'La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7).': ["La cota de nieve solo se da cuando es fiable (al menos un 2 % de la zona nevado y R² ≥ 0,7).", "The snow line is only given when reliable (at least 2 % of the zone snow-covered and R² ≥ 0.7)."],
+    'Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.': ["Barras: % del terreno de cada franja de 200 m que está nevado; sin barra, la zona no llega a esa altitud.", "Bars: % of the ground in each 200 m band that is snow-covered; no bar means the zone does not reach that altitude."],
     'Sense valor habitual (no es dibuixa en mode diferència): {0}.': ['Sin valor habitual (no se dibuja en modo diferencia): {0}.', 'No usual value (not drawn in difference mode): {0}.'],
     'Sense valor habitual: {0}.': ['Sin valor habitual: {0}.', 'No usual value: {0}.'],
     'Com a màxim es poden combinar dues unitats: {0} ({1}) no es dibuixa.': ['Como máximo se pueden combinar dos unidades: {0} ({1}) no se dibuja.', 'At most two units can be combined: {0} ({1}) is not drawn.'],
@@ -280,7 +304,7 @@
   }
 
   // ---------- estat (es guarda a l'adreça per poder compartir el gràfic)
-  var E = { m: 's', gd: null, gd2: null, gz: 0, corbes: [], h: false, dif: false, tx: 'any', ty: 'dies_neu', tz: 0, pa: null, pz: 0, pf: 's2' };
+  var E = { m: 's', za: 1, zb: 5, gd: null, gd2: null, gz: 0, corbes: [], h: false, dif: false, tx: 'any', ty: 'dies_neu', tz: 0, pa: null, pz: 0, pf: 's2' };
   function llegeixAdreca() {
     var h = location.hash.replace(/^#/, ''); if (!h || h.indexOf('=') < 0) { return false; }
     var q = {}; h.split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); });
@@ -304,6 +328,8 @@
     if (q.a) { E.pa = q.a === 'a' ? null : Number(q.a); }
     if (q.f === 'modis' || q.f === 's2') { E.pf = q.f; }
     if (q.z != null && q.z !== '') { E.gz = E.pz; }
+    if (q.za != null && q.za !== '') { E.za = Math.max(0, Math.min(zones.length - 1, Number(q.za) || 0)); }
+    if (q.zb != null && q.zb !== '') { E.zb = Math.max(0, Math.min(zones.length - 1, Number(q.zb) || 0)); }
     if (/^\d{4}-\d\d-\d\d$/.test(q.dia || '')) { E.gd = q.dia; }
     if (/^\d{4}-\d\d-\d\d$/.test(q.dia2 || '')) { E.gd2 = q.dia2; }
     return true;
@@ -314,6 +340,7 @@
       p.push('c=' + E.corbes.map(function (c) { return [c.v, VAR[c.v].est ? c.e : c.z, c.o, c.a].join('.'); }).join('~'));
       if (E.h) { p.push('h=1'); } if (E.dif) { p.push('d=1'); }
     } else if (E.m === 't') { p.push('x=' + E.tx, 'y=' + E.ty, 'z=' + E.tz); }
+    else if (E.m === 'z') { p.push('za=' + E.za, 'zb=' + E.zb); }
     else if (E.m === 'g') { p.push('z=' + (E.gz || 0)); if (E.gd) { p.push('dia=' + E.gd); } if (E.gd2) { p.push('dia2=' + E.gd2); } }
     else { p.push('z=' + E.pz, 'f=' + E.pf); if (E.pa != null) { p.push('a=' + E.pa); } }
     return p.join('&');
@@ -348,8 +375,10 @@
     if (x < a.left || x > a.right) { return; }
     g.save(); g.strokeStyle = colors().gris; g.setLineDash([4, 4]); g.lineWidth = 1;
     g.beginPath(); g.moveTo(x, a.top); g.lineTo(x, a.bottom); g.stroke();
-    g.setLineDash([]); g.fillStyle = colors().suau; g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'right';
-    g.fillText(o.text || '', x - 4, a.top + 12); g.restore();
+    g.setLineDash([]); g.fillStyle = colors().suau; g.font = '600 11px system-ui, sans-serif';
+    var dins = x - 4 - g.measureText(o.text || '').width >= a.left;   // si no hi cap a l'esquerra, el text va a la dreta de la línia
+    g.textAlign = dins ? 'right' : 'left';
+    g.fillText(o.text || '', dins ? x - 4 : x + 4, a.top + 12); g.restore();
   } };
   function opcionsBase() {
     var c = colors();
@@ -882,6 +911,106 @@
     });
   }
 
+  // ================= MODE 5: zona contra zona (xifres de l'última imatge Sentinel-2, temporada i % nevat per altitud)
+  var exportZ = null;
+  ['z-a', 'z-b'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var a = Number($('z-a').value), b = Number($('z-b').value);
+      if (a === b) { if (id === 'z-a') { b = E.za; } else { a = E.zb; } }   // si es tria la mateixa zona, s'intercanvien
+      E.za = a; E.zb = b; pintaZones();
+    });
+  });
+  // % de l'habitual per a l'última data (el mateix càlcul que la portada: km² interpolats vs. mitjana de les altres temporades)
+  function pctHabitual(z) {
+    var act = actualS2(), meva = interpS2(z, act, 'km2') || [];
+    var altres = tempsS2().filter(function (t) { return t !== act; }).map(function (t) { return interpS2(z, t, 'km2'); }).filter(Boolean);
+    for (var k = meva.length - 1; k >= 0; k--) {
+      if (meva[k] == null) { continue; }
+      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
+      if (v.length < 3) { return null; }
+      var m = v.reduce(function (p, q) { return p + q; }, 0) / v.length;
+      if (!m) { return null; }
+      // franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
+      var vk = v.slice().sort(function (p, q) { return p - q; });
+      var terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / m), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / m)] : [85, 115];
+      return { r: Math.round(100 * meva[k] / m), terc: terc };
+    }
+    return null;
+  }
+  function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
+  // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)
+  function cotaOr(c, cz) { return c != null ? num(c) + ' m' : cz != null ? F('no arriba al 50 % nevat') : '–'; }
+  function pintaZones() {
+    if (E.za === E.zb) { E.zb = E.za === 1 ? 5 : 1; }
+    $('z-a').value = E.za; $('z-b').value = E.zb;
+    desaAdreca();
+    var c = colors(), ult = D.serie.dies[D.serie.dies.length - 1], dU = ult.data, estret = window.innerWidth < 600;
+    var zz = [E.za, E.zb].map(function (k, i) {
+      var z = zones[k], q = ult.zones[z] || null;
+      return { z: z, q: q, col: c.pal[i], hab: pctHabitual(z), cota: cotaS2(q, 't'), cN: cotaS2(q, 'N'), cS: cotaS2(q, 'S') };
+    });
+    // fitxes
+    $('z-fitxes').innerHTML = zz.map(function (x, i) {
+      var q = x.q || {}, files = [
+        [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
+        [F('Cota de neu'), x.cota != null ? num(x.cota) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
+        [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
+        [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)],
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : num(x.hab.r) + ' %']
+      ];
+      return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.z) + '</b></div>' +
+        '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : num(q.pct_nevat, 1)) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
+        '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        (x.hab != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
+    }).join('');
+    // veredicte en una frase
+    var A = zz[0], B = zz[1], fr = [];
+    if (A.q && B.q && A.q.pct_nevat != null && B.q.pct_nevat != null) {
+      fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.z, num(A.q.pct_nevat, 1), B.z, num(B.q.pct_nevat, 1)));
+      if (A.hab != null && B.hab != null) { fr.push(F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.z, num(A.hab.r), B.z, num(B.hab.r))); }
+    }
+    $('z-veredicte').innerHTML = frases(fr);
+    // gràfic 1: % nevat de la temporada a cada zona + l'habitual de cada una
+    var corbes = zz.map(function (x, i) { return { v: 's2_pct', z: [E.za, E.zb][i], o: 't', e: null, a: tempDe(dU) }; });
+    $('z-buit').hidden = false; $('z-buit-t').textContent = 'Carregant…';
+    Promise.all(corbes.map(function (cb) { return dadesCorba(cb).catch(function () { return []; }); })).then(function (series) {
+      var ds = [], files = [], min = xRef(tempS2(dU) + '-11-01'), max = xRef((tempS2(dU) + 1) + '-06-01');
+      zz.forEach(function (x, i) {
+        var pts = series[i];
+        pts.forEach(function (p) { min = Math.min(min, p.x); files.push([x.z, p.d, Math.round(p.y * 10) / 10]); });
+        ds.push({ label: x.z, data: pts, borderColor: x.col, backgroundColor: x.col, spanGaps: true, pointRadius: 2.5, borderWidth: 2.2, cubicInterpolationMode: 'default', tension: 0, unitat: '%', dec: 1, order: 1 });
+        var h = habitual({ v: 's2_pct', z: corbes[i].z, o: 't', e: null, a: actualS2() });
+        if (h) { ds.push({ label: F('Habitual · {0}', x.z), data: h.mitjana, borderColor: x.col + '99', backgroundColor: x.col + '99', borderDash: [6, 4], borderWidth: 1.4, spanGaps: true, unitat: '%', dec: 1, order: 2, pointRadius: 0 }); }
+      });
+      if (!files.length) { $('z-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; return; }
+      $('z-buit').hidden = true;
+      var d0 = new Date(min); d0.setDate(1);
+      var o = opcionsBase();
+      o.scales.x = eixCalendari(d0.getTime(), max);
+      o.scales.y = eixY(F('% de la zona nevat'), false, c); o.scales.y.min = 0;
+      o.plugins.liniaVertical = { x: xRef(dU), text: F('Última imatge') };
+      o.plugins.tooltip = { callbacks: {
+        title: function (it) { var r = it.length && it[0].raw; return r && r.d ? dataLlarga(r.d) : it.length ? mesDia(it[0].parsed.x) : ''; },
+        label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, 1) + ' %'; } } };
+      dibuixa('g-lab-z', { type: 'line', data: { datasets: ds }, options: o, plugins: [liniaVertical] });
+      exportZ = { titol: F('{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}', A.z, B.z, nomTemp(tempDe(dU))), canvas: $('g-lab-z'), fonts: ['Sentinel-2'],
+        cap: ['zona', 'data', 'pct_nevat'], files: files };
+    });
+    // gràfic 2: % nevat per franges de 200 m (perfils.json), el mateix dia
+    carregaPerfils().then(function () {
+      var dies = Object.keys(D.perfils.dies).filter(function (d) { return d <= dU; }).sort(), dP = dies[dies.length - 1];
+      $('g-lab-zf').parentNode.hidden = !dP; $('z-franges-t').hidden = !dP;
+      if (!dP) { return; }
+      $('z-franges-t').textContent = F('Terreny nevat per altitud · {0}', dataLlarga(dP));
+      var etS = FR200.slice().reverse().map(function (x) { return num(x) + '–' + num(x + 200) + ' m'; });
+      var nomC = function (z) { return estret && z.length > 22 ? z.split(' - ')[0] : z; };
+      barresH('g-lab-zf', etS, zz.map(function (x) { return { nom: nomC(x.z), col: x.col, dades: franges200(dP, x.z).slice().reverse().map(function (v) { return v == null ? null : Math.round(v); }) }; }), ' %', 100);
+    });
+    $('z-nota').innerHTML = frases([F('Xifres de l\'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.'),
+      F('La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7).'),
+      F('Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.')]);
+  }
+
   // ================= exportació: PNG, CSV i enllaç
   var ACCIONS = '<button type="button" class="boto-play" data-acc="png">Baixa la imatge (PNG)</button>' +
     '<button type="button" class="boto-play" data-acc="csv">Baixa les dades (CSV)</button>' +
@@ -902,7 +1031,7 @@
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.lab-accions [data-acc]'); if (!b) { return; }
-    var m = b.parentNode.dataset.mode, x = m === 's' ? exportS : m === 't' ? exportT : m === 'g' ? exportG : exportP;
+    var m = b.parentNode.dataset.mode, x = m === 's' ? exportS : m === 't' ? exportT : m === 'g' ? exportG : m === 'z' ? exportZ : exportP;
     var acc = b.dataset.acc, txt = b.textContent;
     var avisa = function (t) { b.textContent = t + ' ✓'; setTimeout(function () { b.textContent = txt; }, 1400); };
     if (acc === 'link') {
@@ -919,8 +1048,8 @@
   function posaMode(m, desplaca) {
     E.m = m;
     document.querySelectorAll('#lab-modes [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
-    ['s', 'g', 't', 'p'].forEach(function (k) { $('mode-' + k).hidden = k !== m; });
-    if (m === 's') { pintaCorbes(); pintaSeries(); } else if (m === 't') { pintaTemporades(); } else if (m === 'g') { carregaPerfils().then(pintaGruix); } else { pintaSemblants(); }
+    ['s', 'g', 't', 'p', 'z'].forEach(function (k) { $('mode-' + k).hidden = k !== m; });
+    if (m === 'z') { pintaZones(); } else if (m === 's') { pintaCorbes(); pintaSeries(); } else if (m === 't') { pintaTemporades(); } else if (m === 'g') { carregaPerfils().then(pintaGruix); } else { pintaSemblants(); }
     if (desplaca) { $('lab-modes').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
   $('lab-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { posaMode(b.dataset.mode); } });
@@ -937,13 +1066,14 @@
     D.serie.dies.forEach(function (d) { var n = {}; Object.keys(d.zones).forEach(function (k) { n[netejaNom(k)] = d.zones[k]; }); d.zones = n; });
     var opZ = zones.map(function (z, k) { return '<option value="' + k + '">' + esc(z) + '</option>'; }).join('');
     $('t-zona').innerHTML = opZ; $('p-zona').innerHTML = opZ; $('g-zona').innerHTML = opZ;
+    $('z-a').innerHTML = opZ; $('z-b').innerHTML = opZ;
     if (!llegeixAdreca() || (E.m === 's' && !E.corbes.length)) {
       var ts = tempsVar(VAR.s2_km2);
       E.corbes = [{ v: 's2_km2', z: 0, o: 't', e: null, a: ts[ts.length - 1] }, { v: 's2_km2', z: 0, o: 't', e: null, a: ts[ts.length - 2] }];
       E.h = true;
     }
     if (!E.corbes.length) { var t2 = tempsVar(VAR.s2_km2); E.corbes = [{ v: 's2_km2', z: 0, o: 't', e: null, a: t2[t2.length - 1] }]; }
-    if (['s', 'g', 't', 'p'].indexOf(E.m) < 0) { E.m = 's'; }
+    if (['s', 'g', 't', 'p', 'z'].indexOf(E.m) < 0) { E.m = 's'; }
     posaMode(E.m);
   }).catch(function (err) {
     $('s-buit').hidden = false; $('s-buit-t').textContent = 'No s\'han pogut carregar les dades. Torna-ho a provar més tard.';

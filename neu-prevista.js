@@ -278,11 +278,12 @@
     if (!window.L) { return; }
     S.mapa = mapa; S.neu = op && op.neu;
     creaPanel();
-    var B = L.Control.extend({ options: { position: 'topleft' }, onAdd: function () {
-      var b = S.boto = L.DomUtil.create('button', 'boto-prev');
+    var B = L.Control.extend({ options: { position: 'topright' }, onAdd: function () {
+      var b = S.boto = L.DomUtil.create('button', 'eina-mapa eina-prev');
       b.type = 'button';
       b.setAttribute('aria-pressed', 'false');
-      b.innerHTML = '<span aria-hidden="true">❄</span> <span>Neu prevista</span>';
+      b.setAttribute('aria-label', 'Neu nova prevista');
+      b.innerHTML = '<span class="eina-ic" aria-hidden="true">❄</span><span class="eina-nom">Previsió</span>';
       b.title = 'Neu nova que pot caure les pròximes 24, 48 o 72 hores (previsió)';
       L.DomEvent.disableClickPropagation(b);
       L.DomEvent.on(b, 'click', function () { if (S.actiu) { para(); } else { engega(); } });

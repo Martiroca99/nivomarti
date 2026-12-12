@@ -508,6 +508,11 @@ header .primer-pla { fill: var(--terra); }
 .comp-bloc h3 { margin: 0 0 2px; }
 #comparador-neu { aspect-ratio: var(--ratio, 16 / 9); margin-top: 8px; }
 #comparador-neu img { object-fit: fill; }
+.comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-tria[hidden] { display: none; }
+.comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
+#comparador-neu.comp-setmanal { background: #d6d6d3; }
+@media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
 
 /* Botó per reproduir la temporada */
 .boto-play { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--neu);
@@ -1430,9 +1435,6 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
   .v3d-mira > span { width: 100%; }
 }
 .v3d-font { margin-top: -.3rem; font-size: .72rem; opacity: .85; }
-.boto-3d { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font: inherit; font-size: .88rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1f6feb, #6741d9); border: 0; border-radius: 999px; box-shadow: 0 2px 10px rgba(31,111,235,.45); cursor: pointer; }
-.boto-3d:hover { filter: brightness(1.08); }
-.boto-3d .xip-nou { margin-left: 2px; font-size: .6rem; padding: 1px 6px; }
 .v3d-llocs { flex: none; margin-left: auto; }
 .v3d-llocs select { max-width: 46vw; height: 36px; padding: 0 .5rem; border-radius: 8px; border: 1px solid rgba(255,255,255,.28); background: #13243b; color: #e6eef8; font: inherit; font-size: .85rem; }
 .v3d-amaga { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -1546,9 +1548,6 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: var(--neu); background: color-mix(in srgb, var(--neu) 10%, transparent); }
 .m-refugi-enllacos a:hover { text-decoration: underline; }
 /* Neu nova prevista 24–72 h (neu-prevista.js), capa del mapa de la portada */
-.boto-prev { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; color: #1f4f9e; background: #fff; border: 1px solid #b9cdea; border-radius: 999px; box-shadow: 0 2px 8px rgba(12,42,82,.18); cursor: pointer; }
-.boto-prev:hover { border-color: #1f6feb; }
-.boto-prev.actiu { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
 .leaflet-container canvas.np-capa { max-width: none !important; max-height: none !important; image-rendering: auto; }
 .np-panel { width: 236px; padding: 9px 11px 8px; border-radius: 12px; background: var(--targeta-b); color: var(--text); border: 1px solid var(--targeta-vora); box-shadow: var(--ombra-targeta, 0 2px 10px rgba(0,0,0,.15)); font-size: .8rem; line-height: 1.35; text-align: left; }
 .np-cap { display: flex; align-items: center; gap: 4px; font-size: .88rem; }
@@ -1569,15 +1568,37 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
   .np-cap { font-size: .8rem; }
   .np-hores { margin: 5px 0 6px; }
   .np-com { display: none; }
-  .boto-prev { padding: 5px 10px; font-size: .8rem; }
 }
-:root[data-tema="fosc"] .boto-prev:not(.actiu) { color: #cfe0ff; background: #13243b; border-color: #2a4264; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .boto-prev:not(.actiu) { color: #cfe0ff; background: #13243b; border-color: #2a4264; } }
 .mapa-neu.amb-prevista .llegenda-mapa { display: none; }
 .np-panel.np-fora { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: auto; margin: 10px 0 0; padding: 10px 12px; font-size: .8rem; box-shadow: none; }
 .np-fora .np-cap { flex: 1 1 auto; font-size: .9rem; }
 .np-fora .np-hores { flex: 0 0 172px; margin: 0; }
 .np-fora .np-escala, .np-fora .np-resum { flex: 1 1 100%; margin: 0; }
+
+/* Laboratori · zona contra zona */
+.lab-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
+.lab-zona { border: 1px solid var(--targeta-vora); border-top: 4px solid var(--zc); border-radius: 12px; padding: 10px 12px; background: var(--targeta-a); min-width: 0; }
+.lab-zona-cap { display: flex; align-items: center; gap: 8px; font-size: .95rem; line-height: 1.25; }
+.lab-zona-lletra { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--zc); color: #fff; font-size: .78rem; font-weight: 700; display: grid; place-items: center; }
+.lab-zona-gran { font-size: 2.1rem; font-weight: 700; color: var(--zc); line-height: 1.1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.lab-zona-gran small { font-size: 1.1rem; }
+.lab-zona-sub { font-size: .8rem; color: var(--suau); margin-bottom: 6px; }
+.lab-zona dl { margin: 0; display: grid; gap: 3px; }
+.lab-zona dl div { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; border-top: 1px dashed var(--targeta-vora); padding-top: 3px; }
+.lab-zona dt { color: var(--suau); text-align: left; }
+.lab-zona dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lab-zona-hab { margin-top: 8px; display: inline-block; font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--targeta-b); border: 1px solid var(--targeta-vora); }
+.lab-zones-t { margin: 12px 0 4px; font-size: 1rem; }
+.lab-zones-t[hidden], .lab-lloc[hidden] { display: none; }
+.lab-lloc-z { height: 380px !important; }
+@media (max-width: 600px) {
+  .lab-zones { gap: 6px; }
+  .lab-zona { padding: 8px; }
+  .lab-zona-cap { font-size: .82rem; }
+  .lab-zona-gran { font-size: 1.6rem; }
+  .lab-zona dl div { flex-direction: column; gap: 0; font-size: .8rem; }
+  .lab-zona dd { text-align: left; white-space: normal; }
+}
 
 /* ---- Neu en 3D: la teva ruta (GPX) ---- */
 .n3-ruta { margin: 1.1rem 0 1.3rem; padding: .9rem 1rem 1rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-b); box-shadow: var(--ombra-targeta); }
@@ -1608,6 +1629,22 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-cam-enl { display: flex; align-items: center; gap: 8px; text-decoration: none; }
 .n3-cam-enl .cam-tipus { min-width: 38px; font-size: .7rem; }
 .n3-cam-ko { margin: 0; color: var(--suau); }
+/* Eines del mapa de la portada (3D, neu prevista): petites, sota el botó de capes */
+.leaflet-right .eina-mapa { margin-top: 8px; }
+.eina-mapa { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 52px; height: 48px; padding: 0; font: inherit; color: var(--text); background: var(--targeta-b); border: 1px solid var(--targeta-vora); border-radius: 10px; box-shadow: var(--ombra-targeta, 0 1px 5px rgba(0,0,0,.2)); cursor: pointer; }
+.eina-mapa:hover { border-color: #1f6feb; }
+.eina-mapa .eina-ic { font-size: 1.15rem; line-height: 1; }
+.eina-mapa .eina-nom { font-size: .64rem; font-weight: 700; line-height: 1.1; letter-spacing: .01em; }
+.eina-3d .eina-ic { color: #6741d9; }
+.eina-prev .eina-ic { color: #1f6feb; }
+.eina-mapa.actiu { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
+.eina-mapa.actiu .eina-ic { color: #fff; }
+.eina-nou { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #facc15; border: 2px solid var(--targeta-b); }
+/* La llegenda del mapa, sense justificar (forats entre paraules) i sense trencar cada element */
+.mapa-neu .llegenda-mapa { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.mapa-neu .llegenda-mapa > span { white-space: nowrap; }
+@media (max-width: 700px) { .mapa-int .leaflet-control-scale { display: none; } }   /* al mòbil l'atribució la tapava */
+
 
 /* Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, scripts/llocs.py) */
 .ll-molla { font-size: .82rem; color: var(--suau); margin: 0 0 4px; }
