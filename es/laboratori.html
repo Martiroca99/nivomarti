@@ -92,14 +92,14 @@
 </svg>
 </header>
 
-<section class="dades revela" id="laboratori">
+<section class="dades revela visible" id="laboratori">
   <p class="intro-clima">Cruza los datos de la web como quieras: elige qué quieres ver, de qué zona y de qué temporada, y compáralo. Todo se calcula en tu navegador con los mismos datos que el resto de páginas, sin hacer ningún cálculo nuevo con el satélite.</p>
-  <div class="xips lab-modes" id="lab-modes" role="tablist" aria-label="Modo del laboratorio">
-    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="s" aria-pressed="true">Series día a día</button>
-    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="g" aria-pressed="false">Espesor por cota</button>
-    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="t" aria-pressed="false">Temporada a temporada</button>
-    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="p" aria-pressed="false">Temporadas parecidas</button>
-    <button type="button" class="xip" style="--c: var(--neu)" role="tab" data-mode="z" aria-pressed="false">Zona contra zona</button>
+  <div class="xips lab-modes" id="lab-modes" role="group" aria-label="Modo del laboratorio">
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="s" aria-pressed="true">Series día a día</button>
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="g" aria-pressed="false">Espesor por cota</button>
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="t" aria-pressed="false">Temporada a temporada</button>
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="p" aria-pressed="false">Temporadas parecidas</button>
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="z" aria-pressed="false">Zona contra zona</button>
   </div>
 
   <div class="lab-mode" id="mode-s">

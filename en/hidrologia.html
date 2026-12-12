@@ -100,10 +100,10 @@
   <label>Units: <select id="h-unitat"><option value="hm3">Volume (hm³)</option><option value="mm">Water depth (mm)</option></select></label>
 </div>
 
-<section class="dades revela" id="reserva">
+<section class="dades revela visible" id="reserva">
   <h2>How much water is in the snow now</h2>
   <div class="avis" id="h-avis" hidden></div>
-  <div class="resposta" id="h-resposta" aria-live="polite">
+  <div class="resposta espera" id="h-resposta" aria-live="polite">
     <p class="resposta-cap"><span id="r-zona"></span> · <span id="r-data"></span></p>
     <p class="resposta-text"><span id="r-quant">Loading…</span> <span id="r-comp"></span></p>
   </div>
@@ -233,6 +233,6 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="hidrologia.js?v=13"></script>
+<script src="hidrologia.js?v=14"></script>
 </body>
 </html>
