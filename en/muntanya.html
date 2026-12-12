@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c64e3509"></script>
+  <script src="i18n/en.js?v=3bd05166"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In the mountains · Snow in Numbers</title>
@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with usual and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
+  <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with normal and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="In the mountains · Snow in Numbers">
   <meta name="twitter:description" content="Will there be snow where you're going? Pick a summit, a resort or a hut and get everything on a single card.">
@@ -51,7 +51,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="muntanya.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/muntanya.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/muntanya.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>In the mountains</h1>
     <p class="subtitol">Will there be snow where you're going?</p>
-    <p class="tecnic">Peaks, ski resorts and huts · satellite snow · snow line by aspect · depth · avalanches · webcam · forecast · 7-day snow line</p>
+    <p class="tecnic">Summits, ski resorts and huts · satellite snow · snow line by aspect · depth · avalanches · webcam · forecast · 7-day snow line</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -95,7 +95,7 @@
 
 <section class="dades revela visible" id="tria">
   <h2>My mountain</h2>
-  <p class="intro-clima">Pick a summit, a ski resort or a hut, or <b>tap anywhere on the map</b>. We tell you whether there is snow, at what altitude it starts on that aspect, how much depth the nearest station shows, the avalanche danger and what the forecast says.</p>
+  <p class="intro-clima">Pick a summit, a ski resort or a hut, or <b>tap anywhere on the map</b>. We tell you whether there is snow, at what altitude it starts on that aspect, how much snow the nearest station measures, the avalanche danger and what the forecast says.</p>
   <div class="m-cerca">
     <input id="m-cerca" type="search" list="m-llista" placeholder="Search: Pica d'Estats, Baqueira, Colomers hut…" autocomplete="off" aria-label="Search for a place">
     <datalist id="m-llista"></datalist>
@@ -148,7 +148,7 @@
     <div class="grafic"><h3 id="f-perfil-t">% snow cover by altitude in the zone</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">The highlighted bar is the place's altitude band.</p></div>
     <div class="grafic ample"><h3 id="f-cota-t">This season's snow line vs. the place's altitude</h3><div class="lloc"><canvas id="g-cota"></canvas></div>
-      <p class="peu">When the snow line is below the dashed line, the place is inside the snow.</p></div>
+      <p class="peu">When the snow line is below the dashed line, the place is within the snow-covered zone.</p></div>
   </div>
 
   <div class="grafics">
@@ -181,7 +181,7 @@
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The «Slopes» layer shows steep terrain all around.</p><p><b>Careful.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
+  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Careful.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
   <p class="intro-clima">Upload the track of your outing (GPX) or draw it on the map. We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p>
   <div class="ruta-entrada">
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Upload a GPX</b><span>or drag it here</span></label>
