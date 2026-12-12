@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=64">
+  <link rel="stylesheet" href="estil.css?v=65">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -112,6 +112,24 @@
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
   </div>
 
+  <div class="n3-ruta">
+    <div class="n3-ruta-cap">
+      <h3>La teva ruta en 3D</h3>
+      <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Puja un GPX</label>
+      <button type="button" class="m-comparteix" id="n3-ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
+      <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Treu la ruta</button>
+    </div>
+    <p class="nota-grafic" id="n3-ruta-estat" hidden></p>
+    <div id="n3-ruta-res" hidden>
+      <p class="n3-ruta-nom"><b id="n3-ruta-nom"></b> · <span id="n3-ruta-data"></span></p>
+      <div class="n3-ruta-xifres" id="n3-ruta-xifres"></div>
+      <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas>
+      <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
+      <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>neu</span><span><i style="background:#7fb5ff"></i>clapes</span><span><i style="background:#b08560"></i>sense neu</span><span><i style="background:#e0b84a"></i>núvol</span><span><i style="background:#8a94a6"></i>fora de l'àrea</span><span><i class="fr"></i>pendent de 30° o més</span></div>
+      <p class="nota-grafic">Al mapa, la ruta és taronja i vermella on passa per terreny de 30° o més (a menys de 60 m), que és on es desencadenen la majoria d'allaus. Per als trams un per un i el perill d'allaus de cada zona, fes servir <a href="muntanya.html#ruta">Planifica la sortida</a>. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+    </div>
+  </div>
+
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
@@ -126,6 +144,7 @@
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. L'ombrejat simula una llum des del nord-oest i els colors de fons van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu, no d'avui: la neu d'avui és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
+      <li><b>La teva ruta:</b> el GPX es llegeix al teu navegador i no s'envia enlloc. Cada 25 m es mira l'altitud i el pendent (GLO-30, ~30 m; pendent màxim en ~60 m al voltant) i si hi ha neu, igual que a «Planifica la sortida». La neu és la del dia que tinguis triat.</li>
       <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
     </ul>
   </details>
@@ -140,6 +159,6 @@
 </footer>
 
 <script src="comu.js?v=20"></script>
-<script type="module" src="neu3d.js?v=5"></script>
+<script type="module" src="neu3d.js?v=6"></script>
 </body>
 </html>
