@@ -188,7 +188,10 @@ function textura(g, rel, neu, mode) {
 // i a cada moment s'amaguen els que queden darrere d'una muntanya o es trepitgen amb un de més alt.
 let cimsP = null;
 const carregaCims = () => cimsP || (cimsP = json('dades/cims.json').then((d) => d.cims || [], () => []));
-const MAX_CIMS = MOBIL ? 8 : 14, SEPARA = MOBIL ? 1.6 : 1.2, ALT_RETOL = MOBIL ? 21 : 24;   // alçada del rètol en px   // km entre cims triats
+// Candidats: tots els cims amb nom del bloc fins a aquest nombre, sense repetir antecims a menys de SEPARA km.
+// Quins es veuen ho decideix la pantalla a cada moment: com més t'hi apropes, més n'hi caben.
+const MAX_CIMS = MOBIL ? 40 : 70, SEPARA = 0.35;
+const ALT_RETOL = MOBIL ? 19 : 24, ALT_RETOL2 = MOBIL ? 15 : 20, PRINCIPALS = MOBIL ? 5 : 10;   // alçada del rètol en px
 
 function triaCims(llista, g, rel) {
   const dins = [];
@@ -241,7 +244,7 @@ function retolCim(c) {
 function posaCims(v, llista) {
   if (v.cims) { v.scene.remove(v.cims); v.cims.traverse((o) => { if (o.material) { o.material.map.dispose(); o.material.dispose(); } }); }
   v.cims = new T.Group();
-  triaCims(llista, v.g, v.rel).forEach((c) => v.cims.add(retolCim(c)));
+  triaCims(llista, v.g, v.rel).forEach((c, n) => { const r = retolCim(c); r.userData.n = n; v.cims.add(r); });
   v.cims.visible = v.op.cims !== false;
   v.scene.add(v.cims);
   alturesCims(v);
@@ -264,7 +267,8 @@ function actualitzaCims(v) {
   const esc = ALT_RETOL * 2 / (H * v.camera.projectionMatrix.elements[5]);
   v.cims.children.forEach((s) => {   // ja estan ordenats del més alt al més baix
     const p = s.position;
-    s.scale.set(esc * s.userData.ra, esc, 1);
+    const px = s.userData.n < PRINCIPALS ? ALT_RETOL : ALT_RETOL2, e2 = esc * px / ALT_RETOL;
+    s.scale.set(e2 * s.userData.ra, e2, 1);
     let vol = 1;
     // Amagat si el terreny talla la línia entre la càmera i el cim
     for (let k = 1; k < 48 && vol; k++) {
@@ -276,7 +280,7 @@ function actualitzaCims(v) {
     if (vol) {
       // Caixa a la pantalla, per no trepitjar un rètol d'un cim més alt
       pC.copy(p).project(v.camera);
-      const hh = ALT_RETOL, ww = ALT_RETOL * s.userData.ra, cxp = (pC.x + 1) * W / 2, cyp = (1 - pC.y) * H / 2;
+      const hh = px, ww = px * s.userData.ra, cxp = (pC.x + 1) * W / 2, cyp = (1 - pC.y) * H / 2;
       const r = { x0: cxp - ww / 2 - 3, x1: cxp + ww / 2 + 3, y0: cyp - hh - 2, y1: cyp + 2 };
       if (pC.z > 1 || r.x0 < 2 || r.x1 > W - 2 || r.y0 < 2 || r.y1 > H) { vol = 0; } else {
         if (ocupat.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0)) { vol = 0; } else { ocupat.push(r); }
