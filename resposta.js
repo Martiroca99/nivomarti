@@ -260,9 +260,12 @@
 
   function init() {
     if (!$('resposta-dia')) { return; }
-    json('dades/actual.json').then(function (a) {
-      if (!a || a.exemple) { return; }
+    var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
+    var amaga = function () { $('resposta-dia').hidden = true; $('resposta-dia').classList.remove('espera'); };
+    (pre || json('dades/actual.json')).then(function (a) {
+      if (!a || a.exemple) { amaga(); return; }
       $('resposta-dia').hidden = false;
+      $('resposta-dia').classList.remove('espera');
       cota(a);
       desDe(a);
       allaus();
@@ -271,7 +274,7 @@
       records(a);
       story();
       escolta();
-    }).catch(function () {});
+    }).catch(function () { if ($('resposta-dia').classList.contains('espera')) { amaga(); } });
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
