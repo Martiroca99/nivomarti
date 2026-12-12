@@ -39,132 +39,45 @@ const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" targ
 
 const E = { actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'relleu', gira: null };
 
-// =================== CAPA DE NEU EN TESSEL·LES (neu://clau/z/x/y) ===================
-// Cada tessel·la es retalla de les imatges grans (Web Mercator) i es pinta amb els colors de la vista.
-const imatges = {};
-const imatge = (u) => imatges[u] || (imatges[u] = new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = u; }));
+// =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
+// Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const COLORS = {
-  real: { neu: [247, 250, 255, 255], clapes: [236, 242, 250, 150], nuvol: [250, 204, 21, 120] },
-  mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170] }
-};
-function classe(r, g, b, a, suau) {
-  if (a < (suau ? 110 : 40)) { return null; }
-  if (b > r + 40) { return r < 100 ? 'neu' : 'clapes'; }
-  if (r > 150 && g > 120 && b < 140) { return 'nuvol'; }
-  return null;
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=1', import.meta.url));
+const pendents = new Map();
+let idTessela = 0;
+treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok({ data: e.data.bm }); } };
+function demanaTessela(params, abort) {
+  return new Promise((ok, ko) => {
+    const id = ++idTessela; pendents.set(id, { ok, ko });
+    treballador.postMessage({ tipus: 'tessel·la', id, url: params.url });
+    abort.signal.addEventListener('abort', () => { if (pendents.delete(id)) { ko(new DOMException('Aborted', 'AbortError')); } });
+  });
 }
-async function tesselaNeu(params) {
-  const m = params.url.match(/^neu:\/\/([^/]+)\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/);
-  const capa = m && capes[m[1]];
-  // 512 px per tessel·la: la vora de la neu s'interpola i es talla a mig camí, i queda neta en lloc d'escales de píxels
-  const T = 512, c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
-  if (capa) {
-    const z = Number(m[3]), x = Number(m[4]), y = Number(m[5]), n = Math.pow(2, z);
-    const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
-    const my0 = Math.PI * (1 - 2 * y / n), my1 = Math.PI * (1 - 2 * (y + 1) / n);   // Mercator (nord, sud)
-    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-    for (const p of capa.parts) {
-      const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
-      if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
-      let im; try { im = await imatge(p.url); } catch (e) { continue; }
-      const W = im.naturalWidth, H = im.naturalHeight;
-      // Rectangle de la imatge que cau dins la tessel·la, i on va dins la tessel·la
-      const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
-      const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-      cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T);
-    }
-    const d = cx.getImageData(0, 0, T, T), px = d.data, pal = COLORS[E.mode];
-    for (let k = 0; k < px.length; k += 4) {
-      const cl = classe(px[k], px[k + 1], px[k + 2], px[k + 3], true), col = cl && pal[cl];
-      if (col) { px[k] = col[0]; px[k + 1] = col[1]; px[k + 2] = col[2]; px[k + 3] = col[3]; } else { px[k + 3] = 0; }
-    }
-    cx.putImageData(d, 0, 0);
-  }
-  return { data: await createImageBitmap(c) };
-}
-ml.addProtocol('neu', tesselaNeu);
+function enviaCapa(clau) { const c = capes[clau]; if (c) { treballador.postMessage({ tipus: 'capa', clau, parts: c.parts, suau: c.suau }); } }
+ml.addProtocol('neu', demanaTessela);
+ml.addProtocol('dem', demanaTessela);
 let versioNeu = 0;
 const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + '/{z}/{x}/{y}';
-
-// =================== RELLEU (dem://z/x/y) ===================
-// On tenim el relleu Copernicus GLO-30 del web (dades/relleu, ~30 m, zones d'alta muntanya) es fa servir aquest,
-// que és més nítid; on no n'hi ha (valls baixes, fora del mapa), les Terrain Tiles d'AWS. Codificació Terrarium.
-let idxRel = null;
-const pecesRel = {};
-function pecaRel(k) {
-  if (pecesRel[k] !== undefined) { return pecesRel[k]; }
-  if (idxRel.peces.indexOf(k) < 0) { return (pecesRel[k] = Promise.resolve(null)); }
-  return (pecesRel[k] = imatge('dades/relleu/r_' + k + '.webp').then((im) => {
-    const c = new OffscreenCanvas(im.naturalWidth, im.naturalHeight), cx = c.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(im, 0, 0);
-    const d = cx.getImageData(0, 0, c.width, c.height).data, alt = new Int16Array(c.width * c.height);
-    for (let i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
-    return { w: c.width, alt };
-  }, () => null));
-}
-async function tesselaRelleu(params, abort) {
-  const m = params.url.match(/^dem:\/\/(\d+)\/(\d+)\/(\d+)/), z = Number(m[1]), x = Number(m[2]), y = Number(m[3]);
-  const T = 256, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
-  let falten = T * T;
-  if (idxRel) {
-    const P = idxRel.peca, lon = (i) => (x + i / T) / n * 360 - 180;
-    const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
-    const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat;
-    const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
-    const cal = {};
-    for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { cal[b + '_' + a] = pecaRel(b + '_' + a); } } }
-    const ks = Object.keys(cal), ps = await Promise.all(ks.map((k) => cal[k]));
-    const pc = {}; ks.forEach((k, i) => { pc[k] = ps[i]; });
-    if (ps.some(Boolean)) {
-      const px = (X, Y) => { const p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)]; if (!p) { return NaN; } const v = p.alt[(Y % P) * p.w + (X % P)]; return v > 0 ? v : NaN; };
-      falten = 0;
-      for (let j = 0; j < T; j++) {
-        const Y = gy(lat(j + 0.5)) - 0.5, Y0 = Math.floor(Y), fy = Y - Y0;
-        for (let i = 0; i < T; i++) {
-          const X = gx(lon(i + 0.5)) - 0.5, X0 = Math.floor(X), fx = X - X0;
-          const a = px(X0, Y0), b = px(X0 + 1, Y0), c = px(X0, Y0 + 1), d = px(X0 + 1, Y0 + 1);
-          const v = (isNaN(b) || isNaN(c) || isNaN(d)) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
-          out[j * T + i] = v; if (isNaN(v)) { falten++; }
-        }
-      }
-    }
-  }
-  if (falten === T * T) {   // cap píxel nostre: la tessel·la d'AWS tal qual
-    const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y), { signal: abort.signal });
-    if (!r.ok) { throw new Error('dem ' + r.status); }
-    return { data: await r.arrayBuffer() };
-  }
-  let aws = null;
-  if (falten) {   // barreja: els forats s'omplen amb AWS
-    try {
-      const r = await fetch(DEM.replace('{z}', z).replace('{x}', x).replace('{y}', y), { signal: abort.signal });
-      const bm = await createImageBitmap(await r.blob()), c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
-      cx.drawImage(bm, 0, 0, T, T); aws = cx.getImageData(0, 0, T, T).data;
-    } catch (e) { aws = null; }
-  }
-  const c = new OffscreenCanvas(T, T), cx = c.getContext('2d'), im = cx.createImageData(T, T), d = im.data;
-  for (let k = 0; k < T * T; k++) {
-    let v = out[k];
-    if (isNaN(v)) { v = aws ? aws[k * 4] * 256 + aws[k * 4 + 1] + aws[k * 4 + 2] / 256 - 32768 : 0; }
-    const e = v + 32768;
-    d[k * 4] = Math.floor(e / 256); d[k * 4 + 1] = Math.floor(e) % 256; d[k * 4 + 2] = Math.floor((e % 1) * 256); d[k * 4 + 3] = 255;
-  }
-  cx.putImageData(im, 0, 0);
-  return { data: await createImageBitmap(c, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) };
-}
-ml.addProtocol('dem', tesselaRelleu);
 
 // =================== NOMS DELS CIMS ===================
 // Rètols fets al navegador (sense fonts externes); el mapa tria quins hi caben (els més alts primer)
 // Nivells: [zoom a partir del qual surten, altitud mínima]. Els rètols dels nivells alts es pinten a sobre
-const NIVELLS = [[13.9, -1], [13.1, 1800], [12.3, 2300], [11.4, 2600], [10.4, 2850], [7, 3000]];
+const NIVELLS = [[13.2, -1], [12.2, 2300], [11, 2700], [7, 3000]];
 function nivellCim(ele) { let k = 0; NIVELLS.forEach((n, i) => { if (ele != null && ele >= n[1]) { k = i; } }); return k; }
+// Només els cims amb altitud i, de cada grup d'antecims a menys de 600 m, el més alt: col·locar milers de rètols
+// sobre el relleu a cada fotograma era el que més alentia el mapa
 function cimsGeo(llista) {
-  return { type: 'FeatureCollection', features: llista.map((c, i) => ({
-    type: 'Feature', geometry: { type: 'Point', coordinates: [c[2], c[1]] },
-    properties: { i, nom: c[0], ele: c[3], niv: nivellCim(c[3]), ord: -(c[3] || 0) }
-  })) };
+  // Menys rètols = gir més fluid: un cim per cada 0,6 km (≥2700 m), 1 km (≥2300 m) o 1,5 km (la resta)
+  const tria = [], cel = {}, G = 1.5, kx = 111.32 * Math.cos(42.5 * Math.PI / 180), ky = 110.574;
+  llista.forEach((c, i) => {   // ja ve ordenat de més alt a més baix
+    if (c[3] == null || c[3] < 1200) { return; }
+    const D = c[3] >= 2700 ? 0.6 : c[3] >= 2300 ? 1 : 1.5;
+    const X = c[2] * kx, Y = c[1] * ky, gx = Math.floor(X / G), gy = Math.floor(Y / G);
+    for (let a = -1; a <= 1; a++) { for (let b = -1; b <= 1; b++) { const l = cel[(gx + a) + ',' + (gy + b)]; if (l && l.some((q) => Math.hypot(q[0] - X, q[1] - Y) < D)) { return; } } }
+    (cel[gx + ',' + gy] = cel[gx + ',' + gy] || []).push([X, Y]);
+    tria.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [c[2], c[1]] }, properties: { i, niv: nivellCim(c[3]), ord: -c[3] } });
+  });
+  return { type: 'FeatureCollection', features: tria };
 }
 let cimsLlista = [];
 function retol(nom, ele) {
@@ -195,11 +108,11 @@ function estil(limits) {
   return {
     version: 8,
     sources: {
-      dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: ATR_DEM },
-      demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },
+      dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: ATR_DEM },
+      demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
       orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: ATR_ICGC },
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: ATR_ICGC },
-      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 14, bounds, attribution: ATR_NEU },
+      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 13, bounds, attribution: ATR_NEU },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM }
     },
     layers: [
@@ -227,9 +140,9 @@ function creaMapa(inici) {
   const lim = E.actual.mapa.limits;
   mapa = new ml.Map({
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
-    maxPitch: 80, minZoom: 7.5, maxZoom: 16.5,
+    maxPitch: 75, minZoom: 7.5, maxZoom: 16.5,
     maxBounds: [[lim[0][1] - 0.6, lim[0][0] - 0.4], [lim[1][1] + 0.6, lim[1][0] + 0.4]],
-    attributionControl: { compact: true }, fadeDuration: 150, pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: Math.min(window.devicePixelRatio || 1, MOBIL ? 1.5 : 2)
   });
   mapa.addControl(new ml.NavigationControl({ visualizePitch: true }), 'top-right');
   mapa.addControl(new ml.FullscreenControl({ container: document.querySelector('.n3-escena-caixa') }), 'top-right');
@@ -326,7 +239,7 @@ function pintaBarres() {
 function triaData(d) {
   if (!d) { return; }
   const clau = d.ara ? 'avui' : d.d;
-  if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }], suau: true }; }
+  if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }], suau: true }; enviaCapa(clau); }
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
@@ -390,12 +303,12 @@ if (!suportaWebGL()) {
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || 'Pirineu català';
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null)]).then(([actual, dates, ir]) => {
-    idxRel = ir;
+    treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, idxRel: ir });
     E.actual = actual;
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
     E.avuiData = m.data;
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
-    capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })), suau: false };
+    capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })), suau: false }; enviaCapa('avui');
     E.dates = dates;
     if (!E.dates.length || !E.dates[E.dates.length - 1].ara) { E.dates.push({ d: E.avuiData, ara: true, km2: null }); }
     creaMapa(u);

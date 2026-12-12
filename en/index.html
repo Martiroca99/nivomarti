@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=9cdd9863"></script>
+  <script src="i18n/en.js?v=c64e3509"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=61">
+  <link rel="stylesheet" href="estil.css?v=62">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/">
@@ -180,6 +180,7 @@
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
       <span class="peu-mapa" id="mapa-ajuda" hidden>Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="comp-bloc" id="comp-bloc" hidden>
@@ -410,7 +411,8 @@
 <script src="comu.js?v=20"></script>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
+<script src="neu-prevista.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
@@ -1336,6 +1338,8 @@
     if (esperantMapa) { return; }
     var lloc = document.getElementById('mapa-int');
     if (!('IntersectionObserver' in window)) { creaMapa(m); return; }
+    // Enllaç directe a la neu prevista (p. ex. des d'A la muntanya): el mapa es crea ja i s'hi va
+    if (/[#&]prevista\b/.test(location.hash)) { creaMapa(m); setTimeout(function () { lloc.scrollIntoView({ block: 'center' }); }, 300); return; }
     esperantMapa = true;
     var obs = new IntersectionObserver(function (ent) {
       if (!ent.some(function (e) { return e.isIntersecting; })) { return; }
@@ -1395,11 +1399,12 @@
       } });
       new Boto3d().addTo(mapaL);
     }
+    if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits, { paddingTopLeft: [0, 46] });   // deixa lloc al botó «Neu en 3D»
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });

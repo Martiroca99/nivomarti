@@ -1543,3 +1543,36 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .m-refugi-enllacos a { color: var(--neu); text-decoration: none; }
 .m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: var(--neu); background: color-mix(in srgb, var(--neu) 10%, transparent); }
 .m-refugi-enllacos a:hover { text-decoration: underline; }
+/* Neu nova prevista 24–72 h (neu-prevista.js), capa del mapa de la portada */
+.boto-prev { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 6px 12px; font: inherit; font-size: .85rem; font-weight: 700; color: #1f4f9e; background: #fff; border: 1px solid #b9cdea; border-radius: 999px; box-shadow: 0 2px 8px rgba(12,42,82,.18); cursor: pointer; }
+.boto-prev:hover { border-color: #1f6feb; }
+.boto-prev.actiu { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
+.leaflet-container canvas.np-capa { max-width: none !important; max-height: none !important; image-rendering: auto; }
+.np-panel { width: 236px; padding: 9px 11px 8px; border-radius: 12px; background: var(--targeta-b); color: var(--text); border: 1px solid var(--targeta-vora); box-shadow: var(--ombra-targeta, 0 2px 10px rgba(0,0,0,.15)); font-size: .8rem; line-height: 1.35; text-align: left; }
+.np-cap { display: flex; align-items: center; gap: 4px; font-size: .88rem; }
+.np-hores { display: flex; gap: 4px; margin: 7px 0 8px; }
+.np-hores button { flex: 1; padding: 4px 0; font: inherit; font-size: .78rem; font-weight: 600; color: var(--text); background: var(--targeta-a); border: 1px solid var(--targeta-vora); border-radius: 999px; cursor: pointer; }
+.np-hores button.actiu { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
+.np-escala i { display: block; height: 9px; border-radius: 5px; background: linear-gradient(90deg, rgb(198,222,255) 0%, rgb(140,186,255) 16%, rgb(72,140,240) 33%, rgb(31,95,209) 55%, rgb(76,60,196) 75%, rgb(134,46,196) 100%); }
+.np-escala div { display: flex; justify-content: space-between; margin-top: 2px; font-size: .68rem; color: var(--suau); font-variant-numeric: tabular-nums; }
+.np-resum { margin: 7px 0 3px; text-align: left; hyphens: none; }
+.np-fins { display: block; color: var(--suau); font-size: .74rem; }
+.np-res { display: block; }
+.np-com { font-size: .74rem; }
+.np-peu { display: block; margin-top: 6px; }
+.punt-prev { display: block; }
+.punt-prev .beta { font-size: .55rem; }
+@media (max-width: 700px) {
+  .np-panel { width: 188px; padding: 7px 9px 6px; font-size: .74rem; }
+  .np-cap { font-size: .8rem; }
+  .np-hores { margin: 5px 0 6px; }
+  .np-com { display: none; }
+  .boto-prev { padding: 5px 10px; font-size: .8rem; }
+}
+:root[data-tema="fosc"] .boto-prev:not(.actiu) { color: #cfe0ff; background: #13243b; border-color: #2a4264; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .boto-prev:not(.actiu) { color: #cfe0ff; background: #13243b; border-color: #2a4264; } }
+.mapa-neu.amb-prevista .llegenda-mapa { display: none; }
+.np-panel.np-fora { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: auto; margin: 10px 0 0; padding: 10px 12px; font-size: .8rem; box-shadow: none; }
+.np-fora .np-cap { flex: 1 1 auto; font-size: .9rem; }
+.np-fora .np-hores { flex: 0 0 172px; margin: 0; }
+.np-fora .np-escala, .np-fora .np-resum { flex: 1 1 100%; margin: 0; }
