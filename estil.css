@@ -1480,3 +1480,26 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 }
 /* Cel darrere el bloc 3D (el llenç és transparent): sense forats negres al voltant */
 .v3d-escena, .n3-escena { background: radial-gradient(ellipse 85% 70% at 50% 58%, #35597f 0%, #1a3354 50%, #0d1e34 100%); }
+
+/* ===== Neu en 3D amb MapLibre (mapa 3D de tot el Pirineu) ===== */
+.n3-escena-caixa { height: min(80vh, 780px); }
+.n3-escena .maplibregl-canvas { outline: none; }
+.v3d-carrega[hidden] { display: none; }
+.n3-escena-caixa > .v3d-carrega { z-index: 3; background: radial-gradient(ellipse 85% 70% at 50% 58%, #35597f 0%, #1a3354 50%, #0d1e34 100%); }
+.n3-sobre, .n3-controls { z-index: 2; }
+.n3-escena-caixa .maplibregl-ctrl-top-right { top: .4rem; right: .2rem; }
+.n3-escena-caixa .maplibregl-ctrl-bottom-right { bottom: 3.4rem; }
+.n3-escena-caixa .maplibregl-ctrl-group { background: rgba(10,22,40,.82); box-shadow: none; border: 1px solid rgba(255,255,255,.25); }
+.n3-escena-caixa .maplibregl-ctrl-group button + button { border-top-color: rgba(255,255,255,.2); }
+.n3-escena-caixa .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+.n3-escena-caixa:fullscreen { height: 100%; border-radius: 0; }
+.n3-fons { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; }
+.n3-fons > span { color: var(--suau); }
+@media (max-width: 700px) {
+  .n3-escena-caixa { height: min(150vw, 76vh); }
+  .n3-escena-caixa .maplibregl-ctrl-top-right { top: 3.3rem; }
+  .n3-escena-caixa .maplibregl-ctrl-bottom-right { bottom: 3.6rem; }
+  .n3-controls { flex-wrap: nowrap; padding: .5rem .6rem; }
+  .n3-controls .v3d-mira > span { display: none; }
+  .n3-controls .v3d-mira button { min-width: 36px; }
+}

@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=57">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
+  <link rel="stylesheet" href="estil.css?v=58">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/neu3d.html">
@@ -46,8 +46,8 @@
   <div class="contingut">
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="neu3d.html" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/neu3d.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/neu3d.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Neu en 3D</h1>
-    <p class="subtitol">Gira les valls del Pirineu i mira on hi ha neu a cada vessant</p>
-    <p class="tecnic">Neu de Sentinel-2 (20 m) sobre el relleu Copernicus GLO-30 (30 m) — avui i setmanes anteriors, tot al navegador</p>
+    <p class="subtitol">Vola pel Pirineu i mira on hi ha neu a cada vessant</p>
+    <p class="tecnic">Neu de Sentinel-2 (20 m) sobre el relleu de tot el Pirineu, amb navegació lliure — avui i setmanes anteriors</p>
     <nav>
       <div class="pagines" aria-label="Pàgines del web">
         <a class="pag" href="./">La neu en xifres</a>
@@ -77,50 +77,55 @@
 </header>
 
 <section class="dades revela visible" id="neu3d">
-  <p class="intro-clima">La neu que ha vist el satèl·lit Sentinel-2, posada sobre el relleu. Tria una vall o un punt del mapa, gira-la amb el dit o el ratolí i mira a quins vessants hi ha neu. A sota pots passar les setmanes anteriors per veure com ha canviat.</p>
+  <p class="intro-clima">La neu que ha vist el satèl·lit Sentinel-2, posada sobre el relleu de tot el Pirineu. Mou-te on vulguis: arrossega per desplaçar-te, gira i inclina amb dos dits (o amb el botó dret del ratolí) i apropa't fins a veure cada vessant. A sota pots passar les setmanes anteriors.</p>
 
   <div class="n3-barra">
-    <label class="n3-tria">Lloc: <select id="n3-lloc"></select></label>
-    <button type="button" class="m-comparteix" id="n3-mapa-boto" aria-expanded="false">📍 Tria'l al mapa</button>
+    <label class="n3-tria"><span class="v3d-amaga">Lloc</span><select id="n3-lloc"></select></label>
     <button type="button" class="m-comparteix" id="n3-comparteix">Copia l'enllaç</button>
   </div>
-  <div class="n3-mapa" id="n3-mapa" hidden></div>
-  <p class="peu n3-mapa-peu" id="n3-mapa-peu" hidden>Toca qualsevol punt de muntanya: el bloc 3D es centrarà allà.</p>
 
   <div class="n3-escena-caixa">
-    <div class="n3-escena" id="n3-escena"><div class="v3d-carrega" id="n3-carrega"><span class="v3d-roda" aria-hidden="true"></span><span>Construint el relleu…</span></div></div>
+    <div class="n3-escena" id="n3-escena"></div>
+    <div class="v3d-carrega" id="n3-carrega"><span class="v3d-roda" aria-hidden="true"></span><span>Carregant el mapa 3D…</span></div>
     <div class="n3-sobre">
-      <div class="n3-titol"><b id="n3-nom">–</b> <span id="n3-sub"></span></div>
+      <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
     </div>
     <div class="n3-controls">
       <div class="v3d-mira" role="group" aria-label="Mira els vessants orientats a"><span>Mira els vessants orientats a:</span>
-        <button type="button" data-c="N" id="n3-c-N">N</button><button type="button" data-c="E" id="n3-c-E">E</button><button type="button" data-c="S" id="n3-c-S">S</button><button type="button" data-c="O" id="n3-c-O">O</button></div>
+        <button type="button" data-c="N">N</button><button type="button" data-c="E">E</button><button type="button" data-c="S">S</button><button type="button" data-c="O">O</button></div>
       <button type="button" class="n3-gira" id="n3-gira" aria-pressed="false">⟳ Gira sola</button>
     </div>
   </div>
-
-  <div class="n3-dates">
-    <div class="n3-dates-cap"><h3>Com ha canviat la neu en aquest bloc</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
-    <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic" id="n3-dates-nota">Cada barra és la neu dins el bloc de 14 × 14 km. Toca-la per veure aquell dia en 3D.</p>
-  </div>
+  <p class="nota-grafic" id="n3-avis" hidden>No s'ha pogut carregar part del relleu: algunes zones poden sortir planes.</p>
 
   <div class="n3-opcions">
-    <label><input type="checkbox" id="n3-exag"> <span>Relleu exagerat (×1,5)</span></label>
-    <label><input type="checkbox" id="n3-mode"> <span>Colors del mapa</span></label>
+    <div class="n3-fons" role="radiogroup" aria-label="Fons del mapa">
+      <span>Fons:</span>
+      <label><input type="radio" name="n3-fons" value="relleu" checked> <span>Relleu</span></label>
+      <label><input type="radio" name="n3-fons" value="orto"> <span>Ortofoto (ICGC)</span></label>
+      <label><input type="radio" name="n3-fons" value="topo"> <span>Topogràfic (ICGC)</span></label>
+    </div>
+    <label><input type="checkbox" id="n3-mode"> <span>Neu amb els colors del mapa</span></label>
     <label><input type="checkbox" id="n3-cims" checked> <span>Noms dels cims</span></label>
+    <label><input type="checkbox" id="n3-exag"> <span>Relleu exagerat (×1,5)</span></label>
     <div class="v3d-llegenda n3-llegenda" id="n3-llegenda"></div>
+  </div>
+
+  <div class="n3-dates">
+    <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
+    <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
+    <p class="nota-grafic">Cada barra és la superfície nevada de tot el mapa entre 1.000 i 3.200 m, la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
   </div>
 
   <details class="parametres">
     <summary>Com funciona la vista 3D</summary>
     <ul>
-      <li><b>Relleu:</b> model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes. L'ombrejat simula una llum des del nord-oest.</li>
-      <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL). Es mostren tots els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més. S'amaguen els que queden darrere d'una muntanya. L'altitud és la d'OpenStreetMap si coincideix amb el relleu (±100 m); si no, la del relleu.</li>
-      <li><b>Avui:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes d'avui, amb la mateixa data. En groc, el que tapaven els núvols.</li>
+      <li><b>Avui:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes d'avui, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
       <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que el d'avui.</li>
-      <li><b>Barres:</b> la superfície amb neu dins el bloc, comptada sobre els mapes setmanals (també la d'avui, amb el mapa setmanal d'avui), perquè totes tinguin la mateixa resolució i es puguin comparar.</li>
+      <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. L'ombrejat simula una llum des del nord-oest i els colors de fons van del prat (valls) a la roca (cims).</li>
+      <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu, no d'avui: la neu d'avui és la capa de Sentinel-2.</li>
+      <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
       <li>El satèl·lit veu si hi ha neu, no quanta: per al gruix, mira les estacions a <a href="muntanya.html">A la muntanya</a>.</li>
     </ul>
   </details>
@@ -129,13 +134,12 @@
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a> ·
-  Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap
+  Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, EU-DEM, ICGC, OpenStreetMap
   <p class="peu-llicencia">Dades actualitzades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ca" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 <script src="comu.js?v=19"></script>
-<script type="module" src="vista3d.js?v=5"></script>
-<script type="module" src="neu3d.js?v=2"></script>
+<script type="module" src="neu3d.js?v=4"></script>
 </body>
 </html>
