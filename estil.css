@@ -1723,3 +1723,43 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-capa-nota { margin-top: .4rem; }
 .terreny-caixa.terreny-fora { max-width: none; margin: 8px 0 4px; box-shadow: none; border: 1px solid var(--targeta-vora); font-size: .8rem; }
 .terreny-caixa.terreny-fora p { margin: 3px 0; }
+
+/* Menú: les pàgines de mètode (Com funciona, Validació, Sobre el projecte) agrupades sota «Mètode ▾» perquè el menú càpiga en una línia */
+nav .grup { position: relative; display: inline-flex; }
+nav .grup-boto { font: inherit; font-weight: 600; color: #fff; cursor: pointer; }
+nav .grup-boto::after { content: ''; width: 7px; height: 7px; margin: -3px 0 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+nav .grup.obert .grup-boto::after { transform: rotate(-135deg); margin-top: 3px; }
+nav .grup:has([aria-current="page"]) .grup-boto { background: #fff; color: #12345f; border-color: #fff; }
+nav .menu-grup { position: absolute; top: 100%; right: 0; z-index: 1200; min-width: 210px; padding: 8px 0 0; display: none; }
+nav .menu-grup::before { content: ''; position: absolute; inset: 8px 0 0; border-radius: 14px; background: var(--targeta-a); border: 1px solid var(--targeta-vora); box-shadow: 0 12px 32px rgba(8, 24, 49, .35); }
+nav .menu-grup a { position: relative; display: block; padding: 9px 18px; color: var(--xifra); border: 0; font-weight: 600; white-space: nowrap; }
+nav .menu-grup a:first-child { margin-top: 6px; } nav .menu-grup a:last-child { margin-bottom: 6px; }
+nav .menu-grup a:hover, nav .menu-grup a:focus-visible { background: rgba(90, 162, 255, .16); }
+@media (max-width: 700px) { nav .menu-grup a:hover { background: rgba(255,255,255,.2); } }
+nav .menu-grup a[aria-current="page"] { color: var(--neu); }
+nav .menu-grup a[aria-current="page"]::before { content: ''; position: absolute; left: 7px; top: 50%; width: 5px; height: 5px; margin-top: -2px; border-radius: 50%; background: currentColor; }
+nav .grup.obert .menu-grup { display: block; }
+@media (hover: hover) and (min-width: 701px) { nav .grup:hover .menu-grup { display: block; } }
+/* Mòbil: el menú ja és una sola fila lliscant; s'hi veuen les tres pàgines com sempre, sense desplegable */
+@media (max-width: 700px) {
+  nav .grup, nav .menu-grup, nav .grup.obert .menu-grup { display: contents; }
+  nav .grup-boto, nav .menu-grup::before { display: none; }
+  nav .menu-grup a, nav .menu-grup a:first-child, nav .menu-grup a:last-child { display: inline-flex; align-items: center; margin: 0; padding: 6px 14px; border-radius: 999px; color: #fff;
+    border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.08); white-space: nowrap; flex-shrink: 0; }
+  nav .menu-grup a[aria-current="page"] { background: #fff; color: #12345f; border-color: #fff; }
+  nav .menu-grup a[aria-current="page"]::before { display: none; }
+}
+@media (min-width: 701px) and (max-width: 1240px) { nav .pagines { gap: 6px; } nav .pag { padding: 5px 11px; font-size: .88rem; } }
+/* Portada: si l'última targeta de pàgina queda sola a la fila, ocupa tota l'amplada */
+@media (min-width: 1100px) { main.ample > .enllac-pagina:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+/* Portada: «Més context de la temporada» plegat (rànquing, satèl·lit vs. estació, la neu des del 2000) */
+details.mes-context { margin: 16px 0 4px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: linear-gradient(180deg, var(--targeta-a), var(--targeta-b)); box-shadow: var(--ombra-targeta, none); }
+details.mes-context > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 48px 14px 18px; position: relative; }
+details.mes-context > summary::-webkit-details-marker { display: none; }
+details.mes-context > summary b { color: var(--xifra); font-size: 1.02rem; }
+details.mes-context > summary span { color: var(--suau); font-size: .88rem; }
+details.mes-context > summary::after { content: ''; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid var(--neu); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+details.mes-context[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+details.mes-context > summary:hover b { color: var(--neu); }
+details.mes-context[open] { padding-bottom: 12px; }
+details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12px; margin-right: 12px; }

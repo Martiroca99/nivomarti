@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=2cce2e0b"></script>
+  <script src="i18n/es.js?v=57bb8ab5"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prensa · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=70">
+  <link rel="stylesheet" href="estil.css?v=71">
   <style>
   .premsa-intro { font-size: 1.05rem; }
   .premsa-text { position: relative; background: var(--fons); border-left: 4px solid var(--neu); border-radius: 0 8px 8px 0; padding: 10px 14px 12px; margin: 6px 0 14px; }
@@ -80,9 +80,14 @@
         <a class="pag" href="es/hidrologia.html">Hidrología nival</a>
         <a class="pag destacada" href="es/laboratori.html">Laboratorio <span class="xip-nou">Nuevo</span></a>
         <a class="pag" href="es/cronica.html">Crónica</a>
-        <a class="pag" href="es/com-funciona.html">Cómo funciona</a>
-        <a class="pag" href="es/validacio.html">Validación</a>
-        <a class="pag" href="es/sobre.html">Sobre el proyecto</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Método</button>
+          <div class="menu-grup">
+            <a href="es/com-funciona.html">Cómo funciona</a>
+            <a href="es/validacio.html">Validación</a>
+            <a href="es/sobre.html">Sobre el proyecto</a>
+          </div>
+        </div>
       </div>
       <div class="seccions"><span class="et-seccions">En esta página:</span>
         <a href="es/premsa.html#resum">Descripción</a>
@@ -164,7 +169,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=22"></script>
 <script src="premsa.js?v=1"></script>
 </body>
 </html>

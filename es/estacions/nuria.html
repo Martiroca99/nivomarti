@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="../../">
-  <script src="i18n/es.js?v=9a5fb4b1"></script>
+  <script src="i18n/es.js?v=57bb8ab5"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <title>Nieve en Vall de Núria hoy: las pistas vistas por el satélite · La nieve en cifras</title>
   <meta name="description" content="¿Hay nieve en Vall de Núria? % de las pistas con nieve según el satélite Sentinel-2 el 7 de diciembre de 2026, nieve por altitud y comparación con lo habitual a las mismas altitudes.">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=67">
+  <link rel="stylesheet" href="estil.css?v=71">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/estacions/nuria.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/estacions/nuria.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/estacions/nuria.html">
@@ -59,9 +59,14 @@
         <a class="pag" href="es/hidrologia.html">Hidrología nival</a>
         <a class="pag destacada" href="es/laboratori.html">Laboratorio <span class="xip-nou">Nuevo</span></a>
         <a class="pag" href="es/cronica.html">Crónica</a>
-        <a class="pag" href="es/com-funciona.html">Cómo funciona</a>
-        <a class="pag" href="es/validacio.html">Validación</a>
-        <a class="pag" href="es/sobre.html">Sobre el proyecto</a>
+        <div class="grup">
+          <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Método</button>
+          <div class="menu-grup">
+            <a href="es/com-funciona.html">Cómo funciona</a>
+            <a href="es/validacio.html">Validación</a>
+            <a href="es/sobre.html">Sobre el proyecto</a>
+          </div>
+        </div>
       </div>
     </nav>
   </div>
@@ -109,9 +114,9 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=20"></script>
+<script src="comu.js?v=22"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=7"></script>
+<script src="punt.js?v=8"></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "nuria", "lat": 42.398, "lon": 2.153, "caixa": [[42.3921, 2.1481], [42.4003, 2.1633]]};</script>
 <script src="llocs.js?v=1"></script>
 </body>
