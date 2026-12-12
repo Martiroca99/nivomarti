@@ -1540,5 +1540,6 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .m-refugi-dades { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .8rem; color: var(--suau); }
 .m-refugi-dades span + span::before { content: "· "; margin-left: -6px; }
 .m-refugi-enllacos { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; font-size: .82rem; font-weight: 600; }
-.m-refugi-enllacos a { text-decoration: none; }
+.m-refugi-enllacos a { color: var(--neu); text-decoration: none; }
+.m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: var(--neu); background: color-mix(in srgb, var(--neu) 10%, transparent); }
 .m-refugi-enllacos a:hover { text-decoration: underline; }

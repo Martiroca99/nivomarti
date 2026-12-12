@@ -487,14 +487,15 @@
         .sort(function (a, b) { return a.km - b.km; }).slice(0, REFUGIS_N);
       if (!a_prop.length) { cont.innerHTML = '<p class="carregant">No hi ha cap refugi a menys de 25 km d\'aquest lloc.</p>'; return; }
       cont.innerHTML = a_prop.map(function (x) {
-        var r = x.r, aqui = x.km < 0.4, dif = r[3] != null && ll.alt != null ? r[3] - ll.alt : null;
-        var neu = neuLocal(r[1], r[2], 500);
+        var r = x.r, dif = r[3] != null && ll.alt != null ? r[3] - ll.alt : null;
+        var aqui = x.km < 1 && (dif == null || Math.abs(dif) < 100);   // les coordenades dels llocs són aproximades
+        var zr = zonaDe(r[1], r[2]), neu = zr && zr.dins ? neuLocal(r[1], r[2], 500) : null;   // fora de l'àrea d'estudi no hi ha mapa de neu
         var dist = aqui ? '<span>És aquest mateix lloc</span>' :
           '<span>a ' + nf(x.km, x.km < 10 ? 1 : 0) + ' km</span>' + (dif == null || Math.abs(dif) < 50 ? '' : '<span>' + nf(Math.abs(dif)) + (dif > 0 ? ' m més amunt' : ' m més avall') + '</span>');
         var enll = (r[5] ? '<a href="https://www.meteo.cat/prediccio/pirineu/refugis/' + encodeURIComponent(r[5]) + '" target="_blank" rel="noopener">Predicció del Meteocat →</a>' : '') +
           (r[4] ? '<a href="' + esc(r[4]) + '" target="_blank" rel="noopener">Web del refugi →</a>' : '');
         return '<div class="m-refugi"><div class="m-refugi-cap"><b translate="no">' + esc(r[0]) + '</b>' + (r[3] != null ? '<span class="m-refugi-alt">' + nf(r[3]) + ' m</span>' : '') + '</div>' +
-          '<div class="m-refugi-dades">' + dist + (neu && neu.dubte <= 30 ? '<span title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + ' % nevat al voltant</span>' : '') + '</div>' +
+          '<div class="m-refugi-dades">' + dist + '</div>' + (neu && neu.dubte <= 30 ? '<span class="m-refugi-neu" title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + ' % nevat al voltant</span>' : '') +
           '<div class="m-refugi-enllacos">' + enll + '</div></div>';
       }).join('');
     });
