@@ -3087,3 +3087,8 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #tl-play[aria-pressed="true"], :root:not([data-tema="clar"]) #n3-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }
 /* Fitxes: el camí de molles alineat a l'esquerra (justificat feia forats al mòbil) */
 .ll-molla { text-align: left; hyphens: none; }
+/* Neu en 3D, setmanes: l'esvaïment de la vora és més curt perquè no talli la xifra de la primera barra */
+@media (max-width: 700px) {
+  .n3-barres { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%); }
+}
