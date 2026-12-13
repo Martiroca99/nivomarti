@@ -2660,3 +2660,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .ll-temp .ll-eix, .rt-perfil .rt-eix { font-size: 18px; }
   svg.ll-temp, svg.rt-perfil { overflow: visible; }
 }
+/* Llegenda del «Dia a dia» al mòbil: els dos elements un sota l'altre i alineats (el segon quedava sagnat) */
+@media (max-width: 600px) { .dd-ll > span { display: block; margin: 4px 0 0; } }
+.dd-cos p.nota-grafic { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
