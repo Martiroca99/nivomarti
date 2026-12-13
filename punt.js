@@ -230,7 +230,10 @@
 
   // Neu en 3D: obre la pàgina del mapa 3D centrada en el punt (relativa a la pàgina actual, per a es/ i en/)
   function obre3d(lat, lon) {
-    location.href = new URL('neu3d.html', document.baseURI).href + '#ll=' + Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4) + '&zm=13.4&p=62';
+    // Respecte de la <base> (fitxes de cims, estacions i rutes) i en el mateix idioma
+    var lg = (document.documentElement.lang || 'ca').slice(0, 2);
+    var url = new URL((lg === 'ca' ? '' : lg + '/') + 'neu3d.html', document.baseURI).href + '#ll=' + Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4) + '&zm=13.4&p=62';
+    if (window.fullApp && window.fullApp.navega) { window.fullApp.navega(url); } else { location.href = url; }
   }
 
   function activa(mapa, op) {

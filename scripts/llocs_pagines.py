@@ -235,7 +235,7 @@ def plantilla(l):
     bloc_idi = re.search(r'<style>\.idiomes.*?</style>', s).group(0)
     header = s[s.index('<header>'):s.index('</header>') + len('</header>')]
     footer = s[s.index('<footer'):s.index('</footer>') + len('</footer>')]
-    comu = re.search(r'<script src="comu\.js\?v=\d+"></script>', s).group(0)
+    comu = re.search(r'<script src="comu\.js\?v=\d+"></script>(?:<i id="comu-llest" hidden></i>)?', s).group(0)
     punt = re.search(r'<script src="punt\.js\?v=\d+"></script>', s).group(0)
     raco = re.search(r'<script src="raco\.js\?v=\d+"></script>', s).group(0)
     # La mateixa versió de targeta.js que muntanya.html: si es canvia el fitxer, n'hi ha prou de pujar-la allà
@@ -276,7 +276,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="%s">\n  <meta name="twitter:description" content="%s">\n'
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
-            '  <script type="application/ld+json">%s</script>\n</head>\n<body>\n\n%s\n\n%s\n\n%s\n\n'
+            '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n%s\n\n%s\n\n'
             '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=13"></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
