@@ -617,12 +617,17 @@
   // ---------- Cerca, filtres i enllaços ----------
   function initCerca() {
     var dl = $('m-llista');
-    LLOCS.forEach(function (x) { var o = document.createElement('option'); o.value = x.nom; o.label = TIPUS[x.tipus] + ' · ' + nf(x.alt) + '\u00a0m'; dl.appendChild(o); });
+    // Les etiquetes del desplegable són atributs: el traductor no les veu, així que van en l'idioma de la pàgina
+    var TIPUS_L = { es: { cim: '⛰ Cumbre', estacio: '⛷ Estación de esquí', refugi: '⌂ Refugio' }, en: { cim: '⛰ Summit', estacio: '⛷ Ski resort', refugi: '⌂ Hut' } }[LANG] || TIPUS;
+    var NO_TROBAT = { es: 'No hay ningún lugar con este nombre. Prueba con otro o toca el mapa.', en: 'No place with that name. Try another or tap the map.' }[LANG] || 'No hi ha cap lloc amb aquest nom. Prova\'n un altre o toca el mapa.';
+    LLOCS.forEach(function (x) { var o = document.createElement('option'); o.value = x.nom; o.label = (TIPUS_L[x.tipus] || TIPUS[x.tipus]) + ' · ' + (LANG === 'en' ? Number(x.alt).toLocaleString('en-GB') : nf(x.alt)) + '\u00a0m'; dl.appendChild(o); });
     function busca() {
-      var q = norm($('m-cerca').value); if (!q) { return; }
+      var cerca = $('m-cerca'), q = norm(cerca.value); if (!q) { return; }
       var t = LLOCS.filter(function (x) { return norm(x.nom) === q; })[0] || LLOCS.filter(function (x) { return norm(x.nom).indexOf(q) >= 0; })[0];
-      if (t) { mostra(t); }
+      if (t) { cerca.setCustomValidity(''); mostra(t); }
+      else if (cerca.setCustomValidity) { cerca.setCustomValidity(NO_TROBAT); cerca.reportValidity(); }
     }
+    $('m-cerca').addEventListener('input', function () { if (this.setCustomValidity) { this.setCustomValidity(''); } });
     $('m-cerca').addEventListener('change', busca);
     $('m-cerca').addEventListener('keydown', function (e) { if (e.key === 'Enter') { busca(); } });
     Array.prototype.forEach.call(document.querySelectorAll('.m-filtre'), function (b) {
