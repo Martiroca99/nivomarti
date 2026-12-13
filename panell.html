@@ -14,6 +14,7 @@
   @page { size: A4 landscape; margin: 7mm 8mm; }
   :root { --blau: #1d4ed8; --fosc: #0d3b7a; --suau: #5b6475; --vora: #d4e2f1; --fons: #f4f8fd; --ambre: #b45309; --verd: #047857; --vermell: #b91c1c; }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* Safari iPhone apaïsat no infla la lletra del full A4 */
   body { margin: 0; background: #e9eef5; color: #1d2330; font: 8.4pt/1.32 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
   .eines { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding: 9px; background: #0d3b7a; color: #fff; font-size: 10pt; }
   .eines button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 8px; border: 0; background: #fff; color: #0d3b7a; cursor: pointer; }
