@@ -2655,5 +2655,12 @@
  "Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class=\"beta\" href=\"com-funciona.html#estat-validacio\" title=\"Estimate not yet validated. See the validation status of each figure.\">BETA</a>": "Sentinel-2 is the reference (20 m), but it passes every 5 days (2-3 days over the Pyrenees, where orbits overlap) and often meets clouds. NASA's VIIRS satellites, the successors of MODIS, pass every day with 500 m pixels: we compute their snow line and draw it on the terrain. <a class=\"beta\" href=\"com-funciona.html#estat-validacio\" title=\"Estimate not yet validated. See the validation status of each figure.\">BETA</a>",
  "revisita de Sentinel-2 (2-3 al Pirineu)": "Sentinel-2 revisit (2-3 over the Pyrenees)",
  "Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href=\"validacio.html\">validació</a>) · <a href=\"com-funciona.html#parametres\">tots els paràmetres</a> · <a href=\"sobre.html#citar\">com citar-ho</a>": "Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href=\"validacio.html\">validation</a>) · <a href=\"com-funciona.html#parametres\">all parameters</a> · <a href=\"sobre.html#citar\">how to cite</a>",
- "NDSI ≥ 0,5 (0,4 al bosc) i B8 > 0,11": "NDSI ≥ 0.5 (0.4 in forest) and B8 > 0.11"
+ "NDSI ≥ 0,5 (0,4 al bosc) i B8 > 0,11": "NDSI ≥ 0.5 (0.4 in forest) and B8 > 0.11",
+ "Neu estimada (km²): 766 km²": "Estimated snow (km²): 766 km²",
+ "Pic: 810 hm³ el 20 març 2013": "Peak: 810 hm³ on 20 Mar 2013",
+ "Pic: 81 mm el 20 març 2013": "Peak: 81 mm on 20 Mar 2013",
+ "Pic: 28 març 2008": "Peak: 28 Mar 2008",
+ "13 dies de fusió · 2,8 mm/dia": "13 days of melt · 2.8 mm/day",
+ "Habitual Sentinel-2 (mitjana d'altres temporades)": "Usual Sentinel-2 (mean of other seasons)",
+ "Habitual Sentinel-2 (mitjana d'altres temporades): 1.453 km²": "Usual Sentinel-2 (mean of other seasons): 1,453 km²"
 }
