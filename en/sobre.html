@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a7c0d315"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Snow in Numbers</title>
@@ -106,7 +106,8 @@
   </ul>
 
   <h2 id="projecte">The project</h2>
-  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year. The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p>
+  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year.</p>
+  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p></details>
   <div class="targetes revela">
     <div class="targeta">
       <h3><a href="en/">Snow in Numbers</a></h3>
@@ -127,7 +128,8 @@
   </div>
 
   <h2 id="metode">The method in brief</h2>
-  <p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared. It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p>
+  <p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
+  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p></details>
   <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
 
   <h2 id="fonts">Data sources</h2>

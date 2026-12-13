@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a7c0d315"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In the mountains · Snow in Numbers</title>
@@ -112,7 +112,9 @@
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <details class="plec"><summary>How to read it</summary>
   <p class="peu">The colour of each point is the snow the satellite sees around the place (% of ground snow-covered) in the latest Sentinel-2 image (<span id="m-data-sat">–</span>). Tap anywhere on the map to get the card for that exact point.</p>
+  </details>
 </section>
 
 <section class="dades revela visible" id="fitxa" hidden>
@@ -250,7 +252,8 @@
 
 <section class="dades revela" id="ruta">
   <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Careful.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
-  <p class="intro-clima">Upload the track of your outing (GPX) or draw it on the map. We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p>
+  <p class="intro-clima">Upload the track of your outing (GPX) or draw it on the map.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p></details>
   <div class="ruta-entrada">
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Upload a GPX</b><span>or drag it here</span></label>
     <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Draw it on the map</button>
@@ -282,7 +285,8 @@
 
 <section class="dades revela" id="simulador">
   <h2>Snow line simulator <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>What it shows.</b> How far the snow would reach if it snowed down to the level you choose: all terrain above that altitude is painted as snow-covered, and below you get the area and the % of the zone.</p><p><b>Shady and sunny slopes.</b> On north-facing slopes snow usually reaches lower, and on south-facing slopes it lasts less. The second control lowers the snow line on north faces and raises it on south faces.</p><p><b>Note.</b> It is a geometric simulation based on terrain (30 m elevation model): it ignores forest, wind and melt. To see the real snow, turn on “Today's real snow”.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
-  <p class="intro-clima">What if it snowed down to 1,500 m? Move the snow line and see how far the snow would reach across the Catalan Pyrenees or in each snow-climate zone, with the area that would turn white. You can start from the snow line the satellite saw today or from the forecast for the coming days.</p>
+  <p class="intro-clima">What if it snowed down to 1,500 m? Move the snow line and see how far the snow would reach across the Catalan Pyrenees or in each snow-climate zone, with the area that would turn white.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">You can start from the snow line the satellite saw today or from the forecast for the coming days.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zone: <select id="sim-zona"></select></label>
     <button type="button" class="m-comparteix" id="sim-avui">📡 Today's snow line</button>
@@ -313,7 +317,8 @@
 
 <section class="dades revela" id="fusio">
   <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Note.</b> These are dates for the whole band: in a shady hollow or a snow patch, snow lasts longer. The images end in late May, and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
-  <p class="intro-clima">How long will there be snow on your mountain? Pick the zone, aspect and altitude and see when the snow usually disappears, based on every spring the Sentinel-2 satellite has seen. As the winter goes on, we will also tell you whether this season is running early or late.</p>
+  <p class="intro-clima">How long will there be snow on your mountain? Pick the zone, aspect and altitude and see when the snow usually disappears, based on every spring the Sentinel-2 satellite has seen.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">As the winter goes on, we will also tell you whether this season is running early or late.</p></details>
   <div class="barra m-tria-atles">
     <label>Zone: <select id="fu-zona"></select></label>
     <label>Aspect: <select id="fu-or"></select></label>
@@ -336,7 +341,8 @@
 
 <section class="dades revela" id="camp">
   <h2>Field observations</h2>
-  <p class="intro-clima">The satellite passes every few days and clouds blind it. People in the mountains see it today. If you've been there, tell us where the snow started and upload a photo: once reviewed, it will appear here for whoever goes next.</p>
+  <p class="intro-clima">The satellite passes every few days and clouds blind it. People in the mountains see it today.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">If you've been there, tell us where the snow started and upload a photo: once reviewed, it will appear here for whoever goes next.</p></details>
   <div class="camp-envia" id="camp-envia" hidden>
     <button type="button" class="m-comparteix ruta-primari" id="camp-gps">📍 I'm where the snow starts</button>
     <a class="m-comparteix" id="camp-form" href="en/muntanya.html#" target="_blank" rel="noopener">📷 Open the form</a>

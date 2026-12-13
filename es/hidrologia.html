@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=69c63d42"></script>
+  <script src="i18n/es.js?v=03c4111b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hidrología nival · La nieve en cifras</title>
@@ -140,7 +140,8 @@
 
 <section class="dades revela" id="balanc">
   <h2>Cuánta nieve ha caído y cuánta se ha fundido</h2>
-  <p class="intro-clima">La nieve funciona como un depósito: le entra agua cuando nieva y le sale cuando se funde (hacia el suelo y los ríos). Lo que queda es la diferencia. Las cifras son del modelo ERA5-Land: sirven para ver el ritmo de la temporada (si ha nevado mucho y se ha fundido enseguida, por ejemplo), no el volumen exacto.</p>
+  <p class="intro-clima">La nieve funciona como un depósito: le entra agua cuando nieva y le sale cuando se funde (hacia el suelo y los ríos).</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Lo que queda es la diferencia. Las cifras son del modelo ERA5-Land: sirven para ver el ritmo de la temporada (si ha nevado mucho y se ha fundido enseguida, por ejemplo), no el volumen exacto.</p></details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Nieve caída (en agua)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
     <div class="xifra"><span class="etiqueta">Ya fundida</span><span class="valor" id="b-abl">–</span><span class="detall" id="b-abl-d"></span></div>
@@ -213,7 +214,9 @@
       <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Si es mucho o poco respecto a otros años; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000–01</td><td>Se queda corto de volumen; válido como índice relativo</td></tr>
       <tr><td>Embalses<br><small>ACA, datos abiertos</small></td><td>Comparar la nieve con el agua embalsada</td><td>Diario</td><td>–</td><td>Dato oficial</td></tr>
     </tbody></table></div>
+  <details class="plec"><summary>Más detalles</summary>
   <p class="intro-clima">Las dos fuentes de nieve no siempre coinciden en qué años son más ricos. En 2024–25, por ejemplo, el modelo da el invierno más pobre de la serie y la mejor estimación, el segundo más rico desde 2021. Cuando discrepan, ninguna de las dos es una medida: la mejor estimación parte de nieve vista y espesores medidos, pero en lugares llanos, y la referencia independiente son los partes de nieve de la CHE (programa ERHIN).</p>
+  </details>
   <details class="m-detalls">
     <summary>Detalles técnicos del cálculo</summary>
   <div class="m-metode">

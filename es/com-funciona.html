@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=69c63d42"></script>
+  <script src="i18n/es.js?v=03c4111b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -296,7 +296,8 @@
   </details>
 
   <h2 id="descarrega">Descarga y reutiliza los datos</h2>
-  <p>Todos los datos de la web son abiertos. Hay tres maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY-NC 4.0</a>.</p>
+  <p>Todos los datos de la web son abiertos.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Hay tres maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, para la hoja de cálculo</h3>
   <p>Todas las series que se ven en la web se pueden descargar en CSV (separador coma, decimales con punto, UTF-8). Cada archivo lleva arriba unas líneas que empiezan por <code>#</code> con la fuente, la fecha de actualización, la cita y el significado y las unidades de cada columna.</p>
@@ -312,7 +313,8 @@
   <p class="nota-grafic">Los valores de la temporada en curso son provisionales. Los mapas semanales de la temporada se pueden descargar en PNG o ZIP bajo el <a href="es/#tl-bloc">timelapse de la portada</a>.</p>
 
   <h3 id="dades-obertes">En JSON, para programas</h3>
-  <p>Para investigadores, periodistas y programadores. Las cifras de la web salen de estos ficheros, que se generan solos cada día o cada semana. Tienen una dirección fija y se pueden leer directamente con Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Los nombres de los campos están en catalán y los valores vacíos (<code>null</code>) significan «sin dato».</p>
+  <p>Para investigadores, periodistas y programadores. Las cifras de la web salen de estos ficheros, que se generan solos cada día o cada semana.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Tienen una dirección fija y se pueden leer directamente con Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Los nombres de los campos están en catalán y los valores vacíos (<code>null</code>) significan «sin dato».</p></details>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fichero</th><th>Estado</th><th>Qué contiene</th><th>Se actualiza</th></tr></thead>
     <tbody>
@@ -365,7 +367,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La nieve en cifras"></iframe>
 
   <h3 id="story">La story del día, para redes</h3>
-  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, el % respecto a lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp. Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p>
+  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, el % respecto a lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
+  <details class="plec"><summary>Más detalles</summary><p>Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En catalán</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 En inglés</a></p>
 
   <h3 id="panell">Todas las cifras de hoy en una hoja</h3>

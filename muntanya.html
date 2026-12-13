@@ -108,7 +108,9 @@
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">El color de cada punt és la neu que el satèl·lit veu al voltant del lloc (% de terreny nevat) a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>). Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
+  </details>
 </section>
 
 <section class="dades revela visible" id="fitxa" hidden>
@@ -246,7 +248,8 @@
 
 <section class="dades revela" id="ruta">
   <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny dret de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
-  <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa. Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p>
+  <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p></details>
   <div class="ruta-entrada">
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Puja un GPX</b><span>o arrossega'l aquí</span></label>
     <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibuixa-la al mapa</button>
@@ -278,7 +281,8 @@
 
 <section class="dades revela" id="simulador">
   <h2>Simulador de cota de neu <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Què mostra.</b> Fins on arribaria la neu si nevés fins a la cota que tries: tot el terreny per sobre d'aquesta altitud queda pintat com a nevat, i a sota en tens la superfície i el % de la zona.</p><p><b>Obaga i solana.</b> Als vessants que miren al nord la neu sol baixar més, i als que miren al sud aguanta menys. Amb el segon control fas que la cota sigui més baixa a les obagues i més alta a les solanes.</p><p><b>Compte.</b> És una simulació geomètrica a partir del relleu (model d'elevacions de 30 m): no té en compte el bosc, el vent ni la fusió. Per veure la neu real, activa «Neu real d'avui».</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
-  <p class="intro-clima">Què passaria si nevés fins a 1.500 m? Mou la cota i mira fins on arribaria la neu a tot el Pirineu català o a cada zona nivoclimàtica, amb la superfície que quedaria blanca. Pots partir de la cota que ha vist el satèl·lit avui o de la cota prevista per als pròxims dies.</p>
+  <p class="intro-clima">Què passaria si nevés fins a 1.500 m? Mou la cota i mira fins on arribaria la neu a tot el Pirineu català o a cada zona nivoclimàtica, amb la superfície que quedaria blanca.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Pots partir de la cota que ha vist el satèl·lit avui o de la cota prevista per als pròxims dies.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zona: <select id="sim-zona"></select></label>
     <button type="button" class="m-comparteix" id="sim-avui">📡 Cota d'avui</button>
@@ -309,7 +313,8 @@
 
 <section class="dades revela" id="fusio">
   <h2>Quan es fondrà la neu? <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Què mostra.</b> El dia de primavera en què, normalment, cada franja d'altitud deixa d'estar nevada: quan passa a tenir menys de la meitat del terreny cobert de neu.</p><p><b>Com es calcula.</b> Amb totes les imatges Sentinel-2 sense núvols des del 2017, per zona, orientació i franja de 100 m. La data típica és la mediana de les temporades; l'interval és el que passa la majoria d'anys (del 20 % al 80 %).</p><p><b>Compte.</b> Són dates de la franja sencera: en un clot ombrívol o en una congesta la neu hi dura més. Les imatges s'acaben a finals de maig, i per sobre de certa altitud la neu encara hi és.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div>
-  <p class="intro-clima">Fins quan hi haurà neu a la teva muntanya? Tria la zona, l'orientació i l'altitud i mira quan sol desaparèixer la neu, segons totes les primaveres que ha vist el satèl·lit Sentinel-2. A mesura que avanci l'hivern, t'hi direm també si aquesta temporada va avançada o endarrerida.</p>
+  <p class="intro-clima">Fins quan hi haurà neu a la teva muntanya? Tria la zona, l'orientació i l'altitud i mira quan sol desaparèixer la neu, segons totes les primaveres que ha vist el satèl·lit Sentinel-2.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">A mesura que avanci l'hivern, t'hi direm també si aquesta temporada va avançada o endarrerida.</p></details>
   <div class="barra m-tria-atles">
     <label>Zona: <select id="fu-zona"></select></label>
     <label>Orientació: <select id="fu-or"></select></label>
@@ -332,7 +337,8 @@
 
 <section class="dades revela" id="camp">
   <h2>Observacions de camp</h2>
-  <p class="intro-clima">El satèl·lit passa cada pocs dies i els núvols el deixen cec. Qui és a la muntanya ho veu avui. Si hi has estat, digues on començava la neu i penja'n una foto: un cop revisada, sortirà aquí perquè la vegi qui hi vagi després.</p>
+  <p class="intro-clima">El satèl·lit passa cada pocs dies i els núvols el deixen cec. Qui és a la muntanya ho veu avui.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Si hi has estat, digues on començava la neu i penja'n una foto: un cop revisada, sortirà aquí perquè la vegi qui hi vagi després.</p></details>
   <div class="camp-envia" id="camp-envia" hidden>
     <button type="button" class="m-comparteix ruta-primari" id="camp-gps">📍 Soc on comença la neu</button>
     <a class="m-comparteix" id="camp-form" href="#" target="_blank" rel="noopener">📷 Obre el formulari</a>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a7c0d315"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -296,7 +296,8 @@
   </details>
 
   <h2 id="descarrega">Download and reuse the data</h2>
-  <p>All the data on this site is open. There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY-NC 4.0</a>.</p>
+  <p>All the data on this site is open.</p>
+  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
   <p>Every series shown on the site can be downloaded as CSV (comma separator, dot decimals, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, update date, citation, and the meaning and units of each column.</p>
@@ -312,7 +313,8 @@
   <p class="nota-grafic">Values for the current season are provisional. The season's weekly maps can be downloaded as PNG or ZIP below the <a href="en/#tl-bloc">timelapse on the home page</a>.</p>
 
   <h3 id="dades-obertes">As JSON, for programs</h3>
-  <p>For researchers, journalists and developers. The figures on the site come from these files, which are generated automatically every day or every week. They have a fixed address and can be read directly with Python, R or JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Field names are in Catalan, and empty values (<code>null</code>) mean “no data”.</p>
+  <p>For researchers, journalists and developers. The figures on the site come from these files, which are generated automatically every day or every week.</p>
+  <details class="plec"><summary>More details</summary><p>They have a fixed address and can be read directly with Python, R or JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Field names are in Catalan, and empty values (<code>null</code>) mean “no data”.</p></details>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>File</th><th>Status</th><th>Contents</th><th>Updated</th></tr></thead>
     <tbody>
@@ -365,7 +367,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="Snow in Numbers"></iframe>
 
   <h3 id="story">Today's story, for social media</h3>
-  <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the % of usual, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp. The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p>
+  <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the % of usual, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp.</p>
+  <details class="plec"><summary>More details</summary><p>The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 In Catalan</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 In Spanish</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
 
   <h3 id="panell">All of today's figures on one sheet</h3>

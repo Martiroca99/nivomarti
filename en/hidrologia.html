@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a7c0d315"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow hydrology · Snow in Numbers</title>
@@ -140,7 +140,8 @@
 
 <section class="dades revela" id="balanc">
   <h2>How much snow has fallen and how much has melted</h2>
-  <p class="intro-clima">Snow works like a tank: water goes in when it snows and comes out when it melts (into the soil and rivers). What remains is the difference. The figures come from the ERA5-Land model: they show the pace of the season (for example, if it snowed a lot and melted straight away), not the exact volume.</p>
+  <p class="intro-clima">Snow works like a tank: water goes in when it snows and comes out when it melts (into the soil and rivers).</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">What remains is the difference. The figures come from the ERA5-Land model: they show the pace of the season (for example, if it snowed a lot and melted straight away), not the exact volume.</p></details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snowfall (as water)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
     <div class="xifra"><span class="etiqueta">Already melted</span><span class="valor" id="b-abl">–</span><span class="detall" id="b-abl-d"></span></div>
@@ -213,7 +214,9 @@
       <tr><td><span class="t-blau">ERA5-Land model</span><br><small>Copernicus / ECMWF</small></td><td>Whether it is a lot or a little compared with other years; pace of snowfall and melt</td><td>9 km, daily, about 5 days' delay</td><td>2000–01</td><td>Underestimates the volume; valid as a relative index</td></tr>
       <tr><td>Reservoirs<br><small>ACA, open data</small></td><td>Comparing snow with stored reservoir water</td><td>Daily</td><td>–</td><td>Official data</td></tr>
     </tbody></table></div>
+  <details class="plec"><summary>More details</summary>
   <p class="intro-clima">The two snow sources do not always agree on which years are richest. In 2024–25, for example, the model gives the poorest winter in the series and the best estimate the second richest since 2021. When they disagree, neither is a measurement: the best estimate starts from observed snow and measured depths, but on flat sites, and the independent reference is the CHE snow reports (ERHIN programme).</p>
+  </details>
   <details class="m-detalls">
     <summary>Technical details of the calculation</summary>
   <div class="m-metode">

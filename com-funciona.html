@@ -292,7 +292,8 @@
   </details>
 
   <h2 id="descarrega">Descarrega i reutilitza les dades</h2>
-  <p>Totes les dades del web són obertes. Hi ha tres maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY-NC 4.0</a>.</p>
+  <p>Totes les dades del web són obertes.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Hi ha tres maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, per al full de càlcul</h3>
   <p>Totes les sèries que es veuen al web es poden baixar en CSV (separador coma, decimals amb punt, UTF-8). Cada fitxer porta a dalt unes línies que comencen per <code>#</code> amb la font, la data d'actualització, la cita i el significat i les unitats de cada columna.</p>
@@ -308,7 +309,8 @@
   <p class="nota-grafic">Els valors de la temporada en curs són provisionals. Els mapes setmanals de la temporada es poden baixar en PNG o ZIP sota el <a href="index.html#tl-bloc">timelapse de la portada</a>.</p>
 
   <h3 id="dades-obertes">En JSON, per a programes</h3>
-  <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana. Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p>
+  <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p></details>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fitxer</th><th>Estat</th><th>Què hi ha</th><th>S'actualitza</th></tr></thead>
     <tbody>
@@ -361,7 +363,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La neu en xifres"></iframe>
 
   <h3 id="story">La story del dia, per a xarxes</h3>
-  <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, el % respecte a l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp. Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p>
+  <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, el % respecte a l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En català</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
 
   <h3 id="panell">Totes les xifres d'avui en un full</h3>
