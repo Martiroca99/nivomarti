@@ -1256,3 +1256,19 @@ window.zoomTemporada = (function () {
     }
   };
 })();
+
+// Impressió: els gràfics encara no vistos es dibuixen sencers i els plecs («Fonts i detalls»…) s'obren;
+// en acabar, els plecs que s'han obert per imprimir es tornen a tancar.
+(function () {
+  var oberts = [];
+  window.addEventListener('beforeprint', function () {
+    [].forEach.call(document.querySelectorAll('.revela'), function (e) { e.classList.add('visible'); });
+    [].forEach.call(document.querySelectorAll('.creix'), function (e) { e.classList.remove('creix'); });
+    [].forEach.call(document.querySelectorAll('.omple'), function (e) { e.classList.add('vista'); });
+    if (window.Chart && Chart.instances) {
+      Object.keys(Chart.instances).forEach(function (k) { var ch = Chart.instances[k]; if (ch && ch.$vista) { ch.$vista = null; ch.draw(); } });
+    }
+    oberts = [].filter.call(document.querySelectorAll('details.plec:not([open])'), function (d) { d.open = true; return true; });
+  });
+  window.addEventListener('afterprint', function () { oberts.forEach(function (d) { d.open = false; }); oberts = []; });
+})();
