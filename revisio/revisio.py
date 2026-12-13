@@ -471,7 +471,9 @@ def revisa_pagines():
                     # Baixa fins al final perquè es carreguin els gràfics «lazy»
                     pg.evaluate('window.scrollTo(0, document.body.scrollHeight)')
                     pg.wait_for_timeout(4000)
-                    canvas = pg.evaluate('''() => [...document.querySelectorAll('canvas')].map(c => {
+                    # Els canvas decoratius (aria-hidden, p. ex. la neu que cau a la capçalera, que no es dibuixa
+                    # mentre la pantalla d'entrada la tapa) no són gràfics: no es comproven
+                    canvas = pg.evaluate('''() => [...document.querySelectorAll('canvas:not([aria-hidden="true"])')].map(c => {
                         const r = c.getBoundingClientRect();
                         let pintat = false;
                         try {
