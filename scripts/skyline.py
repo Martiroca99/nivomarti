@@ -45,10 +45,13 @@ PRIMER_PLA = {'n': 42.20, 's': 42.11, 'y0': 208, 'y1': 186}   # baix i alt (y) d
 Y_SOSTRE, Z_SOSTRE = 34, 3400    # l'Aneto queda a y ~ 60
 Y_BASE, Z_BASE = 200, 1000
 
-CIMS = [  # nom, lon, lat (cims visibles a la silueta; l'etiqueta es posa sobre el punt més alt proper)
+CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); els «menors» només a pantalles amples
     ('Aneto', 0.6575, 42.6311),
     ('Montardo', 0.8753, 42.6333),
+    ('Peguera', 1.0120, 42.5405, 'menor'),
+    ('Mont-roig', 1.1768, 42.7107, 'menor'),
     ("Pica d'Estats", 1.3994, 42.6667),
+    ("Pic de l'Estanyó", 1.5926, 42.6087, 'menor'),
     ('Carlit', 1.9314, 42.5714),
     ('Puigmal', 2.1167, 42.3833),
     ('Pedraforca', 1.7017, 42.2400),
@@ -150,7 +153,7 @@ def svg_i_etiquetes(z, ix):
 
     # Etiquetes: sobre el punt més alt de la silueta a ±8 unitats del cim, a la franja on és
     ets = []
-    for nom, lon, lat in CIMS:
+    for nom, lon, lat, *cl in CIMS:
         fi = next(i for i, f in enumerate(FRANGES) if f['s'] <= lat <= f['n']) if lat >= FRANGES[-1]['s'] else None
         if fi is None:
             continue
@@ -161,7 +164,8 @@ def svg_i_etiquetes(z, ix):
         # tapat per una franja de davant? llavors no s'etiqueta
         if any(perfils[k][j] < ys[j] - 2 for k in range(fi + 1, len(FRANGES))):
             continue
-        esq = ' class="vora"' if j * PAS < 40 else ''    # l'Aneto, a la vora: el nom va a la dreta del cim
+        cls = (['vora'] if j * PAS < 40 else []) + cl    # l'Aneto, a la vora: el nom va a la dreta del cim
+        esq = ' class="%s"' % ' '.join(cls) if cls else ''
         ets.append('<span%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
     etiquetes = '<div class="cims-sk" aria-hidden="true">%s</div>' % ''.join(ets)
     return svg, etiquetes

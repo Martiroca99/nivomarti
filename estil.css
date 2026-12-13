@@ -188,6 +188,8 @@ header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
   header .sc-hores i { border-left-width: 3px; border-right-width: 3px; }
   header .sc-hores .sc-avall { margin-left: 3px; }
 }
+/* Amb la franja dins del contingut, una mica més d'aire perquè no toqui els noms dels cims */
+@media (min-width: 1100px) and (max-width: 1679px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
 @keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
 header.cel-fora .nuvols i, header.cel-fora .boira i { animation-play-state: paused; }
 @media (max-width: 700px) {
@@ -228,8 +230,11 @@ header .muntanyes {
 header .cims-sk { position: absolute; left: 0; bottom: -1px; width: 100%; height: 210px; pointer-events: none; display: none; }
 header .cims-sk span { position: absolute; transform: translate(-50%, calc(-100% - 6px)); font-size: .68rem; letter-spacing: .02em; color: #fff; opacity: .72; white-space: nowrap; text-shadow: 0 1px 4px rgba(8, 22, 46, .7); }
 header .cims-sk span::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 5px; background: rgba(255, 255, 255, .55); }
-header .cims-sk span.vora { transform: translate(-3px, calc(-100% - 6px)); }
-header .cims-sk span.vora::after { left: 3px; }
+header .cims-sk span.vora { transform: translate(14px, calc(-100% - 6px)); }
+header .cims-sk span.vora::after { left: -14px; }
+/* Cims secundaris: més discrets i només on hi ha lloc perquè no s'atapeeixin */
+header .cims-sk span.menor { opacity: .58; font-size: .64rem; display: none; }
+@media (min-width: 1360px) { header .cims-sk span.menor { display: inline; } }
 @media (min-width: 1100px) { header .cims-sk { display: block; } }
 header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 header p { margin: 0; opacity: .9; }
