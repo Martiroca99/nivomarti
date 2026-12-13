@@ -878,7 +878,8 @@ document.addEventListener('click', function (e) {
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
   var lang = (document.documentElement.lang || 'ca').slice(0, 2), MIL = lang === 'en' ? ',' : '.', DEC = lang === 'en' ? '.' : ',';
-  var SEL = '.rd-v, .xifra .valor, .orients b, .rr-v';
+  var SEL = '.rd-v, .xifra .valor, .orients b, .rr-v, .record b';
+  var MES = /\d\s*(gen|febr?|març|mar|abr|apr|maig|may|juny?|jun|jul|ag|ago|aug|set|sep|oct|nov|des|dic|dec|ene|jan)\b\.?|\b(gen|febr?|abr|apr|maig|may|jun|jul|aug|sep|oct|nov|dec|jan)\.?\s*\d/i;
   var fets = typeof WeakSet === 'function' ? new WeakSet() : null, carregat = false;
   if (!fets) { return; }
   document.documentElement.classList.add('anima-barres');   // estil.css: les barres .omple comencen buides
@@ -896,8 +897,9 @@ document.addEventListener('click', function (e) {
   function anima(el) {
     var n = nodeNum(el); if (!n) { return; }
     var orig = n.nodeValue, m = orig.match(RE), ent = m[1], dec = m[2] ? m[2].length - 1 : 0;
-    // Dates («7 des. 2026») i anys no compten
+    // Dates («7 des. 2026», «12 abr.», «Apr 12») i anys no compten
     if (/\b(19|20)\d{2}\b/.test(orig) && !/\d[.,]\d{3}/.test(orig)) { return; }
+    if (MES.test(orig)) { return; }
     var fi = Number(ent.split(MIL).join('') + (m[2] ? '.' + m[2].slice(1) : '')); if (!isFinite(fi) || fi === 0) { return; }
     var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null;
     (function pas(t) {
@@ -984,4 +986,103 @@ document.addEventListener('click', function (e) {
     es.forEach(function (e) { if (e.isIntersecting) { marca(e.target.id); } });
   }, { rootMargin: '-40% 0px -55% 0px' });
   enllacos.forEach(function (a) { io.observe(document.getElementById(a.getAttribute('href').slice(1))); });
+})();
+
+// Les altres pàgines amb la mateixa fluïdesa que la portada (cal <body data-destapa>):
+//  · els gràfics de línies i barres es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla
+//    (només retalla el dibuix: dades, eixos i escales són els de sempre; quan es redibuixen per canviar de zona, ja no);
+//  · les barres horitzontals (.m-barra, .barra-r) i les columnes (.n3-col) creixen des de zero quan apareixen.
+// Amb «reduir moviment» o sense IntersectionObserver no es fa res i tot surt com abans.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
+  function inici() {
+    if (!document.body || !document.body.hasAttribute('data-destapa')) { return; }
+    // --- Gràfics
+    if (typeof Chart !== 'undefined' && Chart.register) {
+      var vistos = {}, NO = { pie: 1, doughnut: 1, polarArea: 1, radar: 1 };
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) { return; }
+          io.unobserve(e.target); vistos[e.target.id] = true;
+          var ch = Chart.getChart(e.target); if (ch) { obre(ch); }
+        });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      var obre = function (ch) {
+        var a = ch.$vista, t0 = null; if (!a) { return; }
+        (function pas(t) {
+          if (ch.$vista !== a || !ch.ctx) { return; }
+          if (t0 === null) { t0 = t; }
+          var k = Math.min(1, (t - t0) / 1100); a.k = 1 - Math.pow(1 - k, 3);
+          if (k >= 1) { ch.$vista = null; }
+          ch.draw();
+          if (k < 1) { requestAnimationFrame(pas); }
+        })(performance.now());
+      };
+      Chart.register({
+        id: 'destapaVista',
+        afterInit: function (ch) {
+          var c = ch.canvas;
+          if (!c || !c.id || vistos[c.id] || NO[ch.config.type]) { return; }
+          ch.$vista = { k: 0 };
+          io.observe(c);
+        },
+        beforeDatasetsDraw: function (ch) {
+          var a = ch.$vista, ca = ch.chartArea; if (!a || !ca) { return; }
+          ch.ctx.save(); ch.ctx.beginPath(); ch.ctx.rect(0, 0, ca.left + (ca.right - ca.left) * a.k, ch.height); ch.ctx.clip();
+        },
+        afterDatasetsDraw: function (ch) { if (ch.$vista && ch.chartArea) { ch.ctx.restore(); } },
+        beforeEvent: function (ch) { if (ch.$vista) { return false; } }   // sense tooltips de dades encara no dibuixades
+      });
+    }
+    // --- Barres
+    var SELB = '.m-barra, .barra-r, .n3-col';
+    var ioB = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { ioB.unobserve(e.target); e.target.classList.remove('creix'); } });
+    }, { threshold: 0.3 });
+    // Només la primera vegada que cada bloc (l'element amb id més proper) mostra barres: quan es redibuixen
+    // (canvi de zona, «Passa les setmanes», «Mostra'ls tots») surten directament.
+    var blocsB = {};
+    function barres(arrel) {
+      var llista = arrel.matches && arrel.matches(SELB) ? [arrel] : arrel.querySelectorAll ? arrel.querySelectorAll(SELB) : [], nous = {};
+      [].forEach.call(llista, function (b, i) {
+        var bloc = b.parentNode && b.parentNode.closest ? b.parentNode.closest('[id]') : null, k = bloc ? bloc.id : '';
+        if (b.$vista || (blocsB[k] && !nous[k])) { return; }
+        blocsB[k] = nous[k] = true;
+        b.$vista = true;
+        b.style.setProperty('--retard', Math.min(i, 12) * 45 + 'ms');
+        b.classList.add('creix');
+        ioB.observe(b);
+      });
+    }
+    barres(document.body);
+    new MutationObserver(function (cs) {
+      cs.forEach(function (c) { [].forEach.call(c.addedNodes, function (n) { if (n.nodeType === 1) { barres(n); } }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// Principi de temporada: els gràfics de la temporada s'apropen a les setmanes amb dades (fins 3 setmanes després
+// de l'última dada, arrodonit al dia 1 o 15), com a la portada. Un botó «⤢ Tota la temporada» torna a l'eix sencer.
+// zoomTemporada.max(ini, fi, ultima) torna el nou final de l'eix (ms) o null si no toca apropar-se.
+window.zoomTemporada = (function () {
+  var tota = false;
+  function pot(ini, fi, ultima) { return ultima != null && isFinite(ultima) && ultima - ini < 100 * 864e5 && fi - ultima > 60 * 864e5; }
+  return {
+    pot: pot,
+    max: function (ini, fi, ultima) {
+      if (tota || !pot(ini, fi, ultima)) { return null; }
+      var dz = new Date(ultima + 21 * 864e5);
+      var m = (dz.getDate() <= 15 ? new Date(dz.getFullYear(), dz.getMonth(), 15) : new Date(dz.getFullYear(), dz.getMonth() + 1, 1)).getTime();
+      return Math.min(m, fi);
+    },
+    // Botó: es mostra només si toca, i diu què passarà si el toques
+    boto: function (b, potZoom, canvi) {
+      if (!b) { return; }
+      b.hidden = !potZoom; b.classList.remove('espera');   // «espera»: lloc reservat d'octubre a gener, perquè la pàgina no salti
+      b.textContent = tota ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
+      b.setAttribute('aria-pressed', tota ? 'true' : 'false');
+      if (!b.$zoom) { b.$zoom = true; b.addEventListener('click', function () { tota = !tota; canvi(); }); }
+    }
+  };
 })();

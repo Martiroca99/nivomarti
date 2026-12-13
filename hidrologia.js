@@ -10,7 +10,7 @@
   function etiquetaMes(scale, d) {
     if (d.slice(3) !== '01') { return null; }
     var m = Number(d.slice(0, 2)) - 1;
-    if (scale.chart.width < 420 && m % 2) { return null; }
+    if (scale.chart.width < 420 && m % 2 && !(scale.max - scale.min < 130)) { return null; }
     return MESOS[m];
   }
   var TOT = "Tota l'àrea";
@@ -201,7 +201,24 @@
   function pintaTot() { pintaReserva(); pintaAlta(); pintaTemporada(); pintaConques(); pintaHistoric(); }
   function pintaTemporada() {
     Promise.all([temporada(E.temp), E.temp > E.r.temporades[0] ? temporada(E.temp - 1) : Promise.resolve(null)])
-      .then(function (t) { pintaCorba(t[0], t[1]); pintaBalanc(t[0]); }, function () {});
+      .then(function (t) {
+        if (window.zoomTemporada) {
+          var i = E.temp === E.actual ? ultim(t[0].era5[E.zona].swe) : -1, d = E.r.dies_clima;
+          zoomTemporada.boto($('h-zoom'), i >= 0 && zoomTemporada.pot(msDia(0), msDia(d.length - 1), msDia(i)), function () { pintaAlta(); pintaTemporada(); });
+        }
+        pintaCorba(t[0], t[1]); pintaBalanc(t[0]);
+      }, function () {});
+  }
+  // Principi de temporada: l'eix s'apropa a les setmanes amb dades (comu.js zoomTemporada, com a la portada i a Clima).
+  // Torna l'índex final de l'eix, o undefined per veure la temporada sencera. i = índex de l'última dada.
+  function msDia(k) { var md = E.r.dies_clima[k], m = Number(md.slice(0, 2)); return new Date(m >= 10 ? E.temp : E.temp + 1, m - 1, Number(md.slice(3))).getTime(); }
+  function fiEix(i) {
+    var d = E.r.dies_clima;
+    if (!window.zoomTemporada || E.temp !== E.actual || i == null || i < 0) { return undefined; }
+    var mx = zoomTemporada.max(msDia(0), msDia(d.length - 1), msDia(i));
+    if (mx == null) { return undefined; }
+    var x = new Date(mx), k = d.indexOf(('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2));
+    return k >= 0 ? k : undefined;
   }
 
   // =================== RESERVA ===================
@@ -274,7 +291,7 @@
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Marge alt'; } } },
           tooltip: { filter: function (it) { return it.raw != null && it.dataset.label !== 'Marge alt'; }, callbacks: { label: function (x) { return x.dataset.label.replace('Marge orientatiu', 'Marge baix') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
+        scales: { x: { min: 0, max: fiEix(ultimAlta(E.actual) ? idxDia(ultimAlta(E.actual).d) : -1), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var u = ultimAlta(E.actual);
@@ -301,7 +318,7 @@
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Màxim' && l.text !== 'P90'; } } },
           tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label.replace('Mínim–màxim', 'Mínim').replace('8 de cada 10 anys (P10–P90)', 'P10') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
+        scales: { x: { min: 0, max: fiEix(ultim(t.era5[E.zona].swe)), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var st = estat(t, E.zona);
@@ -335,7 +352,7 @@
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } }, tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
-        scales: { x: { ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, j) { return etiquetaMes(this, dies[j]); } }, grid: { color: s.gr } },
+        scales: { x: { min: 0, max: fiEix(i), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, j) { return etiquetaMes(this, dies[j]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt() + ' acumulats', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
   }

@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=93">
+  <link rel="stylesheet" href="estil.css?v=95">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -39,7 +39,7 @@
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
-<body>
+<body data-destapa>
 
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
@@ -172,9 +172,10 @@ setInterval(pinta, 300000);
   <label>Zona: <select id="h-zona"></select></label>
   <label>Temporada: <select id="h-temp"></select></label>
   <label>Unitats: <select id="h-unitat"><option value="hm3">Volum (hm³)</option><option value="mm">Làmina d'aigua (mm)</option></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="h-zoom" title="Mostra tota la temporada (d'octubre a juliol) o només les setmanes amb dades">⤢ Tota la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('h-zoom').hidden=true;}})();</script>
 </div>
 
-<section class="dades revela visible" id="reserva">
+<section class="dades revela visible" id="reserva" data-xifres>
   <h2>Quanta aigua hi ha a la neu ara</h2>
   <div class="avis" id="h-avis" hidden></div>
   <div class="resposta espera" id="h-resposta" aria-live="polite">
@@ -212,7 +213,7 @@ setInterval(pinta, 300000);
   </div>
 </section>
 
-<section class="dades revela" id="balanc">
+<section class="dades revela" id="balanc" data-xifres>
   <h2>Quanta neu ha caigut i quanta se n'ha fos</h2>
   <p class="intro-clima">La neu funciona com un dipòsit: hi entra aigua quan neva i en surt quan es fon (cap al sòl i els rius).</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">El que queda és la diferència. Les xifres són del model ERA5-Land: serveixen per veure el ritme de la temporada (si ha nevat molt i s'ha fos de seguida, per exemple), no el volum exacte.</p></details>
@@ -249,7 +250,7 @@ setInterval(pinta, 300000);
   <p class="peu">Toca una fila o una zona del mapa per veure-la a la resta de la pàgina. Assignació a conques aproximada: algunes zones (Prepirineu, Ribagorçana – Vall Fosca) en drenen més d'una.</p>
 </section>
 
-<section class="dades revela" id="historic">
+<section class="dades revela" id="historic" data-xifres>
   <h2>Anys de molta i poca neu (2000–ara)</h2>
   <p class="intro-clima">El màxim d'aigua que ha arribat a guardar la neu cada hivern i quan s'ha fos, del dia del màxim fins que ja no en queda. Model ERA5-Land: compara els anys entre ells.</p>
   <div class="grafics">
@@ -312,10 +313,10 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=34"></script>
+<script src="comu.js?v=36"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="hidrologia.js?v=14"></script>
+<script src="hidrologia.js?v=15"></script>
 </body>
 </html>

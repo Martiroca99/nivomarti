@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=8d910fcf"></script>
+  <script src="i18n/es.js?v=dac1ecee"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hidrología nival · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=93">
+  <link rel="stylesheet" href="estil.css?v=95">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -43,7 +43,7 @@
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
-<body>
+<body data-destapa>
 
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
@@ -176,9 +176,10 @@ setInterval(pinta, 300000);
   <label>Zona: <select id="h-zona"></select></label>
   <label>Temporada: <select id="h-temp"></select></label>
   <label>Unidades: <select id="h-unitat"><option value="hm3">Volumen (hm³)</option><option value="mm">Lámina de agua (mm)</option></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="h-zoom" title="Muestra toda la temporada (de octubre a julio) o solo las semanas con datos">⤢ Toda la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('h-zoom').hidden=true;}})();</script>
 </div>
 
-<section class="dades revela visible" id="reserva">
+<section class="dades revela visible" id="reserva" data-xifres>
   <h2>Cuánta agua hay ahora en la nieve</h2>
   <div class="avis" id="h-avis" hidden></div>
   <div class="resposta espera" id="h-resposta" aria-live="polite">
@@ -216,7 +217,7 @@ setInterval(pinta, 300000);
   </div>
 </section>
 
-<section class="dades revela" id="balanc">
+<section class="dades revela" id="balanc" data-xifres>
   <h2>Cuánta nieve ha caído y cuánta se ha fundido</h2>
   <p class="intro-clima">La nieve funciona como un depósito: le entra agua cuando nieva y le sale cuando se funde (hacia el suelo y los ríos).</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Lo que queda es la diferencia. Las cifras son del modelo ERA5-Land: sirven para ver el ritmo de la temporada (si ha nevado mucho y se ha fundido enseguida, por ejemplo), no el volumen exacto.</p></details>
@@ -253,7 +254,7 @@ setInterval(pinta, 300000);
   <p class="peu">Toca una fila o una zona del mapa para verla en el resto de la página. Asignación a cuencas aproximada: algunas zonas (Prepirineo, Ribagorçana – Vall Fosca) drenan a más de una.</p>
 </section>
 
-<section class="dades revela" id="historic">
+<section class="dades revela" id="historic" data-xifres>
   <h2>Años de mucha y poca nieve (2000–ahora)</h2>
   <p class="intro-clima">El máximo de agua que ha llegado a guardar la nieve cada invierno y cuándo se ha fundido, del día del máximo hasta que ya no queda. Modelo ERA5-Land: compara los años entre sí.</p>
   <div class="grafics">
@@ -316,10 +317,10 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=34"></script>
+<script src="comu.js?v=36"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="hidrologia.js?v=14"></script>
+<script src="hidrologia.js?v=15"></script>
 </body>
 </html>

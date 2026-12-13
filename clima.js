@@ -42,14 +42,18 @@
   }
 
   // ---------- eix de temporada: 1 de novembre - 1 de juny, amb les mateixes marques cada any
+  // A principi de temporada (temporada en curs, menys de 100 dies de dades) l'eix s'apropa a les setmanes amb dades:
+  // comu.js zoomTemporada, el mateix criteri que a la portada. El botó «⤢ Tota la temporada» de la barra de dalt el treu.
+  var ultimaDada = null;
   function eix(anyIni) {
-    var ini = new Date(anyIni, 10, 1).getTime(), fi = new Date(anyIni + 1, 5, 1).getTime();
+    var ini = new Date(anyIni, 10, 1).getTime(), fiTot = new Date(anyIni + 1, 5, 1).getTime();
+    var fiZ = window.zoomTemporada ? zoomTemporada.max(ini, fiTot, ultimaDada) : null, fi = fiZ || fiTot;
     return { type: 'time', min: ini, max: fi,
       afterBuildTicks: function (scale) {
-        var estret = scale.chart.width < 560, t = [];
+        var estret = scale.chart.width < 560 && !fiZ, t = [];
         for (var m = 0; m <= 7; m++) {
           var d1 = new Date(anyIni, 10 + m, 1).getTime(); if (d1 <= fi) { t.push({ value: d1 }); }
-          var d15 = new Date(anyIni, 10 + m, 15).getTime(); if (!estret && d15 < fi) { t.push({ value: d15 }); }
+          var d15 = new Date(anyIni, 10 + m, 15).getTime(); if (!estret && d15 <= fi) { t.push({ value: d15 }); }
         }
         scale.ticks = t;
       },
@@ -168,6 +172,8 @@
     temporada(a).then(function (t) {
       if (Number(selT.value) !== a || selZ.value !== zona) { return; }
       var c = colors(); c.any = a;
+      ultimaDada = !t.complet && t.actualitzat ? parseData(t.actualitzat.slice(0, 10)).getTime() : null;
+      if (window.zoomTemporada) { zoomTemporada.boto(document.getElementById('c-zoom'), zoomTemporada.pot(new Date(a, 10, 1).getTime(), new Date(a + 1, 5, 1).getTime(), ultimaDada), pinta); }
       pintaContext(t, zona, c);
       pintaAigua(t, zona, c);
       pintaIsoterma(t, zona, c);

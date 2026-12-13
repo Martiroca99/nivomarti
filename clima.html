@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=93">
+  <link rel="stylesheet" href="estil.css?v=95">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -38,7 +38,7 @@
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
-<body>
+<body data-destapa>
 
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
@@ -170,9 +170,10 @@ setInterval(pinta, 300000);
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="c-zona"></select></label>
   <label>Temporada: <select id="c-temp"></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();</script>
 </div>
 
-<section class="dades revela visible" id="historia">
+<section class="dades revela visible" id="historia" data-xifres>
   <h2>Des del 2000: la tendència</h2>
   <p class="intro-clima">Cada barra és una temporada. La línia discontínua és la tendència lineal: si baixa, cada any n'hi ha menys.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Les barres blaves són temporades millors que la tendència (més neu o més fred) i les taronges, pitjors.</p></details>
@@ -186,7 +187,7 @@ setInterval(pinta, 300000);
   <div class="records" id="h-records"></div>
 </section>
 
-<section class="dades revela" id="context">
+<section class="dades revela" id="context" data-xifres>
   <h2>La temporada en context</h2>
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Com va aquesta temporada comparada amb totes les dels últims 25 anys. Les xifres d'ara són les de Sentinel-2; el gràfic, dels satèl·lits MODIS, que fotografien el Pirineu cada dia des del 2000.</p>
@@ -305,10 +306,10 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=34"></script>
+<script src="comu.js?v=36"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="clima.js?v=12"></script>
+<script src="clima.js?v=13"></script>
 <script src="atles.js?v=1"></script>
 </body>
 </html>
