@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Full de sortida · La neu en xifres</title>
+<!-- Full de sortida: la ruta analitzada a «A la muntanya › Planifica la sortida» (ruta.js) en un full A4 vertical
+     per imprimir o desar en PDF. Les dades de la ruta (mostres cada 25 m, trams de 30° o més, neu, capa de pendents)
+     arriben de ruta.js per localStorage 'full-sortida': són exactament les mateixes xifres que es veuen a la pàgina.
+     Aquí només es carreguen el perill d'allaus (BPA de l'ICGC, la mateixa regla de dia que l'assistent de sortida,
+     assistent.js) i la previsió (Open-Meteo, la mateixa crida diària que la fitxa de lloc, muntanya.js · previsio).
+     Sense Earth Engine. Ús: full-sortida.html?idioma=ca|es|en&dia=0..3 -->
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  @page { size: A4 portrait; margin: 8mm 9mm; }
+  :root { --blau: #1d4ed8; --fosc: #0d3b7a; --suau: #5b6475; --vora: #d4e2f1; --fons: #f4f8fd; --ambre: #b45309; --vermell: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9eef5; color: #1d2330; font: 8.6pt/1.34 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .eines { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; align-items: center; padding: 9px; background: #0d3b7a; color: #fff; font-size: 10pt; }
+  .eines button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 8px; border: 0; background: #fff; color: #0d3b7a; cursor: pointer; }
+  .eines button:disabled { opacity: .6; cursor: progress; }
+  .eines .dies button { font-weight: 600; padding: 4px 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); margin: 0 2px; }
+  .eines .dies button[aria-pressed="true"] { background: #fff; color: #0d3b7a; }
+  .eines a { color: #cfe0ff; }
+  .eines .idiomes a { margin: 0 3px; text-decoration: none; } .eines .idiomes a[aria-current] { color: #fff; font-weight: 800; text-decoration: underline; }
+  .full { width: 210mm; height: 297mm; margin: 12px auto; padding: 8mm 9mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 1.8mm; overflow: hidden; }
+  .cap { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; border-bottom: 2.5px solid var(--blau); padding-bottom: 4px; }
+  .cap .marca { font-size: 8pt; font-weight: 700; color: var(--suau); text-transform: uppercase; letter-spacing: .05em; }
+  .cap h1 { margin: 1px 0 0; font-size: 15pt; line-height: 1.12; color: var(--fosc); }
+  .cap .dates { text-align: right; font-size: 7.8pt; color: var(--suau); white-space: nowrap; }
+  .cap .dates b { color: #1d2330; font-size: 9.5pt; }
+  h2 { font-size: 8.6pt; margin: 0 0 3px; color: var(--fosc); text-transform: uppercase; letter-spacing: .04em; }
+  .xifres { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .xifra { background: var(--fons); border: 1px solid var(--vora); border-radius: 6px; padding: 4px 7px; }
+  .xifra .et { display: block; font-size: 6.8pt; color: var(--suau); text-transform: uppercase; letter-spacing: .03em; }
+  .xifra b { display: block; font-size: 13pt; color: var(--fosc); line-height: 1.15; white-space: nowrap; }
+  .xifra .d { font-size: 7pt; color: var(--suau); display: block; line-height: 1.25; }
+  .xifra.alerta b { color: var(--vermell); }
+  .mapa-sec { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .mapa-caixa { position: relative; flex: 1; min-height: 55mm; border: 1px solid var(--vora); border-radius: 5px; overflow: hidden; background: #eef3f9; }
+  #mapa { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #eef3f9; }
+  .leaflet-container { font: inherit; }
+  .mapa-caixa .leaflet-control-attribution { font-size: 9px; }
+  .mapa-caixa .leaflet-control-scale-line { font-size: 10px; border-color: #1d2330; background: rgba(255,255,255,.85); }
+  .nord { position: absolute; z-index: 500; right: 8px; top: 8px; width: 26px; height: 34px; background: rgba(255,255,255,.88); border-radius: 4px; text-align: center; font: 800 9px/1 sans-serif; padding-top: 3px; }
+  .nord svg { display: block; margin: 1px auto 0; }
+  .marca-tram { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; color: #fff; font: 800 12px/18px sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  .marca-tram.amb-neu { background: #e11d48; } .marca-tram.sense { background: #d97706; }
+  .marca-fi { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; color: #fff; font: 800 10px/16px sans-serif; text-align: center; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  .marca-calca { font-size: 17px; line-height: 24px; width: 26px; height: 26px; text-align: center; background: #fff; border-radius: 50%; border: 2px solid #1f6feb; }
+  .llegenda { display: flex; flex-wrap: wrap; gap: 2px 11px; font-size: 7.2pt; color: var(--suau); margin-top: 2px; align-items: center; }
+  .llegenda i { display: inline-block; width: 16px; height: 5px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+  .llegenda i.q { width: 10px; height: 10px; border-radius: 2px; }
+  .llegenda i.c { width: 11px; height: 11px; border-radius: 50%; }
+  .perfil { position: relative; height: 26mm; }
+  .perfil canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+  .dues { display: grid; grid-template-columns: 1.15fr 1fr; gap: 5mm; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 2.4px 4px; border-bottom: 1px solid var(--vora); text-align: left; vertical-align: top; }
+  thead th { color: var(--suau); font-weight: 600; font-size: 6.9pt; line-height: 1.15; vertical-align: bottom; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.km { white-space: nowrap; }
+  .num { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; border-radius: 50%; text-align: center; font-weight: 800; font-size: 7.5pt; color: #fff; }
+  .num.amb-neu { background: #e11d48; } .num.sense { background: #d97706; }
+  .et-neu { font-size: 6.8pt; font-weight: 700; padding: 0 5px; border-radius: 7px; line-height: 13px; display: inline-block; white-space: nowrap; }
+  .et-neu.si { background: #fee2e2; color: #991b1b; } .et-neu.no { background: #f1f5f9; color: var(--suau); }
+  .ok { color: #166534; font-weight: 600; margin: 2px 0; }
+  .grau { display: inline-block; width: 22px; height: 22px; line-height: 20px; border-radius: 50%; text-align: center; font-weight: 800; font-size: 10pt; color: #1d2330; border: 1px solid rgba(0,0,0,.25); flex: none; }
+  .bpa-z { display: flex; gap: 7px; align-items: flex-start; padding: 3px 0; border-bottom: 1px solid var(--vora); }
+  .bpa-z b { font-size: 8.4pt; } .bpa-z small { display: block; color: var(--suau); font-size: 7.2pt; line-height: 1.3; }
+  .avis-g3 { margin: 3px 0 0; font-size: 7.4pt; font-weight: 700; color: var(--vermell); }
+  .prev td, .prev th { padding: 2.2px 3px; font-size: 7.6pt; }
+  .prev td.dia { font-weight: 700; white-space: nowrap; }
+  .prev tr.triat td { background: var(--fons); }
+  .prev .cel { font-size: 9pt; }
+  .peu { font-size: 6.8pt; color: var(--suau); margin: 2px 0 0; line-height: 1.3; }
+  .pendent { color: var(--suau); font-style: italic; }
+  .baix { margin-top: auto; }
+  .apunts { border: 1px solid var(--vora); border-radius: 6px; padding: 4px 8px 2px; }
+  .apunts .ll { display: flex; gap: 6px; align-items: flex-end; height: 5.6mm; border-bottom: 1px dotted #9aa7b8; font-size: 7.6pt; color: var(--suau); }
+  .apunts .graella { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+  .sos { margin-top: 5px; border: 2px solid var(--vermell); border-radius: 6px; padding: 4px 8px; font-size: 7.4pt; line-height: 1.35; display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; }
+  .sos .tel { font-size: 22pt; font-weight: 900; color: var(--vermell); line-height: 1; grid-row: span 3; }
+  .sos .tel small { display: block; font-size: 6.6pt; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+  .sos .peu { grid-column: 1 / -1; }
+  .sos code { white-space: nowrap; font: 700 7.6pt ui-monospace, Menlo, Consolas, monospace; color: #1d2330; }
+  .compte { font-size: 7.4pt; font-weight: 600; color: #1d2330; background: #fff7ed; border-left: 3px solid var(--ambre); padding: 3px 7px; margin: 0; }
+  .peu-full { display: flex; flex-direction: column; gap: 0; font-size: 6.6pt; color: var(--suau); border-top: 1px solid var(--vora); padding-top: 2px; }
+  .buit { max-width: 560px; margin: 60px auto; padding: 28px; background: #fff; border-radius: 10px; text-align: center; font-size: 11pt; line-height: 1.5; }
+  .buit a { color: var(--blau); font-weight: 700; }
+  @media print {
+    body { background: #fff; }
+    .eines { display: none; }
+    .full { margin: 0; box-shadow: none; width: auto; height: 281mm; padding: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  @media screen and (max-width: 820px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px; } }
+</style>
+</head>
+<body>
+<div class="eines"><button type="button" id="desa">Imprimeix o desa en PDF</button><span class="dies" id="dies"></span><span class="idiomes" id="idiomes"></span><a id="torna" href="muntanya.html#ruta">← Planifica la sortida</a></div>
+<div id="fulls"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/chart.umd.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  var deRef = /\/(es|en)\//.exec(document.referrer || '');
+  var LG = (q.get('idioma') || q.get('lang') || (deRef ? deRef[1] : 'ca')).slice(0, 2);
+  if (['ca', 'es', 'en'].indexOf(LG) < 0) { LG = 'ca'; }
+  var LOC = LG === 'en' ? 'en-GB' : 'ca-ES';           // números: 2.294 en ca i es, 2,294 en anglès
+  var LOCD = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LG];
+  var WEB = 'martiroca99.github.io/nivomarti/';
+  var T = {
+    ca: { marca: 'La neu en xifres · Full de sortida', desa: 'Imprimeix o desa en PDF', carregant: 'Carregant el mapa…', torna: '← Planifica la sortida',
+      dia: 'Sortida', dies: ['Avui', 'Demà'], ruta: 'La teva ruta', imatge: 'Neu: Sentinel-2, imatge del {0}', fa: 'fa {0}', fa1: '1 dia', faN: '{0} dies', fet: 'Fet el {0}, {1} h',
+      k: { dist: 'Distància', desn: 'Desnivell', neu: 'Per neu', calca: 'Neu continuada des de', dret: 'Terreny de 30° o més' },
+      distD: 'de {0} a {1} m', desnD: 'baixada −{0} m', nomesPuja: 'només de pujada', neuD: '{0} % del recorregut amb dades', nuvol: '{0} km sota núvols', senseDades: 'sense dades de neu', calcaD: 'al km {0}', calcaNo: 'no és continuada en cap tram llarg', senseNeu: 'no hi ha neu a la ruta',
+      dretD: '{0} km amb neu', dretNo: 'no hi passa',
+      mapa: 'Mapa de la ruta', ll: { neu: 'neu', clapes: 'clapes', sense: 'sense neu', nuvol: 'núvol', fora: 'fora de l\'àrea', pend: 'pendent ≥ 30°', inici: 'inici', final: 'final', calca: 'neu continuada', capa: 'neu (Sentinel-2)', tram: 'tram ≥ 30° (amb neu / sense)' },
+      perfil: 'Perfil i neu', perfilPeu: 'Línia pintada segons la neu de l\'última imatge. Franges vermelles: el pendent arriba a 30° o més a menys de 60 m de la ruta.',
+      trams: 'Trams per terreny d\'allaus (30° o més)', tc: { n: 'Núm.', km: 'Km', alt: 'Altitud', p: 'Pendent màx.', or: 'Vessant', neu: 'Neu' }, ambNeu: 'amb neu', sense: 'sense neu ara',
+      tramsOk: '✓ La ruta no passa per vessants de 30° o més, on es desencadenen la majoria d\'allaus.', tramsPeu: 'Es compta el pendent de la ruta i el dels 60 m del voltant: una allau pot venir del vessant de sobre. Relleu de 30 m: les canals estretes i les cornises no hi surten.',
+      mes: 'i {0} trams més (els veus a la web)',
+      allaus: 'Perill d\'allaus', graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, grau: 'Grau {0}, {1}', senseGrau: 'Sense grau (nota informativa)',
+      noSurt: 'El butlletí per al {0} encara no ha sortit (surt el dia abans). Grau d\'avui:', noBpa: 'No s\'ha pogut carregar: mira bpa.icgc.cat', g3: 'Grau 3 o més: llegeix el butlletí sencer abans de sortir.', bpaPeu: 'Butlletí de perill d\'allaus de l\'ICGC (bpa.icgc.cat), que mana sempre.',
+      prev: 'Previsió a la ruta', pc: { dia: 'Dia', cel: 'Cel', neuC: 'Neu nova al punt alt', neuI: 'a l\'inici', t: 'Temp. punt alt', r: 'Ratxa màx.', iso: '0 °C' },
+      prevPeu: 'Open-Meteo al punt més alt ({0} m) i a l\'inici ({1} m), corregit per l\'altitud. Temperatura mín./màx. i ratxa al punt alt.', prevNo: 'No s\'ha pogut carregar la previsió.',
+      cel: { s: 'serè', n: 'núvols', b: 'boira', p: 'pluja', ne: 'neu', t: 'tempesta' },
+      apunts: 'Per omplir abans de sortir', a: ['Grup', 'Sortida a les', 'Hora límit per girar cua', 'Qui sap on som i quan tornem'],
+      sos: 'Emergències', sosTel: 'Qualsevol emergència a la muntanya', sosInici: 'Inici', sosCim: 'Punt més alt', sosPeu: 'Coordenades en graus decimals (WGS84). Si truques, digues on ets, què ha passat i quantes persones sou.',
+      compte: 'Ajuda per preparar la sortida: diu on hi havia neu a l\'última imatge del satèl·lit i què preveuen els models, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.',
+      font: 'Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, Copernicus). Neu: Sentinel-2 (Copernicus). Mapa: © ICGC.',
+      cita: 'La neu en xifres · Dades CC BY-NC 4.0', buit: 'No hi ha cap ruta per imprimir. Ves a <a href="muntanya.html#ruta">A la muntanya › Planifica la sortida</a>, puja un GPX o dibuixa la ruta i toca «🖨 Full de sortida A4».',
+      or: {} },
+    es: { marca: 'La nieve en cifras · Hoja de salida', desa: 'Imprimir o guardar en PDF', carregant: 'Cargando el mapa…', torna: '← Planifica la salida',
+      dia: 'Salida', dies: ['Hoy', 'Mañana'], ruta: 'Tu ruta', imatge: 'Nieve: Sentinel-2, imagen del {0}', fa: 'hace {0}', fa1: '1 día', faN: '{0} días', fet: 'Hecho el {0}, {1} h',
+      k: { dist: 'Distancia', desn: 'Desnivel', neu: 'Por nieve', calca: 'Nieve continua desde', dret: 'Terreno de 30° o más' },
+      distD: 'de {0} a {1} m', desnD: 'bajada −{0} m', nomesPuja: 'solo de subida', neuD: '{0} % del recorrido con datos', nuvol: '{0} km bajo nubes', senseDades: 'sin datos de nieve', calcaD: 'en el km {0}', calcaNo: 'no es continua en ningún tramo largo', senseNeu: 'no hay nieve en la ruta',
+      dretD: '{0} km con nieve', dretNo: 'no pasa por él',
+      mapa: 'Mapa de la ruta', ll: { neu: 'nieve', clapes: 'manchas', sense: 'sin nieve', nuvol: 'nube', fora: 'fuera del área', pend: 'pendiente ≥ 30°', inici: 'inicio', final: 'final', calca: 'nieve continua', capa: 'nieve (Sentinel-2)', tram: 'tramo ≥ 30° (con nieve / sin)' },
+      perfil: 'Perfil y nieve', perfilPeu: 'Línea pintada según la nieve de la última imagen. Franjas rojas: la pendiente llega a 30° o más a menos de 60 m de la ruta.',
+      trams: 'Tramos por terreno de aludes (30° o más)', tc: { n: 'Núm.', km: 'Km', alt: 'Altitud', p: 'Pendiente máx.', or: 'Vertiente', neu: 'Nieve' }, ambNeu: 'con nieve', sense: 'sin nieve ahora',
+      tramsOk: '✓ La ruta no pasa por vertientes de 30° o más, donde se desencadenan la mayoría de aludes.', tramsPeu: 'Se cuenta la pendiente de la ruta y la de los 60 m de alrededor: un alud puede venir de la vertiente de encima. Relieve de 30 m: las canales estrechas y las cornisas no aparecen.',
+      mes: 'y {0} tramos más (los ves en la web)',
+      allaus: 'Peligro de aludes', graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, grau: 'Grado {0}, {1}', senseGrau: 'Sin grado (nota informativa)',
+      noSurt: 'El boletín para el {0} aún no ha salido (sale el día antes). Grado de hoy:', noBpa: 'No se ha podido cargar: consulta bpa.icgc.cat', g3: 'Grado 3 o más: lee el boletín entero antes de salir.', bpaPeu: 'Boletín de peligro de aludes del ICGC (bpa.icgc.cat), que manda siempre.',
+      prev: 'Previsión en la ruta', pc: { dia: 'Día', cel: 'Cielo', neuC: 'Nieve nueva en el punto alto', neuI: 'en el inicio', t: 'Temp. punto alto', r: 'Racha máx.', iso: '0 °C' },
+      prevPeu: 'Open-Meteo en el punto más alto ({0} m) y en el inicio ({1} m), corregido por la altitud. Temperatura mín./máx. y racha en el punto alto.', prevNo: 'No se ha podido cargar la previsión.',
+      cel: { s: 'despejado', n: 'nubes', b: 'niebla', p: 'lluvia', ne: 'nieve', t: 'tormenta' },
+      apunts: 'Para rellenar antes de salir', a: ['Grupo', 'Salida a las', 'Hora límite para dar media vuelta', 'Quién sabe dónde estamos y cuándo volvemos'],
+      sos: 'Emergencias', sosTel: 'Cualquier emergencia en la montaña', sosInici: 'Inicio', sosCim: 'Punto más alto', sosPeu: 'Coordenadas en grados decimales (WGS84). Si llamas, di dónde estás, qué ha pasado y cuántas personas sois.',
+      compte: 'Ayuda para preparar la salida: dice dónde había nieve en la última imagen del satélite y qué prevén los modelos, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.',
+      font: 'Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus). Nieve: Sentinel-2 (Copernicus). Mapa: © ICGC.',
+      cita: 'La nieve en cifras · Datos CC BY-NC 4.0', buit: 'No hay ninguna ruta para imprimir. Ve a <a href="es/muntanya.html#ruta">En la montaña › Planifica la salida</a>, sube un GPX o dibuja la ruta y toca «🖨 Hoja de salida A4».',
+      or: {} },
+    en: { marca: 'Snow in Numbers · Trip sheet', desa: 'Print or save as PDF', carregant: 'Loading the map…', torna: '← Plan your outing',
+      dia: 'Trip', dies: ['Today', 'Tomorrow'], ruta: 'Your route', imatge: 'Snow: Sentinel-2, image from {0}', fa: '{0} ago', fa1: '1 day', faN: '{0} days', fet: 'Made on {0}, {1}',
+      k: { dist: 'Distance', desn: 'Ascent', neu: 'On snow', calca: 'Continuous snow from', dret: 'Terrain of 30° or more' },
+      distD: 'from {0} to {1} m', desnD: 'descent −{0} m', nomesPuja: 'ascent only', neuD: '{0} % of the route with data', nuvol: '{0} km under clouds', senseDades: 'no snow data', calcaD: 'at km {0}', calcaNo: 'not continuous over any long stretch', senseNeu: 'no snow on the route',
+      dretD: '{0} km with snow', dretNo: 'none on the route',
+      mapa: 'Route map', ll: { neu: 'snow', clapes: 'patchy', sense: 'no snow', nuvol: 'cloud', fora: 'outside the area', pend: 'slope ≥ 30°', inici: 'start', final: 'end', calca: 'continuous snow', capa: 'snow (Sentinel-2)', tram: 'stretch ≥ 30° (with snow / without)' },
+      perfil: 'Profile and snow', perfilPeu: 'Line coloured by snow in the latest image. Red bands: the slope reaches 30° or more within 60 m of the route.',
+      trams: 'Avalanche terrain stretches (30° or more)', tc: { n: 'No.', km: 'Km', alt: 'Elevation', p: 'Max slope', or: 'Aspect', neu: 'Snow' }, ambNeu: 'snow', sense: 'no snow now',
+      tramsOk: '✓ The route does not cross slopes of 30° or more, where most avalanches are triggered.', tramsPeu: 'Counts the slope of the route and of the 60 m around it: an avalanche can come from the slope above. 30 m terrain model: narrow gullies and cornices do not show.',
+      mes: 'and {0} more stretches (see them on the site)',
+      allaus: 'Avalanche danger', graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, grau: 'Level {0}, {1}', senseGrau: 'No level (information note)',
+      noSurt: 'The bulletin for {0} is not out yet (it comes out the day before). Today:', noBpa: 'Could not be loaded: check bpa.icgc.cat', g3: 'Level 3 or higher: read the full bulletin before going out.', bpaPeu: 'ICGC avalanche bulletin (bpa.icgc.cat), which always prevails.',
+      prev: 'Forecast on the route', pc: { dia: 'Day', cel: 'Sky', neuC: 'New snow at high point', neuI: 'at start', t: 'Temp. high point', r: 'Max gust', iso: '0 °C' },
+      prevPeu: 'Open-Meteo at the highest point ({0} m) and at the start ({1} m), adjusted for elevation. Min/max temperature and gust at the high point.', prevNo: 'The forecast could not be loaded.',
+      cel: { s: 'clear', n: 'cloudy', b: 'fog', p: 'rain', ne: 'snow', t: 'storm' },
+      apunts: 'Fill in before you go', a: ['Group', 'Start time', 'Turn-around time', 'Who knows where we are and when we are back'],
+      sos: 'Emergencies', sosTel: 'Any emergency in the mountains', sosInici: 'Start', sosCim: 'Highest point', sosPeu: 'Coordinates in decimal degrees (WGS84). When you call, say where you are, what happened and how many of you there are.',
+      compte: 'An aid to plan your trip: it shows where there was snow in the latest satellite image and what the models forecast, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.',
+      font: 'Terrain: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, Copernicus). Snow: Sentinel-2 (Copernicus). Map: © ICGC.',
+      cita: 'Snow in Numbers · Data CC BY-NC 4.0', buit: 'There is no route to print. Go to <a href="en/muntanya.html#ruta">In the mountains › Plan your outing</a>, upload a GPX or draw the route and tap “🖨 A4 trip sheet”.',
+      or: { O: 'W', SO: 'SW', NO: 'NW' } }
+  }[LG];
+  var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
+  var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
+  var METEO = 'https://api.open-meteo.com/v1/forecast';
+  var GRAU_COLOR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
+  // Els mateixos colors i codis que ruta.js i sortida.js
+  var CODI = ['neu', 'clapes', 'sense', 'nuvol', 'fora'];
+  var COLORS = { neu: '#1f6feb', clapes: '#7fb5ff', sense: '#b08560', nuvol: '#e0b84a', fora: '#8a94a6' };
+  var MAX_TRAMS = 6;       // files de la taula que caben al full
+  var ESCALA = 1.6;        // el mapa es dibuixa 1,6 vegades més gran i es redueix: més nitidesa en paper
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
+  function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function km(m) { return m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2).replace(/0$/, ''); }
+  function r10(x) { return Math.round(x / 10) * 10; }
+  function m50(x) { return Math.round(x / 50) * 50; }
+  function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+  function dMes(iso, n) { var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
+  function dObj(iso) { return new Date(iso + 'T12:00:00'); }
+  function dLlarg(iso) { return dObj(iso).toLocaleDateString(LOCD, { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function dCurt(iso) { return dObj(iso).toLocaleDateString(LOCD, { weekday: 'short', day: 'numeric' }); }
+  function dImg(iso) { return dObj(iso).toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function majus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function or(o) { return T.or[o] || o; }
+  function coord(lat, lon) { return lat.toFixed(5) + ', ' + lon.toFixed(5); }
+
+  document.documentElement.lang = LG;
+  $('desa').textContent = T.desa;
+  $('torna').textContent = T.torna; $('torna').href = (LG === 'ca' ? '' : LG + '/') + 'muntanya.html#ruta';
+  $('idiomes').innerHTML = ['ca', 'es', 'en'].map(function (l) { return '<a href="?idioma=' + l + '&dia=' + (q.get('dia') || 0) + '"' + (l === LG ? ' aria-current="page"' : '') + '>' + l.toUpperCase() + '</a>'; }).join('·');
+
+  var R = null;
+  try { R = JSON.parse(localStorage.getItem('full-sortida') || sessionStorage.getItem('full-sortida') || 'null'); } catch (e) { R = null; }
+  if (!R || !R.m || R.m.length < 2) {
+    $('fulls').innerHTML = '<p class="buit">' + T.buit + '</p>'; $('desa').hidden = true; return;
+  }
+
+  var AVUI = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  var DIES = [0, 1, 2, 3].map(function (n) { return dMes(AVUI, n); });
+  var DIA = Math.max(0, Math.min(3, Number(q.get('dia')) || 0));
+
+  // Mostres: [lat, lon, alt, codi de neu, pendent màxim a tocar, distància]
+  var M = R.m.map(function (p) { return { lat: p[0], lon: p[1], alt: p[2], neu: CODI[p[3]] || 'fora', pmax: p[4], d: p[5] }; });
+  var ini = M[0], fi = M[M.length - 1], alt = M.reduce(function (a, p) { return p.alt != null && (a.alt == null || p.alt > a.alt) ? p : a; }, M[0]);
+
+  var cache = {};
+  function memo(k, fn) { if (!cache[k]) { cache[k] = fn().catch(function (e) { delete cache[k]; throw e; }); } return cache[k]; }
+
+  function pintaDies() {
+    $('dies').innerHTML = esc(T.dia) + ': ' + DIES.map(function (d, k) {
+      return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === DIA) + '">' + esc(k < 2 ? T.dies[k] : majus(dCurt(d))) + '</button>';
+    }).join('');
+    Array.prototype.forEach.call($('dies').querySelectorAll('button'), function (b) {
+      b.onclick = function () {
+        DIA = Number(b.getAttribute('data-k'));
+        var u = new URL(location.href); u.searchParams.set('dia', DIA); history.replaceState(null, '', u);
+        pintaDies(); capDia(); allaus(); previsio();
+      };
+    });
+  }
+
+  // ---------- Full ----------
+  var faDies = Math.round((dObj(AVUI) - dObj(R.data)) / 86400000);
+  var ara = new Date();
+  var fet = fw(T.fet, ara.toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), ara.toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
+  var neuKm = R.neu + R.clapes / 2, mesurat = R.dist - R.fora - R.nuvol;
+  function xifra(et, val, det, cls) { return '<div class="xifra' + (cls ? ' ' + cls : '') + '"><span class="et">' + esc(et) + '</span><b>' + val + '</b><span class="d">' + det + '</span></div>'; }
+  var xifres = [
+    xifra(T.k.dist, km(R.dist) + ' km', esc(fw(T.distD, nf(R.min), nf(R.max)))),
+    xifra(T.k.desn, '+' + nf(r10(R.puja)) + ' m', esc(r10(R.baixa) > 0 ? fw(T.desnD, nf(r10(R.baixa))) : T.nomesPuja)),
+    xifra(T.k.neu, km(neuKm) + ' km', esc(mesurat > 0 ? fw(T.neuD, Math.round(100 * neuKm / mesurat)) + (R.nuvol > 0 ? ' · ' + fw(T.nuvol, km(R.nuvol)) : '') : T.senseDades)),
+    xifra(T.k.calca, R.calca ? nf(r10(R.calca[2])) + ' m' : '–', esc(R.calca ? fw(T.calcaD, km(R.calca[3])) : (neuKm > 0 ? T.calcaNo : T.senseNeu))),
+    xifra(T.k.dret, km(R.dret) + ' km', esc(R.dret > 0 ? (R.dretNeu > 0 ? fw(T.dretD, km(R.dretNeu)) : T.sense) : T.dretNo), R.dretNeu > 0 ? 'alerta' : '')
+  ].join('');
+
+  var trams = R.trams || [];
+  var taulaTrams = !trams.length ? '<p class="ok">' + esc(T.tramsOk) + '</p>' :
+    '<table><thead><tr><th>' + T.tc.n + '</th><th>' + T.tc.km + '</th><th class="n">' + T.tc.alt + '</th><th class="n">' + T.tc.p + '</th><th>' + T.tc.or + '</th><th>' + T.tc.neu + '</th></tr></thead><tbody>' +
+    trams.slice(0, MAX_TRAMS).map(function (t, k) {
+      var cl = t.neu ? 'amb-neu' : 'sense';
+      var altT = t.a0 == null ? '–' : nf(r10(t.a0)) + (t.a1 - t.a0 > 20 ? '–' + nf(r10(t.a1)) : '') + ' m';
+      return '<tr><td><span class="num ' + cl + '">' + (k + 1) + '</span></td><td class="km">' + km(t.d0) + (t.d1 - t.d0 > 50 ? '–' + km(t.d1) : '') + '</td><td class="n">' + altT + '</td><td class="n">' + Math.round(t.p) + '°</td><td>' +
+        (t.or.length ? t.or.map(or).join(', ') : '–') + '</td><td><span class="et-neu ' + (t.neu ? 'si' : 'no') + '">' + esc(t.neu ? T.ambNeu : T.sense) + '</span></td></tr>';
+    }).join('') + '</tbody></table>' + (trams.length > MAX_TRAMS ? '<p class="peu">' + esc(fw(T.mes, trams.length - MAX_TRAMS)) + '</p>' : '');
+
+  var ll = T.ll;
+  var llegenda = '<div class="llegenda">' + ['neu', 'clapes', 'sense', 'nuvol', 'fora'].filter(function (c) { return c === 'neu' || c === 'sense' || R[c] > 0; }).map(function (c) { return '<span><i style="background:' + COLORS[c] + '"></i>' + esc(ll[c]) + '</span>'; }).join('') +
+    '<span><i class="q" style="background:rgba(234,200,30,.75)"></i><i class="q" style="background:rgba(245,140,20,.75);margin-left:-3px"></i><i class="q" style="background:rgba(225,40,40,.75);margin-left:-3px"></i>' + esc(ll.pend) + '</span>' +
+    '<span><i class="c" style="background:#e11d48"></i><i class="c" style="background:#d97706;margin-left:-3px"></i>' + esc(ll.tram) + '</span>' +
+    '<span><i class="c" style="background:#16a34a"></i>' + esc(ll.inici) + '</span><span><i class="c" style="background:#0f172a"></i>' + esc(ll.final) + '</span>' +
+    (R.calca ? '<span>⛷ ' + esc(ll.calca) + '</span>' : '') + '<span><i class="q" style="background:rgba(31,111,235,.45)"></i>' + esc(ll.capa) + '</span></div>';
+
+  $('fulls').innerHTML = '<section class="full">' +
+    '<div class="cap"><div><div class="marca">' + esc(T.marca) + '</div><h1>' + esc(R.nom || T.ruta) + '</h1></div><div class="dates"><b id="cap-dia"></b><br>' +
+      esc(fw(T.imatge, dImg(R.data))) + (faDies > 0 ? ' (' + esc(fw(T.fa, faDies === 1 ? T.fa1 : fw(T.faN, faDies))) + ')' : '') + '<br>' + esc(fet) + '</div></div>' +
+    '<div class="xifres">' + xifres + '</div>' +
+    '<div class="mapa-sec"><h2>' + esc(T.mapa) + '</h2><div class="mapa-caixa" id="mapa-caixa"><div id="mapa"></div><div class="nord" aria-hidden="true">N<svg width="12" height="16" viewBox="0 0 12 16"><path d="M6 0 12 16 6 12 0 16Z" fill="#1d2330"/></svg></div></div>' + llegenda + '</div>' +
+    '<div><h2>' + esc(T.perfil) + '</h2><div class="perfil"><canvas id="perfil" role="img" aria-label="' + esc(T.perfil) + '"></canvas></div><p class="peu">' + esc(T.perfilPeu) + '</p></div>' +
+    '<div class="dues"><div><h2>' + esc(T.trams) + '</h2>' + taulaTrams + (trams.length ? '<p class="peu">' + esc(T.tramsPeu) + '</p>' : '') + '</div>' +
+      '<div><h2>' + esc(T.allaus) + '</h2><div id="bpa"><p class="pendent">…</p></div><p class="peu">' + esc(T.bpaPeu) + '</p>' +
+        '<div class="sos"><div class="tel">112<small>' + esc(T.sos) + '</small></div><div><b>' + esc(T.sosTel) + '</b></div>' +
+        '<div>' + esc(T.sosInici) + ': <code>' + coord(ini.lat, ini.lon) + '</code></div><div>' + esc(T.sosCim) + ' (' + nf(r10(alt.alt || 0)) + ' m): <code>' + coord(alt.lat, alt.lon) + '</code></div>' +
+        '<p class="peu">' + esc(T.sosPeu) + '</p></div></div></div>' +
+    '<div><h2>' + esc(T.prev) + '</h2><div id="prev"><p class="pendent">…</p></div><p class="peu">' + esc(fw(T.prevPeu, nf(r10(alt.alt || 0)), nf(r10(ini.alt || 0)))) + '</p></div>' +
+    '<div class="baix apunts"><h2>' + esc(T.apunts) + '</h2><div class="graella">' + T.a.map(function (a) { return '<div class="ll">' + esc(a) + ':</div>'; }).join('') + '</div></div>' +
+    '<p class="compte">' + esc(T.compte) + '</p>' +
+    '<div class="peu-full"><span>' + esc(T.font) + '</span><span style="white-space:nowrap">' + esc(T.cita) + ' · ' + WEB + '</span></div>' +
+    '</section>';
+
+  function capDia() {
+    $('cap-dia').textContent = T.dia + ': ' + majus(dLlarg(DIES[DIA]));
+    document.title = (R.nom || T.ruta) + ' · ' + dLlarg(DIES[DIA]) + ' · ' + T.marca;
+  }
+  pintaDies(); capDia();
+
+  // ---------- Mapa ----------
+  var mapaLlest = false, MAPA = null, LIM = null, CAPA = null;
+  function mida() {
+    var caixa = $('mapa-caixa'), el = $('mapa');
+    el.style.width = caixa.clientWidth * ESCALA + 'px'; el.style.height = caixa.clientHeight * ESCALA + 'px'; el.style.transform = 'scale(' + (1 / ESCALA) + ')';
+  }
+  function encaixa() { MAPA.fitBounds(LIM, { padding: [28 * ESCALA, 28 * ESCALA], maxZoom: 16 }); }
+  // El mapa ocupa l'espai que queda al full: quan el perill d'allaus o la previsió canvien d'alçada, es torna a encaixar
+  function ajustaMapa() {
+    if (!MAPA) { return; }
+    var el = $('mapa'), w = el.style.width, h = el.style.height;
+    mida();
+    if (el.style.width !== w || el.style.height !== h) { MAPA.invalidateSize(false); espera(); encaixa(); }
+  }
+  // El botó d'imprimir espera que les teseles del mapa s'hagin carregat (com a molt 8 s)
+  var rellotge = null;
+  function llest() { clearTimeout(rellotge); mapaLlest = true; $('desa').disabled = false; $('desa').textContent = T.desa; }
+  function espera() { mapaLlest = false; $('desa').disabled = true; $('desa').textContent = T.carregant; clearTimeout(rellotge); rellotge = setTimeout(llest, 8000);
+    setTimeout(function () { if (CAPA && CAPA._noTilesToLoad && CAPA._noTilesToLoad()) { llest(); } }, 300); }
+  function mapa() {
+    var el = $('mapa');
+    mida();
+    var m = MAPA = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, zoomSnap: 0, fadeAnimation: false, zoomAnimation: false, inertia: false });
+    var capa = CAPA = L.tileLayer(ICGC, { maxZoom: 18, attribution: '© ICGC' }).addTo(m);
+    LIM = L.latLngBounds(M.map(function (p) { return [p.lat, p.lon]; }));
+    encaixa();
+    // Neu de l'última imatge: només les peces de 20 m que toca la ruta (mateixa imatge que l'anàlisi)
+    var v = '?v=' + encodeURIComponent(R.data), vista = LIM.pad(1);
+    (R.mapa && R.mapa.parts || []).forEach(function (p) {
+      if (vista.intersects(L.latLngBounds(p.limits))) { L.imageOverlay(p.fitxer + v, p.limits, { opacity: 0.45, interactive: false }).addTo(m); }
+    });
+    if (R.pend && R.pend.url) { L.imageOverlay(R.pend.url, R.pend.lim, { opacity: 0.75, interactive: false, className: 'pendents' }).addTo(m); }
+    var c0 = 0;
+    for (var i = 1; i <= M.length; i++) {
+      if (i === M.length || M[i].neu !== M[c0].neu) {
+        var tros = M.slice(c0, Math.min(i + 1, M.length)).map(function (p) { return [p.lat, p.lon]; });
+        L.polyline(tros, { color: '#fff', weight: 11, opacity: 0.95, interactive: false }).addTo(m);
+        L.polyline(tros, { color: COLORS[M[c0].neu], weight: 6.5, interactive: false }).addTo(m);
+        c0 = i;
+      }
+    }
+    function icona(cls, txt, mida) { return L.divIcon({ className: '', html: '<div class="' + cls + '" style="transform:scale(' + ESCALA + ')">' + txt + '</div>', iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2] }); }
+    L.marker([fi.lat, fi.lon], { icon: icona('marca-fi', '', 20), interactive: false }).addTo(m).getElement().firstChild.style.background = '#0f172a';
+    L.marker([ini.lat, ini.lon], { icon: icona('marca-fi', '', 20), interactive: false }).addTo(m).getElement().firstChild.style.background = '#16a34a';
+    if (R.calca) { L.marker([R.calca[0], R.calca[1]], { icon: icona('marca-calca', '⛷', 26), interactive: false }).addTo(m); }
+    trams.slice(0, MAX_TRAMS).forEach(function (t, k) {
+      L.marker([t.lat, t.lon], { icon: icona('marca-tram ' + (t.neu ? 'amb-neu' : 'sense'), String(k + 1), 22), interactive: false, zIndexOffset: 500 }).addTo(m);
+    });
+    L.control.scale({ imperial: false, maxWidth: 140 * ESCALA, position: 'bottomleft' }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    var a = m.attributionControl.getContainer(); a.style.transform = 'scale(' + ESCALA + ')'; a.style.transformOrigin = '100% 100%';
+    var s = el.querySelector('.leaflet-control-scale'); if (s) { s.style.transform = 'scale(' + ESCALA + ')'; s.style.transformOrigin = '0 100%'; }
+    capa.on('load', llest);
+    espera();
+  }
+
+  // ---------- Perfil ----------
+  function perfil() {
+    var maxY = Math.ceil((R.max + 100) / 100) * 100, minY = Math.max(0, Math.floor((R.min - 100) / 100) * 100);
+    var c = '#5b6475', gr = 'rgba(91,100,117,.14)';
+    var marques = {
+      id: 'marques',
+      afterDatasetsDraw: function (ch) {
+        var x = ch.scales.x, y = ch.scales.y, cx = ch.ctx;
+        cx.save();
+        trams.slice(0, MAX_TRAMS).forEach(function (t, k) {
+          var px = x.getPixelForValue(t.d0 / 1000), py = y.top + 9;
+          cx.beginPath(); cx.arc(px, py, 7.5, 0, 2 * Math.PI); cx.fillStyle = t.neu ? '#e11d48' : '#d97706'; cx.fill();
+          cx.lineWidth = 1.5; cx.strokeStyle = '#fff'; cx.stroke();
+          cx.fillStyle = '#fff'; cx.font = '800 9px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(k + 1), px, py + 0.5);
+        });
+        if (R.calca) {
+          var pc = x.getPixelForValue(R.calca[3] / 1000);
+          cx.setLineDash([3, 3]); cx.strokeStyle = '#1f6feb'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(pc, y.top + 20); cx.lineTo(pc, y.bottom); cx.stroke(); cx.setLineDash([]);
+          cx.fillStyle = '#1f6feb'; cx.font = '700 9px sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.fillText('⛷ ' + nf(r10(R.calca[2])) + ' m', pc + 4, y.top + 20);
+        }
+        cx.restore();
+      }
+    };
+    new Chart($('perfil'), {
+      type: 'line',
+      data: { datasets: [
+        { data: M.map(function (p) { return { x: p.d / 1000, y: p.alt == null ? null : Math.round(p.alt) }; }), borderWidth: 2.6, pointRadius: 0, tension: 0.2, fill: { target: 'origin' },
+          segment: { borderColor: function (ctx) { return COLORS[M[ctx.p1DataIndex].neu]; } }, borderColor: COLORS.neu, backgroundColor: 'rgba(31,111,235,.07)', order: 1 },
+        { data: M.map(function (p) { return { x: p.d / 1000, y: p.pmax >= 30 ? maxY : null }; }), type: 'bar', backgroundColor: 'rgba(225,40,40,.17)', borderWidth: 0, barPercentage: 1, categoryPercentage: 1, order: 2 }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false, devicePixelRatio: 3, events: [],
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: {
+          x: { type: 'linear', min: 0, max: R.dist / 1000, ticks: { color: c, font: { size: 9 }, maxTicksLimit: 12, callback: function (v) { return nf(v, v % 1 ? 1 : 0) + ' km'; } }, grid: { color: gr } },
+          y: { min: minY, max: maxY, ticks: { color: c, font: { size: 9 }, maxTicksLimit: 5, callback: function (v) { return nf(v) + ' m'; } }, grid: { color: gr } }
+        }
+      },
+      plugins: [marques]
+    });
+  }
+
+  // ---------- Allaus (BPA) ----------
+  function bpa(dia) { return memo('bpa' + dia, function () { return json(BPA_API + dia + ';1'); }); }
+  function bpaZona(zs, nom) { var k = norm(nom).slice(0, 8); return (zs || []).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === k; })[0] || null; }
+  // La mateixa regla que l'assistent de sortida: per a un altre dia, només el butlletí que ja diu que hi arriba
+  function bpaDia(nom) {
+    var dia = DIES[DIA];
+    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nom); });
+    if (DIA === 0) { return avui.then(function (z) { return { z: z, propi: true }; }); }
+    return bpa(dia).then(function (r) {
+      var z = bpaZona(r, nom), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);
+      if (z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
+      throw new Error('no publicat');
+    }).catch(function () { return avui.then(function (z) { return { z: z, propi: false }; }); });
+  }
+  function allaus() {
+    var el = $('bpa'), dia = DIA, zones = R.zones || [];
+    if (!zones.length) { el.innerHTML = '<p class="pendent">–</p>'; return; }
+    Promise.all(zones.map(function (n) { return bpaDia(n).catch(function () { return null; }); })).then(function (rs) {
+      if (dia !== DIA) { return; }
+      var gMax = 0;
+      el.innerHTML = zones.map(function (nom, i) {
+        var r = rs[i], z = r && r.z, g = z ? Number(z.grau_perill_primari) || 0 : 0;
+        gMax = Math.max(gMax, g);
+        var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).filter(Boolean).join(', ') : '';
+        var txt = !r ? T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
+        return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
+          (r && !r.propi ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small></span></div>';
+      }).join('') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
+      ajustaMapa();
+    });
+  }
+
+  // ---------- Previsió (Open-Meteo, la mateixa crida diària que la fitxa de lloc) ----------
+  function cel(c) {
+    if (c == null) { return ['·', '']; }
+    if (c >= 71 && c <= 77 || c === 85 || c === 86) { return ['❄', T.cel.ne]; }
+    if (c >= 95) { return ['⛈', T.cel.t]; }
+    if (c >= 51) { return ['🌧', T.cel.p]; }
+    if (c === 45 || c === 48) { return ['🌫', T.cel.b]; }
+    if (c >= 2) { return ['⛅', T.cel.n]; }
+    return ['☀', T.cel.s];
+  }
+  function previsio() {
+    var el = $('prev'), dia = DIA, pts = [alt, ini];
+    var u = METEO + '?latitude=' + pts.map(function (p) { return p.lat.toFixed(4); }).join(',') + '&longitude=' + pts.map(function (p) { return p.lon.toFixed(4); }).join(',') +
+      '&elevation=' + pts.map(function (p) { return Math.round(p.alt || 0); }).join(',') +
+      '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,weather_code&hourly=freezing_level_height&timezone=Europe%2FMadrid&forecast_days=7';
+    memo(u, function () { return json(u); }).then(function (r) {
+      if (dia !== DIA) { return; }
+      r = Array.isArray(r) ? r : [r];
+      var a = r[0], b = r[1] || r[0], d = a.daily, h = a.hourly;
+      var fil = [0, 1, 2].map(function (n) { return DIES[dia] ? dMes(DIES[dia], n) : null; });
+      el.innerHTML = '<table class="prev"><thead><tr><th>' + T.pc.dia + '</th><th>' + T.pc.cel + '</th><th class="n">' + T.pc.neuC + '</th><th class="n">' + T.pc.neuI + '</th><th class="n">' + T.pc.t + '</th><th class="n">' + T.pc.r + '</th><th class="n">' + T.pc.iso + '</th></tr></thead><tbody>' +
+        fil.map(function (t, n) {
+          var k = d.time.indexOf(t); if (k < 0) { return ''; }
+          var kb = b.daily.time.indexOf(t);
+          var iso = h.freezing_level_height.filter(function (v, j) { return h.time[j].slice(0, 10) === t && v != null; });
+          var i0 = iso.length ? m50(Math.min.apply(null, iso)) : null, i1 = iso.length ? m50(Math.max.apply(null, iso)) : null;
+          var nA = d.snowfall_sum[k] || 0, nB = kb >= 0 ? (b.daily.snowfall_sum[kb] || 0) : 0, cc = cel(d.weather_code[k]);
+          return '<tr' + (n === 0 ? ' class="triat"' : '') + '><td class="dia">' + esc(majus(dCurt(t))) + '</td><td><span class="cel">' + cc[0] + '</span> ' + esc(cc[1]) + '</td>' +
+            '<td class="n"><b>' + (nA >= 0.5 ? nf(nA) + ' cm' : '—') + '</b></td><td class="n">' + (nB >= 0.5 ? nf(nB) + ' cm' : '—') + '</td>' +
+            '<td class="n">' + nf(Math.round(d.temperature_2m_min[k]) || 0) + '° / ' + nf(Math.round(d.temperature_2m_max[k]) || 0) + '°</td>' +
+            '<td class="n">' + nf(d.wind_gusts_10m_max[k] || 0) + ' km/h</td>' +
+            '<td class="n">' + (i0 == null ? '–' : (i0 === i1 ? nf(i0) : nf(i0) + '–' + nf(i1)) + ' m') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      ajustaMapa();
+    }).catch(function () { if (dia === DIA) { el.innerHTML = '<p class="pendent">' + esc(T.prevNo) + '</p>'; ajustaMapa(); } });
+  }
+
+  $('desa').onclick = function () { window.print(); };
+  mapa(); perfil(); allaus(); previsio();
+})();
+</script>
+</body>
+</html>
