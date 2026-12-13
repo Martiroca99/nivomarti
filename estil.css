@@ -1833,3 +1833,5 @@ details.com-llegir > summary::after { content: ''; width: 7px; height: 7px; bord
 details.com-llegir[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
 details.com-llegir[open] > summary { margin-bottom: 6px; }
 @media print { details.plec > summary { display: none; } }
+main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
+main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
