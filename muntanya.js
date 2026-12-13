@@ -129,6 +129,7 @@
   function nf(x, d) { return Number(x).toLocaleString('ca-ES', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function socrata(taula, p) { return json(SOCRATA + taula + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
+  function dataLlarga(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function km(a, b, c, d) {
     var r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
@@ -362,7 +363,7 @@
       $('f-3d').addEventListener('click', function () {
         var l = actualLloc; if (l && window.Punt) { window.Punt.obre3d(l.lat, l.lon, { nom: l.tipus === 'punt' ? '' : l.nom }); }
       });
-      $('f-data-mapa').textContent = actual.mapa ? dataCat(actual.mapa.data).replace(/\.$/, '') : '–';   // la frase ja acaba amb punt
+      $('f-data-mapa').textContent = actual.mapa ? dataLlarga(actual.mapa.data) : '–';   // «7 de desembre»: sense abreviatura, la frase ja acaba amb punt
     }
     mapaLloc.capaLloc.clearLayers();
     L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5' }).addTo(mapaLloc.capaLloc);
@@ -410,7 +411,7 @@
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
             tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
-                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
+                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       });
     };
     if (D.serie) { pintaCotaTemp(); } else { carregaSerie().then(function () { if (actualLloc === ll) { pintaCotaTemp(); } }); }
