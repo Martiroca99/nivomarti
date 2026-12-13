@@ -55,15 +55,24 @@ jobs:
         run: |
           git config user.name "actualitzacio-neu[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Desa i puja els mapes. Si mentrestant algú ha pujat canvis, es combinen i es torna a pujar
+          # (abans, després de combinar ja no quedava res per afegir i la funció sortia sense pujar: es perdia la feina).
           desa() {
-            for intent in 1 2 3 4; do
-              git add dades/timelapse/ 2>/dev/null || true
-              if git diff --cached --quiet; then return 0; fi
-              git commit -q -m "$1"
+            git add dades/timelapse/ 2>/dev/null || true
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "$1"
+            for intent in 1 2 3 4 5 6; do
               if git push origin "HEAD:$BRANCA"; then return 0; fi
               echo "Hi ha hagut canvis al repositori: es combinen i es torna a provar."
-              git pull -q --rebase -X theirs origin "$BRANCA" || { git rebase --abort; git reset -q --soft "origin/$BRANCA"; }
+              sleep $((intent * 5))
+              if ! git pull -q --rebase -X theirs origin "$BRANCA"; then
+                git rebase --abort 2>/dev/null || true
+                git reset -q --soft "origin/$BRANCA"
+                git add dades/timelapse/ 2>/dev/null || true
+                git commit -q -m "$1" || return 0
+              fi
             done
+            echo "::error::No s'han pogut pujar els mapes de la temporada"
             return 1
           }
           extra=""
