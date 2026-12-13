@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=8d70e1ed"></script>
+  <script src="i18n/en.js?v=ffab175b"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Snow in Numbers</title>
@@ -172,7 +172,9 @@ setInterval(pinta, 300000);
 })();</script>
 </header>
 
-<main>
+<main class="amb-icones">
+
+  <p class="intro-sobre">La neu en xifres is a free website that shows every day how much snow there is in the Catalan Pyrenees, how low it reaches and how it compares with usual, based on Sentinel-2 satellite images and open data.</p>
 
   <h2 id="autor">The author</h2>
   <p>I'm <strong>Martí Roca Camps</strong>, a geographer and member no. 3933 of the Colegio de Geógrafos. I'm passionate about mountaineering and snow, and also about geographic information systems (GIS) and remote sensing. Snow in Numbers brings these passions together: looking at the Pyrenees from space to better understand the snow I walk on in the mountains.</p>
@@ -186,27 +188,58 @@ setInterval(pinta, 300000);
   <h2 id="projecte">The project</h2>
   <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year.</p>
   <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p></details>
-  <div class="targetes revela">
-    <div class="targeta">
-      <h3><a href="en/">Snow in Numbers</a></h3>
-      <p>This week's snow-covered area, snow line and aspect, with the Google Earth Engine viewer.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="en/clima.html">Climate and trends</a></h3>
-      <p>25 years of snow: MODIS series since 2000, snow water, freezing level and season ranking.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="en/muntanya.html">In the mountains</a></h3>
-      <p>Snow where we go: depth at weather stations, avalanche danger, webcams and forecast.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="en/hidrologia.html">Snow hydrology</a></h3>
-      <p>Snow as a water reserve: snow water equivalent, melt and reservoirs.</p>
-    </div>
+  <div class="xifres premsa-xifres sobre-xifres">
+    <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² of snow in the latest Sentinel-2 image (<span id="px-data">–</span>)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">of days, Sentinel-2 correctly tells whether there is snow (validated with <span id="px-est">–</span> XEMA stations)</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">seasons of history, since 2000 (MODIS)</span></div>
+    <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">pixel size of the snow map (Sentinel-2)</span></div>
+  </div>
+  <div class="pagines-sobre revela">
+    <a class="enllac-pagina" href="en/neu3d.html">
+        <strong>Snow in 3D</strong>
+        <span>Spin the Pyrenean valleys in 3D, see where the snow is on each slope and compare it with previous weeks.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/laboratori.html">
+        <strong>Data lab</strong>
+        <span>Compare zones, seasons and sources, see snow depth by altitude and make your own chart.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/muntanya.html">
+        <strong>In the mountains</strong>
+        <span>Will there be snow where you're going? Peaks, ski resorts and huts: satellite snow, snow line by aspect, avalanche danger, forecast and simulator.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/cronica.html">
+        <strong>Weekly chronicle</strong>
+        <span>How the week went for snow, told in four sentences every Monday. Also via RSS.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/hidrologia.html">
+        <strong>Snow hydrology</strong>
+        <span>Snow as a water reserve: snow water equivalent, melt, basins and reservoirs.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/clima.html">
+        <strong>Climate and trends</strong>
+        <span>25 years of snow from space: trend, record seasons, water in the snow, 0 °C isotherm, melt and ranking.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="en/com-funciona.html">
+        <strong>How does it work?</strong>
+        <span>How snow is detected and the snow line calculated, how to use the viewer, limitations, and data and credits.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
   </div>
 
   <h2 id="metode">The method in brief</h2>
-  <p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
+  <p>Whenever new images arrive, an automatic program takes the Sentinel-2 images, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
   <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p></details>
   <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
 
@@ -249,6 +282,7 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
+<script src="premsa.js?v=1"></script>
 <script src="comu.js?v=44"></script>
 </body>
 </html>
