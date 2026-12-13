@@ -270,7 +270,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n</head>\n<body>\n\n%s\n\n%s\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=2"></script>\n<script src="targeta.js?v=1" defer></script>\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=2"></script>\n<script src="targeta.js?v=2" defer></script>\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'])
