@@ -56,7 +56,8 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
+  // Número i unitat sempre junts (espai que no parteix): al mòbil «1.900» quedava al final d'una línia i «m» a la següent
+  function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }).replace(/(\d) (m|cm|km|mm|%)(?=$|[\s.,;:)·])/g, '$1\u00a0$2'); }
   function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
   function m50(x) { return Math.round(x / 50) * 50; }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
