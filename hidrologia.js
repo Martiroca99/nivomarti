@@ -502,7 +502,7 @@
       options: { maintainAspectRatio: false, animation: false,
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
           tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
-        scales: { x: { ticks: { color: s.c, maxRotation: 60 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
+        scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     $('n-pic').textContent = 'En vermell, la temporada en curs (pic provisional). Mitjana del pic: ' + (mitj == null ? '–' : nf(mitj, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt()) + '.';
     // Període de fusió (barres flotants en dies des de l'1 d'octubre)
@@ -513,7 +513,7 @@
       options: { maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: false },
           tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Sense neu: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
-        scales: { x: { ticks: { color: s.c, maxRotation: 60 }, grid: { display: false } },
+        scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } },
                   y: { min: 30, max: 300, reverse: true, ticks: { color: s.c, callback: function (v) { return etDiaTemp(v); } }, grid: { color: s.gr },
                     // Marques el dia 1 de cada mes (abans cada 30 dies: «30 des.», «29 gen.»...)
                     afterBuildTicks: function (ax) { ax.ticks = [31, 61, 92, 123, 151, 182, 212, 243, 273].map(function (v) { return { value: v }; }); } } } }
