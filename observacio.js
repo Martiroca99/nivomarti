@@ -205,7 +205,12 @@
       });
       if (llista.length) { serieXema(llista[0].codi); }
     }).catch(function () {
-      cos.innerHTML = '<tr><td colspan="6" class="carregant estat-buit">No s\'han pogut carregar les dades de la XEMA. Torna-ho a provar més tard.</td></tr>';
+      var txt = 'No s\'han pogut carregar les dades de la XEMA. Torna-ho a provar més tard.', wrap = cos.closest('.taula-wrap');
+      if (!wrap) { cos.innerHTML = '<tr><td colspan="6" class="carregant estat-buit">' + txt + '</td></tr>'; return; }
+      // Sense dades: un sol avís a l'amplada del bloc (no una fila de taula més ampla que el mòbil) i sense el gràfic buit
+      wrap.insertAdjacentHTML('beforebegin', '<p class="carregant estat-buit">' + txt + '</p>');
+      wrap.hidden = true;
+      var g = wrap.nextElementSibling; if (g && g.classList.contains('grafics')) { g.hidden = true; }
     });
   }
 
