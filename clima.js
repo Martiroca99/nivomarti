@@ -301,7 +301,7 @@
 
     // Gràfic de % nevat
     var sets = cl ? rangSets(c, cl) : [];
-    sets.push({ label: 'Temporada ' + nomTemp(t.temporada), data: punts(t, mz.total), borderColor: c.neu, backgroundColor: c.neu, borderWidth: 2.6, order: 1 });
+    sets.push({ label: 'Temporada ' + nomTemp(t.temporada), data: punts(t, mz.total), borderColor: c.neu, backgroundColor: c.neu, borderWidth: 2.6, order: 1, degradat: true });
     ORIENT.forEach(function (o) {
       sets.push({ label: o[0], orient: o[0], hidden: !orientActives[o[0]], data: punts(t, mz[o[0]]), borderColor: o[1], backgroundColor: o[1], borderWidth: 1.4, order: 0 });
     });
@@ -333,7 +333,7 @@
     var ez = (t.era5 || {})[zona] || {}, cl = (resum.clima[zona] || {}).swe, area = (t.arees_km2[zona] || {}).total;
     var hm3 = function (mm) { return mm * area / 1000; };
     var sets = cl ? rangSets(c, cl, hm3) : [];
-    sets.push({ label: 'Temporada ' + nomTemp(t.temporada), data: punts(t, ez.swe, hm3), borderColor: c.neu, backgroundColor: c.neu + '22', fill: 'origin', borderWidth: 2.6, order: 1 });
+    sets.push({ label: 'Temporada ' + nomTemp(t.temporada), data: punts(t, ez.swe, hm3), borderColor: c.neu, backgroundColor: c.neu + '22', fill: 'origin', borderWidth: 2.6, order: 1, degradat: true });
     dibuixa('g-swe', { type: 'line', data: { datasets: sets }, options: opcions({
       plugins: { legend: { labels: llegendaRang() }, tooltip: tooltipData('hm³') },
       scales: { x: eix(t.temporada), y: { beginAtZero: true, title: { display: true, text: 'hm³' } } } }) });

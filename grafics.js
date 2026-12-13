@@ -9,12 +9,12 @@
 (function () {
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Un color de franja molt transparent no es veuria al globus: el mateix to amb prou opacitat
-  function opac(c) {
+  function opac(c, a) {
     if (typeof c !== 'string') { return c; }
     var m = c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i), r;
     if (m) { r = [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); }); }
     else if ((m = c.match(/^rgba?\(([^)]+)\)$/))) { r = m[1].split(',').map(parseFloat).slice(0, 3); }
-    return r ? 'rgba(' + r.join(',') + ',.6)' : c;
+    return r ? 'rgba(' + r.join(',') + ',' + (a == null ? 0.6 : a) + ')' : c;
   }
   // El globus no pot ser més ample que el gràfic: al mòbil, les línies llargues es parteixen en dues
   function parteix(x, max) {
@@ -81,6 +81,22 @@
           return w < 520 ? parteix(r, Math.max(22, Math.floor((w - 64) / 6.4))) : r;
         };
         nou.$partit = true; tt.callbacks.label = nou;
+        // Sèries marcades amb «degradat: true» (la temporada en curs): un vel del seu color que s'esvaeix cap a l'eix
+        ((ch.config.data && ch.config.data.datasets) || []).forEach(function (ds) {
+          if (!ds.degradat || typeof ds.borderColor !== 'string') { return; }
+          var col = ds.borderColor, cache = {};
+          ds.fill = ds.fill || 'origin';
+          ds.backgroundColor = function (cx) {
+            var c = cx.chart, ca = c.chartArea; if (!ca) { return 'transparent'; }
+            var k = ca.top + '|' + ca.bottom + '|' + (fosc() ? 1 : 0);
+            if (!cache[k]) {
+              var g = c.ctx.createLinearGradient(0, ca.top, 0, ca.bottom);
+              var a = fosc() ? 0.36 : 0.28; g.addColorStop(0, opac(col, a)); g.addColorStop(0.6, opac(col, a * 0.55)); g.addColorStop(1, opac(col, 0.02));
+              cache = {}; cache[k] = g;
+            }
+            return cache[k];
+          };
+        });
       },
       afterInit: function (ch) {
         // Anell dels punts assenyalats del color del fons (si el gràfic no en tria cap)
@@ -90,6 +106,22 @@
             ds.pointHoverBorderColor = function () { return fosc() ? '#122036' : '#ffffff'; };
             if (ds.pointHoverBackgroundColor == null && typeof ds.borderColor === 'string') { ds.pointHoverBackgroundColor = ds.borderColor; }
           }
+        });
+      },
+      // L'últim dia amb dada de la temporada en curs («degradat»): un punt amb halo, com un «som aquí»
+      afterDatasetsDraw: function (ch) {
+        if (ch.$vista) { return; }
+        ch.data.datasets.forEach(function (ds, i) {
+          if (!ds.degradat || !ch.isDatasetVisible(i)) { return; }
+          var m = ch.getDatasetMeta(i), pts = m.data || [], p = null, ca = ch.chartArea;
+          for (var k = pts.length - 1; k >= 0; k--) { if (pts[k] && !pts[k].skip && isFinite(pts[k].y)) { p = pts[k]; break; } }
+          if (!p || p.x < ca.left - 1 || p.x > ca.right + 1) { return; }
+          var c = ch.ctx, col = ds.borderColor;
+          c.save();
+          c.beginPath(); c.arc(p.x, p.y, 8, 0, 2 * Math.PI); c.fillStyle = opac(col, 0.18); c.fill();
+          c.beginPath(); c.arc(p.x, p.y, 4, 0, 2 * Math.PI); c.fillStyle = col; c.fill();
+          c.lineWidth = 2; c.strokeStyle = fosc() ? '#122036' : '#ffffff'; c.stroke();
+          c.restore();
         });
       },
       beforeDatasetsDraw: function (ch) {

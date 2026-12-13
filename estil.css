@@ -3003,3 +3003,13 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @media (prefers-reduced-motion: reduce) {
   .js .revela h2::after { transform: none; transition: none; }
 }
+
+/* Abans i ara al mòbil: el rètol fa dues línies en lloc de tallar la data amb «…» */
+@media (max-width: 480px) { .comparador .rotul { white-space: normal; text-overflow: clip; line-height: 1.25; -webkit-hyphens: none; hyphens: none; text-align: left; border-radius: 10px; } .comparador .rotul.dre { text-align: right; } }
+
+/* Crònica: llista d'avisos buida, com un estat buit (campaneta + text suau) en lloc d'una línia en cursiva */
+.av-darrers li.carregant { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-bottom-style: dashed;
+  border-radius: 12px; font-style: normal; }
+.av-darrers li.carregant::before { content: ''; flex: none; width: 22px; height: 22px; background: var(--neu); opacity: .7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat; }

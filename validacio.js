@@ -207,12 +207,14 @@
       (c.encerts === c.n ? ': la millora no ha afegit falses alarmes enlloc.' : '.');
   }
 
+  // Barreta fina sota l'exactitud (de 0 a 100 %): la columna es llegeix d'un cop d'ull
+  function barreta(x, m) { return x == null ? '">' : ' barreta' + (m ? ' modis' : '') + '" style="--p:' + Math.round(1000 * x) / 10 + '%">'; }
   function taulaEstacions(d) {
     $('t-estacions').querySelector('tbody').innerHTML = d.estacions.filter(function (e) { return e.s2.n || e.modis.n; }).map(function (e) {
       return '<tr><td><b>' + esc(e.nom) + '</b>' + (e.dins_area ? '' : ' *') + ' <span style="color:var(--suau);font-size:.8rem">' + esc(e.comarca || '') + '</span></td>' +
         '<td class="n">' + num(e.alt) + ' m</td><td class="n">' + num(e.s2.n) + '</td><td class="n">' + num(e.dies_neu) + '</td>' +
-        '<td class="n">' + pct(e.s2.exactitud) + '</td><td class="n">' + (e.s2.n >= 30 ? num(e.s2.kappa, 2) : '–') + '</td>' +
-        '<td class="n">' + pct(e.s2.pod) + '</td><td class="n">' + pct(e.s2.far) + '</td><td class="n">' + pct(e.modis.exactitud) + '</td></tr>';
+        '<td class="n' + barreta(e.s2.exactitud) + pct(e.s2.exactitud) + '</td><td class="n">' + (e.s2.n >= 30 ? num(e.s2.kappa, 2) : '–') + '</td>' +
+        '<td class="n">' + pct(e.s2.pod) + '</td><td class="n">' + pct(e.s2.far) + '</td><td class="n' + barreta(e.modis.exactitud, 'm') + pct(e.modis.exactitud) + '</td></tr>';
     }).join('');
   }
 

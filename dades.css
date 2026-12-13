@@ -1,0 +1,56 @@
+/* dades.css — polit de les pàgines de dades i mètode (clima, laboratori, hidrologia, validació, com funciona).
+   Es carrega després d'estil.css. Només aparença: cap secció, xifra ni text canvia. */
+
+/* «En 5 passos»: un fil que uneix els números, com un recorregut */
+.passos-simples li { position: relative; }
+.passos-simples li:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(16px + 1.1em - 1px); top: calc(14px + 2.2em + 6px); bottom: -18px; width: 2px;
+  border-radius: 2px; background: linear-gradient(var(--neu), color-mix(in srgb, var(--neu) 25%, transparent));
+  opacity: .55; z-index: 1;
+}
+.passos-simples li::before { position: relative; z-index: 2; box-shadow: 0 0 0 4px var(--targeta-b), 0 2px 8px color-mix(in srgb, var(--neu) 35%, transparent); }
+
+/* «El mètode, pas a pas»: al mòbil, una cadena vertical (icona + text) amb fletxes cap avall, en lloc de caixes soltes */
+@media (max-width: 700px) {
+  .proces { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+  .proces .pas { flex: none; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; align-items: center;
+    text-align: left; padding: 10px 14px; }
+  .proces .pas svg { grid-row: 1 / span 2; width: 34px; height: 34px; margin: 0; }
+  .proces .pas strong { align-self: end; }
+  .proces .pas span { align-self: start; margin-top: 0; }
+  .proces .fletxa { display: block; align-self: flex-start; margin-left: 28px; height: 20px; line-height: 20px; font-size: 1rem;
+    transform: rotate(90deg); opacity: .55; }
+}
+/* Les caixes del procés entren una darrere l'altra quan apareixen */
+@media (prefers-reduced-motion: no-preference) {
+  .js .proces.revela { transform: none; }
+  .js .proces.revela .pas, .js .proces.revela .fletxa { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .js .proces.revela.visible .pas, .js .proces.revela.visible .fletxa { opacity: 1; transform: none; }
+  .js .proces.revela.visible .fletxa { opacity: .7; }
+  .js .proces.revela.visible > :nth-child(2) { transition-delay: .08s; } .js .proces.revela.visible > :nth-child(3) { transition-delay: .16s; }
+  .js .proces.revela.visible > :nth-child(4) { transition-delay: .24s; } .js .proces.revela.visible > :nth-child(5) { transition-delay: .32s; }
+  .js .proces.revela.visible > :nth-child(6) { transition-delay: .40s; } .js .proces.revela.visible > :nth-child(7) { transition-delay: .48s; }
+  .js .proces.revela.visible > :nth-child(8) { transition-delay: .56s; } .js .proces.revela.visible > :nth-child(9) { transition-delay: .64s; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 700px) {
+  .js .proces.revela .fletxa { transform: rotate(90deg) translateX(-6px); }
+  .js .proces.revela.visible .fletxa { transform: rotate(90deg); opacity: .55; }
+}
+
+/* Validació, taula per estació: una barreta fina sota l'exactitud (pista de 0 a 100 % i la part encertada) */
+td.barreta { --c: var(--neu); --w: 4.6em;
+  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--vora), var(--vora)); background-repeat: no-repeat;
+  background-size: calc(var(--w) * var(--p) / 100%) 2px, var(--w) 2px;
+  background-position: right 8px bottom 6px, right 8px bottom 6px; }
+td.barreta.modis { --c: #e8590c; }
+:root[data-tema="fosc"] td.barreta.modis { --c: #ff8a65; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) td.barreta.modis { --c: #ff8a65; } }
+
+/* Laboratori: a l'ordinador, el nom sencer de la variable («Superfície nevada · km² · Sentinel-2») sense tallar */
+@media (min-width: 701px) { .lab-corba select[data-c="v"] { max-width: 26em; } }
+.lab-corba { transition: border-color .2s ease, box-shadow .2s ease; }
+.lab-corba:focus-within { border-color: color-mix(in srgb, var(--neu) 55%, var(--targeta-vora)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neu) 14%, transparent); }
+
+/* Validació, taula de mètriques: la fila del producte del web (Sentinel-2) destaca una mica, com a referència */
+#t-metriques tbody tr:first-child td { background: color-mix(in srgb, var(--neu) 7%, transparent); }
+#t-metriques tbody tr:first-child td:first-child { box-shadow: inset 3px 0 0 var(--neu); }
