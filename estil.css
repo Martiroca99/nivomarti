@@ -2422,3 +2422,27 @@ main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:imag
 .visor .marc { height: min(calc(100vh - 60px), 760px); min-height: 560px; border-radius: 14px; border-color: var(--pagina-vora); box-shadow: 0 10px 34px rgba(13, 43, 85, .10); }
 .visor .peu-visor { margin: 8px 4px 0; }
 @media (max-width: 700px) { .visor { width: auto; margin: 6px 0 16px; } }
+
+/* ---------- Polit de les pàgines de dades i mètode ---------- */
+/* Capçalera dels gràfics: títol + «?» + compartir en un bloc (comu.js); «Compara» a la dreta */
+.cap-titol { display: flex; align-items: center; gap: 0 2px; flex: 1 1 auto; min-width: 0; margin-right: auto; }
+.cap-titol h3 { flex: 0 1 auto; min-width: 0; }
+.cap-titol .boto-ajuda, .cap-titol .boto-comparteix { margin: 0 0 0 4px; flex: none; }
+.cap-titol .boto-ajuda + .boto-comparteix { margin-left: 0; }
+/* Primer títol d'una targeta: sense el marge de dalt de separar seccions (deixava un forat buit) */
+main > h2:first-child, main > [hidden]:first-child + h2, main > .avis:empty:first-child + h2 { margin-top: .5em; }
+/* Mòbil: el títol de la pàgina no passa per sota del selector d'idioma (CA ES EN ☾) */
+@media (max-width: 700px) { header .contingut > h1 { padding-right: 136px; } }
+/* «Com funciona…» i «Tots els paràmetres»: la mateixa fletxa que la resta de plecs del web */
+details.parametres > summary { list-style: none; display: flex; align-items: center; gap: 9px; }
+details.parametres > summary::-webkit-details-marker { display: none; }
+details.parametres > summary::before { content: ''; flex: none; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; }
+details.parametres[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outline-offset: 3px; border-radius: 4px; }
+/* Rècords de temporada (Clima, Hidrologia): 2 per fila al mòbil en lloc d'un sota l'altre */
+@media (max-width: 600px) {
+  .records { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .record { grid-template-columns: 1fr; padding: 9px 11px; }
+  .record .ic { grid-row: auto; width: auto; text-align: left; font-size: 1.1rem; line-height: 1.2; }
+  .record b { font-size: 1.1rem; }
+}

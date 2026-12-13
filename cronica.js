@@ -223,7 +223,7 @@
     var opts = { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + it[0].label; }, label: function (x) { return nf(x.raw) + ' km²'; } } } },
       scales: { x: { ticks: { color: col, maxRotation: 0, autoSkip: true }, grid: { color: gr } },
-                y: { min: 0, ticks: { color: col, callback: function (v) { return nf(v) + ' km²'; } }, grid: { color: gr } } } };
+                y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
     if (graf) { graf.data = dades; graf.options = opts; graf.update(); return; }
     graf = new Chart($('cr-graf'), { type: 'line', data: dades, options: opts });
   }

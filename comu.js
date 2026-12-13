@@ -611,6 +611,16 @@ window.netejaGruix = function (punts, op) {
       setTimeout(function () { document.addEventListener('click', fora, true); }, 0);
     });
   });
+
+  // Capçalera dels gràfics: el títol i les icones «?» i compartir, junts en un sol bloc. Si el títol fa dues
+  // línies, les icones queden al costat i no cauen soles a la línia de sota (el «Compara» va a la dreta)
+  document.querySelectorAll('.cap-grafic > h3').forEach(function (h3) {
+    var seg = h3.nextElementSibling;
+    if (!seg || !/\bboto-(ajuda|comparteix)\b/.test(seg.className)) { return; }
+    var t = document.createElement('div'); t.className = 'cap-titol';
+    h3.parentNode.insertBefore(t, h3); t.appendChild(h3);
+    while ((seg = t.nextElementSibling) && /\bboto-(ajuda|comparteix)\b/.test(seg.className)) { t.appendChild(seg); }
+  });
 })();
 
 // App instal·lable (PWA): service worker, botó «Instal·la l'app» al peu i, al mòbil, un avís discret
