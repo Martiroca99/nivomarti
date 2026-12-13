@@ -3246,3 +3246,11 @@ html.app-mobil .leaflet-control-layers-toggle { min-width: 44px; min-height: 44p
 /* Tocs: sense el rectangle gris del navegador i amb una resposta suau en prémer */
 html.app-mobil :is(.xip, .rd-boto, .boto-lab, .m-filtre, .as-dia, .fa-fila, .salt-fix .fila a):active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { html.app-mobil :is(.xip, .rd-boto, .boto-lab, .m-filtre, .as-dia, .fa-fila, .salt-fix .fila a, .enllac-pagina, .fa-graella a):active { transform: none; } }
+/* Ordinador: les llistes dins d'un plec obert conserven el sagnat, perquè els pics i els números no quedin damunt de la ratlla del plec */
+@media (min-width: 701px) { details.plec[open] > ul, details.plec[open] > ol { padding-left: 30px; } }
+/* Ordinador, pàgines d'estacions (3 gràfics): el mapa ocupa dues files a l'esquerra i els altres dos gràfics s'apilen a la dreta, sense forat */
+@media (min-width: 901px) {
+  .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child:has(> #ll-mapa) { grid-row: span 2; display: flex; flex-direction: column; }
+  .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
+}

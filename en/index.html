@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=196">
+  <link rel="stylesheet" href="estil.css?v=197">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -1069,10 +1069,10 @@ quanScripts(function () {
     if (window.confianca) {
       var cf = window.confianca(actual.data, visZ, zona === ZONA_TOTA);
       cf.pinta(eVis);
-    } else { eVis.textContent = actual.visible + ' % de l\'àrea visible'; }
+    } else { eVis.textContent = actual.visible + '\u00a0% de l\'àrea visible'; }
     if (z) {
       compta(document.getElementById('e-sup'), z.neu_est_ha == null ? null : z.neu_est_ha / 100, ' km²');
-      document.getElementById('e-pct').textContent = (z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES')) + ' % de l\'àrea d\'estudi';
+      document.getElementById('e-pct').textContent = (z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES')) + '\u00a0% de l\'àrea d\'estudi';
       // Part estimada sota núvols (la part tapada de cada franja es suposa com la vista): es diu a part
       var sotaNuvols = z.neu_est_ha != null && z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
       if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + ' km² estimats sota núvols')); }
@@ -1336,7 +1336,7 @@ quanScripts(function () {
         terciles = tercilsPct(altres.map(function (o) { return o.s[k]; }), mitjana[k].y);
         var jud = judiciHabitual(r, terciles);
         txt = 'El ' + dataLlarga(isoLocal(dataDe(k))) + ' hi havia ' + num(Math.round(meva[k])) +
-              ' km² de neu, un ' + r + ' % de la mitjana d\'aquella data (' + rang + ')' +
+              ' km² de neu, un ' + r + '\u00a0% de la mitjana d\'aquella data (' + rang + ')' +
               (jud === 'molt_mes' ? ': molt per sobre del que és habitual.' : jud === 'mes' ? ': per sobre del que és habitual.' : jud === 'molt_menys' ? ': molt per sota del que és habitual.' : jud === 'menys' ? ': per sota del que és habitual.' : ': dins del que és habitual.');
         break;
       }
@@ -1346,12 +1346,12 @@ quanScripts(function () {
     if (tempB && kTxt >= 0 && sevaB[kTxt] != null) {
       var vA = meva[kTxt], vB = sevaB[kTxt];
       document.getElementById('comp-text').appendChild(document.createTextNode(' El mateix dia de la temporada ' + tempB + ' n\'hi havia ' + num(Math.round(vB)) + ' km²' +
-        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + ' % ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.')));
+        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.')));
     }
     if (zona === ZONA_TOTA && temp === actualT && rPortada != null) {
       var dp = rPortada - 100;
       document.getElementById('portada-xifra').textContent = Math.abs(dp) < 1 ? 'Ara hi ha la neu habitual al Pirineu' :
-        'La neu al Pirineu està un ' + Math.abs(dp) + ' % ' + (dp < 0 ? 'per sota' : 'per sobre') + ' de l\'habitual';
+        'La neu al Pirineu està un ' + Math.abs(dp) + '\u00a0% ' + (dp < 0 ? 'per sota' : 'per sobre') + ' de l\'habitual';
       // El mateix percentatge (Sentinel-2, el de més detall) al recuadre de sota l'estat actual
       window.habitualS2 = [rPortada, rang, terciles];
       if (window.targetaHabitual) { window.targetaHabitual(rPortada, rang, terciles); }
@@ -1394,12 +1394,12 @@ quanScripts(function () {
     else { mode = 'dispersa'; }
 
     var mx = pf ? maximPerfil(pf.total, fr) : null;
-    var onMax = mx ? 'màxim ' + Math.round(mx.pct) + ' % a ' + mx.franja.replace('-', '–') + ' m' : '';
+    var onMax = mx ? 'màxim ' + Math.round(mx.pct) + '\u00a0% a ' + mx.franja.replace('-', '–') + ' m' : '';
     if (mode === '50') {
       et.textContent = 'Cota de neu (50 %)';
       val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : m(c50) + ' m';
       det.textContent = 'Per sobre d\'aquesta cota, més de la meitat del terreny és nevat';
-      if (encertCota) { det.appendChild(document.createTextNode(' · les estacions XEMA hi coincideixen el ' + num(encertCota) + ' % dels dies')); }
+      if (encertCota) { det.appendChild(document.createTextNode(' · les estacions XEMA hi coincideixen el ' + num(encertCota) + '\u00a0% dels dies')); }
     } else if (mode === 'inici') {
       et.textContent = 'Cota on comença la neu';
       val.textContent = '≈ ' + m(iniciNeu(pf.total, fr)) + ' m';
@@ -1411,7 +1411,7 @@ quanScripts(function () {
     } else {
       et.textContent = 'Cota de neu';
       val.textContent = 'Gairebé sense neu';
-      det.textContent = 'Menys del ' + MIN_PCT_COTA + ' % de la superfície és nevada';
+      det.textContent = 'Menys del ' + MIN_PCT_COTA + '\u00a0% de la superfície és nevada';
     }
 
     // Orientacions: mateix criteri que la targeta principal
@@ -1419,7 +1419,7 @@ quanScripts(function () {
       etO.textContent = 'Neu per orientació';
       document.getElementById('e-orient').innerHTML = ORIENT.map(function (o) {
         var mo = pf ? maximPerfil(pf[o[0]], fr) : null;
-        return '<div><b>' + (mo ? Math.round(mo.pct) + ' %' : '–') + '</b>' + o[0] + '</div>';
+        return '<div><b>' + (mo ? Math.round(mo.pct) + '\u00a0%' : '–') + '</b>' + o[0] + '</div>';
       }).join('');
       notaO.textContent = '% nevat màxim en alguna franja';
       return;
@@ -1438,7 +1438,7 @@ quanScripts(function () {
       }
       return '<div><b>' + t + '</b>' + o[0] + '</div>';
     }).join('');
-    notaO.textContent = perInici ? 'Primera franja amb un ' + LLINDAR_INICI + ' % de terreny nevat (m)' : 'Metres. ≈ = on comença la neu (sense cota del 50 %)';
+    notaO.textContent = perInici ? 'Primera franja amb un ' + LLINDAR_INICI + '\u00a0% de terreny nevat (m)' : 'Metres. ≈ = on comença la neu (sense cota del 50 %)';
   }
 
   // Mapa de neu: el de la zona triada (ampliat) o el de tota l'àrea
@@ -1799,7 +1799,7 @@ quanScripts(function () {
       if (w.f.neu_ha && ara.neu_ha != null) {
         var r = Math.round((ara.neu_ha / w.f.neu_ha - 1) * 100);
         dif = Math.abs(r) < 5 ? ' Ara hi ha gairebé la mateixa neu que aquell any.'
-          : ' Ara hi ha un ' + Math.abs(r) + ' % ' + (r > 0 ? 'més' : 'menys') + ' de neu que aquell any.';
+          : ' Ara hi ha un ' + Math.abs(r) + '\u00a0% ' + (r > 0 ? 'més' : 'menys') + ' de neu que aquell any.';
       }
       document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(w.f.d);
       document.getElementById('comp-explica').textContent = 'Esquerra: el mateix moment de la temporada ' + nomT + ' (mapa setmanal del ' + dataLlarga(w.f.d) +
@@ -2348,7 +2348,7 @@ quanScripts(function () {
       document.getElementById('fz-data').appendChild(document.createTextNode(' '));
       document.getElementById('fz-data').appendChild(fzc.element);
     }
-    document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES') + ' %';
+    document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES') + '\u00a0%';
     document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '' : num(z.neu_est_ha / 100) + ' km²';
     // Cota: mateix criteri que la targeta de l'estat actual
     var pf = z.perfil, fr = pf && pf.franges, c50 = cota50(z, z), ci = pf ? iniciNeu(pf.total, fr) : null, perInici = false;
@@ -2375,7 +2375,7 @@ quanScripts(function () {
     hab.classList.remove('deficit', 'superavit');
     if (h.r == null) { hab.textContent = '–'; habD.textContent = 'encara sense prou dades'; }
     else {
-      hab.textContent = h.r + ' %';
+      hab.textContent = h.r + '\u00a0%';
       var jz = judiciHabitual(h.r, h.terc);
       habD.textContent = jz === 'molt_mes' ? 'molt per sobre de l\'habitual' : jz === 'mes' ? 'per sobre de l\'habitual' : jz === 'molt_menys' ? 'molt per sota de l\'habitual' : jz === 'menys' ? 'per sota de l\'habitual' : 'dins del que és habitual';
       if (jz === 'mes' || jz === 'molt_mes') { hab.classList.add('superavit'); } else if (jz === 'menys' || jz === 'molt_menys') { hab.classList.add('deficit'); }
@@ -2483,8 +2483,8 @@ quanScripts(function () {
     dibuixa('g-perfil', { type: 'bar', data: { labels: etiq, datasets: sp }, plugins: [linia50],
       options: opcionsBase({
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (it) { return it.length ? 'Franja ' + etiq[it[0].dataIndex] + ' m' : ''; },
-                                           label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : it.parsed.y.toLocaleString('ca-ES')) + ' %'; } } } },
-        scales: { y: { min: 0, max: 100, title: { display: true, text: '% nevat' }, ticks: { callback: function (v) { return v + ' %'; } } },
+                                           label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : it.parsed.y.toLocaleString('ca-ES')) + '\u00a0%'; } } } },
+        scales: { y: { min: 0, max: 100, title: { display: true, text: '% nevat' }, ticks: { callback: function (v) { return v + '\u00a0%'; } } },
                   x: { title: { display: true, text: 'Altitud (m)' },
                        ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 6, callback: function (v, i) { return etiq[i].split('–')[0]; } } } } }) });
   }
@@ -2504,17 +2504,17 @@ quanScripts(function () {
   window.targetaHabitual = function (pct, rang, terc) {
     var a = document.getElementById('avanc-clima'), dif = pct - 100, t;
     if (Math.abs(dif) < 1) { t = 'Hi ha la neu habitual per aquesta data'; }
-    else if (dif < 0) { t = 'La neu està un ' + (-dif) + ' % per sota de l\'habitual per aquesta data'; }
-    else { t = 'La neu està un ' + dif + ' % per sobre de l\'habitual per aquesta data'; }
+    else if (dif < 0) { t = 'La neu està un ' + (-dif) + '\u00a0% per sota de l\'habitual per aquesta data'; }
+    else { t = 'La neu està un ' + dif + '\u00a0% per sobre de l\'habitual per aquesta data'; }
     a.classList.remove('deficit', 'superavit');
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
     document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
     document.getElementById('avanc-t').textContent = t;
-    document.getElementById('avanc-s').textContent = 'A tota l\'àrea d\'estudi hi ha ara un ' + pct + ' % de la superfície nevada mitjana d\'aquesta data a les temporades ' +
+    document.getElementById('avanc-s').textContent = 'A tota l\'àrea d\'estudi hi ha ara un ' + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
       rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');
-    if (r && terc) { r.textContent = 'Normal per aquesta data: entre el ' + terc[0] + ' % i el ' + terc[1] + ' % (el terç central dels anys ' + rang + ')'; r.hidden = false; }
+    if (r && terc) { r.textContent = 'Normal per aquesta data: entre el ' + terc[0] + '\u00a0% i el ' + terc[1] + '\u00a0% (el terç central dels anys ' + rang + ')'; r.hidden = false; }
     // Barra: 0–200 %, l'habitual (100 %) just al mig, ratlles cada 50 % i la franja normal (terç central) ombrejada
     document.getElementById('avanc-ple').style.width = (Math.min(pct, 200) / 2) + '%';
     var fr = document.getElementById('avanc-franja');
@@ -2545,7 +2545,7 @@ quanScripts(function () {
     var perDec = Math.round(tr.b * 10), canvi = Math.round(100 * (v1 - v0) / v0);
     document.getElementById('tend-xifra').textContent = (perDec < 0 ? '−' : '+') + Math.abs(perDec) + (Math.abs(perDec) === 1 ? ' dia' : ' dies') + ' de neu per dècada';
     document.getElementById('tend-sub').textContent = 'De ' + Math.round(v0) + ' dies a ' + Math.round(v1) + ' dies de mitjana segons la tendència (' +
-      (canvi < 0 ? '' : '+') + canvi + ' % en ' + (a1 - a0) + ' anys)';
+      (canvi < 0 ? '' : '+') + canvi + '\u00a0% en ' + (a1 - a0) + ' anys)';
     document.getElementById('tend-text').textContent = 'Cada barra és una temporada (de l\'1 d\'octubre al 31 de juliol): els dies que, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS. ' +
       'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota. ' +
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');
