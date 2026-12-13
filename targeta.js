@@ -10,21 +10,21 @@
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
-      boto: '📸 Comparteix la imatge', botoD: "la neu d'avui en una imatge per enviar per WhatsApp o Instagram",
+      boto: '📸 Comparteix la imatge', botoC: '📸 Imatge', botoD: "la neu d'avui en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
       nevat: 'nevat ara', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu d\'avui a {0}'
     },
     es: {
-      boto: '📸 Comparte la imagen', botoD: 'la nieve de hoy en una imagen para enviar por WhatsApp o Instagram',
+      boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de hoy en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
       nevat: 'nevado ahora', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve de hoy en {0}'
     },
     en: {
-      boto: '📸 Share the image', botoD: "today's snow in one image to send on WhatsApp or Instagram",
+      boto: '📸 Share the image', botoC: '📸 Image', botoD: "today's snow in one image to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
@@ -230,6 +230,7 @@
     var vs = Math.max(hs * 1.2, Math.min(Math.max(hs * 4, 0.16), (Hp * 0.8 - dyD) / (eMax - eBaix)));
     var eMin = eBaix - 3000;
     var yDe = function (e, dy) { return top + Hp * 0.08 + (eMax - e) * vs + dy; };
+    var ysP = null;
     pan.forEach(function (p, k) {
       var dy = p.cp.dy, ys = [], yc = [];
       for (var i = 0; i < N; i++) {
@@ -270,10 +271,14 @@
       x.beginPath(); x.moveTo(0, ys[0]);
       for (var e2 = 0; e2 < N; e2++) { x.lineTo((e2 + 0.5) * cw, ys[e2]); } x.lineTo(W, ys[N - 1]);
       x.stroke();
-      // marca del cim (a la capa principal)
-      if (d.marca && p === principal) {
+      if (p === principal) { ysP = ys; }
+    });
+    // marca del lloc, per sobre de totes les capes
+    if (d.marca && ysP) {
+      var ys = ysP;
         var ci = Math.round((d.marca.lon - d.caixa.oest) / (d.caixa.est - d.caixa.oest) * N), best = ci;
-        for (var q = Math.max(0, ci - 4); q <= Math.min(N - 1, ci + 4); q++) { if (ys[q] < ys[best]) { best = q; } }
+        var sn = d.marca.cim ? 4 : 0;
+        for (var q = Math.max(0, ci - sn); q <= Math.min(N - 1, ci + sn); q++) { if (ys[q] < ys[best]) { best = q; } }
         var mx = (best + 0.5) * cw, my = ys[best];
         x.font = '700 28px ' + FONT;
         var et = d.marca.text, tw = x.measureText(et).width + 32, ty = Math.max(top - 34, my - 92);
@@ -284,7 +289,6 @@
         x.fillStyle = 'rgba(7,22,48,.72)'; arrodonit(x, tx, ty, tw, 46, 23); x.fill();
         x.fillStyle = '#fff'; x.fillText(et, tx + 16, ty + 32);
       }
-    });
 
     // Plafó de xifres
     var py = base;
@@ -451,7 +455,7 @@
       d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };
       d.mig = L.lat; d.gruix = 1.2 * km; d.prop = 7 * km;
       var alt = (d.sub.match(/^[\d.,\s]+m/) || [''])[0].trim();
-      d.marca = { lat: L.lat, lon: L.lon, text: nom + (alt ? ' · ' + alt : '') };
+      d.marca = { lat: L.lat, lon: L.lon, cim: true, text: nom + (alt ? ' · ' + alt : '') };
     } else {
       var c = L.caixa || [[L.lat - 0.03, L.lon - 0.04], [L.lat + 0.03, L.lon + 0.04]];
       var mx = (c[0][1] + c[1][1]) / 2, half = Math.max(5.5 * kl, (c[1][1] - c[0][1]) * 0.75);
@@ -468,6 +472,37 @@
     b.innerHTML = '<span></span><small></small>';
     b.firstChild.textContent = T.boto; b.lastChild.textContent = T.botoD;
     b.addEventListener('click', function () { obre(dadesLloc()); });
+    cont.appendChild(b);
+  }
+
+  // Fitxa d'un lloc a «A la muntanya» (muntanya.js exposa el lloc obert a window.llocMuntanya)
+  function dadesMuntanya() {
+    var L = window.llocMuntanya && window.llocMuntanya();
+    if (!L || L.lat == null) { return null; }
+    var pctT = txt(document.getElementById('f-pct')), pct = parseFloat(pctT.replace(',', '.'));
+    var xf = [];
+    ['k-cota', 'k-gruix'].forEach(function (id) {
+      var v = document.getElementById(id); if (!v) { return; }
+      var f = v.parentNode, val = txt(v);
+      if (val && val !== '–') { xf.push([txt(f.querySelector('.etiqueta')), val, txt(document.getElementById(id + '-d'))]); }
+    });
+    var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.getElementById('f-nom'));
+    var url = canonica().split('#')[0] + (L.id ? '#' + L.id : location.hash);
+    var d = {
+      nom: nom, sub: txt(document.getElementById('f-sub')), gran: pctT, pct: isNaN(pct) ? null : pct, granD: '',
+      frase: txt(document.getElementById('f-frase')), xifres: xf, url: url,
+      caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km },
+      mig: L.lat, gruix: 1.2 * km, prop: 7 * km
+    };
+    d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (L.alt ? ' · ' + Number(L.alt).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + ' m' : '') };
+    return d;
+  }
+  function botoMuntanya() {
+    var cont = document.querySelector('#f-veredicte') && document.querySelector('.m-cap-botons');
+    if (!cont) { return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'm-comparteix tg-obre'; b.textContent = T.botoC; b.title = T.boto.replace(/^\S+\s/, '');
+    b.addEventListener('click', function () { var d = dadesMuntanya(); if (d) { obre(d); } });
     cont.appendChild(b);
   }
 
@@ -510,6 +545,9 @@
     zona: function (nom, nomNet) { zona(nom, nomNet).then(obre); },
     lloc: function () { obre(dadesLloc()); }
   };
+  if (document.getElementById('f-veredicte')) {
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', botoMuntanya); } else { botoMuntanya(); }
+  }
   if (window.LLOC) {
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', botoLloc); } else { botoLloc(); }
   }
