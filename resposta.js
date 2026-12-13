@@ -95,7 +95,13 @@
     var net = document.createElement('div'); net.innerHTML = frase;
     [].forEach.call(net.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
     el.setAttribute('data-veu', net.textContent.replace(/\s+/g, ' ').trim());
-    el.setAttribute('translate', 'no'); el.hidden = false;
+    el.setAttribute('translate', 'no'); el.hidden = false; el.classList.remove('esq-k');
+  }
+  // Mentre arriben el perill d'allaus i la previsió, les seves rajoles es veuen amb un esquelet (no salta el bloc).
+  // Si una font falla, la rajola s'amaga i les altres omplen la fila (estil.css .rd-graella).
+  function esquelets() {
+    // (les rajoles ja surten en esquelet a l'HTML, class esq-k, des d'abans d'arribar actual.json)
+    setTimeout(function () { ['rd-cota', 'rd-allaus', 'rd-previsio'].forEach(function (id) { var el = $(id); if (el && el.classList.contains('esq-k')) { el.classList.remove('esq-k'); el.hidden = true; } }); }, 12000);
   }
   function linia(id, html) { var el = $(id); if (el) { var t = el.querySelector('.rd-t'); t.innerHTML = html; t.setAttribute('translate', 'no'); el.hidden = false; } }
 
@@ -120,7 +126,9 @@
     if (!parts.length && z.cota == null) { v = K.capV; sub = ''; }
     else if (!parts.length) { v = nf(arrod(z.cota)) + ' m'; sub = K.totOr; }
     else {
-      v = nf(arrod(n != null ? n : mig)) + ' m';
+      // La xifra grossa és la mateixa que la N de la targeta «Cota de neu per orientació» (una sola veritat);
+      // l'E-O és una mitjana i va arrodonida
+      v = (n != null ? nf(n) : nf(arrod(mig))) + ' m';
       // Detall per orientació: a la targeta «Cota de neu per orientació» de just a sota
       sub = n != null ? K.obagues + (mig != null ? ' · ' + f(K.eo, nf(arrod(mig))) : '') : K.eo.replace(' {0} m', '');
     }
@@ -245,7 +253,7 @@
         v = f(K.nevaV, nf(cm)); sub = f(K.neva, nf(ALT), millor.nom) + (cotaMin != null ? f(K.cota, nf(arrod(cotaMin, 100))) : '');
       }
       tessel('rd-previsio', v, sub, t);
-    }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; } });
+    }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; el.classList.remove('esq-k'); } });
   }
 
   // ---------- 4. Nadal (del 15 de desembre al 6 de gener): quanta neu hi sol haver el dia 25, segons MODIS des del 2000 ----------
@@ -268,7 +276,7 @@
     b.addEventListener('click', function () {
       var ss = window.speechSynthesis;
       if (ss.speaking) { ss.cancel(); b.textContent = L.escolta; return; }
-      var text = [].map.call(document.querySelectorAll('#resposta-dia .rd-k:not([hidden]), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
+      var text = [].map.call(document.querySelectorAll('#resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
         if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu'); }
         var c = el.cloneNode(true);
         [].forEach.call(c.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
@@ -313,6 +321,7 @@
       $('resposta-dia').hidden = false;
       $('resposta-dia').classList.remove('espera');
       cota(a);
+      esquelets();
       // Un cop dibuixada la línia d'avui, es demanen el mapa i els gràfics de la portada (index.html: carregaScripts)
       if (window.carregaScripts) { requestAnimationFrame(function () { setTimeout(window.carregaScripts, 0); }); }
       // La primera línia surt tan aviat com hi ha les dades; la resta, quan la pàgina ja és llegida

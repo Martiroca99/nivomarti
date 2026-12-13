@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=80">
+  <link rel="stylesheet" href="estil.css?v=81">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -265,23 +265,23 @@
     <a class="rd-raco" id="rd-raco" href="en/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">My spot</span><b class="rr-nom" translate="no"></b></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a>
     <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;}}catch(e){}</script>
     <div class="rd-graella">
-      <div class="rd-k" id="rd-cota" hidden><span class="rd-et" data-ic="🏔">Snow line</span><span class="rd-v"></span><span class="rd-s"></span></div>
+      <a class="rd-k esq-k" id="rd-cota" href="en/#e-orient-et"><span class="rd-et" data-ic="🏔">Snow line</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="en/#observacio" hidden><span class="rd-et" data-ic="📏">Depth change</span><span class="rd-v"></span><span class="rd-s"></span></a>
-      <a class="rd-k" id="rd-allaus" href="en/muntanya.html#allaus" hidden><span class="rd-et" data-ic="⚠️">Avalanche danger</span><span class="rd-v"></span><span class="rd-s"></span></a>
-      <a class="rd-k" id="rd-previsio" href="en/muntanya.html#cota-prev" hidden><span class="rd-et" data-ic="🌨">Next 3 days</span><span class="rd-v"></span><span class="rd-s"></span></a>
+      <a class="rd-k esq-k" id="rd-allaus" href="en/muntanya.html#allaus"><span class="rd-et" data-ic="⚠️">Avalanche danger</span><span class="rd-v"></span><span class="rd-s"></span></a>
+      <a class="rd-k esq-k" id="rd-previsio" href="en/muntanya.html#cota-prev"><span class="rd-et" data-ic="🌨">Next 3 days</span><span class="rd-v"></span><span class="rd-s"></span></a>
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
     <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta" title="Plan a trip">🥾 Trip</a><a class="rd-boto" href="en/muntanya.html#avui" title="Where there is snow, place by place">📍 Place by place</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram">📱 Story</a></div>
   </div>
-  <script src="resposta.js?v=9" async></script>
+  <script src="resposta.js?v=10" async></script>
   <script src="raco.js?v=1" async></script>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-cota-et">Snow line (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-orient-et">Snow line by aspect</span>
-      <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
+      <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
@@ -556,13 +556,13 @@
 </footer>
 
 
-<script src="comu.js?v=26" defer></script>
+<script src="comu.js?v=27" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=2', 'terreny.js?v=1', 'camp.js?v=2',
-  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=4'];
+  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=5'];
 </script>
 <script>
 quanScripts(function () {
