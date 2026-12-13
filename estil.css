@@ -2143,3 +2143,32 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 @media (prefers-reduced-motion: reduce) { .m-mapa-lloc.espera { animation: none; } }
 /* L'avís de novetat no tapa mai un mapa (comu.js .amagada) */
 .novetat.amagada { opacity: 0; transform: translateY(30px) scale(.95); pointer-events: none; transition: opacity .25s, transform .25s; animation: none; }
+
+/* Assistent de sortida (muntanya.html #assistent, assistent.js): dia + lloc → tres línies */
+.assistent { margin: 4px 0 18px; padding: 14px 16px 12px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-b); }
+.assistent .m-h3 { margin: 0 0 10px; }
+.as-tria { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.as-camp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.as-tria .as-et { font-size: .75rem; font-weight: 600; color: var(--suau); text-transform: uppercase; letter-spacing: .04em; }
+.as-dies { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-dia { font: inherit; font-size: .86rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--targeta-vora); background: var(--fons); color: var(--text); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.as-dia:hover { border-color: var(--neu); }
+.as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); font-weight: 600; }
+.as-camp select { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--fons); color: var(--text); max-width: min(100%, 360px); }
+.as-caixa { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--targeta-vora); }
+.as-titol { margin: 0 0 6px; font-weight: 700; font-size: 1.02rem; color: var(--text); text-align: left; }
+.as-resposta { display: flex; flex-direction: column; gap: 6px; }
+.as-linia { margin: 0; display: grid; grid-template-columns: 1.6em 1fr; gap: 4px; align-items: baseline; font-size: .93rem; line-height: 1.45; text-align: left; hyphens: manual; }
+.as-linia .as-et { font-weight: 700; margin-right: 2px; }
+.as-linia .as-et::after { content: ':'; }
+.as-linia .fd-bpa { display: inline-block; vertical-align: 1px; }
+.as-font { font-size: .78rem; color: var(--suau); }
+.as-notes { display: flex; flex-direction: column; gap: 4px; }
+.as-notes:empty { display: none; }
+.as-enllacos { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; text-align: left; }
+.as-avis { margin: 10px 0 0; font-size: .78rem; color: var(--suau); text-align: left; }
+@media (max-width: 600px) {
+  .assistent { padding: 12px 12px 10px; }
+  .as-camp, .as-camp select { width: 100%; max-width: none; }
+  .as-dia { flex: 1 1 auto; padding: 7px 8px; }
+}

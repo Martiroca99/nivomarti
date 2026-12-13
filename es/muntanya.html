@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=d2d1f362"></script>
+  <script src="i18n/es.js?v=f84cc317"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>En la montaña · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=91">
+  <link rel="stylesheet" href="estil.css?v=92">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -179,6 +179,18 @@ setInterval(pinta, 300000);
 <section class="dades revela visible" id="tria">
   <h2>Mi montaña</h2>
   <p class="intro-clima">Elige una cumbre, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>. Te decimos si hay nieve, a qué cota empieza en su orientación, cuánto espesor marca la estación más cercana, el peligro de aludes y qué dice la previsión.</p>
+  <div class="assistent" id="assistent" hidden>
+    <h3 class="m-h3">🧭 Quiero salir… <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
+    <div class="as-tria">
+      <div class="as-camp"><span class="as-et" id="as-quan">¿Qué día?</span><div class="as-dies" id="as-dies" role="radiogroup" aria-labelledby="as-quan"></div></div>
+      <label class="as-camp"><span class="as-et" id="as-on-et">¿Dónde?</span><select id="as-on"></select></label>
+    </div>
+    <div class="as-caixa">
+      <p class="as-titol" id="as-titol" translate="no"></p>
+      <div class="as-resposta" id="as-resposta" aria-live="polite" translate="no"></div>
+    </div>
+    <p class="as-avis" id="as-avis" translate="no"></p>
+  </div>
   <div class="m-cerca">
     <input id="m-cerca" type="search" list="m-llista" placeholder="Busca: Pica d'Estats, Baqueira, refugio de Colomers…" autocomplete="off" aria-label="Busca un lugar">
     <datalist id="m-llista"></datalist>
@@ -454,12 +466,13 @@ setInterval(pinta, 300000);
 <script src="punt.js?v=8"></script>
 <script src="terreny.js?v=1"></script>
 <script src="raco.js?v=1"></script>
-<script src="muntanya.js?v=14"></script>
-<script src="muntanya-seccions.js?v=10"></script>
+<script src="muntanya.js?v=15"></script>
+<script src="muntanya-seccions.js?v=11"></script>
 <script src="simulador.js?v=2"></script>
 <script src="ruta.js?v=3"></script>
 <script src="fusio.js?v=2"></script>
 <script src="sortida.js?v=1"></script>
+<script src="assistent.js?v=1"></script>
 <script src="camp.js?v=2"></script>
 <script src="targeta.js?v=2" defer></script>
 </body>
