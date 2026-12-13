@@ -605,7 +605,7 @@
     var VISIBLES = 12;
     $('r-llista').innerHTML = l.map(function (x, k) {
       return '<button type="button" class="m-fila" data-id="' + x.id + '"' + (k >= VISIBLES ? ' hidden' : '') + '><span class="m-pos">' + (k + 1) + '</span>' +
-        '<span class="m-nom">' + esc(x.nom) + '<small>' + TIPUS[x.tipus] + ' · ' + nf(x.alt) + ' m</small></span>' +
+        '<span class="m-nom">' + esc(x.nom) + '<small>' + TIPUS[x.tipus] + ' · ' + nf(x.alt) + '\u00a0m</small></span>' +
         '<span class="m-barra"><i style="width:' + x.av.pct + '%;background:' + color(x.av.pct) + '"></i></span><span class="m-val">' + x.av.pct + ' %</span></button>';
     }).join('');
     var mes = $('r-mes');

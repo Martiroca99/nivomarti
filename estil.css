@@ -1085,6 +1085,11 @@ main.ample .enllac-pagina { margin: 0; }
 
 /* Peu de pàgina */
 footer { position: relative; padding: 30px 24px 34px; line-height: 2; background: linear-gradient(180deg, #0c2141 0%, #081831 100%); }
+/* La mateixa silueta del Pirineu que la capçalera, en tons de nit molt suaus, al fons del peu (xarxes/peu.py) */
+footer { padding-bottom: 110px; }
+footer::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; pointer-events: none;
+  background: url(img/peu-silueta.svg) center bottom / max(100%, 1100px) 100% no-repeat; }
+@media (max-width: 600px) { footer { padding-bottom: 76px; } footer::after { height: 60px; background-size: 820px 100%; } }
 footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
   background: linear-gradient(90deg, transparent, var(--neu) 25%, var(--accent-2) 75%, transparent); opacity: .7; }
 footer a { color: #d6e6ff; text-decoration: none; border-bottom: 1px solid rgba(143, 193, 255, .35); transition: color .15s, border-color .15s; }
@@ -2998,3 +3003,38 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @media (prefers-reduced-motion: reduce) {
   .js .revela h2::after { transform: none; transition: none; }
 }
+
+/* Abans i ara al mòbil: el rètol fa dues línies en lloc de tallar la data amb «…» */
+@media (max-width: 480px) { .comparador .rotul { white-space: normal; text-overflow: clip; line-height: 1.25; -webkit-hyphens: none; hyphens: none; text-align: left; border-radius: 10px; } .comparador .rotul.dre { text-align: right; } }
+
+/* Crònica: llista d'avisos buida, com un estat buit (campaneta + text suau) en lloc d'una línia en cursiva */
+.av-darrers li.carregant { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-bottom-style: dashed;
+  border-radius: 12px; font-style: normal; }
+.av-darrers li.carregant::before { content: ''; flex: none; width: 22px; height: 22px; background: var(--neu); opacity: .7;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* A la muntanya: el cercador amb una lupa de línia; al mòbil, els filtres en una sola filera tipus selector (abans «Refugis» queia sol a sota) */
+.m-cerca input { padding-left: 42px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8aa3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5l5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 14px 50%; background-size: 19px 19px; }
+@media (max-width: 600px) {
+  .m-filtres { flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; padding: 3px; border-radius: 999px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); }
+  .m-filtre { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px; font-size: .86rem; border: 0; background: transparent; white-space: nowrap; transition: background .2s, color .2s; }
+  .m-filtre.actiu { box-shadow: 0 2px 8px color-mix(in srgb, var(--neu) 35%, transparent); }
+}
+/* Rànquing «On hi ha neu avui»: la posició en un cercle; els tres primers, plens */
+#r-llista .m-fila { grid-template-columns: 26px minmax(0, 1fr) minmax(56px, 24%) 3.2em; }
+#r-llista .m-pos { justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; text-align: center;
+  font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--neu-text); background: color-mix(in srgb, var(--neu) 10%, transparent); }
+#r-llista .m-fila:nth-child(-n+3) .m-pos { color: #fff; background: var(--neu); box-shadow: 0 2px 6px color-mix(in srgb, var(--neu) 35%, transparent); }
+:root[data-tema="fosc"] #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; } }
+
+/* Gràfic de la temporada a la portada: anell que batega a l'última imatge (index.html, connector «batec») */
+.batec { position: absolute; z-index: 1; width: 12px; height: 12px; margin: -6px 0 0 -6px; pointer-events: none; }
+.batec[hidden] { display: none; }
+.batec::before, .batec::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c, var(--neu)); opacity: 0;
+  animation: batec 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
+.batec::after { animation-delay: 1.2s; }
+@keyframes batec { 0% { transform: scale(.7); opacity: .85; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .batec { display: none; } }
+@media print { .batec { display: none; } }
