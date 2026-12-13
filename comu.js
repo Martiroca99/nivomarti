@@ -1872,9 +1872,25 @@ window.avisError = function (cont, text) {
 
 /* QA mòbil: codi */
 // Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
-// pàgina: el full es quedava obert tapant la fitxa nova. I en tornar enrere (bfcache) el full no ha de seguir obert.
+// pàgina: el full es quedava obert tapant la fitxa nova.
 (function () {
   function tancaFull() { if (window.fullApp && window.fullApp.tanca) { window.fullApp.tanca(); } }
   window.addEventListener('hashchange', tancaFull);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) { tancaFull(); } });
+})();
+// ===== QA mòbil: muntanya =====
+// Control de capes de Leaflet amb el dit: el toc dispara primer un «mouseenter» que desplega la llista i el clic que
+// ve darrere cau sobre una capa de la llista (la tria sense voler) i el control es torna a plegar; i un cop obert, cada
+// toc a una capa la torna a «desplegar» i Leaflet n'anul·la el clic. Després d'un toc, s'ignoren aquests esdeveniments
+// de ratolí simulats: el clic al botó de capes la desplega i el clic a una capa la tria. Amb el ratolí no canvia res.
+(function () {
+  var tocat = 0;
+  document.addEventListener('touchstart', function (e) {
+    if (e.target.closest && e.target.closest('.leaflet-control-layers')) { tocat = Date.now(); }
+  }, { capture: true, passive: true });
+  // Leaflet escolta el «mouseenter»/«mouseleave» com a «mouseover»/«mouseout»
+  ['mouseover', 'mouseout'].forEach(function (tipus) {
+    document.addEventListener(tipus, function (e) {
+      if (Date.now() - tocat < 1000 && e.target.closest && e.target.closest('.leaflet-control-layers')) { e.stopPropagation(); }
+    }, true);
+  });
 })();
