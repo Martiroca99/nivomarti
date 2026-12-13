@@ -847,7 +847,8 @@ quanScripts(function () {
       var s = 0, w = 0;
       v.forEach(function (b, j) { var d = (b.t - a.t) / (5 * DIA); if (Math.abs(d) <= 2.5) { var k = Math.exp(-0.5 * d * d); s += k * net[j]; w += k; } });
       a.p.real = a.p.y;
-      a.p.y = Math.round(s / w);
+      // L'últim punt és la xifra d'avui: es deixa el valor mesurat, el mateix de la targeta de dalt (una sola veritat)
+      a.p.y = i === v.length - 1 ? a.y : Math.round(s / w);
     });
     return pts;
   }
