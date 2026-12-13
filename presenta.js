@@ -211,7 +211,7 @@
     var u = (location.origin + location.pathname).replace(/index\.html$/, '');
     cos.appendChild(el('p', 'pr-url', u.replace(/^https?:\/\//, '')));
     var p = document.querySelector('.procedencia');
-    if (p) { var pc = el('p', 'pr-nota'); pc.textContent = p.textContent.replace(/\s+/g, ' ').trim().replace(/ · (com citar-ho|cómo citarlo|how to cite)$/, '');   // l'enllaç «com citar-ho» no és per a la pantalla cos.appendChild(pc); }
+    if (p) { var pc = el('p', 'pr-nota'); pc.textContent = p.textContent.replace(/\s+/g, ' ').trim().replace(/ · (com citar-ho|cómo citarlo|how to cite)$/, ''); cos.appendChild(pc); }   // l'enllaç «com citar-ho» no és per a la pantalla
     d.appendChild(cos);
     var m = document.querySelector('header svg.muntanyes');
     if (m) { var mc = m.cloneNode(true); mc.setAttribute('class', 'pr-muntanyes'); mc.setAttribute('aria-hidden', 'true'); d.appendChild(mc); }
