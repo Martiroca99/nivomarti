@@ -3051,6 +3051,11 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 .tl-barres span.buida { background: repeating-linear-gradient(90deg, var(--vora) 0 2px, transparent 2px 4px); }
 .tl-barres span:hover { background: color-mix(in srgb, var(--neu) 80%, transparent); }
 @media (prefers-reduced-motion: reduce) { .tl-barres span { transition: none; } .tl-barres span.actual { transform: none; } }
+/* Rutes: el grau de perill d'allaus en un quadrat amb el número (abans un quadradet de color i «3 · Marcat») */
+.rt-grau.rt-grau-n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 8px; border-radius: 7px; font-style: normal;
+  font-size: .95em; font-weight: 800; color: #1a1a1a; vertical-align: -.2em; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.rt-grau-n.g4, .rt-grau-n.g5 { color: #fff; }
+#rt-bpa .valor:has(.rt-grau-n) { display: flex; align-items: center; } #rt-bpa .rt-grau-n { vertical-align: 0; }
 
 /* «Abans i ara»: la maneta amb dues fletxes dibuixades (abans era el caràcter ⇆, que canvia segons el tipus de lletra) i que creix en agafar-la */
 .comparador .linia::after { content: ''; width: 38px; height: 38px; transition: transform .15s ease;

@@ -68,3 +68,12 @@ td.barreta.modis { --c: #e8590c; }
 
 /* Laboratori: cada corba porta el seu color a la vora esquerra, com una pestanya */
 .lab-corba { border-left: 3px solid var(--c, var(--targeta-vora)); }
+
+/* Clima, «Des del 2000»: al mòbil, les 8 variables en una sola filera que llisca (abans eren 5 fileres);
+   el fos de la dreta avisa que n'hi ha més */
+@media (max-width: 700px) {
+  #h-xips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 28px 4px 0; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  #h-xips::-webkit-scrollbar { display: none; }
+  #h-xips > * { flex: none; scroll-snap-align: start; }
+}
