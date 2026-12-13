@@ -28,7 +28,14 @@
   }
   function dibuixa(id, cfg) {
     if (grafics[id]) { grafics[id].destroy(); }
+    // Llegenda com a la resta del web: una línia per a les corbes, un quadrat per a les barres
+    var lg = cfg.options && cfg.options.plugins && cfg.options.plugins.legend && cfg.options.plugins.legend.labels;
+    if (lg) { if (cfg.type === 'line') { lg.pointStyle = 'line'; lg.boxWidth = 26; } else { lg.usePointStyle = false; lg.boxWidth = 12; lg.boxHeight = 12; } }
     grafics[id] = new Chart($(id), cfg);
+  }
+  // Etiquetes de classe amb tipografia neta: «1.000–1.800 m», «2–10 cm», «≥ 100 cm»
+  function etiq(k) {
+    return String(k).replace(/>=\s*/, '≥ ').replace(/(\d+)-(\d+)/, function (x, a, b) { return num(+a) + '–' + num(+b); });
   }
   function eixPct(min) {
     return { min: min, max: 100, ticks: { callback: function (v) { return v + ' %'; } } };
@@ -91,10 +98,10 @@
   // ---------- gràfics
   function grafAltitud(d) {
     var c = colors(), cl = Object.keys(d.s2.per_altitud);
-    dibuixa('g-alt', { type: 'bar', data: { labels: cl, datasets: [
+    dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * d.s2.per_altitud[k].exactitud; }), backgroundColor: c.s2, yAxisID: 'y' },
       { label: 'Kappa', data: cl.map(function (k) { return d.s2.per_altitud[k].kappa; }), backgroundColor: c.modis, yAxisID: 'y2' }
-    ] }, options: opcions({ scales: { y: eixPct(50), y2: { position: 'right', min: 0, max: 1, grid: { display: false }, ticks: { color: c.suau } } },
+    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, font: { size: 11 } } }, y: eixPct(50), y2: { position: 'right', min: 0, max: 1, grid: { display: false }, ticks: { color: c.suau } } },
       plugins: { tooltip: { callbacks: { afterBody: function (it) { var k = cl[it[0].dataIndex]; return 'Parelles: ' + num(d.s2.per_altitud[k].n); } } } } }) });
   }
   function grafMes(d) {
@@ -107,10 +114,10 @@
   }
   function grafGruix(d) {
     var c = colors(), cl = CLASSES.filter(function (k) { return d.s2.per_gruix[k]; });
-    dibuixa('g-gruix', { type: 'bar', data: { labels: cl, datasets: [
+    dibuixa('g-gruix', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: '% d\'encerts', data: cl.map(function (k) { return 100 * d.s2.per_gruix[k].fraccio; }), backgroundColor: c.s2 }
     ] }, options: opcions({ plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: function (it) { return 'Parelles: ' + num(d.s2.per_gruix[cl[it[0].dataIndex]].n); } } } },
-      scales: { y: eixPct(0) } }) });
+      scales: { x: { ticks: { autoSkip: false, font: { size: 11 } } }, y: eixPct(0) } }) });
   }
   function grafLlindar(d) {
     var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + ' cm'; });

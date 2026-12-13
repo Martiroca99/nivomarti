@@ -322,7 +322,12 @@
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var st = estat(t, E.zona);
-    $('n-corba').textContent = st ? 'Última dada (' + etDia(st.md) + '): ' + fmtU(st.swe) + (st.mitjana > 0.05 ? ', ' + Math.round(100 * st.swe / st.mitjana) + ' % de la mitjana. ' + posicio(st) + '.' : '.') : '';
+    // Dues frases en dos nodes de text: el traductor (es/en) les tradueix cadascuna sencera
+    var nc = $('n-corba'); nc.textContent = '';
+    if (st) {
+      nc.appendChild(document.createTextNode('Última dada (' + etDia(st.md) + '): ' + fmtU(st.swe) + (st.mitjana > 0.05 ? ', ' + Math.round(100 * st.swe / st.mitjana) + ' % de la mitjana.' : '.')));
+      if (st.mitjana > 0.05) { nc.appendChild(document.createTextNode(' ')); nc.appendChild(document.createTextNode(posicio(st) + '.')); }
+    }
   }
 
   // =================== BALANÇ ===================
