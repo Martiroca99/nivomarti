@@ -316,7 +316,7 @@ $('n3-play').addEventListener('click', () => {
   if (E.play) { atura(); return; }
   $('n3-play').setAttribute('aria-pressed', 'true'); $('n3-play').textContent = '❚❚ Atura';
   let i = 0;
-  const pas = () => { triaData(E.dates[i]); i++; if (i >= E.dates.length) { E.play = null; atura(); return; } E.play = setTimeout(pas, reduit ? 2500 : 1600); };
+  const pas = () => { triaData(E.dates[i]); $('n3-play').style.setProperty('--p', (E.dates.length > 1 ? i / (E.dates.length - 1) * 100 : 100).toFixed(1) + '%'); i++; if (i >= E.dates.length) { E.play = null; atura(); return; } E.play = setTimeout(pas, reduit ? 2500 : 1600); };
   E.play = setTimeout(pas, 10);
 });
 
