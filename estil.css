@@ -3038,6 +3038,8 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @keyframes batec { 0% { transform: scale(.7); opacity: .85; } 100% { transform: scale(3.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .batec { display: none; } }
 @media print { .batec { display: none; } }
+/* Fitxes: la targeta del veredicte agafa una llum suau del color de la neu del dia (blau intens si n'hi ha molta, terra si no) */
+.ll-pag .m-veredicte[style*="--c"] { background-image: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 13%, transparent), transparent 70%); }
 
 /* Timelapse: barretes de superfície nevada per setmana, alineades amb el lliscador (timelapse.js barres()) */
 .tl-barres { display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; height: 34px; padding: 0 6px; margin-top: 10px; }
