@@ -2620,5 +2620,9 @@
  "Per aquestes dates, altres anys:": "Por estas fechas, otros años:",
  "Cada setmana mostra l'última observació sense núvols de cada punt dels 14 dies anteriors (Sentinel-2), pintada sobre la imatge real del satèl·lit d'un estiu sense neu. L'últim fotograma és la darrera imatge, la mateixa de la targeta i d'«Abans i ara».": "Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2), pintada sobre la imagen real del satélite de un verano sin nieve. El último fotograma es la última imagen, la misma de la tarjeta y de «Antes y ahora».",
  "Altitud (m)": "Altitud (m)",
- "Mapes i xifres de la neu del Pirineu amb cada imatge Sentinel-2, validats amb les estacions XEMA · fet amb Google Earth Engine": "Mapas y cifras de la nieve del Pirineo con cada imagen Sentinel-2, validados con las estaciones XEMA · hecho con Google Earth Engine"
+ "Mapes i xifres de la neu del Pirineu amb cada imatge Sentinel-2, validats amb les estacions XEMA · fet amb Google Earth Engine": "Mapas y cifras de la nieve del Pirineo con cada imagen Sentinel-2, validados con las estaciones XEMA · hecho con Google Earth Engine",
+ "Sortida": "Salida",
+ "Lloc a lloc": "Lugar a lugar",
+ "Story": "Story",
+ "Presenta": "Presenta"
 }
