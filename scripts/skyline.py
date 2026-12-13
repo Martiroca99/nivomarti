@@ -8,7 +8,8 @@ Mètode: vista ortogràfica des del sud. Es parteix el relleu en franges d'oest 
 l'altitud màxima de la franja. Les franges del nord queden al fons, en blau clar, i les del sud
 al davant, més fosques, com quan es mira el Pirineu des de la plana. L'escala vertical està
 exagerada (unes 6 vegades) perquè la serralada es llegeixi en una capçalera tan estreta.
-La neu dels cims és decorativa (per sobre de COTA_NEU), no la neu d'avui.
+La neu dels cims que surt a l'HTML és la de COTA_NEU; al navegador, cel.js la torna a dibuixar (amb la mateixa
+regla) fins a la cota de neu del 50 % de l'última imatge Sentinel-2 (la mateixa xifra de la portada).
 
 Escriu l'SVG (i les etiquetes dels cims, només a l'ordinador) dins de <header> de totes les
 pàgines HTML del web en tots tres idiomes. Les fitxes de cims/ i estacions/ copien la capçalera
@@ -59,6 +60,11 @@ CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» n
     ('Pedraforca', 1.7017, 42.2400, 'mob'),
     ('Canigó', 2.4566, 42.5189),
 ]
+
+# Cims de la silueta que tenen fitxa (cims/<id>.html, dades/llocs.json): en passar-hi per sobre o tocar-los,
+# una etiqueta petita diu la neu d'avui i enllaça a la fitxa (comu.js)
+FITXES = {'Montardo': 'montardo', 'Peguera': 'peguera', 'Mont-roig': 'mont-roig', "Pica d'Estats": 'pica-estats',
+          'Puigmal': 'puigmal', 'Pedraforca': 'pedraforca'}
 
 
 def carrega():
@@ -124,7 +130,7 @@ def cami(ys):
     return 'M0 %d V%d l%s V%d Z' % (ALT, y0, r, ALT)
 
 
-def neu(ys, ylim, opac):
+def neu(ys, ylim, opac, i):
     """Neu dels cims: entre la carena i un límit irregular per sota, només on la carena passa de ylim.
     És un sol polígon (carena endavant, límit enrere), sense clipPath, perquè pinti de pressa."""
     rng = np.random.default_rng(7 + int(ylim))
@@ -139,13 +145,13 @@ def neu(ys, ylim, opac):
     _, r1 = rel(xs, dalt)
     _, r2 = rel(xs[::-1], baix[::-1])
     d = 'M0 %d l%s V%d l%s Z' % (dalt[0], r1, baix[-1], r2)
-    return '<path d="%s" style="fill:var(--mneu,#fff)" fill-opacity="%.2f"/>' % (d, opac)
+    return '<path class="sk-neu" data-f="%d" d="%s" style="fill:var(--mneu,#fff)" fill-opacity="%.2f"/>' % (i, d, opac)
 
 
 # El Pedraforca: des del sud (com la resta de la silueta) els dos pollegons queden un darrere l'altre i
 # no es veu la forca. Es dibuixa el seu perfil real nord-sud (com es veu des de Gósol, a l'oest), a la
 # mateixa escala, al seu lloc i davant del Cadí; la franja del mig hi deixa de comptar-lo.
-PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 70, 'eix_x': 2.2}   # eix_x: s'eixampla perquè es llegeixi la forca
+PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 70, 'eix_x': 2.8}   # eix_x: s'eixampla perquè es llegeixi la forca
 
 
 def pedraforca(z, ix):
@@ -183,9 +189,9 @@ def svg_i_etiquetes(z, ix):
         peces.append('<linearGradient id="%sg" gradientUnits="userSpaceOnUse" x1="0" y1="%d" x2="0" y2="%d">'
                      '<stop offset="0" style="stop-color:var(--m%da,%s)"/><stop offset="1" style="stop-color:var(--m%db,%s)"/></linearGradient>'
                      % (idc, ys.min(), ALT, i, f['color'], i, f['fons']))
-        peces.append('<path d="%s" fill="url(#%sg)" fill-opacity="%.2f"/>' % (d, idc, f['op']))
-        if ys.min() < y_de(COTA_NEU, f['dy']):
-            peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu']))
+        peces.append('<path class="sk-f" data-dy="%d" d="%s" fill="url(#%sg)" fill-opacity="%.2f"/>' % (f['dy'], d, idc, f['op']))
+        # sempre hi ha un camí de neu per franja (encara que sigui buit): cel.js el redibuixa amb la cota d'avui
+        peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu'], i))
     pxs, pys, pzv = pedraforca(z, ix)
     peces.append('<path d="%s" style="fill:var(--m2b,#22426e)" fill-opacity=".92"/>' % cami_x(pxs, pys, ALT))
     cap = pzv > 2280                                   # neu als dos pollegons
@@ -194,19 +200,23 @@ def svg_i_etiquetes(z, ix):
         dalt, baix = pys[k], np.minimum(pys[k] + 3 + (pzv[k] - 2280) / 40, y_de(2280, PEDRA['dy']) + 2)
         pts = ' '.join('%.0f %.1f' % v for v in zip(pxs[k], dalt)) + ' ' + ' '.join('%.0f %.1f' % v for v in zip(pxs[k][::-1], baix[::-1]))
         peces.append('<path d="M%s Z" style="fill:var(--mneu,#fff)" fill-opacity=".9"/>' % pts)
+    # carena marcada: sobre la neu de darrere (cota baixa) la forca s'ha de llegir igual
+    peces.append('<path d="M%s" fill="none" style="stroke:var(--m2b,#22426e)" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>'
+                 % ' L'.join('%.0f %.1f' % v for v in zip(pxs, pys)))
     pp = PRIMER_PLA
     zp = suavitza(perfil(z, ix, pp['n'], pp['s']), 8)
     ys = pp['y0'] - (zp - zp.min()) / (zp.max() - zp.min()) * (pp['y0'] - pp['y1'])
     peces.append('<path d="%s" class="primer-pla" fill="#ecf3fa"/>' % cami(ys))
-    svg = ('<svg class="muntanyes" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true">\n%s\n</svg>'
-           % (AMPLE, ALT, '\n'.join(peces)))
+    # data-esc: escala altitud -> y (cel.js la fa servir per dibuixar la neu fins a la cota d'avui)
+    svg = ('<svg class="muntanyes" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true" data-esc="%d %d %d %d">\n%s\n</svg>'
+           % (AMPLE, ALT, Y_SOSTRE, Z_SOSTRE, Y_BASE, Z_BASE, '\n'.join(peces)))
 
     # Etiquetes: sobre el punt més alt de la silueta a ±8 unitats del cim, a la franja on és
     ets = []
     for nom, lon, lat, *cl in CIMS:
         if nom == 'Pedraforca':                        # sobre el pollegó superior del perfil propi
             j = int(np.argmin(pys))
-            ets.append('<span class="%s" style="left:%.2f%%;top:%.1f%%">%s</span>' % (' '.join(cl), pxs[j] / AMPLE * 100, pys[j] / ALT * 100, nom))
+            ets.append('<span class="%s" data-lloc="%s" style="left:%.2f%%;top:%.1f%%">%s</span>' % (' '.join(cl), FITXES[nom], pxs[j] / AMPLE * 100, pys[j] / ALT * 100, nom))
             continue
         fi = next(i for i, f in enumerate(FRANGES) if f['s'] <= lat <= f['n']) if lat >= FRANGES[-1]['s'] else None
         if fi is None:
@@ -220,7 +230,9 @@ def svg_i_etiquetes(z, ix):
             continue
         cls = (['vora'] if j * PAS < 40 else []) + cl    # l'Aneto, a la vora: el nom va a la dreta del cim
         esq = ' class="%s"' % ' '.join(cls) if cls else ''
-        ets.append('<span%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
+        lloc = FITXES.get(nom)
+        dl = ' data-lloc="%s"' % lloc if lloc else ''
+        ets.append('<span%s%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, dl, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
     etiquetes = '<div class="cims-sk" aria-hidden="true">%s</div>' % ''.join(ets)
     return svg, etiquetes
 
