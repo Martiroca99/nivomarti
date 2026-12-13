@@ -869,19 +869,36 @@ document.addEventListener('click', function (e) {
   }, 1800);
 })();
 
+// Canvi d'idioma: es queda al mateix lloc (fitxa, zona, mode del laboratori, vista 3D…): s'emporta ?… i #… de l'URL actual
+(function () {
+  function porta(a) {
+    if (!a || !a.closest('.idiomes') || a.getAttribute('aria-current') === 'true') { return; }
+    var base = a.href.split(/[?#]/)[0];
+    a.href = base + location.search.replace(/([?&])captura=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash;
+  }
+  ['click', 'auxclick', 'focusin', 'pointerdown'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { porta(e.target && e.target.closest && e.target.closest('a')); }, true);
+  });
+})();
+
 // Menú: desplegable «Mètode» (clic o teclat; es tanca en clicar fora o amb Esc)
 (function () {
   var mobil = window.matchMedia('(max-width: 700px)');
   document.querySelectorAll('nav .grup').forEach(function (g) {
     var b = g.querySelector('.grup-boto'), menu = g.querySelector('.menu-grup');
     if (menu.querySelector('[aria-current="page"]')) { g.classList.add('actual'); }
+    var movent = false;
     function dins(el) { return g.contains(el) || menu.contains(el); }
     function posa(obert) {
       // Mòbil: la fila de pàgines llisca i retallaria el menú; el portem a <body> com a panell fix just sota el botó
-      if (obert && mobil.matches) {
-        menu.style.setProperty('--grup-top', Math.round(b.getBoundingClientRect().bottom) + 'px');
-        menu.classList.add('flotant'); document.body.appendChild(menu);
-      } else if (menu.parentNode !== g) { menu.classList.remove('flotant'); g.appendChild(menu); }
+      if (movent) { return; }   // moure el menú amb el focus a dins dispara focusout (i tornaria a entrar aquí)
+      movent = true;
+      try {
+        if (obert && mobil.matches) {
+          menu.style.setProperty('--grup-top', Math.round(b.getBoundingClientRect().bottom) + 'px');
+          menu.classList.add('flotant'); if (menu.parentNode !== document.body) { document.body.appendChild(menu); }
+        } else if (menu.parentNode !== g) { menu.classList.remove('flotant'); g.appendChild(menu); }
+      } finally { movent = false; }
       g.classList.toggle('obert', obert); b.setAttribute('aria-expanded', obert ? 'true' : 'false');
     }
     b.addEventListener('click', function (ev) { ev.stopPropagation(); posa(!g.classList.contains('obert')); if (g.classList.contains('obert') && mobil.matches) { var a = menu.querySelector('a'); if (a) a.focus({ preventScroll: true }); } });
