@@ -622,7 +622,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   </details>
 
-  <p class="peu" id="e-peu"></p>
+  <details class="plec plec-peu" id="e-peu-plec"><summary>Com es calcula</summary><p class="peu" id="e-peu"></p></details>
+  <script>(function () { var d = document.getElementById('e-peu-plec'); if (!window.matchMedia('(max-width: 700px)').matches) { d.open = true; } })();</script>
 </section>
 
 <section class="visor" id="visor">
