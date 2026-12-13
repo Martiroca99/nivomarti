@@ -154,7 +154,9 @@
   function estat(t, z) {
     var e = t.era5[z], i = ultim(e.swe);
     if (i < 0) { return null; }
-    var md = E.r.dies_clima[i], c = E.r.clima[z].swe;
+    // El dia de l'última dada surt de la data real: les temporades de traspàs tenen un dia més (29-02) que dies_clima
+    var dt = new Date(new Date(t.inici + 'T00:00:00').getTime() + i * 86400000);
+    var md = String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'), c = E.r.clima[z].swe;
     var acu = 0, abl = 0;
     for (var k = 0; k <= i; k++) { acu += e.neu[k] || 0; abl += e.fusio[k] || 0; }
     var f7 = e.fusio.slice(Math.max(0, i - 6), i + 1).filter(function (v) { return v != null; });
