@@ -102,7 +102,8 @@
       '<button type="button" class="pv-fletxa pv-ant">‹</button><button type="button" class="pv-fletxa pv-seg">›</button>' +
       '<div class="pv-marc"><img alt=""><span class="pv-pin"></span></div>' +
       '<div class="pv-peu"><h3 class="pv-titol" id="pv-t"><a></a><small></small></h3><div class="pv-accions">' +
-      '<a class="pv-cim"></a><button type="button" class="pv-principal pv-comp"></button><a class="pv-baixa"></a></div></div>';
+      '<a class="pv-cim"></a><button type="button" class="pv-principal pv-comp"></button><a class="pv-baixa"></a></div></div>' +
+      '<div class="pv-tira"></div>';
     pv.querySelector('.pv-tanca').setAttribute('aria-label', T.tanca);
     pv.querySelector('.pv-ant').setAttribute('aria-label', T.ant);
     pv.querySelector('.pv-seg').setAttribute('aria-label', T.seg);
@@ -114,6 +115,16 @@
     pv.querySelector('.pv-seg').addEventListener('click', function () { mou(1); });
     pv.querySelector('.pv-comp').addEventListener('click', function () { comparteix(llista[actual]); });
     pv.addEventListener('click', function (e) { if (e.target === pv) { tanca(); } });
+    // Tira de miniatures a sota: totes les postals, la que es veu marcada; en tocar-ne una, s'hi salta
+    var tira = pv.querySelector('.pv-tira');
+    llista.forEach(function (p, i) {
+      var b = el('button', 'pv-mini'); b.type = 'button';
+      b.setAttribute('aria-label', fmt(T.veure, p.nom, dia(p.d, true)));
+      var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = p.p; im.width = 96; im.height = 54;
+      b.appendChild(im);
+      b.addEventListener('click', function (e) { e.stopPropagation(); mostra(i); });
+      tira.appendChild(b);
+    });
     var img = pv.querySelector('.pv-marc img');
     img.addEventListener('load', function () { img.classList.remove('esvaint'); posaPin(); });
     // Lliscar a l'esquerra o a la dreta al mòbil
@@ -148,6 +159,12 @@
     pv.querySelector('.pv-compte').textContent = (i + 1) + ' / ' + llista.length;
     pv.querySelector('.pv-ant').disabled = i === 0;
     pv.querySelector('.pv-seg').disabled = i === llista.length - 1;
+    var minis = pv.querySelectorAll('.pv-mini');
+    [].forEach.call(minis, function (m, j) { if (j === i) { m.setAttribute('aria-current', 'true'); } else { m.removeAttribute('aria-current'); } });
+    var mi = minis[i], tr = mi && mi.parentNode;
+    if (tr && tr.scrollWidth > tr.clientWidth) {
+      tr.scrollTo({ left: mi.offsetLeft - (tr.clientWidth - mi.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     history.replaceState(null, '', '#' + p.d);
     posaPin();
     [i - 1, i + 1].forEach(function (j) { if (llista[j]) { new Image().src = llista[j].f; } });   // les veïnes, a punt
