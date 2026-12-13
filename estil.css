@@ -2695,3 +2695,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   :root:not([data-tema="clar"]) .ll-banda { fill: rgba(120, 170, 255, .24); }
   :root:not([data-tema="clar"]) .ll-q-banda { background: rgba(120, 170, 255, .30); }
 }
+
+/* Titulars curts i enllaços dins targetes: alineats a l'esquerra (justificats feien forats al mòbil) */
+.fd-zona p, #f-pagina { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
