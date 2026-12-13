@@ -2655,3 +2655,8 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   :root:not([data-tema="clar"]) .v3d-obre { color: var(--neu); }
   :root:not([data-tema="clar"]) .as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); }
 }
+/* Gràfics SVG de les fitxes al mòbil: el text dels eixos es reduïa a ~6 px en escalar; ara ~9-10 px */
+@media (max-width: 600px) {
+  .ll-temp .ll-eix, .rt-perfil .rt-eix { font-size: 18px; }
+  svg.ll-temp, svg.rt-perfil { overflow: visible; }
+}
