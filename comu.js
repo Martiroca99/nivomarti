@@ -658,6 +658,17 @@ window.netejaGruix = function (punts, op) {
   if (!js || !('serviceWorker' in navigator)) { return; }
   var sw = new URL('sw.js', js);
   window.addEventListener('load', function () {
+    // Primera visita: la pàgina s'ha carregat abans que el service worker existís, així que ni ella ni els seus
+    // fitxers s'han desat. Quan en pren el control, li passem la llista perquè la pàgina també funcioni sense connexió.
+    if (!navigator.serviceWorker.controller) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        var c = navigator.serviceWorker.controller;
+        if (!c || !window.performance || !performance.getEntriesByType) { return; }
+        var urls = [location.href].concat(performance.getEntriesByType('resource').map(function (r) { return r.name; }))
+          .filter(function (u) { return u.indexOf(location.origin + '/') === 0; });
+        c.postMessage({ tipus: 'desa-pagina', urls: urls.slice(0, 80) });
+      });
+    }
     navigator.serviceWorker.register(sw.href, { scope: new URL('./', sw).pathname }).catch(function () {});
   });
 
