@@ -246,10 +246,20 @@
     // Xifres desades
     var h = '';
     if (e.tipus === 'lloc') {
-      h += '<p class="s-sub">' + esc(e.sub) + '</p><div class="s-veredicte"><b>' + esc(e.pct) + '</b><div><p class="m-frase">' + esc(e.frase) + '</p><p class="m-explica">' + esc(e.explica) + '</p></div></div>';
+      // Indicador de neu com el de la fitxa (arc), amb la xifra desada tal qual
+      var pn = parseFloat(String(e.pct).replace(',', '.')), arc = isFinite(pn) ? Math.max(0, Math.min(100, pn)) : 0;
+      var col = !isFinite(pn) ? '#8a94a6' : pn >= 70 ? '#1f6feb' : pn >= 40 ? '#4da3ff' : pn >= 15 ? '#9cc8ff' : '#c9a27a';
+      h += '<p class="s-sub">' + esc(e.sub) + '</p><div class="s-veredicte"><svg viewBox="0 0 120 70" class="m-indicador s-indicador" role="img" aria-label="' + esc(e.pct) + '">' +
+        '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>' +
+        '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="' + arc + ' 100"/>' +
+        '<text x="60" y="58" text-anchor="middle" class="m-pct">' + esc(e.pct) + '</text></svg><div><p class="m-frase">' + esc(e.frase) + '</p><p class="m-explica">' + esc(e.explica) + '</p></div></div>';
     }
-    h += '<div class="estat">' + (e.xifres || []).map(function (x) {
-      return '<div class="xifra"><span class="etiqueta">' + esc(x[0]) + '</span><span class="valor">' + esc(String(x[1]).replace(/(\d)(cm|km|m)$/, '$1 $2')) + '</span><span class="detall">' + esc(x[2]) + '</span></div>';
+    // Al mòbil: xifra sense valor o amb explicació llarga, tota la fila; les curtes, de dues en dues (com a la fitxa)
+    var amples = (e.xifres || []).map(function (x) { return String(x[1]).trim() === '–' || String(x[2] || '').trim().length > 55; });
+    var soles = amples.map(function (a, i) { return a ? -1 : i; }).filter(function (i) { return i >= 0; });
+    if (soles.length % 2) { amples[soles[soles.length - 1]] = true; }
+    h += '<div class="estat ll-endreca">' + (e.xifres || []).map(function (x, i) {
+      return '<div class="xifra' + (amples[i] ? ' ll-ample' : '') + '"><span class="etiqueta">' + esc(x[0]) + '</span><span class="valor">' + esc(String(x[1]).replace(/(\d)(cm|km|m)$/, '$1 $2')) + '</span><span class="detall">' + esc(x[2]) + '</span></div>';
     }).join('') + '</div>';
     $('s-xifres').innerHTML = h;
     var ex = '';
