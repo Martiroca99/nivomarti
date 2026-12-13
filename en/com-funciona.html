@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=122">
+  <link rel="stylesheet" href="estil.css?v=123">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -330,9 +330,9 @@ setInterval(pinta, 300000);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confidence</th><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">High</span></td><td class="ajusta">Image 5 days old or less and at least half of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days. Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
-      <tr><td><span class="confianca mitjana">Mean</span></td><td class="ajusta">Image 6 to 10 days old</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs)</td></tr>
-      <tr><td><span class="confianca baixa">Low</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
+      <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least half of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days. Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
+      <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs)</td></tr>
+      <tr><td><span class="confianca baixa">Low confidence</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>Sources and details</summary>
   <p class="peu">Our own validation with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). Days are counted in Catalan time, from the image date to today.</p>

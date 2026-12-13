@@ -2585,6 +2585,8 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: scale(.95); transition: transform .08s; }
 }
 @media (prefers-reduced-motion: reduce) { .enllac-pagina:active, a.rd-k:active, .avanc-clima:active, .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: none; } }
+/* Validació: els sis gràfics de resultats, de dos en dos a l'ordinador (abans un sota l'altre a tota l'amplada) */
+.grafics.duo { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
 /* «Més context de la temporada»: icona de línia com la del «Dia a dia» (mateix component, mateix aspecte) */
 #mes-context > summary b::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 7px; vertical-align: -.15em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Quan una font externa no respon: un avís clar (no el mateix gris en cursiva que «Carregant…») */

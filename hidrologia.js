@@ -486,7 +486,9 @@
         plugins: { legend: { display: false },
           tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Sense neu: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 60 }, grid: { display: false } },
-                  y: { min: 30, max: 300, reverse: true, ticks: { color: s.c, stepSize: 30, callback: function (v) { return etDiaTemp(v); } }, grid: { color: s.gr } } } }
+                  y: { min: 30, max: 300, reverse: true, ticks: { color: s.c, callback: function (v) { return etDiaTemp(v); } }, grid: { color: s.gr },
+                    // Marques el dia 1 de cada mes (abans cada 30 dies: «30 des.», «29 gen.»...)
+                    afterBuildTicks: function (ax) { ax.ticks = [31, 61, 92, 123, 151, 182, 212, 243, 273].map(function (v) { return { value: v }; }); } } } }
     });
     // Rècords
     var v = anys.map(function (a, i) { return { a: a, d: ind[i], p: pics[i] }; }).filter(function (x) { return x.d.complet && x.p != null; });
