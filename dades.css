@@ -77,3 +77,11 @@ td.barreta.modis { --c: #e8590c; }
   #h-xips::-webkit-scrollbar { display: none; }
   #h-xips > * { flex: none; scroll-snap-align: start; }
 }
+
+/* Laboratori al mòbil: els 5 modes en una filera que llisca, com les variables de Clima */
+@media (max-width: 700px) {
+  .lab-modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 28px 4px 0; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .lab-modes::-webkit-scrollbar { display: none; }
+  .lab-modes > * { flex: none; scroll-snap-align: start; }
+}
