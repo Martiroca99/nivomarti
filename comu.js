@@ -1953,3 +1953,16 @@ document.addEventListener('click', function (e) {
   if (mq.addEventListener) { mq.addEventListener('change', totes); }
   window.addEventListener('resize', totes);
 })();
+// ===== QA mòbil: rutes i sortida (només amb html.app-mobil; a l'ordinador no canvia res) =====
+// Pestanyes enganxades (A la muntanya): en canviar de pestanya amb la barra enganxada a dalt, es torna al principi del
+// panell nou (si no, quedaves al mig del panell o més avall del final si era més curt).
+(function () {
+  [].forEach.call(document.querySelectorAll('.grup-pest'), function (cont) {
+    var barra = cont.querySelector('.pest-barra:not(.dins)'); if (!barra) { return; }
+    barra.addEventListener('click', function (ev) {
+      if (!document.documentElement.classList.contains('app-mobil') || !ev.target.closest('[data-pest]')) { return; }
+      var r = barra.getBoundingClientRect(), c = cont.getBoundingClientRect();
+      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - (parseFloat(getComputedStyle(barra).top) || 0), behavior: 'auto' }); }
+    });
+  });
+})();
