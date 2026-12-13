@@ -1869,3 +1869,12 @@ window.avisError = function (cont, text) {
   document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { pega(); } }, true);
   if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
+
+/* QA mòbil: codi */
+// Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
+// pàgina: el full es quedava obert tapant la fitxa nova. I en tornar enrere (bfcache) el full no ha de seguir obert.
+(function () {
+  function tancaFull() { if (window.fullApp && window.fullApp.tanca) { window.fullApp.tanca(); } }
+  window.addEventListener('hashchange', tancaFull);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { tancaFull(); } });
+})();
