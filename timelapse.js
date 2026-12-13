@@ -43,6 +43,7 @@
     i = Math.max(0, Math.min(fotos.length - 1, i));
     actual = i;
     llis.value = i;
+    boto.style.setProperty('--p', fotos.length > 1 ? (i / (fotos.length - 1) * 100).toFixed(1) + '%' : '0%');   // estil.css: el botó s'omple mentre reprodueix
     var bs = el('tl-barres');
     if (bs) { [].forEach.call(bs.children, function (b, k) { b.classList.toggle('passada', k <= i); b.classList.toggle('actual', k === i); }); }
     var f = fotos[i], torn = ++demanat;
