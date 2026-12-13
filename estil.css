@@ -3051,3 +3051,19 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 .tl-barres span.buida { background: repeating-linear-gradient(90deg, var(--vora) 0 2px, transparent 2px 4px); }
 .tl-barres span:hover { background: color-mix(in srgb, var(--neu) 80%, transparent); }
 @media (prefers-reduced-motion: reduce) { .tl-barres span { transition: none; } .tl-barres span.actual { transform: none; } }
+
+/* «Abans i ara»: la maneta amb dues fletxes dibuixades (abans era el caràcter ⇆, que canvia segons el tipus de lletra) i que creix en agafar-la */
+.comparador .linia::after { content: ''; width: 38px; height: 38px; transition: transform .15s ease;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; }
+.comparador:active .linia::after { transform: translate(-50%, -50%) scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .comparador .linia::after { transition: none; } .comparador:active .linia::after { transform: translate(-50%, -50%); } }
+
+/* Portada: si les dades d'avui no arriben, un avís amb «Torna-ho a provar» en lloc de la secció buida */
+#estat.amb-error > :not(.barra):not(.estat-error), #estat.amb-error > .barra ~ .barra, #estat.amb-error .barra label { display: none; }
+.estat-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 16px 18px; border: 1px dashed var(--targeta-vora); border-radius: 12px; }
+.estat-error p { flex: 1 1 240px; margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.estat-error p::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 7px; vertical-align: -.2em; background: #c2410c;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-tema="fosc"] .estat-error p::before { background: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .estat-error p::before { background: #f0a53a; } }
