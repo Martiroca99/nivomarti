@@ -3444,6 +3444,11 @@ html.app-mobil .pest-barra:not(.dins).pb-final::after { opacity: 0; }
 html.app-mobil .pest-barra:not(.dins)::before { content: ""; position: sticky; left: -10px; z-index: 2; flex: 0 0 34px; margin: -8px -34px -8px -10px; align-self: stretch; order: -1;
   background: linear-gradient(270deg, transparent, var(--pagina) 75%); pointer-events: none; transition: opacity .2s; }
 html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
+/* Detalls visuals del mòbil (comu.js): noms de cim sota la píndola del sol, separadors del peu al tall de línia,
+   i a la capçalera la fila «En aquesta pàgina» sense l'etiqueta (hi caben els enllaços) */
+header .cims-sk span.tapat-sol { visibility: hidden !important; }
+footer .peu-sep-tall { visibility: hidden; }
+html.app-mobil header nav .seccions .et-seccions { display: none; }
 /* Les meves sortides: el primer toc a ✕ demana confirmació («Esborra», en vermell) */
 .s-esborra.s-confirma { color: #fff; background: #c2410c; border-color: #c2410c; font-weight: 600; }
 

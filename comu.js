@@ -2146,3 +2146,52 @@ document.addEventListener('click', function (e) {
     b.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira); mira();
   });
 })();
+
+// Detalls visuals del mòbil:
+//  · el nom d'un cim de la silueta no queda mai sota la píndola «Sol als cims» (s'amaga el que hi xoca);
+//  · al peu, cap «·» solt a començament o a final de línia (s'amaga el separador que queda al tall).
+(function () {
+  function xoca(a, b, m) { return a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m; }
+  function noms() {
+    var sol = document.querySelector('header .sol-cims');
+    var et = document.querySelectorAll('header .cims-sk span');
+    if (!et.length) { return; }
+    var r = sol && sol.offsetWidth ? sol.getBoundingClientRect() : null;
+    [].forEach.call(et, function (s) { s.classList.remove('tapat-sol'); if (r && xoca(s.getBoundingClientRect(), r, 4)) { s.classList.add('tapat-sol'); } });
+  }
+  function peu() {
+    [].forEach.call(document.querySelectorAll('footer'), function (f) {
+      if (!f._seps) {
+        var w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null), ns = [], n;
+        while ((n = w.nextNode())) { if (/\s·\s/.test(n.nodeValue) && !n.parentNode.closest('a, button, script')) { ns.push(n); } }
+        ns.forEach(function (t) {
+          var parts = t.nodeValue.split(/(\s·\s)/), fr = document.createDocumentFragment();
+          parts.forEach(function (p) {
+            if (/^\s·\s$/.test(p)) { var s = document.createElement('span'); s.className = 'peu-sep'; s.textContent = ' · '; fr.appendChild(s); }
+            else if (p) { fr.appendChild(document.createTextNode(p)); }
+          });
+          t.parentNode.replaceChild(fr, t);
+        });
+        f._seps = [].slice.call(f.querySelectorAll('.peu-sep'));
+      }
+      f._seps.forEach(function (s) { s.classList.remove('peu-sep-tall'); });
+      // Un separador és al tall de línia si el que té just abans o just després és en una altra línia
+      f._seps.forEach(function (s) {
+        var r = s.getClientRects()[0]; if (!r) { return; }
+        var ant = s.previousSibling, seg = s.nextSibling;
+        var rang = function (node, ultim) { if (!node) { return null; } var g = document.createRange(); g.selectNodeContents(node); var rs = g.getClientRects(); return rs.length ? rs[ultim ? rs.length - 1 : 0] : null; };
+        var ra = rang(ant, true), rb = rang(seg, false);
+        if ((ra && Math.abs(ra.top - r.top) > 4) || (rb && Math.abs(rb.top - r.top) > 4)) { s.classList.add('peu-sep-tall'); }
+      });
+    });
+  }
+  var pend = false;
+  function tot() { if (pend) { return; } pend = true; requestAnimationFrame(function () { pend = false; noms(); peu(); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', tot); } else { tot(); }
+  window.addEventListener('load', tot);
+  window.addEventListener('resize', tot);
+  if (window.ResizeObserver) { var sol = document.querySelector('header .sol-cims'); if (sol) { new ResizeObserver(tot).observe(sol); } }
+  setTimeout(tot, 1500);
+  // El peu s'omple després (data de les dades, botons): es torna a mirar quan canvia
+  if (window.MutationObserver) { [].forEach.call(document.querySelectorAll('footer'), function (f) { new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.classList && m.target.classList.contains('peu-sep')); })) { tot(); } }).observe(f, { childList: true, subtree: true, characterData: true }); }); }
+})();
