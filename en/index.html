@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=106">
+  <link rel="stylesheet" href="estil.css?v=107">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -1560,17 +1560,48 @@ quanScripts(function () {
     omplAnysComp(sel.value);
     return sel.value;
   }
+  // Els mapes setmanals (blau fosc sobre relleu clar) es tornen a pintar amb l'estil de les imatges del dia:
+  // fons fosc, neu en cian clar (el mateix #22d3ee al 55 % sobre blanc) i núvols en groc. Es fa una sola vegada per mapa.
+  var compCache = {};
+  function carregaImg(u) { return new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = ko; i.src = u; }); }
+  function compostaSetmanal(url) {
+    if (!compCache[url]) {
+      compCache[url] = Promise.all([carregaImg(compIdx.fons), carregaImg(url)]).then(function (im) {
+        var W = im[1].naturalWidth, H = im[1].naturalHeight, cv = document.createElement('canvas'), x = cv.getContext('2d');
+        cv.width = W; cv.height = H;
+        x.drawImage(im[0], 0, 0, W, H); var f = x.getImageData(0, 0, W, H);
+        x.clearRect(0, 0, W, H); x.drawImage(im[1], 0, 0, W, H); var n = x.getImageData(0, 0, W, H).data, a = f.data;
+        for (var i = 0; i < a.length; i += 4) {
+          var l = (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) / 255, al = n[i + 3] / 255;
+          var q = Math.pow(Math.min(1, Math.max(0, (l - 0.1) / 0.32)), 1.4), r = 22 + 120 * q, g = 30 + 106 * q, b = 48 + 98 * q;   // relleu fosc, com el color real
+          if (al > 0.02) {
+            if (n[i + 2] > n[i] + 40) { var k = Math.min(1, Math.max(0, (l - 0.2) / 0.22)); r = 80 + 100 * k; g = 190 + 52 * k; b = 220 + 34 * k; }   // neu, cian clar
+            else { r = r * (1 - al) + n[i] * al; g = g * (1 - al) + n[i + 1] * al; b = b * (1 - al) + n[i + 2] * al; }   // sense dades
+          }
+          a[i] = r; a[i + 1] = g; a[i + 2] = b; a[i + 3] = 255;
+        }
+        x.putImageData(f, 0, 0);
+        return cv.toDataURL('image/jpeg', 0.92);
+      });
+    }
+    return compCache[url];
+  }
+  function posaSetmanal(img, url) {
+    img.setAttribute('data-setmanal', url);
+    compostaSetmanal(url).then(function (u) { if (img.getAttribute('data-setmanal') === url) { img.src = u; } }, function () {
+      if (img.getAttribute('data-setmanal') === url) { img.src = url; } });
+  }
   function pintaSetmanaComp(d) {
     var w = setmanesComp().filter(function (x) { return x.f.d === d; })[0], ara = araSetmanal();
     if (!w || !ara) { return false; }
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
-    var fons = 'url("' + compIdx.fons + '") 0 0 / 100% 100% no-repeat #d6d6d3';
-    ia.style.background = fons; ib.style.background = fons;
+    ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
-    if (ia.getAttribute('src') !== w.f.f) { ia.src = w.f.f; }
-    if (ib.getAttribute('src') !== ara.f) { ib.src = ara.f; }
     ib.onload = null;
-    if (compIdx.mida) { document.getElementById('comparador-neu').style.setProperty('--ratio', compIdx.mida[0] + ' / ' + compIdx.mida[1]); }
+    posaSetmanal(ia, w.f.f); posaSetmanal(ib, ara.f);
+    // Mateix marc que les imatges del dia (mateixos límits, en graus): així el mapa no canvia de mida en triar una setmana
+    var lim = compIdx.limits;
+    if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
     document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(w.f.d);
     document.getElementById('comp-et-ara').textContent = 'Ara · ' + dataLlarga(ara.d) + ' ▶';
     var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); };
@@ -1626,6 +1657,7 @@ quanScripts(function () {
     if (tria && pintaSetmanaComp(tria)) { bloc.hidden = false; return; }
     if (!potAnterior) { bloc.hidden = true; return; }
     document.getElementById('comparador-neu').classList.remove('comp-setmanal');
+    ['comp-img-abans', 'comp-img-ara'].forEach(function (id) { document.getElementById(id).removeAttribute('data-setmanal'); });
     document.getElementById('comp-img-abans').style.background = ''; document.getElementById('comp-img-ara').style.background = '';
     var perZona = (ant.zones || {})[zona] && (ara.zones || {})[zona];
     var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.data);
