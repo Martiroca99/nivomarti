@@ -2634,5 +2634,6 @@
  "Lliscaments basals": "Deslizamientos basales",
  "Lliscament basal": "Deslizamiento basal",
  "Opacitat": "Opacidad",
- "Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.": "Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta."
+ "Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.": "Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.",
+ "Fes clic per entrar": "Haz clic para entrar"
 }
