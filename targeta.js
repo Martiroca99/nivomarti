@@ -371,11 +371,18 @@
       '<div class="tg-accions"></div></div>';
     document.body.appendChild(f);
     f.querySelector('#tg-t').textContent = T.titol;
-    var tanca = function () { f.remove(); document.removeEventListener('keydown', esc); if (anterior && anterior.focus) { anterior.focus(); } };
+    var surt = null;
+    var tanca = function (perEnrere) {
+      if (!f.parentNode) { return; }
+      f.remove(); document.removeEventListener('keydown', esc); if (anterior && anterior.focus) { anterior.focus(); }
+      if (surt && perEnrere !== true) { surt(); } surt = null;
+    };
     var esc = function (e) { if (e.key === 'Escape') { tanca(); } };
     document.addEventListener('keydown', esc);
     f.addEventListener('click', function (e) { if (e.target === f) { tanca(); } });
-    f.querySelector('.tg-tanca').addEventListener('click', tanca);
+    f.querySelector('.tg-tanca').addEventListener('click', function () { tanca(); });
+    // Botó «enrere» del mòbil (app): tanca la targeta en lloc de sortir de la pàgina
+    if (window.fullApp && window.fullApp.capa) { surt = window.fullApp.capa(function () { tanca(true); }); }
     f.querySelector('.tg-tanca').focus();
 
     var text = (d.text || T.text.replace('{0}', d.nom)) + ' · ' + T.web;
