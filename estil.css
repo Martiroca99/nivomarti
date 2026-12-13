@@ -2634,3 +2634,16 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Pantalla d'entrada: «Toca per entrar» al mòbil, «Fes clic per entrar» amb ratolí */
 .portada .salta-clic { display: none; }
 @media (hover: hover) and (pointer: fine) { .portada .salta-toc { display: none; } .portada .salta-clic { display: inline; } }
+/* Barres de controls (simulador, fusió): agrupades a l'esquerra, no escampades per tota l'amplada */
+#simulador .m-tria-atles, #fusio .m-tria-atles, #cota-prev .m-tria-atles { justify-content: flex-start; gap: 10px 18px; }
+.sim-control output { min-width: 4.8em; }
+/* Observacions: llista buida com a targeta amable */
+.camp-buit { list-style: none; padding: 14px 16px 14px 56px; position: relative; border: 1.5px dashed var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: left; }
+.camp-buit::before { content: '📷'; position: absolute; left: 16px; top: 12px; font-size: 1.5rem; line-height: 1; }
+@media (max-width: 600px) {
+  #simulador .m-tria-atles > label:not(.sim-real), #fusio .m-tria-atles > label, #cota-prev .m-tria-atles > label { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; width: 100%; }
+  #simulador .m-tria-atles select, #fusio .m-tria-atles select, #cota-prev .m-tria-atles select { width: 100%; min-width: 0; }
+}
+/* Enllaç «Salta al contingut»: invisible fins que s'hi arriba amb el tabulador (teclat i lectors de pantalla) */
+.salta-contingut { position: absolute; left: 12px; top: -60px; z-index: 20000; padding: 10px 16px; border-radius: 10px; background: var(--neu); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: top .15s; }
+.salta-contingut:focus, .salta-contingut:focus-visible { top: 12px; outline: 2px solid #fff; outline-offset: 2px; }

@@ -35,7 +35,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=130">
+  <link rel="stylesheet" href="estil.css?v=132">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/sobre.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/sobre.html">
@@ -171,9 +171,7 @@ setInterval(pinta, 300000);
 })();</script>
 </header>
 
-<main class="amb-icones">
-
-  <p class="intro-sobre">La neu en xifres és un web gratuït que mostra cada dia quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com es compara amb l'habitual, a partir d'imatges del satèl·lit Sentinel-2 i de dades obertes.</p>
+<main>
 
   <h2 id="autor">L'autor</h2>
   <p>Em dic <strong>Martí Roca Camps</strong> i sóc geògraf, col·legiat núm. 3933 del Col·legi de Geògrafs. Sóc un apassionat del muntanyisme i de la neu, i també dels sistemes d'informació geogràfica (SIG) i de la teledetecció. La neu en xifres neix d'ajuntar aquestes passions: mirar el Pirineu des del satèl·lit per entendre millor la neu que trepitjo a la muntanya.</p>
@@ -187,58 +185,27 @@ setInterval(pinta, 300000);
   <h2 id="projecte">El projecte</h2>
   <p>La neu en xifres és un projecte personal i sense ànim de lucre que vol posar a l'abast de tothom, amb xifres senzilles, quanta neu hi ha al Pirineu de Catalunya, a quina cota arriba i com canvia d'un any a l'altre.</p>
   <details class="plec"><summary>Més detalls</summary><p>Les dades s'actualitzen soles a partir d'imatges de satèl·lit i dades obertes: el mapa de neu, cada dia que hi ha imatge nova, i la resta, cada setmana.</p></details>
-  <div class="xifres premsa-xifres sobre-xifres">
-    <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de neu a l'última imatge Sentinel-2 (<span id="px-data">–</span>)</span></div>
-    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">dels dies, Sentinel-2 encerta si hi ha neu (validació amb <span id="px-est">–</span> estacions XEMA)</span></div>
-    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporades d'història, des del 2000 (MODIS)</span></div>
-    <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">mida del píxel del mapa de neu (Sentinel-2)</span></div>
-  </div>
-  <div class="pagines-sobre revela">
-    <a class="enllac-pagina" href="neu3d.html">
-        <strong>Neu en 3D</strong>
-        <span>Gira les valls del Pirineu en 3D, mira on hi ha neu a cada vessant i compara-ho amb les setmanes anteriors.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="laboratori.html">
-        <strong>Laboratori de dades</strong>
-        <span>Compara zones, temporades i fonts, mira els cm de neu per cota i fes el teu propi gràfic.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="muntanya.html">
-        <strong>A la muntanya</strong>
-        <span>Hi haurà neu on vas? Cims, estacions i refugis: neu del satèl·lit, cota per orientació, perill d'allaus, previsió i simulador.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="cronica.html">
-        <strong>Crònica setmanal</strong>
-        <span>Com ha anat la setmana per a la neu, explicat en quatre frases cada dilluns. També per RSS.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="hidrologia.html">
-        <strong>Hidrologia nival</strong>
-        <span>La neu com a reserva d'aigua: equivalent en aigua, fusió, conques i embassaments.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="clima.html">
-        <strong>Clima i tendències</strong>
-        <span>25 anys de neu des del satèl·lit: tendència, temporades rècord, aigua a la neu, isoterma de 0 °C, fusió i rànquing.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
-
-      <a class="enllac-pagina" href="com-funciona.html">
-        <strong>Com funciona?</strong>
-        <span>Com es detecta la neu i es calcula la cota, com s'utilitza el visor, limitacions i dades i crèdits.</span>
-        <span class="fletxa-pagina" aria-hidden="true">→</span>
-      </a>
+  <div class="targetes revela">
+    <div class="targeta">
+      <h3><a href="./">La neu en xifres</a></h3>
+      <p>Superfície nevada, cota de neu i orientació d'aquesta setmana, amb el visor de Google Earth Engine.</p>
+    </div>
+    <div class="targeta">
+      <h3><a href="clima.html">Clima i tendències</a></h3>
+      <p>25 anys de neu: sèrie MODIS des del 2000, aigua a la neu, isoterma i rànquing de temporades.</p>
+    </div>
+    <div class="targeta">
+      <h3><a href="muntanya.html">A la muntanya</a></h3>
+      <p>La neu als llocs on anem: gruix a les estacions, perill d'allaus, webcams i previsió.</p>
+    </div>
+    <div class="targeta">
+      <h3><a href="hidrologia.html">Hidrologia nival</a></h3>
+      <p>La neu com a reserva d'aigua: equivalent en aigua, fusió i embassaments.</p>
+    </div>
   </div>
 
   <h2 id="metode">El mètode, en resum</h2>
-  <p>Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.</p>
+  <p>Cada setmana un programa automàtic agafa les imatges Sentinel-2 dels últims dies, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.</p>
   <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS, i l'aigua acumulada a la neu, del reanàlisi ERA5-Land.</p></details>
   <p>Tots els detalls, les fórmules i les limitacions són a <a href="com-funciona.html">Com funciona</a>.</p>
 
@@ -282,7 +249,6 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="premsa.js?v=1"></script>
 <script src="comu.js?v=44"></script>
 </body>
 </html>
