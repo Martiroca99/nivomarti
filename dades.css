@@ -97,3 +97,29 @@ main p code { word-break: break-all; }
 
 /* Títols i plecs repartits en línies d'amplada semblant (sense una paraula sola a l'última línia) */
 main h2, main h3, main details > summary { text-wrap: balance; }
+
+/* Hidrologia, mapa de conques al mòbil: en tocar una zona no hi ha de quedar el requadre negre del focus */
+@media (max-width: 700px) {
+  #c-mapa path.leaflet-interactive:focus:not(:focus-visible) { outline: none; }
+}
+
+/* Mode app al mòbil: la barra de tria (zona, temporada…) puja i s'amaga mentre baixes; torna quan puges (grafics.js) */
+html.app-mobil .tria-clima { transition: top .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
+html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html.app-mobil .tria-clima { transition: none; } }
+@media (max-height: 500px) and (pointer: coarse) {
+  .tria-clima { transition: top .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
+  .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60px)); opacity: 0; pointer-events: none; }
+}
+
+/* Clima, calendari típic amb el dit: la setmana tocada es ressalta i la finestreta amb el valor surt a sobre (atles.js) */
+.m-setm-tip { transform: translateY(-100%); }
+.m-setm.tria i { box-shadow: 0 0 0 2px var(--text); }
+
+/* Clima i Hidrologia al mòbil: els gràfics amb llegenda de diverses línies quedaven amb una àrea de dibuix massa baixa
+   (a 360 px, poc més de 100 px d'alt al de neu i embassaments); una mica més d'alçada perquè es puguin llegir */
+@media (max-width: 700px) {
+  .grafic .lloc:is(:has(> #g-swe), :has(> #g-bal), :has(> #g-alb), :has(> #g-alta), :has(> #g-corba), :has(> #g-balanc), :has(> #g-franges), :has(> #g-pic), :has(> #g-fusio)),
+  body:has(#g-swe) .grafic .lloc:has(> #g-temp) { height: 270px; }
+  .grafic .lloc:has(> #w-graf) { height: 320px; }
+}

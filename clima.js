@@ -150,6 +150,13 @@
     if (hz) { var nz = decodeURIComponent(hz[1]); if (resum.zones.indexOf(nz) >= 0) { selZ.value = nz; } }
     selZ.addEventListener('change', pinta);
     selT.addEventListener('change', pinta);
+    // Gràfic «Des del 2000»: abans de cada toc, quina barra tenia el globus obert (vegeu onClick a pintaHistoria)
+    var cvHist = document.getElementById('g-hist');
+    cvHist.addEventListener('pointerdown', function (e) {
+      var ch = window.Chart && Chart.getChart(cvHist), act = ch && ch.tooltip ? ch.tooltip.getActiveElements() : [];
+      cvHist.$tactil = e.pointerType === 'touch' || e.pointerType === 'pen';
+      cvHist.$abans = act.length ? act[0].index : -1;
+    }, true);
     document.addEventListener('canvitema', pinta);
     pintaXipsMetrica();
     pintaXips();
@@ -433,8 +440,17 @@
     }
     dibuixa('g-hist', { data: { labels: files.map(function (f) { return nomTemp(f.a); }), datasets: sets }, options: opcions({
       interaction: { mode: 'index', intersect: false },
-      onClick: function (e, els) { if (els.length) { selT.value = files[els[0].index].a; pinta(); } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: {
+      // Tocar una barra tria aquella temporada per a tota la pàgina. Amb el dit, el primer toc només mostra el valor
+      // (globus) i el segon toc a la mateixa barra la tria; abans cada toc canviava la temporada i el globus no es veia.
+      // La pàgina es redibuixa fora del gestor d'esdeveniments de Chart.js (destruir el gràfic a dins donava error).
+      onClick: function (e, els) {
+        if (!els.length) { return; }
+        var i = els[0].index, cv = document.getElementById('g-hist');
+        if (cv.$tactil && cv.$abans !== i) { return; }
+        setTimeout(function () { selT.value = files[i].a; pinta(); }, 0);
+      },
+      plugins: { legend: { display: false }, tooltip: { footerFont: { weight: '500', size: 11.5 }, footerMarginTop: 6, callbacks: {
+        footer: function (it) { return document.getElementById('g-hist').$tactil && it.length && files[it[0].dataIndex].a !== triat ? 'Toca-la de nou per triar aquesta temporada' : ''; },
         title: function (it) { var f = files[it[0].dataIndex]; return 'Temporada ' + nomTemp(f.a) + (f.complet ? '' : ' (en curs)'); },
         label: function (it) { return it.dataset.label + ': ' + textMetrica(m, it.parsed.y, files[it.dataIndex].a); } } } },
       scales: { x: { type: 'category', ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 } },
