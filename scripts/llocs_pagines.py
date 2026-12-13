@@ -720,9 +720,12 @@ def svg_perfil(rt, c, l):
         s.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" class="rt-graella"/><text x="%d" y="%.1f" class="rt-eix" text-anchor="end">%s</text>' % (
             ml, W - mr, Y(a), Y(a), ml - 5, Y(a) + 4.5, nf(a, l)))
     kpas = 1000 if dmax <= 8000 else 2000
-    for d in range(0, int(dmax) + 1, kpas):
+    ds = list(range(0, int(dmax) + 1, kpas))
+    for d in ds:
         xd = X(d)
-        s.append('<text x="%.1f" y="%d" class="rt-eix" text-anchor="%s">%s km</text>' % (xd, H - 9, 'end' if xd > W - mr - 20 else 'middle', d // 1000))   # l'últim no surt pel marge
+        # Només el número a cada marca i «km» a l'última (al mòbil «6 km 7 km» quedaven enganxats)
+        s.append('<text x="%.1f" y="%d" class="rt-eix" text-anchor="%s">%s</text>' % (xd, H - 9, 'end' if xd > W - mr - 20 else 'middle',
+                 ('%d\u00a0km' % (d // 1000)) if d == ds[-1] else d // 1000))   # l'últim no surt pel marge
     # Franges de color sota la línia, una per tram de la mateixa classe
     i = 0
     while i < len(ms) - 1:
