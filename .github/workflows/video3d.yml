@@ -4,9 +4,10 @@ name: Vídeo 3D setmanal
 # i les xifres del dia (dades/avui.json). Grava xarxes/video3d.html amb Chromium sense pantalla (xarxes/video3d.mjs).
 # No fa servir Earth Engine i no toca el repositori: el vídeo es desa a la publicació «video-setmanal»
 # (sempre el mateix fitxer, que se substitueix cada setmana) i també com a artefacte de l'execució.
+# Aturat (13 des. 2026): ara només es fa a mà. Per tornar-lo a fer cada setmana, afegiu-hi
+#   schedule:
+#     - cron: '30 10 * * 1'
 on:
-  schedule:
-    - cron: '30 10 * * 1'     # dilluns 10:30 UTC, després del timelapse setmanal
   workflow_dispatch:
     inputs:
       fotogrames:
