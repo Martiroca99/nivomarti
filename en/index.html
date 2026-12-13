@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=9271ab67"></script>
+  <script src="i18n/en.js?v=a495cf9e"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=98">
+  <link rel="stylesheet" href="estil.css?v=99">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -355,7 +355,7 @@ setInterval(pinta, 300000);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
-      <span class="peu-mapa" id="mapa-ajuda">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
