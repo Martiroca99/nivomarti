@@ -69,6 +69,8 @@ NEU_BARREJA = {'ndsi': 0.4, 'vermell': 0.2}
 CLAPES = {'ndsi': 0.1, 'verd': 0.2, 'vermell': 0.2}
 COLOR_CLAPES = '93c5fd'
 VERSIO_MASCARA = 5          # 5: neu a l'ombra profunda i llindar de bosc 0,4 (des. 2026)
+MAPA_PX = 2400              # mapes estàtics i «Abans i ara»: nítids a pantalles retina d'ordinador (abans 1600)
+MAPA_PX_MOBIL = 1200        # còpia local *_m.jpg per al mòbil (sense Earth Engine)
 VERSIO_MAPA = 7             # 7: clapes més àmplies i el mapa es refà quan canvia VERSIO_MASCARA
 MIDA_PIXEL_NEU = 20         # m per píxel de la capa de neu del mapa interactiu (la banda B11 és de 20 m)
 MAX_PECA = 3000             # píxels màxims per costat de cada peça          # augmenta-la força a refer el mapa (p. ex. si canvia el dibuix)
@@ -341,13 +343,14 @@ def mapa_neu(c, data, fitxer, zona=None):
     composicio = rgb.blend(dubte_vis).blend(clapes_vis).blend(neu_vis).blend(fora).blend(vores)
     if zona is not None:
         composicio = composicio.blend(ee.Image().byte().paint(ambit, 1, 3).visualize(palette=['ffffff']))
-    url = composicio.getThumbURL({'region': regio, 'dimensions': 1600, 'format': 'jpg'})
+    url = composicio.getThumbURL({'region': regio, 'dimensions': MAPA_PX, 'format': 'jpg'})
     with urllib.request.urlopen(url, timeout=300) as r:
         contingut = r.read()
     if not (contingut.startswith(b'\x89PNG') or contingut.startswith(b'\xff\xd8')):
         raise RuntimeError('la miniatura no és una imatge')
     with open(os.path.join(ARREL, fitxer), 'wb') as f:
         f.write(contingut)
+    versio_petita(fitxer, versio_mobil(fitxer), MAPA_PX_MOBIL)
     print('Mapa de neu desat: %s (%s, %d kB).' % (fitxer, data, len(contingut) // 1024))
     aprima_imatge(fitxer)
 
@@ -398,6 +401,11 @@ def aprima_imatge(fitxer):
             os.remove(tmp)
     except Exception as e:      # aprimar és opcional
         print('  no s\'ha pogut aprimar %s: %s' % (fitxer, e))
+
+
+def versio_mobil(fitxer):
+    """Nom de la còpia de 1200 px d'un mapa estàtic (dades/mapa_neu.jpg -> dades/mapa_neu_m.jpg)."""
+    return os.path.splitext(fitxer)[0] + '_m.jpg'
 
 
 def versio_petita(fitxer, desti, ample=900):
@@ -529,10 +537,17 @@ def copia_mapa(entrada, prefix):
     ext = os.path.splitext(entrada['fitxer'])[1]
     nova = {'fitxer': 'dades/%s%s' % (prefix, ext), 'data': entrada['data'],
             'm': entrada.get('m'), 'mm': entrada.get('mm'), 'zones': {}}
-    shutil.copyfile(os.path.join(ARREL, entrada['fitxer']), os.path.join(ARREL, nova['fitxer']))
+    if entrada.get('px'):
+        nova['px'] = entrada['px']
+
+    def copia(origen, desti):
+        shutil.copyfile(os.path.join(ARREL, origen), os.path.join(ARREL, desti))
+        if entrada.get('px') and os.path.exists(os.path.join(ARREL, versio_mobil(origen))):
+            shutil.copyfile(os.path.join(ARREL, versio_mobil(origen)), os.path.join(ARREL, versio_mobil(desti)))
+    copia(entrada['fitxer'], nova['fitxer'])
     for i, (nom, f) in enumerate(sorted((entrada.get('zones') or {}).items()), start=1):
         desti = 'dades/%s_z%d%s' % (prefix, i, os.path.splitext(f)[1])
-        shutil.copyfile(os.path.join(ARREL, f), os.path.join(ARREL, desti))
+        copia(f, desti)
         nova['zones'][nom] = desti
     return nova
 
@@ -571,7 +586,7 @@ def roda_abans_ara(data, mapa_vell, visibles):
 
 def fes_mapes_dia(c, data, prefix):
     """Mapa d'un dia concret (tota l'àrea + zones) amb un prefix propi; per al comparador «Abans i ara»."""
-    nova = {'fitxer': 'dades/%s.jpg' % prefix, 'data': data, 'm': VERSIO_MAPA, 'mm': VERSIO_MASCARA, 'zones': {}}
+    nova = {'fitxer': 'dades/%s.jpg' % prefix, 'data': data, 'm': VERSIO_MAPA, 'mm': VERSIO_MASCARA, 'px': MAPA_PX, 'zones': {}}
     amb_reintents(lambda: mapa_neu(c, data, nova['fitxer']), 'mapa del %s' % data, intents=3)
     for i, nom in enumerate(c['noms_zones'], start=1):
         f = 'dades/%s_z%d.jpg' % (prefix, i)
@@ -632,7 +647,7 @@ def fes_postal(c, mapa):
 def mapes_neu(c, data, mapa_vell, visibles=None):
     """Mapa de tota l'àrea i un d'ampliat per a cada zona. Si un falla, es conserva l'anterior."""
     vell = mapa_vell if mapa_vell and mapa_vell.get('data') == data else {}
-    mapa = {'fitxer': 'dades/mapa_neu.jpg', 'data': data, 'm': VERSIO_MAPA, 'mm': VERSIO_MASCARA,
+    mapa = {'fitxer': 'dades/mapa_neu.jpg', 'data': data, 'm': VERSIO_MAPA, 'mm': VERSIO_MASCARA, 'px': MAPA_PX,
             'zones': dict(vell.get('zones') or {})}
     # Comparador «Abans i ara» (només dies clars): es guarden les imatges que calen abans de sobreescriure el mapa
     if mapa_vell and mapa_vell.get('data') != data:

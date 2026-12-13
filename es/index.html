@@ -1678,6 +1678,19 @@ quanScripts(function () {
     var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.data);
     var fn = (perZona ? ara.zones[zona] : ara.fitxer) + '?v=' + encodeURIComponent(ara.data);
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+    // Mapes de 2.400 px (nítids a pantalles retina d'ordinador); al mòbil n'hi ha prou amb la còpia de 1.200 px (*_m.jpg).
+    // Si la còpia petita no hi és, es torna a la gran.
+    var calPx = (document.getElementById('comparador-neu').clientWidth || innerWidth) * (window.devicePixelRatio || 1);
+    ia.dataset.pla = fa; ib.dataset.pla = fn;
+    if (calPx <= 1250) {
+      if (ant.px) { fa = fa.replace(/\.jpg\?/, '_m.jpg?'); }
+      if (ara.px) { fn = fn.replace(/\.jpg\?/, '_m.jpg?'); }
+    }
+    [ia, ib].forEach(function (im) {
+      if (im.dataset.tornaGran) { return; }
+      im.dataset.tornaGran = '1';
+      im.addEventListener('error', function () { if (/_m\.jpg\?/.test(im.src) && im.dataset.pla) { im.src = im.dataset.pla; } });
+    });
     posaImatgeComp(ia, fa);
     posaImatgeComp(ib, fn);
     ib.onload = function () { if (ib.naturalWidth) { document.getElementById('comparador-neu').style.setProperty('--ratio', ib.naturalWidth + ' / ' + ib.naturalHeight); } };
