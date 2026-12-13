@@ -612,6 +612,26 @@ window.netejaGruix = function (punts, op) {
     });
   });
 
+  // Gràfics (canvas): per als lectors de pantalla, una imatge amb el títol del gràfic com a nom
+  document.querySelectorAll('.grafic canvas').forEach(function (c) {
+    if (c.hasAttribute('aria-label') || c.hasAttribute('aria-hidden')) { return; }
+    var h = c.closest('.grafic').querySelector('h3, h4');
+    if (h && (h.textContent || '').trim()) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', h.textContent.trim()); }
+  });
+
+  // Taules amples amb scroll propi: que també es puguin desplaçar amb el teclat (tabulador + fletxes)
+  document.querySelectorAll('.taula-wrap').forEach(function (w) {
+    if (!w.hasAttribute('tabindex')) { w.tabIndex = 0; }
+    var t = w.querySelector('table');
+    if (!w.hasAttribute('aria-label') && t) {
+      var h = w.previousElementSibling;
+      while (h && !/^H[2-4]$/.test(h.tagName)) { h = h.previousElementSibling; }
+      var sec = w.closest('section, main');
+      if (!h && sec) { h = sec.querySelector('h2, h3'); }
+      if (h) { w.setAttribute('role', 'region'); w.setAttribute('aria-label', (h.textContent || '').trim()); }
+    }
+  });
+
   // Taules de text llarg (.taula-fitxa): al mòbil cada fila es mostra com una fitxa; cada cel·la porta
   // el nom de la seva columna (ja traduït a la pàgina) per escriure'l a sobre amb CSS
   document.querySelectorAll('table.taula-fitxa').forEach(function (t) {
