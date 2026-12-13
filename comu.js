@@ -1198,9 +1198,9 @@ document.addEventListener('click', function (e) {
         if (el.classList.contains('viu') && !/Carregant|Cargando|Loading/.test(el.textContent)) { el.classList.remove('viu'); }
       });
     });
-    [].forEach.call(document.querySelectorAll('.esq, .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
     setTimeout(function () {
-      [].forEach.call(document.querySelectorAll('.esq'), function (el) { el.classList.remove('esq'); });
+      [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot)'), function (el) { el.classList.remove('esq'); });   // .rotul.esq = costat esquerre del comparador, no és un esquelet
       [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
       mo.disconnect();
     }, 12000);
@@ -1294,6 +1294,10 @@ document.addEventListener('click', function (e) {
   function desborda(el) {
     var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
     el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
+    // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat)
+    if (window.ResizeObserver) { new ResizeObserver(f).observe(el); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); }
+    setTimeout(f, 1500);
   }
   if (!orig) { return; }
   desborda(orig);
@@ -1654,7 +1658,6 @@ window.avisError = function (cont, text) {
     return rs0.apply(history, [st, t].concat(arguments.length > 2 ? [u] : []));
   };
 
-  var obert = null, esperaEnrere = false;
   // Altres finestres a pantalla completa (guia d'instal·lació, targeta per compartir): «enrere» les tanca a elles soles
   var capa = null, esperaCapa = false;
   function capaEnrere(tanca) {
@@ -1721,6 +1724,10 @@ window.avisError = function (cont, text) {
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !(window.CSS && CSS.supports && CSS.supports('overscroll-behavior', 'contain')), yIos = 0;
     if (ios) { yIos = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-yIos) + 'px;left:0;right:0;width:100%'; }
     var focusAbans = document.activeElement;
+    // Una zona o un punt del mapa (Leaflet) que torna a tenir el focus en tancar el full hi reobre l'etiqueta, que al
+    // tàctil es queda enganxada (no hi ha «mouseout»): el focus torna al mapa sencer
+    var mapaF = focusAbans && focusAbans !== document.body && focusAbans.closest && focusAbans.closest('.leaflet-container');
+    if (mapaF && mapaF !== focusAbans) { focusAbans = mapaF; }
     requestAnimationFrame(function () { requestAnimationFrame(function () { fons.classList.add('si'); full.classList.add('si'); }); });
     var fet = false;
     function tanca(depressa, desDeHistoria, perUnAltre) {
@@ -1783,11 +1790,9 @@ window.avisError = function (cont, text) {
     obert = { tanca: tanca, full: full, cos: cos };
     return obert;
   }
-  window.fullApp = { obre: obre, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; },
+  window.fullApp = { obre: obre, capa: capaEnrere, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; },
     // Anar a una altra pàgina des d'un full: tanca el full (i la seva entrada de l'historial) i després hi va
     navega: function (url) { if (obert && history.state && history.state.fa) { anarA = url; obert.tanca(); } else { location.href = url; } } };
-
-  window.fullApp = { obre: obre, capa: capaEnrere, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; } };
 
   // --- Full «Més»: totes les pàgines, idioma, mode fosc, instal·lar ---
   function fullMes() {
@@ -2182,4 +2187,53 @@ document.addEventListener('click', function (e) {
     window.addEventListener('resize', aviat);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(inicia, 0); }); } else { setTimeout(inicia, 0); }
+})();
+
+// Detalls visuals del mòbil:
+//  · el nom d'un cim de la silueta no queda mai sota la píndola «Sol als cims» (s'amaga el que hi xoca);
+//  · al peu, cap «·» solt a començament o a final de línia (s'amaga el separador que queda al tall).
+(function () {
+  function xoca(a, b, m) { return a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m; }
+  function noms() {
+    var sol = document.querySelector('header .sol-cims');
+    var et = document.querySelectorAll('header .cims-sk span');
+    if (!et.length) { return; }
+    var r = sol && sol.offsetWidth ? sol.getBoundingClientRect() : null;
+    [].forEach.call(et, function (s) { s.classList.remove('tapat-sol'); if (r && xoca(s.getBoundingClientRect(), r, 4)) { s.classList.add('tapat-sol'); } });
+  }
+  function peu() {
+    [].forEach.call(document.querySelectorAll('footer'), function (f) {
+      if (!f._seps) {
+        var w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null), ns = [], n;
+        while ((n = w.nextNode())) { if (/\s·\s/.test(n.nodeValue) && !n.parentNode.closest('a, button, script')) { ns.push(n); } }
+        ns.forEach(function (t) {
+          var parts = t.nodeValue.split(/(\s·\s)/), fr = document.createDocumentFragment();
+          parts.forEach(function (p) {
+            if (/^\s·\s$/.test(p)) { var s = document.createElement('span'); s.className = 'peu-sep'; s.textContent = ' · '; fr.appendChild(s); }
+            else if (p) { fr.appendChild(document.createTextNode(p)); }
+          });
+          t.parentNode.replaceChild(fr, t);
+        });
+        f._seps = [].slice.call(f.querySelectorAll('.peu-sep'));
+      }
+      f._seps.forEach(function (s) { s.classList.remove('peu-sep-tall'); });
+      // Un separador és al tall de línia si el que té just abans o just després és en una altra línia
+      f._seps.forEach(function (s) {
+        var r = s.getClientRects()[0]; if (!r) { return; }
+        var ant = s.previousSibling, seg = s.nextSibling;
+        var rang = function (node, ultim) { if (!node) { return null; } var g = document.createRange(); g.selectNodeContents(node); var rs = g.getClientRects(); return rs.length ? rs[ultim ? rs.length - 1 : 0] : null; };
+        var ra = rang(ant, true), rb = rang(seg, false);
+        if ((ra && Math.abs(ra.top - r.top) > 4) || (rb && Math.abs(rb.top - r.top) > 4)) { s.classList.add('peu-sep-tall'); }
+      });
+    });
+  }
+  var pend = false;
+  function tot() { if (pend) { return; } pend = true; requestAnimationFrame(function () { pend = false; noms(); peu(); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', tot); } else { tot(); }
+  window.addEventListener('load', tot);
+  window.addEventListener('resize', tot);
+  if (window.ResizeObserver) { var sol = document.querySelector('header .sol-cims'); if (sol) { new ResizeObserver(tot).observe(sol); } }
+  setTimeout(tot, 1500);
+  // El peu s'omple després (data de les dades, botons): es torna a mirar quan canvia
+  if (window.MutationObserver) { [].forEach.call(document.querySelectorAll('footer'), function (f) { new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.classList && m.target.classList.contains('peu-sep')); })) { tot(); } }).observe(f, { childList: true, subtree: true, characterData: true }); }); }
 })();

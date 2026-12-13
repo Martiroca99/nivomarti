@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=211">
+  <link rel="stylesheet" href="estil.css?v=213">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -800,12 +800,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=66" defer></script>
+<script src="comu.js?v=68" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=3', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=1',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=1',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
 </script>
 <script>
@@ -2150,7 +2150,7 @@ quanScripts(function () {
       } });
       // Al mòbil la llegenda va sota el mapa, perquè no el tapi
       var caixaT;
-      if (window.matchMedia('(max-width: 600px)').matches) {
+      if (window.matchMedia('(max-width: 600px)').matches || document.documentElement.classList.contains('app-mobil')) {   // també el mòbil apaïsat (app), amb el mapa baix
         caixaT = document.createElement('div'); caixaT.className = 'terreny-caixa terreny-fora'; caixaT.hidden = true;
         var mi = document.getElementById('mapa-int'); mi.parentNode.insertBefore(caixaT, mi.nextSibling);
       } else { caixaT = new Llegenda().addTo(mapaL).getContainer(); }
@@ -2219,10 +2219,26 @@ quanScripts(function () {
     }
     if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits);
+    // App al mòbil: el Pirineu no es pot treure de la pantalla arrossegant ni allunyant (a l'ordinador, com sempre)
+    var limitaMobil = function () {
+      var app = document.documentElement.classList.contains('app-mobil');
+      if (!app) { if (mapaL.options.maxBounds) { mapaL.setMaxBounds(null); mapaL.setMinZoom(undefined); } return; }
+      var lim = L.latLngBounds(m.limits);
+      mapaL.options.maxBoundsViscosity = 0.85;
+      mapaL.setMinZoom(Math.floor((mapaL.getBoundsZoom(lim) - 0.5) * 4) / 4);
+      mapaL.setMaxBounds(lim.pad(0.2));
+    };
+    limitaMobil();
+    mapaL.on('resize', limitaMobil);
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { quan: function () { var o = !ometPunt; ometPunt = false; return o; }, extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      // Al mòbil, el toc al mapa que plega la llista de capes només la plega: no obre també la fitxa del punt
+      var capesObertes = false, capesEl = ctrlCapes.getContainer();
+      mapaL.getContainer().addEventListener('pointerdown', function () {
+        capesObertes = document.documentElement.classList.contains('app-mobil') && capesEl.classList.contains('leaflet-control-layers-expanded');
+      }, true);
+      window.Punt.activa(mapaL, { quan: function () { var o = !ometPunt && !capesObertes; ometPunt = false; capesObertes = false; return o; }, extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });
@@ -2239,6 +2255,12 @@ quanScripts(function () {
             var z = actual && actual.zones && actual.zones[f.properties.nom], pc = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString('ca-ES') : null;
             return '<b>' + netejaNom(f.properties.nom) + '</b>' + (pc ? '<br><span class="tt-zona"><span translate="no">' + pc + '</span> <span>% nevat</span></span>' : '');
           }, { sticky: true, className: 'tt-zona-caixa' });
+          // Al mòbil no hi ha «sortir amb el ratolí»: l'etiqueta del toc (o del focus que torna en tancar el full) s'esvaeix sola
+          var ttFora = null;
+          capa.on('tooltipopen', function () {
+            clearTimeout(ttFora);
+            if (document.documentElement.classList.contains('app-mobil')) { ttFora = setTimeout(function () { capa.closeTooltip(); }, document.querySelector('.fa-full') ? 0 : 1500); }
+          });
           // En passar-hi per sobre, la zona s'il·lumina
           capa.on('mouseover', function () { if (contornsDibuixats) { capa.setStyle({ weight: 3.4, opacity: 1, fillOpacity: 0.08 }); } var el = capa.getElement(); if (el) { el.classList.add('zona-sobre'); } });
           capa.on('mouseout', function () { if (contornsDibuixats) { capaZones.resetStyle(capa); } var el = capa.getElement(); if (el) { el.classList.remove('zona-sobre'); } });
