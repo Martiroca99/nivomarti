@@ -77,13 +77,38 @@ body {
 header {
   position: relative;
   overflow: hidden;
+  /* Colors del cel: scripts/cel.js els canvia segons l'hora real (alba, dia, posta, nit) */
   background:
-    radial-gradient(ellipse at 80% 20%, rgba(190, 220, 255, .22) 0%, rgba(190, 220, 255, 0) 40%),
-    linear-gradient(180deg, #08162e 0%, #12345f 45%, #2f6aa8 80%, #7fb0de 100%);
+    radial-gradient(ellipse at var(--astre-x, 80%) calc(100% - 145px - var(--astre-alt, .6) * 55px), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
+    linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 45%, var(--cel2, #2f6aa8) 80%, var(--cel3, #7fb0de) 100%);
   color: #fff;
   padding: 30px 24px 190px;
 }
 header .contingut { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+/* Estels de nit i sol o lluna (scripts/cel.js): darrere del text i de les muntanyes */
+header .estels { position: absolute; inset: 0 0 60px; pointer-events: none; opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 27% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 58% 33%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 69% 9%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 83% 27%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 48%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 6% 55%, #dfe9ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 62%, #dfe9ff 50%, transparent 51%), radial-gradient(1px 1px at 76% 58%, #dfe9ff 50%, transparent 51%);
+  background-size: 420px 260px; }
+header .astre { position: absolute; width: 30px; height: 30px; pointer-events: none;
+  left: var(--astre-x, 80%); top: calc(100% - 145px - var(--astre-alt, .6) * 55px); transform: translate(-50%, -50%); }
+header .astre svg { display: block; width: 100%; height: 100%; overflow: visible; }
+header .astre.sol { border-radius: 50%; background: radial-gradient(circle, #fffdf2 0 45%, #ffe7a8 70%, #ffd27a 100%);
+  box-shadow: 0 0 22px 8px rgba(255, 236, 180, .55), 0 0 70px 26px rgba(255, 220, 150, .22); }
+header .astre.sol.baix { background: radial-gradient(circle, #fff3d6 0 40%, #ffc27a 75%, #ff9e57 100%);
+  box-shadow: 0 0 24px 10px rgba(255, 170, 90, .5), 0 0 80px 30px rgba(255, 140, 80, .25); }
+header .astre.sol svg { display: none; }
+header .astre.lluna { width: 24px; height: 24px; filter: drop-shadow(0 0 10px rgba(220, 232, 255, .55)); }
+header .astre.lluna circle { fill: #2a4470; fill-opacity: .25; }
+header .astre.lluna path { fill: #f4f1e4; }
+header .astre.lluna.palida { opacity: .6; }
+@media (max-width: 600px) {
+  header .astre { top: calc(100% - 84px - var(--astre-alt, .6) * 18px); transform: translate(-50%, -50%) scale(.8); }
+}
 header h1, header p { text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 header .muntanyes {
   position: absolute;
@@ -530,7 +555,7 @@ header .primer-pla { fill: var(--terra); }
 .portada .postal-cim::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -4.5px;
   border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(8,22,46,.4); }
 .portada .postal-peu { position: absolute; bottom: 48px; left: 12px; right: 12px; font-size: .88rem; color: #fff; text-decoration: none;
-  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; }
+  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; min-height: 24px; padding: 4px 0; line-height: 1.3; }   /* zona tàctil ≥ 24 px */
 @keyframes postal-apareix { from { opacity: 0; } to { opacity: 1; } }
 .portada .postal-peu:hover, .portada .postal-peu:focus-visible { text-decoration: underline; }
 .portada.fora { opacity: 0; visibility: hidden; }
@@ -544,6 +569,15 @@ header .primer-pla { fill: var(--terra); }
 #comparador-neu img { object-fit: fill; }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
+.comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-anys[hidden] { display: none; }
+.comp-anys-botons { display: flex; flex-wrap: wrap; gap: 6px; }
+.xip-any { font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); transition: background .15s, color .15s, border-color .15s; }
+.xip-any:hover { border-color: var(--neu); }
+.xip-any[aria-pressed="true"] { background: var(--neu); border-color: var(--neu); color: #fff; }
+.xip-any:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+@media (max-width: 600px) { .comp-anys { flex-direction: column; align-items: stretch; } .xip-any { padding: 6px 12px; } }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
 #comparador-neu.comp-setmanal { background: #d6d6d3; }
 @media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
@@ -2093,3 +2127,6 @@ nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gr
   .taula-wrap .taula tbody tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu), 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
   .taula td.ajusta { min-width: 15em; }
 }
+/* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
+button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
+button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
