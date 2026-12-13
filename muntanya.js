@@ -355,8 +355,10 @@
     var mogut = false, atura = function () { mogut = true; };
     aturaRealinea = atura;
     ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+    // Al mòbil la fitxa s'atura sota la capçalera plegada (scroll-padding-top), no a dalt de tot: si no, quedava tapada
+    var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     [700, 1600, 3000].forEach(function (ms) {
-      setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
+      setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top - dalt; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
     });
   }
   var actualLloc = null, aturaRealinea = function () {};   // en reobrir l'últim lloc la pàgina es queda a dalt
