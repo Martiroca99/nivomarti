@@ -44,7 +44,8 @@ def main():
         print('::error::%s ha canviat després de ?v=%s (%d pàgines encara el demanen així). Puja-li el número. Últim canvi: %s' % (fit, v, n, c))
     if not dolents:
         print('Totes les versions ?v= estan al dia (%d referències).' % len(refs))
-    return 1 if (dolents or claus_css()) else 0
+    altres = claus_css() + marques_conflicte()
+    return 1 if (dolents or altres) else 0
 
 
 def claus_css():
@@ -64,5 +65,23 @@ def claus_css():
     return mal
 
 
+def marques_conflicte():
+    """Cap fitxer del web amb marques de conflicte de git (<<<<<<< / >>>>>>>) oblidades."""
+    mal = 0
+    for d, _, fs in os.walk(ARREL):
+        if '/.git' in d or '/vendor' in d or '/node_modules' in d:
+            continue
+        for f in fs:
+            if f.endswith(('.css', '.js', '.html', '.json', '.py')):
+                p = os.path.join(d, f)
+                for n, l in enumerate(open(p, encoding='utf-8', errors='ignore'), 1):
+                    if l.startswith(('<<<<<<< ', '>>>>>>> ')):
+                        print('::error::%s:%d té una marca de conflicte de git' % (os.path.relpath(p, ARREL), n))
+                        mal += 1
+                        break
+    return mal
+
+
 if __name__ == '__main__':
     sys.exit(main())
+
