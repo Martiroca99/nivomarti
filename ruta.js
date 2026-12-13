@@ -411,7 +411,7 @@
     // Xifres
     var neuKm = r.neu + r.clapes / 2, mesurat = r.dist - r.fora - r.nuvol;
     $('ruta-dist').textContent = km(r.dist) + '\u00a0km';
-    $('ruta-dist-d').textContent = '+' + nf(Math.round(r.puja / 10) * 10) + '\u00a0m / −' + nf(Math.round(r.baixa / 10) * 10) + '\u00a0m · de ' + nf(r.min) + ' a ' + nf(r.max) + '\u00a0m';
+    $('ruta-dist-d').textContent = '+' + nf(Math.round(r.puja / 10) * 10) + '\u00a0m / ' + (Math.round(r.baixa / 10) ? '−' + nf(Math.round(r.baixa / 10) * 10) : '0') + '\u00a0m · de ' + nf(r.min) + ' a ' + nf(r.max) + '\u00a0m';
     $('ruta-neu').textContent = km(neuKm) + '\u00a0km';
     $('ruta-neu-d').textContent = mesurat > 0 ? Math.round(100 * (r.neu + r.clapes / 2) / mesurat) + '\u00a0% del recorregut amb dades' +
       (r.nuvol > 0 ? ' · ' + km(r.nuvol) + '\u00a0km sota núvols' : '') : 'Sense dades de neu per a aquesta ruta';

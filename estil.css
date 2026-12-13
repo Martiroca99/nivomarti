@@ -3328,3 +3328,5 @@ html.app-mobil .salt-fix { z-index: 1440; }
 html.app-mobil .ajuda { z-index: 1400; }
 /* Full inferior: en obrir-lo, el focus va a la × (accessibilitat) però amb el dit no cal l'anell blau al seu voltant */
 html.app-mobil .fa-tanca:focus { outline: none; }
+/* Planifica la sortida: «o arrossega'l aquí» no té sentit amb el dit */
+@media (pointer: coarse) { html.app-mobil .ruta-deixa > span:not(.ic) { display: none; } }
