@@ -28,15 +28,17 @@ from PIL import Image
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELLEU = os.path.join(ARREL, 'dades', 'relleu')
 
-AMPLE, ALT = 1600, 220          # viewBox de l'SVG (1440 fins a 2,42 E + el tros est del Canigó, mateixa escala)
-EST_COLS = 716                   # columnes d'1" a l'est de dades/relleu (fins a ~2,62 E): scripts/skyline_est.py
-PAS = 5                          # un punt de la silueta cada 5 unitats (288 punts per franja)
+AMPLE, ALT = 1760, 220          # viewBox de l'SVG: 1440 per a dades/relleu (0,63-2,42 E) + els trossos oest i est, mateixa escala
+OEST_COLS = 358                  # columnes d'1" a l'oest de dades/relleu (des de ~0,53 E: l'Aneto sencer): scripts/skyline_est.py
+EST_COLS = 1074                  # columnes d'1" a l'est (fins a ~2,72 E: el Canigó i la seva baixada)
+PAS = 4                          # un punt de la silueta cada 4 unitats (441 punts per franja)
 COTA_NEU = 2500                  # neu decorativa als cims, per sobre d'aquesta altitud (m)
 
 # Franges de latitud (nord -> sud), color, opacitat i desplaçament vertical (com si es mirés
 # des d'una mica amunt: el que és més a prop queda més avall)
 FRANGES = [
-    {'n': 42.87, 's': 42.52, 'color': '#b9d0ec', 'fons': '#7d9fcb', 'op': .62, 'dy': 0, 'neu': .8},
+    # tall: a l'est de 2,30 E la franja acaba a 42,54 N, perquè el vessant nord del Canigó (42,52) no surti dues vegades
+    {'n': 42.87, 's': 42.52, 'color': '#b9d0ec', 'fons': '#7d9fcb', 'op': .62, 'dy': 0, 'neu': .8, 'tall': (2.30, 42.54)},
     {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88},
     {'n': 42.36, 's': 42.20, 'color': '#4a70a3', 'fons': '#22426e', 'op': 1, 'dy': 70, 'neu': .9},
 ]
@@ -76,27 +78,43 @@ def carrega():
         a = np.asarray(Image.open(os.path.join(RELLEU, 'r_%s.webp' % k)).convert('RGB')).astype(np.float32)
         z[f * p:f * p + a.shape[0], c * p:c * p + a.shape[1]] = a[..., 0] * 256 + a[..., 1]
     z[z <= 0] = np.nan
+    ix['vis_oest'], ix['est'], ix['oest_f'] = ix['oest'], None, None
     cami = os.path.join(RELLEU, 'skyline_est.json')
-    ix['est'] = json.load(open(cami, encoding='utf-8'))['franges'] if os.path.exists(cami) else None
-    if ix['est']:
-        ix['ample'] += EST_COLS
+    if os.path.exists(cami):
+        d = json.load(open(cami, encoding='utf-8'))
+        ix['est'], ix['oest_f'] = d['est'], d['oest']
+        ix['ample'] += EST_COLS + OEST_COLS
+        ix['vis_oest'] = ix['oest'] - OEST_COLS * ix['pas_lon']
     return z, ix
+
+
+def x_de(ix, lon):
+    """Longitud -> x de l'SVG."""
+    return (lon - ix['vis_oest']) / ix['pas_lon'] / ix['ample'] * AMPLE
 
 
 def fila(ix, lat):
     return int(round((ix['nord'] - lat) / ix['pas_lat']))
 
 
-def perfil(z, ix, n, s):
+def perfil(z, ix, n, s, tall=None):
     """Altitud màxima de la franja per a cada punt de la silueta (AMPLE / PAS punts)."""
-    bloc = z[fila(ix, n):fila(ix, s)]
-    col = np.nanmax(np.where(np.isnan(bloc), -1, bloc), axis=0)
-    col[col < 0] = np.nan
-    if ix['est']:                              # el Canigó, fora del relleu: scripts/skyline_est.py
-        clau = '%.2f-%.2f' % (n, s)
-        if clau not in ix['est']:                  # franja parcial (Pedraforca): la sencera, que és lluny
-            clau = next(k for k in ix['est'] if k.startswith('%.2f-' % n))
-        col = np.concatenate([col, np.array(ix['est'][clau], np.float32)])
+    def maxim(n, s):
+        bloc = z[fila(ix, n):fila(ix, s)]
+        c = np.nanmax(np.where(np.isnan(bloc), -1, bloc), axis=0)
+        c[c < 0] = np.nan
+        return c
+    col = maxim(n, s)
+    if tall:
+        c0 = int(round((tall[0] - ix['oest']) / ix['pas_lon']))
+        col[c0:] = maxim(n, tall[1])[c0:]
+    if ix['est']:                              # l'Aneto (oest) i el Canigó (est), fora del relleu: scripts/skyline_est.py
+        def tros(d):
+            clau = '%.2f-%.2f' % (n, s)
+            if clau not in d:                      # franja parcial (Pedraforca): la sencera, que és lluny
+                clau = next(k for k in d if k.startswith('%.2f-' % n))
+            return np.array(d[clau], np.float32)
+        col = np.concatenate([tros(ix['oest_f']), col, tros(ix['est'])])
     npts = AMPLE // PAS + 1
     vores = np.linspace(0, len(col), npts + 1).astype(int)
     out = np.array([np.nanmax(col[a:max(b, a + 1)]) if np.any(~np.isnan(col[a:max(b, a + 1)])) else np.nan
@@ -151,7 +169,7 @@ def neu(ys, ylim, opac, i):
 # El Pedraforca: des del sud (com la resta de la silueta) els dos pollegons queden un darrere l'altre i
 # no es veu la forca. Es dibuixa el seu perfil real nord-sud (com es veu des de Gósol, a l'oest), a la
 # mateixa escala, al seu lloc i davant del Cadí; la franja del mig hi deixa de comptar-lo.
-PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 70, 'eix_x': 2.8}   # eix_x: s'eixampla perquè es llegeixi la forca
+PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 54, 'eix_x': 2.2}   # eix_x: s'eixampla una mica perquè es llegeixi la forca; dy: s'alça sobre el Cadí, com es veu des del sud
 
 
 def pedraforca(z, ix):
@@ -163,7 +181,7 @@ def pedraforca(z, ix):
     m_unitat = ix['pas_lon'] * 111320 * np.cos(np.radians(42.24)) * ix['ample'] / AMPLE
     n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
     zv = np.interp(np.linspace(0, len(perf) - 1, n), np.arange(len(perf)), perf)
-    xc = (p['lon'] - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE
+    xc = x_de(ix, p['lon'])
     xs = xc - n / 2 + np.arange(n)
     return xs, y_de(zv, p['dy']), zv
 
@@ -176,11 +194,11 @@ def cami_x(xs, ys, base):
 def svg_i_etiquetes(z, ix):
     peces, perfils = [], []
     for i, f in enumerate(FRANGES):
-        ys = y_de(suavitza(perfil(z, ix, f['n'], f['s']), 2), f['dy'])
+        ys = y_de(suavitza(perfil(z, ix, f['n'], f['s'], f.get('tall')), 1), f['dy'])
         if f['s'] <= PEDRA['s'] < f['n']:          # sense el Pedraforca: darrere seu hi ha el Cadí
-            sense = y_de(suavitza(perfil(z, ix, f['n'], PEDRA['n']), 2), f['dy'])
-            xp = (PEDRA['lon'] - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE / PAS
-            pes = np.clip(1.5 - np.abs(np.arange(len(ys)) - xp) / 5, 0, 1)
+            sense = y_de(suavitza(perfil(z, ix, f['n'], PEDRA['n']), 1), f['dy'])
+            xp = x_de(ix, PEDRA['lon']) / PAS
+            pes = np.clip(1.5 - np.abs(np.arange(len(ys)) - xp) / 6, 0, 1)
             ys = ys * (1 - pes) + sense * pes
         perfils.append(ys)
         d = cami(ys)
@@ -193,16 +211,17 @@ def svg_i_etiquetes(z, ix):
         # sempre hi ha un camí de neu per franja (encara que sigui buit): cel.js el redibuixa amb la cota d'avui
         peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu'], i))
     pxs, pys, pzv = pedraforca(z, ix)
-    peces.append('<path d="%s" style="fill:var(--m2b,#22426e)" fill-opacity=".92"/>' % cami_x(pxs, pys, ALT))
-    cap = pzv > 2280                                   # neu als dos pollegons
+    # el Pedraforca amb el mateix degradat que la franja de davant, sense línies: roca fosca davant del Cadí nevat
+    peces.append('<linearGradient id="skpg" gradientUnits="userSpaceOnUse" x1="0" y1="%d" x2="0" y2="%d">'
+                 '<stop offset="0" style="stop-color:var(--m2a,#4a70a3)"/><stop offset="1" style="stop-color:var(--m2b,#22426e)"/></linearGradient>'
+                 % (pys.min(), ALT - 20))
+    peces.append('<path d="%s" fill="url(#skpg)"/>' % cami_x(pxs, pys, ALT))
+    cap = pzv > 2330                                   # neu només a dalt dels dos pollegons; les parets són roca
     if cap.any():
         k = np.flatnonzero(cap)
-        dalt, baix = pys[k], np.minimum(pys[k] + 3 + (pzv[k] - 2280) / 40, y_de(2280, PEDRA['dy']) + 2)
+        dalt, baix = pys[k], np.minimum(pys[k] + 1.5 + (pzv[k] - 2330) / 45, y_de(2330, PEDRA['dy']))
         pts = ' '.join('%.0f %.1f' % v for v in zip(pxs[k], dalt)) + ' ' + ' '.join('%.0f %.1f' % v for v in zip(pxs[k][::-1], baix[::-1]))
-        peces.append('<path d="M%s Z" style="fill:var(--mneu,#fff)" fill-opacity=".9"/>' % pts)
-    # carena marcada: sobre la neu de darrere (cota baixa) la forca s'ha de llegir igual
-    peces.append('<path d="M%s" fill="none" style="stroke:var(--m2b,#22426e)" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>'
-                 % ' L'.join('%.0f %.1f' % v for v in zip(pxs, pys)))
+        peces.append('<path d="M%s Z" style="fill:var(--mneu,#fff)" fill-opacity=".85"/>' % pts)
     pp = PRIMER_PLA
     zp = suavitza(perfil(z, ix, pp['n'], pp['s']), 8)
     ys = pp['y0'] - (zp - zp.min()) / (zp.max() - zp.min()) * (pp['y0'] - pp['y1'])
@@ -221,7 +240,7 @@ def svg_i_etiquetes(z, ix):
         fi = next(i for i, f in enumerate(FRANGES) if f['s'] <= lat <= f['n']) if lat >= FRANGES[-1]['s'] else None
         if fi is None:
             continue
-        x = (lon - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE
+        x = x_de(ix, lon)
         j0, j1 = max(0, int(x / PAS) - 2), int(x / PAS) + 3
         ys = perfils[fi]
         j = j0 + int(np.argmin(ys[j0:j1]))
