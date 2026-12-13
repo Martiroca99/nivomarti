@@ -2880,6 +2880,17 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .ll-sortir a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--neu); color: var(--neu); font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration: none; transition: background .15s, color .15s; }
 .ll-sortir a:hover, .ll-sortir a:focus-visible { background: var(--neu); color: var(--fons); }
 
+/* ===== Muntanya i fitxes al mòbil (Dec 13 tarda) ===== */
+/* Llistes de cims, estacions i rutes: una barra fina a sota de cada element amb la mateixa xifra (es llegeix com un gràfic);
+   s'omple en entrar a la pantalla quan el navegador ho permet; amb «reduir moviment», plena de seguida */
+@property --pv { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.ll-altres a { --pv: var(--p, 0%); position: relative; overflow: hidden;
+  background-image: linear-gradient(var(--c, var(--neu)), var(--c, var(--neu))); background-repeat: no-repeat;
+  background-position: left bottom; background-size: var(--pv) 3px; }
+/* comu.js posa .ll-buida fins que la llista entra a la pantalla; aleshores les barres creixen una darrere l'altra */
+.ll-altres.ll-buida a { --pv: 0%; }
+.ll-altres.ll-creix a { transition: --pv .9s cubic-bezier(.2, .8, .2, 1) var(--ret, 0ms), border-color .15s, transform .15s, box-shadow .15s; }
+
 /* Icones de línia en lloc dels emojis de color (comu.js) */
 .ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; background: var(--ico-c, var(--neu));
   -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
