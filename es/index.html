@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=03c4111b"></script>
+  <script src="i18n/es.js?v=6931e812"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=75">
+  <link rel="stylesheet" href="estil.css?v=76">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -225,6 +225,27 @@
       <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a></p>
+  <!-- Dia a dia entre imatges Sentinel-2 (BETA): MODIS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
+  <details class="mes-context dia-a-dia" id="dia-a-dia">
+    <summary><b>Día a día entre imágenes Sentinel-2</b><span>MODIS pasa cada día: cota de nieve diaria sobre el relieve de 30 m</span></summary>
+    <div class="dd-cos">
+      <p class="dd-intro">Sentinel-2 es la referencia (20 m), pero pasa cada 2-3 días y a menudo encuentra nubes. MODIS pasa cada día con píxeles de 500 m: calculamos su cota de nieve y la pintamos sobre el relieve. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
+      <div class="dd-dies xips" id="dd-dies" aria-label="Día"></div>
+      <div class="dd-xifres">
+        <div class="xifra"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
+        <div class="xifra"><span class="etiqueta">Terreno nevado (MODIS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
+      </div>
+      <div class="dd-mapa" id="dd-mapa"><p class="carregant">Cargando…</p></div>
+      <p class="nota-grafic dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> por encima de la cota del día <span><i class="dd-q-nuvol"></i> demasiadas nubes</span></span>
+        <label class="dd-orig-et"><input type="checkbox" id="dd-orig"> Muestra el MODIS original (500 m)</label></p>
+      <p class="nota-grafic">Última imagen Sentinel-2: <b id="dd-s2">–</b> · si las cifras no coinciden, manda Sentinel-2.</p>
+      <details class="plec"><summary>Cómo se calcula</summary>
+        <p>Cada día descargamos el producto de nieve de MODIS (Terra y Aqua, NDSI Snow Cover, 500 m) que la NASA publica pocas horas después de cada pasada (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). Un píxel es nieve si el NDSI es de 0,4 o más, el mismo umbral que la serie MODIS de Clima y tendencias; si Terra o Aqua lo ven sin nubes, cuenta.</p>
+        <p>Con los píxeles vistos calculamos el % nevado por franja de 100 m y la cota de nieve (donde la curva pasa del 50 %) de cada zona y orientación, con el mismo ajuste que Sentinel-2 (cota regional de nieve, Krajčí et al. 2014). El mapa pinta el terreno que queda por encima de esa cota en el relieve de 30 m (Copernicus DEM): es un mapa modelado, no observado píxel a píxel. Las zonas con más de la mitad tapada por nubes salen en gris.</p>
+        <p>Aún no está validado con las estaciones XEMA. Los píxeles de 500 m mezclan terreno de cientos de metros de desnivel, y MODIS suele ver más nieve que Sentinel-2 (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+      </details>
+    </div>
+  </details>
   <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
     <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
@@ -1909,5 +1930,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=3" defer></script>
+<script src="diari.js?v=1" defer></script>
 </body>
 </html>

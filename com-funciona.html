@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=75">
+  <link rel="stylesheet" href="estil.css?v=76">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -171,6 +171,7 @@
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Mètode estàndard</td><td class="ajusta">Gradient de temperatura amb l'altitud, estacions XEMA</td><td class="ajusta">Encara no comparada amb sondejos</td></tr>
       <tr><td class="ajusta">Perill d'allaus i gruix de neu a les estacions</td><td>Font oficial</td><td class="ajusta">ICGC i Meteocat</td><td class="ajusta">La de cada organisme</td></tr>
       <tr><td class="ajusta">Pendents del planificador</td><td>Mètode estàndard</td><td class="ajusta">Relleu Copernicus de 30 m; 30° com a llindar de terreny d'allaus (McClung i Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relleu de 30 m suavitza els pendents: el real pot ser més dret</td></tr>
+      <tr><td class="ajusta">Cota de neu diària MODIS (portada, «Dia a dia»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producte MODIS NDSI Snow Cover de la NASA (500 m, NDSI ≥ 0,4) i el mateix ajust de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relleu de 30 m per sobre de la cota</td><td class="ajusta">Encara no comparada amb les estacions XEMA. La sèrie MODIS de la mateixa font sí que ho està</td></tr>
       <tr><td class="ajusta">Terreny d'allaus nevat (capa dels mapes)</td><td><span class="beta">BETA</span></td><td class="ajusta">Pendent de més de 30° (McClung i Schaerer, <i>The Avalanche Handbook</i>) on el mapa de Sentinel-2 veu neu</td><td class="ajusta">Hereta la validació del mapa, però a les obagues dretes la detecció és menys segura i el relleu de 30 m suavitza els pendents</td></tr>
       <tr><td class="ajusta">Hores de sol a l'hivern (capa dels mapes)</td><td>Mètode estàndard</td><td class="ajusta">Posició del sol i ombres del relleu de 30 m, el 21 de desembre en un dia serè</td><td class="ajusta">Càlcul geomètric: no compta núvols ni boira</td></tr>
       <tr><td class="ajusta">Aigua a la neu (Sentinel-2 + estacions)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densitat de la neu de Sturm et al. (2010) i gruix de les estacions XEMA</td><td class="ajusta">Feta: no encerta el volum de cada zona. Comparada amb la CHE (programa ERHIN, 101 setmanes), segueix bé com puja i baixa (r = 0,93). Les zones no són les mateixes conques: en total dona un 54 % del volum de la CHE, i per km², un 90 %. Per això només se'n dona l'ordre de magnitud</td></tr>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=aefb2b8f"></script>
+  <script src="i18n/en.js?v=a44b8928"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=75">
+  <link rel="stylesheet" href="estil.css?v=76">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -175,6 +175,7 @@
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature lapse rate, XEMA stations</td><td class="ajusta">Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
       <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m terrain model smooths slopes: the real one may be steeper</td></tr>
+      <tr><td class="ajusta">Daily MODIS snow line (home page, “Day by day”)</td><td><span class="beta">BETA</span></td><td class="ajusta">NASA MODIS NDSI Snow Cover product (500 m, NDSI ≥ 0.4) and the same snow line fit as Sentinel-2 (Krajčí et al. 2014); the map paints the 30 m terrain above the line</td><td class="ajusta">Not yet compared with XEMA stations. The MODIS series from the same source is</td></tr>
       <tr><td class="ajusta">Snow-covered avalanche terrain (map layer)</td><td><span class="beta">BETA</span></td><td class="ajusta">Slopes steeper than 30° (McClung and Schaerer, <i>The Avalanche Handbook</i>) where the Sentinel-2 map sees snow</td><td class="ajusta">Inherits the map validation, but on steep north-facing slopes detection is less reliable and the 30 m terrain model smooths slopes</td></tr>
       <tr><td class="ajusta">Winter sun hours (map layer)</td><td>Standard method</td><td class="ajusta">Sun position and terrain shadows from the 30 m model, on 21 December on a clear day</td><td class="ajusta">Geometric calculation: ignores clouds and fog</td></tr>
       <tr><td class="ajusta">Snow water (Sentinel-2 + stations)</td><td><span class="beta">BETA</span></td><td class="ajusta">Snow density from Sturm et al. (2010) and XEMA station snow depth</td><td class="ajusta">Done: it does not get each zone's volume right. Compared with the CHE (ERHIN programme, 101 weeks), it follows the rises and falls well (r = 0.93). The zones are not the same basins: in total it gives 54 % of the CHE volume, and per km², 90 %. That is why only the order of magnitude is given</td></tr>

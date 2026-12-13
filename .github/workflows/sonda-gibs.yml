@@ -1,0 +1,35 @@
+name: Sonda GIBS (temporal, s'esborra abans del PR)
+on:
+  push:
+    branches: [claude/project-thread-0blgkj]
+    paths: ['.github/workflows/sonda-gibs.yml', 'scripts/modis_diari.py']
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt numpy
+      - name: Capacitats WMTS
+        run: |
+          B=https://gibs.earthdata.nasa.gov
+          curl -s "$B/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap4326.xml
+          curl -s "$B/wmts/epsg3857/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap3857.xml
+          python3 - <<'PY'
+          import re
+          for f in ['cap4326.xml','cap3857.xml']:
+              t=open(f).read()
+              for L in ['MODIS_Terra_NDSI_Snow_Cover','MODIS_Aqua_NDSI_Snow_Cover']:
+                  i=t.find('<ows:Identifier>'+L+'</ows:Identifier>')
+                  if i<0: print(f,L,'NO'); continue
+                  blk=t[i:t.find('</Layer>',i)]
+                  print(f,L,re.findall(r'<TileMatrixSet>(.*?)</TileMatrixSet>',blk),re.findall(r'<Format>(.*?)</Format>',blk),re.findall(r'<Value>(.*?)</Value>',blk)[-2:])
+          t=open('cap4326.xml').read(); i=t.find('<ows:Identifier>500m</ows:Identifier>'); print(re.sub(r'\s+',' ',t[i:i+2500]))
+          PY
+          curl -s $B/colormaps/v1.3/MODIS_Terra_NDSI_Snow_Cover.xml | head -c 4000; echo
+          curl -sI "$B/wmts/epsg3857/best/MODIS_Terra_NDSI_Snow_Cover/default/$(date -u -d yesterday +%F)/GoogleMapsCompatible_Level8/8/94/128.png" | grep -i "HTTP\|content-type\|access-control"
+      - name: Prova del càlcul (no desa res a main)
+        run: python scripts/modis_diari.py && python3 -c "import json;d=json.load(open('dades/modis_diari.json'));print(json.dumps(d['dies'][-1],ensure_ascii=False)[:1500])"
