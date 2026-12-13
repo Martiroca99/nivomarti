@@ -200,9 +200,10 @@ function espera() {
   // amb totes les tessel·les a punt (la segona ja inclou l'ombrejat preparat a la primera).
   return new Promise((ok) => {
     let bons = 0;
+    const limit = performance.now() + 30000;   // per si alguna tessel·la no arriba mai: no s'encalla tot el vídeo
     const mira = () => {
       bons = (mapa.loaded() && mapa.areTilesLoaded()) ? bons + 1 : 0;
-      if (bons >= 2) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
+      if (bons >= 2 || performance.now() > limit) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
     };
     mapa.on('render', mira); mapa.triggerRepaint();
   });

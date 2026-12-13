@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: '30 10 * * 1'     # dilluns 10:30 UTC, després del timelapse setmanal
   workflow_dispatch:
+    inputs:
+      fotogrames:
+        description: 'Prova: només aquests fotogrames en JPEG (p. ex. 0,150,300), sense vídeo'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -33,17 +38,30 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
 
+      - name: Fotogrames de prova
+        if: inputs.fotogrames != ''
+        run: |
+          mkdir prova && cd prova && node ../xarxes/video3d.mjs --fotogrames=${{ inputs.fotogrames }}
+
+      - uses: actions/upload-artifact@v4
+        if: inputs.fotogrames != ''
+        with:
+          name: fotogrames-prova
+          path: prova/
+
       - name: Grava el vídeo
+        if: inputs.fotogrames == ''
         run: node xarxes/video3d.mjs neu-3d-setmana.mp4
 
       - uses: actions/upload-artifact@v4
+        if: inputs.fotogrames == ''
         with:
           name: video-3d-setmanal
           path: neu-3d-setmana.mp4
           retention-days: 30
 
       - name: Publica'l (substitueix el de la setmana anterior)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && inputs.fotogrames == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

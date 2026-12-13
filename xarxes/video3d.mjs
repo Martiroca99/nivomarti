@@ -52,7 +52,7 @@ if (nomes) {
   const t0 = Date.now();
   for (let i = 0; i < info.fotogrames; i++) {
     desa(await pagina.evaluate((k) => window.VIDEO.fotograma(k), i), path.join(dir, String(i).padStart(4, '0') + '.jpg'));
-    if (i % 30 === 0) { console.log('Fotograma', i, '/', info.fotogrames, '·', Math.round((Date.now() - t0) / 1000), 's'); }
+    if (i % 10 === 0) { console.log('Fotograma', i, '/', info.fotogrames, '·', Math.round((Date.now() - t0) / 1000), 's'); }
   }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(info.fps), '-i', path.join(dir, '%04d.jpg'),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', sortida], { stdio: 'inherit' });
