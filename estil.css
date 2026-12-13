@@ -579,7 +579,8 @@ header .primer-pla { fill: var(--terra); }
 .xip-any:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
 @media (max-width: 600px) { .comp-anys { flex-direction: column; align-items: stretch; } .xip-any { padding: 6px 12px; } }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
-#comparador-neu.comp-setmanal { background: #d6d6d3; }
+#comparador-neu.comp-setmanal { background: #0b1424; }
+#comparador-neu.comp-setmanal img { object-fit: fill; }
 @media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
 
 /* Botó per reproduir la temporada */
