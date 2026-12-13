@@ -665,7 +665,8 @@
         .then(function () { setTimeout(function () { b.textContent = 'Copia l\'enllaç'; }, 2500); });
     });
   }
-  window.addEventListener('hashchange', function () { if (/^#punt=/.test(location.hash)) { obreHash(location.hash); } });
+  // També un lloc (#pica-estats): en tornar enrere des de «Fitxa completa del punt» es torna a veure el lloc d'abans
+  window.addEventListener('hashchange', function () { var h = location.hash; if (/^#punt=/.test(h) || (actual && perId(h.slice(1)))) { obreHash(h); } });
   function obreHash(h) {
     if (!h || h.length < 2) { return false; }
     var m = h.match(/^#punt=(-?[\d.]+),(-?[\d.]+)$/);
