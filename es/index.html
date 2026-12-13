@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=78">
+  <link rel="stylesheet" href="estil.css?v=79">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -310,7 +310,7 @@
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
     <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="ple" id="avanc-ple"></i><i class="cent"></i><span class="et-cent">habitual</span></span>
+    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
     <span class="fl" aria-hidden="true">→</span>
   </a>
   <div class="grup-pest" id="pest-mapes">
@@ -1946,8 +1946,10 @@ quanScripts(function () {
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');
     if (r && terc) { r.textContent = 'Normal per aquesta data: entre el ' + terc[0] + ' % i el ' + terc[1] + ' % (el terç central dels anys ' + rang + ')'; r.hidden = false; }
-    // Barra: 0–150 %, amb una marca a l'habitual (100 %)
-    document.getElementById('avanc-ple').style.width = (Math.min(pct, 150) / 1.5) + '%';
+    // Barra: 0–200 %, l'habitual (100 %) just al mig, ratlles cada 50 % i la franja normal (terç central) ombrejada
+    document.getElementById('avanc-ple').style.width = (Math.min(pct, 200) / 2) + '%';
+    var fr = document.getElementById('avanc-franja');
+    if (fr && terc) { fr.style.left = (Math.min(terc[0], 200) / 2) + '%'; fr.style.width = ((Math.min(terc[1], 200) - Math.min(terc[0], 200)) / 2) + '%'; fr.hidden = false; }
     document.getElementById('avanc-mesura').hidden = false;
   };
   if (window.habitualS2) { window.targetaHabitual(window.habitualS2[0], window.habitualS2[1], window.habitualS2[2]); }
