@@ -211,6 +211,12 @@
   $('desa').textContent = T.desa;
   $('torna').textContent = T.torna; $('torna').href = (LG === 'ca' ? '' : LG + '/') + 'muntanya.html#ruta';
   $('idiomes').innerHTML = ['ca', 'es', 'en'].map(function (l) { return '<a href="?idioma=' + l + '&dia=' + (q.get('dia') || 0) + '"' + (l === LG ? ' aria-current="page"' : '') + '>' + l.toUpperCase() + '</a>'; }).join('·');
+  // Des de l'app instal·lada (ruta.js hi afegeix &app=1 i l'obre a la mateixa finestra): «← Planifica la sortida» torna enrere
+  // (la ruta continua analitzada) i canviar d'idioma no apila pàgines a l'historial
+  if (q.get('app') === '1') {
+    [].forEach.call($('idiomes').querySelectorAll('a'), function (a) { a.href += '&app=1'; a.addEventListener('click', function (e) { e.preventDefault(); location.replace(a.href); }); });
+    $('torna').addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
+  }
 
   var R = null;
   try { R = JSON.parse(localStorage.getItem('full-sortida') || sessionStorage.getItem('full-sortida') || 'null'); } catch (e) { R = null; }

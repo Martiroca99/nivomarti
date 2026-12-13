@@ -354,8 +354,10 @@
     };
     var txt = JSON.stringify(d);
     try { localStorage.setItem('full-sortida', txt); } catch (e) { try { d.pend = null; localStorage.setItem('full-sortida', JSON.stringify(d)); } catch (e2) { try { sessionStorage.setItem('full-sortida', txt); } catch (e3) { /* res */ } } }
-    var lg = (document.documentElement.lang || 'ca').slice(0, 2);
-    window.open('full-sortida.html?idioma=' + (['es', 'en'].indexOf(lg) >= 0 ? lg : 'ca'), '_blank');
+    var lg = (document.documentElement.lang || 'ca').slice(0, 2), url = 'full-sortida.html?idioma=' + (['es', 'en'].indexOf(lg) >= 0 ? lg : 'ca');
+    // App instal·lada al mòbil: a la mateixa finestra (a l'iPhone, una finestra nova s'obre a Safari, que no veu el localStorage de l'app)
+    var app = navigator.standalone === true || (window.matchMedia('(display-mode: standalone)').matches && document.documentElement.classList.contains('app-mobil'));
+    if (app) { location.href = url + '&app=1'; } else { window.open(url, '_blank'); }
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
