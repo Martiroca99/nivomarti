@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=79">
+  <link rel="stylesheet" href="estil.css?v=80">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -556,7 +556,7 @@
 </footer>
 
 
-<script src="comu.js?v=25" defer></script>
+<script src="comu.js?v=26" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1596,11 +1596,11 @@ quanScripts(function () {
     var orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
-    gris.addTo(mapaL);
+    orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
     var neu = capaNeu(m, { opacity: 0.9, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
-    neu.addTo(mapaL);
+    neu.color('blanc').addTo(mapaL);
     var ctrlCapes = L.control.layers({ 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'Topogràfic en color': topo },
                      { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
     // Transparència de les capes, dins del mateix botó de capes
@@ -1616,6 +1616,10 @@ quanScripts(function () {
       inp.addEventListener('input', function () { (inp.getAttribute('data-capa') === 'neu' ? neu : rgb).setOpacity(inp.value / 100); });
     });
     mapaL.on('overlayadd', function (e) { if (e.layer === rgb) { neu.bringToFront(); } });
+    var pintaLlegNeu = function () { document.getElementById('mapa-neu').classList.toggle('neu-blanca', neu.colorActual() === 'blanc'); };
+    window.colorNeuSegonsFons(mapaL, neu, [orto], [rgb]);
+    mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
+    pintaLlegNeu();
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
     if (window.Terreny) {

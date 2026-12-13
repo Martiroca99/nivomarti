@@ -132,38 +132,122 @@ window.confianca = function (dataISO, visible, totaArea) {
 
 // 4. Capa de neu dels mapes, lleugera per al mòbil: a vista general es fa servir una sola imatge
 //    (dades/mapa_neu_capa.png) i, només en apropar-s'hi, les peces de 20 m que queden a la vista.
+//    capa.color('blanc' | 'blau'): sobre l'ortofoto la neu es pinta blanca (la neu de debò és blanca) amb una vora fosca
+//    fina; sobre els mapes topogràfics, blava. Les imatges no es tornen a calcular: es canvien només els colors de la
+//    paleta del PNG al navegador (pngNeuBlanca), i cada peça es converteix només quan cal mostrar-la.
+var NEU_BLANCA = {};
+var CRC_TAULA = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) { c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(b, ini, fi) {
+  var c = 0xFFFFFFFF;
+  for (var i = ini; i < fi; i++) { c = CRC_TAULA[(c ^ b[i]) & 0xFF] ^ (c >>> 8); }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+// Torna (una promesa d')un URL blob amb la mateixa imatge però la neu blanca: el blau de neu passa a blanc opac i el
+// blau clar de les clapes a blanc mig transparent; el groc de núvol / possible neu es queda igual. null si no es pot.
+window.pngNeuBlanca = function (url) {
+  if (NEU_BLANCA[url]) { return NEU_BLANCA[url]; }
+  NEU_BLANCA[url] = fetch(url).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+    if (!buf || !window.Blob || !window.URL) { return null; }
+    var b = new Uint8Array(buf), dv = new DataView(buf), p = 8, trossos = [], plte = null, trns = null;
+    while (p + 8 <= b.length) {
+      var llarg = dv.getUint32(p), tipus = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+      var t = { tipus: tipus, ini: p, fi: p + 12 + llarg, dades: b.subarray(p + 8, p + 8 + llarg) };
+      trossos.push(t);
+      if (tipus === 'PLTE') { plte = t; } else if (tipus === 'tRNS') { trns = t; }
+      p = t.fi;
+      if (tipus === 'IEND') { break; }
+    }
+    if (!plte) { return null; }   // no és un PNG de paleta: es queda blava
+    var n = plte.dades.length / 3, pal = new Uint8Array(plte.dades), alfa = new Uint8Array(n), canvi = false;
+    for (var i = 0; i < n; i++) { alfa[i] = trns && i < trns.dades.length ? trns.dades[i] : 255; }
+    for (i = 0; i < n; i++) {
+      var R = pal[i * 3], G = pal[i * 3 + 1], B = pal[i * 3 + 2];
+      if (alfa[i] < 20) { continue; }
+      if (B > 150 && R < 90) { pal.set([255, 255, 255], i * 3); alfa[i] = 255; canvi = true; }                    // neu
+      else if (B > 200 && R > 120 && R < 180) { pal.set([255, 255, 255], i * 3); alfa[i] = 150; canvi = true; }   // clapes
+    }
+    if (!canvi) { return null; }
+    var tros = function (tipus, dades) {
+      var o = new Uint8Array(12 + dades.length), d = new DataView(o.buffer);
+      d.setUint32(0, dades.length);
+      for (var k = 0; k < 4; k++) { o[4 + k] = tipus.charCodeAt(k); }
+      o.set(dades, 8);
+      d.setUint32(8 + dades.length, crc32(o, 4, 8 + dades.length));
+      return o;
+    };
+    var parts = [b.subarray(0, 8)];
+    trossos.forEach(function (t) {
+      if (t === trns) { return; }
+      if (t === plte) { parts.push(tros('PLTE', pal), tros('tRNS', alfa)); return; }
+      parts.push(b.subarray(t.ini, t.fi));
+    });
+    return URL.createObjectURL(new Blob(parts, { type: 'image/png' }));
+  }).catch(function () { return null; });
+  return NEU_BLANCA[url];
+};
 window.capaNeu = function (m, op) {
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
-  if (!m.capes.neu_parts || !m.capes.neu_parts.length) { return general; }
-  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits);
-  var peces = m.capes.neu_parts.map(function (p, i) {
+  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau';
+  var peces = (m.capes.neu_parts || []).map(function (p, i) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
     l.once('load', function () { llest[i] = true; actualitza(); });
     return l;
   });
+  [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
+  // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
+  function prepara(l) {
+    var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
+    if (mode === 'blanc' && !url) {
+      if (!l._demanat) { l._demanat = true; window.pngNeuBlanca(l._urlBlau).then(function (u) { l._urlBlanc = u || l._urlBlau; actualitza(); }); }
+      return false;
+    }
+    if (l._url !== url) { l.setUrl(url); }
+    return true;
+  }
   function actualitza() {
     var mapa = grup._map;
     if (!mapa) { return; }
     var z = mapa.getZoom(), vista = mapa.getBounds();
     var ample = mapa.project(limits.getNorthEast(), z).x - mapa.project(limits.getSouthWest(), z).x;
     var ampleGeneral = (general.getElement() && general.getElement().naturalWidth) || 3000;
-    var detall = ample * Math.min(window.devicePixelRatio || 1, 2) > ampleGeneral * 1.2;
+    var detall = peces.length && ample * Math.min(window.devicePixelRatio || 1, 2) > ampleGeneral * 1.2;
     var totes = true;
     peces.forEach(function (l, i) {
       if (detall && vista.intersects(l.getBounds())) {
+        if (!prepara(l)) { totes = false; return; }
         if (!grup.hasLayer(l)) { grup.addLayer(l); }
         if (!llest[i]) { totes = false; }
       } else if (!detall && grup.hasLayer(l)) { grup.removeLayer(l); }
     });
     // La imatge general es manté a sota mentre les peces es carreguen
+    var gOk = prepara(general);
     if (detall && totes) { if (grup.hasLayer(general)) { grup.removeLayer(general); } }
-    else if (!grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
+    else if (gOk && !grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
   }
-  grup.onAdd = function (mapa) { L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); actualitza(); };
-  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); L.FeatureGroup.prototype.onRemove.call(grup, mapa); };
+  function marca() { if (grup._map) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
+  grup.onAdd = function (mapa) { L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); };
+  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); mapa.getContainer().classList.remove('neu-blanca'); L.FeatureGroup.prototype.onRemove.call(grup, mapa); };
   grup.setOpacity = function (o) { general.setOpacity(o); peces.forEach(function (l) { l.setOpacity(o); }); return grup; };
+  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map) { prepara(general); } return grup; };
+  grup.colorActual = function () { return mode; };
   return grup;
+};
+// Regla única del color de la neu: blanca sobre una foto (l'ortofoto) i blava sobre els mapes. Si hi ha una imatge
+// Sentinel-2 en color real a sobre (on la neu de debò ja es veu blanca), torna a ser blava perquè es distingeixi.
+window.colorNeuSegonsFons = function (mapa, neu, fotos, imatgesReals) {
+  var aplica = function () {
+    var foto = fotos.some(function (f) { return mapa.hasLayer(f); });
+    var real = (imatgesReals || []).some(function (f) { return mapa.hasLayer(f); });
+    neu.color(foto && !real ? 'blanc' : 'blau');
+  };
+  mapa.on('baselayerchange overlayadd overlayremove', aplica);
+  aplica();
+  return aplica;
 };
 
 // Control de qualitat del gruix de neu de la XEMA (variable 38): treu les lectures errònies del sensor.

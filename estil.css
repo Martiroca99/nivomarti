@@ -542,6 +542,11 @@ header .primer-pla { fill: var(--terra); }
 @media (prefers-reduced-motion: reduce) { .portada .contingut-portada { animation: none; } .portada { transition: opacity .3s; } }
 
 .mapa-neu.interactiu .llegenda-mapa .m-neu { background: #1d4ed8; }
+/* Neu blanca sobre l'ortofoto (comu.js capaNeu.color): una vora fosca fina perquè es llegeixi sobre roca clara.
+   Es posa a tota la capa (no a cada peça de neu) perquè no surtin ratlles on s'ajunten les peces. */
+.leaflet-container.neu-blanca .leaflet-overlay-pane { filter: drop-shadow(0 0 1px rgba(8, 15, 30, .9)); }
+.mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-neu { background: #fff; box-shadow: 0 0 0 1px rgba(8, 15, 30, .7); }
+.mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-clapes { background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, .6)), #4b5a45; box-shadow: 0 0 0 1px rgba(8, 15, 30, .5); }
 .opacitat-capes b { display: block; font-size: .8rem; margin-bottom: 2px; }
 .opacitat-capes label { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 6px; font-size: .8rem; }
 .opacitat-capes input { width: 110px; margin: 2px 0; }
