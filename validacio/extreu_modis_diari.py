@@ -39,21 +39,28 @@ def main():
     os.makedirs(DIR, exist_ok=True)
     mat, fets, files = [], [], []
 
+    VIIRS = {'snpp': 'VIIRS_SNPP_NDSI_Snow_Cover', 'n20': 'VIIRS_NOAA20_NDSI_Snow_Cover', 'n21': 'VIIRS_NOAA21_NDSI_Snow_Cover'}
+    extra = {k: [] for k in VIIRS}
+
     def un_dia(d):
-        return d, md.mosaic(md.CAPES['Aqua'], d, g, pal), md.mosaic(md.CAPES['Terra'], d, g, pal)
+        r = {k: md.mosaic(c, d, g, pal) for k, c in VIIRS.items()}
+        return d, md.mosaic(md.CAPES['Aqua'], d, g, pal), md.mosaic(md.CAPES['Terra'], d, g, pal), r
 
     with ThreadPoolExecutor(6) as ex:
-        for i, (d, a, t) in enumerate(ex.map(un_dia, dies)):
+        for i, (d, a, t, r) in enumerate(ex.map(un_dia, dies)):
             if a is None:
                 continue
             mat.append(a.ravel()[g['px']].astype('int8'))
+            buit = np.full(len(g['px']), -1, 'int8')
+            for k, m in r.items():
+                extra[k].append(m.ravel()[g['px']].astype('int8') if m is not None else buit)
             fets.append(d)
             for p in pos:
                 if p:
                     files.append([d, p[0], int(a[p[1], p[2]]), int(t[p[1], p[2]]) if t is not None else ''])
             if i % 50 == 0:
                 print('%d/%d %s' % (i, len(dies), d), flush=True)
-    np.savez_compressed(os.path.join(DIR, 'dies.npz'), dies=np.array(fets), aqua=np.array(mat))
+    np.savez_compressed(os.path.join(DIR, 'dies.npz'), dies=np.array(fets), aqua=np.array(mat), **{k: np.array(v) for k, v in extra.items()})
     with open(os.path.join(DIR, 'estacions.csv'), 'w', newline='') as fh:
         w = csv.writer(fh)
         w.writerow(['data', 'codi', 'aqua', 'terra'])
