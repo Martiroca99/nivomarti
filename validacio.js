@@ -15,12 +15,19 @@
     return { s2: f ? '#5aa2ff' : '#1f6feb', modis: f ? '#ffa94d' : '#e8590c', text: f ? '#dfe7f2' : '#1d2330',
              suau: f ? '#9aabc2' : '#5b6475', reixa: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', marca: f ? '#ff6b6b' : '#c92a2a' };
   }
+  var EIX_PCT = { 'g-alt': 1, 'g-mes': 1, 'g-gruix': 1 };   // gràfics amb l'eix principal en %
   function opcions(extra) {
     var c = colors();
     var o = {
       locale: 'ca-ES', responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
       interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: true, position: 'bottom', labels: { color: c.text, usePointStyle: true, boxWidth: 12 } } },
+      plugins: { legend: { display: true, position: 'bottom', labels: { color: c.text, usePointStyle: true, boxWidth: 12 } },
+        // Globus amb el mateix format que les taules: «87,2 %» als eixos de percentatge, dos decimals a kappa i taxes
+        tooltip: { callbacks: { label: function (it) {
+          var v = it.parsed.y; if (v == null) { return it.dataset.label + ': –'; }
+          var pc = EIX_PCT[it.chart.canvas.id] && (it.dataset.yAxisID || 'y') === 'y';
+          return it.dataset.label + ': ' + (pc ? num(v, 1) + ' %' : num(v, 2));
+        } } } },
       scales: { x: { ticks: { color: c.suau, maxRotation: 0 }, grid: { color: c.reixa } },
                 y: { ticks: { color: c.suau }, grid: { color: c.reixa } } }
     };
