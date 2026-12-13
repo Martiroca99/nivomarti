@@ -6,7 +6,8 @@ També fa una targeta pròpia per a cada pàgina (img/og/<pàgina>.jpg, _es, _en
 de la pàgina amb una franja de l'última imatge Sentinel-2 (les mateixes xifres que la portada).
 També escriu dades/avui.json (uns pocs kB), les xifres d'avui per al widget incrustable (widget.html):
 les mateixes que la portada, amb el % respecte a l'habitual calculat aquí una sola vegada.
-El fons (cel + muntanyes) és xarxes/fons.png.
+El fons és el de la capçalera del web (xarxes/silueta.py): cel de nit i la silueta real del Pirineu,
+amb la neu dels cims fins a la cota de neu d'avui.
 
 Ús: python xarxes/targeta.py
 """
@@ -15,6 +16,8 @@ import os
 from datetime import date
 
 from PIL import Image, ImageDraw, ImageFont
+
+from silueta import fons as fons_silueta
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZONA = "Tota l'àrea"
@@ -145,9 +148,7 @@ def pinta(llengua, act, hab, terc, fons):
         dr.text((x, y0), v, font=fb, fill=blanc)
         dr.text((x + 2, y0 + 76), e, font=fe, fill=neu)
         x += a + sep
-    w = dr.textlength(t['web'], font=font('m', 22))
-    dr.text((1200 - 40 - w, 600 - 6), t['web'], font=font('m', 22), fill=(40, 70, 110), anchor='ls')
-    return im.convert('RGB')
+    return web(im, t['web'])
 
 
 # Targeta pròpia de cada pàgina: títol, frase curta i una franja amb les xifres de l'última imatge.
@@ -252,9 +253,19 @@ def pinta_pagina(llengua, pag, act, hab, val, fons):
     dr.ellipse((x0 + 18, y0 + 20, x0 + 28, y0 + 30), fill=neu + (255,))
     dr.text((x0 + 38, y0 + 25), text, font=fp, fill=blanc, anchor='lm')
 
-    web = t['web'].rstrip('/') + '/' + pag + '.html'
-    wweb = dr.textlength(web, font=font('m', 22))
-    dr.text((1200 - 40 - wweb, 600 - 6), web, font=font('m', 22), fill=(40, 70, 110), anchor='ls')
+    return web(Image.alpha_composite(im, capa), t['web'].rstrip('/') + '/' + pag + '.html')
+
+
+def web(im, adreca):
+    """L'adreça, a baix a la dreta, en una càpsula fosca damunt de les muntanyes (com els botons de la capçalera)."""
+    im = im.convert('RGBA')
+    capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dr = ImageDraw.Draw(capa)
+    f = font('m', 21)
+    w = dr.textlength(adreca, font=f)
+    x1, y1 = 1200 - 34, 630 - 26
+    dr.rounded_rectangle((x1 - w - 36, y1 - 40, x1, y1), radius=20, fill=(8, 22, 46, 150), outline=(255, 255, 255, 50), width=1)
+    dr.text((x1 - w - 18, y1 - 20), adreca, font=f, fill=(255, 255, 255, 240), anchor='lm')
     return Image.alpha_composite(im, capa).convert('RGB')
 
 
@@ -264,7 +275,10 @@ def main():
     # Com la portada (dinsTemporada): només 1 de novembre – 1 de juny, perquè el % sigui exactament el mateix
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
     hab, terc = respecte_habitual(serie, act['data'])
-    fons = Image.open(os.path.join(ARREL, 'xarxes', 'fons.png')).convert('RGB')
+    # La neu de la silueta baixa fins a la cota d'avui (la mateixa regla que la capçalera, comu.js 1c)
+    z = act['zones'][ZONA]
+    cota = z['cota'] if mostra_cota(z) and z.get('cota') else 3300 if (z.get('pct_nevat') or 0) < MIN_PCT_COTA else 3100
+    fons = fons_silueta(1200, 630, cota=cota, alt=262, font=font('m', 15), evita=[(600, 555, 1200, 630)])
     for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
         pinta(ll, act, hab, terc, fons).save(os.path.join(ARREL, 'img', nom), quality=86, optimize=True, progressive=True)
     val = None
