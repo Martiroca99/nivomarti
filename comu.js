@@ -1894,3 +1894,12 @@ window.avisError = function (cont, text) {
     }, true);
   });
 })();
+
+// Un enllaç d'un full inferior que porta a un altre lloc de la mateixa pàgina (p. ex. «Fitxa completa del punt →» del
+// mapa de la fitxa, que és muntanya.html#punt=…) tanca el full: si no, la fitxa nova queda tapada i la pàgina bloquejada.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('.fa-full a[href]');
+  if (!a || a.target === '_blank' || e.defaultPrevented || !window.fullApp) { return; }
+  var u = new URL(a.href, location.href);
+  if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) { window.fullApp.tanca(); }
+});
