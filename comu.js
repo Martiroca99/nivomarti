@@ -1157,7 +1157,9 @@ document.addEventListener('click', function (e) {
       });
     });
     document.addEventListener('click', function (ev) {
-      var a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (a) { perHash(a.getAttribute('href')); }
+      var a = ev.target.closest && ev.target.closest('a[href*="#"]'); if (!a) { return; }
+      var u = new URL(a.href, location.href);   // també «es/muntanya.html#simulador» (pàgines amb <base>)
+      if (u.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '') && u.search === location.search) { perHash(u.hash); }
     });
     window.addEventListener('hashchange', function () { var el = perHash(location.hash); if (el) { el.scrollIntoView(); } });
     var inicial = perHash(location.hash);
@@ -1297,7 +1299,12 @@ document.addEventListener('click', function (e) {
   var barra = document.createElement('div');   // no <nav>: els estils de nav de la capçalera no s'hi han d'aplicar
   barra.className = 'salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
   var fila = document.createElement('div'); fila.className = 'fila';
-  var copies = enllacos.map(function (a) { var c = a.cloneNode(true); c.removeAttribute('id'); c.tabIndex = -1; fila.appendChild(c); return c; });
+  var copies = enllacos.map(function (a) {
+    var c = a.cloneNode(true); c.removeAttribute('id'); c.tabIndex = -1; fila.appendChild(c);
+    // Enllaços amb comportament propi (p. ex. els modes del Laboratori, data-mode): la còpia fa el mateix que l'original
+    if (a.hasAttribute('data-mode')) { c.addEventListener('click', function (e) { e.preventDefault(); a.click(); }); }
+    return c;
+  });
   var amunt = document.createElement('button'); amunt.type = 'button'; amunt.className = 'salt-amunt'; amunt.textContent = '↑'; amunt.setAttribute('aria-hidden', 'true'); amunt.tabIndex = -1;
   amunt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   barra.appendChild(fila); barra.appendChild(amunt);
@@ -1632,10 +1639,17 @@ window.avisError = function (cont, text) {
   ];
 
   // --- Full inferior genèric (també el poden fer servir les fitxes de zona, punt o cim) ---
-  var obert = null, esperaEnrere = false;
+  var obert = null, esperaEnrere = false, anarA = null;
+  // Si la pàgina canvia l'estat de l'historial mentre hi ha un full obert, es manté la marca del full
+  var rs0 = history.replaceState;
+  history.replaceState = function (st, t, u) {
+    if (obert && history.state && history.state.fa && (st == null || typeof st === 'object')) { st = Object.assign({}, st, { fa: 1 }); }
+    return rs0.apply(history, [st, t].concat(arguments.length > 2 ? [u] : []));
+  };
   window.addEventListener('popstate', function () {
     if (esperaEnrere) {   // és el nostre history.back() en tancar un full
       esperaEnrere = false;
+      if (anarA && !obert) { var desti = anarA; anarA = null; try { history.scrollRestoration = 'auto'; } catch (e) {} location.href = desti; return; }
       if (obert) { try { history.pushState({ fa: 1 }, ''); } catch (e) {} } else { try { history.scrollRestoration = 'auto'; } catch (e) {} }
       return;
     }
@@ -1647,7 +1661,7 @@ window.avisError = function (cont, text) {
   window.addEventListener('pagehide', function () { try { history.scrollRestoration = 'auto'; } catch (e) {} });
   function obre(contingut, op) {
     op = op || {};
-    if (obert) { obert.tanca(true); }
+    if (obert) { obert.tanca(true, false, true); }
     var fons = document.createElement('div'); fons.className = 'fa-fons';
     var full = document.createElement('div'); full.className = 'fa-full' + (op.classe ? ' ' + op.classe : '');
     full.setAttribute('role', 'dialog'); full.setAttribute('aria-modal', 'true');
@@ -1659,21 +1673,39 @@ window.avisError = function (cont, text) {
     full.appendChild(mansa); full.appendChild(tancaB); full.appendChild(cos);
     document.body.appendChild(fons); document.body.appendChild(full);
     document.documentElement.classList.add('fa-obert');
+    // La resta de la pàgina queda inert mentre el full és obert (lectors de pantalla i teclat)
+    var inerts = [].filter.call(document.body.children, function (n) { return n !== fons && n !== full && !n.inert && n.tagName !== 'SCRIPT'; });
+    inerts.forEach(function (n) { n.inert = true; });
+    // Un enllaç dins del full: primer es tanca (treu l'entrada de l'historial) i després s'hi va; així «enrere» torna on eres
+    full.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (a.target && a.target !== '_self') || a.hasAttribute('download')) { return; }
+      if (!(history.state && history.state.fa)) { return; }
+      var u; try { u = new URL(a.href, location.href); } catch (er) { return; }
+      if (u.origin !== location.origin) { return; }
+      e.preventDefault();
+      setTimeout(function () { anarA = a.href; tanca(); }, 0);   // després dels altres gestors (p. ex. el de l'idioma, que reescriu l'enllaç)
+    }, true);
     // El botó «enrere» del mòbil tanca el full (com a les apps) en lloc de sortir de la pàgina
     try {
       history.scrollRestoration = 'manual';
       if (!esperaEnrere && !(history.state && history.state.fa)) { history.pushState({ fa: 1 }, ''); }
     } catch (e) {}
+    // Safari d'iPhone antic no respecta overflow:hidden: el fons es fixa i es torna al mateix lloc en tancar
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !(window.CSS && CSS.supports && CSS.supports('overscroll-behavior', 'contain')), yIos = 0;
+    if (ios) { yIos = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-yIos) + 'px;left:0;right:0;width:100%'; }
     var focusAbans = document.activeElement;
     requestAnimationFrame(function () { requestAnimationFrame(function () { fons.classList.add('si'); full.classList.add('si'); }); });
     var fet = false;
-    function tanca(depressa, desDeHistoria) {
+    function tanca(depressa, desDeHistoria, perUnAltre) {
       if (fet) { return; } fet = true;
-      if (!depressa && !desDeHistoria && history.state && history.state.fa) { esperaEnrere = true; try { history.back(); } catch (e) { esperaEnrere = false; } }
+      inerts.forEach(function (n) { n.inert = false; });
+      if (!desDeHistoria && !perUnAltre && history.state && history.state.fa) { esperaEnrere = true; try { history.back(); } catch (e) { esperaEnrere = false; } }
       else if (!esperaEnrere) { try { history.scrollRestoration = 'auto'; } catch (e) {} }
       fons.classList.remove('si'); full.classList.remove('si'); full.style.transform = '';
       fons.style.pointerEvents = 'none'; full.style.pointerEvents = 'none';   // durant l'animació de sortida, els tocs ja van a la pàgina
       document.documentElement.classList.remove('fa-obert');
+      if (ios) { ['position', 'top', 'left', 'right', 'width'].forEach(function (k) { document.body.style.removeProperty(k); }); window.scrollTo(0, yIos); }
       document.removeEventListener('keydown', tecla);
       var treu = function () { fons.remove(); full.remove(); if (op.enTancar) { op.enTancar(); } };
       if (depressa || reduit) { treu(); } else { setTimeout(treu, 320); }
@@ -1725,7 +1757,9 @@ window.avisError = function (cont, text) {
     obert = { tanca: tanca, full: full, cos: cos };
     return obert;
   }
-  window.fullApp = { obre: obre, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; } };
+  window.fullApp = { obre: obre, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; },
+    // Anar a una altra pàgina des d'un full: tanca el full (i la seva entrada de l'historial) i després hi va
+    navega: function (url) { if (obert && history.state && history.state.fa) { anarA = url; obert.tanca(); } else { location.href = url; } } };
 
   // --- Full «Més»: totes les pàgines, idioma, mode fosc, instal·lar ---
   function fullMes() {
@@ -1753,10 +1787,10 @@ window.avisError = function (cont, text) {
     var esFosc = function () { var t = arrel.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; };
     var sw = c.querySelector('.fa-interruptor');
     sw.checked = esFosc();
-    var sincr = function () { sw.checked = esFosc(); };
+    var sincr = function () { sw.checked = esFosc(); }, mqFosc = window.matchMedia('(prefers-color-scheme: dark)');
     document.addEventListener('canvitema', sincr);
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sincr);
-    c._treu = function () { document.removeEventListener('canvitema', sincr); window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', sincr); };
+    mqFosc.addEventListener('change', sincr);
+    c._treu = function () { document.removeEventListener('canvitema', sincr); mqFosc.removeEventListener('change', sincr); var b = document.querySelector('.barra-app .ba-mes'); if (b) { b.setAttribute('aria-expanded', 'false'); } };
     sw.addEventListener('change', function () {
       var bt = document.querySelector('header .boto-tema');
       if (bt && esFosc() !== sw.checked) { bt.click(); } else if (!bt) { arrel.setAttribute('data-tema', sw.checked ? 'fosc' : 'clar'); }
@@ -1766,7 +1800,7 @@ window.avisError = function (cont, text) {
       a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
     });
     var ap = c.querySelector('.fa-app');
-    if (ap) { ap.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true); } var b = document.querySelector('.boto-app'); if (b) { b.click(); } }); }
+    if (ap) { ap.addEventListener('click', function () { var o = obert; if (o) { o.tanca(); } var b = document.querySelector('.boto-app'); if (b) { b.click(); } }); }
     return c;
   }
 
@@ -1774,7 +1808,7 @@ window.avisError = function (cont, text) {
   var barra = document.createElement('nav'); barra.className = 'barra-app'; barra.setAttribute('aria-label', T.pestanyes);
   PEST.forEach(function (p) {
     var el = document.createElement(p[1] ? 'a' : 'button');
-    if (p[1]) { el.href = p[1]; } else { el.type = 'button'; el.setAttribute('aria-haspopup', 'dialog'); }
+    if (p[1]) { el.href = p[1]; } else { el.type = 'button'; el.setAttribute('aria-haspopup', 'dialog'); el.setAttribute('aria-expanded', 'false'); }
     el.className = 'ba-' + p[0];
     if (p[0] === actual) { el.setAttribute('aria-current', 'page'); }
     el.innerHTML = '<span class="ba-ic">' + SVG(IC[p[0]]) + '</span><span class="ba-t">' + T[p[0]] + '</span>';
@@ -1782,7 +1816,7 @@ window.avisError = function (cont, text) {
   });
   barra.addEventListener('click', function (e) {
     var el = e.target.closest('a, button'); if (!el) { return; }
-    if (el.tagName === 'BUTTON') { e.preventDefault(); var fm = fullMes(); obre(fm, { titol: T.full, classe: 'fa-full-mes', enTancar: fm._treu }); return; }
+    if (el.tagName === 'BUTTON') { e.preventDefault(); var fm = fullMes(); el.setAttribute('aria-expanded', 'true'); obre(fm, { titol: T.full, classe: 'fa-full-mes', enTancar: fm._treu }); return; }
     // Tocar la pestanya on ja ets torna a dalt (com a les apps)
     var desti = new URL(el.href, location.href);
     if (el.getAttribute('aria-current') === 'page' && desti.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); }
@@ -1843,7 +1877,7 @@ window.avisError = function (cont, text) {
     if (!muntat) { return; } muntat = false;
     document.documentElement.classList.remove('app-mobil', 'cap-plegada');
     barra.remove(); if (io) { io.disconnect(); io = null; }
-    if (obert) { obert.tanca(true); }
+    if (obert) { obert.tanca(); }
   }
   // Salts a #seccio (enllaços de la pàgina o en obrir-la amb #…): el desplaçament suau calcula el destí al principi, però
   // mentre baixa es carreguen imatges i blocs de més amunt que canvien d'alçada, i el títol quedava tapat per la capçalera
@@ -1882,7 +1916,8 @@ window.avisError = function (cont, text) {
     [].forEach.call(document.querySelectorAll('.leaflet-popup:not(.fa-pop) .leaflet-popup-close-button'), function (b) { b.click(); });
     if (mq.matches) { munta(); } else { desmunta(); }
   }
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aplica); } else { aplica(); }
+  // comu.js va al final del <body>: la barra es munta de seguida (abans del primer dibuix, gràcies al <link rel="expect">)
+  if (document.body) { aplica(); } else { document.addEventListener('DOMContentLoaded', aplica); }
   if (mq.addEventListener) { mq.addEventListener('change', aplica); }
 })();
 
@@ -1906,7 +1941,8 @@ window.avisError = function (cont, text) {
       c.classList.add('fa-pop');
       var envol = document.createElement('div'); envol.className = 'fa-pop-envol';
       envol.appendChild(c);
-      this._fa = fa.obre(envol, { classe: 'fa-full-pop', enTancar: function () { pop._fa = null; if (map.hasLayer(pop)) { map.closePopup(pop); } } });
+      var tit = { ca: 'Detalls del punt', es: 'Detalles del punto', en: 'Point details' }[(document.documentElement.lang || 'ca').slice(0, 2)] || 'Detalls';
+      this._fa = fa.obre(envol, { titol: tit, classe: 'fa-full-pop', enTancar: function () { pop._fa = null; if (map.hasLayer(pop)) { map.closePopup(pop); } } });
     };
     P.onRemove = function (map) {
       var f = this._fa; this._fa = null;
