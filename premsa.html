@@ -57,6 +57,11 @@
   .premsa-logos img { max-width: 100%; max-height: 90px; height: auto; }
   .premsa-logos .icona img { border-radius: 22%; }
   @media (max-width: 700px) { .premsa-logos { grid-template-columns: 1fr; } }
+    /* Mòbil: botons «Copia» i enllaços de descàrrega dels peus de foto prou grans per al dit */
+    @media (max-width: 700px) {
+      .premsa-copia { min-height: 40px; padding-inline: 16px; }
+      .premsa-galeria figcaption a, .premsa-logos figcaption a { display: inline-block; padding: 9px 2px; margin-block: -9px; }
+    }
   </style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/premsa.html">
