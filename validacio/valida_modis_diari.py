@@ -69,7 +69,34 @@ def main():
     g = dict(np.load(md.F_GRAELLA))
     a = np.load(os.path.join(DIR, 'dies.npz'))
     dies = [str(x) for x in a['dies']]
-    aqua = a['aqua'].astype('int16')
+    capes = {k: a[k].astype('int16') for k in ('aqua', 'snpp', 'n20', 'n21') if k in a.files}
+
+    def combina(llista):
+        # Com clima_neu.py amb Terra i Aqua: un píxel és vist si algun sensor el veu, i neu si algun el veu nevat
+        m = None
+        for k in llista:
+            x = capes[k]
+            if m is None:
+                m = x.copy()
+            else:
+                vist = (x >= 0) & ((m < 0) | ((x >= md.NDSI_NEU) & (m < md.NDSI_NEU)))
+                m[vist] = x[vist]
+        return m
+    COMBOS = {'aqua': ['aqua']}
+    if 'n20' in capes:
+        COMBOS['viirs'] = [k for k in ('snpp', 'n20', 'n21') if k in capes]
+        COMBOS['aqua_viirs'] = ['aqua'] + COMBOS['viirs']
+    sortida_combos = {}
+    for nom_combo, llista in COMBOS.items():
+        aqua = combina(llista)
+        sortida_combos[nom_combo] = avalua(aqua, a, g, llista)
+    md.desa(SORTIDA, {'generat': dt.date.today().isoformat(), 'combinacions': sortida_combos})
+    for k, v in sortida_combos.items():
+        print('==', k, json.dumps({x: v[x] for x in v if x != 'pitjors'}, ensure_ascii=False)[:3000])
+
+
+def avalua(aqua, a, g, llista):
+    dies = [str(x) for x in a['dies']]
     idx = {d: i for i, d in enumerate(dies)}
     noms = [str(x) for x in g['noms']]
     ha = g['ha'].astype('float64')
@@ -85,7 +112,7 @@ def main():
             parelles[(r['data'], r['codi_estacio'])] = r
     est = list(csv.DictReader(open(os.path.join(DIR, 'estacions.csv'))))
     dec, aq, te = [], [], []
-    for r in est:
+    for r in (est if llista == ['aqua'] else []):
         p = parelles.get((r['data'], r['codi']))
         if not p:
             continue
@@ -174,8 +201,14 @@ def main():
     sortida['cota_vs_sentinel2'] = cota
     sortida['pitjors'] = sorted([x for x in files if x['filtre'] == 'cap' and x['zona'] == md.ZONA_TOTA],
                                 key=lambda x: -abs(x['modis'] - x['s2']))[:12]
-    md.desa(SORTIDA, sortida)
-    print(json.dumps(sortida, ensure_ascii=False, indent=1))
+    # Dies útils: més de la meitat de l'àrea vista i sense senyal de boira (tots els dies de l'arxiu)
+    vis_d = np.array([ha[v >= 0].sum() / ha.sum() for v in aqua])
+    boi_d = np.array([ha[(v >= 10) & (v < md.NDSI_NEU)].sum() / max(ha[v >= 0].sum(), 1) for v in aqua])
+    hivern = np.array([d[5:7] in ('11', '12', '01', '02') for d in dies])
+    sortida['dies_utils'] = {'tots': round(float(((vis_d >= 0.5) & (boi_d < llb)).mean()), 3),
+                             'nov_feb': round(float(((vis_d >= 0.5) & (boi_d < llb))[hivern].mean()), 3),
+                             'vistos_50_nov_feb': round(float((vis_d >= 0.5)[hivern].mean()), 3)}
+    return sortida
 
 
 if __name__ == '__main__':

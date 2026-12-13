@@ -104,12 +104,12 @@
   function fesDies() {
     var b = $('dd-dies'); b.innerHTML = '';
     D.dies.forEach(function (d, i) {
-      var z = d.zones[TOT] || {}, nuvol = (z.pct_sense_dades || 0) > MAX_NUVOLS;
+      var z = d.zones[TOT] || {}, nuvol = d.dubtos || (z.pct_sense_dades || 0) > MAX_NUVOLS;
       var bt = document.createElement('button');
       bt.type = 'button'; bt.className = 'xip dd-dia' + (nuvol ? ' dd-nuvol' : '');
       bt.setAttribute('aria-pressed', 'false');
       bt.innerHTML = '<span>' + dataCat(d.data) + '</span>' + (nuvol ? '<span class="dd-ic" aria-label="massa núvols">☁</span>' : '');
-      bt.title = nuvol ? 'Massa núvols: només es pinten les zones vistes' : 'Cota de neu MODIS del ' + dataCat(d.data);
+      bt.title = d.dubtos ? 'Dia dubtós: possible boira o núvol prim' : nuvol ? 'Massa núvols: només es pinten les zones vistes' : 'Cota de neu del ' + dataCat(d.data);
       bt.addEventListener('click', function () { tria(i); });
       b.appendChild(bt);
     });
@@ -144,7 +144,7 @@
     var taula = [[], [], []], nuvol = [];
     for (var k = 1; k <= noms.length; k++) {
       var z = d.zones[noms[k - 1]];
-      nuvol[k] = !z || (z.pct_sense_dades || 0) > MAX_NUVOLS;
+      nuvol[k] = d.dubtos || !z || (z.pct_sense_dades || 0) > MAX_NUVOLS;
       for (var o = 0; o < 3; o++) { taula[o][k] = llindar(z, o); }
     }
     var neu = f ? 0xd9ffc28a : 0xd6eb6f1f, gris = f ? 0x8c9aa0a8 : 0x8c8a8a8a, vel = f ? 0x33000000 : 0x1a1d2330;
@@ -163,7 +163,12 @@
     var nom = triada === TOT || !d.zones[triada] ? 'Tot el Pirineu català' : triada;
     $('dd-dia-t').textContent = 'Cota de neu, ' + dataCat(d.data);
     $('dd-zona-t').textContent = nom;
-    if (!z || (z.pct_sense_dades || 0) > MAX_NUVOLS) {
+    if (d.dubtos) {
+      $('dd-cota').textContent = '–';
+      $('dd-cota-d').textContent = 'dia dubtós: possible boira o núvol prim';
+      $('dd-pct').textContent = '–';
+      $('dd-pct-d').textContent = '';
+    } else if (!z || (z.pct_sense_dades || 0) > MAX_NUVOLS) {
       $('dd-cota').textContent = '–';
       $('dd-cota-d').textContent = 'massa núvols per calcular-la';
       $('dd-pct').textContent = '–';

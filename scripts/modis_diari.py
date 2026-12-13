@@ -1,13 +1,14 @@
-"""Neu dia a dia amb MODIS (BETA): el que passa entre dues imatges Sentinel-2.
+"""Neu dia a dia (BETA): el que passa entre dues imatges Sentinel-2.
 
 No fa servir Earth Engine (a Earth Engine el MODIS arriba amb 4-5 dies de retard). Baixa les tessel·les
-públiques de NASA GIBS (sense compte) del producte MODIS NDSI Snow Cover de Terra i Aqua, que surten
-poques hores després de cada passada, i per a cada dia:
+públiques de NASA GIBS (sense compte) del producte NDSI Snow Cover de VIIRS (SNPP, NOAA-20 i NOAA-21),
+el successor de MODIS, que surten poques hores després de cada passada, i per a cada dia:
 
   1. Llegeix el valor de cada píxel de 500 m amb la paleta oficial de GIBS (colormaps v1.3):
      NDSI 0-100 = píxel vist; la resta (núvol, nit, aigua, sense decisió…) = no vist.
      Neu = NDSI >= 0,4, el mateix llindar que la sèrie MODIS de Clima i tendències (clima_neu.py).
-     Terra i Aqua es combinen com a clima_neu.py: un píxel és vist o nevat si ho és en alguna de les dues.
+     Els satèl·lits es combinen com a clima_neu.py: un píxel és vist o nevat si ho és en algun.
+     Dia dubtós si més del 15 % de l'àrea vista té NDSI entre 0,1 i 0,4 (boira o núvol prim; validat).
   2. Reparteix cada píxel entre els píxels de 30 m del relleu que conté (dades/modis/graella.npz,
      de scripts/modis_graella.py), classificats per zona, orientació i franja de 100 m com a Sentinel-2.
   3. Calcula el % nevat i la cota de neu (50 %, mateix ajust que Sentinel-2) per zona i orientació
@@ -39,10 +40,14 @@ DIES = 10
 F_SORTIDA = os.path.join(ARREL, 'dades', 'modis_diari.json')
 F_GRAELLA = os.path.join(ARREL, 'dades', 'modis', 'graella.npz')
 GIBS = 'https://gibs.earthdata.nasa.gov'
-CAPES = {'Terra': 'MODIS_Terra_NDSI_Snow_Cover', 'Aqua': 'MODIS_Aqua_NDSI_Snow_Cover'}   # Terra: sense dades des del 2 des. 2026
-PALETA = GIBS + '/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml'   # la mateixa per a Terra i Aqua
+# VIIRS (successor de MODIS, mateix algorisme NDSI de la NASA) als tres satèl·lits en òrbita. Validació
+# (validacio/valida_modis_diari.py, 2017-2026): VIIRS sol dona la cota més semblant a la de Sentinel-2 i més dies vistos
+# que MODIS Aqua (Terra no té dades des del 2 de desembre de 2026, i Aqua s'acosta al final de la missió).
+CAPES = {'SNPP': 'VIIRS_SNPP_NDSI_Snow_Cover', 'NOAA-20': 'VIIRS_NOAA20_NDSI_Snow_Cover', 'NOAA-21': 'VIIRS_NOAA21_NDSI_Snow_Cover'}
+PALETA = GIBS + '/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml'   # la mateixa per a MODIS i VIIRS
 TESSEL = 512                       # píxels per tessel·la a GIBS EPSG:4326
 NIVELL = 7                         # conjunt «500m»: 0,5625 / 2^7 graus per píxel
+BOIRA_MAX = 0.15                   # dia dubtós si la «boira» hi arriba (triat i comprovat a validacio/valida_modis_diari.py)
 NDSI_NEU = 40                      # NDSI_Snow_Cover >= 40 (NDSI 0,4) -> neu, com clima_neu.py
 ZONA_TOTA = "Tota l'àrea"
 AGENT = 'la-neu-en-xifres/1.0 (+https://martiroca99.github.io/nivomarti/)'
@@ -120,31 +125,41 @@ def mosaic(capa, data, g, pal):
     return sortida if hi_ha else None
 
 
-def calcula_dia(data, g, paletes):
-    neu = clar = None
-    sensors = []
+def combina(valors):
+    """Un píxel és vist si algun sensor el veu, i neu si algun sensor el veu nevat (com clima_neu.py amb Terra i Aqua).
+    Retorna el valor combinat de cada píxel: NDSI 0-100 o -1 si cap sensor el veu."""
+    m = None
+    for x in valors:
+        if m is None:
+            m = x.astype('int16').copy()
+            continue
+        vist = (x >= 0) & ((m < 0) | ((x >= NDSI_NEU) & (m < NDSI_NEU)))
+        m[vist] = x[vist]
+    return m
+
+
+def calcula_dia(data, g, pal):
+    valors, sensors = [], []
     for nom, capa in CAPES.items():
-        m = mosaic(capa, data, g, paletes[capa])
+        m = mosaic(capa, data, g, pal)
         if m is None:
             continue
         v = m.ravel()[g['px']]
-        c = v >= 0
-        n = v >= NDSI_NEU
-        if not c.any():
-            continue
-        sensors.append(nom)
-        clar = c if clar is None else (clar | c)
-        neu = n if neu is None else (neu | n)
-    if clar is None:
+        if (v >= 0).any():
+            valors.append(v); sensors.append(nom)
+    if not valors:
         return None
+    v = combina(valors)
+    clar = v >= 0
+    neu = clar & (v >= NDSI_NEU)
     ha = g['ha'].astype('float64')
-    files = []
     clau = (g['zona'].astype('int64') * 5 + g['orient']) * 32 + g['franja']
-    for k in np.unique(clau):
-        s = clau == k
-        files.append({'zona': int(k // 160), 'bosc': 0, 'orient': int((k // 32) % 5), 'franja': int(k % 32),
-                      'neu': float((ha * (neu & clar))[s].sum()), 'obs': float((ha * clar)[s].sum()),
-                      'tot': float(ha[s].sum())})
+    claus, inv = np.unique(clau, return_inverse=True)
+    sn = np.bincount(inv, weights=ha * neu, minlength=len(claus))
+    so = np.bincount(inv, weights=ha * clar, minlength=len(claus))
+    st = np.bincount(inv, weights=ha, minlength=len(claus))
+    files = [{'zona': int(k // 160), 'bosc': 0, 'orient': int((k // 32) % 5), 'franja': int(k % 32),
+              'neu': float(sn[j]), 'obs': float(so[j]), 'tot': float(st[j])} for j, k in enumerate(claus)]
     noms = [str(x) for x in g['noms']]
     zones = {ZONA_TOTA: resum_zona(files, lambda f: True)}
     for i, nom in enumerate(noms, start=1):
@@ -154,14 +169,16 @@ def calcula_dia(data, g, paletes):
     for z in zones.values():
         if z:
             z.pop('neu_obs_ha', None)
-    vis = float((ha * clar).sum() / ha.sum())
-    return {'data': data, 'sensors': sensors, 'visible': round(100 * vis), 'zones': zones}
+    vis = float(ha[clar].sum() / ha.sum())
+    # Senyal de boira o núvol prim (validacio/valida_modis_diari.py): part de l'àrea vista amb NDSI entre 0,1 i 0,4
+    boira = float(ha[clar & (v >= 10) & (v < NDSI_NEU)].sum() / max(ha[clar].sum(), 1))
+    return {'data': data, 'sensors': sensors, 'visible': round(100 * vis), 'boira': round(boira, 3),
+            'dubtos': boira >= BOIRA_MAX, 'zones': zones}
 
 
 def main():
     g = dict(np.load(F_GRAELLA))
     pal = paleta(PALETA)
-    paletes = {capa: pal for capa in CAPES.values()}
     vell = llegeix(F_SORTIDA, {})
     previs = {d['data']: d for d in vell.get('dies', [])} if vell.get('versio') == VERSIO else {}
     avui = dt.datetime.now(dt.timezone.utc).date()
@@ -170,7 +187,7 @@ def main():
         d = (avui - dt.timedelta(days=i)).isoformat()
         r = None
         try:
-            r = calcula_dia(d, g, paletes)
+            r = calcula_dia(d, g, pal)
         except Exception as e:      # un dia que falla no atura els altres
             print('  %s: error %s' % (d, e))
         if r is None and d in previs:
@@ -188,7 +205,7 @@ def main():
     desa(F_SORTIDA, {
         'versio': VERSIO,
         'actualitzat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-        'font': 'MODIS Terra/Aqua NDSI Snow Cover (NASA LANCE/GIBS), 500 m',
+        'font': 'VIIRS NDSI Snow Cover (SNPP, NOAA-20, NOAA-21; NASA LANCE/GIBS), graella de 500 m',
         'parametres': {'ndsi': NDSI_NEU / 100, 'cota_min': 1000, 'pas': 100},
         'dies': dies,
     })

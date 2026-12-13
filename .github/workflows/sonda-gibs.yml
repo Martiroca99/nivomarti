@@ -1,21 +1,23 @@
-name: Extracció MODIS GIBS per a la validació (temporal, s'esborra abans del PR)
+name: Prova NASA GIBS (temporal, s'esborra abans del PR)
 on:
   push:
     branches: [claude/project-thread-0blgkj]
-    paths: ['.github/workflows/sonda-gibs.yml', 'validacio/extreu_modis_diari.py']
+    paths: ['.github/workflows/sonda-gibs.yml', 'scripts/modis_diari.py']
 jobs:
-  extreu:
+  prova:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: pip install -q -r requirements.txt numpy
-      - name: Extreu (només llegeix NASA GIBS)
-        run: python validacio/extreu_modis_diari.py
-      - name: Resultat al registre (base64)
+      - name: Tessel·la del mapa (EPSG:3857)
         run: |
-          cd validacio/modis_diari && tar czf /tmp/r.tgz dies.npz estacions.csv && ls -la /tmp/r.tgz
-          base64 -w 0 /tmp/r.tgz | fold -w 50000 | sed 's/^/B64>/'
+          D=$(date -u -d yesterday +%F)
+          for L in VIIRS_NOAA20_NDSI_Snow_Cover VIIRS_NOAA21_NDSI_Snow_Cover VIIRS_SNPP_NDSI_Snow_Cover; do
+            echo "$L $(curl -s -m 30 -o /dev/null -w '%{http_code} %{content_type}' "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/$L/default/$D/GoogleMapsCompatible_Level8/8/94/128.png")"
+          done
+      - name: Càlcul diari (no desa res a main)
+        run: python scripts/modis_diari.py && python3 -c "import json;d=json.load(open('dades/modis_diari.json'));print('JSON>'+json.dumps(d,ensure_ascii=False,separators=(',',':')))"
