@@ -1915,7 +1915,6 @@ window.avisError = function (cont, text) {
   if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
 
-<<<<<<< HEAD
 /* QA mòbil: codi */
 // Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
 // pàgina: el full es quedava obert tapant la fitxa nova.
@@ -2019,7 +2018,6 @@ document.addEventListener('click', function (e) {
     });
   });
 })();
-=======
 // Al mòbil (i a les tauletes), el comparador «Abans i ara» deixa passar el desplaçament vertical de la pàgina (estil.css: touch-action pan-y).
 // Si el dit començava sobre la imatge però era per fer scroll, el navegador cancel·la el toc: la línia torna on era
 // (si no, saltaria a la posició del dit cada vegada que passes per sobre del comparador).
@@ -2035,7 +2033,6 @@ document.addEventListener('click', function (e) {
   }, true);
 })();
 
->>>>>>> origin/main
 // Mòbil (html.app-mobil): la barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
 // d'un salt (enllaç #secció, càrrega amb #, botó de la barra). L'observador de més amunt només marca una secció quan
 // el seu títol travessa la franja del mig de la pantalla, i amb un salt no la travessa mai: la barra es quedava
