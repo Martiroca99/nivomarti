@@ -1198,9 +1198,9 @@ document.addEventListener('click', function (e) {
         if (el.classList.contains('viu') && !/Carregant|Cargando|Loading/.test(el.textContent)) { el.classList.remove('viu'); }
       });
     });
-    [].forEach.call(document.querySelectorAll('.esq, .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
     setTimeout(function () {
-      [].forEach.call(document.querySelectorAll('.esq'), function (el) { el.classList.remove('esq'); });
+      [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot)'), function (el) { el.classList.remove('esq'); });   // .rotul.esq = costat esquerre del comparador, no és un esquelet
       [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
       mo.disconnect();
     }, 12000);
@@ -1294,6 +1294,10 @@ document.addEventListener('click', function (e) {
   function desborda(el) {
     var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
     el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
+    // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat)
+    if (window.ResizeObserver) { new ResizeObserver(f).observe(el); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); }
+    setTimeout(f, 1500);
   }
   if (!orig) { return; }
   desborda(orig);
@@ -2149,4 +2153,89 @@ document.addEventListener('click', function (e) {
     var mira = function () { b.classList.toggle('pb-final', b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); b.classList.toggle('pb-inici', b.scrollLeft <= 4); };
     b.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira); mira();
   });
+})();
+
+// Detalls visuals del mòbil:
+//  · el nom d'un cim de la silueta no queda mai sota la píndola «Sol als cims» (s'amaga el que hi xoca);
+//  · al peu, cap «·» solt a començament o a final de línia (s'amaga el separador que queda al tall).
+(function () {
+  function xoca(a, b, m) { return a.left < b.right + m && a.right > b.left - m && a.top < b.bottom + m && a.bottom > b.top - m; }
+  function noms() {
+    var sol = document.querySelector('header .sol-cims');
+    var et = document.querySelectorAll('header .cims-sk span');
+    if (!et.length) { return; }
+    var r = sol && sol.offsetWidth ? sol.getBoundingClientRect() : null;
+    [].forEach.call(et, function (s) { s.classList.remove('tapat-sol'); if (r && xoca(s.getBoundingClientRect(), r, 4)) { s.classList.add('tapat-sol'); } });
+  }
+  function peu() {
+    [].forEach.call(document.querySelectorAll('footer'), function (f) {
+      if (!f._seps) {
+        var w = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, null), ns = [], n;
+        while ((n = w.nextNode())) { if (/\s·\s/.test(n.nodeValue) && !n.parentNode.closest('a, button, script')) { ns.push(n); } }
+        ns.forEach(function (t) {
+          var parts = t.nodeValue.split(/(\s·\s)/), fr = document.createDocumentFragment();
+          parts.forEach(function (p) {
+            if (/^\s·\s$/.test(p)) { var s = document.createElement('span'); s.className = 'peu-sep'; s.textContent = ' · '; fr.appendChild(s); }
+            else if (p) { fr.appendChild(document.createTextNode(p)); }
+          });
+          t.parentNode.replaceChild(fr, t);
+        });
+        f._seps = [].slice.call(f.querySelectorAll('.peu-sep'));
+      }
+      f._seps.forEach(function (s) { s.classList.remove('peu-sep-tall'); });
+      // Un separador és al tall de línia si el que té just abans o just després és en una altra línia
+      f._seps.forEach(function (s) {
+        var r = s.getClientRects()[0]; if (!r) { return; }
+        var ant = s.previousSibling, seg = s.nextSibling;
+        var rang = function (node, ultim) { if (!node) { return null; } var g = document.createRange(); g.selectNodeContents(node); var rs = g.getClientRects(); return rs.length ? rs[ultim ? rs.length - 1 : 0] : null; };
+        var ra = rang(ant, true), rb = rang(seg, false);
+        if ((ra && Math.abs(ra.top - r.top) > 4) || (rb && Math.abs(rb.top - r.top) > 4)) { s.classList.add('peu-sep-tall'); }
+      });
+    });
+  }
+  var pend = false;
+  function tot() { if (pend) { return; } pend = true; requestAnimationFrame(function () { pend = false; noms(); peu(); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', tot); } else { tot(); }
+  window.addEventListener('load', tot);
+  window.addEventListener('resize', tot);
+  if (window.ResizeObserver) { var sol = document.querySelector('header .sol-cims'); if (sol) { new ResizeObserver(tot).observe(sol); } }
+  setTimeout(tot, 1500);
+  // El peu s'omple després (data de les dades, botons): es torna a mirar quan canvia
+  if (window.MutationObserver) { [].forEach.call(document.querySelectorAll('footer'), function (f) { new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.classList && m.target.classList.contains('peu-sep')); })) { tot(); } }).observe(f, { childList: true, subtree: true, characterData: true }); }); }
+})();
+
+// Textos llargs plegats al mòbil (pàgines de dades i mètode): cada paràgraf explicatiu llarg es veu en 3 línies amb
+// «Llegeix més» per desplegar-lo, i els paràgrafs que el segueixen queden amagats fins llavors. No es treu cap text
+// (ni BETA ni cites): només es plega. A l'ordinador (sense html.app-mobil) el CSS no hi fa res.
+(function () {
+  if (!/\/(?:clima|laboratori|hidrologia|validacio|com-funciona|sobre|premsa|cronica)\.html$/.test(location.pathname)) { return; }
+  var lg = (document.documentElement.lang || 'ca').slice(0, 2);
+  var T = { ca: ['Llegeix més', 'Mostra\'n menys'], es: ['Leer más', 'Ver menos'], en: ['Read more', 'Show less'] }[lg] || ['Llegeix més', 'Mostra\'n menys'];
+  var FORA = 'details, header, footer, figure, table, form, nav, .fa-full, .salt-fix, .barra-app, .cap-mini, .presenta';
+  var fets = new WeakSet();
+  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.closest(FORA); }
+  function plega(p) {
+    fets.add(p);
+    var seg = [], s = p.nextElementSibling;
+    while ((pla(s) || (s && /^(UL|OL)$/.test(s.tagName) && /:\s*$/.test(p.textContent) && !s.querySelector('button, input, select') && !s.closest(FORA))) && !s.classList.contains('plega-p')) { seg.push(s); fets.add(s); s = s.nextElementSibling; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'plega-boto'; b.setAttribute('aria-expanded', 'false'); b.textContent = T[0];
+    p.classList.add('plega-p'); seg.forEach(function (x) { x.classList.add('plega-seg'); });
+    (seg.length ? seg[seg.length - 1] : p).after(b);
+    b.addEventListener('click', function () {
+      var obre = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(obre)); b.textContent = obre ? T[1] : T[0];
+      p.classList.toggle('plega-obert', obre); seg.forEach(function (x) { x.classList.toggle('plega-obert', obre); });
+      if (!obre) { var r = p.getBoundingClientRect(); if (r.top < 0) { window.scrollBy(0, r.top - 90); } }
+    });
+  }
+  function mira() {
+    if (!document.documentElement.classList.contains('app-mobil')) { return; }
+    [].forEach.call(document.querySelectorAll('main p, .dades p'), function (p) {
+      if (fets.has(p) || !pla(p) || !p.offsetHeight || p.classList.contains('glossari-index')) { return; }
+      var lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
+      if (p.offsetHeight > lh * 5.2) { plega(p); }
+    });
+  }
+  function inici() { mira(); setTimeout(mira, 2500); window.addEventListener('load', function () { setTimeout(mira, 600); }); window.addEventListener('resize', function () { clearTimeout(mira.t); mira.t = setTimeout(mira, 400); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
