@@ -272,10 +272,10 @@
     var acc = document.querySelector('#resposta-dia .rd-accions');
     if (!acc || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) { return; }
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'rd-boto rd-escolta'; b.textContent = L.escolta; b.title = L.escoltaT; b.setAttribute('aria-label', L.escoltaT); b.setAttribute('translate', 'no');
+    b.type = 'button'; b.className = 'rd-boto rd-escolta'; b.setAttribute('data-b', 'escolta'); b.textContent = L.escolta; b.title = L.escoltaT; b.setAttribute('aria-label', L.escoltaT); b.setAttribute('translate', 'no');
     b.addEventListener('click', function () {
       var ss = window.speechSynthesis;
-      if (ss.speaking) { ss.cancel(); b.textContent = L.escolta; return; }
+      if (ss.speaking) { ss.cancel(); b.textContent = L.escolta; b.setAttribute('data-b', 'escolta'); return; }
       var text = [].map.call(document.querySelectorAll('#resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
         if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu'); }
         var c = el.cloneNode(true);
@@ -286,8 +286,8 @@
       u.lang = L.veu; u.rate = 1;
       var v = ss.getVoices().filter(function (x) { return x.lang && x.lang.replace('_', '-').toLowerCase().indexOf(L.veu.slice(0, 2).toLowerCase()) === 0; })[0];
       if (v) { u.voice = v; }
-      u.onend = u.onerror = function () { b.textContent = L.escolta; };
-      b.textContent = L.atura;
+      u.onend = u.onerror = function () { b.textContent = L.escolta; b.setAttribute('data-b', 'escolta'); };
+      b.textContent = L.atura; b.setAttribute('data-b', 'atura');
       ss.speak(u);
     });
     acc.appendChild(b);
