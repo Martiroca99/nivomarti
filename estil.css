@@ -3076,6 +3076,11 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @media (prefers-reduced-motion: no-preference) { .ll-radi { animation: ll-radi 2.4s linear infinite; } }
 @keyframes ll-radi { to { stroke-dashoffset: -16; } }
 
+/* Portada d'entrada: mentre arriba la imatge del dia, un cel de nit (el mateix de la pàgina 404) en lloc d'un blau pla */
+.portada { background-image: radial-gradient(120% 70% at 75% 0%, #1d3d70 0%, rgba(29, 61, 112, 0) 60%), linear-gradient(180deg, #050f22 0%, #0b2248 48%, #1b4479 78%, #2c5d96 100%); }
+/* Les meves sortides: l'escala del mapa per sobre de la línia d'atribució (al mòbil, l'atribució ocupa tota l'amplada i la tapava) */
+#s-mapa .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 26px; }
+
 /* Timelapse: mentre reprodueix, el botó «Atura» s'omple com una barra de progrés de la temporada */
 #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
 [data-tema="fosc"] #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
