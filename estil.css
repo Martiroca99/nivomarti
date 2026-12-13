@@ -163,8 +163,8 @@ header .sc-hores .sc-amunt { border-bottom: 5px solid #ffc27a; }
 header .sc-hores .sc-avall { margin-left: 7px; border-top: 5px solid #ff9a6a; }
 header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
 @media (max-width: 1320px) { header .sc-tit { display: none; } header .sol-cims { padding-left: 4px; } }
-@media (min-width: 1640px) {
-  header .sol-cims { position: absolute; margin: 0; top: 0; width: 184px; right: calc(100% + (100vw - 1200px) / 4 - 92px);
+@media (min-width: 1680px) {
+  header .sol-cims { position: absolute; margin: 0; top: 0; width: 184px; left: calc((1200px - 100vw) / 2 + 30px);
     flex-direction: column; padding: 10px 6px 6px; border-radius: 16px; }
   header .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 8px 8px; margin: 0 0 4px;
     border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
