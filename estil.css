@@ -2299,3 +2299,18 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 :root[data-tema="fosc"] .xm-baixa > b { color: #f0a53a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .xm-baixa > b { color: #f0a53a; } }
 @media (max-width: 600px) { .xm-pop { font-size: .78rem; } .xm-popup .leaflet-popup-content { margin: 9px 10px; } }
+
+/* «Ara neva a…»: avís petit a la capçalera quan el model diu que neva ara al Pirineu (comu.js, 1b) */
+header .neva-ara { position: absolute; right: 14px; bottom: 12px; z-index: 2; max-width: calc(100% - 28px);
+  padding: 4px 11px; border-radius: 999px; background: rgba(8, 22, 46, .72); color: #fff; font-size: .78rem;
+  line-height: 1.35; box-shadow: 0 2px 10px rgba(8, 22, 46, .25); animation: neva-entra .6s ease-out both; }
+@keyframes neva-entra { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { header .neva-ara { animation: none; } }
+header .neva-ara .curt { display: none; }
+@media (max-width: 600px) { header .neva-ara { font-size: .74rem; right: 10px; bottom: 8px; } header .neva-ara .llarg { display: none; } header .neva-ara .curt { display: inline; } }
+/* Mentre neva el cel queda tapat: vel gris sobre cel i muntanyes, els flocs per davant, sense sol ni estels */
+header.nevant::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(120, 132, 150, .42) 0%, rgba(170, 180, 196, .36) 70%, rgba(205, 212, 224, .3) 100%); }
+header.nevant #neu-cau { z-index: 1; }
+header.nevant .astre { opacity: .18; }
+header.nevant .estels { visibility: hidden; }
