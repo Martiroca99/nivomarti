@@ -471,7 +471,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'v3d-obre tg-obre';
     b.innerHTML = '<span></span><small></small>';
-    b.firstChild.textContent = T.boto; b.lastChild.textContent = T.botoD;
+    b.firstChild.textContent = T.boto.replace(/^\S+\s+/, ''); b.lastChild.textContent = T.botoD;   // la icona de línia la posa el CSS (.ll-botons)
     b.addEventListener('click', function () { obre(dadesLloc()); });
     cont.appendChild(b);
   }
