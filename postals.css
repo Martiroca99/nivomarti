@@ -88,3 +88,20 @@
   .pv-fletxa { top: auto; bottom: 14px; margin: 0; display: none; }
   .pv-compte { top: 20px; left: 16px; }
 }
+/* Visor al mòbil: la foto segueix el dit (lliscar per canviar de postal, avall per tancar) i el fons no es desplaça */
+.pv { touch-action: none; overscroll-behavior: contain; }
+.pv-tira { touch-action: pan-x; overscroll-behavior-x: contain; }
+.pv-marc { transition: transform .25s ease; }
+.pv.arrossega .pv-marc { transform: translate(var(--pv-dx, 0px), var(--pv-dy, 0px)); transition: none; }
+.pv.arrossega { background: rgba(4, 11, 24, calc(.97 * var(--pv-op, 1))); }
+.pv.arrossega > :not(.pv-marc) { opacity: var(--pv-op, 1); }
+/* Mòbil apaïsat: la foto al costat del peu, molt més gran (abans quedava a 267 x 150 px) */
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .pv { flex-direction: row; align-items: center; gap: 18px; padding: 10px 72px; }
+  .pv-marc { width: min(calc(100% - 238px), calc((100vh - 20px) * 16 / 9)); aspect-ratio: 16 / 9; flex: none; }
+  .pv-peu { width: 220px; flex: none; flex-direction: column; align-items: stretch; margin-top: 0; padding: 0; }
+  .pv-accions > * { flex: 1 1 auto; justify-content: center; }
+  .pv-compte { top: 14px; left: 16px; }
+  .pv-tanca { top: 8px; right: 12px; }
+  .pv-fletxa { top: 50%; margin-top: -24px; }
+}
