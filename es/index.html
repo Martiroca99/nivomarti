@@ -412,7 +412,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=1'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=2';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=3';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
