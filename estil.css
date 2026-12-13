@@ -134,6 +134,14 @@ header .boira i { width: 900px; height: 34px;
   background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
 header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
 header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
+/* Hora de sortida i posta del sol d'avui (scripts/cel.js), discreta a baix a l'esquerra */
+header .sol-hores { position: absolute; left: 14px; bottom: 12px; z-index: 2; display: flex; gap: 10px;
+  padding: 3px 10px; border-radius: 999px; background: rgba(8, 22, 46, .42); color: #fff; font-size: .74rem;
+  line-height: 1.35; font-variant-numeric: tabular-nums; opacity: .88; pointer-events: auto; cursor: default; }
+header .sol-hores:empty { display: none; }
+header .sol-hores span { display: inline-flex; align-items: center; gap: 4px; }
+header .sol-hores svg { width: 15px; height: 11px; fill: none; stroke: #ffd98a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 600px) { header .sol-hores { left: 10px; bottom: 8px; font-size: .7rem; padding: 2px 8px; gap: 8px; } }
 @keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
 header.cel-fora .nuvols i, header.cel-fora .boira i { animation-play-state: paused; }
 @media (max-width: 700px) {
