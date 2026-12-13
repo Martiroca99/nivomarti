@@ -220,7 +220,10 @@
       }
       if (b && op.zonaBoto) { b.addEventListener('click', function () { mapa.closePopup(p); op.zonaBoto(o.zona); }); }
       // Si el mapa encara s'estava movent (p. ex. s'apropa a la zona tocada), torna a encabir la fitxa quan pari
-      mapa.once('moveend', function () { if (mapa.hasLayer(p)) { p.update(); } });
+      // (es treu en tancar: al mòbil la finestreta va en un full i el mapa no es mou, i s'acumularien)
+      var reencaixa = function () { if (mapa.hasLayer(p)) { p.update(); } };
+      mapa.once('moveend', reencaixa);
+      p.once('remove', function () { mapa.off('moveend', reencaixa); });
     }).catch(function () { if (mapa.hasLayer(p)) { p.setContent('<div class="punt-pop">No s\'ha pogut calcular</div>'); } });
     return p;
   }
