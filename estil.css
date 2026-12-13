@@ -405,8 +405,6 @@ header .primer-pla { fill: var(--terra); }
 .directe { margin: 0 0 16px; border: 1px solid var(--targeta-vora); border-radius: 10px; overflow: hidden; background: #000; position: relative; }
 .directe video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
 .directe .etiq-directe { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 999px; background: #e5484d; color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
-.directe .avis-directe { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #dfe7f2; font-size: .92rem; background: rgba(8, 22, 46, .85); }
-.directe .avis-directe a { color: #8fc1ff; }
 .webcams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 12px; }
 .webcam { border: 1px solid var(--targeta-vora); border-radius: 10px; overflow: hidden; background: var(--targeta-b); text-decoration: none; color: inherit; display: block; }
 .webcam img { width: 100%; aspect-ratio: 5 / 3; object-fit: cover; display: block; background: var(--fons); }

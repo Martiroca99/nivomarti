@@ -285,28 +285,31 @@
 
   // ---------- 4. Webcams ----------
   // Emissió en directe (HLS). Safari/iOS el reprodueixen de forma nativa; la resta, amb hls.js (vendor/).
+  // El bloc comença amagat i només es mostra quan el vídeo arrenca de debò: el servidor del directe
+  // del Projecte 4 Estacions de vegades cau (error 521) i no volem una caixa negra buida.
   var DIRECTE = 'https://newlive.projecte4estacions.com/live.m3u8';
   function initDirecte() {
-    var v = $('c-video'), avis = $('c-video-avis');
-    function falla() {
-      avis.hidden = false;
-      var et = document.querySelector('.etiq-directe'); if (et) { et.hidden = true; }
-      avis.innerHTML = 'Ara mateix l\'emissió en directe no està disponible.<br><a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Obre les càmeres al Projecte 4 Estacions ↗</a>';
-    }
+    var v = $('c-video'), bloc = $('c-directe-bloc'), viu = false;
+    if (!v || !bloc) { return; }
+    function mostra() { viu = true; bloc.hidden = false; }
+    function falla() { viu = false; bloc.hidden = true; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
     function engega() { v.muted = true; var p = v.play(); if (p && p.catch) { p.catch(function () {}); } }
+    v.addEventListener('playing', mostra);
     if (window.Hls && Hls.isSupported()) {
-      var hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 3 });
-      hls.on(Hls.Events.MANIFEST_PARSED, engega);
+      var hls = new Hls({ lowLatencyMode: true, liveSyncDurationCount: 3, manifestLoadingMaxRetry: 1 });
+      hls.on(Hls.Events.MANIFEST_PARSED, function () { mostra(); engega(); });
       hls.on(Hls.Events.ERROR, function (e, d) {
         if (!d.fatal) { return; }
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR) { hls.recoverMediaError(); } else { hls.destroy(); falla(); }
       });
       hls.loadSource(DIRECTE); hls.attachMedia(v);
     } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
-      v.src = DIRECTE; v.addEventListener('error', falla); engega();
+      v.addEventListener('loadedmetadata', mostra);
+      v.addEventListener('error', falla);
+      v.src = DIRECTE; engega();
     } else { falla(); }
     // Atura el vídeo quan la pestanya no es veu (estalvia dades) i el reprèn en tornar-hi
-    botons.forEach(function (b) { b.addEventListener('click', function () { if ($('p-cams').hidden) { v.pause(); } else if (avis.hidden) { engega(); } }); });
+    botons.forEach(function (b) { b.addEventListener('click', function () { if ($('p-cams').hidden) { v.pause(); } else if (viu) { engega(); } }); });
   }
 
   function initCams() {
