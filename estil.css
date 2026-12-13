@@ -2505,3 +2505,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .m-cp-taula tbody th { min-width: 8.6em; font-size: .8rem; line-height: 1.25; hyphens: none; }
 }
 @media (max-width: 380px) { .ll-altres:not(.ll-rutes) b::before { display: none; } }
+/* Gràfics de la portada: mentre arriben les dades, un esquelet que brilla (no una caixa blanca buida); marxa sol als 12 s */
+@keyframes esq-fora { to { opacity: 0; } }
+.grafics .lloc:not(.dibuixat)::before { content: ''; position: absolute; inset: 8px 6px 22px 34px; border-radius: 8px; pointer-events: none;
+  background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--targeta-vora) 45%, transparent) 50%, transparent 70%) 0 0 / 200% 100%,
+    repeating-linear-gradient(180deg, transparent 0 calc(25% - 1px), var(--targeta-vora) calc(25% - 1px) 25%);
+  animation: esq-brilla 1.3s linear 9, esq-fora .4s 11.6s forwards; }
+@media (prefers-reduced-motion: reduce) { .grafics .lloc:not(.dibuixat)::before { animation: esq-fora .4s 11.6s forwards; } }

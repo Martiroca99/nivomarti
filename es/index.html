@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=113">
+  <link rel="stylesheet" href="estil.css?v=114">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -843,6 +843,7 @@ quanScripts(function () {
   function dibuixa(id, cfg) {
     if (grafics[id]) { grafics[id].destroy(); }
     grafics[id] = new Chart(document.getElementById(id), cfg);
+    document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
     preparaDestapa(id);
   }
   // Els gràfics de la temporada es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla.
