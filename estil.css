@@ -3296,3 +3296,6 @@ html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none
   .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; }
   .cr-data { text-align: left; }   /* «SETMANA DEL …» no es justifica (forats grans entre paraules a 360 px) */
 }
+/* QA mòbil: codi */
+/* iOS Safari amplia la pàgina en tocar un desplegable amb lletra de menys de 16 px (i no la torna a reduir) */
+html.app-mobil :is(.as-camp select, #comp-tria, #sel-dia, #sel-est) { font-size: 16px; }
