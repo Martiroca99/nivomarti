@@ -2205,7 +2205,13 @@ document.addEventListener('click', function (e) {
     var et = document.querySelectorAll('header .cims-sk span');
     if (!et.length) { return; }
     var r = sol && sol.offsetWidth ? sol.getBoundingClientRect() : null;
-    [].forEach.call(et, function (s) { s.classList.remove('tapat-sol'); if (r && xoca(s.getBoundingClientRect(), r, 4)) { s.classList.add('tapat-sol'); } });
+    // Mòbil (també en horitzontal): tampoc sobre els enllaços «En aquesta pàgina» (el nom d'un cim trepitjava «Observació en directe»)
+    var enl = document.documentElement.classList.contains('app-mobil') ? [].map.call(document.querySelectorAll('header .seccions a, header .seccions .et-seccions'), function (a) { return a.getBoundingClientRect(); }) : [];
+    [].forEach.call(et, function (s) {
+      s.classList.remove('tapat-sol');
+      var rs = s.getBoundingClientRect();
+      if ((r && xoca(rs, r, 4)) || enl.some(function (q) { return q.width && xoca(rs, q, 3); })) { s.classList.add('tapat-sol'); }
+    });
   }
   function peu() {
     [].forEach.call(document.querySelectorAll('footer'), function (f) {
