@@ -254,20 +254,23 @@
 
   // Punt lliure: altitud, orientació i pendent amb el relleu de 30 m del web (punt.js); fora d'aquest
   // relleu (zones baixes), amb 5 altituds d'Open-Meteo (MDE de 90 m)
+  var tornTria = 0;   // el relleu i Open-Meteo poden arribar tard: si mentrestant s'ha triat un altre lloc, no el tapem
   function triaPunt(lat, lon) {
-    var nom = 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4);
+    var nom = 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), meu = ++tornTria;
     $('m-cerca').value = '';
     (window.Punt ? window.Punt.relleu(lat, lon) : Promise.resolve(null)).catch(function () { return null; }).then(function (r) {
+      if (meu !== tornTria) { return; }
       if (!r || r.pend == null) { triaPuntMeteo(lat, lon); return; }
       var or = r.pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(r.az / 90) % 4];
       mostra({ id: null, nom: nom, tipus: 'punt', lat: lat, lon: lon, alt: Math.round(r.alt), or: or, pendent: r.pend, az: r.az });
     });
   }
   function triaPuntMeteo(lat, lon) {
-    var d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)];
+    var d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)], meu = tornTria;
     $('m-cerca').value = '';
     json(METEO + 'elevation?latitude=' + lats.map(function (x) { return x.toFixed(5); }).join(',') + '&longitude=' + lons.map(function (x) { return x.toFixed(5); }).join(','))
       .then(function (r) {
+        if (meu !== tornTria) { return; }
         var z = r.elevation, dist = d * 111320 * 2;
         var gx = (z[3] - z[4]) / dist, gy = (z[1] - z[2]) / dist;        // pendent cap a l'est i cap al nord
         var pend = Math.atan(Math.sqrt(gx * gx + gy * gy)) * 180 / Math.PI;
@@ -275,13 +278,13 @@
         var or = pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(az / 90) % 4];
         mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: Math.round(z[0]), or: or, pendent: pend, az: az });
       })
-      .catch(function () { mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: 2000, or: null, sensealt: true }); });
+      .catch(function () { if (meu !== tornTria) { return; } mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: 2000, or: null, sensealt: true }); });
   }
 
   // ---------- La fitxa ----------
   var racoAra = null, pintaRaco = null;
   function mostra(ll) {
-    actualLloc = ll;
+    actualLloc = ll; tornTria++;
     ll.av = ll.av || avalua(ll);
     var av = ll.av, z = av.zona;
     $('fitxa').hidden = false; $('previsio').hidden = false;
