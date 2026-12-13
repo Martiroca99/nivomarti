@@ -71,7 +71,7 @@
       if (S.pendentZona) { triaZona(S.pendentZona.zona, S.pendentZona.cota); S.pendentZona = null; }
     }).catch(function (e) {
       if (window.console) { console.warn('simulador', e); }
-      $('sim-mapa').innerHTML = '<p class="carregant">No s\'ha pogut carregar el relleu.</p>';
+      $('sim-mapa').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el relleu.</p>';
     });
   }
 

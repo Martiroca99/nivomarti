@@ -119,7 +119,7 @@
       $('fu-or').addEventListener('change', function () { S.or = this.value; pinta(); });
       $('fu-alt').addEventListener('change', function () { S.fr = +this.value; pinta(); });
       pinta();
-    }).catch(function () { $('fu-frase').innerHTML = '<span class="carregant">No s\'han pogut carregar les dades.</span>'; });
+    }).catch(function () { $('fu-frase').innerHTML = '<span class="carregant error">No s\'han pogut carregar les dades.</span>'; });
   }
 
   function pinta() {
