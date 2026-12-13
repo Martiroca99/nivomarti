@@ -174,6 +174,12 @@
       return out;
     };
   }
+  // Gràfics de barres: amb el ratolí, el globus surt en passar per sobre d'una barra (com sempre); amb el dit, en tocar
+  // la columna de la barra, encara que no s'encerti la barra (són d'uns pocs píxels d'ample i costava molt)
+  function barresTactil() {
+    var t = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    return t ? { mode: 'index', intersect: false } : {};
+  }
   function graf(id, cfg) { if (E.grafs[id]) { E.grafs[id].destroy(); } llegenda(cfg); E.grafs[id] = new Chart($(id), cfg); return E.grafs[id]; }
 
   // Estat actual (última dada) d'una temporada i zona
@@ -455,7 +461,7 @@
         { label: 'Alta resolució (Sentinel-2 + estacions)', data: cl.map(function (c) { return t.franges[c].hm3; }), backgroundColor: LILA, borderRadius: 3 },
         { label: 'ERA5-Land', data: cl.map(function (c) { return t.franges[c].era5_hm3; }), backgroundColor: s.neu, borderRadius: 3 }
       ] },
-      options: { maintainAspectRatio: false, animation: false,
+      options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
           tooltip: { callbacks: { label: function (x) { var f = t.franges[cl[x.dataIndex]]; return x.dataset.label + ': ' + nf(x.raw, x.raw < 10 ? 1 : 0) + ' hm³' + (x.datasetIndex === 0 ? ' · ' + nf(f.neu_km2) + ' km² nevats' + (f.gruix_cm != null ? ' · ' + nf(f.gruix_cm) + ' cm de gruix mitjà' : '') : ''); } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true }, grid: { display: false } }, y: { min: 0, title: { display: true, text: 'hm³', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
@@ -503,7 +509,7 @@
         { type: 'line', label: 'Mitjana de les temporades completes', data: anys.map(function () { return mitj; }), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
         { label: 'Màxim de la temporada', data: pics, backgroundColor: anys.map(function (a, i) { return ind[i].complet ? s.neu : 'rgba(225,29,72,.55)'; }), borderRadius: 3 }
       ] },
-      options: { maintainAspectRatio: false, animation: false,
+      options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
           tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
@@ -514,7 +520,7 @@
     function etDiaTemp(n) { var d = new Date(2001, 9, 1 + n); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
     graf('g-fusio', {
       type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del pic a la fi de la neu', data: fus, backgroundColor: '#f97316', borderRadius: 3, borderSkipped: false }] },
-      options: { maintainAspectRatio: false, animation: false,
+      options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { display: false },
           tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Sense neu: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } },
