@@ -27,7 +27,8 @@ from PIL import Image
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RELLEU = os.path.join(ARREL, 'dades', 'relleu')
 
-AMPLE, ALT = 1440, 220          # viewBox de l'SVG
+AMPLE, ALT = 1600, 220          # viewBox de l'SVG (1440 fins a 2,42 E + el tros est del Canigó, mateixa escala)
+EST_COLS = 716                   # columnes d'1" a l'est de dades/relleu (fins a ~2,62 E): scripts/skyline_est.py
 PAS = 5                          # un punt de la silueta cada 5 unitats (288 punts per franja)
 COTA_NEU = 2500                  # neu decorativa als cims, per sobre d'aquesta altitud (m)
 
@@ -56,6 +57,7 @@ CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» n
     ('Carlit', 1.9314, 42.5714, 'mob'),
     ('Puigmal', 2.1167, 42.3833, 'mob fi'),
     ('Pedraforca', 1.7017, 42.2400, 'mob'),
+    ('Canigó', 2.4566, 42.5189),
 ]
 
 
@@ -68,6 +70,10 @@ def carrega():
         a = np.asarray(Image.open(os.path.join(RELLEU, 'r_%s.webp' % k)).convert('RGB')).astype(np.float32)
         z[f * p:f * p + a.shape[0], c * p:c * p + a.shape[1]] = a[..., 0] * 256 + a[..., 1]
     z[z <= 0] = np.nan
+    cami = os.path.join(RELLEU, 'skyline_est.json')
+    ix['est'] = json.load(open(cami, encoding='utf-8'))['franges'] if os.path.exists(cami) else None
+    if ix['est']:
+        ix['ample'] += EST_COLS
     return z, ix
 
 
@@ -80,6 +86,8 @@ def perfil(z, ix, n, s):
     bloc = z[fila(ix, n):fila(ix, s)]
     col = np.nanmax(np.where(np.isnan(bloc), -1, bloc), axis=0)
     col[col < 0] = np.nan
+    if ix['est']:                              # el Canigó, fora del relleu: scripts/skyline_est.py
+        col = np.concatenate([col, np.array(ix['est']['%.2f-%.2f' % (n, s)], np.float32)])
     npts = AMPLE // PAS + 1
     vores = np.linspace(0, len(col), npts + 1).astype(int)
     out = np.array([np.nanmax(col[a:max(b, a + 1)]) if np.any(~np.isnan(col[a:max(b, a + 1)])) else np.nan
