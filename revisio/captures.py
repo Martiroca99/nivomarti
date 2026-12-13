@@ -7,7 +7,12 @@ Per a cada pàgina publicada:
      - la pàgina és més ampla que la pantalla (scroll horitzontal) i quins elements en sobresurten;
      - text tallat: text que surt per la dreta o per l'esquerra de la pantalla, o que no cap a la seva caixa
        (overflow amagat sense punts suspensius);
-     - imatges trencades (visibles però sense carregar).
+     - imatges trencades (visibles però sense carregar);
+     - text trepitjat: dues línies de text d'elements diferents una damunt de l'altra (p. ex. una píndola
+       sobre un paràgraf), comprovat amb el navegador al punt exacte perquè no compti el que està retallat o tapat;
+     - menú incomplet: una pàgina del menú que no es pot obrir (amagada i sense desplegable visible);
+     - text en català a les versions es/ i en/ (paraules que no existeixen en castellà ni en anglès).
+     Abans de mirar obre tots els plecs (<details>), perquè el que hi ha a dins també s'ha de veure bé.
   3. Busca, a la captura, zones en blanc: franges de més d'una pantalla i mitja d'un sol color (secció buida,
      gràfic que no s'ha dibuixat...).
 
@@ -35,7 +40,10 @@ WEB = os.environ.get('WEB_URL', 'https://martiroca99.github.io/nivomarti/').rstr
 SORTIDA = Path(os.environ.get('CAPTURES_DIR', ARREL / 'captures'))
 # Pàgines publicades (neu3d.html queda fora: és un mapa 3D WebGL que en un navegador sense GPU surt en blanc)
 PAGINES = ['', 'clima.html', 'muntanya.html', 'hidrologia.html', 'laboratori.html', 'cronica.html',
-           'com-funciona.html', 'validacio.html', 'sobre.html', 'sortida.html']
+           'com-funciona.html', 'validacio.html', 'sobre.html', 'sortida.html', 'postals.html', 'premsa.html',
+           'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html']
+# A més del mòbil, les pàgines en català també a l'ordinador (menús desplegables, columnes, taules amples)
+ORDINADOR = {'width': 1366, 'height': 860}
 IDIOMES = ['', 'es/', 'en/']
 BLANC_MIN = 1.5          # franja d'un sol color més alta que 1,5 pantalles = zona en blanc
 AVUI = dt.datetime.now(dt.timezone.utc)
@@ -84,6 +92,90 @@ JS_PROBLEMES = r'''() => {
 }'''
 
 
+# Text trepitjat, menú incomplet i text sense traduir (s'executa al navegador; rep l'idioma: '', 'es' o 'en')
+JS_REVISA = r'''(idioma) => {
+  const out = { solapats: [], menu: [], catala: [] };
+  // Els plecs (<details>) també es llegeixen: els obrim tots abans de mirar
+  document.querySelectorAll('details').forEach(d => { d.open = true; });
+  const desc = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
+    (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') +
+    ' «' + (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) + '»';
+  const visible = el => { const r = el.getBoundingClientRect(), c = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && c.display !== 'none' && Number(c.opacity) > 0.05; };
+  const FORA = 'svg, canvas, .leaflet-container, .maplibregl-map, script, style, noscript, [hidden], [aria-hidden="true"], #portada, .sr-only';
+  // Elements fixos o enganxosos (capçaleres, avisos) tapen contingut a propòsit en fer scroll: fora
+  const flotant = el => { for (let p = el; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p).position; if (s === 'fixed') return true; } return false; };
+  // Dins d'un <details> tancat (fora del summary) o d'un avantpassat transparent: no es veu
+  const amagat = el => { const d = el.closest('details:not([open])'); if (d && !el.closest('summary')) return true;
+    for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (Number(c.opacity) < 0.05 || c.visibility === 'hidden') return true; } return false; };
+  // Dues línies es trepitgen de debò: més d'un terç de l'alçada de la més baixa i més de 4 px d'ample
+  const trepitja = (a, b) => { const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+    return w >= 4 && h >= 4 && h >= 0.34 * Math.min(a.b - a.t, b.b - b.t); };
+  // 1) Text sobre text: línies de text de dos elements diferents que es trepitgen (p. ex. una píndola damunt d'un paràgraf)
+  const linies = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    if (n.textContent.trim().length < 2) continue;
+    const el = n.parentElement;
+    if (!el || el.closest(FORA) || !visible(el) || flotant(el) || amagat(el)) continue;
+    const rg = document.createRange(); rg.selectNodeContents(n);
+    for (const q of rg.getClientRects()) if (q.width > 2 && q.height > 4) linies.push({ n, el, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY });
+  }
+  linies.sort((a, b) => a.t - b.t);
+  const vistos = new Set();
+  for (let i = 0; i < linies.length; i++) {
+    const a = linies[i];
+    for (let j = i + 1; j < linies.length && linies[j].t < a.b; j++) {
+      const b = linies[j];
+      if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      if (!trepitja(a, b)) continue;
+      // Ho tornem a mirar amb la pàgina portada fins allà (en fer scroll poden aparèixer seccions i moure-ho tot)
+      window.scrollTo({ top: Math.max(0, a.t - innerHeight / 2), behavior: 'instant' });
+      const ara = (x) => { const rg = document.createRange(); rg.selectNodeContents(x.n); return [...rg.getClientRects()].filter(q => q.width > 2 && q.height > 4).map(q => ({ el: x.el, l: q.left, r: q.right, t: q.top, b: q.bottom })); };
+      let real = false;
+      for (const qa of ara(a)) { for (const qb of ara(b)) { if (!trepitja(qa, qb)) continue;
+        const cx = (Math.min(qa.r, qb.r) + Math.max(qa.l, qb.l)) / 2, cy = (Math.min(qa.b, qb.b) + Math.max(qa.t, qb.t)) / 2;
+        const pila = cy >= 0 && cy < innerHeight ? document.elementsFromPoint(cx, cy) : [];
+        const hi = el => pila.some(e => e === el || el.contains(e));
+        if (hi(a.el) && hi(b.el)) { real = true; break; } } if (real) break; }
+      if (!real) continue;
+      const k = desc(a.el) + ' ⟷ ' + desc(b.el);
+      if (!vistos.has(k)) { vistos.add(k); out.solapats.push(k + ' (a ' + Math.round(Math.max(a.t, b.t)) + ' px)'); }
+    }
+  }
+  // 2) Menú: cada pàgina del menú s'ha de poder obrir (visible, o dins d'un desplegable amb el botó visible)
+  for (const a of document.querySelectorAll('nav .pagines a[href]')) {
+    if (visible(a)) continue;
+    const g = a.closest('.grup'), b = g && g.querySelector('.grup-boto');
+    if (b && visible(b)) continue;
+    out.menu.push(a.getAttribute('href') + ' «' + a.textContent.trim() + '»');
+  }
+  // 3) Text en català a les versions es/en (paraules que no existeixen en castellà ni en anglès)
+  if (idioma) {
+    const CAT = /(^|[\s(«"'])(amb|també|només|però|perquè|aquest|aquesta|aquests|avui|ahir|demà|setmana|dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge|gener|febrer|juny|juliol|setembre|desembre|neu|gruix|allaus?|carregant|tanca|mostra'?l|on és|sense dades|encara|també|d'aquí|l'última|l'any)(?=[\s.,;:!?)»"']|$)/i;
+    const NOM = /La neu en xifres|nivomarti|InfoGruixNEU|Sant |Vall |Puig|Tossa|Pic |Coll |Port |Estany|Refugi/;
+    const tw2 = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const set = new Set();
+    for (let n = tw2.nextNode(); n; n = tw2.nextNode()) {
+      const el = n.parentElement, t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length < 3 || !el || el.closest('script, style, code, pre, [lang="ca"], .idiomes, [translate="no"]') || !visible(el)) continue;
+      const net = t.replace(NOM, '');
+      if (CAT.test(net)) set.add(desc(el));
+    }
+    for (const el of document.querySelectorAll('[title], [aria-label], [placeholder], img[alt]')) {
+      if (el.closest('[lang="ca"], .idiomes')) continue;
+      for (const at of ['title', 'aria-label', 'placeholder', 'alt']) {
+        const v = el.getAttribute(at); if (v && CAT.test(v.replace(NOM, ''))) set.add(at + '="' + v.slice(0, 60) + '"');
+      }
+    }
+    out.catala = [...set];
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  out.solapats = out.solapats.slice(0, 10); out.catala = out.catala.slice(0, 10);
+  return out;
+}'''
+
+
 def franges_blanques(im, alt_pantalla):
     """Franges horitzontals d'un sol color més altes que BLANC_MIN pantalles (en px CSS, de dalt a baix).
     im: captura sencera a 1x, ja retallada a l'amplada de la pantalla."""
@@ -104,8 +196,8 @@ def franges_blanques(im, alt_pantalla):
     return franges
 
 
-def nom_fitxer(idioma, pag):
-    return (idioma.strip('/') or 'ca') + '_' + (pag.replace('.html', '') or 'portada')
+def nom_fitxer(idioma, pag, ordinador=False):
+    return (idioma.strip('/') or 'ca') + '_' + (pag.replace('.html', '').replace('/', '-') or 'portada') + ('_ordinador' if ordinador else '')
 
 
 def main():
@@ -115,66 +207,80 @@ def main():
     with sync_playwright() as p:
         nav = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
         mobil = {**p.devices['Pixel 7'], 'device_scale_factor': 1}   # 1x: n'hi ha prou per veure-hi i pesa poc
-        ctx = nav.new_context(**mobil)
-        # Sense la portada d'entrada ni l'avís d'instal·lar l'app, i sense obrir el visor d'Earth Engine (gasta quota)
-        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
-        ctx.route(re.compile(r'https://[^/]*earthengine\.(app|googleapis\.com)/'), lambda r: r.abort())
-        for idioma in IDIOMES:
-            for pag in PAGINES:
-                url = WEB + idioma + pag
-                nom = nom_fitxer(idioma, pag)
-                res = {'pagina': idioma + (pag or 'index.html'), 'url': url, 'fitxer': nom + '.jpg', 'problemes': []}
-                pg = ctx.new_page()
-                try:
-                    resp = pg.goto(url + '?captura=' + AVUI.strftime('%Y%m%d%H'), wait_until='load', timeout=60000)
-                    try:   # vídeos de webcams i fonts externes lentes poden no deixar mai la xarxa quieta
-                        pg.wait_for_load_state('networkidle', timeout=20000)
-                    except Exception:
-                        pass
-                    if not resp or resp.status >= 400:
-                        res['problemes'].append(f'la pàgina respon {resp.status if resp else "res"}')
-                        resultats.append(res)
-                        continue
-                    # Recorre la pàgina perquè apareguin les seccions («revela») i es dibuixin els gràfics
-                    alt = pg.evaluate('window.innerHeight')
+        ctxs = {False: nav.new_context(**mobil), True: nav.new_context(viewport=ORDINADOR, device_scale_factor=1)}
+        for ctx in ctxs.values():
+            # Sense la portada d'entrada ni l'avís d'instal·lar l'app, i sense obrir el visor d'Earth Engine (gasta quota)
+            ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
+            ctx.route(re.compile(r'https://[^/]*earthengine\.(app|googleapis\.com)/'), lambda r: r.abort())
+        tirades = [(False, i, pa) for i in IDIOMES for pa in PAGINES] + [(True, '', pa) for pa in PAGINES]
+        for ordinador, idioma, pag in tirades:
+            ctx = ctxs[ordinador]
+            url = WEB + idioma + pag
+            nom = nom_fitxer(idioma, pag, ordinador)
+            res = {'pagina': idioma + (pag or 'index.html') + (' (ordinador)' if ordinador else ''), 'url': url,
+                   'fitxer': nom + '.jpg', 'problemes': []}
+            pg = ctx.new_page()
+            try:
+                resp = pg.goto(url + '?captura=' + AVUI.strftime('%Y%m%d%H'), wait_until='load', timeout=60000)
+                try:   # vídeos de webcams i fonts externes lentes poden no deixar mai la xarxa quieta
+                    pg.wait_for_load_state('networkidle', timeout=20000)
+                except Exception:
+                    pass
+                if not resp or resp.status >= 400:
+                    res['problemes'].append(f'la pàgina respon {resp.status if resp else "res"}')
+                    resultats.append(res)
+                    continue
+                # Obre els plecs i recorre la pàgina perquè apareguin les seccions («revela») i es dibuixin els gràfics
+                pg.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true; })")
+                alt = pg.evaluate('window.innerHeight')
+                total = pg.evaluate('document.documentElement.scrollHeight')
+                y = 0
+                while y < total and y < 60000:
+                    pg.evaluate(f'window.scrollTo(0, {y})')
+                    pg.wait_for_timeout(250)
+                    y += int(alt * 0.8)
                     total = pg.evaluate('document.documentElement.scrollHeight')
-                    y = 0
-                    while y < total and y < 60000:
-                        pg.evaluate(f'window.scrollTo(0, {y})')
-                        pg.wait_for_timeout(250)
-                        y += int(alt * 0.8)
-                        total = pg.evaluate('document.documentElement.scrollHeight')
-                    pg.wait_for_timeout(1500)
-                    pg.evaluate('window.scrollTo(0, 0)')
-                    pg.wait_for_timeout(800)
-                    v = pg.evaluate(JS_PROBLEMES)
-                    if v['ample'] > v['vw'] + 2:
-                        res['problemes'].append(f'la pàgina és més ampla que la pantalla ({v["ample"]} px de {v["vw"]})')
-                    for x in v['surten']:
-                        res['problemes'].append('text que surt de la pantalla: ' + x)
-                    for x in v['tallats']:
-                        res['problemes'].append('text tallat: ' + x)
-                    for x in v['imatges']:
-                        res['problemes'].append('imatge trencada: ' + x)
-                    primera = SORTIDA / (nom + '_inici.png')
-                    pg.screenshot(path=str(primera))
-                    sencera = SORTIDA / (nom + '.png')
-                    pg.screenshot(path=str(sencera), full_page=True)
-                    # Si alguna cosa fa la pàgina més ampla, la captura també ho és: es retalla a l'amplada de la pantalla
-                    im = Image.open(sencera).convert('RGB')
-                    im = im.crop((0, 0, min(im.width, v['vw']), im.height))
-                    for a, b in franges_blanques(im, alt):
-                        res['problemes'].append(f'zona en blanc de {b - a} px (de {a} a {b} px des de dalt)')
-                    res['alt'] = im.height
-                    im.save(SORTIDA / res['fitxer'], quality=72, optimize=True, progressive=True)
-                    sencera.unlink()
-                except Exception as e:
-                    res['problemes'].append(f'no s\'ha pogut capturar: {str(e)[:200]}')
-                finally:
-                    pg.close()
-                resultats.append(res)
-                print(f'{res["pagina"]}: ' + ('bé' if not res['problemes'] else f'{len(res["problemes"])} problemes'), flush=True)
-        ctx.close()
+                pg.wait_for_timeout(1500)
+                pg.evaluate('window.scrollTo(0, 0)')
+                pg.wait_for_timeout(800)
+                v = pg.evaluate(JS_PROBLEMES)
+                if v['ample'] > v['vw'] + 2:
+                    res['problemes'].append(f'la pàgina és més ampla que la pantalla ({v["ample"]} px de {v["vw"]})')
+                for x in v['surten']:
+                    res['problemes'].append('text que surt de la pantalla: ' + x)
+                for x in v['tallats']:
+                    res['problemes'].append('text tallat: ' + x)
+                for x in v['imatges']:
+                    res['problemes'].append('imatge trencada: ' + x)
+                w = pg.evaluate('(' + JS_REVISA + ')(' + json.dumps(idioma.strip('/')) + ')')
+                for x in w['solapats']:
+                    res['problemes'].append('text trepitjat: ' + x)
+                for x in w['menu']:
+                    res['problemes'].append('menú: no es pot obrir ' + x)
+                for x in w['catala']:
+                    res['problemes'].append('sense traduir: ' + x)
+                pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+                pg.wait_for_timeout(300)
+                primera = SORTIDA / (nom + '_inici.png')
+                pg.screenshot(path=str(primera))
+                sencera = SORTIDA / (nom + '.png')
+                pg.screenshot(path=str(sencera), full_page=True)
+                # Si alguna cosa fa la pàgina més ampla, la captura també ho és: es retalla a l'amplada de la pantalla
+                im = Image.open(sencera).convert('RGB')
+                im = im.crop((0, 0, min(im.width, v['vw']), im.height))
+                for a, b in franges_blanques(im, alt):
+                    res['problemes'].append(f'zona en blanc de {b - a} px (de {a} a {b} px des de dalt)')
+                res['alt'] = im.height
+                im.save(SORTIDA / res['fitxer'], quality=72, optimize=True, progressive=True)
+                sencera.unlink()
+            except Exception as e:
+                res['problemes'].append(f'no s\'ha pogut capturar: {str(e)[:200]}')
+            finally:
+                pg.close()
+            resultats.append(res)
+            print(f'{res["pagina"]}: ' + ('bé' if not res['problemes'] else f'{len(res["problemes"])} problemes'), flush=True)
+        for ctx in ctxs.values():
+            ctx.close()
         nav.close()
 
     informe = {'data': AVUI.strftime('%Y-%m-%dT%H:%MZ'), 'web': WEB, 'pagines': resultats}
@@ -183,7 +289,7 @@ def main():
 
     amb = [r for r in resultats if r['problemes']]
     linies = ['', f'# Captures al mòbil · {informe["data"]}', '',
-              f'{len(resultats)} pàgines (ca, es, en). ' + ('**Cap problema visual** ✅' if not amb else f'**{len(amb)} pàgines amb avisos**'),
+              f'{len(resultats)} captures (mòbil en ca, es, en; ordinador en ca). ' + ('**Cap problema visual** ✅' if not amb else f'**{len(amb)} pàgines amb avisos**'),
               '', 'Les captures són a l\'artefacte «captures» d\'aquesta execució (obre index.html).']
     for r in amb:
         linies += ['', f'## {r["pagina"]}'] + [f'- {x}' for x in r['problemes']]
@@ -203,8 +309,8 @@ def escriu_full(informe):
     files = []
     for pag in PAGINES:
         cel = []
-        for idioma in IDIOMES:
-            r = next((x for x in informe['pagines'] if x['fitxer'] == nom_fitxer(idioma, pag) + '.jpg'), None)
+        for idioma, ordin in [(i, False) for i in IDIOMES] + [('', True)]:
+            r = next((x for x in informe['pagines'] if x['fitxer'] == nom_fitxer(idioma, pag, ordin) + '.jpg'), None)
             if not r:
                 cel.append('<td></td>')
                 continue
@@ -216,10 +322,10 @@ def escriu_full(informe):
     doc = f'''<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Captures al mòbil · {informe["data"]}</title>
 <style>body{{font-family:system-ui,sans-serif;margin:16px;background:#f6f8fb;color:#1a2433}}table{{border-collapse:collapse}}
-td{{vertical-align:top;padding:8px;width:33%}}img{{width:100%;max-width:300px;max-height:1600px;object-fit:cover;object-position:top;border:1px solid #ccd;border-radius:6px}}
+td{{vertical-align:top;padding:8px;width:25%}}img{{width:100%;max-width:300px;max-height:1600px;object-fit:cover;object-position:top;border:1px solid #ccd;border-radius:6px}}
 h3{{font-size:.95rem;margin:0 0 4px}}.mal{{color:#c92a2a}}.be{{color:#2b8a3e}}ul{{font-size:.8rem;margin:0 0 6px;padding-left:18px;color:#c92a2a}}.ok{{font-size:.8rem;margin:0 0 6px;color:#2b8a3e}}</style></head>
-<body><h1>Captures al mòbil · {informe["data"]}</h1><p>{html.escape(informe["web"])} · Pixel 7 · català, castellà i anglès. Clica una captura per veure-la sencera.</p>
-<table><tr><th>Català</th><th>Castellano</th><th>English</th></tr>{"".join(files)}</table></body></html>'''
+<body><h1>Captures al mòbil · {informe["data"]}</h1><p>{html.escape(informe["web"])} · Pixel 7 (català, castellà i anglès) i ordinador 1366 px (català). Clica una captura per veure-la sencera.</p>
+<table><tr><th>Català</th><th>Castellano</th><th>English</th><th>Ordinador (català)</th></tr>{"".join(files)}</table></body></html>'''
     (SORTIDA / 'index.html').write_text(doc, encoding='utf-8')
 
 
