@@ -124,7 +124,7 @@ def neu(ys, ylim, opac):
     _, r1 = rel(xs, dalt)
     _, r2 = rel(xs[::-1], baix[::-1])
     d = 'M0 %d l%s V%d l%s Z' % (dalt[0], r1, baix[-1], r2)
-    return '<path d="%s" fill="#ffffff" fill-opacity="%.2f"/>' % (d, opac)
+    return '<path d="%s" style="fill:var(--mneu,#fff)" fill-opacity="%.2f"/>' % (d, opac)
 
 
 def svg_i_etiquetes(z, ix):
@@ -136,8 +136,8 @@ def svg_i_etiquetes(z, ix):
         idc = 'sk%d' % i
         # degradat vertical: la carena més clara i la base més fosca, com la boira de la vall
         peces.append('<linearGradient id="%sg" gradientUnits="userSpaceOnUse" x1="0" y1="%d" x2="0" y2="%d">'
-                     '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
-                     % (idc, ys.min(), ALT, f['color'], f['fons']))
+                     '<stop offset="0" style="stop-color:var(--m%da,%s)"/><stop offset="1" style="stop-color:var(--m%db,%s)"/></linearGradient>'
+                     % (idc, ys.min(), ALT, i, f['color'], i, f['fons']))
         peces.append('<path d="%s" fill="url(#%sg)" fill-opacity="%.2f"/>' % (d, idc, f['op']))
         if ys.min() < y_de(COTA_NEU, f['dy']):
             peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu']))
@@ -167,11 +167,26 @@ def svg_i_etiquetes(z, ix):
     return svg, etiquetes
 
 
-PATRO = re.compile(r'<svg class="muntanyes".*?</svg>(?:\s*<div class="cims-sk".*?</div>)?', re.S)
+PATRO = re.compile(r'(?:<div class="estels".*?</div>\s*<div class="astre".*?</div>\s*)?<svg class="muntanyes".*?</svg>'
+                   r'(?:\s*<div class="cims-sk".*?</div>)?(?:\s*<script id="cel">.*?</script>)?', re.S)
+
+# Cel segons l'hora (scripts/cel.js): estels, sol o lluna darrere de les muntanyes i el guió, compactat
+CEL_HTML = ('<div class="estels" aria-hidden="true"></div>\n'
+            '<div class="astre" hidden aria-hidden="true"><svg viewBox="-1 -1 2 2"><circle r="1"/><path/></svg></div>\n')
+
+
+def cel_js():
+    font = open(os.path.join(ARREL, 'scripts', 'cel.js'), encoding='utf-8').read()
+    linies = []
+    for l in font.splitlines():
+        l = re.sub(r'\s+//\s.*$', '', l).strip()
+        if l and not l.startswith('//'):
+            linies.append(l)
+    return '<script id="cel">' + '\n'.join(linies) + '</script>'
 
 
 def escriu(svg, etiquetes):
-    bloc = svg + '\n' + etiquetes
+    bloc = CEL_HTML + svg + '\n' + etiquetes + '\n' + cel_js()
     canviats = 0
     for p in sorted(glob.glob(os.path.join(ARREL, '**', '*.html'), recursive=True)):
         if '/vendor/' in p or '/.git/' in p:
