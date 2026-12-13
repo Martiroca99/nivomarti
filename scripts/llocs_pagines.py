@@ -64,7 +64,7 @@ T = {
         'pct_neu': 'neu',
         'tip': '{0}: {1} % nevat · habitual {2}–{3} %', 'tip_sol': '{0}: {1} % nevat',
         'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
-        'postal_h': 'Des de l\'espai, en color real', 'postal_peu': 'Imatge real del satèl·lit Sentinel-2 del {0}, a 10 m per píxel (© Copernicus): la mateixa de la postal del dia de la portada. Es veu quan el satèl·lit troba aquesta muntanya ben clara.',
+        'postal_h': 'Des de l\'espai, en color real', 'postal_gal': 'Totes les postals del dia', 'postal_peu': 'Imatge real del satèl·lit Sentinel-2 del {0}, a 10 m per píxel (© Copernicus): la mateixa de la postal del dia de la portada. Es veu quan el satèl·lit troba aquesta muntanya ben clara.',
     },
     'es': {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
@@ -113,7 +113,7 @@ T = {
         'pct_neu': 'nieve',
         'tip': '{0}: {1} % nevado · habitual {2}–{3} %', 'tip_sol': '{0}: {1} % nevado',
         'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
-        'postal_h': 'Desde el espacio, en color real', 'postal_peu': 'Imagen real del satélite Sentinel-2 del {0}, a 10 m por píxel (© Copernicus): la misma de la postal del día de la portada. Se ve cuando el satélite encuentra esta montaña bien despejada.',
+        'postal_h': 'Desde el espacio, en color real', 'postal_gal': 'Todas las postales del día', 'postal_peu': 'Imagen real del satélite Sentinel-2 del {0}, a 10 m por píxel (© Copernicus): la misma de la postal del día de la portada. Se ve cuando el satélite encuentra esta montaña bien despejada.',
     },
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
@@ -162,7 +162,7 @@ T = {
         'pct_neu': 'snow',
         'tip': '{0}: {1} % snow-covered · normal {2}–{3} %', 'tip_sol': '{0}: {1} % snow-covered',
         'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
-        'postal_h': 'From space, in true colour', 'postal_peu': 'Real Sentinel-2 satellite image of {0}, 10 m per pixel (© Copernicus): the same as the home page picture of the day. It shows when the satellite finds this mountain clear.',
+        'postal_h': 'From space, in true colour', 'postal_gal': 'All the pictures of the day', 'postal_peu': 'Real Sentinel-2 satellite image of {0}, 10 m per pixel (© Copernicus): the same as the home page picture of the day. It shows when the satellite finds this mountain clear.',
     }
 }
 
@@ -411,8 +411,9 @@ def postal_peca(r, l, lat, lon, nom):
         g['data'], e(t['postal_h'] + ' · ' + nom), g['W'], g['gh'], g['W'] / cw * 100, -x0 / cw * 100, -y0 / ch * 100)
     pin = '<span class="ll-postal-pin" style="left:%.2f%%;top:%.2f%%"><i></i><b>%s</b></span>' % ((x - x0) / cw * 100, (y - y0) / ch * 100, e(nom))
     return ('<figure class="ll-postal"><h3>%s</h3><div class="ll-postal-tall" style="aspect-ratio:%d/%d"><div class="ll-postal-mou" style="--ox:%.2f%%;--oy:%.2f%%">%s</div>%s</div>'
-            '<figcaption class="peu">%s</figcaption></figure>\n') % (
-        e(t['postal_h']), cw, ch, (x - x0) / cw * 100, (y - y0) / ch * 100, img, pin, e(f(t['postal_peu'], data_llarga(g['data'], l))))
+            '<figcaption class="peu">%s <a href="%spostals.html#%s">%s →</a></figcaption></figure>\n') % (
+        e(t['postal_h']), cw, ch, (x - x0) / cw * 100, (y - y0) / ch * 100, img, pin, e(f(t['postal_peu'], data_llarga(g['data'], l))),
+        pre(l), g['data'], e(t['postal_gal']))
 
 
 def anys_txt(h, l):

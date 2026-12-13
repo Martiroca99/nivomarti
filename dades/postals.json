@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "mida": [
+  1600,
+  900
+ ],
+ "postals": [
+  {
+   "d": "2026-12-07",
+   "cim": "montardo",
+   "nom": "Montardo d'Aran",
+   "alt": 2833,
+   "y": 0.3,
+   "f": "img/postals/2026-12-07.webp",
+   "p": "img/postals/2026-12-07_p.webp"
+  },
+  {
+   "d": "2026-11-30",
+   "cim": "bassiero",
+   "nom": "Bassiero",
+   "alt": 2903,
+   "y": 0.3,
+   "f": "img/postals/2026-11-30.webp",
+   "p": "img/postals/2026-11-30_p.webp"
+  },
+  {
+   "d": "2026-11-27",
+   "cim": "mauberme",
+   "nom": "Tuc de Maubèrme",
+   "alt": 2880,
+   "y": 0.3,
+   "f": "img/postals/2026-11-27.webp",
+   "p": "img/postals/2026-11-27_p.webp"
+  },
+  {
+   "d": "2026-04-24",
+   "cim": "pica-estats",
+   "nom": "Pica d'Estats",
+   "alt": 3143,
+   "y": 0.3,
+   "f": "img/postals/2026-04-24.webp",
+   "p": "img/postals/2026-04-24_p.webp"
+  },
+  {
+   "d": "2026-04-14",
+   "cim": "montardo",
+   "nom": "Montardo d'Aran",
+   "alt": 2833,
+   "y": 0.3,
+   "f": "img/postals/2026-04-14.webp",
+   "p": "img/postals/2026-04-14_p.webp"
+  },
+  {
+   "d": "2026-04-09",
+   "cim": "bassiero",
+   "nom": "Bassiero",
+   "alt": 2903,
+   "y": 0.3,
+   "f": "img/postals/2026-04-09.webp",
+   "p": "img/postals/2026-04-09_p.webp"
+  },
+  {
+   "d": "2026-04-04",
+   "cim": "mauberme",
+   "nom": "Tuc de Maubèrme",
+   "alt": 2880,
+   "y": 0.3,
+   "f": "img/postals/2026-04-04.webp",
+   "p": "img/postals/2026-04-04_p.webp"
+  },
+  {
+   "d": "2026-03-25",
+   "cim": "pica-estats",
+   "nom": "Pica d'Estats",
+   "alt": 3143,
+   "y": 0.3,
+   "f": "img/postals/2026-03-25.webp",
+   "p": "img/postals/2026-03-25_p.webp"
+  },
+  {
+   "d": "2026-03-20",
+   "cim": "montardo",
+   "nom": "Montardo d'Aran",
+   "alt": 2833,
+   "y": 0.3,
+   "f": "img/postals/2026-03-20.webp",
+   "p": "img/postals/2026-03-20_p.webp"
+  },
+  {
+   "d": "2026-02-23",
+   "cim": "bassiero",
+   "nom": "Bassiero",
+   "alt": 2903,
+   "y": 0.3,
+   "f": "img/postals/2026-02-23.webp",
+   "p": "img/postals/2026-02-23_p.webp"
+  },
+  {
+   "d": "2026-01-14",
+   "cim": "certascan",
+   "nom": "Pic de Certascan",
+   "alt": 2853,
+   "y": 0.3,
+   "f": "img/postals/2026-01-14.webp",
+   "p": "img/postals/2026-01-14_p.webp"
+  },
+  {
+   "d": "2026-01-01",
+   "cim": "pica-estats",
+   "nom": "Pica d'Estats",
+   "alt": 3143,
+   "y": 0.3,
+   "f": "img/postals/2026-01-01.webp",
+   "p": "img/postals/2026-01-01_p.webp"
+  },
+  {
+   "d": "2025-12-30",
+   "cim": "peguera",
+   "nom": "Peguera",
+   "alt": 2982,
+   "y": 0.3,
+   "f": "img/postals/2025-12-30.webp",
+   "p": "img/postals/2025-12-30_p.webp"
+  },
+  {
+   "d": "2025-12-12",
+   "cim": "bassiero",
+   "nom": "Bassiero",
+   "alt": 2903,
+   "y": 0.3,
+   "f": "img/postals/2025-12-12.webp",
+   "p": "img/postals/2025-12-12_p.webp"
+  },
+  {
+   "d": "2025-11-22",
+   "cim": "mauberme",
+   "nom": "Tuc de Maubèrme",
+   "alt": 2880,
+   "y": 0.3,
+   "f": "img/postals/2025-11-22.webp",
+   "p": "img/postals/2025-11-22_p.webp"
+  },
+  {
+   "d": "2025-11-12",
+   "cim": "pica-estats",
+   "nom": "Pica d'Estats",
+   "alt": 3143,
+   "y": 0.3,
+   "f": "img/postals/2025-11-12.webp",
+   "p": "img/postals/2025-11-12_p.webp"
+  }
+ ]
+}

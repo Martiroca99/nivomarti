@@ -11,6 +11,10 @@ Es fa una sola vegada per imatge nova, dins l'actualització diària (scripts/ac
                     dades/postal_alta.webp   1200 x 2000, vertical (mòbil), el cim al 30 % de dalt (també les altres dues)
                     dades/postal_ampla.webp  2000 x 1125 (ordinador)
                     dades/postal_gran.webp   3200 x 1800 (pantalles grans o d'alta densitat)
+  4. arxiva()     la galeria de postals (postals.html) en guarda una còpia per sempre, més petita:
+                    img/postals/AAAA-MM-DD.webp       1600 x 900 (la mateixa franja 16:9 que postal_gran)
+                    img/postals/AAAA-MM-DD_p.webp      640 x 360 (miniatura de la graella)
+                  i la llista dades/postals.json (la més nova primer). Unes 350 kB per postal: ~15 MB per temporada.
 
 Les dades que arriben de l'Earth Engine són reflectància x 10000 codificada en 8 bits amb gamma 2,2
 (visualize min 0, max 12000, gamma 2.2): així les ombres tenen prou nivells i la neu no se satura.
@@ -32,6 +36,9 @@ VERSIO = 2                           # canviar-la fa refer la postal de la imatg
 AMPLE_KM, ALT_KM, CIM_DALT = 32.0, 24.0, 0.40
 PX = 3200, 2400                      # 10 m per píxel, la resolució nativa de les bandes B2, B3 i B4
 VIS = {'min': 0, 'max': 12000, 'gamma': 2.2}
+F_ARXIU = os.path.join(ARREL, 'dades', 'postals.json')
+DIR_ARXIU = 'img/postals'           # fora de dades/: noms que no canvien mai (el sw.js les desa com a estàtiques)
+ARXIU_PX, MINI_PX = (1600, 900), (640, 360)
 SORTIDES = {'alta': 'dades/postal_alta.webp', 'ampla': 'dades/postal_ampla.webp', 'gran': 'dades/postal_gran.webp'}
 
 # Regles de tria (finestra vertical que es veu al mòbil, 12 x 20 km)
@@ -220,10 +227,39 @@ def desa(brut, cim, data, arrel=ARREL):
         ruta = os.path.join(arrel, SORTIDES[clau])
         img.save(ruta, format='WEBP', quality=q, method=6)
         print('Desat %s (%dx%d, %d kB).' % (SORTIDES[clau], img.size[0], img.size[1], os.path.getsize(ruta) // 1024))
+    cims_y = {'alta': round((cy - ya) / ah, 4), 'ampla': round((cy - yg) / gh, 4), 'gran': round((cy - yg) / gh, 4)}
+    try:
+        arxiva(gran, cim, data, cims_y['gran'], arrel)
+    except Exception as e:      # la galeria no ha de fer caure la postal d'avui
+        print("No s'ha pogut arxivar la postal: %s" % e)
     hist = [h for h in llegeix_historial() if h.get('data') != data][-29:] + [{'data': data, 'cim': cim['id']}]
     with open(F_HISTORIAL, 'w', encoding='utf-8') as fh:
         json.dump({'historial': hist}, fh, ensure_ascii=False, indent=1)
-    # On queda el cim a cada imatge (fracció de l'alçada; de costat, sempre al mig): la portada hi posa el nom
-    cims_y = {'alta': round((cy - ya) / ah, 4), 'ampla': round((cy - yg) / gh, 4), 'gran': round((cy - yg) / gh, 4)}
+    # On queda el cim a cada imatge (cims_y, fracció de l'alçada; de costat, sempre al mig): la portada hi posa el nom
     return {'v': VERSIO, 'cim': cim['id'], 'nom': cim['nom'], 'alt': cim['alt'], 'lat': cim['lat'], 'lon': cim['lon'],
             'y': cims_y}
+
+
+def llegeix_arxiu(arrel=ARREL):
+    try:
+        with open(os.path.join(arrel, 'dades', 'postals.json'), encoding='utf-8') as fh:
+            return json.load(fh).get('postals', [])
+    except (OSError, ValueError):
+        return []
+
+
+def arxiva(gran, cim, data, y, arrel=ARREL):
+    """Guarda la postal a la galeria (img/postals/): la franja 16:9 a 1600 x 900 i una miniatura de 640 x 360.
+    gran: la franja 16:9 a mida completa (com postal_gran.webp); y: on queda el cim (fracció de l'alçada)."""
+    os.makedirs(os.path.join(arrel, DIR_ARXIU), exist_ok=True)
+    gran = gran.convert('RGB')
+    f, p = '%s/%s.webp' % (DIR_ARXIU, data), '%s/%s_p.webp' % (DIR_ARXIU, data)
+    gran.resize(ARXIU_PX, Image.LANCZOS).save(os.path.join(arrel, f), format='WEBP', quality=60, method=6)
+    gran.resize(MINI_PX, Image.LANCZOS).save(os.path.join(arrel, p), format='WEBP', quality=50, method=6)
+    nova = {'d': data, 'cim': cim['id'], 'nom': cim['nom'], 'alt': cim['alt'], 'y': round(y, 4), 'f': f, 'p': p}
+    llista = [x for x in llegeix_arxiu(arrel) if x.get('d') != data] + [nova]
+    llista.sort(key=lambda x: x['d'], reverse=True)
+    with open(os.path.join(arrel, 'dades', 'postals.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'v': 1, 'mida': list(ARXIU_PX), 'postals': llista}, fh, ensure_ascii=False, indent=1)
+    print('Postal arxivada a la galeria: %s (%s).' % (f, cim['nom']))
+    return nova

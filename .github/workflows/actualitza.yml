@@ -87,7 +87,7 @@ jobs:
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
             git add cronica.xml cims estacions es/cims es/estacions en/cims en/estacions sitemap.xml muntanya.html
-            git add dades/
+            git add dades/ img/postals/
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Dades de neu actualitzades ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi
