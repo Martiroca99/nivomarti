@@ -1054,13 +1054,37 @@
     ['s', 'g', 't', 'p', 'z'].forEach(function (k) { $('mode-' + k).hidden = k !== m; });
     if (m === 'z') { pintaZones(); } else if (m === 's') { pintaCorbes(); pintaSeries(); } else if (m === 't') { pintaTemporades(); } else if (m === 'g') { carregaPerfils().then(pintaGruix); } else { pintaSemblants(); }
     if (desplaca) { $('lab-modes').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    marcaSeccio();
   }
   $('lab-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { posaMode(b.dataset.mode); } });
-  document.querySelectorAll('.seccions a[data-mode]').forEach(function (a) {
-    a.addEventListener('click', function (e) { e.preventDefault(); posaMode(a.dataset.mode, true); });
+  // Enllaços «En aquesta pàgina» als modes: els de la capçalera i també les còpies de la barra enganxada
+  // (.salt-fix, que comu.js crea abans que aquest fitxer i que al mòbil és la que es veu sempre a dalt)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.seccions a[data-mode], .salt-fix a[data-mode]'); if (!a) { return; }
+    e.preventDefault(); posaMode(a.dataset.mode, true);
   });
+  // Secció marcada a la barra: el mode triat (les seccions dels altres modes són amagades i l'observador de
+  // comu.js no les veu mai), o «Com funciona» quan ja és a la meitat de dalt de la pantalla
+  var SECCIO = { s: 'series', g: 'gruix-cota', t: 'temporades', p: 'semblants', z: 'zones' };
+  function marcaSeccio() {
+    var cf = $('com-funciona-lab'), id = cf && cf.getBoundingClientRect().top < window.innerHeight * 0.45 ? 'com-funciona-lab' : SECCIO[E.m];
+    document.querySelectorAll('.seccions a[href*="#"], .salt-fix a[href*="#"]').forEach(function (a) {
+      var si = a.hash === '#' + id;
+      if (si && a.getAttribute('aria-current') !== 'location') {
+        a.setAttribute('aria-current', 'location');
+        var f = a.parentNode; if (f && f.scrollWidth > f.clientWidth) { f.scrollLeft = Math.max(0, a.offsetLeft - 16); }
+      } else if (!si) { a.removeAttribute('aria-current'); }
+    });
+  }
+  var marcaPendent = false;
+  window.addEventListener('scroll', function () { if (!marcaPendent) { marcaPendent = true; setTimeout(function () { marcaPendent = false; marcaSeccio(); }, 150); } }, { passive: true });
+  // laboratori.html#zones (enllaç antic o d'una altra pàgina): obre aquell mode
+  function modeDeSeccio() { var h = location.hash.slice(1); for (var k in SECCIO) { if (SECCIO[k] === h) { return k; } } return null; }
   document.addEventListener('canvitema', function () { posaMode(E.m); });
-  window.addEventListener('hashchange', function () { if (location.hash.replace('#', '') !== adreca() && llegeixAdreca()) { posaMode(E.m); } });
+  window.addEventListener('hashchange', function () {
+    var ms = modeDeSeccio(); if (ms) { posaMode(ms, true); desaAdreca(); return; }
+    if (location.hash.replace('#', '') !== adreca() && llegeixAdreca()) { posaMode(E.m); }
+  });
 
   Promise.all([carrega('dades/clima/resum.json'), carrega('dades/serie.json'),
     carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; })]).then(function (r) {
@@ -1076,8 +1100,11 @@
       E.h = true;
     }
     if (!E.corbes.length) { var t2 = tempsVar(VAR.s2_km2); E.corbes = [{ v: 's2_km2', z: 0, o: 't', e: null, a: t2[t2.length - 1] }]; }
+    var ms = modeDeSeccio(), aCom = location.hash === '#com-funciona-lab'; if (ms) { E.m = ms; }
     if (['s', 'g', 't', 'p', 'z'].indexOf(E.m) < 0) { E.m = 's'; }
-    posaMode(E.m);
+    posaMode(E.m, !!ms);
+    // laboratori.html#com-funciona-lab: els gràfics de sobre acaben d'aparèixer i l'han empès avall; s'hi torna
+    if (aCom) { requestAnimationFrame(function () { $('com-funciona-lab').scrollIntoView({ behavior: 'instant', block: 'start' }); }); }
   }).catch(function (err) {
     $('s-buit').hidden = false; $('s-buit-t').textContent = 'No s\'han pogut carregar les dades. Torna-ho a provar més tard.';
     if (window.console) { console.error(err); }
