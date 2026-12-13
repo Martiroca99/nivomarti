@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=134">
+  <link rel="stylesheet" href="estil.css?v=135">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/sobre.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/sobre.html">
@@ -172,7 +172,9 @@ setInterval(pinta, 300000);
 })();</script>
 </header>
 
-<main>
+<main class="amb-icones">
+
+  <p class="intro-sobre">La nieve en cifras es una web gratuita que muestra cada día cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo se compara con lo habitual, a partir de imágenes del satélite Sentinel-2 y de datos abiertos.</p>
 
   <h2 id="autor">El autor</h2>
   <p>Me llamo <strong>Martí Roca Camps</strong> y soy geógrafo, colegiado n.º 3933 del Colegio de Geógrafos. Soy un apasionado del montañismo y de la nieve, y también de los sistemas de información geográfica (SIG) y de la teledetección. La nieve en cifras nace de juntar estas pasiones: mirar el Pirineo desde el satélite para entender mejor la nieve que piso en la montaña.</p>
@@ -186,27 +188,58 @@ setInterval(pinta, 300000);
   <h2 id="projecte">El proyecto</h2>
   <p>La nieve en cifras es un proyecto personal y sin ánimo de lucro que quiere poner al alcance de todos, con cifras sencillas, cuánta nieve hay en el Pirineo de Cataluña, a qué cota llega y cómo cambia de un año a otro.</p>
   <details class="plec"><summary>Más detalles</summary><p>Los datos se actualizan solos a partir de imágenes de satélite y datos abiertos: el mapa de nieve, cada día que hay imagen nueva, y el resto, cada semana.</p></details>
-  <div class="targetes revela">
-    <div class="targeta">
-      <h3><a href="es/">La nieve en cifras</a></h3>
-      <p>Superficie nevada, cota de nieve y orientación de esta semana, con el visor de Google Earth Engine.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="es/clima.html">Clima y tendencias</a></h3>
-      <p>25 años de nieve: serie MODIS desde 2000, agua en la nieve, isoterma y ranking de temporadas.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="es/muntanya.html">En la montaña</a></h3>
-      <p>La nieve en los lugares a los que vamos: espesor en las estaciones, peligro de aludes, webcams y previsión.</p>
-    </div>
-    <div class="targeta">
-      <h3><a href="es/hidrologia.html">Hidrología nival</a></h3>
-      <p>La nieve como reserva de agua: equivalente en agua, fusión y embalses.</p>
-    </div>
+  <div class="xifres premsa-xifres sobre-xifres">
+    <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 (<span id="px-data">–</span>)</span></div>
+    <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve (validación con <span id="px-est">–</span> estaciones XEMA)</span></div>
+    <div class="xifra"><span class="valor" id="px-temp">–</span><span class="etiqueta">temporadas de historia, desde 2000 (MODIS)</span></div>
+    <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">tamaño del píxel del mapa de nieve (Sentinel-2)</span></div>
+  </div>
+  <div class="pagines-sobre revela">
+    <a class="enllac-pagina" href="es/neu3d.html">
+        <strong>Nieve en 3D</strong>
+        <span>Gira los valles del Pirineo en 3D, mira dónde hay nieve en cada vertiente y compáralo con las semanas anteriores.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/laboratori.html">
+        <strong>Laboratorio de datos</strong>
+        <span>Compara zonas, temporadas y fuentes, mira los cm de nieve por cota y haz tu propio gráfico.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/muntanya.html">
+        <strong>En la montaña</strong>
+        <span>¿Habrá nieve donde vas? Cimas, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes, previsión y simulador.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/cronica.html">
+        <strong>Crónica semanal</strong>
+        <span>Cómo ha ido la semana para la nieve, explicado en cuatro frases cada lunes. También por RSS.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/hidrologia.html">
+        <strong>Hidrología nival</strong>
+        <span>La nieve como reserva de agua: equivalente en agua, fusión, cuencas y embalses.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/clima.html">
+        <strong>Clima y tendencias</strong>
+        <span>25 años de nieve desde el satélite: tendencia, temporadas récord, agua en la nieve, isoterma de 0 °C, fusión y ranking.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
+
+      <a class="enllac-pagina" href="es/com-funciona.html">
+        <strong>¿Cómo funciona?</strong>
+        <span>Cómo se detecta la nieve y se calcula la cota, cómo se usa el visor, limitaciones y datos y créditos.</span>
+        <span class="fletxa-pagina" aria-hidden="true">→</span>
+      </a>
   </div>
 
   <h2 id="metode">El método, en resumen</h2>
-  <p>Cada semana un programa automático toma las imágenes Sentinel-2 de los últimos días, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.</p>
+  <p>Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.</p>
   <details class="plec"><summary>Más detalles</summary><p>Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS, y el agua acumulada en la nieve, del reanálisis ERA5-Land.</p></details>
   <p>Todos los detalles, las fórmulas y las limitaciones están en <a href="es/com-funciona.html">Cómo funciona</a>.</p>
 
@@ -226,7 +259,7 @@ setInterval(pinta, 300000);
 
   <h2 id="citar">Cómo citarlo</h2>
   <p>Si usas los datos o los gráficos de esta web en un trabajo, un artículo o una presentación, cítala así:</p>
-  <div class="formula cita"><span id="cita-text">Roca Camps, M. (2026). <em>La neu en xifres: superfície nevada del Pirineu de Catalunya</em> (método v1.2) [web y conjunto de datos]. https://martiroca99.github.io/nivomarti/ (consultado el <span class="cita-avui">dd/mm/aaaa</span>).</span><button type="button" class="boto-play" id="cita-copia">Copiar</button></div>
+  <div class="formula cita"><span id="cita-text">Roca Camps, M. (2026). <em translate="no">La neu en xifres: superfície nevada del Pirineu de Catalunya</em> (método v1.2) [web y conjunto de datos]. https://martiroca99.github.io/nivomarti/ (consultado el <span class="cita-avui">dd/mm/aaaa</span>).</span><button type="button" class="boto-play" id="cita-copia">Copiar</button></div>
   <p>Recuerda citar también las fuentes originales de los datos (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) según sus licencias.</p>
   <p>Los datos se pueden descargar en CSV o leer en JSON desde <a href="es/com-funciona.html#descarrega">Descarga y reutiliza los datos</a>, donde también se explica qué significa cada campo.</p>
   <details class="plec"><summary>Más detalles</summary>
@@ -249,6 +282,7 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
+<script src="premsa.js?v=1"></script>
 <script src="comu.js?v=45"></script>
 </body>
 </html>
