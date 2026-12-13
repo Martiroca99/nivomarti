@@ -17,19 +17,20 @@ jobs:
         run: |
           B=https://gibs.earthdata.nasa.gov
           curl -s "$B/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap4326.xml
-          curl -s "$B/wmts/epsg3857/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap3857.xml
           python3 - <<'PY'
           import re
-          for f in ['cap4326.xml','cap3857.xml']:
-              t=open(f).read()
-              for L in ['MODIS_Terra_NDSI_Snow_Cover','MODIS_Aqua_NDSI_Snow_Cover']:
-                  i=t.find('<ows:Identifier>'+L+'</ows:Identifier>')
-                  if i<0: print(f,L,'NO'); continue
-                  blk=t[i:t.find('</Layer>',i)]
-                  print(f,L,re.findall(r'<TileMatrixSet>(.*?)</TileMatrixSet>',blk),re.findall(r'<Format>(.*?)</Format>',blk),re.findall(r'<Value>(.*?)</Value>',blk)[-2:])
-          t=open('cap4326.xml').read(); i=t.find('<ows:Identifier>500m</ows:Identifier>'); print(re.sub(r'\s+',' ',t[i:i+2500]))
+          t=open('cap4326.xml').read()
+          for L in ['MODIS_Aqua_NDSI_Snow_Cover','VIIRS_NOAA20_NDSI_Snow_Cover']:
+              i=t.find('<ows:Identifier>'+L+'</ows:Identifier>')
+              blk=t[t.rfind('<Layer>',0,i):t.find('</Layer>',i)]
+              print(L, re.findall(r'xlink:href="([^"]+)"',blk), re.findall(r'<TileMatrixSet>(.*?)</TileMatrixSet>',blk), re.findall(r'<Value>(.*?)</Value>',blk)[-1:])
+          i=t.find('<ows:Identifier>500m</ows:Identifier>'); blk=t[i:t.find('</TileMatrixSet>',i)]
+          print('500m', re.findall(r'<ows:Identifier>(\d+)</ows:Identifier><ScaleDenominator>([\d.]+)</ScaleDenominator>.*?<MatrixWidth>(\d+)</MatrixWidth><MatrixHeight>(\d+)</MatrixHeight>', re.sub(r'\s+','',blk)))
           PY
-          curl -s $B/colormaps/v1.3/MODIS_Terra_NDSI_Snow_Cover.xml | head -c 4000; echo
-          curl -sI "$B/wmts/epsg3857/best/MODIS_Terra_NDSI_Snow_Cover/default/$(date -u -d yesterday +%F)/GoogleMapsCompatible_Level8/8/94/128.png" | grep -i "HTTP\|content-type\|access-control"
+          for u in $(grep -o 'https://gibs[^"]*colormaps[^"]*MODIS_Aqua_NDSI_Snow_Cover[^"]*' cap4326.xml | sort -u); do echo "== $u"; curl -s "$u" | head -c 5000; echo; done
+          D=$(date -u -d yesterday +%F)
+          curl -s -o t.png -w "%{http_code} %{content_type}\n" "$B/wmts/epsg4326/best/MODIS_Aqua_NDSI_Snow_Cover/default/$D/500m/7/20/80.png"
+          python3 -c "
+          from PIL import Image; im=Image.open('t.png'); print(im.mode, im.size); im=im.convert('RGBA'); from collections import Counter; print(Counter(im.getdata()).most_common(25))"
       - name: Prova del càlcul (no desa res a main)
         run: python scripts/modis_diari.py && python3 -c "import json;d=json.load(open('dades/modis_diari.json'));print(json.dumps(d['dies'][-1],ensure_ascii=False)[:1500])"
