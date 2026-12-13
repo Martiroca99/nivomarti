@@ -69,7 +69,7 @@ def paleta(capa):
     xml = xml.decode('utf-8', 'replace')
     p, transparents = {}, []
     for m in re.finditer(r'<ColorMapEntry\b([^>]*)/?>', xml):
-        at = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        at = {k: v1 or v2 for k, v1, v2 in re.findall(r'(\w+)=(?:"([^"]*)"|\'([^\']*)\')', m.group(1))}
         if 'rgb' not in at:
             continue
         rgb = tuple(int(x) for x in at['rgb'].split(','))
