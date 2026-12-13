@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=00b8595c"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Validation · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
@@ -97,7 +97,8 @@
   <div class="avis" id="v-avis" hidden></div>
 
   <h2 id="resum">Summary</h2>
-  <p>A snow figure is only useful if we know when it is wrong. To check, we compare what the satellite says with what the automatic stations of the Catalan Meteorological Service (XEMA) that have a snow depth sensor measure: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p>
+  <p>A snow figure is only useful if we know when it is wrong.</p>
+  <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with what the automatic stations of the Catalan Meteorological Service (XEMA) that have a snow depth sensor measure: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculating…</p>
 
   <div class="xifres revela" aria-label="Main results">
@@ -109,6 +110,7 @@
   </div>
 
   <h2 id="metode">How it was done</h2>
+  <details class="plec"><summary>More details</summary>
   <div class="targetes targetes-v revela">
     <div class="targeta">
       <h3>1 · The reference: snow depth</h3>
@@ -125,6 +127,7 @@
     </div>
   </div>
 
+  </details>
   <h2 id="resultats">Results</h2>
 
   <h3>Confusion matrix</h3><div class="ajuda" id="aj-matriu" hidden><p><b>What it shows.</b> How often the satellite and the station agreed (snow–snow, no snow–no snow) and how often they got it wrong, and in which direction.</p><p><b>How to read it.</b> Hits are on the diagonal. In the table below, kappa measures agreement beyond what chance alone would give: above 0.6 is good, above 0.8 very good.</p><p><b>Caveat.</b> The station measures a point and the satellite a 20 m pixel (Sentinel-2) or a 500 m one (MODIS): some “errors” are real differences between the point and its surroundings.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-kappa">More in the glossary →</a></p></div>
@@ -138,16 +141,20 @@
     <thead><tr><th>Product</th><th class="n">Pairs</th><th class="n">Accuracy</th><th class="n">95 % interval</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detection</th><th class="n">False alarm</th><th class="n">Bias</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <details class="plec"><summary>More details</summary>
   <p class="nota-grafic"><b>Bias</b>: days the satellite says snow divided by days with snow. Above 1 means it overestimates; below 1, that it underestimates. The “same days” rows compare Sentinel-2 and MODIS only on the days and stations both see clearly, so the comparison is fair.</p>
+  </details>
 
   <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
   <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
+  <details class="plec"><summary>More details</summary>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>They are not the same days.</b> <span id="sm-dies">Calculating…</span></li>
     <li><b>MODIS misses thin and patchy snow.</b> <span id="sm-clapes">Calculating…</span> A MODIS pixel mixes snow, rock, grass and forest, and the less snow there is inside the pixel, the lower its NDSI (Salomonson and Appel, 2004): with the 0.4 threshold, a partly snow-covered pixel ends up as “no snow” (Hall and Riggs, 2007).</li>
     <li><b>A MODIS pixel does not fit in one altitude band.</b> <span id="sm-relleu">Calculating…</span></li>
     <li><b>Each is compared with a different “normal”.</b> The home page compares today's snow with the Sentinel-2 seasons (since 2017); Climate and trends ranks the season among the MODIS ones (since 2000). With different reference periods, the “more or less than usual” of one page and the other may not match.</li>
   </ul>
+  </details>
   <p class="nota-grafic"><b>In short:</b> for today's snow, the snow line and aspects, Sentinel-2 is right more often and is the only source with enough detail. MODIS tells whether a season is unusual compared with the last 25 years. Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (section 6), using the pairs in <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> and the site's 30 m terrain model.</p>
 
   <div class="grafics">
@@ -176,13 +183,15 @@
   <p id="v-errors">Calculating…</p>
 
   <h3 id="millora">Algorithm improvement (December 2026)</h3>
-  <p>This validation revealed a clear algorithm error: snow in deep shade (north-facing slopes and forest, November to January) was being discarded. With the sun so low only diffuse skylight reaches it, and the pixel is so dark that the shade rule did not accept it. Two rules have been added: <b>snow in deep shade</b> (NDSI of 0.88 or more and almost zero shortwave infrared, B11 ≤ 0.006, because snow absorbs it and snow-free ground does not) and an <b>NDSI threshold of 0.4 inside forest</b>, where tree crowns hide part of the snow.</p>
+  <p>This validation revealed a clear algorithm error: snow in deep shade (north-facing slopes and forest, November to January) was being discarded.</p>
+  <details class="plec"><summary>More details</summary><p>With the sun so low only diffuse skylight reaches it, and the pixel is so dark that the shade rule did not accept it. Two rules have been added: <b>snow in deep shade</b> (NDSI of 0.88 or more and almost zero shortwave infrared, B11 ≤ 0.006, because snow absorbs it and snow-free ground does not) and an <b>NDSI threshold of 0.4 inside forest</b>, where tree crowns hide part of the snow.</p>
   <p>To avoid cheating, the new thresholds were chosen using only the 2016-17 to 2020-21 seasons and are checked against the following seasons, which were not used to tune anything:</p>
   <div class="taula-wrap"><table class="taula v-taula" id="t-millora">
     <thead><tr><th>Seasons</th><th class="n">Pairs</th><th class="n">Accuracy</th><th class="n">95 % CI</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detection</th><th class="n">False alarm</th><th class="n">Bias</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <p class="nota-grafic" id="n-millora"></p>
+  </details>
 
   <h3>Clouds and visibility</h3>
   <p id="v-nuvols">Calculating…</p>
@@ -195,6 +204,7 @@
   </table></div>
   <p class="nota-grafic">Stations marked * are outside the website study area, but in the Pyrenees. Kappa cannot be computed reliably with few pairs or when almost all days are the same (all snow or all snow-free).</p>
 
+  <details class="plec"><summary>More details</summary>
   <p>Differences between stations are large, and looking at the pairs one by one shows why:</p>
   <ul>
     <li><b>Ulldeter, Núria and Salòria</b> pile up false alarms in midwinter: the sensor reads 0 cm while the satellite sees bright snow in the pixel and all around it. These are sites where wind sweeps the snow away (or the sensor fails), and the error is very likely in the reference, not the satellite.</li>
@@ -203,6 +213,7 @@
     <li><b>Valley-floor</b> stations (Das, Molló, Vielha) get little snow, often only a few centimetres; some omissions are 3-6 cm sensor readings outside winter (grass or zero drift), not snow.</li>
     <li>Stations with a representative sensor and surroundings (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) have kappas between 0.76 and 0.90.</li>
   </ul>
+  </details>
 
   <h2 id="productes">Other products on the site</h2>
   <p>With the same stations and the data the site already stores (without reprocessing images), we also check the figures derived from the snow map. Those that do not come out well enough remain marked <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>.</p>
@@ -210,9 +221,12 @@
     <thead><tr><th>Product</th><th>Result</th><th>Test</th><th>What we conclude</th></tr></thead>
     <tbody><tr><td colspan="4" class="carregant">Loading…</td></tr></tbody>
   </table></div>
+  <details class="plec"><summary>Sources and details</summary>
   <p class="nota-grafic">Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · data: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Recalculated on the 2nd of each month.</p>
+  </details>
 
   <h2 id="limitacions">Limitations</h2>
+  <details class="plec"><summary>More details</summary>
   <ul class="v-limits">
     <li><b>A point versus a pixel.</b> The sensor measures snow over a few square metres; Sentinel-2 sees 400 m² and MODIS 25 hectares. Around a station snow can vary a lot because of wind, terrain or sun. Some “errors” are real differences between the point and the pixel.</li>
     <li><b>Stations are not just anywhere.</b> They sit on flat, open sites, most between 2,100 and 2,550 m. There are almost none in forest, on steep slopes or above 2,600 m, terrain where detection is harder (forest) or where there is more snow (summits). The results cannot be directly extrapolated to that terrain.</li>
@@ -222,8 +236,10 @@
     <li><b>Few stations.</b> With fewer than 20 stations, a single faulty one can shift the results. That is why they are also shown station by station.</li>
     <li><b>A single adjustment, checked on separate data.</b> The algorithm's general thresholds were chosen before this validation. The two new rules of December 2026 (deep shade and forest) were tuned with the 2016-17 to 2020-21 seasons and are checked against later ones. Almost all the improvement comes from a single station (Cadí Nord), because it is the only one in shade and inside forest: it is a solid result for that kind of place, but proves nothing about other forests.</li>
   </ul>
+  </details>
 
   <h2 id="dades">Data and references</h2>
+  <details class="plec"><summary>Sources and details</summary>
   <ul>
     <li><a href="dades/validacio_parelles.csv" download>All satellite-station pairs (CSV)</a> and <a href="dades/validacio.json">metrics (JSON)</a>. Recomputed automatically on the 1st of each month.</li>
     <li>Code: <a href="https://github.com/Martiroca99/nivomarti/blob/main/validacio/valida_neu.py" target="_blank" rel="noopener">validacio/valida_neu.py</a> (the whole process is reproducible).</li>
@@ -233,6 +249,7 @@
     <li>Hall, D. K. and Riggs, G. A. (2007). Accuracy assessment of the MODIS snow products. <i>Hydrological Processes</i>, 21, 1534–1547. <a href="https://doi.org/10.1002/hyp.6715" target="_blank" rel="noopener">doi:10.1002/hyp.6715</a>. MODIS errors concentrated in thin or patchy snow and in forest.</li>
     <li>Gascoin, S. et al. (2015). A snow cover climatology for the Pyrenees from MODIS snow products. <i>Hydrology and Earth System Sciences</i>, 19, 2337–2351. <a href="https://doi.org/10.5194/hess-19-2337-2015" target="_blank" rel="noopener">doi:10.5194/hess-19-2337-2015</a>. MODIS validation with Pyrenean stations (kappa between 0.74 and 0.92).</li>
   </ul>
+  </details>
 
   <p><a class="tornar" href="en/com-funciona.html">← How it works</a></p>
 
@@ -244,7 +261,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="validacio.js?v=3"></script>
 </body>

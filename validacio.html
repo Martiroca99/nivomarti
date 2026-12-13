@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
@@ -93,7 +93,8 @@
   <div class="avis" id="v-avis" hidden></div>
 
   <h2 id="resum">Resum</h2>
-  <p>Una xifra de neu només és útil si sabem quan s'equivoca. Per comprovar-ho, comparem el que diu el satèl·lit amb el que mesuren les estacions automàtiques del Servei Meteorològic de Catalunya (XEMA) que tenen sensor de gruix de neu: dia a dia i estació a estació, des de la temporada 2016-17. Els llindars generals de l'algorisme no s'han ajustat amb aquestes estacions, així que en són una referència independent. Les dues regles afegides el desembre de 2026 (neu a l'ombra profunda i al bosc) sí que s'hi van ajustar, però només amb les temporades 2016-17 a 2020-21, i es comproven amb les posteriors (vegeu <a href="#millora">Millora de l'algorisme</a>).</p>
+  <p>Una xifra de neu només és útil si sabem quan s'equivoca.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Per comprovar-ho, comparem el que diu el satèl·lit amb el que mesuren les estacions automàtiques del Servei Meteorològic de Catalunya (XEMA) que tenen sensor de gruix de neu: dia a dia i estació a estació, des de la temporada 2016-17. Els llindars generals de l'algorisme no s'han ajustat amb aquestes estacions, així que en són una referència independent. Les dues regles afegides el desembre de 2026 (neu a l'ombra profunda i al bosc) sí que s'hi van ajustar, però només amb les temporades 2016-17 a 2020-21, i es comproven amb les posteriors (vegeu <a href="#millora">Millora de l'algorisme</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculant…</p>
 
   <div class="xifres revela" aria-label="Resultats principals">
@@ -105,6 +106,7 @@
   </div>
 
   <h2 id="metode">Com s'ha fet</h2>
+  <details class="plec"><summary>Més detalls</summary>
   <div class="targetes targetes-v revela">
     <div class="targeta">
       <h3>1 · La referència: el gruix de neu</h3>
@@ -121,6 +123,7 @@
     </div>
   </div>
 
+  </details>
   <h2 id="resultats">Resultats</h2>
 
   <h3>Matriu de confusió</h3><div class="ajuda" id="aj-matriu" hidden><p><b>Què mostra.</b> Quantes vegades el satèl·lit i l'estació han coincidit (neu–neu, sense neu–sense neu) i quantes s'han equivocat, i en quin sentit.</p><p><b>Com llegir-lo.</b> A la diagonal hi ha els encerts. A la taula de sota, la kappa mesura l'acord descomptant el que s'encertaria per atzar: per sobre de 0,6 és bo, i per sobre de 0,8, molt bo.</p><p><b>Compte.</b> L'estació mesura un punt i el satèl·lit un píxel de 20 m (Sentinel-2) o de 500 m (MODIS): part dels «errors» són diferències reals entre el punt i el seu voltant.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-kappa">Més al glossari →</a></p></div>
@@ -134,16 +137,20 @@
     <thead><tr><th>Producte</th><th class="n">Parelles</th><th class="n">Exactitud</th><th class="n">Interval 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detecció</th><th class="n">Falsa alarma</th><th class="n">Biaix</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <details class="plec"><summary>Més detalls</summary>
   <p class="nota-grafic"><b>Biaix</b>: dies que el satèl·lit diu neu dividit pels dies que n'hi ha. Més d'1 vol dir que en sobreestima; menys d'1, que en subestima. Les files «mateixos dies» comparen Sentinel-2 i MODIS només els dies i estacions que tots dos veuen clar, perquè la comparació sigui justa.</p>
+  </details>
 
   <h3 id="s2-modis">Per què Sentinel-2 i MODIS no diuen el mateix</h3>
   <p>Totes les xifres d'avui del web surten de Sentinel-2. MODIS hi surt només com a context climàtic, perquè té una imatge cada dia des del 2000 (la sèrie de <a href="clima.html">Clima i tendències</a>). Amb les estacions, tots dos encerten un percentatge de dies semblant, però no es poden llegir igual:</p>
+  <details class="plec"><summary>Més detalls</summary>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>No són els mateixos dies.</b> <span id="sm-dies">Calculant…</span></li>
     <li><b>MODIS es deixa la neu prima i a clapes.</b> <span id="sm-clapes">Calculant…</span> Un píxel de MODIS barreja neu, roca, herba i bosc, i com menys neu hi ha dins el píxel, més baix és el seu NDSI (Salomonson i Appel, 2004): amb el llindar de 0,4, un píxel nevat només en part queda com a «sense neu» (Hall i Riggs, 2007).</li>
     <li><b>Un píxel de MODIS no cap en una franja d'altitud.</b> <span id="sm-relleu">Calculant…</span></li>
     <li><b>Cada un es compara amb un «normal» diferent.</b> La portada compara la neu d'avui amb les temporades de Sentinel-2 (des del 2017); Clima i tendències situa la temporada entre les de MODIS (des del 2000). Amb períodes de referència diferents, el «més o menys que l'habitual» d'una pàgina i de l'altra pot no coincidir.</li>
   </ul>
+  </details>
   <p class="nota-grafic"><b>En resum:</b> per a la neu d'avui, la cota i les orientacions, Sentinel-2 encerta més i és l'única font prou detallada. MODIS serveix per saber si una temporada és rara comparada amb els últims 25 anys. Càlcul: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartat 6), amb les parelles de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> i el relleu de 30 m del web.</p>
 
   <div class="grafics">
@@ -172,13 +179,15 @@
   <p id="v-errors">Calculant…</p>
 
   <h3 id="millora">Millora de l'algorisme (desembre de 2026)</h3>
-  <p>Aquesta validació va mostrar un error clar de l'algorisme: la neu a l'ombra profunda (obagues i bosc, de novembre a gener) quedava descartada. Amb el sol tan baix només hi arriba llum difusa del cel, i el píxel és tan fosc que la regla de l'ombra no l'acceptava. S'hi han afegit dues regles: <b>neu a l'ombra profunda</b> (NDSI de 0,88 o més i infraroig d'ona curta gairebé nul, B11 ≤ 0,006, perquè la neu l'absorbeix i el terreny sense neu no) i un <b>llindar d'NDSI de 0,4 dins el bosc</b>, on les capçades amaguen part de la neu.</p>
+  <p>Aquesta validació va mostrar un error clar de l'algorisme: la neu a l'ombra profunda (obagues i bosc, de novembre a gener) quedava descartada.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Amb el sol tan baix només hi arriba llum difusa del cel, i el píxel és tan fosc que la regla de l'ombra no l'acceptava. S'hi han afegit dues regles: <b>neu a l'ombra profunda</b> (NDSI de 0,88 o més i infraroig d'ona curta gairebé nul, B11 ≤ 0,006, perquè la neu l'absorbeix i el terreny sense neu no) i un <b>llindar d'NDSI de 0,4 dins el bosc</b>, on les capçades amaguen part de la neu.</p>
   <p>Per no fer trampa, els llindars nous es van triar només amb les temporades 2016-17 a 2020-21 i es comproven amb les temporades següents, que no s'han fet servir per ajustar res:</p>
   <div class="taula-wrap"><table class="taula v-taula" id="t-millora">
     <thead><tr><th>Temporades</th><th class="n">Parelles</th><th class="n">Exactitud</th><th class="n">IC 95 %</th><th class="n">Kappa</th><th class="n">F1</th><th class="n">Detecció</th><th class="n">Falsa alarma</th><th class="n">Biaix</th></tr></thead>
     <tbody></tbody>
   </table></div>
   <p class="nota-grafic" id="n-millora"></p>
+  </details>
 
   <h3>Núvols i visibilitat</h3>
   <p id="v-nuvols">Calculant…</p>
@@ -191,6 +200,7 @@
   </table></div>
   <p class="nota-grafic">Les estacions marcades amb * són fora de l'àrea d'estudi del web, però al Pirineu. La kappa no es pot calcular bé amb poques parelles o si gairebé tots els dies són iguals (tot neu o tot sense neu).</p>
 
+  <details class="plec"><summary>Més detalls</summary>
   <p>Les diferències entre estacions són grans, i mirant les parelles una a una s'entén per què:</p>
   <ul>
     <li><b>Ulldeter, Núria i Salòria</b> acumulen falses alarmes a ple hivern: el sensor marca 0 cm mentre el satèl·lit veu neu brillant al píxel i a tot el voltant. Són llocs on el vent escombra la neu (o el sensor falla), i és molt probable que l'error sigui de la referència, no del satèl·lit.</li>
@@ -199,6 +209,7 @@
     <li>Les estacions de <b>fons de vall</b> (Das, Molló, Vielha) tenen poca neu i sovint de pocs centímetres; algunes omissions són lectures del sensor de 3-6 cm fora de l'hivern (herba o desajust del zero), no neu.</li>
     <li>Les estacions amb sensor i entorn representatius (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) tenen kappes entre 0,76 i 0,90.</li>
   </ul>
+  </details>
 
   <h2 id="productes">Altres productes del web</h2>
   <p>Amb les mateixes estacions i les dades que el web ja té guardades (sense tornar a processar imatges), comprovem també les xifres que es calculen a partir del mapa de neu. Les que no surten prou bé continuen marcades com a <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>.</p>
@@ -206,9 +217,12 @@
     <thead><tr><th>Producte</th><th>Resultat</th><th>Prova</th><th>Què en concloem</th></tr></thead>
     <tbody><tr><td colspan="4" class="carregant">Carregant…</td></tr></tbody>
   </table></div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="nota-grafic">Càlcul: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · dades: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Es torna a calcular el dia 2 de cada mes.</p>
+  </details>
 
   <h2 id="limitacions">Limitacions</h2>
+  <details class="plec"><summary>Més detalls</summary>
   <ul class="v-limits">
     <li><b>Un punt contra un píxel.</b> El sensor mesura la neu en uns pocs metres quadrats; Sentinel-2 veu 400 m² i MODIS, 25 hectàrees. Al voltant d'una estació la neu pot ser molt diferent per culpa del vent, el relleu o el sol. Part dels «errors» són diferències reals entre el punt i el píxel.</li>
     <li><b>Les estacions no són a qualsevol lloc.</b> Són en llocs plans i oberts, la majoria entre 2.100 i 2.550 m. Gairebé no n'hi ha dins el bosc, en vessants drets ni per sobre dels 2.600 m, i són terrenys on la detecció és més difícil (bosc) o on hi ha més neu (cims). Els resultats no es poden extrapolar directament a aquests terrenys.</li>
@@ -218,8 +232,10 @@
     <li><b>Poques estacions.</b> Amb menys de 20 estacions, una sola amb problemes pot moure els resultats. Per això es mostren també estació a estació.</li>
     <li><b>Un sol ajust, comprovat amb dades a part.</b> Els llindars generals de l'algorisme es van triar abans d'aquesta validació. Les dues regles noves de desembre de 2026 (ombra profunda i bosc) es van ajustar amb les temporades 2016-17 a 2020-21 i es comproven amb les posteriors. La millora ve gairebé tota d'una sola estació (Cadí Nord), perquè és l'única a l'ombra i dins el bosc: és un resultat sòlid per a aquest tipus de lloc, però no prova res sobre altres boscos.</li>
   </ul>
+  </details>
 
   <h2 id="dades">Dades i referències</h2>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <ul>
     <li><a href="dades/validacio_parelles.csv" download>Totes les parelles satèl·lit-estació (CSV)</a> i <a href="dades/validacio.json">mètriques (JSON)</a>. Es tornen a calcular automàticament el dia 1 de cada mes.</li>
     <li>Codi: <a href="https://github.com/Martiroca99/nivomarti/blob/main/validacio/valida_neu.py" target="_blank" rel="noopener">validacio/valida_neu.py</a> (tot el procés és reproduïble).</li>
@@ -229,6 +245,7 @@
     <li>Hall, D. K. i Riggs, G. A. (2007). Accuracy assessment of the MODIS snow products. <i>Hydrological Processes</i>, 21, 1534–1547. <a href="https://doi.org/10.1002/hyp.6715" target="_blank" rel="noopener">doi:10.1002/hyp.6715</a>. Errors de MODIS concentrats en la neu prima o a clapes i al bosc.</li>
     <li>Gascoin, S. et al. (2015). A snow cover climatology for the Pyrenees from MODIS snow products. <i>Hydrology and Earth System Sciences</i>, 19, 2337–2351. <a href="https://doi.org/10.5194/hess-19-2337-2015" target="_blank" rel="noopener">doi:10.5194/hess-19-2337-2015</a>. Validació de MODIS amb estacions del Pirineu (kappa entre 0,74 i 0,92).</li>
   </ul>
+  </details>
 
   <p><a class="tornar" href="com-funciona.html">← Com funciona</a></p>
 
@@ -240,7 +257,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="validacio.js?v=3"></script>
 </body>

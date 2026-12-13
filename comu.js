@@ -667,8 +667,13 @@ document.addEventListener('click', function (e) {
 (function () {
   function obre() {
     var id = location.hash.slice(1), el = id && document.getElementById(id);
-    var d = el && el.closest('details');
-    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+    if (!el) { return; }
+    // obre tots els plecs que el contenen; si és un títol seguit d'un plec, obre també aquell plec
+    var obert = false, d = el.closest('details');
+    while (d) { if (!d.open) { d.open = true; obert = true; } d = d.parentElement && d.parentElement.closest('details'); }
+    var seg = el.nextElementSibling;
+    if (/^H[23]$/.test(el.tagName) && seg && seg.matches('details.plec') && !seg.open) { seg.open = true; obert = true; }
+    if (obert) { el.scrollIntoView(); }
   }
   window.addEventListener('hashchange', obre); obre();
 })();

@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -123,6 +123,7 @@
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40l14-24 8 12 6-8 12 20z"/><path d="M4 26h40" stroke-dasharray="3 3"/></svg><strong>Cota de neu</strong><span>ajust logístic, 50 %</span></div>
   </div>
 
+  <details class="plec"><summary>Més detalls</summary>
   <div class="targetes revela">
     <div class="targeta">
       <h3>1 · Imatges i núvols</h3>
@@ -153,6 +154,8 @@
   <h3>6 · Comparació amb la classificació d'ESA (visor)</h3>
   <p>Per a cada dia es compara la neu detectada amb la classe «neu» de la classificació d'escena (SCL) del producte Sentinel-2 L2A d'ESA, en els píxels que totes dues fonts consideren vàlids. El visor mostra el % de concordança i les hectàrees de discrepància en cada sentit. És una comprovació de coherència, no una validació: l'SCL també es calcula amb el satèl·lit. La validació amb mesures independents és la de les estacions XEMA (<a href="validacio.html">pàgina de validació</a>).</p>
 
+  
+  </details>
   <p class="nota-tecnica"><strong>Nota tècnica.</strong> El mètode complet, les fonts, les incerteses i la comparació entre sensors (Sentinel-2 i MODIS) i amb la literatura estan descrits a la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota tècnica del mètode (PDF)</a>.</p>
 
   <h2 id="estat-validacio">Estat de validació de cada dada</h2>
@@ -246,18 +249,23 @@
       <tr><td><span class="confianca mitjana">Mitjana</span></td><td class="ajusta">Imatge de 6 a 10 dies</td><td class="ajusta">Entre 6 i 10 dies, el canvi gairebé es dobla: 9 punts de mediana i 23 al percentil 80 (580 parelles)</td></tr>
       <tr><td><span class="confianca baixa">Baixa</span></td><td class="ajusta">Imatge de més de 10 dies, o menys de la meitat de la zona visible</td><td class="ajusta">Més enllà de dues passades sense imatge vàlida, el canvi passa de 10 punts. I quan es veu menys de la meitat de la zona, l'estimació sota núvols s'equivoca el triple: 9 punts de mediana, davant de 3 a 4 punts quan se'n veu més de la meitat</td></tr>
     </tbody></table></div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Validació pròpia amb la sèrie Sentinel-2 del web (temporades 2017–2026, sense Earth Engine): <code>qualitat/proves/confianca.py</code>. L'error sota núvols es mesura comparant el % nevat de cada dia ennuvolat amb la interpolació entre els dies clars del voltant (6 dies o menys). Els dies compten en hora de Catalunya, des del dia de la imatge fins avui.</p>
+  </details>
 
 
   <h3 id="terreny">Terreny d'allaus nevat i hores de sol</h3>
   <p>Al mapa de la portada (botó de capes) i a <a href="neu3d.html">Neu en 3D</a> hi ha dues capes calculades amb el relleu Copernicus GLO-30 (~30 m). Totes dues es fan un sol cop, fora d'Earth Engine, i es dibuixen al navegador.</p>
+  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Terreny d'allaus nevat</b> <span class="beta">BETA</span><b>:</b> els vessants de més de 30° on la imatge de Sentinel-2 del dia veu neu (o clapes, més transparents). El 30° és el llindar habitual per sota del qual les allaus de placa gairebé no es desprenen (McClung i Schaerer, <i>The Avalanche Handbook</i>). Els colors segueixen les classes de pendent dels mapes per a l'esquí de muntanya (30–35°, 35–40°, 40–45° i més de 45°, com els de swisstopo). El pendent es calcula amb el mètode de Horn (1981). En gris, els vessants drets tapats per núvols. <b>No és un mapa de perill:</b> no diu si la neu és estable, les allaus poden arribar molt més avall d'on es desprenen i el relleu de 30 m suavitza els canals i ressalts estrets. Per sortir a la muntanya, el butlletí d'allaus.</li>
     <li><b>Hores de sol a l'hivern:</b> les hores de sol directe que rep cada punt el 21 de desembre, el dia més curt de l'any, en un dia serè. Cada 5 minuts, de la sortida a la posta, es calcula la posició del sol (declinació −23,44°, latitud de cada punt) i es mira si el vessant està de cara al sol i si cap muntanya el tapa en aquella direcció, fins a 40 km (el mètode de les ombres projectades sobre un model d'elevacions, com a Dozier i Frew, 1990). No compta núvols, boira ni la refracció de l'atmosfera. Un terreny pla i obert hi té unes 9 hores; per sobre de 1.500 m, un de cada cinc punts del mapa en rep menys d'una. Per això la neu hi aguanta setmanes més.</li>
   </ul>
+  </details>
 
   <h2 id="limitacions">Limitacions</h2>
   <p>Com d'encertada és la detecció de neu comparada amb el gruix mesurat a les estacions meteorològiques? Ho expliquem a la pàgina de <a href="validacio.html">validació</a>.</p>
+  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li>Sota la capçada del bosc la neu queda parcialment amagada; per això el llindar NDSI del bosc es pot ajustar.</li>
     <li>Les ombres topogràfiques fortes (vessants obagues a l'hivern) poden reduir la detecció.</li>
@@ -267,9 +275,11 @@
     <li>El satèl·lit veu si hi ha neu, no quanta: el gruix de neu només es pot mesurar a les estacions.</li>
     <li>La cota del 50 % només es dona quan hi ha prou neu (≥ 2 % de la superfície) i l'ajust és bo (R² ≥ 0,7). Si cap franja arriba al 50 %, es mostra la cota on comença la neu (primera franja amb un 20 % nevat).</li>
   </ul>
+  </details>
 
   <h2 id="us">Com s'utilitza el visor</h2>
   <p>El visor interactiu de la pàgina principal (fet amb Google Earth Engine) permet explorar qualsevol dia amb imatge des del 2015:</p>
+  <details class="plec"><summary>Més detalls</summary>
   <ol class="revela">
     <li><strong>Tria un mes</strong> al calendari. Cada dia amb imatge Sentinel-2 mostra el percentatge de l'àrea d'estudi visible (coberta per la imatge i sense núvols).</li>
     <li><strong>Fes clic en un dia</strong>. Al mapa apareixen la imatge en color natural i la neu detectada; al panell, el resum, la cota de neu i els gràfics per franja.</li>
@@ -279,9 +289,11 @@
     <li><strong>Descarrega les dades</strong> de qualsevol gràfic o taula en CSV amb el botó ⤢.</li>
   </ol>
   <p>Els llindars de detecció (NDSI en zones obertes i en bosc, i probabilitat de píxel clar) es poden ajustar des del panell.</p>
+  </details>
 
   <h2 id="descarrega">Descarrega i reutilitza les dades</h2>
-  <p>Totes les dades del web són obertes. Hi ha tres maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY-NC 4.0</a>.</p>
+  <p>Totes les dades del web són obertes.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Hi ha tres maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, per al full de càlcul</h3>
   <p>Totes les sèries que es veuen al web es poden baixar en CSV (separador coma, decimals amb punt, UTF-8). Cada fitxer porta a dalt unes línies que comencen per <code>#</code> amb la font, la data d'actualització, la cita i el significat i les unitats de cada columna.</p>
@@ -297,7 +309,8 @@
   <p class="nota-grafic">Els valors de la temporada en curs són provisionals. Els mapes setmanals de la temporada es poden baixar en PNG o ZIP sota el <a href="index.html#tl-bloc">timelapse de la portada</a>.</p>
 
   <h3 id="dades-obertes">En JSON, per a programes</h3>
-  <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana. Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p>
+  <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://martiroca99.github.io/nivomarti/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p></details>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fitxer</th><th>Estat</th><th>Què hi ha</th><th>S'actualitza</th></tr></thead>
     <tbody>
@@ -350,7 +363,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La neu en xifres"></iframe>
 
   <h3 id="story">La story del dia, per a xarxes</h3>
-  <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, el % respecte a l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp. Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p>
+  <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, el % respecte a l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp.</p>
+  <details class="plec"><summary>Més detalls</summary><p>Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En català</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
 
   <h3 id="panell">Totes les xifres d'avui en un full</h3>
@@ -362,6 +376,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <a href="#glossari-albedo">Albedo</a> <a href="#glossari-bandes">Bandes</a> <a href="#glossari-biaix">Biaix</a> <a href="#glossari-cloud-score">Cloud Score+</a> <a href="#glossari-cota-de-neu">Cota de neu</a> <a href="#glossari-detecciofa">Detecció i falsa alarma</a> <a href="#glossari-era5-land">ERA5-Land</a> <a href="#glossari-exactitud">Exactitud global</a> <a href="#glossari-f1">F1</a> <a href="#glossari-franja">Franja d'altitud</a> <a href="#glossari-fusio">Fusió</a> <a href="#glossari-gruix">Gruix de neu</a> <a href="#glossari-habitual">% respecte a l'habitual</a> <a href="#glossari-hm3">hm³</a> <a href="#glossari-isoterma">Isoterma de 0 °C</a> <a href="#glossari-kappa">Kappa</a> <a href="#glossari-loso">Validació creuada (LOSO)</a> <a href="#glossari-mde">MDE</a> <a href="#glossari-modis">MODIS</a> <a href="#glossari-ndsi">NDSI</a> <a href="#glossari-orientacio">Orientació</a> <a href="#glossari-percentil">Percentil</a> <a href="#glossari-r2">R²</a> <a href="#glossari-record">Rècord</a> <a href="#glossari-sentinel-2">Sentinel-2</a> <a href="#glossari-superficie">Superfície nevada</a> <a href="#glossari-swe">SWE</a> <a href="#glossari-temporada">Temporada</a> <a href="#glossari-tendencia">Tendència</a> <a href="#glossari-xema">XEMA</a> <a href="#glossari-zona">Zona nivoclimàtica</a>
   </p>
 
+  <details class="plec"><summary>Tots els termes</summary>
   <h3>La neu</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Superfície nevada i % nevat</dt>
@@ -436,7 +451,10 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dd>Manera honesta de mesurar l'error d'una estimació: es deixa fora una estació, s'estima el seu valor amb les altres i es compara amb el que mesura de debò; després es repeteix amb cada estació. De l'anglès <i>Leave-One-Station-Out</i>. Evita que el mètode s'avaluï amb les mateixes dades amb què s'ha calibrat.</dd>
   </dl>
 
+  </details>
+
   <h2 id="dades">Dades i crèdits</h2>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <ul>
     <li><strong>Sentinel-2</strong> (L1C i L2A harmonitzats): conté dades modificades de Copernicus Sentinel, ESA.</li>
     <li><strong>Cloud Score+</strong> per a Sentinel-2: Google.</li>
@@ -449,6 +467,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Mapa interactiu</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; fons © OpenStreetMap i OpenTopoMap (CC BY-SA) i ortofoto © Esri.</li>
     <li><strong>Gràfics</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
+  </details>
   <p>Les dades, els mapes i els gràfics elaborats en aquest web es publiquen amb llicència <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ca" rel="license noopener" target="_blank">CC BY-NC 4.0</a>. Com citar-los: a <a href="sobre.html#citar">Sobre el projecte</a>.</p>
 
   <p><a class="tornar" href="./">← Tornar a La neu en xifres</a></p>
@@ -462,7 +481,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

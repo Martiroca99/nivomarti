@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=00b8595c"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Climate and trends · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -100,7 +100,8 @@
 
 <section class="dades revela visible" id="historia">
   <h2>Since 2000: the trend</h2>
-  <p class="intro-clima">Each bar is a season. The dashed line is the linear trend: if it goes down, there is less every year. Blue bars are seasons better than the trend (more snow or colder) and orange ones, worse.</p>
+  <p class="intro-clima">Each bar is a season. The dashed line is the linear trend: if it goes down, there is less every year.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">Blue bars are seasons better than the trend (more snow or colder) and orange ones, worse.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="h-titol">Snow days per season</h3><div class="ajuda" id="aj-hist" hidden><p><b>What it shows.</b> One indicator per season since 2000 (snow days, maximum extent, snow water, temperature…). Pick it with the buttons.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the linear trend. Blue bars are seasons better than the trend (more snow or colder) and orange ones, worse.</p><p><b>Caveat.</b> Year-to-year differences are large: the trend tells where the average is heading, not what next year will be like. The current season (in grey) doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div>
       <div class="xips" id="h-xips"></div><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=t_hivern&amp;y=dies_neu&amp;z=0" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
@@ -115,7 +116,9 @@
   <h2>The season in context</h2>
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">How this season compares with all those of the last 25 years. The current figures are from Sentinel-2; the chart, from the MODIS satellites, which have photographed the Pyrenees every day since 2000.</p>
+  <details class="plec"><summary>Sources and details</summary>
   <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow cover, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and shady slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
+  </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snow-covered area</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
     <div class="xifra"><span class="etiqueta">Water stored in the snow</span><span class="valor" id="k-swe">–</span><span class="detall" id="k-swe-d"></span></div>
@@ -131,7 +134,8 @@
 
 <section class="dades revela" id="atles">
   <h2>Snow atlas</h2><div class="ajuda" id="aj-atles" hidden><p><b>What it shows.</b> Every season since 2000 at a glance: each row is a season and each column a day, from 1 October to 31 July.</p><p><b>How to read it.</b> The bluer, the more snow cover. Read down a column to see whether a date usually has snow; along a row, to see how a season went.</p><p><b>Caveat.</b> These are MODIS data (500 m pixels) above 1,000 m: small or heavily forested zones show less snow than there really is.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-modis">More in the glossary →</a></p></div>
-  <p class="intro-clima">Each row is a season and each column a day, from 1 October to 31 July: the bluer, the larger the snow-covered area (MODIS satellites, since 2000). Below, the typical calendar: the probability that, in each week of the year, more than a quarter of the zone is snow-covered.</p>
+  <p class="intro-clima">Each row is a season and each column a day, from 1 October to 31 July: the bluer, the larger the snow-covered area (MODIS satellites, since 2000).</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">Below, the typical calendar: the probability that, in each week of the year, more than a quarter of the zone is snow-covered.</p></details>
   <div class="barra m-tria-atles">
     <label>Zone: <select id="a-zona"></select></label>
     <label>Aspect: <select id="a-or"><option value="total">All</option><option value="N">North</option><option value="E">East</option><option value="S">South</option><option value="O">West</option></select></label>
@@ -141,12 +145,15 @@
   <p class="m-atles-info">Hover over the chart (or tap it) to see each day's value. The orange mark shows how far the current season's data go.</p>
   <h3 class="m-h3">Typical calendar: probability of finding snow (2000–2025)</h3>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Loading…</p></div>
+  <details class="plec"><summary>Sources and details</summary>
   <p class="peu">Probability = % of seasons in which, that week, more than a quarter of the zone was snow-covered. Data: MODIS MOD10A1/MYD10A1 (500 m), above 1,000 m.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="aigua">
   <h2>Water in the snow</h2>
-  <p class="intro-clima">Snow water equivalent (SWE) is the water that would come out if all the snow melted. It is the reserve that will feed rivers and reservoirs in spring. It comes from Copernicus's ERA5-Land model (≈ 9 km), which falls short on volume: it is good for comparing seasons. The order of magnitude of today's volume (BETA estimate) is on <a href="en/hidrologia.html">Snow hydrology</a>.</p>
+  <p class="intro-clima">Snow water equivalent (SWE) is the water that would come out if all the snow melted. It is the reserve that will feed rivers and reservoirs in spring.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">It comes from Copernicus's ERA5-Land model (≈ 9 km), which falls short on volume: it is good for comparing seasons. The order of magnitude of today's volume (BETA estimate) is on <a href="en/hidrologia.html">Snow hydrology</a>.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Water stored in the snow according to the ERA5-Land model (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>What it shows.</b> The water stored in the snow (SWE) over the whole zone, in cubic hectometres, according to the ERA5-Land reanalysis.</p><p><b>How to read it.</b> It rises when it snows and falls as the snow melts. Compared with the average, it tells whether there is more or less water in reserve than usual. 1 hm³ is a billion litres.</p><p><b>Caveat.</b> ERA5-Land has cells of about 9 km and falls short in the mountains: use it to compare seasons, not as an exact figure. Snow hydrology has a high-resolution estimate.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
@@ -158,7 +165,8 @@
 
 <section class="dades revela" id="isoterma">
   <h2>Temperature and 0 °C isotherm</h2>
-  <p class="intro-clima">The 0 °C isotherm is the altitude where the day's mean temperature is 0 °C. It is calculated every day from Meteocat automatic weather stations in the Pyrenees above 900 m, and compared with the snow line measured with Sentinel-2 on the main page.</p>
+  <p class="intro-clima">The 0 °C isotherm is the altitude where the day's mean temperature is 0 °C.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">It is calculated every day from Meteocat automatic weather stations in the Pyrenees above 900 m, and compared with the snow line measured with Sentinel-2 on the main page.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>0 °C isotherm and snow line (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>What it shows.</b> The altitude where the day's mean temperature is 0 °C (Meteocat stations) and the snow line seen by Sentinel-2.</p><p><b>How to read it.</b> When the freezing level drops, falling snow can reach lower. The snow line usually stays below the freezing level: snow that fell on cold days takes time to melt.</p><p><b>Caveat.</b> The freezing level is estimated from stations across the Pyrenees. Temperature inversions on anticyclonic days can throw it off.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-isoterma">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">There is no station data for this season yet.</span></div></div>
@@ -171,12 +179,15 @@
 
 <section class="dades revela" id="fusio">
   <h2>Melt and albedo</h2>
-  <p class="intro-clima">When the snow arrives, when it starts to melt and how fast, in each zone. Albedo is the share of light the snow reflects: fresh snow reflects more than 80 %; as it ages and gets dirty this drops, it absorbs more energy and melts faster.</p>
+  <p class="intro-clima">When the snow arrives, when it starts to melt and how fast, in each zone.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">Albedo is the share of light the snow reflects: fresh snow reflects more than 80 %; as it ages and gets dirty this drops, it absorbs more energy and melts faster.</p></details>
   <div class="taula-wrap"><table class="taula" id="f-taula">
     <thead><tr><th>Zone</th><th class="n">Snow peak</th><th class="n">Melt onset</th><th class="n">Half melted</th><th class="n">Rate</th><th class="n">Water melt</th><th class="n">No snow</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
+  <details class="plec"><summary>How it is computed</summary>
   <p class="nota-grafic"><b>Snow peak</b>: day with the largest snow-covered area (MODIS). <b>Melt onset</b>: day with the most water in the snow (ERA5-Land); from then on more is lost than falls. <b>Half melted</b>: first day on which the snow-covered area drops for good below half of the peak. <b>Rate</b>: km² of snow lost each day at the height of the melt. <b>Water melt</b>: mm of water melting per day, on average, from the peak until less than 10 % is left. Click a row to see it in the charts.</p>
+  </details>
   <p class="nota-grafic" id="f-prov" hidden>* Season in progress: provisional dates. Until the snow really melts in spring, the peak and the start of melt may change.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Snow albedo (%) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
@@ -196,6 +207,7 @@
 
 <main>
   <h2 id="metode">Where the data come from</h2>
+  <details class="plec"><summary>Sources and details</summary>
   <ul class="fonts-clima">
     <li><strong>Snow cover and albedo</strong>: MODIS (NASA's Terra and Aqua satellites), product MOD10A1/MYD10A1 version 6.1, 500 m, one image a day since February 2000. A pixel counts as snow-covered if its NDSI is ≥ 0.4. Days with more than half of the zone under cloud are not used and are interpolated between clear days. Only terrain above 1,000 m is counted.</li>
     <li><strong>Terra and Aqua</strong>: each day the two overpasses are combined (Terra in the morning, Aqua in the afternoon), which gives more cloud-free days. Aqua starts on 4 July 2002 (<a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">NSIDC</a>): the 2000-01 and 2001-02 seasons have Terra only and fewer clear days (33 % and 49 %, against 47–66 % in the others). Since 2020 Terra's orbit passes a little earlier each year, with longer shadows in the mountains (<a href="https://terra.nasa.gov/about/terra-orbital-drift-information" target="_blank" rel="noopener">NASA</a>); over Greenland this has been shown to slightly alter MODIS albedo (<a href="https://doaj.org/article/014a27004f6b4fa189315b2cc799f00c" target="_blank" rel="noopener">Feng et al., 2024</a>). Our own test (December 2026): without the two Terra-only seasons, no whole-area trend changes sign or significance, and since 2020 the share of clear days (54–66 %) is within the earlier range. The effect of the drift on snow cover has not been measured separately; the validation against stations uses Terra only.</li>
@@ -204,6 +216,7 @@
     <li><strong>Snow line</strong>: the same as on the main page (Sentinel-2, 10–20 m, since 2017).</li>
     <li>Everything is calculated with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> and updates itself every Monday. In the charts a season runs from 1 November to 1 June; melt calculations go up to 31 July.</li>
   </ul>
+  </details>
   <a class="enllac-pagina revela" href="en/com-funciona.html">
     <strong>How does it work?</strong>
     <span>The method behind the main page: how snow is detected with Sentinel-2 and how the snow line is calculated.</span>
@@ -217,7 +230,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="clima.js?v=12"></script>

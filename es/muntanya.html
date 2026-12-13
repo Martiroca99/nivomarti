@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=93095850"></script>
+  <script src="i18n/es.js?v=03c4111b"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>En la montaña · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -112,7 +112,9 @@
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <details class="plec"><summary>Cómo leerlo</summary>
   <p class="peu">El color de cada punto es la nieve que el satélite ve alrededor del lugar (% de terreno nevado) en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>). Toca donde quieras del mapa para hacer la ficha de ese punto exacto.</p>
+  </details>
 </section>
 
 <section class="dades revela visible" id="fitxa" hidden>
@@ -161,7 +163,9 @@
     <div class="grafic"><h3>Webcam más cercana</h3><div id="f-cam" class="m-cam"><p class="carregant">Cargando…</p></div></div>
     <div class="grafic"><h3>Aludes en la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Cargando…</p></div></div>
     <div class="grafic ample"><h3>Refugios cercanos</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Cargando…</p></div>
-      <p class="peu">Distancia en línea recta. Refugios de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tienen web o predicción del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.</p></div>
+      <details class="plec"><summary>Fuentes y detalles</summary>
+  <p class="peu">Distancia en línea recta. Refugios de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tienen web o predicción del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.</p>
+  </details></div>
   </div>
 </section>
 
@@ -213,7 +217,8 @@
 
 <section class="dades revela" id="cota-prev">
   <h2>La cota de nieve, los próximos 7 días <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2>
-  <p class="intro-clima">Cómo subirá o bajará la cota de nieve y cuánta nieve nueva puede caer en cada zona del Pirineo catalán durante la semana, según el modelo meteorológico. La cota de nieve se estima unos 300 m por debajo de la isoterma de 0 °C (regla general medida en EE. UU.), y solo cuenta cuando hay precipitación. En el Pirineo esta regla aún no se confirma: comparada con lo que ve Sentinel-2 después de cada nevada, la previsión se equivoca unos 400 m de media (<a href="es/validacio.html#productes">validación</a>).</p>
+  <p class="intro-clima">Cómo subirá o bajará la cota de nieve y cuánta nieve nueva puede caer en cada zona del Pirineo catalán durante la semana, según el modelo meteorológico.</p>
+  <details class="plec"><summary>Cómo se calcula</summary><p class="intro-clima">La cota de nieve se estima unos 300 m por debajo de la isoterma de 0 °C (regla general medida en EE. UU.), y solo cuenta cuando hay precipitación. En el Pirineo esta regla aún no se confirma: comparada con lo que ve Sentinel-2 después de cada nevada, la previsión se equivoca unos 400 m de media (<a href="es/validacio.html#productes">validación</a>).</p></details>
   <div class="finde" id="finde">
     <h3 class="m-h3">Dónde encontrar nieve este fin de semana <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
     <p class="peu" id="fd-dies"></p>
@@ -233,17 +238,22 @@
   <div class="m-dies m-cp-dies" id="cp-dies"><p class="carregant">Cargando la previsión…</p></div>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="cp-t">Cota de nieve prevista hora a hora</h3><div class="ajuda" id="aj-cp" hidden><p><b>Qué muestra.</b> La cota de nieve prevista para cada hora de los próximos 7 días en la zona elegida, y la nieve nueva que puede caer a la altitud elegida (barras).</p><p><b>Cómo leerlo.</b> Línea continua: horas con precipitación. Línea de puntos: horas secas. Si la línea continua queda por debajo de tu montaña, allí nevará.</p><p><b>Ojo.</b> Es una previsión de modelo, y la cota se estima unos 300 m por debajo de la isoterma de 0 °C: con precipitación intensa puede bajar más. Consulta siempre la predicción oficial.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div></div><div class="lloc m-cp-lloc"><canvas id="cp-graf"></canvas></div>
-      <p class="peu">Línea continua: horas con precipitación (la cota que tendría la nieve que cae). Línea de puntos: horas secas. La línea naranja es la cota de nieve que vio el satélite la última vez (<span id="cp-data-sat">–</span>). Las barras son la nieve nueva de cada hora a la altitud elegida.</p></div>
+      <details class="plec"><summary>Cómo leerlo</summary>
+  <p class="peu">Línea continua: horas con precipitación (la cota que tendría la nieve que cae). Línea de puntos: horas secas. La línea naranja es la cota de nieve que vio el satélite la última vez (<span id="cp-data-sat">–</span>). Las barras son la nieve nueva de cada hora a la altitud elegida.</p>
+  </details></div>
   </div>
   <h3 class="m-h3">Todas las zonas de un vistazo</h3>
   <div class="m-cp-taula-cont"><table class="m-cp-taula" id="cp-taula"><tbody><tr><td class="carregant">Cargando…</td></tr></tbody></table></div>
   <p class="peu"><a href="es/#prevista">❄ Mira la nieve nueva prevista punto a punto, en un mapa de todo el Pirineo →</a></p>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">En cada casilla: nieve nueva prevista a la altitud elegida y, debajo, la cota de nieve más baja del día mientras llueve o nieva. Toca una zona para verla en el gráfico. Previsión de Open-Meteo (modelo de mejor ajuste: ECMWF, ICON, AROME…), un punto de montaña representativo por zona; se actualiza cada vez que abres la página. Nieve nueva = precipitación × parte que cae en forma de nieve, con 1 cm de nieve por cada litro.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="ruta">
   <h2>Planifica la salida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Qué hace.</b> Con tu track (GPX) o una ruta dibujada en el mapa, mira dónde hay nieve según la última imagen del satélite, dónde empieza la nieve continua, el desnivel y por dónde pasas por terreno de 30° o más, que es donde se desencadenan la mayoría de aludes.</p><p><b>Cómo leerlo.</b> La ruta se pinta azul donde hay nieve, azul claro donde hay manchas y marrón donde no hay. Los puntos rojos marcan tramos de 30° o más con nieve. En la capa «Pendientes» ves el terreno empinado de todo el entorno.</p><p><b>Cuidado.</b> La nieve es la de la última imagen sin nubes, que puede tener unos cuantos días. El relieve es de 30 m. No sustituye el boletín de aludes ni tu criterio en la montaña.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
-  <p class="intro-clima">Sube el track de tu salida (GPX) o dibújalo en el mapa. Te diremos cuántos kilómetros van por nieve, a qué cota empieza la nieve continua (donde te pondrás los esquís o los crampones), el desnivel y qué tramos pasan por pendientes de 30° o más, con el peligro de aludes de hoy de cada zona. El archivo no sale de tu dispositivo.</p>
+  <p class="intro-clima">Sube el track de tu salida (GPX) o dibújalo en el mapa.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Te diremos cuántos kilómetros van por nieve, a qué cota empieza la nieve continua (donde te pondrás los esquís o los crampones), el desnivel y qué tramos pasan por pendientes de 30° o más, con el peligro de aludes de hoy de cada zona. El archivo no sale de tu dispositivo.</p></details>
   <div class="ruta-entrada">
     <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Sube un GPX</b><span>o arrástralo aquí</span></label>
     <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibújala en el mapa</button>
@@ -268,12 +278,15 @@
       <div class="grafic"><h3>Peligro de aludes en la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
     </div>
   </div>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA). Nieve: Sentinel-2 (Copernicus). Peligro de aludes: BPA (ICGC). Pendientes: amarillo 30–35°, naranja 35–40°, rojo 40–45°, lila más de 45°. Es una ayuda para preparar la salida: no sustituye el boletín de aludes ni tu criterio en la montaña.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="simulador">
   <h2>Simulador de cota de nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Qué muestra.</b> Hasta dónde llegaría la nieve si nevara hasta la cota que elijas: todo el terreno por encima de esa altitud queda pintado como nevado, y debajo tienes la superficie y el % de la zona.</p><p><b>Umbría y solana.</b> En las laderas orientadas al norte la nieve suele bajar más, y en las orientadas al sur aguanta menos. Con el segundo control haces que la cota sea más baja en las umbrías y más alta en las solanas.</p><p><b>Ojo.</b> Es una simulación geométrica a partir del relieve (modelo de elevaciones de 30 m): no tiene en cuenta el bosque, el viento ni la fusión. Para ver la nieve real, activa «Nieve real de hoy».</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
-  <p class="intro-clima">¿Qué pasaría si nevara hasta 1.500 m? Mueve la cota y mira hasta dónde llegaría la nieve en todo el Pirineo catalán o en cada zona nivoclimática, con la superficie que quedaría blanca. Puedes partir de la cota que ha visto el satélite hoy o de la cota prevista para los próximos días.</p>
+  <p class="intro-clima">¿Qué pasaría si nevara hasta 1.500 m? Mueve la cota y mira hasta dónde llegaría la nieve en todo el Pirineo catalán o en cada zona nivoclimática, con la superficie que quedaría blanca.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Puedes partir de la cota que ha visto el satélite hoy o de la cota prevista para los próximos días.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zona: <select id="sim-zona"></select></label>
     <button type="button" class="m-comparteix" id="sim-avui">📡 Cota de hoy</button>
@@ -293,14 +306,19 @@
   </div>
   <div class="grafics">
     <div class="grafic ample"><h3>Cuánto terreno hay a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superficie de la zona por franja de altitud, con la parte nevada en azul"></div>
-      <p class="peu">Cada barra es la superficie de la zona en una franja de 100 m de altitud; la parte azul es la que quedaría nevada con la cota elegida. Cuanto más terreno hay justo por debajo de la cota, más superficie gana cada metro que baja la nieve.</p></div>
+      <details class="plec"><summary>Cómo leerlo</summary>
+  <p class="peu">Cada barra es la superficie de la zona en una franja de 100 m de altitud; la parte azul es la que quedaría nevada con la cota elegida. Cuanto más terreno hay justo por debajo de la cota, más superficie gana cada metro que baja la nieve.</p>
+  </details></div>
   </div>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, proporcionado bajo COPERNICUS por la Unión Europea y la ESA). Umbría = laderas orientadas entre el noroeste y el noreste; solana = entre el sureste y el suroeste; los terrenos llanos y las laderas este y oeste usan la cota elegida.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="fusio">
   <h2>¿Cuándo se fundirá la nieve? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Qué muestra.</b> El día de primavera en que, normalmente, cada franja de altitud deja de estar nevada: cuando pasa a tener menos de la mitad del terreno cubierto de nieve.</p><p><b>Cómo se calcula.</b> Con todas las imágenes Sentinel-2 sin nubes desde 2017, por zona, orientación y franja de 100 m. La fecha típica es la mediana de las temporadas; el intervalo es lo que ocurre la mayoría de años (del 20 % al 80 %).</p><p><b>Ojo.</b> Son fechas de la franja entera: en una hondonada umbría o en un nevero la nieve dura más. Las imágenes terminan a finales de mayo, y por encima de cierta altitud la nieve todavía está.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div>
-  <p class="intro-clima">¿Hasta cuándo habrá nieve en tu montaña? Elige la zona, la orientación y la altitud y mira cuándo suele desaparecer la nieve, según todas las primaveras que ha visto el satélite Sentinel-2. A medida que avance el invierno, te diremos también si esta temporada va adelantada o atrasada.</p>
+  <p class="intro-clima">¿Hasta cuándo habrá nieve en tu montaña? Elige la zona, la orientación y la altitud y mira cuándo suele desaparecer la nieve, según todas las primaveras que ha visto el satélite Sentinel-2.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">A medida que avance el invierno, te diremos también si esta temporada va adelantada o atrasada.</p></details>
   <div class="barra m-tria-atles">
     <label>Zona: <select id="fu-zona"></select></label>
     <label>Orientación: <select id="fu-or"></select></label>
@@ -310,16 +328,21 @@
   <p class="fu-est" id="fu-est"></p>
   <div class="grafics">
     <div class="grafic ample"><h3>Fecha típica del fin de la nieve por altitud</h3><div class="lloc fu-lloc"><canvas id="fu-graf"></canvas></div>
-      <p class="peu">Cada línea es una orientación: cuanto más arriba, más tarde se funde la nieve, y en las umbrías (norte) aguanta más que en las solanas (sur). La sombra es el intervalo habitual de la orientación elegida, y el punto grande es la franja elegida.</p></div>
+      <details class="plec"><summary>Cómo leerlo</summary>
+  <p class="peu">Cada línea es una orientación: cuanto más arriba, más tarde se funde la nieve, y en las umbrías (norte) aguanta más que en las solanas (sur). La sombra es el intervalo habitual de la orientación elegida, y el punto grande es la franja elegida.</p>
+  </details></div>
   </div>
   <h3 class="m-h3">Año a año, en la franja elegida</h3>
   <div class="fu-anys" id="fu-anys"></div>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">«Sin manto»: aquel invierno la franja no llegó a tener más de la mitad del terreno nevado. «Aún nevado en mayo»: la nieve estaba en la última imagen de la temporada. La estimación de esta temporada usa la nieve acumulada de ERA5-Land (Copernicus) y la superficie nevada de MODIS (NASA) desde 2000, y solo se muestra cuando la relación entre ambas es suficientemente fuerte.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="camp">
   <h2>Observaciones de campo</h2>
-  <p class="intro-clima">El satélite pasa cada pocos días y las nubes lo dejan ciego. Quien está en la montaña lo ve hoy. Si has estado, di dónde empezaba la nieve y sube una foto: una vez revisada, saldrá aquí para que la vea quien vaya después.</p>
+  <p class="intro-clima">El satélite pasa cada pocos días y las nubes lo dejan ciego. Quien está en la montaña lo ve hoy.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Si has estado, di dónde empezaba la nieve y sube una foto: una vez revisada, saldrá aquí para que la vea quien vaya después.</p></details>
   <div class="camp-envia" id="camp-envia" hidden>
     <button type="button" class="m-comparteix ruta-primari" id="camp-gps">📍 Estoy donde empieza la nieve</button>
     <a class="m-comparteix" id="camp-form" href="es/muntanya.html#" target="_blank" rel="noopener">📷 Abre el formulario</a>
@@ -329,12 +352,15 @@
   <div class="camp-mapa" id="camp-mapa"></div>
   <p class="peu">En naranja, las observaciones de los últimos 7 días; en gris, las anteriores. Toca el mapa donde empezaba la nieve para enviar una observación con el lugar y la altitud ya puestos.</p>
   <ul class="camp-llista" id="camp-llista"><li class="carregant">Cargando…</li></ul>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Cada observación la revisa una persona antes de publicarla en el mapa. Se envía desde GitHub, donde hace falta una cuenta gratuita, y allí queda pública desde el primer momento. En la web, las fotos se publican reducidas y sin la ubicación ni los datos del móvil. El formulario está en catalán.</p>
+  </details>
 </section>
 </div>
 
 <main>
-  <p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsión y altitudes de Open-Meteo; superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas. Esta página no sustituye al boletín de aludes ni a tu criterio en la montaña.</p>
+  <details class="plec"><summary>Fuentes y detalles</summary><p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsión y altitudes de Open-Meteo; superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas.</p></details>
+  <p class="peu m-credits">Esta página no sustituye al boletín de aludes ni a tu criterio en la montaña.</p>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -343,7 +369,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

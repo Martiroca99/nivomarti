@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=00b8595c"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Snow in Numbers</title>
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/sobre.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/sobre.html">
@@ -106,7 +106,8 @@
   </ul>
 
   <h2 id="projecte">The project</h2>
-  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year. The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p>
+  <p>Snow in Numbers is a personal, non-profit project that aims to show everyone, with simple figures, how much snow there is in the Catalan Pyrenees, down to what elevation, and how it changes from year to year.</p>
+  <details class="plec"><summary>More details</summary><p>The data update automatically from satellite imagery and open data: the snow map every day there is a new image, and the rest every week.</p></details>
   <div class="targetes revela">
     <div class="targeta">
       <h3><a href="en/">Snow in Numbers</a></h3>
@@ -127,10 +128,12 @@
   </div>
 
   <h2 id="metode">The method in brief</h2>
-  <p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared. It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p>
+  <p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
+  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p></details>
   <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
 
   <h2 id="fonts">Data sources</h2>
+  <details class="plec"><summary>Sources and details</summary>
   <ul>
     <li><strong>Sentinel-2</strong> (Copernicus, ESA): 10–20 m images every 5 days, processed with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Clouds with Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): daily snow cover at 500 m since 2000.</li>
@@ -140,6 +143,7 @@
     <li><strong>ACA</strong> (Catalan Water Agency, open data): reservoir storage.</li>
     <li>5 m elevation model, study area and snow-climate zones: the author's own data.</li>
   </ul>
+  </details>
   <p>The full list of credits and licences is in <a href="en/com-funciona.html#dades">Data and credits</a>.</p>
 
   <h2 id="citar">How to cite it</h2>
@@ -147,11 +151,15 @@
   <div class="formula cita"><span id="cita-text">Roca Camps, M. (2026). <em>La neu en xifres: superfície nevada del Pirineu de Catalunya</em> [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v1.2) [website and dataset]. https://martiroca99.github.io/nivomarti/ (accessed <span class="cita-avui">dd/mm/yyyy</span>).</span><button type="button" class="boto-play" id="cita-copia">Copy</button></div>
   <p>Please also cite the original data sources (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) according to their licences.</p>
   <p>The data can be downloaded as CSV or read as JSON from <a href="en/com-funciona.html#descarrega">Download and reuse the data</a>, which also explains what each field means.</p>
+  <details class="plec"><summary>More details</summary>
   <p><strong>Method version.</strong> v1.2 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. Details and the version history are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
+  </details>
 
   <h2 id="llicencia">Licence</h2>
   <p>The data, maps and charts produced on this site are published under a <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0)</a> licence: you may use, copy and adapt them for non-commercial purposes as long as you credit the author. For commercial use, please get in touch.</p>
+  <details class="plec"><summary>More details</summary>
   <p>The original data keep their own licences: Copernicus Sentinel-2 (ESA) and ERA5-Land (ECMWF / Copernicus), MODIS (NASA), XEMA (Meteocat, Government of Catalonia open data), InfoGruixNEU and the Avalanche Danger Bulletin (ICGC), and reservoirs (ACA). The full list is in <a href="en/com-funciona.html#dades">Data and credits</a>.</p>
+  </details>
 
   <p><a class="tornar" href="en/">← Back to Snow in Numbers</a></p>
 
@@ -163,6 +171,6 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 </body>
 </html>

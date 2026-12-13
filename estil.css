@@ -1809,3 +1809,29 @@ details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12p
 .grup-pest > .tl-bloc > .barra { justify-content: flex-end; }
 .grup-pest > .comp-bloc, .grup-pest > .tl-bloc { margin-top: 0; }
 .grup-pest > section { scroll-margin-top: 64px; }
+
+/* Plecs: fonts, notes de mètode i explicacions llargues, plegades sota una línia discreta */
+details.plec { margin: 8px 0 4px; }
+details.plec > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: .8rem; font-weight: 600; color: var(--neu); text-align: left; -webkit-hyphens: none; hyphens: none; user-select: none; }
+details.plec > summary::-webkit-details-marker { display: none; }
+details.plec > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
+details.plec[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+details.plec > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+details.plec > summary:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; border-radius: 4px; }
+details.plec[open] > :not(summary) { border-left: 2px solid var(--targeta-vora); padding-left: 12px; margin-left: 2px; }
+details.plec > p, details.plec > ul, details.plec > ol { font-size: .85rem; color: var(--suau); }
+details.plec > ul, details.plec > ol { padding-left: 30px; }
+details.plec > .intro-clima { font-size: .9rem; }
+details.plec > .nota-grafic, details.plec > .peu, details.plec > .obs-peu { margin-top: 4px; }
+details.plec > .targetes, details.plec > .glossari, details.plec > h3 { color: inherit; }
+details.plec > h3 { border-left: 0 !important; padding-left: 0 !important; }
+details.plec.plec-h3 > summary { font-size: 1.02rem; color: var(--text, inherit); font-weight: 700; padding: 8px 0 4px; }
+/* «Com llegir aquesta pàgina» (hidrologia) plegat */
+details.com-llegir > summary { list-style: none; cursor: pointer; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+details.com-llegir > summary::-webkit-details-marker { display: none; }
+details.com-llegir > summary::after { content: ''; width: 7px; height: 7px; border: solid var(--neu); border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -3px; transition: transform .2s; }
+details.com-llegir[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+details.com-llegir[open] > summary { margin-bottom: 6px; }
+@media print { details.plec > summary { display: none; } }
+main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
+main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }

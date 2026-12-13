@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=00b8595c"></script>
+  <script src="i18n/en.js?v=aefb2b8f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=75">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -364,7 +364,9 @@
     <div class="grafics">
       <div class="grafic ample"><h3 id="x-titol">Last 15 days</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
     </div>
-    <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The data are provisional and unvalidated; the depth sensor can occasionally give wrong values.</p>
+    <details class="plec"><summary>Sources and details</summary>
+  <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The data are provisional and unvalidated; the depth sensor can occasionally give wrong values.</p>
+  </details>
   </div>
 
   <div class="panell" role="tabpanel" id="p-bpa" aria-labelledby="tab-bpa" hidden>
@@ -403,7 +405,7 @@
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/port-comte/43/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Port del Comte</b><span>1,800 m · Solsonès</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/quin-temps-fa-ara/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>All TV3 cameras</b><span>Pyrenees, coast and cities</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
     </div>
-    <p class="obs-peu">The 360° panoramas belong to each resort (Roundshot) and the TV3 cameras to 3Cat. They are not openly licensed, so we don't copy their images: each link opens on its own website.</p>
+    
     <h3 style="margin:18px 0 8px">Latest images</h3>
     <div class="filtre-cams">
       <label>Show: <select id="c-filtre">
@@ -412,7 +414,10 @@
       </select></label>
     </div>
     <div class="webcams" id="c-graella"></div>
+    <details class="plec"><summary>Sources and details</summary>
+  <p class="obs-peu">The 360° panoramas belong to each resort (Roundshot) and the TV3 cameras to 3Cat. They are not openly licensed, so we don't copy their images: each link opens on its own website.</p>
     <p class="obs-peu">Images: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> and partner organisations, CC BY-NC-SA 4.0 licence. Video player: hls.js (Apache 2.0). If you like the project, support it on its website.</p>
+  </details>
   </div>
 </section>
 
@@ -470,7 +475,7 @@
 </footer>
 
 
-<script src="comu.js?v=24" defer></script>
+<script src="comu.js?v=25" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
