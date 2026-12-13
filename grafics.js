@@ -1,0 +1,110 @@
+// grafics.js — aparença comuna dels gràfics de les pàgines de dades (clima, laboratori, hidrologia, validació).
+// Es carrega després de vendor/chart.umd.js.
+// Gràfics de les pàgines de dades amb el mateix aire que les targetes del web:
+//  · globus d'informació («tooltip») com una targeta: fons clar o fosc segons el tema, vora fina, cantons rodons,
+//    la mateixa lletra que la pàgina i un punt de color per sèrie;
+//  · una línia guia vertical discreta al dia que s'assenyala als gràfics de línies;
+//  · els punts assenyalats amb un anell del color del fons, i les barres amb el cap lleugerament arrodonit.
+// Només és aparença: dades, escales i textos dels gràfics no canvien.
+(function () {
+  function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  // Un color de franja molt transparent no es veuria al globus: el mateix to amb prou opacitat
+  function opac(c) {
+    if (typeof c !== 'string') { return c; }
+    var m = c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i), r;
+    if (m) { r = [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); }); }
+    else if ((m = c.match(/^rgba?\(([^)]+)\)$/))) { r = m[1].split(',').map(parseFloat).slice(0, 3); }
+    return r ? 'rgba(' + r.join(',') + ',.6)' : c;
+  }
+  // El globus no pot ser més ample que el gràfic: al mòbil, les línies llargues es parteixen en dues
+  function parteix(x, max) {
+    if (Array.isArray(x)) { return [].concat.apply([], x.map(function (l) { return parteix(l, max); })); }
+    if (typeof x !== 'string' || x.length <= max) { return x; }
+    var out = [], resta = x, sagnat = '', i, n = 0;
+    while (resta.length > max && n++ < 6) {
+      i = resta.lastIndexOf(': ', max); if (i > max * 0.35) { i += 1; } else { i = resta.lastIndexOf(' ', max); }
+      if (i <= sagnat.length) { break; }   // una paraula més llarga que la línia: es deixa sencera
+      out.push(resta.slice(0, i).replace(/\s+$/, '')); sagnat = '   '; resta = sagnat + resta.slice(i).replace(/^\s+/, '');
+    }
+    out.push(resta);
+    return out;
+  }
+  function inici() {
+    if (typeof Chart === 'undefined' || !Chart.defaults) { return; }
+    var D = Chart.defaults, T = D.plugins.tooltip;
+    var lletra = getComputedStyle(document.body).fontFamily;
+    if (lletra) { D.font.family = lletra; }
+    T.backgroundColor = function () { return fosc() ? 'rgba(18, 32, 54, .97)' : 'rgba(255, 255, 255, .97)'; };
+    T.borderColor = function () { return fosc() ? 'rgba(90, 130, 180, .45)' : 'rgba(31, 111, 235, .22)'; };
+    T.titleColor = function () { return fosc() ? '#dfe7f2' : '#1d2330'; };
+    T.bodyColor = function () { return fosc() ? '#c5d2e4' : '#3b4456'; };
+    T.footerColor = T.bodyColor;
+    T.borderWidth = 1;
+    T.cornerRadius = 10;
+    T.padding = { top: 9, bottom: 9, left: 12, right: 12 };
+    T.caretSize = 6;
+    T.caretPadding = 6;
+    T.boxPadding = 5;
+    T.boxWidth = 9; T.boxHeight = 9;
+    T.usePointStyle = true;
+    T.titleMarginBottom = 5;
+    T.bodySpacing = 3;
+    T.titleFont = { weight: '600', size: 12.5 };
+    T.bodyFont = { size: 12 };
+    T.animation = { duration: 160 };
+    // Punt de color de cada línia del globus: el color amb què es veu la sèrie (la línia; per a franges i barres, el farciment)
+    T.callbacks.labelColor = function (it) {
+      var ds = it.dataset || {}, o = (it.element && it.element.options) || {}, t = ds.type || it.chart.config.type, c;
+      if (t === 'line' && (ds.borderWidth === 0 || !ds.borderColor)) {
+        // Franja: el color del farciment; la vora de dalt d'una franja («Màxim», «P90») no en té i agafa el de la de sota
+        var ss = it.chart.data.datasets, s2 = ss[it.datasetIndex + 1];
+        c = typeof ds.backgroundColor === 'string' ? ds.backgroundColor : s2 && s2.fill === '-1' ? s2.backgroundColor : null;
+        c = opac(c);
+      } else if (t === 'line') { c = typeof ds.borderColor === 'string' ? ds.borderColor : o.borderColor; }
+      else { c = o.backgroundColor || ds.backgroundColor; }
+      if (typeof c !== 'string') { c = '#888'; }
+      return { borderColor: c, backgroundColor: c, borderWidth: 0 };
+    };
+    // Els punts que s'assenyalen: una mica més grans, amb anell del color del fons perquè destaquin sobre la línia
+    D.elements.point.hoverRadius = 5;
+    D.elements.point.hoverBorderWidth = 2;
+    D.elements.bar.borderRadius = 3;
+    Chart.register({
+      id: 'guiaVertical',
+      beforeInit: function (ch) {
+        var o = ch.config.options; if (!o) { return; }
+        o.plugins = o.plugins || {}; var tt = o.plugins.tooltip = o.plugins.tooltip || {}; tt.callbacks = tt.callbacks || {};
+        var orig = tt.callbacks.label || Chart.defaults.plugins.tooltip.callbacks.label;
+        if (orig.$partit) { return; }
+        var nou = function (it) {
+          var r = orig.call(this, it), w = it.chart.width || 999;
+          return w < 520 ? parteix(r, Math.max(22, Math.floor((w - 64) / 6.4))) : r;
+        };
+        nou.$partit = true; tt.callbacks.label = nou;
+      },
+      afterInit: function (ch) {
+        // Anell dels punts assenyalats del color del fons (si el gràfic no en tria cap)
+        (ch.config.data.datasets || []).forEach(function (ds) {
+          if ((ds.type || ch.config.type) === 'line' && ds.borderWidth === 0 && ds.pointHoverRadius == null) { ds.pointHoverRadius = 0; return; }   // franges (rang, marge): sense punt
+          if (ds.pointHoverBorderColor == null && (ds.type || ch.config.type) === 'line') {
+            ds.pointHoverBorderColor = function () { return fosc() ? '#122036' : '#ffffff'; };
+            if (ds.pointHoverBackgroundColor == null && typeof ds.borderColor === 'string') { ds.pointHoverBackgroundColor = ds.borderColor; }
+          }
+        });
+      },
+      beforeDatasetsDraw: function (ch) {
+        if (ch.config.type !== 'line' || !ch.tooltip || !ch.chartArea) { return; }
+        var a = ch.tooltip.getActiveElements ? ch.tooltip.getActiveElements() : [];
+        if (!a.length || ch.$vista) { return; }
+        var x = a[0].element.x, ca = ch.chartArea, ctx = ch.ctx;
+        if (x < ca.left || x > ca.right) { return; }
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, ca.top); ctx.lineTo(Math.round(x) + 0.5, ca.bottom);
+        ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = fosc() ? 'rgba(154, 171, 194, .55)' : 'rgba(91, 100, 117, .45)';
+        ctx.stroke(); ctx.restore();
+      }
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
