@@ -3296,6 +3296,40 @@ html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none
   .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; }
   .cr-data { text-align: left; }   /* «SETMANA DEL …» no es justifica (forats grans entre paraules a 360 px) */
 }
+/* QA mòbil: codi */
+/* iOS Safari amplia la pàgina en tocar un desplegable amb lletra de menys de 16 px (i no la torna a reduir) */
+html.app-mobil :is(.as-camp select, #comp-tria, #sel-dia, #sel-est) { font-size: 16px; }
+
+/* ===== QA mòbil: muntanya ===== */
+/* Avís «Fes servir dos dits per moure el mapa» (comu.js) sobre els mapes de la pàgina al mòbil */
+.qa-dos-dits { position: absolute; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; text-align: center; pointer-events: none;
+  font-size: 1.02rem; font-weight: 700; line-height: 1.3; color: #fff; background: rgba(5, 14, 30, .5); opacity: 0; transition: opacity .25s; }
+.qa-dos-dits.si { opacity: 1; }
+html:not(.app-mobil) .qa-dos-dits { display: none; }
+/* La de dins d'un bloc (.dins, p. ex. «Abans i ara» de la portada) no és enganxada: sense aquest top no baixa sobre el text */
+html.app-mobil.cap-plegada .pest-barra.dins { top: auto; }
+/* Tocar una zona del mapa d'allaus (o qualsevol traç de Leaflet) hi deixava un rectangle negre de focus al voltant */
+html.app-mobil .leaflet-container .leaflet-interactive:focus { outline: none; }
+/* QA mòbil: fitxes (cims/, estacions/, rutes/) */
+/* Gràfic de la temporada: al mòbil l'etiqueta del punt cap dins del requadre (dues línies si cal) */
+html.app-mobil .ll-tip { white-space: normal; max-width: 100%; box-sizing: border-box; }
+/* Neu per altitud a les pistes: «poques dades» no cap a la columna estreta del mòbil i sortia del requadre */
+@media (max-width: 700px) { .ll-barra b { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; } }
+/* Gràfic de la temporada: lliscar el dit de costat recorre els punts (abans el navegador s'enduia el gest i l'etiqueta quedava al primer punt) */
+html.app-mobil .ll-temp-caixa svg.ll-temp { touch-action: pan-y; }
+/* Finestra «Imatge per compartir» (targeta.js): al mòbil la pàgina del darrere no es mou mentre és oberta */
+html.app-mobil:has(.tg-fons), html.app-mobil:has(.tg-fons) body { overflow: hidden; }
+html.app-mobil .tg-fons { overscroll-behavior: contain; }
+/* QA mòbil: closca a muntanya */
+/* Les barres fixes de l'app queden per sobre del contingut que fa scroll: la barra de pestanyes d'«A la muntanya» (.pest-barra, z 1100)
+   i les caixes d'ajuda «?» (.ajuda, z 2000) passaven per sobre de la capçalera plegada i de la barra de pestanyes. */
+html.app-mobil .cap-mini { z-index: 1450; }
+html.app-mobil .salt-fix { z-index: 1440; }
+html.app-mobil .ajuda { z-index: 1400; }
+/* Full inferior: en obrir-lo, el focus va a la × (accessibilitat) però amb el dit no cal l'anell blau al seu voltant */
+html.app-mobil .fa-tanca:focus { outline: none; }
+/* Planifica la sortida: «o arrossega'l aquí» no té sentit amb el dit */
+@media (pointer: coarse) { html.app-mobil .ruta-deixa > span:not(.ic) { display: none; } }
 /* El nom d'un cim s'esvaeix mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
 header .cims-sk span { transition: opacity .6s ease; }
 header .cims-sk span.sota-astre { opacity: .08; }

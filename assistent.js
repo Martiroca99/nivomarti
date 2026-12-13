@@ -256,8 +256,9 @@
         // La pestanya «Cota prevista» es dibuixa en obrir-se i el bloc baixa: s'hi torna a portar si l'usuari no ha mogut res
         var mogut = false, atura = function () { mogut = true; };
         ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+        var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;   // al mòbil, sota la capçalera plegada
         [500, 1300, 2500].forEach(function (ms) {
-          setTimeout(function () { var d = $('cp-dies'); if (!mogut && d && Math.abs(d.getBoundingClientRect().top) > 40) { d.scrollIntoView({ block: 'start' }); } }, ms);
+          setTimeout(function () { var d = $('cp-dies'); if (!mogut && d && Math.abs(d.getBoundingClientRect().top - dalt) > 40) { d.scrollIntoView({ block: 'start' }); } }, ms);
         });
       });
     }

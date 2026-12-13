@@ -1925,6 +1925,109 @@ window.avisError = function (cont, text) {
   if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
 
+/* QA mòbil: codi */
+// Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
+// pàgina: el full es quedava obert tapant la fitxa nova.
+(function () {
+  function tancaFull() { if (window.fullApp && window.fullApp.tanca) { window.fullApp.tanca(); } }
+  window.addEventListener('hashchange', tancaFull);
+})();
+// ===== QA mòbil: muntanya =====
+// Control de capes de Leaflet amb el dit: el toc dispara primer un «mouseenter» que desplega la llista i el clic que
+// ve darrere cau sobre una capa de la llista (la tria sense voler) i el control es torna a plegar; i un cop obert, cada
+// toc a una capa la torna a «desplegar» i Leaflet n'anul·la el clic. Després d'un toc, s'ignoren aquests esdeveniments
+// de ratolí simulats: el clic al botó de capes la desplega i el clic a una capa la tria. Amb el ratolí no canvia res.
+(function () {
+  var tocat = 0;
+  document.addEventListener('touchstart', function (e) {
+    if (e.target.closest && e.target.closest('.leaflet-control-layers')) { tocat = Date.now(); }
+  }, { capture: true, passive: true });
+  // Leaflet escolta el «mouseenter»/«mouseleave» com a «mouseover»/«mouseout»
+  ['mouseover', 'mouseout'].forEach(function (tipus) {
+    document.addEventListener(tipus, function (e) {
+      if (Date.now() - tocat < 1000 && e.target.closest && e.target.closest('.leaflet-control-layers')) { e.stopPropagation(); }
+    }, true);
+  });
+})();
+
+// Un enllaç d'un full inferior que porta a un altre lloc de la mateixa pàgina (p. ex. «Fitxa completa del punt →» del
+// mapa de la fitxa, que és muntanya.html#punt=…) tanca el full: si no, la fitxa nova queda tapada i la pàgina bloquejada.
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('.fa-full a[href]');
+  if (!a || a.target === '_blank' || e.defaultPrevented || !window.fullApp) { return; }
+  var u = new URL(a.href, location.href);
+  if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) {
+    // L'entrada de l'historial del full (botó enrere) se substitueix per la del # nou: si no, en tancar el full es tornaria
+    // enrere i es desfaria l'enllaç
+    if (history.state && history.state.fa && u.hash !== location.hash) { e.preventDefault(); location.replace(u.href); }
+    window.fullApp.tanca();
+  }
+});
+
+// Mapes de Leaflet dins de la pàgina, al mòbil: amb un dit es fa scroll de la pàgina (abans el mapa s'enduia el gest
+// i un mapa de mitja pantalla feia de paret); amb dos dits es mou i s'apropa el mapa. Tocar-lo continua funcionant
+// igual. Si s'arrossega amb un dit, un avís ho recorda. No s'aplica als mapes dins d'un full inferior ni als que
+// ocupen gairebé tota la pantalla, ni a l'ordinador. Un mapa en pot sortir amb l'opció { dosDits: false }.
+(function () {
+  var mq = window.matchMedia('(max-width: 700px)');
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var AVIS = { ca: 'Fes servir dos dits per moure el mapa', es: 'Usa dos dedos para mover el mapa', en: 'Use two fingers to move the map' }[lang] || 'Fes servir dos dits per moure el mapa';
+  var mapes = [];
+  function cal(m) {
+    var c = m.getContainer();
+    return mq.matches && m.options.dosDits !== false && document.body.contains(c) && !c.closest('.fa-full') &&
+      c.offsetHeight < window.innerHeight * 0.85;
+  }
+  function aplica(m) {
+    if (!m.dragging || m._qaSenseDrag === undefined) { return; }
+    var si = cal(m);
+    if (si && m.dragging.enabled()) { m.dragging.disable(); m._qaDosDits = true; }
+    else if (!si && m._qaDosDits) { m.dragging.enable(); m._qaDosDits = false; }
+  }
+  function totes() { mapes.forEach(aplica); }
+  function prepara(m) {
+    if (m._qaSenseDrag !== undefined || !m.dragging || !m.options.dragging) { return; }
+    m._qaSenseDrag = false; mapes.push(m);
+    var c = m.getContainer(), avis = null, temps = null, y0 = null;
+    c.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; if (e.touches.length > 1) { amaga(); } }, { passive: true });
+    c.addEventListener('touchmove', function (e) {
+      if (!m._qaDosDits || y0 == null || e.touches.length !== 1 || Math.abs(e.touches[0].clientY - y0) < 12) { return; }
+      y0 = null;
+      if (!avis) { avis = document.createElement('div'); avis.className = 'qa-dos-dits'; avis.setAttribute('aria-hidden', 'true'); avis.textContent = AVIS; c.appendChild(avis); }
+      avis.classList.add('si'); clearTimeout(temps); temps = setTimeout(amaga, 1300);
+    }, { passive: true });
+    function amaga() { if (avis) { avis.classList.remove('si'); } }
+    m.on('unload', function () { var i = mapes.indexOf(m); if (i >= 0) { mapes.splice(i, 1); } });
+    // El contenidor pot no tenir encara la mida final (pestanyes amagades, càrrega): es torna a mirar en mostrar-se
+    m.on('resize', function () { aplica(m); });
+    setTimeout(function () { aplica(m); }, 0);
+  }
+  // Per als mapes creats abans de DOMContentLoaded (p. ex. llocs.js de les fitxes), que no passen pel ganxo d'inici
+  window.mapaDosDits = prepara;
+  function pega() {
+    var L = window.L;
+    if (!L || !L.Map || L.Map._qaDosDits) { return; }
+    L.Map._qaDosDits = true;
+    L.Map.addInitHook(function () { prepara(this); });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pega); } else { pega(); }
+  window.addEventListener('load', pega);
+  if (mq.addEventListener) { mq.addEventListener('change', totes); }
+  window.addEventListener('resize', totes);
+})();
+// ===== QA mòbil: rutes i sortida (només amb html.app-mobil; a l'ordinador no canvia res) =====
+// Pestanyes enganxades (A la muntanya): en canviar de pestanya amb la barra enganxada a dalt, es torna al principi del
+// panell nou (si no, quedaves al mig del panell o més avall del final si era més curt).
+(function () {
+  [].forEach.call(document.querySelectorAll('.grup-pest'), function (cont) {
+    var barra = cont.querySelector('.pest-barra:not(.dins)'); if (!barra) { return; }
+    barra.addEventListener('click', function (ev) {
+      if (!document.documentElement.classList.contains('app-mobil') || !ev.target.closest('[data-pest]')) { return; }
+      var r = barra.getBoundingClientRect(), c = cont.getBoundingClientRect();
+      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - (parseFloat(getComputedStyle(barra).top) || 0), behavior: 'auto' }); }
+    });
+  });
+})();
 // Al mòbil (i a les tauletes), el comparador «Abans i ara» deixa passar el desplaçament vertical de la pàgina (estil.css: touch-action pan-y).
 // Si el dit començava sobre la imatge però era per fer scroll, el navegador cancel·la el toc: la línia torna on era
 // (si no, saltaria a la posició del dit cada vegada que passes per sobre del comparador).
