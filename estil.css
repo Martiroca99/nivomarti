@@ -502,6 +502,17 @@ header .primer-pla { fill: var(--terra); }
 .portada h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.02em; text-shadow: 0 4px 24px rgba(0,0,0,.5); }
 .portada .xifra-portada { margin: 14px 0 0; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 600; text-shadow: 0 2px 12px rgba(0,0,0,.5); min-height: 1.5em; }
 .portada .salta { position: absolute; bottom: 22px; left: 0; right: 0; font-size: .85rem; opacity: .75; }
+/* Postal del dia: imatge Sentinel-2 d'un cim (scripts/postal.py). Vel més lleuger perquè es vegi la muntanya */
+.portada.amb-postal::before { background: linear-gradient(180deg, rgba(8,22,46,.5) 0%, rgba(8,22,46,.08) 22%, rgba(8,22,46,.22) 50%, rgba(8,22,46,.8) 100%); }
+.portada .postal-cim { position: absolute; transform: translate(-50%, calc(-100% - 9px)); font-size: .82rem; font-weight: 700; letter-spacing: .02em;
+  padding: 3px 9px; border-radius: 999px; background: rgba(8,22,46,.55); white-space: nowrap; pointer-events: none;
+  animation: postal-apareix .6s ease both; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.portada .postal-cim::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -4.5px;
+  border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(8,22,46,.4); }
+.portada .postal-peu { position: absolute; bottom: 48px; left: 12px; right: 12px; font-size: .88rem; color: #fff; text-decoration: none;
+  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; }
+@keyframes postal-apareix { from { opacity: 0; } to { opacity: 1; } }
+.portada .postal-peu:hover, .portada .postal-peu:focus-visible { text-decoration: underline; }
 .portada.fora { opacity: 0; visibility: hidden; }
 .portada[hidden] { display: none; }
 @keyframes portada-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
