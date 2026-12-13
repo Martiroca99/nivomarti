@@ -8,15 +8,22 @@
     function mida() {
       w = cv.clientWidth; h = cv.clientHeight;
       cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(w * h / 9000);
+      var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
       while (flocs.length < n) { flocs.push(nouFloc(true)); }
       flocs.length = n;
     }
+    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, uns quants flocs;
+    // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent
+    var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+                  { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
+    var nivell = 0;
     function nouFloc(onsevol) {
+      var N = NEVADA[nivell];
       return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
-               r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.7,
+               r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
                a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
     }
+    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); } };
     var actiu = true, portada = document.getElementById('portada');
     function pas() {
       // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
@@ -24,7 +31,8 @@
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
-          f.y += f.v; f.a += 0.01; f.x += Math.sin(f.a) * 0.35;
+          f.y += f.v; f.a += 0.01; f.x += Math.sin(f.a) * 0.35 + NEVADA[nivell].vent;
+          if (f.x > w + 5) { f.x = -5; }
           if (f.y > h + 5) { flocs[i] = nouFloc(false); continue; }
           cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
           cx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx.fill();
@@ -37,6 +45,75 @@
     }
     window.addEventListener('resize', mida);
     mida(); pas();
+  }
+
+  // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
+  // Si neva, la capçalera neva més fort i surt un avís petit. Una consulta cada 20 min com a molt (localStorage).
+  var cap = document.querySelector('header');
+  if (cap && cv) {
+    var ZN = [[42.70, 0.95, "l'Aran", 'Arán', 'Aran'], [42.55, 0.90, 'la Ribagorçana', 'Ribagorzana', 'Ribagorçana'],
+      [42.60, 1.20, 'la Pallaresa', 'Pallaresa', 'Pallaresa'], [42.45, 1.72, 'Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'],
+      [42.31, 1.72, 'el Cadí-Moixeró', 'Cadí-Moixeró', 'Cadí-Moixeró'], [42.38, 2.15, 'el Ter-Freser', 'Ter-Freser', 'Ter-Freser'],
+      [42.22, 1.75, 'el Prepirineu', 'Prepirineo', 'Pre-Pyrenees']];
+    var idi = (document.documentElement.lang || 'ca').slice(0, 2), ci = idi === 'es' ? 3 : idi === 'en' ? 4 : 2;
+    var CLAU = 'neva-ara-v1', MAXT = 20 * 60000;
+    var nivellCodi = function (c, sf) {   // codis WMO: 71/77/85 feble, 73 moderada, 75/86 forta
+      if (c === 75 || c === 86) { return 3; }
+      if (c === 73) { return 2; }
+      if (c === 71 || c === 77 || c === 85 || sf > 0) { return 1; }
+      return 0;
+    };
+    var frase = function (z, total) {
+      var llista = function (a, i) { return a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' ' + i + ' ' + a[a.length - 1]; };
+      if (idi === 'es') { return total ? 'Ahora nieva en todo el Pirineo' : 'Ahora nieva en ' + llista(z, 'y'); }
+      if (idi === 'en') { return total ? 'Snowing now across the Pyrenees' : 'Snowing now in ' + llista(z, 'and'); }
+      return total ? 'Ara neva a tot el Pirineu' : 'Ara neva a ' + llista(z, 'i');
+    };
+    var aplica = function (d) {
+      if (!d || !d.nivell) { return; }
+      if (!reduit && window.nevaCapcalera) { window.nevaCapcalera(d.nivell); }
+      var noms = d.zones.map(function (k) { return ZN[k][ci]; });
+      var av = document.createElement('span');
+      av.className = 'neva-ara';
+      var tot = d.zones.length === ZN.length, n = d.zones.length;
+      var curt = tot || n < 2 ? frase(noms, tot) : idi === 'es' ? 'Ahora nieva en ' + n + ' zonas del Pirineo' :
+        idi === 'en' ? 'Snowing now in ' + n + ' Pyrenees zones' : 'Ara neva a ' + n + ' zones del Pirineu';
+      var s1 = document.createElement('span'), s2 = document.createElement('span');
+      s1.className = 'llarg'; s1.textContent = '❄ ' + frase(noms, tot);
+      s2.className = 'curt'; s2.textContent = '❄ ' + curt;
+      av.appendChild(s1); av.appendChild(s2);
+      cap.classList.add('nevant');   // cel tapat: el sol o la lluna gairebé no es veuen
+      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000 m' :
+        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000 m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000 m';
+      cap.appendChild(av);
+    };
+    var desat = null;
+    try { desat = JSON.parse(localStorage.getItem(CLAU)); } catch (e) { desat = null; }
+    var prova = /[?&]neva=(\d)/.exec(location.search);   // per provar: ?neva=0..3
+    if (prova) {
+      aplica({ nivell: +prova[1], zones: +prova[1] ? [0, 2, 3] : [] });
+    } else if (desat && Date.now() - desat.t < MAXT) {
+      aplica(desat);
+    } else {
+      var consulta = function () {
+        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).join(',') +
+          '&longitude=' + ZN.map(function (z) { return z[1]; }).join(',') +
+          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code';
+        fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
+          if (!r) { return; }
+          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] };
+          a.forEach(function (z, k) {
+            var c = z.current || {}, nv = nivellCodi(c.weather_code, c.snowfall || 0);
+            if (nv) { d.zones.push(k); d.nivell = Math.max(d.nivell, nv); }
+          });
+          try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
+          aplica(d);
+        }).catch(function () { /* sense xarxa: neu suau de sempre */ });
+      };
+      // Després de carregar la pàgina, quan el navegador estigui lliure: no resta velocitat
+      var tard = function () { (window.requestIdleCallback || setTimeout)(consulta, { timeout: 4000 }); };
+      if (document.readyState === 'complete') { tard(); } else { window.addEventListener('load', tard); }
+    }
   }
 
   // 2. Aparició en fer scroll + comptadors de les xifres
@@ -733,10 +810,18 @@ document.addEventListener('click', function (e) {
     document.body.appendChild(a);
     // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
     marca();
+    // Mai a sobre d'un mapa: si n'hi ha un a la part de baix de la pantalla, l'avís s'amaga fins que el mapa no hi és
+    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador';
+    var tapaMapa = function () {
+      var r = a.getBoundingClientRect(), dalt = Math.min(r.top || window.innerHeight - 100, window.innerHeight - 100);
+      return [].some.call(document.querySelectorAll(MAPES), function (m) { var q = m.getBoundingClientRect(); return q.width && q.bottom > dalt && q.top < window.innerHeight; });
+    };
+    var revisa = function () { a.classList.toggle('amagada', tapaMapa()); };
+    revisa();
     var fora = function () { if (!a.parentNode) { return; } a.classList.add('fora'); setTimeout(function () { a.remove(); }, 300); window.removeEventListener('scroll', desplaca); };
-    var y0 = window.scrollY, desplaca = function () { if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
+    var y0 = window.scrollY, desplaca = function () { revisa(); if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
     window.addEventListener('scroll', desplaca, { passive: true });
-    setTimeout(fora, 12000);
+    setTimeout(fora, window.matchMedia('(max-width: 700px)').matches ? 8000 : 12000);
   }, 1800);
 })();
 
@@ -782,10 +867,30 @@ document.addEventListener('click', function (e) {
         if (panells[i]) { panells[i].classList.toggle('pest-amagada', !si); if (si) { panells[i].classList.add('visible'); } }
       });
       if (!trobat) { return false; }
-      if (desa) { try { localStorage.setItem(clau, id); } catch (e) {} }
+      if (desa) {
+        try { localStorage.setItem(clau, id); } catch (e) {}
+        // El panell nou entra amb un fos suau (estil.css .pest-entra; res amb «reduir moviment»)
+        var pn = document.getElementById(id); if (pn) { pn.classList.remove('pest-entra'); void pn.offsetWidth; pn.classList.add('pest-entra'); }
+      }
+      mouMarca();
       window.dispatchEvent(new Event('resize'));
       return true;
     }
+    // Marca de la pestanya triada: una píndola que llisca d'un botó a l'altre
+    var barraP = cont.querySelector('.pest-barra'), marca = null;
+    if (barraP) { marca = document.createElement('span'); marca.className = 'pest-marca'; marca.setAttribute('aria-hidden', 'true'); barraP.insertBefore(marca, barraP.firstChild); barraP.classList.add('amb-marca'); }
+    function mouMarca() {
+      if (!marca) { return; }
+      var b = barraP.querySelector('[aria-selected="true"]');
+      if (!b || !b.offsetWidth) { marca.style.opacity = '0'; return; }
+      var primer = !marca.style.width;
+      if (primer) { marca.style.transition = 'none'; }
+      marca.style.opacity = '1';
+      marca.style.width = b.offsetWidth + 'px'; marca.style.height = b.offsetHeight + 'px';
+      marca.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+      if (primer) { void marca.offsetWidth; marca.style.transition = ''; }
+    }
+    window.addEventListener('resize', function (ev) { if (marca && ev.isTrusted) { marca.style.transition = 'none'; mouMarca(); void marca.offsetWidth; marca.style.transition = ''; } });
     function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
     function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
     botons.forEach(function (b, i) {
@@ -850,7 +955,8 @@ document.addEventListener('click', function (e) {
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
   var lang = (document.documentElement.lang || 'ca').slice(0, 2), MIL = lang === 'en' ? ',' : '.', DEC = lang === 'en' ? '.' : ',';
-  var SEL = '.rd-v, .xifra .valor, .orients b, .rr-v';
+  var SEL = '.rd-v, .xifra .valor, .orients b, .rr-v, .record b';
+  var MES = /\d\s*(gen|febr?|març|mar|abr|apr|maig|may|juny?|jun|jul|ag|ago|aug|set|sep|oct|nov|des|dic|dec|ene|jan)\b\.?|\b(gen|febr?|abr|apr|maig|may|jun|jul|aug|sep|oct|nov|dec|jan)\.?\s*\d/i;
   var fets = typeof WeakSet === 'function' ? new WeakSet() : null, carregat = false;
   if (!fets) { return; }
   document.documentElement.classList.add('anima-barres');   // estil.css: les barres .omple comencen buides
@@ -868,8 +974,9 @@ document.addEventListener('click', function (e) {
   function anima(el) {
     var n = nodeNum(el); if (!n) { return; }
     var orig = n.nodeValue, m = orig.match(RE), ent = m[1], dec = m[2] ? m[2].length - 1 : 0;
-    // Dates («7 des. 2026») i anys no compten
+    // Dates («7 des. 2026», «12 abr.», «Apr 12») i anys no compten
     if (/\b(19|20)\d{2}\b/.test(orig) && !/\d[.,]\d{3}/.test(orig)) { return; }
+    if (MES.test(orig)) { return; }
     var fi = Number(ent.split(MIL).join('') + (m[2] ? '.' + m[2].slice(1) : '')); if (!isFinite(fi) || fi === 0) { return; }
     var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null;
     (function pas(t) {
@@ -917,4 +1024,142 @@ document.addEventListener('click', function (e) {
     setTimeout(marca, 4000);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// Barra «En aquesta pàgina» enganxada: quan la capçalera surt de la pantalla, una barra fina amb els mateixos
+// enllaços queda a dalt i marca la secció on ets. No surt a les pàgines que ja tenen pestanyes enganxades.
+// Al mòbil, si els enllaços no hi caben, un degradat indica que n'hi ha més.
+(function () {
+  var orig = document.querySelector('header nav .seccions');
+  function desborda(el) {
+    var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
+    el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
+  }
+  if (!orig) { return; }
+  desborda(orig);
+  var enllacos = [].filter.call(orig.querySelectorAll('a[href^="#"]'), function (a) { return !a.hidden && document.getElementById(a.getAttribute('href').slice(1)); });
+  if (enllacos.length < 2 || document.querySelector('.pest-barra:not(.dins)') || !('IntersectionObserver' in window)) { return; }
+  var barra = document.createElement('div');   // no <nav>: els estils de nav de la capçalera no s'hi han d'aplicar
+  barra.className = 'salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
+  var fila = document.createElement('div'); fila.className = 'fila';
+  var copies = enllacos.map(function (a) { var c = a.cloneNode(true); c.removeAttribute('id'); c.tabIndex = -1; fila.appendChild(c); return c; });
+  var amunt = document.createElement('button'); amunt.type = 'button'; amunt.className = 'salt-amunt'; amunt.textContent = '↑'; amunt.setAttribute('aria-hidden', 'true'); amunt.tabIndex = -1;
+  amunt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  barra.appendChild(fila); barra.appendChild(amunt);
+  document.body.appendChild(barra);
+  desborda(fila);
+  var cap = document.querySelector('header');
+  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); }).observe(cap);
+  // Secció actual: la que ocupa la franja del mig de la pantalla
+  var actual = null;
+  function marca(id) {
+    if (id === actual) { return; }
+    actual = id;
+    enllacos.concat(copies).forEach(function (a) { if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
+    var c = fila.querySelector('[aria-current]');
+    if (c && fila.scrollWidth > fila.clientWidth) { fila.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { marca(e.target.id); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  enllacos.forEach(function (a) { io.observe(document.getElementById(a.getAttribute('href').slice(1))); });
+})();
+
+// Les altres pàgines amb la mateixa fluïdesa que la portada (cal <body data-destapa>):
+//  · els gràfics de línies i barres es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla
+//    (només retalla el dibuix: dades, eixos i escales són els de sempre; quan es redibuixen per canviar de zona, ja no);
+//  · les barres horitzontals (.m-barra, .barra-r) i les columnes (.n3-col) creixen des de zero quan apareixen.
+// Amb «reduir moviment» o sense IntersectionObserver no es fa res i tot surt com abans.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
+  function inici() {
+    if (!document.body || !document.body.hasAttribute('data-destapa')) { return; }
+    // --- Gràfics
+    if (typeof Chart !== 'undefined' && Chart.register) {
+      var vistos = {}, NO = { pie: 1, doughnut: 1, polarArea: 1, radar: 1 };
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) { return; }
+          io.unobserve(e.target); vistos[e.target.id] = true;
+          var ch = Chart.getChart(e.target); if (ch) { obre(ch); }
+        });
+      }, { rootMargin: '0px 0px -12% 0px' });
+      var obre = function (ch) {
+        var a = ch.$vista, t0 = null; if (!a) { return; }
+        (function pas(t) {
+          if (ch.$vista !== a || !ch.ctx) { return; }
+          if (t0 === null) { t0 = t; }
+          var k = Math.min(1, (t - t0) / 1100); a.k = 1 - Math.pow(1 - k, 3);
+          if (k >= 1) { ch.$vista = null; }
+          ch.draw();
+          if (k < 1) { requestAnimationFrame(pas); }
+        })(performance.now());
+      };
+      Chart.register({
+        id: 'destapaVista',
+        afterInit: function (ch) {
+          var c = ch.canvas;
+          if (!c || !c.id || vistos[c.id] || NO[ch.config.type]) { return; }
+          ch.$vista = { k: 0 };
+          io.observe(c);
+        },
+        beforeDatasetsDraw: function (ch) {
+          var a = ch.$vista, ca = ch.chartArea; if (!a || !ca) { return; }
+          ch.ctx.save(); ch.ctx.beginPath(); ch.ctx.rect(0, 0, ca.left + (ca.right - ca.left) * a.k, ch.height); ch.ctx.clip();
+        },
+        afterDatasetsDraw: function (ch) { if (ch.$vista && ch.chartArea) { ch.ctx.restore(); } },
+        beforeEvent: function (ch) { if (ch.$vista) { return false; } }   // sense tooltips de dades encara no dibuixades
+      });
+    }
+    // --- Barres
+    var SELB = '.m-barra, .barra-r, .n3-col';
+    var ioB = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { ioB.unobserve(e.target); e.target.classList.remove('creix'); } });
+    }, { threshold: 0.3 });
+    // Només la primera vegada que cada bloc (l'element amb id més proper) mostra barres: quan es redibuixen
+    // (canvi de zona, «Passa les setmanes», «Mostra'ls tots») surten directament.
+    var blocsB = {};
+    function barres(arrel) {
+      var llista = arrel.matches && arrel.matches(SELB) ? [arrel] : arrel.querySelectorAll ? arrel.querySelectorAll(SELB) : [], nous = {};
+      [].forEach.call(llista, function (b, i) {
+        var bloc = b.parentNode && b.parentNode.closest ? b.parentNode.closest('[id]') : null, k = bloc ? bloc.id : '';
+        if (b.$vista || (blocsB[k] && !nous[k])) { return; }
+        blocsB[k] = nous[k] = true;
+        b.$vista = true;
+        b.style.setProperty('--retard', Math.min(i, 12) * 45 + 'ms');
+        b.classList.add('creix');
+        ioB.observe(b);
+      });
+    }
+    barres(document.body);
+    new MutationObserver(function (cs) {
+      cs.forEach(function (c) { [].forEach.call(c.addedNodes, function (n) { if (n.nodeType === 1) { barres(n); } }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// Principi de temporada: els gràfics de la temporada s'apropen a les setmanes amb dades (fins 3 setmanes després
+// de l'última dada, arrodonit al dia 1 o 15), com a la portada. Un botó «⤢ Tota la temporada» torna a l'eix sencer.
+// zoomTemporada.max(ini, fi, ultima) torna el nou final de l'eix (ms) o null si no toca apropar-se.
+window.zoomTemporada = (function () {
+  var tota = false;
+  function pot(ini, fi, ultima) { return ultima != null && isFinite(ultima) && ultima - ini < 100 * 864e5 && fi - ultima > 60 * 864e5; }
+  return {
+    pot: pot,
+    max: function (ini, fi, ultima) {
+      if (tota || !pot(ini, fi, ultima)) { return null; }
+      var dz = new Date(ultima + 21 * 864e5);
+      var m = (dz.getDate() <= 15 ? new Date(dz.getFullYear(), dz.getMonth(), 15) : new Date(dz.getFullYear(), dz.getMonth() + 1, 1)).getTime();
+      return Math.min(m, fi);
+    },
+    // Botó: es mostra només si toca, i diu què passarà si el toques
+    boto: function (b, potZoom, canvi) {
+      if (!b) { return; }
+      b.hidden = !potZoom; b.classList.remove('espera');   // «espera»: lloc reservat d'octubre a gener, perquè la pàgina no salti
+      b.textContent = tota ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
+      b.setAttribute('aria-pressed', tota ? 'true' : 'false');
+      if (!b.$zoom) { b.$zoom = true; b.addEventListener('click', function () { tota = !tota; canvi(); }); }
+    }
+  };
 })();

@@ -77,13 +77,38 @@ body {
 header {
   position: relative;
   overflow: hidden;
+  /* Colors del cel: scripts/cel.js els canvia segons l'hora real (alba, dia, posta, nit) */
   background:
-    radial-gradient(ellipse at 80% 20%, rgba(190, 220, 255, .22) 0%, rgba(190, 220, 255, 0) 40%),
-    linear-gradient(180deg, #08162e 0%, #12345f 45%, #2f6aa8 80%, #7fb0de 100%);
+    radial-gradient(ellipse at var(--astre-x, 80%) calc(100% - 145px - var(--astre-alt, .6) * 55px), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
+    linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 45%, var(--cel2, #2f6aa8) 80%, var(--cel3, #7fb0de) 100%);
   color: #fff;
   padding: 30px 24px 190px;
 }
 header .contingut { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+/* Estels de nit i sol o lluna (scripts/cel.js): darrere del text i de les muntanyes */
+header .estels { position: absolute; inset: 0 0 60px; pointer-events: none; opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 27% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 58% 33%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 69% 9%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 83% 27%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 48%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 6% 55%, #dfe9ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 62%, #dfe9ff 50%, transparent 51%), radial-gradient(1px 1px at 76% 58%, #dfe9ff 50%, transparent 51%);
+  background-size: 420px 260px; }
+header .astre { position: absolute; width: 30px; height: 30px; pointer-events: none;
+  left: var(--astre-x, 80%); top: calc(100% - 145px - var(--astre-alt, .6) * 55px); transform: translate(-50%, -50%); }
+header .astre svg { display: block; width: 100%; height: 100%; overflow: visible; }
+header .astre.sol { border-radius: 50%; background: radial-gradient(circle, #fffdf2 0 45%, #ffe7a8 70%, #ffd27a 100%);
+  box-shadow: 0 0 22px 8px rgba(255, 236, 180, .55), 0 0 70px 26px rgba(255, 220, 150, .22); }
+header .astre.sol.baix { background: radial-gradient(circle, #fff3d6 0 40%, #ffc27a 75%, #ff9e57 100%);
+  box-shadow: 0 0 24px 10px rgba(255, 170, 90, .5), 0 0 80px 30px rgba(255, 140, 80, .25); }
+header .astre.sol svg { display: none; }
+header .astre.lluna { width: 24px; height: 24px; filter: drop-shadow(0 0 10px rgba(220, 232, 255, .55)); }
+header .astre.lluna circle { fill: #2a4470; fill-opacity: .25; }
+header .astre.lluna path { fill: #f4f1e4; }
+header .astre.lluna.palida { opacity: .6; }
+@media (max-width: 600px) {
+  header .astre { top: calc(100% - 84px - var(--astre-alt, .6) * 18px); transform: translate(-50%, -50%) scale(.8); }
+}
 header h1, header p { text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 header .muntanyes {
   position: absolute;
@@ -91,6 +116,21 @@ header .muntanyes {
   width: 100%; height: 210px;
   display: block;
 }
+/* Silueta real (scripts/skyline.py): a pantalles estretes no s'aixafa; se'n veu un tros centrat
+   entre la Pica d'Estats i el Puigmal (62 % de l'amplada) */
+@media (max-width: 1099px) {
+  header .muntanyes { width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+}
+@media (max-width: 600px) {
+  header .muntanyes { width: 820px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+}
+/* Noms dels cims sobre la silueta real (scripts/skyline.py). Només a l'ordinador */
+header .cims-sk { position: absolute; left: 0; bottom: -1px; width: 100%; height: 210px; pointer-events: none; display: none; }
+header .cims-sk span { position: absolute; transform: translate(-50%, calc(-100% - 6px)); font-size: .68rem; letter-spacing: .02em; color: #fff; opacity: .72; white-space: nowrap; text-shadow: 0 1px 4px rgba(8, 22, 46, .7); }
+header .cims-sk span::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 5px; background: rgba(255, 255, 255, .55); }
+header .cims-sk span.vora { transform: translate(-3px, calc(-100% - 6px)); }
+header .cims-sk span.vora::after { left: 3px; }
+@media (min-width: 1100px) { header .cims-sk { display: block; } }
 header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 header p { margin: 0; opacity: .9; }
 header .subtitol { font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 600; opacity: 1; margin-bottom: 6px; }
@@ -515,7 +555,7 @@ header .primer-pla { fill: var(--terra); }
 .portada .postal-cim::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -4.5px;
   border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(8,22,46,.4); }
 .portada .postal-peu { position: absolute; bottom: 48px; left: 12px; right: 12px; font-size: .88rem; color: #fff; text-decoration: none;
-  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; }
+  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; min-height: 24px; padding: 4px 0; line-height: 1.3; }   /* zona tàctil ≥ 24 px */
 @keyframes postal-apareix { from { opacity: 0; } to { opacity: 1; } }
 .portada .postal-peu:hover, .portada .postal-peu:focus-visible { text-decoration: underline; }
 .portada.fora { opacity: 0; visibility: hidden; }
@@ -529,6 +569,15 @@ header .primer-pla { fill: var(--terra); }
 #comparador-neu img { object-fit: fill; }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
+.comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-anys[hidden] { display: none; }
+.comp-anys-botons { display: flex; flex-wrap: wrap; gap: 6px; }
+.xip-any { font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); transition: background .15s, color .15s, border-color .15s; }
+.xip-any:hover { border-color: var(--neu); }
+.xip-any[aria-pressed="true"] { background: var(--neu); border-color: var(--neu); color: #fff; }
+.xip-any:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+@media (max-width: 600px) { .comp-anys { flex-direction: column; align-items: stretch; } .xip-any { padding: 6px 12px; } }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
 #comparador-neu.comp-setmanal { background: #d6d6d3; }
 @media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
@@ -545,7 +594,7 @@ header .primer-pla { fill: var(--terra); }
 /* Neu blanca sobre l'ortofoto (comu.js capaNeu.color): una vora fosca fina perquè es llegeixi sobre roca clara.
    Es posa a tota la capa (no a cada peça de neu) perquè no surtin ratlles on s'ajunten les peces. */
 .leaflet-container.neu-blanca .leaflet-overlay-pane { filter: drop-shadow(0 0 1px rgba(8, 15, 30, .9)); }
-.mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-neu { background: #fff; box-shadow: 0 0 0 1px rgba(8, 15, 30, .7); }
+.mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-neu { background: linear-gradient(150deg, #fff 30%, #cfdbe7 100%); box-shadow: inset 0 0 0 1px rgba(8, 15, 30, .12), 0 1px 3px rgba(8, 15, 30, .5); }
 .mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-clapes { background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, .6)), #4b5a45; box-shadow: 0 0 0 1px rgba(8, 15, 30, .5); }
 .opacitat-capes b { display: block; font-size: .8rem; margin-bottom: 2px; }
 .opacitat-capes label { display: grid; grid-template-columns: 4.5em 1fr; align-items: center; gap: 6px; font-size: .8rem; }
@@ -566,6 +615,7 @@ header .primer-pla { fill: var(--terra); }
 .fz-xifres > div { background: var(--targeta-a); border: 1px solid var(--targeta-vora); border-radius: 8px; padding: 6px 7px; min-width: 0; }
 .fitxa-zona .etiqueta { display: block; font-size: .72rem; color: var(--suau); }
 .fz-xifres b { display: block; font-size: 1.12rem; font-weight: 800; color: var(--xifra); white-space: nowrap; letter-spacing: -.01em; }
+.fz-xifres b { overflow: hidden; }   /* index.html ajustaXifresFitxa: si no hi cap, la lletra s'encongeix */
 .fz-xifres b.deficit { color: #b45309; }
 .fz-xifres b.superavit { color: #0f7c8a; }
 :root[data-tema="fosc"] .fz-xifres b.deficit { color: #f0a53a; }
@@ -1120,6 +1170,52 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .cr-cos p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 .8rem; }
 .cr-records { margin: 0 0 1rem; padding: .55rem .8rem; border-left: 3px solid var(--neu); background: var(--targeta-a); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
 .cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
+/* «Com ha anat la setmana» animat (cronica.js film) */
+.cr-film { margin: 0 0 1.1rem; }
+.cr-film-marc { position: relative; aspect-ratio: var(--ratio, 1000 / 573); border: 1px solid var(--targeta-vora); border-radius: 12px; overflow: hidden; background: #5b6372; }
+.cr-film-marc img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill; }
+.cr-film-capa { opacity: 0; transition: opacity .45s ease; }
+.cr-film-capa.vis { opacity: 1; }
+.cr-film-capa:not([src]) { visibility: hidden; }
+.cr-film-dia, .cr-film-font, .cr-film-ll { position: absolute; padding: 3px 11px; border-radius: 999px; background: rgba(11, 20, 36, .72); color: #fff; backdrop-filter: blur(3px); line-height: 1.35; }
+.cr-film-dia { left: 10px; top: 10px; font-size: 1rem; font-weight: 700; letter-spacing: .01em; transition: background .3s; }
+.cr-film-dia small { font-weight: 400; opacity: .8; font-size: .8rem; }
+.cr-film-dia.vell { background: rgba(11, 20, 36, .55); }
+.cr-film-font { left: 10px; bottom: 10px; font-size: .78rem; }
+.cr-film-ll { right: 10px; bottom: 10px; font-size: .78rem; display: flex; align-items: center; gap: 6px; }
+.cr-film-ll i { width: 12px; height: 12px; border-radius: 3px; background: #1d4ed8; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.cr-film-xifres { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.cr-film-xifres div { padding: 6px 10px; border: 1px solid var(--targeta-vora); border-radius: 10px; background: var(--targeta-a); }
+.cr-film-xifres b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.cr-film-xifres b.puja { color: var(--neu); }
+.cr-film-xifres span { font-size: .8rem; color: var(--suau); }
+.cr-film-control { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.cr-film-play { flex: none; min-width: 11.5rem; }
+.cr-film-pista { flex: 1; min-width: 0; position: relative; }
+.cr-film-pista input[type=range] { width: 100%; margin: 6px 0 0; accent-color: var(--neu); }
+.cr-film-eix { list-style: none; margin: 0; padding: 0; position: relative; height: 1.5rem; font-size: .74rem; color: var(--suau); }
+.cr-film-eix li { position: absolute; top: 0; left: calc(8px + (100% - 16px) * var(--j) / var(--n)); transform: translateX(-50%); white-space: nowrap; padding-top: 7px; }
+.cr-film-eix li:first-child { transform: none; left: 0; }
+.cr-film-eix li:last-child { transform: none; left: auto; right: 0; }
+.cr-film-eix li:first-child.nova::before { left: 8px; }
+.cr-film-eix li:last-child.nova::before { left: auto; right: 5px; }
+.cr-film-eix li.nova::before { content: ""; position: absolute; top: 0; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--neu); }
+.cr-film-eix li.actiu { color: var(--text, inherit); font-weight: 700; }
+.cr-film .peu { margin-top: 4px; }
+@media (max-width: 600px) {
+  .cr-film-dia { font-size: .88rem; left: 6px; top: 6px; }
+  .cr-film-font, .cr-film-ll { font-size: .7rem; bottom: 6px; padding: 2px 8px; }
+  .cr-film-font { left: 6px; } .cr-film-ll { right: 6px; }
+  .cr-film-xifres { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .cr-film-xifres div { padding: 5px 7px; }
+  .cr-film-xifres b { font-size: 1.12rem; }
+  .cr-film-xifres span { font-size: .7rem; line-height: 1.2; display: block; }
+  .cr-film-control { flex-direction: column; gap: 4px; }
+  .cr-film-play { width: 100%; }
+  .cr-film-pista { width: 100%; }
+  .cr-film-eix { font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cr-film-capa { transition: none; } }
 .cr-grafic { margin: 1rem 0; }
 .cr-lloc { height: 240px; }
 .cr-nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: .6rem; }
@@ -1856,11 +1952,12 @@ details.com-llegir[open] > summary { margin-bottom: 6px; }
 main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
 main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
 /* El meu racó (raco.js): una línia a dalt d'«Avui al Pirineu» amb la xifra del teu lloc o zona; estrella a les fitxes */
-.rd-raco { display: flex; align-items: center; gap: 4px 12px; margin: 2px 0 8px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
+.rd-raco-fila { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 8px; }
+.rd-raco { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
 .rd-raco[hidden] { display: none; }
 .rd-raco:hover, .rd-raco:focus-visible { border-color: var(--neu); transform: translateY(-1px); }
 .rr-ic { flex: none; color: #e0a100; font-size: 1.2rem; line-height: 1; }
-.rr-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.rr-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0; }
 .rr-et { font-size: .72rem; font-weight: 600; color: var(--suau); }
 .rr-nom { font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-dada { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
@@ -1874,6 +1971,38 @@ main > details.plec:has(> .m-credits) { text-align: center; } main > details.ple
 [data-tema="fosc"] .m-raco.actiu, [data-tema="fosc"] .fz-accions .fz-raco.actiu { color: #f5c542; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-raco.actiu, :root:not([data-tema="clar"]) .fz-accions .fz-raco.actiu { color: #f5c542; } }
 @media (max-width: 420px) { .rr-s { max-width: 9.5rem; } }
+/* Mini-gràfic de la temporada del racó (raco.js): la línia, el més habitual (franja) i la mitjana; al mòbil, a sota a tota l'amplada */
+.rr-graf { flex: 0 0 116px; height: 34px; display: block; }
+.rr-graf[hidden] { display: none; }
+.rr-graf svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rg-banda { fill: rgba(31, 111, 235, .2); }
+.rg-mitj { fill: none; stroke: var(--suau); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.rg-meva { fill: none; stroke: var(--neu); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rg-ara { stroke: var(--neu); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@media (max-width: 560px) {
+  .rd-raco { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ic cap dada fl" "graf graf graf graf"; column-gap: 10px; row-gap: 4px; }
+  .rr-ic { grid-area: ic; } .rr-cap { grid-area: cap; min-width: 0; } .rr-dada { grid-area: dada; } .rr-fl { grid-area: fl; }
+  .rr-graf { grid-area: graf; width: 100%; height: 30px; }
+  .rr-nom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+@media (max-width: 440px) {    /* estret: la xifra va a sota del nom */
+  .rd-raco { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic cap fl" "ic dada fl" "graf graf graf"; }
+  .rr-dada { flex-direction: row; align-items: baseline; gap: 6px; text-align: left; justify-self: start; }
+  .rr-s { max-width: none; min-width: 0; }
+  .rr-v { white-space: nowrap; flex: none; }
+}
+/* Campaneta: avisos al mòbil quan nevi al racó (avisos-web.js, temes de ntfy per zona) */
+.rr-avis { flex: none; width: 2.75rem; padding: 0; display: grid; place-items: center; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: var(--suau); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.rr-avis svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rr-avis[hidden] { display: none; }
+.rr-avis:hover, .rr-avis:focus-visible { border-color: var(--neu); color: var(--neu-text, var(--neu)); }
+.rr-avis.actiu { color: #b07d00; border-color: #e0a100; background: color-mix(in srgb, #e0a100 14%, transparent); }
+.rr-avis.actiu svg path:first-child { fill: #e0a100; stroke: #b07d00; }
+[data-tema="fosc"] .rr-avis.actiu { color: #f5c542; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .rr-avis.actiu { color: #f5c542; } }
+.rr-avis:disabled { cursor: progress; }
+.rr-avis-t { margin: -2px 0 8px; font-size: .8rem; color: var(--suau); text-align: left; hyphens: none; }
+.rr-avis-t[hidden] { display: none; }
 
 /* Portada: «Dia a dia entre imatges Sentinel-2» (MODIS diari, diari.js) */
 details.dia-a-dia > .dd-cos { padding: 0 18px; }
@@ -2000,3 +2129,252 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int { position: relative; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
+/* 4. Mapa viu: zona sota el ratolí il·luminada, i etiqueta amb el % nevat */
+.mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
+.leaflet-tooltip.tt-zona-caixa { line-height: 1.35; padding: 5px 9px; border-radius: 8px; }
+.tt-zona { font-size: .82rem; color: #1c69e0; font-weight: 700; }
+/* 5. Micro-interaccions */
+/* Pestanyes: la píndola de color llisca fins al botó triat (comu.js .pest-marca) */
+.pest-barra.amb-marca { position: relative; }
+.pest-barra.amb-marca .pest-marca { position: absolute; left: 0; top: 0; border-radius: 999px; background: linear-gradient(135deg, #3b82f6, #22d3ee); box-shadow: 0 4px 14px rgba(34, 211, 238, .3); pointer-events: none; z-index: 0; opacity: 0;
+  transition: transform .35s cubic-bezier(.3, .9, .3, 1), width .35s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
+.pest-barra.amb-marca button { position: relative; z-index: 1; transition: color .25s, border-color .2s; }
+.pest-barra.amb-marca button[aria-selected="true"] { background: transparent; box-shadow: none; }
+@keyframes pest-entra { from { opacity: 0; transform: translateY(8px); } }
+.pest-entra { animation: pest-entra .35s cubic-bezier(.2, .8, .2, 1); }
+/* Desplegables que s'obren amb animació d'alçada (navegadors amb ::details-content; els altres, com abans) */
+@supports selector(::details-content) {
+  details.plec, details.mes-context, details.com-llegir { interpolate-size: allow-keywords; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content {
+    block-size: 0; overflow-y: clip; transition: block-size .32s cubic-bezier(.2, .8, .2, 1), content-visibility .32s allow-discrete; }
+  details.plec[open]::details-content, details.mes-context[open]::details-content, details.com-llegir[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pest-barra.amb-marca .pest-marca { transition: none; }
+  .pest-entra { animation: none; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content { transition: none; }
+}
+/* 10. Barra «En aquesta pàgina» enganxada (comu.js .salt-fix) i degradat quan els enllaços no hi caben */
+.salt-fix { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 6px max(12px, calc((100vw - 1200px) / 2));
+  background: rgba(8, 22, 46, .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+  transform: translateY(-110%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.salt-fix.visible { transform: none; }
+.salt-fix .fila { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.salt-fix .fila::-webkit-scrollbar { display: none; }
+.salt-fix .fila a { flex: none; color: #dfe9f7; text-decoration: none; font-size: .86rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; transition: background .25s, color .25s; }
+.salt-fix .fila a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.salt-fix .fila a[aria-current] { background: #fff; color: #0b2a55; }
+.salt-amunt { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.salt-amunt:hover { background: rgba(255, 255, 255, .15); }
+nav .seccions a[aria-current] { text-decoration-thickness: 2px; color: #fff; font-weight: 700; }
+nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+@media (prefers-reduced-motion: reduce) { .salt-fix { transition: none; } }
+@media print { .salt-fix { display: none; } }
+
+/* ===== Web de 10 a les altres pàgines (comu.js, <body data-destapa>) ===== */
+/* Barres que creixen des de zero quan apareixen; sense JS o amb «reduir moviment», no tenen mai la classe .creix */
+.m-barra i, .barra-r i, .ranking .barra-r i { transform-origin: left center; transition: transform .9s cubic-bezier(.2, .8, .2, 1) var(--retard, 0ms), width .5s ease; }
+.n3-col i { transform-origin: center bottom; transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--retard, 0ms), height .3s; }
+.m-barra.creix i, .barra-r.creix i { transform: scaleX(0); }
+.n3-col.creix i { transform: scaleY(0); }
+/* Botó de zoom de temporada dins la barra de tria (Clima, Hidrologia) */
+.tria-clima .boto-zoom { padding: 4px 11px; font-size: .85rem; }
+.tria-clima .boto-zoom.espera { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .m-barra i, .barra-r i, .n3-col i { transition: none; } }
+/* Neu en 3D: les opcions del mapa com a píndoles (mateix llenguatge que els xips de Clima); l'input queda per al teclat i els lectors */
+.n3-opcions { gap: .55rem .8rem; }
+.n3-opcions .n3-fons { gap: .4rem; width: 100%; }
+.n3-opcions .n3-fons > span:first-child { min-width: 4.2em; font-size: .85rem; }
+.n3-opcions label { position: relative; }
+.n3-opcions label input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.n3-opcions label > span { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text);
+  font-size: .86rem; line-height: 1.3; transition: background .2s, border-color .2s, color .2s, transform .15s; }
+.n3-opcions label:hover > span { border-color: var(--neu); transform: translateY(-1px); }
+.n3-opcions input:checked + span { background: var(--neu); border-color: var(--neu); color: #fff; }
+.n3-opcions input[type="checkbox"] + span::before { content: ''; display: inline-block; width: .8em; margin-right: .3em; }
+.n3-opcions input[type="checkbox"]:checked + span::before { content: '✓'; }
+.n3-opcions input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--neu) 45%, transparent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .n3-opcions label > span { transition: none; } .n3-opcions label:hover > span { transform: none; } }
+:root[data-tema="fosc"] .n3-opcions input:checked + span { color: #06182f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .n3-opcions input:checked + span { color: #06182f; } }
+/* Taules amples al mòbil: la primera columna (zona, estació…) es queda fixa mentre llisques cap al costat,
+   i els noms llargs fan dues línies en lloc d'eixamplar la taula */
+@media (max-width: 700px) {
+  .taula-wrap .taula td:first-child, .taula-wrap .taula th:first-child { position: sticky; left: 0; z-index: 1; background: var(--targeta-b); box-shadow: 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
+  .taula-wrap .taula th:first-child { z-index: 2; background: var(--targeta-a); }
+  .taula-wrap .taula td:first-child { white-space: normal; min-width: 8em; max-width: 10.5em; }
+  .taula-wrap .taula tbody tr:hover td:first-child, .taula-wrap .taula tbody tr.triada td:first-child { background: var(--targeta-a); }
+  .taula-wrap .taula tbody tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu), 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
+  .taula td.ajusta { min-width: 15em; }
+}
+/* Taules en format fitxa al mòbil (.taula-estat): sense columna fixa, que hi trepitjava el text */
+@media (max-width: 640px) {
+  .taula-wrap .taula.taula-estat td:first-child { position: static; background: none; box-shadow: none; max-width: none; }
+  .taula-wrap .taula.taula-estat tbody tr:hover td:first-child { background: none; }
+  .taula-conf td:nth-child(2) { grid-column: 1 / -1; font-weight: 600; }
+  .taula-conf .confianca { margin: 0 0 2px; }
+}
+/* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
+button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
+button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
+/* Barra de tria (Clima, Hidrologia): no queda tapada per la barra «En aquesta pàgina» enganxada, fons opac perquè
+   no s'hi transparenti el text de sota, i al mòbil més compacta (els desplegables ja diuen què són) */
+.tria-clima { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: top .3s cubic-bezier(.2, .8, .2, 1); }
+body:has(.salt-fix.visible) .tria-clima { top: 42px; }
+@media (max-width: 520px) {
+  .tria-clima { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 7px 10px; }
+  .tria-clima label { font-size: 0; }
+  .tria-clima select { font-size: .88rem; width: 100%; max-width: none; padding: 5px 6px; }
+  .tria-clima .boto-zoom { justify-self: center; }
+  .tria-clima .boto-zoom:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .tria-clima { transition: none; } }
+
+/* ===== Pàgines dels cims i estacions al nivell de la portada (llocs.js posa html.ll-anima si es pot moure) ===== */
+.ll-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ll-cap h2 { margin-right: auto; }
+/* Indicador que s'omple */
+html.ll-anima .m-indicador.ll-buit .m-arc { stroke-dasharray: 0 100; }
+html.ll-anima .m-indicador .m-arc { transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
+/* Barres per altitud que creixen d'una en una */
+html.ll-anima .ll-barres i { transform-origin: left center; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+html.ll-anima .ll-barres .ll-barra:nth-child(2) i { transition-delay: .07s; } html.ll-anima .ll-barres .ll-barra:nth-child(3) i { transition-delay: .14s; }
+html.ll-anima .ll-barres .ll-barra:nth-child(4) i { transition-delay: .21s; } html.ll-anima .ll-barres .ll-barra:nth-child(5) i { transition-delay: .28s; }
+html.ll-anima .ll-barres .ll-barra:nth-child(n+6) i { transition-delay: .35s; }
+html.ll-anima .ll-barres:not(.vista) i { transform: scaleX(0); }
+/* Gràfic de la temporada: la línia es dibuixa d'esquerra a dreta i els punts hi apareixen al darrere */
+.ll-temp-caixa { position: relative; }
+.ll-temp-caixa .ll-boto-zoom { margin-top: 6px; }
+.ll-temp .ll-reixa-v { stroke-dasharray: 2 4; opacity: .7; }
+.ll-temp circle[data-t] { cursor: pointer; transition: r .15s; }
+.ll-temp circle.ll-sel { r: 6.5px; stroke: var(--targeta-b); stroke-width: 2; }
+html.ll-anima .ll-temp .ll-meva { stroke-dasharray: 1 1; }
+html.ll-anima .ll-temp-caixa:not(.vista) .ll-meva { stroke-dashoffset: 1; }
+html.ll-anima .ll-temp-caixa.vista .ll-meva { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.4, 0, .2, 1); }
+html.ll-anima .ll-temp-caixa:not(.vista) .ll-banda, html.ll-anima .ll-temp-caixa:not(.vista) .ll-mitjana { opacity: 0; }
+html.ll-anima .ll-temp-caixa .ll-banda, html.ll-anima .ll-temp-caixa .ll-mitjana { transition: opacity .8s ease; }
+html.ll-anima .ll-temp-caixa:not(.vista) circle { opacity: 0; }
+html.ll-anima .ll-temp-caixa.vista circle { animation: ll-punt-entra .35s calc(.25s + var(--i, 0) * .05s) cubic-bezier(.2, 1.4, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+html.ll-anima .ll-temp-caixa.vista .ll-ara { animation: ll-punt-entra .4s 1.3s cubic-bezier(.2, 1.4, .4, 1) both, ll-ara-pols 1.6s 1.8s ease-out 2; }
+@keyframes ll-punt-entra { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes ll-ara-pols { 0% { stroke-width: 2.5; stroke: var(--targeta-b); } 40% { stroke-width: 9; stroke: color-mix(in srgb, var(--neu) 30%, transparent); } 100% { stroke-width: 2.5; stroke: var(--targeta-b); } }
+.ll-tip { position: absolute; z-index: 5; pointer-events: none; padding: 5px 10px; border-radius: 8px; font-size: .8rem; line-height: 1.3; white-space: nowrap;
+  color: var(--text); background: var(--targeta-b); border: 1px solid var(--targeta-vora); box-shadow: var(--ombra-hover); font-variant-numeric: tabular-nums; }
+/* Mapa: esquelet mentre arriba el fons */
+.m-mapa-lloc.espera { background: linear-gradient(90deg, var(--targeta-vora) 30%, color-mix(in srgb, var(--targeta-vora) 35%, transparent) 50%, var(--targeta-vora) 70%) 0 0 / 200% 100%; animation: esq-brilla 1.3s linear infinite; }
+/* La postal del dia, retallada al voltant del lloc */
+.ll-postal { margin: 16px 0 6px; }
+.ll-postal h3 { margin: 0 0 8px; }
+.ll-postal-tall { position: relative; overflow: hidden; border-radius: 14px; background: #2f3a33; box-shadow: var(--ombra); }
+.ll-postal-mou { position: absolute; inset: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.ll-postal-tall img { position: absolute; max-width: none; height: auto; display: block; opacity: 0; transition: opacity .6s ease; }
+.ll-postal-tall img.carregada, html:not(.ll-anima) .ll-postal-tall img { opacity: 1; }
+.ll-postal-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.ll-postal-pin b { order: -1; padding: 3px 10px; margin-bottom: 4px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: #12233d; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); white-space: nowrap; }
+.ll-postal-pin i { width: 2px; height: 16px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 3px rgba(0, 0, 0, .5); }
+.ll-postal figcaption { margin-top: 6px; }
+html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa 24s ease-out both; }
+@keyframes ll-postal-apropa { from { transform: scale(1); } to { transform: scale(1.07); } }
+@media (max-width: 600px) { .ll-postal-tall { border-radius: 10px; } .ll-postal-pin b { font-size: .74rem; padding: 2px 8px; } }
+@media (prefers-reduced-motion: reduce) { .m-mapa-lloc.espera { animation: none; } }
+/* L'avís de novetat no tapa mai un mapa (comu.js .amagada) */
+.novetat.amagada { opacity: 0; transform: translateY(30px) scale(.95); pointer-events: none; transition: opacity .25s, transform .25s; animation: none; }
+
+/* Assistent de sortida (muntanya.html #assistent, assistent.js): dia + lloc → tres línies */
+.assistent { margin: 4px 0 18px; padding: 14px 16px 12px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-b); }
+.assistent .m-h3 { margin: 0 0 10px; }
+.as-tria { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.as-camp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.as-tria .as-et { font-size: .75rem; font-weight: 600; color: var(--suau); text-transform: uppercase; letter-spacing: .04em; }
+.as-dies { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-dia { font: inherit; font-size: .86rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--targeta-vora); background: var(--fons); color: var(--text); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.as-dia:hover { border-color: var(--neu); }
+.as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); font-weight: 600; }
+.as-camp select { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--fons); color: var(--text); max-width: min(100%, 360px); }
+.as-caixa { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--targeta-vora); }
+.as-titol { margin: 0 0 6px; font-weight: 700; font-size: 1.02rem; color: var(--text); text-align: left; }
+.as-resposta { display: flex; flex-direction: column; gap: 6px; }
+.as-linia { margin: 0; display: grid; grid-template-columns: 1.6em 1fr; gap: 4px; align-items: baseline; font-size: .93rem; line-height: 1.45; text-align: left; hyphens: manual; }
+.as-linia .as-et { font-weight: 700; margin-right: 2px; }
+.as-linia .as-et::after { content: ':'; }
+.as-linia .fd-bpa { display: inline-block; vertical-align: 1px; }
+.as-font { font-size: .78rem; color: var(--suau); }
+.as-notes { display: flex; flex-direction: column; gap: 4px; }
+.as-notes:empty { display: none; }
+.as-enllacos { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; text-align: left; }
+.as-avis { margin: 10px 0 0; font-size: .78rem; color: var(--suau); text-align: left; }
+@media (max-width: 600px) {
+  .assistent { padding: 12px 12px 10px; }
+  .as-camp, .as-camp select { width: 100%; max-width: none; }
+  .as-dia { flex: 1 1 auto; padding: 7px 8px; }
+}
+/* ---------- Estacions XEMA en directe al mapa de la portada (xema-mapa.js) ---------- */
+.xm-marca { background: none; border: 0; }
+.xm-punt { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%;
+  background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); box-sizing: border-box; }
+.xm-punt b { position: relative; z-index: 2; color: #fff; font: 700 11px/1 system-ui, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.xm-seca .xm-punt { border-width: 1.5px; opacity: .85; }
+.xm-vella .xm-punt { opacity: .6; border-style: dashed; }
+.xm-pols { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #fff; pointer-events: none; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .xm-pols { animation: xm-batec var(--t, 3s) ease-out var(--r, 0s) infinite; }
+}
+@keyframes xm-batec { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+.xm-vent { position: absolute; left: 50%; top: 50%; width: 12px; height: 60px; margin: -30px 0 0 -6px; pointer-events: none; z-index: 1; }
+.xm-vent svg { display: block; width: 12px; height: 60px; overflow: visible; }
+.xm-f > b span { white-space: nowrap; }
+.xm-vent path { fill: #fff; stroke: rgba(15, 23, 42, .75); stroke-width: 1.2px; stroke-linejoin: round; }
+.xm-marca:focus-visible .xm-punt { outline: 3px solid var(--neu); outline-offset: 2px; }
+.xm-popup .leaflet-popup-content { margin: 10px 12px; }
+.xm-pop { font-size: .82rem; text-align: left; }
+.xm-cap { margin-bottom: 6px; } .xm-cap b { font-size: .92rem; } .xm-alt { color: var(--suau); font-size: .78rem; }
+.xm-f { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-top: 1px solid var(--vora); }
+.xm-f > span { color: var(--suau); } .xm-f > b { text-align: right; font-variant-numeric: tabular-nums; }
+.xm-f small { font-weight: 400; color: var(--suau); }
+.xm-puja > b { color: var(--neu-text, #1c69e0); } .xm-baixa > b { color: #c2410c; }
+.xm-peu { margin: 6px 0 4px; font-size: .7rem; color: var(--suau); line-height: 1.35; }
+.xm-mes { font: inherit; font-size: .76rem; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--neu); background: none; color: var(--neu); cursor: pointer; }
+.xm-etiq { display: inline-flex; align-items: center; gap: 5px; }
+.xm-mostra { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #2563eb; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
+:root[data-tema="fosc"] .xm-baixa > b { color: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .xm-baixa > b { color: #f0a53a; } }
+@media (max-width: 600px) { .xm-pop { font-size: .78rem; } .xm-popup .leaflet-popup-content { margin: 9px 10px; } }
+
+/* «Ara neva a…»: avís petit a la capçalera quan el model diu que neva ara al Pirineu (comu.js, 1b) */
+header .neva-ara { position: absolute; right: 14px; bottom: 12px; z-index: 2; max-width: calc(100% - 28px);
+  padding: 4px 11px; border-radius: 999px; background: rgba(8, 22, 46, .72); color: #fff; font-size: .78rem;
+  line-height: 1.35; box-shadow: 0 2px 10px rgba(8, 22, 46, .25); animation: neva-entra .6s ease-out both; }
+@keyframes neva-entra { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { header .neva-ara { animation: none; } }
+header .neva-ara .curt { display: none; }
+@media (max-width: 600px) { header .neva-ara { font-size: .74rem; right: 10px; bottom: 8px; } header .neva-ara .llarg { display: none; } header .neva-ara .curt { display: inline; } }
+/* Mentre neva el cel queda tapat: vel gris sobre cel i muntanyes, els flocs per davant, sense sol ni estels */
+header.nevant::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg, rgba(120, 132, 150, .42) 0%, rgba(170, 180, 196, .36) 70%, rgba(205, 212, 224, .3) 100%); }
+header.nevant #neu-cau { z-index: 1; }
+header.nevant .astre { opacity: .18; }
+header.nevant .estels { visibility: hidden; }
+/* Full de sortida A4 (full-sortida.html) */
+.ruta-full { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: .2rem 0 1rem; }
+.ruta-full span { font-size: .85rem; color: var(--suau); text-align: left; }
+
+/* Ajuda del mapa plegada sota la llegenda */
+.mapa-neu figcaption details.plec-mapa { flex-basis: 100%; margin: 2px 0 0; }
+.mapa-neu figcaption details.plec-mapa > summary { padding: 2px 0; }
+.mapa-neu figcaption details.plec-mapa .peu-mapa { display: block; padding-top: 4px; }
+
+/* ===== Rutes d'esquí de muntanya (rutes/*.html, scripts/llocs_pagines.py pagina_ruta) ===== */
+.rt-perfil-caixa { position: relative; }
+.rt-perfil { width: 100%; height: auto; display: block; }
+.rt-perfil .rt-graella { stroke: var(--targeta-vora); stroke-width: 1; }
+.rt-perfil .rt-eix { font-size: 13px; fill: var(--suau); font-variant-numeric: tabular-nums; }
+.rt-perfil .rt-tram { opacity: .9; }
+.rt-perfil .rt-linia { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
+.rt-perfil .rt-dret { fill: #e11d48; }
+.rt-perfil .rt-calca { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.rt-perfil .rt-calca-t { fill: var(--text); font-weight: 600; }
+.rt-llegenda .rt-q-dret { background: #e11d48; height: 5px; vertical-align: 1px; }
+.rt-avis { font-size: .86rem; color: var(--suau); border-left: 3px solid #e0b84a; padding: 6px 12px; margin: 14px 0; background: var(--targeta); border-radius: 0 8px 8px 0; }
+.rt-grau { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 7px; vertical-align: .02em; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+#rt-bpa .valor { font-size: 1.15rem; }
+.ll-anima .rt-perfil .rt-tram { transition: opacity .6s ease; }

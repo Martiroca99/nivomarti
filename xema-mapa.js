@@ -1,0 +1,174 @@
+// Estacions XEMA (Meteocat) en directe al mapa de la portada: un punt per estació de 1.400 m o més que mesura
+// gruix de neu, amb el gruix d'ara al mig, una fletxa cap on bufa el vent i un batec suau (més ràpid com més vent).
+// - Dades obertes de la Generalitat (Socrata): lectures nzvn-apee (semihoràries) i estacions yqwd-vj5e.
+// - El gruix es neteja amb netejaGruix (comu.js), igual que a la taula d'estacions i a la rajola «Des de la imatge».
+// - La línia «Des de la imatge del ...» fa servir la mateixa regla que resposta.js (desDe): primera lectura bona
+//   després de les 11 h UTC del dia de la imatge, i només quan la imatge té 1,5 dies o més. Així el número del
+//   punt i el de la rajola són el mateix.
+// - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
+(function () {
+  'use strict';
+  var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
+  var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
+  var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
+  var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
+  var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  var DIRS = ['del nord', 'del nord-est', "de l'est", 'del sud-est', 'del sud', 'del sud-oest', "de l'oest", 'del nord-oest'];
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nf(x, d) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
+  function signe(x) { return x > 0 ? '+' + nf(x) : x < 0 ? '−' + nf(-x) : '0'; }
+  function iso(d) { return d.toISOString().slice(0, 19); }
+  function dataXema(s) { return new Date(String(s).replace(/\.\d+$/, '') + 'Z'); }
+  function hora(d) { return d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
+  function socrata(t, p) {
+    return fetch(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'))
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+  }
+  function fa(ms) {
+    var m = Math.round(ms / 60000);
+    if (m < 60) { return 'fa ' + Math.max(1, m) + ' min'; }
+    return 'fa ' + Math.round(m / 60) + ' h';
+  }
+
+  // ---------- Dades ----------
+  function carrega(dataImatge) {
+    var ara = Date.now(), ini24 = ara - 27 * 3600000;
+    var iniImg = dataImatge ? new Date(dataImatge + 'T11:00:00Z').getTime() : null;
+    var diesImg = iniImg ? (ara - iniImg) / 86400000 : 0;
+    var ambImatge = diesImg >= 1.5 && diesImg <= 20;
+    var desde = iso(new Date(ambImatge ? Math.min(ini24, iniImg) : ini24));
+    return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura',
+      $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'", $order: 'data_lectura', $limit: 50000 }).then(function (r) {
+      var per = {};
+      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }); });
+      var codis = Object.keys(per);
+      if (!codis.length) { throw new Error('buit'); }
+      var llista = "('" + codis.join("','") + "')", vars = [V_TEMP, V_RATXA];
+      VENTS.forEach(function (v) { vars.push(v[0], v[1]); });
+      return Promise.all([
+        socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: 'codi_estacio in ' + llista, $limit: 500 }),
+        socrata('nzvn-apee', { $select: 'codi_estacio, codi_variable, valor_lectura, data_lectura',
+          $where: 'codi_estacio in ' + llista + " AND codi_variable in ('" + vars.join("','") + "') AND data_lectura >= '" + iso(new Date(ara - VELL_H * 3600000)) + "'",
+          $order: 'data_lectura DESC', $limit: 20000 }).catch(function () { return []; })
+      ]).then(function (res) {
+        var ult = {};   // última lectura de cada variable per estació (la llista ve de més nova a més antiga)
+        res[1].forEach(function (l) {
+          var u = ult[l.codi_estacio] = ult[l.codi_estacio] || {};
+          if (!u[l.codi_variable]) { u[l.codi_variable] = { v: Number(l.valor_lectura), t: dataXema(l.data_lectura).getTime() }; }
+        });
+        return res[0].map(function (e) {
+          var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
+          if (!(alt >= ALT_MIN) || !isFinite(lat) || !isFinite(lon)) { return null; }
+          var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
+          var u = s[s.length - 1];
+          if (!u || ara - u.x > MASSA_VELL_H * 3600000) { return null; }
+          var est = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
+            gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000 };
+          // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
+          var ref = null;
+          s.forEach(function (p) { if (Math.abs(p.x - (u.x - 86400000)) <= 2 * 3600000 && (!ref || Math.abs(p.x - (u.x - 86400000)) < Math.abs(ref.x - (u.x - 86400000)))) { ref = p; } });
+          if (ref) { est.d24 = Math.round(u.y - Math.max(0, ref.y)); }
+          // Des de la imatge: mateixa regla que resposta.js desDe
+          if (ambImatge) {
+            var desImg = s.filter(function (p) { return p.x >= iniImg; });
+            if (desImg.length >= 4 && desImg[0].x - iniImg <= 12 * 3600000) {
+              var p0 = desImg[0].y, p1 = desImg[desImg.length - 1].y;
+              if (!(p0 < 1 && p1 < 1)) { est.dImg = Math.round(p1 - p0); }
+            }
+          }
+          var w = ult[e.codi_estacio] || {};
+          VENTS.some(function (v) {
+            if (!w[v[0]]) { return false; }
+            est.vent = Math.round(w[v[0]].v * 3.6);
+            if (w[v[1]]) { est.dir = w[v[1]].v; }
+            return true;
+          });
+          if (w[V_RATXA]) { est.ratxa = Math.round(w[V_RATXA].v * 3.6); }
+          if (w[V_TEMP]) { est.temp = w[V_TEMP].v; }
+          return est;
+        }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
+      });
+    });
+  }
+
+  // ---------- Dibuix ----------
+  function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#3b82f6' : g < 50 ? '#2563eb' : g < 100 ? '#1d4ed8' : '#4338ca'; }
+  function icona(e) {
+    var neu = e.gruix >= 1, mida = e.gruix >= 100 ? 30 : neu ? 26 : 18;
+    // Batec: 3,6 s amb calma, fins a 1,2 s amb 60 km/h o més
+    var dur = e.vent != null ? Math.max(1.2, 3.6 - 2.4 * Math.min(1, e.vent / 60)) : 3.6;
+    var fletxa = (e.dir != null && e.vent >= 5)
+      ? '<i class="xm-vent" style="transform:rotate(' + Math.round((e.dir + 180) % 360) + 'deg)"><svg viewBox="0 0 12 60" aria-hidden="true"><path d="M6 1 L11 11 L6 8.5 L1 11 Z"/></svg></i>' : '';
+    return L.divIcon({
+      className: 'xm-marca' + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
+      iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
+      html: '<span class="xm-punt" style="--c:' + colorGruix(e.gruix) + ';--t:' + dur.toFixed(1) + 's;--r:' + (Math.random() * 2).toFixed(2) + 's">' +
+        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '') + '</b></span>'
+    });
+  }
+  function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
+  function popup(e, dataImatge) {
+    var h = '<div class="xm-pop"><div class="xm-cap"><b translate="no">' + esc(e.nom) + '</b> <span class="xm-alt">' + nf(e.alt) + ' m</span></div>';
+    h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
+    if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
+    if (e.dImg != null && dataImatge) {
+      var d = new Date(dataImatge + 'T12:00:00');
+      h += fila('Des de la imatge del ' + d.getDate() + ' ' + MESOS[d.getMonth()], e.dImg === 0 ? '<span>igual</span>' : signe(e.dImg) + ' cm', e.dImg > 0 ? 'xm-puja' : e.dImg < 0 ? 'xm-baixa' : '');
+    }
+    if (e.vent != null) {
+      h += fila('Vent', nf(e.vent) + ' km/h' + (e.dir != null && e.vent >= 5 ? ' <span>' + DIRS[Math.round(e.dir / 45) % 8] + '</span>' : '') +
+        (e.ratxa != null && e.ratxa > e.vent ? '<br><small><span>ratxa</span> ' + nf(e.ratxa) + ' km/h</small>' : ''));
+    }
+    if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
+    h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
+      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br><span>XEMA, Servei Meteorològic de Catalunya.</span> <span>Dades sense validar.</span></p>' +
+      '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els darrers 15 dies</button></div>';
+    return h;
+  }
+  // «Mira els darrers 15 dies»: obre la pestanya d'estacions de la secció d'observació i hi tria l'estació
+  function obreSerie(codi) {
+    var tab = document.getElementById('tab-xema');
+    if (!tab) { return; }
+    tab.click();
+    var n = 0, t = setInterval(function () {
+      var tr = document.querySelector('#x-files tr[data-codi="' + codi + '"]');
+      if (tr || ++n > 40) {
+        clearInterval(t);
+        var on = tr || document.getElementById('p-xema');
+        if (tr) { tr.click(); }
+        if (on) { on.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      }
+    }, 200);
+  }
+
+  // ---------- Capa ----------
+  // XemaMapa.capa(mapa, ctrlCapes, { data: 'AAAA-MM-DD' de la imatge, actiu: true })
+  function capa(mapa, ctrl, op) {
+    op = op || {};
+    var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
+    var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>Estacions XEMA ara</span>';
+    function omple() {
+      if (estat !== 'res') { return; }
+      estat = 'carregant';
+      carrega(op.data).then(function (llista) {
+        estat = 'fet';
+        llista.forEach(function (e) {
+          var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : 0 });
+          m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
+          g.addLayer(m);
+        });
+      }).catch(function () { estat = 'res'; });
+    }
+    mapa.on('popupopen', function (ev) {
+      var b = ev.popup.getElement() && ev.popup.getElement().querySelector('.xm-mes');
+      if (b) { b.addEventListener('click', function () { mapa.closePopup(); obreSerie(b.getAttribute('data-codi')); }); }
+    });
+    g.on('add', omple);
+    if (ctrl) { ctrl.addOverlay(g, etiqueta); }
+    if (op.actiu !== false) { g.addTo(mapa); }
+    return g;
+  }
+
+  window.XemaMapa = { capa: capa, carrega: carrega };
+})();

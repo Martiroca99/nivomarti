@@ -7,9 +7,18 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'ca-ES';
   var T = {
-    ca: { setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
-    es: { setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
-    en: { setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The chronicle could not be loaded.', cap: 'There are no chronicles yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
+    ca: { pl: '▶ Reprodueix la setmana', at: '⏸ Atura', torna: '↻ Torna-la a veure', km2: 'km² nevats', terr: 'del territori', des: 'km² des del {0}',
+          img: 'Imatge Sentinel-2 · {0}', setm: 'Mapa setmanal · fins al {0}', nova: 'sense imatge nova', dia: 'Dia de la setmana', neu: 'Neu',
+          peu: 'Com ha canviat la neu durant la setmana, dia a dia, amb els mapes de Sentinel-2. Els dies sense imatge clara es manté l\'última. El mapa setmanal (de diumenge) mostra l\'última vista clara de cada punt dels 14 dies anteriors; les xifres són sempre les del mapa que es veu.',
+          setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
+    es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del territorio', des: 'km² desde el {0}',
+          img: 'Imagen Sentinel-2 · {0}', setm: 'Mapa semanal · hasta el {0}', nova: 'sin imagen nueva', dia: 'Día de la semana', neu: 'Nieve',
+          peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. Los días sin imagen clara se mantiene la última. El mapa semanal (del domingo) muestra la última vista clara de cada punto de los 14 días anteriores; las cifras son siempre las del mapa que se ve.',
+          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
+    en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the area', des: 'km² since {0}',
+          img: 'Sentinel-2 image · {0}', setm: 'Weekly map · up to {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
+          peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The weekly map (Sunday) shows the last clear view of each point over the previous 14 days; the figures are always those of the map on screen.',
+          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The chronicle could not be loaded.', cap: 'There are no chronicles yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }
@@ -30,6 +39,7 @@
       $('cr-cos').innerHTML = (c.paragrafs[LANG] || c.paragrafs.ca).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       $('cr-cos').setAttribute('translate', 'no');
       grafic(c);
+      film(c);
       records(dia === index[0].data);
       var i = index.findIndex(function (e) { return e.data === dia; });
       $('cr-ant').hidden = i < 0 || i >= index.length - 1;
@@ -58,6 +68,147 @@
       el.setAttribute('translate', 'no');
       el.hidden = false;
     }).catch(function () {});
+  }
+
+  // «Com ha anat la setmana» animat: els mapes de neu de la setmana, dia a dia, amb les xifres al costat.
+  // Fotogrames: cada imatge clara (dades/timelapse/imatges.json, scripts/timelapse_ara.py) i els setmanals de
+  // diumenge del timelapse (dades/timelapse/index.json). Cada dia es veu l'últim mapa fins aquell dia, i les
+  // xifres són sempre les del mapa que es veu (una sola veritat). Sense Earth Engine: només imatges que ja hi són.
+  var FILM = { cat: null, pas: 650, t: null, i: 0, dies: [], vist: false, num: null };
+  var quiet = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function isoMes(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function diaSet(iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString(LOC, { weekday: 'short', timeZone: 'UTC' }); }
+  function cataleg() {
+    if (FILM.cat) { return FILM.cat; }
+    FILM.cat = Promise.all([json('dades/timelapse/index.json'), json('dades/timelapse/imatges.json').catch(function () { return { imatges: [] }; })]).then(function (r) {
+      var ix = r[0], im = (r[1].imatges || []).filter(function (e) { return e.f; }), dies = {};
+      var fotos = [];
+      Object.keys(ix.temporades || {}).forEach(function (a) {
+        (ix.temporades[a] || []).forEach(function (f) { if (f.f && !f.ara && !f.amaga) { fotos.push({ d: f.d, f: f.f, ha: f.neu_ha, s: true }); } });
+      });
+      im.forEach(function (e) { dies[e.d] = 1; });
+      fotos = fotos.filter(function (f) { return !dies[f.d]; }).concat(im.map(function (e) { return { d: e.d, f: e.f, ha: e.neu_ha, s: false }; }));
+      fotos.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+      return { fotos: fotos, ratio: (ix.mida || [1000, 573]).join(' / '), fons: ix.fons || 'dades/timelapse/fons.jpg' };
+    });
+    return FILM.cat;
+  }
+  function film(c) {
+    var fig = $('cr-film');
+    aturaFilm();
+    cataleg().then(function (cat) {
+      var fi = c.data, ini = isoMes(fi, -7);
+      var dins = cat.fotos.filter(function (f) { return f.d > ini && f.d <= fi; });
+      var abans = cat.fotos.filter(function (f) { return f.d <= ini; }).pop();
+      var fotos = (abans ? [abans] : []).concat(dins);
+      if (!fotos.length) { fig.hidden = true; return; }
+      var x = c.xifres || {}, area = x.km2 && x.pct ? x.km2 / x.pct * 100 : null;   // km² de tot l'àmbit
+      var d0 = abans ? ini : fotos[0].d, dies = [];
+      for (var d = d0; d <= fi; d = isoMes(d, 1)) {
+        var f = null;
+        for (var k = 0; k < fotos.length; k++) { if (fotos[k].d <= d) { f = fotos[k]; } }
+        dies.push({ d: d, f: f, nova: f && f.d === d });
+      }
+      FILM.dies = dies; FILM.area = area; FILM.ref = fotos[0];
+      var mou = fotos.length > 1;
+      fig.innerHTML =
+        '<div class="cr-film-marc" style="--ratio:' + cat.ratio + '">' +
+          '<img class="cr-film-fons" src="' + esc(cat.fons) + '" alt="" decoding="async">' +
+          '<img class="cr-film-capa" alt="" decoding="async"><img class="cr-film-capa" alt="" decoding="async">' +
+          '<span class="cr-film-dia" id="cf-dia"></span><span class="cr-film-font" id="cf-font"></span>' +
+          '<span class="cr-film-ll"><i></i>' + esc(L.neu) + '</span>' +
+        '</div>' +
+        '<div class="cr-film-xifres">' +
+          '<div><b id="cf-km">–</b><span>' + esc(L.km2) + '</span></div>' +
+          (area ? '<div><b id="cf-pct">–</b><span>' + esc(L.terr) + '</span></div>' : '') +
+          (mou ? '<div><b id="cf-dif">–</b><span>' + esc(L.des.replace('{0}', data(fotos[0].d))) + '</span></div>' : '') +
+        '</div>' +
+        (mou ? '<div class="cr-film-control"><button type="button" class="m-comparteix cr-film-play" id="cf-play" aria-pressed="false">' + esc(L.pl) + '</button>' +
+          '<div class="cr-film-pista" style="--n:' + (dies.length - 1) + '"><input type="range" id="cf-ll" min="0" max="' + (dies.length - 1) + '" step="1" value="0" aria-label="' + esc(L.dia) + '">' +
+          '<ol class="cr-film-eix" aria-hidden="true">' + dies.map(function (e, j) {
+            return '<li style="--j:' + j + '" class="' + (e.nova ? 'nova' : '') + '">' + esc(diaSet(e.d)) + '</li>';
+          }).join('') + '</ol></div></div>' : '') +
+        '<figcaption class="peu">' + esc(L.peu) + '</figcaption>';
+      fig.hidden = false;
+      fotos.forEach(function (f) { var im = new Image(); im.src = f.f; });
+      FILM.capes = fig.querySelectorAll('.cr-film-capa'); FILM.capa = 0; FILM.num = null; FILM.fCap = null;
+      if (!mou) { pinta(dies.length - 1, true); return; }
+      var ll = $('cf-ll');
+      ll.addEventListener('input', function () { aturaFilm(); pinta(+ll.value); });
+      $('cf-play').addEventListener('click', function () { if (FILM.t) { aturaFilm(); } else { juga(); } });
+      // Al principi es veu el final (la imatge de la crònica, la del text); si es pot animar, la setmana es
+      // reprodueix sola una vegada quan el mapa entra a la pantalla.
+      pinta(dies.length - 1, true);
+      FILM.vist = false;
+      if (!quiet && 'IntersectionObserver' in window) {
+        var ob = new IntersectionObserver(function (en) {
+          if (en[0].isIntersecting && !FILM.vist) { FILM.vist = true; ob.disconnect(); setTimeout(function () { if (!FILM.t && +ll.value === dies.length - 1) { juga(); } }, 500); }
+        }, { threshold: 0.6 });
+        ob.observe(fig.querySelector('.cr-film-marc'));
+      }
+    }).catch(function () { fig.hidden = true; });
+  }
+  function pinta(i, directe) {
+    var e = FILM.dies[i];
+    if (!e || !e.f) { return; }
+    FILM.i = i;
+    var ll = $('cf-ll');
+    if (ll) { ll.value = i; ll.style.setProperty('--p', (FILM.dies.length > 1 ? i / (FILM.dies.length - 1) * 100 : 100) + '%'); }
+    Array.prototype.forEach.call(document.querySelectorAll('.cr-film-eix li'), function (li, j) { li.classList.toggle('actiu', j === i); });
+    $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + esc(L.nova) + '</small>');
+    $('cf-dia').classList.toggle('vell', !e.nova);
+    $('cf-font').textContent = (e.f.s ? L.setm : L.img).replace('{0}', data(e.f.d));
+    if (FILM.fCap !== e.f.f) {
+      FILM.fCap = e.f.f;
+      var nova = FILM.capes[1 - FILM.capa], vella = FILM.capes[FILM.capa], src = e.f.f;
+      var posa = function () { if (FILM.fCap !== src) { return; } nova.classList.add('vis'); vella.classList.remove('vis'); FILM.capa = 1 - FILM.capa; };
+      nova.onload = posa;
+      nova.src = src;
+      if (nova.complete && nova.naturalWidth) { nova.onload = null; posa(); }
+    }
+    var km = e.f.ha != null ? e.f.ha / 100 : null;
+    compta(km, directe || quiet);
+  }
+  function compta(km, directe) {
+    if (km == null) { return; }
+    var de = FILM.num == null ? km : FILM.num, t0 = null, dur = 420;
+    FILM.num = km;
+    cancelAnimationFrame(FILM.raf);
+    var escriu = function (v) {
+      $('cf-km').textContent = nf(v);
+      if ($('cf-pct')) { $('cf-pct').textContent = (v / FILM.area * 100).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
+      if ($('cf-dif')) {
+        var r = Math.round(v - FILM.ref.ha / 100);
+        $('cf-dif').textContent = (r > 0 ? '+' : r < 0 ? '−' : '±') + nf(Math.abs(r));
+        $('cf-dif').className = r > 0 ? 'puja' : r < 0 ? 'baixa' : '';
+      }
+    };
+    if (directe || de === km) { escriu(km); return; }
+    var pas = function (ts) {
+      if (t0 == null) { t0 = ts; }
+      var u = Math.min(1, (ts - t0) / dur), k = 1 - Math.pow(1 - u, 3);
+      escriu(u < 1 ? de + (km - de) * k : km);
+      if (u < 1) { FILM.raf = requestAnimationFrame(pas); }
+    };
+    FILM.raf = requestAnimationFrame(pas);
+  }
+  function juga() {
+    var b = $('cf-play');
+    if (!b) { return; }
+    if (FILM.i >= FILM.dies.length - 1) { pinta(0, true); }
+    b.textContent = L.at; b.setAttribute('aria-pressed', 'true');
+    var seg = function () {
+      if (FILM.i >= FILM.dies.length - 1) { aturaFilm(true); return; }
+      pinta(FILM.i + 1);
+      // Més temps als dies amb imatge nova, perquè es vegi el canvi
+      FILM.t = setTimeout(seg, FILM.dies[FILM.i].nova ? FILM.pas * 1.8 : FILM.pas);
+    };
+    FILM.t = setTimeout(seg, FILM.pas * 1.4);
+  }
+  function aturaFilm(fi) {
+    clearTimeout(FILM.t); FILM.t = null;
+    var b = $('cf-play');
+    if (b) { b.textContent = fi ? L.torna : L.pl; b.setAttribute('aria-pressed', 'false'); }
   }
 
   function grafic(c) {
@@ -148,50 +299,17 @@
       bloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', error: 'Couldn\'t turn them on. Please try again later.', baixa: 'Alerts are off for this device.' }
   }[LANG];
   var fetNatiu = false;
+  // Fa servir avisos-web.js: el mateix permís i la mateixa subscripció que els avisos del teu racó (raco.js)
   function natiu(temaNatiu) {
     if (fetNatiu) { return; }
     fetNatiu = true;
-    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat');
-    if (!boto) { return; }
+    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat'), AW = window.AvisosWeb;
+    if (!boto || !AW) { return; }
     boto.setAttribute('translate', 'no'); estat.setAttribute('translate', 'no');
-    var ua = navigator.userAgent;
-    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    var pot = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     function diu(t) { estat.textContent = t || ''; }
-    if (!pot) { diu(ios && !dins ? T.ios : T.no); return; }
-    function clau(txt) {
-      var b = atob(txt.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((txt.length + 3) % 4));
-      var u = new Uint8Array(b.length);
-      for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); }
-      return u;
-    }
-    // Clau pública VAPID de ntfy.sh: es llegeix del servidor, així si la canvien seguim funcionant
-    function clauServidor() {
-      return fetch(NTFY + '/v1/config').then(function (r) { if (!r.ok) { throw 0; } return r.json(); })
-        .then(function (c) { if (!c.web_push_public_key) { throw 0; } return c.web_push_public_key; })
-        .catch(function () {
-          return fetch(NTFY + '/config.js').then(function (r) { return r.text(); }).then(function (t) {
-            var m = /"web_push_public_key"\s*:\s*"([^"]+)"/.exec(t);
-            if (!m) { throw new Error('sense clau'); }
-            return m[1];
-          });
-        });
-    }
-    function registra(sub, metode) {
-      var j = sub.toJSON();
-      // text/plain: així el navegador no fa la consulta prèvia CORS; ntfy llegeix el JSON igualment
-      return fetch(NTFY + '/v1/webpush', { method: metode || 'POST', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [temaNatiu] }) })
-        .then(function (r) { if (!r.ok) { throw new Error('ntfy ' + r.status); } });
-    }
-    // El service worker també ho necessita per renovar la subscripció quan ntfy avisa que caduca
-    function desa(on) {
-      return caches.open('avisos').then(function (c) {
-        return on ? c.put('config', new Response(JSON.stringify({ servidor: NTFY, tema: temaNatiu, quan: Date.now() })))
-          : c.delete('config');
-      }).catch(function () {});
-    }
+    if (!AW.pot) { diu(AW.ios && !AW.dins ? T.ios : T.no); return; }
+    // Els temes generals (un per idioma): en activar-ne un es treu el d'un altre idioma
+    function general(t) { return /^neu-en-xifres-(ca|es|en)$/.test(t) || t === temaNatiu; }
     function mostra(on) {
       boto.hidden = false;
       boto.disabled = false;
@@ -199,50 +317,23 @@
       boto.dataset.on = on ? '1' : '';
       diu(on ? T.fet : '');
     }
-    var reg;
-    navigator.serviceWorker.ready.then(function (r) {
-      reg = r;
-      return r.pushManager.getSubscription();
-    }).then(function (sub) {
-      var on = !!sub && Notification.permission === 'granted';
-      mostra(on);
-      if (on) {
-        // Renova en silenci cada setmana (ntfy esborra les subscripcions que no es renoven en 60 dies)
-        caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) { return r ? r.json() : null; })
-          .then(function (cfg) {
-            if (!cfg || cfg.tema !== temaNatiu || Date.now() - cfg.quan > 7 * 864e5) {
-              return registra(sub).then(function () { return desa(true); });
-            }
-          }).catch(function () {});
-      }
+    AW.estat().then(function (e) {
+      mostra(e.on && e.temes.indexOf(temaNatiu) >= 0);
+      AW.renova();
     }).catch(function () { diu(T.no); });
     boto.addEventListener('click', function () {
-      if (!reg) { return; }
       boto.disabled = true;
       if (boto.dataset.on) {
-        reg.pushManager.getSubscription().then(function (sub) {
-          if (!sub) { return; }
-          return registra(sub, 'DELETE').catch(function () {}).then(function () { return sub.unsubscribe(); });
-        }).then(function () { return desa(false); }).then(function () { mostra(false); diu(T.baixa); })
-          .catch(function () { mostra(true); });
+        AW.canvia([], general).then(function () { mostra(false); diu(T.baixa); }).catch(function () { mostra(true); });
         return;
       }
       diu(T.fent);
-      Notification.requestPermission().then(function (p) {
-        if (p !== 'granted') { throw new Error(p === 'denied' ? 'bloc' : 'no'); }
-        return reg.pushManager.getSubscription();
-      }).then(function (sub) {
-        return sub || clauServidor().then(function (k) {
-          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clau(k) });
-        });
-      }).then(function (sub) {
-        return registra(sub).then(function () { return desa(true); });
-      }).then(function () {
+      AW.canvia([temaNatiu], general).then(function () {
         mostra(true);
         if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'avisos-natius', event: true }); }
       }).catch(function (e) {
         mostra(false);
-        diu(e && e.message === 'bloc' ? T.bloc : (ios && !dins ? T.ios : T.error));
+        diu(e && e.message === 'bloc' ? T.bloc : (AW.ios && !AW.dins ? T.ios : T.error));
       });
     });
   }

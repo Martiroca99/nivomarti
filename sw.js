@@ -11,14 +11,18 @@
  *   fitxers, dades, relleu i el mapa topogràfic de l'ICGC de la zona. No es toca en actualitzar i es
  *   fa servir sempre com a últim recurs quan no hi ha xarxa (també per a les tessel·les de l'ICGC).
  *
- * - Avisos natius (cronica.js): ntfy.sh envia cada avís per Web Push; aquí es mostra com a
+ * - Avisos natius (avisos-web.js, de cronica.js i raco.js): ntfy.sh envia cada avís per Web Push; aquí es mostra com a
  *   notificació i, en tocar-la, s'obre la pàgina de l'avís. La memòria cau 'avisos' (no comença
- *   per neu-) guarda el tema per renovar la subscripció quan ntfy avisa que caducarà.
+ *   per neu-) guarda els temes per renovar la subscripció quan ntfy avisa que caducarà.
+ *
+ * Pàgines i dades es demanen amb cache: 'no-cache': el navegador pregunta sempre al servidor si
+ * han canviat (resposta 304 si no), en lloc de fer servir la còpia HTTP de fins a 10 minuts de
+ * GitHub Pages. Així una publicació nova arriba al mòbil (app instal·lada inclosa) a la primera.
  *
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v4';
+var VERSIO = 'v6';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -69,8 +73,20 @@ function clauPagina(req) {
   return u.href;
 }
 
+// Demana la versió del servidor saltant-se la memòria HTTP (revalida amb ETag: barat si no ha canviat)
+function revalida(req) {
+  if (req.mode === 'navigate') {
+    // Una petició de navegació no es pot copiar amb opcions noves: es fa per URL
+    // (si hi ha redirecció, la petició original: una navegació no accepta respostes redirigides)
+    return fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
+      return r.redirected ? fetch(req) : r;
+    });
+  }
+  return fetch(new Request(req, { cache: 'no-cache' }));
+}
+
 function xarxaPrimer(req, cau, max, clau, e) {
-  var xarxa = fetch(req).then(function (r) {
+  var xarxa = revalida(req).catch(function () { return fetch(req); }).then(function (r) {
     if (r && r.ok && r.type === 'basic') {
       var copia = r.clone();
       e.waitUntil(caches.open(cau).then(function (c) {
@@ -177,7 +193,7 @@ function renovaAvisos() {
         if (!sub) { return; }
         var j = sub.toJSON();
         return fetch(cfg.servidor + '/v1/webpush', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [cfg.tema] }) })
+          body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: cfg.temes || [cfg.tema] }) })
           .then(function () {
             cfg.quan = Date.now();
             return caches.open('avisos').then(function (c) { return c.put('config', new Response(JSON.stringify(cfg))); });

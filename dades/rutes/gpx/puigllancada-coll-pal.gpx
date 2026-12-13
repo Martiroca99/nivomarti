@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="La neu en xifres" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>Puigllançada des del Coll de Pal</name><desc>Traçat APROXIMAT (relleu Copernicus GLO-30 i OpenStreetMap), no és la traça d'una guia. Comprova el butlletí d'allaus (ICGC) i les condicions abans de sortir.</desc></metadata>
+<trk><name>Puigllançada des del Coll de Pal</name><trkseg>
+<trkpt lat="42.30390" lon="1.92223"><ele>2105</ele></trkpt>
+<trkpt lat="42.30391" lon="1.92253"><ele>2107</ele></trkpt>
+<trkpt lat="42.30393" lon="1.92284"><ele>2110</ele></trkpt>
+<trkpt lat="42.30394" lon="1.92314"><ele>2113</ele></trkpt>
+<trkpt lat="42.30396" lon="1.92344"><ele>2117</ele></trkpt>
+<trkpt lat="42.30397" lon="1.92374"><ele>2121</ele></trkpt>
+<trkpt lat="42.30399" lon="1.92405"><ele>2123</ele></trkpt>
+<trkpt lat="42.30400" lon="1.92435"><ele>2126</ele></trkpt>
+<trkpt lat="42.30402" lon="1.92465"><ele>2130</ele></trkpt>
+<trkpt lat="42.30397" lon="1.92492"><ele>2133</ele></trkpt>
+<trkpt lat="42.30379" lon="1.92510"><ele>2143</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92538"><ele>2149</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92568"><ele>2156</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92598"><ele>2162</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92629"><ele>2168</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92659"><ele>2176</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92689"><ele>2183</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92720"><ele>2191</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92750"><ele>2208</ele></trkpt>
+<trkpt lat="42.30375" lon="1.92780"><ele>2216</ele></trkpt>
+<trkpt lat="42.30364" lon="1.92803"><ele>2216</ele></trkpt>
+<trkpt lat="42.30345" lon="1.92821"><ele>2226</ele></trkpt>
+<trkpt lat="42.30327" lon="1.92839"><ele>2237</ele></trkpt>
+<trkpt lat="42.30319" lon="1.92864"><ele>2244</ele></trkpt>
+<trkpt lat="42.30310" lon="1.92889"><ele>2252</ele></trkpt>
+<trkpt lat="42.30295" lon="1.92912"><ele>2257</ele></trkpt>
+<trkpt lat="42.30279" lon="1.92935"><ele>2264</ele></trkpt>
+<trkpt lat="42.30264" lon="1.92957"><ele>2274</ele></trkpt>
+<trkpt lat="42.30264" lon="1.92987"><ele>2281</ele></trkpt>
+<trkpt lat="42.30264" lon="1.93018"><ele>2288</ele></trkpt>
+<trkpt lat="42.30264" lon="1.93048"><ele>2295</ele></trkpt>
+<trkpt lat="42.30264" lon="1.93079"><ele>2302</ele></trkpt>
+<trkpt lat="42.30258" lon="1.93106"><ele>2309</ele></trkpt>
+<trkpt lat="42.30244" lon="1.93130"><ele>2317</ele></trkpt>
+<trkpt lat="42.30230" lon="1.93154"><ele>2324</ele></trkpt>
+<trkpt lat="42.30216" lon="1.93177"><ele>2333</ele></trkpt>
+<trkpt lat="42.30202" lon="1.93201"><ele>2340</ele></trkpt>
+<trkpt lat="42.30188" lon="1.93225"><ele>2347</ele></trkpt>
+<trkpt lat="42.30181" lon="1.93252"><ele>2353</ele></trkpt>
+<trkpt lat="42.30181" lon="1.93282"><ele>2359</ele></trkpt>
+<trkpt lat="42.30169" lon="1.93304"><ele>2359</ele></trkpt>
+<trkpt lat="42.30150" lon="1.93322"><ele>2366</ele></trkpt>
+<trkpt lat="42.30132" lon="1.93340"><ele>2373</ele></trkpt>
+<trkpt lat="42.30114" lon="1.93358"><ele>2373</ele></trkpt>
+<trkpt lat="42.30097" lon="1.93377"><ele>2378</ele></trkpt>
+<trkpt lat="42.30097" lon="1.93407"><ele>2382</ele></trkpt>
+<trkpt lat="42.30097" lon="1.93438"><ele>2385</ele></trkpt>
+<trkpt lat="42.30091" lon="1.93464"><ele>2389</ele></trkpt>
+<trkpt lat="42.30073" lon="1.93482"><ele>2395</ele></trkpt>
+<trkpt lat="42.30055" lon="1.93501"><ele>2401</ele></trkpt>
+<trkpt lat="42.30044" lon="1.93522"><ele>2401</ele></trkpt>
+<trkpt lat="42.30050" lon="1.93550"><ele>2406</ele></trkpt>
+</trkseg></trk>
+</gpx>
