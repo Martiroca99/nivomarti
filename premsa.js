@@ -43,7 +43,7 @@
       navigator.clipboard.writeText(t.textContent.replace(/\s+/g, ' ').trim()).then(function () {
         b.textContent = fet;
         setTimeout(function () { b.textContent = txt0; }, 2000);
-      });
+      }, function () { (function (n) { try { var r = document.createRange(); r.selectNodeContents(n); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} })(t); });   // si el navegador no deixa copiar, queda seleccionat
     });
   });
 })();

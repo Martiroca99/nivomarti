@@ -428,7 +428,7 @@ window.netejaGruix = function (punts, op) {
     navigator.clipboard.writeText(cita.textContent.replace(/\s+/g, ' ').trim()).then(function () {
       boto.textContent = ({ es: 'Copiada ✓', en: 'Copied ✓' })[(document.documentElement.lang || 'ca').slice(0, 2)] || 'Copiada ✓';
       setTimeout(function () { boto.textContent = txt0; }, 2000);
-    });
+    }, function () { (function (n) { try { var r = document.createRange(); r.selectNodeContents(n); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} })(cita); });   // si el navegador no deixa copiar, queda seleccionat
   });
 })();
 

@@ -228,7 +228,7 @@
       navigator.clipboard.writeText(codi.textContent).then(function () {
         boto.textContent = ({ es: 'Copiado ✓', en: 'Copied ✓' })[lang] || 'Copiat ✓';
         setTimeout(function () { boto.textContent = txt0; }, 2000);
-      });
+      }, function () { (function (n) { try { var r = document.createRange(); r.selectNodeContents(n); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {} })(codi); });   // si el navegador no deixa copiar, queda seleccionat per copiar-ho a mà
     });
   }
 })();
