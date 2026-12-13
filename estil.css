@@ -3078,3 +3078,5 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 
 /* Portada d'entrada: mentre arriba la imatge del dia, un cel de nit (el mateix de la pàgina 404) en lloc d'un blau pla */
 .portada { background-image: radial-gradient(120% 70% at 75% 0%, #1d3d70 0%, rgba(29, 61, 112, 0) 60%), linear-gradient(180deg, #050f22 0%, #0b2248 48%, #1b4479 78%, #2c5d96 100%); }
+/* Les meves sortides: l'escala del mapa per sobre de la línia d'atribució (al mòbil, l'atribució ocupa tota l'amplada i la tapava) */
+#s-mapa .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 26px; }
