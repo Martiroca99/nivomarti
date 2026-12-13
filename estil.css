@@ -2674,3 +2674,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .eina-prev .eina-ic { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 8 3.5 3.5 0 0 1 17 15'/%3E%3Cpath d='M9 18.5v.01M12 20.5v.01M15 18.5v.01'/%3E%3C/svg%3E"); }
 :root[data-tema="fosc"] .eina-mapa:not(.actiu) .eina-ic { color: #5aa2ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .eina-mapa:not(.actiu) .eina-ic { color: #5aa2ff; } }
+/* Resposta en tocar a «A la muntanya» i les fitxes (mòbil): llistes, rànquing, filtres i botons s'enfonsen una mica */
+.ll-altres a, .m-fila, .m-filtre, .v3d-obre, .m-comparteix, .as-dia, .pest-barra button, .s-obre { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .ll-altres a:active, .m-fila:active, .v3d-obre:active, .s-obre:active { transform: scale(.985); transition: transform .08s; }
+  .m-filtre:active, .m-comparteix:active, .as-dia:active, .pest-barra button:active { transform: scale(.95); transition: transform .08s; }
+}
+@media (prefers-reduced-motion: reduce) { .ll-altres a:active, .m-fila:active, .v3d-obre:active, .s-obre:active, .m-filtre:active, .m-comparteix:active, .as-dia:active, .pest-barra button:active { transform: none; } }
