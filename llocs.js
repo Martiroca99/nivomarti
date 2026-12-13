@@ -75,6 +75,7 @@
       millor.classList.add('ll-sel');
       tip.textContent = millor.getAttribute('data-t');
       tip.hidden = false;
+      tip.style.left = '0px';   // mesura l'amplada sense la posició anterior (al mòbil l'etiqueta pot ocupar dues línies)
       var cr = caixa.getBoundingClientRect(), px = r.left - cr.left + millor.cx.baseVal.value / vb.width * r.width,
           py = r.top - cr.top + millor.cy.baseVal.value / vb.height * r.height;
       var w = tip.offsetWidth;
@@ -84,6 +85,8 @@
     caixa.addEventListener('pointermove', mostra);
     caixa.addEventListener('pointerdown', mostra);
     caixa.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
+    // Amb el dit no hi ha «sortir» del gràfic: tocar qualsevol altre lloc de la pàgina amaga l'etiqueta
+    document.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' && !tip.hidden && !caixa.contains(ev.target)) { amaga(); } }, true);
   });
 
   // ---------- Perill d'allaus de la zona de la ruta (butlletí BPA de l'ICGC, el d'avui; com muntanya-seccions.js) ----------

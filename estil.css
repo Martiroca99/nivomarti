@@ -3316,3 +3316,10 @@ html.app-mobil.cap-plegada .pest-barra.dins { top: auto; }
 html.app-mobil .leaflet-container .leaflet-interactive:focus { outline: none; }
 /* El que es porta a la vista per baix (scrollIntoView «end»/«nearest», el focus amb el teclat) queda per sobre de la barra de pestanyes */
 html.app-mobil { scroll-padding-bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); }
+/* QA mòbil: fitxes (cims/, estacions/, rutes/) */
+/* Mapa: avís «dos dits per moure el mapa» quan s'hi llisca amb un dit (llocs.js); un dit fa scroll de la pàgina */
+.ll-dits { position: absolute; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; pointer-events: none;
+  text-align: center; font-weight: 700; font-size: 1rem; color: #fff; background: rgba(5, 14, 30, .5); opacity: 0; transition: opacity .25s; }
+.ll-dits.si { opacity: 1; }
+/* Gràfic de la temporada: al mòbil l'etiqueta del punt cap dins del requadre (dues línies si cal) */
+html.app-mobil .ll-tip { white-space: normal; max-width: 100%; box-sizing: border-box; }
