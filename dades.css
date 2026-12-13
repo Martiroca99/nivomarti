@@ -115,3 +115,11 @@ html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60p
 /* Clima, calendari típic amb el dit: la setmana tocada es ressalta i la finestreta amb el valor surt a sobre (atles.js) */
 .m-setm-tip { transform: translateY(-100%); }
 .m-setm.tria i { box-shadow: 0 0 0 2px var(--text); }
+
+/* Clima i Hidrologia al mòbil: els gràfics amb llegenda de diverses línies quedaven amb una àrea de dibuix massa baixa
+   (a 360 px, poc més de 100 px d'alt al de neu i embassaments); una mica més d'alçada perquè es puguin llegir */
+@media (max-width: 700px) {
+  .grafic .lloc:is(:has(> #g-swe), :has(> #g-bal), :has(> #g-alb), :has(> #g-alta), :has(> #g-corba), :has(> #g-balanc), :has(> #g-franges), :has(> #g-pic), :has(> #g-fusio)),
+  body:has(#g-swe) .grafic .lloc:has(> #g-temp) { height: 270px; }
+  .grafic .lloc:has(> #w-graf) { height: 320px; }
+}
