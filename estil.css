@@ -1962,3 +1962,7 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .comparador.convida .linia::after { animation: comp-respira 1.1s ease-in-out 2; }
 .comparador:has(input:focus-visible) .linia::after { outline: 3px solid var(--neu); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .comparador.convida .linia::after { animation: none; } }
+/* Mapa de la portada: l'espai es reserva des del primer moment (abans apareixia de cop i feia saltar tota la pàgina) */
+.mapa-neu.espera .mapa-int { background: linear-gradient(90deg, #e4e8ee 30%, #eef1f5 50%, #e4e8ee 70%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; }
+.mapa-neu.espera figcaption b { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .mapa-neu.espera .mapa-int { animation: none; } }

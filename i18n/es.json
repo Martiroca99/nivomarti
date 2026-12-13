@@ -2541,5 +2541,6 @@
  "El meu racó": "Mi rincón",
  "⤢ Tota la temporada": "⤢ Toda la temporada",
  "⤡ Apropa a les dades": "⤡ Acercar a los datos",
- "Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades": "Muestra toda la temporada (de noviembre a junio) o solo las semanas con datos"
+ "Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades": "Muestra toda la temporada (de noviembre a junio) o solo las semanas con datos",
+ "<i class=\"m-neu\"></i> neu detectada <span><i class=\"m-clapes\"></i> clapes de neu</span> <span><i class=\"m-dubte\"></i> núvol / possible neu</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">fora de l'àmbit</span></span>": "<i class=\"m-neu\"></i> nieve detectada <span><i class=\"m-clapes\"></i> manchas de nieve</span> <span><i class=\"m-dubte\"></i> nube / posible nieve</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">fuera del ámbito</span></span>"
 }

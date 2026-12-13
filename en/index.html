@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=82">
+  <link rel="stylesheet" href="estil.css?v=83">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -52,6 +52,15 @@
       }
     }
     demana('dades/actual.json');
+    // La capa de neu del mapa (PNG general) es demana tan aviat com se sap quina és: quan el mapa es crea ja hi és
+    // (comu.js pngNeuBlanca la fa servir en lloc de tornar-la a demanar)
+    window.preNeu = {};
+    if (pre['dades/actual.json']) {
+      pre['dades/actual.json'].then(function (t) {
+        var m = JSON.parse(t).mapa;
+        if (m && m.capes && m.capes.neu) { var u = m.capes.neu + '?v=' + encodeURIComponent(m.data); window.preNeu[u] = fetch(u); window.preNeu[u].catch(function () {}); }
+      }).catch(function () {});
+    }
     window.dadesPrecarregades = function (f) { return pre[f] ? pre[f].then(function (t) { return JSON.parse(t); }) : null; };
     function acaba() {
       fet = true;
@@ -231,9 +240,9 @@
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <figure class="mapa-neu" id="mapa-neu" hidden>
+  <figure class="mapa-neu espera" id="mapa-neu">
     <div class="mapa-caixa">
-      <div class="mapa-int" id="mapa-int" hidden></div>
+      <div class="mapa-int" id="mapa-int"></div>
       <div class="fitxa-zona" id="fitxa-zona" hidden role="region" aria-label="Zone summary">
         <button type="button" class="fz-tanca" id="fz-tanca" aria-label="Close summary">×</button>
         <h3 id="fz-nom"></h3>
@@ -253,12 +262,12 @@
         <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
-    <a id="mapa-enllac" target="_blank" rel="noopener"><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
+    <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
-      <span class="peu-mapa" id="mapa-ajuda" hidden>Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
+      <span class="peu-mapa" id="mapa-ajuda">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span>
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
-      <span class="peu-mapa" id="mapa-peu-estatic">Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
+      <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Today in the Pyrenees</h3><span class="rd-quan" id="rd-quan"></span></div>
@@ -556,7 +565,7 @@
 </footer>
 
 
-<script src="comu.js?v=28" defer></script>
+<script src="comu.js?v=29" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -654,6 +663,15 @@ quanScripts(function () {
   }).catch(function () {});
   // La secció ja es veu mentre es carreguen les dades (així la pàgina no salta quan arriben); si no n'hi ha, s'amaga
   function amagaEstat() { document.getElementById('estat').hidden = true; document.getElementById('nav-estat').hidden = true; }
+  // El mapa de dalt només necessita actual.json: es crea sense esperar serie.json (gran), que va després
+  carrega('dades/actual.json').then(function (a) {
+    var m = a && a.mapa;
+    if (actual || !m || a.exemple || !m.fitxer || !m.capes || !m.limits || !window.L) { return; }
+    actual = a;
+    document.getElementById('mapa-neu').classList.remove('espera');
+    document.getElementById('mapa-data').textContent = dataLlarga(m.data);
+    creaMapaQuanCalgui(m);
+  }).catch(function () {});
   Promise.all([carrega('dades/serie.json'), carrega('dades/actual.json')]).then(function (res) {
     serie = res[0]; actual = res[1];
     if (!serie.dies || !serie.dies.length) { amagaEstat(); return; }
@@ -1625,9 +1643,10 @@ quanScripts(function () {
   var mapaL = null, capaZones = null, zonesGeo = null;
   function pintaMapa(zona) {
     var m = actual.mapa;
-    if (!m || !m.fitxer) { return; }
+    if (!m || !m.fitxer) { document.getElementById('mapa-neu').hidden = true; return; }
     var teZona = !!(m.zones || {})[zona];
     document.getElementById('mapa-neu').hidden = false;
+    document.getElementById('mapa-neu').classList.remove('espera');
     pintaAbansAra(m, zona);
     document.getElementById('mapa-data').textContent = dataLlarga(m.data) + (zona !== ZONA_TOTA ? ' · ' + netejaNom(zona) : '');
     if (m.capes && m.limits && window.L) {
@@ -1641,6 +1660,12 @@ quanScripts(function () {
       enfocaZona(zona);
       return;
     }
+    // Sense capes georeferenciades: la imatge estàtica (l'HTML ja reserva l'espai del mapa interactiu, el cas habitual)
+    document.getElementById('mapa-int').hidden = true;
+    document.getElementById('mapa-enllac').hidden = false;
+    document.getElementById('mapa-fora').parentNode.hidden = false;
+    document.getElementById('mapa-ajuda').hidden = true;
+    document.getElementById('mapa-peu-estatic').hidden = false;
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
     var img = document.getElementById('mapa-img');
     if (img.getAttribute('src') !== url) { img.src = url; }
@@ -1795,7 +1820,7 @@ quanScripts(function () {
   }
   function estilZona(f) {
     var triada = f.properties.nom === document.getElementById('sel-zona').value;
-    var tota = document.getElementById('sel-zona').value === ZONA_TOTA;
+    var tota = document.getElementById('sel-zona').value === ZONA_TOTA || !document.getElementById('sel-zona').value;   // buit: encara no ha arribat serie.json
     return { color: '#c2410c', weight: triada ? 3.2 : 1.3, opacity: triada || tota ? 0.95 : 0.6, fill: true, fillColor: '#c2410c',
              fillOpacity: triada ? 0.05 : 0 };
   }
