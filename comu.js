@@ -1517,3 +1517,233 @@ window.avisError = function (cont, text) {
   d.appendChild(p); d.appendChild(b); cont.appendChild(d);
   return d;
 };
+
+// ===== App al mòbil (≤ 700 px, i també l'app instal·lada) =====
+// Al mòbil el web es comporta com una app: barra de pestanyes a baix (Avui · Mapa 3D · Muntanya · Dades · Més),
+// capçalera que s'encongeix en una barra fina amb la silueta real del Pirineu quan fas scroll, i un full que puja
+// des de baix amb la resta de pàgines, l'idioma i el mode fosc. A l'ordinador no canvia res.
+// window.fullApp.obre(contingut, {titol}) obre qualsevol contingut en un full inferior que es tanca lliscant avall.
+(function () {
+  var mq = window.matchMedia('(max-width: 700px)');
+  var nav = document.querySelector('header nav .pagines');
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var T = {
+    ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt' },
+    es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba' },
+    en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
+      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top' }
+  }[lang] || null;
+  if (!T) { return; }
+  var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+  var IC = {
+    avui: '<path d="M2.5 19.5 9 9.5l3.6 5.2 2.2-3 6.7 7.8z"/><path d="m7.3 12.1 1.7.9 1.6-1.2"/><circle cx="17.5" cy="5.5" r="2.2"/>',
+    mapa: '<path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>',
+    munt: '<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.2 5-5 2.2 2.2-5z"/>',
+    dades: '<path d="M3.5 20.5h17"/><path d="M6 17v-5"/><path d="M10.5 17V7"/><path d="M15 17v-8"/><path d="M19.5 17V4"/>',
+    mes: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+    clima: '<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 11v6"/>',
+    hidrologia: '<path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.7"/>',
+    laboratori: '<path d="M9.5 3.5h5"/><path d="M10.5 3.5v6L5 19a1.3 1.3 0 0 0 1.1 2h11.8A1.3 1.3 0 0 0 19 19l-5.5-9.5v-6"/><path d="M7.5 15h9"/>',
+    cronica: '<path d="M5 4.5h11.5v15H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M16.5 8.5H19v9.5a1.5 1.5 0 0 1-2.5 1.1"/><path d="M8 8h5.5M8 11.5h5.5M8 15h3.5"/>',
+    postals: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="m3.5 16 5-5 4 4 2.5-2.5 5.5 5"/><circle cx="15.5" cy="9" r="1.4"/>',
+    premsa: '<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+    funciona: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>',
+    validacio: '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/>',
+    sobre: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    lluna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    app: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>'
+  };
+  window.fullApp = null;
+  if (!nav) { return; }
+  // Prefix de l'idioma (./, es/, en/) i enllaços del menú que ja hi ha (textos ja traduïts)
+  var inici = nav.querySelector('a.pag'), pre = inici ? (inici.getAttribute('href') || './').replace(/^\.\/$/, '') : '';
+  var href = function (f) { return pre + f; };
+  var text = function (f, alt) {
+    var a = document.querySelector('header nav a[href="' + href(f) + '"]');
+    return a ? (a.firstChild && a.firstChild.nodeType === 3 ? a.firstChild.textContent : a.textContent).trim() : alt;
+  };
+  var fitxer = (location.pathname.split('/').pop() || 'index.html').replace(/^$/, 'index.html');
+  var base = document.querySelector('base') ? document.querySelector('base').getAttribute('href') : '';
+  var esLloc = /\/(cims|estacions|rutes)\/[^/]+$/.test(location.pathname);
+  var GRUP = { 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' };
+  var actual = esLloc ? 'munt' : (GRUP[fitxer] || 'mes');
+  var PEST = [['avui', inici ? inici.getAttribute('href') : './'], ['mapa', href('neu3d.html')], ['munt', href('muntanya.html')], ['dades', href('clima.html')], ['mes', null]];
+  var PAGS = [
+    [T.gDades, [['clima.html', 'clima', text('clima.html', 'Clima')], ['hidrologia.html', 'hidrologia', text('hidrologia.html', 'Hidrologia')], ['laboratori.html', 'laboratori', text('laboratori.html', 'Laboratori')]]],
+    [T.gMes, [['cronica.html', 'cronica', text('cronica.html', 'Crònica')], ['postals.html', 'postals', T.postals], ['premsa.html', 'premsa', T.premsa]]],
+    [T.gMetode, [['com-funciona.html', 'funciona', text('com-funciona.html', 'Com funciona')], ['validacio.html', 'validacio', text('validacio.html', 'Validació')], ['sobre.html', 'sobre', text('sobre.html', 'Sobre')]]]
+  ];
+
+  // --- Full inferior genèric (també el poden fer servir les fitxes de zona, punt o cim) ---
+  var obert = null;
+  function obre(contingut, op) {
+    op = op || {};
+    if (obert) { obert.tanca(true); }
+    var fons = document.createElement('div'); fons.className = 'fa-fons';
+    var full = document.createElement('div'); full.className = 'fa-full' + (op.classe ? ' ' + op.classe : '');
+    full.setAttribute('role', 'dialog'); full.setAttribute('aria-modal', 'true');
+    if (op.titol) { full.setAttribute('aria-label', op.titol); }
+    var mansa = document.createElement('div'); mansa.className = 'fa-mansa'; mansa.innerHTML = '<i></i>';
+    var cos = document.createElement('div'); cos.className = 'fa-cos';
+    cos.appendChild(contingut);
+    var tancaB = document.createElement('button'); tancaB.type = 'button'; tancaB.className = 'fa-tanca'; tancaB.setAttribute('aria-label', T.tanca); tancaB.title = T.tanca; tancaB.textContent = '×';
+    full.appendChild(mansa); full.appendChild(tancaB); full.appendChild(cos);
+    document.body.appendChild(fons); document.body.appendChild(full);
+    document.documentElement.classList.add('fa-obert');
+    var focusAbans = document.activeElement;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { fons.classList.add('si'); full.classList.add('si'); }); });
+    var fet = false;
+    function tanca(depressa) {
+      if (fet) { return; } fet = true;
+      fons.classList.remove('si'); full.classList.remove('si'); full.style.transform = '';
+      document.documentElement.classList.remove('fa-obert');
+      document.removeEventListener('keydown', tecla);
+      var treu = function () { fons.remove(); full.remove(); if (op.enTancar) { op.enTancar(); } };
+      if (depressa || reduit) { treu(); } else { setTimeout(treu, 320); }
+      if (focusAbans && focusAbans.focus && !depressa) { try { focusAbans.focus({ preventScroll: true }); } catch (e) {} }
+      obert = null;
+    }
+    function tecla(e) { if (e.key === 'Escape') { tanca(); } }
+    document.addEventListener('keydown', tecla);
+    fons.addEventListener('click', function () { tanca(); });
+    tancaB.addEventListener('click', function () { tanca(); });
+    // Lliscar avall per tancar: des de la nansa, o des del contingut quan ja és a dalt de tot
+    var y0 = null, dy = 0, t0 = 0;
+    full.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { return; }
+      var desDeCos = cos.contains(e.target);
+      if (desDeCos && cos.scrollTop > 0) { y0 = null; return; }
+      if (e.target.closest('input, select, textarea, .leaflet-container, .maplibregl-map, canvas')) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
+    }, { passive: true });
+    full.addEventListener('touchmove', function (e) {
+      if (y0 == null) { return; }
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      if (dy > 4) { full.classList.add('arrossega'); full.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) { e.preventDefault(); } }
+    }, { passive: false });
+    full.addEventListener('touchend', function () {
+      if (y0 == null) { return; }
+      full.classList.remove('arrossega');
+      var v = dy / Math.max(1, Date.now() - t0);
+      if (dy > Math.min(140, full.offsetHeight * 0.3) || (dy > 30 && v > 0.6)) { tanca(); } else { full.style.transform = ''; }
+      y0 = null;
+    });
+    setTimeout(function () { tancaB.focus({ preventScroll: true }); }, 50);
+    obert = { tanca: tanca, full: full, cos: cos };
+    return obert;
+  }
+  window.fullApp = { obre: obre, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; } };
+
+  // --- Full «Més»: totes les pàgines, idioma, mode fosc, instal·lar ---
+  function fullMes() {
+    var c = document.createElement('div'); c.className = 'fa-mes';
+    var h = '<p class="fa-titol">' + T.full + '</p>';
+    PAGS.forEach(function (g) {
+      h += '<p class="fa-grup">' + g[0] + '</p><div class="fa-graella">';
+      g[1].forEach(function (p) {
+        var cur = fitxer === p[0] && !esLloc ? ' aria-current="page"' : '';
+        h += '<a href="' + href(p[0]) + '"' + cur + '><span class="fa-ic">' + SVG(IC[p[1]]) + '</span><span>' + p[2] + '</span></a>';
+      });
+      h += '</div>';
+    });
+    h += '<div class="fa-ajust">';
+    var idi = document.querySelector('header .idiomes');
+    if (idi) { h += '<div class="fa-fila"><span>' + T.idioma + '</span><div class="fa-seg fa-idiomes">' + idi.innerHTML + '</div></div>'; }
+    h += '<label class="fa-fila"><span class="fa-ic-t">' + SVG(IC.lluna) + T.tema + '</span><input type="checkbox" class="fa-interruptor" role="switch"></label>';
+    var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (!dins && document.querySelector('.boto-app')) { h += '<button type="button" class="fa-fila fa-app"><span class="fa-ic-t">' + SVG(IC.app) + T.app + '</span><span aria-hidden="true">›</span></button>'; }
+    h += '</div>';
+    c.innerHTML = h;
+    var arrel = document.documentElement;
+    var esFosc = function () { var t = arrel.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; };
+    var sw = c.querySelector('.fa-interruptor');
+    sw.checked = esFosc();
+    sw.addEventListener('change', function () {
+      var bt = document.querySelector('header .boto-tema');
+      if (bt && esFosc() !== sw.checked) { bt.click(); } else if (!bt) { arrel.setAttribute('data-tema', sw.checked ? 'fosc' : 'clar'); }
+    });
+    // Canvi d'idioma des del full: es queda al mateix lloc (com el selector de la capçalera)
+    [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) {
+      a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
+    });
+    var ap = c.querySelector('.fa-app');
+    if (ap) { ap.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true); } var b = document.querySelector('.boto-app'); if (b) { b.click(); } }); }
+    return c;
+  }
+
+  // --- Barra de pestanyes ---
+  var barra = document.createElement('nav'); barra.className = 'barra-app'; barra.setAttribute('aria-label', T.pestanyes);
+  PEST.forEach(function (p) {
+    var el = document.createElement(p[1] ? 'a' : 'button');
+    if (p[1]) { el.href = p[1]; } else { el.type = 'button'; el.setAttribute('aria-haspopup', 'dialog'); }
+    el.className = 'ba-' + p[0];
+    if (p[0] === actual) { el.setAttribute('aria-current', 'page'); }
+    el.innerHTML = '<span class="ba-ic">' + SVG(IC[p[0]]) + '</span><span class="ba-t">' + T[p[0]] + '</span>';
+    barra.appendChild(el);
+  });
+  barra.addEventListener('click', function (e) {
+    var el = e.target.closest('a, button'); if (!el) { return; }
+    if (el.tagName === 'BUTTON') { e.preventDefault(); obre(fullMes(), { titol: T.full, classe: 'fa-full-mes' }); return; }
+    // Tocar la pestanya on ja ets torna a dalt (com a les apps)
+    var desti = new URL(el.href, location.href);
+    if (el.getAttribute('aria-current') === 'page' && desti.pathname === location.pathname) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); }
+  });
+
+  // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
+  var cap = document.querySelector('header'), mini = null;
+  function feMini() {
+    mini = document.createElement('div'); mini.className = 'cap-mini'; mini.setAttribute('aria-hidden', 'true');
+    var sk = cap.querySelector('svg.muntanyes');
+    if (sk) {
+      var cl = sk.cloneNode(true);
+      [].forEach.call(cl.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+      [].forEach.call(cl.querySelectorAll('text, .sk-et, .sk-nom, g.noms'), function (n) { n.remove(); });
+      cl.setAttribute('preserveAspectRatio', 'xMidYMax slice'); cl.removeAttribute('style');
+      mini.appendChild(cl);
+    }
+    var h1 = cap.querySelector('h1');
+    var t = document.createElement('span'); t.className = 'cm-titol'; t.textContent = h1 ? h1.textContent.trim() : document.title;
+    mini.appendChild(t);
+    var astre = cap.querySelector('.astre');
+    if (astre && !astre.hidden) { var a = astre.cloneNode(true); a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
+    mini.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); });
+    mini.style.pointerEvents = 'auto';
+    document.body.appendChild(mini);
+  }
+  function colors() {
+    if (!mini) { return; }
+    ['--cel0', '--cel1', '--cel2', '--cel3', '--m0a', '--m0b', '--m1a', '--m1b', '--m2a', '--m2b', '--mneu', '--nc'].forEach(function (v) {
+      var x = getComputedStyle(cap).getPropertyValue(v); if (x) { mini.style.setProperty(v, x.trim()); }
+    });
+    var astre = cap.querySelector('.astre'), ca = mini.querySelector('.cm-astre');
+    if (astre && ca) { ca.className = astre.className.replace('astre', 'cm-astre'); ca.hidden = astre.hidden; }
+  }
+
+  var muntat = false, io = null;
+  function munta() {
+    if (muntat) { return; } muntat = true;
+    document.documentElement.classList.add('app-mobil');
+    document.body.appendChild(barra);
+    if (cap && !mini) { feMini(); }
+    if (cap && mini && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (es) {
+        var plega = !es[0].isIntersecting;
+        if (plega) { colors(); }
+        document.documentElement.classList.toggle('cap-plegada', plega);
+      }, { rootMargin: '-64px 0px 0px 0px' });
+      io.observe(cap.querySelector('h1') ? cap : cap);
+    }
+  }
+  function desmunta() {
+    if (!muntat) { return; } muntat = false;
+    document.documentElement.classList.remove('app-mobil', 'cap-plegada');
+    barra.remove(); if (io) { io.disconnect(); io = null; }
+    if (obert) { obert.tanca(true); }
+  }
+  function aplica() { if (mq.matches) { munta(); } else { desmunta(); } }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aplica); } else { aplica(); }
+  if (mq.addEventListener) { mq.addEventListener('change', aplica); }
+})();
