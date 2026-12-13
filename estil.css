@@ -2463,3 +2463,7 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
 /* Focus de teclat amb el blau del web (sobre la capçalera, blanc) */
 :where(a, button, select, summary, input, [tabindex]):focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
 header :where(a, button, select, summary, [tabindex]):focus-visible { outline-color: #fff; }
+/* Enllaços de text sense estil propi: el blau del web (abans el blau i el lila per defecte del navegador) */
+:where(a) { color: var(--neu-text); text-underline-offset: .15em; }
+.tendencia-portada .tend-enllac { text-decoration: none; }
+.tendencia-portada .tend-enllac:hover { text-decoration: underline; }
