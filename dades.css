@@ -88,3 +88,9 @@ td.barreta.modis { --c: #e8590c; }
 
 /* Text justificat amb noms de fitxer o enllaços en lletra de codi: poden partir-se on calgui, sense deixar forats grans */
 main p code { word-break: break-all; }
+
+/* Clima, calendari típic: la setmana d'avui, amb un contorn taronja (el mateix color que la marca de l'atles) */
+.m-setm.avui { --av: #e8590c; }
+:root[data-tema="fosc"] .m-setm.avui { --av: #ffa94d; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-setm.avui { --av: #ffa94d; } }
+.m-setm.avui i { box-shadow: 0 0 0 2px var(--av); }
