@@ -2601,3 +2601,8 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (min-width: 701px) and (max-width: 1000px) { #estat .estat { grid-template-columns: 1fr 1fr; } }
 /* Targetes de pàgines en 2 columnes: la darrera, si queda sola, ocupa tota la fila */
 @media (min-width: 701px) and (max-width: 1099px) { main.amb-icones > .enllac-pagina:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* Desplegables dins les pàgines de text (Com funciona: CSV i giny): el mateix estil que la resta del web, no el del navegador */
+:where(main) select { font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); max-width: 100%; }
+/* Targetes de pàgina (Sobre, Com funciona, Validació): sense el forat buit sota l'últim paràgraf */
+.targeta > :last-child { margin-bottom: 0; }
+.targeta h3 { margin-bottom: 6px; }
