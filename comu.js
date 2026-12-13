@@ -1654,7 +1654,6 @@ window.avisError = function (cont, text) {
     return rs0.apply(history, [st, t].concat(arguments.length > 2 ? [u] : []));
   };
 
-  var obert = null, esperaEnrere = false;
   // Altres finestres a pantalla completa (guia d'instal·lació, targeta per compartir): «enrere» les tanca a elles soles
   var capa = null, esperaCapa = false;
   function capaEnrere(tanca) {
@@ -1721,6 +1720,10 @@ window.avisError = function (cont, text) {
     var ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !(window.CSS && CSS.supports && CSS.supports('overscroll-behavior', 'contain')), yIos = 0;
     if (ios) { yIos = window.scrollY; document.body.style.cssText += ';position:fixed;top:' + (-yIos) + 'px;left:0;right:0;width:100%'; }
     var focusAbans = document.activeElement;
+    // Una zona o un punt del mapa (Leaflet) que torna a tenir el focus en tancar el full hi reobre l'etiqueta, que al
+    // tàctil es queda enganxada (no hi ha «mouseout»): el focus torna al mapa sencer
+    var mapaF = focusAbans && focusAbans !== document.body && focusAbans.closest && focusAbans.closest('.leaflet-container');
+    if (mapaF && mapaF !== focusAbans) { focusAbans = mapaF; }
     requestAnimationFrame(function () { requestAnimationFrame(function () { fons.classList.add('si'); full.classList.add('si'); }); });
     var fet = false;
     function tanca(depressa, desDeHistoria, perUnAltre) {
@@ -1783,11 +1786,9 @@ window.avisError = function (cont, text) {
     obert = { tanca: tanca, full: full, cos: cos };
     return obert;
   }
-  window.fullApp = { obre: obre, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; },
+  window.fullApp = { obre: obre, capa: capaEnrere, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; },
     // Anar a una altra pàgina des d'un full: tanca el full (i la seva entrada de l'historial) i després hi va
     navega: function (url) { if (obert && history.state && history.state.fa) { anarA = url; obert.tanca(); } else { location.href = url; } } };
-
-  window.fullApp = { obre: obre, capa: capaEnrere, tanca: function () { if (obert) { obert.tanca(); } }, actiu: function () { return mq.matches; } };
 
   // --- Full «Més»: totes les pàgines, idioma, mode fosc, instal·lar ---
   function fullMes() {

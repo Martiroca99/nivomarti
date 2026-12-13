@@ -3459,3 +3459,6 @@ html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
 .cap-mini { align-items: center; }
 .cap-mini .cm-titol { align-self: center; padding-top: 0; }
 .cap-mini .cm-astre { align-self: center; margin-top: 0; }
+/* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
+   per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
+@media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
