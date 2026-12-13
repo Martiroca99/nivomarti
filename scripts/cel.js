@@ -85,6 +85,22 @@
     try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
     catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
   }
+  // Mòbil: una sola càpsula que va passant els cims cada 5 s (o en tocar-la); sense moviment si l'usuari no en vol
+  var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
+  function mostra(i) {
+    var cs = solCims.querySelectorAll('.sc-cim'), ps = solCims.querySelectorAll('.sc-punts i');
+    if (!cs.length) return;
+    idxCim = (i + cs.length) % cs.length;
+    for (var k = 0; k < cs.length; k++) {
+      cs[k].classList.toggle('actiu', k === idxCim);
+      if (ps[k]) ps[k].classList.toggle('actiu', k === idxCim);
+    }
+    solCims.classList.add('roda');
+  }
+  solCims.addEventListener('click', function () { if (estret && estret.matches) mostra(idxCim + 1); });
+  setInterval(function () {
+    if (estret && estret.matches && !(quiet && quiet.matches) && !document.hidden && !h.classList.contains('cel-fora')) mostra(idxCim + 1);
+  }, 5000);
   function pintaHores(ara) {
     var dia = ara.toDateString();
     if (dia !== diaHores) {
@@ -105,7 +121,8 @@
           '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
         return hs;
       });
-      solCims.innerHTML = html;
+      solCims.innerHTML = html + '<span class="sc-punts" aria-hidden="true"><i></i><i></i><i></i></span>';
+      mostra(idxCim);
     }
     // On és el sol ara en l'arc de cada cim
     var cs = solCims.querySelectorAll('.sc-cim'), k = 0;

@@ -45,16 +45,17 @@ PRIMER_PLA = {'n': 42.20, 's': 42.11, 'y0': 208, 'y1': 186}   # baix i alt (y) d
 Y_SOSTRE, Z_SOSTRE = 34, 3400    # l'Aneto queda a y ~ 60
 Y_BASE, Z_BASE = 200, 1000
 
-CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); els «menors» només a pantalles amples
+CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» només a pantalles amples,
+          # «mob» també al mòbil (on només es veu el tros Pica d'Estats-Puigmal), «ini» nom a la dreta del cim i «fi» amagat a ≤400 px (vora de la pantalla)
     ('Aneto', 0.6575, 42.6311),
     ('Montardo', 0.8753, 42.6333),
     ('Peguera', 1.0120, 42.5405, 'menor'),
     ('Mont-roig', 1.1768, 42.7107, 'menor'),
-    ("Pica d'Estats", 1.3994, 42.6667),
+    ("Pica d'Estats", 1.3994, 42.6667, 'mob ini'),
     ("Pic de l'Estanyó", 1.5926, 42.6087, 'menor'),
-    ('Carlit', 1.9314, 42.5714),
-    ('Puigmal', 2.1167, 42.3833),
-    ('Pedraforca', 1.7017, 42.2400),
+    ('Carlit', 1.9314, 42.5714, 'mob'),
+    ('Puigmal', 2.1167, 42.3833, 'mob fi'),
+    ('Pedraforca', 1.7017, 42.2400, 'mob'),
 ]
 
 
