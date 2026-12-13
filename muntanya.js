@@ -298,7 +298,7 @@
     history.replaceState(null, '', ll.id ? '#' + ll.id : '#punt=' + ll.lat.toFixed(4) + ',' + ll.lon.toFixed(4));
     try { localStorage.setItem('muntanya', location.hash); } catch (e) {}
     // El meu racó (raco.js): l'estrella de la fitxa; si aquest lloc ja és el racó, se'n desa la xifra d'avui per a la portada
-    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: actual.data };
+    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: actual.data, zona: z.dins ? z.nom : null };
     if (window.Raco) { window.Raco.actualitza(racoAra); if (!pintaRaco) { pintaRaco = window.Raco.boto($('f-raco'), function () { return racoAra; }); } else { pintaRaco(); } }
 
     // Veredicte

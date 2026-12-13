@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=1c5c4a87"></script>
+  <script src="i18n/es.js?v=3419db5c"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=101">
+  <link rel="stylesheet" href="estil.css?v=102">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -314,6 +314,7 @@ setInterval(pinta, 300000);
       <tr><td class="ajusta">Nieve nueva</td><td class="ajusta">1 mm de precipitación = 1 cm de nieve</td><td class="ajusta">Relación 10:1 habitual; la densidad de la nieve nueva va de 10 a 257 kg/m³ (Judson y Doesken 2000)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Avisos en el móvil</th></tr>
       <tr><td class="ajusta">Aviso de nevada</td><td class="ajusta">≥ 15 cm a 2.000 m en 72 h</td><td class="ajusta">Valor elegido, con la nieve nueva de arriba</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
+      <tr><td class="ajusta">Aviso de nieve nueva en tu rincón (Sentinel-2)</td><td class="ajusta">Cambio entre imágenes seguidas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y previsión Open-Meteo ≥ 0,5 cm de nieve a 2.000 m algún día del intervalo</td><td class="ajusta">La regla de las nevadas del gráfico de superficie, con Open-Meteo en lugar de ERA5-Land (que llega con una semana de retraso). Sin validar aparte</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr><td class="ajusta">Aviso de aludes</td><td class="ajusta">Peligro ≥ 3 (notable)</td><td class="ajusta">Escala europea de peligro de aludes (EAWS), boletín del ICGC</td><td>Fuente oficial</td></tr>
       <tr class="grup"><th colspan="4">En la montaña</th></tr>
       <tr><td class="ajusta">Terreno de aludes</td><td class="ajusta">Pendiente ≥ 30° con relieve de 30 m</td><td class="ajusta">Hace falta una pendiente de unos 30° para que salga un alud de placa (Schweizer et al. 2021). Un relieve de 30 m suaviza las pendientes</td><td>Publicado</td></tr>

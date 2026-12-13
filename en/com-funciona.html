@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2f821d"></script>
+  <script src="i18n/en.js?v=aba8ca3c"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=101">
+  <link rel="stylesheet" href="estil.css?v=102">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -314,6 +314,7 @@ setInterval(pinta, 300000);
       <tr><td class="ajusta">New snow</td><td class="ajusta">1 mm of precipitation = 1 cm of snow</td><td class="ajusta">Usual 10:1 ratio; new snow density ranges from 10 to 257 kg/m³ (Judson and Doesken 2000)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Phone alerts</th></tr>
       <tr><td class="ajusta">Snowfall alert</td><td class="ajusta">≥ 15 cm at 2,000 m in 72 h</td><td class="ajusta">Chosen value, using the new snow above</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
+      <tr><td class="ajusta">New-snow alert for your spot (Sentinel-2)</td><td class="ajusta">Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and Open-Meteo forecast ≥ 0.5 cm of snow at 2,000 m on some day of the interval</td><td class="ajusta">The snowfall rule of the area chart, with Open-Meteo instead of ERA5-Land (which arrives a week late). Not validated separately</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr><td class="ajusta">Avalanche alert</td><td class="ajusta">Danger ≥ 3 (considerable)</td><td class="ajusta">European avalanche danger scale (EAWS), ICGC bulletin</td><td>Official source</td></tr>
       <tr class="grup"><th colspan="4">In the mountains</th></tr>
       <tr><td class="ajusta">Avalanche terrain</td><td class="ajusta">Slope ≥ 30° with 30 m terrain model</td><td class="ajusta">A slope of about 30° is needed for a slab avalanche to release (Schweizer et al. 2021). A 30 m terrain model smooths slopes</td><td>Published</td></tr>
