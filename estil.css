@@ -3477,3 +3477,19 @@ html.app-mobil header nav .seccions .et-seccions { display: none; }
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
+
+/* Repàs visual del mòbil (detalls): targetes de Sobre com les de la portada, etiqueta «Abans» del comparador
+   (la classe .esq és també la de l'esquelet de càrrega), columna «#» del rànquing estreta, xips del 3D endreçats. */
+html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina { flex: 0 0 78%; scroll-snap-align: start; margin: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px; min-height: 180px; padding: 16px; text-align: left; }
+html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina::before { grid-column: 1; grid-row: 1; }
+html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina strong, html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
+html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
+html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+.comparador .rotul.esq, .pr-c-rot.esq { color: #fff !important; animation: none; min-width: 0; }
+@media (max-width: 480px) { .comparador .rotul.esq { left: 8px; } }
+#r-taula th:first-child, #r-taula td:first-child { min-width: 0; max-width: none; width: 2.8em; text-align: center; }
+.n3-opcions input[type=checkbox]:not(:checked) + span::before { display: none; }
+@media (max-width: 700px) {
+  .n3-opcions { gap: .45rem; }
+  .n3-opcions .n3-fons > span:first-child { flex-basis: 100%; margin-bottom: -2px; }
+}
