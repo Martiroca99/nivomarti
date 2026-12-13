@@ -52,5 +52,39 @@ td.barreta.modis { --c: #e8590c; }
 .lab-corba:focus-within { border-color: color-mix(in srgb, var(--neu) 55%, var(--targeta-vora)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neu) 14%, transparent); }
 
 /* Validació, taula de mètriques: la fila del producte del web (Sentinel-2) destaca una mica, com a referència */
-#t-metriques tbody tr:first-child td { background: color-mix(in srgb, var(--neu) 7%, transparent); }
+#t-metriques tbody tr:first-child td { background: color-mix(in srgb, var(--neu) 7%, var(--targeta-b)); }
 #t-metriques tbody tr:first-child td:first-child { box-shadow: inset 3px 0 0 var(--neu); }
+
+/* Taules més amples que la pantalla: una ombra suau a la dreta avisa que n'hi ha més (desapareix en arribar al final) */
+@media (max-width: 700px) {
+  .taula-wrap {
+    background:
+      linear-gradient(to left, var(--targeta-b) 40%, color-mix(in srgb, var(--targeta-b) 0%, transparent)) right center / 36px 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, var(--ombra-taula, rgba(13, 43, 85, .22)), transparent) right center / 14px 100% no-repeat scroll;
+  }
+}
+:root[data-tema="fosc"] { --ombra-taula: rgba(120, 170, 235, .28); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) { --ombra-taula: rgba(120, 170, 235, .28); } }
+
+/* Laboratori: cada corba porta el seu color a la vora esquerra, com una pestanya */
+.lab-corba { border-left: 3px solid var(--c, var(--targeta-vora)); }
+
+/* Clima, «Des del 2000»: al mòbil, les 8 variables en una sola filera que llisca (abans eren 5 fileres);
+   el fos de la dreta avisa que n'hi ha més */
+@media (max-width: 700px) {
+  #h-xips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 28px 4px 0; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  #h-xips::-webkit-scrollbar { display: none; }
+  #h-xips > * { flex: none; scroll-snap-align: start; }
+}
+
+/* Laboratori al mòbil: els 5 modes en una filera que llisca, com les variables de Clima */
+@media (max-width: 700px) {
+  .lab-modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 28px 4px 0; scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+  .lab-modes::-webkit-scrollbar { display: none; }
+  .lab-modes > * { flex: none; scroll-snap-align: start; }
+}
+
+/* Text justificat amb noms de fitxer o enllaços en lletra de codi: poden partir-se on calgui, sense deixar forats grans */
+main p code { word-break: break-all; }

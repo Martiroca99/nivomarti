@@ -420,7 +420,7 @@
   }
   function filaCorba(c, i) {
     var v = VAR[c.v], col = colors().pal[i % 6], ts = tempsVar(v);
-    var div = document.createElement('div'); div.className = 'lab-corba'; div.dataset.i = i;
+    var div = document.createElement('div'); div.className = 'lab-corba'; div.dataset.i = i; div.style.setProperty('--c', col);
     var h = '<span class="lab-color" style="background:' + col + '"></span>' +
       '<label><span class="lab-et">Variable</span><select data-c="v"></select></label>';
     if (v.est) {
@@ -1048,6 +1048,9 @@
   function posaMode(m, desplaca) {
     E.m = m;
     document.querySelectorAll('#lab-modes [data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === m)); });
+    // Al mòbil els modes llisquen en una filera: el triat, sempre a la vista
+    var fila = $('lab-modes'), act = fila.querySelector('[aria-pressed="true"]');
+    if (act && fila.scrollWidth > fila.clientWidth) { fila.scrollLeft = Math.max(0, act.getBoundingClientRect().left - fila.getBoundingClientRect().left + fila.scrollLeft - 12); }
     ['s', 'g', 't', 'p', 'z'].forEach(function (k) { $('mode-' + k).hidden = k !== m; });
     if (m === 'z') { pintaZones(); } else if (m === 's') { pintaCorbes(); pintaSeries(); } else if (m === 't') { pintaTemporades(); } else if (m === 'g') { carregaPerfils().then(pintaGruix); } else { pintaSemblants(); }
     if (desplaca) { $('lab-modes').scrollIntoView({ behavior: 'smooth', block: 'start' }); }

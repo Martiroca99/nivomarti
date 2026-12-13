@@ -277,7 +277,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n</head>\n<body>\n\n%s\n\n%s\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=4"></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=6"></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
@@ -285,12 +285,12 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
 
 # =============================== PECES ===============================
 def veredicte(pct, frase, explica):
-    return ('<div class="m-veredicte">\n    <svg viewBox="0 0 120 70" class="m-indicador" role="img" aria-label="%s %%">'
+    return ('<div class="m-veredicte" style="--c:%s">\n    <svg viewBox="0 0 120 70" class="m-indicador" role="img" aria-label="%s %%">'
             '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>'
             '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="%s" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="%s 100" class="m-arc"/>'
             '<text x="60" y="58" text-anchor="middle" class="m-pct">%s</text></svg>\n'
             '    <div>%s%s</div>\n  </div>') % (
-        '–' if pct is None else pct, color(pct), pct or 0, '–' if pct is None else '%d %%' % pct,
+        color(pct), '–' if pct is None else pct, color(pct), pct or 0, '–' if pct is None else '%d %%' % pct,
         '<p class="m-frase">%s</p>' % e(frase), ''.join('<p class="m-explica">%s</p>' % x for x in explica))
 
 

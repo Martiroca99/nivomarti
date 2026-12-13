@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c0ec1a21"></script>
+  <script src="i18n/es.js?v=b0db4102"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Validación · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=177">
-  <link rel="stylesheet" href="dades.css?v=1">
+  <link rel="stylesheet" href="estil.css?v=187">
+  <link rel="stylesheet" href="dades.css?v=5">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
@@ -336,7 +336,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Más detalles</summary><p>Para comprobarlo, comparamos lo que dice el satélite con lo que miden las estaciones automáticas del Servei Meteorològic de Catalunya (XEMA) que tienen sensor de espesor de nieve: día a día y estación a estación, desde la temporada 2016-17. Los umbrales generales del algoritmo no se han ajustado con estas estaciones, así que son una referencia independiente. Las dos reglas añadidas en diciembre de 2026 (nieve en sombra profunda y en el bosque) sí se ajustaron con ellas, pero solo con las temporadas 2016-17 a 2020-21, y se comprueban con las posteriores (ver <a href="es/validacio.html#millora">Mejora del algoritmo</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculando…</p>
 
-  <div class="xifres revela" aria-label="Resultados principales">
+  <div class="xifres revela" aria-label="Resultados principales" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">exactitud global (Sentinel-2)</span></div>
     <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">índice kappa de Cohen</span></div>
     <div class="xifra"><span class="valor" id="x-f1">–</span><span class="etiqueta">F1 de la clase nieve</span></div>
@@ -497,9 +497,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=53"></script>
+<script src="comu.js?v=54"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="grafics.js?v=3"></script>
-<script src="validacio.js?v=5"></script>
+<script src="grafics.js?v=5"></script>
+<script src="validacio.js?v=6"></script>
 </body>
 </html>

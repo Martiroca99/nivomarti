@@ -98,9 +98,10 @@
       var g = z ? Number(z.grau_perill_primari) || 0 : 0;
       valor.innerHTML = '';
       if (g) {
-        var b = document.createElement('i'); b.className = 'rt-grau'; b.style.background = GR[g]; if (g === 5) { b.style.outline = '2px solid #e11d48'; }
+        // El grau dins d'un quadrat del color oficial (com a la fitxa d'A la muntanya), i el nom al costat
+        var b = document.createElement('i'); b.className = 'rt-grau rt-grau-n g' + g; b.style.background = GR[g]; b.textContent = g; if (g === 5) { b.style.outline = '2px solid #e11d48'; }
         valor.appendChild(b);
-        valor.appendChild(document.createTextNode(L0.graus[g]));
+        valor.appendChild(document.createTextNode(String(L0.graus[g]).replace(/^\s*\d\s*·\s*/, '')));
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
     }).catch(function () { valor.textContent = L0.no_bpa; });
   }
@@ -134,7 +135,7 @@
     L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
     L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
   } else if (L0.tipus === 'cim') {
-    L.circle([L0.lat, L0.lon], { radius: 500, color: '#12345f', weight: 1.5, fill: false, dashArray: '4 4' }).addTo(mapa);
+    L.circle([L0.lat, L0.lon], { radius: 500, color: '#12345f', weight: 1.5, fill: false, dashArray: '4 4', className: 'll-radi' }).addTo(mapa);
     L.circleMarker([L0.lat, L0.lon], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
   } else {
     fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {

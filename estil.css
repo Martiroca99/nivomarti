@@ -3028,3 +3028,62 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #fff; background: var(--neu); box-shadow: 0 2px 6px color-mix(in srgb, var(--neu) 35%, transparent); }
 :root[data-tema="fosc"] #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; } }
+
+/* Gràfic de la temporada a la portada: anell que batega a l'última imatge (index.html, connector «batec») */
+.batec { position: absolute; z-index: 1; width: 12px; height: 12px; margin: -6px 0 0 -6px; pointer-events: none; }
+.batec[hidden] { display: none; }
+.batec::before, .batec::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c, var(--neu)); opacity: 0;
+  animation: batec 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
+.batec::after { animation-delay: 1.2s; }
+@keyframes batec { 0% { transform: scale(.7); opacity: .85; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .batec { display: none; } }
+@media print { .batec { display: none; } }
+/* Fitxes: la targeta del veredicte agafa una llum suau del color de la neu del dia (blau intens si n'hi ha molta, terra si no) */
+.ll-pag .m-veredicte[style*="--c"] { background-image: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 13%, transparent), transparent 70%); }
+
+/* Timelapse: barretes de superfície nevada per setmana, alineades amb el lliscador (timelapse.js barres()) */
+.tl-barres { display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; height: 34px; padding: 0 6px; margin-top: 10px; }
+.tl-barres[hidden] { display: none; }
+.tl-barres span { flex: 0 1 12px; min-width: 3px; height: var(--h); border-radius: 3px 3px 1px 1px; cursor: pointer;
+  background: color-mix(in srgb, var(--neu) 22%, transparent); transition: background-color .25s, transform .25s; transform-origin: bottom; }
+.tl-barres span.passada { background: color-mix(in srgb, var(--neu) 55%, transparent); }
+.tl-barres span.actual { background: var(--neu); transform: scaleY(1.08); }
+.tl-barres span.buida { background: repeating-linear-gradient(90deg, var(--vora) 0 2px, transparent 2px 4px); }
+.tl-barres span:hover { background: color-mix(in srgb, var(--neu) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .tl-barres span { transition: none; } .tl-barres span.actual { transform: none; } }
+/* Rutes: el grau de perill d'allaus en un quadrat amb el número (abans un quadradet de color i «3 · Marcat») */
+.rt-grau.rt-grau-n { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: 8px; border-radius: 7px; font-style: normal;
+  font-size: .95em; font-weight: 800; color: #1a1a1a; vertical-align: -.2em; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.rt-grau-n.g4, .rt-grau-n.g5 { color: #fff; }
+#rt-bpa .valor:has(.rt-grau-n) { display: flex; align-items: center; } #rt-bpa .rt-grau-n { vertical-align: 0; }
+
+/* «Abans i ara»: la maneta amb dues fletxes dibuixades (abans era el caràcter ⇆, que canvia segons el tipus de lletra) i que creix en agafar-la */
+.comparador .linia::after { content: ''; width: 38px; height: 38px; transition: transform .15s ease;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 20px 20px no-repeat; }
+.comparador:active .linia::after { transform: translate(-50%, -50%) scale(1.12); }
+@media (prefers-reduced-motion: reduce) { .comparador .linia::after { transition: none; } .comparador:active .linia::after { transform: translate(-50%, -50%); } }
+
+/* Portada: si les dades d'avui no arriben, un avís amb «Torna-ho a provar» en lloc de la secció buida */
+#estat.amb-error > :not(.barra):not(.estat-error), #estat.amb-error > .barra ~ .barra, #estat.amb-error .barra label { display: none; }
+.estat-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 16px 18px; border: 1px dashed var(--targeta-vora); border-radius: 12px; }
+.estat-error p { flex: 1 1 240px; margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.estat-error p::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 7px; vertical-align: -.2em; background: #c2410c;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-tema="fosc"] .estat-error p::before { background: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .estat-error p::before { background: #f0a53a; } }
+/* Mapa de la fitxa: el cercle dels 500 m de la xifra gira a poc a poc (línia de punts que camina); amb «reduir moviment», quiet */
+@media (prefers-reduced-motion: no-preference) { .ll-radi { animation: ll-radi 2.4s linear infinite; } }
+@keyframes ll-radi { to { stroke-dashoffset: -16; } }
+
+/* Portada d'entrada: mentre arriba la imatge del dia, un cel de nit (el mateix de la pàgina 404) en lloc d'un blau pla */
+.portada { background-image: radial-gradient(120% 70% at 75% 0%, #1d3d70 0%, rgba(29, 61, 112, 0) 60%), linear-gradient(180deg, #050f22 0%, #0b2248 48%, #1b4479 78%, #2c5d96 100%); }
+/* Les meves sortides: l'escala del mapa per sobre de la línia d'atribució (al mòbil, l'atribució ocupa tota l'amplada i la tapava) */
+#s-mapa .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 26px; }
+
+/* Timelapse: mentre reprodueix, el botó «Atura» s'omple com una barra de progrés de la temporada */
+#tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
+[data-tema="fosc"] #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }
+/* Fitxes: el camí de molles alineat a l'esquerra (justificat feia forats al mòbil) */
+.ll-molla { text-align: left; hyphens: none; }

@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=177">
+  <link rel="stylesheet" href="estil.css?v=187">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -784,7 +784,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=53" defer></script>
+<script src="comu.js?v=54" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -882,6 +882,18 @@ quanScripts(function () {
   }).catch(function () {});
   // La secció ja es veu mentre es carreguen les dades (així la pàgina no salta quan arriben); si no n'hi ha, s'amaga
   function amagaEstat() { document.getElementById('estat').hidden = true; document.getElementById('nav-estat').hidden = true; }
+  // Error de xarxa: en lloc d'una secció buida, un avís amb un botó per tornar-ho a provar
+  function errorEstat() {
+    var s = document.getElementById('estat');
+    if (!s || s.querySelector('.estat-error')) { return; }
+    var d = document.createElement('div'); d.className = 'estat-error'; d.setAttribute('role', 'status');
+    var t = document.createElement('p'); t.innerHTML = '<b>No s\'han pogut carregar les dades d\'avui.</b> Potser és la connexió: torna-ho a provar d\'aquí a una estona.';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rd-boto'; b.textContent = 'Torna-ho a provar';
+    b.addEventListener('click', function () { location.reload(); });
+    d.appendChild(t); d.appendChild(b);
+    var barra = s.querySelector('.barra'); s.insertBefore(d, barra ? barra.nextSibling : s.firstChild);
+    s.classList.add('amb-error');
+  }
   // El mapa de dalt només necessita actual.json: es crea sense esperar serie.json (gran), que va després
   carrega('dades/actual.json').then(function (a) {
     var m = a && a.mapa;
@@ -974,7 +986,7 @@ quanScripts(function () {
     // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)
     var perfilsAra = function () { carrega('dades/perfils.json').then(function (p) { perfils = p; clauPerfil = ''; pinta(); }).catch(function () {}); };
     if (document.readyState === 'complete') { setTimeout(perfilsAra, 0); } else { window.addEventListener('load', function () { setTimeout(perfilsAra, 0); }); }
-  }).catch(amagaEstat);   // sense dades: la secció s'amaga
+  }).catch(errorEstat);   // no s'han pogut baixar (connexió): es diu i es pot tornar a provar
 
   function opcionsBase(extra) {
     var c = fosc() ? '#9aabc2' : '#5b6475', g = fosc() ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
@@ -1132,7 +1144,8 @@ quanScripts(function () {
     }
 
     var setsSup = [{ label: tempB ? temp : 'Neu estimada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
-        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu }];
+        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu,
+        batec: typeof actual !== 'undefined' && !!actual && temporadaDe(actual.data) === temp }];
     if (tempB) {
       setsSup.push({ label: tempB, data: ambInici(puntsB(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorB, backgroundColor: colorB, fill: false, borderWidth: 2, spanGaps: true, order: 0 });
@@ -1885,6 +1898,30 @@ quanScripts(function () {
       afterDatasetDraw: function (ch, args) { var a = ch.$tall; if (a && !a.tots && a.sets[args.index]) { ch.ctx.restore(); } },
       beforeEvent: function (ch) { if (ch.$tall) { return false; } }   // sense tooltips de dades encara no dibuixades
     });
+    // L'última imatge de la temporada en curs batega suaument (un anell que s'eixampla), com un «ara mateix».
+    // Només el conjunt amb batec: true; amagat mentre la línia es dibuixa o es reprodueix, i amb «reduir moviment» (CSS).
+    Chart.register({
+      id: 'batec',
+      afterDraw: function (ch) {
+        var c = ch.canvas, p = c && c.parentNode; if (!p) { return; }
+        var d = p.querySelector(':scope > .batec'), pt = null, color = null, ca = ch.chartArea;
+        if (!ch.$tall && ca) {
+          ch.data.datasets.forEach(function (ds, k) {
+            if (pt || !ds.batec || !ch.isDatasetVisible(k)) { return; }
+            var meta = ch.getDatasetMeta(k);
+            for (var i = ds.data.length - 1; i >= 0; i--) {
+              var v = ds.data[i], y = v && typeof v === 'object' ? v.y : v;
+              if (y != null && !isNaN(y)) { pt = meta.data[i]; color = ds.borderColor; break; }
+            }
+          });
+        }
+        if (!pt || !isFinite(pt.x) || !isFinite(pt.y) || pt.x < ca.left - 1 || pt.x > ca.right + 1) { if (d) { d.hidden = true; } return; }
+        if (!d) { d = document.createElement('span'); d.className = 'batec'; d.setAttribute('aria-hidden', 'true'); p.appendChild(d); }
+        d.hidden = false;
+        d.style.left = (c.offsetLeft + pt.x) + 'px'; d.style.top = (c.offsetTop + pt.y) + 'px';
+        if (typeof color === 'string') { d.style.setProperty('--c', color); }
+      }
+    });
     // Franges de les nevades (blau) i fusions (taronja) BETA, darrere les línies; número a les principals
     Chart.register({
       id: 'episodis',
@@ -2534,7 +2571,7 @@ quanScripts(function () {
   }).catch(function () {});
 });
 </script>
-<script src="timelapse.js?v=4" defer></script>
+<script src="timelapse.js?v=6" defer></script>
 <script src="diari.js?v=1" defer></script>
 <script src="targeta.js?v=5" defer></script>
 </body>

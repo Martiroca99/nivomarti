@@ -50,7 +50,14 @@
       Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) { a.classList.toggle('actiu', a.getAttribute('data-dia') === dia); });
       if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    }).catch(function () { $('cr-film').hidden = true; $('cr-data').textContent = L.error; });
+    }).catch(errada);
+  }
+
+  // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
+  function errada() {
+    $('cr-film').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true;
+    var cos = $('cr-cos'); cos.textContent = '';
+    if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
   }
 
   // La xifra de canvi del títol («+865 km²», «−119 km²») en una càpsula: blava si la neu guanya, ambre si recula
@@ -247,7 +254,7 @@
     });
     var h = location.hash.slice(1);
     obre(ix.some(function (e) { return e.data === h; }) ? h : ix[0].data, false);
-  }).catch(function () { $('cr-data').textContent = L.error; $('cr-arxiu').innerHTML = ''; });
+  }).catch(function () { errada(); $('cr-arxiu').innerHTML = ''; });
 
   $('cr-copia').addEventListener('click', function () {
     var u = new URL('cronica.xml', document.baseURI).href, b = this;

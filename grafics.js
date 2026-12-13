@@ -69,6 +69,10 @@
     D.elements.point.hoverRadius = 5;
     D.elements.point.hoverBorderWidth = 2;
     D.elements.bar.borderRadius = 3;
+    // Eixos nets: sense la línia de l'eix ni les marquetes de fora; només la reixa suau de cada gràfic
+    D.scale.border.display = false;
+    D.scale.grid.drawTicks = false;
+    D.scale.ticks.padding = 7;
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {
@@ -138,5 +142,14 @@
       }
     });
   }
+  // Al mòbil, tocar fora d'un gràfic amaga el globus que hi hagi obert (abans s'hi quedava fins tocar el mateix gràfic)
+  document.addEventListener('pointerdown', function (e) {
+    if (typeof Chart === 'undefined' || !Chart.instances) { return; }
+    Object.keys(Chart.instances).forEach(function (k) {
+      var ch = Chart.instances[k];
+      if (!ch || ch.canvas === e.target || !ch.tooltip || !ch.tooltip.getActiveElements || !ch.tooltip.getActiveElements().length) { return; }
+      ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none');
+    });
+  }, { passive: true });
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();

@@ -43,6 +43,9 @@
     i = Math.max(0, Math.min(fotos.length - 1, i));
     actual = i;
     llis.value = i;
+    boto.style.setProperty('--p', fotos.length > 1 ? (i / (fotos.length - 1) * 100).toFixed(1) + '%' : '0%');   // estil.css: el botó s'omple mentre reprodueix
+    var bs = el('tl-barres');
+    if (bs) { [].forEach.call(bs.children, function (b, k) { b.classList.toggle('passada', k <= i); b.classList.toggle('actual', k === i); }); }
     var f = fotos[i], torn = ++demanat;
     el('tl-data').textContent = dataText(f.d, true);
     el('tl-ara').hidden = !f.ara;     // darrer fotograma: la darrera imatge (la de la targeta i «Abans i ara»)
@@ -79,11 +82,34 @@
     temporitzador = setTimeout(seguent, PAS_MS);
   }
 
+  // Sota el lliscador, una barreta per setmana amb la superfície nevada (la mateixa xifra del rètol):
+  // es veu d'un cop d'ull com ha anat la temporada i, tocant-ne una, s'hi salta.
+  function barres() {
+    var c = el('tl-barres');
+    if (!c) {
+      c = document.createElement('div'); c.className = 'tl-barres'; c.id = 'tl-barres'; c.setAttribute('aria-hidden', 'true');
+      llis.parentNode.insertBefore(c, llis);
+    }
+    c.textContent = '';
+    var max = 0;
+    fotos.forEach(function (f) { if (f.neu_ha > max) { max = f.neu_ha; } });
+    c.hidden = fotos.length < 2 || !max;
+    if (c.hidden) { return; }
+    fotos.forEach(function (f, i) {
+      var b = document.createElement('span');
+      b.style.setProperty('--h', f.neu_ha != null ? Math.max(4, Math.round(f.neu_ha / max * 100)) + '%' : '4%');
+      if (f.neu_ha == null) { b.className = 'buida'; }
+      b.addEventListener('click', function () { atura(); mostra(i); });
+      c.appendChild(b);
+    });
+  }
+
   function triaTemporada(a) {
     atura();
     fotos = (idx.temporades[a] || []).filter(function (f) { return f.f && !f.amaga; });
     llis.max = Math.max(0, fotos.length - 1);
     llis.disabled = fotos.length < 2; boto.disabled = fotos.length < 2;
+    barres();
     el('tl-ini').textContent = fotos.length ? dataText(fotos[0].d) : '';
     el('tl-fi').textContent = fotos.length > 1 ? dataText(fotos[fotos.length - 1].d) : '';
     mostra(fotos.length - 1);
