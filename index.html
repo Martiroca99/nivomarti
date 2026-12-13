@@ -105,14 +105,11 @@
   <!-- idiomes:fi -->
 </head>
 <body>
-<style>.portada .postal-peus{position:absolute;bottom:48px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 16px}.portada .postal-peus .postal-peu{position:static}.portada .postal-gal{font-weight:600;white-space:nowrap}</style>
 <div class="portada" id="portada" hidden role="button" tabindex="0" title="Entra a la pàgina">
   <div class="contingut-portada">
     <h1>La neu en xifres</h1>
     <p class="xifra-portada" id="portada-xifra">Superfície, cota i orientació</p>
   </div>
-  <span class="postal-cim" id="postal-cim" hidden aria-hidden="true"></span>
-  <div class="postal-peus"><a class="postal-peu" id="postal-peu" hidden></a><a class="postal-peu postal-gal" id="postal-gal" href="postals.html" hidden>🖼 Totes les postals</a></div>
   <span class="salta">Toca per entrar</span>
 </div>
 <script>
@@ -134,57 +131,12 @@
   var fitxer = vw < vh * 0.8 ? 'portada_alta' : (Math.max(vw, vh * 1.74) > 2300 ? 'portada_gran' : 'portada_ampla');
   // La imatge (uns 230 kB, a resolució completa) es demana just després del primer dibuix de la pàgina:
   // així no treu amplada de banda als scripts i a les dades d'avui, i es veu igual de nítida.
-  // Postal del dia (scripts/postal.py): la imatge Sentinel-2 en color real d'un cim nevat, de la mateixa data que
-  // la resta de xifres d'avui (mapa.postal d'actual.json). Si no n'hi ha, el mapa de neu de sempre.
-  var fons = new Image(), postal = null, inici = Date.now(), tancada = false;
-  var marca = document.getElementById('postal-cim'), peu = document.getElementById('postal-peu');
-  var posaMarca = function () {           // el nom just sobre el cim, amb la mateixa retallada que background-size: cover
-    if (!postal || !fons.naturalWidth) { return; }
-    var W = p.clientWidth, H = p.clientHeight, iw = fons.naturalWidth, ih = fons.naturalHeight, s = Math.max(W / iw, H / ih);
-    marca.style.left = Math.round(W / 2) + 'px';
-    marca.style.top = Math.round(H / 2 + (postal.y[postal.clau] - 0.5) * ih * s) + 'px';
-  };
-  var mostraPostal = function (po, data) {
-    var lang = document.documentElement.lang || 'ca', loc = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES';
-    var dia = new Date(data + 'T12:00:00').toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' });
-    marca.textContent = po.nom;
-    peu.textContent = '';
-    peu.appendChild(document.createTextNode('📍 '));
-    var b = document.createElement('b'); b.textContent = po.nom; peu.appendChild(b);
-    peu.appendChild(document.createTextNode(' · ' + po.alt + ' m · Sentinel-2, ' + dia));
-    peu.href = 'cims/' + po.cim + '.html';
-    peu.title = { ca: 'Pàgina del cim', es: 'Página de la cumbre', en: 'Peak page' }[lang] || '';
-    peu.addEventListener('click', function (e) { e.stopPropagation(); });
-    var gal = document.getElementById('postal-gal');
-    gal.addEventListener('click', function (e) { e.stopPropagation(); });
-    gal.hidden = false;
-    p.classList.add('amb-postal');
-    marca.hidden = peu.hidden = false;
-    po.vista = Date.now();
-    posaMarca();
-    window.addEventListener('resize', posaMarca);
-  };
-  fons.onload = function () {
-    p.style.backgroundImage = 'url(' + fons.src + ')';
-    if (postal) { mostraPostal(postal, postal.data); }
-  };
-  fons.onerror = function () {
-    if (postal) { postal = null; fons.src = 'dades/' + fitxer + '.webp'; return; }
-    p.style.backgroundImage = 'url(dades/mapa_neu.jpg)';
-  };
+  // Només el mapa de neu sobre la imatge del satèl·lit, sense noms ni postals de cims.
+  var fons = new Image(), tancada = false;
+  fons.onload = function () { p.style.backgroundImage = 'url(' + fons.src + ')'; };
+  fons.onerror = function () { p.style.backgroundImage = 'url(dades/mapa_neu.jpg)'; };
   var demana = function () {
-    requestAnimationFrame(function () {
-      setTimeout(function () {
-        var dades = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
-        if (!dades) { fons.src = 'dades/' + fitxer + '.webp'; return; }
-        dades.then(function (a) {
-          var m = a.mapa || {}, po = m.postal;
-          if (!po || !po.y || m.data !== a.data) { throw new Error('sense postal'); }
-          postal = po; postal.data = a.data; postal.clau = fitxer.replace('portada_', '');
-          if (!tancada) { fons.src = 'dades/postal_' + postal.clau + '.webp'; }
-        }).catch(function () { postal = null; if (!tancada) { fons.src = 'dades/' + fitxer + '.webp'; } });
-      }, 0);
-    });
+    requestAnimationFrame(function () { setTimeout(function () { if (!tancada) { fons.src = 'dades/' + fitxer + '.webp'; } }, 0); });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', demana); } else { demana(); }
   p.hidden = false;
@@ -195,12 +147,7 @@
   };
   p.addEventListener('click', tanca);
   p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') { tanca(); } });
-  // Es tanca sola als 4 s; si la postal ha arribat tard, es deixa veure almenys 2,5 s (mai més de 6 s en total)
-  var autoTanca = function () {
-    var vista = postal && peu.hidden === false ? Date.now() - (postal.vista || Date.now()) : 9999;
-    if (vista < 2500 && Date.now() - inici < 6000) { setTimeout(autoTanca, 300); } else { tanca(); }
-  };
-  setTimeout(autoTanca, 4000);
+  setTimeout(tanca, 4000);   // es tanca sola als 4 s
 })();
 </script>
 
