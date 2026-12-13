@@ -126,7 +126,7 @@
     if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
     return recursos(e).then(function (urls) {
       e.urls = urls;
-      return baixa(urls, function (f, t) { boto.textContent = 'Desant el mapa… ' + Math.round(100 * f / t) + ' %'; });
+      return baixa(urls, function (f, t) { boto.textContent = 'Desant el mapa… ' + Math.round(100 * f / t) + '\u00a0%'; });
     }).then(function (errors) {
       var l = llegeix().filter(function (x) { return !(x.tipus === e.tipus && x.nom === e.nom); });
       l.unshift(e);
@@ -220,7 +220,7 @@
     var l = llegeix(), el = $('s-llista');
     $('s-buit').hidden = l.length > 0;
     el.innerHTML = l.map(function (e) {
-      var det = e.tipus === 'ruta' && e.punts && e.punts.length ? km(e.punts[e.punts.length - 1][5]) + ' km' : (e.alt != null ? nf(e.alt) + ' m' : '');
+      var det = e.tipus === 'ruta' && e.punts && e.punts.length ? km(e.punts[e.punts.length - 1][5]) + '\u00a0km' : (e.alt != null ? nf(e.alt) + '\u00a0m' : '');
       return '<li><button type="button" class="s-obre" data-id="' + esc(e.id) + '"><span class="s-ic" aria-hidden="true">' + (e.tipus === 'ruta' ? '🥾' : '⛰') + '</span>' +
         '<span><b>' + esc(e.nom) + '</b><small><span>' + (e.tipus === 'ruta' ? 'Ruta' : 'Lloc') + '</span> · ' + det + ' · <span>desada el ' + dataHora(e.desat) + '</span></small></span></button>' +
         '<button type="button" class="s-esborra" data-id="' + esc(e.id) + '" aria-label="Esborra">✕</button></li>';
@@ -292,7 +292,7 @@
       L.circleMarker([m[m.length - 1][0], m[m.length - 1][1]], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(V.capa);
       if (e.calca) {
         L.marker([e.calca[0], e.calca[1]], { icon: L.divIcon({ className: 'ruta-calca', html: '<span>⛷</span>', iconSize: [28, 28] }) })
-          .bindTooltip('Aquí comença la neu continuada (' + nf(e.calca[2]) + ' m)').addTo(V.capa);
+          .bindTooltip('Aquí comença la neu continuada (' + nf(e.calca[2]) + '\u00a0m)').addTo(V.capa);
       }
       V.mapa.fitBounds(L.latLngBounds(m.map(function (p) { return [p[0], p[1]]; })).pad(0.1));
     } else {
@@ -330,19 +330,19 @@
   }
   function infoJo(c) {
     var e = V.e, ll = [c.latitude, c.longitude];
-    var parts = ['<b>' + (c.altitude != null ? nf(c.altitude) + ' m (GPS)' : 'Posició GPS') + '</b>'], ruta = '';
+    var parts = ['<b>' + (c.altitude != null ? nf(c.altitude) + '\u00a0m (GPS)' : 'Posició GPS') + '</b>'], ruta = '';
     if (e && e.tipus === 'ruta') {
       var m = e.punts, mi = 0, dm = Infinity;
       m.forEach(function (p, i) { var d = dist(ll, p); if (d < dm) { dm = d; mi = i; } });
       var maxA = -Infinity, puja = 0;
       for (var i = mi + 1; i < m.length; i++) { if (m[i][2] != null && m[i - 1][2] != null && m[i][2] > m[i - 1][2]) { puja += m[i][2] - m[i - 1][2]; } if (m[i][2] > maxA) { maxA = m[i][2]; } }
-      ruta = dm > 150 ? '<p class="s-fora">⚠ <span>Ets a ' + nf(Math.round(dm / 10) * 10) + ' m de la ruta</span></p>'
-        : '<p><span>Km ' + km(m[mi][5]) + ' de ' + km(m[m.length - 1][5]) + '</span> · <span>falten ' + km(m[m.length - 1][5] - m[mi][5]) + ' km i +' + nf(Math.round(puja / 10) * 10) + ' m de pujada</span></p>';
+      ruta = dm > 150 ? '<p class="s-fora">⚠ <span>Ets a ' + nf(Math.round(dm / 10) * 10) + '\u00a0m de la ruta</span></p>'
+        : '<p><span>Km ' + km(m[mi][5]) + ' de ' + km(m[m.length - 1][5]) + '</span> · <span>falten ' + km(m[m.length - 1][5] - m[mi][5]) + '\u00a0km i +' + nf(Math.round(puja / 10) * 10) + '\u00a0m de pujada</span></p>';
       var seg = null;
       for (var k = mi; k < m.length; k++) { if (m[k][4] >= 30) { seg = m[k]; break; } }
       if (seg && dm <= 150) {
         ruta += '<p class="s-dret">⚠ <span>' + (seg[5] - m[mi][5] < 50 ? 'Ara passes per terreny de 30° o més (fins a ' + seg[4] + '°)'
-          : 'Pròxim tram de 30° o més d\'aquí a ' + km(seg[5] - m[mi][5]) + ' km (fins a ' + seg[4] + '°)') + '</span></p>';
+          : 'Pròxim tram de 30° o més d\'aquí a ' + km(seg[5] - m[mi][5]) + '\u00a0km (fins a ' + seg[4] + '°)') + '</span></p>';
       }
     }
     var acc = '<small>± ' + nf(c.accuracy) + ' m</small>';

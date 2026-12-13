@@ -40,7 +40,7 @@
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   function nfl(x) { return Number(x).toLocaleString(LW.loc, { maximumFractionDigits: 0 }); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(parseInt(t, 10)) + ' m' : (LW.textos[t] || t || ''); }
+  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(parseInt(t, 10)) + '\u00a0m' : (LW.textos[t] || t || ''); }
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
@@ -244,7 +244,7 @@
     LLOCS.forEach(function (ll) {
       if (filtre && ll.tipus !== filtre) { return; }
       var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : 6, weight: 2, color: '#fff', fillColor: color(ll.av.pct), fillOpacity: 1 });
-      mk.bindTooltip('<b>' + esc(ll.nom) + '</b><br>' + nf(ll.alt) + ' m · ' + (ll.av.pct == null ? 'sense dades' : ll.av.pct + ' % neu'));
+      mk.bindTooltip('<b>' + esc(ll.nom) + '</b><br>' + nf(ll.alt) + '\u00a0m · ' + (ll.av.pct == null ? 'sense dades' : ll.av.pct + '\u00a0% neu'));
       mk.on('click', function (e) { L.DomEvent.stopPropagation(e); mostra(ll); });
       capaMarques.addLayer(mk);
     });
@@ -286,12 +286,12 @@
     document.querySelectorAll('.nav-lloc').forEach(function (a) { a.hidden = false; });
     $('f-tipus').textContent = TIPUS[ll.tipus];
     $('f-nom').textContent = ll.tipus === 'punt' ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
-    var sub = [nf(ll.alt) + ' m' + (ll.sensealt ? ' (no s\'ha pogut obtenir l\'altitud)' : '')];
+    var sub = [nf(ll.alt) + '\u00a0m' + (ll.sensealt ? ' (no s\'ha pogut obtenir l\'altitud)' : '')];
     if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt') { sub.push(LW.pla); }
     if (ll.pendent != null) { sub.push('pendent ~' + Math.round(ll.pendent) + '°' + (ll.pendent >= 30 && ll.pendent <= 45 ? ' (pendent típic d\'allaus)' : '')); }
     sub.push(fw(z.dins ? LW.zona : LW.fora, z.nom));
     if (LANG !== 'ca') {
-      sub[0] = nfl(ll.alt) + ' m' + (ll.sensealt ? { es: ' (no se ha podido obtener la altitud)', en: ' (altitude not available)' }[LANG] || '' : '');
+      sub[0] = nfl(ll.alt) + '\u00a0m' + (ll.sensealt ? { es: ' (no se ha podido obtener la altitud)', en: ' (altitude not available)' }[LANG] || '' : '');
       noTrad('f-sub', 'f-explica', 'k-cota-d', 'f-nom');
     }
     $('f-sub').textContent = sub.join(' · ');
@@ -305,7 +305,7 @@
     var fr = frase(av.pct);
     $('f-arc').setAttribute('stroke-dasharray', (av.pct || 0) + ' 100');
     $('f-arc').setAttribute('stroke', color(av.pct));
-    $('f-pct').textContent = av.pct == null ? '–' : av.pct + ' %';
+    $('f-pct').textContent = av.pct == null ? '–' : av.pct + '\u00a0%';
     $('f-frase').textContent = fr[0];
     var exp = LW.fr[frIdx(av.pct)] + ' ', fb = Math.floor(ll.alt / 100) * 100;
     if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
@@ -321,7 +321,7 @@
     var c = cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = ll.alt - c.cota;
-      $('k-cota').textContent = nf(c.cota) + ' m';
+      $('k-cota').textContent = nf(c.cota) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0} m per sobre' : 'el lloc és {0} m per sota', es: dif >= 0 ? 'el lugar está {0} m por encima' : 'el lugar está {0} m por debajo', en: dif >= 0 ? 'the place is {0} m above' : 'the place is {0} m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = 'Sense cota';
@@ -379,12 +379,12 @@
     if (grafPerfil) { grafPerfil.destroy(); }
     grafPerfil = new Chart($('g-perfil'), {
       type: 'bar',
-      data: { labels: p.franges.map(function (f) { return f.replace('-', '–') + ' m'; }),
+      data: { labels: p.franges.map(function (f) { return f.replace('-', '–') + '\u00a0m'; }),
         datasets: [{ data: p[or].map(function (v) { return v == null ? 0 : v; }), borderRadius: 3,
           backgroundColor: p.franges.map(function (f, k) { return k === i ? '#f97316' : (fosc() ? 'rgba(90,162,255,.7)' : 'rgba(31,111,235,.65)'); }) }] },
       options: { indexAxis: 'y', maintainAspectRatio: false, animation: { duration: 400 },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.raw + ' % nevat'; } } } },
-        scales: { x: { min: 0, max: 100, ticks: { color: s.c, callback: function (v) { return v + ' %'; } }, grid: { color: s.gr } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.raw + '\u00a0% nevat'; } } } },
+        scales: { x: { min: 0, max: 100, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { color: s.gr } },
                   y: { reverse: true, ticks: { color: s.c, autoSkip: true, font: { size: 10 } }, grid: { display: false } } } }
     });
 
@@ -404,13 +404,13 @@
         type: 'line',
         data: { datasets: [
           { label: 'Cota de neu', data: punts, borderColor: fosc() ? '#5aa2ff' : '#1f6feb', backgroundColor: 'rgba(31,111,235,.12)', fill: 'end', tension: 0.3, pointRadius: 3, borderWidth: 2 },
-          { label: ll.nom + ' (' + nf(ll.alt) + ' m)', data: [{ x: ini.getTime(), y: ll.alt }, { x: fi.getTime(), y: ll.alt }], borderColor: '#f97316', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
+          { label: ll.nom + ' (' + nf(ll.alt) + '\u00a0m)', data: [{ x: ini.getTime(), y: ll.alt }, { x: fi.getTime(), y: ll.alt }], borderColor: '#f97316', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
         ] },
         options: { maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'nearest', intersect: false },
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
-            tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + ' m'; } } } },
+            tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
-                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, ticks: { color: s.c, callback: function (v) { return nf(v) + ' m'; } }, grid: { color: s.gr } } } }
+                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       });
     };
     if (D.serie) { pintaCotaTemp(); } else { carregaSerie().then(function () { if (actualLloc === ll) { pintaCotaTemp(); } }); }
@@ -446,7 +446,7 @@
       // Trossos separats perquè idioma.js els pugui traduir (el nom de l'estació no es tradueix)
       var kd = $('k-gruix-d'), sp = function (t) { var e = document.createElement('span'); e.textContent = t; return e; };
       kd.textContent = best.nom + ' ';
-      kd.appendChild(sp('(' + nf(best.alt) + ' m, a ' + nf(best.km) + ' km)'));
+      kd.appendChild(sp('(' + nf(best.alt) + '\u00a0m, a ' + nf(best.km) + '\u00a0km)'));
       kd.appendChild(document.createTextNode(' · '));
       kd.appendChild(sp(h < 1 ? 'fa menys d\'1 h' : 'fa ' + h + ' h'));
     }).catch(function () { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'No s\'han pogut obtenir les dades'; });
@@ -489,7 +489,7 @@
     var r = Math.floor(Date.now() / 600000);
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
       '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=&quot;carregant error&quot;>La webcam no respon ara mateix.</p>\'">' +
-      '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + ' m · a ' + nf(best.km) + ' km del lloc</span></div></a>' +
+      '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + '\u00a0m · a ' + nf(best.km) + '\u00a0km del lloc</span></div></a>' +
       '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), s\'actualitza cada pocs minuts.</p>';
   }
 
@@ -514,7 +514,7 @@
         var enll = (r[5] ? '<a href="https://www.meteo.cat/prediccio/pirineu/refugis/' + encodeURIComponent(r[5]) + '" target="_blank" rel="noopener">Predicció del Meteocat →</a>' : '') +
           (r[4] ? '<a href="' + esc(r[4]) + '" target="_blank" rel="noopener">Web del refugi →</a>' : '');
         return '<div class="m-refugi"><div class="m-refugi-cap"><b translate="no">' + esc(r[0]) + '</b>' + (r[3] != null ? '<span class="m-refugi-alt">' + nf(r[3]) + ' m</span>' : '') + '</div>' +
-          '<div class="m-refugi-dades">' + dist + '</div>' + (neu && neu.dubte <= 30 ? '<span class="m-refugi-neu" title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + ' % nevat al voltant</span>' : '') +
+          '<div class="m-refugi-dades">' + dist + '</div>' + (neu && neu.dubte <= 30 ? '<span class="m-refugi-neu" title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + '\u00a0% nevat al voltant</span>' : '') +
           '<div class="m-refugi-enllacos">' + enll + '</div></div>';
       }).join('');
     });
@@ -522,7 +522,7 @@
 
   // Previsió Open-Meteo a l'altitud del lloc
   function previsio(ll) {
-    $('p-nom').textContent = ll.nom; $('p-alt').textContent = nf(ll.alt) + ' m';
+    $('p-nom').textContent = ll.nom; $('p-alt').textContent = nf(ll.alt) + '\u00a0m';
     $('p-dies').innerHTML = '<p class="carregant">Carregant…</p>'; $('k-nova').textContent = '…'; $('k-nova-d').textContent = '';
     var u = METEO + 'forecast?latitude=' + ll.lat.toFixed(4) + '&longitude=' + ll.lon.toFixed(4) + '&elevation=' + ll.alt +
       '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,weather_code' +
@@ -539,7 +539,7 @@
         var cel = icona(d.weather_code[k]);
         var ratxa = d.wind_gusts_10m_max[k];
         return '<div class="m-dia' + (neu >= 1 ? ' amb-neu' : '') + '"><span class="m-dia-nom">' + nom + '</span><span class="m-cel" title="' + cel[1] + '">' + cel[0] + '</span>' +
-          '<span class="m-neu-nova">' + (neu >= 0.5 ? nf(neu) + ' cm' : '—') + '</span><span class="m-et">neu nova</span>' +
+          '<span class="m-neu-nova">' + (neu >= 0.5 ? nf(neu) + '\u00a0cm' : '—') + '</span><span class="m-et">neu nova</span>' +
           '<span class="m-temp"><b>' + nf(Math.round(d.temperature_2m_max[k]) || 0) + '°</b> / ' + nf(Math.round(d.temperature_2m_min[k]) || 0) + '°</span>' +
           '<span class="m-linia' + (ratxa >= 60 ? ' fort' : '') + '">Ratxa ' + nf(ratxa) + ' km/h</span>' +
           (isoMin != null ? '<span class="m-linia">0 °C: ' + (Math.round(isoMin / 50) === Math.round(isoMax / 50) ? nf(Math.round(isoMin / 50) * 50) : nf(Math.round(isoMin / 50) * 50) + '–' + nf(Math.round(isoMax / 50) * 50)) + ' m</span>' : '') + '</div>';
@@ -570,7 +570,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-ll]'), function (a) {
       var k = a.getAttribute('data-ll').split('/'), c = LL[k[0]] && LL[k[0]][k[1]], b = a.querySelector('b');
       if (!c) { a.hidden = true; return; }
-      if (b) { b.textContent = c.pct == null ? '–' : nfl(c.pct) + ' %'; b.style.color = colorLl(c.pct); }
+      if (b) { b.textContent = c.pct == null ? '–' : nfl(c.pct) + '\u00a0%'; b.style.color = colorLl(c.pct); }
     });
   }
   function paginaLloc(ll) {
@@ -613,7 +613,7 @@
   // ---------- Cerca, filtres i enllaços ----------
   function initCerca() {
     var dl = $('m-llista');
-    LLOCS.forEach(function (x) { var o = document.createElement('option'); o.value = x.nom; o.label = TIPUS[x.tipus] + ' · ' + nf(x.alt) + ' m'; dl.appendChild(o); });
+    LLOCS.forEach(function (x) { var o = document.createElement('option'); o.value = x.nom; o.label = TIPUS[x.tipus] + ' · ' + nf(x.alt) + '\u00a0m'; dl.appendChild(o); });
     function busca() {
       var q = norm($('m-cerca').value); if (!q) { return; }
       var t = LLOCS.filter(function (x) { return norm(x.nom) === q; })[0] || LLOCS.filter(function (x) { return norm(x.nom).indexOf(q) >= 0; })[0];

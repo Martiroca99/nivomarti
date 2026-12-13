@@ -396,7 +396,7 @@
     L.circleMarker([m[m.length - 1].lat, m[m.length - 1].lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Final').addTo(capaRuta);
     if (r.calca) {
       L.marker([r.calca.lat, r.calca.lon], { icon: L.divIcon({ className: 'ruta-calca', html: '<span>⛷</span>', iconSize: [28, 28] }) })
-        .bindTooltip('Aquí comença la neu continuada (' + nf(r.calca.alt) + ' m)').addTo(capaRuta);
+        .bindTooltip('Aquí comença la neu continuada (' + nf(r.calca.alt) + '\u00a0m)').addTo(capaRuta);
     }
     mapa.fitBounds(L.latLngBounds(m.map(function (p) { return [p.lat, p.lon]; })).pad(0.15));
     if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
@@ -404,20 +404,20 @@
 
     // Xifres
     var neuKm = r.neu + r.clapes / 2, mesurat = r.dist - r.fora - r.nuvol;
-    $('ruta-dist').textContent = km(r.dist) + ' km';
-    $('ruta-dist-d').textContent = '+' + nf(Math.round(r.puja / 10) * 10) + ' m / −' + nf(Math.round(r.baixa / 10) * 10) + ' m · de ' + nf(r.min) + ' a ' + nf(r.max) + ' m';
-    $('ruta-neu').textContent = km(neuKm) + ' km';
-    $('ruta-neu-d').textContent = mesurat > 0 ? Math.round(100 * (r.neu + r.clapes / 2) / mesurat) + ' % del recorregut amb dades' +
-      (r.nuvol > 0 ? ' · ' + km(r.nuvol) + ' km sota núvols' : '') : 'Sense dades de neu per a aquesta ruta';
+    $('ruta-dist').textContent = km(r.dist) + '\u00a0km';
+    $('ruta-dist-d').textContent = '+' + nf(Math.round(r.puja / 10) * 10) + '\u00a0m / −' + nf(Math.round(r.baixa / 10) * 10) + '\u00a0m · de ' + nf(r.min) + ' a ' + nf(r.max) + '\u00a0m';
+    $('ruta-neu').textContent = km(neuKm) + '\u00a0km';
+    $('ruta-neu-d').textContent = mesurat > 0 ? Math.round(100 * (r.neu + r.clapes / 2) / mesurat) + '\u00a0% del recorregut amb dades' +
+      (r.nuvol > 0 ? ' · ' + km(r.nuvol) + '\u00a0km sota núvols' : '') : 'Sense dades de neu per a aquesta ruta';
     if (r.calca) {
-      $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + ' m';
+      $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';
       $('ruta-calca-d').textContent = 'Al km ' + km(r.calca.d) + ': a partir d\'aquí la neu és continuada';
     } else {
       $('ruta-calca').textContent = '–';
       $('ruta-calca-d').textContent = neuKm > 0 ? 'La neu no és continuada en cap tram llarg' : 'No hi ha neu a la ruta';
     }
-    $('ruta-dret').textContent = km(r.dret) + ' km';
-    $('ruta-dret-d').textContent = r.dret > 0 ? 'per terreny de 30° o més (o a tocar)' + (r.dretNeu > 0 ? ', ' + km(r.dretNeu) + ' km amb neu' : '') : 'La ruta no passa per pendents de 30° o més';
+    $('ruta-dret').textContent = km(r.dret) + '\u00a0km';
+    $('ruta-dret-d').textContent = r.dret > 0 ? 'per terreny de 30° o més (o a tocar)' + (r.dretNeu > 0 ? ', ' + km(r.dretNeu) + '\u00a0km amb neu' : '') : 'La ruta no passa per pendents de 30° o més';
 
     pintaPerfil(r);
     pintaTrams(r);
@@ -448,7 +448,7 @@
             callbacks: { title: function (it) { return 'Km ' + nf(it[0].parsed.x, 2); },
               label: function (it) {
                 var p = r.m[it.dataIndex];
-                return [nf(it.parsed.y) + ' m · ' + NOMS[p.neu], 'Pendent: ' + (p.pend == null ? '–' : Math.round(p.pend) + '° ' + (sectorDe(p.or) || '')) + (p.pmax >= 30 ? ' · fins a ' + Math.round(p.pmax) + '° a tocar' : '')];
+                return [nf(it.parsed.y) + '\u00a0m · ' + NOMS[p.neu], 'Pendent: ' + (p.pend == null ? '–' : Math.round(p.pend) + '° ' + (sectorDe(p.or) || '')) + (p.pmax >= 30 ? ' · fins a ' + Math.round(p.pmax) + '° a tocar' : '')];
               } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },   // 4,8 i no 4.8
@@ -462,7 +462,7 @@
     var el = $('ruta-trams');
     if (!r.trams.length) { el.innerHTML = '<p class="ruta-ok">✓ La ruta no passa per vessants de 30° o més, on es desencadenen la majoria d\'allaus.</p>'; return; }
     el.innerHTML = '<h4>Trams per terreny d\'allaus (30° o més)</h4><ol>' + r.trams.map(function (t) {
-      var alt = t.altMin == null ? '' : nf(Math.round(t.altMin / 10) * 10) + (t.altMax - t.altMin > 20 ? '–' + nf(Math.round(t.altMax / 10) * 10) : '') + ' m';
+      var alt = t.altMin == null ? '' : nf(Math.round(t.altMin / 10) * 10) + (t.altMax - t.altMin > 20 ? '–' + nf(Math.round(t.altMax / 10) * 10) : '') + '\u00a0m';
       return '<li class="' + (t.ambNeu ? 'amb-neu' : '') + '"><b>Km ' + km(t.ini.d) + (t.fi.d - t.ini.d > 50 ? '–' + km(t.fi.d) : '') + '</b> · <span>' + alt +
         '</span> · <span>fins a ' + Math.round(t.pmax) + '°</span> · <span>vessant</span> ' + (t.or.length ? t.or.map(function (o) { return '<span>' + o + '</span>'; }).join(', ') : '–') +
         ' · <span class="ruta-et">' + (t.ambNeu ? 'amb neu' : 'sense neu ara') + '</span></li>';
