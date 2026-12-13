@@ -932,6 +932,12 @@ document.addEventListener('click', function (e) {
         var pn = document.getElementById(id); if (pn) { pn.classList.remove('pest-entra'); void pn.offsetWidth; pn.classList.add('pest-entra'); }
       }
       mouMarca();
+      // Al mòbil la barra es desplaça de costat: que la pestanya triada quedi a la vista
+      var bs = barraP && barraP.querySelector('[aria-selected="true"]');
+      if (bs && barraP.scrollWidth > barraP.clientWidth + 2) {
+        var l = bs.offsetLeft, r = l + bs.offsetWidth;
+        if (l < barraP.scrollLeft || r > barraP.scrollLeft + barraP.clientWidth) { barraP.scrollTo({ left: Math.max(0, l - 24), behavior: desa ? 'smooth' : 'auto' }); }
+      }
       window.dispatchEvent(new Event('resize'));
       return true;
     }

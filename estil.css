@@ -2029,7 +2029,7 @@ details.dia-a-dia > .dd-cos { padding: 0 18px; }
 /* «Dia a dia»: barra en blau clar perquè es vegi (Martí, 13 des.) */
 details.dia-a-dia { background: linear-gradient(180deg, #eaf3ff, #dcebff); border-color: #a9cdfc; }
 details.dia-a-dia > summary b { color: #0b4fb3; }
-details.dia-a-dia > summary b::before { content: '🛰 '; }
+details.dia-a-dia > summary b::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 7px; vertical-align: -.15em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 7L9 3 5 7l4 4'/%3E%3Cpath d='M17 11l4 4-4 4-4-4'/%3E%3Cpath d='M8 12l4 4 6-6-4-4z'/%3E%3Cpath d='M16 8l3-3'/%3E%3Cpath d='M9 21a6 6 0 0 0-6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
 details.dia-a-dia > summary span { color: #2b5c9e; }
 :root[data-tema="fosc"] details.dia-a-dia { background: linear-gradient(180deg, rgba(90, 162, 255, .2), rgba(90, 162, 255, .12)); border-color: rgba(90, 162, 255, .5); }
 :root[data-tema="fosc"] details.dia-a-dia > summary b { color: #a9d0ff; }
@@ -2587,3 +2587,11 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (prefers-reduced-motion: reduce) { .enllac-pagina:active, a.rd-k:active, .avanc-clima:active, .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: none; } }
 /* Validació: els sis gràfics de resultats, de dos en dos a l'ordinador (abans un sota l'altre a tota l'amplada) */
 .grafics.duo { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+/* «Més context de la temporada»: icona de línia com la del «Dia a dia» (mateix component, mateix aspecte) */
+#mes-context > summary b::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 7px; vertical-align: -.15em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Quan una font externa no respon: un avís clar (no el mateix gris en cursiva que «Carregant…») */
+.carregant.error { display: block; font-style: normal; color: var(--text); font-size: .9rem; line-height: 1.45; text-align: left; -webkit-hyphens: manual; hyphens: manual;
+  background: rgba(224, 184, 74, .12); border-left: 3px solid #e0b84a; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 6px 0; }
+.carregant.error::before { content: '⚠︎'; margin-right: 7px; color: #b7791f; font-weight: 700; }
+/* Un gràfic sense dades no deixa l'esquelet de càrrega a la vista */
+.grafic:has(.carregant.error) .lloc::before { content: none; }
