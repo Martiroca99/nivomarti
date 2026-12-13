@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=8cf88da5"></script>
+  <script src="i18n/es.js?v=7aec604f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=77">
+  <link rel="stylesheet" href="estil.css?v=78">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -250,7 +250,7 @@
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>Esta temporada</span><span><i class="l-mitj"></i>Media</span><span><i class="l-rang"></i>Mínimo–máximo</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-clima" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-clima" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener"><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
@@ -262,6 +262,8 @@
   </figure>
   <div class="resposta-dia espera" id="resposta-dia">
     <div class="rd-cap"><h3>Hoy en el Pirineo</h3><span class="rd-quan" id="rd-quan"></span></div>
+    <a class="rd-raco" id="rd-raco" href="es/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">Mi rincón</span><b class="rr-nom" translate="no"></b></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a>
+    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;}}catch(e){}</script>
     <div class="rd-graella">
       <div class="rd-k" id="rd-cota" hidden><span class="rd-et" data-ic="🏔">Cota de nieve</span><span class="rd-v"></span><span class="rd-s"></span></div>
       <a class="rd-k" id="rd-desde" href="es/#observacio" hidden><span class="rd-et" data-ic="📏">Cambio de espesor</span><span class="rd-v"></span><span class="rd-s"></span></a>
@@ -273,6 +275,7 @@
     <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida">🥾 Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar">📍 Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story</a></div>
   </div>
   <script src="resposta.js?v=9" async></script>
+  <script src="raco.js?v=1" async></script>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -1834,8 +1837,24 @@ quanScripts(function () {
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
     document.getElementById('fz-clima').href = 'clima.html#zona=' + encodeURIComponent(zona);
+    // Estrella «El meu racó» (raco.js, async: pot arribar després)
+    if (!pintaRacoZona && window.Raco) {
+      pintaRacoZona = window.Raco.boto(document.getElementById('fz-raco'), function () {
+        return fitxaOberta ? { t: 'zona', id: fitxaOberta, nom: fitxaOberta === ZONA_TOTA ? window.Raco.T.tota : netejaNom(fitxaOberta) } : null;
+      });
+    }
+    if (pintaRacoZona) { pintaRacoZona(); }
     fz.hidden = false;
   }
+  var pintaRacoZona = null;
+  // La línia «El meu racó» de la portada obre la fitxa de la zona com si la toquessis al mapa
+  window.obreZona = function (zona) {
+    var sel = document.getElementById('sel-zona');
+    if (!actual || !(actual.zones || {})[zona] || ![].some.call(sel.options, function (o) { return o.value === zona; })) { return false; }
+    fitxaOberta = zona; sel.value = zona; pinta();
+    var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    return true;
+  };
   function vesAFitxa() {     // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
     var fz = document.getElementById('fitxa-zona');
     if (!fz.hidden && !window.matchMedia('(min-width: 701px)').matches) { fz.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }

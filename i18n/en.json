@@ -2548,5 +2548,6 @@
  "Cota de neu diària VIIRS (portada, «Dia a dia»)": "Daily VIIRS snow line (home page, “Day by day”)",
  "Producte VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) i el mateix ajust de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relleu de 30 m per sobre de la cota": "NASA VIIRS NDSI Snow Cover product (NDSI ≥ 0.4) and the same snow line fit as Sentinel-2 (Krajčí et al. 2014); the map paints the 30 m terrain above the line",
  "Contra la cota de Sentinel-2 del mateix dia, temporades 2021-22 a 2026-27: 66 m de diferència mitjana, 96 % a menys de 200 m (83 dies). Encara no comparada directament amb les estacions XEMA": "Against the same-day Sentinel-2 snow line, 2021-22 to 2026-27 seasons: 66 m mean difference, within 200 m 96 % of the time (83 days). Not yet compared directly with XEMA stations",
- "Satèl·lits VIIRS cada dia: cota de neu diària sobre el relleu de 30 m": "VIIRS satellites every day: daily snow line drawn on 30 m terrain"
+ "Satèl·lits VIIRS cada dia: cota de neu diària sobre el relleu de 30 m": "VIIRS satellites every day: daily snow line drawn on 30 m terrain",
+ "El meu racó": "My spot"
 }
