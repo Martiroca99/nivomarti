@@ -420,7 +420,7 @@
   }
   function filaCorba(c, i) {
     var v = VAR[c.v], col = colors().pal[i % 6], ts = tempsVar(v);
-    var div = document.createElement('div'); div.className = 'lab-corba'; div.dataset.i = i;
+    var div = document.createElement('div'); div.className = 'lab-corba'; div.dataset.i = i; div.style.setProperty('--c', col);
     var h = '<span class="lab-color" style="background:' + col + '"></span>' +
       '<label><span class="lab-et">Variable</span><select data-c="v"></select></label>';
     if (v.est) {

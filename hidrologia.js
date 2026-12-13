@@ -573,7 +573,7 @@
         $('k-emb-d').textContent = nf(ult.v) + ' de ' + nf(capTot) + ' hm³ · ' + dataCat(new Date(ult.x).toISOString()) + ' · ACA';
       }
       grafAigua();
-    }).catch(function () { $('k-emb-d').textContent = 'No s\'han pogut carregar les dades de l\'ACA'; });
+    }).catch(function () { $('k-emb').classList.remove('esq'); $('k-emb-d').textContent = 'No s\'han pogut carregar les dades de l\'ACA'; });   // sense l'esquelet de «carregant» (comu.js el treu als 12 s)
   }
   function comparacio(hm3, maxAnt) {
     var max = Math.max.apply(null, CAPACITATS.map(function (c) { return c[1]; }).concat([hm3, maxAnt || 0]));

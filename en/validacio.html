@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=169">
-  <link rel="stylesheet" href="dades.css?v=1">
+  <link rel="stylesheet" href="dades.css?v=2">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
@@ -336,7 +336,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with what the automatic stations of the Catalan Meteorological Service (XEMA) that have a snow depth sensor measure: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculating…</p>
 
-  <div class="xifres revela" aria-label="Main results">
+  <div class="xifres revela" aria-label="Main results" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">overall accuracy (Sentinel-2)</span></div>
     <div class="xifra"><span class="valor" id="x-kappa">–</span><span class="etiqueta">Cohen's kappa</span></div>
     <div class="xifra"><span class="valor" id="x-f1">–</span><span class="etiqueta">F1 of the snow class</span></div>
@@ -499,7 +499,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=53"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="grafics.js?v=3"></script>
-<script src="validacio.js?v=5"></script>
+<script src="grafics.js?v=4"></script>
+<script src="validacio.js?v=6"></script>
 </body>
 </html>
