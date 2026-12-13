@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=104">
+  <link rel="stylesheet" href="estil.css?v=105">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -179,7 +179,7 @@ setInterval(pinta, 300000);
 <section class="dades revela visible" id="tria">
   <h2>Mi montaña</h2>
   <p class="intro-clima">Elige una cumbre, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>. Te decimos si hay nieve, a qué cota empieza en su orientación, cuánto espesor marca la estación más cercana, el peligro de aludes y qué dice la previsión.</p>
-  <div class="assistent" id="assistent" hidden>
+  <div class="assistent espera" id="assistent">
     <h3 class="m-h3">🧭 Quiero salir… <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
     <div class="as-tria">
       <div class="as-camp"><span class="as-et" id="as-quan">¿Qué día?</span><div class="as-dies" id="as-dies" role="radiogroup" aria-labelledby="as-quan"></div></div>
@@ -476,7 +476,7 @@ setInterval(pinta, 300000);
 <script src="ruta.js?v=4"></script>
 <script src="fusio.js?v=2"></script>
 <script src="sortida.js?v=1"></script>
-<script src="assistent.js?v=1"></script>
+<script src="assistent.js?v=2"></script>
 <script src="camp.js?v=2"></script>
 <script src="targeta.js?v=4" defer></script>
 </body>
