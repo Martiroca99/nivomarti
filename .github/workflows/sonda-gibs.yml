@@ -2,7 +2,7 @@ name: Sonda GIBS (temporal, s'esborra abans del PR)
 on:
   push:
     branches: [claude/project-thread-0blgkj]
-    paths: ['.github/workflows/sonda-gibs.yml', 'scripts/modis_diari.py', 'scripts/_diag_temp.py']
+    paths: ['.github/workflows/sonda-gibs.yml', 'scripts/modis_diari.py']
 jobs:
   sonda:
     runs-on: ubuntu-latest
@@ -32,7 +32,5 @@ jobs:
           D=$(date -u -d yesterday +%F)
           curl -s -m 30 -o t.png -w "%{http_code} %{content_type}\n" "$B/wmts/epsg4326/best/MODIS_Aqua_NDSI_Snow_Cover/default/$D/500m/7/20/80.png"
           python3 -c "from PIL import Image; from collections import Counter; im=Image.open('t.png'); print(im.mode, im.size); print(Counter(im.convert('RGBA').getdata()).most_common(30))"
-      - name: Diagnosi
-        run: python scripts/_diag_temp.py 2026-12-08 2026-12-10 2026-12-11 2026-12-12
       - name: Prova del càlcul (no desa res a main)
-        run: python scripts/modis_diari.py && python3 -c "import json;d=json.load(open('dades/modis_diari.json'));print(json.dumps(d['dies'][-1],ensure_ascii=False)[:1500])"
+        run: python scripts/modis_diari.py && python3 -c "import json;d=json.load(open('dades/modis_diari.json'));print('JSON>'+json.dumps(d,ensure_ascii=False,separators=(',',':')))"
