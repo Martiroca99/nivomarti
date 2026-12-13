@@ -3312,3 +3312,5 @@ html:not(.app-mobil) .qa-dos-dits { display: none; }
 html.app-mobil .pest-barra.amb-marca:not(.dins) { position: sticky; }
 /* La de dins d'un bloc (.dins, p. ex. «Abans i ara» de la portada) no és enganxada: sense aquest top no baixa sobre el text */
 html.app-mobil.cap-plegada .pest-barra.dins { top: auto; }
+/* Tocar una zona del mapa d'allaus (o qualsevol traç de Leaflet) hi deixava un rectangle negre de focus al voltant */
+html.app-mobil .leaflet-container .leaflet-interactive:focus { outline: none; }
