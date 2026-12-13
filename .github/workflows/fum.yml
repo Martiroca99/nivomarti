@@ -1,0 +1,30 @@
+name: Prova de fum (errors JS i 404)
+
+# Obre totes les pàgines en ca/es/en al mòbil i falla si hi ha un error de JavaScript o un fitxer
+# del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
+on:
+  pull_request:
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/workflows/fum.yml']
+  push:
+    branches: [main]
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/workflows/fum.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fum-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python3 .github/scripts/fum.py
