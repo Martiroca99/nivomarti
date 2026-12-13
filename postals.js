@@ -244,5 +244,5 @@
       llista.forEach(function (p, i) { if (p.d === h2) { j2 = i; } });
       if (j2 >= 0 && j2 !== actual) { obre(j2); }
     });
-  }).catch(function () { cont.textContent = ''; cont.appendChild(el('p', 'postals-compte', T.error)); });
+  }).catch(function () { cont.textContent = ''; if (window.avisError) { window.avisError(cont, T.error); } else { cont.appendChild(el('p', 'postals-compte', T.error)); } });
 })();
