@@ -3075,3 +3075,6 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 /* Mapa de la fitxa: el cercle dels 500 m de la xifra gira a poc a poc (línia de punts que camina); amb «reduir moviment», quiet */
 @media (prefers-reduced-motion: no-preference) { .ll-radi { animation: ll-radi 2.4s linear infinite; } }
 @keyframes ll-radi { to { stroke-dashoffset: -16; } }
+
+/* Portada d'entrada: mentre arriba la imatge del dia, un cel de nit (el mateix de la pàgina 404) en lloc d'un blau pla */
+.portada { background-image: radial-gradient(120% 70% at 75% 0%, #1d3d70 0%, rgba(29, 61, 112, 0) 60%), linear-gradient(180deg, #050f22 0%, #0b2248 48%, #1b4479 78%, #2c5d96 100%); }
