@@ -1198,9 +1198,9 @@ document.addEventListener('click', function (e) {
         if (el.classList.contains('viu') && !/Carregant|Cargando|Loading/.test(el.textContent)) { el.classList.remove('viu'); }
       });
     });
-    [].forEach.call(document.querySelectorAll('.esq, .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
     setTimeout(function () {
-      [].forEach.call(document.querySelectorAll('.esq'), function (el) { el.classList.remove('esq'); });
+      [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot)'), function (el) { el.classList.remove('esq'); });   // .rotul.esq = costat esquerre del comparador, no és un esquelet
       [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
       mo.disconnect();
     }, 12000);
@@ -1294,6 +1294,10 @@ document.addEventListener('click', function (e) {
   function desborda(el) {
     var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
     el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
+    // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat)
+    if (window.ResizeObserver) { new ResizeObserver(f).observe(el); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); }
+    setTimeout(f, 1500);
   }
   if (!orig) { return; }
   desborda(orig);
