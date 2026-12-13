@@ -701,3 +701,24 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ves(); } });
   });
 })();
+
+// Fitxa al mòbil: les xifres sense valor o amb una explicació llarga ocupen tota la fila (en mitja amplada
+// feien una torre de text); les curtes van de dues en dues i, si en queda una de sola, també tota la fila.
+(function () {
+  var cont = document.getElementById('f-xifres');
+  if (!cont || !('MutationObserver' in window)) { return; }
+  var pendent = false;
+  function endreca() {
+    pendent = false;
+    var xs = [].slice.call(cont.children), soles = [];
+    xs.forEach(function (x) {
+      var v = x.querySelector('.valor'), d = x.querySelector('.detall');
+      var ample = (v && v.textContent.trim() === '–' && d && d.textContent.trim().length > 0) || (d && d.textContent.trim().length > 55);
+      x.classList.toggle('ll-ample', !!ample);
+      if (!ample) { soles.push(x); }
+    });
+    if (soles.length % 2) { soles[soles.length - 1].classList.add('ll-ample'); }
+  }
+  new MutationObserver(function () { if (!pendent) { pendent = true; requestAnimationFrame(endreca); } })
+    .observe(cont, { childList: true, characterData: true, subtree: true });
+})();
