@@ -2000,3 +2000,44 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int { position: relative; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
+/* 4. Mapa viu: zona sota el ratolí il·luminada, i etiqueta amb el % nevat */
+.mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
+.leaflet-tooltip.tt-zona-caixa { line-height: 1.35; padding: 5px 9px; border-radius: 8px; }
+.tt-zona { font-size: .82rem; color: #1c69e0; font-weight: 700; }
+/* 5. Micro-interaccions */
+/* Pestanyes: la píndola de color llisca fins al botó triat (comu.js .pest-marca) */
+.pest-barra.amb-marca { position: relative; }
+.pest-barra.amb-marca .pest-marca { position: absolute; left: 0; top: 0; border-radius: 999px; background: linear-gradient(135deg, #3b82f6, #22d3ee); box-shadow: 0 4px 14px rgba(34, 211, 238, .3); pointer-events: none; z-index: 0; opacity: 0;
+  transition: transform .35s cubic-bezier(.3, .9, .3, 1), width .35s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
+.pest-barra.amb-marca button { position: relative; z-index: 1; transition: color .25s, border-color .2s; }
+.pest-barra.amb-marca button[aria-selected="true"] { background: transparent; box-shadow: none; }
+@keyframes pest-entra { from { opacity: 0; transform: translateY(8px); } }
+.pest-entra { animation: pest-entra .35s cubic-bezier(.2, .8, .2, 1); }
+/* Desplegables que s'obren amb animació d'alçada (navegadors amb ::details-content; els altres, com abans) */
+@supports selector(::details-content) {
+  details.plec, details.mes-context, details.com-llegir { interpolate-size: allow-keywords; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content {
+    block-size: 0; overflow-y: clip; transition: block-size .32s cubic-bezier(.2, .8, .2, 1), content-visibility .32s allow-discrete; }
+  details.plec[open]::details-content, details.mes-context[open]::details-content, details.com-llegir[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pest-barra.amb-marca .pest-marca { transition: none; }
+  .pest-entra { animation: none; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content { transition: none; }
+}
+/* 10. Barra «En aquesta pàgina» enganxada (comu.js .salt-fix) i degradat quan els enllaços no hi caben */
+.salt-fix { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 6px max(12px, calc((100vw - 1200px) / 2));
+  background: rgba(8, 22, 46, .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+  transform: translateY(-110%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.salt-fix.visible { transform: none; }
+.salt-fix .fila { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.salt-fix .fila::-webkit-scrollbar { display: none; }
+.salt-fix .fila a { flex: none; color: #dfe9f7; text-decoration: none; font-size: .86rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; transition: background .25s, color .25s; }
+.salt-fix .fila a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.salt-fix .fila a[aria-current] { background: #fff; color: #0b2a55; }
+.salt-amunt { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.salt-amunt:hover { background: rgba(255, 255, 255, .15); }
+nav .seccions a[aria-current] { text-decoration-thickness: 2px; color: #fff; font-weight: 700; }
+nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+@media (prefers-reduced-motion: reduce) { .salt-fix { transition: none; } }
+@media print { .salt-fix { display: none; } }

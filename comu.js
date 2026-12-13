@@ -782,10 +782,30 @@ document.addEventListener('click', function (e) {
         if (panells[i]) { panells[i].classList.toggle('pest-amagada', !si); if (si) { panells[i].classList.add('visible'); } }
       });
       if (!trobat) { return false; }
-      if (desa) { try { localStorage.setItem(clau, id); } catch (e) {} }
+      if (desa) {
+        try { localStorage.setItem(clau, id); } catch (e) {}
+        // El panell nou entra amb un fos suau (estil.css .pest-entra; res amb «reduir moviment»)
+        var pn = document.getElementById(id); if (pn) { pn.classList.remove('pest-entra'); void pn.offsetWidth; pn.classList.add('pest-entra'); }
+      }
+      mouMarca();
       window.dispatchEvent(new Event('resize'));
       return true;
     }
+    // Marca de la pestanya triada: una píndola que llisca d'un botó a l'altre
+    var barraP = cont.querySelector('.pest-barra'), marca = null;
+    if (barraP) { marca = document.createElement('span'); marca.className = 'pest-marca'; marca.setAttribute('aria-hidden', 'true'); barraP.insertBefore(marca, barraP.firstChild); barraP.classList.add('amb-marca'); }
+    function mouMarca() {
+      if (!marca) { return; }
+      var b = barraP.querySelector('[aria-selected="true"]');
+      if (!b || !b.offsetWidth) { marca.style.opacity = '0'; return; }
+      var primer = !marca.style.width;
+      if (primer) { marca.style.transition = 'none'; }
+      marca.style.opacity = '1';
+      marca.style.width = b.offsetWidth + 'px'; marca.style.height = b.offsetHeight + 'px';
+      marca.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+      if (primer) { void marca.offsetWidth; marca.style.transition = ''; }
+    }
+    window.addEventListener('resize', function (ev) { if (marca && ev.isTrusted) { marca.style.transition = 'none'; mouMarca(); void marca.offsetWidth; marca.style.transition = ''; } });
     function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
     function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
     botons.forEach(function (b, i) {
@@ -917,4 +937,43 @@ document.addEventListener('click', function (e) {
     setTimeout(marca, 4000);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// Barra «En aquesta pàgina» enganxada: quan la capçalera surt de la pantalla, una barra fina amb els mateixos
+// enllaços queda a dalt i marca la secció on ets. No surt a les pàgines que ja tenen pestanyes enganxades.
+// Al mòbil, si els enllaços no hi caben, un degradat indica que n'hi ha més.
+(function () {
+  var orig = document.querySelector('header nav .seccions');
+  function desborda(el) {
+    var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
+    el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
+  }
+  if (!orig) { return; }
+  desborda(orig);
+  var enllacos = [].filter.call(orig.querySelectorAll('a[href^="#"]'), function (a) { return !a.hidden && document.getElementById(a.getAttribute('href').slice(1)); });
+  if (enllacos.length < 2 || document.querySelector('.pest-barra:not(.dins)') || !('IntersectionObserver' in window)) { return; }
+  var barra = document.createElement('div');   // no <nav>: els estils de nav de la capçalera no s'hi han d'aplicar
+  barra.className = 'salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
+  var fila = document.createElement('div'); fila.className = 'fila';
+  var copies = enllacos.map(function (a) { var c = a.cloneNode(true); c.removeAttribute('id'); c.tabIndex = -1; fila.appendChild(c); return c; });
+  var amunt = document.createElement('button'); amunt.type = 'button'; amunt.className = 'salt-amunt'; amunt.textContent = '↑'; amunt.setAttribute('aria-hidden', 'true'); amunt.tabIndex = -1;
+  amunt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  barra.appendChild(fila); barra.appendChild(amunt);
+  document.body.appendChild(barra);
+  desborda(fila);
+  var cap = document.querySelector('header');
+  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); }).observe(cap);
+  // Secció actual: la que ocupa la franja del mig de la pantalla
+  var actual = null;
+  function marca(id) {
+    if (id === actual) { return; }
+    actual = id;
+    enllacos.concat(copies).forEach(function (a) { if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
+    var c = fila.querySelector('[aria-current]');
+    if (c && fila.scrollWidth > fila.clientWidth) { fila.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { marca(e.target.id); } });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  enllacos.forEach(function (a) { io.observe(document.getElementById(a.getAttribute('href').slice(1))); });
 })();
