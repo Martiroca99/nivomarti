@@ -2570,3 +2570,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .rd-boto[data-b="presenta"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E"); }
 .rd-boto[data-b="escolta"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E"); }
 .rd-boto[data-b="atura"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='6.5' width='11' height='11' rx='1.5'/%3E%3C/svg%3E"); }
+/* Resposta en tocar (mòbil): targetes i botons s'enfonsen una mica en lloc del rectangle gris del navegador */
+.enllac-pagina, a.rd-k, .rd-boto, .xip, .boto-play, .boto-lab, .pestanyes button, .avanc-clima, .xip-any { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .enllac-pagina:active, a.rd-k:active, .avanc-clima:active { transform: scale(.985); transition: transform .08s; }
+  .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: scale(.95); transition: transform .08s; }
+}
+@media (prefers-reduced-motion: reduce) { .enllac-pagina:active, a.rd-k:active, .avanc-clima:active, .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: none; } }
