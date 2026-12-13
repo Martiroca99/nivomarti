@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=84">
+  <link rel="stylesheet" href="estil.css?v=85">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -58,7 +58,19 @@
     if (pre['dades/actual.json']) {
       pre['dades/actual.json'].then(function (t) {
         var m = JSON.parse(t).mapa;
-        if (m && m.capes && m.capes.neu) { var u = m.capes.neu + '?v=' + encodeURIComponent(m.data); window.preNeu[u] = fetch(u); window.preNeu[u].catch(function () {}); }
+        if (!m || !m.capes) { return; }
+        var v = '?v=' + encodeURIComponent(m.data);
+        if (m.capes.neu_blanc) {   // capa blanca ja feta (scripts/neu_blanca.py): es precarrega com a imatge
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
+          // Vista prèvia: la mateixa capa, encaixada com la deixarà el mapa, mentre es carrega Leaflet (creaMapa la treu)
+          var previa = window.posaPrevia = function () {
+            var c = document.getElementById('mapa-int'); if (!c) { return; }   // encara no s'ha llegit: ho crida el script de just després del mapa
+            if (c.querySelector('.leaflet-pane, .mapa-previa')) { return; }
+            var im = document.createElement('img'); im.className = 'mapa-previa'; im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.src = l.href;
+            c.appendChild(im);
+          };
+          previa();
+        } else if (m.capes.neu) { var u = m.capes.neu + v; window.preNeu[u] = fetch(u); window.preNeu[u].catch(function () {}); }
       }).catch(function () {});
     }
     window.dadesPrecarregades = function (f) { return pre[f] ? pre[f].then(function (t) { return JSON.parse(t); }) : null; };
@@ -240,9 +252,9 @@
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
-  <figure class="mapa-neu espera" id="mapa-neu">
+  <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
     <div class="mapa-caixa">
-      <div class="mapa-int" id="mapa-int"></div>
+      <div class="mapa-int" id="mapa-int"></div><script>window.posaPrevia && window.posaPrevia();</script>
       <div class="fitxa-zona" id="fitxa-zona" hidden role="region" aria-label="Zone summary">
         <button type="button" class="fz-tanca" id="fz-tanca" aria-label="Close summary">×</button>
         <h3 id="fz-nom"></h3>
@@ -583,7 +595,7 @@
 </footer>
 
 
-<script src="comu.js?v=30" defer></script>
+<script src="comu.js?v=31" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1680,6 +1692,7 @@ quanScripts(function () {
     }
     // Sense capes georeferenciades: la imatge estàtica (l'HTML ja reserva l'espai del mapa interactiu, el cas habitual)
     document.getElementById('mapa-int').hidden = true;
+    document.getElementById('mapa-neu').classList.remove('interactiu', 'neu-blanca');
     document.getElementById('mapa-enllac').hidden = false;
     document.getElementById('mapa-fora').parentNode.hidden = false;
     document.getElementById('mapa-ajuda').hidden = true;
@@ -1723,6 +1736,8 @@ quanScripts(function () {
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
     var neu = capaNeu(m, { opacity: 0.9, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
     neu.color('blanc').addTo(mapaL);
+    var previa = document.querySelector('#mapa-int .mapa-previa');
+    if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
     var ctrlCapes = L.control.layers({ 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'Topogràfic en color': topo },
                      { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
     // Transparència de les capes, dins del mateix botó de capes
