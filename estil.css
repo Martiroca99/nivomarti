@@ -1980,9 +1980,16 @@ main > details.plec:has(> .m-credits) { text-align: center; } main > details.ple
 .rg-meva { fill: none; stroke: var(--neu); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .rg-ara { stroke: var(--neu); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 @media (max-width: 560px) {
-  .rr-graf { order: 5; flex: 1 1 calc(100% - 1.2rem - 12px); min-width: 0; height: 30px; margin: 2px 0 0 calc(1.2rem + 12px); }
-  .rr-fl { order: 4; }
+  .rd-raco { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "ic cap dada fl" "graf graf graf graf"; column-gap: 10px; row-gap: 4px; }
+  .rr-ic { grid-area: ic; } .rr-cap { grid-area: cap; min-width: 0; } .rr-dada { grid-area: dada; } .rr-fl { grid-area: fl; }
+  .rr-graf { grid-area: graf; width: 100%; height: 30px; }
   .rr-nom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+@media (max-width: 440px) {    /* estret: la xifra va a sota del nom */
+  .rd-raco { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ic cap fl" "ic dada fl" "graf graf graf"; }
+  .rr-dada { flex-direction: row; align-items: baseline; gap: 6px; text-align: left; justify-self: start; }
+  .rr-s { max-width: none; min-width: 0; }
+  .rr-v { white-space: nowrap; flex: none; }
 }
 /* Campaneta: avisos al mòbil quan nevi al racó (avisos-web.js, temes de ntfy per zona) */
 .rr-avis { flex: none; width: 2.75rem; padding: 0; display: grid; place-items: center; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: var(--suau); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
