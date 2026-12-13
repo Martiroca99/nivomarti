@@ -1903,3 +1903,53 @@ document.addEventListener('click', function (e) {
   var u = new URL(a.href, location.href);
   if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) { window.fullApp.tanca(); }
 });
+
+// Mapes de Leaflet dins de la pàgina, al mòbil: amb un dit es fa scroll de la pàgina (abans el mapa s'enduia el gest
+// i un mapa de mitja pantalla feia de paret); amb dos dits es mou i s'apropa el mapa. Tocar-lo continua funcionant
+// igual. Si s'arrossega amb un dit, un avís ho recorda. No s'aplica als mapes dins d'un full inferior ni als que
+// ocupen gairebé tota la pantalla, ni a l'ordinador. Un mapa en pot sortir amb l'opció { dosDits: false }.
+(function () {
+  var mq = window.matchMedia('(max-width: 700px)');
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var AVIS = { ca: 'Fes servir dos dits per moure el mapa', es: 'Usa dos dedos para mover el mapa', en: 'Use two fingers to move the map' }[lang] || 'Fes servir dos dits per moure el mapa';
+  var mapes = [];
+  function cal(m) {
+    var c = m.getContainer();
+    return mq.matches && m.options.dosDits !== false && document.body.contains(c) && !c.closest('.fa-full') &&
+      c.offsetHeight < window.innerHeight * 0.85;
+  }
+  function aplica(m) {
+    if (!m.dragging || m._qaSenseDrag === undefined) { return; }
+    var si = cal(m);
+    if (si && m.dragging.enabled()) { m.dragging.disable(); m._qaDosDits = true; }
+    else if (!si && m._qaDosDits) { m.dragging.enable(); m._qaDosDits = false; }
+  }
+  function totes() { mapes.forEach(aplica); }
+  function prepara(m) {
+    if (m._qaSenseDrag !== undefined || !m.dragging || !m.options.dragging) { return; }
+    m._qaSenseDrag = false; mapes.push(m);
+    var c = m.getContainer(), avis = null, temps = null, y0 = null;
+    c.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; if (e.touches.length > 1) { amaga(); } }, { passive: true });
+    c.addEventListener('touchmove', function (e) {
+      if (!m._qaDosDits || y0 == null || e.touches.length !== 1 || Math.abs(e.touches[0].clientY - y0) < 12) { return; }
+      y0 = null;
+      if (!avis) { avis = document.createElement('div'); avis.className = 'qa-dos-dits'; avis.setAttribute('aria-hidden', 'true'); avis.textContent = AVIS; c.appendChild(avis); }
+      avis.classList.add('si'); clearTimeout(temps); temps = setTimeout(amaga, 1300);
+    }, { passive: true });
+    function amaga() { if (avis) { avis.classList.remove('si'); } }
+    m.on('unload', function () { var i = mapes.indexOf(m); if (i >= 0) { mapes.splice(i, 1); } });
+    // El contenidor pot no tenir encara la mida final (pestanyes amagades, càrrega): es torna a mirar en mostrar-se
+    m.on('resize', function () { aplica(m); });
+    setTimeout(function () { aplica(m); }, 0);
+  }
+  function pega() {
+    var L = window.L;
+    if (!L || !L.Map || L.Map._qaDosDits) { return; }
+    L.Map._qaDosDits = true;
+    L.Map.addInitHook(function () { prepara(this); });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pega); } else { pega(); }
+  window.addEventListener('load', pega);
+  if (mq.addEventListener) { mq.addEventListener('change', totes); }
+  window.addEventListener('resize', totes);
+})();
