@@ -128,10 +128,17 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 .avanc-clima.deficit:hover { box-shadow: 0 12px 28px rgba(176, 100, 10, .38); }
 .avanc-clima.superavit { background: linear-gradient(135deg, #0b3d4f, #0f7c8a 55%, #19a88f); box-shadow: 0 8px 22px rgba(15, 124, 138, .28); }
 .avanc-clima.superavit:hover { box-shadow: 0 12px 28px rgba(15, 124, 138, .38); }
-.avanc-clima .mesura { grid-column: 2; position: relative; display: block; height: 8px; margin: 6px 0 14px; border-radius: 999px; background: rgba(255,255,255,.25); max-width: 420px; }
+.avanc-clima .mesura { grid-column: 2; position: relative; display: block; height: 8px; margin: 10px 8px 22px 0; max-width: 420px; }
+.avanc-clima .mesura .pista { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; z-index: 1; }
 .avanc-clima .mesura .ple { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; }
-.avanc-clima .mesura .cent { position: absolute; left: 66.67%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
-.avanc-clima .mesura .et-cent { position: absolute; left: 66.67%; top: 11px; transform: translateX(-50%); font-size: .7rem; opacity: .85; white-space: nowrap; }
+.avanc-clima .mesura .franja { position: absolute; top: -5px; bottom: -5px; border-radius: 4px; background: rgba(255,255,255,.2); outline: 1px dashed rgba(255,255,255,.55); z-index: 0; }
+.avanc-clima .mesura .tic { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1px dashed rgba(255,255,255,.6); z-index: 2; }
+.avanc-clima .mesura .tic.cent { border-left: 2px solid #fff; margin-left: -1px; }
+.avanc-clima .mesura .et { position: absolute; top: 15px; transform: translateX(-50%); font-size: .68rem; opacity: .8; white-space: nowrap; line-height: 1; }
+.avanc-clima .mesura .et:first-of-type { transform: none; }
+.avanc-clima .mesura .et:last-of-type { transform: translateX(-100%); }
+.avanc-clima .mesura .et-cent { font-weight: 700; opacity: 1; }
+@media (max-width: 600px) { .avanc-clima .mesura { grid-column: 1 / -1; max-width: none; margin: 12px 4px 22px; } }
 /* Tendència des del 2000 a la pàgina principal */
 .tendencia-portada { margin: 12px 0 6px; }
 .tendencia-portada .lloc { height: 220px; cursor: pointer; }
