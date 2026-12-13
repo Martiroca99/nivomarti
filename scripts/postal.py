@@ -26,7 +26,7 @@ except ImportError:     # pragma: no cover
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F_HISTORIAL = os.path.join(ARREL, 'dades', 'postal.json')
-VERSIO = 1
+VERSIO = 2                           # canviar-la fa refer la postal de la imatge actual (una miniatura més)
 
 # Mida de la finestra que es demana (km) i on hi queda el cim
 AMPLE_KM, ALT_KM, CIM_DALT = 32.0, 24.0, 0.40
@@ -166,15 +166,17 @@ def llegeix_historial():
 def corba(fosc):
     """Taula (256 valors) d'un canal: 8 bits de l'Earth Engine -> 8 bits de la postal.
     Reflectància lineal, menys la boira (el valor fosc del canal), compressió suau de les llums
-    (1 - e^(-k r), perquè la textura de la neu no es cremi) i gamma de pantalla."""
-    k, g = 2.5, 1 / 2.4
+    (1 - e^(-k r), perquè la textura de la neu no es cremi), gamma de pantalla i una corba en S suau
+    perquè la neu a l'ombra (reflectància ~0,3, blava) no quedi pàl·lida i el relleu tingui volum."""
+    k, g, s = 1.5, 1 / 1.6, 1.0
     top = 1 - math.exp(-k)
     t = []
     for v in range(256):
         r = (v / 255) ** VIS['gamma'] * VIS['max'] / 10000
         r = max(0.0, r - fosc)
         y = min(1.0, (1 - math.exp(-k * r)) / top) ** g
-        t.append(int(round(y * 255)))
+        y = y + s * y * (1 - y) * (y - 0.5) * 2
+        t.append(int(round(max(0.0, min(1.0, y)) * 255)))
     return t
 
 
@@ -194,7 +196,7 @@ def to_postal(brut):
     canals = brut.convert('RGB').split()
     canals = [c.point(corba(fosc_canal(c))) for c in canals]
     im = Image.merge('RGB', canals)
-    im = ImageEnhance.Color(im).enhance(1.12)
+    im = ImageEnhance.Color(im).enhance(1.15)
     return im
 
 
