@@ -39,7 +39,9 @@ COTA_NEU = 2500                  # neu decorativa als cims, per sobre d'aquesta 
 FRANGES = [
     # tall: a l'est de 2,30 E la franja acaba a 42,54 N, perquè el vessant nord del Canigó (42,52) no surti dues vegades
     {'n': 42.87, 's': 42.52, 'color': '#b9d0ec', 'fons': '#7d9fcb', 'op': .62, 'dy': 0, 'neu': .8, 'tall': (2.30, 42.54)},
-    {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88},
+    # dy_est: a l'est (Puigmal, Bastiments, Canigó) la carena fronterera baixa cap al sud però és la mateixa
+    # carena principal: hi té el desplaçament de la franja del fons, perquè les altituds es comparin bé amb el Carlit
+    {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88, 'dy_est': (1.97, 2.10, 0)},
     {'n': 42.36, 's': 42.20, 'color': '#4a70a3', 'fons': '#22426e', 'op': 1, 'dy': 70, 'neu': .9},
 ]
 # Primer pla: el Prepirineu del sud, molt suavitzat i aplanat, del color de la pàgina (var(--terra))
@@ -59,6 +61,7 @@ CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» n
     ("Pic de l'Estanyó", 1.5926, 42.6087, 'menor'),
     ('Carlit', 1.9314, 42.5714, 'mob'),
     ('Puigmal', 2.1167, 42.3833, 'mob fi creu'),
+    ('Bastiments', 2.2329, 42.4262),
     ('Pedraforca', 1.7017, 42.2400, 'mob'),
     ('Canigó', 2.4566, 42.5189),
 ]
@@ -232,6 +235,11 @@ def svg_i_etiquetes(z, ix):
     peces, perfils = [], []
     for i, f in enumerate(FRANGES):
         ys = y_de(suavitza(perfil(z, ix, f['n'], f['s'], f.get('tall')), 1), f['dy'])
+        if f.get('dy_est'):
+            l0, l1, dy1 = f['dy_est']
+            xs_ = np.arange(len(ys)) * PAS
+            t = np.clip((xs_ - x_de(ix, l0)) / (x_de(ix, l1) - x_de(ix, l0)), 0, 1)
+            ys = ys - (f['dy'] - dy1) * t * t * (3 - 2 * t)
         if f['s'] <= PEDRA['s'] < f['n']:          # sense el Pedraforca: darrere seu hi ha el Cadí
             sense = y_de(suavitza(perfil(z, ix, f['n'], PEDRA['n']), 1), f['dy'])
             xp = x_de(ix, PEDRA['lon']) / PAS
