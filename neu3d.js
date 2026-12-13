@@ -37,7 +37,7 @@ const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://regi
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
 const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
-const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'relleu', gira: null };
+const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
 
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
@@ -326,7 +326,7 @@ function desaURL() {
   const c = mapa.getCenter();
   let hs = '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) + '&zm=' + mapa.getZoom().toFixed(2) + '&b=' + Math.round(mapa.getBearing()) + '&p=' + Math.round(mapa.getPitch());
   if (E.clau !== 'avui') { hs += '&d=' + E.clau; }
-  if (E.fons !== 'relleu') { hs += '&f=' + E.fons; }
+  if (E.fons !== 'orto') { hs += '&f=' + E.fons; }   // per defecte, l'ortofoto de l'ICGC
   if (E.capa !== 'cap') { hs += '&c=' + E.capa; }
   history.replaceState(null, '', hs);
 }
@@ -349,7 +349,7 @@ function llegeixURL() {
   if (p.b && isFinite(p.b)) { out.b = Number(p.b); }
   if (p.p && isFinite(p.p)) { out.p = Number(p.p); }
   if (p.d && /^\d{4}-\d\d-\d\d$/.test(p.d)) { out.clau = p.d; }
-  if (p.f === 'orto' || p.f === 'topo') { out.fons = p.f; }
+  if (p.f === 'orto' || p.f === 'topo' || p.f === 'relleu') { out.fons = p.f; }
   if (p.c === 'allaus' || p.c === 'sol') { out.capa = p.c; }
   if (out.lat != null && !out.nom) { const l = LLOCS.find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
