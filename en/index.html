@@ -1887,10 +1887,19 @@ quanScripts(function () {
       var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
         .map(function (p) { return { url: p.fitxer + v, limits: p.limits }; });
       mapaL.createPane('terreny').style.zIndex = 450;   // per sobre de la neu, per sota de les zones i els punts
-      var tAllaus = Terreny.capaLeaflet('allaus', partsNeu, { pane: 'terreny', opacity: 0.95, attribution: 'Pendent: Copernicus GLO-30' });
-      var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: 'Sol: càlcul propi amb Copernicus GLO-30' });
+      var tAllaus = Terreny.capaLeaflet('allaus', partsNeu, { pane: 'terreny', opacity: 0.95, attribution: '<span>Pendent: Copernicus GLO-30</span>' });
+      var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: '<span>Sol: càlcul propi amb Copernicus GLO-30</span>' });
       ctrlCapes.addOverlay(tAllaus, 'Terreny d\'allaus nevat <span class="beta">BETA</span>');
       ctrlCapes.addOverlay(tSol, 'Hores de sol a l\'hivern');
+      // Leaflet desactiva les capes amb minZoom quan el mapa és lluny; aquestes dues s'han de poder triar igualment (en triar-les, el mapa s'apropa sol)
+      var revisaDesactivades = ctrlCapes._checkDisabledLayers;
+      if (revisaDesactivades) {
+        ctrlCapes._checkDisabledLayers = function () {
+          revisaDesactivades.call(this);
+          (this._layerControlInputs || []).forEach(function (inp) { var c = this._getLayer(inp.layerId); if (c && (c.layer === tAllaus || c.layer === tSol)) { inp.disabled = false; } }, this);
+        };
+        ctrlCapes._checkDisabledLayers();
+      }
       var Llegenda = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () {
         var d = L.DomUtil.create('div', 'terreny-caixa'); d.hidden = true; L.DomEvent.disableClickPropagation(d); return d;
       } });
@@ -1917,14 +1926,29 @@ quanScripts(function () {
       };
       var neuAbansSol = false;   // amb les hores de sol, la neu s'amaga perquè no es barregin els colors; després torna
       mapaL.on('overlayadd', function (e) {
-        if (e.layer === tSol) { neuAbansSol = mapaL.hasLayer(neu); if (neuAbansSol) { mapaL.removeLayer(neu); } }
+        if (e.layer === tSol && mapaL.hasLayer(neu)) { neuAbansSol = true; mapaL.removeLayer(neu); }
         if (e.layer === neu && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
         if (e.layer === tAllaus && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
         if (e.layer === tSol && mapaL.hasLayer(tAllaus)) { mapaL.removeLayer(tAllaus); }
         if ((e.layer === tAllaus || e.layer === tSol) && mapaL.getZoom() < Terreny.ZMIN) { mapaL.setZoomAround(mapaL.getCenter(), Terreny.ZMIN); }
         pintaLleg();
       });
-      mapaL.on('overlayremove', function (e) { if (e.layer === tSol && neuAbansSol && !mapaL.hasLayer(neu)) { neuAbansSol = false; mapaL.addLayer(neu); } pintaLleg(); });
+      mapaL.on('overlayremove', function (e) {
+        // Després que Leaflet acabi de llegir les caselles (si no, la tornaria a treure perquè la seva casella és buida)
+        if (e.layer === tSol && neuAbansSol) { neuAbansSol = false; setTimeout(function () { if (!mapaL.hasLayer(tSol) && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } ctrlCapes._update(); }, 0); }
+        pintaLleg();
+      });
+      // Les capes que no es poden veure juntes s'han de desmarcar abans que Leaflet llegeixi les caselles: si no, en tornaria a posar una
+      ctrlCapes.getContainer().addEventListener('click', function (e) {
+        var i = e.target;
+        if (!i || i.tagName !== 'INPUT' || i.type !== 'checkbox' || !i.checked || !ctrlCapes._getLayer) { return; }
+        var c = ctrlCapes._getLayer(i.layerId); if (!c) { return; }
+        var treu = function (capa) {
+          (ctrlCapes._layerControlInputs || []).forEach(function (x) { var cx = ctrlCapes._getLayer(x.layerId); if (cx && cx.layer === capa) { x.checked = false; } });
+        };
+        if (c.layer === tSol) { if (mapaL.hasLayer(neu)) { neuAbansSol = true; } treu(neu); treu(tAllaus); }
+        if (c.layer === tAllaus || c.layer === neu) { treu(tSol); }
+      }, true);
       mapaL.on('zoomend', pintaLleg);
     }
     L.control.scale({ imperial: false }).addTo(mapaL);
