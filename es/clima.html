@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=93d9aca0"></script>
+  <script src="i18n/es.js?v=47aed8ed"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clima y tendencias · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=87">
+  <link rel="stylesheet" href="estil.css?v=88">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -42,7 +42,7 @@
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
-<body>
+<body data-destapa>
 
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
@@ -98,9 +98,10 @@
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="c-zona"></select></label>
   <label>Temporada: <select id="c-temp"></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="c-zoom" title="Muestra toda la temporada (de noviembre a junio) o solo las semanas con datos">⤢ Toda la temporada</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('c-zoom').hidden=true;}})();</script>
 </div>
 
-<section class="dades revela visible" id="historia">
+<section class="dades revela visible" id="historia" data-xifres>
   <h2>Desde 2000: la tendencia</h2>
   <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia lineal: si baja, cada año hay menos.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p></details>
@@ -114,7 +115,7 @@
   <div class="records" id="h-records"></div>
 </section>
 
-<section class="dades revela" id="context">
+<section class="dades revela" id="context" data-xifres>
   <h2>La temporada en contexto</h2>
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Cómo va esta temporada comparada con todas las de los últimos 25 años. Las cifras de ahora son las de Sentinel-2; el gráfico, de los satélites MODIS, que fotografían el Pirineo cada día desde 2000.</p>
@@ -232,10 +233,10 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=33"></script>
+<script src="comu.js?v=34"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="clima.js?v=12"></script>
+<script src="clima.js?v=13"></script>
 <script src="atles.js?v=1"></script>
 </body>
 </html>

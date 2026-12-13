@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=511ca65c"></script>
+  <script src="i18n/en.js?v=b5588c13"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow hydrology · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=87">
+  <link rel="stylesheet" href="estil.css?v=88">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -43,7 +43,7 @@
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
-<body>
+<body data-destapa>
 
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
@@ -100,9 +100,10 @@
   <label>Zone: <select id="h-zona"></select></label>
   <label>Season: <select id="h-temp"></select></label>
   <label>Units: <select id="h-unitat"><option value="hm3">Volume (hm³)</option><option value="mm">Water depth (mm)</option></select></label>
+  <button type="button" class="boto-play boto-zoom espera" id="h-zoom" title="Show the whole season (October to July) or only the weeks with data">⤢ Whole season</button><script>(function(){var m=new Date().getMonth();if(m>1&&m<9){document.getElementById('h-zoom').hidden=true;}})();</script>
 </div>
 
-<section class="dades revela visible" id="reserva">
+<section class="dades revela visible" id="reserva" data-xifres>
   <h2>How much water is in the snow now</h2>
   <div class="avis" id="h-avis" hidden></div>
   <div class="resposta espera" id="h-resposta" aria-live="polite">
@@ -140,7 +141,7 @@
   </div>
 </section>
 
-<section class="dades revela" id="balanc">
+<section class="dades revela" id="balanc" data-xifres>
   <h2>How much snow has fallen and how much has melted</h2>
   <p class="intro-clima">Snow works like a tank: water goes in when it snows and comes out when it melts (into the soil and rivers).</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">What remains is the difference. The figures come from the ERA5-Land model: they show the pace of the season (for example, if it snowed a lot and melted straight away), not the exact volume.</p></details>
@@ -177,7 +178,7 @@
   <p class="peu">Tap a row or a zone on the map to see it across the rest of the page. Basin assignment is approximate: some zones (Pre-Pyrenees, Ribagorçana – Vall Fosca) drain into more than one.</p>
 </section>
 
-<section class="dades revela" id="historic">
+<section class="dades revela" id="historic" data-xifres>
   <h2>Snowy and snow-poor years (2000–now)</h2>
   <p class="intro-clima">The most water the snow held each winter and when it melted, from the day of the maximum until none is left. ERA5-Land model: compare years with each other.</p>
   <div class="grafics">
@@ -240,10 +241,10 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=33"></script>
+<script src="comu.js?v=34"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="hidrologia.js?v=14"></script>
+<script src="hidrologia.js?v=15"></script>
 </body>
 </html>

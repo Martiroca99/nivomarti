@@ -2056,3 +2056,40 @@ nav .seccions a[aria-current] { text-decoration-thickness: 2px; color: #fff; fon
 nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
 @media (prefers-reduced-motion: reduce) { .salt-fix { transition: none; } }
 @media print { .salt-fix { display: none; } }
+
+/* ===== Web de 10 a les altres pàgines (comu.js, <body data-destapa>) ===== */
+/* Barres que creixen des de zero quan apareixen; sense JS o amb «reduir moviment», no tenen mai la classe .creix */
+.m-barra i, .barra-r i, .ranking .barra-r i { transform-origin: left center; transition: transform .9s cubic-bezier(.2, .8, .2, 1) var(--retard, 0ms), width .5s ease; }
+.n3-col i { transform-origin: center bottom; transition: transform .8s cubic-bezier(.2, .8, .2, 1) var(--retard, 0ms), height .3s; }
+.m-barra.creix i, .barra-r.creix i { transform: scaleX(0); }
+.n3-col.creix i { transform: scaleY(0); }
+/* Botó de zoom de temporada dins la barra de tria (Clima, Hidrologia) */
+.tria-clima .boto-zoom { padding: 4px 11px; font-size: .85rem; }
+.tria-clima .boto-zoom.espera { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .m-barra i, .barra-r i, .n3-col i { transition: none; } }
+/* Neu en 3D: les opcions del mapa com a píndoles (mateix llenguatge que els xips de Clima); l'input queda per al teclat i els lectors */
+.n3-opcions { gap: .55rem .8rem; }
+.n3-opcions .n3-fons { gap: .4rem; width: 100%; }
+.n3-opcions .n3-fons > span:first-child { min-width: 4.2em; font-size: .85rem; }
+.n3-opcions label { position: relative; }
+.n3-opcions label input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.n3-opcions label > span { display: inline-block; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text);
+  font-size: .86rem; line-height: 1.3; transition: background .2s, border-color .2s, color .2s, transform .15s; }
+.n3-opcions label:hover > span { border-color: var(--neu); transform: translateY(-1px); }
+.n3-opcions input:checked + span { background: var(--neu); border-color: var(--neu); color: #fff; }
+.n3-opcions input[type="checkbox"] + span::before { content: ''; display: inline-block; width: .8em; margin-right: .3em; }
+.n3-opcions input[type="checkbox"]:checked + span::before { content: '✓'; }
+.n3-opcions input:focus-visible + span { outline: 3px solid color-mix(in srgb, var(--neu) 45%, transparent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .n3-opcions label > span { transition: none; } .n3-opcions label:hover > span { transform: none; } }
+:root[data-tema="fosc"] .n3-opcions input:checked + span { color: #06182f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .n3-opcions input:checked + span { color: #06182f; } }
+/* Taules amples al mòbil: la primera columna (zona, estació…) es queda fixa mentre llisques cap al costat,
+   i els noms llargs fan dues línies en lloc d'eixamplar la taula */
+@media (max-width: 700px) {
+  .taula-wrap .taula td:first-child, .taula-wrap .taula th:first-child { position: sticky; left: 0; z-index: 1; background: var(--targeta-b); box-shadow: 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
+  .taula-wrap .taula th:first-child { z-index: 2; background: var(--targeta-a); }
+  .taula-wrap .taula td:first-child { white-space: normal; min-width: 8em; max-width: 10.5em; }
+  .taula-wrap .taula tbody tr:hover td:first-child, .taula-wrap .taula tbody tr.triada td:first-child { background: var(--targeta-a); }
+  .taula-wrap .taula tbody tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu), 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
+  .taula td.ajusta { min-width: 15em; }
+}

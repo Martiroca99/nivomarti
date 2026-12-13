@@ -287,6 +287,12 @@ function pintaBarres() {
       '<span class="n3-dia">' + (d.ara ? 'Avui' : dataCat(d.d)) + '</span></button>';
   }).join('');
   cont.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { atura(); triaData(E.dates[Number(b.dataset.i)]); }));
+  // Al mòbil no hi caben totes: la setmana triada (d'entrada, l'última) sempre a la vista, sense moure la pàgina
+  const a = cont.querySelector('.activa') || cont.lastElementChild;
+  if (a && cont.scrollWidth > cont.clientWidth) {
+    const rc = cont.getBoundingClientRect(), ra = a.getBoundingClientRect();
+    if (ra.right > rc.right) { cont.scrollLeft += ra.right - rc.right + 8; } else if (ra.left < rc.left) { cont.scrollLeft -= rc.left - ra.left + 8; }
+  }
 }
 function triaData(d) {
   if (!d) { return; }
