@@ -2624,3 +2624,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .s-veredicte .m-explica, .s-veredicte .m-frase { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 @media (max-width: 600px) { .s-veredicte { flex-direction: column; align-items: flex-start; gap: .2rem; } .s-veredicte > b { font-size: 2.3rem; min-width: 0; } }
 @media (min-width: 601px) { #s-xifres .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Pantalla d'entrada: «Toca per entrar» al mòbil, «Fes clic per entrar» amb ratolí */
+.portada .salta-clic { display: none; }
+@media (hover: hover) and (pointer: fine) { .portada .salta-toc { display: none; } .portada .salta-clic { display: inline; } }
