@@ -25,7 +25,11 @@
   .postals-graella { grid-template-columns: 1fr 1fr; gap: 8px; }
   .postals-graella .postal-t.nova { aspect-ratio: 4 / 3; }
   .postal-t { border-radius: 9px; }
-  .postal-t .postal-text { flex-direction: column; gap: 1px; padding: 22px 8px 6px; }
+  .postal-t .postal-text { flex-direction: column; gap: 1px; padding: 38px 9px 7px;
+    background: linear-gradient(180deg, rgba(8, 22, 46, 0), rgba(8, 22, 46, .5) 38%, rgba(8, 22, 46, .86)); }
+  /* La última, si queda sola a la fila, ocupa tota l'amplada (sense forat al costat) */
+  .postals-graella:not(:has(.nova)) .postal-t:last-child:nth-child(odd),
+  .postals-graella:has(.nova) .postal-t:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
   .postal-t b { font-size: .84rem; }
   .postal-t b small { display: block; margin: 0; font-size: .74rem; }
   .postal-t time { font-size: .72rem; }
