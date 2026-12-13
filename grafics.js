@@ -192,6 +192,21 @@
       ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none');
     });
   }, { passive: true });
+  // Al mòbil, si el dit llisca en vertical per sobre d'un gràfic és que fas scroll de la pàgina: en aixecar-lo, el globus
+  // que s'hi ha anat obrint pel camí es tanca (si llisques en horitzontal o toques, es queda: és per llegir valors)
+  var dit = null;
+  function amagaGlobus(ch) { if (ch && ch.tooltip && ch.tooltip.getActiveElements && ch.tooltip.getActiveElements().length) { ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none'); } }
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0], c = e.target;
+    dit = t && c && c.tagName === 'CANVAS' && window.Chart && Chart.getChart(c) ? { c: c, x: t.clientX, y: t.clientY, dx: 0, dy: 0 } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!dit || !t) { return; }
+    dit.dx = Math.max(dit.dx, Math.abs(t.clientX - dit.x)); dit.dy = Math.max(dit.dy, Math.abs(t.clientY - dit.y));
+  }, { passive: true });
+  function aixeca() { if (dit && dit.dy > 24 && dit.dy > dit.dx) { amagaGlobus(Chart.getChart(dit.c)); } dit = null; }
+  document.addEventListener('touchend', aixeca, { passive: true });
+  document.addEventListener('touchcancel', aixeca, { passive: true });
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 
   // Mode app al mòbil (html.app-mobil) i mòbil apaïsat: la barra de tria (zona, temporada…) s'amaga mentre baixes i torna en pujar.
