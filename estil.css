@@ -2130,3 +2130,15 @@ nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gr
 /* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
 button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
 button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
+/* Barra de tria (Clima, Hidrologia): no queda tapada per la barra «En aquesta pàgina» enganxada, fons opac perquè
+   no s'hi transparenti el text de sota, i al mòbil més compacta (els desplegables ja diuen què són) */
+.tria-clima { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: top .3s cubic-bezier(.2, .8, .2, 1); }
+body:has(.salt-fix.visible) .tria-clima { top: 42px; }
+@media (max-width: 520px) {
+  .tria-clima { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 7px 10px; }
+  .tria-clima label { font-size: 0; }
+  .tria-clima select { font-size: .88rem; width: 100%; max-width: none; padding: 5px 6px; }
+  .tria-clima .boto-zoom { justify-self: center; }
+  .tria-clima .boto-zoom:nth-child(3) { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .tria-clima { transition: none; } }
