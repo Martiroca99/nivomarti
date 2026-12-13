@@ -3092,3 +3092,7 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
   .n3-barres { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%); }
 }
+/* Evolució de la temporada: ▶ Reprodueix també s'omple mentre la temporada es dibuixa */
+#play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
+[data-tema="fosc"] #play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }

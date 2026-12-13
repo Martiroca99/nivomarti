@@ -1984,6 +1984,7 @@ quanScripts(function () {
       var f = Math.min(1, (ara - inici) / durada);
       f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // arrencada i final suaus
       var t = ini + (fi - ini) * f;
+      b.style.setProperty('--p', (f * 100).toFixed(1) + '%');   // estil.css: el botó s'omple amb la temporada
       charts.forEach(function (ch) { if (ch.$tall) { ch.$tall.t = t; ch.draw(); } });
       var d = null;
       for (var i = 0; i < diesPerfil.length; i++) { if (aMs(diesPerfil[i]) <= t) { d = diesPerfil[i]; } }
