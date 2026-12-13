@@ -389,27 +389,31 @@
     });
 
     // Cota de la temporada (serie.json) amb l'altitud del lloc
-    var ara = new Date(actual.data), any = ara.getMonth() >= 7 ? ara.getFullYear() : ara.getFullYear() - 1;
-    var ini = new Date(any, 10, 1), fi = new Date(any + 1, 5, 1), inici = any + '-10-01';
-    var punts = (D.serie.dies || []).filter(function (d) { return d.data >= inici; }).map(function (d) {
-      var zz = d.zones[z]; if (!zz) { return null; }
-      var v = or !== 'total' && zz.orient && zz.orient[or] ? zz.orient[or].cota : zz.cota;
-      return { x: new Date(d.data).getTime(), y: v == null ? 3100 : Math.min(3100, Math.max(1000, v)) };
-    }).filter(Boolean);
-    $('f-cota-t').textContent = 'Cota de neu aquesta temporada (' + z + (or !== 'total' ? ', ' + fw(LW.vessantsMin, LW.or[or]) : '') + ') vs. ' + $('f-nom').textContent;
-    if (grafCota) { grafCota.destroy(); }
-    grafCota = new Chart($('g-cota'), {
-      type: 'line',
-      data: { datasets: [
-        { label: 'Cota de neu', data: punts, borderColor: fosc() ? '#5aa2ff' : '#1f6feb', backgroundColor: 'rgba(31,111,235,.12)', fill: 'end', tension: 0.3, pointRadius: 3, borderWidth: 2 },
-        { label: ll.nom + ' (' + nf(ll.alt) + ' m)', data: [{ x: ini.getTime(), y: ll.alt }, { x: fi.getTime(), y: ll.alt }], borderColor: '#f97316', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
-      ] },
-      options: { maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'nearest', intersect: false },
-        plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
-          tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + ' m'; } } } },
-        scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
-                  y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, ticks: { color: s.c, callback: function (v) { return nf(v) + ' m'; } }, grid: { color: s.gr } } } }
-    });
+    // serie.json (~70 KB) només es baixa quan s'obre la primera fitxa, no en carregar la pàgina
+    var pintaCotaTemp = function () {
+      var ara = new Date(actual.data), any = ara.getMonth() >= 7 ? ara.getFullYear() : ara.getFullYear() - 1;
+      var ini = new Date(any, 10, 1), fi = new Date(any + 1, 5, 1), inici = any + '-10-01';
+      var punts = (D.serie.dies || []).filter(function (d) { return d.data >= inici; }).map(function (d) {
+        var zz = d.zones[z]; if (!zz) { return null; }
+        var v = or !== 'total' && zz.orient && zz.orient[or] ? zz.orient[or].cota : zz.cota;
+        return { x: new Date(d.data).getTime(), y: v == null ? 3100 : Math.min(3100, Math.max(1000, v)) };
+      }).filter(Boolean);
+      $('f-cota-t').textContent = 'Cota de neu aquesta temporada (' + z + (or !== 'total' ? ', ' + fw(LW.vessantsMin, LW.or[or]) : '') + ') vs. ' + $('f-nom').textContent;
+      if (grafCota) { grafCota.destroy(); }
+      grafCota = new Chart($('g-cota'), {
+        type: 'line',
+        data: { datasets: [
+          { label: 'Cota de neu', data: punts, borderColor: fosc() ? '#5aa2ff' : '#1f6feb', backgroundColor: 'rgba(31,111,235,.12)', fill: 'end', tension: 0.3, pointRadius: 3, borderWidth: 2 },
+          { label: ll.nom + ' (' + nf(ll.alt) + ' m)', data: [{ x: ini.getTime(), y: ll.alt }, { x: fi.getTime(), y: ll.alt }], borderColor: '#f97316', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
+        ] },
+        options: { maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'nearest', intersect: false },
+          plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
+            tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + ' m'; } } } },
+          scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
+                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, ticks: { color: s.c, callback: function (v) { return nf(v) + ' m'; } }, grid: { color: s.gr } } } }
+      });
+    };
+    if (D.serie) { pintaCotaTemp(); } else { carregaSerie().then(function () { if (actualLloc === ll) { pintaCotaTemp(); } }); }
   }
 
   // Gruix: estació XEMA amb gruix de neu més propera (pes a la diferència d'altitud)
@@ -640,8 +644,10 @@
   }
 
   // ---------- Arrencada ----------
-  Promise.all([json('dades/actual.json'), json('dades/serie.json'), json('dades/zones.geojson')]).then(function (r) {
-    actual = r[0]; D.serie = r[1]; D.zones = r[2];
+  var serieP = null;
+  function carregaSerie() { serieP = serieP || json('dades/serie.json').then(function (d) { D.serie = d; return d; }); return serieP; }
+  Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
+    actual = r[0]; D.zones = r[1];
     $('m-data-sat').textContent = dataCat(actual.data);
     return carregaPixels();
   }).then(function () {
