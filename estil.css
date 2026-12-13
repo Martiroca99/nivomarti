@@ -3100,3 +3100,108 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 #play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
 [data-tema="fosc"] #play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #play-temp[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }
+
+/* ===== App al mòbil (comu.js «App al mòbil»): pestanyes a baix, capçalera plegada, fulls que pugen ===== */
+/* Només s'activa amb html.app-mobil (≤ 700 px). A l'ordinador no canvia res. */
+html.app-mobil { --ba-h: 60px; --cm-h: 52px; scroll-padding-top: calc(var(--cm-h) + 52px + env(safe-area-inset-top)); }
+html.app-mobil body { padding-bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; }
+html.app-mobil header nav .pagines { display: none; }
+html.app-mobil header { padding-top: calc(18px + env(safe-area-inset-top)); }
+/* Barra de pestanyes */
+.barra-app { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; display: grid; grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--ba-h) + env(safe-area-inset-bottom)); padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
+  background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
+  border-top: 1px solid rgba(15, 40, 80, .1); box-shadow: 0 -6px 24px rgba(10, 30, 60, .07); view-transition-name: barra-app; }
+.barra-app a, .barra-app button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px;
+  font: inherit; font-size: .68rem; font-weight: 600; letter-spacing: .01em; color: #5b6b82; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.barra-app .ba-ic { display: grid; place-items: center; width: 54px; height: 30px; border-radius: 999px; transition: background .25s, transform .2s cubic-bezier(.2, .9, .3, 1.4); }
+.barra-app svg { width: 23px; height: 23px; }
+.barra-app [aria-current="page"] { color: var(--neu); }
+.barra-app [aria-current="page"] .ba-ic { background: color-mix(in srgb, var(--neu) 14%, transparent); }
+.barra-app [aria-current="page"] svg { stroke-width: 2.1; }
+.barra-app a:active .ba-ic, .barra-app button:active .ba-ic { transform: scale(.88); }
+.barra-app .ba-t { line-height: 1; white-space: nowrap; }
+[data-tema="fosc"] .barra-app { background: rgba(13, 26, 46, .86); border-top-color: rgba(255, 255, 255, .08); box-shadow: 0 -6px 24px rgba(0, 0, 0, .3); }
+[data-tema="fosc"] .barra-app a, [data-tema="fosc"] .barra-app button { color: #93a6c2; }
+[data-tema="fosc"] .barra-app [aria-current="page"] { color: var(--neu); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .86); border-top-color: rgba(255, 255, 255, .08); box-shadow: 0 -6px 24px rgba(0, 0, 0, .3); }
+  :root:not([data-tema="clar"]) .barra-app a, :root:not([data-tema="clar"]) .barra-app button { color: #93a6c2; }
+  :root:not([data-tema="clar"]) .barra-app [aria-current="page"] { color: var(--neu); }
+}
+/* Avisos flotants per sobre de la barra */
+html.app-mobil .novetat, html.app-mobil .avis-app { bottom: calc(var(--ba-h) + 10px + env(safe-area-inset-bottom)); }
+/* Capçalera plegada: barra fina amb el cel de l'hora i la silueta real del Pirineu */
+.cap-mini { position: fixed; top: 0; left: 0; right: 0; z-index: 1001; height: calc(var(--cm-h) + env(safe-area-inset-top)); overflow: hidden; cursor: pointer;
+  display: flex; align-items: flex-end; gap: 10px; padding: env(safe-area-inset-top) 16px 0; color: #fff;
+  background: linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 60%, var(--cel2, #2f6aa8) 100%);
+  box-shadow: 0 2px 14px rgba(5, 20, 45, .25); transform: translateY(-105%); transition: transform .32s cubic-bezier(.2, .8, .2, 1); view-transition-name: cap-mini; }
+html.cap-plegada .cap-mini { transform: none; }
+html:not(.app-mobil) .cap-mini { display: none; }
+.cap-mini svg.muntanyes { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; pointer-events: none; }
+.cap-mini .cm-titol { position: relative; z-index: 1; flex: 1; min-width: 0; align-self: center; font-size: 1.04rem; font-weight: 700; letter-spacing: -.01em; line-height: 1.1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(5, 20, 45, .55); align-self: flex-start; padding-top: 8px; }
+.cap-mini .cm-astre { position: relative; z-index: 1; align-self: center; flex: none; width: 16px; height: 16px; align-self: flex-start; margin-top: 10px; border-radius: 50%; }
+.cap-mini .cm-astre svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cap-mini .cm-astre.sol { background: radial-gradient(circle, #fffdf2 0 45%, #ffe7a8 70%, #ffd27a 100%); box-shadow: 0 0 14px 3px rgba(255, 226, 150, .55); }
+.cap-mini .cm-astre.sol svg { display: none; }
+.cap-mini .cm-astre.lluna { filter: drop-shadow(0 0 6px rgba(220, 232, 255, .6)); }
+.cap-mini .cm-astre.lluna circle { fill: #2a4470; fill-opacity: .25; }
+.cap-mini .cm-astre.lluna path { fill: #eef3ff; }
+/* La barra «En aquesta pàgina» i les barres enganxades queden just a sota de la capçalera plegada */
+html.app-mobil .salt-fix { top: calc(var(--cm-h) + env(safe-area-inset-top)); padding: 5px 10px 6px; box-shadow: 0 6px 14px rgba(5, 20, 45, .18);
+  transform: translateY(calc(-100% - var(--cm-h) - env(safe-area-inset-top) - 10px)); }
+html.app-mobil .salt-fix.visible { transform: none; }
+html.app-mobil .salt-fix .salt-amunt { display: none; }
+html.app-mobil .salt-fix .fila a { padding: 7px 13px; font-size: .84rem; }
+html.app-mobil.cap-plegada .pest-barra, html.app-mobil.cap-plegada .tria-clima { top: calc(var(--cm-h) + env(safe-area-inset-top)); }
+html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(var(--cm-h) + 46px + env(safe-area-inset-top)); }
+/* Full inferior (comu.js window.fullApp) */
+.fa-fons { position: fixed; inset: 0; z-index: 2500; background: rgba(5, 14, 30, .42); opacity: 0; transition: opacity .3s; }
+.fa-fons.si { opacity: 1; }
+.fa-full { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2501; max-height: calc(100dvh - 48px - env(safe-area-inset-top)); display: flex; flex-direction: column;
+  background: var(--targeta-b); color: var(--text); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(5, 20, 45, .28);
+  padding: 0 0 env(safe-area-inset-bottom); transform: translateY(105%); transition: transform .36s cubic-bezier(.2, .85, .25, 1); touch-action: pan-y; }
+.fa-full.si { transform: none; }
+.fa-full.arrossega { transition: none; }
+.fa-mansa { flex: none; display: grid; place-items: center; height: 26px; cursor: grab; }
+.fa-mansa i { width: 40px; height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--text) 25%, transparent); }
+.fa-tanca { position: absolute; top: 10px; right: 12px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; border: 0; font: inherit; font-size: 1.4rem; line-height: 1;
+  color: var(--suau, #5b6b82); background: color-mix(in srgb, var(--text) 8%, transparent); cursor: pointer; }
+.fa-cos { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 18px; -webkit-overflow-scrolling: touch; }
+html.fa-obert, html.fa-obert body { overflow: hidden; }
+@media (min-width: 701px) { .fa-full { left: 50%; right: auto; width: 480px; margin-left: -240px; } }
+/* Full «Més» */
+.fa-mes { text-align: left; hyphens: manual; }
+.fa-titol { margin: 2px 44px 6px 2px; font-size: 1.15rem; font-weight: 700; }
+.fa-grup { margin: 16px 2px 8px; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suau, #5b6b82); }
+.fa-graella { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fa-graella a { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 84px; padding: 12px 6px 10px; border-radius: 16px; text-align: center;
+  font-size: .8rem; font-weight: 600; line-height: 1.2; color: var(--text); text-decoration: none; background: var(--targeta-a, #f3f6fa); border: 1px solid var(--vora); }
+.fa-graella a:active { transform: scale(.96); }
+.fa-graella a[aria-current] { border-color: var(--neu); color: var(--neu); }
+.fa-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--neu); background: color-mix(in srgb, var(--neu) 12%, transparent); }
+.fa-ic svg { width: 23px; height: 23px; }
+.fa-ajust { margin-top: 18px; border-radius: 16px; border: 1px solid var(--vora); overflow: hidden; background: var(--targeta-a, #f3f6fa); }
+.fa-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; font: inherit; font-size: .92rem;
+  font-weight: 600; color: var(--text); background: none; border: 0; text-align: left; cursor: pointer; }
+.fa-fila + .fa-fila { border-top: 1px solid var(--vora); }
+.fa-ic-t { display: flex; align-items: center; gap: 10px; }
+.fa-ic-t svg { width: 21px; height: 21px; color: var(--neu); }
+.fa-seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.fa-seg a { min-width: 44px; padding: 7px 10px; border-radius: 999px; text-align: center; font-size: .82rem; font-weight: 700; color: var(--text); text-decoration: none; }
+.fa-seg a[aria-current] { background: var(--targeta-b); color: var(--neu); box-shadow: 0 1px 4px rgba(5, 20, 45, .15); }
+.fa-seg .boto-tema { display: none; }
+.fa-interruptor { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 20%, transparent); transition: background .25s; }
+.fa-interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.2, .9, .3, 1.2); }
+.fa-interruptor:checked { background: var(--neu); }
+.fa-interruptor:checked::after { transform: translateX(20px); }
+.fa-app span[aria-hidden] { font-size: 1.3rem; color: var(--suau, #5b6b82); }
+/* Transicions entre pàgines: la barra de pestanyes i la capçalera plegada no es mouen */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(barra-app), ::view-transition-group(cap-mini) { animation-duration: 0s; }
+}
+@media (prefers-reduced-motion: reduce) { .barra-app .ba-ic, .cap-mini, .fa-full, .fa-fons { transition: none; } }
+@media print { .barra-app, .cap-mini, .fa-fons, .fa-full { display: none !important; } html.app-mobil body { padding-bottom: 0; } }
