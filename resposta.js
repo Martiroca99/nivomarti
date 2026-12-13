@@ -96,12 +96,18 @@
     [].forEach.call(net.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
     el.setAttribute('data-veu', net.textContent.replace(/\s+/g, ' ').trim());
     el.setAttribute('translate', 'no'); el.hidden = false; el.classList.remove('esq-k');
+    equilibra();
+  }
+  // Al mòbil (2 columnes), si queda un nombre senar de rajoles, l'última ocupa tota la fila (estil.css .rd-k.ample)
+  function equilibra() {
+    var v = [].filter.call(document.querySelectorAll('.rd-graella > .rd-k'), function (k) { return !k.hidden; });
+    v.forEach(function (k, i) { k.classList.toggle('ample', i === v.length - 1 && v.length % 2 === 1); });
   }
   // Mentre arriben el perill d'allaus i la previsió, les seves rajoles es veuen amb un esquelet (no salta el bloc).
   // Si una font falla, la rajola s'amaga i les altres omplen la fila (estil.css .rd-graella).
   function esquelets() {
     // (les rajoles ja surten en esquelet a l'HTML, class esq-k, des d'abans d'arribar actual.json)
-    setTimeout(function () { ['rd-cota', 'rd-allaus', 'rd-previsio'].forEach(function (id) { var el = $(id); if (el && el.classList.contains('esq-k')) { el.classList.remove('esq-k'); el.hidden = true; } }); }, 12000);
+    setTimeout(function () { ['rd-cota', 'rd-allaus', 'rd-previsio'].forEach(function (id) { var el = $(id); if (el && el.classList.contains('esq-k')) { el.classList.remove('esq-k'); el.hidden = true; } }); equilibra(); }, 12000);
   }
   function linia(id, html) { var el = $(id); if (el) { var t = el.querySelector('.rd-t'); t.innerHTML = html; t.setAttribute('translate', 'no'); el.hidden = false; } }
 
@@ -253,7 +259,7 @@
         v = f(K.nevaV, nf(cm)); sub = f(K.neva, nf(ALT), millor.nom) + (cotaMin != null ? f(K.cota, nf(arrod(cotaMin, 100))) : '');
       }
       tessel('rd-previsio', v, sub, t);
-    }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; el.classList.remove('esq-k'); } });
+    }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; el.classList.remove('esq-k'); } equilibra(); });
   }
 
   // ---------- 4. Nadal (del 15 de desembre al 6 de gener): quanta neu hi sol haver el dia 25, segons MODIS des del 2000 ----------
