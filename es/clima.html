@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e5589576"></script>
+  <script src="i18n/es.js?v=fee50d00"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clima y tendencias · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=200">
-  <link rel="stylesheet" href="dades.css?v=7">
+  <link rel="stylesheet" href="estil.css?v=202">
+  <link rel="stylesheet" href="dades.css?v=9">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -322,8 +322,20 @@ try {
 var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
 var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
 } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
-pinta();
-setInterval(pinta, 300000);
+var ets = h.querySelectorAll('.cims-sk span');
+function evitaEtiquetes() {
+var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+for (var i = 0; i < ets.length; i++) {
+var r = ets[i].getBoundingClientRect();
+ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+}
+}
+var tEvita;
+function pintaIEvita() { pinta(); evitaEtiquetes(); }
+pintaIEvita();
+setInterval(pintaIEvita, 300000);
+window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -470,9 +482,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=59"></script>
 <script src="vendor/chart.umd.js"></script>
-<script src="grafics.js?v=5"></script>
+<script src="grafics.js?v=6"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
-<script src="clima.js?v=14"></script>
-<script src="atles.js?v=2"></script>
+<script src="clima.js?v=15"></script>
+<script src="atles.js?v=3"></script>
 </body>
 </html>

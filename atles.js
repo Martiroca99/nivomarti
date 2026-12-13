@@ -38,12 +38,40 @@
       return Promise.all(r.temporades.map(function (a) { return temporada(a).then(function (t) { atles.dades[a] = t; }, function () {}); }));
     }).then(function () {
       pintaAtles();
-      window.addEventListener('resize', function () { clearTimeout(atles.t); atles.t = setTimeout(pintaAtles, 200); });
+      // Només si canvia l'amplada: al mòbil, la barra d'adreces que apareix i desapareix en fer scroll també dispara «resize»
+      var ampleAtles = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (window.innerWidth === ampleAtles) { return; }
+        ampleAtles = window.innerWidth; clearTimeout(atles.t); atles.t = setTimeout(pintaAtles, 200);
+      });
       new MutationObserver(pintaAtles).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
       var cv = $('a-mapa');
       cv.addEventListener('mousemove', infoAtles);
       cv.addEventListener('click', infoAtles);
-      cv.addEventListener('mouseleave', function () { $('a-tip').hidden = true; atles.hov = null; dibuixaAtles(); });
+      function amaga() { if ($('a-tip').hidden && !atles.hov) { return; } $('a-tip').hidden = true; atles.hov = null; dibuixaAtles(); }
+      // Amb el dit, el navegador envia un «mouseleave» just després del toc i la finestreta desapareixia a l'instant:
+      // amb tàctil, es tanca en tocar fora de l'atles
+      var tactil = false;
+      cv.addEventListener('pointerdown', function (e) { tactil = e.pointerType === 'touch' || e.pointerType === 'pen'; });
+      cv.addEventListener('mouseleave', function () { if (!tactil) { amaga(); } });
+      document.addEventListener('pointerdown', function (e) { if (e.target !== cv && !$('a-tip').contains(e.target)) { amaga(); } }, { passive: true });
+      // Calendari típic: el valor de cada setmana és al «title», que amb el dit no surt mai. Amb tàctil, tocar una
+      // setmana n'obre una finestreta (la mateixa que l'atles) amb aquest text; tocar fora la tanca
+      var cal = $('a-setmanes'), calTip = null, calTactil = false;
+      function tancaCal() { if (calTip) { calTip.remove(); calTip = null; } [].forEach.call(cal.querySelectorAll('.m-setm.tria'), function (x) { x.classList.remove('tria'); }); }
+      cal.addEventListener('pointerdown', function (e) { calTactil = e.pointerType === 'touch' || e.pointerType === 'pen'; });
+      cal.addEventListener('click', function (e) {
+        var sm = e.target.closest('.m-setm');
+        if (!calTactil || !sm) { return; }
+        var era = sm.classList.contains('tria'); tancaCal(); if (era) { return; }
+        sm.classList.add('tria');
+        calTip = document.createElement('div'); calTip.className = 'm-atles-tip m-setm-tip'; calTip.textContent = sm.getAttribute('title') || '';
+        cal.appendChild(calTip);
+        var r = cal.getBoundingClientRect(), rs = sm.getBoundingClientRect(), tw = calTip.offsetWidth;
+        calTip.style.left = Math.max(0, Math.min(r.width - tw, rs.left - r.left + rs.width / 2 - tw / 2)) + 'px';
+        calTip.style.top = '-6px';
+      });
+      document.addEventListener('pointerdown', function (e) { if (calTip && !cal.contains(e.target)) { tancaCal(); } }, { passive: true });
     }).catch(function () { $('a-setmanes').innerHTML = '<p class="carregant">No s\'han pogut carregar les dades de l\'atles.</p>'; });
   }
   // Rampa seqüencial: sense neu (terra clar) → blau cel → blau fosc. Satura al 80 % de superfície nevada.

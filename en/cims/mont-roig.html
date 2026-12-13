@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="../../">
-  <script src="i18n/en.js?v=f3618cc7"></script>
+  <script src="i18n/en.js?v=7f778b7f"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <title>Snow on Mont-roig today (2,864 m) · Snow in Numbers</title>
   <meta name="description" content="Is there snow on Mont-roig (2,864 m)? Snow seen by the Sentinel-2 satellite on 7 December 2026, snow line on the south face, comparison with the usual and links to the forecast and the 3D map.">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=200">
+  <link rel="stylesheet" href="estil.css?v=202">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cims/mont-roig.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cims/mont-roig.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/cims/mont-roig.html">
@@ -311,8 +311,20 @@ try {
 var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
 var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
 } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
-pinta();
-setInterval(pinta, 300000);
+var ets = h.querySelectorAll('.cims-sk span');
+function evitaEtiquetes() {
+var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+for (var i = 0; i < ets.length; i++) {
+var r = ets[i].getBoundingClientRect();
+ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+}
+}
+var tEvita;
+function pintaIEvita() { pinta(); evitaEtiquetes(); }
+pintaIEvita();
+setInterval(pintaIEvita, 300000);
+window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -352,10 +364,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=59"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=10"></script>
+<script src="punt.js?v=9"></script>
 <script>window.LLOC = {"tipus": "cim", "id": "mont-roig", "nom": "Mont-roig", "pct": 39, "data": "2026-12-07", "lat": 42.7107, "lon": 1.1768};</script>
 <script src="raco.js?v=2"></script>
-<script src="llocs.js?v=8"></script>
+<script src="llocs.js?v=7"></script>
 <script src="targeta.js?v=5" defer></script>
 </body>
 </html>

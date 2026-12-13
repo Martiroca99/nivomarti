@@ -73,6 +73,47 @@
     D.scale.border.display = false;
     D.scale.grid.drawTicks = false;
     D.scale.ticks.padding = 7;
+    // Mode d'interacció «indexDades»: com «index», però agafa el dia amb dades més proper al dit o al cursor.
+    // Amb sèries setmanals (un valor cada 7 dies i buits entremig), «index» de Chart.js 4.4 només responia si
+    // queies exactament sobre el dia del valor: al mòbil, el globus gairebé no sortia mai.
+    if (Chart.Interaction && Chart.Interaction.modes && Chart.helpers && Chart.helpers.getRelativePosition) {
+      Chart.Interaction.modes.indexDades = function (ch, e, opt, final) {
+        var pos = Chart.helpers.getRelativePosition(e, ch), metes = ch.getSortedVisibleDatasetMetas(), millor = -1, dist = Infinity;
+        if (opt.intersect && !ch.isPointInArea(pos)) { return []; }
+        function valid(el) { return el && !el.skip && isFinite(el.y) && isFinite(el.x); }
+        metes.forEach(function (m) {
+          (m.data || []).forEach(function (el, i) {
+            if (!valid(el)) { return; }
+            var x = el.getProps(['x'], final).x, d = Math.abs(x - pos.x);
+            if (d < dist) { dist = d; millor = i; }
+          });
+        });
+        if (millor < 0) { return []; }
+        var out = [];
+        metes.forEach(function (m) { var el = m.data[millor]; if (valid(el)) { out.push({ element: el, datasetIndex: m.index, index: millor }); } });
+        return out;
+      };
+    }
+    // Llegendes amb el dit: cada entrada fa només 12 px d'alt i costava d'encertar. Un toc que cau a prop d'una
+    // entrada (fins a 12 px) compta com si fos a sobre. Amb el ratolí, tot igual.
+    var gruixut = window.matchMedia && window.matchMedia('(pointer: coarse)');
+    Chart.register({
+      id: 'llegendaTactil',
+      beforeEvent: function (ch, args) {
+        var e = args.event, n = e && e.native, lg = ch.legend;
+        if (!e || e.type !== 'click' || !lg || !lg.legendHitBoxes || !lg.legendHitBoxes.length || e.x == null) { return; }
+        var tactil = n && n.pointerType ? n.pointerType !== 'mouse' : !!(gruixut && gruixut.matches);
+        if (!tactil) { return; }
+        var hb = lg.legendHitBoxes, dins = hb.some(function (h) { return e.x >= h.left && e.x <= h.left + h.width && e.y >= h.top && e.y <= h.top + h.height; });
+        if (dins) { return; }
+        var millor = null, dm = 12;
+        hb.forEach(function (h) {
+          var dx = Math.max(h.left - e.x, 0, e.x - h.left - h.width), dy = Math.max(h.top - e.y, 0, e.y - h.top - h.height), d = Math.max(dx, dy);
+          if (d <= dm) { dm = d; millor = h; }
+        });
+        if (millor) { e.x = millor.left + millor.width / 2; e.y = millor.top + millor.height / 2; }
+      }
+    });
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {
@@ -151,5 +192,42 @@
       ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none');
     });
   }, { passive: true });
+  // Al mòbil, si el dit llisca en vertical per sobre d'un gràfic és que fas scroll de la pàgina: en aixecar-lo, el globus
+  // que s'hi ha anat obrint pel camí es tanca (si llisques en horitzontal o toques, es queda: és per llegir valors)
+  var dit = null;
+  function amagaGlobus(ch) { if (ch && ch.tooltip && ch.tooltip.getActiveElements && ch.tooltip.getActiveElements().length) { ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none'); } }
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0], c = e.target;
+    dit = t && c && c.tagName === 'CANVAS' && window.Chart && Chart.getChart(c) ? { c: c, x: t.clientX, y: t.clientY, dx: 0, dy: 0 } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!dit || !t) { return; }
+    dit.dx = Math.max(dit.dx, Math.abs(t.clientX - dit.x)); dit.dy = Math.max(dit.dy, Math.abs(t.clientY - dit.y));
+  }, { passive: true });
+  function aixeca() { if (dit && dit.dy > 24 && dit.dy > dit.dx) { amagaGlobus(Chart.getChart(dit.c)); } dit = null; }
+  document.addEventListener('touchend', aixeca, { passive: true });
+  document.addEventListener('touchcancel', aixeca, { passive: true });
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+
+  // Mode app al mòbil (html.app-mobil) i mòbil apaïsat: la barra de tria (zona, temporada…) s'amaga mentre baixes i torna en pujar.
+  // Amb la capçalera fina, «En aquesta pàgina» i aquesta barra, a 360×640 quedava tapat gairebé el 40 % de la pantalla.
+  function triaAmagable() {
+    var t = document.querySelector('.tria-clima'), arrel = document.documentElement;
+    if (!t) { return; }
+    // També el mòbil apaïsat (més de 700 px d'ample però molt baix): allà la pàgina és la d'ordinador i les barres
+    // enganxades ocupaven més d'un terç de l'alçada
+    var apaisat = window.matchMedia ? window.matchMedia('(max-height: 500px) and (pointer: coarse)') : { matches: false };
+    var y0 = window.scrollY, amagada = false;
+    function posa(v) { if (v !== amagada) { amagada = v; t.classList.toggle('tria-amagada', v); } }
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, dy = y - y0;
+      if (!arrel.classList.contains('app-mobil') && !apaisat.matches) { posa(false); y0 = y; return; }
+      if (Math.abs(dy) < 10 && y > 120) { return; }
+      // No s'amaga si hi tens un desplegable obert o just a dalt de tot de la pàgina
+      posa(dy > 0 && y > 260 && !t.contains(document.activeElement));
+      y0 = y;
+    }, { passive: true });
+    t.addEventListener('focusin', function () { posa(false); });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', triaAmagable); } else { triaAmagable(); }
 })();

@@ -1973,3 +1973,34 @@ document.addEventListener('click', function (e) {
     });
   });
 })();
+// Mòbil (html.app-mobil): la barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
+// d'un salt (enllaç #secció, càrrega amb #, botó de la barra). L'observador de més amunt només marca una secció quan
+// el seu títol travessa la franja del mig de la pantalla, i amb un salt no la travessa mai: la barra es quedava
+// marcant una secció d'abans. Aquí, en desplaçar-se: l'última secció visible amb el títol a la meitat de dalt
+// (o l'última de totes si s'ha arribat al final de la pàgina).
+(function () {
+  var fila = document.querySelector('.salt-fix .fila'); if (!fila) { return; }
+  var enllacos = [].slice.call(document.querySelectorAll('.salt-fix .fila a[href*="#"], header nav .seccions a[href*="#"]'));
+  var ids = [].map.call(fila.querySelectorAll('a[href*="#"]'), function (a) { return a.hash.slice(1); });
+  var pendent = false;
+  function marca() {
+    pendent = false;
+    if (!document.documentElement.classList.contains('app-mobil')) { return; }
+    var cur = null, primer = null, darrer = null, lim = window.innerHeight * 0.45;
+    var final = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    ids.forEach(function (id) {
+      var el = document.getElementById(id); if (!el || !el.getClientRects().length) { return; }
+      primer = primer || id; darrer = id;
+      if (el.getBoundingClientRect().top < lim) { cur = id; }
+    });
+    cur = final ? darrer : cur || primer; if (!cur) { return; }
+    enllacos.forEach(function (a) {
+      var si = a.hash === '#' + cur;
+      if (si && a.getAttribute('aria-current') !== 'location') {
+        a.setAttribute('aria-current', 'location');
+        var f = a.parentNode; if (f && f.scrollWidth > f.clientWidth) { f.scrollTo({ left: Math.max(0, a.offsetLeft - 16), behavior: 'smooth' }); }
+      } else if (!si && a.hasAttribute('aria-current')) { a.removeAttribute('aria-current'); }
+    });
+  }
+  window.addEventListener('scroll', function () { if (!pendent) { pendent = true; setTimeout(marca, 160); } }, { passive: true });
+})();

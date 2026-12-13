@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e5589576"></script>
+  <script src="i18n/es.js?v=fee50d00"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=200">
+  <link rel="stylesheet" href="estil.css?v=202">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -426,8 +426,20 @@ try {
 var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
 var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
 } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
-pinta();
-setInterval(pinta, 300000);
+var ets = h.querySelectorAll('.cims-sk span');
+function evitaEtiquetes() {
+var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+for (var i = 0; i < ets.length; i++) {
+var r = ets[i].getBoundingClientRect();
+ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+}
+}
+var tEvita;
+function pintaIEvita() { pinta(); evitaEtiquetes(); }
+pintaIEvita();
+setInterval(pintaIEvita, 300000);
+window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -790,7 +802,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=10', 'neu-prevista.js?v=3', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=1',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=3', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=1',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
 </script>
 <script>
