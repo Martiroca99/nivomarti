@@ -150,7 +150,9 @@ function crc32(b, ini, fi) {
 // blau clar de les clapes a blanc mig transparent; el groc de núvol / possible neu es queda igual. null si no es pot.
 window.pngNeuBlanca = function (url) {
   if (NEU_BLANCA[url]) { return NEU_BLANCA[url]; }
-  NEU_BLANCA[url] = fetch(url).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+  var pre = window.preNeu && window.preNeu[url];
+  if (pre) { delete window.preNeu[url]; }   // el cos d'una resposta només es pot llegir una vegada
+  NEU_BLANCA[url] = (pre || fetch(url)).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
     if (!buf || !window.Blob || !window.URL) { return null; }
     var b = new Uint8Array(buf), dv = new DataView(buf), p = 8, trossos = [], plte = null, trns = null;
     while (p + 8 <= b.length) {
