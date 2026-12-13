@@ -474,7 +474,7 @@
     }).catch(function () {
       if (actualLloc !== ll) { return; }
       $('k-bpa').textContent = '–'; $('k-bpa-d').textContent = 'Consulta bpa.icgc.cat';
-      $('f-bpa').innerHTML = '<p class="carregant">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
+      $('f-bpa').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
     });
   }
 
@@ -484,7 +484,7 @@
     if (!best || best.km > 35) { $('f-cam').innerHTML = '<p class="carregant">No hi ha cap webcam a prop d\'aquest lloc.</p>'; return; }
     var r = Math.floor(Date.now() / 600000);
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
-      '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=carregant>La webcam no respon ara mateix.</p>\'">' +
+      '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=&quot;carregant error&quot;>La webcam no respon ara mateix.</p>\'">' +
       '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + ' m · a ' + nf(best.km) + ' km del lloc</span></div></a>' +
       '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), s\'actualitza cada pocs minuts.</p>';
   }
@@ -546,7 +546,7 @@
     }).catch(function (e) {
       if (window.console) { console.warn('previsio', e); }
       if (actualLloc !== ll) { return; }
-      $('p-dies').innerHTML = '<p class="carregant">No s\'ha pogut carregar la previsió.</p>'; $('k-nova').textContent = '–';
+      $('p-dies').innerHTML = '<p class="carregant error">No s\'ha pogut carregar la previsió.</p>'; $('k-nova').textContent = '–';
     });
   }
   function icona(c) {
@@ -662,6 +662,6 @@
       }
     }
   }).catch(function (e) {
-    $('m-mapa').innerHTML = '<p class="carregant">No s\'han pogut carregar les dades de neu (' + esc(e.message) + ').</p>';
+    $('m-mapa').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de neu (' + esc(e.message) + ').</p>';
   });
 })();

@@ -54,7 +54,7 @@
       var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: z ? Number(z.grau_perill_primari) || 0 : 0 }; })
         .sort(function (a, b) { return b.g - a.g; })[0];
       if (pitjor) { zonaBpa(pitjor.nom, pitjor.z); }
-      if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant">No s\'ha pogut carregar el butlletí. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
+      if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
     });
     gruixXema();
   }
@@ -149,7 +149,7 @@
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
                       y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + ' cm'; } }, grid: { color: s.gr } } } }
         });
-      }).catch(function () { $('al-gruix').parentNode.innerHTML = '<p class="carregant">No s\'han pogut carregar les dades de la XEMA.</p>'; });
+      }).catch(function () { $('al-gruix').parentNode.innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de la XEMA.</p>'; });
   }
 
   // =================== COTA DE NEU PREVISTA (7 dies, Open-Meteo) ===================
@@ -215,9 +215,13 @@
       document.addEventListener('canvitema', pintaCota);
     }).catch(function (e) {
       if (window.console) { console.warn('cota prevista', e); }
-      $('cp-dies').innerHTML = '<p class="carregant">No s\'ha pogut carregar la previsió.</p>';
+      $('cp-dies').innerHTML = '<p class="carregant error">No s\'ha pogut carregar la previsió.</p>';
       $('cp-taula').innerHTML = '';
-      if ($('fd-llista')) { $('fd-llista').innerHTML = '<p class="carregant">' + FD.error + '</p>'; }
+      // Sense previsió no hi ha gràfic ni taula: no deixem caixes buides
+      var gc = $('cp-graf').closest('.grafics'), tc = $('cp-taula').closest('.m-cp-taula-cont');
+      if (gc) { gc.hidden = true; }
+      if (tc) { tc.hidden = true; if (tc.previousElementSibling && tc.previousElementSibling.tagName === 'H3') { tc.previousElementSibling.hidden = true; } }
+      if ($('fd-llista')) { $('fd-llista').innerHTML = '<p class="carregant error">' + FD.error + '</p>'; }
     });
   }
   function pintaCota() {
@@ -351,7 +355,7 @@
   window.CotaPrev = { zones: CP_ZONES, neu: cpNeu, marge: CP_MARGE, pluja: CP_PLUJA, neuZona: fdNeu, graus: GRAUS, bpaApi: BPA_API, norm: norm };
   function pintaFinde(bpa, act, avui) {
     var el = $('fd-llista');
-    if (!cp.dades || !cp.dades[0] || !act || !act.zones) { el.innerHTML = '<p class="carregant">' + FD.error + '</p>'; return; }
+    if (!cp.dades || !cp.dades[0] || !act || !act.zones) { el.innerHTML = '<p class="carregant error">' + FD.error + '</p>'; return; }
     var perClau = {};
     (bpa || []).forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
     var finde = fdDies(cp.dades[0].hourly.time);
