@@ -62,6 +62,9 @@ T = {
         'llegir': 'Com llegir-ho',
         'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el butlletí d\'allaus (ICGC) ni el teu criteri a la muntanya.',
         'pct_neu': 'neu',
+        'tip': '{0}: {1} % nevat · habitual {2}–{3} %', 'tip_sol': '{0}: {1} % nevat',
+        'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
+        'postal_h': 'Des de l\'espai, en color real', 'postal_peu': 'Imatge real del satèl·lit Sentinel-2 del {0}, a 10 m per píxel (© Copernicus): la mateixa de la postal del dia de la portada. Es veu quan el satèl·lit troba aquesta muntanya ben clara.',
     },
     'es': {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
@@ -108,6 +111,9 @@ T = {
         'llegir': 'Cómo leerlo',
         'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al boletín de aludes (ICGC) ni a tu criterio en la montaña.',
         'pct_neu': 'nieve',
+        'tip': '{0}: {1} % nevado · habitual {2}–{3} %', 'tip_sol': '{0}: {1} % nevado',
+        'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
+        'postal_h': 'Desde el espacio, en color real', 'postal_peu': 'Imagen real del satélite Sentinel-2 del {0}, a 10 m por píxel (© Copernicus): la misma de la postal del día de la portada. Se ve cuando el satélite encuentra esta montaña bien despejada.',
     },
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
@@ -154,6 +160,9 @@ T = {
         'llegir': 'How to read it',
         'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the avalanche bulletin (ICGC) or your own judgement in the mountains.',
         'pct_neu': 'snow',
+        'tip': '{0}: {1} % snow-covered · normal {2}–{3} %', 'tip_sol': '{0}: {1} % snow-covered',
+        'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
+        'postal_h': 'From space, in true colour', 'postal_peu': 'Real Sentinel-2 satellite image of {0}, 10 m per pixel (© Copernicus): the same as the home page picture of the day. It shows when the satellite finds this mountain clear.',
     }
 }
 
@@ -223,7 +232,8 @@ def plantilla(l):
     footer = s[s.index('<footer'):s.index('</footer>') + len('</footer>')]
     comu = re.search(r'<script src="comu\.js\?v=\d+"></script>', s).group(0)
     punt = re.search(r'<script src="punt\.js\?v=\d+"></script>', s).group(0)
-    return {'tema': tema, 'cap': cap, 'estil': estil, 'i18n': i18n, 'bloc_idi': bloc_idi, 'header': header, 'footer': footer, 'comu': comu, 'punt': punt}
+    raco = re.search(r'<script src="raco\.js\?v=\d+"></script>', s).group(0)
+    return {'raco': raco, 'tema': tema, 'cap': cap, 'estil': estil, 'i18n': i18n, 'bloc_idi': bloc_idi, 'header': header, 'footer': footer, 'comu': comu, 'punt': punt}
 
 
 def cami(l, carpeta, idd):
@@ -260,17 +270,17 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n</head>\n<body>\n\n%s\n\n%s\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n<script src="llocs.js?v=1"></script>\n<script src="targeta.js?v=1" defer></script>\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js"></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=2"></script>\n<script src="targeta.js?v=1" defer></script>\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
-        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'))
+        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'])
 
 
 # =============================== PECES ===============================
 def veredicte(pct, frase, explica):
     return ('<div class="m-veredicte">\n    <svg viewBox="0 0 120 70" class="m-indicador" role="img" aria-label="%s %%">'
             '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>'
-            '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="%s" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="%s 100"/>'
+            '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="%s" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="%s 100" class="m-arc"/>'
             '<text x="60" y="58" text-anchor="middle" class="m-pct">%s</text></svg>\n'
             '    <div>%s%s</div>\n  </div>') % (
         '–' if pct is None else pct, color(pct), pct or 0, '–' if pct is None else '%d %%' % pct,
@@ -278,21 +288,40 @@ def veredicte(pct, frase, explica):
 
 
 def xifra(et, val, det):
-    return '<div class="xifra"><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (e(et), e(val), det)
+    v = '<span>–</span>' if val == '–' else e(val)    # amb un fill: comu.js no el confon amb una dada que encara s'ha de carregar
+    return '<div class="xifra"><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (e(et), v, det)
 
 
-def grafic_temporada(corba, l, data):
-    """SVG nítid: aquesta temporada (línia i punts) sobre el terç central i la mitjana de les altres temporades."""
+def inici_temporada(data):
+    d = dt.date.fromisoformat(data)
+    return dt.date(d.year if d.month >= 8 else d.year - 1, 11, 1)
+
+
+def svg_temporada(corba, l, data, x1, classe_extra=''):
+    """SVG nítid: aquesta temporada (línia i punts) sobre el terç central i la mitjana de les altres temporades,
+    de l'1 de novembre (x = 0) al dia x1. Cada punt porta el text de l'etiqueta que llocs.js mostra en passar-hi per sobre."""
+    t = T[l]
     W, H, ml, mr, mt, mb = 480, 250, 44, 12, 12, 30
     pw, ph = W - ml - mr, H - mt - mb
-    X = lambda d: ml + pw * d / 212.0
+    X = lambda d: ml + pw * d / float(x1)
     Y = lambda v: mt + ph * (1 - v / 100.0)
-    s = ['<svg class="ll-temp" viewBox="0 0 %d %d" role="img" aria-label="%s">' % (W, H, e(T[l]['g_temp']))]
+    ini = inici_temporada(data)
+    s = ['<svg class="ll-temp%s" viewBox="0 0 %d %d" role="img" aria-label="%s">' % (classe_extra, W, H, e(t['g_temp']))]
     for v in (0, 25, 50, 75, 100):
         s.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" class="ll-reixa"/><text x="%d" y="%.1f" class="ll-eix" text-anchor="end">%d %%</text>' % (ml, W - mr, Y(v), Y(v), ml - 6, Y(v) + 4.5, v))
-    for i, (d) in enumerate([0, 30, 61, 92, 120, 151, 181, 212]):
-        s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(d), H - 9, 'start' if i == 0 else 'end' if i == 7 else 'middle', MES_CURT[l][i]))
-    b = corba['banda']
+    if x1 >= 212:
+        for i, d in enumerate([0, 30, 61, 92, 120, 151, 181, 212]):
+            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(d), H - 9, 'start' if i == 0 else 'end' if i == 7 else 'middle', MES_CURT[l][i]))
+    else:     # zoom de principi de temporada: marques els dies 1 i 15 de cada mes
+        d = ini
+        while (d - ini).days <= x1:
+            x = (d - ini).days
+            ancora = 'start' if x == 0 else 'end' if x == x1 else 'middle'
+            k = (d.month - 11) % 12
+            s.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" class="ll-reixa ll-reixa-v"/>' % (X(x), X(x), mt, H - mb))
+            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(x), H - 9, ancora, ('%d %s' % (d.day, MES_CURT[l][k])) if k < 8 else ''))
+            d = d.replace(day=15) if d.day == 1 else (d.replace(day=1, month=d.month + 1) if d.month < 12 else dt.date(d.year + 1, 1, 1))
+    b = [x for x in corba['banda'] if x[0] <= x1]
     if b:
         up = ' '.join('%.1f,%.1f' % (X(x), Y(hi)) for x, m, lo, hi in b)
         dn = ' '.join('%.1f,%.1f' % (X(x), Y(lo)) for x, m, lo, hi in reversed(b))
@@ -300,15 +329,90 @@ def grafic_temporada(corba, l, data):
         s.append('<polyline points="%s" class="ll-mitjana"/>' % ' '.join('%.1f,%.1f' % (X(x), Y(m)) for x, m, lo, hi in b))
     m = corba['meva']
     if m:
-        s.append('<polyline points="%s" class="ll-meva"/>' % ' '.join('%.1f,%.1f' % (X(x), Y(v)) for x, v in m))
-        for x, v in m:
-            s.append('<circle cx="%.1f" cy="%.1f" r="3" class="ll-punt"/>' % (X(x), Y(v)))
-        x, v = m[-1]
-        s.append('<circle cx="%.1f" cy="%.1f" r="5.5" class="ll-ara"/>' % (X(x), Y(v)))
+        s.append('<polyline points="%s" class="ll-meva" pathLength="1"/>' % ' '.join('%.1f,%.1f' % (X(x), Y(v)) for x, v in m))
+        for k, (x, v) in enumerate(m):
+            dia = ini + dt.timedelta(days=x)
+            prop = min(corba['banda'], key=lambda q: abs(q[0] - x)) if corba['banda'] else None
+            txt = f(t['tip'], data_curta(dia.isoformat(), l), nf(v, l), nf(prop[2], l), nf(prop[3], l)) if prop and abs(prop[0] - x) <= 6 else \
+                f(t['tip_sol'], data_curta(dia.isoformat(), l), nf(v, l))
+            ara = k == len(m) - 1
+            s.append('<circle cx="%.1f" cy="%.1f" r="%s" class="%s" style="--i:%d" data-t="%s"/>' % (X(x), Y(v), '5.5' if ara else '3', 'll-ara' if ara else 'll-punt', k, e(txt)))
     s.append('</svg>')
-    s.append('<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span></div>' % (
-        e(T[l]['g_aquesta']), e(T[l]['g_terc']), e(T[l]['g_mitjana'])))
     return ''.join(s)
+
+
+def grafic_temporada(corba, l, data):
+    """El gràfic de la temporada. A principi de temporada (menys de 100 dies amb dades) s'obre apropat a les dades,
+    com el de la portada (fins a 3 setmanes després de l'última imatge, arrodonit al dia 1 o 15), amb un botó per veure-la sencera."""
+    t = T[l]
+    m = corba['meva']
+    darrer = m[-1][0] if m else None
+    s = ['<div class="ll-temp-caixa">']
+    if darrer is not None and darrer < 100 and 212 - darrer > 60:
+        ini = inici_temporada(data)
+        dz = ini + dt.timedelta(days=darrer + 21)
+        fi = dz.replace(day=15) if dz.day <= 15 else (dz.replace(day=1, month=dz.month + 1) if dz.month < 12 else dt.date(dz.year + 1, 1, 1))
+        x1 = min(212, (fi - ini).days)
+        s.append(svg_temporada(corba, l, data, x1, ' ll-zoom'))
+        s.append(svg_temporada(corba, l, data, 212, ' ll-tota" hidden="hidden'))
+        s.append('<button type="button" class="boto-play boto-zoom ll-boto-zoom" aria-pressed="false" data-tota="%s" data-apropa="%s" translate="no">%s</button>' % (
+            e(t['zoom_tot']), e(t['zoom_apropa']), e(t['zoom_tot'])))
+    else:
+        s.append(svg_temporada(corba, l, data, 212))
+    s.append('<div class="ll-tip" aria-hidden="true" hidden></div></div>')
+    s.append('<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span></div>' % (
+        e(t['g_aquesta']), e(t['g_terc']), e(t['g_mitjana'])))
+    return ''.join(s)
+
+
+def postal_de_avui(r):
+    """La postal del dia (scripts/postal.py) si és de la mateixa imatge que aquestes pàgines; si no, None."""
+    try:
+        a = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+        p = (a.get('mapa') or {}).get('postal')
+        h = json.load(open(os.path.join(ARREL, 'dades', 'postal.json'), encoding='utf-8'))['historial']
+        if not p or a['mapa'].get('data') != r['data'] or not h or h[-1]['data'] != r['data'] or h[-1]['cim'] != p['cim'] \
+                or not os.path.exists(os.path.join(ARREL, 'dades', 'postal_gran.webp')):
+            return None
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import postal
+        w, s_, e_, n = postal.regio(p)
+        W, H = postal.PX
+        gh = round(W * 9 / 16)                                  # postal_gran.webp: franja de 16:9 de la finestra
+        yg = round(H * postal.CIM_DALT - p['y']['gran'] * gh)
+        my = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2))
+        return {'w': w, 'e': e_, 'mn': my(n), 'ms': my(s_), 'W': W, 'H': H, 'gh': gh, 'yg': yg, 'my': my, 'data': r['data']}
+    except Exception as ex:  # noqa: BLE001
+        print('Postal a les pàgines: no (%s)' % ex)
+        return None
+
+
+POSTAL_TALL = (1000, 562)        # el tall que es mostra: 10 x 5,6 km a 10 m per píxel
+
+
+def postal_peca(r, l, lat, lon, nom):
+    """Si el lloc surt dins la postal del dia, un tall de 10 km de la imatge real (sense cap consulta més a l'Earth Engine:
+    és la mateixa imatge, retallada pel navegador)."""
+    g = r.get('_postal')
+    if not g:
+        return ''
+    x = (lon - g['w']) / (g['e'] - g['w']) * g['W']
+    y = (g['mn'] - g['my'](lat)) / (g['mn'] - g['ms']) * g['H'] - g['yg']
+    cw, ch = POSTAL_TALL
+    marge = 80
+    if not (marge <= x <= g['W'] - marge and marge <= y <= g['gh'] - marge):
+        return ''
+    x0 = max(0, min(g['W'] - cw, x - cw / 2))
+    y0 = max(0, min(g['gh'] - ch, y - ch * 0.55))
+    t = T[l]
+    img = ('<img src="dades/postal_gran.webp?v=%s" alt="%s" loading="lazy" decoding="async" width="%d" height="%d" '
+           'style="width:%.3f%%;left:%.3f%%;top:%.3f%%">') % (
+        g['data'], e(t['postal_h'] + ' · ' + nom), g['W'], g['gh'], g['W'] / cw * 100, -x0 / cw * 100, -y0 / ch * 100)
+    pin = '<span class="ll-postal-pin" style="left:%.2f%%;top:%.2f%%"><i></i><b>%s</b></span>' % ((x - x0) / cw * 100, (y - y0) / ch * 100, e(nom))
+    return ('<figure class="ll-postal"><h3>%s</h3><div class="ll-postal-tall" style="aspect-ratio:%d/%d"><div class="ll-postal-mou" style="--ox:%.2f%%;--oy:%.2f%%">%s</div>%s</div>'
+            '<figcaption class="peu">%s</figcaption></figure>\n') % (
+        e(t['postal_h']), cw, ch, (x - x0) / cw * 100, (y - y0) / ch * 100, img, pin, e(f(t['postal_peu'], data_llarga(g['data'], l))))
 
 
 def anys_txt(h, l):
@@ -386,12 +490,12 @@ def pagina_cim(P, r, l, idd, c):
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + ' m', e(f(t['k_alt_d'], cara))))
     h2 = f(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
-    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <h2>%s %s</h2>\n  %s\n  <div class="estat">%s</div>\n'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
+    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  <div class="estat" data-xifres>%s</div>\n  %s'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks),
+        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), e(t['peu']), pre(l), e(t['mapa_tot']))
@@ -405,7 +509,7 @@ def pagina_cim(P, r, l, idd, c):
     return pagina(P, l, 'cims', idd, f(t['title_cim'], c['nom'], nf(c['alt'], l)),
                   f(t['desc_cim'], c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
-                  {'tipus': 'cim', 'lat': c['lat'], 'lon': c['lon']})
+                  {'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']})
 
 
 # =============================== ESTACIÓ ===============================
@@ -431,13 +535,13 @@ def pagina_est(P, r, l, idd, c):
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
             nf(lo, l), nf(hi, l), p or 0, color(p), '%d %%' % p if p is not None else e(t['g_alt_poques'])))
     h2 = f(t['q_est'], c['nom'])
-    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <h2>%s %s</h2>\n  %s\n  <div class="estat">%s</div>\n'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
+    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  <div class="estat" data-xifres>%s</div>\n  %s'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks),
+        molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
@@ -452,11 +556,12 @@ def pagina_est(P, r, l, idd, c):
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
     return pagina(P, l, 'estacions', idd, f(t['title_est'], c['nom']), f(t['desc_est'], c['nom'], data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
-                  {'tipus': 'estacio', 'id': idd, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']})
+                  {'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']})
 
 
 # =============================== ESCRIU ===============================
 def escriu(r, pistes=None):
+    r['_postal'] = postal_de_avui(r)
     for l in IDIOMES:
         P = plantilla(l)
         for carpeta, fn in (('cims', pagina_cim), ('estacions', pagina_est)):
