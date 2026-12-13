@@ -39,7 +39,9 @@ COTA_NEU = 2500                  # neu decorativa als cims, per sobre d'aquesta 
 FRANGES = [
     # tall: a l'est de 2,30 E la franja acaba a 42,54 N, perquè el vessant nord del Canigó (42,52) no surti dues vegades
     {'n': 42.87, 's': 42.52, 'color': '#b9d0ec', 'fons': '#7d9fcb', 'op': .62, 'dy': 0, 'neu': .8, 'tall': (2.30, 42.54)},
-    {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88},
+    # dy_est: a l'est (Puigmal, Bastiments, Canigó) la carena fronterera baixa cap al sud però és la mateixa
+    # carena principal: hi té el desplaçament de la franja del fons, perquè les altituds es comparin bé amb el Carlit
+    {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88, 'dy_est': (1.97, 2.10, 0)},
     {'n': 42.36, 's': 42.20, 'color': '#4a70a3', 'fons': '#22426e', 'op': 1, 'dy': 70, 'neu': .9},
 ]
 # Primer pla: el Prepirineu del sud, molt suavitzat i aplanat, del color de la pàgina (var(--terra))
@@ -59,6 +61,7 @@ CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» n
     ("Pic de l'Estanyó", 1.5926, 42.6087, 'menor'),
     ('Carlit', 1.9314, 42.5714, 'mob'),
     ('Puigmal', 2.1167, 42.3833, 'mob fi creu'),
+    ('Bastiments', 2.2329, 42.4262),
     ('Pedraforca', 1.7017, 42.2400, 'mob'),
     ('Canigó', 2.4566, 42.5189),
 ]
@@ -182,10 +185,11 @@ def pedraforca(z, ix):
     m_unitat = ix['pas_lon'] * 111320 * np.cos(np.radians(42.24)) * ix['ample'] / AMPLE
     n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
     perf = banyes(perf)
+    n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
     # el tros de les banyes s'eixampla més que els vessants (com es veu des de Saldes): la V es llegeix
     i_s = int(np.argmax(perf))
     k = np.arange(len(perf))
-    pes = 1 + 2.2 * np.exp(-0.5 * ((k - (i_s + 6)) / 7) ** 2)
+    pes = 1 + 0.9 * np.exp(-0.5 * ((k - (i_s + 9)) / 8) ** 2)   # centrat a l'Enforcadura
     pos = np.concatenate([[0], np.cumsum((pes[:-1] + pes[1:]) / 2)])
     pos = pos / pos[-1] * (len(perf) - 1)
     n = int(n * 1.25)
@@ -205,7 +209,17 @@ def banyes(perf):
     ample = max(3, (i_i - i_s) // 2)
     punts = [i_s - ample, i_s, i_n, i_i, i_i + ample]
     corr = [0, 2506 - perf[i_s], min(0, 2370 - perf[i_n]), 2445 - perf[i_i], 0]
-    return perf + np.interp(np.arange(len(perf)), punts, corr)
+    perf = perf + np.interp(np.arange(len(perf)), punts, corr)
+    # Des de Saldes (la vista clàssica) les dues banyes semblen bessones: l'Inferior és més a prop i es veu
+    # gairebé tan alt i dret com el Superior. Es dibuixa com el mirall del Superior a l'altra banda de l'Enforcadura,
+    # una mica més baix, i s'enganxa al vessant sud real quan el troba.
+    d, m = i_n - i_s, 10
+    t = np.arange(d + m + 1)
+    w = np.clip(t / d, 0, 1)
+    mirall = perf[i_n - t] - (2506 - 2480) * w
+    resta = perf[i_i + 1:]
+    j = int(np.argmax(resta <= mirall[-1])) if np.any(resta <= mirall[-1]) else len(resta) - 1
+    return np.concatenate([perf[:i_n], mirall, resta[j + 1:]])
 
 
 def alca(zv):
@@ -221,6 +235,11 @@ def svg_i_etiquetes(z, ix):
     peces, perfils = [], []
     for i, f in enumerate(FRANGES):
         ys = y_de(suavitza(perfil(z, ix, f['n'], f['s'], f.get('tall')), 1), f['dy'])
+        if f.get('dy_est'):
+            l0, l1, dy1 = f['dy_est']
+            xs_ = np.arange(len(ys)) * PAS
+            t = np.clip((xs_ - x_de(ix, l0)) / (x_de(ix, l1) - x_de(ix, l0)), 0, 1)
+            ys = ys - (f['dy'] - dy1) * t * t * (3 - 2 * t)
         if f['s'] <= PEDRA['s'] < f['n']:          # sense el Pedraforca: darrere seu hi ha el Cadí
             sense = y_de(suavitza(perfil(z, ix, f['n'], PEDRA['n']), 1), f['dy'])
             xp = x_de(ix, PEDRA['lon']) / PAS
