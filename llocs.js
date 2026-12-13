@@ -135,7 +135,7 @@
     L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
     L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
   } else if (L0.tipus === 'cim') {
-    L.circle([L0.lat, L0.lon], { radius: 500, color: '#12345f', weight: 1.5, fill: false, dashArray: '4 4' }).addTo(mapa);
+    L.circle([L0.lat, L0.lon], { radius: 500, color: '#12345f', weight: 1.5, fill: false, dashArray: '4 4', className: 'll-radi' }).addTo(mapa);
     L.circleMarker([L0.lat, L0.lon], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
   } else {
     fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {

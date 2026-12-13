@@ -377,7 +377,7 @@
       $('f-data-mapa').textContent = actual.mapa ? dataLlarga(actual.mapa.data) : '–';   // «7 de desembre»: sense abreviatura, la frase ja acaba amb punt
     }
     mapaLloc.capaLloc.clearLayers();
-    L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5' }).addTo(mapaLloc.capaLloc);
+    L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapaLloc.capaLloc);
     L.circleMarker([ll.lat, ll.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#f97316', fillOpacity: 1 }).addTo(mapaLloc.capaLloc);
     setTimeout(function () { mapaLloc.invalidateSize(); mapaLloc.setView([ll.lat, ll.lon], 13); }, 50);
   }
