@@ -3436,3 +3436,11 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
   html.js header nav .pagines { display: none; }
   html.js header { padding-top: calc(18px + env(safe-area-inset-top)); }
 }
+/* QA mòbil: la barra de pestanyes d'eines (A la muntanya) no hi cap sencera i l'última pestanya quedava tallada en sec:
+   una ombra suau a la dreta indica que llisca; desapareix quan arribes al final (comu.js, classe pb-final) */
+html.app-mobil .pest-barra:not(.dins)::after { content: ""; position: sticky; right: -10px; z-index: 2; flex: 0 0 34px; margin: -8px -10px -8px -34px; align-self: stretch;
+  background: linear-gradient(90deg, transparent, var(--pagina) 75%); pointer-events: none; transition: opacity .2s; }
+html.app-mobil .pest-barra:not(.dins).pb-final::after { opacity: 0; }
+html.app-mobil .pest-barra:not(.dins)::before { content: ""; position: sticky; left: -10px; z-index: 2; flex: 0 0 34px; margin: -8px -34px -8px -10px; align-self: stretch; order: -1;
+  background: linear-gradient(270deg, transparent, var(--pagina) 75%); pointer-events: none; transition: opacity .2s; }
+html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
