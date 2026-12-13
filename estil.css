@@ -2534,10 +2534,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (max-width: 700px) { .avanc-clima .ic { width: 38px; height: 38px; background-size: 22px 22px; } }
 /* Mode fosc: sobre el blau clar del mode fosc (#5aa2ff) el text blanc no es llegeix (contrast 2,6): text blau marí */
 :root[data-tema="fosc"] :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total, .xip-any[aria-pressed="true"], .boto-play[aria-pressed="true"],
-  .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled)) { color: #0b1a33; }
+  .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled), .visor-mobil > a) { color: #0b1a33; }
 :root[data-tema="fosc"] :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total)::before { background: #0b1a33; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="clar"]) :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total, .xip-any[aria-pressed="true"], .boto-play[aria-pressed="true"],
-  .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled)) { color: #0b1a33; }
+  .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled), .visor-mobil > a) { color: #0b1a33; }
   :root:not([data-tema="clar"]) :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total)::before { background: #0b1a33; }
 }
