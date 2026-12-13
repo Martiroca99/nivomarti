@@ -486,7 +486,16 @@ def pagina_cim(P, r, l, idd, c):
         ks.append(xifra(t['k_cim'], t['estat'].get(c['cim'], '–'), e(t['k_cim_d'])))
     cota = c['cota_or_text']
     cota_v = nf(c['cota_or'], l) + ' m' if c['cota_or'] else '–'
-    cota_d = e(f(t['k_cota_d'], z)) if c['cota_or'] else e({'ca': 'el % nevat no arriba al 50 %', 'es': 'el % nevado no llega al 50 %', 'en': 'less than 50 % is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
+    if c['cota_or']:
+        cota_d = e(f(t['k_cota_d'], z))
+    elif (c.get('franja') or 0) >= 50:
+        # La franja del cim sí que passa del 50 %, però la cota de la zona només es calcula amb franges amb prou terreny
+        # observat (scripts/actualitza_neu.py, MIN_HA_AJUST): dir «no arriba al 50 %» al costat del % del cim es contradiria
+        cota_d = e({'ca': 'a la zona {0} només passa del 50 % a les franges més altes, amb massa poc terreny per calcular-ne la cota',
+                    'es': 'en la zona {0} solo pasa del 50 % en las franjas más altas, con demasiado poco terreno para calcular la cota',
+                    'en': 'in the {0} zone it only exceeds 50 % in the highest bands, too little terrain to compute a snow line'}[l].format(z))
+    else:
+        cota_d = e({'ca': 'el % nevat no arriba al 50 %', 'es': 'el % nevado no llega al 50 %', 'en': 'less than 50 % is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
     ks.append(xifra(f(t['k_cota'], cara), cota_v, cota_d))
     if h:
         ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l)))))

@@ -325,7 +325,10 @@
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0} m per sobre' : 'el lloc és {0} m per sota', es: dif >= 0 ? 'el lugar está {0} m por encima' : 'el lugar está {0} m por debajo', en: dif >= 0 ? 'the place is {0} m above' : 'the place is {0} m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = 'Sense cota';
-      $('k-cota-d').textContent = c ? (c.or ? fw(LW.vessants, LW.or[c.or]) + ': ' : '') + cotaText(c.text) : '';
+      // La franja del lloc passa del 50 % però la cota de la zona no surt (només franges amb prou terreny observat):
+      // «no arriba al 50 %» al costat del % del lloc es contradiria
+      var alt50 = c && c.text === 'el % nevat no arriba al 50 %' && av.franja != null && av.franja >= 50;
+      $('k-cota-d').textContent = !c ? '' : (c.or ? fw(LW.vessants, LW.or[c.or]) + ': ' : '') + (alt50 ? ({ ca: 'només passa del 50 % a les franges més altes, amb massa poc terreny per calcular-ne la cota', es: 'solo pasa del 50 % en las franjas más altas, con demasiado poco terreno para calcular la cota', en: 'only exceeds 50 % in the highest bands, too little terrain to compute a snow line' }[LANG] || '') : cotaText(c.text));
     }
 
     paginaLloc(ll);
