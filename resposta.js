@@ -43,7 +43,7 @@
       nadalCurt: 'Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{0} %</b> del Pirineu català (MODIS, context). Més: {1} ({2} %); menys: {3} ({4} %).' },
     es: {
       escolta: '🔊', atura: '■', escoltaT: 'Escúchalo', aturaT: 'Para', veu: 'es-ES', record: 'Cómo se decide →',
-      nadal: 'En Navidad, desde el 2000, la nieve ha cubierto de media el <b>{0} %</b> del Pirineo catalán el día 25 (satélite MODIS, contexto climático). La Navidad más blanca, la de {1} ({2} %); la que menos, la de {3} ({4} %).', clima: 'Clima y tendencias →',
+      nadal: 'En Navidad, desde 2000, la nieve ha cubierto de media el <b>{0} %</b> del Pirineo catalán el día 25 (satélite MODIS, contexto climático). La Navidad más blanca, la de {1} ({2} %); la que menos, la de {3} ({4} %).', clima: 'Clima y tendencias →',
       desde: 'Desde la imagen del {0}, el espesor de nieve en las estaciones automáticas de alta montaña {1}', puja: 'ha subido en <b>{0} de {1}</b> estaciones (hasta <b>+{2}\u00a0cm</b> en {3})', baixa2: 'ha bajado en {0} de {1} estaciones (hasta −{2}\u00a0cm en {3})', igual: 'se ha mantenido (cambios de menos de 5 cm en las {0} estaciones con datos)', xema: 'Meteocat, XEMA',
       loc: 'es-ES', mesos: ['de enero', 'de febrero', 'de marzo', 'de abril', 'de mayo', 'de junio', 'de julio', 'de agosto', 'de septiembre', 'de octubre', 'de noviembre', 'de diciembre'],
       i: ' y ', obagues: 'hacia los <b>{0}\u00a0m</b> en las umbrías', eo: 'hacia los {0}\u00a0m en las vertientes este y oeste',
@@ -58,7 +58,7 @@
         puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
         noGrauV: 'Sin grado', noGrau: 'poca nieve', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0 °C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
-      nadalCurt: 'En Navidad, desde el 2000, la nieve cubre de media el <b>{0} %</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2} %); menos: {3} ({4} %).' },
+      nadalCurt: 'En Navidad, desde 2000, la nieve cubre de media el <b>{0} %</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2} %); menos: {3} ({4} %).' },
     en: {
       escolta: '🔊', atura: '■', escoltaT: 'Listen', aturaT: 'Stop', veu: 'en-GB', record: 'How it is decided →',
       nadal: 'On Christmas Day since 2000, snow has covered on average <b>{0} %</b> of the Catalan Pyrenees (MODIS satellite, climate context). The whitest Christmas was {1} ({2} %); the least snowy, {3} ({4} %).', clima: 'Climate and trends →',
