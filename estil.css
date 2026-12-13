@@ -2314,3 +2314,6 @@ header.nevant::after { content: ''; position: absolute; inset: 0; pointer-events
 header.nevant #neu-cau { z-index: 1; }
 header.nevant .astre { opacity: .18; }
 header.nevant .estels { visibility: hidden; }
+/* Full de sortida A4 (full-sortida.html) */
+.ruta-full { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: .2rem 0 1rem; }
+.ruta-full span { font-size: .85rem; color: var(--suau); text-align: left; }
