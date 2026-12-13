@@ -227,7 +227,7 @@
 
   // Neu en 3D: obre la pàgina del mapa 3D centrada en el punt (relativa a la pàgina actual, per a es/ i en/)
   function obre3d(lat, lon) {
-    location.href = new URL('neu3d.html', location.href).href + '#ll=' + Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4) + '&zm=13.4&p=62';
+    location.href = new URL('neu3d.html', document.baseURI).href + '#ll=' + Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4) + '&zm=13.4&p=62';
   }
 
   function activa(mapa, op) {
