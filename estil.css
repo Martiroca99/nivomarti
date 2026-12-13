@@ -1044,7 +1044,7 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .rd-cap h3 { margin: 0; }
 .rd-et::before { content: attr(data-ic) ' '; }
 .rd-quan { font-size: .78rem; font-weight: 500; color: var(--suau); letter-spacing: 0; }
-.rd-graella { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 2px; }
+.rd-graella { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin: 4px 0 2px; }   /* si una font falla, les rajoles que queden omplen la fila */
 .rd-k { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 11px 10px; border-radius: 11px; background: var(--fons, #fff); background: color-mix(in srgb, var(--targeta-a) 55%, transparent); border: 1px solid var(--targeta-vora); color: inherit; text-decoration: none; text-align: left; -webkit-hyphens: manual; hyphens: manual; transition: border-color .15s, transform .15s; }
 a.rd-k:hover, a.rd-k:focus-visible { border-color: var(--neu); transform: translateY(-1px); }
 a.rd-k::after { content: '›'; position: absolute; }
@@ -1062,7 +1062,6 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .rd-accions { margin-top: 10px; gap: 6px; }
 .rd-boto { padding: 5px 11px; font-size: .84rem; gap: 5px; }
 .rd-escolta { padding: 5px 9px; }
-@media (max-width: 900px) { .rd-graella { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .rd-v { font-size: 1.15rem; } .rd-k { padding: 8px 9px 9px; } .rd-accions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rd-boto { flex: none; padding: 5px 10px; font-size: .8rem; } }
 
 /* A la muntanya: Planifica la sortida (ruta.js) */
@@ -1911,4 +1910,32 @@ details.dia-a-dia > summary span { color: #2b5c9e; }
   :root:not([data-tema="clar"]) details.dia-a-dia { background: linear-gradient(180deg, rgba(90, 162, 255, .2), rgba(90, 162, 255, .12)); border-color: rgba(90, 162, 255, .5); }
   :root:not([data-tema="clar"]) details.dia-a-dia > summary b { color: #a9d0ff; }
   :root:not([data-tema="clar"]) details.dia-a-dia > summary span { color: #c6dcf7; }
+}
+
+/* ===== Web de 10 (des. 13): esquelets de càrrega, estats buits, arreglos ===== */
+/* Esquelet: mentre arriba la dada, una barra grisa que brilla en lloc d'un «–» (comu.js posa i treu .esq) */
+@keyframes esq-brilla { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.esq { color: transparent !important; border-radius: 6px; min-width: 4.5ch; display: inline-block;
+  background: linear-gradient(90deg, var(--targeta-vora) 30%, color-mix(in srgb, var(--targeta-vora) 35%, transparent) 50%, var(--targeta-vora) 70%) 0 0 / 200% 100%;
+  animation: esq-brilla 1.3s linear infinite; }
+.xifra .valor.esq { display: block; width: 62%; }
+.orients b.esq { width: 70%; margin: 0 auto 2px; }
+/* Rajoles d'«Avui al Pirineu» que encara esperen dades: l'etiqueta es veu i la xifra és un esquelet */
+.rd-k.esq-k .rd-v, .rd-k.esq-k .rd-s { color: transparent; border-radius: 6px; background: linear-gradient(90deg, var(--targeta-vora) 30%, color-mix(in srgb, var(--targeta-vora) 35%, transparent) 50%, var(--targeta-vora) 70%) 0 0 / 200% 100%; animation: esq-brilla 1.3s linear infinite; }
+.rd-k.esq-k .rd-v { min-height: 1.2em; width: 60%; }
+.rd-k.esq-k .rd-s { min-height: 1em; width: 85%; margin-top: 4px; }
+.rd-k.esq-k::after { display: none; }
+/* «Carregant…» també brilla; quan no hi ha dades, un missatge net amb icona (no un text en cursiva solt) */
+p.carregant.viu, td.carregant.viu { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--targeta-vora) 60%, transparent) 50%, transparent 80%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; border-radius: 8px; }
+.estat-buit { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-radius: 12px; font-style: normal; text-align: center; color: var(--suau); font-size: .9rem; }
+.estat-buit::before { content: 'ⓘ'; font-size: 1.05rem; color: var(--neu); flex: none; }
+td.estat-buit { display: table-cell; }
+@media (prefers-reduced-motion: reduce) { .esq, .rd-k.esq-k .rd-v, .rd-k.esq-k .rd-s, p.carregant.viu, td.carregant.viu { animation: none; } }
+/* Abans i ara: als mòbils estrets les dues etiquetes no s'han de tocar */
+@media (max-width: 480px) { .comparador .rotul { max-width: calc(50% - 22px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; padding: 3px 8px; top: 8px; } .comparador .rotul.esq { left: 8px; } .comparador .rotul.dre { right: 8px; } }
+/* Visor GEE al mòbil: una línia discreta en lloc d'una targeta gran al final de la portada */
+@media (max-width: 700px) {
+  .visor-mobil { display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-align: left; }
+  .visor-mobil p { margin: 0; font-size: .82rem; flex: 1; }
+  .visor-mobil a { flex: none; padding: 7px 12px; font-size: .82rem; }
 }

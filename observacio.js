@@ -94,7 +94,7 @@
     return avui ? 'avui ' + h : d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + h;
   }
   function dataCat(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
-  function error(el, txt) { el.innerHTML = '<p class="carregant">' + esc(txt) + '</p>'; }
+  function error(el, txt) { el.innerHTML = '<p class="carregant estat-buit">' + esc(txt) + '</p>'; }
 
   // ---------- Pestanyes ----------
   var inicials = {}, botons = Array.prototype.slice.call(document.querySelectorAll('#observacio [role=tab]'));
@@ -127,7 +127,7 @@
     var img = $('g-img');
     img.addEventListener('error', function () {
       img.hidden = true;
-      $('g-enllac').insertAdjacentHTML('afterend', '<p class="carregant" id="g-no">No hi ha gràfic d\'aquesta estació per a la temporada triada.</p>');
+      $('g-enllac').insertAdjacentHTML('afterend', '<p class="carregant estat-buit" id="g-no">No hi ha gràfic d\'aquesta estació per a la temporada triada.</p>');
     });
     function pinta() {
       var g = GRUIX[selE.value], url = 'https://app.icgc.cat/allauscomact/gruixos/gruixos' + selT.value + '_' + g[0] + '.png';
@@ -205,7 +205,7 @@
       });
       if (llista.length) { serieXema(llista[0].codi); }
     }).catch(function () {
-      cos.innerHTML = '<tr><td colspan="6" class="carregant">No s\'han pogut carregar les dades de la XEMA. Torna-ho a provar més tard.</td></tr>';
+      cos.innerHTML = '<tr><td colspan="6" class="carregant estat-buit">No s\'han pogut carregar les dades de la XEMA. Torna-ho a provar més tard.</td></tr>';
     });
   }
 

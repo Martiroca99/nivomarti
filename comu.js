@@ -804,3 +804,36 @@ document.addEventListener('click', function (e) {
     else { setTimeout(function () { inicial.scrollIntoView(); }, 300); }
   });
 })();
+
+// Esquelets de càrrega: les xifres que encara diuen «–» brillen fins que arriba la dada (o fins a 12 s: llavors
+// es queda el «–», que vol dir «sense dada»). Els «Carregant…» també brillen. No canvia cap text ni cap número.
+(function () {
+  var SEL = '.xifra .valor, .orients b, .gruix-cap .valor';
+  function marca(arrel) {
+    [].forEach.call(arrel.querySelectorAll(SEL), function (el) {
+      if (el.textContent.trim() === '–' && !el.children.length) { el.classList.add('esq'); }
+    });
+    [].forEach.call(arrel.querySelectorAll('p.carregant, td.carregant'), function (el) {
+      if (/Carregant|Cargando|Loading/.test(el.textContent)) { el.classList.add('viu'); }
+    });
+  }
+  function inici() {
+    marca(document);
+    if (!('MutationObserver' in window)) { return; }
+    var mo = new MutationObserver(function (canvis) {
+      canvis.forEach(function (c) {
+        var el = c.target.nodeType === 3 ? c.target.parentNode : c.target;
+        if (!el || !el.classList) { return; }
+        if (el.classList.contains('esq') && el.textContent.trim() !== '–') { el.classList.remove('esq'); }
+        if (el.classList.contains('viu') && !/Carregant|Cargando|Loading/.test(el.textContent)) { el.classList.remove('viu'); }
+      });
+    });
+    [].forEach.call(document.querySelectorAll('.esq, .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    setTimeout(function () {
+      [].forEach.call(document.querySelectorAll('.esq'), function (el) { el.classList.remove('esq'); });
+      [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
+      mo.disconnect();
+    }, 12000);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
