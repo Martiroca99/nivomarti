@@ -544,6 +544,15 @@ header .primer-pla { fill: var(--terra); }
 #comparador-neu img { object-fit: fill; }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
+.comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-anys[hidden] { display: none; }
+.comp-anys-botons { display: flex; flex-wrap: wrap; gap: 6px; }
+.xip-any { font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); transition: background .15s, color .15s, border-color .15s; }
+.xip-any:hover { border-color: var(--neu); }
+.xip-any[aria-pressed="true"] { background: var(--neu); border-color: var(--neu); color: #fff; }
+.xip-any:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+@media (max-width: 600px) { .comp-anys { flex-direction: column; align-items: stretch; } .xip-any { padding: 6px 12px; } }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
 #comparador-neu.comp-setmanal { background: #d6d6d3; }
 @media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
