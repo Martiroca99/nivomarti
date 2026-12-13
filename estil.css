@@ -1085,6 +1085,11 @@ main.ample .enllac-pagina { margin: 0; }
 
 /* Peu de pàgina */
 footer { position: relative; padding: 30px 24px 34px; line-height: 2; background: linear-gradient(180deg, #0c2141 0%, #081831 100%); }
+/* La mateixa silueta del Pirineu que la capçalera, en tons de nit molt suaus, al fons del peu (xarxes/peu.py) */
+footer { padding-bottom: 110px; }
+footer::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; pointer-events: none;
+  background: url(img/peu-silueta.svg) center bottom / max(100%, 1100px) 100% no-repeat; }
+@media (max-width: 600px) { footer { padding-bottom: 76px; } footer::after { height: 60px; background-size: 820px 100%; } }
 footer::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
   background: linear-gradient(90deg, transparent, var(--neu) 25%, var(--accent-2) 75%, transparent); opacity: .7; }
 footer a { color: #d6e6ff; text-decoration: none; border-bottom: 1px solid rgba(143, 193, 255, .35); transition: color .15s, border-color .15s; }
