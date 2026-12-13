@@ -141,7 +141,11 @@ def record_s2(serie, data):
         clau = 's2_min'
     else:
         return None
+    # Rècord anterior (la temporada que s'hi acostava més), per a la barra animada de la portada
+    a_ant = (max if clau == 's2_max' else min)(altres, key=altres.get)
     return {'id': clau, 'font': 'Sentinel-2', 'data': data, 'valor_km2': round(v), 'temporades': n,
+            'compara': {'ara': round(v), 'abans': round(altres[a_ant] / 100), 'abans_temp': f'{a_ant}-{str(a_ant + 1)[2:]}',
+                        'unitat': 'km²', 'tipus': 'record'},
             'text': totes(clau, n=n, v=lambda ll: num(v, ll))}
 
 
@@ -189,13 +193,14 @@ def record_nivell(temp, actual, zona, dia, absolut):
         if sentit == 'max' and cur < MODIS_MIN_MED:
             continue
         if all(millor(cur, v) for v in vals.values()):
-            return sentit, None
+            a_ant = (max if sentit == 'max' else min)(vals, key=vals.get)
+            return sentit, None, {'ara': cur, 'abans': vals[a_ant], 'abans_any': any_cal(a_ant, dia), 'unitat': '%', 'tipus': 'record'}
         if absolut:
             continue
         iguals = [a for a, v in vals.items() if not millor(cur, v)]     # temporades que hi arriben (o el superen)
         ult = max(iguals)
         if actual - ult >= MODIS_SALT and millor(cur, med):
-            return sentit, any_cal(ult, dia)
+            return sentit, any_cal(ult, dia), {'ara': cur, 'abans': vals[ult], 'abans_any': any_cal(ult, dia), 'unitat': '%', 'tipus': 'des'}
     return None
 
 
@@ -220,9 +225,9 @@ def records_modis(temp, actual=None, i=None):
     out = []
     r = record_nivell(temp, actual, ZONA, dia, absolut=False)
     if r:
-        sentit, des = r
+        sentit, des, comp = r
         clau = ('m_' + sentit) + ('_des' if des else '')
-        out.append({'id': clau, 'font': 'MODIS', 'data': d.isoformat(), 'valor_pct': v[i], 'des_de': des,
+        out.append({'id': clau, 'font': 'MODIS', 'data': d.isoformat(), 'valor_pct': v[i], 'des_de': des, 'compara': comp,
                     'text': totes(clau, d=lambda ll: dia_mes(d, ll), a=des)})
     else:
         for sentit in ('max', 'min'):
