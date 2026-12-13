@@ -169,7 +169,9 @@
     d.className = 'sortida-desa';
     d.innerHTML = '<button type="button" class="m-comparteix sortida-boto" id="' + id + '">📥 Desa per anar sense cobertura</button>' +
       '<a class="sortida-llista" href="sortida.html">Les meves sortides →</a>';
-    ref.parentNode.insertBefore(d, ref.nextSibling);
+    // A la fitxa, amb la resta de botons del capçal (racó, enllaç, imatge): una sola filera d'accions
+    var fila = ref.querySelector && ref.querySelector('.m-cap-botons');
+    if (fila) { d.classList.add('a-fila'); fila.appendChild(d); } else { ref.parentNode.insertBefore(d, ref.nextSibling); }
     $(id).addEventListener('click', function () { fn(this); });
   }
   function desaLloc(boto) {

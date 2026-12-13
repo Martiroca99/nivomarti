@@ -428,7 +428,9 @@
     if (typeof Chart === 'undefined') { return; }
     var f = fosc(), c = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
     var dades = r.m.map(function (p) { return { x: p.d / 1000, y: p.alt == null ? null : Math.round(p.alt) }; });
-    var maxY = Math.ceil((r.max + 100) / 100) * 100, minY = Math.max(0, Math.floor((r.min - 100) / 100) * 100);
+    // Límits de l'eix en múltiples del pas de les marques: cap marca irregular a dalt (p. ex. 3.100 sobre 2.800)
+    var pasY = r.max - r.min > 1500 ? 500 : r.max - r.min > 600 ? 200 : 100;
+    var maxY = Math.ceil((r.max + 50) / pasY) * pasY, minY = Math.max(0, Math.floor((r.min - 50) / pasY) * pasY);
     var franges = r.m.map(function (p) { return { x: p.d / 1000, y: p.pmax >= 30 ? maxY : null }; });
     if (grafic) { grafic.destroy(); }
     grafic = new Chart($('ruta-perfil'), {
@@ -450,7 +452,7 @@
               } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },   // 4,8 i no 4.8
-          y: { min: minY, max: maxY, title: { display: true, text: 'm', color: c }, ticks: { color: c, callback: function (v) { return nf(v); } }, grid: { color: gr } }
+          y: { min: minY, max: maxY, title: { display: true, text: 'm', color: c }, ticks: { color: c, stepSize: pasY, callback: function (v) { return nf(v); } }, grid: { color: gr } }
         }
       }
     });
