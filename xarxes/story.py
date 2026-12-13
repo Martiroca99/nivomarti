@@ -87,20 +87,34 @@ def fons():
 
 
 def camins(d):
-    """Llista de polígons d'un camí SVG fet només de M, L i Z."""
+    """Llista de polígons d'un camí SVG amb ordres M, L, H, V i Z (absolutes o relatives)."""
     pols, cur = [], []
-    for cmd, xs in re.findall(r'([MLZ])([^MLZ]*)', d):
-        nums = [float(v) for v in re.findall(r'-?\d+\.?\d*', xs)]
-        if cmd == 'M':
-            if cur:
-                pols.append(cur)
-            cur = list(zip(nums[0::2], nums[1::2]))
-        elif cmd == 'L':
-            cur += list(zip(nums[0::2], nums[1::2]))
-        else:
+    x = y = 0.0
+    for cmd, xs in re.findall(r'([MmLlHhVvZz])([^MmLlHhVvZz]*)', d):
+        nums = [float(v) for v in re.findall(r'-?\d*\.?\d+(?:e-?\d+)?', xs)]
+        rel = cmd.islower()
+        c = cmd.upper()
+        if c == 'Z':
             if cur:
                 pols.append(cur)
             cur = []
+            continue
+        if c in 'ML':
+            for k, (a, b) in enumerate(zip(nums[0::2], nums[1::2])):
+                x, y = (x + a, y + b) if rel else (a, b)
+                if c == 'M' and k == 0:
+                    if cur:
+                        pols.append(cur)
+                    cur = []
+                cur.append((x, y))
+        elif c == 'H':
+            for a in nums:
+                x = x + a if rel else a
+                cur.append((x, y))
+        elif c == 'V':
+            for b in nums:
+                y = y + b if rel else b
+                cur.append((x, y))
     if cur:
         pols.append(cur)
     return pols
@@ -120,19 +134,46 @@ def muntanyes(im, y0, alt):
         for p in camins(d):
             dm.polygon([(x * sx, y0 * S + y * sy) for x, y in p], fill=255)
         return m
+    def hex_rgb(c):
+        # '#abc123' o 'var(--x,#abc123)' (els colors de la capçalera són variables CSS amb valor per defecte)
+        c = re.search(r'#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b', c).group(1)
+        if len(c) == 3:
+            c = ''.join(x * 2 for x in c)
+        return tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
+
+    # Degradats verticals (linearGradient amb userSpaceOnUse): id -> (y1, y2, color de dalt, color de baix)
+    degradats = {}
+    for g in re.finditer(r'<linearGradient id="([^"]+)"([^>]*)>(.*?)</linearGradient>', svg, re.S):
+        at = dict(re.findall(r'([\w-]+)="([^"]*)"', g.group(2)))
+        stops = re.findall(r'stop-color:([^;"]+)', g.group(3))
+        if len(stops) >= 2:
+            degradats[g.group(1)] = (float(at.get('y1', 0)), float(at.get('y2', 220)), hex_rgb(stops[0]), hex_rgb(stops[-1]))
+
+    def capa_degradat(y1, y2, c0, c1):
+        col = Image.new('RGB', (1, im.size[1]))
+        for y in range(im.size[1]):
+            t = min(1, max(0, ((y - y0 * S) / sy - y1) / max(1, y2 - y1)))
+            col.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(c0, c1)))
+        return col.resize(im.size).convert('RGBA')
+
     for m in re.finditer(r'<path ([^>]*?)/?>', cos):
         at = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
-        if 'fill' not in at:
+        fill = at.get('fill') or (re.search(r'fill:([^;]+)', at.get('style', '')) or [None, None])[1]
+        if not fill or 'd' not in at:
             continue
-        c = at['fill'].lstrip('#')
-        rgb = tuple(int(c[k:k + 2], 16) for k in (0, 2, 4))
         a = float(at.get('fill-opacity', 1))
         forma = mascara(at['d'])
         cl = re.search(r'url\(#([^)]+)\)', at.get('clip-path', ''))
         if cl and cl.group(1) in clips:
             from PIL import ImageChops
             forma = ImageChops.multiply(forma, mascara(clips[cl.group(1)]))
-        capa = Image.new('RGBA', im.size, rgb + (0,))
+        gr = re.match(r'url\(#([^)]+)\)', fill)
+        if gr:
+            if gr.group(1) not in degradats:
+                continue
+            capa = capa_degradat(*degradats[gr.group(1)])
+        else:
+            capa = Image.new('RGBA', im.size, hex_rgb(fill) + (0,))
         capa.putalpha(forma.point(lambda v: round(v * a)))
         im.alpha_composite(capa)
 
