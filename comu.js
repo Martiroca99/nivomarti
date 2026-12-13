@@ -2237,3 +2237,39 @@ document.addEventListener('click', function (e) {
   // El peu s'omple després (data de les dades, botons): es torna a mirar quan canvia
   if (window.MutationObserver) { [].forEach.call(document.querySelectorAll('footer'), function (f) { new MutationObserver(function (ms) { if (ms.some(function (m) { return !(m.target.classList && m.target.classList.contains('peu-sep')); })) { tot(); } }).observe(f, { childList: true, subtree: true, characterData: true }); }); }
 })();
+
+// Textos llargs plegats al mòbil (pàgines de dades i mètode): cada paràgraf explicatiu llarg es veu en 3 línies amb
+// «Llegeix més» per desplegar-lo, i els paràgrafs que el segueixen queden amagats fins llavors. No es treu cap text
+// (ni BETA ni cites): només es plega. A l'ordinador (sense html.app-mobil) el CSS no hi fa res.
+(function () {
+  if (!/\/(?:clima|laboratori|hidrologia|validacio|com-funciona|sobre|premsa|cronica)\.html$/.test(location.pathname)) { return; }
+  var lg = (document.documentElement.lang || 'ca').slice(0, 2);
+  var T = { ca: ['Llegeix més', 'Mostra\'n menys'], es: ['Leer más', 'Ver menos'], en: ['Read more', 'Show less'] }[lg] || ['Llegeix més', 'Mostra\'n menys'];
+  var FORA = 'details, header, footer, figure, table, form, nav, .fa-full, .salt-fix, .barra-app, .cap-mini, .presenta';
+  var fets = new WeakSet();
+  function pla(p) { return p && p.tagName === 'P' && !p.querySelector('button, input, select, textarea, canvas, svg') && !p.classList.contains('carregant') && !p.closest(FORA); }
+  function plega(p) {
+    fets.add(p);
+    var seg = [], s = p.nextElementSibling;
+    while ((pla(s) || (s && /^(UL|OL)$/.test(s.tagName) && /:\s*$/.test(p.textContent) && !s.querySelector('button, input, select') && !s.closest(FORA))) && !s.classList.contains('plega-p')) { seg.push(s); fets.add(s); s = s.nextElementSibling; }
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'plega-boto'; b.setAttribute('aria-expanded', 'false'); b.textContent = T[0];
+    p.classList.add('plega-p'); seg.forEach(function (x) { x.classList.add('plega-seg'); });
+    (seg.length ? seg[seg.length - 1] : p).after(b);
+    b.addEventListener('click', function () {
+      var obre = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(obre)); b.textContent = obre ? T[1] : T[0];
+      p.classList.toggle('plega-obert', obre); seg.forEach(function (x) { x.classList.toggle('plega-obert', obre); });
+      if (!obre) { var r = p.getBoundingClientRect(); if (r.top < 0) { window.scrollBy(0, r.top - 90); } }
+    });
+  }
+  function mira() {
+    if (!document.documentElement.classList.contains('app-mobil')) { return; }
+    [].forEach.call(document.querySelectorAll('main p, .dades p'), function (p) {
+      if (fets.has(p) || !pla(p) || !p.offsetHeight || p.classList.contains('glossari-index')) { return; }
+      var lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
+      if (p.offsetHeight > lh * 5.2) { plega(p); }
+    });
+  }
+  function inici() { mira(); setTimeout(mira, 2500); window.addEventListener('load', function () { setTimeout(mira, 600); }); window.addEventListener('resize', function () { clearTimeout(mira.t); mira.t = setTimeout(mira, 400); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
