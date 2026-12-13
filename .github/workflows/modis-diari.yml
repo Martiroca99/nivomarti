@@ -1,0 +1,56 @@
+name: Neu diària MODIS
+
+# «Dia a dia entre imatges Sentinel-2» de la portada (BETA): baixa el MODIS NDSI Snow Cover de Terra i Aqua
+# de NASA GIBS (públic, sense compte) i en calcula la cota de neu per zona i orientació (scripts/modis_diari.py).
+# No fa servir Earth Engine. Al matí hi ha el dia anterior; a la tarda, ja hi sol haver el d'avui.
+on:
+  schedule:
+    - cron: '23 15 * * *'       # cada dia a les 15:23 UTC, quan ja hi ha les passades de Terra i Aqua del dia
+  workflow_run:                # i després de l'actualització del matí
+    workflows: ['Actualitza el mantell nival']
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/modis_diari.py'
+      - 'dades/modis/graella.npz'
+      - '.github/workflows/modis-diari.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modis-diari
+  cancel-in-progress: false
+
+jobs:
+  modis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt numpy
+      - name: Calcula i desa
+        run: |
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python scripts/modis_diari.py
+          [ -f dades/modis_diari.json ] || exit 0
+          cp dades/modis_diari.json /tmp/modis_diari.json
+          for intent in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/modis_diari.json dades/modis_diari.json
+            git add dades/modis_diari.json
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            git commit -q -m "Neu diària MODIS ($(date -u +%Y-%m-%d))"
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Hi ha hagut canvis al repositori: es torna a provar."
+          done
+          exit 1

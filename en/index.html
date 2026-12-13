@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=aefb2b8f"></script>
+  <script src="i18n/en.js?v=f1ac73ca"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=75">
+  <link rel="stylesheet" href="estil.css?v=76">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -225,6 +225,27 @@
       <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
+  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
+  <details class="mes-context dia-a-dia" id="dia-a-dia">
+    <summary><b>Day by day between Sentinel-2 images</b><span>VIIRS satellites every day: daily snow line drawn on 30 m terrain</span></summary>
+    <div class="dd-cos">
+      <p class="dd-intro">Sentinel-2 is the reference (20 m), but it passes every 2-3 days and often meets clouds. NASA's VIIRS satellites, the successors of MODIS, pass every day with 500 m pixels: we compute their snow line and draw it on the terrain. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
+      <div class="dd-dies xips" id="dd-dies" aria-label="Day"></div>
+      <div class="dd-xifres">
+        <div class="xifra"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
+        <div class="xifra"><span class="etiqueta">Snow-covered ground (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
+      </div>
+      <div class="dd-mapa" id="dd-mapa"><p class="carregant">Loading…</p></div>
+      <p class="nota-grafic dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> above the day's snow line <span><i class="dd-q-nuvol"></i> cloud or doubtful day</span></span>
+        <label class="dd-orig-et"><input type="checkbox" id="dd-orig"> Show the original VIIRS image (500 m)</label></p>
+      <p class="nota-grafic">Latest Sentinel-2 image: <b id="dd-s2">–</b> · if the figures disagree, Sentinel-2 prevails.</p>
+      <details class="plec"><summary>How it is computed</summary>
+        <p>Every day we download the VIIRS snow product (SNPP, NOAA-20 and NOAA-21 satellites, NDSI Snow Cover) that NASA publishes a few hours after each pass (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). A pixel is snow if its NDSI is 0.4 or more, the same threshold as the MODIS series in Climate and trends; if any satellite sees it cloud-free, it counts. A day is doubtful (not painted) if more than 15 % of the visible ground has an NDSI between 0.1 and 0.4, the signature of fog or thin cloud.</p>
+        <p>From the visible pixels we compute the % snow-covered per 100 m band and the snow line (where the curve crosses 50 %) for each zone and aspect, with the same fit as Sentinel-2 (regional snow line elevation, Krajčí et al. 2014). The map paints the ground above that line on the 30 m terrain model (Copernicus DEM): it is a modelled map, not observed pixel by pixel. Zones more than half hidden by cloud are shown in grey.</p>
+        <p>Validation (without Earth Engine): the doubtful-day rule was chosen with the 2017-18 to 2020-21 seasons. Checked against 2021-22 onwards (83 days when Sentinel-2 and VIIRS saw the same zone), the VIIRS snow line was on average 66 m from the Sentinel-2 one, and within 200 m 96 % of the time. 500 m pixels mix ground spanning hundreds of metres of relief (<a href="en/validacio.html#s2-modis">why</a>): for a specific spot, Sentinel-2 prevails.</p>
+      </details>
+    </div>
+  </details>
   <a class="avanc-clima" id="avanc-clima" href="en/clima.html">
     <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
     <b id="avanc-t">How has snow changed since 2000?</b>
@@ -1909,5 +1930,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=3" defer></script>
+<script src="diari.js?v=1" defer></script>
 </body>
 </html>
