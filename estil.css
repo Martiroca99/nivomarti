@@ -3325,3 +3325,5 @@ html.app-mobil { scroll-padding-bottom: calc(var(--ba-h) + env(safe-area-inset-b
 html.app-mobil .ll-tip { white-space: normal; max-width: 100%; box-sizing: border-box; }
 /* Neu per altitud a les pistes: «poques dades» no cap a la columna estreta del mòbil i sortia del requadre */
 @media (max-width: 700px) { .ll-barra b { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; } }
+/* Gràfic de la temporada: lliscar el dit de costat recorre els punts (abans el navegador s'enduia el gest i l'etiqueta quedava al primer punt) */
+html.app-mobil .ll-temp-caixa svg.ll-temp { touch-action: pan-y; }
