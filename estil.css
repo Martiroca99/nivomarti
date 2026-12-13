@@ -2640,3 +2640,11 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Enllaç «Salta al contingut»: invisible fins que s'hi arriba amb el tabulador (teclat i lectors de pantalla) */
 .salta-contingut { position: absolute; left: 12px; top: -60px; z-index: 20000; padding: 10px 16px; border-radius: 10px; background: var(--neu); color: #fff; font-weight: 700; text-decoration: none; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); transition: top .15s; }
 .salta-contingut:focus, .salta-contingut:focus-visible { top: 12px; outline: 2px solid #fff; outline-offset: 2px; }
+/* Contrast AA: botons de les fitxes i dia triat de l'assistent (el blau #1f6feb sobre fons clar quedava a 4,3:1) */
+:root:not([data-tema="fosc"]) .v3d-obre { color: #1a5fd0; }
+.as-dia[aria-checked="true"] { background: #1a5fd0; border-color: #1a5fd0; color: #fff; }
+:root[data-tema="fosc"] .as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .v3d-obre { color: var(--neu); }
+  :root:not([data-tema="clar"]) .as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); }
+}
