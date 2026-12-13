@@ -1798,7 +1798,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .eina-mapa:hover { border-color: #1f6feb; }
 .eina-mapa .eina-ic { font-size: 1.15rem; line-height: 1; }
 .eina-mapa .eina-nom { font-size: .64rem; font-weight: 700; line-height: 1.1; letter-spacing: .01em; }
-.eina-3d .eina-ic { color: #6741d9; }
+.eina-3d .eina-ic { color: #1f6feb; }
 .eina-prev .eina-ic { color: #1f6feb; }
 .eina-mapa.actiu { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
 .eina-mapa.actiu .eina-ic { color: #fff; }
@@ -2667,3 +2667,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .m-veredicte .m-indicador { width: 180px; }
   .m-veredicte > div > .m-frase { text-align: center; }
 }
+
+/* Eines del mapa (3D, Previsió): icones de línia com la resta de la portada */
+.eina-mapa .eina-ic { font-size: 0; display: block; width: 18px; height: 18px; margin: 0 auto 1px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.eina-3d .eina-ic { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+.eina-prev .eina-ic { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 8 3.5 3.5 0 0 1 17 15'/%3E%3Cpath d='M9 18.5v.01M12 20.5v.01M15 18.5v.01'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] .eina-mapa:not(.actiu) .eina-ic { color: #5aa2ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .eina-mapa:not(.actiu) .eina-ic { color: #5aa2ff; } }
