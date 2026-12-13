@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-12T18:29Z",
+ "generat": "2026-12-13T09:29Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -792,7 +792,7 @@
  },
  "cota_estacions": {
   "fiable": {
-   "n": 1912,
+   "n": 1914,
    "encert": 86.2,
    "mal_classificades_mediana_m": 165,
    "neu_50pct_m": -250,
@@ -804,11 +804,11 @@
    "mal_classificades_mediana_m": 929
   },
   "inici_20": {
-   "n": 402,
-   "encert": 81.3,
-   "mal_classificades_mediana_m": 151,
-   "neu_50pct_m": 85,
-   "transicio_25_75_m": 549
+   "n": 403,
+   "encert": 81.1,
+   "mal_classificades_mediana_m": 162,
+   "neu_50pct_m": 90,
+   "transicio_25_75_m": 571
   },
   "nota": "d = altitud de l'estació − cota de la seva zona. neu_50pct_m: valor de d on la meitat de les estacions tenen neu (negatiu: les estacions tenen neu per sota de la cota del satèl·lit)."
  },
