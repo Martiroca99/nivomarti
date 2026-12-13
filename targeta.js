@@ -4,7 +4,8 @@
 // - El dibuix és el relleu real vist des del sud (Copernicus DEM de dades/relleu, ~30 m) i, en blanc, la neu de
 //   l'última imatge Sentinel-2 (la capa del mapa, dades/neu/*.png, 20 m): per a cada columna, la neu baixa fins
 //   on la franja d'altitud deixa de tenir més de la meitat del terreny nevat. Res d'Earth Engine.
-// Ús: TargetaNeu.obre(dades) · a les pàgines de cims/ i estacions/ el botó s'afegeix sol (window.LLOC).
+// Ús: TargetaNeu.obre(dades) · amb dades.fes (funció que torna una promesa de canvas 1080x1350), dades.text i
+//      dades.fitxer, la mateixa finestra serveix per a una altra imatge (postals.js) · a les pàgines de cims/ i estacions/ el botó s'afegeix sol (window.LLOC).
 (function () {
   'use strict';
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -377,7 +378,7 @@
     f.querySelector('.tg-tanca').addEventListener('click', tanca);
     f.querySelector('.tg-tanca').focus();
 
-    var text = T.text.replace('{0}', d.nom) + ' · ' + T.web;
+    var text = (d.text || T.text.replace('{0}', d.nom)) + ' · ' + T.web;
     var acc = f.querySelector('.tg-accions');
     var bComp = document.createElement('button'); bComp.type = 'button'; bComp.className = 'tg-principal'; bComp.textContent = T.comp;
     var aBaixa = document.createElement('a'); aBaixa.textContent = '⬇ ' + T.baixa; aBaixa.setAttribute('aria-disabled', 'true');
@@ -391,11 +392,11 @@
     bComp.setAttribute('aria-disabled', 'true');
     acc.appendChild(bComp); acc.appendChild(aBaixa); acc.appendChild(aWa); acc.appendChild(bCopia);
 
-    fes(d).then(function (canvas) {
+    (d.fes ? d.fes() : fes(d)).then(function (canvas) {   // d.fes: una altra imatge (p. ex. la galeria de postals)
       if (!document.body.contains(f)) { return; }
       canvas.toBlob(function (blob) {
         if (!blob) { f.querySelector('.tg-carrega').textContent = T.error; return; }
-        var u = URL.createObjectURL(blob), img = f.querySelector('.tg-img'), nf = nomFitxer(d.nom);
+        var u = URL.createObjectURL(blob), img = f.querySelector('.tg-img'), nf = d.fitxer || nomFitxer(d.nom);
         img.src = u; img.alt = T.titol + ': ' + d.nom;
         f.querySelector('.tg-carrega').remove();
         aBaixa.href = u; aBaixa.download = nf; aBaixa.removeAttribute('aria-disabled');
