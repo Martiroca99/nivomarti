@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -157,7 +157,9 @@
     <div class="grafic"><h3>Webcam més propera</h3><div id="f-cam" class="m-cam"><p class="carregant">Carregant…</p></div></div>
     <div class="grafic"><h3>Allaus a la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Carregant…</p></div></div>
     <div class="grafic ample"><h3>Refugis a prop</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Carregant…</p></div>
-      <p class="peu">Distància en línia recta. Refugis d'<a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tenen web o predicció del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La neu és la del satèl·lit en un radi de 500 m, a la mateixa imatge que la resta de la fitxa. Abans de pujar-hi, confirma que el refugi és obert.</p></div>
+      <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="peu">Distància en línia recta. Refugis d'<a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tenen web o predicció del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La neu és la del satèl·lit en un radi de 500 m, a la mateixa imatge que la resta de la fitxa. Abans de pujar-hi, confirma que el refugi és obert.</p>
+  </details></div>
   </div>
 </section>
 
@@ -209,7 +211,8 @@
 
 <section class="dades revela" id="cota-prev">
   <h2>La cota de neu, els pròxims 7 dies <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2>
-  <p class="intro-clima">Com pujarà o baixarà la cota de neu i quanta neu nova pot caure a cada zona del Pirineu català durant la setmana, segons el model meteorològic. La cota de neu s'estima uns 300 m per sota de la isoterma de 0 °C (regla general mesurada als EUA), i només compta quan hi ha precipitació. Al Pirineu aquesta regla encara no es confirma: comparada amb el que veu Sentinel-2 després de cada nevada, la previsió s'equivoca uns 400 m de mitjana (<a href="validacio.html#productes">validació</a>).</p>
+  <p class="intro-clima">Com pujarà o baixarà la cota de neu i quanta neu nova pot caure a cada zona del Pirineu català durant la setmana, segons el model meteorològic.</p>
+  <details class="plec"><summary>Com es calcula</summary><p class="intro-clima">La cota de neu s'estima uns 300 m per sota de la isoterma de 0 °C (regla general mesurada als EUA), i només compta quan hi ha precipitació. Al Pirineu aquesta regla encara no es confirma: comparada amb el que veu Sentinel-2 després de cada nevada, la previsió s'equivoca uns 400 m de mitjana (<a href="validacio.html#productes">validació</a>).</p></details>
   <div class="finde" id="finde">
     <h3 class="m-h3">On trobar neu aquest cap de setmana <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
     <p class="peu" id="fd-dies"></p>
@@ -229,12 +232,16 @@
   <div class="m-dies m-cp-dies" id="cp-dies"><p class="carregant">Carregant la previsió…</p></div>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="cp-t">Cota de neu prevista hora a hora</h3><div class="ajuda" id="aj-cp" hidden><p><b>Què mostra.</b> La cota de neu prevista per a cada hora dels pròxims 7 dies a la zona triada, i la neu nova que pot caure a l'altitud triada (barres).</p><p><b>Com llegir-lo.</b> Línia contínua: hores amb precipitació. Línia de punts: hores seques. Si la línia contínua queda per sota de la teva muntanya, hi nevarà.</p><p><b>Compte.</b> És una previsió de model, i la cota s'estima uns 300 m per sota de la isoterma de 0 °C: amb precipitació intensa pot baixar més. Consulta sempre la predicció oficial.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div></div><div class="lloc m-cp-lloc"><canvas id="cp-graf"></canvas></div>
-      <p class="peu">Línia contínua: hores amb precipitació (la cota que tindria la neu que cau). Línia de punts: hores seques. La línia taronja és la cota de neu que va veure el satèl·lit l'última vegada (<span id="cp-data-sat">–</span>). Les barres són la neu nova de cada hora a l'altitud triada.</p></div>
+      <details class="plec"><summary>Com llegir-ho</summary>
+  <p class="peu">Línia contínua: hores amb precipitació (la cota que tindria la neu que cau). Línia de punts: hores seques. La línia taronja és la cota de neu que va veure el satèl·lit l'última vegada (<span id="cp-data-sat">–</span>). Les barres són la neu nova de cada hora a l'altitud triada.</p>
+  </details></div>
   </div>
   <h3 class="m-h3">Totes les zones d'un cop d'ull</h3>
   <div class="m-cp-taula-cont"><table class="m-cp-taula" id="cp-taula"><tbody><tr><td class="carregant">Carregant…</td></tr></tbody></table></div>
   <p class="peu"><a href="index.html#prevista">❄ Mira la neu nova prevista punt a punt, en un mapa de tot el Pirineu →</a></p>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">A cada casella: neu nova prevista a l'altitud triada i, a sota, la cota de neu més baixa del dia mentre plou o neva. Toca una zona per veure-la al gràfic. Previsió d'Open-Meteo (model de millor ajust: ECMWF, ICON, AROME…), un punt de muntanya representatiu per zona; s'actualitza cada vegada que obres la pàgina. Neu nova = precipitació × part que cau en forma de neu, amb 1 cm de neu per cada litre.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="ruta">
@@ -264,7 +271,9 @@
       <div class="grafic"><h3>Perill d'allaus a la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
     </div>
   </div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Neu: Sentinel-2 (Copernicus). Perill d'allaus: BPA (ICGC). Pendents: groc 30–35°, taronja 35–40°, vermell 40–45°, lila més de 45°. És una ajuda per preparar la sortida: no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="simulador">
@@ -289,9 +298,13 @@
   </div>
   <div class="grafics">
     <div class="grafic ample"><h3>Quant terreny hi ha a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superfície de la zona per franja d'altitud, amb la part nevada en blau"></div>
-      <p class="peu">Cada barra és la superfície de la zona en una franja de 100 m d'altitud; la part blava és la que quedaria nevada amb la cota triada. Com més terreny hi ha just per sota de la cota, més superfície guanya cada metre que baixa la neu.</p></div>
+      <details class="plec"><summary>Com llegir-ho</summary>
+  <p class="peu">Cada barra és la superfície de la zona en una franja de 100 m d'altitud; la part blava és la que quedaria nevada amb la cota triada. Com més terreny hi ha just per sota de la cota, més superfície guanya cada metre que baixa la neu.</p>
+  </details></div>
   </div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, proporcionat sota COPERNICUS per la Unió Europea i l'ESA). Obaga = vessants orientats entre el nord-oest i el nord-est; solana = entre el sud-est i el sud-oest; els terrenys plans i els vessants est i oest fan servir la cota triada.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="fusio">
@@ -306,11 +319,15 @@
   <p class="fu-est" id="fu-est"></p>
   <div class="grafics">
     <div class="grafic ample"><h3>Data típica de la fi de la neu per altitud</h3><div class="lloc fu-lloc"><canvas id="fu-graf"></canvas></div>
-      <p class="peu">Cada línia és una orientació: com més amunt, més tard es fon la neu, i a les obagues (nord) aguanta més que a les solanes (sud). L'ombra és l'interval habitual de l'orientació triada, i el punt gros és la franja triada.</p></div>
+      <details class="plec"><summary>Com llegir-ho</summary>
+  <p class="peu">Cada línia és una orientació: com més amunt, més tard es fon la neu, i a les obagues (nord) aguanta més que a les solanes (sud). L'ombra és l'interval habitual de l'orientació triada, i el punt gros és la franja triada.</p>
+  </details></div>
   </div>
   <h3 class="m-h3">Any a any, a la franja triada</h3>
   <div class="fu-anys" id="fu-anys"></div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">«Sense mantell»: aquell hivern la franja no va arribar a tenir més de la meitat del terreny nevat. «Encara nevat al maig»: la neu hi era a l'última imatge de la temporada. L'estimació d'aquesta temporada fa servir la neu acumulada d'ERA5-Land (Copernicus) i la superfície nevada de MODIS (NASA) des del 2000, i només es mostra quan la relació entre totes dues és prou forta.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="camp">
@@ -325,12 +342,15 @@
   <div class="camp-mapa" id="camp-mapa"></div>
   <p class="peu">En taronja, les observacions dels últims 7 dies; en gris, les anteriors. Toca el mapa on començava la neu per enviar una observació amb el lloc i l'altitud ja posats.</p>
   <ul class="camp-llista" id="camp-llista"><li class="carregant">Carregant…</li></ul>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Cada observació la revisa una persona abans de publicar-la al mapa. S'envia des de GitHub, on cal un compte gratuït, i allà queda pública des del primer moment. Al web, les fotos es publiquen reduïdes i sense la ubicació ni les dades del mòbil.</p>
+  </details>
 </section>
 </div>
 
 <main>
-  <p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades. Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+  <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
+  <p class="peu m-credits">Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -339,7 +359,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

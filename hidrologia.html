@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -108,14 +108,14 @@
     <div class="xifra"><span class="etiqueta">Neu comparada amb l'habitual per a aquesta data</span><span class="valor" id="k-anom">–</span><span class="detall" id="k-anom-d"></span></div>
     <div class="xifra"><span class="etiqueta">Embassaments de capçalera (Ter i Llobregat)</span><span class="valor" id="k-emb">–</span><span class="detall" id="k-emb-d"></span></div>
   </div>
-  <div class="com-llegir">
-    <h3>Com llegir aquesta pàgina</h3>
+  <details class="com-llegir plec-gran">
+    <summary>Com llegir aquesta pàgina</summary>
     <ul>
       <li><b>Aigua de la neu (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> L'aigua que sortiria si es fongués tota la neu de cop. Es dona en hm³ (1 hm³ = mil milions de litres) o en mm de làmina d'aigua (1 mm = 1 litre per m²).</li>
       <li><b>Dues preguntes, dues fonts.</b> <i>Hi ha molta o poca neu?</i> La superfície nevada del satèl·lit Sentinel-2, comparada amb la mitjana de les altres temporades a la mateixa data: és la mateixa xifra que a la portada i està validada amb les estacions de neu. <i>Quanta aigua guarda?</i> La <span class="t-lila">millor estimació</span>: on hi ha neu ho diu Sentinel-2 i quin gruix té, les estacions automàtiques de Meteocat. És setmanal i comença el 2021. El model <span class="t-blau">ERA5-Land</span> (des del 2000) queda més avall, només com a context.</li>
       <li><b>Quina precisió té l'aigua.</b> Poca: és una estimació BETA. El gruix surt d'una dotzena d'estacions en llocs plans i s'aplica a tot el territori. Comparat amb els parts de neu de la Confederació Hidrogràfica de l'Ebre (programa ERHIN), segueix bé com puja i baixa la neu, però el volum no coincideix (<a href="validacio.html#productes">comparació</a>). Per això en donem només l'ordre de magnitud. Serveix per veure com evoluciona la temporada, no per fer un balanç hídric.</li>
     </ul>
-  </div>
+  </details>
   <div class="grafics" id="g-alta-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Millor estimació setmanal: aquesta temporada i les anteriors</span> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>Què mostra.</b> L'aigua guardada a la neu cada setmana segons el satèl·lit i les estacions, per a la temporada actual (lila) i les anteriors des del 2021 (gris).</p><p><b>Com llegir-lo.</b> Fixa't en la forma de la temporada i compara la línia lila amb les grises a la mateixa data. La franja lila només inclou l'error de les estacions i de la densitat: l'error real pot ser més gran.</p><p><b>Compte.</b> Només hi ha cinc temporades anteriors, massa poques per dir què és «normal»: per això la comparació amb l'habitual es fa amb el model ERA5-Land (gràfic següent). Les setmanes amb massa núvols no surten.</p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc"><canvas id="g-alta"></canvas></div>
@@ -125,7 +125,8 @@
 
 <section class="dades revela" id="corba">
   <h2>És molt o poc? La temporada comparada amb 2000–2025</h2>
-  <p class="intro-clima">Cada dia de la temporada (en vermell) comparat amb el mateix dia dels 25 hiverns anteriors, segons el model ERA5-Land. La franja blava fosca és on queden 8 de cada 10 anys; la clara, del mínim al màxim. Si la línia vermella queda per sota de la franja fosca, és un any molt pobre en neu; per sobre, molt ric. Els valors absoluts del model són baixos: fixa't en la posició, no en la xifra.</p>
+  <p class="intro-clima">Cada dia de la temporada (en vermell) comparat amb el mateix dia dels 25 hiverns anteriors, segons el model ERA5-Land.</p>
+  <details class="plec"><summary>Com llegir-ho</summary><p class="intro-clima">La franja blava fosca és on queden 8 de cada 10 anys; la clara, del mínim al màxim. Si la línia vermella queda per sota de la franja fosca, és un any molt pobre en neu; per sobre, molt ric. Els valors absoluts del model són baixos: fixa't en la posició, no en la xifra.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalent en aigua de la neu</h3><div class="ajuda" id="aj-corba" hidden><p><b>Què mostra.</b> L'aigua acumulada a la neu aquesta temporada, sobre la distribució de totes les temporades 2000–2025, tot segons el model ERA5-Land.</p><p><b>Com llegir-lo.</b> La franja fosca conté 8 de cada 10 temporades (percentils 10–90) i la clara va del mínim al màxim. Si la línia surt de la franja, la temporada és excepcional.</p><p><b>Compte.</b> ERA5-Land es queda curt en valor absolut (cel·les de 9 km): serveix per comparar anys, no per saber el volum. El volum, al gràfic lila de dalt.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-swe">Més al glossari →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
@@ -151,7 +152,8 @@
 
 <section class="dades revela" id="conques">
   <h2>On és l'aigua: per zones i rius</h2>
-  <p class="intro-clima">L'aigua guardada a la neu de cada zona del Pirineu català (per sobre de 1.000 m) i el riu que en recull la fusió. La Val d'Aran drena cap a la Garona (vessant atlàntic); les Nogueres i el Segre cap a l'Ebre; el Ter i el Llobregat són conques internes de Catalunya.</p>
+  <p class="intro-clima">L'aigua guardada a la neu de cada zona del Pirineu català (per sobre de 1.000 m) i el riu que en recull la fusió.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">La Val d'Aran drena cap a la Garona (vessant atlàntic); les Nogueres i el Segre cap a l'Ebre; el Ter i el Llobregat són conques internes de Catalunya.</p></details>
   <div class="grafics">
     <div class="grafic"><h3>Cada zona comparada amb l'habitual (model ERA5-Land)</h3><div class="m-mapa-lloc" id="c-mapa"></div>
       <div class="bpa-escala" id="c-escala"></div></div>
@@ -188,9 +190,13 @@
   <p class="intro-clima">La neu actua com un embassament natural que regula el règim dels rius: reté la precipitació hivernal i l'allibera a la primavera. Aquí es compara la reserva nival de tot el Pirineu català amb els embassaments.</p>
   <div class="grafics">
     <div class="grafic ample"><h3>Aigua a la neu (hm³) i embassaments de capçalera (% ple), últims 15 mesos</h3><div class="lloc"><canvas id="w-graf"></canvas></div>
-      <p class="peu">Embassaments de la Baells, la Llosa del Cavall, Sant Ponç, Sau i Susqueda (Agència Catalana de l'Aigua, dades obertes diàries). Aigua a la neu: la millor estimació setmanal (Sentinel-2 + estacions), amb el model ERA5-Land diari en línia discontínua (es queda curt de volum, però mostra bé quan puja i quan baixa).</p></div>
+      <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="peu">Embassaments de la Baells, la Llosa del Cavall, Sant Ponç, Sau i Susqueda (Agència Catalana de l'Aigua, dades obertes diàries). Aigua a la neu: la millor estimació setmanal (Sentinel-2 + estacions), amb el model ERA5-Land diari en línia discontínua (es queda curt de volum, però mostra bé quan puja i quan baixa).</p>
+  </details></div>
     <div class="grafic ample"><h3>Quants embassaments «hi caben» a la neu d'ara? <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div id="w-comp" class="m-comp"><p class="carregant">Carregant…</p></div>
-      <p class="peu">Neu: millor estimació (satèl·lit + estacions). Embassaments: capacitat total. Els del Segre i les Nogueres (conca de l'Ebre) no publiquen dades obertes accessibles des del navegador, per això en mostrem la capacitat.</p></div>
+      <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="peu">Neu: millor estimació (satèl·lit + estacions). Embassaments: capacitat total. Els del Segre i les Nogueres (conca de l'Ebre) no publiquen dades obertes accessibles des del navegador, per això en mostrem la capacitat.</p>
+  </details></div>
   </div>
 </section>
 
@@ -225,7 +231,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

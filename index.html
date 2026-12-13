@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -364,7 +364,9 @@
     <div class="grafics">
       <div class="grafic ample"><h3 id="x-titol">Darrers 15 dies</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
     </div>
-    <p class="obs-peu">Font: Servei Meteorològic de Catalunya, a través del Portal de Dades Obertes de la Generalitat (Llicència oberta d'ús d'informació – Catalunya). Les dades són provisionals i sense validar; el sensor de gruix pot donar valors erronis puntuals.</p>
+    <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="obs-peu">Font: Servei Meteorològic de Catalunya, a través del Portal de Dades Obertes de la Generalitat (Llicència oberta d'ús d'informació – Catalunya). Les dades són provisionals i sense validar; el sensor de gruix pot donar valors erronis puntuals.</p>
+  </details>
   </div>
 
   <div class="panell" role="tabpanel" id="p-bpa" aria-labelledby="tab-bpa" hidden>
@@ -403,7 +405,7 @@
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/port-comte/43/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Port del Comte</b><span>1.800 m · Solsonès</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/quin-temps-fa-ara/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Totes les càmeres de TV3</b><span>Pirineu, costa i ciutats</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
     </div>
-    <p class="obs-peu">Les panoràmiques 360° són de cada estació (Roundshot) i les càmeres de TV3 són de 3Cat. No tenen llicència oberta, per això no en copiem la imatge: cada enllaç s'obre a la seva web.</p>
+    
     <h3 style="margin:18px 0 8px">Darreres imatges</h3>
     <div class="filtre-cams">
       <label>Mostra: <select id="c-filtre">
@@ -412,7 +414,10 @@
       </select></label>
     </div>
     <div class="webcams" id="c-graella"></div>
+    <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="obs-peu">Les panoràmiques 360° són de cada estació (Roundshot) i les càmeres de TV3 són de 3Cat. No tenen llicència oberta, per això no en copiem la imatge: cada enllaç s'obre a la seva web.</p>
     <p class="obs-peu">Imatges: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> i entitats col·laboradores, llicència CC BY-NC-SA 4.0. Reproductor de vídeo: hls.js (Apache 2.0). Si t'agrada el projecte, dona-li suport a la seva web.</p>
+  </details>
   </div>
 </section>
 
@@ -471,7 +476,7 @@
 </footer>
 
 
-<script src="comu.js?v=24" defer></script>
+<script src="comu.js?v=25" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui

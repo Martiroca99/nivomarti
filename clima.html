@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -111,7 +111,9 @@
   <h2>La temporada en context</h2>
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Com va aquesta temporada comparada amb totes les dels últims 25 anys. Les xifres d'ara són les de Sentinel-2; el gràfic, dels satèl·lits MODIS, que fotografien el Pirineu cada dia des del 2000.</p>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="nota-grafic"><b>Dues fonts, dos papers.</b> Les xifres d'ara (superfície nevada, % de l'habitual i aigua a la neu) són de Sentinel-2, les mateixes que a la <a href="./">portada</a> i a <a href="hidrologia.html">Hidrologia</a>: píxels de 20 m, el detall més gran. MODIS (píxels de 500 m, cada dia des del 2000) veu pitjor les clapes petites i les obagues, però té 25 temporades de referència: aquí només serveix per situar la temporada entre les altres, no per donar xifres d'avui. Per això el «per sota de l'habitual» de la portada i el «dins del que passa 8 anys de cada 10» d'aquí poden no coincidir: comparen amb períodes diferents (temporades des del 2017 i des del 2000) i MODIS veu menys la neu a clapes (<a href="validacio.html#s2-modis">per què</a>).</p>
+  </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superfície nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
     <div class="xifra"><span class="etiqueta">Aigua emmagatzemada a la neu</span><span class="valor" id="k-swe">–</span><span class="detall" id="k-swe-d"></span></div>
@@ -127,7 +129,8 @@
 
 <section class="dades revela" id="atles">
   <h2>Atles de la neu</h2><div class="ajuda" id="aj-atles" hidden><p><b>Què mostra.</b> Totes les temporades des del 2000 d'un cop d'ull: cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol.</p><p><b>Com llegir-lo.</b> Com més blau, més superfície nevada. En vertical, veus si una data sol tenir neu; en horitzontal, com va anar una temporada.</p><p><b>Compte.</b> Són dades MODIS (píxels de 500 m) per sobre de 1.000 m: les zones petites o molt boscoses surten amb menys neu de la que hi ha.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-modis">Més al glossari →</a></p></div>
-  <p class="intro-clima">Cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol: com més blau, més superfície nevada (satèl·lits MODIS, des del 2000). A sota, el calendari típic: la probabilitat que, en cada setmana de l'any, la zona tingui més d'un quart del terreny nevat.</p>
+  <p class="intro-clima">Cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol: com més blau, més superfície nevada (satèl·lits MODIS, des del 2000).</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">A sota, el calendari típic: la probabilitat que, en cada setmana de l'any, la zona tingui més d'un quart del terreny nevat.</p></details>
   <div class="barra m-tria-atles">
     <label>Zona: <select id="a-zona"></select></label>
     <label>Orientació: <select id="a-or"><option value="total">Totes</option><option value="N">Nord</option><option value="E">Est</option><option value="S">Sud</option><option value="O">Oest</option></select></label>
@@ -137,12 +140,15 @@
   <p class="m-atles-info">Passa per sobre del gràfic (o toca'l) per veure el valor de cada dia. La marca taronja indica fins on arriben les dades de la temporada en curs.</p>
   <h3 class="m-h3">Calendari típic: probabilitat de trobar-hi neu (2000–2025)</h3>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Carregant…</p></div>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Probabilitat = % de temporades en què, aquella setmana, més d'un quart de la zona estava nevat. Dades: MODIS MOD10A1/MYD10A1 (500 m), per sobre de 1.000 m.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="aigua">
   <h2>Aigua a la neu</h2>
-  <p class="intro-clima">L'equivalent en aigua de la neu (SWE) és l'aigua que en sortiria si es fongués tota. És la reserva que alimentarà els rius i els embassaments a la primavera. Ve del model ERA5-Land del Copernicus (≈ 9 km), que es queda curt de volum: serveix per comparar temporades. L'ordre de magnitud del volum d'ara (estimació BETA) és a <a href="hidrologia.html">Hidrologia nival</a>.</p>
+  <p class="intro-clima">L'equivalent en aigua de la neu (SWE) és l'aigua que en sortiria si es fongués tota. És la reserva que alimentarà els rius i els embassaments a la primavera.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Ve del model ERA5-Land del Copernicus (≈ 9 km), que es queda curt de volum: serveix per comparar temporades. L'ordre de magnitud del volum d'ara (estimació BETA) és a <a href="hidrologia.html">Hidrologia nival</a>.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Aigua emmagatzemada a la neu segons el model ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Què mostra.</b> L'aigua guardada a la neu (SWE) de tota la zona, en hectòmetres cúbics, segons el reanàlisi ERA5-Land.</p><p><b>Com llegir-lo.</b> Puja quan neva i baixa quan la neu es fon. Comparada amb la mitjana, diu si hi ha més o menys reserva d'aigua que l'habitual. 1 hm³ són mil milions de litres.</p><p><b>Compte.</b> ERA5-Land té cel·les d'uns 9 km i es queda curt a la muntanya: serveix per comparar temporades, no com a xifra exacta. Hidrologia nival té una estimació d'alta resolució.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-swe">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
@@ -154,7 +160,8 @@
 
 <section class="dades revela" id="isoterma">
   <h2>Temperatura i isoterma de 0 °C</h2>
-  <p class="intro-clima">L'isoterma de 0 °C és l'altitud on la temperatura mitjana del dia és de 0 °C. Es calcula cada dia amb les estacions automàtiques del Meteocat del Pirineu per sobre dels 900 m. Es compara amb la cota de neu mesurada amb Sentinel-2 a la pàgina principal.</p>
+  <p class="intro-clima">L'isoterma de 0 °C és l'altitud on la temperatura mitjana del dia és de 0 °C.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Es calcula cada dia amb les estacions automàtiques del Meteocat del Pirineu per sobre dels 900 m. Es compara amb la cota de neu mesurada amb Sentinel-2 a la pàgina principal.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C i cota de neu (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>Què mostra.</b> L'altitud on la temperatura mitjana del dia és de 0 °C (estacions del Meteocat) i la cota de neu vista per Sentinel-2.</p><p><b>Com llegir-lo.</b> Quan l'isoterma baixa, la neu que cau pot arribar més avall. La cota de neu sol quedar per sota de l'isoterma: la neu caiguda en dies freds triga a fondre's.</p><p><b>Compte.</b> L'isoterma s'estima amb estacions de tot el Pirineu. Les inversions tèrmiques dels dies d'anticicló la poden desajustar.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-isoterma">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Encara no hi ha dades de les estacions per a aquesta temporada.</span></div></div>
@@ -167,12 +174,15 @@
 
 <section class="dades revela" id="fusio">
   <h2>Fusió i albedo</h2>
-  <p class="intro-clima">Quan arriba la neu, quan comença a fondre's i a quina velocitat, a cada zona. L'albedo és la part de la llum que la neu reflecteix: la neu nova reflecteix més del 80 %; quan envelleix i s'embruta baixa, absorbeix més energia i es fon més de pressa.</p>
+  <p class="intro-clima">Quan arriba la neu, quan comença a fondre's i a quina velocitat, a cada zona.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">L'albedo és la part de la llum que la neu reflecteix: la neu nova reflecteix més del 80 %; quan envelleix i s'embruta baixa, absorbeix més energia i es fon més de pressa.</p></details>
   <div class="taula-wrap"><table class="taula" id="f-taula">
     <thead><tr><th>Zona</th><th class="n">Màxim de neu</th><th class="n">Inici de la fusió</th><th class="n">Meitat fosa</th><th class="n">Velocitat</th><th class="n">Fusió de l'aigua</th><th class="n">Sense neu</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
+  <details class="plec"><summary>Com es calcula</summary>
   <p class="nota-grafic"><b>Màxim de neu</b>: dia amb més superfície nevada (MODIS). <b>Inici de la fusió</b>: dia amb més aigua a la neu (ERA5-Land); a partir d'aquí se'n perd més que no en cau. <b>Meitat fosa</b>: primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim. <b>Velocitat</b>: km² de neu que es perden cada dia en plena fusió. <b>Fusió de l'aigua</b>: mm d'aigua que es fonen cada dia, de mitjana, del màxim fins que en queda menys del 10 %. Clica una fila per veure-la als gràfics.</p>
+  </details>
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curs: dates provisionals. Fins que la neu no es fongui de debò a la primavera, el màxim i l'inici de la fusió poden canviar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la neu (%) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3></div>
@@ -192,6 +202,7 @@
 
 <main>
   <h2 id="metode">D'on surten les dades</h2>
+  <details class="plec"><summary>Fonts i detalls</summary>
   <ul class="fonts-clima">
     <li><strong>Superfície nevada i albedo</strong>: MODIS (satèl·lits Terra i Aqua de la NASA), producte MOD10A1/MYD10A1 versió 6.1, 500 m, una imatge diària des del febrer del 2000. Un píxel es compta com a nevat si l'índex NDSI és ≥ 0,4. Els dies amb més de la meitat de la zona tapada per núvols no es fan servir i s'interpolen entre els dies clars. Només es compta el terreny per sobre dels 1.000 m.</li>
     <li><strong>Terra i Aqua</strong>: cada dia es combinen les dues passades (Terra al matí i Aqua a la tarda), perquè així hi ha més dies sense núvols. Aqua comença el 4 de juliol del 2002 (<a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">NSIDC</a>): les temporades 2000-01 i 2001-02 només tenen Terra i menys dies clars (33 % i 49 %, davant del 47–66 % de les altres). Des del 2020 l'òrbita de Terra passa cada any una mica més d'hora, amb ombres més llargues a la muntanya (<a href="https://terra.nasa.gov/about/terra-orbital-drift-information" target="_blank" rel="noopener">NASA</a>); a Groenlàndia s'ha vist que això altera lleugerament l'albedo de MODIS (<a href="https://doaj.org/article/014a27004f6b4fa189315b2cc799f00c" target="_blank" rel="noopener">Feng et al., 2024</a>). Prova pròpia (desembre del 2026): sense les dues temporades només de Terra, cap tendència de tota l'àrea canvia de signe ni de significació, i des del 2020 la proporció de dies clars (54–66 %) és dins del rang d'abans. L'efecte de la deriva sobre la superfície nevada no s'ha mesurat per separat; la validació amb les estacions fa servir només Terra.</li>
@@ -200,6 +211,7 @@
     <li><strong>Cota de neu</strong>: la mateixa de la pàgina principal (Sentinel-2, 10–20 m, des del 2017).</li>
     <li>Tot es calcula amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> i s'actualitza sol cada dilluns. Una temporada va de l'1 de novembre a l'1 de juny als gràfics; els càlculs de fusió arriben fins al 31 de juliol.</li>
   </ul>
+  </details>
   <a class="enllac-pagina revela" href="com-funciona.html">
     <strong>Com funciona?</strong>
     <span>El mètode de la pàgina principal: com es detecta la neu amb Sentinel-2 i es calcula la cota.</span>
@@ -214,7 +226,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="clima.js?v=12"></script>

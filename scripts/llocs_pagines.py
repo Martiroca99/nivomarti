@@ -59,6 +59,7 @@ T = {
                     '<b>L\'habitual.</b> No tenim mapes antics de cada pista, així que comparem la neu natural del voltant: el % nevat de la zona a les mateixes franges d\'altitud i orientacions que les pistes, a totes les imatges Sentinel-2 des del 2017, interpolat al mateix dia de la temporada. Per això pot ser més baix que la xifra de les pistes, on hi pot haver neu artificial i trepitjada.'],
         'alpi': "d'alpí", 'nordic': 'de nòrdic',
         'altres_cims': 'Altres cims', 'altres_est': "Estacions d'esquí", 'mapa_tot': 'Mapa de tots els llocs →',
+        'llegir': 'Com llegir-ho',
         'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el butlletí d\'allaus (ICGC) ni el teu criteri a la muntanya.',
         'pct_neu': 'neu',
     },
@@ -104,6 +105,7 @@ T = {
                     '<b>Lo habitual.</b> No tenemos mapas antiguos de cada pista, así que comparamos la nieve natural de alrededor: el % nevado de la zona en las mismas franjas de altitud y orientaciones que las pistas, en todas las imágenes Sentinel-2 desde 2017, interpolado al mismo día de la temporada. Por eso puede ser más bajo que la cifra de las pistas, donde puede haber nieve artificial y pisada.'],
         'alpi': 'de alpino', 'nordic': 'de nórdico',
         'altres_cims': 'Otras cumbres', 'altres_est': 'Estaciones de esquí', 'mapa_tot': 'Mapa de todos los lugares →',
+        'llegir': 'Cómo leerlo',
         'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al boletín de aludes (ICGC) ni a tu criterio en la montaña.',
         'pct_neu': 'nieve',
     },
@@ -149,6 +151,7 @@ T = {
                     '<b>The usual.</b> We have no past maps of each slope, so we compare the natural snow around: the % of snow-covered ground in the zone at the same altitude bands and aspects as the slopes, in every Sentinel-2 image since 2017, interpolated to the same day of the season. That is why it can be lower than the slopes figure, where there may be artificial and groomed snow.'],
         'alpi': 'alpine', 'nordic': 'cross-country',
         'altres_cims': 'Other peaks', 'altres_est': 'Ski resorts', 'mapa_tot': 'Map of all places →',
+        'llegir': 'How to read it',
         'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the avalanche bulletin (ICGC) or your own judgement in the mountains.',
         'pct_neu': 'snow',
     }
@@ -385,11 +388,11 @@ def pagina_cim(P, r, l, idd, c):
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <h2>%s %s</h2>\n  %s\n  <div class="estat">%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<p class="peu">%s</p></div>\n  </div>\n  %s\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks),
-        e(t['g_mapa']), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data), e(peu_g),
+        e(t['g_mapa']), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), e(t['peu']), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'cims', idd)
@@ -431,13 +434,13 @@ def pagina_est(P, r, l, idd, c):
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <h2>%s %s</h2>\n  %s\n  <div class="estat">%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<p class="peu">%s</p></div>\n  </div>\n  %s\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks),
         e(t['g_mapa']), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
-        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
+        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])),
         e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), e(t['peu']), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)

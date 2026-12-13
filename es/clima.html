@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=93095850"></script>
+  <script src="i18n/es.js?v=69c63d42"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Clima y tendencias · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
@@ -115,7 +115,9 @@
   <h2>La temporada en contexto</h2>
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Cómo va esta temporada comparada con todas las de los últimos 25 años. Las cifras de ahora son las de Sentinel-2; el gráfico, de los satélites MODIS, que fotografían el Pirineo cada día desde 2000.</p>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) ve peor las manchas pequeñas y las umbrías, pero tiene 25 temporadas de referencia: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «por debajo de lo habitual» de la portada y el «dentro de lo que pasa 8 años de cada 10» de aquí pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve a manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+  </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superficie nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
     <div class="xifra"><span class="etiqueta">Agua almacenada en la nieve</span><span class="valor" id="k-swe">–</span><span class="detall" id="k-swe-d"></span></div>
@@ -131,7 +133,8 @@
 
 <section class="dades revela" id="atles">
   <h2>Atlas de la nieve</h2><div class="ajuda" id="aj-atles" hidden><p><b>Qué muestra.</b> Todas las temporadas desde 2000 de un vistazo: cada fila es una temporada y cada columna un día, del 1 de octubre al 31 de julio.</p><p><b>Cómo leerlo.</b> Cuanto más azul, más superficie nevada. En vertical, ves si una fecha suele tener nieve; en horizontal, cómo fue una temporada.</p><p><b>Ojo.</b> Son datos MODIS (píxeles de 500 m) por encima de 1.000 m: las zonas pequeñas o muy boscosas salen con menos nieve de la que hay.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-modis">Más en el glosario →</a></p></div>
-  <p class="intro-clima">Cada fila es una temporada y cada columna un día, del 1 de octubre al 31 de julio: cuanto más azul, más superficie nevada (satélites MODIS, desde 2000). Debajo, el calendario típico: la probabilidad de que, en cada semana del año, la zona tenga más de un cuarto del terreno nevado.</p>
+  <p class="intro-clima">Cada fila es una temporada y cada columna un día, del 1 de octubre al 31 de julio: cuanto más azul, más superficie nevada (satélites MODIS, desde 2000).</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Debajo, el calendario típico: la probabilidad de que, en cada semana del año, la zona tenga más de un cuarto del terreno nevado.</p></details>
   <div class="barra m-tria-atles">
     <label>Zona: <select id="a-zona"></select></label>
     <label>Orientación: <select id="a-or"><option value="total">Todas</option><option value="N">Norte</option><option value="E">Este</option><option value="S">Sur</option><option value="O">Oeste</option></select></label>
@@ -141,12 +144,15 @@
   <p class="m-atles-info">Pasa por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
   <h3 class="m-h3">Calendario típico: probabilidad de encontrar nieve (2000–2025)</h3>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Cargando…</p></div>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Probabilidad = % de temporadas en que, esa semana, más de un cuarto de la zona estaba nevado. Datos: MODIS MOD10A1/MYD10A1 (500 m), por encima de 1.000 m.</p>
+  </details>
 </section>
 
 <section class="dades revela" id="aigua">
   <h2>Agua en la nieve</h2>
-  <p class="intro-clima">El equivalente en agua de la nieve (SWE) es el agua que saldría si se fundiera toda. Es la reserva que alimentará los ríos y los embalses en primavera. Viene del modelo ERA5-Land de Copernicus (≈ 9 km), que se queda corto de volumen: sirve para comparar temporadas. El orden de magnitud del volumen actual (estimación BETA) está en <a href="es/hidrologia.html">Hidrología nival</a>.</p>
+  <p class="intro-clima">El equivalente en agua de la nieve (SWE) es el agua que saldría si se fundiera toda. Es la reserva que alimentará los ríos y los embalses en primavera.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Viene del modelo ERA5-Land de Copernicus (≈ 9 km), que se queda corto de volumen: sirve para comparar temporadas. El orden de magnitud del volumen actual (estimación BETA) está en <a href="es/hidrologia.html">Hidrología nival</a>.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Agua almacenada en la nieve según el modelo ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve (SWE) de toda la zona, en hectómetros cúbicos, según el reanálisis ERA5-Land.</p><p><b>Cómo leerlo.</b> Sube cuando nieva y baja cuando la nieve se funde. Comparada con la media, dice si hay más o menos reserva de agua de lo habitual. 1 hm³ son mil millones de litros.</p><p><b>Ojo.</b> ERA5-Land tiene celdas de unos 9 km y se queda corto en la montaña: sirve para comparar temporadas, no como cifra exacta. Hidrología nival tiene una estimación de alta resolución.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
@@ -158,7 +164,8 @@
 
 <section class="dades revela" id="isoterma">
   <h2>Temperatura e isoterma de 0 °C</h2>
-  <p class="intro-clima">La isoterma de 0 °C es la altitud donde la temperatura media del día es de 0 °C. Se calcula cada día con las estaciones automáticas del Meteocat del Pirineo por encima de 900 m. Se compara con la cota de nieve medida con Sentinel-2 en la página principal.</p>
+  <p class="intro-clima">La isoterma de 0 °C es la altitud donde la temperatura media del día es de 0 °C.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Se calcula cada día con las estaciones automáticas del Meteocat del Pirineo por encima de 900 m. Se compara con la cota de nieve medida con Sentinel-2 en la página principal.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C y cota de nieve (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>Qué muestra.</b> La altitud donde la temperatura media del día es de 0 °C (estaciones del Meteocat) y la cota de nieve vista por Sentinel-2.</p><p><b>Cómo leerlo.</b> Cuando la isoterma baja, la nieve que cae puede llegar más abajo. La cota de nieve suele quedar por debajo de la isoterma: la nieve caída en días fríos tarda en fundirse.</p><p><b>Ojo.</b> La isoterma se estima con estaciones de todo el Pirineo. Las inversiones térmicas de los días de anticiclón la pueden desajustar.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-isoterma">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Todavía no hay datos de las estaciones para esta temporada.</span></div></div>
@@ -171,12 +178,15 @@
 
 <section class="dades revela" id="fusio">
   <h2>Fusión y albedo</h2>
-  <p class="intro-clima">Cuándo llega la nieve, cuándo empieza a fundirse y a qué velocidad, en cada zona. El albedo es la parte de la luz que refleja la nieve: la nieve nueva refleja más del 80 %; cuando envejece y se ensucia baja, absorbe más energía y se funde más deprisa.</p>
+  <p class="intro-clima">Cuándo llega la nieve, cuándo empieza a fundirse y a qué velocidad, en cada zona.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">El albedo es la parte de la luz que refleja la nieve: la nieve nueva refleja más del 80 %; cuando envejece y se ensucia baja, absorbe más energía y se funde más deprisa.</p></details>
   <div class="taula-wrap"><table class="taula" id="f-taula">
     <thead><tr><th>Zona</th><th class="n">Máximo de nieve</th><th class="n">Inicio de la fusión</th><th class="n">Mitad fundida</th><th class="n">Velocidad</th><th class="n">Fusión del agua</th><th class="n">Sin nieve</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
+  <details class="plec"><summary>Cómo se calcula</summary>
   <p class="nota-grafic"><b>Máximo de nieve</b>: día con más superficie nevada (MODIS). <b>Inicio de la fusión</b>: día con más agua en la nieve (ERA5-Land); a partir de aquí se pierde más de la que cae. <b>Mitad fundida</b>: primer día en que la superficie nevada baja definitivamente por debajo de la mitad del máximo. <b>Velocidad</b>: km² de nieve que se pierden cada día en plena fusión. <b>Fusión del agua</b>: mm de agua que se funden cada día, de media, desde el máximo hasta que queda menos del 10 %. Pulsa una fila para verla en los gráficos.</p>
+  </details>
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curso: fechas provisionales. Hasta que la nieve no se funda de verdad en primavera, el máximo y el inicio de la fusión pueden cambiar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la nieve (%) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
@@ -196,6 +206,7 @@
 
 <main>
   <h2 id="metode">De dónde salen los datos</h2>
+  <details class="plec"><summary>Fuentes y detalles</summary>
   <ul class="fonts-clima">
     <li><strong>Superficie nevada y albedo</strong>: MODIS (satélites Terra y Aqua de la NASA), producto MOD10A1/MYD10A1 versión 6.1, 500 m, una imagen diaria desde febrero de 2000. Un píxel cuenta como nevado si el índice NDSI es ≥ 0,4. Los días con más de la mitad de la zona tapada por nubes no se usan y se interpolan entre los días despejados. Solo se cuenta el terreno por encima de 1.000 m.</li>
     <li><strong>Terra y Aqua</strong>: cada día se combinan las dos pasadas (Terra por la mañana y Aqua por la tarde), porque así hay más días sin nubes. Aqua empieza el 4 de julio de 2002 (<a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">NSIDC</a>): las temporadas 2000-01 y 2001-02 solo tienen Terra y menos días despejados (33 % y 49 %, frente al 47–66 % de las demás). Desde 2020 la órbita de Terra pasa cada año un poco más temprano, con sombras más largas en la montaña (<a href="https://terra.nasa.gov/about/terra-orbital-drift-information" target="_blank" rel="noopener">NASA</a>); en Groenlandia se ha visto que esto altera ligeramente el albedo de MODIS (<a href="https://doaj.org/article/014a27004f6b4fa189315b2cc799f00c" target="_blank" rel="noopener">Feng et al., 2024</a>). Prueba propia (diciembre de 2026): sin las dos temporadas solo de Terra, ninguna tendencia de toda el área cambia de signo ni de significación, y desde 2020 la proporción de días despejados (54–66 %) está dentro del rango de antes. El efecto de la deriva sobre la superficie nevada no se ha medido por separado; la validación con las estaciones usa solo Terra.</li>
@@ -204,6 +215,7 @@
     <li><strong>Cota de nieve</strong>: la misma de la página principal (Sentinel-2, 10–20 m, desde 2017).</li>
     <li>Todo se calcula con <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> y se actualiza solo cada lunes. Una temporada va del 1 de noviembre al 1 de junio en los gráficos; los cálculos de fusión llegan hasta el 31 de julio.</li>
   </ul>
+  </details>
   <a class="enllac-pagina revela" href="es/com-funciona.html">
     <strong>¿Cómo funciona?</strong>
     <span>El método de la página principal: cómo se detecta la nieve con Sentinel-2 y se calcula la cota.</span>
@@ -217,7 +229,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="clima.js?v=12"></script>

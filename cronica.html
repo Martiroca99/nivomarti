@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=73">
+  <link rel="stylesheet" href="estil.css?v=74">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
@@ -122,17 +122,20 @@
   <h3 class="m-h3">Al mòbil, sense instal·lar res més</h3>
   <p>Toca el botó i accepta el permís de notificacions: els avisos t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall. A l'iPhone, abans afegeix el web a la pantalla d'inici («Instal·la l'app», al peu de la pàgina) i obre'l des d'allà.</p>
   <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Activa els avisos en aquest aparell</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
-  <h3 class="m-h3">Amb l'app ntfy</h3>
+  <details class="plec plec-h3"><summary>Amb l'app ntfy</summary>
   <p>Si ho prefereixes, també els pots rebre amb <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificacions gratuïta i de codi obert (és el mateix servei que fa arribar el botó d'abans).</p>
   <ol class="av-passos">
     <li>Instal·la l'app ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
     <li>Toca «+» i subscriu-te al tema <code class="av-tema" translate="no">neu-en-xifres-ca</code> <button type="button" class="m-comparteix av-copia" id="av-copia">Copia el nom</button></li>
     <li>Ja està: els avisos t'arribaran al mòbil.</li>
   </ol>
+  </details>
   <h3 class="m-h3">Últims avisos</h3>
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Carregant…</li></ul>
 
+  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Com s'escriu: un programa llegeix cada setmana les mateixes dades que mostra el web i les converteix en frases. Les xifres principals són sempre de Sentinel-2: superfície nevada, cota i comparació amb l'habitual (les mateixes que a la <a href="./">portada</a>) i aigua a la neu (Sentinel-2 amb les estacions, la mateixa xifra que a <a href="hidrologia.html">Hidrologia</a>). MODIS i ERA5-Land, de menys detall, només hi surten per situar-ho entre els hiverns des del 2000. Per explicar el canvi de la setmana només fa servir imatges amb més del 90 % del territori sense núvols. No hi intervé ningú, així que si una dada surt estranya, el millor és mirar-la al <a href="./">mapa</a>.</p>
+  </details>
 </main>
 
 <footer>
@@ -141,7 +144,7 @@
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=24"></script>
+<script src="comu.js?v=25"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="cronica.js?v=5"></script>
 </body>
