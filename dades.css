@@ -102,3 +102,8 @@ main h2, main h3, main details > summary { text-wrap: balance; }
 @media (max-width: 700px) {
   #c-mapa path.leaflet-interactive:focus:not(:focus-visible) { outline: none; }
 }
+
+/* Mode app al mòbil: la barra de tria (zona, temporada…) puja i s'amaga mentre baixes; torna quan puges (grafics.js) */
+html.app-mobil .tria-clima { transition: top .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
+html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60px)); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { html.app-mobil .tria-clima { transition: none; } }
