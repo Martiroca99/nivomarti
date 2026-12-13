@@ -18,14 +18,21 @@
   function nomTemp(a) { a = Number(a); return a + '-' + String(a + 1).slice(2); }
   function km2(ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); }
 
+  // La neu es pinta en cian clar sobre la imatge real, com al comparador «Abans i ara» (cian 22d3ee al 55 % sobre la
+  // neu blanca de la foto): els PNG són blaus (els mateixos de la crònica) i el color es canvia al navegador (comu.js).
+  var CIAN = [133, 231, 246], ALFA_NEU = 235, ALFA_CLAPES = 150;
   function carrega(f) {
     if (!cau[f]) {
-      cau[f] = new Promise(function (ok, ko) {
-        var im = new Image();
-        im.decoding = 'async';
-        im.onload = function () { ok(f); };
-        im.onerror = function () { delete cau[f]; ko(f); };
-        im.src = f;
+      var url = window.pngNeuColor ? window.pngNeuColor(f, CIAN, ALFA_NEU, ALFA_CLAPES).then(function (u) { return u || f; }, function () { return f; })
+        : Promise.resolve(f);
+      cau[f] = url.then(function (u) {
+        return new Promise(function (ok, ko) {
+          var im = new Image();
+          im.decoding = 'async';
+          im.onload = function () { ok(u); };
+          im.onerror = function () { delete cau[f]; ko(f); };
+          im.src = u;
+        });
       });
     }
     return cau[f];
@@ -41,9 +48,9 @@
     el('tl-ara').hidden = !f.ara;     // darrer fotograma: la darrera imatge (la de la targeta i «Abans i ara»)
     el('tl-xifra').textContent = f.neu_ha != null ? '· ' + km2(f.neu_ha) + ' km² amb neu' : '';
     var lent = setTimeout(function () { if (torn === demanat) { el('tl-carrega').hidden = false; } }, 250);
-    carrega(f.f).then(function () {
+    carrega(f.f).then(function (u) {
       if (torn !== demanat) { return; }
-      capa.src = f.f;
+      capa.src = u;
     }, function () {}).then(function () {
       clearTimeout(lent);
       if (torn === demanat) { el('tl-carrega').hidden = true; }

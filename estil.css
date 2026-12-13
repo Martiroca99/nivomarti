@@ -830,7 +830,7 @@ section[hidden] { display: none !important; }
 .tl-control input[type=range] { width: 100%; accent-color: var(--neu); margin: 4px 0 0; }
 .tl-eix { display: flex; justify-content: space-between; font-size: .78rem; color: var(--suau); }
 .tl-nota { display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.tl-nota .llegenda-mapa .tl-neu { background: #1d4ed8; margin-left: 0; }
+.tl-nota .llegenda-mapa .tl-neu { background: #85e7f6; margin-left: 0; box-shadow: 0 0 0 1px rgba(15,23,42,.25); }
 @media (max-width: 600px) { .tl-rotul { font-size: .78rem; left: 6px; top: 6px; } }
 
 /* Text justificat a tot el web (des. 2026): paràgrafs, llistes, definicions i peus.
