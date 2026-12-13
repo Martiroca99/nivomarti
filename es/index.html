@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=87">
+  <link rel="stylesheet" href="estil.css?v=88">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -106,7 +106,7 @@
   <!-- idiomes:fi -->
 </head>
 <body>
-<div class="portada" id="portada" hidden role="button" tabindex="0" aria-label="Entra en la página">
+<div class="portada" id="portada" hidden role="button" tabindex="0" title="Entra en la página">
   <div class="contingut-portada">
     <h1>La nieve en cifras</h1>
     <p class="xifra-portada" id="portada-xifra">Superficie, cota y orientación</p>
@@ -602,7 +602,7 @@
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=2', 'terreny.js?v=1', 'camp.js?v=2',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=3', 'terreny.js?v=1', 'camp.js?v=2',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=5'];
 </script>
 <script>

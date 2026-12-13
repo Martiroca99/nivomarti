@@ -530,7 +530,7 @@ header .primer-pla { fill: var(--terra); }
 .portada .postal-cim::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -4.5px;
   border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(8,22,46,.4); }
 .portada .postal-peu { position: absolute; bottom: 48px; left: 12px; right: 12px; font-size: .88rem; color: #fff; text-decoration: none;
-  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; }
+  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; min-height: 24px; padding: 4px 0; line-height: 1.3; }   /* zona tàctil ≥ 24 px */
 @keyframes postal-apareix { from { opacity: 0; } to { opacity: 1; } }
 .portada .postal-peu:hover, .portada .postal-peu:focus-visible { text-decoration: underline; }
 .portada.fora { opacity: 0; visibility: hidden; }
@@ -2056,3 +2056,6 @@ nav .seccions a[aria-current] { text-decoration-thickness: 2px; color: #fff; fon
 nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
 @media (prefers-reduced-motion: reduce) { .salt-fix { transition: none; } }
 @media print { .salt-fix { display: none; } }
+/* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
+button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
+button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
