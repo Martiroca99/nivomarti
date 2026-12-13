@@ -141,6 +141,7 @@ header .sol-cims { position: relative; z-index: 2; display: inline-flex; align-i
   background: linear-gradient(135deg, rgba(9, 24, 50, .66), rgba(9, 24, 50, .42));
   border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 28px rgba(6, 18, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
 header .sol-cims:empty { display: none; }
+header .sc-punts { display: none; }
 header .sc-tit { display: flex; flex-direction: column; justify-content: center; padding-right: 12px; margin-right: 2px;
   font-size: .64rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #ffe2a6;
   border-right: 1px solid rgba(255, 255, 255, .14); white-space: nowrap; }
@@ -172,22 +173,25 @@ header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
   header .sc-cim + .sc-cim { box-shadow: 0 -1px 0 rgba(255, 255, 255, .08); }
   header .sc-arc { width: 40px; height: 19px; }
 }
+/* Mòbil: una sola càpsula petita que va passant els tres cims (cel.js posa .actiu; tocar-la passa al següent) */
 @media (max-width: 600px) {
-  header .sol-cims { display: flex; margin-top: 12px; padding: 5px 2px; border-radius: 12px; }
+  header .sol-cims { display: inline-grid; margin-top: 10px; padding: 4px 11px 4px 8px; border-radius: 999px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; }
   header .sc-tit { display: none; }
-  header .sc-cim { flex: 1 1 0; min-width: 0; gap: 5px; padding: 1px 4px 1px 6px; }
-  header .sc-arc { width: 26px; height: 13px; }
-  header .sc-txt b { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; }
-  header .sc-hores { font-size: .66rem; gap: 2px; }
-  header .sc-hores .sc-avall { margin-left: 4px; }
+  header .sc-cim { grid-area: 1 / 1; gap: 6px; padding: 0; opacity: 0; transition: opacity .5s; }
+  header .sc-cim.actiu, header .sol-cims:not(.roda) .sc-cim:first-of-type { opacity: 1; transition: opacity .5s .15s; }
+  header .sc-cim + .sc-cim { box-shadow: none; }
+  header .sc-arc { width: 24px; height: 12px; }
+  header .sc-txt { flex-direction: row; align-items: center; gap: 7px; }
+  header .sc-txt b { font-size: .7rem; }
+  header .sc-hores { font-size: .68rem; gap: 2px; }
+  header .sc-hores .sc-avall { margin-left: 5px; }
+  header .sc-punts { grid-area: 1 / 2; display: flex; gap: 3px; align-self: center; margin-left: 9px; }
+  header .sc-punts i { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 255, 255, .3); transition: background .4s; }
+  header .sc-punts i.actiu { background: #ffd27a; }
 }
-@media (max-width: 400px) {
-  header .sc-cim { gap: 4px; padding: 1px 2px 1px 4px; }
-  header .sc-arc { width: 18px; height: 9px; }
-  header .sc-hores { font-size: .63rem; }
-  header .sc-hores i { border-left-width: 3px; border-right-width: 3px; }
-  header .sc-hores .sc-avall { margin-left: 3px; }
-}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) { header .sc-cim { transition: none; } }
+@media (max-width: 600px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 116px; } }
 /* Amb la franja dins del contingut, una mica més d'aire perquè no toqui els noms dels cims */
 @media (min-width: 1100px) and (max-width: 1679px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
 @keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
@@ -236,6 +240,21 @@ header .cims-sk span.vora::after { left: -14px; }
 header .cims-sk span.menor { opacity: .58; font-size: .64rem; display: none; }
 @media (min-width: 1360px) { header .cims-sk span.menor { display: inline; } }
 @media (min-width: 1100px) { header .cims-sk { display: block; } }
+/* Mòbil i tauleta: la mateixa geometria que la silueta retallada i només els cims que s'hi veuen bé */
+@media (max-width: 1099px) {
+  header .cims-sk { display: block; width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+  header .cims-sk span:not(.mob) { display: none; }
+}
+@media (max-width: 700px) { header .cims-sk { height: 160px; } }
+@media (max-width: 600px) {
+  header .cims-sk { width: 820px; height: 116px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+  header .cims-sk span { font-size: .62rem; opacity: .8; }
+}
+@media (max-width: 400px) {
+  header .cims-sk span.ini { transform: translate(-3px, calc(-100% - 6px)); }
+  header .cims-sk span.ini::after { left: 3px; }
+  header .cims-sk span.fi { display: none; }
+}
 header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 header p { margin: 0; opacity: .9; }
 header .subtitol { font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 600; opacity: 1; margin-bottom: 6px; }
