@@ -2922,3 +2922,17 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 }
 /* Fitxa d'A la muntanya: el text del veredicte alineat a l'esquerra com a les fitxes de cims (justificat feia forats al mòbil) */
 #fitxa .m-frase, #fitxa .m-explica, #fitxa .xifra .detall { text-align: left; hyphens: manual; }
+
+/* Icones de línia en lloc dels emojis de color (comu.js) */
+.ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; background: var(--ico-c, var(--neu));
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico { --ico-c: currentColor; }
+.ico-alerta { --ico-c: #c2410c; }
+.ico-estrella, .ico-copa { --ico-c: #d97706; }
+:root[data-tema="fosc"] .ico-alerta { --ico-c: #f0a53a; }
+:root[data-tema="fosc"] .ico-estrella, :root[data-tema="fosc"] .ico-copa { --ico-c: #f5c04a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .ico-alerta { --ico-c: #f0a53a; }
+  :root:not([data-tema="clar"]) .ico-estrella, :root:not([data-tema="clar"]) .ico-copa { --ico-c: #f5c04a; }
+}

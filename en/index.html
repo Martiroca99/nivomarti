@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=165">
+  <link rel="stylesheet" href="estil.css?v=166">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -783,7 +783,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=52" defer></script>
+<script src="comu.js?v=53" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2419,14 +2419,26 @@ quanScripts(function () {
     var idx = [];
     pf.franges.forEach(function (f, i) { if (Number(f.split('-')[0]) < 3100) { idx.push(i); } });
     var talla = function (l) { return idx.map(function (i) { return l ? l[i] : null; }); };
-    var sp = [{ label: 'Total', data: talla(pf.total), backgroundColor: colorNeu, borderRadius: 3, order: 0,
+    // Total: les franges on més de la meitat del terreny és nevat (per sobre de la cota de neu) amb el color ple;
+    // les de sota, més suaus. Una línia discontínua marca el 50 %.
+    var colorFranja = function (c) { var v = c.raw; return v != null && v >= 50 ? colorNeu : colorNeu + '73'; };
+    var sp = [{ label: 'Total', data: talla(pf.total), backgroundColor: colorFranja, borderRadius: 3, order: 0,
                 barPercentage: 0.9, categoryPercentage: 0.85 }];
     ORIENT.forEach(function (o) {
       sp.push({ label: o[0], data: talla(pf[o[0]]), backgroundColor: o[2] + 'd9', borderRadius: 2, order: 1,
                 barPercentage: 0.9, categoryPercentage: 0.85, orient: o[0], hidden: !orientActives[o[0]] });
     });
     var etiq = idx.map(function (i) { return pf.franges[i].replace('-', '–'); });
-    dibuixa('g-perfil', { type: 'bar', data: { labels: etiq, datasets: sp },
+    var linia50 = { id: 'linia50', afterDatasetsDraw: function (ch) {
+      var y = ch.scales.y, ca = ch.chartArea; if (!y || !ca) { return; }
+      var py = Math.round(y.getPixelForValue(50)) + 0.5, c = ch.ctx, tx = fosc() ? 'rgba(230,238,250,.85)' : 'rgba(20,40,70,.78)';
+      c.save(); c.setLineDash([5, 4]); c.lineWidth = 1.2; c.strokeStyle = tx;
+      c.beginPath(); c.moveTo(ca.left, py); c.lineTo(ca.right, py); c.stroke(); c.setLineDash([]);
+      c.font = '600 11px Inter, system-ui, sans-serif'; c.fillStyle = tx; c.textBaseline = 'bottom'; c.textAlign = 'left';
+      c.fillText('cota de neu', ca.left + 6, py - 3);
+      c.restore();
+    } };
+    dibuixa('g-perfil', { type: 'bar', data: { labels: etiq, datasets: sp }, plugins: [linia50],
       options: opcionsBase({
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (it) { return it.length ? 'Franja ' + etiq[it[0].dataIndex] + ' m' : ''; },
                                            label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : it.parsed.y.toLocaleString('ca-ES')) + ' %'; } } } },

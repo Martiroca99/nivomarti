@@ -1405,3 +1405,102 @@ window.zoomTemporada = (function () {
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
+
+// Icones de línia: els emojis de color del contingut (📍 ❄️ ⚠️ 🔔 📷 🥾…) es mostren com a icones de línia del
+// mateix traç que la resta del web (blau del web, o el color del text dins botons i enllaços; ⚠ en ambre).
+// Només canvia el dibuix: el text, els atributs i el que es comparteix o es llegeix en veu alta no canvien.
+// No toca la capçalera, els desplegables (<option> no admet icones), els camps de text ni el mode presentació.
+(function () {
+  if (!document.createTreeWalker || !window.MutationObserver) { return; }
+  var C = 'M17.5 15a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 15z';   // núvol
+  var D = {
+    pin: '<path d="M19 10c0 5.5-7 11.5-7 11.5S5 15.5 5 10a7 7 0 0 1 14 0z"/><circle cx="12" cy="10" r="2.6"/>',
+    neu: '<path d="M2.5 12h19M12 2.5v19M19.5 15.5L16 12l3.5-3.5M4.5 8.5L8 12l-3.5 3.5M15.5 4.5L12 8 8.5 4.5M8.5 19.5L12 16l3.5 3.5"/>',
+    munt: '<path d="M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z"/><path d="M7.4 11.5l1.6 1.7 1.6-1.2"/>',
+    mobil: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.3h2"/>',
+    esqui: '<circle cx="15.5" cy="4.5" r="1.7"/><path d="M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5"/><path d="M14.5 10l3 1.5"/>',
+    baixa: '<path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M4.5 19.5h15"/>',
+    alerta: '<path d="M10.3 4.2L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17.2v.01"/>',
+    camera: '<path d="M14.5 4.5h-5l-2 2.5H4.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
+    campana: '<path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9"/><path d="M10.2 20.8a2 2 0 0 0 3.6 0"/>',
+    petjades: '<path d="M5 16v-2.4C5 11.5 4 10.5 4 8c0-2.7 1.5-5.5 4-5.5 1.8 0 2.5 1.8 2.5 3.5 0 3.1-2 5.7-2 8.7V16a1.75 1.75 0 0 1-3.5 0zM19 20v-2.4c0-2.1 1-3.1 1-5.6 0-2.7-1.5-5.5-4-5.5-1.8 0-2.5 1.8-2.5 3.5 0 3.1 2 5.7 2 8.7V20a1.75 1.75 0 0 0 3.5 0zM15.5 17H19M5 13h3.5"/>',
+    gota: '<path d="M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
+    diari: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8.5h10M7 12h10M7 15.5h6"/>',
+    bruixola: '<circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/>',
+    impr: '<path d="M6.5 9V3.5h11V9M6.5 17.5H4.5a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-2"/><path d="M6.5 14h11v6.5h-11z"/>',
+    carpeta: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/>',
+    nevada: '<path d="' + C + '"/><path d="M8 18.5v.01M12 18.5v.01M16 18.5v.01M10 21.3v.01M14 21.3v.01"/>',
+    pluja: '<path d="' + C + '"/><path d="M8.5 18l-1 3M12.5 18l-1 3M16.5 18l-1 3"/>',
+    tempesta: '<path d="' + C + '"/><path d="M12.5 13.5l-2.5 4h4l-2.5 4"/>',
+    nuvol: '<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z"/>',
+    solnuvol: '<path d="M9 2.5v1.5M3.6 4.6l1 1M15.4 4.6l-1 1M2 10h1.5M12.6 8.2A4 4 0 0 0 5.3 11.5"/><path d="M16.5 20.5h-9a4 4 0 1 1 1-7.9 5 5 0 0 1 9.4 1.8 3.1 3.1 0 0 1-1.4 6.1z"/>',
+    boira: '<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>',
+    sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+    regla: '<path d="M3.5 15.5l12-12 5 5-12 12z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>',
+    llapis: '<path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/>',
+    antena: '<circle cx="12" cy="12" r="1.6"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
+    doc: '<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 16.5h5"/>',
+    estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    rellotge: '<path d="M6.5 2.5h11M6.5 21.5h11M7.5 2.5v3a4.5 4.5 0 0 0 9 0v-3M7.5 21.5v-3a4.5 4.5 0 0 1 9 0v3"/>',
+    imatge: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5-9.5 9.5"/>',
+    altaveu: '<path d="M11 5L6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/>',
+    baixada: '<path d="M2.5 7l7 7 4-4 8 8"/><path d="M15.5 18h6v-6"/>',
+    pujada: '<path d="M2.5 17l7-7 4 4 8-8"/><path d="M15.5 6h6v6"/>',
+    barres: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    avet: '<path d="M12 2.5l-5.5 7.5h3L5.5 16h13l-4-6h3z"/><path d="M12 16v5.5"/>',
+    brot: '<path d="M7 20.5h10M12 20.5V12"/><path d="M12 12C12 8.5 9.8 6.5 5.5 6.5c0 3.6 2.2 5.5 6.5 5.5zM12 10.5c0-3.6 2.2-6 6.5-6 0 3.6-2.2 6-6.5 6z"/>',
+    calendari: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/>',
+    termo: '<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>',
+    copa: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4.5M17 5.5h2.5a3 3 0 0 1-3 4.5"/>'
+  };
+  // emoji (sense el selector de variant) -> icona
+  var M = { '📍': 'pin', '❄': 'neu', '⛰': 'munt', '🏔': 'munt', '📱': 'mobil', '⛷': 'esqui', '📥': 'baixa', '⚠': 'alerta',
+    '📷': 'camera', '📸': 'camera', '🔔': 'campana', '🥾': 'petjades', '💧': 'gota', '📰': 'diari', '🧭': 'bruixola',
+    '🖨': 'impr', '📂': 'carpeta', '🌨': 'nevada', '🌧': 'pluja', '⛈': 'tempesta', '☁': 'nuvol', '⛅': 'solnuvol',
+    '🌫': 'boira', '☀': 'sol', '🏜': 'sol', '📏': 'regla', '✏': 'llapis', '📡': 'antena', '📄': 'doc', '⭐': 'estrella',
+    '⏳': 'rellotge', '🖼': 'imatge', '🔊': 'altaveu', '📉': 'baixada', '📈': 'pujada', '📊': 'barres', '🎄': 'avet',
+    '🌱': 'brot', '🗓': 'calendari', '🌡': 'termo', '🏆': 'copa', '🎚': 'barres' };
+  var url = {}, claus = Object.keys(M);
+  var RE = new RegExp('(' + claus.join('|') + ')\\uFE0F?\\u200D?', 'g');
+  var NO = 'header, option, select, textarea, input, script, style, title, svg, canvas, [contenteditable], .presenta, #presenta, .no-ico, .ico';
+  function icona(e) {
+    var n = M[e];
+    if (!url[n]) {
+      url[n] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + D[n] + '</svg>') + '")';
+    }
+    var s = document.createElement('span');
+    s.className = 'ico ico-' + n; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--ic', url[n]);
+    return s;
+  }
+  function fes(node) {
+    var t = node.nodeValue; RE.lastIndex = 0;
+    if (!RE.test(t)) { return; }
+    var p = node.parentNode; if (!p || !p.closest || p.closest(NO)) { return; }
+    var frag = document.createDocumentFragment(), i = 0, m; RE.lastIndex = 0;
+    while ((m = RE.exec(t))) {
+      if (m.index > i) { frag.appendChild(document.createTextNode(t.slice(i, m.index))); }
+      frag.appendChild(icona(m[1])); i = m.index + m[0].length;
+    }
+    if (i < t.length) { frag.appendChild(document.createTextNode(t.slice(i))); }
+    p.replaceChild(frag, node);
+  }
+  function recorre(arrel) {
+    if (arrel.nodeType === 3) { fes(arrel); return; }
+    if (arrel.nodeType !== 1 || (arrel.closest && arrel.closest(NO))) { return; }
+    var w = document.createTreeWalker(arrel, NodeFilter.SHOW_TEXT, null), llista = [], n;
+    while ((n = w.nextNode())) { llista.push(n); }
+    llista.forEach(fes);
+  }
+  var cua = [], prog = false;
+  function buida() { prog = false; var c = cua; cua = []; c.forEach(function (n) { if (n.isConnected) { recorre(n); } }); }
+  function inici() {
+    recorre(document.body);
+    new MutationObserver(function (cs) {
+      cs.forEach(function (c) {
+        if (c.type === 'characterData') { cua.push(c.target); } else { [].forEach.call(c.addedNodes, function (n) { cua.push(n); }); }
+      });
+      if (cua.length && !prog) { prog = true; requestAnimationFrame(buida); }
+    }).observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();

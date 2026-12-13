@@ -2,34 +2,100 @@
 <html lang="ca">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
   <title>Sense connexió · La neu en xifres</title>
-  <meta name="theme-color" content="#12345f">
+  <meta name="theme-color" content="#08162e">
   <link rel="icon" href="/nivomarti/img/app/favicon-32.png" type="image/png">
   <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-align:center;
-      background:linear-gradient(180deg,#08162e 0%,#12345f 45%,#2f6aa8 80%,#7fb0de 100%)}
-    main{max-width:420px;padding:24px}
-    img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
-    h1{font-size:1.5rem;margin:18px 0 8px}
-    p{margin:0 0 10px;opacity:.9;line-height:1.5}
-    p[lang]{font-size:.9rem;opacity:.75}
-    a.portada{background:none;color:#fff;text-decoration:underline;font-weight:400;padding:0}
-    a{display:inline-block;margin-top:14px;color:#12345f;background:#fff;padding:9px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-align:center;
+      background:radial-gradient(120% 70% at 75% 0%,#1d3d70 0%,rgba(29,61,112,0) 60%),linear-gradient(180deg,#050f22 0%,#0b2248 48%,#1b4479 78%,#2c5d96 100%)}
+    main{position:relative;z-index:3;max-width:560px;padding:24px 22px 34vh}
+    .icona{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.4);margin-bottom:6px}
+    .xifra{font-size:clamp(4.2rem,22vw,7rem);font-weight:800;letter-spacing:-.04em;line-height:1;margin:0;
+      background:linear-gradient(180deg,#fff 30%,#a9c8ef);-webkit-background-clip:text;background-clip:text;color:transparent;
+      filter:drop-shadow(0 6px 24px rgba(90,162,255,.35))}
+    h1{font-size:1.45rem;margin:14px 0 8px;letter-spacing:-.01em}
+    p{margin:0 auto 18px;opacity:.86;line-height:1.55;max-width:34ch}
+    .botons{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+    .botons a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:650;font-size:.95rem;
+      color:#fff;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,transform .2s}
+    .botons a.principal{background:#fff;color:#0b2248;border-color:#fff}
+    .botons a:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
+    .botons a.principal:hover{background:#e8f1fc}
+    .botons a:focus-visible{outline:3px solid #5aa2ff;outline-offset:3px}
+    .lluna{position:absolute;top:9vh;right:12vw;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffdf3,#e7e4d6 60%,#cfcab4);
+      box-shadow:0 0 40px 10px rgba(255,250,220,.18),0 0 120px 40px rgba(160,200,255,.12);z-index:1}
+    .estrelles{position:absolute;inset:0 0 40% 0;z-index:0;background-image:
+      radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 27% 8%,#fff 50%,transparent 51%),
+      radial-gradient(1.4px 1.4px at 41% 26%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 58% 12%,#dfe9ff 50%,transparent 51%),
+      radial-gradient(1.2px 1.2px at 66% 31%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 83% 22%,#fff 50%,transparent 51%),
+      radial-gradient(1.3px 1.3px at 7% 38%,#dfe9ff 50%,transparent 51%),radial-gradient(1px 1px at 93% 40%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 35% 44%,#fff 50%,transparent 51%),radial-gradient(1.1px 1.1px at 74% 6%,#fff 50%,transparent 51%);opacity:.75}
+    .serra{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:max(100%,900px);height:30vh;min-height:150px;z-index:2;
+      --m0a:#3a5d92;--m0b:#25467a;--m1a:#24477a;--m1b:#163463;--m2a:#13305c;--m2b:#0a1f40}
+    .serra .primer-pla{fill:#dce8f6}
+    .neu{position:absolute;inset:0;z-index:2;pointer-events:none}
+    .neu i{position:absolute;top:-10px;width:var(--d,4px);height:var(--d,4px);border-radius:50%;background:#fff;opacity:var(--o,.8);
+      animation:cau var(--t,9s) linear var(--r,0s) infinite}
+    @keyframes cau{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(var(--x,20px),105vh,0)}}
+    @media (prefers-reduced-motion:reduce){.neu{display:none}.botons a{transition:none}}
+    @media (max-height:560px){main{padding-bottom:24vh}.serra{height:22vh}}
   </style>
 </head>
 <body>
+<div class="estrelles" aria-hidden="true"></div>
+<div class="lluna" aria-hidden="true"></div>
+<div class="neu" aria-hidden="true"></div>
 <main>
-  <img src="/nivomarti/img/app/icona-192.png" alt="">
-  <h1>Sense connexió</h1>
-  <p>Aquesta pàgina encara no s'havia obert amb connexió. Les pàgines que ja has visitat es poden consultar amb les últimes dades desades.</p>
-  <p lang="es">Sin conexión: esta página aún no se había abierto. Las que ya has visitado siguen disponibles con los últimos datos guardados.</p>
-  <p lang="en">You're offline: this page hasn't been opened before. Pages you've already visited are still available with the last saved data.</p>
-  <a href="" onclick="location.reload();return false;">Torna-ho a provar</a>
-  <p><a class="portada" id="sortides" href="/nivomarti/sortida.html">📥 Les meves sortides · Mis salidas · My saved trips</a></p>
-  <script>(function(){var m=location.pathname.match(/\/nivomarti\/(es|en)\//);if(m){document.getElementById('sortides').href='/nivomarti/'+m[1]+'/sortida.html';}})();</script>
-  <p><a class="portada" href="./">La neu en xifres</a></p>
+  <img class="icona" src="/nivomarti/img/app/icona-192.png" alt="" width="84" height="84">
+  <h1 id="t">Sense connexió</h1>
+  <p id="d">Aquesta pàgina encara no s'havia obert amb connexió. Les pàgines que ja has visitat es poden consultar amb les últimes dades desades.</p>
+  <div class="botons">
+    <a class="principal" id="a0" href="" onclick="location.reload();return false;">Torna-ho a provar</a>
+    <a id="a1" href="/nivomarti/sortida.html">Les meves sortides</a>
+    <a id="a2" href="/nivomarti/">La neu en xifres</a>
+  </div>
 </main>
+<svg class="serra" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+<linearGradient id="sk0g" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="220"><stop offset="0" style="stop-color:var(--m0a,#b9d0ec)"/><stop offset="1" style="stop-color:var(--m0b,#7d9fcb)"/></linearGradient>
+<path d="M0 220 V42 l5 0 5-1 5 0 5 1 5 3 5 5 5 5 5 4 5 3 5 4 5 1 5 1 5 1 5 3 5 3 5 3 5 6 5 6 5 2 5 1 5 1 5-2 5-3 5-2 5-3 5-7 5-4 5-3 5-4 5-2 5 2 5 1 5 3 5 4 5 5 5 1 5-2 5-3 5-3 5-4 5-3 5 0 5 1 5 0 5 2 5 1 5 1 5 1 5 2 5 0 5 0 5 2 5 0 5-2 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 0 5-1 5 1 5 1 5 1 5 2 5 4 5 3 5 1 5 0 5 1 5 1 5 3 5 4 5 5 5 3 5-2 5-3 5-3 5-2 5-2 5 1 5-1 5-3 5-3 5-2 5-4 5 1 5 3 5 4 5 1 5 4 5 1 5 1 5 2 5 1 5-1 5-3 5-2 5-5 5-3 5-3 5 2 5 3 5 2 5 4 5 3 5 1 5 0 5-2 5-1 5 0 5-2 5-3 5-4 5-4 5-4 5-5 5-2 5-3 5-2 5-3 5 1 5 2 5 3 5 4 5 2 5 1 5 0 5 2 5 0 5 1 5 2 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5 1 5-2 5-1 5 1 5 0 5 2 5 2 5 2 5 0 5-1 5-3 5-3 5-2 5-2 5-1 5 2 5 2 5 2 5 2 5 1 5-2 5-2 5-1 5 0 5-1 5 2 5 2 5 3 5 3 5 1 5 0 5 0 5-3 5-3 5-1 5-1 5-1 5-1 5 0 5 1 5 0 5 0 5 2 5 1 5 0 5 4 5 5 5 3 5 2 5 3 5-1 5-3 5-2 5-2 5-1 5-2 5-2 5-2 5 0 5 1 5 1 5 1 5 1 5-3 5-2 5-3 5-3 5 0 5 0 5 0 5 2 5 3 5 2 5 1 5-1 5 1 5 1 5 1 5 3 5 5 5 3 5 3 5 1 5 2 5 2 5 0 5 3 5 5 5 4 5 6 5 6 5 6 5 4 5 4 5 3 5 0 5-2 5-3 5-3 5-4 5-3 5 0 5-1 5-2 5-3 5-4 5-5 5-5 5-4 5-3 5-1 5 0 5 2 5 2 5 4 5 4 5 5 5 4 5 2 5 0 5 1 5 0 5 2 5 3 5 5 5 4 5 4 5 4 5 4 5 2 5 3 5 3 5 1 5 2 5 5 5 8 5 5 5 4 5 4 5 2 5-3 5-1 5-3 5-3 5-9 5-9 5-8 V220 Z" fill="url(#sk0g)" fill-opacity="0.62"/>
+<path d="M0 42 l5 0 5-1 5 0 5 1 5 3 5 5 5 5 5 4 5 3 5 4 5 1 5 1 5 1 5 3 5 3 5 3 5 6 5 6 5 2 5 1 5 1 5-2 5-3 5-2 5-3 5-7 5-4 5-3 5-4 5-2 5 2 5 1 5 3 5 4 5 5 5 1 5-2 5-3 5-3 5-4 5-3 5 0 5 1 5 0 5 2 5 1 5 1 5 1 5 2 5 0 5 0 5 2 5 0 5-2 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 0 5-1 5 1 5 1 5 1 5 2 5 4 5 3 5 1 5 0 5 1 5 1 5 3 5 4 5 5 5 3 5-2 5-3 5-3 5-2 5-2 5 1 5-1 5-3 5-3 5-2 5-4 5 1 5 3 5 4 5 1 5 4 5 1 5 1 5 2 5 1 5-1 5-3 5-2 5-5 5-3 5-3 5 2 5 3 5 2 5 4 5 3 5 1 5 0 5-2 5-1 5 0 5-2 5-3 5-4 5-4 5-4 5-5 5-2 5-3 5-2 5-3 5 1 5 2 5 3 5 4 5 2 5 1 5 0 5 2 5 0 5 1 5 2 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5 1 5-2 5-1 5 1 5 0 5 2 5 2 5 2 5 0 5-1 5-3 5-3 5-2 5-2 5-1 5 2 5 2 5 2 5 2 5 1 5-2 5-2 5-1 5 0 5-1 5 2 5 2 5 3 5 3 5 1 5 0 5 0 5-3 5-3 5-1 5-1 5-1 5-1 5 0 5 1 5 0 5 0 5 2 5 1 5 0 5 4 5 5 5 3 5 2 5 3 5-1 5-3 5-2 5-2 5-1 5-2 5-2 5-2 5 0 5 1 5 1 5 1 5 1 5-3 5-2 5-3 5-3 5 0 5 0 5 0 5 2 5 3 5 2 5 1 5-1 5 1 5 1 5 1 5 3 5 5 5 3 5 3 5 1 5 2 5 2 5 0 5 3 5 5 5 4 5 6 5 6 5 6 5 4 5 4 5 3 5 0 5-2 5-3 5-3 5-4 5-3 5 0 5-1 5-2 5-3 5-4 5-5 5-5 5-4 5-3 5-1 5 0 5 2 5 2 5 4 5 4 5 5 5 4 5 2 5 0 5 1 5 0 5 2 5 3 5 5 5 4 5 4 5 4 5 4 5 2 5 3 5 3 5 1 5 2 5 5 5 8 5 5 5 4 5 4 5 2 5-3 5-1 5-3 5-3 5-9 5-9 5-8 V153 l-5 8-5 9-5 9-5 3-5 3-5 1-5 3-5-2-5-4-5-4-5-5-5-8-5-5-5-2-5-1-5-3-5-3-5-2-5-4-5-4-5-4-5-4-5-5-5-3-5-2-5 0-5-1-5 0-5-2-5-4-5-5-5-4-5-4-5-2-5-2-5 0-5 1-5 3-5 4-5 5-5 5-5 4-5 3-5 2-5 1-5 0-5 3-5 4-5 3-5 3-5 2-5 0-5-3-5-4-5-4-5-6-5-6-5-6-5-4-5-5-5-3-5 0-5-2-5-2-5-1-5-1-5 0-5 0-5 1-5 0-5-2-5 0-5-1-5 0-5-1-5-2-5 1-5 0-5-1-5-2-5 1-5 0-5 0-5 1-5-1-5-2-5 0-5 0-5-1-5 2-5 2-5 1-5 0-5 1-5 1-5 2-5 1-5-2-5-2-5-1-5-3-5-1-5 2-5 2-5-1-5 0-5 0-5-1-5-2-5-1-5 0-5-1-5-1-5 2-5 1-5 0-5 0-5-1-5-3-5-1-5-1-5-1-5 1-5 1-5-1-5 1-5 2-5-1-5 0-5 0-5 0-5 0-5 1-5 0-5-1-5 0-5 0-5 0-5 1-5-2-5-2-5 0-5-2-5-1-5 1-5 2-5-1-5 0-5-1-5 0-5-1-5 1-5 0-5-1-5-2-5-1-5-1-5-1-5 1-5 3-5 2-5 1-5 2-5 2-5 1-5 3-5 0-5-1-5-3-5 0-5 0-5 1-5 2-5 4-5 2-5 0-5 0-5 2-5 0-5-1-5-3-5-1-5 1-5 0-5 0-5 1-5 0-5 0-5 2-5-1-5 0-5 2-5-1-5 0-5 0-5-1-5 4-5-1-5-1-5-1-5 1-5-2-5 1-5 1-5-1-5-2-5 2-5 2-5 2-5-1-5 2-5-2-5-2-5-5-5-3-5-1-5 0-5 1-5 0-5 1-5-1-5 0-5 0-5 0-5-2-5-1-5-2-5-1-5 0-5-2-5-1-5 0-5 0-5-1-5 3-5 0-5-1-5 1-5 1-5-1-5 0-5 1-5 0-5 0-5 0-5-2-5-2-5 1-5 2-5 1-5 1-5 2-5 1-5-2-5-1-5 2-5 2-5-1-5 1-5 0-5-1-5 0-5 4-5 1-5 2-5 4-5 0-5-1-5 0-5-1-5-5-5-6-5-4-5-3-5-4-5-2-5-2-5 0-5-3-5 1-5 1-5-1-5-1-5 0-5-1-5-2-5 0-5-2 Z" style="fill:var(--mneu,#fff)" fill-opacity="0.80"/>
+<linearGradient id="sk1g" gradientUnits="userSpaceOnUse" x1="0" y1="104" x2="0" y2="220"><stop offset="0" style="stop-color:var(--m1a,#7f9fcc)"/><stop offset="1" style="stop-color:var(--m1b,#3f6599)"/></linearGradient>
+<path d="M0 220 V167 l5 5 5 4 5 1 5-4 5-7 5-7 5-6 5 0 5 4 5 8 5 10 5 10 5 6 5 1 5-3 5-8 5-11 5-10 5-10 5-8 5-2 5 2 5 5 5 6 5 5 5 3 5-3 5-5 5-7 5-6 5-5 5-3 5-4 5-1 5-1 5-3 5-3 5-2 5-1 5-2 5-1 5-1 5 0 5 0 5-2 5-2 5 0 5 0 5 0 5 3 5 4 5 1 5 2 5 5 5 4 5 1 5 4 5 2 5-2 5-6 5-5 5-6 5-4 5-1 5 1 5 3 5 4 5 4 5 4 5 4 5 7 5 7 5 6 5 5 5 3 5 2 5 1 5 0 5-1 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5-2 5-2 5-3 5-6 5-5 5-5 5-2 5 0 5 2 5 3 5 3 5 2 5 3 5 4 5 1 5 1 5 0 5-1 5-1 5-1 5-1 5-1 5-4 5-6 5-5 5-3 5-3 5-2 5-1 5 0 5-2 5 0 5-3 5-3 5-3 5 1 5 2 5 5 5 5 5 7 5 4 5 4 5 6 5 3 5-2 5-2 5-4 5-4 5-2 5 1 5 1 5 2 5 3 5 3 5 2 5 2 5 0 5-6 5-8 5-7 5-6 5-5 5-2 5-1 5-2 5-2 5 0 5-1 5 0 5 0 5-1 5-2 5-2 5-1 5-1 5 0 5-2 5 0 5-1 5 0 5 0 5 2 5 2 5 2 5 0 5 2 5 0 5-1 5-2 5-2 5 0 5-1 5 0 5-1 5 0 5 0 5 1 5 2 5 3 5 3 5 3 5 2 5 3 5 4 5 5 5 5 5 5 5 3 5 1 5-1 5-2 5-2 5 0 5 1 5 1 5 3 5 1 5 0 5-1 5-1 5 0 5 0 5 1 5 3 5 5 5 7 5 3 5 2 5 0 5-1 5-6 5-1 5-1 5 0 5 0 5-1 5-1 5-2 5-1 5-2 5-2 5-2 5-4 5-4 5-4 5-4 5-4 5-2 5-3 5-4 5-4 5-3 5-2 5-2 5 0 5 1 5 1 5 1 5 0 5-1 5 2 5 0 5 0 5 0 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 2 5 2 5 1 5 3 5 3 5 3 5 4 5 2 5 3 5 1 5 1 5 0 5 0 5 0 5 1 5 0 5-1 5 2 5 3 5 2 5 3 5 2 5 2 5 0 5-2 5-2 5 0 5-1 5 0 5 1 5 1 V220 Z" fill="url(#sk1g)" fill-opacity="0.92"/>
+<path d="M0 167 l5 5 5 4 5 1 5-4 5-7 5-7 5-6 5 0 5 4 5 8 5 10 5 10 5 6 5 1 5-3 5-8 5-11 5-10 5-10 5-8 5-2 5 2 5 5 5 6 5 5 5 3 5-3 5-5 5-7 5-6 5-5 5-3 5-4 5-1 5-1 5-3 5-3 5-2 5-1 5-2 5-1 5-1 5 0 5 0 5-2 5-2 5 0 5 0 5 0 5 3 5 4 5 1 5 2 5 5 5 4 5 1 5 4 5 2 5-2 5-6 5-5 5-6 5-4 5-1 5 1 5 3 5 4 5 4 5 4 5 4 5 7 5 7 5 6 5 5 5 3 5 2 5 1 5 0 5-1 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5-2 5-2 5-3 5-6 5-5 5-5 5-2 5 0 5 2 5 3 5 3 5 2 5 3 5 4 5 1 5 1 5 0 5-1 5-1 5-1 5-1 5-1 5-4 5-6 5-5 5-3 5-3 5-2 5-1 5 0 5-2 5 0 5-3 5-3 5-3 5 1 5 2 5 5 5 5 5 7 5 4 5 4 5 6 5 3 5-2 5-2 5-4 5-4 5-2 5 1 5 1 5 2 5 3 5 3 5 2 5 2 5 0 5-6 5-8 5-7 5-6 5-5 5-2 5-1 5-2 5-2 5 0 5-1 5 0 5 0 5-1 5-2 5-2 5-1 5-1 5 0 5-2 5 0 5-1 5 0 5 0 5 2 5 2 5 2 5 0 5 2 5 0 5-1 5-2 5-2 5 0 5-1 5 0 5-1 5 0 5 0 5 1 5 2 5 3 5 3 5 3 5 2 5 3 5 4 5 5 5 5 5 5 5 3 5 1 5-1 5-2 5-2 5 0 5 1 5 1 5 3 5 1 5 0 5-1 5-1 5 0 5 0 5 1 5 3 5 5 5 7 5 3 5 2 5 0 5-1 5-6 5-1 5-1 5 0 5 0 5-1 5-1 5-2 5-1 5-2 5-2 5-2 5-4 5-4 5-4 5-4 5-4 5-2 5-3 5-4 5-4 5-3 5-2 5-2 5 0 5 1 5 1 5 1 5 0 5-1 5 2 5 0 5 0 5 0 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 2 5 2 5 1 5 3 5 3 5 3 5 4 5 2 5 3 5 1 5 1 5 0 5 0 5 0 5 1 5 0 5-1 5 2 5 3 5 2 5 3 5 2 5 2 5 0 5-2 5-2 5 0 5-1 5 0 5 1 5 1 V143 l-5-1-5-1-5 0-5 1-5 0-5 2-5 2-5 0-5-2-5-2-5-3-5-2-5-3-5-2-5 1-5 0-5 0-5-1-5 0-5 1-5-1-5 0-5-1-5-1-5-1-5-1-5-1-5 0-5 1-5-1-5-3-5-1-5 0-5-3-5-2-5-1-5 0-5-2-5-1-5 2-5 1-5 1-5 3-5 2-5 2-5 1-5 1-5 3-5-1-5 1-5-1-5 0-5 0-5 1-5-1-5 1-5 4-5 4-5 4-5 4-5 2-5 2-5 2-5 1-5 2-5 1-5 1-5 0-5 0-5 1-5 1-5 6-5 1-5 0-5-2-5-3-5-7-5-5-5-3-5-1-5 0-5 0-5 1-5 1-5 0-5-1-5-3-5-1-5-1-5 0-5 2-5 2-5 1-5-1-5-3-5-5-5-5-5-5-5 0-5 0-5 0-5 0-5 0-5-1-5 1-5 0-5 1-5-2-5-2-5-2-5-2-5-2-5-1-5 0-5 0-5-1-5-1-5 1-5 0-5 0-5 0-5 0-5 1-5 0-5 0-5 1-5 1-5 2-5 1-5 2-5 3-5 2-5 1-5 2-5 1-5 1-5 0-5 0-5-4-5-1-5 2-5 3-5 7-5 8-5 6-5 0-5-2-5-2-5-3-5-3-5-2-5-1-5-1-5 2-5 4-5 4-5 2-5 2-5-3-5-6-5-4-5-4-5-7-5-3-5 2-5 2-5 1-5-1-5 0-5-1-5-3-5 1-5 1-5 0-5 2-5 3-5 3-5 5-5 6-5 4-5 1-5 1-5 1-5 1-5 1-5 0-5-1-5-1-5-4-5-3-5-2-5-3-5-3-5-2-5 0-5 2-5 5-5 5-5 6-5 3-5 2-5 2-5-1-5-1-5-1-5 0-5 0-5 0-5 0-5 1-5 0-5-1-5-2-5-3-5-5-5-6-5-7-5-4-5 0-5-2-5 2-5-4-5 0-5 0-5 2-5-2-5 1-5 0-5 2-5 2-5-2-5-3-5 0-5-4-5-4-5 0-5 4-5 0-5 0-5 4-5 2-5 0-5 0-5-2-5 0-5 0-5-1-5 2-5 1-5 0-5-1-5-2-5 2-5 1-5-1-5 1-5 3-5 5-5 6-5 7-5 5-5 3-5-3-5-5-5-6-5-5-5-2-5 2-5 8-5 10-5 10-5 11-5 8-5 3-5-1-5-6-5-10-5-10-5-8-5-4-5 0-5 6-5 7-5 7-5 4-5-1-5-4-5-5 Z" style="fill:var(--mneu,#fff)" fill-opacity="0.88"/>
+<linearGradient id="sk2g" gradientUnits="userSpaceOnUse" x1="0" y1="158" x2="0" y2="220"><stop offset="0" style="stop-color:var(--m2a,#4a70a3)"/><stop offset="1" style="stop-color:var(--m2b,#22426e)"/></linearGradient>
+<path d="M0 220 V216 l5 2 5 1 5 2 5 3 5 4 5 3 5 3 5 3 5 1 5 0 5 1 5-2 5 0 5-1 5 3 5 5 5 3 5 3 5 2 5-4 5-6 5-5 5-5 5-6 5-5 5-4 5-4 5-1 5 2 5 1 5 1 5 2 5 0 5 1 5 1 5 2 5 0 5 0 5 0 5 0 5 2 5 4 5 4 5 5 5 6 5 4 5 3 5 4 5 2 5 0 5-3 5-2 5-4 5-4 5-2 5 0 5 0 5 1 5 1 5 1 5 1 5 0 5-1 5-3 5-2 5-3 5-1 5 0 5 0 5-3 5-1 5-2 5-3 5-4 5-3 5-4 5-5 5-4 5-4 5-3 5-1 5 0 5 2 5 2 5 1 5 2 5 0 5 1 5 0 5 0 5 1 5 1 5 1 5 2 5 1 5 2 5 2 5 1 5 0 5-1 5-1 5-1 5-1 5 1 5 3 5 3 5 2 5 2 5 2 5 1 5 1 5 1 5 2 5 2 5 4 5 3 5 2 5 3 5-1 5-1 5-3 5-1 5-3 5-1 5-2 5-2 5-3 5-2 5-3 5-2 5-1 5-1 5 0 5 2 5-1 5 2 5 0 5-1 5-6 5-5 5-7 5-6 5-5 5-1 5-1 5-3 5-2 5-3 5-5 5-4 5-3 5-3 5-2 5-3 5-1 5-1 5 0 5-1 5 0 5 0 5-1 5 1 5 0 5 1 5 0 5 1 5 2 5 2 5 2 5 2 5 1 5 0 5-2 5-1 5-1 5 0 5 0 5 4 5 4 5 5 5 4 5 4 5 3 5 4 5 5 5 3 5 2 5 0 5-2 5-2 5-2 5-2 5-3 5-3 5-1 5-2 5 0 5 2 5-1 5-4 5-5 5-5 5-5 5-1 5 0 5 4 5 3 5 2 5 0 5 2 5 0 5 2 5 5 5 5 5 4 5 2 5 2 5 1 5-2 5-1 5-2 5-3 5-2 5-2 5-1 5-2 5-1 5-3 5-3 5-3 5-1 5-2 5-1 5 0 5 2 5 1 5 5 5 6 5 1 5 0 5 2 5 2 5 3 5 8 5 12 5 10 5 7 5 3 5-1 5-7 5-10 5-9 5-8 5-7 5-4 5-2 5-1 5 1 5 2 5 2 5 2 5 4 5 3 5 3 5 4 5 2 5 2 5 2 5 0 5-1 5 0 5 2 5 2 5 5 5 5 5 5 5 4 5 1 5-1 5 0 5 0 5 0 5 3 5 4 5 3 5 2 5 1 5 0 V220 Z" fill="url(#sk2g)" fill-opacity="1.00"/>
+<path d="M0 216 l5 2 5 1 5 2 5 3 5 4 5 3 5 3 5 3 5 1 5 0 5 1 5-2 5 0 5-1 5 3 5 5 5 3 5 3 5 2 5-4 5-6 5-5 5-5 5-6 5-5 5-4 5-4 5-1 5 2 5 1 5 1 5 2 5 0 5 1 5 1 5 2 5 0 5 0 5 0 5 0 5 2 5 4 5 4 5 5 5 6 5 4 5 3 5 4 5 2 5 0 5-3 5-2 5-4 5-4 5-2 5 0 5 0 5 1 5 1 5 1 5 1 5 0 5-1 5-3 5-2 5-3 5-1 5 0 5 0 5-3 5-1 5-2 5-3 5-4 5-3 5-4 5-5 5-4 5-4 5-3 5-1 5 0 5 2 5 2 5 1 5 2 5 0 5 1 5 0 5 0 5 1 5 1 5 1 5 2 5 1 5 2 5 2 5 1 5 0 5-1 5-1 5-1 5-1 5 1 5 3 5 3 5 2 5 2 5 2 5 1 5 1 5 1 5 2 5 2 5 4 5 3 5 2 5 3 5-1 5-1 5-3 5-1 5-3 5-1 5-2 5-2 5-3 5-2 5-3 5-2 5-1 5-1 5 0 5 2 5-1 5 2 5 0 5-1 5-6 5-5 5-7 5-6 5-5 5-1 5-1 5-3 5-2 5-3 5-5 5-4 5-3 5-3 5-2 5-3 5-1 5-1 5 0 5-1 5 0 5 0 5-1 5 1 5 0 5 1 5 0 5 1 5 2 5 2 5 2 5 2 5 1 5 0 5-2 5-1 5-1 5 0 5 0 5 4 5 4 5 5 5 4 5 4 5 3 5 4 5 5 5 3 5 2 5 0 5-2 5-2 5-2 5-2 5-3 5-3 5-1 5-2 5 0 5 2 5-1 5-4 5-5 5-5 5-5 5-1 5 0 5 4 5 3 5 2 5 0 5 2 5 0 5 2 5 5 5 5 5 4 5 2 5 2 5 1 5-2 5-1 5-2 5-3 5-2 5-2 5-1 5-2 5-1 5-3 5-3 5-3 5-1 5-2 5-1 5 0 5 2 5 1 5 5 5 6 5 1 5 0 5 2 5 2 5 3 5 8 5 12 5 10 5 7 5 3 5-1 5-7 5-10 5-9 5-8 5-7 5-4 5-2 5-1 5 1 5 2 5 2 5 2 5 4 5 3 5 3 5 4 5 2 5 2 5 2 5 0 5-1 5 0 5 2 5 2 5 5 5 5 5 5 5 4 5 1 5-1 5 0 5 0 5 0 5 3 5 4 5 3 5 2 5 1 5 0 V246 l-5 0-5-1-5-2-5-3-5-4-5-3-5 0-5 0-5 0-5 1-5-1-5-4-5-5-5-5-5-5-5-2-5-2-5 0-5 1-5 0-5-2-5-2-5-2-5-4-5-3-5-3-5-4-5-2-5-2-5-2-5-1-5 1-5 2-5 4-5 7-5 8-5 9-5 10-5 7-5 1-5-3-5-7-5-10-5-12-5-8-5-3-5-2-5-2-5 0-5-1-5-6-5-5-5-1-5-2-5 0-5 1-5 2-5 1-5 3-5 3-5 3-5 1-5 2-5 1-5 2-5 2-5 3-5 2-5 1-5 2-5-1-5-2-5-2-5-4-5-5-5-5-5-2-5 0-5-2-5 0-5-2-5-3-5-4-5 0-5 1-5 5-5 5-5 5-5 4-5 1-5-2-5 0-5 2-5 1-5 3-5 3-5 2-5 2-5 2-5 2-5 0-5-2-5-3-5-5-5-4-5-3-5-4-5-4-5-5-5-4-5-4-5 0-5 0-5 1-5 1-5 2-5 0-5-1-5-2-5-2-5 1-5 2-5 0-5 2-5 1-5-1-5 1-5-1-5-2-5-3-5-3-5 2-5 0-5 1-5 2-5 3-5 0-5 3-5 4-5 5-5 3-5 2-5 3-5 1-5 1-5 5-5 6-5 7-5 5-5 6-5 1-5 0-5-2-5 1-5-2-5 0-5 1-5 1-5 2-5 3-5 2-5 3-5 2-5 2-5 1-5 3-5 1-5 3-5 1-5 1-5-3-5-2-5-3-5-4-5-2-5-2-5-1-5-1-5-1-5-2-5-2-5-2-5-3-5-3-5-1-5 1-5 1-5 1-5 1-5 0-5-1-5-2-5-2-5-1-5-2-5-1-5-1-5-1-5 0-5 0-5-1-5 0-5-2-5-1-5-2-5-2-5 0-5 1-5 3-5 4-5 4-5 5-5 4-5 3-5 4-5 3-5 2-5 1-5 3-5 0-5 0-5 1-5 3-5 2-5 3-5 1-5 0-5-1-5-1-5-1-5-1-5 0-5 0-5 2-5 4-5 4-5 2-5 3-5 0-5-2-5-4-5-3-5-4-5-6-5-5-5-4-5-4-5-2-5 0-5 0-5 0-5 0-5-2-5-1-5-1-5 0-5-2-5-1-5-1-5-2-5 1-5 4-5 4-5 5-5 6-5 5-5 5-5 6-5 4-5-2-5-3-5-3-5-5-5-3-5 1-5 0-5 2-5-1-5 0-5-1-5-3-5-3-5-3-5-4-5-3-5-2-5-1-5-2 Z" style="fill:var(--mneu,#fff)" fill-opacity="0.90"/>
+<path d="M0 220 V203 l5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5-1 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 1 5 0 5 0 5 1 5 1 5 0 5 1 5 1 5 1 5 1 5 1 5 1 5 1 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 1 5 0 V220 Z" class="primer-pla" fill="#ecf3fa"/>
+</svg>
+<script>
+(function () {
+  var T = {
+    es: { tt: 'Sin conexión · La nieve en cifras', t: 'Sin conexión', d: 'Esta página aún no se había abierto con conexión. Las páginas que ya has visitado siguen disponibles con los últimos datos guardados.',
+      a: ['Vuelve a probar', 'Mis salidas', 'La nieve en cifras'] },
+    en: { tt: 'Offline · Snow in numbers', t: "You're offline", d: "This page hasn't been opened before with a connection. Pages you've already visited are still available with the last saved data.",
+      a: ['Try again', 'My saved trips', 'Snow in numbers'] }
+  };
+  var m = location.pathname.match(/\/nivomarti\/(es|en)\//), l = m ? m[1] : '';
+  if (T[l]) {
+    var x = T[l], p = '/nivomarti/' + l + '/';
+    document.documentElement.lang = l; document.title = x.tt;
+    document.getElementById('t').textContent = x.t; document.getElementById('d').textContent = x.d;
+    x.a.forEach(function (t, i) { document.getElementById('a' + i).textContent = t; });
+    document.getElementById('a1').href = p + 'sortida.html'; document.getElementById('a2').href = p;
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  var neu = document.querySelector('.neu'), N = window.innerWidth < 600 ? 40 : 80;
+  for (var i = 0; i < N; i++) {
+    var e = document.createElement('i'), d = 1.5 + Math.random() * 3.5;
+    e.style.cssText = 'left:' + (Math.random() * 100) + '%;--d:' + d.toFixed(1) + 'px;--o:' + (0.35 + d / 8).toFixed(2) + ';--t:' + (7 + Math.random() * 9).toFixed(1) + 's;--r:-' + (Math.random() * 16).toFixed(1) + 's;--x:' + (Math.random() * 60 - 30).toFixed(0) + 'px';
+    neu.appendChild(e);
+  }
+})();
+</script>
 </body>
 </html>
