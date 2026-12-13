@@ -2298,3 +2298,6 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 :root[data-tema="fosc"] .xm-baixa > b { color: #f0a53a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .xm-baixa > b { color: #f0a53a; } }
 @media (max-width: 600px) { .xm-pop { font-size: .78rem; } .xm-popup .leaflet-popup-content { margin: 9px 10px; } }
+/* Full de sortida A4 (full-sortida.html) */
+.ruta-full { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: .2rem 0 1rem; }
+.ruta-full span { font-size: .85rem; color: var(--suau); text-align: left; }

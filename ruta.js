@@ -294,7 +294,9 @@
       }
       cx.putImageData(im, 0, 0);
       var lim = [[R.idx.nord - (y1 + 1) * R.idx.pas_lat, R.idx.oest + x0 * R.idx.pas_lon], [R.idx.nord - y0 * R.idx.pas_lat, R.idx.oest + (x1 + 1) * R.idx.pas_lon]];
-      return L.imageOverlay(c.toDataURL(), lim, { opacity: 0.8, className: 'ruta-pendents', interactive: false });
+      var url = c.toDataURL();
+      m.pend = { url: url, lim: lim };   // per al full de sortida (full-sortida.html)
+      return L.imageOverlay(url, lim, { opacity: 0.8, className: 'ruta-pendents', interactive: false });
     });
   }
 
@@ -334,6 +336,26 @@
   }
 
   window.rutaMuntanya = function () { return ruta; };   // per desar-la (sortida.js)
+
+  // Full de sortida A4 (full-sortida.html): les mateixes xifres de la ruta, per localStorage
+  var CODI = ['neu', 'clapes', 'sense', 'nuvol', 'fora'];   // el mateix ordre que sortida.js
+  function fullSortida() {
+    if (!ruta) { return; }
+    var r = ruta, m = r.m, mp = actual && actual.mapa;
+    var d = {
+      v: 1, nom: r.nom || '', data: N.data, dist: r.dist, puja: r.puja, baixa: r.baixa, min: r.min, max: r.max,
+      neu: r.neu, clapes: r.clapes, sense: r.sense, nuvol: r.nuvol, fora: r.fora, dret: r.dret, dretNeu: r.dretNeu, zones: r.zones,
+      calca: r.calca ? [r.calca.lat, r.calca.lon, r.calca.alt, r.calca.d] : null,
+      trams: r.trams.map(function (t) { return { d0: t.ini.d, d1: t.fi.d, a0: t.altMin, a1: t.altMax, p: t.pmax, or: t.or, neu: t.ambNeu, lat: t.ini.lat, lon: t.ini.lon }; }),
+      m: m.map(function (p) { return [Math.round(p.lat * 1e5) / 1e5, Math.round(p.lon * 1e5) / 1e5, p.alt == null ? null : Math.round(p.alt), Math.max(0, CODI.indexOf(p.neu)), Math.round(p.pmax || 0), Math.round(p.d)]; }),
+      pend: m.pend || null,
+      mapa: mp && mp.capes ? { parts: (mp.capes.neu_parts && mp.capes.neu_parts.length) ? mp.capes.neu_parts.map(function (p) { return { fitxer: p.fitxer, limits: p.limits }; }) : [{ fitxer: mp.capes.neu, limits: mp.limits }] } : null
+    };
+    var txt = JSON.stringify(d);
+    try { localStorage.setItem('full-sortida', txt); } catch (e) { try { d.pend = null; localStorage.setItem('full-sortida', JSON.stringify(d)); } catch (e2) { try { sessionStorage.setItem('full-sortida', txt); } catch (e3) { /* res */ } } }
+    var lg = (document.documentElement.lang || 'ca').slice(0, 2);
+    window.open('full-sortida.html?idioma=' + (['es', 'en'].indexOf(lg) >= 0 ? lg : 'ca'), '_blank');
+  }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
   function processa(nom, punts) {
@@ -486,6 +508,7 @@
       ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function () { zona.classList.remove('sobre'); }); });
       zona.addEventListener('drop', function (e) { e.preventDefault(); llegeixFitxer(e.dataTransfer.files[0]); });
       $('ruta-dibuixa').addEventListener('click', function () { modeDibuix(!dibuix.actiu); if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      if ($('ruta-full')) { $('ruta-full').addEventListener('click', fullSortida); }
       $('ruta-desfes').addEventListener('click', function () { dibuix.punts.pop(); pintaDibuix(); });
       $('ruta-calcula').addEventListener('click', function () { if (dibuix.punts.length > 1) { processa('Ruta dibuixada', dibuix.punts.slice()); } });
       $('ruta-exemple').addEventListener('click', function () {

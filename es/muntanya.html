@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dac1ecee"></script>
+  <script src="i18n/es.js?v=1583d2d9"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>En la montaña · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=95">
+  <link rel="stylesheet" href="estil.css?v=96">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -361,6 +361,7 @@ setInterval(pinta, 300000);
       <div class="xifra"><span class="etiqueta">Nieve continua desde</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
       <div class="xifra"><span class="etiqueta">Terreno de aludes</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
     </div>
+    <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-full">🖨 Hoja de salida A4</button><span>Mapa, perfil, tramos de 30° o más, peligro de aludes, previsión y el 112, en una hoja para imprimir o guardar en PDF.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas></div>
         <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>nieve</span><span><i style="background:#7fb5ff"></i>manchas</span><span><i style="background:#b08560"></i>sin nieve</span><span><i style="background:#e0b84a"></i>nube</span><span><i style="background:#8a94a6"></i>fuera del área</span><span><i class="fr"></i>pendiente de 30° o más</span></div></div>
@@ -469,7 +470,7 @@ setInterval(pinta, 300000);
 <script src="muntanya.js?v=15"></script>
 <script src="muntanya-seccions.js?v=11"></script>
 <script src="simulador.js?v=2"></script>
-<script src="ruta.js?v=3"></script>
+<script src="ruta.js?v=4"></script>
 <script src="fusio.js?v=2"></script>
 <script src="sortida.js?v=1"></script>
 <script src="assistent.js?v=1"></script>
