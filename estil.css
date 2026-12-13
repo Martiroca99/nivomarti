@@ -3358,3 +3358,41 @@ html.app-mobil.cap-plegada .pest-barra.dins, html.app-mobil .pest-barra.dins { t
 /* Comparador «Abans i ara»: deixa passar l'scroll vertical de la pàgina (abans touch-action:none el bloquejava) */
 html.app-mobil .comparador { touch-action: pan-y; }
 @media (hover: none) and (pointer: coarse) { .comparador { touch-action: pan-y; } }
+/* App al mòbil, segona ronda de correccions (nit del 13 de desembre) */
+/* Barra de pestanyes: sempre 5 columnes iguals que caben a la pantalla (320 px, 280 px plegat, text gran) */
+html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(255, 255, 255, .95); }
+.barra-app a, .barra-app button { min-width: 0; color: #4a5970; }
+.barra-app [aria-current="page"] { color: #1a5fd0; }
+.barra-app .ba-ic { width: min(54px, 100%); background: transparent; }
+.barra-app [aria-current="page"] .ba-ic { background: rgba(31, 111, 235, .14); background: color-mix(in srgb, var(--neu) 14%, transparent); }
+.barra-app .ba-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+[data-tema="fosc"] html.app-mobil .barra-app, html[data-tema="fosc"].app-mobil .barra-app { background: rgba(13, 26, 46, .95); }
+[data-tema="fosc"] .barra-app [aria-current="page"] { color: var(--neu); }
+@media (prefers-color-scheme: dark) { html.app-mobil:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .95); } :root:not([data-tema="clar"]) .barra-app [aria-current="page"] { color: var(--neu); } }
+/* Full «Més» amb text gran: la graella no se surt; títols sense justificar */
+.fa-graella { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fa-graella a { overflow-wrap: anywhere; }
+.fa-full p { text-align: left; }
+/* Reserva per a Safari antic (sense color-mix) */
+.fa-mansa i { background: rgba(120, 130, 150, .45); background: color-mix(in srgb, var(--text) 25%, transparent); }
+.fa-ic { background: rgba(31, 111, 235, .12); background: color-mix(in srgb, var(--neu) 12%, transparent); }
+/* Mòbil en horitzontal: els salts a Clima i Hidrologia (barra de tria no enganxada) */
+@media (max-height: 500px) and (orientation: landscape) { html.app-mobil:has(.tria-clima) { scroll-padding-top: 56px; } }
+/* Portada (comu.js amb defer): el menú de dalt s'amaga i es reserva lloc per a la barra des del primer dibuix, sense salts */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  html.js header nav .pagines { display: none; }
+  html.js body:has(header nav .pagines) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+/* Alt contrast de Windows (colors forçats) */
+@media (forced-colors: active) {
+  .cap-mini { background: Canvas; border-bottom: 1px solid CanvasText; }
+  .barra-app { border-top: 1px solid CanvasText; }
+  .barra-app [aria-current="page"] .ba-ic { background: Highlight; color: HighlightText; }
+  .barra-app [aria-current="page"] .ba-t { text-decoration: underline; text-underline-offset: 3px; }
+  .fa-full { border-top: 2px solid CanvasText; }
+  .fa-interruptor { border: 2px solid CanvasText; }
+  .fa-interruptor::after { background: CanvasText; }
+  .fa-interruptor:checked { background: Highlight; }
+  .fa-interruptor:checked::after { background: HighlightText; }
+  .fa-graella a[aria-current], .fa-seg a[aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+}

@@ -4,3 +4,4 @@ __pycache__/
 revisio.json
 captures/
 validacio/modis_diari/
+*.orig
