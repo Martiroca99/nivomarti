@@ -77,13 +77,38 @@ body {
 header {
   position: relative;
   overflow: hidden;
+  /* Colors del cel: scripts/cel.js els canvia segons l'hora real (alba, dia, posta, nit) */
   background:
-    radial-gradient(ellipse at 80% 20%, rgba(190, 220, 255, .22) 0%, rgba(190, 220, 255, 0) 40%),
-    linear-gradient(180deg, #08162e 0%, #12345f 45%, #2f6aa8 80%, #7fb0de 100%);
+    radial-gradient(ellipse at var(--astre-x, 80%) calc(100% - 145px - var(--astre-alt, .6) * 55px), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
+    linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 45%, var(--cel2, #2f6aa8) 80%, var(--cel3, #7fb0de) 100%);
   color: #fff;
   padding: 30px 24px 190px;
 }
 header .contingut { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+/* Estels de nit i sol o lluna (scripts/cel.js): darrere del text i de les muntanyes */
+header .estels { position: absolute; inset: 0 0 60px; pointer-events: none; opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 27% 42%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 41% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 58% 33%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 69% 9%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 83% 27%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 48%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 6% 55%, #dfe9ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 62%, #dfe9ff 50%, transparent 51%), radial-gradient(1px 1px at 76% 58%, #dfe9ff 50%, transparent 51%);
+  background-size: 420px 260px; }
+header .astre { position: absolute; width: 30px; height: 30px; pointer-events: none;
+  left: var(--astre-x, 80%); top: calc(100% - 145px - var(--astre-alt, .6) * 55px); transform: translate(-50%, -50%); }
+header .astre svg { display: block; width: 100%; height: 100%; overflow: visible; }
+header .astre.sol { border-radius: 50%; background: radial-gradient(circle, #fffdf2 0 45%, #ffe7a8 70%, #ffd27a 100%);
+  box-shadow: 0 0 22px 8px rgba(255, 236, 180, .55), 0 0 70px 26px rgba(255, 220, 150, .22); }
+header .astre.sol.baix { background: radial-gradient(circle, #fff3d6 0 40%, #ffc27a 75%, #ff9e57 100%);
+  box-shadow: 0 0 24px 10px rgba(255, 170, 90, .5), 0 0 80px 30px rgba(255, 140, 80, .25); }
+header .astre.sol svg { display: none; }
+header .astre.lluna { width: 24px; height: 24px; filter: drop-shadow(0 0 10px rgba(220, 232, 255, .55)); }
+header .astre.lluna circle { fill: #2a4470; fill-opacity: .25; }
+header .astre.lluna path { fill: #f4f1e4; }
+header .astre.lluna.palida { opacity: .6; }
+@media (max-width: 600px) {
+  header .astre { top: calc(100% - 84px - var(--astre-alt, .6) * 18px); transform: translate(-50%, -50%) scale(.8); }
+}
 header h1, header p { text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 header .muntanyes {
   position: absolute;
