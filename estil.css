@@ -2910,6 +2910,18 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (prefers-reduced-motion: reduce) { .ll-botons .v3d-obre:hover { transform: none; } }
 /* Fitxes: una xifra sense valor o amb una explicació llarga ocupa tota la fila al mòbil; les altres, en parelles de la mateixa alçada */
 @media (max-width: 700px) { .ll-pag .estat { grid-auto-flow: row dense; } .ll-pag .estat .xifra:not(.ll-ample) { grid-column: auto; } .ll-pag .estat .xifra.ll-ample { grid-column: 1 / -1; } .ll-pag .estat .xifra.ll-ample .valor { font-size: 1.35rem; } }
+@media (max-width: 700px) {
+  .estat.ll-endreca { grid-auto-flow: row dense; }
+  .estat.ll-endreca .xifra:not(.ll-ample) { grid-column: auto; }
+  .estat.ll-endreca .xifra.ll-ample { grid-column: 1 / -1; }
+  /* Botons de la capçalera de la fitxa (racó, enllaç, imatge, desa): dues columnes iguals en lloc d'una filera desigual */
+  #fitxa .m-cap-botons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #fitxa .m-cap-botons > .m-comparteix, #fitxa .m-cap-botons .sortida-boto { width: 100%; justify-content: center; text-align: center; margin: 0; }
+  #fitxa .m-cap-botons > [hidden] { display: none; }
+  #fitxa .m-cap-botons .sortida-llista { grid-column: 1 / -1; justify-self: start; }
+}
+/* Fitxa d'A la muntanya: el text del veredicte alineat a l'esquerra com a les fitxes de cims (justificat feia forats al mòbil) */
+#fitxa .m-frase, #fitxa .m-explica, #fitxa .xifra .detall { text-align: left; hyphens: manual; }
 
 /* Icones de línia en lloc dels emojis de color (comu.js) */
 .ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; background: var(--ico-c, var(--neu));
