@@ -2355,3 +2355,19 @@ header.nevant .estels { visibility: hidden; }
 .mapa-neu figcaption details.plec-mapa { flex-basis: 100%; margin: 2px 0 0; }
 .mapa-neu figcaption details.plec-mapa > summary { padding: 2px 0; }
 .mapa-neu figcaption details.plec-mapa .peu-mapa { display: block; padding-top: 4px; }
+
+/* ===== Rutes d'esquí de muntanya (rutes/*.html, scripts/llocs_pagines.py pagina_ruta) ===== */
+.rt-perfil-caixa { position: relative; }
+.rt-perfil { width: 100%; height: auto; display: block; }
+.rt-perfil .rt-graella { stroke: var(--targeta-vora); stroke-width: 1; }
+.rt-perfil .rt-eix { font-size: 13px; fill: var(--suau); font-variant-numeric: tabular-nums; }
+.rt-perfil .rt-tram { opacity: .9; }
+.rt-perfil .rt-linia { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
+.rt-perfil .rt-dret { fill: #e11d48; }
+.rt-perfil .rt-calca { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.rt-perfil .rt-calca-t { fill: var(--text); font-weight: 600; }
+.rt-llegenda .rt-q-dret { background: #e11d48; height: 5px; vertical-align: 1px; }
+.rt-avis { font-size: .86rem; color: var(--suau); border-left: 3px solid #e0b84a; padding: 6px 12px; margin: 14px 0; background: var(--targeta); border-radius: 0 8px 8px 0; }
+.rt-grau { display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 7px; vertical-align: .02em; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+#rt-bpa .valor { font-size: 1.15rem; }
+.ll-anima .rt-perfil .rt-tram { transition: opacity .6s ease; }

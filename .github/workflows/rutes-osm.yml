@@ -1,0 +1,30 @@
+name: Rutes d'esquí de muntanya (OpenStreetMap)
+
+# Baixa una sola vegada els traçats d'esquí de muntanya d'OpenStreetMap (dades/rutes/osm.json) per a les rutes clàssiques.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/rutes_osm.py']
+
+permissions:
+  contents: write
+
+jobs:
+  pistes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Baixa els traçats
+        run: python scripts/rutes_osm.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Desa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dades/rutes/osm.json dades/rutes/sortides_osm.json
+          if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
+          git commit -q -m "Rutes d'esquí de muntanya (OpenStreetMap)"
+          git push -q origin HEAD:${GITHUB_REF_NAME}
