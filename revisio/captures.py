@@ -144,8 +144,16 @@ JS_REVISA = r'''(idioma) => {
     }
   }
   // 2) Menú: cada pàgina del menú s'ha de poder obrir (visible, o dins d'un desplegable amb el botó visible)
+  // Mode app del mòbil: el menú de la capçalera s'amaga i les pàgines són a la barra de baix o al full «Més»
+  const fitx = h => { try { return new URL(h, location.href).pathname.replace(/index\.html$/, ''); } catch (e) { return h; } };
+  const app = new Set(), barra = document.querySelector('nav.barra-app');
+  if (barra && visible(barra)) {
+    barra.querySelectorAll('a[href]').forEach(x => app.add(fitx(x.getAttribute('href'))));
+    const mes = barra.querySelector('button');
+    if (mes) { mes.click(); document.querySelectorAll('.fa-mes a[href]').forEach(x => app.add(fitx(x.getAttribute('href')))); if (window.fullApp) window.fullApp.tanca(); }
+  }
   for (const a of document.querySelectorAll('nav .pagines a[href]')) {
-    if (visible(a)) continue;
+    if (visible(a) || app.has(fitx(a.getAttribute('href')))) continue;
     const g = a.closest('.grup'), b = g && g.querySelector('.grup-boto');
     if (b && visible(b)) continue;
     out.menu.push(a.getAttribute('href') + ' «' + a.textContent.trim() + '»');
