@@ -203,6 +203,11 @@ function espera() {
     const limit = performance.now() + 30000;   // per si alguna tessel·la no arriba mai: no s'encalla tot el vídeo
     const mira = () => {
       bons = (mapa.loaded() && mapa.areTilesLoaded()) ? bons + 1 : 0;
+      if (performance.now() > limit && bons < 2) {
+        const tm = mapa.style.tileManagers || {}, r = {};
+        Object.keys(tm).forEach((k) => { r[k] = tm[k]._inViewTiles.getAllTiles().filter((x) => x.state !== 'loaded' && x.state !== 'errored').map((x) => x.state + ' ' + x.tileID.canonical.z + '/' + x.tileID.canonical.x + '/' + x.tileID.canonical.y); });
+        console.warn('Fotograma sense acabar de carregar:', mapa.loaded(), mapa.style.loaded(), JSON.stringify(r));
+      }
       if (bons >= 2 || performance.now() > limit) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
     };
     mapa.on('render', mira); mapa.triggerRepaint();

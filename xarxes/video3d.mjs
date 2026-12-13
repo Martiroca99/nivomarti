@@ -33,7 +33,7 @@ const peticions = [];
 if (process.env.VIDEO_DEPURA) { context.on('request', (r) => peticions.push(r.url())); }
 const pagina = await context.newPage();
 pagina.on('pageerror', (e) => console.error('Error a la pàgina:', e.message));
-pagina.on('console', (m) => { if (m.type() === 'error' || process.env.VIDEO_DEPURA) { console.error('Consola:', m.text()); } });
+pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' || process.env.VIDEO_DEPURA) { console.error('Consola:', m.text()); } });
 await pagina.goto('http://video.local/xarxes/video3d.html');
 await pagina.waitForFunction(() => window.VIDEO);
 const info = await pagina.evaluate(() => window.VIDEO.prepara());
