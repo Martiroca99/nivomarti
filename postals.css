@@ -10,7 +10,7 @@
 .postal-t img.carregada { opacity: 1; transform: none; }
 .postal-t:hover img.carregada, .postal-t:focus-visible img.carregada { transform: scale(1.035); }
 .postal-t:focus-visible { outline: 3px solid var(--neu); outline-offset: 2px; }
-.postal-t .postal-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 9px; background: linear-gradient(180deg, rgba(8, 22, 46, 0), rgba(8, 22, 46, .78));
+.postal-t .postal-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 12px 10px; background: linear-gradient(180deg, rgba(8, 22, 46, 0), rgba(8, 22, 46, .45) 40%, rgba(8, 22, 46, .85));
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px; text-shadow: 0 1px 4px rgba(0, 0, 0, .55); -webkit-hyphens: none; hyphens: none; }
 .postal-t b { font-size: 1rem; line-height: 1.2; }
 .postal-t b small { font-weight: 600; opacity: .85; font-size: .82rem; margin-left: 5px; white-space: nowrap; }

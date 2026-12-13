@@ -2941,3 +2941,65 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
   :root:not([data-tema="clar"]) .ico-alerta { --ico-c: #f0a53a; }
   :root:not([data-tema="clar"]) .ico-estrella, :root:not([data-tema="clar"]) .ico-copa { --ico-c: #f5c04a; }
 }
+
+/* Crònica: càpsula amb el canvi de la setmana a la llista de cròniques */
+.cr-delta { display: inline-block; padding: 0 .5em; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: color-mix(in srgb, var(--neu) 12%, transparent); color: var(--neu-text); }
+.cr-delta::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .3em; vertical-align: .08em; background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cr-delta.baixa { background: rgba(217, 119, 6, .13); color: #b45309; }
+.cr-delta.baixa::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+:root[data-tema="fosc"] .cr-delta.baixa { color: #f0a53a; background: rgba(240, 165, 58, .14); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .cr-delta.baixa { color: #f0a53a; background: rgba(240, 165, 58, .14); } }
+.cr-arxiu a { transition: background .2s, padding-left .2s; }
+.cr-arxiu a:hover { padding-left: .5rem; }
+@media (prefers-reduced-motion: reduce) { .cr-arxiu a { transition: none; } .cr-arxiu a:hover { padding-left: .2rem; } }
+
+/* Cota per orientació: una fletxeta de brúixola del color de cada orientació als gràfics (N lila, E verd, S vermell, O taronja) */
+.orients div::after { content: ''; display: inline-block; width: .62em; height: .62em; margin-left: .3em; vertical-align: .02em; background: var(--or, currentColor);
+  clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); transform: rotate(var(--rot, 0deg)); }
+.orients div:nth-child(1) { --or: #7048e8; --rot: 0deg; }
+.orients div:nth-child(2) { --or: #2f9e44; --rot: 90deg; }
+.orients div:nth-child(3) { --or: #e03131; --rot: 180deg; }
+.orients div:nth-child(4) { --or: #f08c00; --rot: 270deg; }
+:root[data-tema="fosc"] .orients div:nth-child(1) { --or: #9775fa; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .orients div:nth-child(1) { --or: #9775fa; } }
+
+/* Neu en 3D: mentre es carrega, serralades que es dibuixen al fons (en lloc d'una caixa buida) */
+.n3-escena-caixa > .v3d-carrega { flex-direction: column; gap: .7rem; font-weight: 600; letter-spacing: .01em; }
+.n3-escena-caixa > .v3d-carrega::before, .n3-escena-caixa > .v3d-carrega::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath d='M0 220 V42 l5 0 5-1 5 0 5 1 5 3 5 5 5 5 5 4 5 3 5 4 5 1 5 1 5 1 5 3 5 3 5 3 5 6 5 6 5 2 5 1 5 1 5-2 5-3 5-2 5-3 5-7 5-4 5-3 5-4 5-2 5 2 5 1 5 3 5 4 5 5 5 1 5-2 5-3 5-3 5-4 5-3 5 0 5 1 5 0 5 2 5 1 5 1 5 1 5 2 5 0 5 0 5 2 5 0 5-2 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 0 5-1 5 1 5 1 5 1 5 2 5 4 5 3 5 1 5 0 5 1 5 1 5 3 5 4 5 5 5 3 5-2 5-3 5-3 5-2 5-2 5 1 5-1 5-3 5-3 5-2 5-4 5 1 5 3 5 4 5 1 5 4 5 1 5 1 5 2 5 1 5-1 5-3 5-2 5-5 5-3 5-3 5 2 5 3 5 2 5 4 5 3 5 1 5 0 5-2 5-1 5 0 5-2 5-3 5-4 5-4 5-4 5-5 5-2 5-3 5-2 5-3 5 1 5 2 5 3 5 4 5 2 5 1 5 0 5 2 5 0 5 1 5 2 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5 1 5-2 5-1 5 1 5 0 5 2 5 2 5 2 5 0 5-1 5-3 5-3 5-2 5-2 5-1 5 2 5 2 5 2 5 2 5 1 5-2 5-2 5-1 5 0 5-1 5 2 5 2 5 3 5 3 5 1 5 0 5 0 5-3 5-3 5-1 5-1 5-1 5-1 5 0 5 1 5 0 5 0 5 2 5 1 5 0 5 4 5 5 5 3 5 2 5 3 5-1 5-3 5-2 5-2 5-1 5-2 5-2 5-2 5 0 5 1 5 1 5 1 5 1 5-3 5-2 5-3 5-3 5 0 5 0 5 0 5 2 5 3 5 2 5 1 5-1 5 1 5 1 5 1 5 3 5 5 5 3 5 3 5 1 5 2 5 2 5 0 5 3 5 5 5 4 5 6 5 6 5 6 5 4 5 4 5 3 5 0 5-2 5-3 5-3 5-4 5-3 5 0 5-1 5-2 5-3 5-4 5-5 5-5 5-4 5-3 5-1 5 0 5 2 5 2 5 4 5 4 5 5 5 4 5 2 5 0 5 1 5 0 5 2 5 3 5 5 5 4 5 4 5 4 5 4 5 2 5 3 5 3 5 1 5 2 5 5 5 8 5 5 5 4 5 4 5 2 5-3 5-1 5-3 5-3 5-9 5-9 5-8 V220 Z' fill='%2328507e'/%3E%3Cpath d='M0 220 V167 l5 5 5 4 5 1 5-4 5-7 5-7 5-6 5 0 5 4 5 8 5 10 5 10 5 6 5 1 5-3 5-8 5-11 5-10 5-10 5-8 5-2 5 2 5 5 5 6 5 5 5 3 5-3 5-5 5-7 5-6 5-5 5-3 5-4 5-1 5-1 5-3 5-3 5-2 5-1 5-2 5-1 5-1 5 0 5 0 5-2 5-2 5 0 5 0 5 0 5 3 5 4 5 1 5 2 5 5 5 4 5 1 5 4 5 2 5-2 5-6 5-5 5-6 5-4 5-1 5 1 5 3 5 4 5 4 5 4 5 4 5 7 5 7 5 6 5 5 5 3 5 2 5 1 5 0 5-1 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5-2 5-2 5-3 5-6 5-5 5-5 5-2 5 0 5 2 5 3 5 3 5 2 5 3 5 4 5 1 5 1 5 0 5-1 5-1 5-1 5-1 5-1 5-4 5-6 5-5 5-3 5-3 5-2 5-1 5 0 5-2 5 0 5-3 5-3 5-3 5 1 5 2 5 5 5 5 5 7 5 4 5 4 5 6 5 3 5-2 5-2 5-4 5-4 5-2 5 1 5 1 5 2 5 3 5 3 5 2 5 2 5 0 5-6 5-8 5-7 5-6 5-5 5-2 5-1 5-2 5-2 5 0 5-1 5 0 5 0 5-1 5-2 5-2 5-1 5-1 5 0 5-2 5 0 5-1 5 0 5 0 5 2 5 2 5 2 5 0 5 2 5 0 5-1 5-2 5-2 5 0 5-1 5 0 5-1 5 0 5 0 5 1 5 2 5 3 5 3 5 3 5 2 5 3 5 4 5 5 5 5 5 5 5 3 5 1 5-1 5-2 5-2 5 0 5 1 5 1 5 3 5 1 5 0 5-1 5-1 5 0 5 0 5 1 5 3 5 5 5 7 5 3 5 2 5 0 5-1 5-6 5-1 5-1 5 0 5 0 5-1 5-1 5-2 5-1 5-2 5-2 5-2 5-4 5-4 5-4 5-4 5-4 5-2 5-3 5-4 5-4 5-3 5-2 5-2 5 0 5 1 5 1 5 1 5 0 5-1 5 2 5 0 5 0 5 0 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 2 5 2 5 1 5 3 5 3 5 3 5 4 5 2 5 3 5 1 5 1 5 0 5 0 5 0 5 1 5 0 5-1 5 2 5 3 5 2 5 3 5 2 5 2 5 0 5-2 5-2 5 0 5-1 5 0 5 1 5 1 V220 Z' fill='%23183757'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat; }
+.n3-escena-caixa > .v3d-carrega::before { height: 34%; opacity: .7; animation: n3-deriva 9s ease-in-out infinite alternate; }
+.n3-escena-caixa > .v3d-carrega::after { height: 22%; transform: scaleX(-1); opacity: .85; }
+.n3-escena-caixa > .v3d-carrega > * { position: relative; z-index: 1; }
+@keyframes n3-deriva { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@media (prefers-reduced-motion: reduce) { .n3-escena-caixa > .v3d-carrega::before { animation: none; } }
+/* Les meves sortides: «Com funciona» com a passos numerats units per una línia (abans, una llista justificada amb forats) */
+.s-passos { list-style: none; counter-reset: pas; padding: 0; margin: 12px 0 16px; line-height: 1.55; }
+.s-passos li { counter-increment: pas; position: relative; padding: 2px 0 18px 46px; text-align: left; hyphens: manual; }
+.s-passos li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: .92rem; color: #fff; background: var(--neu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--neu) 16%, transparent); }
+.s-passos li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 36px; bottom: 4px; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--neu), color-mix(in srgb, var(--neu) 15%, transparent)); }
+:root[data-tema="fosc"] .s-passos li::before { color: #0b1a30; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .s-passos li::before { color: #0b1a30; } }
+.s-buit { text-align: left; hyphens: manual; }
+/* Sortida desada: l'indicador de neu com a la fitxa; la previsió en dues columnes al mòbil (una sola columna era molt llarga) */
+.s-indicador { width: 150px; flex: none; }
+@media (max-width: 600px) {
+  .s-veredicte { flex-direction: column; align-items: center; text-align: center; }
+  .s-veredicte .m-frase { text-align: center; }
+  .s-indicador { width: 170px; }
+  #s-extra .m-dies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #s-extra .m-dia { padding: 10px 6px; }
+}
+
+/* Microinteracció: l'accent de color dels títols es dibuixa d'esquerra a dreta quan la secció apareix */
+.js .revela h2::after { transform: scaleX(0); transform-origin: left center; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .3s; }
+.js .revela.visible h2::after { transform: none; }
+.cr-film-xifres b.baixa { color: #b45309; }
+:root[data-tema="fosc"] .cr-film-xifres b.baixa { color: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .cr-film-xifres b.baixa { color: #f0a53a; } }
+@media (prefers-reduced-motion: reduce) {
+  .js .revela h2::after { transform: none; transition: none; }
+}
