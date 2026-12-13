@@ -2969,3 +2969,22 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 .n3-escena-caixa > .v3d-carrega > * { position: relative; z-index: 1; }
 @keyframes n3-deriva { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @media (prefers-reduced-motion: reduce) { .n3-escena-caixa > .v3d-carrega::before { animation: none; } }
+/* Les meves sortides: «Com funciona» com a passos numerats units per una línia (abans, una llista justificada amb forats) */
+.s-passos { list-style: none; counter-reset: pas; padding: 0; margin: 12px 0 16px; line-height: 1.55; }
+.s-passos li { counter-increment: pas; position: relative; padding: 2px 0 18px 46px; text-align: left; hyphens: manual; }
+.s-passos li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: .92rem; color: #fff; background: var(--neu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--neu) 16%, transparent); }
+.s-passos li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 36px; bottom: 4px; width: 2px; border-radius: 2px;
+  background: linear-gradient(var(--neu), color-mix(in srgb, var(--neu) 15%, transparent)); }
+:root[data-tema="fosc"] .s-passos li::before { color: #0b1a30; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .s-passos li::before { color: #0b1a30; } }
+.s-buit { text-align: left; hyphens: manual; }
+/* Sortida desada: l'indicador de neu com a la fitxa; la previsió en dues columnes al mòbil (una sola columna era molt llarga) */
+.s-indicador { width: 150px; flex: none; }
+@media (max-width: 600px) {
+  .s-veredicte { flex-direction: column; align-items: center; text-align: center; }
+  .s-veredicte .m-frase { text-align: center; }
+  .s-indicador { width: 170px; }
+  #s-extra .m-dies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #s-extra .m-dia { padding: 10px 6px; }
+}
