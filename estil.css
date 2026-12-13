@@ -2699,3 +2699,5 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 
 /* Titulars curts i enllaços dins targetes: alineats a l'esquerra (justificats feien forats al mòbil) */
 .fd-zona p, #f-pagina { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+/* Portada al mòbil: la frase que diu què és la web i per què és fiable també es veu (petita, dues línies) */
+@media (max-width: 600px) { body:has(main.amb-icones) header .tecnic { display: block; font-size: .76rem; line-height: 1.35; opacity: .85; margin: -2px 0 8px; max-width: 34em; } }
