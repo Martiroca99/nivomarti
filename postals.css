@@ -1,5 +1,6 @@
 /* Galeria de postals del dia (postals.html, postals.js) */
 .postals-intro { font-size: 1.05rem; }
+.postals:has(> .postals-carrega) { min-height: 100vh; }
 .postals-compte { color: var(--suau); font-size: .92rem; margin: 4px 0 6px; text-align: left; }
 .postals h2 { margin-top: 26px; }
 .postals-graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin: 10px 0 8px; }

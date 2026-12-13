@@ -257,10 +257,11 @@
     if (ara) { if (ara.id) { st.on = 'l' + ara.id; } else { st.punt = ara; st.on = 'p'; } } else { st.on = 'z0'; }
     pintaDies(); pintaOn();
     $('as-on').addEventListener('change', function () { st.on = this.value; respon(); });
-    arrel.hidden = false;
+    arrel.hidden = false; arrel.classList.remove('espera');
     respon();
   }
   $('as-quan').textContent = L.quan; $('as-on-et').textContent = L.on; $('as-avis').textContent = L.avis;
+  setTimeout(function () { if (!API) { arrel.hidden = true; } }, 15000);
   document.addEventListener('muntanya:llest', inicia);
   document.addEventListener('muntanya:lloc', function (e) { if (API) { triaLloc(e.detail); } });
   inicia();

@@ -50,7 +50,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) { a.classList.toggle('actiu', a.getAttribute('data-dia') === dia); });
       if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    }).catch(function () { $('cr-data').textContent = L.error; });
+    }).catch(function () { $('cr-film').hidden = true; $('cr-data').textContent = L.error; });
   }
 
   // Rècords d'ara (dades/records.json, xarxes/records.py), només a la crònica més nova: són de l'última imatge, no de la setmana.
@@ -129,7 +129,7 @@
             return '<li style="--j:' + j + '" class="' + (e.nova ? 'nova' : '') + '">' + esc(diaSet(e.d)) + '</li>';
           }).join('') + '</ol></div></div>' : '') +
         '<figcaption class="peu">' + esc(L.peu) + '</figcaption>';
-      fig.hidden = false;
+      fig.hidden = false; fig.classList.remove('espera');
       fotos.forEach(function (f) { var im = new Image(); im.src = f.f; });
       FILM.capes = fig.querySelectorAll('.cr-film-capa'); FILM.capa = 0; FILM.num = null; FILM.fCap = null;
       if (!mou) { pinta(dies.length - 1, true); return; }
@@ -230,7 +230,7 @@
 
   json('dades/croniques/index.json').then(function (ix) {
     index = ix;
-    if (!ix.length) { $('cr-data').textContent = L.cap; $('cr-arxiu').innerHTML = ''; return; }
+    if (!ix.length) { $('cr-film').hidden = true; $('cr-data').textContent = L.cap; $('cr-arxiu').innerHTML = ''; return; }
     $('cr-arxiu').innerHTML = ix.map(function (e) {
       return '<li><a href="#' + e.data + '" data-dia="' + e.data + '"><span class="cr-arxiu-data">' + esc(data(e.data, true)) + '</span> ' + esc(txt(e.titol)) + '</a></li>';
     }).join('');
