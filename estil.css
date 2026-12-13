@@ -2427,8 +2427,8 @@ main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:imag
 /* Capçalera dels gràfics: títol + «?» + compartir en un bloc (comu.js); «Compara» a la dreta */
 .cap-titol { display: flex; align-items: center; gap: 0 2px; flex: 1 1 auto; min-width: 0; margin-right: auto; }
 .cap-titol h3 { flex: 0 1 auto; min-width: 0; }
-.cap-titol .boto-ajuda, .cap-titol .boto-comparteix { margin: 0 0 0 4px; flex: none; }
-.cap-titol .boto-ajuda + .boto-comparteix { margin-left: 0; }
+.cap-grafic .cap-titol > .boto-ajuda, .cap-grafic .cap-titol > .boto-comparteix { margin: 0 0 0 6px; flex: none; }
+.cap-grafic .cap-titol > .boto-ajuda + .boto-comparteix { margin-left: 2px; }
 /* Primer títol d'una targeta: sense el marge de dalt de separar seccions (deixava un forat buit) */
 main > h2:first-child, main > [hidden]:first-child + h2, main > .avis:empty:first-child + h2 { margin-top: .5em; }
 /* Mòbil: el títol de la pàgina no passa per sota del selector d'idioma (CA ES EN ☾) */
