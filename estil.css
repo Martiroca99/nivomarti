@@ -3459,6 +3459,16 @@ html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
 .cap-mini { align-items: center; }
 .cap-mini .cm-titol { align-self: center; padding-top: 0; }
 .cap-mini .cm-astre { align-self: center; margin-top: 0; }
+
+
+/* iPhone amb osca, en horitzontal (viewport-fit=cover): els fons arriben a la vora, però el text i les targetes no passen per sota l'osca */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  header .contingut { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  main, body > section, body > .dades { margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); }
+  footer { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  .tria-clima, .pest-barra, .cap-mini, html.app-mobil .salt-fix, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
+}
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }

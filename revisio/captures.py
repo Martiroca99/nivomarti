@@ -327,7 +327,7 @@ def escriu_full(informe):
                        + (f'<ul>{probs}</ul>' if probs else '<p class="ok">Cap problema</p>')
                        + f'<a href="{r["fitxer"]}" target="_blank"><img loading="lazy" src="{r["fitxer"]}" alt="{html.escape(r["pagina"])}"></a></td>')
         files.append('<tr>' + ''.join(cel) + '</tr>')
-    doc = f'''<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    doc = f'''<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Captures al mòbil · {informe["data"]}</title>
 <style>body{{font-family:system-ui,sans-serif;margin:16px;background:#f6f8fb;color:#1a2433}}table{{border-collapse:collapse}}
 td{{vertical-align:top;padding:8px;width:25%}}img{{width:100%;max-width:300px;max-height:1600px;object-fit:cover;object-position:top;border:1px solid #ccd;border-radius:6px}}
