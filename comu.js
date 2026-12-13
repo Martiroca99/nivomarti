@@ -1597,6 +1597,8 @@ window.avisError = function (cont, text) {
 (function () {
   // També el mòbil girat (horitzontal) i l'app instal·lada en horitzontal: pantalla tàctil baixa
   var mq = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)');
+  // Mòbil modest (≤ 2 GB de memòria o ≤ 4 nuclis): barres fixes sense difuminat (estil.css, html.gpu-justa)
+  if ((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) { document.documentElement.classList.add('gpu-justa'); }
   var nav = document.querySelector('header nav .pagines');
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
