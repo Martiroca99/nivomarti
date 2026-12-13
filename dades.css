@@ -94,3 +94,6 @@ main p code { word-break: break-all; }
 :root[data-tema="fosc"] .m-setm.avui { --av: #ffa94d; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-setm.avui { --av: #ffa94d; } }
 .m-setm.avui i { box-shadow: 0 0 0 2px var(--av); }
+
+/* Títols i plecs repartits en línies d'amplada semblant (sense una paraula sola a l'última línia) */
+main h2, main h3, main details > summary { text-wrap: balance; }
