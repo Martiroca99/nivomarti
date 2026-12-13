@@ -843,6 +843,7 @@ quanScripts(function () {
   function dibuixa(id, cfg) {
     if (grafics[id]) { grafics[id].destroy(); }
     grafics[id] = new Chart(document.getElementById(id), cfg);
+    document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
     preparaDestapa(id);
   }
   // Els gràfics de la temporada es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla.
