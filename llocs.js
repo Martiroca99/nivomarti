@@ -75,6 +75,7 @@
       millor.classList.add('ll-sel');
       tip.textContent = millor.getAttribute('data-t');
       tip.hidden = false;
+      tip.style.left = '0px';   // mesura l'amplada sense la posició anterior (al mòbil l'etiqueta pot ocupar dues línies)
       var cr = caixa.getBoundingClientRect(), px = r.left - cr.left + millor.cx.baseVal.value / vb.width * r.width,
           py = r.top - cr.top + millor.cy.baseVal.value / vb.height * r.height;
       var w = tip.offsetWidth;
@@ -84,6 +85,8 @@
     caixa.addEventListener('pointermove', mostra);
     caixa.addEventListener('pointerdown', mostra);
     caixa.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
+    // Amb el dit no hi ha «sortir» del gràfic: tocar qualsevol altre lloc de la pàgina amaga l'etiqueta
+    document.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' && !tip.hidden && !caixa.contains(ev.target)) { amaga(); } }, true);
   });
 
   // ---------- Perill d'allaus de la zona de la ruta (butlletí BPA de l'ICGC, el d'avui; com muntanya-seccions.js) ----------
@@ -112,6 +115,7 @@
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
+  if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // al mòbil, un dit fa scroll de la pàgina (comu.js)
   var fons = L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR }).addTo(mapa);
   if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, el fons en gris (comu.js)
   // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)

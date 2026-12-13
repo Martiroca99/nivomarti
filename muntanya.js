@@ -127,7 +127,12 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function nf(x, d) { return Number(x).toLocaleString('ca-ES', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
-  function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  // Amb poca cobertura (muntanya) una API pot no respondre mai: als 20 s es dona per fallada i surt l'avís d'error
+  function json(u) {
+    var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
+    return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); },
+      function (e) { clearTimeout(t); throw e; });
+  }
   function socrata(taula, p) { return json(SOCRATA + taula + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   function dataLlarga(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
@@ -254,20 +259,23 @@
 
   // Punt lliure: altitud, orientació i pendent amb el relleu de 30 m del web (punt.js); fora d'aquest
   // relleu (zones baixes), amb 5 altituds d'Open-Meteo (MDE de 90 m)
+  var tornTria = 0;   // el relleu i Open-Meteo poden arribar tard: si mentrestant s'ha triat un altre lloc, no el tapem
   function triaPunt(lat, lon) {
-    var nom = 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4);
+    var nom = 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), meu = ++tornTria;
     $('m-cerca').value = '';
     (window.Punt ? window.Punt.relleu(lat, lon) : Promise.resolve(null)).catch(function () { return null; }).then(function (r) {
+      if (meu !== tornTria) { return; }
       if (!r || r.pend == null) { triaPuntMeteo(lat, lon); return; }
       var or = r.pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(r.az / 90) % 4];
       mostra({ id: null, nom: nom, tipus: 'punt', lat: lat, lon: lon, alt: Math.round(r.alt), or: or, pendent: r.pend, az: r.az });
     });
   }
   function triaPuntMeteo(lat, lon) {
-    var d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)];
+    var d = 0.0012, lats = [lat, lat + d, lat - d, lat, lat], lons = [lon, lon, lon, lon + d / Math.cos(lat * Math.PI / 180), lon - d / Math.cos(lat * Math.PI / 180)], meu = tornTria;
     $('m-cerca').value = '';
     json(METEO + 'elevation?latitude=' + lats.map(function (x) { return x.toFixed(5); }).join(',') + '&longitude=' + lons.map(function (x) { return x.toFixed(5); }).join(','))
       .then(function (r) {
+        if (meu !== tornTria) { return; }
         var z = r.elevation, dist = d * 111320 * 2;
         var gx = (z[3] - z[4]) / dist, gy = (z[1] - z[2]) / dist;        // pendent cap a l'est i cap al nord
         var pend = Math.atan(Math.sqrt(gx * gx + gy * gy)) * 180 / Math.PI;
@@ -275,13 +283,13 @@
         var or = pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(az / 90) % 4];
         mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: Math.round(z[0]), or: or, pendent: pend, az: az });
       })
-      .catch(function () { mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: 2000, or: null, sensealt: true }); });
+      .catch(function () { if (meu !== tornTria) { return; } mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: 2000, or: null, sensealt: true }); });
   }
 
   // ---------- La fitxa ----------
   var racoAra = null, pintaRaco = null;
   function mostra(ll) {
-    actualLloc = ll;
+    actualLloc = ll; tornTria++;
     ll.av = ll.av || avalua(ll);
     var av = ll.av, z = av.zona;
     $('fitxa').hidden = false; $('previsio').hidden = false;
@@ -352,8 +360,10 @@
     var mogut = false, atura = function () { mogut = true; };
     aturaRealinea = atura;
     ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+    // Al mòbil la fitxa s'atura sota la capçalera plegada (scroll-padding-top), no a dalt de tot: si no, quedava tapada
+    var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     [700, 1600, 3000].forEach(function (ms) {
-      setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
+      setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top - dalt; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
     });
   }
   var actualLloc = null, aturaRealinea = function () {};   // en reobrir l'últim lloc la pàgina es queda a dalt
@@ -632,10 +642,16 @@
     var TIPUS_L = { es: { cim: '⛰ Cumbre', estacio: '⛷ Estación de esquí', refugi: '⌂ Refugio' }, en: { cim: '⛰ Summit', estacio: '⛷ Ski resort', refugi: '⌂ Hut' } }[LANG] || TIPUS;
     var NO_TROBAT = { es: 'No hay ningún lugar con este nombre. Prueba con otro o toca el mapa.', en: 'No place with that name. Try another or tap the map.' }[LANG] || 'No hi ha cap lloc amb aquest nom. Prova\'n un altre o toca el mapa.';
     LLOCS.forEach(function (x) { var o = document.createElement('option'); o.value = x.nom; o.label = (TIPUS_L[x.tipus] || TIPUS[x.tipus]) + ' · ' + (LANG === 'en' ? Number(x.alt).toLocaleString('en-GB') : nf(x.alt)) + '\u00a0m'; dl.appendChild(o); });
+    var tancaTeclat = false;
     function busca() {
-      var cerca = $('m-cerca'), q = norm(cerca.value); if (!q) { return; }
+      var cerca = $('m-cerca'), q = norm(cerca.value); if (!q || tancaTeclat) { return; }
       var t = LLOCS.filter(function (x) { return norm(x.nom) === q; })[0] || LLOCS.filter(function (x) { return norm(x.nom).indexOf(q) >= 0; })[0];
-      if (t) { cerca.setCustomValidity(''); mostra(t); }
+      if (t) {
+        cerca.setCustomValidity('');
+        // Al mòbil, tanca el teclat en anar a la fitxa (si no, tapa mitja pantalla); el «change» del blur no torna a buscar
+        mostra(t);
+        if (document.documentElement.classList.contains('app-mobil')) { tancaTeclat = true; cerca.blur(); tancaTeclat = false; }
+      }
       else if (cerca.setCustomValidity) { cerca.setCustomValidity(NO_TROBAT); cerca.reportValidity(); }
     }
     $('m-cerca').addEventListener('input', function () { if (this.setCustomValidity) { this.setCustomValidity(''); } });
@@ -654,7 +670,8 @@
         .then(function () { setTimeout(function () { b.textContent = 'Copia l\'enllaç'; }, 2500); });
     });
   }
-  window.addEventListener('hashchange', function () { if (/^#punt=/.test(location.hash)) { obreHash(location.hash); } });
+  // També un lloc (#pica-estats): en tornar enrere des de «Fitxa completa del punt» es torna a veure el lloc d'abans
+  window.addEventListener('hashchange', function () { var h = location.hash; if (/^#punt=/.test(h) || (actual && perId(h.slice(1)))) { obreHash(h); } });
   function obreHash(h) {
     if (!h || h.length < 2) { return false; }
     var m = h.match(/^#punt=(-?[\d.]+),(-?[\d.]+)$/);
