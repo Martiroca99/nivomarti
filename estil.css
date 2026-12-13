@@ -3008,6 +3008,21 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 .av-darrers li.carregant::before { content: ''; flex: none; width: 22px; height: 22px; background: var(--neu); opacity: .7;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6.5 2.8 8.5 2.8 8.5H3.2S6 15.5 6 9'/%3E%3Cpath d='M10.2 20.8a2 2 0 0 0 3.6 0'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* A la muntanya: el cercador amb una lupa de línia; al mòbil, els filtres en una sola filera tipus selector (abans «Refugis» queia sol a sota) */
+.m-cerca input { padding-left: 42px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8aa3' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5l5 5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 14px 50%; background-size: 19px 19px; }
+@media (max-width: 600px) {
+  .m-filtres { flex: 1 1 100%; flex-wrap: nowrap; gap: 4px; padding: 3px; border-radius: 999px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); }
+  .m-filtre { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px; font-size: .86rem; border: 0; background: transparent; white-space: nowrap; transition: background .2s, color .2s; }
+  .m-filtre.actiu { box-shadow: 0 2px 8px color-mix(in srgb, var(--neu) 35%, transparent); }
+}
+/* Rànquing «On hi ha neu avui»: la posició en un cercle; els tres primers, plens */
+#r-llista .m-fila { grid-template-columns: 26px minmax(0, 1fr) minmax(56px, 24%) 3.2em; }
+#r-llista .m-pos { justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; text-align: center;
+  font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--neu-text); background: color-mix(in srgb, var(--neu) 10%, transparent); }
+#r-llista .m-fila:nth-child(-n+3) .m-pos { color: #fff; background: var(--neu); box-shadow: 0 2px 6px color-mix(in srgb, var(--neu) 35%, transparent); }
+:root[data-tema="fosc"] #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; } }
 
 /* Gràfic de la temporada a la portada: anell que batega a l'última imatge (index.html, connector «batec») */
 .batec { position: absolute; z-index: 1; width: 12px; height: 12px; margin: -6px 0 0 -6px; pointer-events: none; }
