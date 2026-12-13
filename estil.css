@@ -1951,11 +1951,12 @@ details.com-llegir[open] > summary { margin-bottom: 6px; }
 main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
 main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
 /* El meu racó (raco.js): una línia a dalt d'«Avui al Pirineu» amb la xifra del teu lloc o zona; estrella a les fitxes */
-.rd-raco { display: flex; align-items: center; gap: 4px 12px; margin: 2px 0 8px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
+.rd-raco-fila { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 8px; }
+.rd-raco { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
 .rd-raco[hidden] { display: none; }
 .rd-raco:hover, .rd-raco:focus-visible { border-color: var(--neu); transform: translateY(-1px); }
 .rr-ic { flex: none; color: #e0a100; font-size: 1.2rem; line-height: 1; }
-.rr-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.rr-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 0; }
 .rr-et { font-size: .72rem; font-weight: 600; color: var(--suau); }
 .rr-nom { font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr-dada { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
@@ -1969,6 +1970,31 @@ main > details.plec:has(> .m-credits) { text-align: center; } main > details.ple
 [data-tema="fosc"] .m-raco.actiu, [data-tema="fosc"] .fz-accions .fz-raco.actiu { color: #f5c542; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-raco.actiu, :root:not([data-tema="clar"]) .fz-accions .fz-raco.actiu { color: #f5c542; } }
 @media (max-width: 420px) { .rr-s { max-width: 9.5rem; } }
+/* Mini-gràfic de la temporada del racó (raco.js): la línia, el més habitual (franja) i la mitjana; al mòbil, a sota a tota l'amplada */
+.rr-graf { flex: 0 0 116px; height: 34px; display: block; }
+.rr-graf[hidden] { display: none; }
+.rr-graf svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rg-banda { fill: rgba(31, 111, 235, .2); }
+.rg-mitj { fill: none; stroke: var(--suau); stroke-width: 1.2; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.rg-meva { fill: none; stroke: var(--neu); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rg-ara { stroke: var(--neu); stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+@media (max-width: 560px) {
+  .rr-graf { order: 5; flex: 1 1 calc(100% - 1.2rem - 12px); min-width: 0; height: 30px; margin: 2px 0 0 calc(1.2rem + 12px); }
+  .rr-fl { order: 4; }
+  .rr-nom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+/* Campaneta: avisos al mòbil quan nevi al racó (avisos-web.js, temes de ntfy per zona) */
+.rr-avis { flex: none; width: 2.75rem; padding: 0; display: grid; place-items: center; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: var(--suau); cursor: pointer; transition: border-color .15s, color .15s, background .15s; }
+.rr-avis svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rr-avis[hidden] { display: none; }
+.rr-avis:hover, .rr-avis:focus-visible { border-color: var(--neu); color: var(--neu-text, var(--neu)); }
+.rr-avis.actiu { color: #b07d00; border-color: #e0a100; background: color-mix(in srgb, #e0a100 14%, transparent); }
+.rr-avis.actiu svg path:first-child { fill: #e0a100; stroke: #b07d00; }
+[data-tema="fosc"] .rr-avis.actiu { color: #f5c542; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .rr-avis.actiu { color: #f5c542; } }
+.rr-avis:disabled { cursor: progress; }
+.rr-avis-t { margin: -2px 0 8px; font-size: .8rem; color: var(--suau); text-align: left; hyphens: none; }
+.rr-avis-t[hidden] { display: none; }
 
 /* Portada: «Dia a dia entre imatges Sentinel-2» (MODIS diari, diari.js) */
 details.dia-a-dia > .dd-cos { padding: 0 18px; }

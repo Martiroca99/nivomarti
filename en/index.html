@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ac69e5af"></script>
+  <script src="i18n/en.js?v=afe71d38"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=95">
+  <link rel="stylesheet" href="estil.css?v=96">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -361,8 +361,9 @@ setInterval(pinta, 300000);
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Today in the Pyrenees</h3><span class="rd-quan" id="rd-quan"></span></div>
-    <a class="rd-raco" id="rd-raco" href="en/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">My spot</span><b class="rr-nom" translate="no"></b></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a>
-    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;}}catch(e){}</script>
+    <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="en/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">My spot</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
+    <p class="rr-avis-t" id="rr-avis-t" aria-live="polite" hidden></p>
+    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;}}catch(e){}</script>
     <div class="rd-graella">
       <a class="rd-k esq-k" id="rd-cota" href="en/#e-orient-et"><span class="rd-et" data-ic="🏔">Snow line</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="en/#observacio" hidden><span class="rd-et" data-ic="📏">Depth change</span><span class="rd-v"></span><span class="rd-s"></span></a>
@@ -392,7 +393,7 @@ setInterval(pinta, 300000);
     </script>
   </div>
   <script src="resposta.js?v=11" async></script>
-  <script src="raco.js?v=1" async></script>
+  <script src="raco.js?v=2" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -793,6 +794,7 @@ quanScripts(function () {
     (serie.zones || [ZONA_TOTA]).forEach(function (z) { selZ.add(new Option(netejaNom(z), z)); });
     var temporades = [];
     serie.dies = serie.dies.filter(function (d) { return dinsTemporada(d.data); });
+    document.dispatchEvent(new Event('serie-carregada'));   // per al mini-gràfic del racó (raco.js)
     serie.dies.forEach(function (d) { var t = temporadaDe(d.data); if (temporades.indexOf(t) < 0) { temporades.push(t); } });
     var selT = document.getElementById('sel-temporada');
     temporades.reverse().forEach(function (t) { selT.add(new Option(t, t)); });
@@ -2066,6 +2068,8 @@ quanScripts(function () {
     return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
+  // La línia «El meu racó» (raco.js) hi dibuixa el mateix mini-gràfic de temporada que aquesta fitxa
+  window.racoHabZona = function (zona) { return serie && actual && (actual.zones || {})[zona] ? habitualZona(zona) : null; };
   function miniGrafic(h) {
     var W = 300, H = 80, n = N_COMP, top = 0;
     [h.meva, h.maxim].forEach(function (l) { l.forEach(function (v) { if (v != null && v > top) { top = v; } }); });

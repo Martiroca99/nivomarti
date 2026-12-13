@@ -299,50 +299,17 @@
       bloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', error: 'Couldn\'t turn them on. Please try again later.', baixa: 'Alerts are off for this device.' }
   }[LANG];
   var fetNatiu = false;
+  // Fa servir avisos-web.js: el mateix permís i la mateixa subscripció que els avisos del teu racó (raco.js)
   function natiu(temaNatiu) {
     if (fetNatiu) { return; }
     fetNatiu = true;
-    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat');
-    if (!boto) { return; }
+    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat'), AW = window.AvisosWeb;
+    if (!boto || !AW) { return; }
     boto.setAttribute('translate', 'no'); estat.setAttribute('translate', 'no');
-    var ua = navigator.userAgent;
-    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    var pot = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     function diu(t) { estat.textContent = t || ''; }
-    if (!pot) { diu(ios && !dins ? T.ios : T.no); return; }
-    function clau(txt) {
-      var b = atob(txt.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((txt.length + 3) % 4));
-      var u = new Uint8Array(b.length);
-      for (var i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); }
-      return u;
-    }
-    // Clau pública VAPID de ntfy.sh: es llegeix del servidor, així si la canvien seguim funcionant
-    function clauServidor() {
-      return fetch(NTFY + '/v1/config').then(function (r) { if (!r.ok) { throw 0; } return r.json(); })
-        .then(function (c) { if (!c.web_push_public_key) { throw 0; } return c.web_push_public_key; })
-        .catch(function () {
-          return fetch(NTFY + '/config.js').then(function (r) { return r.text(); }).then(function (t) {
-            var m = /"web_push_public_key"\s*:\s*"([^"]+)"/.exec(t);
-            if (!m) { throw new Error('sense clau'); }
-            return m[1];
-          });
-        });
-    }
-    function registra(sub, metode) {
-      var j = sub.toJSON();
-      // text/plain: així el navegador no fa la consulta prèvia CORS; ntfy llegeix el JSON igualment
-      return fetch(NTFY + '/v1/webpush', { method: metode || 'POST', headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: [temaNatiu] }) })
-        .then(function (r) { if (!r.ok) { throw new Error('ntfy ' + r.status); } });
-    }
-    // El service worker també ho necessita per renovar la subscripció quan ntfy avisa que caduca
-    function desa(on) {
-      return caches.open('avisos').then(function (c) {
-        return on ? c.put('config', new Response(JSON.stringify({ servidor: NTFY, tema: temaNatiu, quan: Date.now() })))
-          : c.delete('config');
-      }).catch(function () {});
-    }
+    if (!AW.pot) { diu(AW.ios && !AW.dins ? T.ios : T.no); return; }
+    // Els temes generals (un per idioma): en activar-ne un es treu el d'un altre idioma
+    function general(t) { return /^neu-en-xifres-(ca|es|en)$/.test(t) || t === temaNatiu; }
     function mostra(on) {
       boto.hidden = false;
       boto.disabled = false;
@@ -350,50 +317,23 @@
       boto.dataset.on = on ? '1' : '';
       diu(on ? T.fet : '');
     }
-    var reg;
-    navigator.serviceWorker.ready.then(function (r) {
-      reg = r;
-      return r.pushManager.getSubscription();
-    }).then(function (sub) {
-      var on = !!sub && Notification.permission === 'granted';
-      mostra(on);
-      if (on) {
-        // Renova en silenci cada setmana (ntfy esborra les subscripcions que no es renoven en 60 dies)
-        caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) { return r ? r.json() : null; })
-          .then(function (cfg) {
-            if (!cfg || cfg.tema !== temaNatiu || Date.now() - cfg.quan > 7 * 864e5) {
-              return registra(sub).then(function () { return desa(true); });
-            }
-          }).catch(function () {});
-      }
+    AW.estat().then(function (e) {
+      mostra(e.on && e.temes.indexOf(temaNatiu) >= 0);
+      AW.renova();
     }).catch(function () { diu(T.no); });
     boto.addEventListener('click', function () {
-      if (!reg) { return; }
       boto.disabled = true;
       if (boto.dataset.on) {
-        reg.pushManager.getSubscription().then(function (sub) {
-          if (!sub) { return; }
-          return registra(sub, 'DELETE').catch(function () {}).then(function () { return sub.unsubscribe(); });
-        }).then(function () { return desa(false); }).then(function () { mostra(false); diu(T.baixa); })
-          .catch(function () { mostra(true); });
+        AW.canvia([], general).then(function () { mostra(false); diu(T.baixa); }).catch(function () { mostra(true); });
         return;
       }
       diu(T.fent);
-      Notification.requestPermission().then(function (p) {
-        if (p !== 'granted') { throw new Error(p === 'denied' ? 'bloc' : 'no'); }
-        return reg.pushManager.getSubscription();
-      }).then(function (sub) {
-        return sub || clauServidor().then(function (k) {
-          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clau(k) });
-        });
-      }).then(function (sub) {
-        return registra(sub).then(function () { return desa(true); });
-      }).then(function () {
+      AW.canvia([temaNatiu], general).then(function () {
         mostra(true);
         if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'avisos-natius', event: true }); }
       }).catch(function (e) {
         mostra(false);
-        diu(e && e.message === 'bloc' ? T.bloc : (ios && !dins ? T.ios : T.error));
+        diu(e && e.message === 'bloc' ? T.bloc : (AW.ios && !AW.dins ? T.ios : T.error));
       });
     });
   }
