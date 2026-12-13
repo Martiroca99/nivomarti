@@ -1333,8 +1333,16 @@ quanScripts(function () {
       .filter(function (p) { return p.y != null; });
     var buit = document.getElementById('est-buit'), buitT = document.getElementById('est-buit-t');
     buit.hidden = false; buitT.textContent = 'Carregant les dades de l\'estació…';
-    document.getElementById('est-nota').textContent = 'Blau: % de terreny nevat vist pel satèl·lit a la franja ' + num(franja) + '–' + num(franja + 100) +
-      ' m de la zona ' + netejaNom(est[3]) + '. Gris: gruix de neu mesurat a l\'estació ' + est[1] + ' (XEMA, Servei Meteorològic de Catalunya).';
+    // Frase amb noms propis: el traductor no la pot trobar al diccionari, així que es fa aquí en els tres idiomes
+    var lgN = (document.documentElement.lang || 'ca').slice(0, 2), fN = function (x) { return x.toLocaleString(lgN === 'en' ? 'en-GB' : 'ca-ES'); };
+    var notaE = {
+      ca: 'Blau: % de terreny nevat vist pel satèl·lit a la franja {a}–{b} m de la zona {z}. Gris: gruix de neu mesurat a l\'estació {e} (XEMA, Servei Meteorològic de Catalunya).',
+      es: 'Azul: % de terreno nevado visto por el satélite en la franja {a}–{b} m de la zona {z}. Gris: espesor de nieve medido en la estación {e} (XEMA, Servei Meteorològic de Catalunya).',
+      en: 'Blue: % of snow-covered terrain seen by the satellite in the {a}–{b} m band of the {z} zone. Grey: snow depth measured at the {e} station (XEMA, Catalan Meteorological Service).'
+    }[lgN] || '';
+    var nota = document.getElementById('est-nota');
+    nota.setAttribute('translate', 'no');
+    nota.textContent = notaE.replace('{a}', fN(franja)).replace('{b}', fN(franja + 100)).replace('{z}', netejaNom(est[3])).replace('{e}', est[1]);
     var clauPintat = estTriada + '|' + temp + '|' + fosc();
     pintaEstacio.ultima = clauPintat;
     gruixTemporada(estTriada, anyIni).then(function (gruix) {
