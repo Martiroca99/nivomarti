@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=152">
+  <link rel="stylesheet" href="estil.css?v=153">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/estacions/masella.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/estacions/masella.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/estacions/masella.html">
@@ -125,16 +125,58 @@ return k[i][1].map(function (c, j) { return mix(k[i - 1][1][j], c, t); });
 }
 return DIA.slice();
 }
+function solLon(d) {
+var g = (357.529 + 0.98560028 * d) * R, q = 280.459 + 0.98564736 * d;
+return q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g);
+}
+function altSol(t) {
+var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
+return altaz(s[0], s[1], d)[0];
+}
+function hores(ara) {
+var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0);
+for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
+var a1 = altSol(t);
+if ((a0 + 0.833) * (a1 + 0.833) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (-0.833 - a0) / (a1 - a0));
+a0 = a1;
+}
+return r;
+}
+var TXT = {
+ca: ['Sortida del sol', 'posta', 'al Pirineu (42,5° N 1,5° E, horitzó pla)'],
+es: ['Salida del sol', 'puesta', 'en el Pirineo (42,5° N 1,5° E, horizonte plano)'],
+en: ['Sunrise', 'sunset', 'in the Pyrenees (42.5° N 1.5° E, flat horizon)']
+};
+var ICO = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14M4 11a4 4 0 0 1 8 0M8 1v3M5.5 %sL8 %s 10.5 %s" /></svg>';
+var horesSol = document.createElement('div'), diaHores = '';
+horesSol.className = 'sol-hores';
+h.appendChild(horesSol);
+function pintaHores(ara) {
+var dia = ara.toDateString();
+if (dia === diaHores) return;
+diaHores = dia;
+var hs = hores(ara), l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca;
+if (hs.length < 2) { horesSol.hidden = true; return; }
+var f = function (t) {
+try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
+catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+};
+var a = f(hs[0]), b = f(hs[1]), tit = x[0] + ' ' + a + ', ' + x[1] + ' ' + b + ' ' + x[2];
+horesSol.title = tit;
+horesSol.setAttribute('aria-label', tit);
+horesSol.setAttribute('role', 'note');
+horesSol.innerHTML = '<span>' + ICO.replace('%s', '3.5').replace('%s', '1').replace('%s', '3.5') + a + '</span>' +
+'<span>' + ICO.replace('%s', '1.5').replace('%s', '4').replace('%s', '1.5') + b + '</span>';
+}
 var astre = h.querySelector('.astre'), estels = h.querySelector('.estels');
 function pinta() {
 var m = /[?&]cel=([^&]+)/.exec(location.search), ara = m ? new Date(decodeURIComponent(m[1])) : new Date();
 if (isNaN(ara)) ara = new Date();
 var d = (ara.getTime() - 946728000000) / 864e5, ob = 23.439 - 3.6e-7 * d;
-var g = (357.529 + 0.98560028 * d) * R, q = 280.459 + 0.98564736 * d;
-var ls = q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g);
-var s = eq(ls, 0, ob), sol = altaz(s[0], s[1], d);
+var ls = solLon(d), s = eq(ls, 0, ob), sol = altaz(s[0], s[1], d);
 var lm = 218.316 + 13.176396 * d, mm = (134.963 + 13.064993 * d) * R, fm = (93.272 + 13.22935 * d) * R;
 var ll = lm + 6.289 * Math.sin(mm), lu = eq(ll, 5.128 * Math.sin(fm), ob), lluna = altaz(lu[0], lu[1], d);
+pintaHores(ara);
 var e = sol[0], p = paleta(e, sol[1] < 180), st = h.style;
 VARS.forEach(function (v, i) { st.setProperty(v, p[i]); });
 if (estels) estels.style.opacity = Math.max(0, Math.min(1, (-5 - e) / 8)).toFixed(2);
