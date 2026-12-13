@@ -2277,3 +2277,13 @@ document.addEventListener('click', function (e) {
   function inici() { mira(); setTimeout(mira, 2500); window.addEventListener('load', function () { setTimeout(mira, 600); }); window.addEventListener('resize', function () { clearTimeout(mira.t); mira.t = setTimeout(mira, 400); }); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
+
+// Mapes al mòbil: tocar l'atribució plegada (una línia amb punts suspensius, estil.css) la desplega o la torna a plegar
+document.addEventListener('click', function (e) {
+  if (!document.documentElement.classList.contains('app-mobil') || !e.target.closest) { return; }
+  var a = e.target.closest('.leaflet-control-attribution');
+  if (!a) { return; }
+  // Plegada, el primer toc només la desplega (encara que caigui sobre un enllaç); desplegada, els enllaços funcionen
+  if (!a.classList.contains('attr-oberta')) { e.preventDefault(); a.classList.add('attr-oberta'); return; }
+  if (!e.target.closest('a')) { a.classList.remove('attr-oberta'); }
+}, true);   // en captura: Leaflet atura la propagació dels clics dins dels controls

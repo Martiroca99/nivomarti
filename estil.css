@@ -3511,3 +3511,9 @@ html.app-mobil .plega-boto:focus-visible { outline: 2px solid var(--neu); outlin
 @media (min-width: 701px) { #e-peu-plec { margin: 0; } #e-peu-plec > summary { display: none; } #e-peu-plec > .peu { margin-top: 10px; border-left: 0; padding-left: 0; margin-left: 0; } }
 /* Targeta «% de l'habitual» al mòbil: el text llarg ocupava 7 línies; en queden 3 (la targeta porta a Clima, on hi ha el detall) */
 html.app-mobil #avanc-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* Mapes al mòbil: l'atribució (Leaflet, ICGC, OSM, Sentinel-2) ocupava 3 línies a sobre del mapa. Ara una sola línia
+   amb punts suspensius; tocar-la la desplega sencera (comu.js) */
+html.app-mobil .leaflet-control-attribution { max-width: calc(100vw - 72px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+html.app-mobil .leaflet-control-attribution.attr-oberta { white-space: normal; }
+/* Amb la llista de capes oberta, els botons 3D i Previsió (a sota) quedaven mig tapats i tallats: s'amaguen fins que es plega */
+html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa { visibility: hidden; }
