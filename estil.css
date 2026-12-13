@@ -2141,3 +2141,5 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 @keyframes ll-postal-apropa { from { transform: scale(1); } to { transform: scale(1.07); } }
 @media (max-width: 600px) { .ll-postal-tall { border-radius: 10px; } .ll-postal-pin b { font-size: .74rem; padding: 2px 8px; } }
 @media (prefers-reduced-motion: reduce) { .m-mapa-lloc.espera { animation: none; } }
+/* L'avís de novetat no tapa mai un mapa (comu.js .amagada) */
+.novetat.amagada { opacity: 0; transform: translateY(30px) scale(.95); pointer-events: none; transition: opacity .25s, transform .25s; animation: none; }
