@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=501d085b"></script>
+  <script src="i18n/es.js?v=93095850"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=72">
+  <link rel="stylesheet" href="estil.css?v=73">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -205,16 +205,18 @@
       <span class="peu-mapa" id="mapa-peu-estatic">Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia">
-    <h3>Hoy en el Pirineo</h3>
-    <p class="rd-l" id="rd-cota" hidden><span class="rd-ic" aria-hidden="true">🏔</span><span class="rd-t"></span></p>
+    <div class="rd-cap"><h3>Hoy en el Pirineo</h3><span class="rd-quan" id="rd-quan"></span></div>
+    <div class="rd-graella">
+      <div class="rd-k" id="rd-cota" hidden><span class="rd-et" data-ic="🏔">Cota de nieve</span><span class="rd-v"></span><span class="rd-s"></span></div>
+      <a class="rd-k" id="rd-desde" href="es/#observacio" hidden><span class="rd-et" data-ic="📏">Cambio de espesor</span><span class="rd-v"></span><span class="rd-s"></span></a>
+      <a class="rd-k" id="rd-allaus" href="es/muntanya.html#allaus" hidden><span class="rd-et" data-ic="⚠️">Peligro de aludes</span><span class="rd-v"></span><span class="rd-s"></span></a>
+      <a class="rd-k" id="rd-previsio" href="es/muntanya.html#cota-prev" hidden><span class="rd-et" data-ic="🌨">Próximos 3 días</span><span class="rd-v"></span><span class="rd-s"></span></a>
+    </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-desde" hidden><span class="rd-ic" aria-hidden="true">📏</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-allaus" hidden><span class="rd-ic" aria-hidden="true">⚠️</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-previsio" hidden><span class="rd-ic" aria-hidden="true">🌨</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta">🥾 Planifica una salida</a><a class="rd-boto" href="es/muntanya.html#avui">📍 Dónde hay nieve, lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story de hoy</a></div>
+    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida">🥾 Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar">📍 Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story</a></div>
   </div>
-  <script src="resposta.js?v=8" async></script>
+  <script src="resposta.js?v=9" async></script>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
