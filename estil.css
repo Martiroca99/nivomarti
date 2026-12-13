@@ -2467,3 +2467,41 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 :where(a) { color: var(--neu-text); text-underline-offset: .15em; }
 .tendencia-portada .tend-enllac { text-decoration: none; }
 .tendencia-portada .tend-enllac:hover { text-decoration: underline; }
+/* ===== Polit «A la muntanya» i fitxes (cims, estacions, rutes) ===== */
+/* Rànquing: la barra no s'emporta l'espai del nom (menys noms partits en dues línies) */
+.m-fila { grid-template-columns: 1.6em minmax(0, 1fr) minmax(56px, 24%) 3.2em; }
+.m-nom { hyphens: none; }
+/* Llistes de cims, estacions i rutes: el color de la neu va en un punt; la xifra, sempre llegible */
+.ll-altres b { display: inline-flex; align-items: center; gap: 5px; -webkit-text-fill-color: var(--xifra); font-weight: 700; }
+.ll-altres b::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08) inset; }
+.ll-altres a { transition: border-color .15s, transform .15s, box-shadow .15s; }
+.ll-altres a:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(16, 42, 84, .08); }
+.ll-altres a:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+.ll-altres a span { line-height: 1.3; }
+/* Rutes: noms llargs, una columna al mòbil */
+@media (max-width: 600px) { .ll-altres:not(.ll-rutes) { gap: 6px 8px; } .ll-altres:not(.ll-rutes) a { gap: 4px; padding: 6px 8px; letter-spacing: -.005em; } .ll-altres.ll-rutes { grid-template-columns: 1fr; } .ll-altres.ll-rutes a { font-size: .9rem; padding: 8px 10px; } }
+/* Desplegables («Per què?», «Com ho calculem», «Llegeix el butlletí»): la mateixa fletxa que la resta del web */
+.fd-perque > summary, .fd-com > summary { list-style: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-weight: 600; font-size: .8rem; color: var(--neu); user-select: none; }
+.fd-perque > summary::-webkit-details-marker, .fd-com > summary::-webkit-details-marker { display: none; }
+.fd-perque > summary::before, .fd-com > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
+.fd-perque[open] > summary::before, .fd-com[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.fd-perque > summary:hover, .fd-com > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.m-bpa details.plec { margin-top: 8px; }
+/* Fitxa: enllaços d'acció (observació, sortides) com a enllaços secundaris endreçats */
+.camp-fitxa { margin: .5rem 0 .35rem; font-size: .88rem; }
+.camp-fitxa a, .sortida-llista { color: var(--neu); font-weight: 600; text-decoration: none; }
+.camp-fitxa a:hover, .sortida-llista:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sortida-desa { margin: 0 0 1rem; }
+.sortida-llista { font-size: .88rem; }
+/* Allaus (ordinador): el mapa omple la seva targeta, sense forat blanc a sota */
+@media (min-width: 901px) {
+  #allaus .grafics > .grafic:first-child { display: flex; flex-direction: column; }
+  #allaus #al-mapa { flex: 1 1 auto; min-height: 300px; height: auto; }
+}
+/* Cota prevista: targetes de dia sense paraules òrfenes; noms de zona llegibles a la taula */
+@media (max-width: 600px) {
+  .m-cp-dies .m-dia { flex-basis: 140px; }
+  .m-cp-dies .m-linia { font-size: .74rem; }
+  .m-cp-taula tbody th { min-width: 8.6em; font-size: .8rem; line-height: 1.25; hyphens: none; }
+}
+@media (max-width: 380px) { .ll-altres:not(.ll-rutes) b::before { display: none; } }
