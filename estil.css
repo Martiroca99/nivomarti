@@ -3449,3 +3449,5 @@ html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
 header .cims-sk span.tapat-sol { visibility: hidden !important; }
 footer .peu-sep-tall { visibility: hidden; }
 html.app-mobil header nav .seccions .et-seccions { display: none; }
+/* Les meves sortides: el primer toc a ✕ demana confirmació («Esborra», en vermell) */
+.s-esborra.s-confirma { color: #fff; background: #c2410c; border-color: #c2410c; font-weight: 600; }

@@ -121,6 +121,8 @@
     var text = boto.textContent;
     boto.disabled = true;
     boto.textContent = 'Preparant…';
+    // Sense connexió no es pot baixar el mapa: no ho donem per desat
+    if (navigator.onLine === false) { boto.textContent = text; boto.disabled = false; avis(boto, -1); return Promise.resolve(); }
     e.id = e.id || (e.tipus + '-' + Date.now().toString(36));
     e.desat = new Date().toISOString();
     if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
@@ -228,6 +230,13 @@
     el.querySelectorAll('.s-obre').forEach(function (b) { b.addEventListener('click', function () { obre(b.getAttribute('data-id')); }); });
     el.querySelectorAll('.s-esborra').forEach(function (b) {
       b.addEventListener('click', function () {
+        // Dos tocs: el primer demana confirmació (un toc sense voler a la muntanya esborraria el mapa desat sense cobertura)
+        if (!b.classList.contains('s-confirma')) {
+          b.classList.add('s-confirma'); b.textContent = 'Esborra'; b.setAttribute('aria-label', 'Esborra');
+          clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('s-confirma'); b.textContent = '✕'; }, 3500);
+          return;
+        }
+        clearTimeout(b._t);
         var id = b.getAttribute('data-id'), resta = llegeix().filter(function (x) { return x.id !== id; });
         escriu(resta); neteja(resta); llista();
         if (V.e && V.e.id === id) { $('s-detall').hidden = true; V.e = null; history.replaceState(null, '', location.pathname); }
