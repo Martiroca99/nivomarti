@@ -381,6 +381,32 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
   }).catch(function () { return null; });
   return NEU_BLANCA[clau];
 };
+// Fora de les zones nivoclimàtiques el mapa de fons es veu gris i enfosquit, perquè ressalti l'àmbit d'estudi (tots els mapes).
+// Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una treu el color (mix-blend-mode, estil.css)
+// i l'altra l'enfosqueix. La neu ja ve retallada a les zones, i les zones, rutes i punts queden a sobre.
+// gj: el GeoJSON de les zones; si no hi és, es baixa dades/zones.geojson.
+window.mascaraAmbit = function (mapa, gj) {
+  var grup = L.layerGroup().addTo(mapa);
+  var pinta = function (g) {
+    if (!g || !g.features) { return; }
+    var anells = [[[-85, -180], [85, -180], [85, 180], [-85, 180]]];
+    g.features.forEach(function (f) {
+      var gm = f.geometry || {}, pols = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+      pols.forEach(function (pol) { anells.push(pol[0].map(function (c) { return [c[1], c[0]]; })); });
+    });
+    [['ambit-gris', 350], ['ambit-vel', 360]].forEach(function (c) {
+      if (!mapa.getPane(c[0])) { mapa.createPane(c[0]).style.zIndex = c[1]; }
+      // padding 1: el polígon cobreix tres vegades la vista, perquè en arrossegar el mapa no se'n vegin les vores
+      grup.addLayer(L.polygon(anells, { pane: c[0], renderer: L.svg({ pane: c[0], padding: 1 }), className: c[0], stroke: false, fillOpacity: 1, interactive: false }));
+    });
+  };
+  if (gj) { pinta(gj); }
+  else {
+    window.zonesGeoP = window.zonesGeoP || fetch('dades/zones.geojson').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    window.zonesGeoP.then(pinta);
+  }
+  return grup;
+};
 window.capaNeu = function (m, op) {
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);

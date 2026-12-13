@@ -2285,12 +2285,14 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
 /* 4. Mapa viu: zona sota el ratolí il·luminada, i etiqueta amb el % nevat */
-/* Fora de l'àmbit d'estudi (index.html mascaraAmbit): el fons perd el color i s'esvaeix; en mode fosc, s'enfosqueix */
+/* Fora de l'àmbit d'estudi (comu.js mascaraAmbit): el fons perd tot el color i s'enfosqueix, perquè les zones ressaltin */
 .leaflet-ambit-gris-pane { mix-blend-mode: saturation; }
-.leaflet-container path.ambit-gris { fill: #808080; fill-opacity: .88; }
-.leaflet-container path.ambit-vel { fill: #f4f6f9; fill-opacity: .34; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.ambit-vel { fill: #0b1220; fill-opacity: .42; } }
-:root[data-tema="fosc"] .leaflet-container path.ambit-vel { fill: #0b1220; fill-opacity: .42; }
+.leaflet-container path.ambit-gris { fill: #808080; fill-opacity: 1; }
+.leaflet-container path.ambit-vel { fill: #1b2433; fill-opacity: .34; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; } }
+:root[data-tema="fosc"] .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; }
+/* Contorn de les zones de la portada amb una vora de llum suau, que es llegeix sobre el gris de fora */
+.mapa-int path.zona-contorn { filter: drop-shadow(0 0 2.5px rgba(255, 196, 140, .85)); }
 .mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
 .leaflet-tooltip.tt-zona-caixa { line-height: 1.35; padding: 5px 9px; border-radius: 8px; }
 .tt-zona { font-size: .82rem; color: #1c69e0; font-weight: 700; }
