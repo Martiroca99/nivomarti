@@ -150,6 +150,10 @@
       var ll = $('cf-ll');
       ll.addEventListener('input', function () { aturaFilm(); pinta(+ll.value); });
       $('cf-play').addEventListener('click', function () { if (FILM.t) { aturaFilm(); } else { juga(); } });
+      // Tocar el mapa també el reprodueix o l'atura (com un vídeo)
+      var marc = fig.querySelector('.cr-film-marc');
+      marc.addEventListener('click', function () { if (FILM.t) { aturaFilm(); } else { juga(); } });
+      marc.style.cursor = 'pointer';
       // Al principi es veu el final (la imatge de la crònica, la del text); si es pot animar, la setmana es
       // reprodueix sola una vegada quan el mapa entra a la pantalla.
       pinta(dies.length - 1, true);
@@ -238,6 +242,8 @@
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + it[0].label; }, label: function (x) { return nf(x.raw) + ' km²'; } } } },
       scales: { x: { ticks: { color: col, maxRotation: 0, autoSkip: true }, grid: { color: gr } },
                 y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
+    // Al mòbil el dit no ha d'encertar el punt: n'hi ha prou de tocar a prop (la data més propera)
+    if (window.matchMedia('(max-width: 700px)').matches) { opts.interaction = { mode: 'index', intersect: false }; }
     if (graf) { graf.data = dades; graf.options = opts; graf.update(); return; }
     graf = new Chart($('cr-graf'), { type: 'line', data: dades, options: opts });
   }

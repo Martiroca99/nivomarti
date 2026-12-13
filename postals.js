@@ -79,22 +79,37 @@
 
   // ------------------------------------------------------------------ visor
   var pv = null, actual = -1, anterior = null;
+  // El visor obert és una entrada de l'historial: el botó enrere del mòbil (o el gest) el tanca en lloc de sortir de la galeria
   function obre(i) {
     if (!pv) { construeix(); }
+    var jaObert = !!pv.parentNode;
     anterior = anterior || document.activeElement;
     document.body.appendChild(pv);
     document.documentElement.style.overflow = 'hidden';
+    if (!jaObert && !(history.state && history.state.pv)) {
+      history.replaceState(history.state, '', location.pathname + location.search);   // la galeria, sense #data
+      history.pushState({ pv: 1 }, '', '#' + llista[i].d);
+    }
     mostra(i);
-    pv.querySelector('.pv-tanca').focus();
+    pv.querySelector('.pv-tanca').focus({ preventScroll: true });
   }
-  function tanca() {
+  function tanca(desDeHistorial) {
     if (!pv || !pv.parentNode) { return; }
     pv.remove(); actual = -1;
+    pv.classList.remove('arrossega'); pv.style.removeProperty('--pv-dx'); pv.style.removeProperty('--pv-dy'); pv.style.removeProperty('--pv-op');
     document.documentElement.style.overflow = '';
-    if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
-    if (anterior && anterior.focus) { anterior.focus(); }
+    if (desDeHistorial !== true) {
+      if (history.state && history.state.pv) { history.back(); }
+      else if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
+    }
+    if (anterior && anterior.focus) { anterior.focus({ preventScroll: true }); }
     anterior = null;
   }
+  window.addEventListener('popstate', function () {
+    if (!pv || !pv.parentNode || (history.state && history.state.pv)) { return; }
+    var tg = document.querySelector('.tg-fons .tg-tanca'); if (tg) { tg.click(); }   // la finestra de compartir, si hi era
+    tanca(true);
+  });
   function construeix() {
     pv = el('div', 'pv');
     pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-modal', 'true'); pv.setAttribute('aria-labelledby', 'pv-t');
@@ -110,7 +125,7 @@
     pv.querySelector('.pv-cim').textContent = T.cim + ' →';
     pv.querySelector('.pv-comp').textContent = T.comp;
     pv.querySelector('.pv-baixa').textContent = T.baixa;
-    pv.querySelector('.pv-tanca').addEventListener('click', tanca);
+    pv.querySelector('.pv-tanca').addEventListener('click', function () { tanca(); });
     pv.querySelector('.pv-ant').addEventListener('click', function () { mou(-1); });
     pv.querySelector('.pv-seg').addEventListener('click', function () { mou(1); });
     pv.querySelector('.pv-comp').addEventListener('click', function () { comparteix(llista[actual]); });
@@ -127,14 +142,45 @@
     });
     var img = pv.querySelector('.pv-marc img');
     img.addEventListener('load', function () { img.classList.remove('esvaint'); posaPin(); });
-    // Lliscar a l'esquerra o a la dreta al mòbil
-    var x0 = null, y0 = 0;
-    pv.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
-    pv.addEventListener('touchend', function (e) {
-      if (x0 == null) { return; }
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { mou(dx < 0 ? 1 : -1); }
+    // Al mòbil: lliscar a l'esquerra o a la dreta canvia de postal i lliscar avall tanca el visor. La foto segueix el dit.
+    // (La tira de miniatures es desplaça sola: d'allà no es compta el gest.)
+    var x0 = null, y0 = 0, eix = null;
+    function solta() { pv.classList.remove('arrossega'); pv.style.removeProperty('--pv-dx'); pv.style.removeProperty('--pv-dy'); pv.style.removeProperty('--pv-op'); }
+    pv.addEventListener('touchstart', function (e) {
+      x0 = null; eix = null;
+      if (e.touches.length !== 1 || e.target.closest('.pv-tira')) { return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     }, { passive: true });
+    pv.addEventListener('touchmove', function (e) {
+      if (x0 == null) { return; }
+      if (e.touches.length !== 1) { x0 = null; solta(); return; }
+      var dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+      if (!eix) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { return; }
+        eix = Math.abs(dx) > Math.abs(dy) ? 'x' : (dy > 0 ? 'y' : null);
+        if (!eix) { x0 = null; return; }
+        pv.classList.add('arrossega');
+      }
+      if (e.cancelable) { e.preventDefault(); }
+      if (eix === 'x') {
+        var vora = (dx > 0 && actual === 0) || (dx < 0 && actual === llista.length - 1);   // a la primera o la darrera, resisteix
+        pv.style.setProperty('--pv-dx', Math.round(vora ? dx / 3 : dx) + 'px');
+      } else {
+        dy = Math.max(0, dy);
+        pv.style.setProperty('--pv-dy', Math.round(dy) + 'px');
+        pv.style.setProperty('--pv-op', String(Math.max(0.35, 1 - dy / 500)));
+      }
+    }, { passive: false });
+    function acaba(e) {
+      if (x0 == null) { return; }
+      var t = e.changedTouches[0], dx = t ? t.clientX - x0 : 0, dy = t ? t.clientY - y0 : 0, ex = eix; x0 = null; eix = null;
+      solta();
+      if (!t || e.type === 'touchcancel') { return; }
+      if (ex === 'x' && Math.abs(dx) > 50) { mou(dx < 0 ? 1 : -1); }
+      else if (ex === 'y' && dy > 90) { tanca(); }
+    }
+    pv.addEventListener('touchend', acaba, { passive: true });
+    pv.addEventListener('touchcancel', acaba, { passive: true });
     document.addEventListener('keydown', function (e) {
       if (!pv.parentNode || document.querySelector('.tg-fons')) { return; }
       if (e.key === 'Escape') { tanca(); } else if (e.key === 'ArrowRight') { mou(1); } else if (e.key === 'ArrowLeft') { mou(-1); }
@@ -165,7 +211,7 @@
     if (tr && tr.scrollWidth > tr.clientWidth) {
       tr.scrollTo({ left: mi.offsetLeft - (tr.clientWidth - mi.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
-    history.replaceState(null, '', '#' + p.d);
+    history.replaceState(history.state, '', '#' + p.d);
     posaPin();
     [i - 1, i + 1].forEach(function (j) { if (llista[j]) { new Image().src = llista[j].f; } });   // les veïnes, a punt
   }
