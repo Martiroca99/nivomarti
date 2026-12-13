@@ -167,12 +167,16 @@ def svg_i_etiquetes(z, ix):
     return svg, etiquetes
 
 
-PATRO = re.compile(r'(?:<div class="estels".*?</div>\s*<div class="astre".*?</div>\s*)?<svg class="muntanyes".*?</svg>'
+PATRO = re.compile(r'(?:<div class="estels".*?</div>\s*<div class="astre".*?</div>\s*)?(?:<div class="nuvols".*?</div>\s*)?'
+                   r'<svg class="muntanyes".*?</svg>(?:\s*<div class="boira".*?</div>)?'
                    r'(?:\s*<div class="cims-sk".*?</div>)?(?:\s*<script id="cel">.*?</script>)?', re.S)
 
-# Cel segons l'hora (scripts/cel.js): estels, sol o lluna darrere de les muntanyes i el guió, compactat
+# Cel segons l'hora (scripts/cel.js): estels, sol o lluna i núvols que passen, darrere de les muntanyes i el guió, compactat
 CEL_HTML = ('<div class="estels" aria-hidden="true"></div>\n'
-            '<div class="astre" hidden aria-hidden="true"><svg viewBox="-1 -1 2 2"><circle r="1"/><path/></svg></div>\n')
+            '<div class="astre" hidden aria-hidden="true"><svg viewBox="-1 -1 2 2"><circle r="1"/><path/></svg></div>\n'
+            '<div class="nuvols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>\n')
+# Boira de vall per davant de les carenes (només CSS, molt suau)
+BOIRA_HTML = '<div class="boira" aria-hidden="true"><i></i><i></i></div>'
 
 
 def cel_js():
@@ -186,7 +190,7 @@ def cel_js():
 
 
 def escriu(svg, etiquetes):
-    bloc = CEL_HTML + svg + '\n' + etiquetes + '\n' + cel_js()
+    bloc = CEL_HTML + svg + '\n' + BOIRA_HTML + '\n' + etiquetes + '\n' + cel_js()
     canviats = 0
     for p in sorted(glob.glob(os.path.join(ARREL, '**', '*.html'), recursive=True)):
         if '/vendor/' in p or '/.git/' in p:

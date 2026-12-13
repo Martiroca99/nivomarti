@@ -109,6 +109,52 @@ header .astre.lluna.palida { opacity: .6; }
 @media (max-width: 600px) {
   header .astre { top: calc(100% - 84px - var(--astre-alt, .6) * 18px); transform: translate(-50%, -50%) scale(.8); }
 }
+/* Núvols que passen a poc a poc per sobre de les carenes (scripts/skyline.py + cel.js).
+   Només degradats i transform: es pinten un cop i el moviment el fa la GPU. Color = horitzó del cel. */
+header .nuvols, header .boira { position: absolute; left: 0; right: 0; pointer-events: none; overflow: hidden;
+  --nc: #eef4fb; --nc: color-mix(in srgb, var(--cel3, #7fb0de) 30%, #fff); }
+header .nuvols { bottom: 62px; height: 150px; opacity: var(--nuvol-op, .4); }
+header .nuvols i, header .boira i { position: absolute; left: 0; display: block;
+  animation: nuvol-passa var(--t, 180s) linear var(--d, 0s) infinite; will-change: transform; }
+header .nuvols i {
+  background:
+    radial-gradient(closest-side, var(--nc), transparent) 4% 78% / 34% 58% no-repeat,
+    radial-gradient(closest-side, var(--nc), transparent) 30% 40% / 40% 92% no-repeat,
+    radial-gradient(closest-side, var(--nc), transparent) 56% 58% / 42% 80% no-repeat,
+    radial-gradient(closest-side, var(--nc), transparent) 82% 72% / 34% 62% no-repeat,
+    radial-gradient(closest-side, var(--nc), transparent) 50% 100% / 100% 44% no-repeat; }
+header .nuvols i:nth-child(1) { top: 8%;  width: 340px; height: 62px; --t: 210s; --d: -40s; }
+header .nuvols i:nth-child(2) { top: 34%; width: 240px; height: 44px; --t: 260s; --d: -150s; opacity: .8; }
+header .nuvols i:nth-child(3) { top: 0;   width: 420px; height: 70px; --t: 180s; --d: -105s; }
+header .nuvols i:nth-child(4) { top: 46%; width: 200px; height: 36px; --t: 300s; --d: -250s; opacity: .7; }
+header .nuvols i:nth-child(5) { top: 22%; width: 300px; height: 52px; --t: 230s; --d: -205s; opacity: .85; }
+/* Boira de vall: dues faixes llargues i molt fluixes per davant de les carenes del fons */
+header .boira { bottom: 18px; height: 80px; opacity: calc(var(--nuvol-op, .4) * .8); }
+header .boira i { width: 900px; height: 34px;
+  background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
+header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
+header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
+@keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
+header.cel-fora .nuvols i, header.cel-fora .boira i { animation-play-state: paused; }
+@media (max-width: 700px) {
+  header .nuvols { bottom: 44px; height: 120px; }
+  header .boira { bottom: 10px; height: 64px; }
+}
+@media (max-width: 600px) {
+  header .nuvols { bottom: 30px; height: 92px; }
+  header .nuvols i { scale: .6; transform-origin: 0 50%; }
+  header .nuvols i:nth-child(1) { --t: 110s; } header .nuvols i:nth-child(2) { --t: 140s; }
+  header .nuvols i:nth-child(3) { --t: 95s; } header .nuvols i:nth-child(4) { --t: 160s; } header .nuvols i:nth-child(5) { --t: 125s; }
+  header .boira { bottom: 6px; height: 48px; }
+  header .boira i { scale: .6; transform-origin: 0 50%; --t: 200s; }
+  header .boira i:nth-child(2) { --t: 250s; }
+}
+@media (prefers-reduced-motion: reduce) { header .nuvols i, header .boira i { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  header .nuvols i:nth-child(1) { left: 6%; } header .nuvols i:nth-child(2) { left: 38%; } header .nuvols i:nth-child(3) { left: 58%; }
+  header .nuvols i:nth-child(4) { left: 24%; } header .nuvols i:nth-child(5) { left: 82%; }
+  header .boira i:nth-child(1) { left: 10%; } header .boira i:nth-child(2) { left: 55%; }
+}
 header h1, header p { text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 header .muntanyes {
   position: absolute;

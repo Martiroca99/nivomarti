@@ -59,6 +59,8 @@
     VARS.forEach(function (v, i) { st.setProperty(v, p[i]); });
     // Estels de nit; brillantor al voltant de l'astre que es veu
     if (estels) estels.style.opacity = Math.max(0, Math.min(1, (-5 - e) / 8)).toFixed(2);
+    // Núvols: agafen el color de l'horitzó (CSS); de nit, més transparents
+    st.setProperty('--nuvol-op', (0.3 + 0.28 * Math.max(0, Math.min(1, (e + 10) / 16))).toFixed(2));
     var ensol = e > -1.5, a = ensol ? sol : lluna, visible = ensol || lluna[0] > -1;
     var x = Math.max(4, Math.min(96, 50 - (a[1] - 180) / 90 * 42));
     // altura a la capçalera: arc baix just per sobre de les carenes (arrel quadrada), sota l'horitzó s'amaga darrere
@@ -80,4 +82,8 @@
   }
   pinta();
   setInterval(pinta, 300000);
+  // Fora de la pantalla els núvols s'aturen (no gasten bateria)
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) {
+    h.classList.toggle('cel-fora', !es[0].isIntersecting);
+  }).observe(h);
 })();
