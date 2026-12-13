@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ac69e5af"></script>
+  <script src="i18n/en.js?v=e1d99c22"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -106,13 +106,14 @@
   <!-- idiomes:fi -->
 </head>
 <body>
+<style>.portada .postal-peus{position:absolute;bottom:48px;left:12px;right:12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 16px}.portada .postal-peus .postal-peu{position:static}.portada .postal-gal{font-weight:600;white-space:nowrap}</style>
 <div class="portada" id="portada" hidden role="button" tabindex="0" title="Enter the page">
   <div class="contingut-portada">
     <h1>Snow in Numbers</h1>
     <p class="xifra-portada" id="portada-xifra">Area, snow line and aspect</p>
   </div>
   <span class="postal-cim" id="postal-cim" hidden aria-hidden="true"></span>
-  <a class="postal-peu" id="postal-peu" hidden></a>
+  <div class="postal-peus"><a class="postal-peu" id="postal-peu" hidden></a><a class="postal-peu postal-gal" id="postal-gal" href="en/postals.html" hidden>🖼 All the pictures</a></div>
   <span class="salta">Tap to enter</span>
 </div>
 <script>
@@ -155,6 +156,9 @@
     peu.href = 'cims/' + po.cim + '.html';
     peu.title = { ca: 'Pàgina del cim', es: 'Página de la cumbre', en: 'Peak page' }[lang] || '';
     peu.addEventListener('click', function (e) { e.stopPropagation(); });
+    var gal = document.getElementById('postal-gal');
+    gal.addEventListener('click', function (e) { e.stopPropagation(); });
+    gal.hidden = false;
     p.classList.add('amb-postal');
     marca.hidden = peu.hidden = false;
     po.vista = Date.now();
