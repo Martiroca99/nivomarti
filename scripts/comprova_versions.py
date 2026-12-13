@@ -33,12 +33,13 @@ def main():
     for (fit, v), pags in sorted(refs.items()):
         if not os.path.exists(os.path.join(ARREL, fit)):
             continue
-        intro = git('log', '--format=%H', '--reverse', '-S', '%s?v=%s"' % (fit, v), '--', '*.html').split()
-        if not intro:
+        ultim = git('log', '-1', '--first-parent', '--format=%H %h %s', '--', fit).strip()
+        if not ultim:
             continue
-        despres = git('log', '--format=%h %s', intro[0] + '..HEAD', '--', fit).strip()
-        if despres:
-            dolents.append((fit, v, len(pags), despres.splitlines()[0]))
+        h, resum = ultim.split(' ', 1)
+        abans = subprocess.run(['git', 'grep', '-q', '-F', '%s?v=%s"' % (fit, v), h + '^1', '--', '*.html'], cwd=ARREL, stderr=subprocess.DEVNULL)
+        if abans.returncode == 0:   # la mateixa versió ja hi era abans del canvi: no s'ha pujat
+            dolents.append((fit, v, len(pags), resum))
     for fit, v, n, c in dolents:
         print('::error::%s ha canviat després de ?v=%s (%d pàgines encara el demanen així). Puja-li el número. Últim canvi: %s' % (fit, v, n, c))
     if not dolents:
