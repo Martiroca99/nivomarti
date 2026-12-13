@@ -215,6 +215,11 @@ def color(p):
     return '#1f6feb' if p >= 70 else '#4da3ff' if p >= 40 else '#9cc8ff' if p >= 15 else '#c9a27a'
 
 
+def omple(p):
+    """Barra fina a sota de cada element de les llistes (.ll-altres): la mateixa xifra, vista d'un cop d'ull."""
+    return '' if p is None else ' style="--p:%d%%;--c:%s"' % (p, color(p))
+
+
 def classe(p):
     return 0 if p >= 70 else 1 if p >= 40 else 2 if p >= 15 else 3
 
@@ -435,7 +440,7 @@ def links_llista(r, l, tipus, actual):
         if k == actual:
             continue
         pct = c['pct']
-        items.append('<a href="%s"><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, tipus, k), e(c['nom']), color(pct), '–' if pct is None else '%d %%' % pct))
+        items.append('<a href="%s"%s><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, tipus, k), omple(pct), e(c['nom']), color(pct), '–' if pct is None else '%d %%' % pct))
     return '<nav class="ll-altres" aria-label="%s">%s</nav>' % (e(t['altres_cims'] if tipus == 'cims' else t['altres_est']), ''.join(items))
 
 
@@ -761,7 +766,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     ms = rt['mostres']
     lat_c, lon_c = ms[-1][1], ms[-1][2]
     bot.append('<a class="v3d-obre" href="%sneu3d.html#ll=%.4f,%.4f&amp;zm=13&amp;p=62">%s<small>%s</small></a>' % (pre(l), lat_c, lon_c, e(tc['b_3d']), e(tc['b_3d_d'])))
-    altres = ''.join('<a href="%s"><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, 'rutes', k), e(nom_ruta(x['nom'], l)), color(x['pct']), '–' if x['pct'] is None else '%d %%' % x['pct'])
+    altres = ''.join('<a href="%s"%s><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, 'rutes', k), omple(x['pct']), e(nom_ruta(x['nom'], l)), color(x['pct']), '–' if x['pct'] is None else '%d %%' % x['pct'])
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
     cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
