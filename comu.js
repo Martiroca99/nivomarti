@@ -2074,3 +2074,10 @@ document.addEventListener('click', function (e) {
   }
   window.addEventListener('scroll', function () { if (!pendent) { pendent = true; setTimeout(marca, 160); } }, { passive: true });
 })();
+// Barra de pestanyes d'eines al mòbil: marca quan és a l'inici o al final (o quan hi cap tota) per amagar les ombres de «llisca» (estil.css)
+(function () {
+  [].forEach.call(document.querySelectorAll('.pest-barra:not(.dins)'), function (b) {
+    var mira = function () { b.classList.toggle('pb-final', b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); b.classList.toggle('pb-inici', b.scrollLeft <= 4); };
+    b.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira); mira();
+  });
+})();
