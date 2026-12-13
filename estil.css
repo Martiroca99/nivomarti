@@ -2093,3 +2093,5 @@ nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gr
 /* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
 button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
 button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
+/* L'avís de novetat no tapa mai un mapa (comu.js .amagada) */
+.novetat.amagada { opacity: 0; transform: translateY(30px) scale(.95); pointer-events: none; transition: opacity .25s, transform .25s; animation: none; }
