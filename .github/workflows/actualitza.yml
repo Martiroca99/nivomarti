@@ -86,7 +86,7 @@ jobs:
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
-            git add cronica.xml cims estacions es/cims es/estacions en/cims en/estacions sitemap.xml muntanya.html
+            git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
             git add dades/
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Dades de neu actualitzades ($(date -u +%Y-%m-%d))"

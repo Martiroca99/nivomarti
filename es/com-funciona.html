@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dac1ecee"></script>
+  <script src="i18n/es.js?v=fcf4ffc8"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=95">
+  <link rel="stylesheet" href="estil.css?v=96">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
@@ -255,6 +255,7 @@ setInterval(pinta, 300000);
       <tr><td class="ajusta">Pendientes del planificador</td><td>Método estándar</td><td class="ajusta">Relieve Copernicus de 30 m; 30° como umbral de terreno de aludes (McClung y Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">Un relieve de 30 m suaviza las pendientes: la real puede ser más fuerte</td></tr>
       <tr><td class="ajusta">Cota de nieve diaria VIIRS (portada, «Día a día»)</td><td><span class="beta">BETA</span></td><td class="ajusta">Producto VIIRS NDSI Snow Cover de la NASA (NDSI ≥ 0,4) y el mismo ajuste de cota que Sentinel-2 (Krajčí et al. 2014); el mapa pinta el relieve de 30 m por encima de la cota</td><td class="ajusta">Contra la cota de Sentinel-2 del mismo día, temporadas 2021-22 a 2026-27: 66 m de diferencia media, 96 % a menos de 200 m (83 días). Aún no comparada directamente con las estaciones XEMA</td></tr>
       <tr><td class="ajusta">Terreno de aludes nevado (capa de los mapas)</td><td><span class="beta">BETA</span></td><td class="ajusta">Pendiente de más de 30° (McClung y Schaerer, <i>The Avalanche Handbook</i>) donde el mapa de Sentinel-2 ve nieve</td><td class="ajusta">Hereda la validación del mapa, pero en las umbrías empinadas la detección es menos segura y el relieve de 30 m suaviza las pendientes</td></tr>
+      <tr><td class="ajusta">Rutas clásicas de esquí de montaña</td><td><span class="beta">BETA</span></td><td class="ajusta">Trazado: camino de menor coste sobre el relieve de 30 m entre salida, puntos de paso y cumbre (siguiendo los trazados de esquí de montaña de OpenStreetMap donde los hay). Nieve y terreno de 30° o más con las mismas reglas que el planificador</td><td class="ajusta">El trazado es aproximado, no el de una guía: puede pasar por otro lado del valle que la ruta real. Hereda la validación del mapa de nieve</td></tr>
       <tr><td class="ajusta">Horas de sol en invierno (capa de los mapas)</td><td>Método estándar</td><td class="ajusta">Posición del sol y sombras del relieve de 30 m, el 21 de diciembre en un día despejado</td><td class="ajusta">Cálculo geométrico: no tiene en cuenta nubes ni niebla</td></tr>
       <tr><td class="ajusta">Agua en la nieve (Sentinel-2 + estaciones)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densidad de la nieve de Sturm et al. (2010) y espesor de las estaciones XEMA</td><td class="ajusta">Hecha: no acierta el volumen de cada zona. Comparada con la CHE (programa ERHIN, 101 semanas), sigue bien cómo sube y baja (r = 0,93). Las zonas no son las mismas cuencas: en total da un 54 % del volumen de la CHE, y por km², un 90 %. Por eso solo se da el orden de magnitud</td></tr>
       <tr><td class="ajusta">Cuándo se fundirá la nieve</td><td><span class="beta">BETA</span></td><td class="ajusta">Mediana de las primaveras vistas por Sentinel-2 desde 2017 (pocas temporadas)</td><td class="ajusta">Hecha: en las estaciones la nieve dura unos 19 días más que en la franja (mediana, 67 casos), y de una temporada a otra la fecha real se aleja de media 20 días de la típica</td></tr>
