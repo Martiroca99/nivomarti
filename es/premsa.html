@@ -42,6 +42,13 @@
   .premsa-galeria figure, .premsa-logos figure { margin: 0; }
   .premsa-galeria img { display: block; width: 100%; height: 230px; object-fit: cover; object-position: top center; border-radius: 10px; border: 1px solid var(--targeta-vora); box-shadow: 0 6px 20px rgba(13, 43, 85, .10); transition: transform .2s; }
   .premsa-galeria .premsa-mobil img { object-position: center 42%; }
+  /* Mòbil: les captures senceres, sense retallar (la mida de l'arxiu ja diu la proporció); les verticals, com un telèfon */
+  @media (max-width: 600px) {
+    .premsa-galeria { gap: 22px; }
+    .premsa-galeria img { height: auto; }
+    .premsa-galeria .premsa-mobil img { width: auto; max-width: 60%; height: auto; max-height: 480px; margin: 0 auto; border-radius: 18px; }
+    .premsa-galeria .premsa-mobil figcaption { text-align: center; }
+  }
   .premsa-xifres { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 600px) { .premsa-xifres { grid-template-columns: 1fr 1fr; } .premsa-xifres .xifra:last-child { grid-column: auto; } }
   .premsa-galeria a:hover img, .premsa-galeria a:focus-visible img { transform: translateY(-2px); }
@@ -355,7 +362,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="xifres">Cifras clave</h2>
   <p>Se actualizan solas con los mismos datos que el resto de la web.</p>
-  <div class="xifres premsa-xifres">
+  <div class="xifres premsa-xifres" data-xifres>
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 (<span id="px-data">–</span>)</span></div>
     <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superficie nevada habitual para esta fecha</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve (validación con <span id="px-est">–</span> estaciones XEMA)</span></div>
