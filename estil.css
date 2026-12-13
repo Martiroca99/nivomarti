@@ -2590,6 +2590,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Quan una font externa no respon: un avís clar (no el mateix gris en cursiva que «Carregant…») */
 .carregant.error { display: block; font-style: normal; color: var(--text); font-size: .9rem; line-height: 1.45; text-align: left; -webkit-hyphens: manual; hyphens: manual;
   background: rgba(224, 184, 74, .12); border-left: 3px solid #e0b84a; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 6px 0; }
+.carregant.error a { color: var(--neu-text); }
 .carregant.error::before { content: '⚠︎'; margin-right: 7px; color: #b7791f; font-weight: 700; }
 /* Un gràfic sense dades no deixa l'esquelet de càrrega a la vista */
 .grafic:has(.carregant.error) .lloc::before { content: none; }
