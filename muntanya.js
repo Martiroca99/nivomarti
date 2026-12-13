@@ -346,8 +346,16 @@
     if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
     $('fitxa').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
+    // Mentre baixa, els blocs de dalt (resposta de «Vull sortir…», mapa) encara creixen i la fitxa queda més avall:
+    // si l'usuari no ha tocat res, s'hi torna a portar perquè s'aturi just al títol
+    var mogut = false, atura = function () { mogut = true; };
+    aturaRealinea = atura;
+    ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
+    [700, 1600, 3000].forEach(function (ms) {
+      setTimeout(function () { var t = $('fitxa').getBoundingClientRect().top; if (!mogut && Math.abs(t) > 40) { $('fitxa').scrollIntoView({ block: 'start' }); } }, ms);
+    });
   }
-  var actualLloc = null;
+  var actualLloc = null, aturaRealinea = function () {};   // en reobrir l'últim lloc la pàgina es queda a dalt
   window.llocMuntanya = function () { return actualLloc; };
   window.actualMuntanya = function () { return actual; };
 
@@ -670,10 +678,10 @@
     if (!obreHash(location.hash)) {
       // Sense enllaç: primer el teu racó (raco.js), si no l'últim lloc que vas mirar
       var rc = window.Raco && window.Raco.llegeix(), hr = rc && rc.t === 'lloc' ? (rc.id ? '#' + rc.id : rc.hash) : null;
-      if (hr && obreHash(hr)) { window.scrollTo(0, 0); }
+      if (hr && obreHash(hr)) { aturaRealinea(); window.scrollTo(0, 0); }
       else {
         var h = null; try { h = localStorage.getItem('muntanya'); } catch (e) {}
-        if (h && /^#punt=/.test(h) === false && perId(h.slice(1))) { var ll = perId(h.slice(1)); mostra(ll); window.scrollTo(0, 0); }
+        if (h && /^#punt=/.test(h) === false && perId(h.slice(1))) { var ll = perId(h.slice(1)); mostra(ll); aturaRealinea(); window.scrollTo(0, 0); }
       }
     }
   }).catch(function (e) {
