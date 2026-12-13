@@ -3469,3 +3469,7 @@ html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
   .tria-clima, .pest-barra, .cap-mini, html.app-mobil .salt-fix, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
 }
+/* QA mòbil: textos llargs plegats (comu.js): 2 línies visibles + plec «Més detalls»; a l'ordinador, sencers */
+html.app-mobil .pl-tallat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+html.app-mobil details.pl-mes { margin: -2px 0 8px; }
+html:not(.app-mobil) details.pl-mes { display: none; }

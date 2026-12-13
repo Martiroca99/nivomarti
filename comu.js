@@ -2145,3 +2145,41 @@ document.addEventListener('click', function (e) {
     b.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira); mira();
   });
 })();
+// QA mòbil: textos llargs plegats a «A la muntanya», les fitxes de cims/estacions/rutes i «Les meves sortides».
+// Al mòbil, els paràgrafs explicatius de més de 3 línies en mostren 2 i, a sota, un plec «Més detalls» (el mateix
+// estil que la resta de plecs) els obre sencers. No s'amaga ni es treu cap text; els avisos de seguretat no es pleguen.
+// A l'ordinador no canvia res.
+(function () {
+  if (!/(muntanya|sortida)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  var SEL = '.intro-clima, p.peu, figcaption.peu, .m-explica';
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var MES = { ca: 'Més detalls', es: 'Más detalles', en: 'More details' }[lang] || 'Més detalls';
+  // Avisos i límits que s'han de llegir sencers (no substitueix el butlletí, el satèl·lit no distingeix la neu artificial…)
+  var AVIS = /no substitueix|no sustituye|does not replace|no distingeix|no distingue|cannot tell|orientatiu|orientativ|for guidance/i;
+  var arrel = document.documentElement;
+  function llarg(el) { var lh = parseFloat(getComputedStyle(el).lineHeight) || 22; return el.scrollHeight > lh * 3.6; }
+  function mira(el) {
+    if (el.closest('details, .ajuda, [hidden], .fa-full, .leaflet-container, .carregant, footer') || el.classList.contains('carregant')) { return; }
+    if (!el._pl && AVIS.test(el.textContent)) { return; }
+    if (!el._pl) {
+      if (!llarg(el)) { return; }
+      var d = document.createElement('details'); d.className = 'plec pl-mes';
+      var s = document.createElement('summary'); s.textContent = MES; d.appendChild(s);
+      el.parentNode.insertBefore(d, el.nextSibling);
+      d.addEventListener('toggle', function () { el.classList.toggle('pl-tallat', !d.open); });
+      el._pl = d; el.classList.add('pl-tallat');
+      return;
+    }
+    // El text pot canviar (fitxa d'un altre lloc): si ara és curt, el plec sobra
+    if (!el._pl.open) { el.classList.remove('pl-tallat'); var cal = llarg(el); el.classList.add('pl-tallat'); el._pl.hidden = !cal; }
+  }
+  var pendent = null;
+  function totes() { pendent = null; if (!arrel.classList.contains('app-mobil')) { return; } [].forEach.call(document.querySelectorAll(SEL), mira); }
+  function aviat() { if (!pendent) { pendent = setTimeout(totes, 250); } }
+  function inicia() {
+    totes();
+    if ('MutationObserver' in window) { new MutationObserver(aviat).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }); }
+    window.addEventListener('resize', aviat);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(inicia, 0); }); } else { setTimeout(inicia, 0); }
+})();
