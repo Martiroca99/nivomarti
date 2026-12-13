@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: fum-${{ github.ref }}
-  cancel-in-progress: true
+  # A main no es cancel·la: el guardià diari llegeix l'última execució acabada de main
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   fum:
