@@ -237,8 +237,21 @@
     var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
     var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
   } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
-  pinta();
-  setInterval(pinta, 300000);
+  // El sol o la lluna no tapen mai el nom d'un cim: l'etiqueta que queda a sota s'esvaeix mentre l'astre hi passa
+  var ets = h.querySelectorAll('.cims-sk span');
+  function evitaEtiquetes() {
+    var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+    for (var i = 0; i < ets.length; i++) {
+      var r = ets[i].getBoundingClientRect();
+      ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+    }
+  }
+  var tEvita;
+  function pintaIEvita() { pinta(); evitaEtiquetes(); }
+  pintaIEvita();
+  setInterval(pintaIEvita, 300000);
+  window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
   // Fora de la pantalla els núvols s'aturen (no gasten bateria)
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
     h.classList.toggle('cel-fora', !es[0].isIntersecting);

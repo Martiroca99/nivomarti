@@ -3296,3 +3296,6 @@ html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none
   .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; }
   .cr-data { text-align: left; }   /* «SETMANA DEL …» no es justifica (forats grans entre paraules a 360 px) */
 }
+/* El nom d'un cim s'esvaeix mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
+header .cims-sk span { transition: opacity .6s ease; }
+header .cims-sk span.sota-astre { opacity: .08; }
