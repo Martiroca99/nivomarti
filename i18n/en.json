@@ -2626,5 +2626,6 @@
  "Avís de neu nova al teu racó (Sentinel-2)": "New-snow alert for your spot (Sentinel-2)",
  "Canvi entre imatges seguides (≤ 50 % sense dades) ≥ percentil 90 del soroll de la zona, i previsió Open-Meteo ≥ 0,5 cm de neu a 2.000 m algun dia de l'interval": "Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and Open-Meteo forecast ≥ 0.5 cm of snow at 2,000 m on some day of the interval",
  "La regla de les nevades del gràfic de superfície, amb Open-Meteo en lloc d'ERA5-Land (que arriba amb una setmana de retard). Sense validar a part": "The snowfall rule of the area chart, with Open-Meteo instead of ERA5-Land (which arrives a week late). Not validated separately",
- "Per aquestes dates, altres anys:": "Around this date, other years:"
+ "Per aquestes dates, altres anys:": "Around this date, other years:",
+ "Cada setmana mostra l'última observació sense núvols de cada punt dels 14 dies anteriors (Sentinel-2), pintada sobre la imatge real del satèl·lit d'un estiu sense neu. L'últim fotograma és la darrera imatge, la mateixa de la targeta i d'«Abans i ara».": "Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2), drawn over the real satellite image of a snow-free summer. The last frame is the latest image, the same one as in the card and in “Then and now”."
 }

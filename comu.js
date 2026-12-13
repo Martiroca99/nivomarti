@@ -225,11 +225,15 @@ function crc32(b, ini, fi) {
 }
 // Torna (una promesa d')un URL blob amb la mateixa imatge però la neu blanca: el blau de neu passa a blanc opac i el
 // blau clar de les clapes a blanc mig transparent; el groc de núvol / possible neu es queda igual. null si no es pot.
-window.pngNeuBlanca = function (url) {
-  if (NEU_BLANCA[url]) { return NEU_BLANCA[url]; }
+window.pngNeuBlanca = function (url) { return window.pngNeuColor(url, [255, 255, 255], 255, 150); };
+// El mateix amb qualsevol color per a la neu (rgb, opacitat 0-255) i opacitat de les clapes (del mateix color).
+// El timelapse de la portada la fa servir per pintar la neu en cian, com el comparador «Abans i ara».
+window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
+  var clau = url + '|' + rgb.join(',') + ',' + alfaNeu + ',' + alfaClapes;
+  if (NEU_BLANCA[clau]) { return NEU_BLANCA[clau]; }
   var pre = window.preNeu && window.preNeu[url];
   if (pre) { delete window.preNeu[url]; }   // el cos d'una resposta només es pot llegir una vegada
-  NEU_BLANCA[url] = (pre || fetch(url)).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+  NEU_BLANCA[clau] = (pre || fetch(url)).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
     if (!buf || !window.Blob || !window.URL) { return null; }
     var b = new Uint8Array(buf), dv = new DataView(buf), p = 8, trossos = [], plte = null, trns = null;
     while (p + 8 <= b.length) {
@@ -246,8 +250,8 @@ window.pngNeuBlanca = function (url) {
     for (i = 0; i < n; i++) {
       var R = pal[i * 3], G = pal[i * 3 + 1], B = pal[i * 3 + 2];
       if (alfa[i] < 20) { continue; }
-      if (B > 150 && R < 90) { pal.set([255, 255, 255], i * 3); alfa[i] = 255; canvi = true; }                    // neu
-      else if (B > 200 && R > 120 && R < 180) { pal.set([255, 255, 255], i * 3); alfa[i] = 150; canvi = true; }   // clapes
+      if (B > 150 && R < 90) { pal.set(rgb, i * 3); alfa[i] = alfaNeu < 255 ? Math.round(alfa[i] * alfaNeu / 255) : 255; canvi = true; }   // neu
+      else if (B > 200 && R > 120 && R < 180) { pal.set(rgb, i * 3); alfa[i] = alfaClapes; canvi = true; }   // clapes
     }
     if (!canvi) { return null; }
     var tros = function (tipus, dades) {
@@ -266,7 +270,7 @@ window.pngNeuBlanca = function (url) {
     });
     return URL.createObjectURL(new Blob(parts, { type: 'image/png' }));
   }).catch(function () { return null; });
-  return NEU_BLANCA[url];
+  return NEU_BLANCA[clau];
 };
 window.capaNeu = function (m, op) {
   var v = '?v=' + encodeURIComponent(m.data);
