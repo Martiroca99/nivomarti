@@ -583,6 +583,7 @@
       var k = a.getAttribute('data-ll').split('/'), c = LL[k[0]] && LL[k[0]][k[1]], b = a.querySelector('b');
       if (!c) { a.hidden = true; return; }
       if (b) { b.textContent = c.pct == null ? '–' : nfl(c.pct) + '\u00a0%'; b.style.color = colorLl(c.pct); }
+      if (c.pct != null) { a.style.setProperty('--p', c.pct + '%'); a.style.setProperty('--c', colorLl(c.pct)); }   // barra fina de la llista
     });
   }
   function paginaLloc(ll) {

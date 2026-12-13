@@ -113,9 +113,14 @@ header .astre.lluna.palida { opacity: .6; }
    Només degradats i transform: es pinten un cop i el moviment el fa la GPU. Color = horitzó del cel. */
 header .nuvols, header .boira { position: absolute; left: 0; right: 0; pointer-events: none; overflow: hidden;
   --nc: #eef4fb; --nc: color-mix(in srgb, var(--cel3, #7fb0de) 30%, #fff); }
-header .nuvols { bottom: 62px; height: 150px; opacity: var(--nuvol-op, .4); }
+header .nuvols { bottom: 62px; height: 150px; opacity: calc(var(--nuvol-op, .4) * var(--nuvol-dens, 1)); }
+/* Velocitat i sentit segons el vent d'ara (cel.js + comu.js, Open-Meteo): --vent-v 0,6-1,8 i vent de llevant = cap a l'oest.
+   El retard es divideix igual que la durada perquè els núvols no saltin de lloc */
 header .nuvols i, header .boira i { position: absolute; left: 0; display: block;
-  animation: nuvol-passa var(--t, 180s) linear var(--d, 0s) infinite; will-change: transform; }
+  animation: nuvol-passa calc(var(--t, 180s) / var(--vent-v, 1)) linear calc(var(--d, 0s) / var(--vent-v, 1)) infinite; will-change: transform; }
+header.vent-est .nuvols i, header.vent-est .boira i { animation-direction: reverse; }
+/* Cel ras: només tres núvols, més fluixos */
+header.cel-ras .nuvols i:nth-child(2), header.cel-ras .nuvols i:nth-child(4) { display: none; }
 header .nuvols i {
   background:
     radial-gradient(closest-side, var(--nc), transparent) 4% 78% / 34% 58% no-repeat,
@@ -129,7 +134,7 @@ header .nuvols i:nth-child(3) { top: 0;   width: 420px; height: 70px; --t: 180s;
 header .nuvols i:nth-child(4) { top: 46%; width: 200px; height: 36px; --t: 300s; --d: -250s; opacity: .7; }
 header .nuvols i:nth-child(5) { top: 22%; width: 300px; height: 52px; --t: 230s; --d: -205s; opacity: .85; }
 /* Boira de vall: dues faixes llargues i molt fluixes per davant de les carenes del fons */
-header .boira { bottom: 18px; height: 80px; opacity: calc(var(--nuvol-op, .4) * .8); }
+header .boira { bottom: 18px; height: 80px; opacity: calc(var(--nuvol-op, .4) * .8 * var(--nuvol-dens, 1)); }
 header .boira i { width: 900px; height: 34px;
   background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
 header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
@@ -225,10 +230,10 @@ header .muntanyes {
 /* Silueta real (scripts/skyline.py): a pantalles estretes no s'aixafa; se'n veu un tros centrat
    entre la Pica d'Estats i el Puigmal (62 % de l'amplada) */
 @media (max-width: 1099px) {
-  header .muntanyes { width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+  header .muntanyes { width: 1222px; left: clamp(calc(100% - 1222px), calc(50% - 682px), 0px); }
 }
 @media (max-width: 600px) {
-  header .muntanyes { width: 820px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+  header .muntanyes { width: 911px; left: clamp(calc(100% - 911px), calc(50% - 508px), 0px); }
 }
 /* Noms dels cims sobre la silueta real (scripts/skyline.py). Només a l'ordinador */
 header .cims-sk { position: absolute; left: 0; bottom: -1px; width: 100%; height: 210px; pointer-events: none; display: none; }
@@ -239,15 +244,34 @@ header .cims-sk span.vora::after { left: -14px; }
 /* Cims secundaris: més discrets i només on hi ha lloc perquè no s'atapeeixin */
 header .cims-sk span.menor { opacity: .58; font-size: .64rem; display: none; }
 @media (min-width: 1360px) { header .cims-sk span.menor { display: inline; } }
+/* Cims amb fitxa: en passar-hi per sobre o tocar-los, la neu d'avui i l'enllaç a la fitxa (comu.js). El nom no canvia d'aspecte */
+header .cims-sk:has(span[data-lloc]) { z-index: 2; }
+header .cims-sk span[data-lloc] { pointer-events: auto; cursor: pointer; padding: 4px 3px 0; margin: -4px -3px 0; }
+header .cims-sk span[data-lloc]:hover, header .cims-sk span[data-lloc].obert { opacity: 1; }
+header .cim-tip { position: absolute; z-index: 6; transform: translateY(calc(-100% - 10px)); min-width: 150px; max-width: 220px;
+  padding: 7px 10px 8px; border-radius: 10px; color: #fff; font-size: .74rem; line-height: 1.3; text-align: left; white-space: normal;
+  background: rgba(10, 24, 48, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); pointer-events: auto;
+  opacity: 0; translate: 0 4px; transition: opacity .18s, translate .18s; }
+header .cim-tip.vist { opacity: 1; translate: 0 0; }
+header .cim-tip b { display: block; font-size: .8rem; }
+header .cim-tip .ct-pct { display: flex; align-items: baseline; gap: 6px; margin: 3px 0 2px; }
+header .cim-tip .ct-pct strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+header .cim-tip .ct-barra { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .2); margin: 4px 0 5px; overflow: hidden; }
+header .cim-tip .ct-barra i { display: block; height: 100%; border-radius: 2px; background: #9cc8ff; }
+header .cim-tip small { display: block; opacity: .75; font-size: .66rem; }
+header .cim-tip a { display: inline-block; margin-top: 4px; color: #cfe4ff; font-weight: 600; text-decoration: none; }
+header .cim-tip a:hover, header .cim-tip a:focus-visible { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { header .cim-tip { transition: none; } }
 @media (min-width: 1100px) { header .cims-sk { display: block; } }
 /* Mòbil i tauleta: la mateixa geometria que la silueta retallada i només els cims que s'hi veuen bé */
 @media (max-width: 1099px) {
-  header .cims-sk { display: block; width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+  header .cims-sk { display: block; width: 1222px; left: clamp(calc(100% - 1222px), calc(50% - 682px), 0px); }
   header .cims-sk span:not(.mob) { display: none; }
 }
 @media (max-width: 700px) { header .cims-sk { height: 160px; } }
 @media (max-width: 600px) {
-  header .cims-sk { width: 820px; height: 116px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+  header .cims-sk { width: 911px; height: 116px; left: clamp(calc(100% - 911px), calc(50% - 508px), 0px); }
   header .cims-sk span { font-size: .62rem; opacity: .8; }
 }
 @media (max-width: 400px) {
@@ -2855,3 +2879,34 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .ll-sortir { margin: 14px 0 6px; text-align: left; }
 .ll-sortir a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--neu); color: var(--neu); font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration: none; transition: background .15s, color .15s; }
 .ll-sortir a:hover, .ll-sortir a:focus-visible { background: var(--neu); color: var(--fons); }
+
+/* ===== Muntanya i fitxes al mòbil (Dec 13 tarda) ===== */
+/* Llistes de cims, estacions i rutes: una barra fina a sota de cada element amb la mateixa xifra (es llegeix com un gràfic);
+   s'omple en entrar a la pantalla quan el navegador ho permet; amb «reduir moviment», plena de seguida */
+@property --pv { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.ll-altres a { --pv: var(--p, 0%); position: relative; overflow: hidden;
+  background-image: linear-gradient(var(--c, var(--neu)), var(--c, var(--neu))); background-repeat: no-repeat;
+  background-position: left bottom; background-size: var(--pv) 3px; }
+/* comu.js posa .ll-buida fins que la llista entra a la pantalla; aleshores les barres creixen una darrere l'altra */
+.ll-altres.ll-buida a { --pv: 0%; }
+.ll-altres.ll-creix a { transition: --pv .9s cubic-bezier(.2, .8, .2, 1) var(--ret, 0ms), border-color .15s, transform .15s, box-shadow .15s; }
+
+/* Fitxes de cims, estacions i rutes: botons d'acció amb icona de línia (com les targetes de la portada), sense emojis */
+.ll-botons .v3d-obre { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 1px;
+  align-items: center; align-content: center; padding: .7rem .85rem; border-radius: 12px; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.ll-botons .v3d-obre::before { content: ''; grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 11px;
+  background: color-mix(in srgb, var(--neu) 12%, transparent); }
+.ll-botons .v3d-obre::after { content: ''; position: absolute; left: calc(.85rem + 9px); top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  background: currentColor; -webkit-mask: var(--ic, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='3.5' width='15' height='17' rx='2'/%3E%3Cpath d='M8.5 8h7M8.5 12h7M8.5 16h4'/%3E%3C/svg%3E")) center / contain no-repeat; mask: var(--ic, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.5' y='3.5' width='15' height='17' rx='2'/%3E%3Cpath d='M8.5 8h7M8.5 12h7M8.5 16h4'/%3E%3C/svg%3E")) center / contain no-repeat; }
+.ll-botons .v3d-obre > small, .ll-botons .v3d-obre > span { grid-column: 2; }
+.ll-botons .v3d-obre > small { line-height: 1.35; }
+.ll-botons .v3d-obre:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(16, 42, 84, .09); }
+.ll-botons .v3d-obre[href*="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[download] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 17v2.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V17'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[href*="gpx="] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2.2'/%3E%3Ccircle cx='18' cy='5.5' r='2.2'/%3E%3Cpath d='M8.2 18h7.3a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5h7.3'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[href*="cims/"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre.tg-obre { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h3l1.5-2h7l1.5 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E"); }
+.ll-sortir .ll-ic { width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (prefers-reduced-motion: reduce) { .ll-botons .v3d-obre:hover { transform: none; } }
+/* Fitxes: una xifra sense valor o amb una explicació llarga ocupa tota la fila al mòbil; les altres, en parelles de la mateixa alçada */
+@media (max-width: 700px) { .ll-pag .estat { grid-auto-flow: row dense; } .ll-pag .estat .xifra:not(.ll-ample) { grid-column: auto; } .ll-pag .estat .xifra.ll-ample { grid-column: 1 / -1; } .ll-pag .estat .xifra.ll-ample .valor { font-size: 1.35rem; } }
