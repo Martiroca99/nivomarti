@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0a80168b"></script>
+  <script src="i18n/es.js?v=489e9014"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Laboratorio de datos · La nieve en cifras</title>
@@ -50,7 +50,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="laboratori.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/laboratori.html" hreflang="es" lang="es" title="Español" aria-current="true">ES</a><a href="en/laboratori.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Laboratorio de datos</h1>
     <p class="subtitol">Compara zonas, temporadas y fuentes, y haz tu propio gráfico</p>
-    <p class="tecnic">Sentinel-2 · estaciones XEMA · MODIS y ERA5-Land como contexto — series, indicadores por temporada y temporadas parecidas</p>
+    <p class="tecnic">Sentinel-2 · estaciones XEMA · MODIS y ERA5-Land como contexto · descarga el gráfico o los datos</p>
     <nav>
       <div class="pagines" aria-label="Páginas de la web">
         <a class="pag" href="es/">La nieve en cifras</a>
@@ -183,7 +183,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-s">
     <h2 id="series">Series día a día</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compara curvas</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>Qué muestra.</b> Cada curva es una variable, de una zona o estación y de una temporada. Todas las temporadas se dibujan sobre el mismo calendario (del 1 de octubre al 31 de julio), para que se puedan superponer.</p><p><b>Cómo leerlo.</b> Si dos curvas tienen unidades distintas, la segunda usa el eje de la derecha. «Muestra lo habitual» añade lo normal para esa fecha, y «Diferencia con lo habitual» dibuja cuánto se aleja cada día.</p><p><b>Ojo.</b> Sentinel-2 solo ve el suelo los días despejados, por eso sus puntos están más espaciados. MODIS y ERA5-Land son contexto climático: tienen menos detalle y no son la cifra de referencia de la web.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compara curvas</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>Qué muestra.</b> Cada curva es una variable, de una zona o estación y de una temporada. Todas las temporadas se dibujan sobre el mismo calendario (del 1 de octubre al 31 de julio), para que se puedan superponer.</p><p><b>Cómo leerlo.</b> Si dos curvas tienen unidades distintas, la segunda usa el eje de la derecha. «Muestra lo habitual» añade lo normal para esa fecha, y «Diferencia con lo habitual» dibuja cuánto se aleja cada día.</p><p><b>Atención.</b> Sentinel-2 solo ve el suelo los días despejados, por eso sus puntos están más espaciados. MODIS y ERA5-Land son contexto climático: tienen menos detalle y no son la cifra de referencia de la web.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
         <div class="lab-corbes" id="s-corbes"></div>
         <div class="lab-opcions">
           <button type="button" class="boto-play" id="s-afegeix">+ Añade una curva</button>
@@ -201,7 +201,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-g" hidden>
     <h2 id="gruix-cota">Espesor por cota</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Cuánta nieve hay a cada altitud</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>Qué muestra.</b> Para un día, el espesor de nieve que miden las estaciones de la XEMA, haciendo la media de las estaciones de cada franja de 500 m de altitud.</p><p><b>Cómo leerlo.</b> Cuanto más larga la barra, más nieve. Puedes añadir otro día (por ejemplo, del año pasado) para comparar. En el detalle están cada estación, el terreno nevado que ve Sentinel-2 y un espesor estimado (BETA).</p><p><b>Ojo.</b> Cada estación es un solo punto: el viento puede barrer o acumular la nieve, y a pocos metros el espesor puede ser muy distinto. Son datos orientativos para hacerse una idea, no sustituyen el boletín de aludes.</p><p class="ajuda-mes"><a href="es/hidrologia.html">Más en Hidrología nival →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Cuánta nieve hay a cada altitud</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>Qué muestra.</b> Para un día, el espesor de nieve que miden las estaciones de la XEMA, haciendo la media de las estaciones de cada franja de 500 m de altitud.</p><p><b>Cómo leerlo.</b> Cuanto más larga la barra, más nieve. Puedes añadir otro día (por ejemplo, del año pasado) para comparar. En el detalle están cada estación, el terreno nevado que ve Sentinel-2 y un espesor estimado (BETA).</p><p><b>Atención.</b> Cada estación es un solo punto: el viento puede barrer o acumular la nieve, y a pocos metros el espesor puede ser muy distinto. Son datos orientativos para hacerse una idea, no sustituyen el boletín de aludes.</p><p class="ajuda-mes"><a href="es/hidrologia.html">Más en Hidrología nival →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Día: <select id="g-dia"></select></label>
           <label>Comparar con: <select id="g-dia2"></select></label>
@@ -234,7 +234,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-t" hidden>
     <h2 id="temporades">Temporada a temporada</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Un indicador contra otro</h3><div class="ajuda" id="aj-lab-t" hidden><p><b>Qué muestra.</b> Cada punto es una temporada: su posición dice cuánto valen los dos indicadores que has elegido. Si en el eje horizontal pones «Temporada», ves cómo ha cambiado un indicador con los años.</p><p><b>Cómo leerlo.</b> Si los puntos se alinean subiendo, los dos indicadores van juntos; si bajan, van al revés. La r de Pearson lo resume: cerca de 1 o de −1, relación fuerte; cerca de 0, ninguna relación lineal. Los puntos más oscuros son las temporadas más recientes.</p><p><b>Ojo.</b> Que dos indicadores vayan juntos no significa que uno cause el otro. La temporada en curso sale vacía y no entra en la r, porque aún no ha terminado.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Un indicador contra otro</h3><div class="ajuda" id="aj-lab-t" hidden><p><b>Qué muestra.</b> Cada punto es una temporada: su posición dice cuánto valen los dos indicadores que has elegido. Si en el eje horizontal pones «Temporada», ves cómo ha cambiado un indicador con los años.</p><p><b>Cómo leerlo.</b> Si los puntos se alinean subiendo, los dos indicadores van juntos; si bajan, van al revés. La r de Pearson lo resume: cerca de 1 o de −1, relación fuerte; cerca de 0, ninguna relación lineal. Los puntos más oscuros son las temporadas más recientes.</p><p><b>Atención.</b> Que dos indicadores vayan juntos no significa que uno cause el otro. La temporada en curso sale vacía y no entra en la r, porque aún no ha terminado.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Eje vertical: <select id="t-y"></select></label>
           <label>Eje horizontal: <select id="t-x"></select></label>
@@ -251,7 +251,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-p" hidden>
     <h2 id="semblants">Temporadas parecidas</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>¿A qué temporada se parece?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Qué muestra.</b> Compara la curva de una temporada, hasta el último día con datos, con la de todas las demás temporadas durante los mismos días, y las ordena de más a menos parecida.</p><p><b>Cómo leerlo.</b> La diferencia media es cuánto se alejan las dos curvas de media cada día (en km² o en puntos de %). Cuanto más pequeña, más parecidas. Las curvas de las temporadas parecidas continúan hasta el final, para que veas cómo acabaron.</p><p><b>Ojo.</b> Es una comparación, no una previsión: que el comienzo se parezca no significa que el resto de la temporada irá igual.</p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>¿A qué temporada se parece?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Qué muestra.</b> Compara la curva de una temporada, hasta el último día con datos, con la de todas las demás temporadas durante los mismos días, y las ordena de más a menos parecida.</p><p><b>Cómo leerlo.</b> La diferencia media es cuánto se alejan las dos curvas de media cada día (en km² o en puntos de %). Cuanto más pequeña, más parecidas. Las curvas de las temporadas parecidas continúan hasta el final, para que veas cómo acabaron.</p><p><b>Atención.</b> Es una comparación, no una previsión: que el comienzo se parezca no significa que el resto de la temporada irá igual.</p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Temporada: <select id="p-temp"></select></label>
           <label>Zona: <select id="p-zona"></select></label>
@@ -269,7 +269,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-z" hidden>
     <h2 id="zones">Zona contra zona</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dos zonas, una al lado de la otra</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Qué muestra.</b> Las cifras de la última imagen Sentinel-2 de dos zonas, las mismas de la portada, y cómo ha ido la temporada en cada una.</p><p><b>Cómo leerlo.</b> Se compara el % de cada zona que está nevado, porque las zonas no tienen el mismo tamaño. La línea discontinua es lo habitual de cada zona para esa fecha (media de las otras temporadas Sentinel-2). Las barras de abajo dicen qué parte del terreno está nevada a cada altitud.</p><p><b>Cuidado.</b> La cota de nieve solo aparece cuando es fiable (como en la portada). Una zona más alta tiene más nieve sin que haya nevado más: por eso también se compara con su habitual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dos zonas, una al lado de la otra</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Qué muestra.</b> Las cifras de la última imagen Sentinel-2 de dos zonas, las mismas de la portada, y cómo ha ido la temporada en cada una.</p><p><b>Cómo leerlo.</b> Se compara el % de cada zona que está nevado, porque las zonas no tienen el mismo tamaño. La línea discontinua es lo habitual de cada zona para esa fecha (media de las otras temporadas Sentinel-2). Las barras de abajo dicen qué parte del terreno está nevada a cada altitud.</p><p><b>Atención.</b> La cota de nieve solo aparece cuando es fiable (como en la portada). Una zona más alta tiene más nieve sin que haya nevado más: por eso también se compara con su habitual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Zona A: <select id="z-a"></select></label>
           <label>Zona B: <select id="z-b"></select></label>

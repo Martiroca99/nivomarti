@@ -307,7 +307,7 @@
     var b = $('s-onsoc');
     if (V.gps != null) {
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
-      b.textContent = '📍 On sóc'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
       return;
     }
     if (!navigator.geolocation) { $('s-gps').textContent = 'Aquest dispositiu no té GPS.'; return; }
@@ -325,7 +325,7 @@
     }, function (err) {
       $('s-gps').textContent = err.code === 1 ? 'Cal donar permís d\'ubicació al navegador.' : 'No s\'ha pogut obtenir la posició. Prova-ho a cel obert.';
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
-      b.textContent = '📍 On sóc'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
     }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
   }
   function infoJo(c) {

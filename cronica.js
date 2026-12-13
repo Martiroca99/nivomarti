@@ -18,7 +18,7 @@
     en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the area', des: 'km² since {0}',
           img: 'Sentinel-2 image · {0}', setm: 'Weekly map · up to {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
           peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The weekly map (Sunday) shows the last clear view of each point over the previous 14 days; the figures are always those of the map on screen.',
-          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The chronicle could not be loaded.', cap: 'There are no chronicles yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
+          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }

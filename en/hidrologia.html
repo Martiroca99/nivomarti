@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2e89fe"></script>
+  <script src="i18n/en.js?v=0f3ce1c3"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow hydrology · Snow in Numbers</title>
@@ -60,7 +60,7 @@
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html" aria-current="page">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
-        <a class="pag" href="en/cronica.html">Chronicle</a>
+        <a class="pag" href="en/cronica.html">Weekly report</a>
         <div class="grup">
           <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
           <div class="menu-grup">
@@ -200,7 +200,7 @@ setInterval(pinta, 300000);
     </ul>
   </details>
   <div class="grafics" id="g-alta-g" hidden>
-    <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Weekly best estimate: this season and previous ones</span> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>What it shows.</b> The water stored in the snow each week according to the satellite and the stations, for the current season (purple) and previous ones since 2021 (grey).</p><p><b>How to read it.</b> Look at the shape of the season and compare the purple line with the grey ones on the same date. The purple band only covers the station and density error: the real error can be larger.</p><p><b>Careful.</b> There are only five previous seasons, too few to say what is “normal”: that is why the comparison with normal conditions uses the ERA5-Land model (next chart). Weeks with too much cloud are not shown.</p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Weekly best estimate: this season and previous ones</span> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>What it shows.</b> The water stored in the snow each week according to the satellite and the stations, for the current season (purple) and previous ones since 2021 (grey).</p><p><b>How to read it.</b> Look at the shape of the season and compare the purple line with the grey ones on the same date. The purple band only covers the station and density error: the real error can be larger.</p><p><b>Keep in mind.</b> There are only five previous seasons, too few to say what is “normal”: that is why the comparison with normal conditions uses the ERA5-Land model (next chart). Weeks with too much cloud are not shown.</p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc"><canvas id="g-alta"></canvas></div>
       <p class="nota-grafic" id="n-alta"></p></div>
   </div>
@@ -211,7 +211,7 @@ setInterval(pinta, 300000);
   <p class="intro-clima">Each day of the season (in red) compared with the same day of the previous 25 winters, according to the ERA5-Land model.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark blue band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the red line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water accumulated in the snow this season, over the distribution of all 2000–2025 seasons, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Careful.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water accumulated in the snow this season, over the distribution of all 2000–2025 seasons, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -228,7 +228,7 @@ setInterval(pinta, 300000);
     <div class="xifra"><span class="etiqueta">Melt rate (last 7 days)</span><span class="valor" id="b-taxa">–</span><span class="detall" id="b-taxa-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Snowfall, melt and what remains</h3><div class="ajuda" id="aj-balanc" hidden><p><b>What it shows.</b> Since 1 October, how much snow has fallen (accumulation), how much has melted (ablation) and how much is left (stored), all as water.</p><p><b>How to read it.</b> Snowfall (blue) and melt (orange) can only go up. The difference between them is roughly the snow that remains (green). When the orange line climbs quickly, it is thaw season.</p><p><b>Caveat.</b> These are ERA5-Land model data. The balance doesn't close exactly: sublimation and rain on snow are not included.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-fusio">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Snowfall, melt and what remains</h3><div class="ajuda" id="aj-balanc" hidden><p><b>What it shows.</b> Since 1 October, how much snow has fallen (accumulation), how much has melted (ablation) and how much is left (stored), all as water.</p><p><b>How to read it.</b> Snowfall (blue) and melt (orange) can only go up. The difference between them is roughly the snow that remains (green). When the orange line climbs quickly, it is thaw season.</p><p><b>Keep in mind.</b> These are ERA5-Land model data. The balance doesn't close exactly: sublimation and rain on snow are not included.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-fusio">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-balanc"></canvas></div>
       <p class="nota-grafic">Cumulative totals since 1 October. Melted snow is roughly the water the snow has already released to rivers and soil.</p></div>
   </div>

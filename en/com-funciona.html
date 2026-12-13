@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2e89fe"></script>
+  <script src="i18n/en.js?v=0f3ce1c3"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -50,7 +50,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="com-funciona.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/com-funciona.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/com-funciona.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>How it works</h1>
     <p class="subtitol">From satellite to snow numbers</p>
-    <p class="tecnic">The method · how to use the viewer · limitations · data and credits</p>
+    <p class="tecnic">Sentinel-2 · NDSI snow index · Google Earth Engine · validated against XEMA weather stations</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -59,7 +59,7 @@
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
-        <a class="pag" href="en/cronica.html">Chronicle</a>
+        <a class="pag" href="en/cronica.html">Weekly report</a>
         <div class="grup">
           <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
           <div class="menu-grup">
@@ -246,7 +246,7 @@ setInterval(pinta, 300000);
     <thead><tr><th>Figure</th><th>Status</th><th>Basis</th><th>Validation</th></tr></thead>
     <tbody>
       <tr><td class="ajusta">Snow map and snow-covered area (Sentinel-2)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NDSI index (Dozier 1989; Hall et al. 1995, 2002) and rules based on Theia (Gascoin et al. 2019), with a general threshold of 0.5 instead of 0.4 (see <a href="en/com-funciona.html#parametres">the parameters</a>)</td><td class="ajusta">18 XEMA stations, 2016–2026: 87 % accuracy, kappa 0.74 (<a href="en/validacio.html">validation</a>)</td></tr>
-      <tr><td class="ajusta">% of normal, % by elevation and aspect</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Computed directly from the snow map; “usual” = mean of the Sentinel-2 seasons since 2017</td><td class="ajusta">Inherits the map validation</td></tr>
+      <tr><td class="ajusta">% of normal, % by elevation and aspect</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Computed directly from the snow map; “normal” = mean of the Sentinel-2 seasons since 2017</td><td class="ajusta">Inherits the map validation</td></tr>
       <tr><td class="ajusta">Series since 2000 (MODIS)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NASA MOD10A1 product</td><td class="ajusta">Same stations: 86.6 % accuracy, kappa 0.73</td></tr>
       <tr><td class="ajusta">Snow line (50 %)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Regional snowline elevation (Krajčí et al. 2014), with a logistic fit</td><td class="ajusta">Matches Krajčí's method (29 m mean difference over 195 days). Against XEMA stations, 86 % correct; when it fails, the station is about 175 m from the line. It marks where half of the terrain is snow-covered: at the stations there is often snow some 250 m lower</td></tr>
       <tr><td class="ajusta">Snow water, snowfall and melt (ERA5-Land)</td><td>External source</td><td class="ajusta">ECMWF reanalysis (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Underestimates in the mountains: only for comparing years</td></tr>
@@ -295,8 +295,8 @@ setInterval(pinta, 300000);
       <tr class="grup"><th colspan="4">% of normal</th></tr>
       <tr><td class="ajusta">Reference</td><td class="ajusta">Mean of the other Sentinel-2 seasons (since 2017) on the same date</td><td class="ajusta">9 seasons: it reflects recent years, not a 30-year climate normal</td><td>Convention</td></tr>
       <tr><td class="ajusta">“Within the normal range”</td><td class="ajusta">Within the middle third of the other seasons on the same date (85–115 % if there are fewer than 5)</td><td class="ajusta">Like climate bulletins, which classify by terciles or percentiles of the reference years rather than a fixed %: here the terciles fall, as a median, at 81 % and 110 %</td><td>Convention</td></tr>
-      <tr><td class="ajusta">“Well below / well above” (chronicle)</td><td class="ajusta">Below 50 % or above 150 %</td><td class="ajusta">The poorest and the richest season on the same date sit, as a median, at 51 % and 167 %</td><td><span class="estat-ok">Own validation</span></td></tr>
-      <tr class="grup"><th colspan="4">Weekly chronicle</th></tr>
+      <tr><td class="ajusta">“Well below / well above” (report)</td><td class="ajusta">Below 50 % or above 150 %</td><td class="ajusta">The poorest and the richest season on the same date sit, as a median, at 51 % and 167 %</td><td><span class="estat-ok">Own validation</span></td></tr>
+      <tr class="grup"><th colspan="4">Weekly report</th></tr>
       <tr><td class="ajusta">“Steady week”</td><td class="ajusta">Change &lt; 100 km²</td><td class="ajusta">Between consecutive images with no snowfall or melt, the area varies by 68 km² (median) and 104 km² (80th percentile) over 18 pairs: a smaller change may be noise</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr class="grup"><th colspan="4">Season evolution</th></tr>
       <tr><td class="ajusta">Snowfalls and melt spells marked on the area chart</td><td class="ajusta">Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and ERA5-Land ≥ 0.5 mm of snowfall (snowfall) or melt on some day</td><td class="ajusta">Noise of each zone measured between images with no snowfall or melt. With the zone's XEMA stations (≥ 1,900 m): 79 % of intervals marked as snowfall have ≥ 5 cm of new snow (23 % of unmarked ones) and 55 % of melt intervals lose ≥ 5 cm (35 % of unmarked ones)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
@@ -349,14 +349,14 @@ setInterval(pinta, 300000);
   </details>
 
   <h2 id="limitacions">Limitations</h2>
-  <p>How accurate is the snow detection compared with the snow depth measured at weather stations? We explain it on the <a href="en/validacio.html">validation</a> page.</p>
+  <p>No method is perfect. Here is where it can go wrong, and the <a href="en/validacio.html">validation</a> page shows how often it is right compared with the snow depth measured at weather stations.</p>
   <details class="plec"><summary>More details</summary>
   <ul>
     <li>Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted.</li>
     <li>Strong terrain shadows (north-facing slopes in winter) can reduce detection.</li>
     <li>The area estimated under cloud assumes the hidden part behaves like the visible part of the same band.</li>
     <li>Sentinel-2 passes every 5 days, but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>
-    <li>The “% of normal” is always calculated with Sentinel-2 and the seasons since 2017, and it is the same across the whole site (home page, zone card, Climate and trends, chronicle and share card). MODIS, less detailed but with seasons since 2000, only places the season among the others, without a percentage of its own.</li>
+    <li>The “% of normal” is always calculated with Sentinel-2 and the seasons since 2017, and it is the same across the whole site (home page, zone card, Climate and trends, report and share card). MODIS, less detailed but with seasons since 2000, only places the season among the others, without a percentage of its own.</li>
     <li>The satellite sees whether there is snow, not how much: snow depth can only be measured at stations.</li>
     <li>The 50 % snow line is only given when there is enough snow (≥ 2 % of the area) and the fit is good (R² ≥ 0.7). If no band reaches 50 %, the altitude where snow starts is shown instead (first band with 20 % snow cover).</li>
   </ul>
@@ -402,7 +402,7 @@ setInterval(pinta, 300000);
       <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Today's figures for each zone (km² of snow, % snow-covered, snow line) and the % of normal. Exactly the same as on the home page. Sentinel-2.</td><td class="ajusta">Daily, around 7 am (CET)</td></tr>
       <tr><td class="ajusta"><a href="dades/actual.json"><code>actual.json</code></a></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">The latest image in full detail: observed and estimated snow, share without data, snow line by aspect and % snow-covered by 100 m band. Sentinel-2.</td><td class="ajusta">Daily, around 7 am (CET)</td></tr>
       <tr><td class="ajusta"><a href="dades/serie.json"><code>serie.json</code></a></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Every valid Sentinel-2 image since 2017, with the same per-zone fields as <code>actual.json</code> (without the bands), plus the method parameters.</td><td class="ajusta">Daily, around 7 am (CET)</td></tr>
-      <tr><td class="ajusta"><a href="dades/clima/resum.json"><code>clima/resum.json</code></a></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Indicators for every season since 2000 and the usual curve for each day (2000–2025). MODIS; ERA5-Land only to compare years.</td><td class="ajusta">Every Monday</td></tr>
+      <tr><td class="ajusta"><a href="dades/clima/resum.json"><code>clima/resum.json</code></a></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Indicators for every season since 2000 and the normal curve for each day (2000–2025). MODIS; ERA5-Land only to compare years.</td><td class="ajusta">Every Monday</td></tr>
       <tr><td class="ajusta"><code>clima/temporada_AAAA.json</code></td><td><span class="estat-ok">Validated</span></td><td class="ajusta">One season day by day (AAAA = start year: <a href="dades/clima/temporada_2025.json">2025</a> is 2025-26). % snow-covered and albedo (MODIS), snow water, snowfall, melt and temperature (ERA5-Land) and 0 °C isotherm (XEMA).</td><td class="ajusta">Every Monday (current season)</td></tr>
       <tr><td class="ajusta"><a href="dades/swe_alta.json"><code>swe_alta.json</code></a><br><code>swe_alta/temporada_AAAA.json</code></td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Snow water by basin and by band, week by week (Sentinel-2 + XEMA snow depth), with ERA5-Land alongside and the model's cross-validation.</td><td class="ajusta">Every Monday</td></tr>
       <tr><td class="ajusta"><a href="dades/fusio.json"><code>fusio.json</code></a></td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Typical date when the snow melts, and its range, by zone, aspect and 100 m band (Sentinel-2, since 2017).</td><td class="ajusta">Daily</td></tr>
@@ -448,12 +448,12 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="Snow in Numbers"></iframe>
 
   <h3 id="story">Today's story, for social media</h3>
-  <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the % of usual, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp.</p>
+  <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the % of normal, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp.</p>
   <details class="plec"><summary>More details</summary><p>The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 In Catalan</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 In Spanish</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
 
   <h3 id="panell">All of today's figures on one sheet</h3>
-  <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> puts all of today's figures by zone on a single landscape A4 page, ready to print or save as PDF: snow-covered area and % of usual (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, forecast new snow, snow depth at XEMA stations and water in the snow (BETA).</p>
+  <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> puts all of today's figures by zone on a single landscape A4 page, ready to print or save as PDF: snow-covered area and % of normal (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, forecast new snow, snow depth at XEMA stations and water in the snow (BETA).</p>
 
   <h2 id="glossari">Glossary</h2>
   <p>The technical terms used on the site, explained in a few words. Each term has its own link, for example <code>com-funciona.html#glossari-ndsi</code>.</p>
@@ -489,7 +489,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-habitual">% of normal</dt>
     <dd>Today's snow-covered area divided by the average for the same date in previous seasons. 100 % means the usual amount of snow; 80 %, 20 % below. The reference is the seasons since 2017 seen by Sentinel-2, and the figure is the same across the whole site.</dd>
     <dt id="glossari-record">Record</dt>
-    <dd>A sentence shown on the home page, the chronicle and the story only when the current snow is truly exceptional. It is computed automatically every day with fixed, conservative rules. <b>Sentinel-2</b> (since 2017): the snow-covered area of the latest image must be the largest or smallest of all seasons for that time of year, more than 10 % ahead of the next one, with at least 6 seasons having an image within 8 days to compare. <b>MODIS</b> (since 2000, climate context): the % snow cover on that calendar day must be the highest or lowest in the record, or not seen for 10 seasons or more; it is also reported when snow covers 25 % or 50 % of the Pyrenees earlier or later than in 10 seasons or more. In autumn, when there is normally almost no snow, nothing is said. Each sentence says which satellite it comes from, and figures from the two are never mixed (see <a href="en/validacio.html">Validation</a>). The data are in <a href="dades/records.json"><code>records.json</code></a>.</dd>
+    <dd>A sentence shown on the home page, the report and the story only when the current snow is truly exceptional. It is computed automatically every day with fixed, conservative rules. <b>Sentinel-2</b> (since 2017): the snow-covered area of the latest image must be the largest or smallest of all seasons for that time of year, more than 10 % ahead of the next one, with at least 6 seasons having an image within 8 days to compare. <b>MODIS</b> (since 2000, climate context): the % snow cover on that calendar day must be the highest or lowest in the record, or not seen for 10 seasons or more; it is also reported when snow covers 25 % or 50 % of the Pyrenees earlier or later than in 10 seasons or more. In autumn, when there is normally almost no snow, nothing is said. Each sentence says which satellite it comes from, and figures from the two are never mixed (see <a href="en/validacio.html">Validation</a>). The data are in <a href="dades/records.json"><code>records.json</code></a>.</dd>
     <dt id="glossari-temporada">Season</dt>
     <dd>A whole winter, named after the two years it spans: the 2025-26 season runs from autumn 2025 to summer 2026. Season charts run from 1 October to 31 July, and averages and validation from 1 November to 1 June.</dd>
   </dl>

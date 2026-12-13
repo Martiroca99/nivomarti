@@ -285,7 +285,7 @@ T = {
     },
     'en': {
         'puja': 'Snow gains ground: {0} km²', 'baixa': 'Snow retreats: {0} km²',
-        'estable': 'A steady week for snow in the Pyrenees', 'primera': 'First chronicle of the season', 'sense': 'A week with no new satellite images',
+        'estable': 'A steady week for snow in the Pyrenees', 'primera': 'First weekly report of the season', 'sense': 'A week with no new satellite images',
         'ara': 'On {0}, the Sentinel-2 satellite saw {1} km² of snow in the Catalan Pyrenees, {2} % of the area.',
         'compara': ' In the previous clear image, from {0}, there were {1} km²: the snow-covered area changed by {2} km².',
         'repe': ' There is no newer clear image: it is the same one as last week.',

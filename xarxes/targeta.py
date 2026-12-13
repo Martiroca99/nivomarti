@@ -170,7 +170,7 @@ PAGINES = {
                    'en': ('Data lab', 'Overlay zones, seasons and sources, find similar seasons and download your own chart.')},
     'cronica': {'ca': ('Crònica setmanal', 'Com ha anat la setmana per a la neu al Pirineu català, explicat cada dilluns.'),
                 'es': ('Crónica semanal', 'Cómo ha ido la semana para la nieve en el Pirineo catalán, explicado cada lunes.'),
-                'en': ('Weekly chronicle', 'How the week went for snow in the Catalan Pyrenees, told every Monday.')},
+                'en': ('Weekly report', 'How the week went for snow in the Catalan Pyrenees, told every Monday.')},
     'com-funciona': {'ca': ('Com funciona', "Com es detecta la neu amb Sentinel-2, com es calcula la cota i quines limitacions té."),
                      'es': ('Cómo funciona', 'Cómo se detecta la nieve con Sentinel-2, cómo se calcula la cota y qué limitaciones tiene.'),
                      'en': ('How it works', 'How snow is detected with Sentinel-2, how the snow line is computed and what the limitations are.')},
