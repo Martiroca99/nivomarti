@@ -2097,8 +2097,10 @@ quanScripts(function () {
   // Compartir la fitxa: enllaç index.html#zona=... que l'obre directament (comu.js)
   document.getElementById('fz-comparteix').addEventListener('click', function (e) {
     e.stopPropagation();
-    if (!fitxaOberta || !window.comparteix) { return; }
-    window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta));
+    if (!fitxaOberta) { return; }
+    // Imatge de la zona per compartir (targeta.js); si no ha carregat, l'enllaç com abans
+    if (window.TargetaNeu) { window.TargetaNeu.zona(fitxaOberta, netejaNom(fitxaOberta)); return; }
+    if (window.comparteix) { window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta)); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fitxaOberta) { tancaFitxa(); } });
   document.getElementById('fz-grafics').addEventListener('click', function () {
@@ -2237,5 +2239,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=3" defer></script>
 <script src="diari.js?v=1" defer></script>
+<script src="targeta.js?v=1" defer></script>
 </body>
 </html>
