@@ -741,6 +741,19 @@ window.netejaGruix = function (punts, op) {
       e.stopPropagation();
       var era = obert === o; tanca(false);
       if (era) { return; }
+      // Al mòbil (app): l'ajuda puja en un full inferior, sencera i per sobre de la barra de pestanyes
+      // (a sota del botó quedava fora de la pantalla si el «?» era a la part de baix)
+      var fa = window.fullApp;
+      if (fa && fa.actiu && fa.actiu()) {
+        caixa.style.top = caixa.style.left = caixa.style.width = '';
+        caixa.classList.add('ajuda-full'); caixa.hidden = false; b.setAttribute('aria-expanded', 'true');
+        var vez = o.vez = (o.vez || 0) + 1;
+        fa.obre(caixa, { titol: caixa.getAttribute('aria-label'), classe: 'fa-full-ajuda', enTancar: function () {
+          if (o.vez !== vez) { return; }   // s'ha tornat a obrir abans que acabés de tancar-se
+          caixa.hidden = true; caixa.classList.remove('ajuda-full'); document.body.appendChild(caixa); b.setAttribute('aria-expanded', 'false');
+        } });
+        return;
+      }
       obert = o; caixa.hidden = false; b.setAttribute('aria-expanded', 'true');
       situa(o); caixa.focus({ preventScroll: true });
       setTimeout(function () { document.addEventListener('click', fora, true); }, 0);
@@ -1822,6 +1835,38 @@ window.avisError = function (cont, text) {
     barra.remove(); if (io) { io.disconnect(); io = null; }
     if (obert) { obert.tanca(true); }
   }
+  // Salts a #seccio (enllaços de la pàgina o en obrir-la amb #…): el desplaçament suau calcula el destí al principi, però
+  // mentre baixa es carreguen imatges i blocs de més amunt que canvien d'alçada, i el títol quedava tapat per la capçalera
+  // plegada (o lluny de la secció). Quan el desplaçament s'atura, es recol·loca a lloc. Si l'usuari toca la pantalla, res.
+  var ajust = null;
+  function recolloca(id) {
+    if (!mq.matches || !id) { return; }
+    var el = null; try { el = document.getElementById(decodeURIComponent(id)); } catch (e) {}
+    if (!el) { return; }
+    if (ajust) { ajust.para(); }
+    var t0 = Date.now(), yAbans = -1, quiet = 0, fets = 0, temps = null;
+    var para = function () { clearInterval(temps); ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.removeEventListener(n, para, true); }); ajust = null; };
+    ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, para, { capture: true, passive: true }); });
+    temps = setInterval(function () {
+      if (Date.now() - t0 > 6000 || !mq.matches) { para(); return; }
+      var y = window.scrollY; quiet = Math.abs(y - yAbans) < 1 ? quiet + 1 : 0; yAbans = y;
+      if (quiet < 2 || !el.getClientRects().length) { return; }
+      var html = document.documentElement;
+      var vol = (parseFloat(getComputedStyle(html).scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+      var d = el.getBoundingClientRect().top - vol, max = html.scrollHeight - window.innerHeight;
+      if (Math.abs(d) > 6 && !(d > 0 && y >= max - 2) && fets < 4) {
+        fets++; html.style.scrollBehavior = 'auto'; window.scrollTo(0, Math.max(0, Math.min(max, y + d))); html.style.scrollBehavior = ''; quiet = 0;
+      } else if (Date.now() - t0 > 1500) { para(); }
+    }, 120);
+    ajust = { para: para };
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (a && !e.defaultPrevented && a.hash.length > 1 && a.pathname === location.pathname && a.search === location.search) { recolloca(a.hash.slice(1)); }
+  });
+  if (location.hash.length > 1) { window.addEventListener('load', function () { recolloca(location.hash.slice(1)); }); }
+
+
   function aplica() {
     // En girar el mòbil, les finestretes de mapa obertes en l'altre mode es tanquen (no queden fora de lloc)
     [].forEach.call(document.querySelectorAll('.leaflet-popup:not(.fa-pop) .leaflet-popup-close-button'), function (b) { b.click(); });
@@ -1870,6 +1915,7 @@ window.avisError = function (cont, text) {
   if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
 
+<<<<<<< HEAD
 /* QA mòbil: codi */
 // Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
 // pàgina: el full es quedava obert tapant la fitxa nova.
@@ -1973,6 +2019,23 @@ document.addEventListener('click', function (e) {
     });
   });
 })();
+=======
+// Al mòbil (i a les tauletes), el comparador «Abans i ara» deixa passar el desplaçament vertical de la pàgina (estil.css: touch-action pan-y).
+// Si el dit començava sobre la imatge però era per fer scroll, el navegador cancel·la el toc: la línia torna on era
+// (si no, saltaria a la posició del dit cada vegada que passes per sobre del comparador).
+(function () {
+  var rang = null, v0 = null;
+  document.addEventListener('pointerdown', function (e) {
+    rang = e.pointerType === 'touch' && e.target.closest && e.target.closest('.comparador input[type=range]');
+    v0 = rang ? rang.value : null;
+  }, true);
+  document.addEventListener('pointercancel', function (e) {
+    if (rang && e.target === rang && v0 !== null && rang.value !== v0) { rang.value = v0; rang.dispatchEvent(new Event('input', { bubbles: true })); }
+    rang = null; v0 = null;
+  }, true);
+})();
+
+>>>>>>> origin/main
 // Mòbil (html.app-mobil): la barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
 // d'un salt (enllaç #secció, càrrega amb #, botó de la barra). L'observador de més amunt només marca una secció quan
 // el seu títol travessa la franja del mig de la pantalla, i amb un salt no la travessa mai: la barra es quedava

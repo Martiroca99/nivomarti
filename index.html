@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=204">
+  <link rel="stylesheet" href="estil.css?v=203">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -147,6 +147,8 @@
     p.classList.add('fora'); setTimeout(function () { p.hidden = true; }, 700);
   };
   p.addEventListener('click', tanca);
+  // Al mòbil, lliscar el dit per la portada també hi entra (i no fa córrer d'amagat la pàgina de sota)
+  p.addEventListener('touchmove', function (e) { if (e.cancelable) { e.preventDefault(); } tanca(); }, { passive: false });
   p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') { tanca(); } });
   setTimeout(tanca, 4000);   // es tanca sola als 4 s
 })();
@@ -503,8 +505,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (window.presenta) { window.presenta(); return; }
         if (demanat) { return; }
         demanat = true;
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=1'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=3';
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=2'; document.head.appendChild(l);
+        var s = document.createElement('script'); s.src = 'presenta.js?v=4';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -798,7 +800,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=61" defer></script>
+<script src="comu.js?v=60" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -835,7 +837,7 @@ quanScripts(function () {
   });
 
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
-  function dataLlarga(d) { var p = d.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
+  function dataLlarga(d) { if (typeof d === 'number') { d = isoLocal(d); } var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function num(x) { return x == null ? '–' : Math.round(x).toLocaleString('ca-ES'); }
   // Temporada: de l'1 de novembre a l'1 de juny
@@ -1013,8 +1015,20 @@ quanScripts(function () {
       scales: { x: { ticks: { color: c, maxRotation: 0, autoSkipPadding: 14 }, grid: { color: g } },
                 y: { ticks: { color: c }, grid: { color: g } } }
     };
+    // Al mòbil (app), només esdeveniments tàctils: el «mouseout» que el navegador simula després d'un toc
+    // (quan el toc canvia el perfil de sota) esborrava el globus a l'instant. Tocar fora el tanca (més avall).
+    if (window.fullApp && window.fullApp.actiu && window.fullApp.actiu()) { o.events = ['touchstart', 'touchmove', 'click']; }
     return Chart.helpers.merge(o, extra || {});
   }
+  // Al mòbil, tocar fora d'un gràfic amaga el globus que hi hagi obert (com fa grafics.js a les altres pàgines)
+  document.addEventListener('pointerdown', function (e) {
+    if (!(window.fullApp && window.fullApp.actiu && window.fullApp.actiu())) { return; }
+    Object.keys(grafics).forEach(function (k) {
+      var ch = grafics[k];
+      if (!ch || !ch.ctx || ch.canvas === e.target || !ch.tooltip || !ch.tooltip.getActiveElements().length) { return; }
+      ch.tooltip.setActiveElements([], { x: 0, y: 0 }); ch.setActiveElements([]); ch.update('none');
+    });
+  }, { passive: true });
   // Segona temporada per comparar: color propi (magenta) per no confondre-la amb les orientacions
   function colorComp() { return fosc() ? '#f06595' : '#c2255c'; }
   function temporadaComp(temp) {
@@ -2238,6 +2252,8 @@ quanScripts(function () {
           });
         }
       }).addTo(mapaL);
+      // Al mòbil, les zones (invisibles per dins) no han de tapar els punts de les observacions de camp: van al fons de la capa vectorial
+      if (!window.matchMedia('(min-width: 701px)').matches) { capaZones.bringToBack(); }
       enfocaZona(document.getElementById('sel-zona').value);
       // Els contorns de les zones es dibuixen un darrere l'altre quan el mapa s'ha quedat quiet
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { contornsDibuixats = true; }

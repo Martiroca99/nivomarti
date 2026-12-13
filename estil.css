@@ -3367,3 +3367,28 @@ html:has(.maplibregl-pseudo-fullscreen), html:has(.maplibregl-pseudo-fullscreen)
 .n3-cam-full .n3-cam-img img { max-width: none; }
 .n3-cam-full .n3-cam-peu { font-size: .85rem; }
 .n3-cam-full .n3-cam-enl { min-height: 44px; }
+
+
+/* ===== Portada al mòbil: correccions de la revisió QA (13 de desembre, nit) ===== */
+/* Mòbil apaïsat: el mapa de 480 px omplia tota la pantalla i no deixava fer scroll amb el dit */
+@media (pointer: coarse) and (max-height: 500px) { .mapa-int { height: max(220px, calc(100svh - 130px)); } }
+/* L'etiqueta BETA dins dels fulls de mapa no és un botó: sense l'alçada mínima de 44 px */
+.fa-pop .leaflet-popup-content a.beta { min-height: 0; }
+/* La × de la fitxa de la zona quedava amagada sota el botó de capes del mapa */
+@media (max-width: 700px) {
+  .fitxa-zona { position: relative; left: auto; top: auto; z-index: auto; }
+  .fitxa-zona .fz-tanca { top: 2px; right: 2px; min-width: 40px; min-height: 40px; }
+}
+/* Ajuda «?» dels gràfics: dins d'un full inferior (comu.js) en lloc de la finestreta que sortia de la pantalla */
+.fa-full-ajuda .ajuda.ajuda-full { position: static; z-index: auto; padding: 0 40px 4px 2px; border: 0; border-radius: 0; box-shadow: none; background: none; font-size: .95rem; }
+.fa-full-ajuda .ajuda.ajuda-full .ajuda-tanca { display: none; }
+/* La xifra gran de «La neu des del 2000» quedava justificada amb forats enormes */
+@media (max-width: 700px) { .tendencia-portada .tend-xifra { text-align: left; } }
+/* Pestanyes «Abans i ara / setmana a setmana» (dins la secció, no enganxades): no baixen 52 px amb la capçalera plegada
+   (tapaven el text i el botó Reprodueix) ni passen per sobre de la capçalera plegada */
+html.app-mobil.cap-plegada .pest-barra.dins, html.app-mobil .pest-barra.dins { top: auto; z-index: 999; }
+/* Splash: lliscar-hi el dit l'obre i no fa córrer la pàgina de sota */
+@media (max-width: 700px) { .portada { touch-action: none; } }
+/* Comparador «Abans i ara»: deixa passar l'scroll vertical de la pàgina (abans touch-action:none el bloquejava) */
+html.app-mobil .comparador { touch-action: pan-y; }
+@media (hover: none) and (pointer: coarse) { .comparador { touch-action: pan-y; } }
