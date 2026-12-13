@@ -39,7 +39,8 @@ DIES = 10
 F_SORTIDA = os.path.join(ARREL, 'dades', 'modis_diari.json')
 F_GRAELLA = os.path.join(ARREL, 'dades', 'modis', 'graella.npz')
 GIBS = 'https://gibs.earthdata.nasa.gov'
-CAPES = {'Terra': 'MODIS_Terra_NDSI_Snow_Cover', 'Aqua': 'MODIS_Aqua_NDSI_Snow_Cover'}
+CAPES = {'Terra': 'MODIS_Terra_NDSI_Snow_Cover', 'Aqua': 'MODIS_Aqua_NDSI_Snow_Cover'}   # Terra: sense dades des del 2 des. 2026
+PALETA = GIBS + '/colormaps/v1.3/MODIS_NDSI_Snow_Cover.xml'   # la mateixa per a Terra i Aqua
 TESSEL = 512                       # píxels per tessel·la a GIBS EPSG:4326
 NIVELL = 7                         # conjunt «500m»: 0,5625 / 2^7 graus per píxel
 NDSI_NEU = 40                      # NDSI_Snow_Cover >= 40 (NDSI 0,4) -> neu, com clima_neu.py
@@ -63,31 +64,29 @@ def baixa(url, intents=4):
     raise RuntimeError('No s\'ha pogut baixar %s: %s' % (url, err))
 
 
-def paleta(capa):
-    """{(r, g, b): valor} de la paleta oficial. Valor = NDSI 0-100 si és un píxel vist, -1 si no."""
-    _, xml, _ = baixa('%s/colormaps/v1.3/%s.xml' % (GIBS, capa))
+def paleta(url):
+    """{(r, g, b): valor} de la paleta oficial de GIBS. Valor = NDSI 0-100 si és un píxel vist, -1 si no.
+    Les PNG de GIBS són de paleta: cada valor té un color propi encara que es dibuixi transparent
+    (p. ex. NDSI 0), així que es descodifica pel color i no per la transparència."""
+    _, xml, _ = baixa(url)
     xml = xml.decode('utf-8', 'replace')
-    p, transparents = {}, []
+    p, altres = {}, set()
     for m in re.finditer(r'<ColorMapEntry\b([^>]*)/?>', xml):
         at = {k: v1 or v2 for k, v1, v2 in re.findall(r'(\w+)=(?:"([^"]*)"|\'([^\']*)\')', m.group(1))}
         if 'rgb' not in at:
             continue
         rgb = tuple(int(x) for x in at['rgb'].split(','))
-        nums = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', at.get('sourceValue', ''))]
+        nums = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', at.get('sourceValue') or at.get('value') or '')]
         v = int(nums[0]) if nums else -1
-        v = v if 0 <= v <= 100 else -1
-        if at.get('transparent', 'false') == 'true':
-            transparents.append((v, at.get('label', '')))
-        else:
-            p[rgb] = v
-    if not p:
-        raise RuntimeError('Paleta buida per a %s' % capa)
-    vistos_transp = [t for t in transparents if t[0] >= 0]
-    print('  Paleta %s: %d colors (%d NDSI vistos), transparents: %s' % (
-        capa, len(p), sum(1 for v in p.values() if v >= 0), ', '.join(sorted(set(t[1] for t in transparents)))[:300]))
-    if vistos_transp:
-        # Un valor de NDSI transparent no es podria distingir d'un núvol: es compta com a no vist i s'avisa
-        print('  AVÍS: %d valors NDSI transparents a %s (es compten com a no vistos)' % (len(vistos_transp), capa))
+        if not 0 <= v <= 100:
+            v = -1
+            altres.add(at.get('label', '?'))
+        if rgb in p and p[rgb] != v:
+            print('  AVÍS: color repetit amb valors diferents a la paleta: %s' % (rgb,))
+        p[rgb] = v
+    if sum(1 for v in p.values() if v >= 0) < 101:
+        raise RuntimeError('Paleta incompleta (%d valors NDSI)' % sum(1 for v in p.values() if v >= 0))
+    print('  Paleta: %d colors; no vistos: %s' % (len(p), ', '.join(sorted(altres))[:400]))
     return p
 
 
@@ -110,7 +109,6 @@ def mosaic(capa, data, g, pal):
             for rgb, v in pal.items():
                 if v >= 0:
                     val[codi == ((rgb[0] << 16) | (rgb[1] << 8) | rgb[2])] = v
-            val[im[..., 3] == 0] = -1
             # Retall de la tessel·la que cau dins la graella
             gf0, gc0 = tf * TESSEL, tc * TESSEL
             a0, a1 = max(f0, gf0), min(f0 + alt, gf0 + TESSEL)
@@ -162,7 +160,8 @@ def calcula_dia(data, g, paletes):
 
 def main():
     g = dict(np.load(F_GRAELLA))
-    paletes = {capa: paleta(capa) for capa in CAPES.values()}
+    pal = paleta(PALETA)
+    paletes = {capa: pal for capa in CAPES.values()}
     vell = llegeix(F_SORTIDA, {})
     previs = {d['data']: d for d in vell.get('dies', [])} if vell.get('versio') == VERSIO else {}
     avui = dt.datetime.now(dt.timezone.utc).date()
