@@ -69,7 +69,8 @@
     .full { margin: 0; box-shadow: none; width: auto; height: 195mm; padding: 0; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
-  @media screen and (max-width: 1150px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px; } }
+  @media screen and (max-width: 1150px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px auto; } }
+  @media print { .full { zoom: 1 !important; } }
 </style>
 </head>
 <body>
@@ -468,6 +469,7 @@
       '<div class="peu-full"><span>' + T.cita + '</span><span>' + WEB + 'panell.html' + (L === 'ca' ? '' : '?idioma=' + L) + '</span></div></section>';
     document.title = T.marca + ' · ' + T.sub + ' · ' + dt(im, true);
     allaus(); previsio(); xema(im, geo);
+    if (window.ajustaFull) { ajustaFull(); }
   }).catch(function (e) { console.error(e); $('fulls').innerHTML = '<p class="error">' + T.error + '</p>'; });
 })();
 </script>
@@ -500,6 +502,16 @@ window.netejaGruix = function (punts, op) {
   });
   return p.filter(function (q, i) { return !dolent[i]; });
 };
+</script>
+<script>
+  // Pantalles estretes (mòbil): el full A4 s'encongeix fins a cabre sencer a la pantalla, en lloc de quedar tallat
+  function ajustaFull() {
+    var f = document.querySelector('.full'); if (!f) { return; }
+    f.style.zoom = '';
+    var disp = document.documentElement.clientWidth - 16, w = f.offsetWidth;
+    f.style.zoom = w > disp ? (disp / w).toFixed(3) : '';
+  }
+  window.addEventListener('resize', ajustaFull);
 </script>
 </body>
 </html>
