@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=75266be7"></script>
+  <script src="i18n/en.js?v=0b7a4d26"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -341,7 +341,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=1'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=1';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=2';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -359,7 +359,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta" id="e-orient-et">Snow line by aspect</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
-  <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a></p>
+  <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a> · <a href="en/sobre.html#citar">how to cite</a></p>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
     <summary><b>Day by day between Sentinel-2 images</b><span>VIIRS satellites every day: daily snow line drawn on 30 m terrain</span></summary>
