@@ -3040,3 +3040,14 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 @media print { .batec { display: none; } }
 /* Fitxes: la targeta del veredicte agafa una llum suau del color de la neu del dia (blau intens si n'hi ha molta, terra si no) */
 .ll-pag .m-veredicte[style*="--c"] { background-image: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 13%, transparent), transparent 70%); }
+
+/* Timelapse: barretes de superfície nevada per setmana, alineades amb el lliscador (timelapse.js barres()) */
+.tl-barres { display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; height: 34px; padding: 0 6px; margin-top: 10px; }
+.tl-barres[hidden] { display: none; }
+.tl-barres span { flex: 0 1 12px; min-width: 3px; height: var(--h); border-radius: 3px 3px 1px 1px; cursor: pointer;
+  background: color-mix(in srgb, var(--neu) 22%, transparent); transition: background-color .25s, transform .25s; transform-origin: bottom; }
+.tl-barres span.passada { background: color-mix(in srgb, var(--neu) 55%, transparent); }
+.tl-barres span.actual { background: var(--neu); transform: scaleY(1.08); }
+.tl-barres span.buida { background: repeating-linear-gradient(90deg, var(--vora) 0 2px, transparent 2px 4px); }
+.tl-barres span:hover { background: color-mix(in srgb, var(--neu) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .tl-barres span { transition: none; } .tl-barres span.actual { transform: none; } }
