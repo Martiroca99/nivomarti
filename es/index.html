@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=114">
+  <link rel="stylesheet" href="estil.css?v=115">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -375,7 +375,7 @@ setInterval(pinta, 300000);
     </div>
   </details>
   <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
-    <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
+    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
     <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
@@ -2252,7 +2252,7 @@ quanScripts(function () {
     else { t = 'La neu està un ' + dif + ' % per sobre de l\'habitual per aquesta data'; }
     a.classList.remove('deficit', 'superavit');
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
-    document.getElementById('avanc-ic').textContent = dif < 0 ? '📉' : '📈';
+    document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
     document.getElementById('avanc-t').textContent = t;
     document.getElementById('avanc-s').textContent = 'Ara hi ha un ' + pct + ' % de la superfície nevada mitjana d\'aquesta data a les temporades ' +
       rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
