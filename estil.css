@@ -2607,3 +2607,11 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 #fitxa .m-cap-botons { flex-basis: 100%; justify-content: flex-start; align-items: center; }
 #fitxa .m-cap + .camp-fitxa { margin-top: .6rem; }
 .ruta-bpa .peu { margin: 0; }
+/* Mòbil: mentre la fitxa d'un punt és oberta, els botons del mapa i l'etiqueta de la zona s'amaguen (tapaven l'altitud i el text) */
+@media (max-width: 700px) {
+  .mapa-int .leaflet-control-container .leaflet-control, .mapa-int .leaflet-tooltip-pane { transition: opacity .2s; }
+  .mapa-int:has(.leaflet-popup) .leaflet-top .leaflet-control,
+  .mapa-int:has(.leaflet-popup) .leaflet-tooltip-pane { opacity: 0; pointer-events: none; }
+}
+/* Botó de tancar de les fitxes del mapa: àrea de toc de 32 px (abans ~18 px) */
+.mapa-int .leaflet-popup-close-button { width: 32px !important; height: 32px !important; font: 20px/30px system-ui, sans-serif !important; right: 2px !important; top: 2px !important; }
