@@ -3170,7 +3170,7 @@ html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(v
 .fa-fons.si { opacity: 1; }
 .fa-full { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2501; max-height: calc(100dvh - 48px - env(safe-area-inset-top)); display: flex; flex-direction: column;
   background: var(--targeta-b); color: var(--text); border-radius: 22px 22px 0 0; box-shadow: 0 -10px 40px rgba(5, 20, 45, .28);
-  padding: 0 0 env(safe-area-inset-bottom); transform: translateY(105%); transition: transform .36s cubic-bezier(.2, .85, .25, 1); touch-action: pan-y; }
+  padding: 0 0 env(safe-area-inset-bottom); transform: translateY(105%); transition: transform .36s cubic-bezier(.2, .85, .25, 1); touch-action: pan-y pinch-zoom; }
 .fa-full.si { transform: none; }
 .fa-full.arrossega { transition: none; }
 .fa-mansa { flex: none; display: grid; place-items: center; height: 26px; cursor: grab; }
@@ -3178,7 +3178,7 @@ html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(v
 .fa-tanca { position: absolute; top: 10px; right: 12px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; border: 0; font: inherit; font-size: 1.4rem; line-height: 1;
   color: var(--suau, #5b6b82); background: color-mix(in srgb, var(--text) 8%, transparent); cursor: pointer; }
 .fa-cos { overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 18px; -webkit-overflow-scrolling: touch; }
-html.fa-obert, html.fa-obert body { overflow: hidden; }
+html.fa-obert { overflow: hidden; }
 @media (min-width: 701px) { .fa-full { left: 50%; right: auto; width: 480px; margin-left: -240px; } }
 /* Full «Més» */
 .fa-mes { text-align: left; hyphens: manual; }
@@ -3221,16 +3221,16 @@ html.fa-obert, html.fa-obert body { overflow: hidden; }
 .fa-pop .leaflet-popup-tip-container, .fa-pop .leaflet-popup-close-button { display: none; }
 .fa-pop .leaflet-popup-content a, .fa-pop .leaflet-popup-content button { min-height: 44px; }
 /* Al mòbil, les targetes cap a les altres pàgines llisquen de costat (com les fileres d'una app) */
-html.app-mobil main.amb-icones { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px;
+html.app-mobil main.ample.amb-icones { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px;
   padding: 12px 14px 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-html.app-mobil main.amb-icones::-webkit-scrollbar { display: none; }
-html.app-mobil main.amb-icones .enllac-pagina { flex: 0 0 76%; scroll-snap-align: start; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px;
+html.app-mobil main.ample.amb-icones::-webkit-scrollbar { display: none; }
+html.app-mobil main.ample.amb-icones .enllac-pagina { flex: 0 0 76%; scroll-snap-align: start; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px;
   min-height: 190px; padding: 16px; text-align: left; }
-html.app-mobil main.amb-icones .enllac-pagina::before { grid-column: 1; grid-row: 1; }
-html.app-mobil main.amb-icones .enllac-pagina strong, html.app-mobil main.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
-html.app-mobil main.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
-html.app-mobil main.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
-html.app-mobil main.amb-icones .enllac-pagina:active { transform: scale(.97); }
+html.app-mobil main.ample.amb-icones .enllac-pagina::before { grid-column: 1; grid-row: 1; }
+html.app-mobil main.ample.amb-icones .enllac-pagina strong, html.app-mobil main.ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
+html.app-mobil main.ample.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
+html.app-mobil main.ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+html.app-mobil main.ample.amb-icones .enllac-pagina:active { transform: scale(.97); }
 /* Botons dels fulls de mapa: aspecte de botó d'app */
 .fa-pop .punt-links { display: grid; gap: 8px; margin-top: 14px; }
 .fa-pop .punt-links a, .fa-pop .punt-links button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px;
@@ -3254,3 +3254,30 @@ html.app-mobil :is(.xip, .rd-boto, .boto-lab, .m-filtre, .as-dia, .fa-fila, .sal
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child:has(> #ll-mapa) { grid-row: span 2; display: flex; flex-direction: column; }
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
 }
+
+/* Correccions de la nit del 13 de desembre (app al mòbil) */
+/* Salts als apartats: no queden sota les barres de dalt (a Clima i Hidrologia també hi ha la barra de tria) ni sota la de pestanyes */
+html.app-mobil { scroll-padding-bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); }
+html.app-mobil:has(.tria-clima) { scroll-padding-top: calc(var(--cm-h) + 46px + 120px + env(safe-area-inset-top)); }
+/* Les pestanyes d'eines (A la muntanya) es queden enganxades sota la capçalera plegada */
+html.app-mobil .pest-barra.amb-marca:not(.dins) { position: sticky; z-index: 999; }
+/* Cercador i filtres d'A la muntanya: no se surten de la pantalla a 320-360 px */
+html.app-mobil .m-cerca input { min-width: 0; }
+@media (max-width: 600px) { html.app-mobil .m-filtres { overflow-x: auto; scrollbar-width: none; } html.app-mobil .m-filtre { flex: 0 0 auto; } }
+/* Mòbil en horitzontal: barres més primes perquè quedi lloc per al contingut */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.app-mobil { --ba-h: 48px; scroll-padding-top: 56px; }
+  html.app-mobil .cap-mini { display: none; }
+  html.app-mobil .salt-fix { top: 0; transform: translateY(-110%); }
+  html.app-mobil .salt-fix.visible { transform: none; }
+  html.app-mobil.cap-plegada .pest-barra { top: 0; }
+  html.app-mobil .tria-clima { position: static; }
+  html.app-mobil .barra-app .ba-ic { height: 24px; }
+  html.app-mobil .barra-app svg { width: 21px; height: 21px; }
+  html.app-mobil .n3-escena-caixa { min-height: 0; height: calc(100dvh - var(--ba-h) - 16px); }
+  .fa-full { max-height: calc(100dvh - 12px); }
+  html.app-mobil header { padding-bottom: 96px; }
+}
+
+html.app-mobil main.ample.amb-icones { overflow-y: hidden; }
+html.app-mobil main.ample.amb-icones .revela { transform: none; }

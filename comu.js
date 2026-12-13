@@ -1265,7 +1265,11 @@ document.addEventListener('click', function (e) {
   }
   if (!orig) { return; }
   desborda(orig);
-  var enllacos = [].filter.call(orig.querySelectorAll('a[href^="#"]'), function (a) { return !a.hidden && document.getElementById(a.getAttribute('href').slice(1)); });
+  // A es/ i en/ els enllaços són «es/#estat» (per la <base>): compta el fragment si apunta a aquesta mateixa pàgina
+  var mateixa = function (p) { return p.replace(/index\.html$/, ''); };
+  var hashDe = function (a) { try { var u = new URL(a.href, location.href); return mateixa(u.pathname) === mateixa(location.pathname) && u.hash.length > 1 ? decodeURIComponent(u.hash) : ''; } catch (e) { return ''; } };
+  var enllacos = [].filter.call(orig.querySelectorAll('a[href*="#"]'), function (a) { var h = hashDe(a); return !a.hidden && h && document.getElementById(h.slice(1)); });
+  enllacos.forEach(function (a) { a.setAttribute('href', location.href.split('#')[0] + hashDe(a)); });   // salt dins la pàgina, sense recarregar
   if (enllacos.length < 2 || document.querySelector('.pest-barra:not(.dins)') || !('IntersectionObserver' in window)) { return; }
   var barra = document.createElement('div');   // no <nav>: els estils de nav de la capçalera no s'hi han d'aplicar
   barra.className = 'salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
@@ -1283,14 +1287,14 @@ document.addEventListener('click', function (e) {
   function marca(id) {
     if (id === actual) { return; }
     actual = id;
-    enllacos.concat(copies).forEach(function (a) { if (a.getAttribute('href') === '#' + id) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
+    enllacos.concat(copies).forEach(function (a) { if (hashDe(a) === '#' + id) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
     var c = fila.querySelector('[aria-current]');
     if (c && fila.scrollWidth > fila.clientWidth) { fila.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
   }
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { marca(e.target.id); } });
   }, { rootMargin: '-40% 0px -55% 0px' });
-  enllacos.forEach(function (a) { io.observe(document.getElementById(a.getAttribute('href').slice(1))); });
+  enllacos.forEach(function (a) { io.observe(document.getElementById(hashDe(a).slice(1))); });
 })();
 
 // Les altres pàgines amb la mateixa fluïdesa que la portada (cal <body data-destapa>):
@@ -1550,7 +1554,8 @@ window.avisError = function (cont, text) {
 // des de baix amb la resta de pàgines, l'idioma i el mode fosc. A l'ordinador no canvia res.
 // window.fullApp.obre(contingut, {titol}) obre qualsevol contingut en un full inferior que es tanca lliscant avall.
 (function () {
-  var mq = window.matchMedia('(max-width: 700px)');
+  // També el mòbil girat (horitzontal) i l'app instal·lada en horitzontal: pantalla tàctil baixa
+  var mq = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)');
   var nav = document.querySelector('header nav .pagines');
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1604,7 +1609,19 @@ window.avisError = function (cont, text) {
   ];
 
   // --- Full inferior genèric (també el poden fer servir les fitxes de zona, punt o cim) ---
-  var obert = null;
+  var obert = null, esperaEnrere = false;
+  window.addEventListener('popstate', function () {
+    if (esperaEnrere) {   // és el nostre history.back() en tancar un full
+      esperaEnrere = false;
+      if (obert) { try { history.pushState({ fa: 1 }, ''); } catch (e) {} } else { try { history.scrollRestoration = 'auto'; } catch (e) {} }
+      return;
+    }
+    if (obert) { obert.tanca(false, true); }
+    try { history.scrollRestoration = 'auto'; } catch (e) {}
+  });
+  // Tornar a una pàgina des de la memòria cau del navegador: cap full obert ni pàgina bloquejada
+  window.addEventListener('pageshow', function (e) { if (e.persisted && obert) { obert.tanca(true); } document.documentElement.classList.remove('fa-obert'); });
+  window.addEventListener('pagehide', function () { try { history.scrollRestoration = 'auto'; } catch (e) {} });
   function obre(contingut, op) {
     op = op || {};
     if (obert) { obert.tanca(true); }
@@ -1619,12 +1636,20 @@ window.avisError = function (cont, text) {
     full.appendChild(mansa); full.appendChild(tancaB); full.appendChild(cos);
     document.body.appendChild(fons); document.body.appendChild(full);
     document.documentElement.classList.add('fa-obert');
+    // El botó «enrere» del mòbil tanca el full (com a les apps) en lloc de sortir de la pàgina
+    try {
+      history.scrollRestoration = 'manual';
+      if (!esperaEnrere && !(history.state && history.state.fa)) { history.pushState({ fa: 1 }, ''); }
+    } catch (e) {}
     var focusAbans = document.activeElement;
     requestAnimationFrame(function () { requestAnimationFrame(function () { fons.classList.add('si'); full.classList.add('si'); }); });
     var fet = false;
-    function tanca(depressa) {
+    function tanca(depressa, desDeHistoria) {
       if (fet) { return; } fet = true;
+      if (!depressa && !desDeHistoria && history.state && history.state.fa) { esperaEnrere = true; try { history.back(); } catch (e) { esperaEnrere = false; } }
+      else if (!esperaEnrere) { try { history.scrollRestoration = 'auto'; } catch (e) {} }
       fons.classList.remove('si'); full.classList.remove('si'); full.style.transform = '';
+      fons.style.pointerEvents = 'none'; full.style.pointerEvents = 'none';   // durant l'animació de sortida, els tocs ja van a la pàgina
       document.documentElement.classList.remove('fa-obert');
       document.removeEventListener('keydown', tecla);
       var treu = function () { fons.remove(); full.remove(); if (op.enTancar) { op.enTancar(); } };
@@ -1632,30 +1657,46 @@ window.avisError = function (cont, text) {
       if (focusAbans && focusAbans.focus && !depressa) { try { focusAbans.focus({ preventScroll: true }); } catch (e) {} }
       obert = null;
     }
-    function tecla(e) { if (e.key === 'Escape') { tanca(); } }
+    function tecla(e) {
+      if (e.key === 'Escape') { tanca(); return; }
+      if (e.key !== 'Tab') { return; }
+      // El focus no surt del full (és un diàleg modal)
+      var f = [].filter.call(full.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+      if (!f.length) { return; }
+      var pri = f[0], ult = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === pri || !full.contains(document.activeElement))) { e.preventDefault(); ult.focus(); }
+      else if (!e.shiftKey && (document.activeElement === ult || !full.contains(document.activeElement))) { e.preventDefault(); pri.focus(); }
+    }
     document.addEventListener('keydown', tecla);
     fons.addEventListener('click', function () { tanca(); });
     tancaB.addEventListener('click', function () { tanca(); });
     // Lliscar avall per tancar: des de la nansa, o des del contingut quan ja és a dalt de tot
-    var y0 = null, dy = 0, t0 = 0;
+    var y0 = null, dy = 0, t0 = 0, yAnt = 0, tAnt = 0, vel = 0;
     full.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) { return; }
       var desDeCos = cos.contains(e.target);
       if (desDeCos && cos.scrollTop > 0) { y0 = null; return; }
       if (e.target.closest('input, select, textarea, .leaflet-container, .maplibregl-map, canvas')) { y0 = null; return; }
-      y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
-    }, { passive: true });
+      y0 = yAnt = e.touches[0].clientY; dy = 0; t0 = tAnt = Date.now(); vel = 0;
+    }, { passive: true, capture: true });   // capture: Leaflet atura la propagació de touchstart dins de .leaflet-popup
     full.addEventListener('touchmove', function (e) {
       if (y0 == null) { return; }
-      dy = Math.max(0, e.touches[0].clientY - y0);
+      var y = e.touches[0].clientY, ara = Date.now();
+      // Si el contingut s'ha desplaçat durant el gest, el punt de partida es mou: només tanca quan torna a ser a dalt
+      if (cos.scrollTop > 0) { y0 = yAnt = y; tAnt = ara; dy = 0; return; }
+      if (ara > tAnt) { vel = (y - yAnt) / (ara - tAnt); yAnt = y; tAnt = ara; }
+      dy = Math.max(0, y - y0);
       if (dy > 4) { full.classList.add('arrossega'); full.style.transform = 'translateY(' + dy + 'px)'; if (e.cancelable) { e.preventDefault(); } }
     }, { passive: false });
     full.addEventListener('touchend', function () {
       if (y0 == null) { return; }
       full.classList.remove('arrossega');
-      var v = dy / Math.max(1, Date.now() - t0);
-      if (dy > Math.min(140, full.offsetHeight * 0.3) || (dy > 30 && v > 0.6)) { tanca(); } else { full.style.transform = ''; }
+      if (dy > Math.min(140, full.offsetHeight * 0.3) || (dy > 30 && vel > 0.5)) { tanca(); } else { full.style.transform = ''; }
       y0 = null;
+    });
+    full.addEventListener('touchcancel', function () {
+      if (y0 == null) { return; }
+      full.classList.remove('arrossega'); full.style.transform = ''; y0 = null;
     });
     setTimeout(function () { tancaB.focus({ preventScroll: true }); }, 50);
     obert = { tanca: tanca, full: full, cos: cos };
@@ -1683,10 +1724,16 @@ window.avisError = function (cont, text) {
     if (!dins && document.querySelector('.boto-app')) { h += '<button type="button" class="fa-fila fa-app"><span class="fa-ic-t">' + SVG(IC.app) + T.app + '</span><span aria-hidden="true">›</span></button>'; }
     h += '</div>';
     c.innerHTML = h;
+    // Enllaços d'idioma absoluts: el traductor (i18n/idioma.js) no els ha de reescriure amb el prefix de l'idioma actual
+    [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) { a.setAttribute('href', a.href); });
     var arrel = document.documentElement;
     var esFosc = function () { var t = arrel.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; };
     var sw = c.querySelector('.fa-interruptor');
     sw.checked = esFosc();
+    var sincr = function () { sw.checked = esFosc(); };
+    document.addEventListener('canvitema', sincr);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sincr);
+    c._treu = function () { document.removeEventListener('canvitema', sincr); window.matchMedia('(prefers-color-scheme: dark)').removeEventListener('change', sincr); };
     sw.addEventListener('change', function () {
       var bt = document.querySelector('header .boto-tema');
       if (bt && esFosc() !== sw.checked) { bt.click(); } else if (!bt) { arrel.setAttribute('data-tema', sw.checked ? 'fosc' : 'clar'); }
@@ -1712,10 +1759,10 @@ window.avisError = function (cont, text) {
   });
   barra.addEventListener('click', function (e) {
     var el = e.target.closest('a, button'); if (!el) { return; }
-    if (el.tagName === 'BUTTON') { e.preventDefault(); obre(fullMes(), { titol: T.full, classe: 'fa-full-mes' }); return; }
+    if (el.tagName === 'BUTTON') { e.preventDefault(); var fm = fullMes(); obre(fm, { titol: T.full, classe: 'fa-full-mes', enTancar: fm._treu }); return; }
     // Tocar la pestanya on ja ets torna a dalt (com a les apps)
     var desti = new URL(el.href, location.href);
-    if (el.getAttribute('aria-current') === 'page' && desti.pathname === location.pathname) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); }
+    if (el.getAttribute('aria-current') === 'page' && desti.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); }
   });
 
   // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
@@ -1734,7 +1781,7 @@ window.avisError = function (cont, text) {
     var t = document.createElement('span'); t.className = 'cm-titol'; t.textContent = h1 ? h1.textContent.trim() : document.title;
     mini.appendChild(t);
     var astre = cap.querySelector('.astre');
-    if (astre && !astre.hidden) { var a = astre.cloneNode(true); a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
+    if (astre) { var a = astre.cloneNode(true); a.hidden = astre.hidden; a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
     mini.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); });
     mini.style.pointerEvents = 'auto';
     document.body.appendChild(mini);
@@ -1760,7 +1807,13 @@ window.avisError = function (cont, text) {
         if (plega) { colors(); }
         document.documentElement.classList.toggle('cap-plegada', plega);
       }, { rootMargin: '-64px 0px 0px 0px' });
-      io.observe(cap.querySelector('h1') ? cap : cap);
+      io.observe(cap);
+      // El cel de la capçalera canvia cada 5 minuts (scripts/cel.js): la barra plegada el segueix
+      if (!mini._obs && 'MutationObserver' in window) {
+        var pend = false;
+        mini._obs = new MutationObserver(function () { if (pend || !document.documentElement.classList.contains('cap-plegada')) { return; } pend = true; setTimeout(function () { pend = false; colors(); }, 400); });
+        mini._obs.observe(cap, { attributes: true, attributeFilter: ['style', 'class', 'hidden'], subtree: true });
+      }
     }
   }
   function desmunta() {
@@ -1769,7 +1822,11 @@ window.avisError = function (cont, text) {
     barra.remove(); if (io) { io.disconnect(); io = null; }
     if (obert) { obert.tanca(true); }
   }
-  function aplica() { if (mq.matches) { munta(); } else { desmunta(); } }
+  function aplica() {
+    // En girar el mòbil, les finestretes de mapa obertes en l'altre mode es tanquen (no queden fora de lloc)
+    [].forEach.call(document.querySelectorAll('.leaflet-popup:not(.fa-pop) .leaflet-popup-close-button'), function (b) { b.click(); });
+    if (mq.matches) { munta(); } else { desmunta(); }
+  }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aplica); } else { aplica(); }
   if (mq.addEventListener) { mq.addEventListener('change', aplica); }
 })();
@@ -1786,8 +1843,10 @@ window.avisError = function (cont, text) {
     P.onAdd = function (map) {
       var fa = window.fullApp;
       if (!fa || !fa.actiu() || this.options.fullApp === false) { return onAdd0.call(this, map); }
-      this.options.autoPan = false;
+      var autoPan = this.options.autoPan;
+      this.options.autoPan = false;   // només mentre s'afegeix: si després el mapa passa a > 700 px, la finestreta normal ha de tornar a encabir-se
       onAdd0.call(this, map);
+      this.options.autoPan = autoPan;
       var pop = this, c = this._container;
       c.classList.add('fa-pop');
       var envol = document.createElement('div'); envol.className = 'fa-pop-envol';
@@ -1807,4 +1866,6 @@ window.avisError = function (cont, text) {
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pega); } else { pega(); }
   window.addEventListener('load', pega);
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { pega(); } }, true);
+  if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
