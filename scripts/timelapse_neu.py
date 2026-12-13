@@ -23,6 +23,7 @@ import json
 import math
 import os
 import sys
+import urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ee  # noqa: E402
@@ -71,7 +72,7 @@ def params(lim, mida, fmt):
             'dimensions': '%dx%d' % mida, 'format': fmt, 'crs': 'EPSG:3857'}
 
 
-FONS_ESTIUS = (2023, 2024, 2025)   # estius dels quals es fa la mediana del fons (prou per no tenir cap núvol)
+FONS_ESTIUS = (2024, 2025)         # estius dels quals es fa la mediana del fons (prou per no tenir cap núvol)
 FONS_ESCALA = 1.6                  # el fons es baixa més gran que els fotogrames: és una sola imatge i ha de ser nítida
 
 
@@ -83,9 +84,9 @@ def fons(c, lim, mida):
     regio = ee.Geometry.Rectangle([w, s, e, n], 'EPSG:4326', False)
     col = None
     for a in FONS_ESTIUS:
-        c_any = an.col_s2(regio, ee.Date('%d-07-01' % a), ee.Date('%d-09-21' % a))
+        c_any = an.col_s2(regio, ee.Date('%d-07-15' % a), ee.Date('%d-09-15' % a))
         col = c_any if col is None else col.merge(c_any)
-    clara = col.filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 60)).map(
+    clara = col.filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 20)).map(
         lambda img: img.select(['B4', 'B3', 'B2']).updateMask(an.cs_de(img).gte(0.65)))
     rgb = clara.median().visualize(min=0, max=3500, gamma=1.3)
     dins = ee.Image(0).paint(ee.FeatureCollection(an.AOI), 1)
@@ -93,7 +94,10 @@ def fons(c, lim, mida):
     vores = ee.Image().byte().paint(ee.FeatureCollection(an.ZONES), 1, 1).visualize(palette=['ffffff'], opacity=0.6)
     imatge = rgb.blend(fora).blend(vores)
     gran = (int(round(mida[0] * FONS_ESCALA)), int(round(mida[1] * FONS_ESCALA)))
-    an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), 'dades/timelapse/fons.jpg')
+    try:
+        an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), 'dades/timelapse/fons.jpg')
+    except urllib.error.HTTPError as e:     # Earth Engine explica el motiu al cos de la resposta
+        raise RuntimeError('fons: %s %s' % (e.code, e.read()[:500]))
 
 
 def composicio(c, diumenge):
