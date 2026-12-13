@@ -111,3 +111,7 @@ html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60p
   .tria-clima { transition: top .3s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
   .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60px)); opacity: 0; pointer-events: none; }
 }
+
+/* Clima, calendari típic amb el dit: la setmana tocada es ressalta i la finestreta amb el valor surt a sobre (atles.js) */
+.m-setm-tip { transform: translateY(-100%); }
+.m-setm.tria i { box-shadow: 0 0 0 2px var(--text); }
