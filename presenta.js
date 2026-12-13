@@ -296,6 +296,7 @@
     else if (!e.shiftKey && document.activeElement === u) { p.focus(); e.preventDefault(); }
   }
   function moviment() {
+    if (!arrel) { return; }
     arrel.classList.remove('pr-quiet');
     clearTimeout(amagaCursor);
     amagaCursor = setTimeout(function () { if (arrel) { arrel.classList.add('pr-quiet'); } }, 3000);
@@ -354,6 +355,8 @@
     arrel.appendChild(botons.punts);
     lliscar(pista);
     arrel.addEventListener('mousemove', moviment);
+    arrel.addEventListener('focusin', moviment);
+    arrel.addEventListener('touchstart', moviment, { passive: true });
     document.body.appendChild(arrel);
     document.documentElement.classList.add('pr-obert');
     document.addEventListener('keydown', tecla);
