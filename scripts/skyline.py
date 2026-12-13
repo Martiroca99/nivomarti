@@ -1,0 +1,197 @@
+"""Silueta real del Pirineu a la capçalera de totes les pàgines, feta en local sense Earth Engine.
+
+Parteix del mateix relleu que ja fan servir el planificador de sortides i el simulador
+(dades/relleu/r_*.webp: Copernicus DEM GLO-30, 1 segon d'arc, altitud = R * 256 + G).
+
+Mètode: vista ortogràfica des del sud. Es parteix el relleu en franges d'oest a est per latitud
+(de l'eix axial al Prepirineu) i, per a cada columna de longitud, la silueta de cada franja és
+l'altitud màxima de la franja. Les franges del nord queden al fons, en blau clar, i les del sud
+al davant, més fosques, com quan es mira el Pirineu des de la plana. L'escala vertical està
+exagerada (unes 6 vegades) perquè la serralada es llegeixi en una capçalera tan estreta.
+La neu dels cims és decorativa (per sobre de COTA_NEU), no la neu d'avui.
+
+Escriu l'SVG (i les etiquetes dels cims, només a l'ordinador) dins de <header> de totes les
+pàgines HTML del web en tots tres idiomes. Les fitxes de cims/ i estacions/ copien la capçalera
+de muntanya.html (scripts/llocs_pagines.py), així que també la reben.
+
+Ús:  python scripts/skyline.py
+"""
+import glob
+import json
+import os
+import re
+
+import numpy as np
+from PIL import Image
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RELLEU = os.path.join(ARREL, 'dades', 'relleu')
+
+AMPLE, ALT = 1440, 220          # viewBox de l'SVG
+PAS = 5                          # un punt de la silueta cada 5 unitats (288 punts per franja)
+COTA_NEU = 2500                  # neu decorativa als cims, per sobre d'aquesta altitud (m)
+
+# Franges de latitud (nord -> sud), color, opacitat i desplaçament vertical (com si es mirés
+# des d'una mica amunt: el que és més a prop queda més avall)
+FRANGES = [
+    {'n': 42.87, 's': 42.52, 'color': '#b9d0ec', 'fons': '#7d9fcb', 'op': .62, 'dy': 0, 'neu': .8},
+    {'n': 42.52, 's': 42.36, 'color': '#7f9fcc', 'fons': '#3f6599', 'op': .92, 'dy': 34, 'neu': .88},
+    {'n': 42.36, 's': 42.20, 'color': '#4a70a3', 'fons': '#22426e', 'op': 1, 'dy': 70, 'neu': .9},
+]
+# Primer pla: el Prepirineu del sud, molt suavitzat i aplanat, del color de la pàgina (var(--terra))
+PRIMER_PLA = {'n': 42.20, 's': 42.11, 'y0': 208, 'y1': 186}   # baix i alt (y) del primer pla
+
+# Escala vertical: altitud -> y
+Y_SOSTRE, Z_SOSTRE = 34, 3400    # l'Aneto queda a y ~ 60
+Y_BASE, Z_BASE = 200, 1000
+
+CIMS = [  # nom, lon, lat (cims visibles a la silueta; l'etiqueta es posa sobre el punt més alt proper)
+    ('Aneto', 0.6575, 42.6311),
+    ('Montardo', 0.8986, 42.6447),
+    ("Pica d'Estats", 1.3994, 42.6667),
+    ('Carlit', 1.9314, 42.5714),
+    ('Puigmal', 2.1167, 42.3833),
+    ('Pedraforca', 1.7017, 42.2400),
+]
+
+
+def carrega():
+    ix = json.load(open(os.path.join(RELLEU, 'index.json'), encoding='utf-8'))
+    w, h, p = ix['ample'], ix['alt'], ix['peca']
+    z = np.full((h, w), np.nan, np.float32)
+    for k in ix['peces']:
+        f, c = map(int, k.split('_'))
+        a = np.asarray(Image.open(os.path.join(RELLEU, 'r_%s.webp' % k)).convert('RGB')).astype(np.float32)
+        z[f * p:f * p + a.shape[0], c * p:c * p + a.shape[1]] = a[..., 0] * 256 + a[..., 1]
+    z[z <= 0] = np.nan
+    return z, ix
+
+
+def fila(ix, lat):
+    return int(round((ix['nord'] - lat) / ix['pas_lat']))
+
+
+def perfil(z, ix, n, s):
+    """Altitud màxima de la franja per a cada punt de la silueta (AMPLE / PAS punts)."""
+    bloc = z[fila(ix, n):fila(ix, s)]
+    col = np.nanmax(np.where(np.isnan(bloc), -1, bloc), axis=0)
+    col[col < 0] = np.nan
+    npts = AMPLE // PAS + 1
+    vores = np.linspace(0, len(col), npts + 1).astype(int)
+    out = np.array([np.nanmax(col[a:max(b, a + 1)]) if np.any(~np.isnan(col[a:max(b, a + 1)])) else np.nan
+                    for a, b in zip(vores[:-1], vores[1:])])
+    bo = ~np.isnan(out)                       # forats (peces sense dades): interpolats
+    out = np.interp(np.arange(npts), np.flatnonzero(bo), out[bo])
+    return out
+
+
+def y_de(zv, dy):
+    return Y_SOSTRE + (Z_SOSTRE - zv) * (Y_BASE - Y_SOSTRE) / (Z_SOSTRE - Z_BASE) + dy
+
+
+def suavitza(v, r):
+    k = np.ones(2 * r + 1) / (2 * r + 1)
+    return np.convolve(np.pad(v, r, mode='edge'), k, mode='valid')
+
+
+def rel(xs, ys):
+    """Punts com a ordres relatives (l dx dy) amb enters: l'SVG va dins de cada pàgina i ha de pesar poc."""
+    ys = np.round(ys).astype(int)
+    out = []
+    for i in range(1, len(xs)):
+        out.append('%d %d' % (xs[i] - xs[i - 1], ys[i] - ys[i - 1]))
+    return ys[0], ' '.join(out).replace(' -', '-')
+
+
+def cami(ys):
+    xs = np.arange(len(ys)) * PAS
+    y0, r = rel(xs, ys)
+    return 'M0 %d V%d l%s V%d Z' % (ALT, y0, r, ALT)
+
+
+def neu(ys, ylim, opac):
+    """Neu dels cims: entre la carena i un límit irregular per sota, només on la carena passa de ylim.
+    És un sol polígon (carena endavant, límit enrere), sense clipPath, perquè pinti de pressa."""
+    rng = np.random.default_rng(7 + int(ylim))
+    xs = np.arange(len(ys)) * PAS
+    vora = ylim + suavitza(rng.normal(0, 3.2, len(ys)), 2) * 1.6
+    # els cims (més alts que el seu voltant) tenen més neu que els colls: gruix segons la prominència local
+    prom = suavitza(ys, 14) - ys
+    gruix = np.clip(5 + 1.7 * prom, 4, 34) + suavitza(rng.normal(0, 2.5, len(ys)), 1)
+    vora = np.maximum(np.minimum(vora, ys + suavitza(gruix, 2)), ys)
+    dalt = np.round(ys).astype(int)
+    baix = np.maximum(np.round(vora).astype(int), dalt)
+    _, r1 = rel(xs, dalt)
+    _, r2 = rel(xs[::-1], baix[::-1])
+    d = 'M0 %d l%s V%d l%s Z' % (dalt[0], r1, baix[-1], r2)
+    return '<path d="%s" fill="#ffffff" fill-opacity="%.2f"/>' % (d, opac)
+
+
+def svg_i_etiquetes(z, ix):
+    peces, perfils = [], []
+    for i, f in enumerate(FRANGES):
+        ys = y_de(suavitza(perfil(z, ix, f['n'], f['s']), 2), f['dy'])
+        perfils.append(ys)
+        d = cami(ys)
+        idc = 'sk%d' % i
+        # degradat vertical: la carena més clara i la base més fosca, com la boira de la vall
+        peces.append('<linearGradient id="%sg" gradientUnits="userSpaceOnUse" x1="0" y1="%d" x2="0" y2="%d">'
+                     '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+                     % (idc, ys.min(), ALT, f['color'], f['fons']))
+        peces.append('<path d="%s" fill="url(#%sg)" fill-opacity="%.2f"/>' % (d, idc, f['op']))
+        if ys.min() < y_de(COTA_NEU, f['dy']):
+            peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu']))
+    pp = PRIMER_PLA
+    zp = suavitza(perfil(z, ix, pp['n'], pp['s']), 8)
+    ys = pp['y0'] - (zp - zp.min()) / (zp.max() - zp.min()) * (pp['y0'] - pp['y1'])
+    peces.append('<path d="%s" class="primer-pla" fill="#ecf3fa"/>' % cami(ys))
+    svg = ('<svg class="muntanyes" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true">\n%s\n</svg>'
+           % (AMPLE, ALT, '\n'.join(peces)))
+
+    # Etiquetes: sobre el punt més alt de la silueta a ±8 unitats del cim, a la franja on és
+    ets = []
+    for nom, lon, lat in CIMS:
+        fi = next(i for i, f in enumerate(FRANGES) if f['s'] <= lat <= f['n']) if lat >= FRANGES[-1]['s'] else None
+        if fi is None:
+            continue
+        x = (lon - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE
+        j0, j1 = max(0, int(x / PAS) - 2), int(x / PAS) + 3
+        ys = perfils[fi]
+        j = j0 + int(np.argmin(ys[j0:j1]))
+        # tapat per una franja de davant? llavors no s'etiqueta
+        if any(perfils[k][j] < ys[j] - 2 for k in range(fi + 1, len(FRANGES))):
+            continue
+        esq = ' class="vora"' if j * PAS < 40 else ''    # l'Aneto, a la vora: el nom va a la dreta del cim
+        ets.append('<span%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
+    etiquetes = '<div class="cims-sk" aria-hidden="true">%s</div>' % ''.join(ets)
+    return svg, etiquetes
+
+
+PATRO = re.compile(r'<svg class="muntanyes".*?</svg>(?:\s*<div class="cims-sk".*?</div>)?', re.S)
+
+
+def escriu(svg, etiquetes):
+    bloc = svg + '\n' + etiquetes
+    canviats = 0
+    for p in sorted(glob.glob(os.path.join(ARREL, '**', '*.html'), recursive=True)):
+        if '/vendor/' in p or '/.git/' in p:
+            continue
+        s = open(p, encoding='utf-8').read()
+        if '<svg class="muntanyes"' not in s:
+            continue
+        nou = PATRO.sub(lambda m: bloc, s, count=1)
+        if nou != s:
+            open(p, 'w', encoding='utf-8').write(nou)
+            canviats += 1
+    return canviats
+
+
+def main():
+    z, ix = carrega()
+    svg, etiquetes = svg_i_etiquetes(z, ix)
+    n = escriu(svg, etiquetes)
+    print('skyline: %d bytes, %d pàgines actualitzades' % (len(svg) + len(etiquetes), n))
+
+
+if __name__ == '__main__':
+    main()
