@@ -85,3 +85,6 @@ td.barreta.modis { --c: #e8590c; }
   .lab-modes::-webkit-scrollbar { display: none; }
   .lab-modes > * { flex: none; scroll-snap-align: start; }
 }
+
+/* Text justificat amb noms de fitxer o enllaços en lletra de codi: poden partir-se on calgui, sense deixar forats grans */
+main p code { word-break: break-all; }
