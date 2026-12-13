@@ -154,14 +154,24 @@
     var lg = cfg.options && cfg.options.plugins && cfg.options.plugins.legend;
     if (!lg || lg.display === false || !lg.labels || lg.labels.generateLabels || !Chart.defaults.plugins.legend.labels.generateLabels) { return; }
     var base = Chart.defaults.plugins.legend.labels.generateLabels;
+    if (!lg.onClick) {   // una entrada que agrupa diverses temporades les amaga o mostra totes alhora
+      lg.onClick = function (e, it, l) { var c = l.chart; (it.$tots || [it.datasetIndex]).forEach(function (i) { c.setDatasetVisibility(i, !c.isDatasetVisible(i)); }); c.update(); };
+    }
     lg.labels.usePointStyle = true; lg.labels.pointStyleWidth = 22; lg.labels.boxHeight = 10;
     lg.labels.generateLabels = function (ch) {
-      return base(ch).map(function (l) {
+      var out = [];
+      base(ch).forEach(function (l) {
         var ds = ch.data.datasets[l.datasetIndex] || {}, t = ds.type || ch.config.type;
         if (t === 'line' && ds.borderWidth !== 0) { l.pointStyle = 'line'; l.lineWidth = Math.max(2, ds.borderWidth || 2); }
         else { l.pointStyle = 'rect'; if (t === 'line') { l.strokeStyle = l.fillStyle; l.lineWidth = 0; } }
-        return l;
+        // Temporades seguides amb la mateixa línia (les anteriors, en gris): una sola entrada «2021–22 … 2024–25»
+        var p = out[out.length - 1], pd = p && ch.data.datasets[p.datasetIndex], TEMP = /^\d{4}[–-]\d{2}/;
+        if (p && pd && TEMP.test(l.text) && TEMP.test(p.$primer || p.text) && pd.borderColor === ds.borderColor && pd.borderWidth === ds.borderWidth && l.hidden === p.hidden) {
+          p.$primer = p.$primer || p.text; p.text = p.$primer + ' … ' + l.text; p.$tots = (p.$tots || [p.datasetIndex]).concat(l.datasetIndex); return;
+        }
+        out.push(l);
       });
+      return out;
     };
   }
   function graf(id, cfg) { if (E.grafs[id]) { E.grafs[id].destroy(); } llegenda(cfg); E.grafs[id] = new Chart($(id), cfg); return E.grafs[id]; }
@@ -328,7 +338,7 @@
       { label: 'Mitjana 2000–2025', data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
     if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: '#94a3b8', borderWidth: 1.5, pointRadius: 0 }); }
-    ds.push({ label: nomTemp(E.temp), data: m(t.era5[E.zona].swe), borderColor: '#e11d48', borderWidth: 2.5, pointRadius: 0 });
+    ds.push({ label: nomTemp(E.temp), data: m(t.era5[E.zona].swe), borderColor: '#e11d48', borderWidth: 2.5, pointRadius: 0, degradat: true });
     ds.forEach(function (d) { d.tension = 0.2; d.spanGaps = false; });
     $('t-corba').textContent = 'Aigua a la neu segons el model ERA5-Land (' + uTxt() + ') · ' + nomZona(E.zona);
     graf('g-corba', {
