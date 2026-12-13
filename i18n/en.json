@@ -2664,5 +2664,12 @@
  "Habitual Sentinel-2 (mitjana d'altres temporades)": "Usual Sentinel-2 (mean of other seasons)",
  "Habitual Sentinel-2 (mitjana d'altres temporades): 1.453 km²": "Usual Sentinel-2 (mean of other seasons): 1,453 km²",
  "Isoterma mitjana 2000–2026: 2.531 m": "2000–2026 mean isotherm: 2,531 m",
- "Franja 1100–1200 m": "Band 1100–1200 m"
+ "Franja 1100–1200 m": "Band 1100–1200 m",
+ "Aigua a la neu, millor estimació (hm³)": "Water in the snow, best estimate (hm³)",
+ "Model ERA5-Land (es queda curt)": "ERA5-Land model (falls short)",
+ "Marge alt": "High margin",
+ "Aigua a la neu, model ERA5-Land (hm³)": "Water in the snow, ERA5-Land model (hm³)",
+ "Pendent de 30° o més": "Slope of 30° or more",
+ "Isoterma mitjana": "Mean isotherm",
+ "millor estimació": "best estimate"
 }
