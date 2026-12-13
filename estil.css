@@ -847,7 +847,7 @@ section[hidden] { display: none !important; }
 }
 :where(header, footer, nav, .leaflet-container, .portada, .visor-facana, .visor-mobil, .xifra, .pas,
        .sense-dades, .avis-directe, .imatge-blanca, .m-dia, .orients, .v3d, .v3d-carrega,
-       .ranking, .cr-arxiu, .s-llista, .camp-llista)
+       .ranking, .cr-arxiu, .s-llista, .camp-llista, .fitxa-zona, .rd-graella, .punt-pop, .estat-buit)
   :where(p, li, dd, figcaption, blockquote) {
   text-align: inherit;
   -webkit-hyphens: manual;
