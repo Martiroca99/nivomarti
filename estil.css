@@ -3314,3 +3314,5 @@ html.app-mobil .pest-barra.amb-marca:not(.dins) { position: sticky; }
 html.app-mobil.cap-plegada .pest-barra.dins { top: auto; }
 /* Tocar una zona del mapa d'allaus (o qualsevol traç de Leaflet) hi deixava un rectangle negre de focus al voltant */
 html.app-mobil .leaflet-container .leaflet-interactive:focus { outline: none; }
+/* El que es porta a la vista per baix (scrollIntoView «end»/«nearest», el focus amb el teclat) queda per sobre de la barra de pestanyes */
+html.app-mobil { scroll-padding-bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); }
