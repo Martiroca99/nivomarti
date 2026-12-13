@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c0a4c611"></script>
-  <script src="i18n/idioma.js?v=2"></script>
+  <script src="i18n/en.js?v=739f2872"></script>
+  <script src="i18n/idioma.js?v=3"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
   <meta name="description" content="Snow in the Catalan Pyrenees in numbers: snow-covered area, snow line and aspect, calculated every day from Sentinel-2 images and Google Earth Engine.">
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=107">
+  <link rel="stylesheet" href="estil.css?v=108">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -572,7 +572,7 @@ setInterval(pinta, 300000);
   </div>
 </section>
 
-<main class="ample">
+<main class="ample amb-icones">
 
   <a class="enllac-pagina revela" href="en/neu3d.html">
     <strong>Snow in 3D <span class="xip-nou">New</span></strong>
@@ -999,10 +999,15 @@ quanScripts(function () {
                   borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, spanGaps: true, order: 0 });
     }
     document.getElementById('cota-buit').hidden = dies.length > 0 || diesB.length > 0;
+    // Eix vertical ajustat a les dades (també les orientacions amagades, perquè no salti en tocar N/E/S/O):
+    // 200 m de marge per sota del valor més baix, mai per sota de 1.000 m ni per sobre de 2.400 m
+    var cotaMin = Infinity;
+    sets.forEach(function (d) { d.data.forEach(function (p) { if (p && p.y != null && p.y < cotaMin) { cotaMin = p.y; } }); });
+    cotaMin = isFinite(cotaMin) ? Math.min(2400, Math.max(1000, Math.floor((cotaMin - 200) / 200) * 200)) : 1000;
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
-      scales: { x: eixZoom, y: { min: 1000, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
+      scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
 
     episodisPinta();
 
@@ -2220,7 +2225,7 @@ quanScripts(function () {
         plugins: { legend: { display: false }, tooltip: { callbacks: { title: function (it) { return it.length ? 'Franja ' + etiq[it[0].dataIndex] + ' m' : ''; },
                                            label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : it.parsed.y.toLocaleString('ca-ES')) + ' %'; } } } },
         scales: { y: { min: 0, max: 100, title: { display: true, text: '% nevat' }, ticks: { callback: function (v) { return v + ' %'; } } },
-                  x: { title: { display: true, text: 'Cota (m)' },
+                  x: { title: { display: true, text: 'Altitud (m)' },
                        ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 6, callback: function (v, i) { return etiq[i].split('–')[0]; } } } } }) });
   }
 });
