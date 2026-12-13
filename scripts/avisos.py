@@ -71,7 +71,7 @@ T = {
            'rs_t': 'New snow in {0}', 'rs': 'Sentinel-2 sees {0} km² more snow than on {1} (image of {2}): {3} % of the zone is now snow-covered. BETA estimate. Alert for your spot.',
            'mesos': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
            'all_t': 'Avalanche danger {0} ({1})', 'all': 'Today\'s avalanche bulletin rises to level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
-           'cr_t': 'This week\'s chronicle: {0}', 'cr': 'How the week went for snow in the Catalan Pyrenees.', 'i': ' and '},
+           'cr_t': 'This week\'s snow report: {0}', 'cr': 'How the week went for snow in the Catalan Pyrenees.', 'i': ' and '},
 }
 PAG = {'ca': '', 'es': 'es/', 'en': 'en/'}
 

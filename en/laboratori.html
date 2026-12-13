@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2e89fe"></script>
+  <script src="i18n/en.js?v=0bdcfe77"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data lab · Snow in Numbers</title>
@@ -50,7 +50,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="laboratori.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/laboratori.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/laboratori.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>Data lab</h1>
     <p class="subtitol">Compare zones, seasons and sources, and make your own chart</p>
-    <p class="tecnic">Sentinel-2 · XEMA stations · MODIS and ERA5-Land as context — series, season indicators and similar seasons</p>
+    <p class="tecnic">Sentinel-2 · XEMA weather stations · MODIS and ERA5-Land as context · download the chart or the data</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -59,7 +59,7 @@
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag" href="en/laboratori.html" aria-current="page">Data lab</a>
-        <a class="pag" href="en/cronica.html">Chronicle</a>
+        <a class="pag" href="en/cronica.html">Weekly report</a>
         <div class="grup">
           <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
           <div class="menu-grup">
@@ -183,7 +183,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-s">
     <h2 id="series">Day-by-day series</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compare curves</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>What it shows.</b> Each curve is one variable, for one zone or station and one season. All seasons are drawn on the same calendar (1 October to 31 July) so they can be overlaid.</p><p><b>How to read it.</b> If two curves have different units, the second one uses the right-hand axis. “Show normal” adds what is normal for that date, and “Difference from normal” plots how far each day is from it.</p><p><b>Careful.</b> Sentinel-2 only sees the ground on clear days, so its points are further apart. MODIS and ERA5-Land are climate context: they have less detail and are not the site's reference figure.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Compare curves</h3><div class="ajuda" id="aj-lab-s" hidden><p><b>What it shows.</b> Each curve is one variable, for one zone or station and one season. All seasons are drawn on the same calendar (1 October to 31 July) so they can be overlaid.</p><p><b>How to read it.</b> If two curves have different units, the second one uses the right-hand axis. “Show normal” adds what is normal for that date, and “Difference from normal” plots how far each day is from it.</p><p><b>Keep in mind.</b> Sentinel-2 only sees the ground on clear days, so its points are further apart. MODIS and ERA5-Land are climate context: they have less detail and are not the site's reference figure.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
         <div class="lab-corbes" id="s-corbes"></div>
         <div class="lab-opcions">
           <button type="button" class="boto-play" id="s-afegeix">+ Add a curve</button>
@@ -201,7 +201,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-g" hidden>
     <h2 id="gruix-cota">Depth by altitude</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>How much snow there is at each altitude</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>What it shows.</b> For one day, the snow depth measured by XEMA stations, averaging the stations in each 500 m altitude band.</p><p><b>How to read it.</b> The longer the bar, the more snow. You can add another day (for example, from last year) to compare. The detail shows each station, the snow-covered ground seen by Sentinel-2 and an estimated depth (BETA).</p><p><b>Careful.</b> Each station is a single point: wind can strip or pile up snow, and a few metres away the depth can be very different. These are indicative figures to get an idea; they do not replace the avalanche bulletin.</p><p class="ajuda-mes"><a href="en/hidrologia.html">More in Snow hydrology →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>How much snow there is at each altitude</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>What it shows.</b> For one day, the snow depth measured by XEMA stations, averaging the stations in each 500 m altitude band.</p><p><b>How to read it.</b> The longer the bar, the more snow. You can add another day (for example, from last year) to compare. The detail shows each station, the snow-covered ground seen by Sentinel-2 and an estimated depth (BETA).</p><p><b>Keep in mind.</b> Each station is a single point: wind can strip or pile up snow, and a few metres away the depth can be very different. These are indicative figures to get an idea; they do not replace the avalanche bulletin.</p><p class="ajuda-mes"><a href="en/hidrologia.html">More in Snow hydrology →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Day: <select id="g-dia"></select></label>
           <label>Compare with: <select id="g-dia2"></select></label>
@@ -234,7 +234,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-t" hidden>
     <h2 id="temporades">Season by season</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>One indicator against another</h3><div class="ajuda" id="aj-lab-t" hidden><p><b>What it shows.</b> Each point is a season: its position gives the value of the two indicators you chose. Put “Season” on the horizontal axis to see how an indicator has changed over the years.</p><p><b>How to read it.</b> If the points line up going upwards, the two indicators move together; if they go down, they move in opposite directions. Pearson's r sums it up: near 1 or −1, strong relationship; near 0, no linear relationship. Darker points are more recent seasons.</p><p><b>Careful.</b> Two indicators moving together does not mean one causes the other. The current season is drawn hollow and is left out of r, because it has not finished yet.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>One indicator against another</h3><div class="ajuda" id="aj-lab-t" hidden><p><b>What it shows.</b> Each point is a season: its position gives the value of the two indicators you chose. Put “Season” on the horizontal axis to see how an indicator has changed over the years.</p><p><b>How to read it.</b> If the points line up going upwards, the two indicators move together; if they go down, they move in opposite directions. Pearson's r sums it up: near 1 or −1, strong relationship; near 0, no linear relationship. Darker points are more recent seasons.</p><p><b>Keep in mind.</b> Two indicators moving together does not mean one causes the other. The current season is drawn hollow and is left out of r, because it has not finished yet.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Vertical axis: <select id="t-y"></select></label>
           <label>Horizontal axis: <select id="t-x"></select></label>
@@ -251,7 +251,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-p" hidden>
     <h2 id="semblants">Similar seasons</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Which season does it look like?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>What it shows.</b> It compares one season's curve, up to its last day with data, with every other season over the same days, and ranks them from most to least similar.</p><p><b>How to read it.</b> The mean difference is how far apart the two curves are on an average day (in km² or % points). The smaller, the more alike. The similar seasons' curves run to the end so you can see how they finished.</p><p><b>Careful.</b> It is a comparison, not a forecast: a similar start does not mean the rest of the season will go the same way.</p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Which season does it look like?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>What it shows.</b> It compares one season's curve, up to its last day with data, with every other season over the same days, and ranks them from most to least similar.</p><p><b>How to read it.</b> The mean difference is how far apart the two curves are on an average day (in km² or % points). The smaller, the more alike. The similar seasons' curves run to the end so you can see how they finished.</p><p><b>Keep in mind.</b> It is a comparison, not a forecast: a similar start does not mean the rest of the season will go the same way.</p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Season: <select id="p-temp"></select></label>
           <label>Zone: <select id="p-zona"></select></label>
@@ -269,7 +269,7 @@ setInterval(pinta, 300000);
   <div class="lab-mode" id="mode-z" hidden>
     <h2 id="zones">Zone vs zone</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Two zones side by side</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>What it shows.</b> The figures from the latest Sentinel-2 image for two zones, the same as on the home page, and how the season has gone in each.</p><p><b>How to read it.</b> The % of each zone that is snow-covered is compared, because zones differ in size. The dashed line is what is usual for each zone on that date (mean of the other Sentinel-2 seasons). The bars below show how much of the ground is snow-covered at each altitude.</p><p><b>Caution.</b> The snow line is only shown when reliable (as on the home page). A higher zone has more snow without having had more snowfall: that is why each is also compared with its own usual.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Two zones side by side</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>What it shows.</b> The figures from the latest Sentinel-2 image for two zones, the same as on the home page, and how the season has gone in each.</p><p><b>How to read it.</b> The % of each zone that is snow-covered is compared, because zones differ in size. The dashed line is what is usual for each zone on that date (mean of the other Sentinel-2 seasons). The bars below show how much of the ground is snow-covered at each altitude.</p><p><b>Keep in mind.</b> The snow line is only shown when reliable (as on the home page). A higher zone has more snow without having had more snowfall: that is why each is also compared with its own usual.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Zone A: <select id="z-a"></select></label>
           <label>Zone B: <select id="z-b"></select></label>
@@ -294,7 +294,7 @@ setInterval(pinta, 300000);
       <li><b>XEMA stations</b>: snow depth measured every day, with the same filter for faulty readings as the rest of the site. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
       <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (0.41 below 1,900 m, rising to 1 at 2,200 m).</li>
       <li><b>MODIS</b> (since 2000) and <b>ERA5-Land</b> (model) are climate context: useful for comparing with the past, but with less detail.</li>
-      <li><b>The usual</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated every 2 days from 1 November, the same calculation as the home page's “% of normal snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
+      <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated every 2 days from 1 November, the same calculation as the home page's “% of normal snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
       <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only.</li>
       <li><b>Similarity</b> between seasons is the mean absolute difference between the two curves over the same days (at least 8 out of 10 days must overlap).</li>
     </ul>

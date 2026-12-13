@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0a80168b"></script>
+  <script src="i18n/es.js?v=eb41c738"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Validación · La nieve en cifras</title>
@@ -208,7 +208,7 @@ setInterval(pinta, 300000);
   </details>
   <h2 id="resultats">Resultados</h2>
 
-  <h3>Matriz de confusión</h3><div class="ajuda" id="aj-matriu" hidden><p><b>Qué muestra.</b> Cuántas veces el satélite y la estación han coincidido (nieve–nieve, sin nieve–sin nieve) y cuántas se han equivocado, y en qué sentido.</p><p><b>Cómo leerlo.</b> En la diagonal están los aciertos. En la tabla de abajo, la kappa mide el acuerdo descontando lo que se acertaría por azar: por encima de 0,6 es bueno, y por encima de 0,8, muy bueno.</p><p><b>Ojo.</b> La estación mide un punto y el satélite un píxel de 20 m (Sentinel-2) o de 500 m (MODIS): parte de los «errores» son diferencias reales entre el punto y su entorno.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-kappa">Más en el glosario →</a></p></div>
+  <h3>Matriz de confusión</h3><div class="ajuda" id="aj-matriu" hidden><p><b>Qué muestra.</b> Cuántas veces el satélite y la estación han coincidido (nieve–nieve, sin nieve–sin nieve) y cuántas se han equivocado, y en qué sentido.</p><p><b>Cómo leerlo.</b> En la diagonal están los aciertos. En la tabla de abajo, la kappa mide el acuerdo descontando lo que se acertaría por azar: por encima de 0,6 es bueno, y por encima de 0,8, muy bueno.</p><p><b>Atención.</b> La estación mide un punto y el satélite un píxel de 20 m (Sentinel-2) o de 500 m (MODIS): parte de los «errores» son diferencias reales entre el punto y su entorno.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-kappa">Más en el glosario →</a></p></div>
   <p>Todas las parejas sin nubes de todas las temporadas. En la diagonal, los aciertos.</p>
   <div class="v-matrius">
     <div class="v-matriu" id="m-s2"></div>
@@ -248,7 +248,7 @@ setInterval(pinta, 300000);
     <div class="grafic"><h3>Sensibilidad al umbral de espesor</h3>
       <div class="lloc"><canvas id="g-llindar"></canvas></div>
       <p class="nota-grafic">Kappa según cuántos centímetros hacen falta para decir que hay nieve en el suelo. Si el resultado no depende mucho del umbral elegido, la validación es robusta.</p></div>
-    <div class="grafic"><h3>Sensibilidad al umbral de NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Qué muestra.</b> Cómo cambiaría el acuerdo con las estaciones (kappa, detección y falsa alarma) si la regla de nieve usara otro umbral de NDSI.</p><p><b>Cómo leerlo.</b> Si la kappa es alta y plana cerca de 0,5 (el valor de la web), el umbral está bien elegido y el resultado apenas depende de él. Bajarlo detecta más nieve pero da más falsas alarmas.</p><p><b>Ojo.</b> Solo varía la regla general; las reglas de sombra y de nieve mezclada con roca quedan igual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-ndsi">Más en el glosario →</a></p></div>
+    <div class="grafic"><h3>Sensibilidad al umbral de NDSI</h3><div class="ajuda" id="aj-ndsi" hidden><p><b>Qué muestra.</b> Cómo cambiaría el acuerdo con las estaciones (kappa, detección y falsa alarma) si la regla de nieve usara otro umbral de NDSI.</p><p><b>Cómo leerlo.</b> Si la kappa es alta y plana cerca de 0,5 (el valor de la web), el umbral está bien elegido y el resultado apenas depende de él. Bajarlo detecta más nieve pero da más falsas alarmas.</p><p><b>Atención.</b> Solo varía la regla general; las reglas de sombra y de nieve mezclada con roca quedan igual.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-ndsi">Más en el glosario →</a></p></div>
       <div class="lloc"><canvas id="g-ndsi"></canvas></div>
       <p class="nota-grafic">Cómo cambiaría el acuerdo con las estaciones si la regla de nieve usara otro umbral de NDSI (solo la regla general, NDSI e infrarrojo cercano). La web usa 0,5.</p>
       <p class="nota-grafic" id="n-ndsi-extra"></p></div>
@@ -293,7 +293,7 @@ setInterval(pinta, 300000);
   </ul>
   </details>
 
-  <h2 id="productes">Otros productos de la web</h2>
+  <h2 id="productes">Las otras cifras de la web</h2>
   <p>Con las mismas estaciones y los datos que la web ya tiene guardados (sin volver a procesar imágenes), comprobamos también las cifras que se calculan a partir del mapa de nieve. Las que no salen lo bastante bien siguen marcadas como <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>.</p>
   <div class="taula-wrap"><table class="taula taula-estat" id="t-productes">
     <thead><tr><th>Producto</th><th>Resultado</th><th>Prueba</th><th>Qué concluimos</th></tr></thead>

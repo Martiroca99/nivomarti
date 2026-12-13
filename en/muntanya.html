@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2e89fe"></script>
+  <script src="i18n/en.js?v=0bdcfe77"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In the mountains · Snow in Numbers</title>
@@ -51,7 +51,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="muntanya.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/muntanya.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/muntanya.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>In the mountains</h1>
     <p class="subtitol">Will there be snow where you're going?</p>
-    <p class="tecnic">Summits, ski resorts and huts · satellite snow · snow line by aspect · depth · avalanches · webcam · forecast · 7-day snow line</p>
+    <p class="tecnic">Summits, ski resorts and huts · satellite snow, depth, avalanches, webcam and forecast on a single card</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -60,7 +60,7 @@
         <a class="pag" href="en/muntanya.html" aria-current="page">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
-        <a class="pag" href="en/cronica.html">Chronicle</a>
+        <a class="pag" href="en/cronica.html">Weekly report</a>
         <div class="grup">
           <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
           <div class="menu-grup">
@@ -330,7 +330,7 @@ setInterval(pinta, 300000);
   </div>
   <div class="m-dies m-cp-dies" id="cp-dies"><p class="carregant">Loading the forecast…</p></div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="cp-t">Forecast snow line, hour by hour</h3><div class="ajuda" id="aj-cp" hidden><p><b>What it shows.</b> The forecast snow line for every hour of the next 7 days in the chosen zone, and the new snow that may fall at the chosen altitude (bars).</p><p><b>How to read it.</b> Solid line: hours with precipitation. Dotted line: dry hours. If the solid line drops below your mountain, it will snow there.</p><p><b>Caveat.</b> It's a model forecast, and the snow line is estimated about 300 m below the 0 °C level: with heavy precipitation it can drop further. Always check the official forecast.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div></div><div class="lloc m-cp-lloc"><canvas id="cp-graf"></canvas></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="cp-t">Forecast snow line, hour by hour</h3><div class="ajuda" id="aj-cp" hidden><p><b>What it shows.</b> The forecast snow line for every hour of the next 7 days in the chosen zone, and the new snow that may fall at the chosen altitude (bars).</p><p><b>How to read it.</b> Solid line: hours with precipitation. Dotted line: dry hours. If the solid line drops below your mountain, it will snow there.</p><p><b>Keep in mind.</b> It's a model forecast, and the snow line is estimated about 300 m below the 0 °C level: with heavy precipitation it can drop further. Always check the official forecast.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div></div><div class="lloc m-cp-lloc"><canvas id="cp-graf"></canvas></div>
       <details class="plec"><summary>How to read it</summary>
   <p class="peu">Solid line: hours with precipitation (the level the falling snow would reach). Dotted line: dry hours. The orange line is the snow line the satellite last saw (<span id="cp-data-sat">–</span>). The bars are the new snow each hour at the chosen altitude.</p>
   </details></div>
@@ -344,7 +344,7 @@ setInterval(pinta, 300000);
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Careful.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
+  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Keep in mind.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
   <p class="intro-clima">Upload the track of your outing (GPX) or draw it on the map.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p></details>
   <div class="ruta-entrada">
@@ -378,7 +378,7 @@ setInterval(pinta, 300000);
 </section>
 
 <section class="dades revela" id="simulador">
-  <h2>Snow line simulator <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>What it shows.</b> How far the snow would reach if it snowed down to the level you choose: all terrain above that altitude is painted as snow-covered, and below you get the area and the % of the zone.</p><p><b>Shady and sunny slopes.</b> On north-facing slopes snow usually reaches lower, and on south-facing slopes it lasts less. The second control lowers the snow line on north faces and raises it on south faces.</p><p><b>Note.</b> It is a geometric simulation based on terrain (30 m elevation model): it ignores forest, wind and melt. To see the real snow, turn on “Today's real snow”.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
+  <h2>Snow line simulator <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>What it shows.</b> How far the snow would reach if it snowed down to the level you choose: all terrain above that altitude is painted as snow-covered, and below you get the area and the % of the zone.</p><p><b>Shady and sunny slopes.</b> On north-facing slopes snow usually reaches lower, and on south-facing slopes it lasts less. The second control lowers the snow line on north faces and raises it on south faces.</p><p><b>Keep in mind.</b> It is a geometric simulation based on terrain (30 m elevation model): it ignores forest, wind and melt. To see the real snow, turn on “Today's real snow”.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
   <p class="intro-clima">What if it snowed down to 1,500 m? Move the snow line and see how far the snow would reach across the Catalan Pyrenees or in each snow-climate zone, with the area that would turn white.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">You can start from the snow line the satellite saw today or from the forecast for the coming days.</p></details>
   <div class="barra m-tria-atles sim-barra">
@@ -410,7 +410,7 @@ setInterval(pinta, 300000);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Note.</b> These are dates for the whole band: in a shady hollow or a snow patch, snow lasts longer. The images end in late May, and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
+  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Keep in mind.</b> These are dates for the whole band: in a shady hollow or a snow patch, snow lasts longer. The images end in late May, and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
   <p class="intro-clima">How long will there be snow on your mountain? Pick the zone, aspect and altitude and see when the snow usually disappears, based on every spring the Sentinel-2 satellite has seen.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">As the winter goes on, we will also tell you whether this season is running early or late.</p></details>
   <div class="barra m-tria-atles">
@@ -475,7 +475,7 @@ setInterval(pinta, 300000);
 <script src="simulador.js?v=4"></script>
 <script src="ruta.js?v=9"></script>
 <script src="fusio.js?v=4"></script>
-<script src="sortida.js?v=4"></script>
+<script src="sortida.js?v=5"></script>
 <script src="assistent.js?v=4"></script>
 <script src="camp.js?v=2"></script>
 <script src="targeta.js?v=4" defer></script>

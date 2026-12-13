@@ -5,24 +5,24 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe2e89fe"></script>
+  <script src="i18n/en.js?v=0bdcfe77"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Weekly chronicle · Snow in Numbers</title>
-  <meta name="description" content="How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic chronicle every Monday, with an RSS feed.">
+  <title>Weekly report · Snow in Numbers</title>
+  <meta name="description" content="How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic report every Monday, with an RSS feed.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/en/cronica.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Snow in Numbers">
-  <meta property="og:title" content="Weekly chronicle · Snow in Numbers">
+  <meta property="og:title" content="Weekly report · Snow in Numbers">
   <meta property="og:description" content="How the week went for snow in the Catalan Pyrenees, told every Monday.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/cronica.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/cronica_en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Weekly chronicle · Snow in Numbers. How the week went for snow in the Catalan Pyrenees, told every Monday.">
+  <meta property="og:image:alt" content="Weekly report · Snow in Numbers. How the week went for snow in the Catalan Pyrenees, told every Monday.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Weekly chronicle · Snow in Numbers">
+  <meta name="twitter:title" content="Weekly report · Snow in Numbers">
   <meta name="twitter:description" content="How the week went for snow in the Catalan Pyrenees, told every Monday.">
   <meta name="twitter:image" content="https://martiroca99.github.io/nivomarti/img/og/cronica_en.jpg">
   <meta name="theme-color" content="#12345f">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly chronicle" href="cronica.xml">
+  <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
   <link rel="stylesheet" href="estil.css?v=149">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
@@ -49,8 +49,8 @@
   <canvas id="neu-cau" aria-hidden="true"></canvas>
   <div class="contingut">
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="cronica.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/cronica.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/cronica.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
-        <h1>Weekly chronicle</h1>
-    <p class="subtitol">How the week went for snow in the Catalan Pyrenees, told in four sentences every Monday</p>
+        <h1>Weekly report</h1>
+    <p class="subtitol">The week in Pyrenean snow, told in four sentences every Monday</p>
     <p class="tecnic">Sentinel-2 · MODIS and ERA5-Land only as context · written automatically from the site's data</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
@@ -60,7 +60,7 @@
         <a class="pag" href="en/muntanya.html">In the mountains</a>
         <a class="pag" href="en/hidrologia.html">Snow hydrology</a>
         <a class="pag destacada" href="en/laboratori.html">Data lab <span class="xip-nou">New</span></a>
-        <a class="pag" href="en/cronica.html" aria-current="page">Chronicle</a>
+        <a class="pag" href="en/cronica.html" aria-current="page">Weekly report</a>
         <div class="grup">
           <button type="button" class="pag grup-boto" aria-expanded="false" aria-haspopup="true">Method</button>
           <div class="menu-grup">
@@ -71,8 +71,8 @@
         </div>
       </div>
       <div class="seccions"><span class="et-seccions">On this page:</span>
-        <a href="en/cronica.html#cronica">Latest chronicle</a>
-        <a href="en/cronica.html#arxiu">All chronicles</a>
+        <a href="en/cronica.html#cronica">Latest report</a>
+        <a href="en/cronica.html#arxiu">All reports</a>
         <a href="en/cronica.html#subscriu">Get it every Monday</a>
         <a href="en/cronica.html#avisos">Alert me on my phone</a>
       </div>
@@ -177,7 +177,7 @@ setInterval(pinta, 300000);
     <figure class="cr-film espera" id="cr-film"><div class="cr-film-marc"></div><div class="cr-film-reserva"></div></figure>
     <div class="cr-cos" id="cr-cos"></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>Snow-covered area this season (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
-      <p class="peu">Each dot is a cloud-free Sentinel-2 image. The highlighted dot is this chronicle's image.</p></div>
+      <p class="peu">Each dot is a cloud-free Sentinel-2 image. The highlighted dot is this report's image.</p></div>
     <div class="cr-nav">
       <button type="button" class="m-comparteix" id="cr-ant" hidden>← Previous week</button>
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Next week →</button>
@@ -186,12 +186,12 @@ setInterval(pinta, 300000);
     <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/muntanya.html#cota-prev">the forecast snow line</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a></p>
   </article>
 
-  <h2 id="arxiu">All chronicles</h2>
+  <h2 id="arxiu">All reports</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Loading…</li></ul>
 
   <h2 id="subscriu">Get it every Monday</h2>
-  <p>The chronicle writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
-  <p class="cr-rss"><a href="cronica.xml" class="m-comparteix" id="cr-rss">📰 Chronicle RSS feed</a> <button type="button" class="m-comparteix" id="cr-copia">Copy the address</button></p>
+  <p>The report writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
+  <p class="cr-rss"><a href="cronica.xml" class="m-comparteix" id="cr-rss">📰 Weekly report RSS feed</a> <button type="button" class="m-comparteix" id="cr-copia">Copy the address</button></p>
   <p class="peu">The feed is in Catalan. If you prefer to get it by email, many free services turn an RSS feed into a weekly email.</p>
 
   <h2 id="avisos">Alert me on my phone</h2>
@@ -199,7 +199,7 @@ setInterval(pinta, 300000);
   <ul class="av-tipus">
     <li><b>❄️ A snowfall is on the way:</b> the forecast shows 15 cm or more of new snow at 2,000 m in the next 72 hours in any zone. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></li>
     <li><b>⚠️ Avalanche danger rises:</b> the ICGC bulletin reaches level 3 (considerable) or higher, and is higher than the day before.</li>
-    <li><b>📰 There is a new chronicle:</b> every Monday, when the week's chronicle is written.</li>
+    <li><b>📰 There is a new report:</b> every Monday, when the week's report is written.</li>
   </ul>
   <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you about its zone only: when 15 cm or more of new snow is forecast at 2,000 m, or when Sentinel-2 sees new snow (between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images, the 90th percentile, and the forecast confirms it snowed: at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
   <p>There are only a few alerts, at most one or two a week in winter, and you can unsubscribe whenever you like. No sign-up or email needed.</p>
@@ -231,6 +231,6 @@ setInterval(pinta, 300000);
 <script src="comu.js?v=49"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="avisos-web.js?v=1"></script>
-<script src="cronica.js?v=9"></script>
+<script src="cronica.js?v=10"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0a80168b"></script>
+  <script src="i18n/es.js?v=eb41c738"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -50,7 +50,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="com-funciona.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/com-funciona.html" hreflang="es" lang="es" title="Español" aria-current="true">ES</a><a href="en/com-funciona.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Cómo funciona</h1>
     <p class="subtitol">Del satélite a las cifras de nieve</p>
-    <p class="tecnic">El método · cómo se usa el visor · limitaciones · datos y créditos</p>
+    <p class="tecnic">Sentinel-2 · índice de nieve NDSI · Google Earth Engine · validado con las estaciones XEMA</p>
     <nav>
       <div class="pagines" aria-label="Páginas de la web">
         <a class="pag" href="es/">La nieve en cifras</a>
@@ -292,7 +292,7 @@ setInterval(pinta, 300000);
       <tr><td class="ajusta">Calidad mínima para dar la cota</td><td class="ajusta">≥ 2 % nevado y R² ≥ 0,7</td><td class="ajusta">Con R² &lt; 0,7 los errores de cota son mucho mayores: 929 m de mediana frente a 165 m (25 parejas)</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Cota donde empieza la nieve (cuando no hay cota del 50 %)</td><td class="ajusta">Primera franja con ≥ 20 % nevado</td><td class="ajusta">402 parejas: 81,3 % de acierto en las estaciones</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Orientaciones</td><td class="ajusta">N, E, S, O de 90°; llano si la pendiente &lt; 5°</td><td class="ajusta">Convención habitual</td><td>Convención</td></tr>
-      <tr class="grup"><th colspan="4">% de lo habitual</th></tr>
+      <tr class="grup"><th colspan="4">% respecto a lo habitual</th></tr>
       <tr><td class="ajusta">Referencia</td><td class="ajusta">Media de las otras temporadas Sentinel-2 (desde 2017) en la misma fecha</td><td class="ajusta">9 temporadas: es lo habitual de los últimos años, no una normal climática de 30 años</td><td>Convención</td></tr>
       <tr><td class="ajusta">«Dentro de lo habitual»</td><td class="ajusta">Dentro del tercio central de las demás temporadas en la misma fecha (85–115 % si hay menos de 5)</td><td class="ajusta">Como los boletines climáticos, que clasifican por terciles o percentiles de los años de referencia y no por un % fijo: aquí los terciles caen, de mediana, en el 81 % y el 110 %</td><td>Convención</td></tr>
       <tr><td class="ajusta">«Muy por debajo / muy por encima» (crónica)</td><td class="ajusta">Por debajo del 50 % o por encima del 150 %</td><td class="ajusta">La temporada más pobre y la más rica en la misma fecha quedan, de mediana, en el 51 % y el 167 %</td><td><span class="estat-ok">Validación propia</span></td></tr>
@@ -349,14 +349,14 @@ setInterval(pinta, 300000);
   </details>
 
   <h2 id="limitacions">Limitaciones</h2>
-  <p>¿Cuánto acierta la detección de nieve si se compara con el espesor medido en las estaciones meteorológicas? Lo explicamos en la página de <a href="es/validacio.html">validación</a>.</p>
+  <p>No hay método perfecto. Aquí tienes dónde puede fallar, y en la página de <a href="es/validacio.html">validación</a>, cuántas veces acierta comparado con el espesor medido en las estaciones.</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li>Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar.</li>
     <li>Las sombras topográficas fuertes (vertientes umbrías en invierno) pueden reducir la detección.</li>
     <li>La superficie estimada bajo nubes supone que la parte tapada se comporta como la parte visible de la misma franja.</li>
     <li>Sentinel-2 pasa cada 5 días, pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>
-    <li>El «% respecto a lo habitual» se calcula siempre con Sentinel-2 y las temporadas desde 2017, y es el mismo en toda la web (portada, ficha de cada zona, Clima y tendencias, crónica y tarjeta para compartir). MODIS, con menos detalle pero con temporadas desde 2000, solo sirve para situar la temporada entre las demás, sin dar un porcentaje propio.</li>
+    <li>El «% de lo habitual» se calcula siempre con Sentinel-2 y las temporadas desde 2017, y es el mismo en toda la web (portada, ficha de cada zona, Clima y tendencias, crónica y tarjeta para compartir). MODIS, con menos detalle pero con temporadas desde 2000, solo sirve para situar la temporada entre las demás, sin dar un porcentaje propio.</li>
     <li>El satélite ve si hay nieve, no cuánta: el espesor de nieve solo se puede medir en las estaciones.</li>
     <li>La cota del 50 % solo se da cuando hay suficiente nieve (≥ 2 % de la superficie) y el ajuste es bueno (R² ≥ 0,7). Si ninguna franja llega al 50 %, se muestra la cota donde empieza la nieve (primera franja con un 20 % nevado).</li>
   </ul>
@@ -399,7 +399,7 @@ setInterval(pinta, 300000);
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fichero</th><th>Estado</th><th>Qué contiene</th><th>Se actualiza</th></tr></thead>
     <tbody>
-      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Las cifras de hoy de cada zona (km² de nieve, % nevado, cota de nieve) y el % respecto a lo habitual. Son exactamente las de la portada. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
+      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Las cifras de hoy de cada zona (km² de nieve, % nevado, cota de nieve) y el % de lo habitual. Son exactamente las de la portada. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/actual.json"><code>actual.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">La última imagen con todo el detalle: nieve vista y estimada, parte sin datos, cota por orientación y % nevado por franjas de 100 m. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/serie.json"><code>serie.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Todas las imágenes Sentinel-2 válidas desde 2017, con los mismos campos por zona que <code>actual.json</code> (sin las franjas), y los parámetros del método.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/clima/resum.json"><code>clima/resum.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Indicadores de cada temporada desde 2000 y curva habitual de cada día (2000–2025). MODIS; ERA5-Land solo para comparar años.</td><td class="ajusta">Cada lunes</td></tr>
@@ -448,7 +448,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La nieve en cifras"></iframe>
 
   <h3 id="story">La story del día, para redes</h3>
-  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, el % respecto a lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
+  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, el % de lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
   <details class="plec"><summary>Más detalles</summary><p>Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En catalán</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 En inglés</a></p>
 
