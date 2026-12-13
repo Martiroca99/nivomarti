@@ -97,3 +97,8 @@ main p code { word-break: break-all; }
 
 /* Títols i plecs repartits en línies d'amplada semblant (sense una paraula sola a l'última línia) */
 main h2, main h3, main details > summary { text-wrap: balance; }
+
+/* Hidrologia, mapa de conques al mòbil: en tocar una zona no hi ha de quedar el requadre negre del focus */
+@media (max-width: 700px) {
+  #c-mapa path.leaflet-interactive:focus:not(:focus-visible) { outline: none; }
+}

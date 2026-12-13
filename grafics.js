@@ -73,6 +73,27 @@
     D.scale.border.display = false;
     D.scale.grid.drawTicks = false;
     D.scale.ticks.padding = 7;
+    // Mode d'interacció «indexDades»: com «index», però agafa el dia amb dades més proper al dit o al cursor.
+    // Amb sèries setmanals (un valor cada 7 dies i buits entremig), «index» de Chart.js 4.4 només responia si
+    // queies exactament sobre el dia del valor: al mòbil, el globus gairebé no sortia mai.
+    if (Chart.Interaction && Chart.Interaction.modes && Chart.helpers && Chart.helpers.getRelativePosition) {
+      Chart.Interaction.modes.indexDades = function (ch, e, opt, final) {
+        var pos = Chart.helpers.getRelativePosition(e, ch), metes = ch.getSortedVisibleDatasetMetas(), millor = -1, dist = Infinity;
+        if (opt.intersect && !ch.isPointInArea(pos)) { return []; }
+        function valid(el) { return el && !el.skip && isFinite(el.y) && isFinite(el.x); }
+        metes.forEach(function (m) {
+          (m.data || []).forEach(function (el, i) {
+            if (!valid(el)) { return; }
+            var x = el.getProps(['x'], final).x, d = Math.abs(x - pos.x);
+            if (d < dist) { dist = d; millor = i; }
+          });
+        });
+        if (millor < 0) { return []; }
+        var out = [];
+        metes.forEach(function (m) { var el = m.data[millor]; if (valid(el)) { out.push({ element: el, datasetIndex: m.index, index: millor }); } });
+        return out;
+      };
+    }
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {

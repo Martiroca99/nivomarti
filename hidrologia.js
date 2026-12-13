@@ -316,7 +316,8 @@
     $('t-alta').textContent = 'Millor estimació setmanal (' + uTxt() + ') · ' + nomZona(E.zona);
     graf('g-alta', {
       type: 'line', data: { labels: dies.map(etDia), datasets: ds },
-      options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+      // «indexDades» (grafics.js): sèries setmanals amb buits; amb «index» el globus només sortia sobre el dia exacte
+      options: { maintainAspectRatio: false, animation: false, interaction: { mode: Chart.Interaction.modes.indexDades ? 'indexDades' : 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Marge alt'; } } },
           tooltip: { filter: function (it) { return it.raw != null && it.dataset.label !== 'Marge alt'; }, callbacks: { label: function (x) { return x.dataset.label.replace('Marge orientatiu', 'Marge baix') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
         scales: { x: { min: 0, max: fiEix(ultimAlta(E.actual) ? idxDia(ultimAlta(E.actual).d) : -1), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
@@ -471,7 +472,10 @@
     return { color: f.properties.nom === E.zona ? '#e11d48' : '#fff', weight: f.properties.nom === E.zona ? 3 : 1.5, fillColor: colorAnom(r ? r.pc : null), fillOpacity: 0.75 };
   }
   function mapaConques() {
-    var mapa = L.map('c-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
+    // Amb el dit, arrossegar el mapa amb un sol dit atrapava el scroll de la pàgina (i el mapa se n'anava fora de les zones):
+    // a les pantalles tàctils sense ratolí, un dit fa scroll de la pàgina i dos dits fan zoom i mouen el mapa
+    var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    var mapa = L.map('c-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, dragging: !tactil });
     L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     Promise.all([json('dades/zones.geojson'), temporada(E.actual)]).then(function (r) {
       E.files = filesConques(r[1]);
