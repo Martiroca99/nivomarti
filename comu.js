@@ -56,7 +56,7 @@
       [42.31, 1.72, 'el Cadí-Moixeró', 'Cadí-Moixeró', 'Cadí-Moixeró'], [42.38, 2.15, 'el Ter-Freser', 'Ter-Freser', 'Ter-Freser'],
       [42.22, 1.75, 'el Prepirineu', 'Prepirineo', 'Pre-Pyrenees']];
     var idi = (document.documentElement.lang || 'ca').slice(0, 2), ci = idi === 'es' ? 3 : idi === 'en' ? 4 : 2;
-    var CLAU = 'neva-ara-v1', MAXT = 20 * 60000;
+    var CLAU = 'neva-ara-v2', MAXT = 20 * 60000;
     var nivellCodi = function (c, sf) {   // codis WMO: 71/77/85 feble, 73 moderada, 75/86 forta
       if (c === 75 || c === 86) { return 3; }
       if (c === 73) { return 2; }
@@ -70,6 +70,7 @@
       return total ? 'Ara neva a tot el Pirineu' : 'Ara neva a ' + llista(z, 'i');
     };
     var aplica = function (d) {
+      if (d && d.cel && window.nuvolsCapcalera) { window.nuvolsCapcalera(d.cel); }
       if (!d || !d.nivell) { return; }
       if (!reduit && window.nevaCapcalera) { window.nevaCapcalera(d.nivell); }
       var noms = d.zones.map(function (k) { return ZN[k][ci]; });
@@ -89,8 +90,23 @@
     };
     var desat = null;
     try { desat = JSON.parse(localStorage.getItem(CLAU)); } catch (e) { desat = null; }
+    // Núvols de la capçalera amb el temps d'ara: vent mitjà de les 7 zones (només la part est-oest, que és la que es veu)
+    // i nuvolositat mitjana. Velocitat 0,6-1,8 vegades la de sempre; amb cel ras (< 15 %) en queden tres i més fluixos.
+    var celDe = function (dir, v, cob) {
+      var u = 0, n = 0, c = 0, nc = 0;
+      for (var k = 0; k < dir.length; k++) {
+        if (dir[k] != null && v[k] != null) { u += -Math.sin(dir[k] * Math.PI / 180) * v[k]; n++; }
+        if (cob[k] != null) { c += cob[k]; nc++; }
+      }
+      if (!n && !nc) { return null; }
+      u = n ? u / n : 0; c = nc ? c / nc : 50;
+      return { vel: Math.max(0.6, Math.min(1.8, (Math.abs(u) + 10) / 25)), est: u < -2, dens: c < 15 ? 0.75 : 0.8 + 0.35 * c / 100, ras: c < 15 };
+    };
     var prova = /[?&]neva=(\d)/.exec(location.search);   // per provar: ?neva=0..3
-    if (prova) {
+    var provaCel = /[?&]vent=(\d+),(\d+),(\d+)/.exec(location.search);   // per provar: ?vent=direcció,km/h,% núvols (p. ex. 90,40,80)
+    if (provaCel) {
+      aplica({ nivell: 0, zones: [], cel: celDe([+provaCel[1]], [+provaCel[2]], [+provaCel[3]]) });
+    } else if (prova) {
       aplica({ nivell: +prova[1], zones: +prova[1] ? [0, 2, 3] : [] });
     } else if (desat && Date.now() - desat.t < MAXT) {
       aplica(desat);
@@ -98,14 +114,16 @@
       var consulta = function () {
         var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).join(',') +
           '&longitude=' + ZN.map(function (z) { return z[1]; }).join(',') +
-          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code';
+          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m';
         fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
           if (!r) { return; }
-          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] };
+          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] }, dir = [], vv = [], cob = [];
           a.forEach(function (z, k) {
             var c = z.current || {}, nv = nivellCodi(c.weather_code, c.snowfall || 0);
             if (nv) { d.zones.push(k); d.nivell = Math.max(d.nivell, nv); }
+            dir.push(c.wind_direction_10m); vv.push(c.wind_speed_10m); cob.push(c.cloud_cover);
           });
+          d.cel = celDe(dir, vv, cob);
           try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
           aplica(d);
         }).catch(function () { /* sense xarxa: neu suau de sempre */ });
@@ -114,6 +132,97 @@
       var tard = function () { (window.requestIdleCallback || setTimeout)(consulta, { timeout: 4000 }); };
       if (document.readyState === 'complete') { tard(); } else { window.addEventListener('load', tard); }
     }
+  }
+
+  // 1c. La neu dels cims de la capçalera baixa fins a la cota de neu d'avui (cel.js la dibuixa; aquí es llegeix i es desa)
+  // Una sola veritat: la cota del 50 % de tota l'àrea de l'última imatge Sentinel-2, amb la mateixa regla que la portada
+  // (almenys un 2 % nevat i R² ≥ 0,7). Sense cota perquè gairebé no hi ha neu: només els cims més alts.
+  if (cap && window.neuCapcalera && window.fetch) {
+    var llegeixCota = function () {
+      fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (a) {
+        var z = a && a.zones && a.zones["Tota l'àrea"]; if (!z) { return; }
+        var c = z.cota != null && z.pct_nevat != null && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) ? z.cota
+          : z.pct_nevat != null && z.pct_nevat < 2 ? 3300 : z.cota == null ? 3100 : null;
+        if (c == null) { return; }
+        try { localStorage.setItem('cap-cota-v1', JSON.stringify({ cota: c, data: a.data })); } catch (e) { /* res */ }
+        window.neuCapcalera(c);
+      }).catch(function () { /* sense xarxa: la neu que ja hi havia */ });
+    };
+    var provaCota = /[?&]cota=(\d{3,4})/.exec(location.search);   // per provar: ?cota=1600
+    if (provaCota) { window.neuCapcalera(+provaCota[1]); }
+    else if (document.readyState === 'complete') { (window.requestIdleCallback || setTimeout)(llegeixCota, { timeout: 3000 }); }
+    else { window.addEventListener('load', function () { (window.requestIdleCallback || setTimeout)(llegeixCota, { timeout: 3000 }); }); }
+  }
+
+  // 1d. Noms dels cims de la capçalera: en passar-hi per sobre (o tocar-los al mòbil) surt la neu d'avui al cim
+  // (la mateixa xifra i el mateix veredicte de la seva fitxa, dades/llocs.json) i l'enllaç a la fitxa
+  var etCims = cap ? cap.querySelectorAll('.cims-sk span[data-lloc]') : [];
+  if (etCims.length && window.fetch) {
+    var lgC = (document.documentElement.lang || 'ca').slice(0, 2);
+    var TC = {
+      ca: { fr: ['Hi trobaràs neu', 'Neu probable, a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
+      es: { fr: ['Encontrarás nieve', 'Nieve probable, a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
+      en: { fr: ['You will find snow', 'Snow likely, patchy', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
+    }[lgC] || null;
+    var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
+    var llocs = function () {
+      if (!dadesLlocs) { dadesLlocs = fetch('dades/llocs.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+      return dadesLlocs;
+    };
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var url = function (id) { return (lgC === 'ca' ? '' : lgC + '/') + 'cims/' + id + '.html'; };
+    var tanca = function () {
+      clearTimeout(tancaT);
+      if (tipDe) { tipDe.classList.remove('obert'); }
+      if (tip) { tip.classList.remove('vist'); var t0 = tip; setTimeout(function () { if (!t0.classList.contains('vist')) { t0.hidden = true; } }, 200); }
+      tipDe = null;
+    };
+    var obre = function (et) {
+      clearTimeout(tancaT);
+      if (tipDe === et) { return; }
+      tanca();
+      tipDe = et; et.classList.add('obert');
+      var id = et.getAttribute('data-lloc');
+      llocs().then(function (d) {
+        if (tipDe !== et || !TC) { return; }
+        var L = d && d.cims && d.cims[id];
+        if (!tip) {
+          tip = document.createElement('div'); tip.className = 'cim-tip'; tip.setAttribute('role', 'tooltip');
+          tip.addEventListener('mouseenter', function () { clearTimeout(tancaT); });
+          tip.addEventListener('mouseleave', function () { tancaT = setTimeout(tanca, 250); });
+          cap.appendChild(tip);
+        }
+        var alt = L ? String(L.alt).replace(/(\d)(\d{3})$/, '$1' + TC.mil + '$2') + ' m' : '';
+        var p = L && L.pct != null ? L.pct : null, k = p == null ? -1 : p >= 70 ? 0 : p >= 40 ? 1 : p >= 15 ? 2 : 3;
+        var dt = d && d.data ? new Date(d.data + 'T12:00:00') : null;
+        var quan = dt ? (lgC === 'en' ? TC.mes[dt.getMonth()] + ' ' + dt.getDate() : dt.getDate() + ' ' + TC.mes[dt.getMonth()]) : '';
+        tip.innerHTML = '<b>' + esc(L ? L.nom : et.textContent) + (alt ? ' <span style="font-weight:400;opacity:.75">' + alt + '</span>' : '') + '</b>' +
+          (p != null ? '<span class="ct-pct"><strong>' + p + ' %</strong> ' + TC.neu + '</span><span class="ct-barra"><i style="width:' + Math.max(2, Math.min(100, p)) + '%"></i></span>' +
+            '<span>' + TC.fr[k] + '</span>' : '') +
+          (quan ? '<small>' + TC.img + quan + '</small>' : '') +
+          '<a href="' + url(id) + '">' + TC.fitxa + '</a>';
+        tip.hidden = false;
+        // A sobre del nom, sense sortir de la capçalera
+        var rc = cap.getBoundingClientRect(), re = et.getBoundingClientRect(), w = tip.offsetWidth;
+        var x = Math.max(8, Math.min(rc.width - w - 8, re.left + re.width / 2 - rc.left - w / 2));
+        tip.style.left = x + 'px'; tip.style.top = (re.top - rc.top) + 'px';
+        requestAnimationFrame(function () { if (tipDe === et) { tip.classList.add('vist'); } });
+      });
+    };
+    [].forEach.call(etCims, function (et) {
+      et.addEventListener('pointerdown', function (e) { toc = e.pointerType !== 'mouse'; });
+      et.addEventListener('mouseenter', function () { if (!toc) { llocs(); obre(et); } });
+      et.addEventListener('mouseleave', function () { if (!toc) { tancaT = setTimeout(tanca, 250); } });
+      et.addEventListener('click', function (e) {
+        e.stopPropagation();
+        // Ratolí: el nom porta a la fitxa. Tàctil: el primer toc obre l'etiqueta (que té l'enllaç), el segon la tanca
+        if (!toc) { location.href = url(et.getAttribute('data-lloc')); return; }
+        if (tipDe === et) { tanca(); } else { obre(et); }
+      });
+    });
+    document.addEventListener('click', function (e) { if (tip && tipDe && !tip.contains(e.target)) { tanca(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { tanca(); } });
+    window.addEventListener('resize', tanca);
   }
 
   // 2. Aparició en fer scroll + comptadors de les xifres

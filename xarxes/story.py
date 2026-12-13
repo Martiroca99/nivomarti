@@ -120,9 +120,20 @@ def camins(d):
     return pols
 
 
-def muntanyes(im, y0, alt):
-    """Les muntanyes de la capçalera del web (index.html), estirades a l'amplada de la story."""
+def muntanyes(im, y0, alt, cota=None):
+    """Les muntanyes de la capçalera del web (index.html), estirades a l'amplada de la story,
+    amb la neu dels cims fins a la cota d'avui (la mateixa regla que la capçalera, xarxes/silueta.py)."""
     svg = re.search(r'<svg class="muntanyes".*?</svg>', open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read(), re.S).group()
+    if cota:
+        from silueta import llegeix_svg, vora_neu
+        esc, franges, _ = llegeix_svg()
+        def neu_avui(m):
+            fr = franges[int(m.group(1))]
+            vora = vora_neu(fr, cota, esc)
+            d = 'M' + ' L'.join('%d %d' % (x, y) for x, y in zip(fr['xs'], fr['ys'])) + ' L' + \
+                ' L'.join('%d %.1f' % (x, v) for x, v in zip(fr['xs'][::-1], vora[::-1])) + ' Z'
+            return '<path class="sk-neu" data-f="%s" d="%s"' % (m.group(1), d)
+        svg = re.sub(r'<path class="sk-neu" data-f="(\d+)" d="[^"]*"', neu_avui, svg)
     clips = {m.group(1): m.group(2) for m in re.finditer(r'<clipPath id="([^"]+)"><path d="([^"]+)"/></clipPath>', svg)}
     cos = re.sub(r'<clipPath.*?</clipPath>', '', svg, flags=re.S)
     w = W * S
@@ -291,7 +302,8 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         text(dr, (X0 + 34, y + 66 + 46 * k), lin, f('m', 33), BLANC)
 
     # peu: muntanyes, font i adreça (tot per sobre dels ~1750 px, on Instagram hi posa els seus botons)
-    muntanyes(im, 1630, 290)
+    z = act['zones'][ZONA]
+    muntanyes(im, 1630, 290, z['cota'] if mostra_cota(z) and z.get('cota') else 3300 if (z.get('pct_nevat') or 0) < 2 else 3100)
     dr = ImageDraw.Draw(im)
     pf = f('b', 34)
     pw = dr.textlength(t['web'], font=pf) / S
