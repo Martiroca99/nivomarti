@@ -289,7 +289,10 @@
     $('f-nom').textContent = ll.tipus === 'punt' ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
     var sub = [nf(ll.alt) + '\u00a0m' + (ll.sensealt ? ' (no s\'ha pogut obtenir l\'altitud)' : '')];
     if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt') { sub.push(LW.pla); }
-    if (ll.pendent != null) { sub.push('pendent ~' + Math.round(ll.pendent) + '°' + (ll.pendent >= 30 && ll.pendent <= 45 ? ' (pendent típic d\'allaus)' : '')); }
+    if (ll.pendent != null) {
+      var TP = { ca: ['pendent', 'pendent típic d\'allaus'], es: ['pendiente', 'pendiente típica de aludes'], en: ['slope', 'typical avalanche slope'] }[LANG] || ['pendent', 'pendent típic d\'allaus'];
+      sub.push(TP[0] + ' ~' + Math.round(ll.pendent) + '°' + (ll.pendent >= 30 && ll.pendent <= 45 ? ' (' + TP[1] + ')' : ''));
+    }
     sub.push(fw(z.dins ? LW.zona : LW.fora, z.nom));
     if (LANG !== 'ca') {
       sub[0] = nfl(ll.alt) + '\u00a0m' + (ll.sensealt ? { es: ' (no se ha podido obtener la altitud)', en: ' (altitude not available)' }[LANG] || '' : '');
