@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=194">
+  <link rel="stylesheet" href="estil.css?v=195">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -2204,6 +2204,7 @@ quanScripts(function () {
     mapaL.on('mouseout', function () { mapaL.scrollWheelZoom.disable(); });
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
+      mascaraAmbit(gj);
       capaZones = L.geoJSON(gj, {
         style: estilZona,
         onEachFeature: function (f, capa) {
@@ -2232,6 +2233,21 @@ quanScripts(function () {
     }).catch(function () {});
   }
   var contornsDibuixats = false, ometPunt = false;
+  // Fora de les zones nivoclimàtiques el mapa de fons es veu gris i esvaït, perquè ressalti l'àmbit d'estudi.
+  // Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una treu el color (mix-blend-mode)
+  // i l'altra l'aclareix (o l'enfosqueix en mode fosc). La neu només és dins les zones, i les zones i els punts queden a sobre.
+  function mascaraAmbit(gj) {
+    var anells = [[[-85, -180], [85, -180], [85, 180], [-85, 180]]];
+    gj.features.forEach(function (f) {
+      var g = f.geometry || {}, pols = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      pols.forEach(function (pol) { anells.push(pol[0].map(function (c) { return [c[1], c[0]]; })); });
+    });
+    [['ambit-gris', 350], ['ambit-vel', 360]].forEach(function (c) {
+      mapaL.createPane(c[0]).style.zIndex = c[1];
+      // padding 1: el polígon cobreix tres vegades la vista, perquè en arrossegar el mapa no se'n vegin les vores
+      L.polygon(anells, { pane: c[0], renderer: L.svg({ pane: c[0], padding: 1 }), className: c[0], stroke: false, fillOpacity: 1, interactive: false }).addTo(mapaL);
+    });
+  }
   function dibuixaContorns() {
     if (contornsDibuixats || !capaZones) { return; }
     var capes = [];
