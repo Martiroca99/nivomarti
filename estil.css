@@ -2445,4 +2445,16 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
   .record { grid-template-columns: 1fr; padding: 9px 11px; }
   .record .ic { grid-row: auto; width: auto; text-align: left; font-size: 1.1rem; line-height: 1.2; }
   .record b { font-size: 1.1rem; }
+/* Títols de secció de la portada: la línia de sota arriba fins als controls (abans s'aturava al final del text) */
+#estat .barra > h2 { flex: 1 1 auto; }
+/* Xifres amb dígits d'amplada fixa: es llegeixen alineades i no "ballen" quan compten */
+.xifra .valor, .rd-v, .orients b, .gruix-cap .valor { font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  /* Botons d'«Avui al Pirineu»: tots a la vista (en dues files) en lloc d'una fila tallada */
+  .rd-accions { flex-wrap: wrap; overflow: visible; }
+  /* Pestanyes d'«Observació en directe»: quadrícula 2×2, totes visibles (Perill d'allaus i Webcams quedaven fora de pantalla) */
+  #observacio .pestanyes { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 6px; overflow: visible; border-bottom: 0; }
+  #observacio .pestanyes button { margin: 0; white-space: normal; text-align: center; line-height: 1.25; padding: 9px 8px;
+    border: 1px solid var(--targeta-vora); border-radius: 10px; background: var(--targeta-b); }
+  #observacio .pestanyes button[aria-selected="true"] { border-color: var(--neu); box-shadow: inset 0 -2px 0 var(--neu); }
 }
