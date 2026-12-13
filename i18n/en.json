@@ -2552,5 +2552,7 @@
  "⤢ Tota la temporada": "⤢ Whole season",
  "⤡ Apropa a les dades": "⤡ Zoom to data",
  "Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades": "Show the whole season (November to June) or only the weeks with data",
+ "⛶ Presenta": "⛶ Present",
+ "Les xifres i els mapes d'avui a pantalla completa, per a una reunió o una pantalla gran": "Today's figures and maps in full screen, for a meeting or a big screen",
  "<i class=\"m-neu\"></i> neu detectada <span><i class=\"m-clapes\"></i> clapes de neu</span> <span><i class=\"m-dubte\"></i> núvol / possible neu</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">fora de l'àmbit</span></span>": "<i class=\"m-neu\"></i> detected snow <span><i class=\"m-clapes\"></i> snow patches</span> <span><i class=\"m-dubte\"></i> cloud / possible snow</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">outside the study area</span></span>"
 }

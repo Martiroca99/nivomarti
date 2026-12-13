@@ -1,0 +1,177 @@
+/* Mode presentació (presenta.js). Només es baixa en tocar «⛶ Presenta». Segueix el tema clar/fosc del web. */
+html.pr-obert, html.pr-obert body { overflow: hidden !important; }
+.pr { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; color: var(--text); background: var(--fons); font-size: clamp(14px, 1.15vw + .35vh, 30px); outline: none; -webkit-user-select: none; user-select: none; }
+.pr.pr-quiet { cursor: none; }
+.pr-dalt { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: .5em .9em; font-size: .78em; color: var(--suau); transition: color .4s; }
+.pr h2 { border: 0; padding: 0; background: none; }
+.pr h2::after, .pr h2::before { content: none; display: none; }
+.pr p { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.pr[data-fosc] .pr-dalt, .pr[data-fosc] .pr-marca-p { color: rgba(255, 255, 255, .88); }
+.pr[data-fosc] .pr-b { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .3); color: #fff; }
+.pr[data-fosc] .pr-b:hover, .pr[data-fosc] .pr-b:focus-visible { background: rgba(255, 255, 255, .3); }
+.pr[data-fosc] .pr-punt { background: transparent; border: 0; }
+.pr[data-fosc] .pr-punt::before { background: rgba(255, 255, 255, .4); }
+.pr[data-fosc] .pr-punt[aria-current="true"]::before { background: #fff; }
+.pr-marca-p { font-weight: 700; color: var(--text); letter-spacing: .01em; }
+.pr-compte { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pr-eines { display: flex; gap: 6px; }
+.pr-b { font: inherit; cursor: pointer; border: 1px solid var(--vora); background: var(--targeta-b); color: var(--text); border-radius: 999px; min-width: 2.4em; height: 2.4em; padding: 0 .7em; display: inline-flex; align-items: center; justify-content: center; line-height: 1; transition: background .2s, color .2s, opacity .3s; }
+.pr-b:hover, .pr-b:focus-visible { background: var(--neu); color: #fff; border-color: var(--neu); }
+.pr-b:focus-visible { outline: 3px solid var(--neu); outline-offset: 2px; }
+.pr-tanca { font-size: 1.3em; }
+.pr-temps { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 4; background: var(--neu); transform: scaleX(0); transform-origin: 0 50%; opacity: 0; }
+.pr-passi .pr-temps { opacity: .85; }
+.pr-pista { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; }
+.pr-fl { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); width: 2.4em; height: 2.4em; font-size: 1.2em; padding: 0; opacity: .8; }
+.pr-fl-e { left: .5em; } .pr-fl-d { right: .5em; }
+.pr-punts { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; justify-content: center; gap: 4px; padding: .3em 0 .7em; }
+.pr-punt { min-width: 0; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; }
+.pr-punt::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--vora); transition: width .3s, background .3s; }
+.pr-punt[aria-current="true"]::before { width: 24px; border-radius: 5px; background: var(--neu); }
+.pr-punt:hover, .pr-punt:focus-visible { background: transparent; }
+.pr-quiet .pr-fl, .pr-quiet .pr-dalt .pr-eines, .pr-quiet .pr-punts { opacity: 0; pointer-events: none; transition: opacity .6s; }
+.pr-quiet .pr-punts { opacity: .35; }
+
+/* Diapositives: entren llisquant des del costat i amb fos (sense moviment si es demana menys animació) */
+.pr-dia { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 3.2em 5.5em 2.8em; opacity: 0; visibility: hidden; transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s .55s; overflow: hidden; }
+.pr-dia.pr-ve-d { transform: translateX(6%); } .pr-dia.pr-ve-e { transform: translateX(-6%); }
+.pr-dia.pr-surt-e { transform: translateX(-6%); } .pr-dia.pr-surt-d { transform: translateX(6%); }
+.pr-dia.pr-ara { opacity: 1; visibility: visible; transform: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .pr-dia, .pr-dia.pr-ara { transform: none !important; transition: opacity .2s, visibility 0s; } }
+.pr-ara .pr-cos > *, .pr-ara .pr-cap { animation: pr-puja .6s cubic-bezier(.2, .7, .2, 1) both; }
+.pr-ara .pr-cos > :nth-child(2) { animation-delay: .08s; } .pr-ara .pr-cos > :nth-child(3) { animation-delay: .16s; }
+.pr-ara .pr-cos > :nth-child(4) { animation-delay: .24s; } .pr-ara .pr-cos > :nth-child(n+5) { animation-delay: .32s; }
+@keyframes pr-puja { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pr-ara .pr-cos > *, .pr-ara .pr-cap { animation: none; } }
+
+.pr-cap { max-width: 1400px; width: 100%; margin: 0 auto .4em; }
+.pr-kicker { margin: 0; font-size: .82em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--neu); }
+.pr-titol { margin: .1em 0 0; font-size: 2em; line-height: 1.15; text-wrap: balance; }
+.pr-cos { max-width: 1400px; width: 100%; margin: 0 auto; text-align: left; }
+.pr-et { margin: 0; font-size: 1em; color: var(--suau); font-weight: 600; }
+.pr-gran { margin: 0; font-size: clamp(3.2em, 12vmin, 7em); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; color: var(--xifra); font-variant-numeric: tabular-nums; }
+.pr-sub { margin: .35em 0 0; font-size: 1.15em; line-height: 1.4; max-width: 46em; text-align: left; }
+.pr-nota { margin: .6em 0 0; font-size: .8em; color: var(--suau); line-height: 1.45; max-width: 60em; text-align: left; }
+.pr-quan { margin: 1em 0 0; font-size: 1em; }
+.pr-quan-et { color: var(--suau); }
+.pr-conf { display: block; margin-top: .3em; font-size: .85em; color: var(--suau); }
+.pr-conf .confianca { font-size: .85em; }
+
+/* 1. Portada: el cel de la capçalera del web, amb les seves muntanyes */
+.pr-portada, .pr-final { color: #fff; background: radial-gradient(ellipse at 80% 15%, rgba(190, 220, 255, .22) 0%, rgba(190, 220, 255, 0) 45%), linear-gradient(180deg, #08162e 0%, #12345f 45%, #2f6aa8 80%, #7fb0de 100%); padding-bottom: 22vh; }
+.pr-portada .pr-kicker, .pr-final .pr-kicker { color: #a9d0ff; }
+.pr-portada .pr-gran { color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
+.pr-portada .pr-et, .pr-portada .pr-quan-et, .pr-portada .pr-conf, .pr-final .pr-nota { color: #cfe0f5; }
+.pr-portada .pr-conf .confianca { background: rgba(255, 255, 255, .92); }
+.pr-muntanyes { position: absolute; left: 0; bottom: -1px; width: 100%; height: 26vh; pointer-events: none; }
+.pr-muntanyes .primer-pla { fill: var(--fons); }
+
+/* 2. Mapa de neu: a tota la pantalla */
+.pr-mapa { padding: 2.9em 5em 2.4em; background: #0b1424; color: #e8eef7; }
+.pr-mapa-fig { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5em; }
+.pr-mapa-fig img { display: block; max-width: 100%; max-height: calc(100% - 3.2em); width: auto; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.pr-mapa-peu { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .3em 1.4em; font-size: .9em; }
+.pr-llegenda { display: inline-flex; flex-wrap: wrap; gap: .3em 1em; color: #b8c6da; font-size: .9em; }
+.pr-llegenda span { display: inline-flex; align-items: center; gap: .4em; }
+.pr-llegenda i { width: .95em; height: .95em; border-radius: 3px; display: inline-block; }
+.pr-llegenda .m-neu { background: #22d3ee; } .pr-llegenda .m-clapes { background: #93c5fd; }
+.pr-llegenda .m-dubte { background: rgba(250, 204, 21, .6); } .pr-llegenda .m-fora { background: #33405a; box-shadow: inset 0 0 0 1px #5b6b88; }
+
+/* 3. Cota per orientació */
+.pr-et-or { margin-top: 1.1em; }
+.pr-orients.orients { max-width: 34em; gap: .5em; margin-top: .4em; }
+.pr-orients.orients > div { font-size: .9em; padding: .55em .3em; border-radius: 12px; background: var(--targeta-a); border: 1px solid var(--targeta-vora); }
+.pr-orients.orients b { font-size: 1.6em; margin-top: .1em; }
+
+/* 4. Respecte a l'habitual: el mateix color (dèficit en ambre, per sobre en blau verdós) que el requadre de la portada */
+.pr-hab { color: #fff; }
+.pr-hab.deficit { background: linear-gradient(135deg, #5a2f04, #a8590a 55%, #d18a12); }
+.pr-hab.superavit { background: linear-gradient(135deg, #0b3d4f, #0f7c8a 55%, #19a88f); }
+.pr-hab .pr-kicker { color: rgba(255, 255, 255, .8); }
+.pr-hab .pr-ic { margin: 0; font-size: 2.4em; line-height: 1; }
+.pr-hab .pr-titol { font-size: 2.3em; max-width: 22em; }
+.pr-hab .pr-sub { opacity: .92; }
+.pr-hab .pr-nota { color: rgba(255, 255, 255, .85); }
+.pr-mesura { position: relative; display: block; height: .7em; margin: 1.3em 0 2.2em; max-width: 34em; }
+.pr-mesura .pista { position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, .22); overflow: hidden; z-index: 1; }
+.pr-mesura .ple { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; transform-origin: 0 50%; }
+.pr-ara .pr-mesura .ple { animation: pr-omple 1.3s .35s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes pr-omple { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pr-ara .pr-mesura .ple { animation: none; } }
+.pr-mesura .franja { position: absolute; top: -.4em; bottom: -.4em; border-radius: 4px; background: rgba(255, 255, 255, .2); outline: 1px dashed rgba(255, 255, 255, .55); z-index: 0; }
+.pr-mesura .tic { position: absolute; top: -.45em; bottom: -.45em; width: 0; border-left: 1px dashed rgba(255, 255, 255, .6); z-index: 2; }
+.pr-mesura .tic.cent { border-left: 2px solid #fff; margin-left: -1px; }
+.pr-mesura .et { position: absolute; top: 2em; transform: translateX(-50%); font-size: .7em; opacity: .85; white-space: nowrap; line-height: 1; }
+.pr-mesura .et:first-of-type { transform: none; }
+.pr-mesura .et:last-of-type { transform: translateX(-100%); }
+.pr-mesura .et-cent { font-weight: 700; opacity: 1; }
+
+/* 5. A la muntanya: les rajoles de «Avui al Pirineu» en gran */
+.pr-targetes { max-width: 1400px; width: 100%; margin: .4em auto 0; display: grid; gap: .8em; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); }
+.pr-targeta { display: flex; flex-direction: column; gap: .2em; padding: 1em 1.1em 1.1em; border-radius: 18px; background: linear-gradient(180deg, var(--targeta-a), var(--targeta-b)); border: 1px solid var(--targeta-vora); box-shadow: 0 6px 24px rgba(15, 40, 80, .08); }
+.pr-ara .pr-targeta { animation: pr-puja .6s cubic-bezier(.2, .7, .2, 1) both; }
+.pr-ara .pr-targeta:nth-child(2) { animation-delay: .1s; } .pr-ara .pr-targeta:nth-child(3) { animation-delay: .2s; }
+@media (prefers-reduced-motion: reduce) { .pr-ara .pr-targeta { animation: none; } }
+.pr-t-ic { font-size: 1.8em; line-height: 1; }
+.pr-t-et { font-size: .85em; font-weight: 700; color: var(--suau); text-transform: uppercase; letter-spacing: .05em; }
+.pr-t-v { font-size: 2em; font-weight: 800; line-height: 1.1; color: var(--xifra); }
+.pr-t-s { font-size: .9em; color: var(--suau); line-height: 1.35; }
+.pr-peu { max-width: 1400px; width: 100%; margin: .8em auto 0; }
+
+/* 6. Abans i ara: la línia fa un escombrat sol (amb menys animació, queda al mig) */
+.pr-abans { padding-top: 2.9em; padding-bottom: 2.4em; }
+.pr-abans .pr-cap { max-width: none; width: min(100%, calc((100vh - 9em) * var(--ratio, 1600 / 677))); }
+.pr-comp { position: relative; flex: none; width: min(100%, calc((100vh - 9em) * var(--ratio, 1600 / 677))); aspect-ratio: var(--ratio, 1600 / 677); margin: 0 auto; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, .25); background: #0b1424; }
+.pr-comp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pr-c-ara { clip-path: inset(0 0 0 50%); }
+.pr-c-linia { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 10px rgba(0, 0, 0, .6); }
+.pr-ara .pr-c-ara { animation: pr-escombra-c 9s 1s ease-in-out infinite; }
+.pr-ara .pr-c-linia { animation: pr-escombra-l 9s 1s ease-in-out infinite; }
+@keyframes pr-escombra-c { 0%, 100% { clip-path: inset(0 0 0 50%); } 30% { clip-path: inset(0 0 0 88%); } 70% { clip-path: inset(0 0 0 12%); } }
+@keyframes pr-escombra-l { 0%, 100% { left: 50%; } 30% { left: 88%; } 70% { left: 12%; } }
+@media (prefers-reduced-motion: reduce) { .pr-ara .pr-c-ara, .pr-ara .pr-c-linia { animation: none; } }
+.pr-c-rot { position: absolute; top: .6em; padding: .2em .7em; border-radius: 999px; background: rgba(8, 15, 30, .72); color: #fff; font-size: .8em; font-weight: 600; z-index: 2; }
+.pr-c-rot.esq { left: .6em; } .pr-c-rot.dre { right: .6em; }
+
+/* 7. Rècord */
+.pr-rec-linia { max-width: 1400px; width: 100%; margin: .5em auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: .6em .8em; font-size: 1.35em; line-height: 1.4; }
+.pr-rec-linia .rv-ins { font-size: .8em; padding: .2em .9em .2em .5em; }
+.pr-rec-linia .rv-copa { font-size: 1.4em; }
+.pr-rec-linia .rd-t { flex: 1 1 100%; }
+.pr-rec-linia .rd-t a { display: none; }
+.pr-rec-linia .rv-barra { max-width: none; flex: 1 1 100%; margin-top: .4em; }
+.pr-rec-linia .rv-pista { height: .8em; }
+.pr-rec-linia .rv-ple { transition: width 1.4s .3s cubic-bezier(.2, .7, .2, 1); }
+.pr-rec-linia .rv-et { font-size: .65em; }
+@media (prefers-reduced-motion: reduce) { .pr-rec-linia .rv-ple { transition: none; } }
+
+/* 8. Final */
+.pr-final .pr-cos, .pr-final .pr-cos p { text-align: center; }
+.pr-marca { margin: .1em 0 .1em; font-size: 3em; line-height: 1.1; }
+.pr-url { margin: 0; font-size: 1.3em; font-weight: 700; color: #a9d0ff; word-break: break-all; }
+.pr-final .pr-nota { margin: 1em auto 0; text-align: center; }
+
+/* Mòbil: menys marge (les fletxes es fan petites i el dit fa lliscar) */
+@media (max-width: 700px) {
+  .pr { font-size: 15px; }
+  .pr-dia { padding: 3em 1.1em 3.4em; }
+  .pr-mapa { padding: 3em .4em 3.4em; }
+  .pr-abans .pr-cap, .pr-comp { width: 100%; }
+  .pr-fl { width: 2.2em; height: 2.2em; font-size: 1.1em; top: auto; bottom: .25em; transform: none; }
+  .pr-fl-e { left: .5em; } .pr-fl-d { right: .5em; }
+  .pr-punts { padding-bottom: .9em; }
+  .pr-titol { font-size: 1.45em; }
+  .pr-hab .pr-titol { font-size: 1.55em; }
+  .pr-gran { font-size: 3.4em; }
+  .pr-sub { font-size: 1em; }
+  .pr-orients.orients b { font-size: 1.25em; }
+  .pr-rec-linia { font-size: 1.05em; }
+  .pr-marca { font-size: 2em; }
+  .pr-t-v { font-size: 1.5em; }
+  .pr-targeta { padding: .7em .8em .8em; }
+  .pr-targetes { grid-template-columns: 1fr; gap: .5em; }
+  .pr-comp { flex: none; width: 100%; }
+}
+@media (max-width: 700px) and (orientation: portrait) { .pr-abans .pr-comp { margin-top: .5em; } }
+.pr-rec-linia .rv-barra > * { max-width: none; }
+.pr-muntanyes { height: clamp(70px, 16vw, 26vh); }

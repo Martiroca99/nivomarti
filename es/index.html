@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=47870aee"></script>
+  <script src="i18n/es.js?v=93d9aca0"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=83">
+  <link rel="stylesheet" href="estil.css?v=84">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -281,9 +281,27 @@
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida">🥾 Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar">📍 Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story</a></div>
+    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida">🥾 Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar">📍 Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram">📱 Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Las cifras y los mapas de hoy a pantalla completa, para una reunión o una pantalla grande">⛶ Presenta</button></div>
+    <script>
+    // Mode presentació: presenta.js i presenta.css només es baixen en tocar el botó (o amb l'adreça #presenta)
+    (function () {
+      var b = document.getElementById('rd-presenta'), demanat = false;
+      function obre(gran) {
+        if (gran) { var d = document.documentElement, rf = d.requestFullscreen || d.webkitRequestFullscreen; try { var r = rf && rf.call(d); if (r && r.catch) { r.catch(function () {}); } } catch (e) {} }
+        if (window.presenta) { window.presenta(); return; }
+        if (demanat) { return; }
+        demanat = true;
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=1'; document.head.appendChild(l);
+        var s = document.createElement('script'); s.src = 'presenta.js?v=1';
+        s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
+        document.head.appendChild(s);
+      }
+      b.addEventListener('click', function () { obre(true); });
+      if (/^#presenta/.test(location.hash)) { obre(false); }
+    })();
+    </script>
   </div>
-  <script src="resposta.js?v=10" async></script>
+  <script src="resposta.js?v=11" async></script>
   <script src="raco.js?v=1" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -565,7 +583,7 @@
 </footer>
 
 
-<script src="comu.js?v=29" defer></script>
+<script src="comu.js?v=30" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
