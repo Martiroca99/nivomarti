@@ -1,0 +1,22 @@
+name: Versions ?v= al dia
+
+# Si un CSS/JS canvia sense pujar-li el ?v= a les pàgines, l'app instal·lada al mòbil no veu el
+# canvi (el service worker el té desat per sempre). Aquesta comprovació ho atura abans de publicar.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['**.js', '**.css', '**.html']
+
+permissions:
+  contents: read
+
+jobs:
+  comprova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/comprova_versions.py
