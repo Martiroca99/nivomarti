@@ -99,9 +99,9 @@ function estil(limits) {
   return {
     version: 8,
     sources: {
-      dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
-      demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
-      neu: { type: 'raster', tiles: ['neu://avui/real0/{z}/{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 13,
+      dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
+      demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 12 },
+      neu: { type: 'raster', tiles: ['neu://avui/real0/{z}/{x}/{y}'], tileSize: 256, minzoom: 6, maxzoom: 12,
         bounds: [limits[0][1], limits[0][0], limits[1][1], limits[1][0]] },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: CIMS.map((c, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c[2], c[1]] }, properties: { i } })) } }
     },
@@ -195,9 +195,16 @@ function rètols(t) {
 // ---------------- Arrencada i fotogrames ----------------
 let mapa;
 function espera() {
+  // No s'espera l'esdeveniment 'idle': amb relleu, el mapa encara repinta uns quants cops després de tenir-ho tot
+  // carregat i, sense targeta gràfica, cada repintada costa ~1 s. N'hi ha prou amb dues repintades seguides
+  // amb totes les tessel·les a punt (la segona ja inclou l'ombrejat preparat a la primera).
   return new Promise((ok) => {
-    const fi = () => { if (mapa.loaded() && mapa.areTilesLoaded()) { ok(); } else { mapa.once('idle', ok); } };
-    mapa.once('render', fi); mapa.triggerRepaint();
+    let bons = 0;
+    const mira = () => {
+      bons = (mapa.loaded() && mapa.areTilesLoaded()) ? bons + 1 : 0;
+      if (bons >= 2) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
+    };
+    mapa.on('render', mira); mapa.triggerRepaint();
   });
 }
 async function prepara() {

@@ -29,9 +29,11 @@ await context.route('http://video.local/**', (ruta) => {
   if (!p.startsWith(ARREL) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { return ruta.fulfill({ status: 404, body: '' }); }
   return ruta.fulfill({ status: 200, body: fs.readFileSync(p), headers: { 'content-type': TIPUS[path.extname(p)] || 'application/octet-stream' } });
 });
+const peticions = [];
+if (process.env.VIDEO_DEPURA) { context.on('request', (r) => peticions.push(r.url())); }
 const pagina = await context.newPage();
 pagina.on('pageerror', (e) => console.error('Error a la pàgina:', e.message));
-pagina.on('console', (m) => { if (m.type() === 'error') { console.error('Consola:', m.text()); } });
+pagina.on('console', (m) => { if (m.type() === 'error' || process.env.VIDEO_DEPURA) { console.error('Consola:', m.text()); } });
 await pagina.goto('http://video.local/xarxes/video3d.html');
 await pagina.waitForFunction(() => window.VIDEO);
 const info = await pagina.evaluate(() => window.VIDEO.prepara());
@@ -41,8 +43,9 @@ const desa = (dataUrl, fitxer) => fs.writeFileSync(fitxer, Buffer.from(dataUrl.s
 if (nomes) {
   for (const i of nomes.split(',').map(Number)) {
     const f = path.resolve('fotograma_' + String(i).padStart(4, '0') + '.jpg');
+    const t = Date.now();
     desa(await pagina.evaluate((k) => window.VIDEO.fotograma(k), i), f);
-    console.log(f);
+    console.log(f, Date.now() - t, 'ms', peticions.length ? peticions.splice(0).map((u) => u.replace(/^https?:\/\/[^/]+/, '').slice(0, 60)).join(' ') : '');
   }
 } else {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'video3d-'));
