@@ -196,6 +196,7 @@
   }
   function initCota() {
     CP_ZONES.forEach(function (z, i) { $('cp-zona').add(new Option(z[0], i)); });
+    if (window.cpZonaInicial != null) { cp.zona = window.cpZonaInicial; $('cp-zona').value = cp.zona; }
     $('cp-zona').addEventListener('change', function () { cp.zona = Number(this.value); pintaCota(); });
     $('cp-alt').addEventListener('change', function () { cp.alt = Number(this.value); pintaCota(); });
     var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CP_ZONES.map(function (z) { return z[1]; }).join(',') +
@@ -338,6 +339,14 @@
     if (fi < 0) { return []; }
     return dies.slice(0, fi + 1).filter(function (d, k) { var w = new Date(d + 'T12:00:00').getDay(); return k === fi || (w === 6 && k === fi - 1); });
   }
+  // Orientacions amb neu continuada: la més baixa i les que hi queden a menys de 100 m; cota arrodonida a 50 m
+  function fdNeu(o) {
+    var amb = RN_ORIENT.filter(function (k) { return o[k] && o[k].cota; }).sort(function (a, b) { return o[a].cota - o[b].cota; });
+    var grup = amb.filter(function (k) { return o[k].cota <= o[amb[0]].cota + 100; });
+    return { grup: grup, cota: grup.length ? Math.round(Math.max.apply(null, grup.map(function (k) { return o[k].cota; })) / 50) * 50 : null };
+  }
+  // Per a l'assistent de sortida (assistent.js): les mateixes zones, regles i textos que aquesta secció
+  window.CotaPrev = { zones: CP_ZONES, neu: cpNeu, marge: CP_MARGE, pluja: CP_PLUJA, neuZona: fdNeu, graus: GRAUS, bpaApi: BPA_API, norm: norm };
   function pintaFinde(bpa, act, avui) {
     var el = $('fd-llista');
     if (!cp.dades || !cp.dades[0] || !act || !act.zones) { el.innerHTML = '<p class="carregant">' + FD.error + '</p>'; return; }
@@ -354,9 +363,7 @@
     el.innerHTML = CP_ZONES.map(function (zc, i) {
       var nom = zc[0], z = act.zones[nom] || {}, o = z.orient || {}, h = cp.dades[i] && cp.dades[i].hourly;
       // 1) Neu: orientacions amb neu continuada, la més baixa i les que hi queden a menys de 100 m
-      var amb = RN_ORIENT.filter(function (k) { return o[k] && o[k].cota; }).sort(function (a, b) { return o[a].cota - o[b].cota; });
-      var grup = amb.filter(function (k) { return o[k].cota <= o[amb[0]].cota + 100; });
-      var cota = grup.length ? Math.round(Math.max.apply(null, grup.map(function (k) { return o[k].cota; })) / 50) * 50 : null;
+      var nz = fdNeu(o), grup = nz.grup, cota = nz.cota;
       var frase = cota == null ? FD.cap : fdFw(grup.length > 1 ? FD.cares : FD.cara, fdLlista(grup.map(function (k) { return FD.or[k]; })), fdNum(cota));
       if (RN_LANG === 'en' && cota != null) { frase = fdCap(frase); }
       // 2) Previsió fins diumenge a la cota de la neu (o a l'altitud triada si no n'hi ha)

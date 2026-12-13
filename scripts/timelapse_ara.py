@@ -10,7 +10,13 @@ no s'assemblen. Aquest script fa el fotograma «ara» a partir de la capa de neu
 On la darrera imatge no veu el terra (núvols), es conserva el que mostrava l'últim fotograma setmanal,
 com fa el timelapse amb l'última observació clara.
 
+A més, cada imatge clara (>= 90 % visible, el mateix llindar que la crònica) es guarda com a fotograma propi a
+dades/timelapse/AAAA/img_<data>.png i a dades/timelapse/imatges.json, i no s'esborra: és el mapa animat de la
+crònica setmanal (cronica.js), que així té cada imatge de la setmana i no només els fotogrames de diumenge.
+
 Ús: python scripts/timelapse_ara.py      (després de scripts/actualitza_neu.py i de scripts/timelapse_neu.py)
+    python scripts/timelapse_ara.py --anterior   (un sol cop: recupera també la imatge «anterior» del comparador
+                                                  «Abans i ara» a partir del seu JPG; vegeu imatge_de_jpg)
 """
 import datetime as dt
 import glob
@@ -24,6 +30,9 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ARREL, 'dades', 'timelapse')
 F_INDEX = os.path.join(DIR, 'index.json')
 F_ACTUAL = os.path.join(ARREL, 'dades', 'actual.json')
+F_IMATGES = os.path.join(DIR, 'imatges.json')
+F_SERIE = os.path.join(ARREL, 'dades', 'serie.json')
+VISIBLE_MIN = 90      # % visible perquè una imatge es guardi (el mateix que scripts/cronica.py)
 NEU = (29, 78, 216)           # blau de neu (1d4ed8), el mateix a la capa del mapa i al timelapse
 DUBTE = (250, 204, 21)        # groc de «sense cap imatge clara» (facc15)
 TOT = "Tota l'àrea"
@@ -89,11 +98,114 @@ def desa_paleta(im, ruta):
     pal.save(ruta, format='PNG', optimize=True, transparency=bytes(c[3] for c in colors))
 
 
+def imatge_de_jpg(f_jpg, limits, mida, zones):
+    """Màscares de neu i de «no vist» a la mida del fotograma a partir del mapa en color real d'«Abans i ara»
+    (dades/mapa_anterior.jpg: Sentinel-2 amb la neu en cian 22d3ee al 55 %, els núvols en groc i fora de l'àmbit
+    enfosquit; EPSG:4326 amb els mateixos límits). Només per recuperar un dia que ja no té capa de neu.
+    Provat amb el 7 de desembre de 2026, que té les dues coses: 3 % més superfície que la capa i un 74 % de
+    coincidència píxel a píxel (les diferències són a les vores de les clapes, d'un píxel)."""
+    import math
+    rgb = Image.open(f_jpg).convert('RGB')
+    w, h = rgb.size
+    px = rgb.load()
+    # El cian de la neu té G i B molt per sobre de R; el blau clar de les clapes (93c5fd) no tant de G
+    neu = Image.new('L', (w, h)); dub = Image.new('L', (w, h))
+    n, d = neu.load(), dub.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b = px[x, y]
+            if g - r > 50 and b - r > 35:
+                n[x, y] = 255
+            elif r - b > 60 and g - b > 40 and r > 140:
+                d[x, y] = 255
+    # De lat/lon (files iguals en latitud) a Mercator (files iguals en y de Mercator), com els fotogrames
+    W, H = mida
+    merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+    (lat0, lon0), (lat1, lon1) = limits
+    y0, y1 = merc(lat0), merc(lat1)
+    files = []
+    for j in range(H):
+        lat = math.degrees(2 * math.atan(math.exp(y1 - (y1 - y0) * (j + .5) / H)) - math.pi / 2)
+        files.append(min(h - 1, max(0, int((lat1 - lat) / (lat1 - lat0) * h))))
+    def a_merc(m):
+        m = m.resize((W, h), Image.BOX)
+        out = Image.new('L', (W, H))
+        for j, fi in enumerate(files):
+            out.paste(m.crop((0, fi, W, fi + 1)), (0, j))
+        return out
+    m_neu, m_dub = a_merc(neu), a_merc(dub)
+    # Només dins de les zones (fora, el mapa no compta la neu)
+    from PIL import ImageDraw
+    dins = Image.new('L', (W, H), 0)
+    dib = ImageDraw.Draw(dins)
+    for f in zones.get('features', []):
+        g = f.get('geometry') or {}
+        polis = g.get('coordinates', []) if g.get('type') == 'MultiPolygon' else [g.get('coordinates', [])]
+        for poli in polis:
+            if poli:
+                dib.polygon([((c[0] - lon0) / (lon1 - lon0) * W, (y1 - merc(c[1])) / (y1 - y0) * H) for c in poli[0]], fill=255)
+    zero = Image.new('L', (W, H), 0)
+    return Image.composite(m_neu, zero, dins), Image.composite(m_dub, zero, dins)
+
+
+def fotograma_mascares(m_neu, m_dubte, anterior, mida):
+    """Com fotograma(), amb les màscares ja fetes."""
+    prev = anterior.convert('RGBA').resize(mida, Image.NEAREST) if anterior is not None else None
+    sortida = Image.new('RGBA', mida, (0, 0, 0, 0))
+    n, d, o = m_neu.load(), m_dubte.load(), sortida.load()
+    p = prev.load() if prev is not None else None
+    for y in range(mida[1]):
+        for x in range(mida[0]):
+            if n[x, y] >= 128:
+                o[x, y] = NEU + (255,)
+            elif d[x, y] >= 128 and p is not None:
+                o[x, y] = p[x, y]
+    return sortida
+
+
+def guarda_imatge(imatges, data, im, neu_ha, vist, font):
+    """Desa el fotograma d'una imatge clara (img_<data>.png) i l'apunta a imatges.json."""
+    rel = 'dades/timelapse/%s/img_%s.png' % (temporada(data), data)
+    os.makedirs(os.path.dirname(os.path.join(ARREL, rel)), exist_ok=True)
+    desa_paleta(im, os.path.join(ARREL, rel))
+    llista = [e for e in imatges.get('imatges', []) if e.get('d') != data]
+    llista.append({'d': data, 'f': rel, 'neu_ha': neu_ha, 'vist': vist, 'font': font})
+    imatges['imatges'] = sorted(llista, key=lambda e: e['d'])
+    print('Fotograma de la imatge del %s guardat per a la crònica (%s ha de neu).' % (data, neu_ha))
+
+
+def anterior_de(fotos, data):
+    """L'últim fotograma (setmanal o d'imatge) d'abans d'aquest dia, per omplir-hi els núvols."""
+    abans = [f for f in fotos if f['d'] < data and not f.get('ara')]
+    f = os.path.join(ARREL, abans[-1]['f']) if abans else ''
+    return Image.open(f) if f and os.path.exists(f) else None
+
+
 def mateixos_limits(a, b, tol=1e-6):
     try:
         return all(abs(a[i][j] - b[i][j]) < tol for i in range(2) for j in range(2))
     except (TypeError, IndexError):
         return False
+
+
+def recupera_anterior(idx, imatges, mapa):
+    """La imatge «anterior» d'«Abans i ara» (dades/mapa_anterior.jpg) com a fotograma propi, si és clara i encara no hi és."""
+    ant = mapa.get('anterior') or {}
+    data, f_jpg = ant.get('data'), os.path.join(ARREL, ant.get('fitxer') or '')
+    if not data or not os.path.exists(f_jpg) or any(e.get('d') == data for e in imatges.get('imatges', [])):
+        return
+    serie = llegeix(F_SERIE) or {}
+    dia = next((d for d in serie.get('dies', []) if d.get('data') == data), None)
+    zona = ((dia or {}).get('zones') or {}).get(TOT) or {}
+    vis = (dia or {}).get('visible')
+    if not isinstance(vis, (int, float)) or vis < VISIBLE_MIN:
+        return
+    mida = tuple(idx['mida'])
+    zones = llegeix(os.path.join(ARREL, 'dades', 'zones.geojson')) or {}
+    m_neu, m_dub = imatge_de_jpg(f_jpg, idx['limits'], mida, zones)
+    fotos = sorted(idx['temporades'].get(str(temporada(data)), []) + imatges.get('imatges', []), key=lambda f: f['d'])
+    im = fotograma_mascares(m_neu, m_dub, anterior_de(fotos, data), mida)
+    guarda_imatge(imatges, data, im, zona.get('neu_est_ha', zona.get('neu_obs_ha')), round(vis / 100, 3), 'jpg')
 
 
 def main():
@@ -115,6 +227,7 @@ def main():
     vells = set(glob.glob(os.path.join(DIR, '*', 'ara_*.png')))
 
     fotos = idx.get('temporades', {}).get(any_) or []
+    imatges = llegeix(F_IMATGES) or {'v': 1, 'mida': idx.get('mida'), 'imatges': []}
     motiu = None
     if not data or not f_capa or not os.path.exists(os.path.join(ARREL, f_capa)):
         motiu = 'no hi ha capa de neu del mapa'
@@ -144,11 +257,19 @@ def main():
                       'vist': round(vis / 100, 3) if isinstance(vis, (int, float)) else None})
         idx['temporades'][any_] = sorted(fotos, key=lambda f: (f['d'], bool(f.get('ara'))))
         print('Fotograma «ara» del timelapse: %s · neu %s ha.' % (data, fotos[-1]['neu_ha']))
+        if isinstance(vis, (int, float)) and vis >= VISIBLE_MIN:
+            guarda_imatge(imatges, data, im, fotos[-1]['neu_ha'], fotos[-1]['vist'], 'capa')
     else:
         print('Sense fotograma «ara»: %s.' % motiu)
 
+    if motiu is None and '--anterior' in sys.argv:
+        recupera_anterior(idx, imatges, mapa)
+
     for f in vells:
         os.remove(f)
+    if imatges.get('imatges'):
+        with open(F_IMATGES, 'w', encoding='utf-8') as f:
+            json.dump(imatges, f, ensure_ascii=False, separators=(',', ':'))
     with open(F_INDEX, 'w', encoding='utf-8') as f:
         json.dump(idx, f, ensure_ascii=False, separators=(',', ':'))
     return 0
