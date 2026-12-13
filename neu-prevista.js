@@ -198,7 +198,7 @@
   }
 
   // Panell: dins del mapa a pantalla ampla; al mòbil, just a sota del mapa perquè no el tapi
-  function estret() { return window.matchMedia('(max-width: 700px)').matches; }
+  function estret() { return window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'); }   // també el mòbil apaïsat (app): el mapa és massa baix
   function creaPanel() {
     var C = L.Control.extend({ options: { position: 'topright' }, onAdd: function () { return S.panel; } });
     S.ctrl = new C();
