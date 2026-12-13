@@ -3327,3 +3327,6 @@ html.app-mobil .ll-tip { white-space: normal; max-width: 100%; box-sizing: borde
 @media (max-width: 700px) { .ll-barra b { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; } }
 /* Gràfic de la temporada: lliscar el dit de costat recorre els punts (abans el navegador s'enduia el gest i l'etiqueta quedava al primer punt) */
 html.app-mobil .ll-temp-caixa svg.ll-temp { touch-action: pan-y; }
+/* Finestra «Imatge per compartir» (targeta.js): al mòbil la pàgina del darrere no es mou mentre és oberta */
+html.app-mobil:has(.tg-fons), html.app-mobil:has(.tg-fons) body { overflow: hidden; }
+html.app-mobil .tg-fons { overscroll-behavior: contain; }
