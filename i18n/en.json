@@ -2674,5 +2674,7 @@
  "Aigua a la neu, model ERA5-Land (hm³)": "Water in the snow, ERA5-Land model (hm³)",
  "Pendent de 30° o més": "Slope of 30° or more",
  "Isoterma mitjana": "Mean isotherm",
- "millor estimació": "best estimate"
+ "millor estimació": "best estimate",
+ "Isoterma 0 °C: 2.446 m": "0 °C isotherm: 2,446 m",
+ "Isoterma 0 °C (diària): 2.446 m": "0 °C isotherm (daily): 2,446 m"
 }
