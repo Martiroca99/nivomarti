@@ -674,4 +674,16 @@
   }).catch(function (e) {
     $('m-mapa').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de neu (' + esc(e.message) + ').</p>';
   });
+  // Les xifres de la fitxa porten al seu detall (cota → gràfic, allaus → butlletí, neu nova → previsió)
+  Array.prototype.forEach.call(document.querySelectorAll('#fitxa [data-salta]'), function (el) {
+    el.tabIndex = 0; el.setAttribute('role', 'link');
+    var ves = function () {
+      var t = $(el.getAttribute('data-salta')); if (!t) { return; }
+      var bloc = t.closest('.grafic') || t;
+      if (bloc.offsetParent === null) { return; }
+      bloc.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    el.addEventListener('click', ves);
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ves(); } });
+  });
 })();

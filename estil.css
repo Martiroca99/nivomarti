@@ -2711,3 +2711,14 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 }
 /* Portada al mòbil: la frase que diu què és la web i per què és fiable també es veu (petita, dues línies) */
 @media (max-width: 600px) { body:has(main.amb-icones) header .tecnic { display: block; font-size: .76rem; line-height: 1.35; opacity: .85; margin: -2px 0 8px; max-width: 34em; } }
+
+/* Fitxa: les xifres que porten al seu detall més avall */
+#fitxa .xifra[data-salta] { cursor: pointer; position: relative; transition: border-color .15s, transform .12s; }
+#fitxa .xifra[data-salta]::after { content: "↓"; position: absolute; top: 10px; right: 12px; font-size: .8rem; color: var(--neu); opacity: .55; }
+#fitxa .xifra[data-salta]:hover { border-color: var(--neu); }
+#fitxa .xifra[data-salta]:hover::after { opacity: 1; }
+#fitxa .xifra[data-salta]:active { transform: scale(.98); }
+#fitxa .xifra[data-salta]:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+#fitxa .grafic, #previsio { scroll-margin-top: 16px; }
+#fitxa .xifra[data-salta] .etiqueta { padding-right: 14px; }
+.ruta-mapa { scroll-margin-top: 12px; }

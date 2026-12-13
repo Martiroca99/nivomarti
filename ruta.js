@@ -368,6 +368,9 @@
       ruta = r; r.nom = nom;
       estat('');
       pinta(r);
+      // Al mòbil el mapa queda sota els botons: s'hi baixa perquè es vegi que la ruta ja és a punt
+      var mp = $('ruta-mapa').getBoundingClientRect();
+      if (mp.top > innerHeight * 0.5) { $('ruta-mapa').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
     }).catch(function (e) {
       if (window.console) { console.warn('ruta', e); }
       estat('No s\'ha pogut analitzar la ruta.');
