@@ -350,6 +350,9 @@ def grafic_temporada(corba, l, data):
     m = corba['meva']
     darrer = m[-1][0] if m else None
     s = ['<div class="ll-temp-caixa">']
+    # La llegenda just sota el gràfic; el botó d'apropar/allunyar, després
+    llegenda = '<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span></div>' % (
+        e(t['g_aquesta']), e(t['g_terc']), e(t['g_mitjana']))
     if darrer is not None and darrer < 100 and 212 - darrer > 60:
         ini = inici_temporada(data)
         dz = ini + dt.timedelta(days=darrer + 21)
@@ -357,13 +360,13 @@ def grafic_temporada(corba, l, data):
         x1 = min(212, (fi - ini).days)
         s.append(svg_temporada(corba, l, data, x1, ' ll-zoom'))
         s.append(svg_temporada(corba, l, data, 212, ' ll-tota" hidden="hidden'))
+        s.append(llegenda)
         s.append('<button type="button" class="boto-play boto-zoom ll-boto-zoom" aria-pressed="false" data-tota="%s" data-apropa="%s" translate="no">%s</button>' % (
             e(t['zoom_tot']), e(t['zoom_apropa']), e(t['zoom_tot'])))
     else:
         s.append(svg_temporada(corba, l, data, 212))
+        s.append(llegenda)
     s.append('<div class="ll-tip" aria-hidden="true" hidden></div></div>')
-    s.append('<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span></div>' % (
-        e(t['g_aquesta']), e(t['g_terc']), e(t['g_mitjana'])))
     return ''.join(s)
 
 

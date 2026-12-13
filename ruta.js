@@ -449,7 +449,7 @@
                 return [nf(it.parsed.y) + ' m · ' + NOMS[p.neu], 'Pendent: ' + (p.pend == null ? '–' : Math.round(p.pend) + '° ' + (sectorDe(p.or) || '')) + (p.pmax >= 30 ? ' · fins a ' + Math.round(p.pmax) + '° a tocar' : '')];
               } } } },
         scales: {
-          x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c }, grid: { color: gr } },
+          x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },   // 4,8 i no 4.8
           y: { min: minY, max: maxY, title: { display: true, text: 'm', color: c }, ticks: { color: c, callback: function (v) { return nf(v); } }, grid: { color: gr } }
         }
       }

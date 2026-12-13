@@ -61,12 +61,12 @@ jobs:
           path: revisio.json
           retention-days: 14
 
-  # Captures de totes les pàgines al mòbil (ca, es, en) per veure si alguna cosa s'ha trencat
-  # (zones en blanc, text tallat, pàgina més ampla que la pantalla, imatges trencades).
-  # En paral·lel amb la revisió; només dona avisos, mai fa fallar l'execució.
+  # Captures de totes les pàgines al mòbil (ca, es, en) i a l'ordinador (ca) per veure si alguna cosa s'ha trencat
+  # (zones en blanc, text tallat o trepitjat, menú incomplet, text sense traduir, pàgina més ampla que la pantalla,
+  # imatges trencades). En paral·lel amb la revisió; només dona avisos (els llegeix el guardià diari, revisio/guardia.py).
   captures:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
         with:

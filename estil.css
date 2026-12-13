@@ -2541,3 +2541,16 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled), .visor-mobil > a) { color: #0b1a33; }
   :root:not([data-tema="clar"]) :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total)::before { background: #0b1a33; }
 }
+/* Trams de la ruta i llistes de dades curtes: sense justificar (els «·» quedaven molt separats) */
+.ruta-trams li, .s-llista, .s-gps { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+/* Fitxes: la llegenda just sota el gràfic de temporada; el botó d'apropar, a sota */
+.ll-temp-caixa .ll-llegenda { margin: 6px 0 2px; }
+.ll-temp-caixa .ll-boto-zoom { margin-top: 10px; }
+/* Les meves sortides: llista buida com a targeta amable, no com a text perdut */
+.s-buit#s-buit:not([hidden]) { display: block; position: relative; margin: .4rem 0 1.4rem; padding: 18px 18px 18px 66px; border: 1.5px dashed var(--targeta-vora);
+  border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: left; -webkit-hyphens: manual; hyphens: manual; line-height: 1.55; }
+.s-buit#s-buit::before { content: '🎒'; position: absolute; left: 18px; top: 16px; font-size: 1.9rem; line-height: 1; }
+.s-buit#s-buit a { font-weight: 600; }
+.s-xarxa + h2 { margin-top: .6rem; }
+/* L'esquelet de càrrega dels gràfics marxa tan bon punt Chart.js ha dibuixat el canvas (pàgines sense la classe .dibuixat) */
+.grafics .lloc:has(> canvas[style*="box-sizing"])::before { content: none; }

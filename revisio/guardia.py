@@ -12,6 +12,13 @@ L'executa cada dia una tasca programada de Claude (fora de GitHub), amb `gh` aut
     python3 revisio/guardia.py            # comprova i llança el que falti
     python3 revisio/guardia.py --prova    # només diu què faria
 
+A més:
+  - mira l'última execució a main de TOTS els workflows (no només els programats): si n'hi ha cap que
+    ha fallat (p. ex. la targeta per a xarxes), és un error;
+  - llegeix els avisos de les captures d'ahir/avui (job «captures» de revisio.yml: text trepitjat o tallat,
+    menú incomplet al mòbil, text sense traduir, imatges trencades...) i els compta com a errors, perquè
+    la tasca que l'executa els arregli abans que els vegi ningú.
+
 Surt amb codi 0 si tot està bé al final, 1 si alguna cosa ha fallat o no s'ha pogut llançar.
 L'últim bloc impreso entre =====GUARDIA_JSON===== i =====FI_GUARDIA_JSON===== és l'informe.
 """
@@ -94,6 +101,44 @@ def espera(fitxer, despres_de):
     return None
 
 
+# Workflows que no són feina nostra o que fallar no vol dir res
+IGNORA_WORKFLOWS = {'pages build and deployment', 'Copilot', 'Dependabot Updates'}
+
+
+def workflows_fallats():
+    """Errors dels workflows l'última execució dels quals a main (sense comptar PR) ha fallat."""
+    errors = []
+    wfs = gh(f'repos/{REPO}/actions/workflows?per_page=100').get('workflows', [])
+    for w in wfs:
+        if w.get('state') != 'active' or w['name'] in IGNORA_WORKFLOWS:
+            continue
+        runs = gh(f"repos/{REPO}/actions/workflows/{w['id']}/runs?branch=main&status=completed&per_page=10").get('workflow_runs', [])
+        runs = [x for x in runs if x['event'] != 'pull_request' and x['conclusion'] not in ('cancelled', 'skipped')]
+        if runs and runs[0]['conclusion'] != 'success':
+            errors.append(f"[workflow] {w['name']}: l'última execució a main ha acabat en «{runs[0]['conclusion']}» "
+                          f"({runs[0]['event']}, {runs[0]['created_at']}) {runs[0]['html_url']}")
+    return errors
+
+
+def avisos_captures():
+    """Avisos de l'última execució del job «captures» (revisio.yml a main). Llista de textos."""
+    runs = gh(f'repos/{REPO}/actions/workflows/revisio.yml/runs?branch=main&status=completed&per_page=10').get('workflow_runs', [])
+    for run in runs:
+        jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs").get('jobs', [])
+        job = next((j for j in jobs if j['name'] == 'captures' and j['conclusion'] == 'success'), None)
+        if not job:
+            continue
+        r = subprocess.run(['gh', 'api', f"repos/{REPO}/actions/jobs/{job['id']}/logs"], capture_output=True, text=True)
+        # cada línia del registre comença amb l'hora: la traiem
+        text = '\n'.join(l.split(' ', 1)[1] if l[:4].isdigit() and ' ' in l else l for l in r.stdout.splitlines())
+        ini, fi = text.rfind('=====CAPTURES_JSON====='), text.rfind('=====FI_CAPTURES_JSON=====')
+        if ini < 0 or fi < ini:
+            continue
+        dades = json.loads(text[ini + len('=====CAPTURES_JSON====='):fi])
+        return [f'[captures] {pag}: {x}' for pag, xs in dades.get('avisos', {}).items() for x in xs], run['html_url']
+    return [], None
+
+
 def main():
     prova = '--prova' in sys.argv
     ara = dt.datetime.now(UTC)
@@ -150,6 +195,18 @@ def main():
         else:
             informe['errors'].append(
                 f"{fitxer}: no s'havia executat; llançat a mà i ha acabat en «{r['conclusion']}» {r['html_url']}")
+
+    try:
+        informe['errors'] += workflows_fallats()
+    except RuntimeError as e:
+        informe['errors'].append(f'[workflow] no puc llegir els workflows ({e})')
+    try:
+        avisos, url = avisos_captures()
+        informe['errors'] += avisos
+        if url:
+            informe['ok'].append(f'captures llegides de {url}')
+    except (RuntimeError, ValueError) as e:
+        informe['errors'].append(f'[captures] no puc llegir l\'informe ({e})')
 
     print('=====GUARDIA_JSON=====')
     print(json.dumps(informe, ensure_ascii=False, indent=1))
