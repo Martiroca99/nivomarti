@@ -591,7 +591,7 @@ TR = {
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'neu', 'clapes': 'clapes', 'sense': 'sense neu', 'nuvol': 'núvol', 'fora': "fora de l'àrea", 'dret': '30° o més',
         'b_gpx': '⬇ GPX aproximat', 'b_gpx_d': "per obrir-lo al planificador de sortides o al mòbil", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
-        'b_plan': 'Planifica la sortida', 'b_plan_d': 'puja-hi el GPX: trams de neu, de terreny dret i perill, punt per punt',
+        'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny dret i perill, punt per punt",
         'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
         'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
         'com': [
@@ -618,7 +618,7 @@ TR = {
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
         'neu': 'nieve', 'clapes': 'manchas', 'sense': 'sin nieve', 'nuvol': 'nube', 'fora': 'fuera del área', 'dret': '30° o más',
         'b_gpx': '⬇ GPX aproximado', 'b_gpx_d': 'para abrirlo en el planificador de salidas o en el móvil', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años',
-        'b_plan': 'Planifica la salida', 'b_plan_d': 'sube el GPX: tramos de nieve, de terreno empinado y peligro, punto por punto',
+        'b_plan': 'Planifica la salida', 'b_plan_d': 'se abre con esta ruta: tramos de nieve, de terreno empinado y peligro, punto por punto',
         'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes: lee el boletín completo y decide en el terreno.',
         'avis_pas': ', pasando por {0}', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
         'com': [
@@ -645,7 +645,7 @@ TR = {
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
         'neu': 'snow', 'clapes': 'patches', 'sense': 'no snow', 'nuvol': 'cloud', 'fora': 'outside the area', 'dret': '30° or more',
         'b_gpx': '⬇ Approximate GPX', 'b_gpx_d': 'to open it in the trip planner or on your phone', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years',
-        'b_plan': 'Plan the trip', 'b_plan_d': 'upload the GPX: snow, steep terrain and danger, point by point',
+        'b_plan': 'Plan the trip', 'b_plan_d': 'opens with this route: snow, steep terrain and danger, point by point',
         'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk: read the full bulletin and decide on the ground.",
         'avis_pas': ', via {0}', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
         'com': [
@@ -749,7 +749,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     avis = f(t['avis'], mig + (',' if mig else ''), '')    # una sola coma abans de «i el cim»
     gpx = 'dades/rutes/gpx/%s.gpx' % idd
     bot = ['<a class="v3d-obre" href="%s" download="%s.gpx">%s<small>%s</small></a>' % (gpx, idd, e(t['b_gpx']), e(t['b_gpx_d'])),
-           '<a class="v3d-obre" href="%smuntanya.html#ruta">%s →<small>%s</small></a>' % (pre(l), e(t['b_plan']), e(t['b_plan_d']))]
+           '<a class="v3d-obre" href="%smuntanya.html?gpx=%s#ruta">%s →<small>%s</small></a>' % (pre(l), idd, e(t['b_plan']), e(t['b_plan_d']))]
     if rt.get('cim_id') and rt['cim_id'] in r['cims']:
         bot.append('<a class="v3d-obre" href="%s">%s →<small>%s</small></a>' % (cami(l, 'cims', rt['cim_id']), e(t['b_cim']), e(t['b_cim_d'])))
     ms = rt['mostres']

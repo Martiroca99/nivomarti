@@ -519,6 +519,13 @@
       $('ruta-exemple').addEventListener('click', function () {
         fetch('dades/relleu/exemple-nuria-puigmal.gpx').then(function (r) { return r.text(); }).then(function (t) { var g = llegeixGpx(t); processa(g.nom, g.punts); });
       });
+      // Des d'una pàgina de ruta (rutes/ID.html → muntanya.html?gpx=ID#ruta): la ruta ja s'obre analitzada
+      var gpxId = (location.search.match(/[?&]gpx=([a-z0-9-]{1,60})(?:&|$)/) || [])[1];
+      if (gpxId) {
+        fetch('dades/rutes/gpx/' + gpxId + '.gpx').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.text(); })
+          .then(function (t) { var g = llegeixGpx(t); if (g.punts.length > 1) { processa(g.nom, g.punts); } })
+          .catch(function () { /* sense la ruta: el planificador queda buit, com sempre */ });
+      }
       new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
       $('ruta-carrega').hidden = true;
     }).catch(function (e) {
