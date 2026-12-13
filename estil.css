@@ -2685,3 +2685,5 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (min-width: 701px) { .cap-grafic:has(> .xips[data-xips]):has(> .boto-lab) > .xips { order: 5; flex: 1 0 100%; justify-content: flex-start; } }
 /* Peu del mapa: el títol amb data i zona sense forats de justificat */
 .mapa-neu figcaption > b { display: block; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+/* Si un gràfic mostra «sense dades» o un error, fora l'esquelet de càrrega que hi ha al darrere */
+.grafics .lloc:has(> .sense-dades:not([hidden]))::before { content: none; }
