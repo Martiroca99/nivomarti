@@ -2585,3 +2585,5 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: scale(.95); transition: transform .08s; }
 }
 @media (prefers-reduced-motion: reduce) { .enllac-pagina:active, a.rd-k:active, .avanc-clima:active, .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: none; } }
+/* Validació: els sis gràfics de resultats, de dos en dos a l'ordinador (abans un sota l'altre a tota l'amplada) */
+.grafics.duo { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
