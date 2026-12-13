@@ -220,6 +220,9 @@
 
   // ------------------------------------------------------------------ visor
   var arrel = null, dies = [], ara = 0, passi = null, t0 = 0, focusAbans = null, amagaCursor = null, botons = {};
+  // Al mòbil (i a l'app instal·lada) el botó o el gest «enrere» tanca la presentació en lloc de sortir de la pàgina
+  var tactil = !!(window.matchMedia && window.matchMedia('(hover: none), (max-width: 700px)').matches && history.pushState), historial = false;
+  function enrere() { if (arrel) { historial = false; tanca(); } }
 
   function ves(i, dir) {
     if (!dies.length) { return; }
@@ -360,6 +363,7 @@
     document.body.appendChild(arrel);
     document.documentElement.classList.add('pr-obert');
     document.addEventListener('keydown', tecla);
+    if (tactil) { try { history.pushState({ presenta: 1 }, ''); historial = true; window.addEventListener('popstate', enrere); } catch (e) {} }
     ara = 0;
     ves(0, 1);
     moviment();
@@ -375,7 +379,14 @@
     pantallaCompleta(false);
     arrel.remove(); arrel = null; dies = [];
     document.documentElement.classList.remove('pr-obert');
-    if (/^#presenta/.test(location.hash) && history.replaceState) { history.replaceState(null, '', location.pathname + location.search); }
+    var netejaHash = function () { if (/^#presenta/.test(location.hash) && history.replaceState) { history.replaceState(null, '', location.pathname + location.search); } };
+    window.removeEventListener('popstate', enrere);
+    if (historial) {   // tancada amb ×, Esc o el passi: es treu l'entrada que s'havia afegit a l'historial
+      historial = false;
+      var torna = function () { window.removeEventListener('popstate', torna); netejaHash(); };
+      window.addEventListener('popstate', torna);
+      history.back();
+    } else { netejaHash(); }
     if (focusAbans && focusAbans.focus) { focusAbans.focus(); }
   }
 
