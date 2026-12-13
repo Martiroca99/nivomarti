@@ -22,7 +22,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v6';
+var VERSIO = 'v7';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -182,6 +182,28 @@ self.addEventListener('fetch', function (e) {
   } else if (/\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) {
     e.respondWith(estatic(req, e));
   }
+});
+
+// Primera visita (comu.js): la pàgina i els fitxers que es van baixar abans que hi hagués service worker
+self.addEventListener('message', function (e) {
+  var m = e.data;
+  if (!m || m.tipus !== 'desa-pagina' || !Array.isArray(m.urls)) { return; }
+  e.waitUntil(Promise.all(m.urls.slice(0, 80).map(function (s) {
+    var u; try { u = new URL(s); } catch (err) { return null; }
+    if (u.origin !== self.location.origin || u.pathname.indexOf(ARREL) !== 0) { return null; }
+    var cami = u.pathname.slice(ARREL.length), cau, clau;
+    if (cami === 'sw.js') { return null; }
+    if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
+    else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
+    else if (/\.(css|js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
+    else { return null; }
+    return caches.open(cau).then(function (c) {
+      return c.match(clau).then(function (ja) {
+        if (ja) { return; }
+        return fetch(u.href).then(function (r) { if (r && r.ok && r.type === 'basic') { return c.put(clau, r); } });
+      });
+    }).catch(function () {});
+  })));
 });
 
 // ---- Avisos natius (Web Push via ntfy.sh) ----
