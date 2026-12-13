@@ -200,9 +200,15 @@ function espera() {
   // amb totes les tessel·les a punt (la segona ja inclou l'ombrejat preparat a la primera).
   return new Promise((ok) => {
     let bons = 0;
+    const limit = performance.now() + 30000;   // per si alguna tessel·la no arriba mai: no s'encalla tot el vídeo
     const mira = () => {
       bons = (mapa.loaded() && mapa.areTilesLoaded()) ? bons + 1 : 0;
-      if (bons >= 2) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
+      if (performance.now() > limit && bons < 2) {
+        const tm = mapa.style.tileManagers || {}, r = {};
+        Object.keys(tm).forEach((k) => { r[k] = tm[k]._inViewTiles.getAllTiles().filter((x) => x.state !== 'loaded' && x.state !== 'errored').map((x) => x.state + ' ' + x.tileID.canonical.z + '/' + x.tileID.canonical.x + '/' + x.tileID.canonical.y); });
+        console.warn('Fotograma sense acabar de carregar:', mapa.loaded(), mapa.style.loaded(), JSON.stringify(r));
+      }
+      if (bons >= 2 || performance.now() > limit) { mapa.off('render', mira); ok(); } else { mapa.triggerRepaint(); }
     };
     mapa.on('render', mira); mapa.triggerRepaint();
   });
@@ -226,7 +232,9 @@ async function prepara() {
   });
   await new Promise((ok) => mapa.once('load', ok));
   await espera();
-  return { fotogrames: N_FOTOGRAMES, fps: FPS, data: D.data, mapa: D.mapaData };
+  const gl = mapa.painter.context.gl, ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return { fotogrames: N_FOTOGRAMES, fps: FPS, data: D.data, mapa: D.mapaData, gpu, nuclis: navigator.hardwareConcurrency };
 }
 async function fotograma(i, qualitat) {
   const t = i / FPS;

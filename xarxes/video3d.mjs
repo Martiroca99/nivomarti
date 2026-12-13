@@ -33,11 +33,11 @@ const peticions = [];
 if (process.env.VIDEO_DEPURA) { context.on('request', (r) => peticions.push(r.url())); }
 const pagina = await context.newPage();
 pagina.on('pageerror', (e) => console.error('Error a la pàgina:', e.message));
-pagina.on('console', (m) => { if (m.type() === 'error' || process.env.VIDEO_DEPURA) { console.error('Consola:', m.text()); } });
+pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' || process.env.VIDEO_DEPURA) { console.error('Consola:', m.text()); } });
 await pagina.goto('http://video.local/xarxes/video3d.html');
 await pagina.waitForFunction(() => window.VIDEO);
 const info = await pagina.evaluate(() => window.VIDEO.prepara());
-console.log('Imatge del', info.data, '·', info.fotogrames, 'fotogrames a', info.fps, 'fps');
+console.log('Imatge del', info.data, '·', info.fotogrames, 'fotogrames a', info.fps, 'fps ·', info.gpu, '·', info.nuclis, 'nuclis');
 
 const desa = (dataUrl, fitxer) => fs.writeFileSync(fitxer, Buffer.from(dataUrl.split(',')[1], 'base64'));
 if (nomes) {
@@ -52,7 +52,7 @@ if (nomes) {
   const t0 = Date.now();
   for (let i = 0; i < info.fotogrames; i++) {
     desa(await pagina.evaluate((k) => window.VIDEO.fotograma(k), i), path.join(dir, String(i).padStart(4, '0') + '.jpg'));
-    if (i % 30 === 0) { console.log('Fotograma', i, '/', info.fotogrames, '·', Math.round((Date.now() - t0) / 1000), 's'); }
+    if (i % 10 === 0) { console.log('Fotograma', i, '/', info.fotogrames, '·', Math.round((Date.now() - t0) / 1000), 's'); }
   }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(info.fps), '-i', path.join(dir, '%04d.jpg'),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', sortida], { stdio: 'inherit' });
