@@ -2709,3 +2709,5 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   h2, h3 { break-after: avoid; }
   header nav, .idiomes, .boto-lab, .boto-comparteix, .menu-comparteix, .peu button { display: none !important; }
 }
+/* Portada al mòbil: la frase que diu què és la web i per què és fiable també es veu (petita, dues línies) */
+@media (max-width: 600px) { body:has(main.amb-icones) header .tecnic { display: block; font-size: .76rem; line-height: 1.35; opacity: .85; margin: -2px 0 8px; max-width: 34em; } }
