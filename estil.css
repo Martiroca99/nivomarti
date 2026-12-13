@@ -3451,3 +3451,26 @@ footer .peu-sep-tall { visibility: hidden; }
 html.app-mobil header nav .seccions .et-seccions { display: none; }
 /* Les meves sortides: el primer toc a ✕ demana confirmació («Esborra», en vermell) */
 .s-esborra.s-confirma { color: #fff; background: #c2410c; border-color: #c2410c; font-weight: 600; }
+
+
+
+/* iPhone: Safari fa zoom a tota la pàgina en tocar un camp amb lletra de menys de 16 px (i no el desfà). Al mòbil, 16 px com a mínim */
+@media (hover: none) and (pointer: coarse) {
+  select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color]):not([type=file]) { font-size: max(16px, 1em) !important; }
+}
+
+/* Barra plegada del mòbil: sense la silueta (en 26 px les muntanyes quedaven retallades); només el cel, el títol i el sol o la lluna */
+.cap-mini svg.muntanyes { display: none; }
+.cap-mini { align-items: center; }
+.cap-mini .cm-titol { align-self: center; padding-top: 0; }
+.cap-mini .cm-astre { align-self: center; margin-top: 0; }
+
+
+/* iPhone amb osca, en horitzontal (viewport-fit=cover): els fons arriben a la vora, però el text i les targetes no passen per sota l'osca */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
+  header .contingut { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  main, body > section, body > .dades { margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); }
+  footer { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  .tria-clima, .pest-barra, .cap-mini, html.app-mobil .salt-fix, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
+}
