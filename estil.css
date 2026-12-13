@@ -3028,3 +3028,13 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #fff; background: var(--neu); box-shadow: 0 2px 6px color-mix(in srgb, var(--neu) 35%, transparent); }
 :root[data-tema="fosc"] #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; } }
+
+/* Gràfic de la temporada a la portada: anell que batega a l'última imatge (index.html, connector «batec») */
+.batec { position: absolute; z-index: 1; width: 12px; height: 12px; margin: -6px 0 0 -6px; pointer-events: none; }
+.batec[hidden] { display: none; }
+.batec::before, .batec::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--c, var(--neu)); opacity: 0;
+  animation: batec 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
+.batec::after { animation-delay: 1.2s; }
+@keyframes batec { 0% { transform: scale(.7); opacity: .85; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .batec { display: none; } }
+@media print { .batec { display: none; } }

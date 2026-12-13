@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=177">
+  <link rel="stylesheet" href="estil.css?v=178">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -1131,7 +1131,8 @@ quanScripts(function () {
     }
 
     var setsSup = [{ label: tempB ? temp : 'Neu estimada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
-        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu }];
+        borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu,
+        batec: typeof actual !== 'undefined' && !!actual && temporadaDe(actual.data) === temp }];
     if (tempB) {
       setsSup.push({ label: tempB, data: ambInici(puntsB(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorB, backgroundColor: colorB, fill: false, borderWidth: 2, spanGaps: true, order: 0 });
@@ -1883,6 +1884,30 @@ quanScripts(function () {
       beforeDatasetDraw: function (ch, args) { var a = ch.$tall; if (a && !a.tots && a.sets[args.index]) { retalla(ch, a); } },
       afterDatasetDraw: function (ch, args) { var a = ch.$tall; if (a && !a.tots && a.sets[args.index]) { ch.ctx.restore(); } },
       beforeEvent: function (ch) { if (ch.$tall) { return false; } }   // sense tooltips de dades encara no dibuixades
+    });
+    // L'última imatge de la temporada en curs batega suaument (un anell que s'eixampla), com un «ara mateix».
+    // Només el conjunt amb batec: true; amagat mentre la línia es dibuixa o es reprodueix, i amb «reduir moviment» (CSS).
+    Chart.register({
+      id: 'batec',
+      afterDraw: function (ch) {
+        var c = ch.canvas, p = c && c.parentNode; if (!p) { return; }
+        var d = p.querySelector(':scope > .batec'), pt = null, color = null, ca = ch.chartArea;
+        if (!ch.$tall && ca) {
+          ch.data.datasets.forEach(function (ds, k) {
+            if (pt || !ds.batec || !ch.isDatasetVisible(k)) { return; }
+            var meta = ch.getDatasetMeta(k);
+            for (var i = ds.data.length - 1; i >= 0; i--) {
+              var v = ds.data[i], y = v && typeof v === 'object' ? v.y : v;
+              if (y != null && !isNaN(y)) { pt = meta.data[i]; color = ds.borderColor; break; }
+            }
+          });
+        }
+        if (!pt || !isFinite(pt.x) || !isFinite(pt.y) || pt.x < ca.left - 1 || pt.x > ca.right + 1) { if (d) { d.hidden = true; } return; }
+        if (!d) { d = document.createElement('span'); d.className = 'batec'; d.setAttribute('aria-hidden', 'true'); p.appendChild(d); }
+        d.hidden = false;
+        d.style.left = (c.offsetLeft + pt.x) + 'px'; d.style.top = (c.offsetTop + pt.y) + 'px';
+        if (typeof color === 'string') { d.style.setProperty('--c', color); }
+      }
     });
     // Franges de les nevades (blau) i fusions (taronja) BETA, darrere les línies; número a les principals
     Chart.register({
