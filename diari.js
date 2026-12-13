@@ -1,9 +1,9 @@
 // Portada: «Dia a dia entre imatges Sentinel-2» (BETA), dins d'un desplegable.
-// Dades: dades/modis_diari.json (scripts/modis_diari.py, MODIS Terra/Aqua de NASA GIBS, sense Earth Engine):
+// Dades: dades/modis_diari.json (scripts/modis_diari.py, VIIRS de NASA GIBS, sense Earth Engine):
 // per a cada dia, % nevat i cota de neu (50 %) per zona i orientació.
 // El mapa pinta el terreny per sobre de la cota del dia en el relleu de 30 m del simulador de cota
 // (dades/cota/relleu_*.webp: R = altitud, G = 1 obaga / 2 solana / 0 resta, B = zona). És un mapa modelat.
-// Opcionalment, el producte MODIS original de 500 m (tessel·les de NASA GIBS).
+// Opcionalment, el producte VIIRS original (NOAA-20, tessel·les de NASA GIBS).
 // Tot es carrega només quan s'obre el desplegable.
 (function () {
   'use strict';
@@ -11,8 +11,8 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
-  var GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDSI_Snow_Cover/default/';
-  var ATR_GIBS = 'MODIS: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>';
+  var GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_NDSI_Snow_Cover/default/';
+  var ATR_GIBS = 'VIIRS: <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a>';
   var MAX_NUVOLS = 50;   // com Sentinel-2 (MIN_VISIBLE 0,5): amb més de la meitat tapada, la zona no es pinta
 
   function $(id) { return document.getElementById(id); }
@@ -29,7 +29,7 @@
     return new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; });
   }
 
-  var D, H, zones, actual, mapa, capa, capaOrig, cv, ctx, img, alt, ori, zon, iDia = 0, iniciat = false;
+  var D, H, zones, actual, mapa, capa, gz, capaOrig, cv, ctx, img, alt, ori, zon, iDia = 0, iniciat = false;
 
   function init() {
     if (iniciat) { return; }
@@ -45,11 +45,11 @@
       iDia = D.dies.length - 1;
       esperaLeaflet(function () { creaMapa(); fesDies(); tria(iDia); });
       var sel = $('sel-zona');
-      if (sel) { sel.addEventListener('change', function () { if (mapa) { pinta(); xifres(); } }); }
+      if (sel) { sel.addEventListener('change', function () { if (mapa) { gz.setStyle(estilZona); pinta(); xifres(); } }); }
       document.addEventListener('canvitema', function () { if (mapa) { pinta(); } });
     }).catch(function (e) {
       if (window.console) { console.warn('diari', e); }
-      $('dd-mapa').innerHTML = '<p class="carregant">Encara no hi ha dades diàries de MODIS.</p>';
+      $('dd-mapa').innerHTML = '<p class="carregant">Encara no hi ha dades diàries de VIIRS.</p>';
     });
   }
 
@@ -83,11 +83,16 @@
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 14 });
     L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'dd-capa', attribution: 'Relleu: Copernicus DEM GLO-30' }).addTo(mapa);
-    var gz = L.geoJSON(zones, { style: function () { return { color: '#c2410c', weight: 1.2, opacity: 0.8, fill: false }; }, interactive: false }).addTo(mapa);
+    gz = L.geoJSON(zones, { style: estilZona, interactive: false }).addTo(mapa);
     mapa.fitBounds(gz.getBounds(), { padding: [4, 4] });
     mapa.on('focus click', function () { mapa.scrollWheelZoom.enable(); });
     mapa.on('mouseout', function () { mapa.scrollWheelZoom.disable(); });
     $('dd-orig').addEventListener('change', original);
+  }
+
+  function estilZona(f) {
+    var t = $('sel-zona') ? $('sel-zona').value : TOT, sel = f.properties.nom === t;
+    return { color: '#c2410c', weight: sel ? 3 : 1.2, opacity: sel || t === TOT ? 0.9 : 0.55, fill: false };
   }
 
   function original() {
@@ -147,13 +152,13 @@
       nuvol[k] = d.dubtos || !z || (z.pct_sense_dades || 0) > MAX_NUVOLS;
       for (var o = 0; o < 3; o++) { taula[o][k] = llindar(z, o); }
     }
-    var neu = f ? 0xd9ffc28a : 0xd6eb6f1f, gris = f ? 0x8c9aa0a8 : 0x8c8a8a8a, vel = f ? 0x33000000 : 0x1a1d2330;
-    var px = new Uint32Array(img.data.buffer), n = alt.length, idT = triada === TOT ? 0 : noms.indexOf(triada) + 1;
+    var neu = f ? 0xd9ffc28a : 0xd6eb6f1f, gris = f ? 0x8c9aa0a8 : 0x8c8a8a8a;
+    var px = new Uint32Array(img.data.buffer), n = alt.length;
     for (var i = 0; i < n; i++) {
       var a = alt[i], zz = zon[i];
       if (a < 0 || !zz) { px[i] = 0; continue; }
       if (nuvol[zz]) { px[i] = gris; continue; }
-      px[i] = a >= taula[ori[i]][zz] ? neu : (idT && zz !== idT ? vel : 0);
+      px[i] = a >= taula[ori[i]][zz] ? neu : 0;
     }
     ctx.putImageData(img, 0, 0);
   }
