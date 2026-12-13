@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=189">
+  <link rel="stylesheet" href="estil.css?v=190">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -1985,6 +1985,7 @@ quanScripts(function () {
       var f = Math.min(1, (ara - inici) / durada);
       f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // arrencada i final suaus
       var t = ini + (fi - ini) * f;
+      b.style.setProperty('--p', (f * 100).toFixed(1) + '%');   // estil.css: el botó s'omple amb la temporada
       charts.forEach(function (ch) { if (ch.$tall) { ch.$tall.t = t; ch.draw(); } });
       var d = null;
       for (var i = 0; i < diesPerfil.length; i++) { if (aMs(diesPerfil[i]) <= t) { d = diesPerfil[i]; } }
