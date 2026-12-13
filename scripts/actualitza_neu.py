@@ -21,6 +21,7 @@ import json
 import math
 import os
 import sys
+import io
 import time
 import shutil
 import urllib.request
@@ -29,6 +30,7 @@ import ee
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from portada import fes_portada  # noqa: E402
+import postal  # noqa: E402
 
 try:                    # per aprimar les imatges (opcional: sense Pillow es desen tal com arriben)
     from PIL import Image
@@ -434,6 +436,30 @@ def capes_mapa(c, data):
     return [[s, w], [n, e]], parts
 
 
+def postal_dia(c, data, limits):
+    """Postal del dia (scripts/postal.py): tria el cim en local i en baixa una sola miniatura de 10 m.
+    Primer el producte de reflectància de superfície (L2A); si encara no hi és, el de sempre (L1C)."""
+    cim = postal.tria_cim(limits)
+    if not cim:
+        print('Postal del dia: cap cim amb prou neu ben vista.')
+        return None
+    w, s, e, n = postal.regio(cim)
+    regio = ee.Geometry.Rectangle([w, s, e, n], 'EPSG:4326', False)
+    d0 = ee.Date(data)
+    sr = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(regio).filterDate(d0, d0.advance(1, 'day'))
+    toa = ee.ImageCollection('COPERNICUS/S2_HARMONIZED').filterBounds(regio).filterDate(d0, d0.advance(1, 'day'))
+    col = ee.ImageCollection(ee.Algorithms.If(sr.size().gte(toa.size()), sr, toa))    # L2A només si ja hi és tot
+    rgb = col.select(['B4', 'B3', 'B2']).mosaic().visualize(**postal.VIS)
+    url = rgb.getThumbURL({'region': regio, 'dimensions': '%dx%d' % postal.PX, 'format': 'png', 'crs': 'EPSG:3857'})
+    with urllib.request.urlopen(url, timeout=300) as r:
+        contingut = r.read()
+    if not contingut.startswith(b'\x89PNG'):
+        raise RuntimeError('la miniatura no és una imatge')
+    brut = Image.open(io.BytesIO(contingut))
+    print('Postal del dia: %s (%s), %dx%d.' % (cim['nom'], data, brut.size[0], brut.size[1]))
+    return postal.desa(brut, cim, data)
+
+
 def merc_y(lat):
     return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
@@ -589,6 +615,20 @@ def completa_abans_ara(c, mapa, visibles):
     return mapa
 
 
+def fes_postal(c, mapa):
+    """Afegeix mapa['postal'] si es pot (opcional: si falla, la portada fa servir el mapa de neu)."""
+    mapa.pop('postal', None)
+    mapa['postal_provada'] = [mapa.get('data'), postal.VERSIO]
+    if not mapa.get('limits') or not os.path.exists(os.path.join(ARREL, 'dades', 'zones.geojson')):
+        return
+    try:
+        p = amb_reintents(lambda: postal_dia(c, mapa['data'], mapa['limits']), 'postal del dia', intents=3)
+        if p:
+            mapa['postal'] = p
+    except Exception as e:
+        print('No s\'ha pogut fer la postal del dia: %s' % e)
+
+
 def mapes_neu(c, data, mapa_vell, visibles=None):
     """Mapa de tota l'àrea i un d'ampliat per a cada zona. Si un falla, es conserva l'anterior."""
     vell = mapa_vell if mapa_vell and mapa_vell.get('data') == data else {}
@@ -615,6 +655,7 @@ def mapes_neu(c, data, mapa_vell, visibles=None):
             fes_portada(mapa['limits'])      # fons nítid de la portada, en local a partir de les capes
     except Exception as e:
         print('No s\'han pogut fer les capes del mapa interactiu: %s' % e)
+    fes_postal(c, mapa)
     try:
         if not os.path.exists(os.path.join(ARREL, 'dades', 'zones.geojson')) or mapa_vell is None or not mapa_vell.get('capes'):
             amb_reintents(lambda: zones_geojson(c), 'contorns de les zones', intents=3)
@@ -911,6 +952,9 @@ def main():
                 or mapa_vell.get('mm') != VERSIO_MASCARA            # la regla de neu ha canviat: el mapa també
                 or not os.path.exists(F_MAPA)):
             actual['mapa'] = mapes_neu(c, actual['data'], mapa_vell, visibles)
+        m = actual.get('mapa')
+        if m and m.get('data') == actual['data'] and m.get('postal_provada') != [actual['data'], postal.VERSIO]:
+            fes_postal(c, m)            # una sola vegada per imatge (i per versió de la postal)
         if actual.get('mapa'):
             try:
                 actual['mapa'] = completa_abans_ara(c, actual['mapa'], visibles)
