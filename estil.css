@@ -2460,7 +2460,8 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
   #observacio .pestanyes button[aria-selected="true"] { border-color: var(--neu); box-shadow: inset 0 -2px 0 var(--neu); }
 }
 /* Mòbils estrets (360 px): el títol no topa amb el selector d'idioma */
-@media (max-width: 400px) { header h1 { font-size: 1.3rem; padding-right: 148px; } }
+@media (max-width: 700px) { header h1 { padding-right: 148px; } }
+@media (max-width: 400px) { header h1 { font-size: 1.3rem; } }
 /* Focus de teclat amb el blau del web (sobre la capçalera, blanc) */
 :where(a, button, select, summary, input, [tabindex]):focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
 header :where(a, button, select, summary, [tabindex]):focus-visible { outline-color: #fff; }
@@ -2577,3 +2578,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
     mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
   .n3-barra-d { scroll-snap-align: start; }
 }
+/* Resposta en tocar (mòbil): targetes i botons s'enfonsen una mica en lloc del rectangle gris del navegador */
+.enllac-pagina, a.rd-k, .rd-boto, .xip, .boto-play, .boto-lab, .pestanyes button, .avanc-clima, .xip-any { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+  .enllac-pagina:active, a.rd-k:active, .avanc-clima:active { transform: scale(.985); transition: transform .08s; }
+  .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: scale(.95); transition: transform .08s; }
+}
+@media (prefers-reduced-motion: reduce) { .enllac-pagina:active, a.rd-k:active, .avanc-clima:active, .rd-boto:active, .xip:active, .boto-play:active, .boto-lab:active, .pestanyes button:active, .xip-any:active { transform: none; } }
