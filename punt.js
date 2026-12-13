@@ -231,10 +231,18 @@
   }
 
   function activa(mapa, op) {
+    var espera = null;
     mapa.on('click', function (e) {
       if (op && op.quan && !op.quan(e)) { return; }
+      // Al mòbil (fitxa en un full que tapa el mapa), s'espera un moment: si és un doble toc, el mapa s'apropa i no s'obre la fitxa
+      if (window.fullApp && window.fullApp.actiu && window.fullApp.actiu()) {
+        clearTimeout(espera);
+        espera = setTimeout(function () { espera = null; popup(mapa, e.latlng, op); }, 300);
+        return;
+      }
       popup(mapa, e.latlng, op);
     });
+    mapa.on('dblclick zoomstart movestart', function () { clearTimeout(espera); espera = null; });
   }
 
   window.Punt = { info: info, relleu: relleu, popup: popup, html: html, activa: activa, obre3d: obre3d };

@@ -175,3 +175,15 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 @media (max-width: 700px) and (orientation: portrait) { .pr-abans .pr-comp { margin-top: .5em; } }
 .pr-rec-linia .rv-barra > * { max-width: none; }
 .pr-muntanyes { height: clamp(70px, 16vw, 26vh); }
+/* Pantalles tàctils (mòbil): els controls no s'amaguen mai. Sense ratolí no hi ha «moviment» que els torni a mostrar, i el primer toc
+   es perdia (fletxes, punts i × invisibles i sense resposta, sense manera evident de sortir). Damunt de la neu blanca de les muntanyes,
+   les fletxes porten un fons fosc perquè es vegin. */
+@media (hover: none), (max-width: 700px) {
+  .pr-quiet { cursor: auto; }
+  .pr-quiet .pr-fl, .pr-quiet .pr-dalt .pr-eines, .pr-quiet .pr-punts { opacity: 1; pointer-events: auto; }
+  .pr-quiet .pr-fl { opacity: .8; }
+  .pr[data-fosc] .pr-fl { background: rgba(8, 22, 46, .55); }
+  .pr[data-fosc] .pr-punt::before { box-shadow: 0 0 0 1px rgba(8, 22, 46, .45); }
+}
+/* Mòbil: les fletxes baixen a la fila dels punts; la fila (amplada sencera, posada després) les tapava i no responien */
+@media (max-width: 700px) { .pr-fl { z-index: 4; } }
