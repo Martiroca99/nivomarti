@@ -763,13 +763,13 @@ def pagina_ruta(P, r, l, idd, c, rt):
     bot.append('<a class="v3d-obre" href="%sneu3d.html#ll=%.4f,%.4f&amp;zm=13&amp;p=62">%s<small>%s</small></a>' % (pre(l), lat_c, lon_c, e(tc['b_3d']), e(tc['b_3d_d'])))
     altres = ''.join('<a href="%s"><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, 'rutes', k), e(nom_ruta(x['nom'], l)), color(x['pct']), '–' if x['pct'] is None else '%d %%' % x['pct'])
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
-    cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  <div class="estat" data-xifres>%s</div>\n'
+    cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n  </div>\n'
            '  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  <nav class="ll-altres ll-rutes">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), ''.join(ks),
+        molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), sortir(l, rt['cim_id']) if rt.get('cim_id') in r['cims'] else '', ''.join(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
         e(t['g_mapa']), e(f(t['g_mapa_peu'], data_curta(data, l))),
         avis, postal_peca(r, l, lat_c, lon_c, rt['cim']), ''.join(bot),
