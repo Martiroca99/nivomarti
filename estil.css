@@ -3336,3 +3336,5 @@ html.app-mobil .tg-fons { overscroll-behavior: contain; }
 html.app-mobil .cap-mini { z-index: 1450; }
 html.app-mobil .salt-fix { z-index: 1440; }
 html.app-mobil .ajuda { z-index: 1400; }
+/* Full inferior: en obrir-lo, el focus va a la × (accessibilitat) però amb el dit no cal l'anell blau al seu voltant */
+html.app-mobil .fa-tanca:focus { outline: none; }

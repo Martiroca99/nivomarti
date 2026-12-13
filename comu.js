@@ -1901,7 +1901,12 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('.fa-full a[href]');
   if (!a || a.target === '_blank' || e.defaultPrevented || !window.fullApp) { return; }
   var u = new URL(a.href, location.href);
-  if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) { window.fullApp.tanca(); }
+  if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) {
+    // L'entrada de l'historial del full (botó enrere) se substitueix per la del # nou: si no, en tancar el full es tornaria
+    // enrere i es desfaria l'enllaç
+    if (history.state && history.state.faFull && u.hash !== location.hash) { e.preventDefault(); location.replace(u.href); }
+    window.fullApp.tanca();
+  }
 });
 
 // Mapes de Leaflet dins de la pàgina, al mòbil: amb un dit es fa scroll de la pàgina (abans el mapa s'enduia el gest
@@ -1942,6 +1947,8 @@ document.addEventListener('click', function (e) {
     m.on('resize', function () { aplica(m); });
     setTimeout(function () { aplica(m); }, 0);
   }
+  // Per als mapes creats abans de DOMContentLoaded (p. ex. llocs.js de les fitxes), que no passen pel ganxo d'inici
+  window.mapaDosDits = prepara;
   function pega() {
     var L = window.L;
     if (!L || !L.Map || L.Map._qaDosDits) { return; }
