@@ -3511,3 +3511,18 @@ html.app-mobil .plega-boto:focus-visible { outline: 2px solid var(--neu); outlin
 @media (min-width: 701px) { #e-peu-plec { margin: 0; } #e-peu-plec > summary { display: none; } #e-peu-plec > .peu { margin-top: 10px; border-left: 0; padding-left: 0; margin-left: 0; } }
 /* Targeta «% de l'habitual» al mòbil: el text llarg ocupava 7 línies; en queden 3 (la targeta porta a Clima, on hi ha el detall) */
 html.app-mobil #avanc-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+
+/* Barres fixes difuminades: el difuminat es recalcula a cada fotograma de scroll i alenteix els mòbils modestos.
+   Allà (html.gpu-justa, comu.js: ≤ 2 GB o ≤ 4 nuclis) i amb «reduir transparència», fons sòlid gairebé idèntic */
+html.gpu-justa .barra-app, html.gpu-justa .tria-clima, html.gpu-justa .salt-fix, html.gpu-justa .pest-barra { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.gpu-justa .barra-app { background: rgba(255, 255, 255, .97); }
+html.gpu-justa[data-tema="fosc"] .barra-app { background: rgba(13, 26, 46, .97); }
+@media (prefers-color-scheme: dark) { html.gpu-justa:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
+html.gpu-justa .salt-fix { background: rgba(8, 22, 46, .97); }
+@media (prefers-reduced-transparency: reduce) {
+  .barra-app, .tria-clima, .salt-fix, .pest-barra { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .barra-app { background: rgba(255, 255, 255, .97); }
+  [data-tema="fosc"] .barra-app { background: rgba(13, 26, 46, .97); }
+  .salt-fix { background: rgba(8, 22, 46, .97); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
