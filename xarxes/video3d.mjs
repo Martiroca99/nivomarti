@@ -37,7 +37,7 @@ pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning'
 await pagina.goto('http://video.local/xarxes/video3d.html');
 await pagina.waitForFunction(() => window.VIDEO);
 const info = await pagina.evaluate(() => window.VIDEO.prepara());
-console.log('Imatge del', info.data, '·', info.fotogrames, 'fotogrames a', info.fps, 'fps');
+console.log('Imatge del', info.data, '·', info.fotogrames, 'fotogrames a', info.fps, 'fps ·', info.gpu, '·', info.nuclis, 'nuclis');
 
 const desa = (dataUrl, fitxer) => fs.writeFileSync(fitxer, Buffer.from(dataUrl.split(',')[1], 'base64'));
 if (nomes) {

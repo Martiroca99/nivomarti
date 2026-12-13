@@ -232,7 +232,9 @@ async function prepara() {
   });
   await new Promise((ok) => mapa.once('load', ok));
   await espera();
-  return { fotogrames: N_FOTOGRAMES, fps: FPS, data: D.data, mapa: D.mapaData };
+  const gl = mapa.painter.context.gl, ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return { fotogrames: N_FOTOGRAMES, fps: FPS, data: D.data, mapa: D.mapaData, gpu, nuclis: navigator.hardwareConcurrency };
 }
 async function fotograma(i, qualitat) {
   const t = i / FPS;
