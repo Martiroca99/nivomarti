@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=189">
+  <link rel="stylesheet" href="estil.css?v=190">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -846,7 +846,8 @@ quanScripts(function () {
       var s = 0, w = 0;
       v.forEach(function (b, j) { var d = (b.t - a.t) / (5 * DIA); if (Math.abs(d) <= 2.5) { var k = Math.exp(-0.5 * d * d); s += k * net[j]; w += k; } });
       a.p.real = a.p.y;
-      a.p.y = Math.round(s / w);
+      // L'últim punt és la xifra d'avui: es deixa el valor mesurat, el mateix de la targeta de dalt (una sola veritat)
+      a.p.y = i === v.length - 1 ? a.y : Math.round(s / w);
     });
     return pts;
   }
@@ -1984,6 +1985,7 @@ quanScripts(function () {
       var f = Math.min(1, (ara - inici) / durada);
       f = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;   // arrencada i final suaus
       var t = ini + (fi - ini) * f;
+      b.style.setProperty('--p', (f * 100).toFixed(1) + '%');   // estil.css: el botó s'omple amb la temporada
       charts.forEach(function (ch) { if (ch.$tall) { ch.$tall.t = t; ch.draw(); } });
       var d = null;
       for (var i = 0; i < diesPerfil.length; i++) { if (aMs(diesPerfil[i]) <= t) { d = diesPerfil[i]; } }
