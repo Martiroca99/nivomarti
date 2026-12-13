@@ -2722,3 +2722,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 #fitxa .grafic, #previsio { scroll-margin-top: 16px; }
 #fitxa .xifra[data-salta] .etiqueta { padding-right: 14px; }
 .ruta-mapa { scroll-margin-top: 12px; }
+
+/* Les meves sortides: el detall s'obre sense quedar tapat per la barra enganxada de seccions */
+#s-detall { scroll-margin-top: 56px; }
