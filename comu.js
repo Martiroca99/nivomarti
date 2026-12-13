@@ -8,15 +8,22 @@
     function mida() {
       w = cv.clientWidth; h = cv.clientHeight;
       cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(w * h / 9000);
+      var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
       while (flocs.length < n) { flocs.push(nouFloc(true)); }
       flocs.length = n;
     }
+    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, uns quants flocs;
+    // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent
+    var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+                  { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
+    var nivell = 0;
     function nouFloc(onsevol) {
+      var N = NEVADA[nivell];
       return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
-               r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.7,
+               r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
                a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
     }
+    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); } };
     var actiu = true, portada = document.getElementById('portada');
     function pas() {
       // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
@@ -24,7 +31,8 @@
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
-          f.y += f.v; f.a += 0.01; f.x += Math.sin(f.a) * 0.35;
+          f.y += f.v; f.a += 0.01; f.x += Math.sin(f.a) * 0.35 + NEVADA[nivell].vent;
+          if (f.x > w + 5) { f.x = -5; }
           if (f.y > h + 5) { flocs[i] = nouFloc(false); continue; }
           cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
           cx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx.fill();
@@ -37,6 +45,75 @@
     }
     window.addEventListener('resize', mida);
     mida(); pas();
+  }
+
+  // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
+  // Si neva, la capçalera neva més fort i surt un avís petit. Una consulta cada 20 min com a molt (localStorage).
+  var cap = document.querySelector('header');
+  if (cap && cv) {
+    var ZN = [[42.70, 0.95, "l'Aran", 'Arán', 'Aran'], [42.55, 0.90, 'la Ribagorçana', 'Ribagorzana', 'Ribagorçana'],
+      [42.60, 1.20, 'la Pallaresa', 'Pallaresa', 'Pallaresa'], [42.45, 1.72, 'Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'],
+      [42.31, 1.72, 'el Cadí-Moixeró', 'Cadí-Moixeró', 'Cadí-Moixeró'], [42.38, 2.15, 'el Ter-Freser', 'Ter-Freser', 'Ter-Freser'],
+      [42.22, 1.75, 'el Prepirineu', 'Prepirineo', 'Pre-Pyrenees']];
+    var idi = (document.documentElement.lang || 'ca').slice(0, 2), ci = idi === 'es' ? 3 : idi === 'en' ? 4 : 2;
+    var CLAU = 'neva-ara-v1', MAXT = 20 * 60000;
+    var nivellCodi = function (c, sf) {   // codis WMO: 71/77/85 feble, 73 moderada, 75/86 forta
+      if (c === 75 || c === 86) { return 3; }
+      if (c === 73) { return 2; }
+      if (c === 71 || c === 77 || c === 85 || sf > 0) { return 1; }
+      return 0;
+    };
+    var frase = function (z, total) {
+      var llista = function (a, i) { return a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' ' + i + ' ' + a[a.length - 1]; };
+      if (idi === 'es') { return total ? 'Ahora nieva en todo el Pirineo' : 'Ahora nieva en ' + llista(z, 'y'); }
+      if (idi === 'en') { return total ? 'Snowing now across the Pyrenees' : 'Snowing now in ' + llista(z, 'and'); }
+      return total ? 'Ara neva a tot el Pirineu' : 'Ara neva a ' + llista(z, 'i');
+    };
+    var aplica = function (d) {
+      if (!d || !d.nivell) { return; }
+      if (!reduit && window.nevaCapcalera) { window.nevaCapcalera(d.nivell); }
+      var noms = d.zones.map(function (k) { return ZN[k][ci]; });
+      var av = document.createElement('span');
+      av.className = 'neva-ara';
+      var tot = d.zones.length === ZN.length, n = d.zones.length;
+      var curt = tot || n < 2 ? frase(noms, tot) : idi === 'es' ? 'Ahora nieva en ' + n + ' zonas del Pirineo' :
+        idi === 'en' ? 'Snowing now in ' + n + ' Pyrenees zones' : 'Ara neva a ' + n + ' zones del Pirineu';
+      var s1 = document.createElement('span'), s2 = document.createElement('span');
+      s1.className = 'llarg'; s1.textContent = '❄ ' + frase(noms, tot);
+      s2.className = 'curt'; s2.textContent = '❄ ' + curt;
+      av.appendChild(s1); av.appendChild(s2);
+      cap.classList.add('nevant');   // cel tapat: el sol o la lluna gairebé no es veuen
+      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000 m' :
+        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000 m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000 m';
+      cap.appendChild(av);
+    };
+    var desat = null;
+    try { desat = JSON.parse(localStorage.getItem(CLAU)); } catch (e) { desat = null; }
+    var prova = /[?&]neva=(\d)/.exec(location.search);   // per provar: ?neva=0..3
+    if (prova) {
+      aplica({ nivell: +prova[1], zones: +prova[1] ? [0, 2, 3] : [] });
+    } else if (desat && Date.now() - desat.t < MAXT) {
+      aplica(desat);
+    } else {
+      var consulta = function () {
+        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).join(',') +
+          '&longitude=' + ZN.map(function (z) { return z[1]; }).join(',') +
+          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code';
+        fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
+          if (!r) { return; }
+          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] };
+          a.forEach(function (z, k) {
+            var c = z.current || {}, nv = nivellCodi(c.weather_code, c.snowfall || 0);
+            if (nv) { d.zones.push(k); d.nivell = Math.max(d.nivell, nv); }
+          });
+          try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
+          aplica(d);
+        }).catch(function () { /* sense xarxa: neu suau de sempre */ });
+      };
+      // Després de carregar la pàgina, quan el navegador estigui lliure: no resta velocitat
+      var tard = function () { (window.requestIdleCallback || setTimeout)(consulta, { timeout: 4000 }); };
+      if (document.readyState === 'complete') { tard(); } else { window.addEventListener('load', tard); }
+    }
   }
 
   // 2. Aparició en fer scroll + comptadors de les xifres
