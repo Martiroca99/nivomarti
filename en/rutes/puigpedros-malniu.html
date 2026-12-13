@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=154">
+  <link rel="stylesheet" href="estil.css?v=155">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/rutes/puigpedros-malniu.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/rutes/puigpedros-malniu.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/rutes/puigpedros-malniu.html">
@@ -159,7 +159,7 @@ var ARC = 'M4 21A22 17 0 0 1 48 21';
 var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
-h.appendChild(solCims);
+(h.querySelector('.contingut') || h).appendChild(solCims);
 function hm(t) {
 try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
 catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }

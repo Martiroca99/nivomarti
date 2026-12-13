@@ -135,7 +135,8 @@ header .boira i { width: 900px; height: 34px;
 header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
 header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
 /* Sol als cims (scripts/cel.js): sortida i posta d'avui a Montardo, Pica d'Estats i Puigmal, amb l'arc del sol */
-header .sol-cims { position: absolute; z-index: 2; left: max(16px, calc(50% - 600px)); bottom: 12px; display: flex; align-items: stretch;
+/* Dins del contingut, sota els enllaços; a pantalles amples, en columna al marge de dalt a l'esquerra */
+header .sol-cims { position: relative; z-index: 2; display: inline-flex; align-items: stretch; margin-top: 14px; max-width: 100%;
   padding: 6px 6px 6px 12px; border-radius: 14px; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums;
   background: linear-gradient(135deg, rgba(9, 24, 50, .66), rgba(9, 24, 50, .42));
   border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 10px 28px rgba(6, 18, 40, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
@@ -162,18 +163,25 @@ header .sc-hores .sc-amunt { border-bottom: 5px solid #ffc27a; }
 header .sc-hores .sc-avall { margin-left: 7px; border-top: 5px solid #ff9a6a; }
 header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
 @media (max-width: 1320px) { header .sc-tit { display: none; } header .sol-cims { padding-left: 4px; } }
+@media (min-width: 1640px) {
+  header .sol-cims { position: absolute; margin: 0; top: 0; width: 184px; right: calc(100% + (100vw - 1200px) / 4 - 92px);
+    flex-direction: column; padding: 10px 6px 6px; border-radius: 16px; }
+  header .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 8px 8px; margin: 0 0 4px;
+    border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  header .sc-cim { padding: 5px 8px; gap: 10px; }
+  header .sc-cim + .sc-cim { box-shadow: 0 -1px 0 rgba(255, 255, 255, .08); }
+  header .sc-arc { width: 40px; height: 19px; }
+}
 @media (max-width: 600px) {
-  header .sol-cims { left: 10px; right: 10px; bottom: 8px; padding: 5px 2px; border-radius: 12px; }
+  header .sol-cims { display: flex; margin-top: 12px; padding: 5px 2px; border-radius: 12px; }
   header .sc-tit { display: none; }
   header .sc-cim { flex: 1 1 0; min-width: 0; gap: 5px; padding: 1px 4px 1px 6px; }
   header .sc-arc { width: 26px; height: 13px; }
   header .sc-txt b { font-size: .68rem; overflow: hidden; text-overflow: ellipsis; }
   header .sc-hores { font-size: .66rem; gap: 2px; }
   header .sc-hores .sc-avall { margin-left: 4px; }
-  header:has(.sol-cims:not(:empty)) .neva-ara { bottom: 60px; }
 }
 @media (max-width: 400px) {
-  header .sol-cims { left: 8px; right: 8px; }
   header .sc-cim { gap: 4px; padding: 1px 2px 1px 4px; }
   header .sc-arc { width: 18px; height: 9px; }
   header .sc-hores { font-size: .63rem; }

@@ -80,7 +80,7 @@
   var solCims = document.createElement('div'), diaHores = '', marques = [];
   solCims.className = 'sol-cims';
   solCims.setAttribute('role', 'group');
-  h.appendChild(solCims);
+  (h.querySelector('.contingut') || h).appendChild(solCims);
   function hm(t) {   // hora oficial del Pirineu, encara que el navegador sigui d'un altre fus
     try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
     catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
