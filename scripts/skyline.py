@@ -182,10 +182,11 @@ def pedraforca(z, ix):
     m_unitat = ix['pas_lon'] * 111320 * np.cos(np.radians(42.24)) * ix['ample'] / AMPLE
     n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
     perf = banyes(perf)
+    n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
     # el tros de les banyes s'eixampla més que els vessants (com es veu des de Saldes): la V es llegeix
     i_s = int(np.argmax(perf))
     k = np.arange(len(perf))
-    pes = 1 + 2.2 * np.exp(-0.5 * ((k - (i_s + 6)) / 7) ** 2)
+    pes = 1 + 0.9 * np.exp(-0.5 * ((k - (i_s + 9)) / 8) ** 2)   # centrat a l'Enforcadura
     pos = np.concatenate([[0], np.cumsum((pes[:-1] + pes[1:]) / 2)])
     pos = pos / pos[-1] * (len(perf) - 1)
     n = int(n * 1.25)
@@ -205,7 +206,17 @@ def banyes(perf):
     ample = max(3, (i_i - i_s) // 2)
     punts = [i_s - ample, i_s, i_n, i_i, i_i + ample]
     corr = [0, 2506 - perf[i_s], min(0, 2370 - perf[i_n]), 2445 - perf[i_i], 0]
-    return perf + np.interp(np.arange(len(perf)), punts, corr)
+    perf = perf + np.interp(np.arange(len(perf)), punts, corr)
+    # Des de Saldes (la vista clàssica) les dues banyes semblen bessones: l'Inferior és més a prop i es veu
+    # gairebé tan alt i dret com el Superior. Es dibuixa com el mirall del Superior a l'altra banda de l'Enforcadura,
+    # una mica més baix, i s'enganxa al vessant sud real quan el troba.
+    d, m = i_n - i_s, 10
+    t = np.arange(d + m + 1)
+    w = np.clip(t / d, 0, 1)
+    mirall = perf[i_n - t] - (2506 - 2480) * w
+    resta = perf[i_i + 1:]
+    j = int(np.argmax(resta <= mirall[-1])) if np.any(resta <= mirall[-1]) else len(resta) - 1
+    return np.concatenate([perf[:i_n], mirall, resta[j + 1:]])
 
 
 def alca(zv):
