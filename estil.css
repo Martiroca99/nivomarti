@@ -3299,3 +3299,10 @@ html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none
 /* El nom d'un cim s'esvaeix mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
 header .cims-sk span { transition: opacity .6s ease; }
 header .cims-sk span.sota-astre { opacity: .08; }
+/* Safari iPhone/iPad (només iOS: -webkit-touch-callout): amb lletra de menys de 16 px, tocar un desplegable o un camp
+   fa zoom a la pàgina i la deixa ampliada (barres fixes desquadrades i scroll de costat). A 16 px no en fa. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    :is(select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=button], [type=submit])) { font-size: max(16px, 1em); }
+  }
+}

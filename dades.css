@@ -123,3 +123,18 @@ html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60p
   body:has(#g-swe) .grafic .lloc:has(> #g-temp) { height: 270px; }
   .grafic .lloc:has(> #w-graf) { height: 320px; }
 }
+/* Un enllaç a un terme del glossari o a qualsevol bloc dins d'un plec tancat (com-funciona.html#glossari-ndsi) obre
+   el plec de cop, sense l'animació d'alçada: amb l'animació, el contingut encara no existia quan comu.js hi desplaçava
+   la pàgina, i aquesta es quedava a dalt de tot (al mòbil, a l'apaïsat i també a l'ordinador). Només afecta el plec
+   que conté el destí de l'enllaç; els altres s'obren amb l'animació de sempre. */
+details.plec:has(:target)::details-content, details.mes-context:has(:target)::details-content { transition: none; }
+
+/* Mòbil (laboratori i com funciona): desplegables amb lletra de 16 px i més alts. Amb menys de 16 px, Safari d'iPhone
+   fa zoom a tota la pàgina cada vegada que se'n toca un (i s'hi queda); a 31 px d'alt eren difícils d'encertar amb el dit */
+@media (max-width: 700px) {
+  .lab-corba select, .lab-tria select, .lab-zona-s2 select, .llista-csv select, .giny-tria select { font-size: 16px; min-height: 42px; }
+  .lab-corba select { padding-inline: 8px 4px; }
+  /* La temporada («2026-27») hi cap justa i deixa més lloc a la zona; la creu per treure la corba, més fàcil d'encertar */
+  .lab-corba label:has(> select[data-c="a"]) { flex: 0 0 104px; }
+  .lab-treu { width: 38px; height: 38px; }
+}
