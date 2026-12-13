@@ -2988,3 +2988,13 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
   #s-extra .m-dies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #s-extra .m-dia { padding: 10px 6px; }
 }
+
+/* Microinteracció: l'accent de color dels títols es dibuixa d'esquerra a dreta quan la secció apareix */
+.js .revela h2::after { transform: scaleX(0); transform-origin: left center; transition: transform .9s cubic-bezier(.2, .7, .2, 1) .3s; }
+.js .revela.visible h2::after { transform: none; }
+.cr-film-xifres b.baixa { color: #b45309; }
+:root[data-tema="fosc"] .cr-film-xifres b.baixa { color: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .cr-film-xifres b.baixa { color: #f0a53a; } }
+@media (prefers-reduced-motion: reduce) {
+  .js .revela h2::after { transform: none; transition: none; }
+}
