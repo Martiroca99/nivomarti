@@ -87,7 +87,10 @@ def perfil(z, ix, n, s):
     col = np.nanmax(np.where(np.isnan(bloc), -1, bloc), axis=0)
     col[col < 0] = np.nan
     if ix['est']:                              # el Canigó, fora del relleu: scripts/skyline_est.py
-        col = np.concatenate([col, np.array(ix['est']['%.2f-%.2f' % (n, s)], np.float32)])
+        clau = '%.2f-%.2f' % (n, s)
+        if clau not in ix['est']:                  # franja parcial (Pedraforca): la sencera, que és lluny
+            clau = next(k for k in ix['est'] if k.startswith('%.2f-' % n))
+        col = np.concatenate([col, np.array(ix['est'][clau], np.float32)])
     npts = AMPLE // PAS + 1
     vores = np.linspace(0, len(col), npts + 1).astype(int)
     out = np.array([np.nanmax(col[a:max(b, a + 1)]) if np.any(~np.isnan(col[a:max(b, a + 1)])) else np.nan
@@ -139,10 +142,40 @@ def neu(ys, ylim, opac):
     return '<path d="%s" style="fill:var(--mneu,#fff)" fill-opacity="%.2f"/>' % (d, opac)
 
 
+# El Pedraforca: des del sud (com la resta de la silueta) els dos pollegons queden un darrere l'altre i
+# no es veu la forca. Es dibuixa el seu perfil real nord-sud (com es veu des de Gósol, a l'oest), a la
+# mateixa escala, al seu lloc i davant del Cadí; la franja del mig hi deixa de comptar-lo.
+PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 70, 'eix_x': 2.2}   # eix_x: s'eixampla perquè es llegeixi la forca
+
+
+def pedraforca(z, ix):
+    """Perfil nord-sud del Pedraforca: x (unitats de l'SVG) i y, un punt per unitat."""
+    p = PEDRA
+    c0, c1 = [int(round((v - ix['oest']) / ix['pas_lon'])) for v in (p['oest'], p['est'])]
+    perf = np.nanmax(z[fila(ix, p['n']):fila(ix, p['s']), c0:c1], axis=1)
+    m_fila = 30.9                                      # metres per fila (1" de latitud)
+    m_unitat = ix['pas_lon'] * 111320 * np.cos(np.radians(42.24)) * ix['ample'] / AMPLE
+    n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
+    zv = np.interp(np.linspace(0, len(perf) - 1, n), np.arange(len(perf)), perf)
+    xc = (p['lon'] - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE
+    xs = xc - n / 2 + np.arange(n)
+    return xs, y_de(zv, p['dy']), zv
+
+
+def cami_x(xs, ys, base):
+    pts = ' '.join('%.0f %.1f' % (x, y) for x, y in zip(xs, ys))
+    return 'M%.0f %d L%s L%.0f %d Z' % (xs[0], base, pts, xs[-1], base)
+
+
 def svg_i_etiquetes(z, ix):
     peces, perfils = [], []
     for i, f in enumerate(FRANGES):
         ys = y_de(suavitza(perfil(z, ix, f['n'], f['s']), 2), f['dy'])
+        if f['s'] <= PEDRA['s'] < f['n']:          # sense el Pedraforca: darrere seu hi ha el Cadí
+            sense = y_de(suavitza(perfil(z, ix, f['n'], PEDRA['n']), 2), f['dy'])
+            xp = (PEDRA['lon'] - ix['oest']) / ix['pas_lon'] / ix['ample'] * AMPLE / PAS
+            pes = np.clip(1.5 - np.abs(np.arange(len(ys)) - xp) / 5, 0, 1)
+            ys = ys * (1 - pes) + sense * pes
         perfils.append(ys)
         d = cami(ys)
         idc = 'sk%d' % i
@@ -153,6 +186,14 @@ def svg_i_etiquetes(z, ix):
         peces.append('<path d="%s" fill="url(#%sg)" fill-opacity="%.2f"/>' % (d, idc, f['op']))
         if ys.min() < y_de(COTA_NEU, f['dy']):
             peces.append(neu(ys, y_de(COTA_NEU, f['dy']), f['neu']))
+    pxs, pys, pzv = pedraforca(z, ix)
+    peces.append('<path d="%s" style="fill:var(--m2b,#22426e)" fill-opacity=".92"/>' % cami_x(pxs, pys, ALT))
+    cap = pzv > 2280                                   # neu als dos pollegons
+    if cap.any():
+        k = np.flatnonzero(cap)
+        dalt, baix = pys[k], np.minimum(pys[k] + 3 + (pzv[k] - 2280) / 40, y_de(2280, PEDRA['dy']) + 2)
+        pts = ' '.join('%.0f %.1f' % v for v in zip(pxs[k], dalt)) + ' ' + ' '.join('%.0f %.1f' % v for v in zip(pxs[k][::-1], baix[::-1]))
+        peces.append('<path d="M%s Z" style="fill:var(--mneu,#fff)" fill-opacity=".9"/>' % pts)
     pp = PRIMER_PLA
     zp = suavitza(perfil(z, ix, pp['n'], pp['s']), 8)
     ys = pp['y0'] - (zp - zp.min()) / (zp.max() - zp.min()) * (pp['y0'] - pp['y1'])
@@ -163,6 +204,10 @@ def svg_i_etiquetes(z, ix):
     # Etiquetes: sobre el punt més alt de la silueta a ±8 unitats del cim, a la franja on és
     ets = []
     for nom, lon, lat, *cl in CIMS:
+        if nom == 'Pedraforca':                        # sobre el pollegó superior del perfil propi
+            j = int(np.argmin(pys))
+            ets.append('<span class="%s" style="left:%.2f%%;top:%.1f%%">%s</span>' % (' '.join(cl), pxs[j] / AMPLE * 100, pys[j] / ALT * 100, nom))
+            continue
         fi = next(i for i, f in enumerate(FRANGES) if f['s'] <= lat <= f['n']) if lat >= FRANGES[-1]['s'] else None
         if fi is None:
             continue
