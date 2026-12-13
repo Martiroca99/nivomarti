@@ -3288,3 +3288,11 @@ html.app-mobil main.amb-icones:not(.ample) { display: block; overflow: visible; 
 html.app-mobil main.amb-icones .pagines-sobre { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
   scroll-padding-inline: 14px; margin: 14px -14px 6px; padding: 4px 14px 12px; scrollbar-width: none; }
 html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none; }
+
+/* QA mòbil (crònica): botó de reproduir i botons de navegació a 44 px, i el control lliscant de la setmana amb una
+   zona de toc més alta (abans 16 px). Només ≤ 700 px. */
+@media (max-width: 700px) {
+  .cr-film-play, .cr-nav .m-comparteix { min-height: 44px; }
+  .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; }
+  .cr-data { text-align: left; }   /* «SETMANA DEL …» no es justifica (forats grans entre paraules a 360 px) */
+}
