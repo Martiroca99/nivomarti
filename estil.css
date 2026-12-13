@@ -2207,6 +2207,13 @@ nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gr
   .taula-wrap .taula tbody tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu), 1px 0 0 var(--vora), 5px 0 8px -5px rgba(13, 43, 85, .25); }
   .taula td.ajusta { min-width: 15em; }
 }
+/* Taules en format fitxa al mòbil (.taula-estat): sense columna fixa, que hi trepitjava el text */
+@media (max-width: 640px) {
+  .taula-wrap .taula.taula-estat td:first-child { position: static; background: none; box-shadow: none; max-width: none; }
+  .taula-wrap .taula.taula-estat tbody tr:hover td:first-child { background: none; }
+  .taula-conf td:nth-child(2) { grid-column: 1 / -1; font-weight: 600; }
+  .taula-conf .confianca { margin: 0 0 2px; }
+}
 /* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
 button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
 button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }
