@@ -393,6 +393,7 @@ window.netejaGruix = function (punts, op) {
 // Mòbil: el menú de pàgines llisca en una fila; posa la pàgina actual a la vista
 (function () {
   var fila = document.querySelector('nav .pagines'), act = fila && fila.querySelector('[aria-current="page"]');
+  if (act && act.closest('.menu-grup')) { act = act.closest('.grup'); }
   if (!act || fila.scrollWidth <= fila.clientWidth) return;
   fila.scrollLeft = Math.max(0, act.offsetLeft - fila.offsetLeft - 16);
 })();
@@ -831,13 +832,28 @@ document.addEventListener('click', function (e) {
 
 // Menú: desplegable «Mètode» (clic o teclat; es tanca en clicar fora o amb Esc)
 (function () {
+  var mobil = window.matchMedia('(max-width: 700px)');
   document.querySelectorAll('nav .grup').forEach(function (g) {
-    var b = g.querySelector('.grup-boto');
-    function posa(obert) { g.classList.toggle('obert', obert); b.setAttribute('aria-expanded', obert ? 'true' : 'false'); }
-    b.addEventListener('click', function (ev) { ev.stopPropagation(); posa(!g.classList.contains('obert')); });
-    document.addEventListener('click', function (ev) { if (!g.contains(ev.target)) posa(false); });
-    g.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { posa(false); b.focus(); } });
-    g.addEventListener('focusout', function (ev) { if (!g.contains(ev.relatedTarget)) posa(false); });
+    var b = g.querySelector('.grup-boto'), menu = g.querySelector('.menu-grup');
+    if (menu.querySelector('[aria-current="page"]')) { g.classList.add('actual'); }
+    function dins(el) { return g.contains(el) || menu.contains(el); }
+    function posa(obert) {
+      // Mòbil: la fila de pàgines llisca i retallaria el menú; el portem a <body> com a panell fix just sota el botó
+      if (obert && mobil.matches) {
+        menu.style.setProperty('--grup-top', Math.round(b.getBoundingClientRect().bottom) + 'px');
+        menu.classList.add('flotant'); document.body.appendChild(menu);
+      } else if (menu.parentNode !== g) { menu.classList.remove('flotant'); g.appendChild(menu); }
+      g.classList.toggle('obert', obert); b.setAttribute('aria-expanded', obert ? 'true' : 'false');
+    }
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); posa(!g.classList.contains('obert')); if (g.classList.contains('obert') && mobil.matches) { var a = menu.querySelector('a'); if (a) a.focus({ preventScroll: true }); } });
+    document.addEventListener('click', function (ev) { if (!dins(ev.target)) posa(false); });
+    function esc(ev) { if (ev.key === 'Escape') { posa(false); b.focus(); } }
+    g.addEventListener('keydown', esc); menu.addEventListener('keydown', esc);
+    function surt(ev) { if (!dins(ev.relatedTarget)) posa(false); }
+    g.addEventListener('focusout', surt); menu.addEventListener('focusout', surt);
+    window.addEventListener('scroll', function () { if (menu.classList.contains('flotant')) posa(false); }, { passive: true });
+    var fila = g.closest('.pagines'); if (fila) { fila.addEventListener('scroll', function () { if (menu.classList.contains('flotant')) posa(false); }, { passive: true }); }
+    window.addEventListener('resize', function () { if (g.classList.contains('obert')) posa(false); });
   });
 })();
 
