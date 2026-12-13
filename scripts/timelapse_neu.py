@@ -7,7 +7,8 @@ dels FINESTRA dies anteriors: així els núvols d'un dia concret gairebé no dei
 és la mateixa que la del càlcul principal (scripts/actualitza_neu.py: es_neu i clar_de).
 
 Desa
-  dades/timelapse/fons.jpg              -> relleu ombrejat amb el contorn de l'àmbit i de les zones (una sola vegada)
+  dades/timelapse/fons.jpg              -> imatge Sentinel-2 real d'estiu (sense neu), com la del comparador «Abans i ara»,
+                                           amb l'exterior de l'àmbit enfosquit i el contorn de les zones (una sola vegada)
   dades/timelapse/<any>/<data>.png      -> capa de neu de cada setmana (PNG de paleta, transparent on no hi ha neu)
   dades/timelapse/index.json            -> llista de fotogrames per temporada, amb la superfície nevada
 
@@ -30,7 +31,7 @@ import actualitza_neu as an  # noqa: E402
 ARREL = an.ARREL
 DIR = os.path.join(ARREL, 'dades', 'timelapse')
 F_INDEX = os.path.join(DIR, 'index.json')
-VERSIO_FONS = 2             # augmenta-la per refer només el fons
+VERSIO_FONS = 3             # augmenta-la per refer només el fons
 VERSIO = 1                  # augmenta-la per refer tots els fotogrames (p. ex. si canvia el dibuix)
 FINESTRA = 14               # dies enrere on es busca l'última observació clara de cada píxel
 AMPLE = 1000                # píxels d'amplada dels fotogrames (prou per al mòbil i lleuger)
@@ -70,16 +71,29 @@ def params(lim, mida, fmt):
             'dimensions': '%dx%d' % mida, 'format': fmt, 'crs': 'EPSG:3857'}
 
 
+FONS_ESTIUS = (2023, 2024, 2025)   # estius dels quals es fa la mediana del fons (prou per no tenir cap núvol)
+FONS_ESCALA = 1.6                  # el fons es baixa més gran que els fotogrames: és una sola imatge i ha de ser nítida
+
+
 def fons(c, lim, mida):
-    """Relleu ombrejat clar, l'exterior de l'àmbit enfosquit i el contorn de les zones."""
-    dem = ee.Image('USGS/SRTMGL1_003').select('elevation')
-    ombra = ee.Terrain.hillshade(dem, 315, 40)
-    relleu = ombra.visualize(min=60, max=255, palette=['8b8f98', 'f5f5f4'])
-    fora = ee.Image(1).clip(c['geom']).unmask(0, False).eq(0).selfMask().visualize(palette=['1e293b'], opacity=0.6)
-    zones = ee.Image().byte().paint(ee.FeatureCollection(an.ZONES), 1, 1).visualize(palette=['475569'], opacity=0.8)
-    ambit = ee.Image().byte().paint(ee.FeatureCollection(an.AOI), 1, 2).visualize(palette=['1e293b'])
-    imatge = relleu.blend(fora).blend(zones).blend(ambit)
-    an.baixa_miniatura(imatge, params(lim, mida, 'jpg'), 'dades/timelapse/fons.jpg')
+    """Color real Sentinel-2 d'estiu (mediana de juliol-setembre, sense neu ni núvols), amb el mateix estil que el
+    comparador «Abans i ara» (scripts/actualitza_neu.py mapa_neu): exterior de l'àmbit enfosquit i vores blanques.
+    És una sola imatge per a tots els fotogrames: la neu de cada setmana es pinta a sobre."""
+    w, e, s, n = lim
+    regio = ee.Geometry.Rectangle([w, s, e, n], 'EPSG:4326', False)
+    col = None
+    for a in FONS_ESTIUS:
+        c_any = an.col_s2(regio, ee.Date('%d-07-01' % a), ee.Date('%d-09-21' % a))
+        col = c_any if col is None else col.merge(c_any)
+    clara = col.filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 60)).map(
+        lambda img: img.select(['B4', 'B3', 'B2']).updateMask(an.cs_de(img).gte(0.65)))
+    rgb = clara.median().visualize(min=0, max=3500, gamma=1.3)
+    dins = ee.Image(0).paint(ee.FeatureCollection(an.AOI), 1)
+    fora = dins.eq(0).selfMask().visualize(palette=['0b1424'], opacity=0.6)
+    vores = ee.Image().byte().paint(ee.FeatureCollection(an.ZONES), 1, 1).visualize(palette=['ffffff'], opacity=0.6)
+    imatge = rgb.blend(fora).blend(vores)
+    gran = (int(round(mida[0] * FONS_ESCALA)), int(round(mida[1] * FONS_ESCALA)))
+    an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), 'dades/timelapse/fons.jpg')
 
 
 def composicio(c, diumenge):
