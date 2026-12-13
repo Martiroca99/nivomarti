@@ -3082,8 +3082,8 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 #s-mapa .leaflet-bottom.leaflet-left .leaflet-control-scale { margin-bottom: 26px; }
 
 /* Timelapse: mentre reprodueix, el botó «Atura» s'omple com una barra de progrés de la temporada */
-#tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
-[data-tema="fosc"] #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #tl-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }
+#tl-play[aria-pressed="true"], #n3-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(255,255,255,.3) var(--p, 0%), transparent var(--p, 0%)); }
+[data-tema="fosc"] #tl-play[aria-pressed="true"], [data-tema="fosc"] #n3-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #tl-play[aria-pressed="true"], :root:not([data-tema="clar"]) #n3-play[aria-pressed="true"] { background-image: linear-gradient(90deg, rgba(8,20,45,.28) var(--p, 0%), transparent var(--p, 0%)); } }
 /* Fitxes: el camí de molles alineat a l'esquerra (justificat feia forats al mòbil) */
 .ll-molla { text-align: left; hyphens: none; }
