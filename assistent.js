@@ -60,7 +60,12 @@
   function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }).replace(/(\d) (m|cm|km|mm|%)(?=$|[\s.,;:)·])/g, '$1\u00a0$2'); }
   function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
   function m50(x) { return Math.round(x / 50) * 50; }
-  function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  // Amb poca cobertura (muntanya) una API pot no respondre mai: als 20 s es dona per fallada i surt l'avís d'error
+  function json(u) {
+    var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
+    return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); },
+      function (e) { clearTimeout(t); throw e; });
+  }
   function llista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + L.i + a[a.length - 1]; }
   function majus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function dMes(iso, n) { var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
@@ -119,6 +124,7 @@
   function allaus(nomZona) {
     var dia = DIES[st.dia];
     var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nomZona); });
+    avui.catch(function () {});   // si falla i no se'l fa servir, sense «unhandled rejection»
     if (st.dia === 0) { return avui.then(function (z) { return { z: z, propi: true }; }); }
     return bpa(dia).then(function (r) {
       var z = bpaZona(r, nomZona), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);

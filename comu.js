@@ -4,7 +4,8 @@
   // 1. Neu que cau a la capçalera
   var cv = document.getElementById('neu-cau');
   if (cv && !reduit) {
-    var cx = cv.getContext('2d'), flocs = [], w, h, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Al mòbil els flocs (punts borrosos) es veuen igual a 1x: 4-7 vegades menys píxels per fotograma
+    var cx = cv.getContext('2d'), flocs = [], w, h, dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2);
     function mida() {
       w = cv.clientWidth; h = cv.clientHeight;
       cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -24,8 +25,11 @@
                a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
     }
     window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); } };
-    var actiu = true, portada = document.getElementById('portada');
+    var actiu = true, corre = false, portada = document.getElementById('portada');
+    function engega() { if (actiu && !corre) { corre = true; requestAnimationFrame(pas); } }
     function pas() {
+      // Fora de la pantalla el bucle s'atura del tot (sense rAF, el navegador no repinta cada fotograma); l'IO el torna a engegar
+      if (!actiu) { corre = false; return; }
       // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
       if (actiu && (!portada || portada.hidden || portada.classList.contains('fora'))) {
         cx.clearRect(0, 0, w, h);
@@ -41,10 +45,10 @@
       requestAnimationFrame(pas);
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { actiu = e[0].isIntersecting; }).observe(cv);
+      new IntersectionObserver(function (e) { actiu = e[0].isIntersecting; engega(); }).observe(cv);
     }
     window.addEventListener('resize', mida);
-    mida(); pas();
+    mida(); engega();
   }
 
   // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
@@ -540,14 +544,20 @@ window.netejaGruix = function (punts, op) {
   var peu = el.closest('footer');
   var url = (peu && peu.getAttribute('data-dades')) || 'dades/actual.json';
   var camp = (peu && peu.getAttribute('data-camp')) || 'actualitzat';
-  fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+  // Només quan el peu s'acosta a la pantalla: el fitxer pot ser gran (resum.json, serie.json) i no ha de competir amb la càrrega
+  var vist = function (fes) {
+    if (!peu || !('IntersectionObserver' in window)) { return fes(); }
+    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); fes(); } }, { rootMargin: '600px 0px' });
+    io.observe(peu);
+  };
+  vist(function () { fetch(url).then(function (r) { return r.json(); }).then(function (d) {
     var s = d && d[camp]; if (!s) { return; }
     var dt = new Date(s); if (isNaN(dt)) { return; }
     var lang = document.documentElement.lang || 'ca';
     el.textContent = dt.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
     el.setAttribute('datetime', dt.toISOString());
     el.title = dt.toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' });
-  }).catch(function () { el.parentNode && (el.textContent = '–'); });
+  }).catch(function () { el.parentNode && (el.textContent = '–'); }); });
 })();
 
 // Cita: posa la data d'avui i botó per copiar-la (Sobre el projecte)
