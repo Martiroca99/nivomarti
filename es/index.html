@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=55afa250"></script>
+  <script src="i18n/es.js?v=7aec604f"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -228,6 +228,27 @@
       <div class="orients" id="e-orient"></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a></p>
+  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
+  <details class="mes-context dia-a-dia" id="dia-a-dia">
+    <summary><b>Día a día entre imágenes Sentinel-2</b><span>Satélites VIIRS cada día: cota de nieve diaria sobre el relieve de 30 m</span></summary>
+    <div class="dd-cos">
+      <p class="dd-intro">Sentinel-2 es la referencia (20 m), pero pasa cada 2-3 días y a menudo encuentra nubes. Los satélites VIIRS de la NASA, sucesores de MODIS, pasan cada día con píxeles de 500 m: calculamos su cota de nieve y la pintamos sobre el relieve. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
+      <div class="dd-dies xips" id="dd-dies" aria-label="Día"></div>
+      <div class="dd-xifres">
+        <div class="xifra"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
+        <div class="xifra"><span class="etiqueta">Terreno nevado (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
+      </div>
+      <div class="dd-mapa" id="dd-mapa"><p class="carregant">Cargando…</p></div>
+      <p class="nota-grafic dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> por encima de la cota del día <span><i class="dd-q-nuvol"></i> nubes o día dudoso</span></span>
+        <label class="dd-orig-et"><input type="checkbox" id="dd-orig"> Muestra la imagen original de VIIRS (500 m)</label></p>
+      <p class="nota-grafic">Última imagen Sentinel-2: <b id="dd-s2">–</b> · si las cifras no coinciden, manda Sentinel-2.</p>
+      <details class="plec"><summary>Cómo se calcula</summary>
+        <p>Cada día descargamos el producto de nieve de VIIRS (satélites SNPP, NOAA-20 y NOAA-21, NDSI Snow Cover) que la NASA publica pocas horas después de cada pasada (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). Un píxel es nieve si el NDSI es de 0,4 o más, el mismo umbral que la serie MODIS de Clima y tendencias; si algún satélite lo ve sin nubes, cuenta. Un día es dudoso (no se pinta) si más del 15 % del terreno visto tiene un NDSI entre 0,1 y 0,4, la señal de niebla o nube fina.</p>
+        <p>Con los píxeles vistos calculamos el % nevado por franja de 100 m y la cota de nieve (donde la curva pasa del 50 %) de cada zona y orientación, con el mismo ajuste que Sentinel-2 (cota regional de nieve, Krajčí et al. 2014). El mapa pinta el terreno que queda por encima de esa cota en el relieve de 30 m (Copernicus DEM): es un mapa modelado, no observado píxel a píxel. Las zonas con más de la mitad tapada por nubes salen en gris.</p>
+        <p>Validación (sin Earth Engine): la regla del día dudoso se eligió con las temporadas 2017-18 a 2020-21. Comprobada con las de 2021-22 en adelante (83 días en que Sentinel-2 y VIIRS veían la misma zona), la cota de VIIRS quedó de media a 66 m de la de Sentinel-2, y el 96 % de las veces a menos de 200 m. Los píxeles de 500 m mezclan terreno de cientos de metros de desnivel (<a href="es/validacio.html#s2-modis">por qué</a>): para un punto concreto, manda Sentinel-2.</p>
+      </details>
+    </div>
+  </details>
   <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
     <span class="ic" id="avanc-ic" aria-hidden="true">📈</span>
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
@@ -1928,5 +1949,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=3" defer></script>
+<script src="diari.js?v=1" defer></script>
 </body>
 </html>
