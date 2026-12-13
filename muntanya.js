@@ -338,6 +338,7 @@
     previsio(ll);
     if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
     $('fitxa').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
   }
   var actualLloc = null;
   window.llocMuntanya = function () { return actualLloc; };
@@ -642,6 +643,9 @@
     return carregaPixels();
   }).then(function () {
     LLOCS.forEach(function (x) { x.av = avalua(x); });
+    // Per a l'assistent de sortida (assistent.js): els mateixos llocs, xifres i frases que la fitxa
+    window.MuntanyaAPI = { llocs: LLOCS, actual: actual, cotaZona: cotaZona, frase: frase, mostra: mostra, lloc: function () { return actualLloc; } };
+    document.dispatchEvent(new CustomEvent('muntanya:llest'));
     initCerca();
     creaMapaTria();
     ranquing();
