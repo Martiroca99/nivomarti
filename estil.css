@@ -2527,3 +2527,8 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
     repeating-linear-gradient(180deg, transparent 0 calc(25% - 1px), var(--targeta-vora) calc(25% - 1px) 25%);
   animation: esq-brilla 1.3s linear 9, esq-fora .4s 11.6s forwards; }
 @media (prefers-reduced-motion: reduce) { .grafics .lloc:not(.dibuixat)::before { animation: esq-fora .4s 11.6s forwards; } }
+/* Targeta «respecte a l'habitual»: icona de tendència dibuixada (abans un emoji 📈/📉 que canviava segons el mòbil) */
+.avanc-clima .ic { width: 46px; height: 46px; border-radius: 12px; font-size: 0; align-self: start;
+  background: rgba(255, 255, 255, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center / 26px 26px no-repeat; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.avanc-clima .ic[data-dir="baixa"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l6 6 4-4 8 8'/%3E%3Cpath d='M15 17h6v-6'/%3E%3C/svg%3E"); }
+@media (max-width: 700px) { .avanc-clima .ic { width: 38px; height: 38px; background-size: 22px 22px; } }
