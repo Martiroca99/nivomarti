@@ -53,6 +53,13 @@
     }).catch(function () { $('cr-film').hidden = true; $('cr-data').textContent = L.error; });
   }
 
+  // La xifra de canvi del títol («+865 km²», «−119 km²») en una càpsula: blava si la neu guanya, ambre si recula
+  function delta(t) {
+    return t.replace(/([+\u2212-])\s?(\d[\d.,\u00a0]*\s?km²)/, function (m, sg, x) {
+      return '<span class="cr-delta ' + (sg === '+' ? 'puja' : 'baixa') + '">' + sg + x + '</span>';
+    });
+  }
+
   // Rècords d'ara (dades/records.json, xarxes/records.py), només a la crònica més nova: són de l'última imatge, no de la setmana.
   // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
   function records(mostra) {
@@ -232,7 +239,7 @@
     index = ix;
     if (!ix.length) { $('cr-film').hidden = true; $('cr-data').textContent = L.cap; $('cr-arxiu').innerHTML = ''; return; }
     $('cr-arxiu').innerHTML = ix.map(function (e) {
-      return '<li><a href="#' + e.data + '" data-dia="' + e.data + '"><span class="cr-arxiu-data">' + esc(data(e.data, true)) + '</span> ' + esc(txt(e.titol)) + '</a></li>';
+      return '<li><a href="#' + e.data + '" data-dia="' + e.data + '"><span class="cr-arxiu-data">' + esc(data(e.data, true)) + '</span> ' + delta(esc(txt(e.titol))) + '</a></li>';
     }).join('');
     $('cr-arxiu').setAttribute('translate', 'no');
     Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) {
