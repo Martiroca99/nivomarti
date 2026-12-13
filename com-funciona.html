@@ -172,7 +172,7 @@ setInterval(pinta, 300000);
   <h2 id="resum">En 5 passos</h2>
   <p>Cada dia, un programa automàtic mira si hi ha imatges de satèl·lit noves, hi busca la neu i en treu les xifres que veus a la pàgina principal. Així és com ho fa:</p>
   <ol class="passos-simples revela">
-    <li><strong>El satèl·lit fa la foto</strong><span>Els satèl·lits europeus Sentinel-2 fotografien el Pirineu cada 5 dies, amb un detall de 10 a 20 metres. Veuen la llum visible i també l'infraroig, que l'ull humà no veu.</span></li>
+    <li><strong>El satèl·lit fa la foto</strong><span>Els satèl·lits europeus Sentinel-2 fotografien el Pirineu cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen), amb un detall de 10 a 20 metres. Veuen la llum visible i també l'infraroig, que l'ull humà no veu.</span></li>
     <li><strong>Es treuen els núvols</strong><span>Els núvols i les seves ombres s'assemblen molt a la neu. Un model de Google (Cloud Score+) marca quins píxels són clars i quins no, i els tapats no es compten. Només es fan servir els dies amb almenys la meitat de l'àrea visible.</span></li>
     <li><strong>Es busca la neu</strong><span>La neu és molt brillant en llum visible però molt fosca a l'infraroig d'ona curta. Comparant les dues bandes (l'índex NDSI) es pot saber, píxel a píxel, si hi ha neu.</span></li>
     <li><strong>Es reparteix per altituds</strong><span>Amb un model del terreny de 5 m (mostrejat a 30 m per a les xifres diàries), el territori es divideix en franges de 100 m d'altitud, per zona nivoclimàtica, per orientació (N, E, S, O) i en bosc o terreny obert. Per a cada franja es calcula quin % està nevat.</span></li>
@@ -181,7 +181,7 @@ setInterval(pinta, 300000);
 
   <div class="xifres revela" aria-label="El projecte en xifres">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">primer any amb imatges</span></div>
-    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">dies</span></span><span class="etiqueta">revisita de Sentinel-2</span></div>
+    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">dies</span></span><span class="etiqueta">revisita de Sentinel-2 (2-3 al Pirineu)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="10">10</span><span class="unitat">m</span></span><span class="etiqueta">resolució de l'anàlisi al visor (sèrie automàtica: 30 m)</span></div>
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">franges de 100 m (1.000–3.200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">resolució del model d'elevacions</span></div>
@@ -326,7 +326,7 @@ setInterval(pinta, 300000);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confiança</th><th>Regla</th><th>Per què</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">Confiança alta</span></td><td class="ajusta">Imatge de 5 dies o menys i almenys la meitat de la zona visible</td><td class="ajusta">Sentinel-2 passa cada 5 dies. Entre dues imatges clares separades 5 dies o menys, el % nevat d'una zona canvia una mediana de 5 punts (562 parelles)</td></tr>
+      <tr><td><span class="confianca alta">Confiança alta</span></td><td class="ajusta">Imatge de 5 dies o menys i almenys la meitat de la zona visible</td><td class="ajusta">Sentinel-2 passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen). Entre dues imatges clares separades 5 dies o menys, el % nevat d'una zona canvia una mediana de 5 punts (562 parelles)</td></tr>
       <tr><td><span class="confianca mitjana">Confiança mitjana</span></td><td class="ajusta">Imatge de 6 a 10 dies</td><td class="ajusta">Entre 6 i 10 dies, el canvi gairebé es dobla: 9 punts de mediana i 23 al percentil 80 (580 parelles)</td></tr>
       <tr><td><span class="confianca baixa">Confiança baixa</span></td><td class="ajusta">Imatge de més de 10 dies, o menys de la meitat de la zona visible</td><td class="ajusta">Més enllà de dues passades sense imatge vàlida, el canvi passa de 10 punts. I quan es veu menys de la meitat de la zona, l'estimació sota núvols s'equivoca el triple: 9 punts de mediana, davant de 3 a 4 punts quan se'n veu més de la meitat</td></tr>
     </tbody></table></div>
@@ -351,7 +351,7 @@ setInterval(pinta, 300000);
     <li>Sota la capçada del bosc la neu queda parcialment amagada; per això el llindar NDSI del bosc es pot ajustar.</li>
     <li>Les ombres topogràfiques fortes (vessants obagues a l'hivern) poden reduir la detecció.</li>
     <li>La superfície estimada sota núvols suposa que la part tapada es comporta com la part visible de la mateixa franja.</li>
-    <li>Sentinel-2 passa cada 5 dies, però molts dies estan coberts de núvols: només es fan servir els dies amb almenys la meitat de l'àrea visible, i entre dues imatges les gràfiques uneixen els punts.</li>
+    <li>Sentinel-2 passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen), però molts dies estan coberts de núvols: només es fan servir els dies amb almenys la meitat de l'àrea visible, i entre dues imatges les gràfiques uneixen els punts.</li>
     <li>El «% de l'habitual» es calcula sempre amb Sentinel-2 i les temporades des del 2017, i és el mateix a tot el web (portada, fitxa de cada zona, Clima i tendències, crònica i targeta per compartir). MODIS, de menys detall però amb temporades des del 2000, només serveix per situar la temporada entre les altres, sense donar-ne un percentatge propi.</li>
     <li>El satèl·lit veu si hi ha neu, no quanta: el gruix de neu només es pot mesurar a les estacions.</li>
     <li>La cota del 50 % només es dona quan hi ha prou neu (≥ 2 % de la superfície) i l'ajust és bo (R² ≥ 0,7). Si cap franja arriba al 50 %, es mostra la cota on comença la neu (primera franja amb un 20 % nevat).</li>
@@ -493,7 +493,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satèl·lits i dades</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>Satèl·lits europeus del programa Copernicus (ESA) que fotografien el Pirineu cada 5 dies, amb píxels de 10 a 20 m. Veuen la llum visible i l'infraroig. Al web hi ha imatges des del 2015 i sèries des del 2017. Són la font de les xifres d'ara.</dd>
+    <dd>Satèl·lits europeus del programa Copernicus (ESA) que fotografien el Pirineu cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen), amb píxels de 10 a 20 m. Veuen la llum visible i l'infraroig. Al web hi ha imatges des del 2015 i sèries des del 2017. Són la font de les xifres d'ara.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>Sensor dels satèl·lits Terra i Aqua de la NASA, que fotografia tota la Terra cada dia des del 2000 amb píxels de 500 m. Veu pitjor les clapes petites però té 25 anys de dades: és la font de les tendències a llarg termini.</dd>
     <dt id="glossari-bandes">Bandes</dt>
