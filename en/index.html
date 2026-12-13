@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b3080378"></script>
+  <script src="i18n/en.js?v=a2cb017a"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -460,13 +460,25 @@
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
-    <p class="intro">Live stream and latest image from the <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> cameras. They refresh by themselves every 5 minutes; click an image to see it full size.</p>
+    <p class="intro">Latest image from the <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> cameras, plus their live video when it is running. Images refresh on their own every 5 minutes; click one to see it full size.</p>
+    <div id="c-directe-bloc" style="margin-bottom:18px" hidden>
     <h3 style="margin:4px 0 8px">Live</h3>
     <div class="directe">
       <video id="c-video" controls muted playsinline preload="none" aria-label="Live video from Projecte 4 Estacions"></video>
       <span class="etiq-directe">● LIVE</span>
-      <div class="avis-directe" id="c-video-avis" hidden></div>
     </div>
+    </div>
+    <h3 style="margin:4px 0 8px">Latest images</h3>
+    <div class="filtre-cams">
+      <label>Show: <select id="c-filtre">
+        <option value="1500">High mountains (≥ 1,500 m)</option>
+        <option value="0">All cameras</option>
+      </select></label>
+    </div>
+    <div class="webcams" id="c-graella"></div>
+    <details class="plec"><summary>Sources and details</summary>
+  <p class="obs-peu">The 360° panoramas belong to each resort (Roundshot) and the TV3 cameras to 3Cat. They are not openly licensed, so we don't copy their images: each link opens on its own website.</p>
+    <p class="obs-peu">Images: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> and partner organisations, CC BY-NC-SA 4.0 licence. Video player: hls.js (Apache 2.0). If you like the project, support it on its website.</p>
     <h3 style="margin:18px 0 4px">360° panoramas from the ski resorts</h3>
     <p class="obs-peu" style="margin:0 0 8px">Roundshot cameras on the slopes: you can pan around, zoom in and go back hours or days.</p>
     <div class="cams-enllacos">
@@ -486,17 +498,6 @@
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/quin-temps-fa-ara/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>All TV3 cameras</b><span>Pyrenees, coast and cities</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
     </div>
     
-    <h3 style="margin:18px 0 8px">Latest images</h3>
-    <div class="filtre-cams">
-      <label>Show: <select id="c-filtre">
-        <option value="1500">High mountains (≥ 1,500 m)</option>
-        <option value="0">All cameras</option>
-      </select></label>
-    </div>
-    <div class="webcams" id="c-graella"></div>
-    <details class="plec"><summary>Sources and details</summary>
-  <p class="obs-peu">The 360° panoramas belong to each resort (Roundshot) and the TV3 cameras to 3Cat. They are not openly licensed, so we don't copy their images: each link opens on its own website.</p>
-    <p class="obs-peu">Images: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> and partner organisations, CC BY-NC-SA 4.0 licence. Video player: hls.js (Apache 2.0). If you like the project, support it on its website.</p>
   </details>
   </div>
 </section>

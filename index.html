@@ -460,13 +460,25 @@
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
-    <p class="intro">Emissió en directe i darrera imatge de les càmeres del <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>. Es refresquen soles cada 5 minuts; clica una imatge per veure-la a mida completa.</p>
+    <p class="intro">Darrera imatge de les càmeres del <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, i el seu vídeo en directe quan està en marxa. Les imatges es refresquen soles cada 5 minuts; clica'n una per veure-la a mida completa.</p>
+    <div id="c-directe-bloc" style="margin-bottom:18px" hidden>
     <h3 style="margin:4px 0 8px">En directe</h3>
     <div class="directe">
       <video id="c-video" controls muted playsinline preload="none" aria-label="Vídeo en directe del Projecte 4 Estacions"></video>
       <span class="etiq-directe">● EN DIRECTE</span>
-      <div class="avis-directe" id="c-video-avis" hidden></div>
     </div>
+    </div>
+    <h3 style="margin:4px 0 8px">Darreres imatges</h3>
+    <div class="filtre-cams">
+      <label>Mostra: <select id="c-filtre">
+        <option value="1500">Alta muntanya (≥ 1.500 m)</option>
+        <option value="0">Totes les càmeres</option>
+      </select></label>
+    </div>
+    <div class="webcams" id="c-graella"></div>
+    <details class="plec"><summary>Fonts i detalls</summary>
+  <p class="obs-peu">Les panoràmiques 360° són de cada estació (Roundshot) i les càmeres de TV3 són de 3Cat. No tenen llicència oberta, per això no en copiem la imatge: cada enllaç s'obre a la seva web.</p>
+    <p class="obs-peu">Imatges: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> i entitats col·laboradores, llicència CC BY-NC-SA 4.0. Reproductor de vídeo: hls.js (Apache 2.0). Si t'agrada el projecte, dona-li suport a la seva web.</p>
     <h3 style="margin:18px 0 4px">Panoràmiques 360° de les estacions</h3>
     <p class="obs-peu" style="margin:0 0 8px">Càmeres Roundshot de les pistes: pots girar la vista, fer zoom i tirar enrere dies i hores.</p>
     <div class="cams-enllacos">
@@ -486,17 +498,6 @@
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/quin-temps-fa-ara/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Totes les càmeres de TV3</b><span>Pirineu, costa i ciutats</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
     </div>
     
-    <h3 style="margin:18px 0 8px">Darreres imatges</h3>
-    <div class="filtre-cams">
-      <label>Mostra: <select id="c-filtre">
-        <option value="1500">Alta muntanya (≥ 1.500 m)</option>
-        <option value="0">Totes les càmeres</option>
-      </select></label>
-    </div>
-    <div class="webcams" id="c-graella"></div>
-    <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="obs-peu">Les panoràmiques 360° són de cada estació (Roundshot) i les càmeres de TV3 són de 3Cat. No tenen llicència oberta, per això no en copiem la imatge: cada enllaç s'obre a la seva web.</p>
-    <p class="obs-peu">Imatges: <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> i entitats col·laboradores, llicència CC BY-NC-SA 4.0. Reproductor de vídeo: hls.js (Apache 2.0). Si t'agrada el projecte, dona-li suport a la seva web.</p>
   </details>
   </div>
 </section>
