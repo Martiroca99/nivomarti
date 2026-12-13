@@ -249,7 +249,7 @@
       h += '<p class="s-sub">' + esc(e.sub) + '</p><div class="s-veredicte"><b>' + esc(e.pct) + '</b><div><p class="m-frase">' + esc(e.frase) + '</p><p class="m-explica">' + esc(e.explica) + '</p></div></div>';
     }
     h += '<div class="estat">' + (e.xifres || []).map(function (x) {
-      return '<div class="xifra"><span class="etiqueta">' + esc(x[0]) + '</span><span class="valor">' + esc(x[1]) + '</span><span class="detall">' + esc(x[2]) + '</span></div>';
+      return '<div class="xifra"><span class="etiqueta">' + esc(x[0]) + '</span><span class="valor">' + esc(String(x[1]).replace(/(\d)(cm|km|m)$/, '$1 $2')) + '</span><span class="detall">' + esc(x[2]) + '</span></div>';
     }).join('') + '</div>';
     $('s-xifres').innerHTML = h;
     var ex = '';
