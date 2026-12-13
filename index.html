@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=123">
+  <link rel="stylesheet" href="estil.css?v=125">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -342,7 +342,7 @@ setInterval(pinta, 300000);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=12" async></script>
+  <script src="resposta.js?v=13" async></script>
   <script src="raco.js?v=2" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -1863,11 +1863,11 @@ quanScripts(function () {
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
     var ctrlCapes = L.control.layers({ 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'Topogràfic en color': topo },
                      { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
-    // Transparència de les capes, dins del mateix botó de capes
+    // Opacitat de les capes (100 = opaca), dins del mateix botó de capes
     var llista = ctrlCapes.getContainer().querySelector('.leaflet-control-layers-list');
     var opac = document.createElement('div');
     opac.className = 'opacitat-capes';
-    opac.innerHTML = '<div class="leaflet-control-layers-separator"></div><b>Transparència</b>' +
+    opac.innerHTML = '<div class="leaflet-control-layers-separator"></div><b>Opacitat</b>' +
       '<label>Neu <input type="range" min="0" max="100" value="90" data-capa="neu"></label>' +
       '<label>Satèl·lit <input type="range" min="0" max="100" value="100" data-capa="rgb"></label>';
     llista.appendChild(opac);

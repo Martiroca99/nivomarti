@@ -2595,3 +2595,9 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .carregant.error::before { content: '⚠︎'; margin-right: 7px; color: #b7791f; font-weight: 700; }
 /* Un gràfic sense dades no deixa l'esquelet de càrrega a la vista */
 .grafic:has(.carregant.error) .lloc::before { content: none; }
+/* «Avui al Pirineu» al mòbil: amb 3 rajoles, l'última ocupa tota la fila (no queda un forat al costat) */
+@media (max-width: 700px) { .rd-graella > .rd-k.ample { grid-column: 1 / -1; } }
+/* Tauleta (701–1000 px): les quatre xifres de l'estat en 2×2 (abans 3 + 1 orfe amb les orientacions apretades) */
+@media (min-width: 701px) and (max-width: 1000px) { #estat .estat { grid-template-columns: 1fr 1fr; } }
+/* Targetes de pàgines en 2 columnes: la darrera, si queda sola, ocupa tota la fila */
+@media (min-width: 701px) and (max-width: 1099px) { main.amb-icones > .enllac-pagina:last-child:nth-child(odd) { grid-column: 1 / -1; } }
