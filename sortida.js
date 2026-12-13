@@ -318,6 +318,7 @@
     if (V.gps != null) {
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
       b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
+      encaixaGps();
       return;
     }
     if (!navigator.geolocation) { $('s-gps').textContent = 'Aquest dispositiu no té GPS.'; return; }
@@ -330,14 +331,32 @@
         V.cercle = L.circle(ll, { radius: c.accuracy, color: '#2563eb', weight: 1, fillOpacity: 0.12, interactive: false }).addTo(V.mapa);
         V.jo = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(V.mapa);
       } else { V.jo.setLatLng(ll); V.cercle.setLatLng(ll).setRadius(c.accuracy); }
-      if (primer) { V.mapa.setView(ll, Math.max(V.mapa.getZoom(), 14)); primer = false; }
+      if (primer) { V.mapa.setView(ll, Math.max(V.mapa.getZoom(), 14)); }
       infoJo(c);
+      encaixaGps(primer); primer = false;
     }, function (err) {
       $('s-gps').textContent = err.code === 1 ? 'Cal donar permís d\'ubicació al navegador.' : 'No s\'ha pogut obtenir la posició. Prova-ho a cel obert.';
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
       b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
+      encaixaGps();
     }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
   }
+  // Al mòbil (app): amb «On soc» actiu, el botó, la posició i el mapa sencer (amb els controls i l'escala) caben entre la
+  // capçalera plegada i la barra de pestanyes de baix, sense haver de fer scroll per sobre del mapa. A l'ordinador no fa res.
+  function encaixaGps(desplaca) {
+    var el = $('s-mapa'), arrel = document.documentElement, barra = el.previousElementSibling;
+    if (!V.mapa) { return; }
+    if (V.gps == null || !arrel.classList.contains('app-mobil') || !barra) {
+      if (el.style.height) { el.style.height = ''; el.style.minHeight = ''; V.mapa.invalidateSize(); }
+      return;
+    }
+    var dalt = parseFloat(getComputedStyle(arrel).scrollPaddingTop) || 0, ba = document.querySelector('.barra-app');
+    var h = Math.max(240, Math.round(window.innerHeight - dalt - (ba ? ba.offsetHeight : 0) - barra.offsetHeight - 24));
+    if (el.style.height !== h + 'px') { el.style.minHeight = '240px'; el.style.height = h + 'px'; V.mapa.invalidateSize(); }
+    if (desplaca) { window.scrollTo({ top: window.scrollY + barra.getBoundingClientRect().top - dalt }); }
+  }
+  window.addEventListener('resize', function () { if (V.gps != null || ($('s-mapa') && $('s-mapa').style.height)) { setTimeout(encaixaGps, 0); } });   // després que comu.js posi o tregui html.app-mobil
+
   function infoJo(c) {
     var e = V.e, ll = [c.latitude, c.longitude];
     var parts = ['<b>' + (c.altitude != null ? nf(c.altitude) + '\u00a0m (GPS)' : 'Posició GPS') + '</b>'], ruta = '';
@@ -365,6 +384,7 @@
         if (o.pend != null) { t.push('<span>pendent ' + nf(o.pend) + '°</span>' + (o.or ? ' <span>' + o.or + '</span>' : '')); }
         if (o.neu) { t.push('<span>' + { neu: '❄ neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol' }[o.neu] + '</span>'); }
         el.innerHTML = t.join(' · ') + (o.pmax >= 30 && ruta.indexOf('Ara passes') < 0 ? '<br><b class="s-dret">⚠ <span>Terreny de ' + nf(o.pmax) + '° a tocar: pot fer allaus</span></b>' : '');
+        encaixaGps();
       }).catch(function () {});
     }
   }
