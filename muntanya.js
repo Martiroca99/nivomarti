@@ -308,7 +308,7 @@
     $('f-pct').textContent = av.pct == null ? '–' : av.pct + ' %';
     $('f-frase').textContent = fr[0];
     var exp = LW.fr[frIdx(av.pct)] + ' ', fb = Math.floor(ll.alt / 100) * 100;
-    if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), fb, fb + 100, ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
+    if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
     if (av.local) { exp += (av.franja != null ? LW.localI : LW.localHi) + fw(LW.local, Math.round(av.local.neu)) + (av.local.dubte > 10 ? fw(LW.dubte, Math.round(av.local.dubte)) : ''); }
     $('f-explica').textContent = exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
     // Confiança de la xifra (comu.js): dies de la imatge i part visible de la zona, la mateixa regla que la portada
@@ -359,7 +359,7 @@
       $('f-3d').addEventListener('click', function () {
         var l = actualLloc; if (l && window.Punt) { window.Punt.obre3d(l.lat, l.lon, { nom: l.tipus === 'punt' ? '' : l.nom }); }
       });
-      $('f-data-mapa').textContent = actual.mapa ? dataCat(actual.mapa.data) : '–';
+      $('f-data-mapa').textContent = actual.mapa ? dataCat(actual.mapa.data).replace(/\.$/, '') : '–';   // la frase ja acaba amb punt
     }
     mapaLloc.capaLloc.clearLayers();
     L.circle([ll.lat, ll.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5' }).addTo(mapaLloc.capaLloc);
@@ -466,7 +466,7 @@
         .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + esc(String(t[1]).trim()) + '</p>'; }).join('');
       $('f-bpa').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
         '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí del ' + dataCat(z.databutlleti || avui) + '</span></div></div>' +
-        (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
+        (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
     }).catch(function () {
       if (actualLloc !== ll) { return; }
