@@ -65,11 +65,11 @@
     }
     return r;
   }
-  // D'oest a est, com a la silueta. Coordenades de les etiquetes de scripts/skyline.py
+  // D'oest a est, com a la silueta. Coordenades dels cims a OpenStreetMap (dades/cims.json)
   var CIMS = [
-    { nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6447, lon: 0.8986 },
-    { nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.6667, lon: 1.3994 },
-    { nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1167 }
+    { nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6333, lon: 0.8753 },
+    { nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.667, lon: 1.3979 },
+    { nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1168 }
   ];
   var TXT = {
     ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },

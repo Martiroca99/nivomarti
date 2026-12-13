@@ -47,7 +47,7 @@ Y_BASE, Z_BASE = 200, 1000
 
 CIMS = [  # nom, lon, lat (cims visibles a la silueta; l'etiqueta es posa sobre el punt més alt proper)
     ('Aneto', 0.6575, 42.6311),
-    ('Montardo', 0.8986, 42.6447),
+    ('Montardo', 0.8753, 42.6333),
     ("Pica d'Estats", 1.3994, 42.6667),
     ('Carlit', 1.9314, 42.5714),
     ('Puigmal', 2.1167, 42.3833),
