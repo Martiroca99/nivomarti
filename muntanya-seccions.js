@@ -64,7 +64,7 @@
     var g = Number(z.grau_perill_primari) || 0, g2 = Number(z.grau_perill_secundari) || 0;
     var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); }).map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
     var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
-      .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + esc(String(t[1]).trim()) + '</p>'; }).join('');
+      .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
     $('al-zona').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
       '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? (g2 && g2 !== g ? 'Grau secundari: ' + g2 + ' (' + GRAUS[g2][0].toLowerCase() + ')' : '') : 'Nota informativa (poca neu)') + '</span></div></div>' +
       (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text">' + txt + '</div>' : '') +

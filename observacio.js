@@ -90,9 +90,15 @@
   function isoUTC(d) { return d.toISOString().slice(0, 19); }
   function hora(d) {
     var avui = new Date().toDateString() === d.toDateString();
+    if (LG === 'es' || LG === 'en') {   // ja en l'idioma de la pàgina: el traductor de text no sap girar «avui 12:00»
+      var loc = LG === 'es' ? 'es-ES' : 'en-GB', hh = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+      return (avui ? (LG === 'es' ? 'hoy' : 'today') : d.toLocaleDateString(loc, { day: 'numeric', month: 'short' })) + ' ' + hh;
+    }
     var h = d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
     return avui ? 'avui ' + h : d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + h;
   }
+  var LG = (document.documentElement.lang || 'ca').slice(0, 2);
+  function lectura(d) { return ({ es: 'Lectura: ', en: 'Reading: ' }[LG] || 'Lectura: ') + hora(d); }
   function dataCat(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function error(el, txt) { el.innerHTML = '<p class="carregant estat-buit">' + esc(txt) + '</p>'; }
 
@@ -145,7 +151,7 @@
         var s = netejaGruix(r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }; }).reverse()), u = s[s.length - 1];
         if (!u) { v.textContent = '–'; d.textContent = 'Sense lectures recents'; return; }
         v.textContent = nf(u.y) + ' cm';
-        d.textContent = 'Lectura de ' + hora(new Date(u.x)) + ' · XEMA ' + g[5];
+        d.textContent = lectura(new Date(u.x)) + ' · XEMA ' + g[5];
       }).catch(function () { v.textContent = '–'; d.textContent = 'No s\'han pogut obtenir les dades'; });
     }
     selE.addEventListener('change', pinta); selT.addEventListener('change', pinta);
@@ -279,7 +285,7 @@
           .map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
         var textos = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
           .filter(function (t) { return t[1] && t[1].trim(); })
-          .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + esc(t[1].trim()) + '</p>'; }).join('');
+          .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(t[1].trim()) + '</span></p>'; }).join(''); if (textos) { textos += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
         return '<div class="bpa-zona"><h3>' + esc(z.nom_zona) + '</h3>' +
           '<div class="bpa-grau">' + caixa + '<div class="nom">' + nom + '<span class="sub">' + esc(sub) + '</span></div></div>' +
           (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') +
