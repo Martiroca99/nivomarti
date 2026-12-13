@@ -32,6 +32,7 @@
     var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
     var mapa = L.map('al-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
     L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, el fons en gris (comu.js)
     Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').catch(function () { return []; })]).then(function (r) {
       var bpa = r[1] || [], perClau = {};
       bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });

@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=195">
+  <link rel="stylesheet" href="estil.css?v=196">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -785,7 +785,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=56" defer></script>
+<script src="comu.js?v=57" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2203,9 +2203,9 @@ quanScripts(function () {
     mapaL.on('mouseout', function () { mapaL.scrollWheelZoom.disable(); });
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
-      mascaraAmbit(gj);
+      if (window.mascaraAmbit) { window.mascaraAmbit(mapaL, gj); }   // fora de les zones, el fons en gris (comu.js)
       capaZones = L.geoJSON(gj, {
-        style: estilZona,
+        style: estilZona, className: 'zona-contorn',
         onEachFeature: function (f, capa) {
           // Etiqueta: nom i % nevat avui (Sentinel-2, la mateixa xifra que la fitxa de la zona)
           capa.bindTooltip(function () {
@@ -2232,21 +2232,6 @@ quanScripts(function () {
     }).catch(function () {});
   }
   var contornsDibuixats = false, ometPunt = false;
-  // Fora de les zones nivoclimàtiques el mapa de fons es veu gris i esvaït, perquè ressalti l'àmbit d'estudi.
-  // Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una treu el color (mix-blend-mode)
-  // i l'altra l'aclareix (o l'enfosqueix en mode fosc). La neu només és dins les zones, i les zones i els punts queden a sobre.
-  function mascaraAmbit(gj) {
-    var anells = [[[-85, -180], [85, -180], [85, 180], [-85, 180]]];
-    gj.features.forEach(function (f) {
-      var g = f.geometry || {}, pols = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-      pols.forEach(function (pol) { anells.push(pol[0].map(function (c) { return [c[1], c[0]]; })); });
-    });
-    [['ambit-gris', 350], ['ambit-vel', 360]].forEach(function (c) {
-      mapaL.createPane(c[0]).style.zIndex = c[1];
-      // padding 1: el polígon cobreix tres vegades la vista, perquè en arrossegar el mapa no se'n vegin les vores
-      L.polygon(anells, { pane: c[0], renderer: L.svg({ pane: c[0], padding: 1 }), className: c[0], stroke: false, fillOpacity: 1, interactive: false }).addTo(mapaL);
-    });
-  }
   function dibuixaContorns() {
     if (contornsDibuixats || !capaZones) { return; }
     var capes = [];
@@ -2271,7 +2256,7 @@ quanScripts(function () {
   function estilZona(f) {
     var triada = f.properties.nom === document.getElementById('sel-zona').value;
     var tota = document.getElementById('sel-zona').value === ZONA_TOTA || !document.getElementById('sel-zona').value;   // buit: encara no ha arribat serie.json
-    return { color: '#c2410c', weight: triada ? 3.2 : 1.3, opacity: triada || tota ? 0.95 : 0.6, fill: true, fillColor: '#c2410c',
+    return { color: '#c2410c', weight: triada ? 3.2 : 2, opacity: triada || tota ? 1 : 0.7, fill: true, fillColor: '#c2410c',
              fillOpacity: triada ? 0.05 : 0 };
   }
   function enfocaZona(zona) {
