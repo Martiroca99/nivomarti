@@ -55,10 +55,10 @@ CIMS = [  # nom, lon, lat (OpenStreetMap, dades/cims.json); classes: «menor» n
     ('Montardo', 0.8753, 42.6333),
     ('Peguera', 1.0120, 42.5405, 'menor'),
     ('Mont-roig', 1.1768, 42.7107, 'menor'),
-    ("Pica d'Estats", 1.3994, 42.6667, 'mob ini'),
+    ("Pica d'Estats", 1.3994, 42.6667, 'mob ini creu'),
     ("Pic de l'Estanyó", 1.5926, 42.6087, 'menor'),
     ('Carlit', 1.9314, 42.5714, 'mob'),
-    ('Puigmal', 2.1167, 42.3833, 'mob fi'),
+    ('Puigmal', 2.1167, 42.3833, 'mob fi creu'),
     ('Pedraforca', 1.7017, 42.2400, 'mob'),
     ('Canigó', 2.4566, 42.5189),
 ]
@@ -169,7 +169,8 @@ def neu(ys, ylim, opac, i):
 # El Pedraforca: des del sud (com la resta de la silueta) els dos pollegons queden un darrere l'altre i
 # no es veu la forca. Es dibuixa el seu perfil real nord-sud (com es veu des de Gósol, a l'oest), a la
 # mateixa escala, al seu lloc i davant del Cadí; la franja del mig hi deixa de comptar-lo.
-PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 54, 'eix_x': 2.2}   # eix_x: s'eixampla una mica perquè es llegeixi la forca; dy: s'alça sobre el Cadí, com es veu des del sud
+PEDRA = {'lon': 1.7050, 'n': 42.262, 's': 42.215, 'oest': 1.685, 'est': 1.730, 'dy': 54, 'eix_x': 1.6,
+         'base': 1450, 'guany': 1.25}   # eix_x i guany (sobre la base, Saldes): una mica més ample i alt, com es veu des de Saldes, perquè es llegeixin les dues banyes i l'Enforcadura
 
 
 def pedraforca(z, ix):
@@ -180,10 +181,35 @@ def pedraforca(z, ix):
     m_fila = 30.9                                      # metres per fila (1" de latitud)
     m_unitat = ix['pas_lon'] * 111320 * np.cos(np.radians(42.24)) * ix['ample'] / AMPLE
     n = int(len(perf) * m_fila / m_unitat * p['eix_x'])
-    zv = np.interp(np.linspace(0, len(perf) - 1, n), np.arange(len(perf)), perf)
+    perf = banyes(perf)
+    # el tros de les banyes s'eixampla més que els vessants (com es veu des de Saldes): la V es llegeix
+    i_s = int(np.argmax(perf))
+    k = np.arange(len(perf))
+    pes = 1 + 2.2 * np.exp(-0.5 * ((k - (i_s + 6)) / 7) ** 2)
+    pos = np.concatenate([[0], np.cumsum((pes[:-1] + pes[1:]) / 2)])
+    pos = pos / pos[-1] * (len(perf) - 1)
+    n = int(n * 1.25)
+    zv = np.interp(np.linspace(0, len(perf) - 1, n), pos, perf)
     xc = x_de(ix, p['lon'])
     xs = xc - n / 2 + np.arange(n)
-    return xs, y_de(zv, p['dy']), zv
+    return xs, y_de(alca(zv), p['dy']), zv
+
+
+def banyes(perf):
+    """El relleu de 30 m arrodoneix les banyes: es porten a les altituds oficials (ICGC) del Pollegó Superior
+    (2.506 m), l'Enforcadura (~2.370 m) i el Pollegó Inferior (2.445 m), amb una correcció local i suau."""
+    perf = perf.astype(float).copy()
+    i_s = int(np.argmax(perf))
+    i_n = i_s + 3 + int(np.argmin(perf[i_s + 3:i_s + 14]))    # l'Enforcadura, al sud del Superior
+    i_i = i_n + 1 + int(np.argmax(perf[i_n + 1:i_n + 8]))     # i l'Inferior, després
+    ample = max(3, (i_i - i_s) // 2)
+    punts = [i_s - ample, i_s, i_n, i_i, i_i + ample]
+    corr = [0, 2506 - perf[i_s], min(0, 2370 - perf[i_n]), 2445 - perf[i_i], 0]
+    return perf + np.interp(np.arange(len(perf)), punts, corr)
+
+
+def alca(zv):
+    return PEDRA['base'] + (zv - PEDRA['base']) * PEDRA['guany']
 
 
 def cami_x(xs, ys, base):
@@ -219,7 +245,7 @@ def svg_i_etiquetes(z, ix):
     cap = pzv > 2330                                   # neu només a dalt dels dos pollegons; les parets són roca
     if cap.any():
         k = np.flatnonzero(cap)
-        dalt, baix = pys[k], np.minimum(pys[k] + 1.5 + (pzv[k] - 2330) / 45, y_de(2330, PEDRA['dy']))
+        dalt, baix = pys[k], np.minimum(pys[k] + 1.5 + (pzv[k] - 2330) / 40, y_de(alca(2330), PEDRA['dy']))
         pts = ' '.join('%.0f %.1f' % v for v in zip(pxs[k], dalt)) + ' ' + ' '.join('%.0f %.1f' % v for v in zip(pxs[k][::-1], baix[::-1]))
         peces.append('<path d="M%s Z" style="fill:var(--mneu,#fff)" fill-opacity=".85"/>' % pts)
     pp = PRIMER_PLA
@@ -252,6 +278,11 @@ def svg_i_etiquetes(z, ix):
         lloc = FITXES.get(nom)
         dl = ' data-lloc="%s"' % lloc if lloc else ''
         ets.append('<span%s%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, dl, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
+        if 'creu' in cl[0] if cl else False:           # la creu del cim (Pica d'Estats, Puigmal), petita, del color de la carena
+            cx, cy = j * PAS, ys[j] + 1
+            campana = ('<circle cx="%.1f" cy="%.0f" r=".9" style="fill:var(--m%db,#7d9fcb)"/>' % (cx + 1.2, cy - 4, fi)) if nom == 'Puigmal' else ''
+            svg = svg.replace('\n</svg>', '\n<path class="sk-creu" d="M%d %.0f v-8 M%.1f %.0f h5" fill="none" style="stroke:var(--m%db,#7d9fcb)"'
+                              ' stroke-width="1.3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>%s\n</svg>' % (cx, cy, cx - 2.5, cy - 6, fi, campana))
     etiquetes = '<div class="cims-sk" aria-hidden="true">%s</div>' % ''.join(ets)
     return svg, etiquetes
 
