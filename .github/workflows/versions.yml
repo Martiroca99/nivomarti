@@ -6,7 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ['**.js', '**.css', '**.html', '.github/workflows/versions.yml']
+    paths: ['**.js', '**.css', '**.html', '.github/workflows/versions.yml', '.github/scripts/**']
 
 permissions:
   contents: read
@@ -21,14 +21,5 @@ jobs:
           fetch-depth: 0
       - run: python3 scripts/comprova_versions.py
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
-      - name: Sintaxi dels JS
-        run: |
-          mal=0
-          for f in $(git ls-files '*.js' ':!:vendor/**'); do
-            if grep -qE '^\s*(import|export)\s' "$f"; then
-              node --input-type=module --check < "$f" || { echo "::error file=$f::Error de sintaxi"; mal=1; }
-            else
-              node --check "$f" || { echo "::error file=$f::Error de sintaxi"; mal=1; }
-            fi
-          done
-          exit $mal
+      - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
+        run: python3 .github/scripts/comprova_sintaxi.py
