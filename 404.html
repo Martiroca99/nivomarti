@@ -9,8 +9,8 @@
   <link rel="icon" href="/nivomarti/img/app/favicon-32.png" type="image/png">
   <style>
     *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;position:relative;
+    html{height:100%}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
       font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;text-align:center;
       background:radial-gradient(120% 70% at 75% 0%,#1d3d70 0%,rgba(29,61,112,0) 60%),linear-gradient(180deg,#050f22 0%,#0b2248 48%,#1b4479 78%,#2c5d96 100%)}
     main{position:relative;z-index:3;max-width:560px;padding:24px 22px 34vh}
@@ -26,6 +26,8 @@
     .botons a:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
     .botons a.principal:hover{background:#e8f1fc}
     .botons a:focus-visible{outline:3px solid #5aa2ff;outline-offset:3px}
+    /* Decorat retallat dins la seva capa: sense això la serra (900 px) i la neu eixamplaven la pàgina al mòbil */
+    .fons{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
     .lluna{position:absolute;top:9vh;right:12vw;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffdf3,#e7e4d6 60%,#cfcab4);
       box-shadow:0 0 40px 10px rgba(255,250,220,.18),0 0 120px 40px rgba(160,200,255,.12);z-index:1}
     .estrelles{position:absolute;inset:0 0 40% 0;z-index:0;background-image:
@@ -46,19 +48,10 @@
   </style>
 </head>
 <body>
-<div class="estrelles" aria-hidden="true"></div>
-<div class="lluna" aria-hidden="true"></div>
-<div class="neu" aria-hidden="true"></div>
-<main>
-  <p class="xifra" aria-hidden="true">404</p>
-  <h1 id="t">Aquesta pàgina s'ha fos</h1>
-  <p id="d">La pàgina que busques no existeix o ha canviat de lloc. La neu, en canvi, continua on sempre.</p>
-  <div class="botons">
-    <a class="principal" id="a0" href="/nivomarti/">La neu d'avui</a>
-    <a id="a1" href="/nivomarti/muntanya.html">A la muntanya</a>
-    <a id="a2" href="/nivomarti/neu3d.html">Neu en 3D</a>
-  </div>
-</main>
+<div class="fons" aria-hidden="true">
+<div class="estrelles"></div>
+<div class="lluna"></div>
+<div class="neu"></div>
 <svg class="serra" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
 <linearGradient id="sk0g" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="220"><stop offset="0" style="stop-color:var(--m0a,#b9d0ec)"/><stop offset="1" style="stop-color:var(--m0b,#7d9fcb)"/></linearGradient>
 <path d="M0 220 V42 l5 0 5-1 5 0 5 1 5 3 5 5 5 5 5 4 5 3 5 4 5 1 5 1 5 1 5 3 5 3 5 3 5 6 5 6 5 2 5 1 5 1 5-2 5-3 5-2 5-3 5-7 5-4 5-3 5-4 5-2 5 2 5 1 5 3 5 4 5 5 5 1 5-2 5-3 5-3 5-4 5-3 5 0 5 1 5 0 5 2 5 1 5 1 5 1 5 2 5 0 5 0 5 2 5 0 5-2 5 0 5-1 5-1 5 0 5 0 5 0 5-1 5 0 5-1 5 1 5 1 5 1 5 2 5 4 5 3 5 1 5 0 5 1 5 1 5 3 5 4 5 5 5 3 5-2 5-3 5-3 5-2 5-2 5 1 5-1 5-3 5-3 5-2 5-4 5 1 5 3 5 4 5 1 5 4 5 1 5 1 5 2 5 1 5-1 5-3 5-2 5-5 5-3 5-3 5 2 5 3 5 2 5 4 5 3 5 1 5 0 5-2 5-1 5 0 5-2 5-3 5-4 5-4 5-4 5-5 5-2 5-3 5-2 5-3 5 1 5 2 5 3 5 4 5 2 5 1 5 0 5 2 5 0 5 1 5 2 5 0 5 0 5 0 5 0 5 1 5 1 5 1 5 1 5-2 5-1 5 1 5 0 5 2 5 2 5 2 5 0 5-1 5-3 5-3 5-2 5-2 5-1 5 2 5 2 5 2 5 2 5 1 5-2 5-2 5-1 5 0 5-1 5 2 5 2 5 3 5 3 5 1 5 0 5 0 5-3 5-3 5-1 5-1 5-1 5-1 5 0 5 1 5 0 5 0 5 2 5 1 5 0 5 4 5 5 5 3 5 2 5 3 5-1 5-3 5-2 5-2 5-1 5-2 5-2 5-2 5 0 5 1 5 1 5 1 5 1 5-3 5-2 5-3 5-3 5 0 5 0 5 0 5 2 5 3 5 2 5 1 5-1 5 1 5 1 5 1 5 3 5 5 5 3 5 3 5 1 5 2 5 2 5 0 5 3 5 5 5 4 5 6 5 6 5 6 5 4 5 4 5 3 5 0 5-2 5-3 5-3 5-4 5-3 5 0 5-1 5-2 5-3 5-4 5-5 5-5 5-4 5-3 5-1 5 0 5 2 5 2 5 4 5 4 5 5 5 4 5 2 5 0 5 1 5 0 5 2 5 3 5 5 5 4 5 4 5 4 5 4 5 2 5 3 5 3 5 1 5 2 5 5 5 8 5 5 5 4 5 4 5 2 5-3 5-1 5-3 5-3 5-9 5-9 5-8 V220 Z" fill="url(#sk0g)" fill-opacity="0.62"/>
@@ -71,6 +64,17 @@
 <path d="M0 216 l5 2 5 1 5 2 5 3 5 4 5 3 5 3 5 3 5 1 5 0 5 1 5-2 5 0 5-1 5 3 5 5 5 3 5 3 5 2 5-4 5-6 5-5 5-5 5-6 5-5 5-4 5-4 5-1 5 2 5 1 5 1 5 2 5 0 5 1 5 1 5 2 5 0 5 0 5 0 5 0 5 2 5 4 5 4 5 5 5 6 5 4 5 3 5 4 5 2 5 0 5-3 5-2 5-4 5-4 5-2 5 0 5 0 5 1 5 1 5 1 5 1 5 0 5-1 5-3 5-2 5-3 5-1 5 0 5 0 5-3 5-1 5-2 5-3 5-4 5-3 5-4 5-5 5-4 5-4 5-3 5-1 5 0 5 2 5 2 5 1 5 2 5 0 5 1 5 0 5 0 5 1 5 1 5 1 5 2 5 1 5 2 5 2 5 1 5 0 5-1 5-1 5-1 5-1 5 1 5 3 5 3 5 2 5 2 5 2 5 1 5 1 5 1 5 2 5 2 5 4 5 3 5 2 5 3 5-1 5-1 5-3 5-1 5-3 5-1 5-2 5-2 5-3 5-2 5-3 5-2 5-1 5-1 5 0 5 2 5-1 5 2 5 0 5-1 5-6 5-5 5-7 5-6 5-5 5-1 5-1 5-3 5-2 5-3 5-5 5-4 5-3 5-3 5-2 5-3 5-1 5-1 5 0 5-1 5 0 5 0 5-1 5 1 5 0 5 1 5 0 5 1 5 2 5 2 5 2 5 2 5 1 5 0 5-2 5-1 5-1 5 0 5 0 5 4 5 4 5 5 5 4 5 4 5 3 5 4 5 5 5 3 5 2 5 0 5-2 5-2 5-2 5-2 5-3 5-3 5-1 5-2 5 0 5 2 5-1 5-4 5-5 5-5 5-5 5-1 5 0 5 4 5 3 5 2 5 0 5 2 5 0 5 2 5 5 5 5 5 4 5 2 5 2 5 1 5-2 5-1 5-2 5-3 5-2 5-2 5-1 5-2 5-1 5-3 5-3 5-3 5-1 5-2 5-1 5 0 5 2 5 1 5 5 5 6 5 1 5 0 5 2 5 2 5 3 5 8 5 12 5 10 5 7 5 3 5-1 5-7 5-10 5-9 5-8 5-7 5-4 5-2 5-1 5 1 5 2 5 2 5 2 5 4 5 3 5 3 5 4 5 2 5 2 5 2 5 0 5-1 5 0 5 2 5 2 5 5 5 5 5 5 5 4 5 1 5-1 5 0 5 0 5 0 5 3 5 4 5 3 5 2 5 1 5 0 V246 l-5 0-5-1-5-2-5-3-5-4-5-3-5 0-5 0-5 0-5 1-5-1-5-4-5-5-5-5-5-5-5-2-5-2-5 0-5 1-5 0-5-2-5-2-5-2-5-4-5-3-5-3-5-4-5-2-5-2-5-2-5-1-5 1-5 2-5 4-5 7-5 8-5 9-5 10-5 7-5 1-5-3-5-7-5-10-5-12-5-8-5-3-5-2-5-2-5 0-5-1-5-6-5-5-5-1-5-2-5 0-5 1-5 2-5 1-5 3-5 3-5 3-5 1-5 2-5 1-5 2-5 2-5 3-5 2-5 1-5 2-5-1-5-2-5-2-5-4-5-5-5-5-5-2-5 0-5-2-5 0-5-2-5-3-5-4-5 0-5 1-5 5-5 5-5 5-5 4-5 1-5-2-5 0-5 2-5 1-5 3-5 3-5 2-5 2-5 2-5 2-5 0-5-2-5-3-5-5-5-4-5-3-5-4-5-4-5-5-5-4-5-4-5 0-5 0-5 1-5 1-5 2-5 0-5-1-5-2-5-2-5 1-5 2-5 0-5 2-5 1-5-1-5 1-5-1-5-2-5-3-5-3-5 2-5 0-5 1-5 2-5 3-5 0-5 3-5 4-5 5-5 3-5 2-5 3-5 1-5 1-5 5-5 6-5 7-5 5-5 6-5 1-5 0-5-2-5 1-5-2-5 0-5 1-5 1-5 2-5 3-5 2-5 3-5 2-5 2-5 1-5 3-5 1-5 3-5 1-5 1-5-3-5-2-5-3-5-4-5-2-5-2-5-1-5-1-5-1-5-2-5-2-5-2-5-3-5-3-5-1-5 1-5 1-5 1-5 1-5 0-5-1-5-2-5-2-5-1-5-2-5-1-5-1-5-1-5 0-5 0-5-1-5 0-5-2-5-1-5-2-5-2-5 0-5 1-5 3-5 4-5 4-5 5-5 4-5 3-5 4-5 3-5 2-5 1-5 3-5 0-5 0-5 1-5 3-5 2-5 3-5 1-5 0-5-1-5-1-5-1-5-1-5 0-5 0-5 2-5 4-5 4-5 2-5 3-5 0-5-2-5-4-5-3-5-4-5-6-5-5-5-4-5-4-5-2-5 0-5 0-5 0-5 0-5-2-5-1-5-1-5 0-5-2-5-1-5-1-5-2-5 1-5 4-5 4-5 5-5 6-5 5-5 5-5 6-5 4-5-2-5-3-5-3-5-5-5-3-5 1-5 0-5 2-5-1-5 0-5-1-5-3-5-3-5-3-5-4-5-3-5-2-5-1-5-2 Z" style="fill:var(--mneu,#fff)" fill-opacity="0.90"/>
 <path d="M0 220 V203 l5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5-1 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5-1 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 1 5 0 5 0 5 1 5 1 5 0 5 1 5 1 5 1 5 1 5 1 5 1 5 1 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5-1 5 0 5 0 5-1 5 0 5-1 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 1 5 0 5 0 5 1 5 0 5 1 5 0 5 1 5 0 5 1 5 0 V220 Z" class="primer-pla" fill="#ecf3fa"/>
 </svg>
+</div>
+<main>
+  <p class="xifra" aria-hidden="true">404</p>
+  <h1 id="t">Aquesta pàgina s'ha fos</h1>
+  <p id="d">La pàgina que busques no existeix o ha canviat de lloc. La neu, en canvi, continua on sempre.</p>
+  <div class="botons">
+    <a class="principal" id="a0" href="/nivomarti/">La neu d'avui</a>
+    <a id="a1" href="/nivomarti/muntanya.html">A la muntanya</a>
+    <a id="a2" href="/nivomarti/neu3d.html">Neu en 3D</a>
+  </div>
+</main>
 <script>
 (function () {
   var T = {
