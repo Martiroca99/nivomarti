@@ -96,6 +96,7 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
   @media screen and (max-width: 820px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px; } }
+  @media print { #fulls { zoom: 1 !important; } }
 </style>
 </head>
 <body>
@@ -289,6 +290,15 @@
     '<div class="peu-full"><span>' + esc(T.font) + '</span><span style="white-space:nowrap">' + esc(T.cita) + ' · ' + WEB + '</span></div>' +
     '</section>';
 
+  // Al mòbil, el full A4 sencer es veu reduït a l'amplada de la pantalla (abans calia desplaçar-se de costat).
+  // Només a la pantalla: per imprimir, zoom 1 (estil @media print).
+  function encaixaPantalla() {
+    var f = document.querySelector('.full'), c = $('fulls'); if (!f || !c) { return; }
+    c.style.zoom = '';
+    var z = (document.documentElement.clientWidth - 12) / (f.offsetWidth + 24);
+    if (z < 1) { c.style.zoom = String(Math.max(0.3, Math.round(z * 1000) / 1000)); }
+  }
+
   function capDia() {
     $('cap-dia').textContent = T.dia + ': ' + majus(dLlarg(DIES[DIA]));
     document.title = (R.nom || T.ruta) + ' · ' + dLlarg(DIES[DIA]) + ' · ' + T.marca;
@@ -464,6 +474,7 @@
 
   $('desa').onclick = function () { window.print(); };
   mapa(); perfil(); allaus(); previsio();
+  encaixaPantalla(); window.addEventListener('resize', encaixaPantalla);
 })();
 </script>
 </body>
