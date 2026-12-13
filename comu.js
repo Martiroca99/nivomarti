@@ -1504,3 +1504,16 @@ window.zoomTemporada = (function () {
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
+
+// Avís d'error de càrrega amb un botó «Torna-ho a provar» (torna a carregar la pàgina). Mateix aspecte a tot el web (.estat-error).
+window.avisError = function (cont, text) {
+  if (!cont) { return null; }
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var d = document.createElement('div'); d.className = 'estat-error'; d.setAttribute('role', 'status');
+  var p = document.createElement('p'); p.textContent = text;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'rd-boto';
+  b.textContent = lang === 'es' ? 'Vuelve a probar' : lang === 'en' ? 'Try again' : 'Torna-ho a provar';
+  b.addEventListener('click', function () { location.reload(); });
+  d.appendChild(p); d.appendChild(b); cont.appendChild(d);
+  return d;
+};
