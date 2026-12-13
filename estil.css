@@ -1172,6 +1172,10 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
 /* «Com ha anat la setmana» animat (cronica.js film) */
 .cr-film { margin: 0 0 1.1rem; }
+.cr-film.espera .cr-film-marc { background: linear-gradient(90deg, #5b6372 30%, #6b7383 50%, #5b6372 70%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; }
+.cr-film-reserva { height: 210px; }
+@media (max-width: 600px) { .cr-film-reserva { height: 345px; } }
+@media (prefers-reduced-motion: reduce) { .cr-film.espera .cr-film-marc { animation: none; } }
 .cr-film-marc { position: relative; aspect-ratio: var(--ratio, 1000 / 573); border: 1px solid var(--targeta-vora); border-radius: 12px; overflow: hidden; background: #5b6372; }
 .cr-film-marc img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill; }
 .cr-film-capa { opacity: 0; transition: opacity .45s ease; }
@@ -2283,6 +2287,10 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 /* Assistent de sortida (muntanya.html #assistent, assistent.js): dia + lloc → tres línies */
 .assistent { margin: 4px 0 18px; padding: 14px 16px 12px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-b); }
 .assistent .m-h3 { margin: 0 0 10px; }
+.assistent.espera { min-height: 312px; background: linear-gradient(90deg, var(--targeta-b) 30%, color-mix(in srgb, var(--targeta-b) 92%, var(--neu)) 50%, var(--targeta-b) 70%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; }
+.assistent.espera .as-caixa, .assistent.espera .as-avis { visibility: hidden; }
+@media (max-width: 600px) { .assistent.espera { min-height: 500px; } }
+@media (prefers-reduced-motion: reduce) { .assistent.espera { animation: none; } }
 .as-tria { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
 .as-camp { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .as-tria .as-et { font-size: .75rem; font-weight: 600; color: var(--suau); text-transform: uppercase; letter-spacing: .04em; }

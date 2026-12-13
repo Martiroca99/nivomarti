@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=103">
+  <link rel="stylesheet" href="estil.css?v=104">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
@@ -175,7 +175,7 @@ setInterval(pinta, 300000);
 <section class="dades revela visible" id="tria">
   <h2>La meva muntanya</h2>
   <p class="intro-clima">Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>. Et diem si hi ha neu, a quina cota comença a la seva orientació, quant gruix marca l'estació més propera, el perill d'allaus i què diu la previsió.</p>
-  <div class="assistent" id="assistent" hidden>
+  <div class="assistent espera" id="assistent">
     <h3 class="m-h3">🧭 Vull sortir… <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
     <div class="as-tria">
       <div class="as-camp"><span class="as-et" id="as-quan">Quin dia?</span><div class="as-dies" id="as-dies" role="radiogroup" aria-labelledby="as-quan"></div></div>
@@ -472,7 +472,7 @@ setInterval(pinta, 300000);
 <script src="ruta.js?v=4"></script>
 <script src="fusio.js?v=2"></script>
 <script src="sortida.js?v=1"></script>
-<script src="assistent.js?v=1"></script>
+<script src="assistent.js?v=2"></script>
 <script src="camp.js?v=2"></script>
 <script src="targeta.js?v=4" defer></script>
 </body>

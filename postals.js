@@ -58,6 +58,7 @@
       var img = el('img');
       img.alt = ''; img.decoding = 'async'; img.width = 640; img.height = 360;
       img.dataset.src = i === 0 ? p.f : p.p;
+      if (i === 0) { img.fetchPriority = 'high'; }
       if (i === 0) { b.style.setProperty('--cim-y', Math.round(p.y * 100) + '%'); b.appendChild(el('span', 'xip-nova', T.nova)); }
       b.insertBefore(img, b.firstChild);
       var tx = el('span', 'postal-text'), nom = el('b', null, p.nom);
