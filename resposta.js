@@ -303,6 +303,11 @@
       if (ic) { ic.textContent = /max|aviat/.test(v[0].id) ? '📈' : '📉'; }
       linia('rd-record', v.slice(0, 2).map(function (x) { return x.text[LANG] || x.text.ca; }).join(' ') +
         ' <a href="com-funciona.html#glossari-record">' + L.record + '</a>');
+      // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
+      var s = document.createElement('script');
+      s.src = 'records.js?v=1'; s.async = true;
+      s.onload = function () { if (window.recordsViu) { window.recordsViu($('rd-record'), v.slice(0, 2)); } };
+      document.head.appendChild(s);
     }).catch(function () {});
   }
 
