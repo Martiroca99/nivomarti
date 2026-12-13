@@ -3474,6 +3474,10 @@ html.app-mobil header nav .seccions .et-seccions { display: none; }
   .tria-clima, .pest-barra, .cap-mini, html.app-mobil .salt-fix, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
 }
+/* QA mòbil: textos llargs plegats (comu.js): 2 línies visibles + plec «Més detalls»; a l'ordinador, sencers */
+html.app-mobil .pl-tallat { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+html.app-mobil details.pl-mes { margin: -2px 0 8px; }
+html:not(.app-mobil) details.pl-mes { display: none; }
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
