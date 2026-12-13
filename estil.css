@@ -2445,6 +2445,7 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
   .record { grid-template-columns: 1fr; padding: 9px 11px; }
   .record .ic { grid-row: auto; width: auto; text-align: left; font-size: 1.1rem; line-height: 1.2; }
   .record b { font-size: 1.1rem; }
+}
 /* Títols de secció de la portada: la línia de sota arriba fins als controls (abans s'aturava al final del text) */
 #estat .barra > h2 { flex: 1 1 auto; }
 /* Xifres amb dígits d'amplada fixa: es llegeixen alineades i no "ballen" quan compten */
@@ -2467,6 +2468,20 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 :where(a) { color: var(--neu-text); text-underline-offset: .15em; }
 .tendencia-portada .tend-enllac { text-decoration: none; }
 .tendencia-portada .tend-enllac:hover { text-decoration: underline; }
+/* Taules de text llarg (.taula-fitxa, p. ex. «Com es calcula» d'Hidrologia): al mòbil, una fitxa per fila */
+@media (max-width: 640px) {
+  .taula-wrap .taula.taula-fitxa { min-width: 0; width: 100%; }
+  .taula.taula-fitxa thead { display: none; }
+  .taula.taula-fitxa tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--vora); }
+  .taula.taula-fitxa td { display: block; border: 0; padding: 2px 0; min-width: 0 !important; max-width: none; white-space: normal; text-align: left; }
+  .taula-wrap .taula.taula-fitxa td:first-child { position: static; background: none; box-shadow: none; max-width: none; font-size: 1rem; padding-bottom: 4px; }
+  .taula.taula-fitxa td + td[data-et]::before { content: attr(data-et); display: block; font-size: .7rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--suau); margin-top: 6px; }
+}
+/* Ordinador: les capçaleres llargues de les taules de dades fan dues línies en lloc d'obligar a fer scroll */
+@media (min-width: 701px) {
+  #c-taula th, #t-metriques th, #t-estacions th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
+  #c-taula td:first-child, #t-metriques td:first-child, #t-estacions td:first-child { white-space: normal; min-width: 9em; }
+}
 /* ===== Polit «A la muntanya» i fitxes (cims, estacions, rutes) ===== */
 /* Rànquing: la barra no s'emporta l'espai del nom (menys noms partits en dues línies) */
 .m-fila { grid-template-columns: 1.6em minmax(0, 1fr) minmax(56px, 24%) 3.2em; }

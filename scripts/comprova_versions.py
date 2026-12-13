@@ -44,7 +44,24 @@ def main():
         print('::error::%s ha canviat després de ?v=%s (%d pàgines encara el demanen així). Puja-li el número. Últim canvi: %s' % (fit, v, n, c))
     if not dolents:
         print('Totes les versions ?v= estan al dia (%d referències).' % len(refs))
-    return 1 if dolents else 0
+    return 1 if (dolents or claus_css()) else 0
+
+
+def claus_css():
+    """Els CSS propis han de tenir les claus { } equilibrades: una clau perduda en resoldre un conflicte
+    deixa la resta del fitxer dins d'un @media i trenca l'estil sense cap error visible."""
+    mal = 0
+    for f in sorted(os.listdir(ARREL)):
+        if not f.endswith('.css'):
+            continue
+        s = open(os.path.join(ARREL, f), encoding='utf-8').read()
+        s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
+        s = re.sub(r'"[^"\n]*"|\'[^\'\n]*\'', '""', s)
+        d = s.count('{') - s.count('}')
+        if d:
+            print('::error::%s té les claus desequilibrades (%+d): falta o sobra alguna «}»' % (f, d))
+            mal += 1
+    return mal
 
 
 if __name__ == '__main__':
