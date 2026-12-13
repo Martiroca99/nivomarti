@@ -3406,3 +3406,9 @@ html.app-mobil .pest-barra:not(.dins).pb-final::after { opacity: 0; }
 html.app-mobil .pest-barra:not(.dins)::before { content: ""; position: sticky; left: -10px; z-index: 2; flex: 0 0 34px; margin: -8px -34px -8px -10px; align-self: stretch; order: -1;
   background: linear-gradient(270deg, transparent, var(--pagina) 75%); pointer-events: none; transition: opacity .2s; }
 html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
+/* Capçalera plegada (mòbil): sense la silueta de muntanyes. Retallada a 26 px es veia tallada; quan baixes pels apartats
+   les muntanyes se'n van i queda una barra neta amb el cel de l'hora, el títol i el sol o la lluna, centrats */
+.cap-mini svg.muntanyes { display: none; }
+.cap-mini { align-items: center; }
+.cap-mini .cm-titol { align-self: center; padding-top: 0; }
+.cap-mini .cm-astre { align-self: center; margin-top: 0; }
