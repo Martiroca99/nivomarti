@@ -172,6 +172,71 @@
       pth.setAttribute('transform', D < 180 ? '' : 'scale(-1 1)');
     }
   }
+  // ---------- Neu dels cims fins a la cota d'avui ----------
+  // La mateixa regla que scripts/skyline.py (neu decorativa), però amb la cota de neu del 50 % de l'última imatge
+  // Sentinel-2 (la xifra gran de la portada) en lloc d'una cota fixa: si la neu baixa, les carenes s'emblanquinen més avall.
+  // comu.js la llegeix d'actual.json i la desa (localStorage 'cap-cota-v1'); aquí es posa abans de pintar, sense salt.
+  var svgM = h.querySelector('.muntanyes'), esc = ((svgM && svgM.getAttribute('data-esc')) || '34 3400 200 1000').split(' ').map(Number);
+  function yDe(z, dy) { return esc[0] + (esc[1] - z) * (esc[2] - esc[0]) / (esc[1] - esc[3]) + dy; }
+  function llis(v, r) {
+    var o = [], n = v.length;
+    for (var i = 0; i < n; i++) {
+      var s = 0;
+      for (var j = -r; j <= r; j++) s += v[Math.max(0, Math.min(n - 1, i + j))];
+      o.push(s / (2 * r + 1));
+    }
+    return o;
+  }
+  function soroll(n, sd, llavor) {   // gaussià amb llavor fixa: la vora de la neu no canvia d'una pàgina a l'altra
+    var a = llavor >>> 0, o = [];
+    function u() { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return (((t ^ (t >>> 14)) >>> 0) + 1) / 4294967297; }
+    for (var i = 0; i < n; i++) o.push(sd * Math.sqrt(-2 * Math.log(u())) * Math.cos(6.2832 * u()));
+    return o;
+  }
+  var franges = [].map.call(h.querySelectorAll('.muntanyes .sk-f'), function (el) {
+    var d = el.getAttribute('d'), m = /V(-?\d+) l([^VZ]+)/.exec(d), ys = [], xs = [];
+    if (!m) return null;
+    var x = 0, y = +m[1], nums = m[2].match(/-?\d+/g) || [];
+    xs.push(x); ys.push(y);
+    for (var i = 1; i < nums.length; i += 2) { x += +nums[i - 1]; y += +nums[i]; xs.push(x); ys.push(y); }
+    return { xs: xs, ys: ys, dy: +el.getAttribute('data-dy') || 0 };
+  });
+  var cotaPintada = null;
+  function neuCota(cota) {
+    if (!(cota > 500 && cota < 4000) || cota === cotaPintada) return;
+    cotaPintada = cota;
+    [].forEach.call(h.querySelectorAll('.muntanyes .sk-neu'), function (el) {
+      var f = franges[+el.getAttribute('data-f')];
+      if (!f) return;
+      var ys = f.ys, n = ys.length, lim = yDe(cota, f.dy), lim0 = yDe(2500, f.dy);
+      var s1 = soroll(n, 3.2, 7 + f.dy), s2 = soroll(n, 2.5, 99 + f.dy), ll = llis(ys, 14), vs = llis(s1, 2), gs = llis(s2, 1);
+      var mes = Math.max(0, lim - lim0), max = 34 + 0.5 * mes, base = 4 + 0.28 * mes, gruix = [];   // si la neu baixa, més gruixuda i també als colls
+      for (var i = 0; i < n; i++) gruix.push(Math.max(base, Math.min(max, 5 + 0.28 * mes + 1.7 * (ll[i] - ys[i]))) + gs[i]);
+      gruix = llis(gruix, 2);
+      var dalt = 'M0 ' + ys[0] + ' L', baix = [];
+      for (i = 0; i < n; i++) {
+        var v = Math.max(Math.min(lim + vs[i] * 1.6, ys[i] + gruix[i]), ys[i]);
+        dalt += (i ? ' ' : '') + f.xs[i] + ' ' + ys[i];
+        baix.push(f.xs[i] + ' ' + Math.round(Math.max(v, ys[i])));
+      }
+      el.setAttribute('d', dalt + ' L' + baix.reverse().join(' ') + 'Z');
+    });
+  }
+  window.neuCapcalera = neuCota;
+  // Núvols segons el temps d'ara (comu.js, Open-Meteo): direcció i força del vent, i quants n'hi ha
+  function nuvolsAra(d) {
+    if (!d) return;
+    var st = h.style;
+    if (d.vel != null) st.setProperty('--vent-v', d.vel.toFixed(2));
+    h.classList.toggle('vent-est', !!d.est);
+    if (d.dens != null) st.setProperty('--nuvol-dens', d.dens.toFixed(2));
+    h.classList.toggle('cel-ras', d.ras === true);
+  }
+  window.nuvolsCapcalera = nuvolsAra;
+  try {
+    var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
+    var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
+  } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
   pinta();
   setInterval(pinta, 300000);
   // Fora de la pantalla els núvols s'aturen (no gasten bateria)
