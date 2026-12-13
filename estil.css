@@ -3306,3 +3306,9 @@ html.app-mobil :is(.as-camp select, #comp-tria, #sel-dia, #sel-est) { font-size:
   font-size: 1.02rem; font-weight: 700; line-height: 1.3; color: #fff; background: rgba(5, 14, 30, .5); opacity: 0; transition: opacity .25s; }
 .qa-dos-dits.si { opacity: 1; }
 html:not(.app-mobil) .qa-dos-dits { display: none; }
+/* La barra de pestanyes d'eines (.pest-barra) duia position: relative per la píndola (.amb-marca) i, amb el
+   top de la capçalera plegada, baixava 52 px i tapava el títol del bloc. Al mòbil torna a ser enganxada a sota
+   de la capçalera plegada (sticky també fa de referència per a la píndola). */
+html.app-mobil .pest-barra.amb-marca:not(.dins) { position: sticky; }
+/* La de dins d'un bloc (.dins, p. ex. «Abans i ara» de la portada) no és enganxada: sense aquest top no baixa sobre el text */
+html.app-mobil.cap-plegada .pest-barra.dins { top: auto; }
