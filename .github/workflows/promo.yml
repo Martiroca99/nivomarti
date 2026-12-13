@@ -1,0 +1,24 @@
+name: Captures promo (branca)
+on:
+  push:
+    branches: [claude/project-thread-5zzgua]
+    paths: ['promo/captura.mjs', '.github/workflows/promo.yml']
+permissions:
+  contents: write
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-inter > /dev/null
+      - run: node promo/captura.mjs
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -f promo/out && git commit -qm "Captures promo" && git push
