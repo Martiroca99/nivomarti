@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=112">
+  <link rel="stylesheet" href="estil.css?v=113">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -286,7 +286,7 @@ setInterval(pinta, 300000);
 
 <section class="dades revela" id="metode">
   <h2>Cómo se calcula y hasta dónde te puedes fiar</h2>
-  <div class="taula-wrap"><table class="taula fonts-taula">
+  <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Fuente</th><th>Para qué sirve aquí</th><th>Detalle</th><th>Desde</th><th>Fiabilidad</th></tr></thead>
     <tbody>
       <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021–22</td><td>En las estaciones, el error de la media diaria es ≈ −30 % / +30 % (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 54 % del suyo</td></tr>
@@ -296,7 +296,7 @@ setInterval(pinta, 300000);
   <details class="plec"><summary>Más detalles</summary>
   <p class="intro-clima">Las dos fuentes de nieve no siempre coinciden en qué años son más ricos. En 2024–25, por ejemplo, el modelo da el invierno más pobre de la serie y la mejor estimación, el segundo más rico desde 2021. Cuando discrepan, ninguna de las dos es una medida: la mejor estimación parte de nieve vista y espesores medidos, pero en lugares llanos, y la referencia independiente son los partes de nieve de la CHE (programa ERHIN).</p>
   </details>
-  <details class="m-detalls">
+  <details class="plec">
     <summary>Detalles técnicos del cálculo</summary>
   <div class="m-metode">
     <p><b>Fuente.</b> SWE, nieve caída y fusión diarias del reanálisis <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> (Copernicus/ECMWF, ≈ 9 km), agregadas por zona con Google Earth Engine solo en los píxeles por encima de 1.000 m (SRTM). Se recalcula cada semana; ERA5-Land tiene unos 5 días de retraso.</p>
@@ -317,7 +317,7 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=41"></script>
+<script src="comu.js?v=42"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

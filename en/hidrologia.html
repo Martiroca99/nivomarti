@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=112">
+  <link rel="stylesheet" href="estil.css?v=113">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -286,7 +286,7 @@ setInterval(pinta, 300000);
 
 <section class="dades revela" id="metode">
   <h2>How it is computed and how far you can trust it</h2>
-  <div class="taula-wrap"><table class="taula fonts-taula">
+  <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Source</th><th>What it is used for here</th><th>Detail</th><th>Since</th><th>Reliability</th></tr></thead>
     <tbody>
       <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021–22</td><td>At the stations, the error of the daily mean is ≈ −30 % / +30 % (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 54 % of theirs</td></tr>
@@ -296,7 +296,7 @@ setInterval(pinta, 300000);
   <details class="plec"><summary>More details</summary>
   <p class="intro-clima">The two snow sources do not always agree on which years are richest. In 2024–25, for example, the model gives the poorest winter in the series and the best estimate the second richest since 2021. When they disagree, neither is a measurement: the best estimate starts from observed snow and measured depths, but on flat sites, and the independent reference is the CHE snow reports (ERHIN programme).</p>
   </details>
-  <details class="m-detalls">
+  <details class="plec">
     <summary>Technical details of the calculation</summary>
   <div class="m-metode">
     <p><b>Source.</b> Daily SWE, snowfall and melt from the <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> reanalysis (Copernicus/ECMWF, ≈ 9 km), aggregated by zone with Google Earth Engine over pixels above 1,000 m only (SRTM). Recalculated every week; ERA5-Land lags about 5 days behind.</p>
@@ -317,7 +317,7 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=41"></script>
+<script src="comu.js?v=42"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

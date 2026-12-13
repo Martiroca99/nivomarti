@@ -612,6 +612,15 @@ window.netejaGruix = function (punts, op) {
     });
   });
 
+  // Taules de text llarg (.taula-fitxa): al mòbil cada fila es mostra com una fitxa; cada cel·la porta
+  // el nom de la seva columna (ja traduït a la pàgina) per escriure'l a sobre amb CSS
+  document.querySelectorAll('table.taula-fitxa').forEach(function (t) {
+    var cap = [].map.call(t.querySelectorAll('thead th'), function (th) { return (th.textContent || '').trim(); });
+    t.querySelectorAll('tbody tr').forEach(function (tr) {
+      [].forEach.call(tr.children, function (td, i) { if (cap[i]) { td.setAttribute('data-et', cap[i]); } });
+    });
+  });
+
   // Capçalera dels gràfics: el títol i les icones «?» i compartir, junts en un sol bloc. Si el títol fa dues
   // línies, les icones queden al costat i no cauen soles a la línia de sota (el «Compara» va a la dreta)
   document.querySelectorAll('.cap-grafic > h3').forEach(function (h3) {

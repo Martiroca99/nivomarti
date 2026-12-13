@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=112">
+  <link rel="stylesheet" href="estil.css?v=113">
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
@@ -282,7 +282,7 @@ setInterval(pinta, 300000);
 
 <section class="dades revela" id="metode">
   <h2>Com es calcula i fins on te'n pots fiar</h2>
-  <div class="taula-wrap"><table class="taula fonts-taula">
+  <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Font</th><th>Per a què serveix aquí</th><th>Detall</th><th>Des de</th><th>Fiabilitat</th></tr></thead>
     <tbody>
       <tr><td><span class="t-lila">Millor estimació</span><br><small>Sentinel-2 + estacions de Meteocat</small></td><td>Quanta aigua hi ha (volum)</td><td>50 m, setmanal</td><td>2021–22</td><td>A les estacions, l'error de la mitjana diària és ≈ −30 % / +30 % (8 dies de cada 10). El volum de cada zona no està validat: comparat amb la CHE (ERHIN), dona el 54 % del seu</td></tr>
@@ -292,7 +292,7 @@ setInterval(pinta, 300000);
   <details class="plec"><summary>Més detalls</summary>
   <p class="intro-clima">Les dues fonts de neu no sempre coincideixen en quins anys són més rics. El 2024–25, per exemple, el model dona l'hivern més pobre de la sèrie i la millor estimació, el segon més ric des del 2021. Quan discrepen, cap de les dues no és una mesura: la millor estimació parteix de neu vista i gruixos mesurats, però en llocs plans, i la referència independent són els parts de neu de la CHE (programa ERHIN).</p>
   </details>
-  <details class="m-detalls">
+  <details class="plec">
     <summary>Detalls tècnics del càlcul</summary>
   <div class="m-metode">
     <p><b>Font.</b> SWE, neu caiguda i fusió diàries del reanàlisi <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> (Copernicus/ECMWF, ≈ 9 km), agregades per zona amb Google Earth Engine només als píxels per sobre de 1.000 m (SRTM). Es recalcula cada setmana; ERA5-Land té uns 5 dies de retard.</p>
@@ -313,7 +313,7 @@ setInterval(pinta, 300000);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=41"></script>
+<script src="comu.js?v=42"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
