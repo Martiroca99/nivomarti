@@ -133,7 +133,7 @@
     var cos = el('div', 'pr-cos');
     cos.appendChild(el('h2', 'pr-titol', txt('avanc-t')));
     var mes = copia($('avanc-mesura')); mes.removeAttribute('aria-hidden'); mes.setAttribute('aria-hidden', 'true');
-    mes.classList.add('pr-mesura');
+    mes.classList.remove('omple'); mes.classList.add('pr-mesura');   // «omple» (comu.js) la deixaria buida fins que es veu a la pàgina
     cos.appendChild(mes);
     // l'enllaç a Clima i tendències no té sentit aquí: es treu l'última frase si és la invitació
     var s = txt('avanc-s').replace(/\.\s*(Mira|Mira cómo|See how|Look at)[^.]*$/i, '.');
@@ -383,9 +383,11 @@
   window.presenta = function () {
     if (arrel) { return; }
     focusAbans = document.activeElement;
-    var inici = Date.now();
+    var inici = Date.now(), abans = null;
+    // les xifres de la portada compten fins al seu valor (1,1 s): s'espera que el text no canviï durant 300 ms
     (function prova() {
-      if (!ple('e-sup') && Date.now() - inici < 10000) { setTimeout(prova, 250); return; }
+      var ara = ple('e-sup') + '|' + ple('e-cota') + '|' + txt('avanc-s');
+      if ((!ple('e-sup') || ara !== abans) && Date.now() - inici < 10000) { abans = ara; setTimeout(prova, 300); return; }
       var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
       (pre || fetch('dades/actual.json').then(function (r) { return r.json(); }))
         .then(function (a) { return a; }, function () { return null; })
