@@ -74,7 +74,14 @@
     return IDI === 'en' ? m[1] + ' ' + mes + (m[3] ? ' ' + m[3] : '') : m[1] + ' ' + mes + (m[3] ? ' ' + m[3] : '');
   }
   function omple(p, vals) {
-    return p.replace(/\{(\d+)\}/g, function (x, i) { var v = vals[Number(i)]; return v == null ? x : data(v); });
+    return p.replace(/\{(\d+)\}/g, function (x, i) {
+      var v = vals[Number(i)];
+      if (v == null) { return x; }
+      // Decimals escrits a mà en català dins els textos dels scripts (R² ≥ 0,7): en anglès, amb punt.
+      // Només 1-2 decimals: «1,998» ja és un número anglès (milers) i no es toca.
+      if (IDI === 'en' && /^[-−+]?\d+,\d{1,2}$/.test(v)) { return v.replace(',', '.'); }
+      return data(v);
+    });
   }
   var SEP = /(\s*(?:[·:;,()|—–\/=]|\{\d+\}|\s-\s|→|←|↑|↓)\s*)/;
   function peca(s) {
