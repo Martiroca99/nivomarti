@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=112">
+  <link rel="stylesheet" href="estil.css?v=113">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -1951,7 +1951,7 @@ quanScripts(function () {
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
-      window.Punt.activa(mapaL, { extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { quan: function () { var o = !ometPunt; ometPunt = false; return o; }, extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });
@@ -1973,7 +1973,10 @@ quanScripts(function () {
           capa.on('click', function () {
             if (!window.matchMedia('(min-width: 701px)').matches && window.Punt) { return; }   // al mòbil, primer la fitxa del punt
             var sel = document.getElementById('sel-zona');
-            if ([].some.call(sel.options, function (o) { return o.value === f.properties.nom; })) { fitxaOberta = f.properties.nom; sel.value = f.properties.nom; pinta(); vesAFitxa(); }
+            // A l'ordinador, el primer clic en una zona obre la seva fitxa (i el mapa s'hi apropa) sense la fitxa del punt;
+            // un cop oberta, cada clic dins la mateixa zona mostra la fitxa del punt tocat
+            if (fitxaOberta === f.properties.nom) { return; }
+            if ([].some.call(sel.options, function (o) { return o.value === f.properties.nom; })) { ometPunt = true; fitxaOberta = f.properties.nom; sel.value = f.properties.nom; pinta(); vesAFitxa(); }
           });
         }
       }).addTo(mapaL);
@@ -1983,7 +1986,7 @@ quanScripts(function () {
       else { setTimeout(dibuixaContorns, 900); }   // després del vol inicial cap a la zona (0,8 s)
     }).catch(function () {});
   }
-  var contornsDibuixats = false;
+  var contornsDibuixats = false, ometPunt = false;
   function dibuixaContorns() {
     if (contornsDibuixats || !capaZones) { return; }
     var capes = [];
