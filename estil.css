@@ -1112,7 +1112,6 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .rd-record .rd-t b, #rd-nadal .rd-t b { color: var(--text, inherit); }
 .rd-accions { margin-top: 10px; gap: 6px; }
 .rd-boto { padding: 5px 11px; font-size: .84rem; gap: 5px; }
-.rd-escolta { padding: 5px 9px; }
 @media (max-width: 700px) { .rd-v { font-size: 1.15rem; } .rd-k { padding: 8px 9px 9px; } .rd-accions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rd-boto { flex: none; padding: 5px 10px; font-size: .8rem; } }
 
 /* A la muntanya: Planifica la sortida (ruta.js) */
@@ -2563,8 +2562,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 #rd-previsio .rd-et { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 17.6 8 3.5 3.5 0 0 1 17 15'/%3E%3Cpath d='M9 18.5v.01M12 20.5v.01M15 18.5v.01'/%3E%3C/svg%3E"); }
 /* Botons d'«Avui al Pirineu»: icona de línia del color del text (també en passar-hi per sobre); el 🔊/■ queda només per als lectors de pantalla */
 .rd-boto[data-b]::before { content: ''; flex: none; width: 1.15em; height: 1.15em; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
-.rd-boto.rd-escolta { font-size: 0; padding-left: 10px; padding-right: 10px; } .rd-boto.rd-escolta::before { width: 18px; height: 18px; }
-@media (max-width: 700px) { .rd-boto.rd-escolta::before { width: 16px; height: 16px; } }
+.rd-boto.rd-escolta::before { width: 16px; height: 16px; }
 .rd-boto[data-b="sortida"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2'/%3E%3Ccircle cx='18' cy='6' r='2'/%3E%3Cpath d='M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7'/%3E%3C/svg%3E"); }
 .rd-boto[data-b="lloc"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z'/%3E%3Ccircle cx='12' cy='10' r='2.3'/%3E%3C/svg%3E"); }
 .rd-boto[data-b="story"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='2.5' width='10' height='19' rx='2.2'/%3E%3Cpath d='M11 18.5h2'/%3E%3C/svg%3E"); }
