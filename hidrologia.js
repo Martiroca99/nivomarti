@@ -148,7 +148,23 @@
   function uTxt() { return E.unitat === 'hm3' ? 'hm³' : 'mm'; }
   function fmtU(mm, z) { var v = u(mm, z); return v == null ? '–' : nf(v, E.unitat === 'mm' && v < 10 ? 1 : 0) + ' ' + uTxt(); }
   function temporada(a) { return E.temps[a] || (E.temps[a] = json('dades/clima/temporada_' + a + '.json')); }
-  function graf(id, cfg) { if (E.grafs[id]) { E.grafs[id].destroy(); } E.grafs[id] = new Chart($(id), cfg); return E.grafs[id]; }
+  // Llegenda com a la resta del web: una línia per a les corbes (discontínua si ho és), un quadrat per a les barres
+  // i per a les franges de color (marge, rang)
+  function llegenda(cfg) {
+    var lg = cfg.options && cfg.options.plugins && cfg.options.plugins.legend;
+    if (!lg || lg.display === false || !lg.labels || lg.labels.generateLabels || !Chart.defaults.plugins.legend.labels.generateLabels) { return; }
+    var base = Chart.defaults.plugins.legend.labels.generateLabels;
+    lg.labels.usePointStyle = true; lg.labels.pointStyleWidth = 22; lg.labels.boxHeight = 10;
+    lg.labels.generateLabels = function (ch) {
+      return base(ch).map(function (l) {
+        var ds = ch.data.datasets[l.datasetIndex] || {}, t = ds.type || ch.config.type;
+        if (t === 'line' && ds.borderWidth !== 0) { l.pointStyle = 'line'; l.lineWidth = Math.max(2, ds.borderWidth || 2); }
+        else { l.pointStyle = 'rect'; if (t === 'line') { l.strokeStyle = l.fillStyle; l.lineWidth = 0; } }
+        return l;
+      });
+    };
+  }
+  function graf(id, cfg) { if (E.grafs[id]) { E.grafs[id].destroy(); } llegenda(cfg); E.grafs[id] = new Chart($(id), cfg); return E.grafs[id]; }
 
   // Estat actual (última dada) d'una temporada i zona
   function estat(t, z) {
