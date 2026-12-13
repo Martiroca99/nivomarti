@@ -1,0 +1,516 @@
+// Imatge per compartir (WhatsApp, Instagram…) d'un cim, una estació d'esquí o una zona, feta al navegador.
+// - Les xifres es llegeixen de la mateixa pàgina (fitxa del cim/estació o fitxa de zona de la portada): així la imatge
+//   diu exactament el mateix que el web (una sola veritat), en l'idioma de la pàgina.
+// - El dibuix és el relleu real vist des del sud (Copernicus DEM de dades/relleu, ~30 m) i, en blanc, la neu de
+//   l'última imatge Sentinel-2 (la capa del mapa, dades/neu/*.png, 20 m): per a cada columna, la neu baixa fins
+//   on la franja d'altitud deixa de tenir més de la meitat del terreny nevat. Res d'Earth Engine.
+// Ús: TargetaNeu.obre(dades) · a les pàgines de cims/ i estacions/ el botó s'afegeix sol (window.LLOC).
+(function () {
+  'use strict';
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var T = {
+    ca: {
+      boto: '📸 Comparteix la imatge', botoD: "la neu d'avui en una imatge per enviar per WhatsApp o Instagram",
+      titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
+      comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
+      web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
+      nevat: 'nevat ara', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu d\'avui a {0}'
+    },
+    es: {
+      boto: '📸 Comparte la imagen', botoD: 'la nieve de hoy en una imagen para enviar por WhatsApp o Instagram',
+      titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
+      comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
+      web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
+      nevat: 'nevado ahora', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve de hoy en {0}'
+    },
+    en: {
+      boto: '📸 Share the image', botoD: "today's snow in one image to send on WhatsApp or Instagram",
+      titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
+      comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
+      web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
+      nevat: 'snow-covered now', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: "Today's snow at {0}"
+    }
+  }[lang] || null;
+  if (!T) { return; }
+
+  var W = 1080, H = 1350;
+  var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+  // ---------------------------------------------------------------- dades
+  function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  var memo = {};
+  function un(u) { return memo[u] || (memo[u] = json(u).catch(function (e) { delete memo[u]; throw e; })); }
+  function imatge(u) {
+    return new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; });
+  }
+  function pixels(im) {
+    var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+    return { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
+  }
+  function mercY(lat) { var r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); }
+
+  // Relleu: peces de 512 x 512 (altitud = R * 256 + G)
+  function relleu(caixa) {
+    return un('dades/relleu/index.json').then(function (idx) {
+      var P = idx.peca, x0 = Math.floor((caixa.oest - idx.oest) / idx.pas_lon), x1 = Math.ceil((caixa.est - idx.oest) / idx.pas_lon);
+      var y0 = Math.floor((idx.nord - caixa.nord) / idx.pas_lat), y1 = Math.ceil((idx.nord - caixa.sud) / idx.pas_lat);
+      var claus = [];
+      for (var r = Math.max(0, Math.floor(y0 / P)); r <= Math.floor(Math.min(y1, idx.alt - 1) / P); r++) {
+        for (var c = Math.max(0, Math.floor(x0 / P)); c <= Math.floor(Math.min(x1, idx.ample - 1) / P); c++) {
+          if (idx.peces.indexOf(r + '_' + c) >= 0) { claus.push(r + '_' + c); }
+        }
+      }
+      var peces = {};
+      return Promise.all(claus.map(function (k) {
+        return imatge('dades/relleu/r_' + k + '.webp').then(function (im) {
+          var p = pixels(im), a = new Int16Array(p.w * p.h);
+          for (var i = 0; i < a.length; i++) { a[i] = p.d[i * 4] * 256 + p.d[i * 4 + 1]; }
+          peces[k] = { w: p.w, a: a };
+        }).catch(function () {});
+      })).then(function () {
+        return function alt(lat, lon) {
+          var x = Math.floor((lon - idx.oest) / idx.pas_lon), y = Math.floor((idx.nord - lat) / idx.pas_lat);
+          if (x < 0 || y < 0 || x >= idx.ample || y >= idx.alt) { return 0; }
+          var p = peces[Math.floor(y / P) + '_' + Math.floor(x / P)];
+          return p ? p.a[(y % P) * p.w + (x % P)] : 0;
+        };
+      });
+    });
+  }
+  // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
+  function neu(caixa) {
+    return un('dades/actual.json').then(function (a) {
+      var m = a.mapa, v = '?v=' + encodeURIComponent(m.data);
+      var ample = (caixa.est - caixa.oest) * 111.32 * Math.cos(caixa.nord * Math.PI / 180);
+      var parts = (ample < 45 && m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
+      parts = parts.filter(function (p) {
+        var l = p.limits; return !(l[1][0] < caixa.sud || l[0][0] > caixa.nord || l[1][1] < caixa.oest || l[0][1] > caixa.est);
+      });
+      return Promise.all(parts.map(function (p) {
+        return imatge(p.fitxer + v).then(function (im) { p = { lim: p.limits, px: pixels(im) }; return p; }).catch(function () { return null; });
+      })).then(function (ps) {
+        ps = ps.filter(Boolean);
+        ps.forEach(function (p) { p.yN = mercY(p.lim[1][0]); p.yS = mercY(p.lim[0][0]); });
+        var neuDe = function (lat, lon) {
+          for (var i = 0; i < ps.length; i++) {
+            var q = ps[i], l = q.lim;
+            if (lat < l[0][0] || lat > l[1][0] || lon < l[0][1] || lon > l[1][1]) { continue; }
+            var X = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * q.px.w), Y = Math.floor((q.yN - mercY(lat)) / (q.yN - q.yS) * q.px.h);
+            if (X < 0 || Y < 0 || X >= q.px.w || Y >= q.px.h) { return 0; }
+            var k = (Y * q.px.w + X) * 4, d = q.px.d, r = d[k], g = d[k + 1], b = d[k + 2];
+            if (d[k + 3] <= 40) { return 0; }
+            if (b > r + 40) { return r < 100 ? 1 : 0.5; }
+            if (r > 150 && g > 120 && b < 140) { return -1; }
+            return 0;
+          }
+          return 0;
+        };
+        return { data: m.data, neu: neuDe };
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------- panorama
+  // Per a cada franja de latitud (de lluny a prop) i cada columna de longitud: l'altitud màxima (la silueta) i fins
+  // on baixa la neu (per franges de 25 m, des de dalt, mentre més de la meitat del terreny de la franja és nevat).
+  function panorama(alt, neuDe, caixa, capes, N) {
+    var BIN = 25, NB = 140, R = Math.max(4, Math.round(N / 60));   // R: columnes veïnes que es sumen (~1/30 de l'amplada)
+    var dLat = 1 / 3600;   // ~30 m, com el relleu
+    return capes.map(function (cp) {
+      var sil = new Float32Array(N), cota = new Float32Array(N);
+      var sn = new Float32Array(N * NB), ct = new Float32Array(N * NB);
+      var pasLat = dLat * Math.max(1, Math.round((cp.nord - cp.sud) / dLat / 700));
+      for (var c = 0; c < N; c++) {
+        var lon = caixa.oest + (c + 0.5) / N * (caixa.est - caixa.oest), mx = 0, o = c * NB;
+        for (var lat = cp.sud; lat <= cp.nord; lat += pasLat) {
+          var e = alt(lat, lon); if (e <= 0) { continue; }
+          if (e > mx) { mx = e; }
+          var s = neuDe(lat, lon); if (s < 0) { continue; }
+          var b = Math.min(NB - 1, Math.floor(e / BIN)); sn[o + b] += s; ct[o + b] += 1;
+        }
+        sil[c] = mx;
+      }
+      // columnes sense relleu (fora del model del terreny): la silueta de la columna veïna
+      for (var a = 1; a < N; a++) { if (!sil[a] && sil[a - 1]) { sil[a] = sil[a - 1]; } }
+      for (var a2 = N - 2; a2 >= 0; a2--) { if (!sil[a2] && sil[a2 + 1]) { sil[a2] = sil[a2 + 1]; } }
+      // Cota de cada columna amb les columnes veïnes (±R) i franges de ±50 m: de dalt a baix, mentre més de la meitat és neu
+      for (var i = 0; i < N; i++) {
+        cota[i] = sil[i];
+        var top = Math.min(NB - 1, Math.floor(sil[i] / BIN)), i0 = Math.max(0, i - R), i1 = Math.min(N - 1, i + R);
+        for (var bb = top; bb >= 0; bb--) {
+          var S = 0, C = 0;
+          for (var k = i0; k <= i1; k++) {
+            for (var j = Math.max(0, bb - 2); j <= Math.min(NB - 1, bb + 2); j++) { S += sn[k * NB + j]; C += ct[k * NB + j]; }
+          }
+          if (C < 6) { continue; }
+          if (S / C < 0.5) { break; }
+          cota[i] = bb * BIN;
+        }
+      }
+      // suavitza (dues mitjanes mòbils ≈ gaussiana) i mai per sobre de la silueta
+      var cs = cota;
+      for (var pas = 0; pas < 2; pas++) {
+        var nx = new Float32Array(N);
+        for (var q = 0; q < N; q++) {
+          var t = 0, n = 0;
+          for (var r = Math.max(0, q - 3); r <= Math.min(N - 1, q + 3); r++) { t += cs[r]; n++; }
+          nx[q] = t / n;
+        }
+        cs = nx;
+      }
+      for (var z = 0; z < N; z++) { cs[z] = Math.min(sil[z], cs[z]); }
+      return { sil: sil, cota: cs, cp: cp };
+    });
+  }
+
+  // ---------------------------------------------------------------- dibuix
+  function arrodonit(x, X, Y, w, h, r) {
+    x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r);
+    x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath();
+  }
+  function encaixa(x, text, mida, pes, maxW) {
+    var m = mida;
+    do { x.font = pes + ' ' + m + 'px ' + FONT; if (x.measureText(text).width <= maxW) { break; } m -= 2; } while (m > 20);
+    return m;
+  }
+  function linies(x, text, maxW) {
+    var par = String(text).split(/\s+/), out = [], l = '';
+    par.forEach(function (p) { var t = l ? l + ' ' + p : p; if (x.measureText(t).width > maxW && l) { out.push(l); l = p; } else { l = t; } });
+    if (l) { out.push(l); }
+    return out;
+  }
+  function dataLlarga(iso) {
+    var p = String(iso).split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12));
+    return d.toLocaleDateString(lang === 'ca' ? 'ca-ES' : lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+
+  function dibuixa(d, pan, dataNeu) {
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    // Cel de nit (com la story del dia) amb estrelles fixes (mateixa llavor: la imatge no canvia en tornar-la a fer)
+    var cel = x.createLinearGradient(0, 0, 0, 900);
+    cel.addColorStop(0, '#071630'); cel.addColorStop(0.55, '#123a6b'); cel.addColorStop(1, '#4f7fb8');
+    x.fillStyle = cel; x.fillRect(0, 0, W, H);
+    var llavor = 7;
+    function rnd() { llavor = (llavor * 16807) % 2147483647; return llavor / 2147483647; }
+    for (var i = 0; i < 110; i++) {
+      var sx = rnd() * W, sy = rnd() * 520, sr = rnd() * 1.6 + 0.4;
+      x.globalAlpha = 0.25 + rnd() * 0.6 * (1 - sy / 600); x.fillStyle = '#fff';
+      x.beginPath(); x.arc(sx, sy, sr, 0, 6.2832); x.fill();
+    }
+    x.globalAlpha = 1;
+
+    // Capçalera
+    var M = 72;
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 26px ' + FONT;
+    x.fillText(T.web.toUpperCase().split('').join(' '), M, 92);
+    x.fillStyle = 'rgba(214,230,250,.85)'; x.font = '500 26px ' + FONT;
+    x.fillText(T.vist + ' · ' + dataLlarga(dataNeu), M, 132);
+    var mNom = encaixa(x, d.nom, 92, '800', W - 2 * M);
+    x.fillStyle = '#fff'; x.font = '800 ' + mNom + 'px ' + FONT;
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18;
+    x.fillText(d.nom, M, 132 + 30 + mNom);
+    x.shadowBlur = 0;
+    if (d.sub) {
+      x.fillStyle = 'rgba(226,238,252,.92)'; encaixa(x, d.sub, 34, '500', W - 2 * M);
+      x.fillText(d.sub, M, 132 + 30 + mNom + 52);
+    }
+
+    // Panorama
+    var top = 370, base = 860, Hp = base - top, N = pan[0].sil.length, cw = W / N;
+    var amplem = (d.caixa.est - d.caixa.oest) * 111320 * Math.cos(d.caixa.nord * Math.PI / 180), hs = W / amplem;
+    var eMax = 0, eBaix = 1e9, davant = pan[pan.length - 1], principal = pan.filter(function (p) { return p.cp.dy === 0; })[0] || pan[0];
+    pan.forEach(function (p) { for (var i = 0; i < N; i++) { eMax = Math.max(eMax, p.sil[i]); } });
+    for (var j = 0; j < N; j++) { if (davant.sil[j] > 0) { eBaix = Math.min(eBaix, davant.sil[j]); } }
+    if (!(eMax > eBaix)) { eBaix = eMax - 800; }
+    var dyD = davant.cp.dy;
+    // exageració: fins a 4 vegades en un cim; en una zona sencera (desenes de km) cal més perquè es vegin les muntanyes
+    var vs = Math.max(hs * 1.2, Math.min(Math.max(hs * 4, 0.16), (Hp * 0.8 - dyD) / (eMax - eBaix)));
+    var eMin = eBaix - 3000;
+    var yDe = function (e, dy) { return top + Hp * 0.08 + (eMax - e) * vs + dy; };
+    pan.forEach(function (p, k) {
+      var dy = p.cp.dy, ys = [], yc = [];
+      for (var i = 0; i < N; i++) {
+        var s = p.sil[i] > 0 ? p.sil[i] : eMin - 2000;
+        ys.push(Math.min(base + 40, yDe(s, dy)));
+        yc.push(Math.min(base + 40, yDe(Math.max(p.cota[i], eMin - 2000), dy)));
+      }
+      // terreny
+      var g = x.createLinearGradient(0, Math.min.apply(null, ys), 0, base + 60);
+      g.addColorStop(0, p.cp.c0); g.addColorStop(1, p.cp.c1);
+      x.fillStyle = g;
+      x.beginPath(); x.moveTo(0, H);
+      x.lineTo(0, ys[0]); for (var a = 0; a < N; a++) { x.lineTo((a + 0.5) * cw, ys[a]); } x.lineTo(W, ys[N - 1]);
+      x.lineTo(W, H); x.closePath(); x.fill();
+      // neu: de la silueta fins a la cota, ombrejada cap avall
+      var gn = x.createLinearGradient(0, Math.min.apply(null, ys), 0, base);
+      gn.addColorStop(0, 'rgba(255,255,255,' + p.cp.neu + ')'); gn.addColorStop(1, 'rgba(196,216,242,' + (p.cp.neu * 0.8) + ')');
+      x.fillStyle = gn;
+      var dins = false;
+      x.beginPath();
+      for (var b2 = 0; b2 <= N; b2++) {
+        var te = b2 < N && yc[b2] - ys[b2] > 1.2;
+        if (te && !dins) { x.moveTo(b2 ? (b2 - 0.5) * cw : 0, b2 ? (ys[b2 - 1] + ys[b2]) / 2 : ys[0]); dins = true; var ini = b2; }
+        if (te) { x.lineTo((b2 + 0.5) * cw, ys[b2]); }
+        if (!te && dins) {
+          x.lineTo(b2 < N ? (b2 + 0) * cw : W, b2 < N ? (ys[b2 - 1] + ys[b2]) / 2 : ys[N - 1]); for (var r2 = b2 - 1; r2 >= ini; r2--) { x.lineTo((r2 + 0.5) * cw, yc[r2]); }
+          x.closePath(); dins = false;
+        }
+      }
+      x.fill();
+      // vora clara de la carena
+      // vora de la carena: fosca on hi ha neu (separa les capes blanques), clara on no n'hi ha
+      x.strokeStyle = 'rgba(52,86,132,.42)'; x.lineWidth = 2.2;
+      x.beginPath(); x.moveTo(0, ys[0]);
+      for (var e1 = 0; e1 < N; e1++) { x.lineTo((e1 + 0.5) * cw, ys[e1]); } x.lineTo(W, ys[N - 1]);
+      x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,' + (0.14 + 0.06 * k) + ')'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(0, ys[0]);
+      for (var e2 = 0; e2 < N; e2++) { x.lineTo((e2 + 0.5) * cw, ys[e2]); } x.lineTo(W, ys[N - 1]);
+      x.stroke();
+      // marca del cim (a la capa principal)
+      if (d.marca && p === principal) {
+        var ci = Math.round((d.marca.lon - d.caixa.oest) / (d.caixa.est - d.caixa.oest) * N), best = ci;
+        for (var q = Math.max(0, ci - 4); q <= Math.min(N - 1, ci + 4); q++) { if (ys[q] < ys[best]) { best = q; } }
+        var mx = (best + 0.5) * cw, my = ys[best];
+        x.font = '700 28px ' + FONT;
+        var et = d.marca.text, tw = x.measureText(et).width + 32, ty = Math.max(top - 34, my - 92);
+        var tx = Math.max(24, Math.min(W - 24 - tw, mx - tw / 2));
+        x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2;
+        x.beginPath(); x.moveTo(mx, ty + 46); x.lineTo(mx, my - 8); x.stroke();
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(mx, my - 4, 6, 0, 6.2832); x.fill();
+        x.fillStyle = 'rgba(7,22,48,.72)'; arrodonit(x, tx, ty, tw, 46, 23); x.fill();
+        x.fillStyle = '#fff'; x.fillText(et, tx + 16, ty + 32);
+      }
+    });
+
+    // Plafó de xifres
+    var py = base;
+    var gp = x.createLinearGradient(0, py, 0, H);
+    gp.addColorStop(0, '#16355e'); gp.addColorStop(1, '#0b1f3d');
+    x.fillStyle = gp; x.fillRect(0, py, W, H - py);
+    x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, py, W, 2);
+    // indicador (mig cercle, com al web)
+    var cx = M + 150, cy = py + 215, R = 148;
+    x.lineCap = 'round'; x.lineWidth = 22;
+    x.strokeStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.stroke();
+    if (d.pct != null && d.pct > 0) {
+      x.strokeStyle = '#9cc8ff'; x.beginPath(); x.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * Math.min(100, d.pct) / 100); x.stroke();
+    }
+    x.lineCap = 'butt';
+    x.fillStyle = '#fff'; x.textAlign = 'center';
+    var mg = encaixa(x, d.gran, 76, '800', 2 * R - 96);
+    x.font = '800 ' + mg + 'px ' + FONT; x.fillText(d.gran, cx, cy - 4);
+    x.fillStyle = 'rgba(214,230,250,.9)'; x.font = '500 24px ' + FONT;
+    x.fillText(d.granD || '', cx, cy + 34);
+    if (d.frase) {
+      x.fillStyle = '#fff'; encaixa(x, d.frase, 36, '700', 2 * R + 60);
+      x.fillText(d.frase, cx, cy + 92);
+    }
+    x.textAlign = 'left';
+    // xifres a la dreta
+    var rx = M + 360, rw = W - M - rx, ry = py + 64;
+    var xs = d.xifres || []; (xs.length > 2 ? [xs[0], xs[xs.length - 1]] : xs).forEach(function (f) {
+      x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 23px ' + FONT;
+      x.fillText(f[0].toUpperCase(), rx, ry);
+      x.fillStyle = '#fff'; var mv = encaixa(x, f[1], 40, '700', rw);
+      x.fillText(f[1], rx, ry + mv + 8);
+      ry += mv + 8 + 22;
+      if (f[2]) {
+        x.fillStyle = 'rgba(214,230,250,.78)'; x.font = '400 22px ' + FONT;
+        var ll = linies(x, f[2], rw).slice(0, 2);
+        ll.forEach(function (t, n) { x.fillText(t + (n === 1 && ll.length === 2 && linies(x, f[2], rw).length > 2 ? '…' : ''), rx, ry + 6 + n * 28); });
+        ry += 6 + ll.length * 28;
+      }
+      ry += 34;
+    });
+    // peu: adreça i fonts
+    x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 19px ' + FONT;
+    linies(x, T.relleu, W - 2 * M).slice(0, 2).forEach(function (t, n) { x.fillText(t, M, H - 112 + n * 25); });
+    var url = decodeURIComponent(d.url).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
+    x.font = '700 28px ' + FONT;
+    var uw = Math.min(W - 2 * M, x.measureText(url).width + 44);
+    x.fillStyle = 'rgba(255,255,255,.12)'; arrodonit(x, M, H - 64 - 12, uw, 50, 25); x.fill();
+    x.fillStyle = '#fff'; encaixa(x, url, 28, '700', uw - 44); x.fillText(url, M + 22, H - 64 + 22);
+    return c;
+  }
+
+  // ---------------------------------------------------------------- finestra
+  var CSS = '.tg-fons{position:fixed;inset:0;z-index:3000;background:rgba(5,14,30,.78);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.tg-caixa{position:relative;background:var(--fons,#fff);color:var(--text,#1d2330);border-radius:16px;max-width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}' +
+    '.tg-caixa h3{margin:0 40px 10px 2px;font-size:1.05rem}' +
+    '.tg-img{display:block;width:100%;aspect-ratio:4/5;border-radius:10px;background:#123a6b;object-fit:cover}' +
+    '.tg-carrega{position:absolute;left:16px;right:16px;top:58px;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;color:#dfe9f7;margin:0;font-weight:600}' +
+    '.tg-accions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}' +
+    '.tg-accions>*{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--targeta-vora,#ccd6e4);background:var(--targeta-a,#f3f7fc);color:inherit;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}' +
+    '.tg-accions .tg-principal{background:#1f6feb;border-color:#1f6feb;color:#fff;flex-basis:100%}' +
+    '.tg-accions [aria-disabled=true]{opacity:.5;pointer-events:none}' +
+    '.tg-tanca{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}' +
+    '.ll-botons button.v3d-obre{text-align:left}';
+  var estil = false;
+
+  function nomFitxer(nom) {
+    return 'neu-' + String(nom).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '.jpg';
+  }
+
+  function obre(d) {
+    if (!estil) { var s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); estil = true; }
+    var anterior = document.activeElement;
+    var f = document.createElement('div');
+    f.className = 'tg-fons';
+    f.innerHTML = '<div class="tg-caixa" role="dialog" aria-modal="true" aria-labelledby="tg-t">' +
+      '<button type="button" class="tg-tanca" aria-label="' + T.tanca + '">×</button>' +
+      '<h3 id="tg-t"></h3><img class="tg-img" alt=""><p class="tg-carrega">' + T.prepara + '</p>' +
+      '<div class="tg-accions"></div></div>';
+    document.body.appendChild(f);
+    f.querySelector('#tg-t').textContent = T.titol;
+    var tanca = function () { f.remove(); document.removeEventListener('keydown', esc); if (anterior && anterior.focus) { anterior.focus(); } };
+    var esc = function (e) { if (e.key === 'Escape') { tanca(); } };
+    document.addEventListener('keydown', esc);
+    f.addEventListener('click', function (e) { if (e.target === f) { tanca(); } });
+    f.querySelector('.tg-tanca').addEventListener('click', tanca);
+    f.querySelector('.tg-tanca').focus();
+
+    var text = T.text.replace('{0}', d.nom) + ' · ' + T.web;
+    var acc = f.querySelector('.tg-accions');
+    var bComp = document.createElement('button'); bComp.type = 'button'; bComp.className = 'tg-principal'; bComp.textContent = T.comp;
+    var aBaixa = document.createElement('a'); aBaixa.textContent = '⬇ ' + T.baixa; aBaixa.setAttribute('aria-disabled', 'true');
+    var aWa = document.createElement('a'); aWa.textContent = 'WhatsApp'; aWa.target = '_blank'; aWa.rel = 'noopener';
+    aWa.href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + d.url);
+    var bCopia = document.createElement('button'); bCopia.type = 'button'; bCopia.textContent = T.copia;
+    bCopia.addEventListener('click', function () {
+      var fet = function () { bCopia.textContent = T.copiat; setTimeout(function () { bCopia.textContent = T.copia; }, 1400); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(d.url).then(fet, function () {}); }
+    });
+    bComp.setAttribute('aria-disabled', 'true');
+    acc.appendChild(bComp); acc.appendChild(aBaixa); acc.appendChild(aWa); acc.appendChild(bCopia);
+
+    fes(d).then(function (canvas) {
+      if (!document.body.contains(f)) { return; }
+      canvas.toBlob(function (blob) {
+        if (!blob) { f.querySelector('.tg-carrega').textContent = T.error; return; }
+        var u = URL.createObjectURL(blob), img = f.querySelector('.tg-img'), nf = nomFitxer(d.nom);
+        img.src = u; img.alt = T.titol + ': ' + d.nom;
+        f.querySelector('.tg-carrega').remove();
+        aBaixa.href = u; aBaixa.download = nf; aBaixa.removeAttribute('aria-disabled');
+        var fitxer = window.File ? new File([blob], nf, { type: 'image/jpeg' }) : null;
+        if (fitxer && navigator.canShare && navigator.canShare({ files: [fitxer] })) {
+          bComp.removeAttribute('aria-disabled');
+          bComp.addEventListener('click', function () {
+            navigator.share({ files: [fitxer], title: text, text: text + '\n' + d.url }).catch(function () {});
+          });
+        } else { bComp.remove(); aBaixa.classList.add('tg-principal'); }
+        f.addEventListener('remove', function () { URL.revokeObjectURL(u); });
+      }, 'image/jpeg', 0.93);
+    }).catch(function () {
+      var p = f.querySelector('.tg-carrega'); if (p) { p.textContent = T.error; }
+    });
+  }
+
+  // Calcula el panorama i dibuixa la imatge. d.caixa = {oest, est, sud, nord} (la vista) i d.prop = latitud del primer pla
+  function fes(d) {
+    var cx = d.caixa, mig = d.mig;   // mig: latitud de la carena principal
+    var km = 1 / 111.32;
+    var fons = d.fons != null ? d.fons : 14 * km;
+    // De lluny a prop: dues franges darrere la carena, la carena (on hi ha el cim) i dues al davant
+    var g = d.gruix, nordMax = 42.87, sudMin = 42.11;
+    var capes = [
+      { sud: mig + g + fons / 2, nord: Math.min(nordMax, mig + g + fons), dy: -26, c0: '#a9c3e6', c1: '#6e93c4', neu: 0.8 },
+      { sud: mig + g, nord: Math.min(nordMax, mig + g + fons / 2), dy: -12, c0: '#8eaedb', c1: '#5277ab', neu: 0.86 },
+      { sud: mig - g, nord: mig + g, dy: 0, c0: '#6d90c2', c1: '#2f5487', neu: 0.96 },
+      { sud: Math.max(sudMin, mig - g - d.prop / 2), nord: mig - g, dy: 38, c0: '#4f76ab', c1: '#22446f', neu: 0.92 },
+      { sud: Math.max(sudMin, mig - g - d.prop), nord: Math.max(sudMin, mig - g - d.prop / 2), dy: 78, c0: '#36598c', c1: '#16355e', neu: 0.88 }
+    ].filter(function (c) { return c.nord > c.sud; });
+    var tot = { oest: cx.oest, est: cx.est, sud: capes[capes.length - 1].sud, nord: capes[0].nord };
+    return Promise.all([relleu(tot), neu(tot), document.fonts ? document.fonts.ready : null]).then(function (r) {
+      var pan = panorama(r[0], r[1].neu, cx, capes, 540);
+      return dibuixa(d, pan, r[1].data);
+    });
+  }
+
+  // ---------------------------------------------------------------- pàgines
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function canonica() { var l = document.querySelector('link[rel=canonical]'); return l ? l.href : location.href.split('#')[0]; }
+
+  // Cims i estacions (pàgines generades per scripts/llocs.py)
+  function dadesLloc() {
+    var L = window.LLOC, sec = document.getElementById('neu');
+    var ind = sec.querySelector('.m-indicador'), gran = ind ? ind.getAttribute('aria-label') : '';
+    var pct = parseFloat(String(gran).replace(',', '.'));
+    var xifres = [].slice.call(sec.querySelectorAll('.estat .xifra')).map(function (el) {
+      return [txt(el.querySelector('.etiqueta')), txt(el.querySelector('.valor')), txt(el.querySelector('.detall'))];
+    }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.\s]*m$/.test(f[1]); });
+    var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
+    var d = {
+      nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
+      granD: '', frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
+    };
+    if (L.tipus === 'cim') {
+      d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };
+      d.mig = L.lat; d.gruix = 1.2 * km; d.prop = 7 * km;
+      var alt = (d.sub.match(/^[\d.,\s]+m/) || [''])[0].trim();
+      d.marca = { lat: L.lat, lon: L.lon, text: nom + (alt ? ' · ' + alt : '') };
+    } else {
+      var c = L.caixa || [[L.lat - 0.03, L.lon - 0.04], [L.lat + 0.03, L.lon + 0.04]];
+      var mx = (c[0][1] + c[1][1]) / 2, half = Math.max(5.5 * kl, (c[1][1] - c[0][1]) * 0.75);
+      d.caixa = { oest: mx - half, est: mx + half, sud: c[0][0] - 8 * km, nord: c[1][0] + 14 * km };
+      d.mig = (c[0][0] + c[1][0]) / 2; d.gruix = Math.max(1.5 * km, (c[1][0] - c[0][0]) / 2); d.prop = 6 * km;
+    }
+    return d;
+  }
+  function botoLloc() {
+    var cont = document.querySelector('#neu .ll-botons');
+    if (!cont || !window.LLOC || window.LLOC.lat == null) { return; }
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'v3d-obre tg-obre';
+    b.innerHTML = '<span></span><small></small>';
+    b.firstChild.textContent = T.boto; b.lastChild.textContent = T.botoD;
+    b.addEventListener('click', function () { obre(dadesLloc()); });
+    cont.appendChild(b);
+  }
+
+  // Zones (fitxa de zona de la portada): les xifres de la fitxa oberta
+  function zona(nom, nomNet) {
+    var fsZona = false;
+    return un('dades/zones.geojson').then(function (g) {
+      var anells = [], fs = g.features.filter(function (f) { return f.properties.nom === nom; });
+      (fs.length ? fs : g.features).forEach(function (f) {
+        var cs = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+        cs.forEach(function (p) { anells.push(p[0]); });
+      });
+      var oe = 180, es = -180, su = 90, no = -90;
+      anells.forEach(function (a) { a.forEach(function (p) { oe = Math.min(oe, p[0]); es = Math.max(es, p[0]); su = Math.min(su, p[1]); no = Math.max(no, p[1]); }); });
+      fsZona = fs.length > 0;
+      return { oest: Math.max(0.64, oe), est: Math.min(2.41, es), sud: Math.max(42.12, su), nord: Math.min(42.86, no) };
+    }).then(function (b) {
+      var km = 1 / 111.32, kl = km / Math.cos(b.nord * Math.PI / 180);
+      var mig = (b.oest + b.est) / 2, half = Math.max((b.est - b.oest) / 2 + 1.5 * kl, 8 * kl);
+      var fondaria = b.nord - b.sud;
+      var data = txt(document.getElementById('fz-data'));
+      var pctT = txt(document.getElementById('fz-pct')), pct = parseFloat(pctT.replace(',', '.'));
+      var xf = [];
+      var cota = txt(document.getElementById('fz-cota'));
+      if (cota && cota !== '–') { xf.push([txt(document.getElementById('fz-cota-et')), cota, txt(document.getElementById('fz-cota-d'))]); }
+      var hab = txt(document.getElementById('fz-hab'));
+      if (hab && hab !== '–') { xf.push([txt(document.getElementById('fz-hab').previousElementSibling), hab, txt(document.getElementById('fz-hab-d'))]); }
+      var ha = txt(document.getElementById('fz-ha'));
+      return {
+        nom: fsZona ? nomNet : T.tot, sub: (fsZona ? T.zona + (ha ? ' · ' : '') : '') + (ha ? ha + ' ' + T.km : ''), gran: pctT, pct: isNaN(pct) ? null : pct,
+        granD: T.nevat, frase: '', xifres: xf, url: canonica().split('#')[0] + '#zona=' + encodeURIComponent(nom),
+        caixa: { oest: mig - half, est: mig + half, sud: b.sud, nord: b.nord },
+        mig: b.sud + fondaria * 0.55, gruix: fondaria * 0.12, prop: fondaria * 0.45, fons: fondaria * 0.35, dataText: data
+      };
+    });
+  }
+
+  window.TargetaNeu = {
+    obre: obre,
+    zona: function (nom, nomNet) { zona(nom, nomNet).then(obre); },
+    lloc: function () { obre(dadesLloc()); }
+  };
+  if (window.LLOC) {
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', botoLloc); } else { botoLloc(); }
+  }
+})();
