@@ -48,7 +48,7 @@ T = {
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
         'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.',
         'g_mapa_peu_est': 'En blau, la neu detectada el {0}. Les línies vermelles són les pistes (OpenStreetMap).',
-        'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'previsió, gruix de neu a l\'estació més propera, perill d\'allaus i webcam',
+        'sortir': 'Previsió i perill d\'allaus per al teu dia de sortida', 'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'previsió, gruix de neu a l\'estació més propera, perill d\'allaus i webcam',
         'b_3d': '⛰ Mira-ho en 3D', 'b_3d_d': 'gira la muntanya i mira on queda la neu a cada vessant',
         'com': 'Com ho calculem', 'beta_t': 'Estimació encara no validada. Mira l\'estat de validació de cada dada.',
         'com_cim': ['<b>La xifra.</b> La mateixa que la fitxa del lloc a «A la muntanya»: la mitjana entre el % de terreny nevat a la zona a l\'altitud del cim i a l\'orientació de la ruta habitual (perfil de la zona, Sentinel-2) i la neu que es veu en un radi de 500\u00a0m del cim. Si el cim és a la ratlla de l\'àrea que analitzem, només el perfil de la zona.',
@@ -97,7 +97,7 @@ T = {
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
         'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.',
         'g_mapa_peu_est': 'En azul, la nieve detectada el {0}. Las líneas rojas son las pistas (OpenStreetMap).',
-        'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'previsión, espesor de nieve en la estación más cercana, peligro de aludes y webcam',
+        'sortir': 'Previsión y peligro de aludes para tu día de salida', 'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'previsión, espesor de nieve en la estación más cercana, peligro de aludes y webcam',
         'b_3d': '⛰ Míralo en 3D', 'b_3d_d': 'gira la montaña y mira dónde queda la nieve en cada vertiente',
         'com': 'Cómo lo calculamos', 'beta_t': 'Estimación aún no validada. Mira el estado de validación de cada dato.',
         'com_cim': ['<b>La cifra.</b> La misma que la ficha del lugar en «En la montaña»: la media entre el % de terreno nevado en la zona a la altitud de la cumbre y en la orientación de la ruta habitual (perfil de la zona, Sentinel-2) y la nieve que se ve en un radio de 500\u00a0m de la cumbre. Si la cumbre está en el límite del área que analizamos, solo el perfil de la zona.',
@@ -146,7 +146,7 @@ T = {
         'g_alt': 'Snow by altitude on the slopes', 'g_alt_peu': 'Share of the slopes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
         'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.',
         'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the slopes (OpenStreetMap).',
-        'b_fitxa': 'Full card', 'b_fitxa_d': 'forecast, snow depth at the nearest station, avalanche danger and webcam',
+        'sortir': 'Forecast and avalanche danger for your day out', 'b_fitxa': 'Full card', 'b_fitxa_d': 'forecast, snow depth at the nearest station, avalanche danger and webcam',
         'b_3d': '⛰ See it in 3D', 'b_3d_d': 'turn the mountain and see where the snow lies on each slope',
         'com': 'How we calculate it', 'beta_t': 'Estimate not yet validated. See the validation status of each figure.',
         'com_cim': ['<b>The figure.</b> The same as the place card in «In the mountains»: the mean of the % of snow-covered ground in the zone at the summit\'s altitude and the aspect of the usual route (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the summit. If the summit lies on the edge of the area we analyse, only the zone profile.',
@@ -455,6 +455,12 @@ def botons(l, idd, lat, lon):
         pre(l), idd, e(t['b_fitxa']), e(t['b_fitxa_d']), pre(l), lat, lon, e(t['b_3d']), e(t['b_3d_d']))
 
 
+def sortir(l, idd):
+    """Drecera a la fitxa d'A la muntanya (previsió dia a dia, allaus, «Vull sortir…»), just sota la resposta:
+    qui planifica una sortida no ha de baixar fins al final de la pàgina per trobar-la."""
+    return '<p class="ll-sortir"><a href="%smuntanya.html#%s"><span aria-hidden="true">🧭</span> %s →</a></p>\n  ' % (pre(l), idd, e(T[l]['sortir']))
+
+
 def molla(l, carpeta, nom):
     t = T[l]
     return ('<p class="ll-molla"><a href="%smuntanya.html">%s</a> › <a href="%smuntanya.html#llocs-%s">%s</a> › <span>%s</span></p>') % (
@@ -505,12 +511,12 @@ def pagina_cim(P, r, l, idd, c):
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
     h2 = f(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
-    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  <div class="estat" data-xifres>%s</div>\n  %s'
+    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
+        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), e(t['peu']), pre(l), e(t['mapa_tot']))
@@ -550,13 +556,13 @@ def pagina_est(P, r, l, idd, c):
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
             nf(lo, l), nf(hi, l), p or 0, color(p), '%d %%' % p if p is not None else e(t['g_alt_poques'])))
     h2 = f(t['q_est'], c['nom'])
-    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  <div class="estat" data-xifres>%s</div>\n  %s'
+    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
+        molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), ''.join(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
