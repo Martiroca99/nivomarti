@@ -106,7 +106,7 @@ T = {
         'com_est': ['<b>La zona de pistas.</b> Las pistas de esquí {0} de la estación en OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). Cada píxel de 20 m de la capa de nieve que toca una pista cuenta una vez.',
                     '<b>La cifra.</b> Nieve = 1, manchas = ½, sin nieve = 0; los píxeles tapados por nubes no cuentan. Las altitudes y orientaciones salen del relieve Copernicus GLO-30 (30 m).',
                     '<b>Lo habitual.</b> No tenemos mapas antiguos de cada pista, así que comparamos la nieve natural de alrededor: el % nevado de la zona en las mismas franjas de altitud y orientaciones que las pistas, en todas las imágenes Sentinel-2 desde 2017, interpolado al mismo día de la temporada. Por eso puede ser más bajo que la cifra de las pistas, donde puede haber nieve artificial y pisada.'],
-        'alpi': 'de alpino', 'nordic': 'de nórdico',
+        'alpi': 'alpino', 'nordic': 'nórdico',
         'altres_cims': 'Otras cumbres', 'altres_est': 'Estaciones de esquí', 'mapa_tot': 'Mapa de todos los lugares →',
         'llegir': 'Cómo leerlo',
         'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al boletín de aludes (ICGC) ni a tu criterio en la montaña.',
