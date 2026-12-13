@@ -174,16 +174,19 @@
   }, { passive: true });
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 
-  // Mode app al mòbil (html.app-mobil): la barra de tria (zona, temporada…) s'amaga mentre baixes i torna en pujar.
+  // Mode app al mòbil (html.app-mobil) i mòbil apaïsat: la barra de tria (zona, temporada…) s'amaga mentre baixes i torna en pujar.
   // Amb la capçalera fina, «En aquesta pàgina» i aquesta barra, a 360×640 quedava tapat gairebé el 40 % de la pantalla.
   function triaAmagable() {
     var t = document.querySelector('.tria-clima'), arrel = document.documentElement;
     if (!t) { return; }
+    // També el mòbil apaïsat (més de 700 px d'ample però molt baix): allà la pàgina és la d'ordinador i les barres
+    // enganxades ocupaven més d'un terç de l'alçada
+    var apaisat = window.matchMedia ? window.matchMedia('(max-height: 500px) and (pointer: coarse)') : { matches: false };
     var y0 = window.scrollY, amagada = false;
     function posa(v) { if (v !== amagada) { amagada = v; t.classList.toggle('tria-amagada', v); } }
     window.addEventListener('scroll', function () {
       var y = window.scrollY, dy = y - y0;
-      if (!arrel.classList.contains('app-mobil')) { posa(false); y0 = y; return; }
+      if (!arrel.classList.contains('app-mobil') && !apaisat.matches) { posa(false); y0 = y; return; }
       if (Math.abs(dy) < 10 && y > 120) { return; }
       // No s'amaga si hi tens un desplegable obert o just a dalt de tot de la pàgina
       posa(dy > 0 && y > 260 && !t.contains(document.activeElement));
