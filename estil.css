@@ -3330,3 +3330,9 @@ html.app-mobil .ll-temp-caixa svg.ll-temp { touch-action: pan-y; }
 /* Finestra «Imatge per compartir» (targeta.js): al mòbil la pàgina del darrere no es mou mentre és oberta */
 html.app-mobil:has(.tg-fons), html.app-mobil:has(.tg-fons) body { overflow: hidden; }
 html.app-mobil .tg-fons { overscroll-behavior: contain; }
+/* QA mòbil: closca a muntanya */
+/* Les barres fixes de l'app queden per sobre del contingut que fa scroll: la barra de pestanyes d'«A la muntanya» (.pest-barra, z 1100)
+   i les caixes d'ajuda «?» (.ajuda, z 2000) passaven per sobre de la capçalera plegada i de la barra de pestanyes. */
+html.app-mobil .cap-mini { z-index: 1450; }
+html.app-mobil .salt-fix { z-index: 1440; }
+html.app-mobil .ajuda { z-index: 1400; }
