@@ -615,6 +615,7 @@ header .primer-pla { fill: var(--terra); }
 .fz-xifres > div { background: var(--targeta-a); border: 1px solid var(--targeta-vora); border-radius: 8px; padding: 6px 7px; min-width: 0; }
 .fitxa-zona .etiqueta { display: block; font-size: .72rem; color: var(--suau); }
 .fz-xifres b { display: block; font-size: 1.12rem; font-weight: 800; color: var(--xifra); white-space: nowrap; letter-spacing: -.01em; }
+.fz-xifres b { overflow: hidden; }   /* index.html ajustaXifresFitxa: si no hi cap, la lletra s'encongeix */
 .fz-xifres b.deficit { color: #b45309; }
 .fz-xifres b.superavit { color: #0f7c8a; }
 :root[data-tema="fosc"] .fz-xifres b.deficit { color: #f0a53a; }
