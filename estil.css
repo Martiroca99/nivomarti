@@ -1013,11 +1013,36 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .rd-boto { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--neu); color: var(--neu); font-weight: 600; font-size: .92rem; text-decoration: none; transition: background .2s, color .2s; }
 .rd-boto:hover, .rd-boto:focus-visible { background: var(--neu); color: #fff; }
 /* Espai reservat mentre arriben les dades: la pàgina no salta quan apareix la resposta del dia */
-.resposta-dia.espera { min-height: 12.5rem; }
+.resposta-dia.espera { min-height: 10rem; }
 .resposta-dia.espera { display: flex; flex-direction: column; }
 .resposta-dia.espera .rd-accions { margin-top: auto; }
-@media (max-width: 600px) { .resposta-dia.espera { min-height: 24rem; } }
-@media (max-width: 700px) { .resposta-dia { padding: 14px 14px 12px; } .rd-l { font-size: .96rem; } }
+@media (max-width: 600px) { .resposta-dia.espera { min-height: 17rem; } }
+@media (max-width: 700px) { .resposta-dia { padding: 12px 12px 10px; } .rd-l { font-size: .88rem; } }
+/* «Avui al Pirineu» en tessel·les: xifra grossa + una línia curta (la frase sencera és a data-veu / Escolta) */
+.rd-cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 8px; }
+.rd-cap h3 { margin: 0; }
+.rd-et::before { content: attr(data-ic) ' '; }
+.rd-quan { font-size: .78rem; font-weight: 500; color: var(--suau); letter-spacing: 0; }
+.rd-graella { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 2px; }
+.rd-k { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 11px 10px; border-radius: 11px; background: var(--fons, #fff); background: color-mix(in srgb, var(--targeta-a) 55%, transparent); border: 1px solid var(--targeta-vora); color: inherit; text-decoration: none; text-align: left; -webkit-hyphens: manual; hyphens: manual; transition: border-color .15s, transform .15s; }
+a.rd-k:hover, a.rd-k:focus-visible { border-color: var(--neu); transform: translateY(-1px); }
+a.rd-k::after { content: '›'; position: absolute; }
+.rd-k { position: relative; }
+a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-height: 1; }
+.rd-et { font-size: .74rem; font-weight: 600; color: var(--suau); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+.rd-v { font-size: 1.28rem; font-weight: 750; line-height: 1.2; letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; }
+.rd-v .rd-grau { font-size: .82rem; }
+.rd-s { font-size: .78rem; line-height: 1.3; color: var(--suau); }
+.rd-s .rd-d { font-size: inherit; }
+.rd-franja { display: flex; gap: 3px; margin-top: 5px; }
+.rd-franja i { flex: 1; height: 7px; border-radius: 2px; }
+.rd-record, #rd-nadal { font-size: .9rem; margin: 8px 0 0; color: var(--suau); }
+.rd-record .rd-t b, #rd-nadal .rd-t b { color: var(--text, inherit); }
+.rd-accions { margin-top: 10px; gap: 6px; }
+.rd-boto { padding: 5px 11px; font-size: .84rem; gap: 5px; }
+.rd-escolta { padding: 5px 9px; }
+@media (max-width: 900px) { .rd-graella { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .rd-v { font-size: 1.15rem; } .rd-k { padding: 8px 9px 9px; } .rd-accions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rd-boto { flex: none; padding: 5px 10px; font-size: .8rem; } }
 
 /* A la muntanya: Planifica la sortida (ruta.js) */
 .ruta-entrada { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
