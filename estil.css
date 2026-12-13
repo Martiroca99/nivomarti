@@ -2687,3 +2687,11 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .mapa-neu figcaption > b { display: block; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 /* Si un gràfic mostra «sense dades» o un error, fora l'esquelet de càrrega que hi ha al darrere */
 .grafics .lloc:has(> .sense-dades:not([hidden]))::before { content: none; }
+
+/* Fitxes: la banda «el més habitual» es veu també en mode fosc */
+:root[data-tema="fosc"] .ll-banda { fill: rgba(120, 170, 255, .24); }
+:root[data-tema="fosc"] .ll-q-banda { background: rgba(120, 170, 255, .30); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .ll-banda { fill: rgba(120, 170, 255, .24); }
+  :root:not([data-tema="clar"]) .ll-q-banda { background: rgba(120, 170, 255, .30); }
+}

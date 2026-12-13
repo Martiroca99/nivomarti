@@ -303,7 +303,7 @@ def svg_temporada(corba, l, data, x1, classe_extra=''):
     """SVG nítid: aquesta temporada (línia i punts) sobre el terç central i la mitjana de les altres temporades,
     de l'1 de novembre (x = 0) al dia x1. Cada punt porta el text de l'etiqueta que llocs.js mostra en passar-hi per sobre."""
     t = T[l]
-    W, H, ml, mr, mt, mb = 480, 250, 44, 12, 12, 30
+    W, H, ml, mr, mt, mb = 480, 250, 56, 12, 12, 30
     pw, ph = W - ml - mr, H - mt - mb
     X = lambda d: ml + pw * d / float(x1)
     Y = lambda v: mt + ph * (1 - v / 100.0)
