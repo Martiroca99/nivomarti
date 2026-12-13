@@ -22,7 +22,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v9';
+var VERSIO = 'v10';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -46,23 +46,48 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   var bones = [CAU_ESTATIC, CAU_PAGINES, CAU_DADES];
+  // Les pàgines, les dades i els fitxers amb ?v= de la versió anterior passen a la nova abans d'esborrar-la:
+  // si no, cada publicació deixaria l'app sense res per consultar fora de línia
+  function passa(vella, nova, filtre) {
+    return Promise.all([caches.open(vella), caches.open(nova)]).then(function (c) {
+      return c[0].keys().then(function (ks) {
+        return Promise.all(ks.filter(filtre).map(function (k) {
+          return c[1].match(k).then(function (ja) {
+            if (ja) { return; }
+            return c[0].match(k).then(function (r) { if (r) { return c[1].put(k, r); } });
+          });
+        }));
+      });
+    }).catch(function () {});
+  }
   e.waitUntil(
     caches.keys().then(function (noms) {
-      return Promise.all(noms.filter(function (n) {
-        return n.indexOf('neu-') === 0 && bones.indexOf(n) < 0;
-      }).map(function (n) { return caches.delete(n); }));
+      var velles = noms.filter(function (n) { return n.indexOf('neu-') === 0 && bones.indexOf(n) < 0; });
+      return Promise.all(velles.map(function (n) {
+        if (n.indexOf('neu-pagines-') === 0) { return passa(n, CAU_PAGINES, function () { return true; }); }
+        if (n.indexOf('neu-dades-') === 0) { return passa(n, CAU_DADES, function () { return true; }); }
+        // De cada fitxer, només l'última versió desada (l'ordre de keys() és el d'inserció): la memòria no creix a cada ?v=
+        if (n.indexOf('neu-estatic-') === 0) { return passa(n, CAU_ESTATIC, function (k, i, ks) {
+          var cami = k.url.split('?')[0];
+          for (var j = i + 1; j < ks.length; j++) { if (ks[j].url.split('?')[0] === cami) { return false; } }
+          return true;
+        }); }
+      })).then(function () { return Promise.all(velles.map(function (n) { return caches.delete(n); })); });
     }).then(function () { return self.clients.claim(); })
   );
 });
 
+// Les bàsiques (portada, offline.html…) no es retallen mai: sense elles l'app no s'obre fora de línia
+var FIXES = BASIQUES.map(function (u) { return new URL(u, self.location).href; });
 function retalla(nom, max) {
-  caches.open(nom).then(function (c) {
-    c.keys().then(function (k) {
+  return caches.open(nom).then(function (c) {
+    return c.keys().then(function (k) {
+      k = k.filter(function (r) { return FIXES.indexOf(r.url) < 0; });
       if (k.length > max) {
-        Promise.all(k.slice(0, k.length - max).map(function (r) { return c.delete(r); }));
+        return Promise.all(k.slice(0, k.length - max).map(function (r) { return c.delete(r); }));
       }
     });
-  });
+  }).catch(function () {});
 }
 
 // Clau sense ?revisio=… ni altres paràmetres de pàgina, perquè no s'acumulin còpies
@@ -91,7 +116,7 @@ function xarxaPrimer(req, cau, max, clau, e) {
       var copia = r.clone();
       e.waitUntil(caches.open(cau).then(function (c) {
         return c.put(clau, copia);
-      }).then(function () { retalla(cau, max); }));
+      }).then(function () { return retalla(cau, max); }));
     }
     return r;
   });
@@ -136,22 +161,23 @@ function pagina(req, e) {
 }
 
 function estatic(req, e) {
-  var immutable = /[?&]v=/.test(req.url) || req.url.indexOf(ARREL + 'vendor/') > 0;
+  var immutable = /[?&]v=/.test(req.url);   // vendor/ sense ?v=: es revalida en segon pla com la resta
   return caches.open(CAU_ESTATIC).then(function (c) {
     return c.match(req).then(function (desat) {
+      if (desat && immutable) { return desat; }   // ?v=: no cal tornar-lo a demanar
       var xarxa = fetch(req).then(function (r) {
         if (r && r.ok && r.type === 'basic') {
-          var copia = r.clone();
-          e.waitUntil(c.put(req, copia));
+          e.waitUntil(c.put(req, r.clone()).catch(function () {}));
         }
         return r;
       });
       if (desat) {
-        if (!immutable) { e.waitUntil(xarxa.catch(function () {})); }
+        e.waitUntil(xarxa.catch(function () {}));
         return desat;
       }
       return xarxa.catch(function (err) {
-        return deSortides(req.url).then(function (r) { if (r) { return r; } throw err; });
+        // Sense xarxa: qualsevol còpia desada (p. ex. la icona de offline.html és a neu-pagines) o la d'una sortida
+        return caches.match(req.url).then(function (r) { return r || deSortides(req.url); }).then(function (r) { if (r) { return r; } throw err; });
       });
     });
   });

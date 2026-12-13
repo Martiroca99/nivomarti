@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=200">
+  <link rel="stylesheet" href="estil.css?v=203">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cims/montardo.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cims/montardo.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/cims/montardo.html">
@@ -311,8 +311,20 @@ try {
 var dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); if (dc) neuCota(dc.cota);
 var dn = JSON.parse(localStorage.getItem('neva-ara-v2') || 'null'); if (dn && Date.now() - dn.t < 216e5) nuvolsAra(dn.cel);
 } catch (err) { /* sense localStorage: neu i núvols de sempre */ }
-pinta();
-setInterval(pinta, 300000);
+var ets = h.querySelectorAll('.cims-sk span');
+function evitaEtiquetes() {
+var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+for (var i = 0; i < ets.length; i++) {
+var r = ets[i].getBoundingClientRect();
+ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+}
+}
+var tEvita;
+function pintaIEvita() { pinta(); evitaEtiquetes(); }
+pintaIEvita();
+setInterval(pintaIEvita, 300000);
+window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -351,9 +363,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=59"></script>
+<script src="comu.js?v=60"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="punt.js?v=10"></script>
+<script src="punt.js?v=11"></script>
 <script>window.LLOC = {"tipus": "cim", "id": "montardo", "nom": "Montardo d'Aran", "pct": 56, "data": "2026-12-07", "lat": 42.6333, "lon": 0.8753};</script>
 <script src="raco.js?v=2"></script>
 <script src="llocs.js?v=7"></script>

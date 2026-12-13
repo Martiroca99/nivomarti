@@ -11,7 +11,8 @@ import os, re, subprocess, sys
 from collections import defaultdict
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REF = re.compile(r'(?:src|href)="(?:\.\./)*([a-z0-9_\-/]+\.(?:js|css))\?v=([0-9a-z]+)"', re.I)
+# També les cadenes dins de scripts (scriptsDiferits, createElement('script')…), no només src=/href=
+REF = re.compile(r'(?:src=|href=)?["\'](?:\.\./)*([a-z0-9_\-/]+\.(?:js|css))\?v=([0-9a-z]+)["\']', re.I)
 
 
 def git(*a):
@@ -24,7 +25,7 @@ def main():
         if '/.git' in d or '/vendor' in d or '/node_modules' in d:
             continue
         for f in fs:
-            if f.endswith('.html'):
+            if f.endswith(('.html', '.js')):
                 p = os.path.join(d, f)
                 for fit, v in REF.findall(open(p, encoding='utf-8', errors='ignore').read()):
                     if not fit.startswith('vendor/') and not fit.startswith('i18n/'):
@@ -37,7 +38,7 @@ def main():
         if not ultim:
             continue
         h, resum = ultim.split(' ', 1)
-        abans = subprocess.run(['git', 'grep', '-q', '-F', '%s?v=%s"' % (fit, v), h + '^1', '--', '*.html'], cwd=ARREL, stderr=subprocess.DEVNULL)
+        abans = subprocess.run(['git', 'grep', '-q', '-E', '%s\\?v=%s["\']' % (re.escape(fit), v), h + '^1', '--', '*.html', '*.js'], cwd=ARREL, stderr=subprocess.DEVNULL)
         if abans.returncode == 0:   # la mateixa versió ja hi era abans del canvi: no s'ha pujat
             dolents.append((fit, v, len(pags), resum))
     for fit, v, n, c in dolents:

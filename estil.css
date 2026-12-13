@@ -3296,6 +3296,44 @@ html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none
   .cr-film-pista input[type=range] { display: block; height: 34px; margin: -4px 0 -10px; position: relative; }
   .cr-data { text-align: left; }   /* «SETMANA DEL …» no es justifica (forats grans entre paraules a 360 px) */
 }
+/* El nom d'un cim s'esvaeix mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
+header .cims-sk span { transition: opacity .6s ease; }
+header .cims-sk span.sota-astre { opacity: .08; }
+/* Safari iPhone/iPad (només iOS: -webkit-touch-callout): amb lletra de menys de 16 px, tocar un desplegable o un camp
+   fa zoom a la pàgina i la deixa ampliada (barres fixes desquadrades i scroll de costat). A 16 px no en fa. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    :is(select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=button], [type=submit])) { font-size: max(16px, 1em); }
+  }
+}
+/* ===== Neu en 3D al mòbil (neu3d.html) =====
+   El mapa (touch-action: none) es menja el dit: si era més alt que el tros de pantalla que deixen la capçalera fina i la
+   barra de pestanyes (76vh = viewport GRAN, sense la barra d'adreces), la pàgina quedava atrapada i els botons de sota
+   (N E S O, Gira sola) quedaven tapats. Ara cap sempre a la pantalla petita (svh) i en deixa ~96 px per fer scroll. */
+html.app-mobil .n3-escena-caixa {
+  --n3-lliure: calc(100vh - var(--cm-h) - var(--ba-h));
+  --n3-lliure: calc(100svh - var(--cm-h) - var(--ba-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: min(150vw, max(calc(var(--n3-lliure) - 96px), min(300px, calc(var(--n3-lliure) - 24px)))); min-height: 0;
+}
+html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button { width: 38px; height: 38px; }
+/* Mòbil apaïsat (més ample de 700 px, sense mode app): el mapa feia 420 px en una pantalla de 390 */
+@media (max-height: 500px) and (hover: none) and (pointer: coarse) {
+  html:not(.app-mobil) .n3-escena-caixa { height: calc(100vh - 48px); height: calc(100svh - 48px); min-height: 240px; }
+  /* Mapa baix: els botons de zoom a dalt de tot perquè la pantalla completa no quedi sota «Gira sola» */
+  .n3-escena-caixa .maplibregl-ctrl-top-right { top: 0; }
+  html.app-mobil .n3-escena-caixa .maplibregl-ctrl-group button { width: 34px; height: 34px; }
+  .n3-escena-caixa .maplibregl-ctrl-bottom-right { bottom: 3.2rem; }
+}
+/* iPhone no té pantalla completa per a elements: MapLibre en fa una de «falsa» (position: fixed) */
+.n3-escena-caixa.maplibregl-pseudo-fullscreen { border-radius: 0; }
+html:has(.maplibregl-pseudo-fullscreen), html:has(.maplibregl-pseudo-fullscreen) body { overflow: hidden; }
+/* Fitxa de webcam en el full inferior (neu3d.js) */
+.n3-cam-full { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; text-align: left; font-size: .95rem; }
+.n3-cam-full > b { padding-right: 40px; font-size: 1.08rem; }
+.n3-cam-full .n3-cam-img img { max-width: none; }
+.n3-cam-full .n3-cam-peu { font-size: .85rem; }
+.n3-cam-full .n3-cam-enl { min-height: 44px; }
+
 
 /* ===== Portada al mòbil: correccions de la revisió QA (13 de desembre, nit) ===== */
 /* Mòbil apaïsat: el mapa de 480 px omplia tota la pantalla i no deixava fer scroll amb el dit */
@@ -3320,5 +3358,3 @@ html.app-mobil.cap-plegada .pest-barra.dins, html.app-mobil .pest-barra.dins { t
 /* Comparador «Abans i ara»: deixa passar l'scroll vertical de la pàgina (abans touch-action:none el bloquejava) */
 html.app-mobil .comparador { touch-action: pan-y; }
 @media (hover: none) and (pointer: coarse) { .comparador { touch-action: pan-y; } }
-/* Desplegables d'almenys 16 px (amb menys, Safari d'iPhone fa zoom a tota la pàgina en tocar-los) */
-html.app-mobil :is(#comp-tria, .sel-dia select) { font-size: 16px; }

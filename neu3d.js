@@ -572,7 +572,15 @@ function obreCam(f) {
       '<b>' + escH(c[1]) + '</b><span class="n3-cam-peu">' + nf(c[4]) + ' m · <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a></span>';
   } else { h += '<b>' + escH(enl[0].nom) + '</b>'; }
   enl.forEach((l) => l.e.forEach((x) => { h += '<a class="n3-cam-enl" href="' + x[2] + '" target="_blank" rel="noopener"><span class="cam-tipus ' + (x[0] === 'TV3' ? 'tv3' : 'rs') + '">' + x[0] + '</span>' + escH(x[1]) + ' ↗</a>'; }));
-  if (popCam) { popCam.remove(); }
+  if (popCam) { popCam.remove(); popCam = null; }
+  // Al mòbil (mode app), la fitxa de la webcam puja en un full inferior com les dels altres mapes:
+  // la finestreta enganxada al mapa quedava retallada per la vora del mapa i amb una creu massa petita
+  if (window.fullApp && window.fullApp.actiu()) {
+    const el = document.createElement('div'); el.className = 'n3-cam-full'; el.innerHTML = h;
+    const nom = el.querySelector(':scope > b'); if (nom) { el.prepend(nom); }   // el nom a dalt, al costat de la creu
+    window.fullApp.obre(el, { titol: nom ? nom.textContent : '', classe: 'fa-full-cam' });
+    return;
+  }
   popCam = new ml.Popup({ className: 'n3-cam-pop', maxWidth: '300px', offset: 16 }).setLngLat(f.geometry.coordinates).setHTML(h).addTo(mapa);
 }
 function aplicaCams() { if (mapa && mapa.getLayer('cams')) { mapa.setLayoutProperty('cams', 'visibility', $('n3-cams').checked ? 'visible' : 'none'); if (!$('n3-cams').checked && popCam) { popCam.remove(); } } }
@@ -589,6 +597,20 @@ function activaCams() {
   mapa.on('mouseleave', 'cams', () => { mapa.getCanvas().style.cursor = ''; });
   aplicaCams();
 }
+
+// ---------- Mòbil: la pestanya «Mapa 3D» porta al mapa ----------
+// Tocar la pestanya on ja ets torna a dalt de tot (comu.js); en aquesta pàgina, la pestanya és el mapa: primer hi porta
+// (just sota la capçalera fina) i, si ja hi ets, llavors sí que torna a dalt
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('.barra-app a[aria-current="page"]');
+  if (!a || !window.fullApp || !window.fullApp.actiu()) { return; }
+  const cx = document.querySelector('.n3-escena-caixa'); if (!cx) { return; }
+  const mini = document.querySelector('.cap-mini'), dalt = mini ? mini.getBoundingClientRect().height : 0;
+  const dy = cx.getBoundingClientRect().top - dalt - 8;
+  if (Math.abs(dy) < 12) { return; }   // ja hi ets: comu.js torna a dalt
+  e.preventDefault(); e.stopImmediatePropagation();
+  window.scrollTo({ top: Math.max(0, window.scrollY + dy), behavior: reduit ? 'auto' : 'smooth' });
+}, true);
 
 // ---------- Inici ----------
 llegenda();

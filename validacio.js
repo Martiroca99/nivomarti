@@ -239,6 +239,18 @@
     taulaEstacions(dades);
   }
 
+  // Enllaç amb #secció (validacio.html#estacions): el navegador hi desplaça la pàgina quan encara no hi ha les taules
+  // ni els gràfics, i en arribar les dades la secció queda molt més avall. Quan les dues càrregues acaben, es torna
+  // a posar la secció a dalt (si mentrestant no s'ha tocat ni desplaçat la pàgina a mà).
+  var tocada = false;
+  ['touchstart', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { tocada = true; }, { passive: true, once: true }); });
+  var pendents = 2;
+  function carregat() {
+    if (--pendents > 0 || tocada) { return; }
+    var id = location.hash.slice(1), el = id && document.getElementById(decodeURIComponent(id));
+    if (el) { requestAnimationFrame(function () { if (!tocada) { el.scrollIntoView({ behavior: 'instant', block: 'start' }); } }); }
+  }
+
   fetch('dades/validacio.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error('validacio.json'); } return r.json(); })
     .then(function (d) {
       if (!d.s2 || !d.s2.global || !d.s2.global.n) { throw new Error('buit'); }
@@ -251,7 +263,8 @@
       $('v-veredicte').textContent = '–';
       $('v-nuvols').textContent = '–';
       $('v-errors').textContent = '–';
-    });
+    })
+    .then(carregat);
 
   // ---------- altres productes (dades/validacio_productes.json, qualitat/valida_productes.py)
   var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
@@ -332,7 +345,8 @@
     $('t-productes').querySelector('tbody').innerHTML = f.join('') || '<tr><td colspan="4">–</td></tr>';
   }
   fetch('dades/validacio_productes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
-    .then(productes).catch(function () { $('t-productes').querySelector('tbody').innerHTML = '<tr><td colspan="4">–</td></tr>'; });
+    .then(productes).catch(function () { $('t-productes').querySelector('tbody').innerHTML = '<tr><td colspan="4">–</td></tr>'; })
+    .then(carregat);
 
   // Torna a dibuixar els gràfics si canvia el tema clar/fosc
   new MutationObserver(tot).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
