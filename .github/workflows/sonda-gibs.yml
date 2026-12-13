@@ -6,7 +6,7 @@ on:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -16,7 +16,7 @@ jobs:
       - name: Capacitats WMTS
         run: |
           B=https://gibs.earthdata.nasa.gov
-          curl -s "$B/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap4326.xml
+          curl -s -m 60 "$B/wmts/epsg4326/best/wmts.cgi?SERVICE=WMTS&REQUEST=GetCapabilities" -o cap4326.xml
           python3 - <<'PY'
           import re
           t=open('cap4326.xml').read()
@@ -25,11 +25,11 @@ jobs:
               blk=t[t.rfind('<Layer>',0,i):t.find('</Layer>',i)]
               print(L, re.findall(r'xlink:href="([^"]+)"',blk), re.findall(r'<TileMatrixSet>(.*?)</TileMatrixSet>',blk), re.findall(r'<Value>(.*?)</Value>',blk)[-1:])
           i=t.find('<ows:Identifier>500m</ows:Identifier>'); blk=t[i:t.find('</TileMatrixSet>',i)]
-          print('500m', re.findall(r'<ows:Identifier>(\d+)</ows:Identifier><ScaleDenominator>([\d.]+)</ScaleDenominator>.*?<MatrixWidth>(\d+)</MatrixWidth><MatrixHeight>(\d+)</MatrixHeight>', re.sub(r'\s+','',blk)))
+          print('500m', [(m.group(1),m.group(2)) for m in re.finditer(r'<MatrixWidth>(\d+)</MatrixWidth>\s*<MatrixHeight>(\d+)</MatrixHeight>', t[i:i+20000])][:12])
           PY
-          for u in $(grep -o 'https://gibs[^"]*colormaps[^"]*MODIS_Aqua_NDSI_Snow_Cover[^"]*' cap4326.xml | sort -u); do echo "== $u"; curl -s "$u" | head -c 5000; echo; done
+          for u in $(grep -o 'https://gibs[^"]*colormaps[^"]*MODIS_Aqua_NDSI_Snow_Cover[^"]*' cap4326.xml | sort -u); do echo "== $u"; curl -s -m 30 "$u" | head -c 5000; echo; done
           D=$(date -u -d yesterday +%F)
-          curl -s -o t.png -w "%{http_code} %{content_type}\n" "$B/wmts/epsg4326/best/MODIS_Aqua_NDSI_Snow_Cover/default/$D/500m/7/20/80.png"
+          curl -s -m 30 -o t.png -w "%{http_code} %{content_type}\n" "$B/wmts/epsg4326/best/MODIS_Aqua_NDSI_Snow_Cover/default/$D/500m/7/20/80.png"
           python3 -c "
           from PIL import Image; im=Image.open('t.png'); print(im.mode, im.size); im=im.convert('RGBA'); from collections import Counter; print(Counter(im.getdata()).most_common(25))"
       - name: Prova del càlcul (no desa res a main)
