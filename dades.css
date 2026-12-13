@@ -52,5 +52,19 @@ td.barreta.modis { --c: #e8590c; }
 .lab-corba:focus-within { border-color: color-mix(in srgb, var(--neu) 55%, var(--targeta-vora)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--neu) 14%, transparent); }
 
 /* Validació, taula de mètriques: la fila del producte del web (Sentinel-2) destaca una mica, com a referència */
-#t-metriques tbody tr:first-child td { background: color-mix(in srgb, var(--neu) 7%, transparent); }
+#t-metriques tbody tr:first-child td { background: color-mix(in srgb, var(--neu) 7%, var(--targeta-b)); }
 #t-metriques tbody tr:first-child td:first-child { box-shadow: inset 3px 0 0 var(--neu); }
+
+/* Taules més amples que la pantalla: una ombra suau a la dreta avisa que n'hi ha més (desapareix en arribar al final) */
+@media (max-width: 700px) {
+  .taula-wrap {
+    background:
+      linear-gradient(to left, var(--targeta-b) 40%, color-mix(in srgb, var(--targeta-b) 0%, transparent)) right center / 36px 100% no-repeat local,
+      radial-gradient(farthest-side at 100% 50%, var(--ombra-taula, rgba(13, 43, 85, .22)), transparent) right center / 14px 100% no-repeat scroll;
+  }
+}
+:root[data-tema="fosc"] { --ombra-taula: rgba(120, 170, 235, .28); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) { --ombra-taula: rgba(120, 170, 235, .28); } }
+
+/* Laboratori: cada corba porta el seu color a la vora esquerra, com una pestanya */
+.lab-corba { border-left: 3px solid var(--c, var(--targeta-vora)); }
