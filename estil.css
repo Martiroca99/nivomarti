@@ -230,10 +230,10 @@ header .muntanyes {
 /* Silueta real (scripts/skyline.py): a pantalles estretes no s'aixafa; se'n veu un tros centrat
    entre la Pica d'Estats i el Puigmal (62 % de l'amplada) */
 @media (max-width: 1099px) {
-  header .muntanyes { width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+  header .muntanyes { width: 1222px; left: clamp(calc(100% - 1222px), calc(50% - 682px), 0px); }
 }
 @media (max-width: 600px) {
-  header .muntanyes { width: 820px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+  header .muntanyes { width: 911px; left: clamp(calc(100% - 911px), calc(50% - 508px), 0px); }
 }
 /* Noms dels cims sobre la silueta real (scripts/skyline.py). Només a l'ordinador */
 header .cims-sk { position: absolute; left: 0; bottom: -1px; width: 100%; height: 210px; pointer-events: none; display: none; }
@@ -266,12 +266,12 @@ header .cim-tip a:hover, header .cim-tip a:focus-visible { text-decoration: unde
 @media (min-width: 1100px) { header .cims-sk { display: block; } }
 /* Mòbil i tauleta: la mateixa geometria que la silueta retallada i només els cims que s'hi veuen bé */
 @media (max-width: 1099px) {
-  header .cims-sk { display: block; width: 1100px; left: clamp(calc(100% - 1100px), calc(50% - 682px), 0px); }
+  header .cims-sk { display: block; width: 1222px; left: clamp(calc(100% - 1222px), calc(50% - 682px), 0px); }
   header .cims-sk span:not(.mob) { display: none; }
 }
 @media (max-width: 700px) { header .cims-sk { height: 160px; } }
 @media (max-width: 600px) {
-  header .cims-sk { width: 820px; height: 116px; left: clamp(calc(100% - 820px), calc(50% - 508px), 0px); }
+  header .cims-sk { width: 911px; height: 116px; left: clamp(calc(100% - 911px), calc(50% - 508px), 0px); }
   header .cims-sk span { font-size: .62rem; opacity: .8; }
 }
 @media (max-width: 400px) {
