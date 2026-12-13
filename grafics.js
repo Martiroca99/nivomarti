@@ -20,11 +20,11 @@
   function parteix(x, max) {
     if (Array.isArray(x)) { return [].concat.apply([], x.map(function (l) { return parteix(l, max); })); }
     if (typeof x !== 'string' || x.length <= max) { return x; }
-    var out = [], resta = x, i;
-    while (resta.length > max) {
+    var out = [], resta = x, sagnat = '', i, n = 0;
+    while (resta.length > max && n++ < 6) {
       i = resta.lastIndexOf(': ', max); if (i > max * 0.35) { i += 1; } else { i = resta.lastIndexOf(' ', max); }
-      if (i <= 0) { break; }
-      out.push(resta.slice(0, i).replace(/\s+$/, '')); resta = '   ' + resta.slice(i).replace(/^\s+/, '');
+      if (i <= sagnat.length) { break; }   // una paraula més llarga que la línia: es deixa sencera
+      out.push(resta.slice(0, i).replace(/\s+$/, '')); sagnat = '   '; resta = sagnat + resta.slice(i).replace(/^\s+/, '');
     }
     out.push(resta);
     return out;
