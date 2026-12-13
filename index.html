@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=81">
+  <link rel="stylesheet" href="estil.css?v=82">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -259,7 +259,7 @@
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Neu nova prevista</b> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>. Precipitació i isoterma de 0 °C previstes hora a hora per Open-Meteo (el model de més resolució a cada punt: AROME, ICON, ECMWF…) en una graella de 0,1° (uns 10 km), interpolades a cada punt del relleu (Copernicus DEM). A cada hora, per sota de la cota de neu (isoterma − 300 m) plou, per sobre de la isoterma neva del tot i entremig és barreja; 1 litre fa 1 cm de neu. Són les mateixes regles que la cota prevista d'<a href="muntanya.html#cota-prev">A la muntanya</a>, que de moment s'equivoca uns 400 m de mitjana i sol donar la cota massa baixa (<a href="validacio.html#productes">validació</a>): als fons de vall la neu pot ser menys. No té en compte el vent, la fusió ni la neu que ja hi ha. Es torna a calcular cada vegada que obres la pàgina.</span>
       <span class="peu-mapa" id="mapa-peu-estatic">Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
-  <div class="resposta-dia espera" id="resposta-dia">
+  <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Avui al Pirineu</h3><span class="rd-quan" id="rd-quan"></span></div>
     <a class="rd-raco" id="rd-raco" href="muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">El meu racó</span><b class="rr-nom" translate="no"></b></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a>
     <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;}}catch(e){}</script>
@@ -275,7 +275,7 @@
   </div>
   <script src="resposta.js?v=10" async></script>
   <script src="raco.js?v=1" async></script>
-  <div class="estat">
+  <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de neu (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
@@ -309,7 +309,7 @@
     <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
     <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
     <span class="fl" aria-hidden="true">→</span>
   </a>
   <div class="grup-pest" id="pest-mapes">
@@ -327,7 +327,7 @@
       <span class="rotul esq" id="comp-et-abans"></span>
       <span class="rotul dre" id="comp-et-ara"></span>
       <div class="linia"></div>
-      <input type="range" min="0" max="100" value="50" aria-label="Posició del comparador">
+      <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Posició del comparador">
     </div>
   </div>
 
@@ -354,7 +354,7 @@
 
   <div class="barra" style="margin-top:18px">
     <h2 style="margin-top:.4em">Evolució de la temporada <span class="zona-evol" id="zona-evol"></span></h2>
-    <div class="accions"><button type="button" class="boto-play" id="play-temp" aria-pressed="false">▶ Reprodueix</button>
+    <div class="accions"><button type="button" class="boto-play" id="play-temp" aria-pressed="false">▶ Reprodueix</button><button type="button" class="boto-play boto-zoom" id="zoom-temp" hidden title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button>
     <label>Temporada: <select id="sel-temporada"></select></label>
     <label class="sel-compara">Compara amb: <select id="sel-compara"><option value="">cap</option></select></label></div>
   </div>
@@ -557,7 +557,7 @@
 </footer>
 
 
-<script src="comu.js?v=27" defer></script>
+<script src="comu.js?v=28" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -679,6 +679,7 @@ quanScripts(function () {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
+    document.getElementById('zoom-temp').addEventListener('click', function () { totaTemporada = !totaTemporada; pinta(); });
     document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
     var rangComp = document.querySelector('#comparador-neu input');
     rangComp.addEventListener('input', function () {
@@ -687,6 +688,34 @@ quanScripts(function () {
       // El rètol de la imatge que gairebé no es veu s'esvaeix
       c.classList.toggle('nomes-ara', v < 12); c.classList.toggle('nomes-abans', v > 88);
     });
+    // La primera vegada que el comparador apareix, la línia fa un escombrat suau (50 → 78 → 22 → 50 %) i el botó
+    // respira: així s'entén que es pot arrossegar. Si ja l'has tocat, o amb «reduir moviment», no fa res.
+    (function () {
+      var c = document.getElementById('comparador-neu'), tocat = false;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { rangComp.addEventListener(ev, function () { tocat = true; }, { passive: true }); });
+      function posa(v) { rangComp.value = v; rangComp.dispatchEvent(new Event('input')); }
+      function escombra() {
+        if (tocat || c.classList.contains('sense-imatges')) { return; }
+        var img = document.getElementById('comp-img-ara');
+        if (!img.complete || !img.naturalWidth) { img.addEventListener('load', function () { setTimeout(escombra, 200); }, { once: true }); return; }
+        var punts = [50, 78, 22, 50], tram = 650, t0 = null;
+        (function pas(t) {
+          if (tocat) { return; }
+          if (t0 === null) { t0 = t; }
+          var k = (t - t0) / tram, i = Math.floor(k);
+          if (i >= punts.length - 1) { posa(50); c.classList.add('convida'); return; }
+          var f = k - i, e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+          posa(Math.round((punts[i] + (punts[i + 1] - punts[i]) * e) * 10) / 10);
+          requestAnimationFrame(pas);
+        })(performance.now());
+      }
+      var io = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) { return; }
+        io.disconnect(); setTimeout(escombra, 400);
+      }, { threshold: 0.6 });
+      io.observe(c);
+    })();
     document.getElementById('e-peu').textContent = 'Càlcul automàtic diari amb Google Earth Engine, quan hi ha imatge nova (xifres calculades sobre una graella de ' +
       ((serie.parametres || {}).escala_m || 30) + ' m; el mapa es dibuixa a 20 m. Només dies amb almenys un ' + Math.round(((serie.parametres || {}).min_visible || 0.5) * 100) +
       ' % de l\'àrea visible). La cota de neu només es mostra quan hi ha almenys un 2 % de superfície nevada i l\'ajust té R² ≥ 0,7. Darrera actualització: ' + (serie.actualitzat || '–').replace('T', ' ').replace('Z', ' UTC') + '.';
@@ -729,6 +758,40 @@ quanScripts(function () {
   function dibuixa(id, cfg) {
     if (grafics[id]) { grafics[id].destroy(); }
     grafics[id] = new Chart(document.getElementById(id), cfg);
+    preparaDestapa(id);
+  }
+  // Els gràfics de la temporada es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla.
+  // Fa servir el mateix retall que ▶ Reprodueix (connector tallTemps): fins que no es veuen, les línies no es pinten.
+  var totaTemporada = false, vistos = {};
+  var ioGrafics = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) { return; } ioGrafics.unobserve(e.target); vistos[e.target.id] = true; destapa(grafics[e.target.id]); });
+  }, { rootMargin: '0px 0px -12% 0px' }) : null;
+  function preparaDestapa(id) {
+    var ch = grafics[id];
+    if (!ioGrafics || vistos[id] || !ch || !/^g-(sup|cota|comp)$/.test(id) || !ch.scales || !ch.scales.x) { return; }
+    var sets = {}, fi = -Infinity;
+    ch.data.datasets.forEach(function (ds, i) {
+      if (id === 'g-comp' && ds.label.indexOf('Temporada') !== 0) { return; }   // la mitjana i el rang ja hi són
+      sets[i] = true;
+      ds.data.forEach(function (p) { if (p && p.y != null && p.x != null) { fi = Math.max(fi, aMs(p.x)); } });
+    });
+    if (!Object.keys(sets).length) { return; }
+    var ini = ch.scales.x.min; if (!isFinite(fi) || fi <= ini) { fi = ch.scales.x.max; }
+    ch.$tall = { t: -Infinity, sets: sets, tots: Object.keys(sets).length === ch.data.datasets.length, destapa: [ini, fi] };
+    ch.draw();
+    ioGrafics.observe(ch.canvas);
+  }
+  function destapa(ch) {
+    if (!ch || !ch.$tall || !ch.$tall.destapa) { return; }
+    var a = ch.$tall, ini = a.destapa[0], fi = a.destapa[1], t0 = null, dur = 1300;
+    (function pas(ara) {
+      if (ch.$tall !== a || !ch.ctx) { return; }   // ▶ Reprodueix o un gràfic nou hi han passat al davant
+      if (t0 === null) { t0 = ara; }
+      var k = Math.min(1, (ara - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if (k >= 1) { ch.$tall = null; ch.draw(); return; }
+      a.t = ini + (fi - ini) * e; ch.draw();
+      requestAnimationFrame(pas);
+    })(performance.now());
   }
 
   function pinta() {
@@ -778,17 +841,33 @@ quanScripts(function () {
     var iniMs = new Date(anyIni, 10, 1).getTime(), fiMs = new Date(anyIni + 1, 5, 1).getTime();
     // Marques fixes: sempre les mateixes dates (dia 1 i 15 de cada mes; només el dia 1 en pantalles estretes)
     function marquesFixes(scale) {
-      var estret = scale.chart.width < 560, t = [];
+      // Amb l'eix apropat a les dades (principi de temporada) també hi ha el dia 15 en pantalles estretes
+      var fiEix = Math.min(fiMs, scale.max), estret = scale.chart.width < 560 && fiEix - iniMs > 100 * 864e5, t = [];
       for (var m = 0; m <= 7; m++) {
         var d1 = new Date(anyIni, 10 + m, 1).getTime();
-        if (d1 <= fiMs) { t.push({ value: d1 }); }
+        if (d1 <= fiEix) { t.push({ value: d1 }); }
         var d15 = new Date(anyIni, 10 + m, 15).getTime();
-        if (!estret && d15 < fiMs) { t.push({ value: d15 }); }
+        if (!estret && d15 <= fiEix) { t.push({ value: d15 }); }
       }
       scale.ticks = t;
     }
     var eixTemps = { type: 'time', min: iniMs, max: fiMs, afterBuildTicks: marquesFixes,
                      ticks: { autoSkip: false, callback: function (v) { return dataCurta(v); } } };
+    // Principi de temporada: els dos gràfics de dalt s'apropen a les setmanes amb dades (fins 3 setmanes després de
+    // l'última imatge, arrodonit al dia 1 o 15). El botó «Tota la temporada» torna a l'eix sencer (nov.-juny).
+    var ultimaDada = dies.length ? new Date(dies[dies.length - 1].data + 'T12:00:00').getTime() : null;
+    var potZoom = !tempB && ultimaDada != null && ultimaDada - iniMs < 100 * 864e5 && fiMs - ultimaDada > 60 * 864e5;
+    var eixZoom = eixTemps, bZoom = document.getElementById('zoom-temp');
+    bZoom.hidden = !potZoom;
+    if (potZoom) {
+      bZoom.textContent = totaTemporada ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
+      bZoom.setAttribute('aria-pressed', totaTemporada ? 'true' : 'false');
+      if (!totaTemporada) {
+        var dz = new Date(ultimaDada + 21 * 864e5);
+        var maxZ = (dz.getDate() <= 15 ? new Date(dz.getFullYear(), dz.getMonth(), 15) : new Date(dz.getFullYear(), dz.getMonth() + 1, 1)).getTime();
+        eixZoom = Object.assign({}, eixTemps, { max: Math.min(maxZ, fiMs) });
+      }
+    }
     var titolData = { onClick: function (e, els, ch) { triaDia(ch.scales.x.getValueForPixel(e.x)); },
                       plugins: { tooltip: { callbacks: {
       title: function (it) { return it.length ? dataLlarga(it[0].raw.x) : ''; },
@@ -819,7 +898,7 @@ quanScripts(function () {
       data: { datasets: setsSup },
       options: Chart.helpers.merge(opcionsBase({ plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' km²' + etiquetaB(it); } } } },
-        scales: { x: eixTemps, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }), titolData)
+        scales: { x: eixZoom, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }), titolData)
     });
 
     // Total: línia gruixuda al davant; orientacions: línies fines. Línies contínues, sense buits.
@@ -838,7 +917,7 @@ quanScripts(function () {
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
-      scales: { x: eixTemps, y: { min: 1000, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
+      scales: { x: eixZoom, y: { min: 1000, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
 
     episodisPinta();
 
