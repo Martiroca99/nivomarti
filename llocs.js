@@ -37,7 +37,7 @@
         (function pas(t) {
           if (t0 === null) { t0 = t; }
           var k = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - k, 3);
-          txt.textContent = k < 1 ? Math.round(fi * e) + ' %' : orig;
+          txt.textContent = k < 1 ? Math.round(fi * e) + '\u00a0%' : orig;
           if (k < 1) { requestAnimationFrame(pas); }
         })(performance.now());
       }, 0.2);

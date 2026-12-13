@@ -158,8 +158,8 @@
 
   function actualitza() {
     if (!S.llest) { return; }
-    $('sim-cota-v').textContent = nf(S.cota) + ' m';
-    $('sim-dif-v').textContent = S.dif ? '−' + nf(S.dif) + ' / +' + nf(S.dif) + ' m' : 'igual';
+    $('sim-cota-v').textContent = nf(S.cota) + '\u00a0m';
+    $('sim-dif-v').textContent = S.dif ? '−' + nf(S.dif) + ' / +' + nf(S.dif) + '\u00a0m' : 'igual';
     if (!pendent) { pendent = true; requestAnimationFrame(function () { pendent = false; pinta(); xifres(); }); }
   }
 
@@ -192,13 +192,13 @@
   function xifres() {
     var s = superficie(S.zona), pct = s.tot ? 100 * s.neu / s.tot : 0;
     $('sim-km').innerHTML = km2(s.neu) + '<span class="unitat"> km²</span>';
-    $('sim-km-d').textContent = 'per sobre de ' + nf(S.cota) + ' m' + (S.dif ? ' (obagues ' + nf(S.cota - S.dif) + ' m, solanes ' + nf(S.cota + S.dif) + ' m)' : '');
+    $('sim-km-d').textContent = 'per sobre de ' + nf(S.cota) + '\u00a0m' + (S.dif ? ' (obagues ' + nf(S.cota - S.dif) + '\u00a0m, solanes ' + nf(S.cota + S.dif) + '\u00a0m)' : '');
     $('sim-pct').innerHTML = nf(pct, pct < 10 ? 1 : 0) + '<span class="unitat"> %</span>';
     $('sim-pct-d').textContent = 'de ' + km2(s.tot) + ' km² ' + (S.zona === TOT ? 'de tot el Pirineu català' : 'de la zona');
     var o = actual && actual.zones && actual.zones[S.zona];
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats el ' + dataCat(actual.data) + (o.cota ? ', cota ' + nf(o.cota) + ' m' : '') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + ' % tapat per núvols)' : '');
+      $('sim-obs-d').textContent = 'nevats el ' + dataCat(actual.data) + (o.cota ? ', cota ' + nf(o.cota) + '\u00a0m' : '') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }
@@ -229,7 +229,7 @@
     var svg = '<svg viewBox="0 0 ' + W + ' ' + Hh + '">', cada = bw < 22 ? 1000 : 500;
     fr.forEach(function (x, k) {
       var hx = (Hh - mb - mt) * x.tot / max, hn = (Hh - mb - mt) * x.neu / max, X = ml + k * bw;
-      svg += '<g><title>' + nf(x.alt) + '–' + nf(x.alt + 100) + ' m: ' + km2(x.tot) + ' km², ' + km2(x.neu) + ' km² nevats</title>' +
+      svg += '<g><title>' + nf(x.alt) + '–' + nf(x.alt + 100) + '\u00a0m: ' + km2(x.tot) + ' km², ' + km2(x.neu) + ' km² nevats</title>' +
         '<rect x="' + (X + 0.5).toFixed(1) + '" y="' + (Hh - mb - hx).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + hx.toFixed(1) + '" fill="' + gris + '"/>' +
         (hn > 0 ? '<rect x="' + (X + 0.5).toFixed(1) + '" y="' + (Hh - mb - hn).toFixed(1) + '" width="' + Math.max(1, bw - 1).toFixed(1) + '" height="' + hn.toFixed(1) + '" fill="' + col + '"/>' : '') + '</g>';
       if (x.alt % cada === 0 && X > 24 && X < W - 24) { svg += '<text x="' + X.toFixed(1) + '" y="' + (Hh - 8) + '" font-size="11" fill="' + txt + '" text-anchor="middle">' + nf(x.alt) + ' m</text>'; }
@@ -252,7 +252,7 @@
     var i = y * w + x, a = alt[i];
     if (a < 0) { L.popup().setLatLng(ll).setContent('Fora de les zones del simulador').openOn(mapa); return; }
     var o = ori[i], c = cotes()[o], z = zones.features[zon[i] - 1];
-    var sim = a >= c ? '❄ Amb aquesta cota, hi hauria neu' : 'Amb aquesta cota, sense neu (cal baixar ' + nf(Math.ceil((c - a) / 10) * 10) + ' m més)';
+    var sim = a >= c ? '❄ Amb aquesta cota, hi hauria neu' : 'Amb aquesta cota, sense neu (cal baixar ' + nf(Math.ceil((c - a) / 10) * 10) + '\u00a0m més)';
     // Amb punt.js: altitud, pendent i neu real d'avui al punt (relleu de 30 m), més la simulació
     if (window.Punt) { window.Punt.popup(mapa, ll, { extra: '<span class="punt-sim">' + sim + '</span>' }); return; }
     var t = '<b>≈ ' + nf(Math.round(a / 10) * 10) + ' m</b>' + (o === 1 ? ' · obaga' : o === 2 ? ' · solana' : '') +

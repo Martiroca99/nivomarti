@@ -111,14 +111,14 @@
         RN_FRANGES.forEach(function (fr, j) {
           var v = rnMitjana(z.perfil, or, fr[0], fr[1]);
           var r2 = r0 + (RN_FRANGES.length - j) * w, r1 = r2 - w;
-          var txt = T.nom[or] + ', ' + (j === RN_FRANGES.length - 1 ? '> ' + nfl(fr[0]) : nfl(fr[0]) + '–' + nfl(fr[1])) + ' m: ' + (v == null ? T.sense : rnFw(T.nevat, Math.round(v)));
+          var txt = T.nom[or] + ', ' + (j === RN_FRANGES.length - 1 ? '> ' + nfl(fr[0]) : nfl(fr[0]) + '–' + nfl(fr[1])) + '\u00a0m: ' + (v == null ? T.sense : rnFw(T.nevat, Math.round(v)));
           svg += '<path d="' + rnSector(cx, cy, r1, r2, a1, a2) + '" class="' + (v == null ? 'rn-buit' : 'rn-cel') + '"' + (v == null ? '' : ' style="fill-opacity:' + (0.06 + 0.94 * v / 100).toFixed(2) + '"') + '><title>' + esc(txt) + '</title></path>';
           if (v != null) { var rm = (r1 + r2) / 2; svg += '<text x="' + (cx + rm * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rm * Math.sin(mig) + 3).toFixed(1) + '" class="rn-num' + (v >= 55 ? ' rn-clar' : '') + '">' + Math.round(v) + '</text>'; }
         });
         var rl = r0 + RN_FRANGES.length * w + 10;
         svg += '<text x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '" class="rn-lletra">' + T.lletra[or] + '</text>';
       });
-      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + (c && c.cota ? nfl(c.cota) + ' m' : T.nomes) + '</span>'; }).join('');
+      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + (c && c.cota ? nfl(c.cota) + '\u00a0m' : T.nomes) + '</span>'; }).join('');
       var escala = '<div class="rn-escala"><span>0 %</span><i></i><span>100 %</span></div>';
       el.innerHTML = '<h4>' + T.titol + '</h4><div class="rn-cos"><svg viewBox="-6 -6 232 232" role="img" aria-label="' + esc(T.titol) + '">' + svg + '</svg>' +
         '<div class="rn-info"><p>' + T.cota + '</p><div class="rn-cotes">' + cotes + '</div>' + escala + '</div></div>' +
@@ -142,12 +142,12 @@
         var s = estil();
         new Chart($('al-gruix'), {
           type: 'line',
-          data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + ' m)', data: e.punts, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
+          data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
           options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', intersect: false }, parsing: false,
             plugins: { legend: { position: 'bottom', labels: { color: s.c, boxWidth: 12, font: { size: 11 } } },
-              tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }, label: function (c) { return c.dataset.label + ': ' + nf(c.raw.y) + ' cm'; } } } },
+              tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }, label: function (c) { return c.dataset.label + ': ' + nf(c.raw.y) + '\u00a0cm'; } } } },
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
-                      y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + ' cm'; } }, grid: { color: s.gr } } } }
+                      y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { color: s.gr } } } }
         });
       }).catch(function () { $('al-gruix').parentNode.innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de la XEMA.</p>'; });
   }
@@ -230,7 +230,7 @@
     // Targetes de la zona triada
     $('cp-dies').innerHTML = dies.map(function (o, k) {
       return '<div class="m-dia' + (o.neu >= 1 ? ' amb-neu' : '') + '"><span class="m-dia-nom">' + cpNomDia(o.data, k) + '</span>' +
-        '<span class="m-neu-nova">' + (o.neu >= 0.5 ? nf(o.neu) + ' cm' : '—') + '</span><span class="m-et">neu nova</span>' +
+        '<span class="m-neu-nova">' + (o.neu >= 0.5 ? nf(o.neu) + '\u00a0cm' : '—') + '</span><span class="m-et">neu nova</span>' +
         (o.cotaMin != null ? '<span class="m-linia"><b>Cota de neu ' + cpArrod(o.cotaMin) + ' m</b></span>' : '<span class="m-linia">Sense precipitació</span>') +
         (o.isoMin != null ? '<span class="m-linia">0 °C: ' + (cpArrod(o.isoMin) === cpArrod(o.isoMax) ? cpArrod(o.isoMin) : cpArrod(o.isoMin) + '–' + cpArrod(o.isoMax)) + ' m</span>' : '') +
         (o.cotaMin != null && o.neu >= 0.5 && $('simulador') ? '<a class="m-simula" href="#simulador" data-sim-zona="' + esc(zona) + '" data-sim-cota="' + Math.round(o.cotaMin / 10) * 10 + '">Simula-la al mapa ↓</a>' : '') + '</div>';
@@ -250,7 +250,7 @@
       { type: 'line', label: 'Cota de neu', data: cota, borderColor: blau, backgroundColor: blau, borderWidth: 2.5, pointRadius: 0, tension: 0.25, yAxisID: 'y', order: 1,
         segment: { borderDash: function (c) { return plou[c.p0DataIndex] || plou[c.p1DataIndex] ? undefined : [2, 4]; } } },
       { type: 'line', label: 'Isoterma 0 °C', data: iso, borderColor: f ? 'rgba(154,171,194,.6)' : 'rgba(91,100,117,.45)', borderWidth: 1.2, pointRadius: 0, tension: 0.25, yAxisID: 'y', order: 2 },
-      { type: 'bar', label: 'Neu nova a ' + nf(cp.alt) + ' m', data: neu, backgroundColor: f ? 'rgba(90,162,255,.45)' : 'rgba(31,111,235,.35)', yAxisID: 'y2', order: 3, barPercentage: 1, categoryPercentage: 1 }
+      { type: 'bar', label: 'Neu nova a ' + nf(cp.alt) + '\u00a0m', data: neu, backgroundColor: f ? 'rgba(90,162,255,.45)' : 'rgba(31,111,235,.35)', yAxisID: 'y2', order: 3, barPercentage: 1, categoryPercentage: 1 }
     ];
     if (sat != null) {
       dsets.push({ type: 'line', label: 'Cota vista pel satèl·lit', data: [{ x: x0, y: sat }, { x: x1, y: sat }], borderColor: '#f97316', borderDash: [6, 5], borderWidth: 2, pointRadius: 0, yAxisID: 'y', order: 0 });
@@ -267,10 +267,10 @@
         plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
           tooltip: { filter: function (c) { return c.raw && c.raw.y != null && !(c.dataset.type === 'bar' && !c.raw.y); },
             callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return DIES[d.getDay()] + ' ' + d.getDate() + ' ' + MESOS[d.getMonth()] + ', ' + d.getHours() + ' h'; },
-              label: function (c) { return c.dataset.type === 'bar' ? c.dataset.label + ': ' + nf(c.raw.y, 1) + ' cm' : c.dataset.label + ': ' + cpArrod(c.raw.y) + ' m'; } } } },
+              label: function (c) { return c.dataset.type === 'bar' ? c.dataset.label + ': ' + nf(c.raw.y, 1) + '\u00a0cm' : c.dataset.label + ': ' + cpArrod(c.raw.y) + '\u00a0m'; } } } },
         scales: { x: { type: 'time', min: x0, max: x1, time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkip: true, callback: function (v) { var d = new Date(v); return DIES[d.getDay()] + ' ' + d.getDate(); } }, grid: { color: s.gr } },
-                  y: { min: ymin, max: ymax, ticks: { color: s.c, callback: function (v) { return nf(v) + ' m'; } }, grid: { color: s.gr } },
-                  y2: { position: 'right', min: 0, max: Math.ceil(maxNeu * 2.5), ticks: { color: s.c, callback: function (v) { return v + ' cm'; } }, grid: { display: false } } } }
+                  y: { min: ymin, max: ymax, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } },
+                  y2: { position: 'right', min: 0, max: Math.ceil(maxNeu * 2.5), ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { display: false } } } }
     });
     // Taula de totes les zones
     var cap = '<thead><tr><th>Zona</th>' + dies.map(function (o, k) { return '<th>' + cpNomDia(o.data, k) + '</th>'; }).join('') + '<th>Total</th></tr></thead>';
@@ -278,9 +278,9 @@
       var dd = cpDies(d), tot = 0;
       var cel = dd.map(function (o) {
         tot += o.neu;
-        return '<td style="' + cpColor(o.neu) + '"><b>' + (o.neu >= 0.5 ? nf(o.neu) + ' cm' : '—') + '</b><small>' + (o.cotaMin != null ? cpArrod(o.cotaMin) + ' m' : 'sec') + '</small></td>';
+        return '<td style="' + cpColor(o.neu) + '"><b>' + (o.neu >= 0.5 ? nf(o.neu) + '\u00a0cm' : '—') + '</b><small>' + (o.cotaMin != null ? cpArrod(o.cotaMin) + '\u00a0m' : 'sec') + '</small></td>';
       }).join('');
-      return '<tr' + (i === cp.zona ? ' class="actiu"' : '') + ' data-i="' + i + '" tabindex="0"><th>' + esc(CP_ZONES[i][0]) + '</th>' + cel + '<td class="tot"><b>' + (tot >= 0.5 ? nf(tot) + ' cm' : '—') + '</b></td></tr>';
+      return '<tr' + (i === cp.zona ? ' class="actiu"' : '') + ' data-i="' + i + '" tabindex="0"><th>' + esc(CP_ZONES[i][0]) + '</th>' + cel + '<td class="tot"><b>' + (tot >= 0.5 ? nf(tot) + '\u00a0cm' : '—') + '</b></td></tr>';
     }).join('');
     $('cp-taula').innerHTML = cap + '<tbody>' + files + '</tbody>';
     Array.prototype.forEach.call($('cp-taula').querySelectorAll('tbody tr'), function (tr) {
@@ -391,7 +391,7 @@
       var notes = [];
       if (cota != null && isoMax != null && isoMax > cota) { notes.push(FD.estova); }
       if (g >= 3) { notes.push(fdFw(FD.g3, '3 (' + FD.graus[3] + ')')); }
-      var perque = fdFw(FD.sat, dataSat, edatTxt, RN_ORIENT.map(function (k) { return '<b>' + RN_T[RN_LANG in RN_T ? RN_LANG : 'ca'].lletra[k] + '</b> ' + (o[k] && o[k].cota ? fdNum(Math.round(o[k].cota / 50) * 50) + ' m' : FD.noarr); }).join(' · ')) + ' ' + FD.prev + ' ' + FD.bpa;
+      var perque = fdFw(FD.sat, dataSat, edatTxt, RN_ORIENT.map(function (k) { return '<b>' + RN_T[RN_LANG in RN_T ? RN_LANG : 'ca'].lletra[k] + '</b> ' + (o[k] && o[k].cota ? fdNum(Math.round(o[k].cota / 50) * 50) + '\u00a0m' : FD.noarr); }).join(' · ')) + ' ' + FD.prev + ' ' + FD.bpa;
       return '<article class="fd-zona' + (cota == null ? ' fd-poca' : '') + '"><div class="fd-cap"><h4>' + esc(nom) + '</h4>' + xip + '</div>' +
         '<p class="fd-frase">' + esc(frase) + '</p><p class="fd-prev">' + esc(prev) + '</p>' +
         notes.map(function (n) { return '<p class="fd-nota">' + esc(n) + '</p>'; }).join('') +

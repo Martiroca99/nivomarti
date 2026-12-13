@@ -176,10 +176,10 @@
     var opts = { maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', intersect: false, axis: 'y' },
       plugins: { legend: { labels: { color: s.c, boxWidth: 14, filter: function (it) { return it.text.charAt(0) !== '_'; } } },
         tooltip: { filter: function (c) { return c.dataset.label.charAt(0) !== '_' || c.dataset.label.length > 2; },
-          callbacks: { title: function (it) { return nf(it[0].raw.y - 50) + '–' + nf(it[0].raw.y + 50) + ' m'; }, label: function (c) { return c.dataset.label.replace(/^_/, '') + ': ' + data(c.raw.x); } } } },
+          callbacks: { title: function (it) { return nf(it[0].raw.y - 50) + '–' + nf(it[0].raw.y + 50) + '\u00a0m'; }, label: function (c) { return c.dataset.label.replace(/^_/, '') + ': ' + data(c.raw.x); } } } },
       scales: { x: { type: 'linear', min: xmin, max: 250, title: { display: true, text: L.graf, color: s.c }, afterBuildTicks: function (ax) { ax.ticks = MESOS1.filter(function (v) { return v >= ax.min; }).map(function (v) { return { value: v }; }); },
                     ticks: { color: s.c, maxRotation: 0, autoSkip: false, callback: function (x) { return mes(x); } }, grid: { color: s.gr } },
-                y: { type: 'linear', min: 1000, max: 3200, title: { display: true, text: L.alt, color: s.c }, ticks: { color: s.c, stepSize: 200, callback: function (y) { return nf(y) + ' m'; } }, grid: { color: s.gr } } } };
+                y: { type: 'linear', min: 1000, max: 3200, title: { display: true, text: L.alt, color: s.c }, ticks: { color: s.c, stepSize: 200, callback: function (y) { return nf(y) + '\u00a0m'; } }, grid: { color: s.gr } } } };
     opts.plugins.ombra = { punts: ombra, color: COL[S.or] + '26' };
     if (graf) { graf.data.datasets = sets; graf.options = opts; graf.update(); return; }
     graf = new Chart($('fu-graf'), { type: 'scatter', data: { datasets: sets }, options: opts, plugins: [OMBRA] });

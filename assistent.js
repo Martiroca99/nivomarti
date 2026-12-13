@@ -200,7 +200,7 @@
     else {
       ll = st.on === 'p' ? st.punt : API.llocs.filter(function (x) { return 'l' + x.id === st.on; })[0];
       if (!ll) { return; }
-      nomZona = ll.av.zona.nom; nomLloc = (ll.id ? ll.nom : L.punt.replace(/^📍 /, '')) + ' (' + nf(ll.alt) + ' m)';
+      nomZona = ll.av.zona.nom; nomLloc = (ll.id ? ll.nom : L.punt.replace(/^📍 /, '')) + ' (' + nf(ll.alt) + '\u00a0m)';
       zi = CP.zones.map(function (z) { return z[0]; }).indexOf(nomZona);
     }
     var neu = ll ? liniaNeuLloc(ll, act) : liniaNeuZona(nomZona, act);
