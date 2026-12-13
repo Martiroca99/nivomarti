@@ -8,8 +8,6 @@ on:
   schedule:
     - cron: '30 10 * * 1'     # dilluns 10:30 UTC, després del timelapse setmanal
   workflow_dispatch:
-  push:   # PROVA: només per provar-ho a la branca, es treu abans de fusionar
-    branches: [claude/project-thread-yypjvf]
 
 permissions:
   contents: write

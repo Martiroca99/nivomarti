@@ -55,7 +55,7 @@ if (nomes) {
     if (i % 30 === 0) { console.log('Fotograma', i, '/', info.fotogrames, '·', Math.round((Date.now() - t0) / 1000), 's'); }
   }
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(info.fps), '-i', path.join(dir, '%04d.jpg'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', sortida], { stdio: 'inherit' });
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', sortida], { stdio: 'inherit' });
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('Vídeo:', sortida, Math.round(fs.statSync(sortida).size / 1024), 'kB');
 }
