@@ -121,9 +121,11 @@
       var d0 = new Date(2001, 9, 1 + k * 7);
       setm.push({ p: n ? Math.round(100 * si / n) : null, d: d0 });
     }
-    $('a-setmanes').innerHTML = setm.map(function (s) {
+    // La setmana d'avui, marcada (contorn taronja a dades.css): així es veu on som del calendari típic
+    var avui = new Date(), o1 = new Date(avui.getMonth() >= 9 ? avui.getFullYear() : avui.getFullYear() - 1, 9, 1), kAvui = Math.floor((avui - o1) / (7 * 864e5));
+    $('a-setmanes').innerHTML = setm.map(function (s, k) {
       var p = s.p == null ? 0 : s.p;
-      return '<div class="m-setm" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + ' % de les temporades') + '">' +
+      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + ' % de les temporades') + '">' +
         '<i style="height:' + Math.max(2, p) + '%;background:' + colorNeu(Math.max(6, p) * 0.55) + '"></i>' +
         (s.d.getDate() <= 7 ? '<span>' + MESOS[s.d.getMonth()] + '</span>' : '') + '</div>';
     }).join('');
