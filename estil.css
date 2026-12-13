@@ -1968,3 +1968,26 @@ td.estat-buit { display: table-cell; }
 @keyframes rv-brilla { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 @keyframes rv-glow { 0% { box-shadow: 0 0 0 0 rgba(245, 179, 1, .7); } 100% { box-shadow: 0 0 0 10px rgba(245, 179, 1, 0); } }
 @media (max-width: 700px) { .rv-ins { font-size: .72rem; } .rv-et { font-size: .72rem; } }
+
+/* ===== Web de 10: fluïdesa ===== */
+/* 1. Transicions entre pàgines (navegadors amb View Transitions entre documents: Chrome, Edge, Safari 18.2+).
+   La capçalera amb les muntanyes es queda quieta i el contingut entra amb un fos suau. Els altres navegadors, igual que abans. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  header { view-transition-name: capcalera; }
+  ::view-transition-group(capcalera) { animation-duration: .3s; }
+  ::view-transition-old(root) { animation: vt-surt .18s ease-in both; }
+  ::view-transition-new(root) { animation: vt-entra .32s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes vt-surt { to { opacity: 0; } }
+@keyframes vt-entra { from { opacity: 0; transform: translateY(14px); } }
+/* 2. Barres que s'omplen quan apareixen (comu.js posa .vista); sense JS o amb «reduir moviment», plenes de seguida */
+html.anima-barres .omple .ple { transition: width 1.1s cubic-bezier(.2, .8, .2, 1) .15s; }
+html.anima-barres .omple .franja { transition: opacity .6s ease .9s; }
+html.anima-barres .omple:not(.vista) .ple { width: 0 !important; }
+html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
+/* 6. «Abans i ara»: el botó respira després de l'escombrat inicial; amb el teclat es veu on és el focus (fletxes ← →) */
+@keyframes comp-respira { 0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 2px 8px rgba(0,0,0,.3); } 50% { transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 0 0 8px rgba(255,255,255,.35), 0 2px 10px rgba(0,0,0,.35); } }
+.comparador.convida .linia::after { animation: comp-respira 1.1s ease-in-out 2; }
+.comparador:has(input:focus-visible) .linia::after { outline: 3px solid var(--neu); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .comparador.convida .linia::after { animation: none; } }

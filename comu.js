@@ -837,3 +837,79 @@ document.addEventListener('click', function (e) {
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
+
+// Xifres que compten: dins dels blocs marcats amb data-xifres, cada número compta fins al seu valor la primera
+// vegada que entra a la pantalla fent scroll. Les que ja es veuen en carregar la pàgina surten directament
+// (no retarda la primera pintada). L'últim fotograma torna el text exacte: cap número inventat ni arrodonit.
+// Les barres amb class «omple» s'omplen des de zero quan apareixen.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2), MIL = lang === 'en' ? ',' : '.', DEC = lang === 'en' ? '.' : ',';
+  var SEL = '.rd-v, .xifra .valor, .orients b, .rr-v';
+  var fets = typeof WeakSet === 'function' ? new WeakSet() : null, carregat = false;
+  if (!fets) { return; }
+  document.documentElement.classList.add('anima-barres');   // estil.css: les barres .omple comencen buides
+  var RE = new RegExp('(\\d{1,3}(?:\\' + MIL + '\\d{3})+|\\d+)(\\' + DEC + '\\d+)?');
+  function nodeNum(el) {
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { if (RE.test(n.nodeValue)) { return n; } }
+    return null;
+  }
+  function format(v, grup, dec) {
+    var s = v.toFixed(dec).split('.'), e = s[0];
+    if (grup) { e = e.replace(/\B(?=(\d{3})+(?!\d))/g, MIL); }
+    return e + (dec ? DEC + s[1] : '');
+  }
+  function anima(el) {
+    var n = nodeNum(el); if (!n) { return; }
+    var orig = n.nodeValue, m = orig.match(RE), ent = m[1], dec = m[2] ? m[2].length - 1 : 0;
+    // Dates («7 des. 2026») i anys no compten
+    if (/\b(19|20)\d{2}\b/.test(orig) && !/\d[.,]\d{3}/.test(orig)) { return; }
+    var fi = Number(ent.split(MIL).join('') + (m[2] ? '.' + m[2].slice(1) : '')); if (!isFinite(fi) || fi === 0) { return; }
+    var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null;
+    (function pas(t) {
+      if (n.nodeValue.indexOf(abans) !== 0 && t0 !== null) { return; }   // algú ha canviat el text mentrestant
+      if (t0 === null) { t0 = t; }
+      var k = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - k, 3);
+      n.nodeValue = k < 1 ? abans + format(ini + (fi - ini) * e, grup, dec) + despres : orig;
+      if (k < 1) { requestAnimationFrame(pas); }
+    })(performance.now());
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) { return; }
+      io.unobserve(e.target);
+      if (e.target.classList.contains('omple')) { e.target.classList.add('vista'); } else { anima(e.target); }
+    });
+  }, { threshold: 0.6 });
+  function vigila(el) {
+    if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
+    fets.add(el);
+    var r = el.getBoundingClientRect();
+    if (!carregat && r.bottom > 0 && r.top < window.innerHeight && r.width) { return; }   // ja es veu en carregar: sense animació
+    io.observe(el);
+  }
+  function inici() {
+    var blocs = document.querySelectorAll('[data-xifres]');
+    [].forEach.call(document.querySelectorAll('.omple'), function (b) {
+      var r = b.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight && r.width) { b.classList.add('vista'); } else { io.observe(b); }
+    });
+    if (!blocs.length) { return; }
+    [].forEach.call(blocs, function (b) { [].forEach.call(b.querySelectorAll(SEL), vigila); });
+    var mo = new MutationObserver(function (cs) {
+      cs.forEach(function (c) {
+        var el = c.target.nodeType === 3 ? c.target.parentNode : c.target;
+        if (!el || !el.closest) { return; }
+        var x = el.closest(SEL); if (x) { vigila(x); return; }
+        if (el.querySelectorAll) { [].forEach.call(el.querySelectorAll(SEL), vigila); }
+      });
+    });
+    [].forEach.call(blocs, function (b) { mo.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] }); });
+    // Després del primer scroll (o 4 s), tot el que aparegui ja pot comptar
+    var marca = function () { carregat = true; };
+    window.addEventListener('scroll', marca, { passive: true, once: true });
+    setTimeout(marca, 4000);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();

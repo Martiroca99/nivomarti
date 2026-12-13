@@ -2549,6 +2549,9 @@
  "Contra la cota de Sentinel-2 del mateix dia, temporades 2021-22 a 2026-27: 66 m de diferència mitjana, 96 % a menys de 200 m (83 dies). Encara no comparada directament amb les estacions XEMA": "Against the same-day Sentinel-2 snow line, 2021-22 to 2026-27 seasons: 66 m mean difference, within 200 m 96 % of the time (83 days). Not yet compared directly with XEMA stations",
  "Satèl·lits VIIRS cada dia: cota de neu diària sobre el relleu de 30 m": "VIIRS satellites every day: daily snow line drawn on 30 m terrain",
  "El meu racó": "My spot",
+ "⤢ Tota la temporada": "⤢ Whole season",
+ "⤡ Apropa a les dades": "⤡ Zoom to data",
+ "Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades": "Show the whole season (November to June) or only the weeks with data",
  "⛶ Presenta": "⛶ Present",
  "Les xifres i els mapes d'avui a pantalla completa, per a una reunió o una pantalla gran": "Today's figures and maps in full screen, for a meeting or a big screen"
 }
