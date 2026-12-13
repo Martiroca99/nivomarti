@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=86">
+  <link rel="stylesheet" href="estil.css?v=87">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -597,7 +597,7 @@
 </footer>
 
 
-<script src="comu.js?v=31" defer></script>
+<script src="comu.js?v=33" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1842,7 +1842,14 @@ quanScripts(function () {
       capaZones = L.geoJSON(gj, {
         style: estilZona,
         onEachFeature: function (f, capa) {
-          capa.bindTooltip(netejaNom(f.properties.nom), { sticky: true });
+          // Etiqueta: nom i % nevat avui (Sentinel-2, la mateixa xifra que la fitxa de la zona)
+          capa.bindTooltip(function () {
+            var z = actual && actual.zones && actual.zones[f.properties.nom], pc = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString('ca-ES') : null;
+            return '<b>' + netejaNom(f.properties.nom) + '</b>' + (pc ? '<br><span class="tt-zona"><span translate="no">' + pc + '</span> <span>% nevat</span></span>' : '');
+          }, { sticky: true, className: 'tt-zona-caixa' });
+          // En passar-hi per sobre, la zona s'il·lumina
+          capa.on('mouseover', function () { if (contornsDibuixats) { capa.setStyle({ weight: 3.4, opacity: 1, fillOpacity: 0.08 }); } var el = capa.getElement(); if (el) { el.classList.add('zona-sobre'); } });
+          capa.on('mouseout', function () { if (contornsDibuixats) { capaZones.resetStyle(capa); } var el = capa.getElement(); if (el) { el.classList.remove('zona-sobre'); } });
           capa.on('click', function () {
             if (!window.matchMedia('(min-width: 701px)').matches && window.Punt) { return; }   // al mòbil, primer la fitxa del punt
             var sel = document.getElementById('sel-zona');
@@ -1851,7 +1858,32 @@ quanScripts(function () {
         }
       }).addTo(mapaL);
       enfocaZona(document.getElementById('sel-zona').value);
+      // Els contorns de les zones es dibuixen un darrere l'altre quan el mapa s'ha quedat quiet
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { contornsDibuixats = true; }
+      else { setTimeout(dibuixaContorns, 900); }   // després del vol inicial cap a la zona (0,8 s)
     }).catch(function () {});
+  }
+  var contornsDibuixats = false;
+  function dibuixaContorns() {
+    if (contornsDibuixats || !capaZones) { return; }
+    var capes = [];
+    capaZones.eachLayer(function (l) { var p = l.getElement(); if (p && p.getTotalLength) { capes.push(p); } });
+    var fi = 0;
+    capes.forEach(function (p, i) {
+      var len = Math.ceil(p.getTotalLength()), ret = i * 0.12;
+      p.style.transition = 'none'; p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+      p.getBoundingClientRect();
+      p.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(.4, 0, .2, 1) ' + ret + 's';
+      p.style.strokeDashoffset = '0';
+      fi = Math.max(fi, (1.3 + ret) * 1000);
+    });
+    // En acabar (o si l'usuari mou el mapa), es treu el traçat perquè el zoom no el talli
+    var neteja = function () {
+      capes.forEach(function (p) { p.style.transition = ''; p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
+      contornsDibuixats = true; mapaL.off('zoomstart', neteja);
+    };
+    mapaL.on('zoomstart', neteja);
+    setTimeout(neteja, fi + 80);
   }
   function estilZona(f) {
     var triada = f.properties.nom === document.getElementById('sel-zona').value;
