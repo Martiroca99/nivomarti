@@ -555,7 +555,7 @@ header .primer-pla { fill: var(--terra); }
 .portada .postal-cim::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 7px; height: 7px; margin-left: -4.5px;
   border: 1px solid #fff; border-radius: 50%; background: rgba(255,255,255,.35); box-shadow: 0 0 0 2px rgba(8,22,46,.4); }
 .portada .postal-peu { position: absolute; bottom: 48px; left: 12px; right: 12px; font-size: .88rem; color: #fff; text-decoration: none;
-  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; }
+  text-shadow: 0 1px 6px rgba(0,0,0,.7); opacity: .95; animation: portada-entra .6s ease both; min-height: 24px; padding: 4px 0; line-height: 1.3; }   /* zona tàctil ≥ 24 px */
 @keyframes postal-apareix { from { opacity: 0; } to { opacity: 1; } }
 .portada .postal-peu:hover, .portada .postal-peu:focus-visible { text-decoration: underline; }
 .portada.fora { opacity: 0; visibility: hidden; }
@@ -569,6 +569,15 @@ header .primer-pla { fill: var(--terra); }
 #comparador-neu img { object-fit: fill; }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
+.comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
+.comp-anys[hidden] { display: none; }
+.comp-anys-botons { display: flex; flex-wrap: wrap; gap: 6px; }
+.xip-any { font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); transition: background .15s, color .15s, border-color .15s; }
+.xip-any:hover { border-color: var(--neu); }
+.xip-any[aria-pressed="true"] { background: var(--neu); border-color: var(--neu); color: #fff; }
+.xip-any:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+@media (max-width: 600px) { .comp-anys { flex-direction: column; align-items: stretch; } .xip-any { padding: 6px 12px; } }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
 #comparador-neu.comp-setmanal { background: #d6d6d3; }
 @media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
@@ -2040,3 +2049,47 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int { position: relative; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
+/* 4. Mapa viu: zona sota el ratolí il·luminada, i etiqueta amb el % nevat */
+.mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
+.leaflet-tooltip.tt-zona-caixa { line-height: 1.35; padding: 5px 9px; border-radius: 8px; }
+.tt-zona { font-size: .82rem; color: #1c69e0; font-weight: 700; }
+/* 5. Micro-interaccions */
+/* Pestanyes: la píndola de color llisca fins al botó triat (comu.js .pest-marca) */
+.pest-barra.amb-marca { position: relative; }
+.pest-barra.amb-marca .pest-marca { position: absolute; left: 0; top: 0; border-radius: 999px; background: linear-gradient(135deg, #3b82f6, #22d3ee); box-shadow: 0 4px 14px rgba(34, 211, 238, .3); pointer-events: none; z-index: 0; opacity: 0;
+  transition: transform .35s cubic-bezier(.3, .9, .3, 1), width .35s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
+.pest-barra.amb-marca button { position: relative; z-index: 1; transition: color .25s, border-color .2s; }
+.pest-barra.amb-marca button[aria-selected="true"] { background: transparent; box-shadow: none; }
+@keyframes pest-entra { from { opacity: 0; transform: translateY(8px); } }
+.pest-entra { animation: pest-entra .35s cubic-bezier(.2, .8, .2, 1); }
+/* Desplegables que s'obren amb animació d'alçada (navegadors amb ::details-content; els altres, com abans) */
+@supports selector(::details-content) {
+  details.plec, details.mes-context, details.com-llegir { interpolate-size: allow-keywords; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content {
+    block-size: 0; overflow-y: clip; transition: block-size .32s cubic-bezier(.2, .8, .2, 1), content-visibility .32s allow-discrete; }
+  details.plec[open]::details-content, details.mes-context[open]::details-content, details.com-llegir[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pest-barra.amb-marca .pest-marca { transition: none; }
+  .pest-entra { animation: none; }
+  details.plec::details-content, details.mes-context::details-content, details.com-llegir::details-content { transition: none; }
+}
+/* 10. Barra «En aquesta pàgina» enganxada (comu.js .salt-fix) i degradat quan els enllaços no hi caben */
+.salt-fix { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 6px max(12px, calc((100vw - 1200px) / 2));
+  background: rgba(8, 22, 46, .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+  transform: translateY(-110%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.salt-fix.visible { transform: none; }
+.salt-fix .fila { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.salt-fix .fila::-webkit-scrollbar { display: none; }
+.salt-fix .fila a { flex: none; color: #dfe9f7; text-decoration: none; font-size: .86rem; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; transition: background .25s, color .25s; }
+.salt-fix .fila a:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.salt-fix .fila a[aria-current] { background: #fff; color: #0b2a55; }
+.salt-amunt { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.salt-amunt:hover { background: rgba(255, 255, 255, .15); }
+nav .seccions a[aria-current] { text-decoration-thickness: 2px; color: #fff; font-weight: 700; }
+nav .seccions.desborda, .salt-fix .fila.desborda { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+@media (prefers-reduced-motion: reduce) { .salt-fix { transition: none; } }
+@media print { .salt-fix { display: none; } }
+/* Botons amb aspecte de .rd-boto (⛶ Presenta): sense el fons gris del navegador (contrast AA) */
+button.rd-boto { background: none; font-family: inherit; cursor: pointer; }
+button.rd-boto:hover, button.rd-boto:focus-visible { background: var(--neu); color: #fff; }

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=511ca65c"></script>
+  <script src="i18n/en.js?v=2c882289"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=87">
+  <link rel="stylesheet" href="estil.css?v=90">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -106,7 +106,7 @@
   <!-- idiomes:fi -->
 </head>
 <body>
-<div class="portada" id="portada" hidden role="button" tabindex="0" aria-label="Enter the page">
+<div class="portada" id="portada" hidden role="button" tabindex="0" title="Enter the page">
   <div class="contingut-portada">
     <h1>Snow in Numbers</h1>
     <p class="xifra-portada" id="portada-xifra">Area, snow line and aspect</p>
@@ -439,6 +439,7 @@ setInterval(pinta, 300000);
     <h3>Then and now</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Drag the line to compare the latest image with the previous one.</p>
     <div class="comp-tria" id="comp-tria-bloc" hidden><label for="comp-tria">Compare today's with:</label> <select id="comp-tria"></select></div>
+    <div class="comp-anys" id="comp-anys" hidden><span class="comp-anys-et">This same day, other years:</span> <span class="comp-anys-botons" id="comp-anys-botons" role="group" aria-label="Previous seasons"></span></div>
     <div class="comparador" id="comparador-neu">
       <img class="abans" id="comp-img-abans" alt="Previous satellite image" loading="lazy" decoding="async">
       <img class="despres" id="comp-img-ara" alt="Latest satellite image" loading="lazy" decoding="async">
@@ -673,12 +674,12 @@ setInterval(pinta, 300000);
 </footer>
 
 
-<script src="comu.js?v=31" defer></script>
+<script src="comu.js?v=33" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=2', 'terreny.js?v=1', 'camp.js?v=2',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=8', 'neu-prevista.js?v=3', 'terreny.js?v=1', 'camp.js?v=2',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=5'];
 </script>
 <script>
@@ -806,6 +807,12 @@ quanScripts(function () {
     document.getElementById('play-temp').addEventListener('click', reprodueix);
     document.getElementById('zoom-temp').addEventListener('click', function () { totaTemporada = !totaTemporada; pinta(); });
     document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
+    document.getElementById('comp-anys-botons').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-d]'), sel = document.getElementById('comp-tria');
+      if (!b || !compArgs) { return; }
+      sel.value = b.getAttribute('aria-pressed') === 'true' ? (sel.options[0] ? sel.options[0].value : '') : b.getAttribute('data-d');
+      pintaAbansAra.apply(null, compArgs);
+    });
     var rangComp = document.querySelector('#comparador-neu input');
     rangComp.addEventListener('input', function () {
       var c = document.getElementById('comparador-neu'), v = Number(rangComp.value);
@@ -1555,6 +1562,36 @@ quanScripts(function () {
     }
     return null;
   }
+  // «Aquest mateix dia, altres anys»: per a cada temporada anterior, el mapa setmanal més proper al mateix dia i mes
+  // que l'última imatge (±4 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
+  function tempComp(d) { var p = d.split('-'); return Number(p[1]) >= 10 ? Number(p[0]) : Number(p[0]) - 1; }
+  function anysComp() {
+    var ara = araSetmanal();
+    if (!ara) { return []; }
+    var p = ara.d.split('-'), mes = Number(p[1]), dia = Number(p[2]), tAra = tempComp(ara.d), perTemp = {};
+    setmanesComp().forEach(function (x) { (perTemp[x.a] = perTemp[x.a] || []).push(x.f); });
+    var out = [];
+    Object.keys(perTemp).sort().reverse().forEach(function (a) {
+      if (Number(a) >= tAra) { return; }
+      var any = mes >= 10 ? Number(a) : Number(a) + 1;
+      var obj = Date.UTC(any, mes - 1, mes === 2 ? Math.min(dia, 28) : dia), millor = null, dist = 1e9;
+      perTemp[a].forEach(function (f) {
+        var q = f.d.split('-'), dd = Math.abs(Date.UTC(+q[0], q[1] - 1, +q[2]) - obj) / 86400000;
+        if (dd < dist) { dist = dd; millor = f; }
+      });
+      if (millor && dist <= 4) { out.push({ a: a, f: millor }); }
+    });
+    return out;
+  }
+  function omplAnysComp(valor) {
+    var anys = anysComp(), cont = document.getElementById('comp-anys-botons');
+    var h = anys.map(function (x) {
+      return '<button type="button" class="xip-any" data-d="' + x.f.d + '" aria-pressed="' + (x.f.d === valor) + '" title="Mapa setmanal del ' +
+        dataLlarga(x.f.d) + '">' + x.f.d.slice(0, 4) + '</button>';
+    }).join('');
+    if (cont.innerHTML !== h) { cont.innerHTML = h; }
+    document.getElementById('comp-anys').hidden = !anys.length;
+  }
   function omplTriaComp(potAnterior, ant) {
     var sel = document.getElementById('comp-tria'), set = setmanesComp(), valor = sel.value, h = '';
     if (potAnterior) { h += '<option value="">Imatge clara anterior · ' + dataLlarga(ant.data) + '</option>'; }
@@ -1567,6 +1604,7 @@ quanScripts(function () {
     if (sel.innerHTML !== h) { sel.innerHTML = h; }
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
     document.getElementById('comp-tria-bloc').hidden = !set.length || !araSetmanal();
+    omplAnysComp(sel.value);
     return sel.value;
   }
   function pintaSetmanaComp(d) {
@@ -1584,6 +1622,21 @@ quanScripts(function () {
     document.getElementById('comp-et-ara').textContent = 'Ara · ' + dataLlarga(ara.d) + ' ▶';
     var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); };
     var xifres = w.f.neu_ha != null && ara.neu_ha != null ? ' Superfície nevada: ' + km(w.f.neu_ha) + ' km² el ' + dataLlarga(w.f.d) + ' i ' + km(ara.neu_ha) + ' km² ara.' : '';
+    var tw = tempComp(w.f.d);
+    if (tw < tempComp(ara.d)) {      // una altra temporada: el mateix moment de l'any
+      var nomT = tw + '-' + String(tw + 1).slice(2), dif = '';
+      if (w.f.neu_ha && ara.neu_ha != null) {
+        var r = Math.round((ara.neu_ha / w.f.neu_ha - 1) * 100);
+        dif = Math.abs(r) < 5 ? ' Ara hi ha gairebé la mateixa neu que aquell any.'
+          : ' Ara hi ha un ' + Math.abs(r) + ' % ' + (r > 0 ? 'més' : 'menys') + ' de neu que aquell any.';
+      }
+      document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(w.f.d);
+      document.getElementById('comp-explica').textContent = 'Esquerra: el mateix moment de la temporada ' + nomT + ' (mapa setmanal del ' + dataLlarga(w.f.d) +
+        '). Dreta: ara, última imatge del ' + dataLlarga(ara.d) + '. Tot el Pirineu; en blau, la neu detectada per Sentinel-2.' +
+        (w.f.neu_ha != null && ara.neu_ha != null ? ' Superfície nevada: ' + km(w.f.neu_ha) + ' km² llavors i ' + km(ara.neu_ha) + ' km² ara.' + dif : '');
+      document.getElementById('comparador-neu').classList.add('comp-setmanal');
+      return true;
+    }
     document.getElementById('comp-explica').textContent = 'Esquerra: mapa setmanal del ' + dataLlarga(w.f.d) + '. Dreta: última imatge, del ' + dataLlarga(ara.d) +
       '. Tot el Pirineu; en blau, la neu detectada per Sentinel-2.' + xifres +
       ' Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
@@ -1918,7 +1971,14 @@ quanScripts(function () {
       capaZones = L.geoJSON(gj, {
         style: estilZona,
         onEachFeature: function (f, capa) {
-          capa.bindTooltip(netejaNom(f.properties.nom), { sticky: true });
+          // Etiqueta: nom i % nevat avui (Sentinel-2, la mateixa xifra que la fitxa de la zona)
+          capa.bindTooltip(function () {
+            var z = actual && actual.zones && actual.zones[f.properties.nom], pc = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString('ca-ES') : null;
+            return '<b>' + netejaNom(f.properties.nom) + '</b>' + (pc ? '<br><span class="tt-zona"><span translate="no">' + pc + '</span> <span>% nevat</span></span>' : '');
+          }, { sticky: true, className: 'tt-zona-caixa' });
+          // En passar-hi per sobre, la zona s'il·lumina
+          capa.on('mouseover', function () { if (contornsDibuixats) { capa.setStyle({ weight: 3.4, opacity: 1, fillOpacity: 0.08 }); } var el = capa.getElement(); if (el) { el.classList.add('zona-sobre'); } });
+          capa.on('mouseout', function () { if (contornsDibuixats) { capaZones.resetStyle(capa); } var el = capa.getElement(); if (el) { el.classList.remove('zona-sobre'); } });
           capa.on('click', function () {
             if (!window.matchMedia('(min-width: 701px)').matches && window.Punt) { return; }   // al mòbil, primer la fitxa del punt
             var sel = document.getElementById('sel-zona');
@@ -1927,7 +1987,32 @@ quanScripts(function () {
         }
       }).addTo(mapaL);
       enfocaZona(document.getElementById('sel-zona').value);
+      // Els contorns de les zones es dibuixen un darrere l'altre quan el mapa s'ha quedat quiet
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { contornsDibuixats = true; }
+      else { setTimeout(dibuixaContorns, 900); }   // després del vol inicial cap a la zona (0,8 s)
     }).catch(function () {});
+  }
+  var contornsDibuixats = false;
+  function dibuixaContorns() {
+    if (contornsDibuixats || !capaZones) { return; }
+    var capes = [];
+    capaZones.eachLayer(function (l) { var p = l.getElement(); if (p && p.getTotalLength) { capes.push(p); } });
+    var fi = 0;
+    capes.forEach(function (p, i) {
+      var len = Math.ceil(p.getTotalLength()), ret = i * 0.12;
+      p.style.transition = 'none'; p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+      p.getBoundingClientRect();
+      p.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(.4, 0, .2, 1) ' + ret + 's';
+      p.style.strokeDashoffset = '0';
+      fi = Math.max(fi, (1.3 + ret) * 1000);
+    });
+    // En acabar (o si l'usuari mou el mapa), es treu el traçat perquè el zoom no el talli
+    var neteja = function () {
+      capes.forEach(function (p) { p.style.transition = ''; p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
+      contornsDibuixats = true; mapaL.off('zoomstart', neteja);
+    };
+    mapaL.on('zoomstart', neteja);
+    setTimeout(neteja, fi + 80);
   }
   function estilZona(f) {
     var triada = f.properties.nom === document.getElementById('sel-zona').value;
@@ -2088,8 +2173,10 @@ quanScripts(function () {
   // Compartir la fitxa: enllaç index.html#zona=... que l'obre directament (comu.js)
   document.getElementById('fz-comparteix').addEventListener('click', function (e) {
     e.stopPropagation();
-    if (!fitxaOberta || !window.comparteix) { return; }
-    window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta));
+    if (!fitxaOberta) { return; }
+    // Imatge de la zona per compartir (targeta.js); si no ha carregat, l'enllaç com abans
+    if (window.TargetaNeu) { window.TargetaNeu.zona(fitxaOberta, netejaNom(fitxaOberta)); return; }
+    if (window.comparteix) { window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta)); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fitxaOberta) { tancaFitxa(); } });
   document.getElementById('fz-grafics').addEventListener('click', function () {
@@ -2228,5 +2315,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=3" defer></script>
 <script src="diari.js?v=1" defer></script>
+<script src="targeta.js?v=1" defer></script>
 </body>
 </html>
