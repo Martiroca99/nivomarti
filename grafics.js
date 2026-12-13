@@ -94,6 +94,26 @@
         return out;
       };
     }
+    // Llegendes amb el dit: cada entrada fa només 12 px d'alt i costava d'encertar. Un toc que cau a prop d'una
+    // entrada (fins a 12 px) compta com si fos a sobre. Amb el ratolí, tot igual.
+    var gruixut = window.matchMedia && window.matchMedia('(pointer: coarse)');
+    Chart.register({
+      id: 'llegendaTactil',
+      beforeEvent: function (ch, args) {
+        var e = args.event, n = e && e.native, lg = ch.legend;
+        if (!e || e.type !== 'click' || !lg || !lg.legendHitBoxes || !lg.legendHitBoxes.length || e.x == null) { return; }
+        var tactil = n && n.pointerType ? n.pointerType !== 'mouse' : !!(gruixut && gruixut.matches);
+        if (!tactil) { return; }
+        var hb = lg.legendHitBoxes, dins = hb.some(function (h) { return e.x >= h.left && e.x <= h.left + h.width && e.y >= h.top && e.y <= h.top + h.height; });
+        if (dins) { return; }
+        var millor = null, dm = 12;
+        hb.forEach(function (h) {
+          var dx = Math.max(h.left - e.x, 0, e.x - h.left - h.width), dy = Math.max(h.top - e.y, 0, e.y - h.top - h.height), d = Math.max(dx, dy);
+          if (d <= dm) { dm = d; millor = h; }
+        });
+        if (millor) { e.x = millor.left + millor.width / 2; e.y = millor.top + millor.height / 2; }
+      }
+    });
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {
