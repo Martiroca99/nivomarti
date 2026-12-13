@@ -1,0 +1,57 @@
+name: Vídeo 3D setmanal
+
+# Vídeo vertical (1080×1920, ~22 s) per a Instagram: vol 3D pel Pirineu amb la neu de l'última imatge Sentinel-2
+# i les xifres del dia (dades/avui.json). Grava xarxes/video3d.html amb Chromium sense pantalla (xarxes/video3d.mjs).
+# No fa servir Earth Engine i no toca el repositori: el vídeo es desa a la publicació «video-setmanal»
+# (sempre el mateix fitxer, que se substitueix cada setmana) i també com a artefacte de l'execució.
+on:
+  schedule:
+    - cron: '30 10 * * 1'     # dilluns 10:30 UTC, després del timelapse setmanal
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video3d
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Instal·la Chromium, ffmpeg i la font Inter
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter > /dev/null
+
+      - name: Grava el vídeo
+        run: node xarxes/video3d.mjs neu-3d-setmana.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-3d-setmanal
+          path: neu-3d-setmana.mp4
+          retention-days: 30
+
+      - name: Publica'l (substitueix el de la setmana anterior)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DATA=$(python3 -c "import json;print(json.load(open('dades/avui.json'))['data'])")
+          NOTES="Vídeo 3D per a Instagram amb la neu de la imatge Sentinel-2 del $DATA. Es refà cada dilluns: https://github.com/${{ github.repository }}/releases/download/video-setmanal/neu-3d-setmana.mp4"
+          if ! gh release view video-setmanal > /dev/null 2>&1; then
+            gh release create video-setmanal --title "Vídeo 3D setmanal" --notes "$NOTES" --prerelease --latest=false
+          else
+            gh release edit video-setmanal --notes "$NOTES"
+          fi
+          gh release upload video-setmanal neu-3d-setmana.mp4 --clobber
