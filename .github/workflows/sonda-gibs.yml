@@ -1,0 +1,21 @@
+name: Extracció MODIS GIBS per a la validació (temporal, s'esborra abans del PR)
+on:
+  push:
+    branches: [claude/project-thread-0blgkj]
+    paths: ['.github/workflows/sonda-gibs.yml', 'validacio/extreu_modis_diari.py']
+jobs:
+  extreu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt numpy
+      - name: Extreu (només llegeix NASA GIBS)
+        run: python validacio/extreu_modis_diari.py
+      - name: Resultat al registre (base64)
+        run: |
+          cd validacio/modis_diari && tar czf /tmp/r.tgz dies.npz estacions.csv && ls -la /tmp/r.tgz
+          base64 -w 0 /tmp/r.tgz | fold -w 50000 | sed 's/^/B64>/'
