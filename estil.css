@@ -3472,3 +3472,7 @@ html.app-mobil .pest-barra:not(.dins).pb-inici::before { opacity: 0; }
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
+/* Portada: la nota de càlcul de sota els gràfics, plegada al mòbil («Com es calcula»); a l'ordinador sempre oberta i sense el resum */
+@media (min-width: 701px) { #e-peu-plec { margin: 0; } #e-peu-plec > summary { display: none; } #e-peu-plec > .peu { margin-top: 10px; border-left: 0; padding-left: 0; margin-left: 0; } }
+/* Targeta «% de l'habitual» al mòbil: el text llarg ocupava 7 línies; en queden 3 (la targeta porta a Clima, on hi ha el detall) */
+html.app-mobil #avanc-s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }

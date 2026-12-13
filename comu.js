@@ -2133,7 +2133,11 @@ document.addEventListener('click', function (e) {
       var si = a.hash === '#' + cur;
       if (si && a.getAttribute('aria-current') !== 'location') {
         a.setAttribute('aria-current', 'location');
-        var f = a.parentNode; if (f && f.scrollWidth > f.clientWidth) { f.scrollTo({ left: Math.max(0, a.offsetLeft - 16), behavior: 'smooth' }); }
+        // Només es desplaça la fila si l'enllaç no s'hi veu sencer (si no, a la capçalera amagava «En aquesta pàgina:» tallat a l'esquerra)
+        var f = a.parentNode; if (f && f.scrollWidth > f.clientWidth) {
+          var rf = f.getBoundingClientRect(), ra = a.getBoundingClientRect();
+          if (ra.left < rf.left || ra.right > rf.right) { f.scrollTo({ left: Math.max(0, f.scrollLeft + ra.left - rf.left - 16), behavior: 'smooth' }); }
+        }
       } else if (!si && a.hasAttribute('aria-current')) { a.removeAttribute('aria-current'); }
     });
   }
