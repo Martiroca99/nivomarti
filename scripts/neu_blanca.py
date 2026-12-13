@@ -1,0 +1,75 @@
+"""Versió blanca de les capes de neu del mapa (sense Earth Engine).
+
+El mapa de la portada surt sobre l'ortofoto amb la neu en blanc. Fins ara el navegador canviava la paleta del PNG
+(comu.js pngNeuBlanca) i això retardava el mapa al mòbil. Aquest script fa el mateix canvi de paleta un cop al dia
+(mateixa regla: neu -> blanc opac, clapes -> blanc al 59 %) i desa dades/..._blanc.png al costat de cada capa.
+A dades/actual.json hi afegeix capes.neu_blanc i neu_parts[i].blanc; si no hi són, el navegador fa el canvi com abans.
+
+Ús: python scripts/neu_blanca.py   (després d'actualitza_neu.py)
+"""
+import json
+import os
+
+from PIL import Image
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def blanca(rel):
+    """Escriu la versió blanca d'un PNG de paleta. Torna el camí relatiu o None si no es pot."""
+    orig = os.path.join(ARREL, rel)
+    if not os.path.exists(orig):
+        return None
+    im = Image.open(orig)
+    if im.mode != 'P':
+        return None
+    pal = im.getpalette()[:768]
+    n = len(pal) // 3
+    t = im.info.get('transparency')
+    if isinstance(t, int):
+        alfa = [0 if i == t else 255 for i in range(n)]
+    elif isinstance(t, (bytes, bytearray)):
+        alfa = [t[i] if i < len(t) else 255 for i in range(n)]
+    else:
+        alfa = [255] * n
+    canvi = False
+    for i in range(n):
+        r, g, b = pal[i * 3:i * 3 + 3]
+        if alfa[i] < 20:
+            continue
+        if b > 150 and r < 90:                       # neu (mateixa regla que comu.js)
+            pal[i * 3:i * 3 + 3] = [255, 255, 255]; alfa[i] = 255; canvi = True
+        elif b > 200 and 120 < r < 180:              # clapes
+            pal[i * 3:i * 3 + 3] = [255, 255, 255]; alfa[i] = 150; canvi = True
+    if not canvi:
+        return None
+    im.putpalette(pal)
+    desti = rel[:-4] + '_blanc.png'
+    im.save(os.path.join(ARREL, desti), optimize=True, transparency=bytes(alfa))
+    return desti
+
+
+def main():
+    cami = os.path.join(ARREL, 'dades', 'actual.json')
+    with open(cami, encoding='utf-8') as f:
+        actual = json.load(f)
+    capes = (actual.get('mapa') or {}).get('capes')
+    if not capes:
+        print('Sense capes al mapa: res a fer.')
+        return
+    capes.pop('neu_blanc', None)
+    b = blanca(capes.get('neu', ''))
+    if b:
+        capes['neu_blanc'] = b
+    for p in capes.get('neu_parts') or []:
+        p.pop('blanc', None)
+        bp = blanca(p.get('fitxer', ''))
+        if bp:
+            p['blanc'] = bp
+    with open(cami, 'w', encoding='utf-8') as f:
+        json.dump(actual, f, ensure_ascii=False, separators=(',', ':'))
+    print('Capes blanques:', b, sum(1 for p in capes.get('neu_parts') or [] if p.get('blanc')), 'peces')
+
+
+if __name__ == '__main__':
+    main()

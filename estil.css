@@ -1995,3 +1995,8 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-neu.espera .mapa-int { background: linear-gradient(90deg, #e4e8ee 30%, #eef1f5 50%, #e4e8ee 70%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; }
 .mapa-neu.espera figcaption b { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .mapa-neu.espera .mapa-int { animation: none; } }
+/* Vista prèvia de la capa de neu (blanca) mentre es carrega el mapa: fons fosc com l'ortofoto perquè la neu es vegi */
+.mapa-neu.espera .mapa-int:has(.mapa-previa) { background: #2f3a33; animation: none; }
+.mapa-int { position: relative; }
+.mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
+.mapa-int .mapa-previa.fora { opacity: 0; }

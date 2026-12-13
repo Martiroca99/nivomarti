@@ -201,6 +201,9 @@ window.capaNeu = function (m, op) {
     return l;
   });
   [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
+  // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
+  if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
+  (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
   // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
   function prepara(l) {
     var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
