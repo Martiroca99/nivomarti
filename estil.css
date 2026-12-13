@@ -1870,3 +1870,16 @@ details.dia-a-dia > .dd-cos { padding: 0 18px; }
 .dd-q-nuvol { background: rgba(138, 138, 138, .55); }
 [data-tema="fosc"] .dd-q-neu { background: rgba(138, 194, 255, .85); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .dd-q-neu { background: rgba(138, 194, 255, .85); } }
+/* «Dia a dia»: barra en blau clar perquè es vegi (Martí, 13 des.) */
+details.dia-a-dia { background: linear-gradient(180deg, #eaf3ff, #dcebff); border-color: #a9cdfc; }
+details.dia-a-dia > summary b { color: #0b4fb3; }
+details.dia-a-dia > summary b::before { content: '🛰 '; }
+details.dia-a-dia > summary span { color: #2b5c9e; }
+:root[data-tema="fosc"] details.dia-a-dia { background: linear-gradient(180deg, rgba(90, 162, 255, .2), rgba(90, 162, 255, .12)); border-color: rgba(90, 162, 255, .5); }
+:root[data-tema="fosc"] details.dia-a-dia > summary b { color: #a9d0ff; }
+:root[data-tema="fosc"] details.dia-a-dia > summary span { color: #c6dcf7; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) details.dia-a-dia { background: linear-gradient(180deg, rgba(90, 162, 255, .2), rgba(90, 162, 255, .12)); border-color: rgba(90, 162, 255, .5); }
+  :root:not([data-tema="clar"]) details.dia-a-dia > summary b { color: #a9d0ff; }
+  :root:not([data-tema="clar"]) details.dia-a-dia > summary span { color: #c6dcf7; }
+}
