@@ -66,7 +66,9 @@
     boto.setAttribute('aria-pressed', 'false'); boto.textContent = '▶ Reprodueix';
   }
   function seguent() {
-    if (actual >= fotos.length - 1) { atura(); return; }
+    // Si s'ha canviat a la pestanya «Abans i ara», la reproducció s'atura (no continuava baixant fotogrames amagada)
+    var bloc = boto.closest('.pest-amagada, [hidden]');
+    if (actual >= fotos.length - 1 || bloc) { atura(); return; }
     var i = actual + 1;
     // Espera que el fotograma estigui baixat abans de passar al següent (connexions lentes)
     carrega(fotos[i].f).catch(function () {}).then(function () {
