@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e1d99c22"></script>
+  <script src="i18n/en.js?v=44436a39"></script>
   <script src="i18n/idioma.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=95">
+  <link rel="stylesheet" href="estil.css?v=98">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -678,7 +678,7 @@ setInterval(pinta, 300000);
 </footer>
 
 
-<script src="comu.js?v=36" defer></script>
+<script src="comu.js?v=37" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2155,6 +2155,15 @@ quanScripts(function () {
     }
     if (pintaRacoZona) { pintaRacoZona(); }
     fz.hidden = false;
+    // Les xifres llargues («≈ 2.800 m», «Neu dispersa») s'encongeixen només si no caben a la seva caixa
+    requestAnimationFrame(ajustaXifresFitxa); setTimeout(ajustaXifresFitxa, 400);   // (i després de la traducció es/en)
+  }
+  function ajustaXifresFitxa() {
+    [].forEach.call(document.querySelectorAll('#fitxa-zona .fz-xifres b'), function (b) {
+      b.style.fontSize = '';
+      var mida = parseFloat(getComputedStyle(b).fontSize);
+      while (b.scrollWidth > b.clientWidth + 0.5 && mida > 11) { mida -= 0.5; b.style.fontSize = mida + 'px'; }
+    });
   }
   var pintaRacoZona = null;
   // La línia «El meu racó» de la portada obre la fitxa de la zona com si la toquessis al mapa
