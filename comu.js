@@ -733,10 +733,18 @@ document.addEventListener('click', function (e) {
     document.body.appendChild(a);
     // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
     marca();
+    // Mai a sobre d'un mapa: si n'hi ha un a la part de baix de la pantalla, l'avís s'amaga fins que el mapa no hi és
+    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador';
+    var tapaMapa = function () {
+      var r = a.getBoundingClientRect(), dalt = Math.min(r.top || window.innerHeight - 100, window.innerHeight - 100);
+      return [].some.call(document.querySelectorAll(MAPES), function (m) { var q = m.getBoundingClientRect(); return q.width && q.bottom > dalt && q.top < window.innerHeight; });
+    };
+    var revisa = function () { a.classList.toggle('amagada', tapaMapa()); };
+    revisa();
     var fora = function () { if (!a.parentNode) { return; } a.classList.add('fora'); setTimeout(function () { a.remove(); }, 300); window.removeEventListener('scroll', desplaca); };
-    var y0 = window.scrollY, desplaca = function () { if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
+    var y0 = window.scrollY, desplaca = function () { revisa(); if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
     window.addEventListener('scroll', desplaca, { passive: true });
-    setTimeout(fora, 12000);
+    setTimeout(fora, window.matchMedia('(max-width: 700px)').matches ? 8000 : 12000);
   }, 1800);
 })();
 

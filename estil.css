@@ -2142,3 +2142,53 @@ body:has(.salt-fix.visible) .tria-clima { top: 42px; }
   .tria-clima .boto-zoom:nth-child(3) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { .tria-clima { transition: none; } }
+
+/* ===== Pàgines dels cims i estacions al nivell de la portada (llocs.js posa html.ll-anima si es pot moure) ===== */
+.ll-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ll-cap h2 { margin-right: auto; }
+/* Indicador que s'omple */
+html.ll-anima .m-indicador.ll-buit .m-arc { stroke-dasharray: 0 100; }
+html.ll-anima .m-indicador .m-arc { transition: stroke-dasharray 1s cubic-bezier(.2, .8, .2, 1); }
+/* Barres per altitud que creixen d'una en una */
+html.ll-anima .ll-barres i { transform-origin: left center; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+html.ll-anima .ll-barres .ll-barra:nth-child(2) i { transition-delay: .07s; } html.ll-anima .ll-barres .ll-barra:nth-child(3) i { transition-delay: .14s; }
+html.ll-anima .ll-barres .ll-barra:nth-child(4) i { transition-delay: .21s; } html.ll-anima .ll-barres .ll-barra:nth-child(5) i { transition-delay: .28s; }
+html.ll-anima .ll-barres .ll-barra:nth-child(n+6) i { transition-delay: .35s; }
+html.ll-anima .ll-barres:not(.vista) i { transform: scaleX(0); }
+/* Gràfic de la temporada: la línia es dibuixa d'esquerra a dreta i els punts hi apareixen al darrere */
+.ll-temp-caixa { position: relative; }
+.ll-temp-caixa .ll-boto-zoom { margin-top: 6px; }
+.ll-temp .ll-reixa-v { stroke-dasharray: 2 4; opacity: .7; }
+.ll-temp circle[data-t] { cursor: pointer; transition: r .15s; }
+.ll-temp circle.ll-sel { r: 6.5px; stroke: var(--targeta-b); stroke-width: 2; }
+html.ll-anima .ll-temp .ll-meva { stroke-dasharray: 1 1; }
+html.ll-anima .ll-temp-caixa:not(.vista) .ll-meva { stroke-dashoffset: 1; }
+html.ll-anima .ll-temp-caixa.vista .ll-meva { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.4, 0, .2, 1); }
+html.ll-anima .ll-temp-caixa:not(.vista) .ll-banda, html.ll-anima .ll-temp-caixa:not(.vista) .ll-mitjana { opacity: 0; }
+html.ll-anima .ll-temp-caixa .ll-banda, html.ll-anima .ll-temp-caixa .ll-mitjana { transition: opacity .8s ease; }
+html.ll-anima .ll-temp-caixa:not(.vista) circle { opacity: 0; }
+html.ll-anima .ll-temp-caixa.vista circle { animation: ll-punt-entra .35s calc(.25s + var(--i, 0) * .05s) cubic-bezier(.2, 1.4, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+html.ll-anima .ll-temp-caixa.vista .ll-ara { animation: ll-punt-entra .4s 1.3s cubic-bezier(.2, 1.4, .4, 1) both, ll-ara-pols 1.6s 1.8s ease-out 2; }
+@keyframes ll-punt-entra { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes ll-ara-pols { 0% { stroke-width: 2.5; stroke: var(--targeta-b); } 40% { stroke-width: 9; stroke: color-mix(in srgb, var(--neu) 30%, transparent); } 100% { stroke-width: 2.5; stroke: var(--targeta-b); } }
+.ll-tip { position: absolute; z-index: 5; pointer-events: none; padding: 5px 10px; border-radius: 8px; font-size: .8rem; line-height: 1.3; white-space: nowrap;
+  color: var(--text); background: var(--targeta-b); border: 1px solid var(--targeta-vora); box-shadow: var(--ombra-hover); font-variant-numeric: tabular-nums; }
+/* Mapa: esquelet mentre arriba el fons */
+.m-mapa-lloc.espera { background: linear-gradient(90deg, var(--targeta-vora) 30%, color-mix(in srgb, var(--targeta-vora) 35%, transparent) 50%, var(--targeta-vora) 70%) 0 0 / 200% 100%; animation: esq-brilla 1.3s linear infinite; }
+/* La postal del dia, retallada al voltant del lloc */
+.ll-postal { margin: 16px 0 6px; }
+.ll-postal h3 { margin: 0 0 8px; }
+.ll-postal-tall { position: relative; overflow: hidden; border-radius: 14px; background: #2f3a33; box-shadow: var(--ombra); }
+.ll-postal-mou { position: absolute; inset: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.ll-postal-tall img { position: absolute; max-width: none; height: auto; display: block; opacity: 0; transition: opacity .6s ease; }
+.ll-postal-tall img.carregada, html:not(.ll-anima) .ll-postal-tall img { opacity: 1; }
+.ll-postal-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.ll-postal-pin b { order: -1; padding: 3px 10px; margin-bottom: 4px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: #12233d; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); white-space: nowrap; }
+.ll-postal-pin i { width: 2px; height: 16px; background: rgba(255, 255, 255, .92); box-shadow: 0 0 3px rgba(0, 0, 0, .5); }
+.ll-postal figcaption { margin-top: 6px; }
+html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa 24s ease-out both; }
+@keyframes ll-postal-apropa { from { transform: scale(1); } to { transform: scale(1.07); } }
+@media (max-width: 600px) { .ll-postal-tall { border-radius: 10px; } .ll-postal-pin b { font-size: .74rem; padding: 2px 8px; } }
+@media (prefers-reduced-motion: reduce) { .m-mapa-lloc.espera { animation: none; } }
+/* L'avís de novetat no tapa mai un mapa (comu.js .amagada) */
+.novetat.amagada { opacity: 0; transform: translateY(30px) scale(.95); pointer-events: none; transition: opacity .25s, transform .25s; animation: none; }
