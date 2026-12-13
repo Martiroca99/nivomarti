@@ -1747,3 +1747,38 @@ window.avisError = function (cont, text) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', aplica); } else { aplica(); }
   if (mq.addEventListener) { mq.addEventListener('change', aplica); }
 })();
+
+// Al mòbil, les finestretes dels mapes (punt, zona, estació XEMA, observació, simulador) pugen des de baix en un full
+// que es tanca lliscant avall, en lloc de quedar enganxades al mapa tapant-lo. El contingut i els botons són els mateixos
+// (es mou la finestreta de Leaflet sencera dins del full, així els clics delegats continuen funcionant).
+(function () {
+  function pega() {
+    var L = window.L;
+    if (!L || !L.Popup || L.Popup.prototype._faPegat) { return; }
+    var P = L.Popup.prototype, onAdd0 = P.onAdd, onRemove0 = P.onRemove;
+    P._faPegat = true;
+    P.onAdd = function (map) {
+      var fa = window.fullApp;
+      if (!fa || !fa.actiu() || this.options.fullApp === false) { return onAdd0.call(this, map); }
+      this.options.autoPan = false;
+      onAdd0.call(this, map);
+      var pop = this, c = this._container;
+      c.classList.add('fa-pop');
+      var envol = document.createElement('div'); envol.className = 'fa-pop-envol';
+      envol.appendChild(c);
+      this._fa = fa.obre(envol, { classe: 'fa-full-pop', enTancar: function () { pop._fa = null; if (map.hasLayer(pop)) { map.closePopup(pop); } } });
+    };
+    P.onRemove = function (map) {
+      var f = this._fa; this._fa = null;
+      if (f) { f.tanca(); }
+      return onRemove0.call(this, map);
+    };
+    // Si el mapa es mou mentre el full és obert, Leaflet no ha de recol·locar la finestreta (és dins del full)
+    var upd0 = P._updatePosition;
+    P._updatePosition = function () { if (this._fa) { return; } return upd0.apply(this, arguments); };
+    var pan0 = P._adjustPan;
+    P._adjustPan = function () { if (this._fa) { return; } return pan0.apply(this, arguments); };
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pega); } else { pega(); }
+  window.addEventListener('load', pega);
+})();
