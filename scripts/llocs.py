@@ -494,7 +494,49 @@ def calcula():
             'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
             'contorn': contorn(mostres)}
+    res['rutes'] = calcula_rutes(neu)
     return res
+
+
+def calcula_rutes(neu):
+    """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
+    de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
+    terreny de 30° o més a ~60 m, i «neu continuada» des del primer punt on almenys el 70 % dels 400 m següents és neu."""
+    p = ruta('dades', 'rutes', 'rutes.json')
+    if not os.path.exists(p):
+        return {}
+    out = {}
+    for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
+        ms = r['mostres']
+        cl = []
+        for d, lat, lon, alt, pm, om, zona in ms:
+            cl.append((neu.estat(lat, lon) or 'fora') if zona else 'fora')
+        n = len(ms)
+        compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}
+        for k in cl:
+            compta[k] += 1
+        vis = compta['neu'] + compta['clapes'] + compta['sense']
+        dret = [i for i in range(n) if ms[i][4] >= 30]
+        dret_vis = [i for i in dret if cl[i] in ('neu', 'clapes', 'sense')]
+        dret_neu = [i for i in dret if cl[i] in ('neu', 'clapes')]
+        fin = round(400 / 25)
+        calca = None
+        for a in range(n - 1):
+            if cl[a] != 'neu':
+                continue
+            t = min(n, a + fin) - a
+            if t >= min(fin, n - a) and sum(cl[b] in ('neu', 'clapes') for b in range(a, a + t)) / t >= 0.7:
+                calca = a
+                break
+        out[r['id']] = {
+            'nom': r['nom'], 'zona': r['zona'], 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'],
+            'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
+            'parts': {k: round(100 * v / n) for k, v in compta.items()},
+            'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3]},
+            'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
+            'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
+            'estat': ''.join({'neu': 'n', 'clapes': 'c', 'sense': 's', 'nuvol': 'v', 'fora': 'f'}[k] for k in cl)}
+    return out
 
 
 def desa_pistes(idd, ps):
