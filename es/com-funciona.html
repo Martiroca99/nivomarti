@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=eb41c738"></script>
+  <script src="i18n/es.js?v=39a9a448"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -176,7 +176,7 @@ setInterval(pinta, 300000);
   <h2 id="resum">En 5 pasos</h2>
   <p>Cada día, un programa automático mira si hay imágenes de satélite nuevas, busca la nieve y saca las cifras que ves en la página principal. Así es como lo hace:</p>
   <ol class="passos-simples revela">
-    <li><strong>El satélite hace la foto</strong><span>Los satélites europeos Sentinel-2 fotografían el Pirineo cada 5 días, con un detalle de 10 a 20 metros. Ven la luz visible y también el infrarrojo, que el ojo humano no ve.</span></li>
+    <li><strong>El satélite hace la foto</strong><span>Los satélites europeos Sentinel-2 fotografían el Pirineo cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con un detalle de 10 a 20 metros. Ven la luz visible y también el infrarrojo, que el ojo humano no ve.</span></li>
     <li><strong>Se eliminan las nubes</strong><span>Las nubes y sus sombras se parecen mucho a la nieve. Un modelo de Google (Cloud Score+) marca qué píxeles están despejados y cuáles no, y los tapados no se cuentan. Solo se usan los días con al menos la mitad del área visible.</span></li>
     <li><strong>Se detecta la nieve</strong><span>La nieve es muy brillante en luz visible pero muy oscura en el infrarrojo de onda corta. Comparando las dos bandas (el índice NDSI) se puede saber, píxel a píxel, si hay nieve.</span></li>
     <li><strong>Se reparte por altitudes</strong><span>Con un modelo del terreno de 5 m (muestreado a 30 m para las cifras diarias), el territorio se divide en franjas de 100 m de altitud, por zona nivoclimática, por orientación (N, E, S, O) y en bosque o terreno abierto. Para cada franja se calcula qué % está nevado.</span></li>
@@ -185,7 +185,7 @@ setInterval(pinta, 300000);
 
   <div class="xifres revela" aria-label="El proyecto en cifras">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">primer año con imágenes</span></div>
-    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">días</span></span><span class="etiqueta">revisita de Sentinel-2</span></div>
+    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">días</span></span><span class="etiqueta">revisita de Sentinel-2 (2-3 en el Pirineo)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="10">10</span><span class="unitat">m</span></span><span class="etiqueta">resolución del análisis en el visor (serie automática: 30 m)</span></div>
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">franjas de 100 m (1.000–3.200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">resolución del modelo de elevaciones</span></div>
@@ -330,7 +330,7 @@ setInterval(pinta, 300000);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confianza</th><th>Regla</th><th>Por qué</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">Confianza alta</span></td><td class="ajusta">Imagen de 5 días o menos y al menos la mitad de la zona visible</td><td class="ajusta">Sentinel-2 pasa cada 5 días. Entre dos imágenes despejadas separadas 5 días o menos, el % nevado de una zona cambia una mediana de 5 puntos (562 parejas)</td></tr>
+      <tr><td><span class="confianca alta">Confianza alta</span></td><td class="ajusta">Imagen de 5 días o menos y al menos la mitad de la zona visible</td><td class="ajusta">Sentinel-2 pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan). Entre dos imágenes despejadas separadas 5 días o menos, el % nevado de una zona cambia una mediana de 5 puntos (562 parejas)</td></tr>
       <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se dobla: 9 puntos de mediana y 23 en el percentil 80 (580 parejas)</td></tr>
       <tr><td><span class="confianca baixa">Confianza baja</span></td><td class="ajusta">Imagen de más de 10 días, o menos de la mitad de la zona visible</td><td class="ajusta">Más allá de dos pasadas sin imagen válida, el cambio supera los 10 puntos. Y cuando se ve menos de la mitad de la zona, la estimación bajo nubes se equivoca el triple: 9 puntos de mediana, frente a 3 a 4 puntos cuando se ve más de la mitad</td></tr>
     </tbody></table></div>
@@ -355,7 +355,7 @@ setInterval(pinta, 300000);
     <li>Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar.</li>
     <li>Las sombras topográficas fuertes (vertientes umbrías en invierno) pueden reducir la detección.</li>
     <li>La superficie estimada bajo nubes supone que la parte tapada se comporta como la parte visible de la misma franja.</li>
-    <li>Sentinel-2 pasa cada 5 días, pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>
+    <li>Sentinel-2 pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>
     <li>El «% de lo habitual» se calcula siempre con Sentinel-2 y las temporadas desde 2017, y es el mismo en toda la web (portada, ficha de cada zona, Clima y tendencias, crónica y tarjeta para compartir). MODIS, con menos detalle pero con temporadas desde 2000, solo sirve para situar la temporada entre las demás, sin dar un porcentaje propio.</li>
     <li>El satélite ve si hay nieve, no cuánta: el espesor de nieve solo se puede medir en las estaciones.</li>
     <li>La cota del 50 % solo se da cuando hay suficiente nieve (≥ 2 % de la superficie) y el ajuste es bueno (R² ≥ 0,7). Si ninguna franja llega al 50 %, se muestra la cota donde empieza la nieve (primera franja con un 20 % nevado).</li>
@@ -497,7 +497,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satélites y datos</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>Satélites europeos del programa Copernicus (ESA) que fotografían el Pirineo cada 5 días, con píxeles de 10 a 20 m. Ven la luz visible y el infrarrojo. En la web hay imágenes desde 2015 y series desde 2017. Son la fuente de las cifras actuales.</dd>
+    <dd>Satélites europeos del programa Copernicus (ESA) que fotografían el Pirineo cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con píxeles de 10 a 20 m. Ven la luz visible y el infrarrojo. En la web hay imágenes desde 2015 y series desde 2017. Son la fuente de las cifras actuales.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>Sensor de los satélites Terra y Aqua de la NASA, que fotografía toda la Tierra cada día desde 2000 con píxeles de 500 m. Ve peor los neveros pequeños pero tiene 25 años de datos: es la fuente de las tendencias a largo plazo.</dd>
     <dt id="glossari-bandes">Bandas</dt>

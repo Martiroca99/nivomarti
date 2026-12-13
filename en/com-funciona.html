@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=0bdcfe77"></script>
+  <script src="i18n/en.js?v=64b6e457"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How it works · Snow in Numbers</title>
@@ -176,7 +176,7 @@ setInterval(pinta, 300000);
   <h2 id="resum">In 5 steps</h2>
   <p>Every day an automatic program checks for new satellite images, looks for snow and works out the numbers you see on the main page. This is how it does it:</p>
   <ol class="passos-simples revela">
-    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph the Pyrenees every 5 days, with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
+    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
     <li><strong>Removing the clouds</strong><span>Clouds and their shadows look a lot like snow. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
     <li><strong>Detecting the snow</strong><span>Snow is very bright in visible light but very dark in shortwave infrared. Comparing the two bands (the NDSI index) tells you, pixel by pixel, whether there is snow.</span></li>
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
@@ -185,7 +185,7 @@ setInterval(pinta, 300000);
 
   <div class="xifres revela" aria-label="The project in numbers">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">first year with images</span></div>
-    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">days</span></span><span class="etiqueta">Sentinel-2 revisit</span></div>
+    <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">days</span></span><span class="etiqueta">Sentinel-2 revisit (2-3 over the Pyrenees)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="10">10</span><span class="unitat">m</span></span><span class="etiqueta">analysis resolution in the viewer (automatic series: 30 m)</span></div>
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">100 m bands (1,000–3,200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">elevation model resolution</span></div>
@@ -330,7 +330,7 @@ setInterval(pinta, 300000);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confidence</th><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least half of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days. Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
+      <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least half of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days (2-3 days over the Pyrenees, where orbits overlap). Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
       <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs)</td></tr>
       <tr><td><span class="confianca baixa">Low confidence</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
     </tbody></table></div>
@@ -355,7 +355,7 @@ setInterval(pinta, 300000);
     <li>Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted.</li>
     <li>Strong terrain shadows (north-facing slopes in winter) can reduce detection.</li>
     <li>The area estimated under cloud assumes the hidden part behaves like the visible part of the same band.</li>
-    <li>Sentinel-2 passes every 5 days, but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>
+    <li>Sentinel-2 passes every 5 days (2-3 days over the Pyrenees, where orbits overlap), but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>
     <li>The “% of normal” is always calculated with Sentinel-2 and the seasons since 2017, and it is the same across the whole site (home page, zone card, Climate and trends, report and share card). MODIS, less detailed but with seasons since 2000, only places the season among the others, without a percentage of its own.</li>
     <li>The satellite sees whether there is snow, not how much: snow depth can only be measured at stations.</li>
     <li>The 50 % snow line is only given when there is enough snow (≥ 2 % of the area) and the fit is good (R² ≥ 0.7). If no band reaches 50 %, the altitude where snow starts is shown instead (first band with 20 % snow cover).</li>
@@ -497,7 +497,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satellites and data</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>European satellites of the Copernicus programme (ESA) that photograph the Pyrenees every 5 days, with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
+    <dd>European satellites of the Copernicus programme (ESA) that photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>A sensor on NASA's Terra and Aqua satellites that has photographed the whole Earth every day since 2000 with 500 m pixels. It sees small snow patches less well but has 25 years of data: it is the source of the long-term trends.</dd>
     <dt id="glossari-bandes">Bands</dt>
