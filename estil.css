@@ -3358,3 +3358,9 @@ html.app-mobil.cap-plegada .pest-barra.dins, html.app-mobil .pest-barra.dins { t
 /* Comparador «Abans i ara»: deixa passar l'scroll vertical de la pàgina (abans touch-action:none el bloquejava) */
 html.app-mobil .comparador { touch-action: pan-y; }
 @media (hover: none) and (pointer: coarse) { .comparador { touch-action: pan-y; } }
+
+/* App al mòbil: la fila de pàgines de la capçalera s'amaga des del primer pintat (abans saltava quan arribava comu.js) */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  html.js header nav .pagines { display: none; }
+  html.js header { padding-top: calc(18px + env(safe-area-inset-top)); }
+}
