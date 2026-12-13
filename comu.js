@@ -1381,3 +1381,27 @@ window.zoomTemporada = (function () {
   });
   window.addEventListener('afterprint', function () { oberts.forEach(function (d) { d.open = false; }); oberts = []; });
 })();
+
+// Llistes de cims, estacions i rutes (.ll-altres): la barra fina de cada element creix des de zero quan la llista
+// apareix a la pantalla, una darrere l'altra. Amb «reduir moviment» o sense IntersectionObserver, plenes de seguida.
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { return; }
+  function inici() {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) { return; }
+        io.unobserve(e.target);
+        var l = e.target;
+        [].forEach.call(l.children, function (a, i) { a.style.setProperty('--ret', Math.min(i, 14) * 40 + 'ms'); });
+        l.classList.add('ll-creix');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { l.classList.remove('ll-buida'); }); });
+      });
+    }, { threshold: 0.15 });
+    [].forEach.call(document.querySelectorAll('.ll-altres'), function (l) {
+      var r = l.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) { return; }   // ja es veu en obrir la pàgina: tal com és
+      l.classList.add('ll-buida'); io.observe(l);
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
