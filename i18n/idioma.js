@@ -17,16 +17,22 @@
 
   // 1. Números i dates amb el format de l'idioma (els scripts demanen 'ca-ES')
   function loc(l) { return (typeof l === 'string' && /^ca\b/i.test(l)) || (Array.isArray(l) && /^ca\b/i.test(l[0])) ? LOCALE : l; }
+  // En castellà, els milers sempre amb punt (2.300 m), com els textos fixos de la pàgina i el català
+  // (es-ES per defecte no agrupa els números de 4 xifres i sortien «2300 m» al costat de «2.500 m»)
+  function opc(l, op) {
+    if (IDI !== 'es' || loc(l) !== LOCALE || (op && op.useGrouping != null)) { return op; }
+    var o = {}; for (var k in (op || {})) { o[k] = op[k]; } o.useGrouping = 'always'; return o;
+  }
   ['toLocaleString'].forEach(function (f) {
     var o = Number.prototype[f];
-    Number.prototype[f] = function (l, op) { return o.call(this, loc(l), op); };
+    Number.prototype[f] = function (l, op) { return o.call(this, loc(l), opc(l, op)); };
   });
   ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].forEach(function (f) {
     var o = Date.prototype[f];
     Date.prototype[f] = function (l, op) { return o.call(this, loc(l), op); };
   });
   var NF = Intl.NumberFormat;
-  Intl.NumberFormat = function (l, op) { return new NF(loc(l), op); };
+  Intl.NumberFormat = function (l, op) { return new NF(loc(l), opc(l, op)); };
   Intl.NumberFormat.prototype = NF.prototype;
   Intl.NumberFormat.supportedLocalesOf = NF.supportedLocalesOf;
   var DTF = Intl.DateTimeFormat;
