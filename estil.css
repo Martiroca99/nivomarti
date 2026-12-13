@@ -2458,3 +2458,8 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
     border: 1px solid var(--targeta-vora); border-radius: 10px; background: var(--targeta-b); }
   #observacio .pestanyes button[aria-selected="true"] { border-color: var(--neu); box-shadow: inset 0 -2px 0 var(--neu); }
 }
+/* Mòbils estrets (360 px): el títol no topa amb el selector d'idioma */
+@media (max-width: 400px) { header h1 { font-size: 1.3rem; padding-right: 148px; } }
+/* Focus de teclat amb el blau del web (sobre la capçalera, blanc) */
+:where(a, button, select, summary, input, [tabindex]):focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+header :where(a, button, select, summary, [tabindex]):focus-visible { outline-color: #fff; }
