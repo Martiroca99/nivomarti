@@ -3493,3 +3493,13 @@ html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-
   .n3-opcions { gap: .45rem; }
   .n3-opcions .n3-fons > span:first-child { flex-basis: 100%; margin-bottom: -2px; }
 }
+
+/* Textos llargs plegats al mòbil (comu.js): 3 línies + «Llegeix més» */
+.plega-boto { display: none; }
+html.app-mobil .plega-p:not(.plega-obert) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-bottom: 2px; }
+html.app-mobil .plega-seg:not(.plega-obert) { display: none; }
+html.app-mobil .plega-boto { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 6px 0; min-height: 32px; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--neu); cursor: pointer; }
+html.app-mobil .plega-boto::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+html.app-mobil .plega-boto[aria-expanded="true"]::before { transform: rotate(-135deg) translate(-1px, -1px); }
+html.app-mobil .plega-boto:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; border-radius: 4px; }
+@media print { .plega-p { display: block !important; -webkit-line-clamp: none !important; } .plega-seg { display: block !important; } .plega-boto { display: none !important; } }
