@@ -2636,5 +2636,6 @@
  "Opacitat": "Opacidad",
  "Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.": "Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.",
  "Fes clic per entrar": "Haz clic para entrar",
- "Salta al contingut": "Saltar al contenido"
+ "Salta al contingut": "Saltar al contenido",
+ "A tota l'àrea d'estudi hi ha ara un 51 % de la superfície nevada mitjana d'aquesta data a les temporades 2017–2026 (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències": "En toda el área de estudio hay ahora un 51 % de la superficie nevada media de esta fecha en las temporadas 2017–2026 (Sentinel-2). Mira cómo ha cambiado la nieve desde 2000 en Clima y tendencias"
 }

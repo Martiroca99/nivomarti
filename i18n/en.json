@@ -2646,5 +2646,6 @@
  "Opacitat": "Opacity",
  "Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.": "Whenever new images arrive, an automatic program takes the Sentinel-2 images, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.",
  "Fes clic per entrar": "Click to enter",
- "Salta al contingut": "Skip to content"
+ "Salta al contingut": "Skip to content",
+ "A tota l'àrea d'estudi hi ha ara un 51 % de la superfície nevada mitjana d'aquesta data a les temporades 2017–2026 (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències": "Across the whole study area, snow cover is now at 51 % of the average for this date in the 2017–2026 seasons (Sentinel-2). See how snow has changed since 2000 in Climate and trends"
 }

@@ -2683,3 +2683,5 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (prefers-reduced-motion: reduce) { .ll-altres a:active, .m-fila:active, .v3d-obre:active, .s-obre:active, .m-filtre:active, .m-comparteix:active, .as-dia:active, .pest-barra button:active { transform: none; } }
 /* Gràfic de cota: «Compara» a la línia del títol (com els altres gràfics) i els botons N/E/S/O a sota, a tocar del gràfic */
 @media (min-width: 701px) { .cap-grafic:has(> .xips[data-xips]):has(> .boto-lab) > .xips { order: 5; flex: 1 0 100%; justify-content: flex-start; } }
+/* Peu del mapa: el títol amb data i zona sense forats de justificat */
+.mapa-neu figcaption > b { display: block; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
