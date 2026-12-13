@@ -1904,7 +1904,7 @@ document.addEventListener('click', function (e) {
   if (u.origin === location.origin && u.pathname === location.pathname && u.search === location.search && u.hash) {
     // L'entrada de l'historial del full (botó enrere) se substitueix per la del # nou: si no, en tancar el full es tornaria
     // enrere i es desfaria l'enllaç
-    if (history.state && history.state.faFull && u.hash !== location.hash) { e.preventDefault(); location.replace(u.href); }
+    if (history.state && history.state.fa && u.hash !== location.hash) { e.preventDefault(); location.replace(u.href); }
     window.fullApp.tanca();
   }
 });
