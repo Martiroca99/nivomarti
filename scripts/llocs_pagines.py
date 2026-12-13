@@ -581,7 +581,7 @@ TR = {
         'b_gpx': '⬇ GPX aproximat', 'b_gpx_d': "per obrir-lo al planificador de sortides o al mòbil", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
         'b_plan': 'Planifica la sortida', 'b_plan_d': 'puja-hi el GPX: trams de neu, de terreny dret i perill, punt per punt',
         'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30 m entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
-        'avis_pas': ', passant per {0},', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
+        'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
         'com': [
             "<b>El traçat.</b> Camí de menys cost sobre el relleu Copernicus GLO-30 (30 m) entre la sortida, els punts de pas i el cim, que evita els pendents forts; on OpenStreetMap té un traçat d'esquí de muntanya (piste:type=skitour), el segueix. Cims, refugis i sortides: © col·laboradors d'OpenStreetMap (ODbL). És aproximat: no copiem traces de guies.",
             "<b>La neu.</b> Cada 25 m, els 3 × 3 píxels de 20 m de la capa de neu Sentinel-2 del dia (la mateixa regla que el planificador de sortides i la resta del web): neu, clapes, sense neu o núvol. La xifra: neu = 1, clapes = ½, sense neu = 0, sense comptar els trams tapats.",
@@ -608,7 +608,7 @@ TR = {
         'b_gpx': '⬇ GPX aproximado', 'b_gpx_d': 'para abrirlo en el planificador de salidas o en el móvil', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años',
         'b_plan': 'Planifica la salida', 'b_plan_d': 'sube el GPX: tramos de nieve, de terreno empinado y peligro, punto por punto',
         'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30 m entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes: lee el boletín completo y decide en el terreno.',
-        'avis_pas': ', pasando por {0},', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
+        'avis_pas': ', pasando por {0}', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
         'com': [
             '<b>El trazado.</b> Camino de menor coste sobre el relieve Copernicus GLO-30 (30 m) entre la salida, los puntos de paso y la cumbre, que evita las pendientes fuertes; donde OpenStreetMap tiene un trazado de esquí de montaña (piste:type=skitour), lo sigue. Cumbres, refugios y salidas: © colaboradores de OpenStreetMap (ODbL). Es aproximado: no copiamos trazas de guías.',
             '<b>La nieve.</b> Cada 25 m, los 3 × 3 píxeles de 20 m de la capa de nieve Sentinel-2 del día (la misma regla que el planificador de salidas y el resto de la web): nieve, manchas, sin nieve o nube. La cifra: nieve = 1, manchas = ½, sin nieve = 0, sin contar los tramos tapados.',
@@ -635,7 +635,7 @@ TR = {
         'b_gpx': '⬇ Approximate GPX', 'b_gpx_d': 'to open it in the trip planner or on your phone', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years',
         'b_plan': 'Plan the trip', 'b_plan_d': 'upload the GPX: snow, steep terrain and danger, point by point',
         'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30 m elevation model between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk: read the full bulletin and decide on the ground.",
-        'avis_pas': ', via {0},', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
+        'avis_pas': ', via {0}', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
         'com': [
             '<b>The track.</b> Least-cost path over the Copernicus GLO-30 elevation model (30 m) between the start, the waypoints and the summit, avoiding steep slopes; where OpenStreetMap has a ski touring track (piste:type=skitour), it follows it. Summits, huts and starts: © OpenStreetMap contributors (ODbL). It is approximate: we do not copy guidebook tracks.',
             "<b>The snow.</b> Every 25 m, the 3 × 3 pixels of 20 m of the day's Sentinel-2 snow layer (the same rule as the trip planner and the rest of the site): snow, patches, no snow or cloud. The figure: snow = 1, patches = ½, no snow = 0, not counting hidden stretches.",
@@ -687,7 +687,8 @@ def svg_perfil(rt, c, l):
             ml, W - mr, Y(a), Y(a), ml - 5, Y(a) + 4.5, nf(a, l)))
     kpas = 1000 if dmax <= 8000 else 2000
     for d in range(0, int(dmax) + 1, kpas):
-        s.append('<text x="%.1f" y="%d" class="rt-eix" text-anchor="middle">%s km</text>' % (X(d), H - 9, d // 1000))
+        xd = X(d)
+        s.append('<text x="%.1f" y="%d" class="rt-eix" text-anchor="%s">%s km</text>' % (xd, H - 9, 'end' if xd > W - mr - 20 else 'middle', d // 1000))   # l'últim no surt pel marge
     # Franges de color sota la línia, una per tram de la mateixa classe
     i = 0
     while i < len(ms) - 1:
@@ -732,7 +733,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
     pas = ', '.join(rt['pas'])
-    avis = f(t['avis'], (f(t['avis_pas'], e(pas)) if pas else '') + (t['avis_osm'] if rt.get('part_osm', 0) > 0.05 else ''), '')
+    mig = (f(t['avis_pas'], e(pas)) if pas else '') + (t['avis_osm'] if rt.get('part_osm', 0) > 0.05 else '')
+    avis = f(t['avis'], mig + (',' if mig else ''), '')    # una sola coma abans de «i el cim»
     gpx = 'dades/rutes/gpx/%s.gpx' % idd
     bot = ['<a class="v3d-obre" href="%s" download="%s.gpx">%s<small>%s</small></a>' % (gpx, idd, e(t['b_gpx']), e(t['b_gpx_d'])),
            '<a class="v3d-obre" href="%smuntanya.html#ruta">%s →<small>%s</small></a>' % (pre(l), e(t['b_plan']), e(t['b_plan_d']))]
@@ -748,7 +750,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
            '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n  </div>\n'
            '  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
-           '<section class="dades" id="altres">\n  <h2>%s</h2>\n  <nav class="ll-altres">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
+           '<section class="dades" id="altres">\n  <h2>%s</h2>\n  <nav class="ll-altres ll-rutes">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), ''.join(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
         e(t['g_mapa']), e(f(t['g_mapa_peu'], data_curta(data, l))),
@@ -818,7 +820,7 @@ def bloc_muntanya(r):
             '  <div class="ll-altres ll-munt">%s</div>\n'
             '  <h3 class="m-h3" id="llocs-rutes">%s</h3>\n'
             '  <p class="peu">%s</p>\n'
-            '  <div class="ll-altres ll-munt">%s</div>\n'
+            '  <div class="ll-altres ll-munt ll-rutes">%s</div>\n'
             '  <!-- llocs:fi -->') % (beta('ca'), llista('estacions', lambda kv: kv[1]['nom']), llista('cims', lambda kv: -kv[1]['alt']),
                                     html.escape(TR['ca']['bloc_h'], quote=False), html.escape(TR['ca']['bloc_p'], quote=False), llista('rutes', lambda kv: kv[1]['nom']) if r.get('rutes') else '')
     nou = re.sub(r'<!-- llocs:inici.*?<!-- llocs:fi -->', lambda m: bloc, s, count=1, flags=re.S)
