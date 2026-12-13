@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=153">
+  <link rel="stylesheet" href="estil.css?v=154">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/rutes/vaciver-beret.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/rutes/vaciver-beret.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/rutes/vaciver-beret.html">
@@ -89,8 +89,8 @@
 var h = document.currentScript && document.currentScript.parentNode;
 if (!h || !h.style) return;
 var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
-function altaz(ra, dec, d) {
-var lst = 280.46061837 + 360.98564736629 * d + LON, H = (lst - ra) * R, f = LAT * R;
+function altaz(ra, dec, d, lat, lon) {
+var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;
 dec *= R;
 var alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
 var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(f) - Math.tan(dec) * Math.cos(f)) / R + 180;
@@ -129,44 +129,73 @@ function solLon(d) {
 var g = (357.529 + 0.98560028 * d) * R, q = 280.459 + 0.98564736 * d;
 return q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g);
 }
-function altSol(t) {
+function altSol(t, c) {
 var d = (t - 946728000000) / 864e5, s = eq(solLon(d), 0, 23.439 - 3.6e-7 * d);
-return altaz(s[0], s[1], d)[0];
+return altaz(s[0], s[1], d, c.lat, c.lon)[0];
 }
-function hores(ara) {
-var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0);
+function hores(ara, c) {
+var h0 = -0.833 - 2.076 * Math.sqrt(c.alt) / 60;
+var t0 = new Date(ara.getFullYear(), ara.getMonth(), ara.getDate()).getTime(), pas = 12e4, r = [], a0 = altSol(t0, c);
 for (var t = t0 + pas; t <= t0 + 864e5 && r.length < 2; t += pas) {
-var a1 = altSol(t);
-if ((a0 + 0.833) * (a1 + 0.833) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (-0.833 - a0) / (a1 - a0));
+var a1 = altSol(t, c);
+if ((a0 - h0) * (a1 - h0) <= 0 && (r.length || a1 > a0)) r.push(t - pas + pas * (h0 - a0) / (a1 - a0));
 a0 = a1;
 }
 return r;
 }
+var CIMS = [
+{ nom: 'Montardo', llarg: "Montardo d'Aran", alt: 2833, lat: 42.6447, lon: 0.8986 },
+{ nom: "Pica d'Estats", llarg: "Pica d'Estats", alt: 3143, lat: 42.6667, lon: 1.3994 },
+{ nom: 'Puigmal', llarg: 'Puigmal', alt: 2910, lat: 42.3833, lon: 2.1167 }
+];
 var TXT = {
-ca: ['Sortida del sol', 'posta', 'al Pirineu (42,5° N 1,5° E, horitzó pla)'],
-es: ['Salida del sol', 'puesta', 'en el Pirineo (42,5° N 1,5° E, horizonte plano)'],
-en: ['Sunrise', 'sunset', 'in the Pyrenees (42.5° N 1.5° E, flat horizon)']
+ca: { tit: 'Sol als cims', avui: 'avui', surt: 'surt el sol a les', pon: 'es pon a les', mil: '.' },
+es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se pone a las', mil: '.' },
+en: { tit: 'Sun on the peaks', avui: 'today', surt: 'sunrise', pon: 'sunset', mil: ',' }
 };
-var ICO = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 11h14M4 11a4 4 0 0 1 8 0M8 1v3M5.5 %sL8 %s 10.5 %s" /></svg>';
-var horesSol = document.createElement('div'), diaHores = '';
-horesSol.className = 'sol-hores';
-h.appendChild(horesSol);
-function pintaHores(ara) {
-var dia = ara.toDateString();
-if (dia === diaHores) return;
-diaHores = dia;
-var hs = hores(ara), l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca;
-if (hs.length < 2) { horesSol.hidden = true; return; }
-var f = function (t) {
+var ARC = 'M4 21A22 17 0 0 1 48 21';
+var solCims = document.createElement('div'), diaHores = '', marques = [];
+solCims.className = 'sol-cims';
+solCims.setAttribute('role', 'group');
+h.appendChild(solCims);
+function hm(t) {
 try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
 catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
-};
-var a = f(hs[0]), b = f(hs[1]), tit = x[0] + ' ' + a + ', ' + x[1] + ' ' + b + ' ' + x[2];
-horesSol.title = tit;
-horesSol.setAttribute('aria-label', tit);
-horesSol.setAttribute('role', 'note');
-horesSol.innerHTML = '<span>' + ICO.replace('%s', '3.5').replace('%s', '1').replace('%s', '3.5') + a + '</span>' +
-'<span>' + ICO.replace('%s', '1.5').replace('%s', '4').replace('%s', '1.5') + b + '</span>';
+}
+function pintaHores(ara) {
+var dia = ara.toDateString();
+if (dia !== diaHores) {
+diaHores = dia;
+var l = (document.documentElement.lang || 'ca').slice(0, 2), x = TXT[l] || TXT.ca, html = '';
+solCims.setAttribute('aria-label', x.tit + ' ' + x.avui);
+html += '<span class="sc-tit" aria-hidden="true">' + x.tit + '<small>' + x.avui + '</small></span>';
+marques = CIMS.map(function (c, i) {
+var hs = hores(ara, c);
+if (hs.length < 2) return null;
+var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil) + ' m';
+var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
+html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot;') + '" title="' + tit.replace(/"/g, '&quot;') + '">' +
+'<svg class="sc-arc" viewBox="0 0 52 24" aria-hidden="true">' +
+(i ? '' : '<defs><linearGradient id="sc-g" x1="0" x2="1"><stop offset="0" stop-color="#ff9e57"/><stop offset=".5" stop-color="#ffe7a8"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient></defs>') +
+'<path class="sc-via" d="' + ARC + '"/><path class="sc-fet" pathLength="1" d="' + ARC + '"/>' +
+'<line class="sc-hz" x1="0" y1="21" x2="52" y2="21"/><circle class="sc-halo" r="5.5"/><circle class="sc-sol" r="2.6"/></svg>' +
+'<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
+return hs;
+});
+solCims.innerHTML = html;
+}
+var cs = solCims.querySelectorAll('.sc-cim'), k = 0;
+marques.forEach(function (hs) {
+if (!hs) return;
+var el = cs[k++], p = (ara.getTime() - hs[0]) / (hs[1] - hs[0]), dins = p > 0 && p < 1, th = Math.PI * (1 - Math.max(0, Math.min(1, p)));
+el.classList.toggle('de-dia', dins);
+el.style.setProperty('--fet', Math.max(0, Math.min(1, p)).toFixed(3));
+['.sc-sol', '.sc-halo'].forEach(function (q) {
+var c = el.querySelector(q);
+c.setAttribute('cx', (26 + 22 * Math.cos(th)).toFixed(1));
+c.setAttribute('cy', (21 - 17 * Math.sin(th)).toFixed(1));
+});
+});
 }
 var astre = h.querySelector('.astre'), estels = h.querySelector('.estels');
 function pinta() {
