@@ -3526,3 +3526,9 @@ html.gpu-justa .salt-fix { background: rgba(8, 22, 46, .97); }
   .salt-fix { background: rgba(8, 22, 46, .97); }
 }
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
+/* Mapes al mòbil: l'atribució (Leaflet, ICGC, OSM, Sentinel-2) ocupava 3 línies a sobre del mapa. Ara una sola línia
+   amb punts suspensius; tocar-la la desplega sencera (comu.js) */
+html.app-mobil .leaflet-control-attribution { max-width: calc(100vw - 72px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+html.app-mobil .leaflet-control-attribution.attr-oberta { white-space: normal; }
+/* Amb la llista de capes oberta, els botons 3D i Previsió (a sota) quedaven mig tapats i tallats: s'amaguen fins que es plega */
+html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa { visibility: hidden; }
