@@ -1835,3 +1835,22 @@ details.com-llegir[open] > summary { margin-bottom: 6px; }
 @media print { details.plec > summary { display: none; } }
 main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
 main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
+/* El meu racó (raco.js): una línia a dalt d'«Avui al Pirineu» amb la xifra del teu lloc o zona; estrella a les fitxes */
+.rd-raco { display: flex; align-items: center; gap: 4px 12px; margin: 2px 0 8px; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
+.rd-raco[hidden] { display: none; }
+.rd-raco:hover, .rd-raco:focus-visible { border-color: var(--neu); transform: translateY(-1px); }
+.rr-ic { flex: none; color: #e0a100; font-size: 1.2rem; line-height: 1; }
+.rr-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.rr-et { font-size: .72rem; font-weight: 600; color: var(--suau); }
+.rr-nom { font-size: 1rem; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rr-dada { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+.rr-v { font-size: 1.28rem; font-weight: 750; line-height: 1.15; color: var(--neu-text, var(--neu)); }
+.rr-v:empty { display: none; }
+.rr-s { font-size: .76rem; color: var(--suau); line-height: 1.25; }
+.rr-fl { flex: none; color: var(--suau); }
+.m-cap-botons { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-raco.actiu, .fz-accions .fz-raco.actiu { color: #b07d00; }
+.m-raco.actiu { border-color: #e0a100; background: color-mix(in srgb, #e0a100 12%, var(--targeta-b)); }
+[data-tema="fosc"] .m-raco.actiu, [data-tema="fosc"] .fz-accions .fz-raco.actiu { color: #f5c542; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-raco.actiu, :root:not([data-tema="clar"]) .fz-accions .fz-raco.actiu { color: #f5c542; } }
+@media (max-width: 420px) { .rr-s { max-width: 9.5rem; } }

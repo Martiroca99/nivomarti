@@ -277,6 +277,7 @@
   }
 
   // ---------- La fitxa ----------
+  var racoAra = null, pintaRaco = null;
   function mostra(ll) {
     actualLloc = ll;
     ll.av = ll.av || avalua(ll);
@@ -296,6 +297,9 @@
     $('f-sub').textContent = sub.join(' · ');
     history.replaceState(null, '', ll.id ? '#' + ll.id : '#punt=' + ll.lat.toFixed(4) + ',' + ll.lon.toFixed(4));
     try { localStorage.setItem('muntanya', location.hash); } catch (e) {}
+    // El meu racó (raco.js): l'estrella de la fitxa; si aquest lloc ja és el racó, se'n desa la xifra d'avui per a la portada
+    racoAra = { t: 'lloc', id: ll.id || null, hash: ll.id ? null : location.hash, tipus: ll.tipus, nom: $('f-nom').textContent, pct: av.pct, data: actual.data };
+    if (window.Raco) { window.Raco.actualitza(racoAra); if (!pintaRaco) { pintaRaco = window.Raco.boto($('f-raco'), function () { return racoAra; }); } else { pintaRaco(); } }
 
     // Veredicte
     var fr = frase(av.pct);
@@ -642,8 +646,13 @@
     creaMapaTria();
     ranquing();
     if (!obreHash(location.hash)) {
-      var h = null; try { h = localStorage.getItem('muntanya'); } catch (e) {}
-      if (h && /^#punt=/.test(h) === false && perId(h.slice(1))) { var ll = perId(h.slice(1)); mostra(ll); window.scrollTo(0, 0); }
+      // Sense enllaç: primer el teu racó (raco.js), si no l'últim lloc que vas mirar
+      var rc = window.Raco && window.Raco.llegeix(), hr = rc && rc.t === 'lloc' ? (rc.id ? '#' + rc.id : rc.hash) : null;
+      if (hr && obreHash(hr)) { window.scrollTo(0, 0); }
+      else {
+        var h = null; try { h = localStorage.getItem('muntanya'); } catch (e) {}
+        if (h && /^#punt=/.test(h) === false && perId(h.slice(1))) { var ll = perId(h.slice(1)); mostra(ll); window.scrollTo(0, 0); }
+      }
     }
   }).catch(function (e) {
     $('m-mapa').innerHTML = '<p class="carregant">No s\'han pogut carregar les dades de neu (' + esc(e.message) + ').</p>';
