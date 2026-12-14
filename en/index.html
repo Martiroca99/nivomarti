@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7ba2ec5d"></script>
+  <script src="i18n/en.js?v=fc236563"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=274">
+  <link rel="stylesheet" href="estil.css?v=275">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -865,13 +865,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=107" defer></script>
+<script src="comu.js?v=108" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
-  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=9'];
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
 </script>
 <script>
 quanScripts(function () {
@@ -1620,7 +1620,7 @@ quanScripts(function () {
     }
     var base = "codi_estacio='" + codi + "' AND codi_variable='38' AND data_lectura >= '" + anyIni + "-11-01T00:00:00' AND data_lectura < '" + (anyIni + 1) + "-06-01T00:00:00'";
     // Una lectura al migdia (11-12 h UTC) n'hi ha prou; si el filtre per hora falla, totes les lectures
-    gruixCache[clau] = consulta(base + ' AND date_extract_hh(data_lectura) = 11').catch(function () { return consulta(base); })
+    gruixCache[clau] = consulta(base + ' AND date_extract_hh(data_lectura) = 11').catch(function (e) { if (e && e.name === 'AbortError') { throw e; } return consulta(base); })   // si la XEMA no respon (20 s), no s'hi torna: avís de seguida
       .then(function (files) {
         var perDia = {};
         files.forEach(function (f) {
