@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=c1efc2c2"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>En la montaña · La nieve en cifras</title>
@@ -18,8 +18,8 @@
   <meta property="og:description" content="¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/es/muntanya.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/muntanya_es.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="En la montaña · La nieve en cifras. ¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="En la montaña · La nieve en cifras">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=257">
+  <link rel="stylesheet" href="estil.css?v=265">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
@@ -374,6 +374,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve alrededor de cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
   <details class="plec"><summary>Cómo leerlo</summary>
   <p class="peu">El color de cada punto es la nieve que el satélite ve alrededor del lugar (% de terreno nevado) en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>). Toca donde quieras del mapa para hacer la ficha de ese punto exacto.</p>
   </details>
@@ -413,6 +414,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
       <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m que usamos para la cifra.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
@@ -636,7 +638,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
@@ -648,9 +650,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="simulador.js?v=5" defer></script>
 <script src="ruta.js?v=16" defer></script>
 <script src="fusio.js?v=4" defer></script>
-<script src="sortida.js?v=14" defer></script>
+<script src="sortida.js?v=13" defer></script>
 <script src="assistent.js?v=9" defer></script>
 <script src="camp.js?v=2" defer></script>
-<script src="targeta.js?v=9" defer></script>
+<script src="targeta.js?v=8" defer></script>
 </body>
 </html>
