@@ -296,7 +296,9 @@ def svg_i_etiquetes(z, ix):
         esq = ' class="%s"' % ' '.join(cls) if cls else ''
         lloc = FITXES.get(nom)
         dl = ' data-lloc="%s"' % lloc if lloc else ''
-        ets.append('<span%s%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, dl, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
+        # amb creu, el nom i el seu pal comencen a dalt de la creu (8 unitats), a la mateixa distància que els altres del cim
+        ytop = ys[j] + 1 - 8 if (cl and 'creu' in cl[0]) else ys[j]
+        ets.append('<span%s%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, dl, j * PAS / AMPLE * 100, ytop / ALT * 100, nom))
         if 'creu' in cl[0] if cl else False:           # la creu del cim (Pica d'Estats, Puigmal), petita, les dues del mateix color fosc
             cx, cy = j * PAS, ys[j] + 1
             campana = ('<circle cx="%.1f" cy="%.0f" r=".9" style="fill:var(--m1b,#7d9fcb)"/>' % (cx + 1.2, cy - 4)) if nom == 'Puigmal' else ''
