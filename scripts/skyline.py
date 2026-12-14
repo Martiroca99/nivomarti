@@ -297,11 +297,11 @@ def svg_i_etiquetes(z, ix):
         lloc = FITXES.get(nom)
         dl = ' data-lloc="%s"' % lloc if lloc else ''
         ets.append('<span%s%s style="left:%.2f%%;top:%.1f%%">%s</span>' % (esq, dl, j * PAS / AMPLE * 100, ys[j] / ALT * 100, nom))
-        if 'creu' in cl[0] if cl else False:           # la creu del cim (Pica d'Estats, Puigmal), petita, del color de la carena
+        if 'creu' in cl[0] if cl else False:           # la creu del cim (Pica d'Estats, Puigmal), petita, les dues del mateix color fosc
             cx, cy = j * PAS, ys[j] + 1
-            campana = ('<circle cx="%.1f" cy="%.0f" r=".9" style="fill:var(--m%db,#7d9fcb)"/>' % (cx + 1.2, cy - 4, fi)) if nom == 'Puigmal' else ''
-            svg = svg.replace('\n</svg>', '\n<path class="sk-creu" d="M%d %.0f v-8 M%.1f %.0f h5" fill="none" style="stroke:var(--m%db,#7d9fcb)"'
-                              ' stroke-width="1.3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>%s\n</svg>' % (cx, cy, cx - 2.5, cy - 6, fi, campana))
+            campana = ('<circle cx="%.1f" cy="%.0f" r=".9" style="fill:var(--m1b,#7d9fcb)"/>' % (cx + 1.2, cy - 4)) if nom == 'Puigmal' else ''
+            svg = svg.replace('\n</svg>', '\n<path class="sk-creu" d="M%d %.0f v-8 M%.1f %.0f h5" fill="none" style="stroke:var(--m1b,#7d9fcb)"'
+                              ' stroke-width="1.3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>%s\n</svg>' % (cx, cy, cx - 2.5, cy - 6, campana))
     etiquetes = '<div class="cims-sk" aria-hidden="true">%s</div>' % ''.join(ets)
     return svg, etiquetes
 
