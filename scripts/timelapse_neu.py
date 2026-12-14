@@ -16,6 +16,7 @@ Desa
   python scripts/timelapse_neu.py                        # temporada en curs (només els fotogrames que falten)
   python scripts/timelapse_neu.py --temporada 2025       # temporada 2025-26
   python scripts/timelapse_neu.py --temporada 2025 --forca
+  python scripts/timelapse_neu.py --temporada 2025 --hd  # afegeix la versió HD als fotogrames que no en tenen
 """
 import argparse
 import datetime as dt
@@ -36,6 +37,7 @@ VERSIO_FONS = 3             # augmenta-la per refer només el fons
 VERSIO = 1                  # augmenta-la per refer tots els fotogrames (p. ex. si canvia el dibuix)
 FINESTRA = 14               # dies enrere on es busca l'última observació clara de cada píxel
 AMPLE = 1000                # píxels d'amplada dels fotogrames (prou per al mòbil i lleuger)
+AMPLE_HD = 2000             # versió HD de cada fotograma (<data>_hd.png), per a l'ordinador: el bloc fa ~1.130 px d'ample
 REFRESCA_DIES = 10          # els fotogrames d'aquests darrers dies es tornen a calcular (imatges que arriben tard)
 COLOR_NEU = '1d4ed8'        # el mateix blau que el mapa interactiu
 COLOR_SENSE = an.COLOR_DUBTE
@@ -66,6 +68,10 @@ def limits_i_mida(c):
     return (w, e, s, n), (AMPLE, int(round(alt)))
 
 
+def mida_hd(mida):
+    return (AMPLE_HD, int(round(mida[1] * AMPLE_HD / mida[0])))
+
+
 def params(lim, mida, fmt):
     w, e, s, n = lim
     return {'region': ee.Geometry.Rectangle([w, s, e, n], 'EPSG:4326', False),
@@ -74,9 +80,10 @@ def params(lim, mida, fmt):
 
 FONS_ESTIUS = (2024, 2025)         # estius dels quals es fa la mediana del fons (prou per no tenir cap núvol)
 FONS_ESCALA = 1.6                  # el fons es baixa més gran que els fotogrames: és una sola imatge i ha de ser nítida
+FONS_HD_ESCALA = 1.5               # fons de la versió HD: 3.000 px
 
 
-def fons(c, lim, mida):
+def fons(c, lim, mida, escala=FONS_ESCALA, sortida='dades/timelapse/fons.jpg'):
     """Color real Sentinel-2 d'estiu (mediana de juliol-setembre, sense neu ni núvols), amb el mateix estil que el
     comparador «Abans i ara» (scripts/actualitza_neu.py mapa_neu): exterior de l'àmbit enfosquit i vores blanques.
     És una sola imatge per a tots els fotogrames: la neu de cada setmana es pinta a sobre."""
@@ -93,9 +100,9 @@ def fons(c, lim, mida):
     fora = dins.eq(0).selfMask().visualize(palette=['0b1424'], opacity=0.6)
     vores = ee.Image().byte().paint(ee.FeatureCollection(an.ZONES), 1, 1).visualize(palette=['ffffff'], opacity=0.6)
     imatge = rgb.blend(fora).blend(vores)
-    gran = (int(round(mida[0] * FONS_ESCALA)), int(round(mida[1] * FONS_ESCALA)))
+    gran = (int(round(mida[0] * escala)), int(round(mida[1] * escala)))
     try:
-        an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), 'dades/timelapse/fons.jpg')
+        an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), sortida)
     except urllib.error.HTTPError as e:     # Earth Engine explica el motiu al cos de la resposta
         raise RuntimeError('fons: %s %s' % (e.code, e.read()[:500]))
 
@@ -115,12 +122,24 @@ def composicio(c, diumenge):
     return col.map(classifica).qualityMosaic('t').select('neu').clip(c['geom'])
 
 
-def fotograma(c, diumenge, lim, mida, fitxer):
+def capa_de(c, neu):
+    vist = neu.mask().gt(0)
+    return (vist.Not().selfMask().visualize(palette=[COLOR_SENSE], opacity=0.55)
+            .blend(neu.selfMask().visualize(palette=[COLOR_NEU]))).clip(c['geom'])
+
+
+def fotograma_hd(c, diumenge, lim, mida, fitxer_hd):
+    """Només la imatge HD d'un fotograma que ja existeix (sense tornar a calcular les xifres)."""
+    an.baixa_miniatura(capa_de(c, composicio(c, diumenge)), params(lim, mida_hd(mida), 'png'), fitxer_hd)
+
+
+def fotograma(c, diumenge, lim, mida, fitxer, fitxer_hd=None):
     neu = composicio(c, diumenge)
     vist = neu.mask().gt(0)
-    capa = (vist.Not().selfMask().visualize(palette=[COLOR_SENSE], opacity=0.55)
-            .blend(neu.selfMask().visualize(palette=[COLOR_NEU])))
-    an.baixa_miniatura(capa.clip(c['geom']), params(lim, mida, 'png'), fitxer)
+    capa = capa_de(c, neu)
+    an.baixa_miniatura(capa, params(lim, mida, 'png'), fitxer)
+    if fitxer_hd:
+        an.baixa_miniatura(capa, params(lim, mida_hd(mida), 'png'), fitxer_hd)
 
     pila = ee.Image.cat([
         neu.unmask(0).multiply(c['area_ha']).rename('neu_ha'),
@@ -152,6 +171,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--temporada', type=int, help="any d'inici de la temporada (per defecte, l'actual)")
     ap.add_argument('--forca', action='store_true', help='torna a calcular tots els fotogrames de la temporada')
+    ap.add_argument('--hd', action='store_true', help='afegeix la imatge HD als fotogrames que encara no en tenen')
     args = ap.parse_args()
 
     avui = dt.datetime.now(dt.timezone.utc).date()
@@ -174,6 +194,15 @@ def main():
     if not mateix_marc or idx.get('vf') != VERSIO_FONS or not os.path.exists(os.path.join(DIR, 'fons.jpg')):
         an.amb_reintents(lambda: fons(c, lim, mida), 'fons', intents=3)
         idx['vf'] = VERSIO_FONS
+    f_fons_hd = 'dades/timelapse/fons_hd.jpg'
+    if idx.get('vfh') != VERSIO_FONS or not os.path.exists(os.path.join(ARREL, f_fons_hd)):
+        try:
+            an.amb_reintents(lambda: fons(c, lim, mida_hd(mida), FONS_HD_ESCALA, f_fons_hd), 'fons HD', intents=3)
+            idx['vfh'] = VERSIO_FONS
+        except Exception as e:      # opcional: sense fons HD, el web fa servir el normal
+            print('No s\'ha pogut fer el fons HD: %s' % e)
+    if os.path.exists(os.path.join(ARREL, f_fons_hd)):
+        idx.update({'mida_hd': list(mida_hd(mida)), 'fons_hd': f_fons_hd})
     desa_index(idx)
 
     vells = {f['d']: f for f in idx['temporades'].get(str(any_), []) if not f.get('ara')}
@@ -181,25 +210,37 @@ def main():
     for d in dies:
         data = d.isoformat()
         fitxer = 'dades/timelapse/%d/%s.png' % (any_, data)
+        fitxer_hd = 'dades/timelapse/%d/%s_hd.png' % (any_, data)
         vell = vells.get(data)
         fresc = (avui - d).days <= REFRESCA_DIES
         if (vell and not args.forca and not fresc and vell.get('m') == an.VERSIO_MASCARA
                 and os.path.exists(os.path.join(ARREL, fitxer))):
+            if args.hd and not os.path.exists(os.path.join(ARREL, fitxer_hd)):
+                try:
+                    an.amb_reintents(lambda: fotograma_hd(c, d, lim, mida, fitxer_hd), data + ' HD', intents=3)
+                except Exception as e:
+                    print('  %s: no s\'ha pogut fer la imatge HD (%s)' % (data, e))
+                    errors += 1
+            if os.path.exists(os.path.join(ARREL, fitxer_hd)):
+                vell['hd'] = fitxer_hd
             fotos.append(vell)
+            idx['temporades'][str(any_)] = sorted(fotos + [v for k, v in vells.items() if k > data], key=lambda x: x['d'])
+            desa_index(idx)
             continue
         try:
-            xifres = an.amb_reintents(lambda: fotograma(c, d, lim, mida, fitxer), data, intents=3)
+            xifres = an.amb_reintents(lambda: fotograma(c, d, lim, mida, fitxer, fitxer_hd), data, intents=3)
         except Exception as e:      # un fotograma que falla no atura la resta
             print('  %s: no s\'ha pogut calcular (%s)' % (data, e))
             errors += 1
             if vell:
                 fotos.append(vell)
             continue
-        f = dict({'d': data, 'f': fitxer, 'm': an.VERSIO_MASCARA}, **xifres)
+        f = dict({'d': data, 'f': fitxer, 'hd': fitxer_hd, 'm': an.VERSIO_MASCARA}, **xifres)
         print('  %s · neu %s ha · vist %s %%' % (data, f['neu_ha'], '–' if f['vist'] is None else round(f['vist'] * 100)))
         fotos.append(f)
-        idx['temporades'][str(any_)] = sorted(fotos, key=lambda x: x['d'])
-        desa_index(idx)         # es desa a cada pas: si s'atura, no es perd la feina
+        # es desa a cada pas: si s'atura, no es perd la feina (ni els fotogrames de més endavant que ja hi eren)
+        idx['temporades'][str(any_)] = sorted(fotos + [v for k, v in vells.items() if k > data], key=lambda x: x['d'])
+        desa_index(idx)
     idx['temporades'][str(any_)] = sorted(fotos, key=lambda x: x['d'])
     desa_index(idx)
     print('Fet: %d fotogrames, %d errors.' % (len(fotos), errors))
