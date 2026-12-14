@@ -2183,7 +2183,6 @@
  "⟳ Gira sola": "⟳ Gira sola",
  "Com ha canviat la neu en aquest bloc": "Cómo ha cambiado la nieve en este bloque",
  "▶ Passa les setmanes": "▶ Pasa las semanas",
- "❚❚ Atura": "❚❚ Pausa",
  "Dates": "Fechas",
  "Cada barra és la neu dins el bloc de 14 × 14 km. Toca-la per veure aquell dia en 3D.": "Cada barra es la nieve dentro del bloque de 14 × 14 km. Tócala para ver ese día en 3D.",
  "Com funciona la vista 3D": "Cómo funciona la vista 3D",
@@ -2733,5 +2732,15 @@
  "Teledetecció": "Teledetección",
  "Teledetecció Sentinel-2 (índex NDSI)": "Teledetección Sentinel-2 (índice NDSI)",
  "Validació amb estacions XEMA": "Validación con estaciones XEMA",
- "Gruix de neu a les estacions": "Espesor de nieve en las estaciones"
+ "Gruix de neu a les estacions": "Espesor de nieve en las estaciones",
+ "Són pocs avisos: cada nevada s'avisa un sol cop (només hi ha un segon avís si la previsió creix molt, 15 cm més i una vegada i mitja el que s'havia dit) i de nit, de 22 a 7 h, no se n'envia cap. Cada avís porta les xifres: quin dia, quants centímetres a cada zona i fins on baixa la cota de neu. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.": "Son pocos avisos: cada nevada se avisa una sola vez (solo hay un segundo aviso si la previsión crece mucho, 15 cm más y una vez y media lo que se había dicho) y de noche, de 22 a 7 h, no se envía ninguno. Cada aviso lleva las cifras: qué día, cuántos centímetros en cada zona y hasta dónde baja la cota de nieve. Puedes darte de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.",
+ "Tria quins avisos vols i accepta el permís de notificacions: t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall.": "Elige qué avisos quieres y acepta el permiso de notificaciones: te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle.",
+ "Nevades, allaus i crònica": "Nevadas, aludes y crónica",
+ "Tot el Pirineu · un o dos avisos per setmana a l'hivern": "Todo el Pirineo · uno o dos avisos por semana en invierno",
+ "Envia'm un avís de prova": "Envíame un aviso de prueba",
+ "<b>A l'iPhone, els avisos només funcionen des de l'app instal·lada</b> (iOS 16.4 o posterior). Són tres passos:": "<b>En el iPhone, los avisos solo funcionan desde la app instalada</b> (iOS 16.4 o posterior). Son tres pasos:",
+ "Toca <b>Instal·la l'app</b> i segueix les instruccions (a Safari: <b>Comparteix › Afegeix a la pantalla d'inici</b>).": "Toca <b>Instala la app</b> y sigue las instrucciones (en Safari: <b>Compartir › Añadir a pantalla de inicio</b>).",
+ "Obre <b>La neu en xifres</b> des de la icona nova de la pantalla d'inici.": "Abre <b>La nieve en cifras</b> desde el icono nuevo de la pantalla de inicio.",
+ "A l'app, ves a <b>Més › Crònica</b>, baixa fins a <b>Avisa'm al mòbil</b> i activa els avisos.": "En la app, ve a <b>Más › Crónica</b>, baja hasta <b>Avísame en el móvil</b> y activa los avisos.",
+ "Instal·la l'app": "Instala la app"
 }

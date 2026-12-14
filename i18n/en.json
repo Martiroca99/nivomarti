@@ -2193,7 +2193,6 @@
  "⟳ Gira sola": "⟳ Auto-rotate",
  "Com ha canviat la neu en aquest bloc": "How the snow has changed in this block",
  "▶ Passa les setmanes": "▶ Play the weeks",
- "❚❚ Atura": "❚❚ Pause",
  "Dates": "Dates",
  "Cada barra és la neu dins el bloc de 14 × 14 km. Toca-la per veure aquell dia en 3D.": "Each bar is the snow inside the 14 × 14 km block. Tap it to see that day in 3D.",
  "Com funciona la vista 3D": "How the 3D view works",
@@ -2744,5 +2743,15 @@
  "Teledetecció": "Remote sensing",
  "Teledetecció Sentinel-2 (índex NDSI)": "Sentinel-2 remote sensing (NDSI index)",
  "Validació amb estacions XEMA": "Validation against XEMA stations",
- "Gruix de neu a les estacions": "Snow depth at the stations"
+ "Gruix de neu a les estacions": "Snow depth at the stations",
+ "Són pocs avisos: cada nevada s'avisa un sol cop (només hi ha un segon avís si la previsió creix molt, 15 cm més i una vegada i mitja el que s'havia dit) i de nit, de 22 a 7 h, no se n'envia cap. Cada avís porta les xifres: quin dia, quants centímetres a cada zona i fins on baixa la cota de neu. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.": "There are only a few alerts: each snowfall is announced once (a second alert only comes if the forecast grows a lot, 15 cm more and one and a half times what was first said) and none are sent at night, from 10 pm to 7 am. Each alert carries the figures: which day, how many centimetres in each zone and how low the snow line drops. You can unsubscribe whenever you like, and no sign-up or email is needed.",
+ "Tria quins avisos vols i accepta el permís de notificacions: t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall.": "Choose which alerts you want and allow notifications: they will arrive like those of any other app, and tapping one opens the page with the details.",
+ "Nevades, allaus i crònica": "Snowfalls, avalanches and weekly report",
+ "Tot el Pirineu · un o dos avisos per setmana a l'hivern": "Whole Pyrenees · one or two alerts a week in winter",
+ "Envia'm un avís de prova": "Send me a test alert",
+ "<b>A l'iPhone, els avisos només funcionen des de l'app instal·lada</b> (iOS 16.4 o posterior). Són tres passos:": "<b>On iPhone, alerts only work from the installed app</b> (iOS 16.4 or later). It takes three steps:",
+ "Toca <b>Instal·la l'app</b> i segueix les instruccions (a Safari: <b>Comparteix › Afegeix a la pantalla d'inici</b>).": "Tap <b>Install the app</b> and follow the steps (in Safari: <b>Share › Add to Home Screen</b>).",
+ "Obre <b>La neu en xifres</b> des de la icona nova de la pantalla d'inici.": "Open <b>Snow in Numbers</b> from the new icon on your Home Screen.",
+ "A l'app, ves a <b>Més › Crònica</b>, baixa fins a <b>Avisa'm al mòbil</b> i activa els avisos.": "In the app, go to <b>More › Weekly report</b>, scroll down to <b>Alert me on my phone</b> and turn alerts on.",
+ "Instal·la l'app": "Install the app"
 }

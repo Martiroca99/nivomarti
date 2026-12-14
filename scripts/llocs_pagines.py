@@ -190,6 +190,8 @@ ZONES = {  # noms de les zones (BPA) traduïts com a i18n/*.json
     'en': {"Aran - Franja Nord de la Pallaresa": "Aran - Northern Pallaresa strip", "Vessant Nord del Cadí - Moixeró": "Cadí - Moixeró north slope"}}
 
 
+ICONA_ESQUI = '<circle cx="15.5" cy="4.5" r="1.7"/><path d="M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5"/><path d="M14.5 10l3 1.5"/>'
+
 def e(t):
     return html.escape(str(t), quote=True)
 
@@ -862,8 +864,10 @@ def svg_perfil(rt, c, l):
             s.append('<rect x="%.1f" y="%d" width="%.1f" height="7" class="rt-dret"/>' % (X(m[0]) - 0.5, 6, max(1.2, X(25) - X(0) + 0.5)))
     if c['calca'] and c['calca']['d'] > 0:
         xc = X(c['calca']['d'])
-        s.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%.1f" class="rt-calca"/><text x="%.1f" y="%.1f" class="rt-eix rt-calca-t" text-anchor="%s">⛷ %s m</text>' % (
-            xc, xc, mt, Y(a0), xc + (4 if xc < W / 2 else -4), mt + 12, 'start' if xc < W / 2 else 'end', nf(c['calca']['alt'], l)))
+        # Icona de línia d'esquiador (abans l'emoji ⛷, que cada sistema dibuixava diferent) + l'altitud on es calcen els esquís
+        dreta = xc < W / 2
+        s.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%.1f" class="rt-calca"/><svg x="%.1f" y="%.1f" width="15" height="15" viewBox="0 0 24 24" class="rt-calca-ic" aria-hidden="true">%s</svg><text x="%.1f" y="%.1f" class="rt-eix rt-calca-t" text-anchor="%s">%s m</text>' % (
+            xc, xc, mt, Y(a0), xc + 3 if dreta else xc - 18, mt + 0.5, ICONA_ESQUI, xc + (20 if dreta else -20), mt + 12, 'start' if dreta else 'end', nf(c['calca']['alt'], l)))
     s.append('</svg>')
     return ''.join(s)
 

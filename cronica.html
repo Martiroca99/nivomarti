@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=268">
+  <link rel="stylesheet" href="estil.css?v=270">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -371,11 +371,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>📰 Hi ha crònica nova:</b> cada dilluns, quan s'escriu la crònica de la setmana.</li>
   </ul>
   <p class="av-raco"><b>⭐ Només el teu racó:</b> si tens un racó desat (l'estrella ☆ d'A la muntanya o de la fitxa d'una zona), la campaneta del costat del racó, a la portada, t'avisa només de la seva zona: quan s'hi preveuen 15 cm o més de neu nova a 2.000 m, o quan Sentinel-2 hi veu neu nova (entre dues imatges seguides amb almenys la meitat de la zona visible, la superfície nevada creix més que el soroll normal entre imatges, el percentil 90, i la previsió confirma que hi ha nevat: almenys 0,5 cm en algun dia a 2.000 m). <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
-  <p>Són pocs avisos, com a molt un o dos per setmana a l'hivern, i et pots donar de baixa quan vulguis. No cal registrar-se ni donar cap correu.</p>
+  <p>Són pocs avisos: cada nevada s'avisa un sol cop (només hi ha un segon avís si la previsió creix molt, 15 cm més i una vegada i mitja el que s'havia dit) i de nit, de 22 a 7 h, no se n'envia cap. Cada avís porta les xifres: quin dia, quants centímetres a cada zona i fins on baixa la cota de neu. Et pots donar de baixa quan vulguis, i no cal registrar-se ni donar cap correu.</p>
   <h3 class="m-h3">Al mòbil, sense instal·lar res més</h3>
-  <p>Toca el botó i accepta el permís de notificacions: els avisos t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall. A l'iPhone, abans afegeix el web a la pantalla d'inici («Instal·la l'app», al peu de la pàgina) i obre'l des d'allà.</p>
-  <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Activa els avisos en aquest aparell</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
-  <details class="plec plec-h3"><summary>Amb l'app ntfy</summary>
+  <p>Tria quins avisos vols i accepta el permís de notificacions: t'arribaran com els de qualsevol altra app, i si en toques un s'obre la pàgina amb el detall.</p>
+  <div class="av-panell" id="av-panell" hidden>
+    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Nevades, allaus i crònica</b><small>Tot el Pirineu · un o dos avisos per setmana a l'hivern</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
+    <div class="av-fila"><span class="av-fila-t" id="av-raco-tt"><b>El meu racó</b><small id="av-raco-d">Carregant…</small></span><button type="button" class="av-int" id="av-raco" role="switch" aria-checked="false" aria-labelledby="av-raco-tt" disabled><span></span></button></div>
+    <div class="av-peu"><button type="button" class="m-comparteix av-boto" id="av-prova" hidden>Envia'm un avís de prova</button><span class="av-estat" id="av-estat" aria-live="polite"></span></div>
+  </div>
+  <div class="av-ios" id="av-ios" hidden>
+    <p><b>A l'iPhone, els avisos només funcionen des de l'app instal·lada</b> (iOS 16.4 o posterior). Són tres passos:</p>
+    <ol class="av-passos">
+      <li>Toca <b>Instal·la l'app</b> i segueix les instruccions (a Safari: <b>Comparteix › Afegeix a la pantalla d'inici</b>).</li>
+      <li>Obre <b>La neu en xifres</b> des de la icona nova de la pantalla d'inici.</li>
+      <li>A l'app, ves a <b>Més › Crònica</b>, baixa fins a <b>Avisa'm al mòbil</b> i activa els avisos.</li>
+    </ol>
+    <button type="button" class="m-comparteix av-boto" id="av-instal">Instal·la l'app</button>
+  </div>
+  <details class="plec plec-h3" id="av-ntfy"><summary>Amb l'app ntfy</summary>
   <p>Si ho prefereixes, també els pots rebre amb <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificacions gratuïta i de codi obert (és el mateix servei que fa arribar el botó d'abans).</p>
   <ol class="av-passos">
     <li>Instal·la l'app ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
@@ -397,9 +410,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=103"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="avisos-web.js?v=3" defer></script>
-<script src="cronica.js?v=15" defer></script>
+<script src="avisos-web.js?v=5" defer></script>
+<script src="cronica.js?v=17" defer></script>
 </body>
 </html>
