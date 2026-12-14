@@ -906,6 +906,10 @@ def main():
     candidats = [(d, f or 0) for d, f in dies
                  if (f or 0) >= MIN_VISIBLE and dins_temporada(d)]
     print('%d dies amb imatge, %d amb prou superfície visible.' % (len(dies), len(candidats)))
+    # Totes les passades del satèl·lit, també les ennuvolades (% visible): la crònica diu quins dies hi ha passat
+    # quan no hi ha cap imatge prou clara. No costa res més: les fraccions ja s'han calculat
+    passades = dict(serie.get('passades') or {})
+    passades.update({d: round((f or 0) * 100) for d, f in dies if dins_temporada(d)})
 
     nous = 0
     ultim = None
@@ -944,6 +948,7 @@ def main():
                            cota_min=COTA_MIN, cota_max=COTA_MAX, pas=PAS),
         'zones': zones_noves,
         'dies': [registres[k] for k in sorted(registres)],
+        'passades': {k: passades[k] for k in sorted(passades) if k >= min(registres, default=k)},
     })
     desa(F_PERFILS, {
         'franges': ['%d-%d' % (COTA_MIN + i * PAS, COTA_MIN + (i + 1) * PAS) for i in range(N_FRANGES)],

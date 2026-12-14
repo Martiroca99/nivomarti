@@ -154,6 +154,9 @@ class Dades:
                 self.temp[a] = llegeix('dades', 'clima', 'temporada_%d.json' % a)
             except OSError:
                 pass
+        # Passades del satèl·lit amb el % visible (també les ennuvolades que no han arribat a la sèrie)
+        self.passades = dict(s.get('passades') or {})
+        self.passades.update({d['data']: round(float(d.get('visible') or 0)) for d in s['dies']})
         self.serie_tota = s['dies']          # totes les imatges, com la portada (per al % respecte a l'habitual)
         try:
             self.alta = llegeix('dades', 'swe_alta.json')
@@ -252,6 +255,7 @@ T = {
         'ara': 'El {0}, el satèl·lit Sentinel-2 veia {1} km² nevats al Pirineu català, {2} % del terreny per sobre dels 1.000 m.',
         'compara': ' A la imatge clara anterior, del {0}, n\'hi havia {1} km²: la superfície nevada ha variat {2} km².',
         'repe': ' No hi ha cap imatge clara més nova: és la mateixa que la setmana passada.',
+        'passades': ' Des de llavors el satèl·lit hi ha passat {0}, però amb massa núvols per comptar la neu (cal veure almenys el {1} % del terreny).', 'pas': 'el {0} ({1} % visible)', 'i': ' i ',
         'zona_mes': ' On més ha canviat és {0} ({1} km²).',
         'pic': ' Entremig, el {0}, havia arribat a {1} km².',
         'cota': 'La cota de neu (on més de la meitat del terreny és nevat) és cap als {0} m a les obagues', 'cota_s': ' i cap als {0} m a les solanes', 'cota_s_no': ', i a les solanes la neu encara no cobreix la meitat del terreny',
@@ -271,6 +275,7 @@ T = {
         'ara': 'El {0}, el satélite Sentinel-2 veía {1} km² nevados en el Pirineo catalán, el {2} % del terreno por encima de 1.000 m.',
         'compara': ' En la imagen clara anterior, del {0}, había {1} km²: la superficie nevada ha variado {2} km².',
         'repe': ' No hay ninguna imagen clara más reciente: es la misma que la semana pasada.',
+        'passades': ' Desde entonces el satélite ha pasado {0}, pero con demasiadas nubes para contar la nieve (hay que ver al menos el {1} % del terreno).', 'pas': 'el {0} ({1} % visible)', 'i': ' y ',
         'zona_mes': ' Donde más ha cambiado es en {0} ({1} km²).',
         'pic': ' Entre medias, el {0}, había llegado a {1} km².',
         'cota': 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los {0} m en las umbrías', 'cota_s': ' y hacia los {0} m en las solanas', 'cota_s_no': ', y en las solanas la nieve aún no cubre la mitad del terreno',
@@ -290,6 +295,7 @@ T = {
         'ara': 'On {0}, the Sentinel-2 satellite saw {1} km² of snow in the Catalan Pyrenees, {2} % of the ground above 1,000 m.',
         'compara': ' In the previous clear image, from {0}, there were {1} km²: the snow-covered area changed by {2} km².',
         'repe': ' There is no newer clear image: it is the same one as last week.',
+        'passades': ' Since then the satellite has flown over on {0}, but with too much cloud to measure the snow (at least {1} % of the ground must be visible).', 'pas': '{0} ({1} % visible)', 'i': ' and ',
         'zona_mes': ' The biggest change was in {0} ({1} km²).',
         'pic': ' In between, on {0}, it had reached {1} km².',
         'cota': 'The snow line (where more than half the ground is snow-covered) is at around {0} m on north-facing slopes', 'cota_s': ' and around {0} m on south-facing slopes', 'cota_s_no': ', while on south-facing slopes snow still covers less than half the ground',
@@ -407,6 +413,10 @@ def cronica(D, dilluns, darrera):
         t1 = f(L['ara'], data_txt(im['data'], l), nf(km, l), el_pc(pct_txt(z1['pct_nevat'], l), l))
         if repe:
             t1 += L['repe']
+            pas = [(d, v) for d, v in sorted(D.passades.items()) if im['data'] < d <= dilluns.isoformat() and v < VISIBLE_MIN]
+            if pas:
+                llista = [f(L['pas'], data_txt(d, l), v) for d, v in pas]
+                t1 += f(L['passades'], (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0], VISIBLE_MIN)
         elif ant:
             t1 += f(L['compara'], data_txt(ant['data'], l), nf(x['km2_ant'], l), nf_sig(x['dif_km2'], l))
             if x.get('pic'):
