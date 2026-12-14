@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=74a9eef4"></script>
+  <script src="i18n/en.js?v=b0792d6f"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -900,6 +900,31 @@ quanScripts(function () {
   function dataLlarga(d) { if (typeof d === 'number') { d = isoLocal(d); } var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function num(x) { return x == null ? '–' : Math.round(x).toLocaleString('ca-ES'); }
+  // Quant fa de la imatge (dia local): «avui», «ahir», «fa 7 dies»
+  function faDies(iso) {
+    var t = new Date(), p = String(iso).split('-'), n = Math.round((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
+    return n <= 0 ? 'avui' : n === 1 ? 'ahir' : 'fa ' + n + ' dies';
+  }
+  // Peu del mapa: data · quant fa · zona. «Quant fa» va en un element a part perquè el traductor no barregi
+  // el número del dia amb el de la data
+  function posaDataMapa(iso, zona) {
+    var el = document.getElementById('mapa-data'), fa = document.createElement('span');
+    fa.textContent = faDies(iso);
+    el.textContent = dataLlarga(iso) + ' · ';
+    el.appendChild(fa);
+    if (zona) { el.appendChild(document.createTextNode(' · ' + zona)); }
+  }
+  // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
+  function vistaClara(zona) {
+    var clara = function (z) { return z && (z.pct_sense_dades == null || z.pct_sense_dades <= 50); }, d = null;
+    if (actual && clara((actual.zones || {})[zona])) { d = actual.data; }
+    var dies = serie && serie.dies || [];
+    for (var i = dies.length - 1; i >= 0; i--) {
+      if (d && dies[i].data <= d) { break; }
+      if (clara((dies[i].zones || {})[zona])) { d = dies[i].data; break; }
+    }
+    return d;
+  }
   // Temporada: de l'1 de novembre a l'1 de juny
   function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
   function temporadaDe(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
@@ -977,7 +1002,7 @@ quanScripts(function () {
     if (actual || !m || a.exemple || !m.fitxer || !m.capes || !m.limits || !window.L) { return; }
     actual = a;
     document.getElementById('mapa-neu').classList.remove('espera');
-    document.getElementById('mapa-data').textContent = dataLlarga(m.data);
+    posaDataMapa(m.data, '');
     creaMapaQuanCalgui(m);
   }).catch(function () {});
   Promise.all([carrega('dades/serie.json'), carrega('dades/actual.json')]).then(function (res) {
@@ -2109,7 +2134,7 @@ quanScripts(function () {
     document.getElementById('mapa-neu').hidden = false;
     document.getElementById('mapa-neu').classList.remove('espera');
     pintaAbansAra(m, zona);
-    document.getElementById('mapa-data').textContent = dataLlarga(m.data) + (zona !== ZONA_TOTA ? ' · ' + netejaNom(zona) : '');
+    posaDataMapa(m.data, zona !== ZONA_TOTA ? netejaNom(zona) : '');
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
@@ -2316,7 +2341,9 @@ quanScripts(function () {
           // Etiqueta: nom i % nevat avui (Sentinel-2, la mateixa xifra que la fitxa de la zona)
           capa.bindTooltip(function () {
             var z = actual && actual.zones && actual.zones[f.properties.nom], pc = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString('ca-ES') : null;
-            return '<b>' + netejaNom(f.properties.nom) + '</b>' + (pc ? '<br><span class="tt-zona"><span translate="no">' + pc + '</span> <span>% nevat</span></span>' : '');
+            var vc = vistaClara(f.properties.nom);
+            return '<b>' + netejaNom(f.properties.nom) + '</b>' + (pc ? '<br><span class="tt-zona"><span translate="no">' + pc + '</span> <span>% nevat</span></span>' : '') +
+              (vc ? '<br><span class="tt-vista"><span>última vista clara</span> <span>' + faDies(vc) + '</span></span>' : '');
           }, { sticky: true, className: 'tt-zona-caixa' });
           // Al mòbil no hi ha «sortir amb el ratolí»: l'etiqueta del toc (o del focus que torna en tancar el full) s'esvaeix sola
           var ttFora = null;
