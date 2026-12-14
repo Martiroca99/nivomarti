@@ -35,13 +35,14 @@ async function obre3d(hash) {
 }
 const t0 = Date.now(), log = (m) => console.log(Math.round((Date.now() - t0) / 1000) + 's', m);
 // Fotos netes del 3D (sense botons ni rètols) + posició en pantalla dels cims
-const CIMS = { estats: [1.3976, 42.6668], montcalm: [1.4067, 42.6714], aneto: [0.6566, 42.6312], puigmal: [2.1167, 42.3833] };
+const CIMS = { montardo: [0.8753, 42.6333], colomers: [0.9378, 42.5894], saboredo: [0.981, 42.6079], encantat: [1.0148, 42.5684], amitges: [0.9868, 42.6091], besiberri: [0.826, 42.5938], peguera: [1.012, 42.5405] };
 for (const [k, hash] of [
-  ['n_estats', 'll=42.667,1.398&zm=12.4&b=165&p=72'],
-  ['n_estats_lluny', 'll=42.69,1.40&zm=11.9&b=170&p=75'],
-  ['n_estats_sw', 'll=42.66,1.39&zm=11.6&b=200&p=75'],
-  ['n_aran', 'll=42.72,0.85&zm=10.8&b=170&p=75'],
-  ['n_puigmal', 'll=42.40,2.11&zm=11.8&b=185&p=75'],
+  ['c_montardo', 'll=42.6333,0.8753&zm=12.3&b=165&p=70'],
+  ['c_montardo_nw', 'll=42.6333,0.8753&zm=12.4&b=135&p=70'],
+  ['c_colomers', 'll=42.5894,0.9378&zm=12.2&b=180&p=70'],
+  ['c_saboredo', 'll=42.6079,0.981&zm=12.3&b=175&p=70'],
+  ['c_encantats', 'll=42.5684,1.0148&zm=12.4&b=200&p=70'],
+  ['c_aigues', 'll=42.60,0.95&zm=11.6&b=170&p=68'],
 ]) {
   try {
     const [c, p] = await obre3d(hash);
