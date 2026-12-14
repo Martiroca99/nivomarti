@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e196c48e"></script>
+  <script src="i18n/en.js?v=a5253e30"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How it works · Snow in Numbers</title>
@@ -348,7 +348,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">In 5 steps</h2>
   <p>Every day an automatic program checks for new satellite images, looks for snow and works out the numbers you see on the main page. This is how it does it:</p>
   <ol class="passos-simples revela">
-    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
+    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph every point on Earth every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
     <li><strong>Removing the clouds</strong><span>Clouds and their shadows look a lot like snow. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
     <li><strong>Detecting the snow</strong><span>Snow is very bright in visible light but very dark in shortwave infrared. Comparing the two bands (the NDSI index) tells you, pixel by pixel, whether there is snow.</span></li>
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
@@ -669,7 +669,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satellites and data</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>European satellites of the Copernicus programme (ESA) that photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
+    <dd>European satellites of the Copernicus programme (ESA) that photograph every point on Earth every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>A sensor on NASA's Terra and Aqua satellites that has photographed the whole Earth every day since 2000 with 500 m pixels. It sees small snow patches less well but has 25 years of data: it is the source of the long-term trends.</dd>
     <dt id="glossari-bandes">Bands</dt>

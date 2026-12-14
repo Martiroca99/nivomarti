@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e196c48e"></script>
+  <script src="i18n/en.js?v=a5253e30"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -539,7 +539,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
-      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 mm of precipitation makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -866,8 +866,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=2',
-  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=3',
+  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=8'];
 </script>
 <script>
 quanScripts(function () {
