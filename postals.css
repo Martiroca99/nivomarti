@@ -1,5 +1,5 @@
 /* Galeria de postals del dia (postals.html, postals.js) */
-.postals-intro { font-size: 1.05rem; }
+.postals-intro { font-size: var(--t-intro, 1.08rem); }
 .postals:has(> .postals-carrega) { min-height: 100vh; }
 .postals-compte { color: var(--suau); font-size: .92rem; margin: 4px 0 6px; text-align: left; }
 .postals h2 { margin-top: 26px; }

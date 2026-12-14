@@ -186,7 +186,8 @@
   // Volum experimental: una xifra significativa (la mateixa regla que hidrologia.js fmtAprox)
   function aprox(v) { if (v < 10) { return nf(Math.max(1, Math.round(v))); } var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)); return nf(Math.round(v / p) * p); }
   function dt(iso, llarg) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LOCD, llarg ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function json(u, nc) { return fetch(u, nc ? { cache: 'no-cache' } : undefined).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  function json(u, nc) { var o = nc ? { cache: 'no-cache' } : {}; if (/^https?:/.test(u) && window.AbortController) { var c = new AbortController(); o.signal = c.signal; setTimeout(function () { c.abort(); }, 20000); }   // una font externa lenta no deixa «Carregant…» per sempre
+    return fetch(u, o).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function bola(g) { return g ? '<i class="grau" style="background:' + COLORS[g] + (g === 5 ? ';color:#fff' : '') + '">' + g + '</i>' : '<i class="grau g0">–</i>'; }
   function omple(cls, html) { [].forEach.call(document.querySelectorAll('.' + cls), function (el) { el.innerHTML = html; }); }

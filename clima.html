@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Clima i tendències · La neu en xifres</title>
+  <title>Clima i tendències de la neu des del 2000 · La neu en xifres</title>
   <meta name="description" content="25 anys de neu al Pirineu de Catalunya: superfície nevada des del 2000 (MODIS), aigua acumulada a la neu (ERA5-Land), isoterma de 0 °C (XEMA), fusió, albedo i rànquing de temporades.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/clima.html">
   <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
   <meta property="og:description" content="Com ha canviat la neu al Pirineu des del 2000: tendència, temporades rècord, aigua a la neu, isoterma de 0 °C i fusió.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/clima.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/clima.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Clima i tendències · La neu en xifres. Com ha canviat la neu al Pirineu des del 2000: tendència, temporades rècord, aigua a la neu i fusió.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Clima i tendències · La neu en xifres">
@@ -29,10 +29,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=254">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=275">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/clima.html#pagina", "url": "https://martiroca99.github.io/nivomarti/clima.html", "name": "Clima i tendències", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/clima.html#molla"}, "description": "25 anys de neu al Pirineu de Catalunya: superfície nevada des del 2000 (MODIS), aigua acumulada a la neu (ERA5-Land), isoterma de 0 °C (XEMA), fusió, albedo i rànquing de temporades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/clima.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "Clima i tendències", "item": "https://martiroca99.github.io/nivomarti/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/clima.html">
@@ -406,7 +407,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Aigua emmagatzemada a la neu segons el model ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Què mostra.</b> L'aigua guardada a la neu (SWE) de tota la zona, en hectòmetres cúbics, segons la reanàlisi ERA5-Land.</p><p><b>Com llegir-lo.</b> Puja quan neva i baixa quan la neu es fon. Comparada amb la mitjana, diu si hi ha més o menys reserva d'aigua que l'habitual. 1 hm³ són mil milions de litres.</p><p><b>Compte.</b> ERA5-Land té cel·les d'uns 9 km i es queda curt a la muntanya: serveix per comparar temporades, no com a xifra exacta. Hidrologia nival té una estimació d'alta resolució.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-swe">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Neu caiguda i fusió (mm d'aigua per dia)</h3></div>
-      <div class="lloc"><canvas id="g-bal"></canvas></div>
+      <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
       <p class="nota-grafic">Barres cap amunt: neu nova. Barres cap avall: neu fosa. 1 mm = 1 litre per metre quadrat.</p></div>
   </div>
 </section>
@@ -420,7 +421,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Encara no hi ha dades de les estacions per a aquesta temporada.</span></div></div>
       <p class="nota-grafic" id="t-iso"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura mitjana diària de la zona (°C)</h3><a class="boto-lab" href="laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
-      <div class="lloc"><canvas id="g-temp"></canvas></div>
+      <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
       <p class="nota-grafic">Temperatura a 2 m d'ERA5-Land per sobre dels 1.000 m, comparada amb la mitjana de totes les temporades.</p></div>
   </div>
 </section>
@@ -439,7 +440,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curs: dates provisionals. Fins que la neu no es fongui de debò a la primavera, el màxim i l'inici de la fusió poden canviar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la neu (%) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic" id="t-alb">Albedo mitjà dels píxels nevats (MODIS), comparat amb la mitjana de totes les temporades.</p></div>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo mitjà dels píxels nevats (MODIS), comparat amb la mitjana de totes les temporades.</p></div>
   </div>
 </section>
 
@@ -481,11 +482,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=108"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=8" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=17" defer></script>
+<script src="clima.js?v=18" defer></script>
 <script src="atles.js?v=5" defer></script>
 </body>
 </html>

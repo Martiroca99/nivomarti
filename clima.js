@@ -17,6 +17,15 @@
   function parseData(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function nomTemp(a) { a = Number(a); return a + '-' + String(a + 1).slice(-2); }
   function mitjana(v) { v = v.filter(function (x) { return x != null && !isNaN(x); }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+  // Frase clau d'un gràfic de temporada: mitjana de la temporada (fins a l'últim dia amb dada) i diferència amb la
+  // mitjana de les altres temporades als mateixos dies. Es calcula amb els mateixos punts que es dibuixen.
+  function contraClima(pts, clim) {
+    var cm = {}, a = [], b = [];
+    (clim || []).forEach(function (p) { if (p.y != null) { cm[p.x] = p.y; } });
+    (pts || []).forEach(function (p) { if (p.y != null && !isNaN(p.y) && cm[p.x] != null) { a.push(p.y); b.push(cm[p.x]); } });
+    return a.length >= 5 ? { m: mitjana(a), d: mitjana(a) - mitjana(b) } : null;
+  }
+  function frase(id, txt) { var e = document.getElementById(id); if (e) { e.textContent = txt || ''; e.hidden = !txt; } }
   function carrega(f) { return fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.json(); }); }
   function colors() {
     var f = fosc();
@@ -363,7 +372,10 @@
         title: function (it) { return it.length ? dataLlarga(it[0].parsed.x) : ''; },
         label: function (it) { return it.dataset.label + ': ' + num(Math.abs(it.parsed.y), 1) + ' mm'; } } } },
       scales: { x: Chart.helpers.merge(eix(t.temporada), { stacked: true, offset: false }), y: { stacked: true, title: { display: true, text: 'mm' },
-                ticks: { callback: function (v) { return num(Math.abs(v), v % 1 ? 1 : 0); } } } } }) });
+                ticks: { callback: function (v) { return num(Math.abs(v), v % 1 ? 1 : 0); } } } } }) });    var suma = function (sr) { return punts(t, sr).reduce(function (a, p) { return p.y != null ? (a || 0) + p.y : a; }, null); };
+    var sN = suma(ez.neu), sF = suma(ez.fusio);
+    frase('k-bal', sN != null ? (t.complet ? 'Tota la temporada: ' : 'Aquesta temporada, fins ara: ') + num(sN) +
+      ' mm d\'aigua en neu caiguda i ' + num(sF || 0) + ' mm en neu fosa.' : '');
   }
 
   // ---------- 3. Història des del 2000
@@ -572,6 +584,9 @@
     dibuixa('g-temp', { type: 'line', data: { datasets: setsT }, options: opcions({
       plugins: { legend: { labels: llegendaRang() }, tooltip: tooltipData('°C', 1) },
       scales: { x: eix(t.temporada), y: { title: { display: true, text: '°C' }, grid: { color: function (ctx) { return ctx.tick && ctx.tick.value === 0 ? c.suau : c.reixa; } } } } }) });
+    var kT = clT ? contraClima(punts(t, ez.t), puntsClima(t.temporada, clT.mitjana)) : null;
+    frase('k-temp', kT ? (t.complet ? 'Tota la temporada: ' : 'Aquesta temporada, fins ara: ') + num(kT.m, 1) + ' °C de mitjana, ' +
+      (Math.abs(kT.d) < 0.25 ? 'com la mitjana dels mateixos dies.' : num(Math.abs(kT.d), 1) + ' °C ' + (kT.d < 0 ? 'més fred' : 'més càlid') + ' que la mitjana dels mateixos dies.') : '');
   }
 
   // ---------- 5. Fusió i albedo
@@ -592,6 +607,9 @@
     dibuixa('g-alb', { type: 'line', data: { datasets: sets }, options: opcions({
       plugins: { tooltip: tooltipData('%', 1) },
       scales: { x: eix(t.temporada), y: { suggestedMin: 30, suggestedMax: 90, title: { display: true, text: '%' } } } }) });
+    var kA = cl ? contraClima(punts(t, mz.albedo), puntsClima(t.temporada, cl.mitjana)) : null;
+    frase('k-alb', kA ? (t.complet ? 'Tota la temporada: ' : 'Aquesta temporada, fins ara: ') + 'albedo mitjà del ' + num(kA.m) + ' %, ' +
+      (Math.abs(kA.d) < 1 ? 'com la mitjana dels mateixos dies.' : num(Math.abs(kA.d)) + (Math.round(Math.abs(kA.d)) === 1 ? ' punt ' : ' punts ') + (kA.d < 0 ? 'per sota' : 'per sobre') + ' de la mitjana dels mateixos dies.') : '');
   }
   document.getElementById('f-files').addEventListener('click', function (e) {
     var tr = e.target.closest('tr[data-z]'); if (!tr) { return; }

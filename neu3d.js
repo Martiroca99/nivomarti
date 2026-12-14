@@ -205,7 +205,19 @@ function creaMapa(inici) {
     // Una mica més petits que la mida real: en perspectiva, els de davant creixen
     if (c && !mapa.hasImage(id)) { mapa.addImage(id, retol(c[0], c[3]), { pixelRatio: RET_DPR / RET_ESCALA }); }
   });
+  // Si el relleu o el mapa de fons triguen molt (servidor lent), no deixem «Carregant…» per sempre: ho diem i es pot continuar
+  const lentitud = setTimeout(() => {
+    const c = $('n3-carrega'); if (c.hidden || c.querySelector('.reintenta')) { return; }
+    const p = document.createElement('span'); p.className = 'n3-lent'; p.textContent = t('El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.');
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'reintenta sense-ico'; ok.textContent = t('Mostra\'l igualment');
+    ok.addEventListener('click', () => { c.hidden = true; });
+    const re = document.createElement('button'); re.type = 'button'; re.className = 'reintenta'; re.textContent = t('Torna-ho a provar');
+    re.addEventListener('click', () => location.reload());
+    const fila = document.createElement('span'); fila.className = 'n3-lent-botons'; fila.append(ok, re);
+    c.append(p, fila);
+  }, 20000);
   mapa.on('load', () => {
+    clearTimeout(lentitud);
     $('n3-carrega').hidden = true;
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
@@ -376,7 +388,7 @@ function atura() {
 }
 $('n3-play').addEventListener('click', () => {
   if (E.play) { atura(); return; }
-  $('n3-play').setAttribute('aria-pressed', 'true'); $('n3-play').textContent = '❚❚ Atura';
+  $('n3-play').setAttribute('aria-pressed', 'true'); $('n3-play').textContent = '⏸ Atura';
   let i = 0;
   const pas = () => { triaData(E.dates[i]); $('n3-play').style.setProperty('--p', (E.dates.length > 1 ? i / (E.dates.length - 1) * 100 : 100).toFixed(1) + '%'); i++; if (i >= E.dates.length) { E.play = null; atura(); return; } E.play = setTimeout(pas, reduit ? 2500 : 1600); };
   E.play = setTimeout(pas, 10);
@@ -428,12 +440,14 @@ const TR_RUTA = {
     'Analitzant la ruta…': 'Analizando la ruta…', 'La ruta és massa llarga (més de 100 km).': 'La ruta es demasiado larga (más de 100 km).', 'No s\'ha pogut analitzar la ruta.': 'No se ha podido analizar la ruta.',
     'La teva ruta': 'Tu ruta', 'Distància': 'Distancia', 'Desnivell positiu': 'Desnivel positivo', 'Altitud màxima': 'Altitud máxima', 'Per neu': 'Por nieve',
     'Terreny de 30° o més': 'Terreno de 30° o más', 'cap tram': 'ningún tramo', 'amb neu': 'con nieve', 'Neu d\'avui': 'Nieve de hoy', 'Neu del mapa setmanal del': 'Nieve del mapa semanal del',
-    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área' },
+    'fins a': 'hasta', 'La webcam no respon ara mateix.': 'La webcam no responde ahora mismo.', neu: 'nieve', clapes: 'manchas', 'sense neu': 'sin nieve', 'núvol': 'nube', 'fora de l\'àrea': 'fuera del área',
+    'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'El mapa 3D tarda más de lo normal: el servidor del relieve o del mapa de fondo va lento.', 'Mostra\'l igualment': 'Muéstralo igualmente', 'Torna-ho a provar': 'Vuelve a probar' },
   en: { 'El fitxer no és un GPX vàlid.': 'The file is not a valid GPX.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No track found (at least two points are needed).',
     'Analitzant la ruta…': 'Analysing the route…', 'La ruta és massa llarga (més de 100 km).': 'The route is too long (over 100 km).', 'No s\'ha pogut analitzar la ruta.': 'The route could not be analysed.',
     'La teva ruta': 'Your route', 'Distància': 'Distance', 'Desnivell positiu': 'Elevation gain', 'Altitud màxima': 'Highest point', 'Per neu': 'On snow',
     'Terreny de 30° o més': 'Terrain of 30° or more', 'cap tram': 'none', 'amb neu': 'with snow', 'Neu d\'avui': 'Today\'s snow', 'Neu del mapa setmanal del': 'Snow from the weekly map of',
-    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area' }
+    'fins a': 'up to', 'La webcam no respon ara mateix.': 'The webcam is not responding right now.', neu: 'snow', clapes: 'patchy', 'sense neu': 'no snow', 'núvol': 'cloud', 'fora de l\'àrea': 'outside the area',
+    'El mapa 3D tarda més del normal: el servidor del relleu o del mapa de fons va lent.': 'The 3D map is taking longer than usual: the terrain or base map server is slow.', 'Mostra\'l igualment': 'Show it anyway', 'Torna-ho a provar': 'Try again' }
 };
 const t = (x) => (TR_RUTA[LANG] && TR_RUTA[LANG][x]) || x;
 function distM(a, b) { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return Math.sqrt(x * x + y * y) * 6371000; }
@@ -696,7 +710,11 @@ if (!suportaWebGL()) {
     creaMapa(u);
     const d = u.clau && E.dates.find((x) => x.d === u.clau && !x.ara);
     triaData(d || E.dates[E.dates.length - 1]);
-  }).catch(() => { $('n3-carrega').innerHTML = '<span>No s\'ha pogut carregar la neu. Torna-ho a provar.</span>'; });
+  }).catch(() => {
+    const c = $('n3-carrega'); c.innerHTML = '<span>No s\'ha pogut carregar la neu.</span>';
+    const re = document.createElement('button'); re.type = 'button'; re.className = 'reintenta'; re.textContent = t('Torna-ho a provar');
+    re.addEventListener('click', () => location.reload()); c.append(re);
+  });
 }
 window.addEventListener('hashchange', () => {
   const u = llegeixURL();

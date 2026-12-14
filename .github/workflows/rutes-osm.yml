@@ -12,19 +12,31 @@ permissions:
 jobs:
   pistes:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Baixa els traçats
-        run: python scripts/rutes_osm.py | tee -a "$GITHUB_STEP_SUMMARY"
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          python scripts/rutes_osm.py | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - name: Camins i llocs al voltant de cada ruta (extracte de Geofabrik)
+        run: |
+          sudo apt-get install -y -qq osmium-tool > /dev/null
+          curl -sSfL -o cat.osm.pbf https://download.geofabrik.de/europe/spain/cataluna-latest.osm.pbf
+          osmium extract -b 0.55,42.05,2.5,42.95 cat.osm.pbf -o pir.osm.pbf
+          osmium tags-filter pir.osm.pbf w/highway=path,footway,track,bridleway nwr/natural=saddle,peak,water,valley,ridge nwr/tourism=alpine_hut,wilderness_hut nwr/mountain_pass nwr/place nwr/amenity=parking nwr/water nwr/waterway=dam -o f.osm.pbf
+          osmium export f.osm.pbf -f geojsonseq -o f.geojsonseq
+          python scripts/rutes_osm.py context f.geojsonseq | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f *.osm.pbf f.geojsonseq
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dades/rutes/osm.json dades/rutes/sortides_osm.json
+          git add dades/rutes/osm.json dades/rutes/sortides_osm.json dades/rutes/context_osm.json
           if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
           git commit -q -m "Rutes d'esquí de muntanya (OpenStreetMap)"
           git push -q origin HEAD:${GITHUB_REF_NAME}
