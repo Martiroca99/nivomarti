@@ -138,3 +138,8 @@ details.plec:has(:target)::details-content, details.mes-context:has(:target)::de
   .lab-corba label:has(> select[data-c="a"]) { flex: 0 0 104px; }
   .lab-treu { width: 38px; height: 38px; }
 }
+
+/* Clima · rànquing plegat al mòbil (10 primeres temporades + la triada i la que està en curs; clima.js plegaRanquing) */
+#r-files tr[hidden] { display: none; }
+.r-mes { text-align: center; margin: 12px 0 4px; }
+.r-mes[hidden], .r-mes:has(> button[hidden]) { display: none; }
