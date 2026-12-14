@@ -7,6 +7,10 @@
   <base href="../">
   <script src="i18n/en.js?v=7ba2ec5d"></script>
   <script src="i18n/idioma.js?v=5"></script>
+  <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
+     quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
+  window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
+  addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
   <meta name="description" content="How much snow there is in the Catalan Pyrenees, where it is and down to what altitude: snow-covered area, snow line by aspect and % of normal from every Sentinel-2 image, validated against Meteocat weather stations.">
@@ -37,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=271">
+  <link rel="stylesheet" href="estil.css?v=273">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -861,7 +865,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=102" defer></script>
+<script src="comu.js?v=106" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
