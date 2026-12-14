@@ -94,7 +94,7 @@
     var z = t.modis.zones[atles.zona]; return z ? z[atles.or] : null;
   }
   function pintaAtles() {
-    var cv = $('a-mapa'), anys = atles.r.temporades, dpr = Math.min(window.devicePixelRatio || 1, 2), f = fosc();
+    var cv = $('a-mapa'), anys = atles.r.temporades, dpr = Math.max(2, Math.min(window.devicePixelRatio || 1, 3)), f = fosc();
     var w = cv.clientWidth, mobil = w < 560, et = mobil ? 50 : 60, eixY = 20;
     var fila = Math.max(11, Math.min(16, Math.floor(430 / anys.length))), h = fila * anys.length + eixY;
     var dies = atles.r.dies_clima.length, cw = (w - et) / dies;

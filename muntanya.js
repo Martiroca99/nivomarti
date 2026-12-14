@@ -243,7 +243,13 @@
     if (actual.mapa && actual.mapa.capes) { capaNeu(actual.mapa).addTo(mapaTria); }
     mapaTria.fitBounds(actual.mapa ? actual.mapa.limits : [[42.1, 0.64], [42.86, 2.41]]);
     capaMarques = L.layerGroup().addTo(mapaTria);
-    mapaTria.on('click', function (e) { triaPunt(e.latlng.lat, e.latlng.lng); });
+    mapaTria.on('click', function (e) {
+      // Amb el dit, un toc a tocar d'una marca (24 px) obre la marca i no un punt lliure del costat
+      var prop = document.documentElement.classList.contains('app-mobil') ? marcaPropera(e.containerPoint, 24) : null;
+      // Amb el mapa a pantalla completa, es plega primer: la fitxa surt a sota del mapa
+      var fes = prop ? function () { mostra(prop); } : function () { triaPunt(e.latlng.lat, e.latlng.lng); };
+      if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); }
+    });
     pintaMarques();
   }
   function pintaMarques() {
@@ -252,9 +258,18 @@
       if (filtre && ll.tipus !== filtre) { return; }
       var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : 6, weight: 2, color: '#fff', fillColor: color(ll.av.pct), fillOpacity: 1 });
       mk.bindTooltip('<b>' + esc(ll.nom) + '</b><br>' + nf(ll.alt) + '\u00a0m · ' + (ll.av.pct == null ? 'sense dades' : ll.av.pct + '\u00a0% neu'));
-      mk.on('click', function (e) { L.DomEvent.stopPropagation(e); mostra(ll); });
+      mk.on('click', function (e) { L.DomEvent.stopPropagation(e); if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(function () { mostra(ll); }); } else { mostra(ll); } });
+      mk._lloc = ll;
       capaMarques.addLayer(mk);
     });
+  }
+  function marcaPropera(pt, max) {
+    var millor = null, dmin = max;
+    capaMarques.eachLayer(function (mk) {
+      var d = mapaTria.latLngToContainerPoint(mk.getLatLng()).distanceTo(pt);
+      if (d < dmin) { dmin = d; millor = mk._lloc; }
+    });
+    return millor;
   }
 
   // Punt lliure: altitud, orientació i pendent amb el relleu de 30 m del web (punt.js); fora d'aquest

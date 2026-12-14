@@ -56,7 +56,7 @@
   .estacions td, .estacions th { padding: 1.6px 3px; font-size: 7.3pt; }
   .estacions td:nth-child(2) { color: var(--suau); }
   .puja { color: var(--blau); font-weight: 700; } .cau { color: var(--ambre); }
-  .rosa text { font: 600 8px sans-serif; text-anchor: middle; fill: #1d2330; }
+  .rosa text { font: 600 8.5px sans-serif; text-anchor: middle; fill: #1d2330; }
   .rosa text.clar { fill: #fff; } .rosa text.ll { font-size: 10px; fill: var(--suau); }
   .notes { font-size: 6.8pt; color: var(--suau); line-height: 1.32; }
   .notes p { margin: 0 0 3px; }
@@ -320,7 +320,7 @@
       var rl = r0 + FR.length * w + 9;
       s += '<text class="ll" x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '">' + T.or[or] + '</text>';
     });
-    return '<svg class="rosa" viewBox="-6 -6 232 232" width="150" height="150" style="margin:0 auto">' + s + '</svg>';
+    return '<svg class="rosa" viewBox="-6 -6 232 232" width="190" height="190" style="margin:0 auto">' + s + '</svg>';
   }
 
   // ---------- Dades en directe (cada bloc falla sol, sense tombar el panell) ----------
