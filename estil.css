@@ -3833,6 +3833,8 @@ html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
   canvas { max-width: 100% !important; }
   .leaflet-container { background: #fff !important; }
   footer { border-top: 0.75pt solid #d6dbe4; margin-top: 10pt; padding-top: 6pt; color: #4b5563 !important; font-size: 8.5pt; }
+}
+
 /* ===== App al mòbil: app.js (lliscar, el teu racó a la portada d'entrada, mode sortida) ===== */
 .app-llisca { position: fixed; top: 50%; left: 12px; z-index: 1400; max-width: 62vw; padding: 9px 14px; border-radius: 99px;
   background: rgba(8, 22, 46, .86); color: #fff; font-size: .9rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden;
