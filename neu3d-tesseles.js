@@ -16,14 +16,41 @@ const mercY = (lat) => { const r = lat * Math.PI / 180; return Math.log(Math.tan
 const bitmap = (u) => imatges[u] || (imatges[u] = fetch(new URL(u, BASE)).then((r) => { if (!r.ok) { throw new Error(r.status); } return r.blob(); }).then((b) => createImageBitmap(b)).catch((e) => { delete imatges[u]; throw e; }));
 
 // ---------- Neu ----------
+// Sempre a 512 px (també de lluny): a les pantalles d'alta densitat una tessel·la de 256 es veu tova.
+// La vora de la neu es fa amb l'alfa interpolat (antialiàs, sense escales de píxels i sense inventar detall).
+// Vista real: la neu té llum i ombra com en una foto aèria d'hivern (sol baix del sud), calculades amb el relleu.
 const COLORS = {
-  real: { neu: [247, 250, 255, 255], clapes: [236, 242, 250, 150], nuvol: [250, 204, 21, 120] },
+  real: { neu: [255, 255, 255, 255], clapes: [240, 245, 252, 150], nuvol: [250, 204, 21, 120] },
   mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170] }
 };
+const OMBRA_NEU = [170, 186, 210];   // obaga: blau grisós, com la neu a l'ombra en una foto
+const SOL = (() => { const az = 165 * Math.PI / 180, al = 28 * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.cos(az) * Math.cos(al), Math.sin(al)]; })();
+// Llum sobre la neu (0 = ombra, 1 = sol de cara) a la resolució del relleu, per a la tessel·la z/x/y
+async function llumNeu(z, x, y) {
+  const zd = Math.min(z, 13); if (zd < 9) { return null; }
+  const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s;
+  let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return null; }
+  const d = im.data, W = T_DEM, n = Math.pow(2, zd);
+  const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (y + 0.5) / Math.pow(2, z)))) ;
+  const res = 40075016.686 * Math.cos(lat) / n / W;
+  const e = (i, j) => { i = i < 0 ? 0 : i > W - 1 ? W - 1 : i; j = j < 0 ? 0 : j > W - 1 ? W - 1 : j; const q = (j * W + i) * 4; return d[q] * 256 + d[q + 1] + d[q + 2] / 256; };
+  const S = s + 2, L = new Float32Array(S * S);
+  for (let j = -1; j <= s; j++) {
+    for (let i = -1; i <= s; i++) {
+      const I = ox + i, J = oy + j;
+      // Pendent de Horn (3 × 3): suavitza els graons d'1 m del model, que sobre la neu dibuixaven ratlles
+      const a1 = e(I - 1, J - 1), a2 = e(I, J - 1), a3 = e(I + 1, J - 1), a4 = e(I - 1, J), a6 = e(I + 1, J), a7 = e(I - 1, J + 1), a8 = e(I, J + 1), a9 = e(I + 1, J + 1);
+      const gx = ((a3 + 2 * a6 + a9) - (a1 + 2 * a4 + a7)) / (8 * res), gn = ((a1 + 2 * a2 + a3) - (a7 + 2 * a8 + a9)) / (8 * res);
+      const nn = Math.sqrt(gx * gx + gn * gn + 1);
+      L[(j + 1) * S + (i + 1)] = (-gx * SOL[0] - gn * SOL[1] + SOL[2]) / nn;
+    }
+  }
+  return { L, s, S };
+}
 async function tesselaNeu(url) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*\/(\d+)\/(\d+)\/(\d+)/);
-  const capa = m && capes[m[1]], pal = COLORS[m ? m[2] : 'real'] || COLORS.real;
-  const z = m ? Number(m[3]) : 0, T = z >= 12 ? T_NEU : 256;   // de lluny no cal tanta resolució
+  const capa = m && capes[m[1]], mode = m ? m[2] : 'real', pal = COLORS[mode] || COLORS.real;
+  const z = m ? Number(m[3]) : 0, T = T_NEU;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
   if (capa) {
     const x = Number(m[4]), y = Number(m[5]), n = Math.pow(2, z);
@@ -41,13 +68,29 @@ async function tesselaNeu(url) {
       cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
     }
     if (res) {
-      // La vora s'interpola i es talla a mig camí: neta, sense escales de píxels i sense inventar detall
+      const llum = mode === 'real' ? await llumNeu(z, x, y) : null;
       const d = cx.getImageData(0, 0, T, T), px = d.data;
-      for (let k = 0; k < px.length; k += 4) {
-        const r = px[k], g = px[k + 1], b = px[k + 2];
-        let col = null;
-        if (px[k + 3] >= 110) { if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; } else if (r > 150 && g > 120 && b < 140) { col = pal.nuvol; } }
-        if (col) { px[k] = col[0]; px[k + 1] = col[1]; px[k + 2] = col[2]; px[k + 3] = col[3]; } else { px[k + 3] = 0; }
+      for (let j = 0, k = 0; j < T; j++) {
+        // fila del relleu (bilineal) per a aquesta fila de la tessel·la
+        let fy = 0, r0 = 0, r1 = 0;
+        if (llum) { const v = (j + 0.5) / T * llum.s + 0.5; const v0 = Math.floor(v); fy = v - v0; r0 = v0 * llum.S; r1 = (v0 + 1) * llum.S; }
+        for (let i = 0; i < T; i++, k += 4) {
+          const a = px[k + 3];
+          if (a < 60) { px[k + 3] = 0; continue; }
+          const r = px[k], g = px[k + 1], b = px[k + 2];
+          let col = null, neu = false;
+          if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; neu = true; } else if (r > 150 && g > 120 && b < 140) { col = pal.nuvol; }
+          if (!col) { px[k + 3] = 0; continue; }
+          const cob = Math.min(1, (a - 60) / 110);   // cobertura: vora suau
+          let R = col[0], G = col[1], B = col[2];
+          if (neu && llum) {
+            const u = (i + 0.5) / T * llum.s + 0.5, u0 = Math.floor(u), fx = u - u0, L = llum.L;
+            const lv = (L[r0 + u0] * (1 - fx) + L[r0 + u0 + 1] * fx) * (1 - fy) + (L[r1 + u0] * (1 - fx) + L[r1 + u0 + 1] * fx) * fy;
+            let t = 0.22 + lv / 0.72; t = t < 0 ? 0 : t > 1 ? 1 : t;
+            R = OMBRA_NEU[0] + (R - OMBRA_NEU[0]) * t; G = OMBRA_NEU[1] + (G - OMBRA_NEU[1]) * t; B = OMBRA_NEU[2] + (B - OMBRA_NEU[2]) * t;
+          }
+          px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = col[3] * cob;
+        }
       }
       cx.putImageData(d, 0, 0);
     }
@@ -114,15 +157,19 @@ async function pixelsRelleu(z, x, y) {
   }
   return im;
 }
-async function tesselaRelleu(url) {
-  const m = url.match(/^dem:\/\/(\d+)\/(\d+)\/(\d+)/), k = m[1] + '/' + m[2] + '/' + m[3];
+function demImatge(z, x, y) {
+  const k = z + '/' + x + '/' + y;
   let p = cauDem.get(k);
   if (!p) {
-    p = pixelsRelleu(Number(m[1]), Number(m[2]), Number(m[3]));
+    p = pixelsRelleu(z, x, y);
     cauDem.set(k, p); p.catch(() => cauDem.delete(k));
     if (cauDem.size > MAX_CAU) { cauDem.delete(cauDem.keys().next().value); }
   }
-  const im = await p;
+  return p;
+}
+async function tesselaRelleu(url) {
+  const m = url.match(/^dem:\/\/(\d+)\/(\d+)\/(\d+)/);
+  const im = await demImatge(Number(m[1]), Number(m[2]), Number(m[3]));
   return createImageBitmap(im, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
 
