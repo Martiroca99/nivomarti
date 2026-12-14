@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=3cf193c5"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=258">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -622,7 +622,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Antes y ahora</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrastra la línea para comparar la última imagen con la anterior.</p>
-    <div class="comp-tria" id="comp-tria-bloc" hidden><label for="comp-tria">Compara la de ahora con:</label> <select id="comp-tria"></select></div>
+    <div class="comp-tria" id="comp-tria-bloc" hidden><span class="comp-tria-camp"><label for="comp-tria">Izquierda:</label> <select id="comp-tria"></select></span><button type="button" class="comp-gira" id="comp-gira" aria-label="Intercambia las dos fechas" title="Intercambia las dos fechas" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="comp-tria-camp"><label for="comp-tria-b">Derecha:</label> <select id="comp-tria-b"></select></span></div>
     <div class="comp-anys" id="comp-anys" hidden><span class="comp-anys-et">Por estas fechas, otros años:</span> <span class="comp-anys-botons" id="comp-anys-botons" role="group" aria-label="Temporadas anteriores"></span></div>
     <div class="comparador" id="comparador-neu">
       <img class="abans" id="comp-img-abans" alt="Imagen de satélite anterior" loading="lazy" decoding="async">
@@ -1034,10 +1034,27 @@ quanScripts(function () {
     document.getElementById('play-temp').addEventListener('click', reprodueix);
     document.getElementById('zoom-temp').addEventListener('click', function () { totaTemporada = !totaTemporada; pinta(); });
     document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
+    // Dreta: «ara» (per defecte) o qualsevol mapa setmanal. Si l'esquerra encara és la imatge clara anterior (no setmanal),
+    // passa a ser el mapa setmanal anterior a la data triada, perquè les dues bandes siguin del mateix tipus.
+    document.getElementById('comp-tria-b').addEventListener('change', function () {
+      var a = document.getElementById('comp-tria'), b = this.value;
+      if (b && !a.value) {
+        var ds = setmanesComp().map(function (x) { return x.f.d; }).filter(function (d) { return d < b; }).sort();
+        a.value = ds.length ? ds[ds.length - 1] : (setmanesComp()[0] || { f: {} }).f.d || '';
+      }
+      if (compArgs) { pintaAbansAra.apply(null, compArgs); }
+    });
+    document.getElementById('comp-gira').addEventListener('click', function () {
+      var a = document.getElementById('comp-tria'), b = document.getElementById('comp-tria-b'), va = a.value, vb = b.value;
+      if (!va || !vb) { return; }
+      a.value = vb; b.value = va;
+      if (compArgs) { pintaAbansAra.apply(null, compArgs); }
+    });
     document.getElementById('comp-anys-botons').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-d]'), sel = document.getElementById('comp-tria');
       if (!b || !compArgs) { return; }
       sel.value = b.getAttribute('aria-pressed') === 'true' ? (sel.options[0] ? sel.options[0].value : '') : b.getAttribute('data-d');
+      document.getElementById('comp-tria-b').value = '';   // «altres anys» sempre contra l'ara
       pintaAbansAra.apply(null, compArgs);
     });
     var rangComp = document.querySelector('#comparador-neu input');
@@ -1873,12 +1890,19 @@ quanScripts(function () {
     set.forEach(function (x) { (perTemp[x.a] = perTemp[x.a] || []).push(x.f); });
     Object.keys(perTemp).sort().reverse().forEach(function (a) {
       h += '<optgroup label="Mapes setmanals · temporada ' + a + '-' + String(Number(a) + 1).slice(2) + '">' +
-        perTemp[a].slice().reverse().map(function (f) { return '<option value="' + f.d + '">Mapa setmanal del ' + dataLlarga(f.d) + '</option>'; }).join('') + '</optgroup>';
+        perTemp[a].slice().reverse().map(function (f) { return '<option value="' + f.d + '">' + dataLlarga(f.d) + '</option>'; }).join('') + '</optgroup>';
     });
     if (sel.innerHTML !== h) { sel.innerHTML = h; }
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
-    document.getElementById('comp-tria-bloc').hidden = !set.length || !araSetmanal();
-    omplAnysComp(sel.value);
+    // La dreta: «ara» o qualsevol altre mapa setmanal (el darrer no hi surt: ja és l'«ara»)
+    var selB = document.getElementById('comp-tria-b'), vb = selB.value, ara = araSetmanal();
+    var hb = '<option value="">Ara · última imatge</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
+    if (selB.innerHTML !== hb) { selB.innerHTML = hb; }
+    if (vb && [].some.call(selB.options, function (o) { return o.value === vb; })) { selB.value = vb; }
+    if (selB.value && !sel.value) { selB.value = ''; }
+    document.getElementById('comp-gira').hidden = !(sel.value && selB.value);
+    document.getElementById('comp-tria-bloc').hidden = !set.length || !ara;
+    omplAnysComp(selB.value ? null : sel.value);
     return sel.value;
   }
   // Els mapes setmanals (blau fosc sobre relleu clar) es tornen a pintar amb l'estil de les imatges del dia:
@@ -1915,9 +1939,35 @@ quanScripts(function () {
     compostaSetmanal(url).then(function (u) { if (img.getAttribute('data-setmanal') === url) { img.src = u; } }, function () {
       if (img.getAttribute('data-setmanal') === url) { img.src = url; } });
   }
+  // Dos mapes setmanals qualssevol (de la mateixa temporada o de dues de diferents), l'esquerra i la dreta triades
+  function pintaDuesSetmanes(fa, fb) {
+    var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+    ia.style.background = ''; ib.style.background = '';
+    ia.removeAttribute('data-src'); ib.removeAttribute('data-src');
+    ib.onload = null;
+    posaSetmanal(ia, fitxerTL(fa)); posaSetmanal(ib, fitxerTL(fb));
+    var lim = compIdx.limits;
+    if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
+    document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(fa.d);
+    document.getElementById('comp-et-ara').textContent = dataLlarga(fb.d) + ' ▶';
+    var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); }, txt = '';
+    if (fa.neu_ha != null && fb.neu_ha != null) {
+      txt = ' Superfície nevada: ' + km(fa.neu_ha) + ' km² el ' + dataLlarga(fa.d) + ' i ' + km(fb.neu_ha) + ' km² el ' + dataLlarga(fb.d) + '.';
+      if (fa.neu_ha > 0) {
+        var r = Math.round((fb.neu_ha / fa.neu_ha - 1) * 100);
+        txt += Math.abs(r) < 5 ? ' Gairebé la mateixa neu les dues dates.' : ' A la dreta hi ha un ' + Math.abs(r) + '\u00a0% ' + (r > 0 ? 'més' : 'menys') + ' de neu que a l\'esquerra.';
+      }
+    }
+    document.getElementById('comp-explica').textContent = 'Esquerra: mapa setmanal del ' + dataLlarga(fa.d) + '. Dreta: mapa setmanal del ' + dataLlarga(fb.d) +
+      '. Tot el Pirineu; en blau, la neu detectada per Sentinel-2.' + txt;
+    document.getElementById('comparador-neu').classList.add('comp-setmanal');
+    return true;
+  }
   function pintaSetmanaComp(d) {
     var w = setmanesComp().filter(function (x) { return x.f.d === d; })[0], ara = araSetmanal();
     if (!w || !ara) { return false; }
+    var dB = document.getElementById('comp-tria-b').value, wb = dB && setmanesComp().filter(function (x) { return x.f.d === dB; })[0];
+    if (wb) { return pintaDuesSetmanes(w.f, wb.f); }
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
