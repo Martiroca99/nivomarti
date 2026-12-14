@@ -1791,7 +1791,7 @@ quanScripts(function () {
     return null;
   }
   // «Aquest mateix dia, altres anys»: per a cada temporada anterior, el mapa setmanal més proper al mateix dia i mes
-  // que l'última imatge (fins a 7 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
+  // que l'última imatge (fins a 10 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
   function tempComp(d) { var p = d.split('-'); return Number(p[1]) >= 10 ? Number(p[0]) : Number(p[0]) - 1; }
   function anysComp() {
     var ara = araSetmanal();
@@ -1807,7 +1807,7 @@ quanScripts(function () {
         var q = f.d.split('-'), dd = Math.abs(Date.UTC(+q[0], q[1] - 1, +q[2]) - obj) / 86400000;
         if (dd < dist) { dist = dd; millor = f; }
       });
-      if (millor && dist <= 7) { out.push({ a: a, f: millor }); }
+      if (millor && dist <= 10) { out.push({ a: a, f: millor }); }   // setmanes ennuvolades: el mapa clar més proper, fins a 10 dies
     });
     return out;
   }
