@@ -18,6 +18,7 @@ Sentinel-2 sempre per davant (com a tot el web):
 """
 import datetime as dt
 import json
+import re
 import math
 import os
 import sys
@@ -346,7 +347,9 @@ def cronica(D, dilluns, darrera):
     ant = D.imatge((dt.date.fromisoformat(im['data']) - dt.timedelta(days=DIES_MIN)).isoformat())
     if ant and temporada(dt.date.fromisoformat(ant['data'])) != temporada(dilluns):
         ant = None
-    repe = (dilluns - dt.date.fromisoformat(im['data'])).days > 7
+    # La crònica de la setmana passada ja feia servir les imatges fins al seu dilluns (inclòs): una imatge d'aquell dilluns
+    # o d'abans no és nova (abans hi havia «> 7» i una imatge feta en dilluns sortia dues setmanes seguides com a nova)
+    repe = (dilluns - dt.date.fromisoformat(im['data'])).days >= 7
     z1 = im['zones'][TOT]
     km = z1['neu_est_ha'] / 100
     x = {'imatge': im['data'], 'km2': round(km), 'pct': z1['pct_nevat'],
@@ -440,7 +443,7 @@ def cronica(D, dilluns, darrera):
                 t4 += f(L['fusio_ok'], L['fusio_normal'] if abs(d) < 4 else f(L['fusio_hora'], -d) if d < 0 else f(L['fusio_tard'], d))
             p.append(t4)
         out['titol'][l] = tit
-        out['paragrafs'][l] = [q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm') for q in p]
+        out['paragrafs'][l] = [re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm')) for q in p]
     return out
 
 
