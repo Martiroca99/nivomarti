@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=255">
+  <link rel="stylesheet" href="estil.css?v=264">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -536,7 +536,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span><i class="m-dubte"></i> núvol / possible neu</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span></span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span id="ll-dubte"><i class="m-dubte"></i> núvol / possible neu</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estació XEMA: gruix ara (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si avui hi ha neu, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Neu nova prevista</b> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>. Precipitació i isoterma de 0 °C previstes hora a hora per Open-Meteo (el model de més resolució a cada punt: AROME, ICON, ECMWF…) en una graella de 0,1° (uns 10 km), interpolades a cada punt del relleu (Copernicus DEM). A cada hora, per sota de la cota de neu (isoterma − 300 m) plou, per sobre de la isoterma neva del tot i entremig és barreja; 1 litre fa 1 cm de neu. Són les mateixes regles que la cota prevista d'<a href="muntanya.html#cota-prev">A la muntanya</a>, que de moment s'equivoca uns 400 m de mitjana i sol donar la cota massa baixa (<a href="validacio.html#productes">validació</a>): als fons de vall la neu pot ser menys. No té en compte el vent, la fusió ni la neu que ja hi ha. Es torna a calcular cada vegada que obres la pàgina.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
@@ -621,7 +621,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="comp-bloc" id="comp-bloc" hidden>
     <h3>Abans i ara</h3>
     <p class="nota-grafic comp-explica" id="comp-explica" style="margin-top:0">Arrossega la línia per comparar l'última imatge amb l'anterior.</p>
-    <div class="comp-tria" id="comp-tria-bloc" hidden><label for="comp-tria">Compara la d'ara amb:</label> <select id="comp-tria"></select></div>
+    <div class="comp-tria" id="comp-tria-bloc" hidden><span class="comp-tria-camp"><label for="comp-tria">Esquerra:</label> <select id="comp-tria"></select></span><button type="button" class="comp-gira" id="comp-gira" aria-label="Intercanvia les dues dates" title="Intercanvia les dues dates" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="comp-tria-camp"><label for="comp-tria-b">Dreta:</label> <select id="comp-tria-b"></select></span></div>
     <div class="comp-anys" id="comp-anys" hidden><span class="comp-anys-et">Per aquestes dates, altres anys:</span> <span class="comp-anys-botons" id="comp-anys-botons" role="group" aria-label="Temporades anteriors"></span></div>
     <div class="comparador" id="comparador-neu">
       <img class="abans" id="comp-img-abans" alt="Imatge de satèl·lit anterior" loading="lazy" decoding="async">
@@ -866,7 +866,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=2',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=3',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
 </script>
 <script>
@@ -1034,10 +1034,27 @@ quanScripts(function () {
     document.getElementById('play-temp').addEventListener('click', reprodueix);
     document.getElementById('zoom-temp').addEventListener('click', function () { totaTemporada = !totaTemporada; pinta(); });
     document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
+    // Dreta: «ara» (per defecte) o qualsevol mapa setmanal. Si l'esquerra encara és la imatge clara anterior (no setmanal),
+    // passa a ser el mapa setmanal anterior a la data triada, perquè les dues bandes siguin del mateix tipus.
+    document.getElementById('comp-tria-b').addEventListener('change', function () {
+      var a = document.getElementById('comp-tria'), b = this.value;
+      if (b && !a.value) {
+        var ds = setmanesComp().map(function (x) { return x.f.d; }).filter(function (d) { return d < b; }).sort();
+        a.value = ds.length ? ds[ds.length - 1] : (setmanesComp()[0] || { f: {} }).f.d || '';
+      }
+      if (compArgs) { pintaAbansAra.apply(null, compArgs); }
+    });
+    document.getElementById('comp-gira').addEventListener('click', function () {
+      var a = document.getElementById('comp-tria'), b = document.getElementById('comp-tria-b'), va = a.value, vb = b.value;
+      if (!va || !vb) { return; }
+      a.value = vb; b.value = va;
+      if (compArgs) { pintaAbansAra.apply(null, compArgs); }
+    });
     document.getElementById('comp-anys-botons').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-d]'), sel = document.getElementById('comp-tria');
       if (!b || !compArgs) { return; }
       sel.value = b.getAttribute('aria-pressed') === 'true' ? (sel.options[0] ? sel.options[0].value : '') : b.getAttribute('data-d');
+      document.getElementById('comp-tria-b').value = '';   // «altres anys» sempre contra l'ara
       pintaAbansAra.apply(null, compArgs);
     });
     var rangComp = document.querySelector('#comparador-neu input');
@@ -1873,12 +1890,19 @@ quanScripts(function () {
     set.forEach(function (x) { (perTemp[x.a] = perTemp[x.a] || []).push(x.f); });
     Object.keys(perTemp).sort().reverse().forEach(function (a) {
       h += '<optgroup label="Mapes setmanals · temporada ' + a + '-' + String(Number(a) + 1).slice(2) + '">' +
-        perTemp[a].slice().reverse().map(function (f) { return '<option value="' + f.d + '">Mapa setmanal del ' + dataLlarga(f.d) + '</option>'; }).join('') + '</optgroup>';
+        perTemp[a].slice().reverse().map(function (f) { return '<option value="' + f.d + '">' + dataLlarga(f.d) + '</option>'; }).join('') + '</optgroup>';
     });
     if (sel.innerHTML !== h) { sel.innerHTML = h; }
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
-    document.getElementById('comp-tria-bloc').hidden = !set.length || !araSetmanal();
-    omplAnysComp(sel.value);
+    // La dreta: «ara» o qualsevol altre mapa setmanal (el darrer no hi surt: ja és l'«ara»)
+    var selB = document.getElementById('comp-tria-b'), vb = selB.value, ara = araSetmanal();
+    var hb = '<option value="">Ara · última imatge</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
+    if (selB.innerHTML !== hb) { selB.innerHTML = hb; }
+    if (vb && [].some.call(selB.options, function (o) { return o.value === vb; })) { selB.value = vb; }
+    if (selB.value && !sel.value) { selB.value = ''; }
+    document.getElementById('comp-gira').hidden = !(sel.value && selB.value);
+    document.getElementById('comp-tria-bloc').hidden = !set.length || !ara;
+    omplAnysComp(selB.value ? null : sel.value);
     return sel.value;
   }
   // Els mapes setmanals (blau fosc sobre relleu clar) es tornen a pintar amb l'estil de les imatges del dia:
@@ -1915,9 +1939,35 @@ quanScripts(function () {
     compostaSetmanal(url).then(function (u) { if (img.getAttribute('data-setmanal') === url) { img.src = u; } }, function () {
       if (img.getAttribute('data-setmanal') === url) { img.src = url; } });
   }
+  // Dos mapes setmanals qualssevol (de la mateixa temporada o de dues de diferents), l'esquerra i la dreta triades
+  function pintaDuesSetmanes(fa, fb) {
+    var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+    ia.style.background = ''; ib.style.background = '';
+    ia.removeAttribute('data-src'); ib.removeAttribute('data-src');
+    ib.onload = null;
+    posaSetmanal(ia, fitxerTL(fa)); posaSetmanal(ib, fitxerTL(fb));
+    var lim = compIdx.limits;
+    if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
+    document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(fa.d);
+    document.getElementById('comp-et-ara').textContent = dataLlarga(fb.d) + ' ▶';
+    var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); }, txt = '';
+    if (fa.neu_ha != null && fb.neu_ha != null) {
+      txt = ' Superfície nevada: ' + km(fa.neu_ha) + ' km² el ' + dataLlarga(fa.d) + ' i ' + km(fb.neu_ha) + ' km² el ' + dataLlarga(fb.d) + '.';
+      if (fa.neu_ha > 0) {
+        var r = Math.round((fb.neu_ha / fa.neu_ha - 1) * 100);
+        txt += Math.abs(r) < 5 ? ' Gairebé la mateixa neu les dues dates.' : ' A la dreta hi ha un ' + Math.abs(r) + '\u00a0% ' + (r > 0 ? 'més' : 'menys') + ' de neu que a l\'esquerra.';
+      }
+    }
+    document.getElementById('comp-explica').textContent = 'Esquerra: mapa setmanal del ' + dataLlarga(fa.d) + '. Dreta: mapa setmanal del ' + dataLlarga(fb.d) +
+      '. Tot el Pirineu; en blau, la neu detectada per Sentinel-2.' + txt;
+    document.getElementById('comparador-neu').classList.add('comp-setmanal');
+    return true;
+  }
   function pintaSetmanaComp(d) {
     var w = setmanesComp().filter(function (x) { return x.f.d === d; })[0], ara = araSetmanal();
     if (!w || !ara) { return false; }
+    var dB = document.getElementById('comp-tria-b').value, wb = dB && setmanesComp().filter(function (x) { return x.f.d === dB; })[0];
+    if (wb) { return pintaDuesSetmanes(w.f, wb.f); }
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
@@ -2160,7 +2210,10 @@ quanScripts(function () {
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
-      document.getElementById('mapa-fora').parentNode.hidden = true;
+      // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
+      document.getElementById('mapa-fora').parentNode.hidden = false;
+      document.getElementById('mapa-fora').textContent = 'fora de l\'àmbit';
+      document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -2174,6 +2227,7 @@ quanScripts(function () {
     document.getElementById('mapa-enllac').hidden = false;
     document.getElementById('mapa-fora').parentNode.hidden = false;
     document.getElementById('mapa-ajuda').hidden = true;
+    document.getElementById('ll-dubte').hidden = false;
     document.getElementById('mapa-peu-estatic').hidden = false;
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
     var img = document.getElementById('mapa-img');
@@ -2239,7 +2293,11 @@ quanScripts(function () {
     mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
     pintaLlegNeu();
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
-    if (window.XemaMapa) { window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }); }   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js)
+    if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
+      var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
+      gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
+    }
     // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
     if (window.Terreny) {
       var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
