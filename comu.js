@@ -2295,3 +2295,26 @@ document.addEventListener('click', function (e) {
   if (!a.classList.contains('attr-oberta')) { e.preventDefault(); a.classList.add('attr-oberta'); return; }
   if (!e.target.closest('a')) { a.classList.remove('attr-oberta'); }
 }, true);   // en captura: Leaflet atura la propagació dels clics dins dels controls
+
+// iPhone/iPad: Safari no coneix l'extensió .gpx i, amb accept=".gpx,…", deixa tots els fitxers en gris (no se'n pot triar cap).
+// A iOS es treu el filtre; si es tria un fitxer que no és GPX/KML, el lector ja diu que no el pot llegir.
+(function () {
+  var ua = navigator.userAgent;
+  if (!(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))) { return; }
+  var treu = function () {
+    [].forEach.call(document.querySelectorAll('input[type=file][accept*=".gpx"]'), function (i) { i.removeAttribute('accept'); });
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', treu); } else { treu(); }
+})();
+
+// «Sentinel-2» no es parteix mai pel guionet als títols (sortia «Sentinel-» i, a la línia de sota, un «2» tot sol):
+// guionet que no talla (U+2011), sense afegir cap element (així no hereta estils dels <span> dels desplegables)
+(function () {
+  var fes = function () {
+    [].forEach.call(document.querySelectorAll('h1, h2, h3, h4, summary'), function (h) {
+      var tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), n;
+      while ((n = tw.nextNode())) { if (/Sentinel-[123]/.test(n.data)) { n.data = n.data.replace(/Sentinel-([123])/g, 'Sentinel\u2011$1'); } }
+    });
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fes); } else { fes(); }
+})();

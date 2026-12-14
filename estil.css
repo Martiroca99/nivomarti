@@ -441,7 +441,7 @@ header .primer-pla { fill: var(--terra); }
 .comparador {
   position: relative; margin: 14px 0 6px; border-radius: 12px; overflow: hidden;
   aspect-ratio: 16 / 9; background: var(--fons); border: 1px solid var(--targeta-vora);
-  user-select: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; touch-action: none;
 }
 .comparador img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .comparador .despres { clip-path: inset(0 0 0 var(--tall, 50%)); }
@@ -896,7 +896,7 @@ header .primer-pla { fill: var(--terra); }
 .record .et { font-size: .8rem; color: var(--suau); }
 .record b { font-size: 1.25rem; color: var(--xifra); }
 .record .det { font-size: .82rem; color: var(--suau); }
-.taula th.ordenable { cursor: pointer; user-select: none; }
+.taula th.ordenable { cursor: pointer; -webkit-user-select: none; user-select: none; }
 .taula th.ordenable:hover, .taula th.actiu { color: var(--neu-text, var(--neu)); }
 .taula tr.en-curs td { font-style: italic; opacity: .75; }
 .fonts-clima { padding-left: 1.2em; }
@@ -1410,7 +1410,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .cr-film-capa { opacity: 0; transition: opacity .45s ease; }
 .cr-film-capa.vis { opacity: 1; }
 .cr-film-capa:not([src]) { visibility: hidden; }
-.cr-film-dia, .cr-film-font, .cr-film-ll { position: absolute; padding: 3px 11px; border-radius: 999px; background: rgba(11, 20, 36, .72); color: #fff; backdrop-filter: blur(3px); line-height: 1.35; }
+.cr-film-dia, .cr-film-font, .cr-film-ll { position: absolute; padding: 3px 11px; border-radius: 999px; background: rgba(11, 20, 36, .72); color: #fff; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); line-height: 1.35; }
 .cr-film-dia { left: 10px; top: 10px; font-size: 1rem; font-weight: 700; letter-spacing: .01em; transition: background .3s; }
 .cr-film-dia small { font-weight: 400; opacity: .8; font-size: .8rem; }
 .cr-film-dia.vell { background: rgba(11, 20, 36, .55); }
@@ -1684,7 +1684,7 @@ details.parametres[open] > summary { margin-bottom: 6px; }
 .lab-semblants { margin: 10px 0 6px; }
 .lab-semblants li { cursor: default; }
 .lab-taula { margin: 12px 0 6px; max-height: 360px; overflow: auto; }
-.lab-taula th.ordenable { cursor: pointer; user-select: none; }
+.lab-taula th.ordenable { cursor: pointer; -webkit-user-select: none; user-select: none; }
 .lab-taula th.actiu { color: var(--neu); }
 .lab-taula .en-curs { font-size: .72rem; color: #e8590c; font-weight: 600; margin-left: 4px; }
 .lab-com { max-width: 1200px; }
@@ -2155,7 +2155,7 @@ details.mes-context > .grafics, details.mes-context > .grafic { margin-left: 12p
 
 /* Plecs: fonts, notes de mètode i explicacions llargues, plegades sota una línia discreta */
 details.plec { margin: 8px 0 4px; }
-details.plec > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: .8rem; font-weight: 600; color: var(--neu); text-align: left; -webkit-hyphens: none; hyphens: none; user-select: none; }
+details.plec > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: .8rem; font-weight: 600; color: var(--neu); text-align: left; -webkit-hyphens: none; hyphens: none; -webkit-user-select: none; user-select: none; }
 details.plec > summary::-webkit-details-marker { display: none; }
 details.plec > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
 details.plec[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
@@ -2735,7 +2735,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Rutes: noms llargs, una columna al mòbil */
 @media (max-width: 600px) { .ll-altres:not(.ll-rutes) { gap: 6px 8px; } .ll-altres:not(.ll-rutes) a { gap: 4px; padding: 6px 8px; letter-spacing: -.005em; } .ll-altres.ll-rutes { grid-template-columns: 1fr; } .ll-altres.ll-rutes a { font-size: .9rem; padding: 8px 10px; } }
 /* Desplegables («Per què?», «Com ho calculem», «Llegeix el butlletí»): la mateixa fletxa que la resta del web */
-.fd-perque > summary, .fd-com > summary { list-style: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-weight: 600; font-size: .8rem; color: var(--neu); user-select: none; }
+.fd-perque > summary, .fd-com > summary { list-style: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-weight: 600; font-size: .8rem; color: var(--neu); -webkit-user-select: none; user-select: none; }
 .fd-perque > summary::-webkit-details-marker, .fd-com > summary::-webkit-details-marker { display: none; }
 .fd-perque > summary::before, .fd-com > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
 .fd-perque[open] > summary::before, .fd-com[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
@@ -3633,3 +3633,15 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 }
 /* Coherència: els subtítols de bloc (.m-h3: muntanya, fitxes, crònica) feien 16 px i els h3 de la resta de pàgines 16,8 px */
 .m-h3 { font-size: 1.05rem; }
+
+/* Safari de l'iPhone (només iOS: -webkit-touch-callout).
+   1) Els paràgrafs retallats a 2-3 línies amb «…» (mòbil): amb text justificat, WebKit estira l'última línia visible i
+      dibuixa els punts suspensius a sobre de les lletres («si h.»). Mentre el paràgraf és retallat, alineat a l'esquerra;
+      quan s'obre torna a ser justificat.
+   2) Comparador «Abans i ara» i mapes: mantenir el dit a sobre no ha d'obrir el menú de desar la imatge ni seleccionar text. */
+@supports (-webkit-touch-callout: none) {
+  html.app-mobil .pl-tallat, html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s, .rr-nom { text-align: start; }
+  .comparador, .comparador img, .leaflet-container img, .maplibregl-canvas { -webkit-touch-callout: none; }
+}
+/* Premsa al mòbil: «Llegeix més» i «Copia» van a la mateixa línia i es tocaven */
+html.app-mobil .premsa-text .plega-boto { margin-right: 14px; }
