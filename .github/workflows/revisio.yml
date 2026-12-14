@@ -43,7 +43,9 @@ jobs:
       - name: Instal·la dependències
         run: |
           pip install -q pillow playwright
-          python -m playwright install --with-deps chromium
+          # Un repositori d'apt del runner de vegades respon 403 (14 des.): es torna a provar i, si cal, s'instal·la
+          # el navegador sense les dependències del sistema (la imatge d'Ubuntu ja en porta la majoria)
+          python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
 
       - name: Revisa el web
         env:
@@ -77,7 +79,9 @@ jobs:
       - name: Instal·la dependències
         run: |
           pip install -q pillow playwright
-          python -m playwright install --with-deps chromium
+          # Un repositori d'apt del runner de vegades respon 403 (14 des.): es torna a provar i, si cal, s'instal·la
+          # el navegador sense les dependències del sistema (la imatge d'Ubuntu ja en porta la majoria)
+          python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
       - name: Fes les captures
         env:
           PYTHONUNBUFFERED: '1'
