@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=224">
+  <link rel="stylesheet" href="estil.css?v=226">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -503,6 +503,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 <script>window.portadaSerra && window.portadaSerra();</script>
 
 <section class="dades revela visible" id="estat">
@@ -804,7 +805,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 </section>
 
-<main class="ample amb-icones">
+<section class="bloc-main ample amb-icones">
 
   <a class="enllac-pagina revela" href="neu3d.html">
     <strong>Neu en 3D <span class="xip-nou">Nou</span></strong>
@@ -849,6 +850,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </a>
 
 
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -859,7 +861,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=74" defer></script>
+<script src="comu.js?v=77" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui

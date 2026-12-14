@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=224">
+  <link rel="stylesheet" href="estil.css?v=226">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
@@ -342,6 +342,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="tria">
   <h2>La meva muntanya</h2>
@@ -619,9 +620,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </div>
 
-<main>
+<section class="bloc-main">
   <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
   <p class="peu m-credits">Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -630,7 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

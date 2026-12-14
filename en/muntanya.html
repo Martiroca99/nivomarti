@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=224">
+  <link rel="stylesheet" href="estil.css?v=226">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
@@ -346,6 +346,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="tria">
   <h2>My mountain</h2>
@@ -623,9 +624,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </div>
 
-<main>
+<section class="bloc-main">
   <details class="plec"><summary>Sources and details</summary><p class="peu m-credits">Sources: Sentinel-2 snow (Copernicus) processed with Google Earth Engine; depth and wind from XEMA (Meteocat, open data); avalanche danger from the BPA (ICGC); webcams from Projecte 4 Estacions (CC BY-NC-SA); forecast and altitudes from Open-Meteo; MODIS snow cover (NASA); ICGC basemaps. Place coordinates are approximate.</p></details>
   <p class="peu m-credits">This page does not replace the avalanche bulletin or your own judgement in the mountains.</p>
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -634,7 +636,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

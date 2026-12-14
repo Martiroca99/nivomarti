@@ -87,7 +87,7 @@ td.barreta.modis { --c: #e8590c; }
 }
 
 /* Text justificat amb noms de fitxer o enllaços en lletra de codi: poden partir-se on calgui, sense deixar forats grans */
-main p code { word-break: break-all; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) p code { word-break: break-all; }
 
 /* Clima, calendari típic: la setmana d'avui, amb un contorn taronja (el mateix color que la marca de l'atles) */
 .m-setm.avui { --av: #e8590c; }
@@ -96,7 +96,7 @@ main p code { word-break: break-all; }
 .m-setm.avui i { box-shadow: 0 0 0 2px var(--av); }
 
 /* Títols i plecs repartits en línies d'amplada semblant (sense una paraula sola a l'última línia) */
-main h2, main h3, main details > summary { text-wrap: balance; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) h2, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) h3, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) details > summary { text-wrap: balance; }
 
 /* Hidrologia, mapa de conques al mòbil: en tocar una zona no hi ha de quedar el requadre negre del focus */
 @media (max-width: 700px) {

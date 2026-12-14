@@ -7,6 +7,7 @@ Comprova tot el que pot fallar i deixa un informe a revisio.json i al resum del 
      físics; una sola versió del mètode; taula de paràmetres igual al codi; BETA on toca (ca, es, en).
   3. Mapa de neu (dades/mapa_neu_capa.png): existeix, és recent i té sentit (neu vs núvol/possible neu).
   4. Fonts externes: XEMA (Socrata), InfoGruixNEU, BPA, Projecte 4 Estacions, teselles ICGC/OpenTopoMap.
+     Enllaços: cap enllaç intern trencat (fitxers, #àncores) i les adreces d'altres webs responen (avís).
   5. Pàgines publicades: es carreguen sense errors de JavaScript (ordinador i mòbil) i els gràfics es dibuixen.
 
 Cada problema és un «error» (cal arreglar-ho) o un «avís» (cal vigilar-ho). Surt amb codi 1 si hi ha errors.
@@ -545,12 +546,32 @@ def revisa_app():
         ok('app', 'manifests, icones i service worker de l\'app instal·lable responen')
 
 
+def revisa_enllacos():
+    """Enllaços interns (fitxers i #àncores) i externs (cada adreça d'un altre web respon). Els externs només avisen."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('comprova_enllacos', ARREL / '.github' / 'scripts' / 'comprova_enllacos.py')
+    ce = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ce)
+    pags = ce.pagines()
+    vistos = {}
+    for rel, u, motiu in ce.interns(pags):
+        vistos.setdefault((u, motiu), []).append(rel)
+    for (u, motiu), rels in sorted(vistos.items()):
+        error('enllaços', f'{u}: {motiu} (a {len(rels)} pàgines, p. ex. {rels[0]})')
+    n, dolents = ce.externs(pags)
+    for u, estat in dolents:
+        avis('enllaços', f'enllaç extern que no respon: {u} ({estat})')
+    informe['detalls']['enllacos'] = {'pagines': len(pags), 'interns_trencats': len(vistos), 'externs': n, 'externs_dolents': [list(x) for x in dolents]}
+    if not vistos and not dolents:
+        ok('enllaços', f'{len(pags)} pàgines sense enllaços trencats; {n} adreces externes responen')
+
+
 def main():
     act = {}
 
     def dades():
         act['d'] = revisa_dades()
-    for pas in (revisa_workflows, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_app, revisa_beta, revisa_pagines):
+    for pas in (revisa_workflows, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_enllacos, revisa_app, revisa_beta, revisa_pagines):
         try:
             pas()
         except Exception as e:

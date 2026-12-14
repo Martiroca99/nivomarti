@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=224">
+  <link rel="stylesheet" href="estil.css?v=226">
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cims/comaloforno.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cims/comaloforno.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/cims/comaloforno.html">
@@ -332,6 +332,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 })();</script>
 </header>
 
+<main class="cos-pagina" id="contingut">
 <section class="dades ll-pag" id="neu">
   <p class="ll-molla"><a href="es/muntanya.html">En la montaña</a> › <a href="es/muntanya.html#llocs-cims">Cumbres</a> › <span>Comaloforno</span></p>
   <div class="ll-cap"><h2>¿Hay nieve en el Comaloforno? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>
@@ -357,6 +358,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <nav class="ll-altres" aria-label="Estaciones de esquí"><a href="es/estacions/baqueira.html" style="--p:85%;--c:#1f6feb"><span>Baqueira Beret</span><b style="color:#1f6feb">85 %</b></a><a href="es/estacions/boi-taull.html" style="--p:99%;--c:#1f6feb"><span>Boí Taüll</span><b style="color:#1f6feb">99 %</b></a><a href="es/estacions/espot.html" style="--p:84%;--c:#1f6feb"><span>Espot Esquí</span><b style="color:#1f6feb">84 %</b></a><a href="es/estacions/la-molina.html" style="--p:85%;--c:#1f6feb"><span>La Molina</span><b style="color:#1f6feb">85 %</b></a><a href="es/estacions/lles.html" style="--p:21%;--c:#9cc8ff"><span>Lles de Cerdanya</span><b style="color:#9cc8ff">21 %</b></a><a href="es/estacions/masella.html" style="--p:81%;--c:#1f6feb"><span>Masella</span><b style="color:#1f6feb">81 %</b></a><a href="es/estacions/port-aine.html" style="--p:98%;--c:#1f6feb"><span>Port Ainé</span><b style="color:#1f6feb">98 %</b></a><a href="es/estacions/port-comte.html" style="--p:90%;--c:#1f6feb"><span>Port del Comte</span><b style="color:#1f6feb">90 %</b></a><a href="es/estacions/sant-joan-erm.html" style="--p:3%;--c:#c9a27a"><span>Sant Joan de l&#x27;Erm</span><b style="color:#c9a27a">3 %</b></a><a href="es/estacions/tavascan.html" style="--p:2%;--c:#c9a27a"><span>Tavascan</span><b style="color:#c9a27a">2 %</b></a><a href="es/estacions/nuria.html" style="--p:61%;--c:#4da3ff"><span>Vall de Núria</span><b style="color:#4da3ff">61 %</b></a><a href="es/estacions/vallter.html" style="--p:62%;--c:#4da3ff"><span>Vallter 2000</span><b style="color:#4da3ff">62 %</b></a></nav>
   <p class="peu">Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al boletín de aludes (ICGC) ni a tu criterio en la montaña. <a href="es/muntanya.html#tria">Mapa de todos los lugares →</a></p>
 </section>
+</main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a>
@@ -364,7 +366,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="punt.js?v=14"></script>
 <script>window.LLOC = {"tipus": "cim", "id": "comaloforno", "nom": "Comaloforno", "pct": 80, "data": "2026-12-07", "lat": 42.5914, "lon": 0.8278};</script>
