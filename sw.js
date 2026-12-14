@@ -22,7 +22,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v11';
+var VERSIO = 'v12';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -258,12 +258,28 @@ self.addEventListener('push', function (e) {
   var m = d.message || {};
   if (d.event && d.event !== 'message') { return; }
   var icona = new URL('img/app/icona-192.png', self.location).href;
-  e.waitUntil(self.registration.showNotification(m.title || 'La neu en xifres', {
-    body: m.message || '',
-    icon: m.icon || icona,
-    badge: icona,
-    tag: m.id || undefined,
-    data: { url: m.click || new URL('cronica.html#avisos', self.location).href }
+  var url = m.click || new URL('cronica.html#avisos', self.location).href;
+  var quan = m.time ? m.time * 1000 : Date.now();
+  // Un sol avís per tema i dia: si l'aparell rep el mateix avís pel tema general i pel del racó (o la previsió
+  // creix), el nou substitueix l'anterior en lloc d'apilar-ne dos. Només torna a sonar si l'anterior té més de 15 min.
+  var tag = url + '|' + new Date(quan).toISOString().slice(0, 10);
+  e.waitUntil(self.registration.getNotifications({ tag: tag }).catch(function () { return []; }).then(function (v) {
+    var recent = v.some(function (n) { return n.data && Date.now() - (n.data.t || 0) < 15 * 60e3; });
+    return self.registration.showNotification(m.title || 'La neu en xifres', {
+      body: m.message || '',
+      icon: m.icon || icona,
+      badge: new URL('img/app/insignia-96.png', self.location).href,   // monocrom: a Android la icona de color sortia com un quadrat blanc
+      tag: tag,
+      renotify: v.length > 0 && !recent,
+      timestamp: quan,
+      data: { url: url, t: Date.now() }
+    });
+  }).then(function () {
+    // Avís de prova (Avisos, a la crònica): la pàgina oberta sap que ha arribat de debò
+    if (!/[?&]avis=prova/.test(url)) { return; }
+    return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
+      l.forEach(function (c) { c.postMessage({ tipus: 'avis-prova', url: url }); });
+    });
   }));
 });
 

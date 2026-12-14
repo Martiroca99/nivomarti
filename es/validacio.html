@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=71617bd2"></script>
+  <script src="i18n/es.js?v=a3723bd1"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Validación · La nieve en cifras</title>
+  <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
   <meta name="description" content="Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
   <meta property="og:type" content="website">
@@ -33,10 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=263">
+  <link rel="stylesheet" href="estil.css?v=269">
   <link rel="stylesheet" href="dades.css?v=12">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/validacio.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/validacio.html", "name": "Validación", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/validacio.html#molla"}, "description": "Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/validacio_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "Validación", "item": "https://martiroca99.github.io/nivomarti/es/validacio.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/validacio.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/validacio.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/validacio.html">
@@ -401,7 +402,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Más detalles</summary>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>No son los mismos días.</b> <span id="sm-dies">Calculando…</span></li>
-    <li><b>MODIS se deja la nieve fina y a manchas.</b> <span id="sm-clapes">Calculando…</span> Un píxel de MODIS mezcla nieve, roca, hierba y bosque, y cuanta menos nieve hay dentro del píxel, más bajo es su NDSI (Salomonson y Appel, 2004): con el umbral de 0,4, un píxel nevado solo en parte queda como «sin nieve» (Hall y Riggs, 2007).</li>
+    <li><b>A MODIS se le escapa la nieve fina y en manchas.</b> <span id="sm-clapes">Calculando…</span> Un píxel de MODIS mezcla nieve, roca, hierba y bosque, y cuanta menos nieve hay dentro del píxel, más bajo es su NDSI (Salomonson y Appel, 2004): con el umbral de 0,4, un píxel nevado solo en parte queda como «sin nieve» (Hall y Riggs, 2007).</li>
     <li><b>Un píxel de MODIS no cabe en una franja de altitud.</b> <span id="sm-relleu">Calculando…</span></li>
     <li><b>Cada uno se compara con un «normal» distinto.</b> La portada compara la nieve de hoy con las temporadas de Sentinel-2 (desde 2017); Clima y tendencias sitúa la temporada entre las de MODIS (desde 2000). Con períodos de referencia distintos, el «más o menos de lo habitual» de una página y de la otra puede no coincidir.</li>
   </ul>
@@ -497,7 +498,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>Espesor de nieve: <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">XEMA, Servei Meteorològic de Catalunya</a> (datos abiertos, variable 38).</li>
     <li>Gascoin, S. et al. (2019). Theia Snow collection: high-resolution operational snow cover maps from Sentinel-2 and Landsat-8 data. <i>Earth System Science Data</i>, 11, 493–514. <a href="https://doi.org/10.5194/essd-11-493-2019" target="_blank" rel="noopener">doi:10.5194/essd-11-493-2019</a>. Método de validación similar en el Pirineo y los Alpes: exactitud del 94 % y kappa de 0,83.</li>
     <li>Salomonson, V. V. y Appel, I. (2004). Estimating fractional snow cover from MODIS using the normalized difference snow index. <i>Remote Sensing of Environment</i>, 89, 351–360. <a href="https://doi.org/10.1016/j.rse.2003.10.016" target="_blank" rel="noopener">doi:10.1016/j.rse.2003.10.016</a>. Relación entre el NDSI de MODIS y la fracción del píxel cubierta de nieve.</li>
-    <li>Hall, D. K. y Riggs, G. A. (2007). Accuracy assessment of the MODIS snow products. <i>Hydrological Processes</i>, 21, 1534–1547. <a href="https://doi.org/10.1002/hyp.6715" target="_blank" rel="noopener">doi:10.1002/hyp.6715</a>. Errores de MODIS concentrados en la nieve fina o a manchas y en el bosque.</li>
+    <li>Hall, D. K. y Riggs, G. A. (2007). Accuracy assessment of the MODIS snow products. <i>Hydrological Processes</i>, 21, 1534–1547. <a href="https://doi.org/10.1002/hyp.6715" target="_blank" rel="noopener">doi:10.1002/hyp.6715</a>. Errores de MODIS concentrados en la nieve fina o en manchas y en el bosque.</li>
     <li>Gascoin, S. et al. (2015). A snow cover climatology for the Pyrenees from MODIS snow products. <i>Hydrology and Earth System Sciences</i>, 19, 2337–2351. <a href="https://doi.org/10.5194/hess-19-2337-2015" target="_blank" rel="noopener">doi:10.5194/hess-19-2337-2015</a>. Validación de MODIS con estaciones del Pirineo (kappa entre 0,74 y 0,92).</li>
   </ul>
   </details>
@@ -512,7 +513,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=100"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=8" defer></script>
 <script src="validacio.js?v=6" defer></script>
