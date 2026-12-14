@@ -96,6 +96,8 @@ header {
   padding: 30px 24px 190px;
 }
 header .contingut { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+/* Menú «Mètode ▾» obert: per sobre dels noms dels cims de la silueta (.cims-sk, z-index 2) */
+header .contingut:has(.grup.obert), header .contingut:has(.grup:hover) { z-index: 3; }
 /* Estels de nit i sol o lluna (scripts/cel.js): darrere del text i de les muntanyes */
 header .estels, .portada .estels { position: absolute; inset: 0 0 60px; pointer-events: none; opacity: 0;
   background-image:

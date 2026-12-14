@@ -28,4 +28,9 @@ jobs:
           git add dades/cims.json
           if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
           git commit -q -m "Noms dels cims (OpenStreetMap)"
-          git push -q origin HEAD:${GITHUB_REF_NAME}
+          # Si un altre workflow ha escrit al repositori mentrestant, s'hi posa a sobre i es torna a provar
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep $((i * 10)); git pull -q --rebase origin ${GITHUB_REF_NAME}
+          done
+          exit 1
