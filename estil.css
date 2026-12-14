@@ -3877,3 +3877,78 @@ html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 .av-ios .av-passos li { text-align: left; hyphens: manual; }
 .av-darrers .av-text { display: block; margin-top: 2px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
 @media (prefers-reduced-motion: reduce) { .av-int, .av-int span { transition: none; } }
+
+/* ===== App al mòbil: app.js (lliscar, el teu racó a la portada d'entrada, mode sortida) ===== */
+.app-llisca { position: fixed; top: 50%; left: 12px; z-index: 1400; max-width: 62vw; padding: 9px 14px; border-radius: 99px;
+  background: rgba(8, 22, 46, .86); color: #fff; font-size: .9rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; pointer-events: none; opacity: 0; transform: translateY(-50%); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.app-llisca.dreta { left: auto; right: 12px; }
+.app-llisca:not(.veu) { opacity: 0 !important; transition: opacity .2s; }
+.app-pista { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 1400; padding: 10px 16px; border-radius: 99px;
+  background: rgba(8, 22, 46, .9); color: #fff; font-size: .88rem; font-weight: 600; white-space: nowrap; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 10px); transition: opacity .3s, transform .3s; }
+.app-pista.veu { opacity: 1; transform: translate(-50%, 0); }
+.app-pista span { display: inline-block; opacity: .7; animation: app-pista 1.2s ease-in-out infinite alternate; }
+.app-pista span:last-child { animation-direction: alternate-reverse; }
+@keyframes app-pista { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .app-pista span { animation: none; } }
+.portada .pt-raco { position: relative; z-index: 3; display: flex; align-items: center; gap: 10px; width: min(340px, 86vw); margin: 0 0 auto;
+  padding: 10px 14px; border-radius: 16px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28);
+  color: #fff; text-decoration: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; transform: translateY(10px); transition: opacity .45s ease .15s, transform .45s ease .15s; -webkit-tap-highlight-color: transparent; }
+.portada .pt-raco.veu { opacity: 1; transform: none; }
+.portada .pt-raco:active { background: rgba(255, 255, 255, .24); }
+.portada .ptr-ic { flex: none; font-size: 1.2rem; color: #ffd66b; }
+.portada .ptr-cap { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
+.portada .ptr-et { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.portada .ptr-nom { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.portada .ptr-dada { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; text-align: right; max-width: 46%; }
+.portada .ptr-v { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.portada .ptr-s { font-size: .72rem; opacity: .85; }
+.portada .ptr-fl { flex: none; opacity: .7; }
+.portada .pt-raco:not(.amb-dada) .ptr-dada { display: none; }
+/* Mode sortida (sortida.js): pantalla fosca i sempre encesa, lletra grossa. Només a l'app al mòbil. */
+.s-mode { display: none; }
+html.app-mobil .s-mode { display: inline-flex; align-items: center; gap: 10px; line-height: 1.15; text-align: left; background: #0b1119; border-color: #0b1119; color: #fff; }
+html.app-mobil .s-mode svg { flex: none; width: 20px; height: 20px; }
+html.app-mobil .s-mode > span { display: flex; flex-direction: column; gap: 1px; }
+.s-mode small { font-size: .72rem; font-weight: 500; opacity: .8; }
+html.ms-obert, html.ms-obert body { overflow: hidden; }
+html.ms-obert .barra-app { display: none; }
+.ms { position: fixed; inset: 0; z-index: 2600; display: flex; flex-direction: column; gap: 10px; background: #000; color: #e6edf7;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  overflow-y: auto; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+.ms[hidden] { display: none; }
+.ms, .ms p, .ms small { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.ms-cap { display: flex; align-items: flex-start; gap: 10px; }
+.ms-cap > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ms-cap b { font-size: 1.15rem; line-height: 1.25; }
+.ms-estat { font-size: .8rem; color: #9fb3cc; min-height: 1em; }
+.ms-tanca { flex: none; width: 48px; height: 48px; margin: -4px -6px 0 0; border: 1px solid #2a3647; border-radius: 50%; background: #0d131c; color: #e6edf7; font-size: 1.8rem; line-height: 1; }
+.ms-xifres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ms-x { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: #0b1119; border: 1px solid #1c2633; }
+.ms-x.ms-gran, .ms-x.ms-ruta, .ms-x.ms-ample { grid-column: 1 / -1; }
+.ms-mapa .leaflet-control-attribution { background: rgba(0, 0, 0, .65); color: #8ea3bd; }
+.ms-mapa .leaflet-control-attribution a { color: #9cc8ff; }
+.ms-mapa .leaflet-bar a { background: #0d131c; color: #e6edf7; border-color: #2a3647; }
+.ms-et { font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #8ea3bd; }
+.ms-x b { font-size: 1.7rem; line-height: 1.1; color: #fff; overflow-wrap: anywhere; }
+.ms-gran b { font-size: 3rem; }
+.ms-ruta b { font-size: 1.9rem; }
+.ms-x small { font-size: .84rem; color: #a8b8cc; line-height: 1.3; }
+.ms-x b.ms-neu { color: #8fc3ff; }
+.ms-x b.ms-clapes { color: #b9d6ff; }
+.ms-x b.ms-sense { color: #d8b48c; }
+.ms-x b.ms-nuvol { color: #e0c46a; }
+.ms-avis { margin: 0; padding: 10px 12px; border-radius: 12px; background: #3a0d14; border: 1px solid #7f1d2d; color: #ffd5da; font-weight: 700; font-size: 1rem; }
+.ms-mapa { flex: 1 0 34vh; min-height: 34vh; border-radius: 14px; overflow: hidden; border: 1px solid #1c2633; }
+.ms-mapa .s-mapa { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+.ms-mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.78) contrast(.92); }
+.ms-mapa .leaflet-container { background: #000; }
+.ms-peu { margin: 0; font-size: .76rem; color: #7f93ac; text-align: left; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .ms { flex-direction: row; flex-wrap: wrap; }
+  .ms-cap { flex: 1 0 100%; }
+  .ms-xifres { flex: 1 1 50%; grid-template-columns: 1fr 1fr 1fr; }
+  .ms-mapa { flex: 1 1 40%; min-height: 60vh; }
+}
