@@ -3852,3 +3852,28 @@ html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 :root[data-tema="fosc"] .carregant.error::before { background: #f0a53a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .carregant.error::before { background: #f0a53a; } }
 .rt-perfil .rt-calca-ic { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Avisa'm al mòbil (crònica): interruptors dels avisos generals i del racó + avís de prova */
+.av-panell { margin: .7rem 0 1.2rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); overflow: hidden; }
+.av-panell[hidden], .av-ios[hidden] { display: none; }
+.av-fila { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--targeta-vora); }
+.av-fila-t { flex: 1; min-width: 0; text-align: left; hyphens: none; }
+.av-fila-t b { display: block; font-size: 1rem; }
+.av-fila-t small { display: block; margin-top: 2px; font-size: .84rem; line-height: 1.4; color: var(--suau); }
+.av-fila-t small a { color: var(--neu-text, var(--neu)); }
+.av-int { flex: none; position: relative; width: 50px; height: 30px; padding: 0; border-radius: 15px; border: 1px solid var(--targeta-vora);
+  background: color-mix(in srgb, var(--suau) 28%, transparent); cursor: pointer; transition: background .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+.av-int span { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(8, 22, 46, .3); transition: transform .2s cubic-bezier(.3, .7, .4, 1); }
+.av-int[aria-checked="true"] { background: var(--neu); border-color: var(--neu); }
+.av-int[aria-checked="true"] span { transform: translateX(20px); }
+.av-int:disabled { opacity: .45; cursor: default; }
+.av-int:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+.av-peu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: 11px 16px 13px; }
+.av-peu .av-estat:empty { display: none; }
+.av-panell.av-off .av-fila { display: none; }
+.av-ios { margin: .7rem 0 1.2rem; padding: 14px 16px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); }
+.av-ios p { margin: 0 0 .4rem; text-align: left; }
+.av-ios .av-passos { margin: 0 0 .7rem; }
+.av-ios .av-passos li { text-align: left; hyphens: manual; }
+.av-darrers .av-text { display: block; margin-top: 2px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
+@media (prefers-reduced-motion: reduce) { .av-int, .av-int span { transition: none; } }
