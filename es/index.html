@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=d0a0cdfc"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/es.js?v=25a1fd20"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
   <meta name="description" content="Cuánta nieve hay en el Pirineo de Cataluña, dónde está y a qué cota: superficie nevada, cota de nieve por orientación y % de lo habitual con cada imagen Sentinel-2, validados con las estaciones del Meteocat.">
@@ -116,7 +116,7 @@
       <p class="pt-xifra"><span id="pt-num">0</span><span class="pt-pc">%</span></p>
       <p class="xifra-portada" id="portada-xifra">por debajo de lo habitual</p>
       <div class="pt-barra" aria-hidden="true"><i id="pt-ple"></i><b></b></div>
-      <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>amb neu</span></span><span class="pt-im"><span>Imatge del</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
+      <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>con nieve</span></span><span class="pt-im"><span>Imagen del</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
     </div>
   </div>
   <span class="salta"><span class="salta-toc">Toca para entrar</span><span class="salta-clic">Haz clic para entrar</span></span>
@@ -585,9 +585,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v1.2 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a> · <a href="es/sobre.html#citar">cómo citarlo</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
+    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
+    <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
+    <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>Día a día entre imágenes Sentinel-2</b><span>Satélites VIIRS cada día: cota de nieve diaria sobre el relieve de 30 m</span></summary>
+    <summary><b>La cota día a día, entre imágenes Sentinel-2</b><span>Satélites VIIRS cada día (500 m): cota de nieve diaria sobre el relieve de 30 m</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 es la referencia (20 m), pero pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan) y a menudo encuentra nubes. Los satélites VIIRS de la NASA, sucesores de MODIS, pasan cada día con píxeles de 500 m: calculamos su cota de nieve y la pintamos sobre el relieve. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Día"></div>
@@ -606,14 +614,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       </details>
     </div>
   </details>
-  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
-    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
-    <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
-    <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapas de la temporada">
     <button type="button" role="tab" data-pest="comp-bloc">Antes y ahora</button>
@@ -1793,7 +1793,7 @@ quanScripts(function () {
     return null;
   }
   // «Aquest mateix dia, altres anys»: per a cada temporada anterior, el mapa setmanal més proper al mateix dia i mes
-  // que l'última imatge (fins a 7 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
+  // que l'última imatge (fins a 10 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
   function tempComp(d) { var p = d.split('-'); return Number(p[1]) >= 10 ? Number(p[0]) : Number(p[0]) - 1; }
   function anysComp() {
     var ara = araSetmanal();
@@ -1809,7 +1809,7 @@ quanScripts(function () {
         var q = f.d.split('-'), dd = Math.abs(Date.UTC(+q[0], q[1] - 1, +q[2]) - obj) / 86400000;
         if (dd < dist) { dist = dd; millor = f; }
       });
-      if (millor && dist <= 7) { out.push({ a: a, f: millor }); }
+      if (millor && dist <= 10) { out.push({ a: a, f: millor }); }   // setmanes ennuvolades: el mapa clar més proper, fins a 10 dies
     });
     return out;
   }

@@ -16,7 +16,8 @@
   var falten = window.I18N_FALTEN = {};
 
   // 1. Números i dates amb el format de l'idioma (els scripts demanen 'ca-ES')
-  function loc(l) { return (typeof l === 'string' && /^ca\b/i.test(l)) || (Array.isArray(l) && /^ca\b/i.test(l[0])) ? LOCALE : l; }
+  // 'en' sol (p. ex. document.documentElement.lang) seria anglès americà (December 14): el web fa servir en-GB (14 December)
+  function loc(l) { if (l === 'en') { return 'en-GB'; } return (typeof l === 'string' && /^ca\b/i.test(l)) || (Array.isArray(l) && /^ca\b/i.test(l[0])) ? LOCALE : l; }
   // En castellà, els milers sempre amb punt (2.300 m), com els textos fixos de la pàgina i el català
   // (es-ES per defecte no agrupa els números de 4 xifres i sortien «2300 m» al costat de «2.500 m»)
   function opc(l, op) {
