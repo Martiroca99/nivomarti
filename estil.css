@@ -334,6 +334,7 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 .avanc-clima.superavit { background: linear-gradient(135deg, #0b3d4f, #0f7c8a 55%, #19a88f); box-shadow: 0 8px 22px rgba(15, 124, 138, .28); }
 .avanc-clima.superavit:hover { box-shadow: 0 12px 28px rgba(15, 124, 138, .38); }
 .avanc-clima .mesura { grid-column: 2; position: relative; display: block; height: 8px; margin: 10px 8px 22px 0; max-width: 420px; }
+@media (min-width: 1000px) { .avanc-clima .mesura { max-width: 620px; } }
 .avanc-clima .mesura .pista { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; z-index: 1; }
 .avanc-clima .mesura .ple { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; }
 .avanc-clima .mesura .franja { position: absolute; top: -5px; bottom: -5px; border-radius: 4px; background: rgba(255,255,255,.2); outline: 1px dashed rgba(255,255,255,.55); z-index: 0; }
@@ -372,7 +373,11 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
   height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: 24px; text-align: center;
   background: linear-gradient(rgba(8, 24, 48, .55), rgba(8, 24, 48, .7)), url('dades/portada_ampla.webp') center / cover no-repeat;
+  /* Pantalles d'alta densitat: la imatge de 3.000 px (la de 2.000 es veia tova a 1.200 px × 2) */
+  background-image: linear-gradient(rgba(8, 24, 48, .55), rgba(8, 24, 48, .7)), image-set(url('dades/portada_ampla.webp') 1x, url('dades/portada_gran.webp') 2x);
 }
+.visor-facana .visor-titol { margin: 0; padding: 0; border: 0; color: #fff; font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -.01em; text-shadow: 0 2px 14px rgba(0, 0, 0, .35); }
+.visor-facana .visor-titol::after { content: none; }
 .visor-facana button {
   font: inherit; font-size: 1.1rem; font-weight: 700; padding: 14px 26px; border: 0; border-radius: 999px;
   background: var(--neu); color: #fff; cursor: pointer; box-shadow: 0 6px 22px rgba(0, 0, 0, .3);
