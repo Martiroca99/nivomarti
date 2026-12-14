@@ -242,6 +242,17 @@
     requestAnimationFrame(f);
   }
   var revela = document.querySelectorAll('.revela');
+  // En arribar d'una altra pàgina amb el fos (transició entre pàgines), el que ja es veu a la pantalla hi és des del
+  // primer moment: si no, al fos de la pàgina s'hi sumava el de cada bloc i tot semblava rentat una estona
+  window.revelaJa = window.revelaJa || function () {
+    var h = window.innerHeight;
+    document.querySelectorAll('.revela:not(.visible)').forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (r.top >= h || r.bottom <= 0) { return; }
+      el.style.transition = 'none'; el.classList.add('visible');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.transition = ''; }); });
+    });
+  };
+  window.addEventListener('pagereveal', function (e) { if (e.viewTransition) { window.revelaJa(); } });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entrades) {
       entrades.forEach(function (e) {
@@ -511,11 +522,15 @@ window.netejaGruix = function (punts, op) {
 (function () {
   if (location.hostname !== 'martiroca99.github.io') { return; }
   var BASE = 'https://nivomarti.goatcounter.com';
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
-  s.setAttribute('data-goatcounter', BASE + '/count');
-  document.head.appendChild(s);
+  // Una pàgina preparada per endavant (en tocar l'enllaç) només compta si de debò s'obre
+  var compta = function () {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', BASE + '/count');
+    document.head.appendChild(s);
+  };
+  if (document.prerendering) { document.addEventListener('prerenderingchange', compta, { once: true }); } else { compta(); }
 
   var peu = document.querySelector('footer');
   if (!peu || !window.fetch) { return; }
@@ -811,6 +826,47 @@ window.netejaGruix = function (punts, op) {
     h3.parentNode.insertBefore(t, h3); t.appendChild(h3);
     while ((seg = t.nextElementSibling) && /\bboto-(ajuda|comparteix)\b/.test(seg.className)) { t.appendChild(seg); }
   });
+})();
+
+// Canvis de pàgina instantanis (com una app): el navegador es baixa per endavant les pàgines on és probable que
+// vagis (només l'HTML; els estils i el codi ja són a la memòria cau): les pestanyes de la barra de l'app quan la pàgina
+// ja ha carregat, i qualsevol altre enllaç de la web quan hi passes el ratolí per sobre. Amb «estalvi de dades»
+// activat, no es fa. Navegadors sense suport: igual que abans.
+(function () {
+  var js = document.currentScript && document.currentScript.src;
+  if (!js || !window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) { return; }
+  if (navigator.connection && navigator.connection.saveData) { return; }
+  var arrel = new URL('./', js).pathname;   // /nivomarti/ a la web publicada
+  var pagina = { pathname: arrel + '*', search: '', hash: '*' };
+  var noVol = { selector_matches: '[download], [target=_blank], [href$=".pdf"], [href$=".gpx"], [href$=".xml"], [href$=".zip"], [href*="/dades/"], [href*="/img/"]' };
+  var regles = { prefetch: [
+    // Enllaços de la web en general: en passar-hi per sobre o en començar a tocar-los
+    { where: { and: [{ href_matches: pagina }, { not: noVol }] }, eagerness: 'moderate' }
+  ], prerender: [
+    // I en el moment de tocar-lo (abans d'aixecar el dit), la pàgina es comença a dibuixar d'amagat: en obrir-se ja
+    // hi és. No les que tenen el 3D, el GPS o són per imprimir. Les visites només compten si la pàgina s'obre de debò.
+    { where: { and: [{ href_matches: pagina }, { not: noVol },
+      { not: { href_matches: [{ pathname: '*/neu3d.html' }, { pathname: '*/sortida.html' }, { pathname: '*/full-sortida.html' }, { pathname: '*/panell.html' }, { pathname: '*/widget.html' }] } }] },
+      eagerness: 'conservative' }
+  ] };
+  var s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify(regles);
+  document.head.appendChild(s);
+  // Les pestanyes de la barra de l'app (i el menú de dalt a l'ordinador): poques pàgines, quan la pàgina ja és a punt
+  function pestanyes() {
+    var urls = [];
+    document.querySelectorAll(document.documentElement.classList.contains('app-mobil') ? '.barra-app a[href]' : 'header .pagines > a.pag[href]').forEach(function (a) {
+      if (a.getAttribute('aria-current') === 'page') { return; }
+      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || u.pathname.indexOf(arrel) !== 0) { return; }
+      u.hash = ''; if (urls.indexOf(u.href) < 0 && u.href !== location.href.split('#')[0]) { urls.push(u.href); }
+    });
+    if (!urls.length) { return; }
+    var e = document.createElement('script'); e.type = 'speculationrules';
+    e.textContent = JSON.stringify({ prefetch: [{ urls: urls.slice(0, 8), eagerness: 'immediate' }] });
+    document.head.appendChild(e);
+  }
+  var ara = function () { (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); };
+  if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
 })();
 
 // App instal·lable (PWA): service worker, botó «Instal·la l'app» al peu i, al mòbil, un avís discret
@@ -1905,7 +1961,9 @@ window.avisError = function (cont, text) {
   window.addEventListener('pagehide', desaPest);
   // En arribar a la pàgina des de la barra: torna a l'alçada on eres (abans del primer dibuix; si la pàgina encara
   // no és prou llarga, s'hi torna quan acaben de carregar els blocs; si toques la pantalla, ja no es mou)
-  (function () {
+  // (si la pàgina s'ha preparat per endavant en tocar l'enllaç, s'espera que es mostri de debò: la nota es desa en el clic)
+  (function torna() {
+    if (document.prerendering) { document.addEventListener('prerenderingchange', torna, { once: true }); return; }
     var t = null; try { t = JSON.parse(sessionStorage.getItem('ba-torna') || 'null'); sessionStorage.removeItem('ba-torna'); } catch (e) {}
     if (!t || !(t.y > 0) || location.hash || t.u !== location.pathname + location.search || !mq.matches) { return; }
     var html = document.documentElement, toc = false, fi = Date.now() + 4000;
@@ -1930,7 +1988,7 @@ window.avisError = function (cont, text) {
     window.addEventListener('wheel', allibera, { capture: true, passive: true, once: true });
     setTimeout(allibera, 4000);
     pas();
-    window.addEventListener('load', function () { setTimeout(pas, 60); });
+    if (document.readyState === 'complete') { setTimeout(pas, 60); } else { window.addEventListener('load', function () { setTimeout(pas, 60); }); }
   })();
 
   // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
@@ -1968,6 +2026,12 @@ window.avisError = function (cont, text) {
     if (muntat) { return; } muntat = true;
     document.documentElement.classList.add('app-mobil');
     document.body.appendChild(barra);
+    // Portada: la barra de la pàgina d'abans s'ha mantingut quieta durant la transició (index.html); ara ja hi és la nova
+    if (window.vtBarra) {
+      var vb = window.vtBarra; window.vtBarra = null;
+      var altres = document.getAnimations().filter(function (a) { return a !== vb && a.effect && /^::view-transition/.test(a.effect.pseudoElement || ''); });
+      Promise.all(altres.map(function (a) { return a.finished.catch(function () {}); })).then(function () { try { vb.cancel(); } catch (e) {} });
+    }
     if (cap && !mini) { feMini(); }
     if (cap && mini && 'IntersectionObserver' in window) {
       io = new IntersectionObserver(function (es) {
