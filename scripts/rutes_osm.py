@@ -71,40 +71,50 @@ def main():
     print(len(llocs), 'punts de sortida')
 
 
-def context():
-    """Camins i llocs amb nom al voltant de cada ruta (una consulta per ruta)."""
+def context(fitxer):
+    """Camins i llocs amb nom al voltant de cada ruta, des d'un extracte d'OpenStreetMap (Geofabrik) filtrat i exportat
+    amb osmium a GeoJSON seqüencial (vegeu .github/workflows/rutes-osm.yml): Overpass no aguanta consultes de camins."""
     rutes = json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']
-    out = {}
+    caixes = {}
     for r in rutes:
         la = [p[0] for p in r['traca']]
         lo = [p[1] for p in r['traca']]
-        c = (min(la) - 0.02, min(lo) - 0.027, max(la) + 0.02, max(lo) + 0.027)
-        c = tuple(round(x, 4) for x in c)
-        q = ('[out:json][timeout:180];way["highway"~"^(path|footway|track|bridleway)$"](%s,%s,%s,%s);out tags geom;'
-             '(nwr["name"]["natural"~"^(saddle|peak|water|valley|ridge|col)$"](%s,%s,%s,%s);'
-             'nwr["name"]["tourism"~"^(alpine_hut|wilderness_hut)$"](%s,%s,%s,%s);'
-             'nwr["name"]["mountain_pass"](%s,%s,%s,%s);nwr["name"]["place"](%s,%s,%s,%s);'
-             'nwr["name"]["amenity"="parking"](%s,%s,%s,%s);nwr["name"]["water"](%s,%s,%s,%s);'
-             'nwr["name"]["waterway"="dam"](%s,%s,%s,%s););out center tags;') % (c * 8)
-        camins, llocs = [], []
-        for e in baixa(q)['elements']:
-            t = e.get('tags', {})
-            if e['type'] == 'way' and 'geometry' in e and t.get('highway') in ('path', 'footway', 'track', 'bridleway'):
-                camins.append([t.get('highway'), t.get('sac_scale', ''), t.get('name', ''), coords(e['geometry'])])
+        caixes[r['id']] = tuple(round(x, 4) for x in (min(la) - 0.02, min(lo) - 0.027, max(la) + 0.02, max(lo) + 0.027))
+    out = {k: {'caixa': c, 'camins': [], 'llocs': []} for k, c in caixes.items()}
+    dins = lambda c, la, lo: c[0] <= la <= c[2] and c[1] <= lo <= c[3]
+    for linia in open(fitxer, encoding='utf-8'):
+        linia = linia.strip().lstrip('\x1e')
+        if not linia:
+            continue
+        f = json.loads(linia)
+        t, g = f.get('properties', {}), f.get('geometry') or {}
+        if g.get('type') == 'LineString' and t.get('highway') in ('path', 'footway', 'track', 'bridleway'):
+            l = [[round(b, 5), round(a, 5)] for a, b in g['coordinates']]
+            for k, c in caixes.items():
+                if any(dins(c, *q) for q in l):
+                    out[k]['camins'].append([t['highway'], t.get('sac_scale', ''), t.get('name', ''), l])
+            continue
+        if not t.get('name'):
+            continue
+        if g.get('type') == 'Point':
+            lo, la = g['coordinates']
+        else:
+            cs = g['coordinates'][0] if g.get('type') == 'Polygon' else g['coordinates'] if g.get('type') == 'LineString' else g['coordinates'][0][0] if g.get('type') == 'MultiPolygon' else None
+            if not cs:
                 continue
-            cc = e.get('center') or e
-            if 'lat' in cc and t.get('name'):
-                llocs.append([t.get('name'), round(cc['lat'], 5), round(cc['lon'], 5),
-                              {k: v for k, v in t.items() if k in ('ele', 'natural', 'tourism', 'mountain_pass', 'place', 'amenity', 'water', 'waterway')}])
-        out[r['id']] = {'caixa': c, 'camins': camins, 'llocs': llocs}
-        print(r['id'], len(camins), 'camins', len(llocs), 'llocs')
-        time.sleep(5)
-    json.dump({'font': '© OpenStreetMap contributors (ODbL)', 'rutes': out},
+            lo, la = sum(q[0] for q in cs) / len(cs), sum(q[1] for q in cs) / len(cs)
+        for k, c in caixes.items():
+            if dins(c, la, lo):
+                out[k]['llocs'].append([t['name'], round(la, 5), round(lo, 5),
+                                        {x: v for x, v in t.items() if x in ('ele', 'natural', 'tourism', 'mountain_pass', 'place', 'amenity', 'water', 'waterway')}])
+    for k, v in out.items():
+        print(k, len(v['camins']), 'camins', len(v['llocs']), 'llocs')
+    json.dump({'font': '© OpenStreetMap contributors (ODbL), extracte de Geofabrik', 'rutes': out},
               open(os.path.join(ARREL, 'dades', 'rutes', 'context_osm.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['context']:
-        context()
+    if sys.argv[1:2] == ['context']:
+        context(sys.argv[2])
         raise SystemExit
     main()
