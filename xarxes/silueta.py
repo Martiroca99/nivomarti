@@ -85,8 +85,9 @@ def degradat(w, h, colors, y0=0, y1=None):
     return col.resize((w, h))
 
 
-def fons(w, h, cota=2500, alt=250, terra=TERRA, estels=True, cel_baix=None, font=None, evita=()):
-    """Cel de nit de la capçalera i, a baix, la silueta real (alçada alt px) amb la neu fins a la cota d'avui."""
+def fons(w, h, cota=2500, alt=250, terra=TERRA, estels=True, cel_baix=None, font=None, evita=(), escala=1):
+    """Cel de nit de la capçalera i, a baix, la silueta real (alçada alt px) amb la neu fins a la cota d'avui.
+    escala: la mateixa targeta a més resolució (2 = el doble de píxels, estrelles i etiquetes proporcionals)."""
     S = 2                                       # es pinta al doble i es redueix: vores suaus
     W, H, A = w * S, h * S, alt * S
     esc, franges, (pxs, pys) = llegeix_svg()
@@ -95,9 +96,9 @@ def fons(w, h, cota=2500, alt=250, terra=TERRA, estels=True, cel_baix=None, font
     dr = ImageDraw.Draw(im)
     if estels:
         rnd = random.Random(3)
-        for _ in range(int(w * h / 7000)):
+        for _ in range(int(w * h / 7000 / escala ** 2)):
             x, y = rnd.random() * W, rnd.random() * (H - A) * 0.75
-            r = rnd.choice([.8, 1, 1, 1.4]) * S
+            r = rnd.choice([.8, 1, 1, 1.4]) * S * escala
             a = rnd.uniform(.2, .65) * (1 - y / H)
             c = tuple(round(255 * a + v * (1 - a)) for v in im.getpixel((int(x), int(y))))
             dr.ellipse((x - r, y - r, x + r, y + r), fill=c)
@@ -120,31 +121,32 @@ def fons(w, h, cota=2500, alt=250, terra=TERRA, estels=True, cel_baix=None, font
     im.paste(Image.new('RGB', (W, H), rgb(terra)), (0, 0), mask)
     im = im.resize((w, h), Image.LANCZOS)
     if font:
-        etiquetes(im, h - alt, alt, font, evita)
+        etiquetes(im, h - alt, alt, font, evita, escala)
     return im
 
 
-def etiquetes(im, y0, alt, f, evita=()):
+def etiquetes(im, y0, alt, f, evita=(), k=1):
     """Noms dels cims principals sobre la silueta, com a la capçalera (no els «menor» ni els que toquen una zona a evitar)."""
     s = open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read()
     bloc = re.search(r'<div class="cims-sk"[^>]*>(.*?)</div>', s, re.S).group(1)
     capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
     dr = ImageDraw.Draw(capa)
-    w = im.size[0]
+    w, fets = im.size[0], []
     for cls, left, top, nom in re.findall(r'<span(?: class="([^"]*)")?[^>]*style="left:([\d.]+)%;top:([\d.]+)%">([^<]+)</span>', bloc):
         if 'menor' in cls:
             continue
         nom = nom.replace('&#x27;', "'").replace('&#39;', "'")
         x, y = float(left) / 100 * w, y0 + float(top) / 100 * alt
         tw = dr.textlength(nom, font=f)
-        tx = x + 10 if 'vora' in cls else x - tw / 2
-        caixa = (tx, y - 34, tx + tw, y)
-        if any(not (caixa[2] < a or caixa[0] > c or caixa[3] < b or caixa[1] > d) for a, b, c, d in evita):
+        tx = x + 10 * k if 'vora' in cls else x - tw / 2
+        caixa = (tx, y - 34 * k, tx + tw, y)
+        if any(not (caixa[2] < a or caixa[0] > c or caixa[3] < b or caixa[1] > d) for a, b, c, d in list(evita) + fets):
             continue
-        dr.line((x, y - 4, x, y - 11), fill=(255, 255, 255, 140), width=1)
+        fets.append((caixa[0] - 8 * k, caixa[1], caixa[2] + 8 * k, caixa[3]))     # dos noms no es toquen mai
+        dr.line((x, y - 4 * k, x, y - 11 * k), fill=(255, 255, 255, 140), width=k)
         for dx, dy in ((0, 1), (1, 1), (-1, 1)):
-            dr.text((tx + dx, y - 15 + dy), nom, font=f, fill=(8, 22, 46, 90), anchor='ls')
-        dr.text((tx, y - 15), nom, font=f, fill=(255, 255, 255, 200), anchor='ls')
+            dr.text((tx + dx * k, y - 15 * k + dy * k), nom, font=f, fill=(8, 22, 46, 90), anchor='ls')
+        dr.text((tx, y - 15 * k), nom, font=f, fill=(255, 255, 255, 200), anchor='ls')
     im.paste(Image.alpha_composite(im.convert('RGBA'), capa).convert('RGB'))
 
 
