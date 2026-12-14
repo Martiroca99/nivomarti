@@ -85,3 +85,18 @@ jobs:
           python hidrologia/swe_alta.py --resum
           desa "Aigua de la neu d'alta resolució: resum"
           [ "$errors" -lt 3 ]
+
+      # La crònica de la setmana (i el butlletí, que la llegeix) diu quanta aigua hi ha a la neu: es torna a escriure
+      # amb l'estimació nova perquè digui el mateix que hidrologia.html i el panell (sense Earth Engine)
+      - name: Actualitza la crònica setmanal
+        if: always() && github.ref_name == 'main'
+        run: |
+          for intent in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python scripts/cronica.py
+            git add dades/croniques/ cronica.xml
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            git commit -q -m "Crònica setmanal actualitzada ($(date -u +%Y-%m-%d))"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
