@@ -306,7 +306,7 @@
     if (rb && fi) {
       fila('Cota de neu: ajust mínim (R² ≥ 0,7)', num(rb.mal_classificades_mediana_m) + ' m',
         num(rb.n) + ' parelles amb R² inferior a 0,7: quan l\'estació no coincideix, és a ' + num(rb.mal_classificades_mediana_m) + ' m de la cota, davant de ' + num(fi.mal_classificades_mediana_m) + ' m quan l\'ajust és bo.',
-        'Justifica no donar la cota quan l\'ajust és dolent. Poques parelles.');
+        'Massa poques parelles per provar el llindar (' + (Math.round(rb.n * (100 - rb.encert) / 100) === 1 ? 'un sol error' : Math.round(rb.n * (100 - rb.encert) / 100) + ' errors') + '): es manté per prudència, perquè una corba mal ajustada no diu bé on és la cota.');
     }
     if (ini) {
       fila('Cota on comença la neu (20 %)', num(ini.encert) + ' % d\'encert',

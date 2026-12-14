@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
+  <script src="i18n/en.js?v=db86ffd2"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -574,7 +574,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=16" async></script>
+  <script src="resposta.js?v=17" async></script>
   <script src="raco.js?v=2" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Latest valid image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -2657,7 +2657,7 @@ quanScripts(function () {
     var perDec = Math.round(tr.b * 10), canvi = Math.round(100 * (v1 - v0) / v0);
     document.getElementById('tend-xifra').textContent = (perDec < 0 ? '−' : '+') + Math.abs(perDec) + (Math.abs(perDec) === 1 ? ' dia' : ' dies') + ' de neu per dècada';
     document.getElementById('tend-sub').textContent = 'De ' + Math.round(v0) + ' dies a ' + Math.round(v1) + ' dies de mitjana segons la tendència (' +
-      (canvi < 0 ? '' : '+') + canvi + '\u00a0% en ' + (a1 - a0) + ' anys)';
+      (canvi < 0 ? '−' + Math.abs(canvi) : '+' + canvi) + '\u00a0% en ' + (a1 - a0) + ' anys)';
     document.getElementById('tend-text').textContent = 'Cada barra és una temporada (de l\'1 d\'octubre al 31 de juliol): els dies que, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS. ' +
       'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota. ' +
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');

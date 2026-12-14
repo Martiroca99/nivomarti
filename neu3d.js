@@ -284,7 +284,7 @@ function pintaBarres() {
     return '<button type="button" class="n3-barra-d' + (act ? ' activa' : '') + '" data-i="' + i + '" aria-pressed="' + act + '">' +
       '<span class="n3-valor">' + (d.km2 == null ? '–' : nf(d.km2) + ' km²') + '</span>' +
       '<span class="n3-col"><i style="height:' + alt + '%"></i></span>' +
-      '<span class="n3-dia">' + (d.ara ? 'Avui' : dataCat(d.d)) + '</span></button>';
+      '<span class="n3-dia">' + (d.ara ? (E.avuiData ? dataCat(E.avuiData) : 'Avui') : dataCat(d.d)) + '</span></button>';
   }).join('');
   cont.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { atura(); triaData(E.dates[Number(b.dataset.i)]); }));
   // Al mòbil no hi caben totes: la setmana triada (d'entrada, l'última) sempre a la vista, sense moure la pàgina

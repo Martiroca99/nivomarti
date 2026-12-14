@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
+  <script src="i18n/en.js?v=db86ffd2"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How it works · Snow in Numbers</title>
@@ -420,7 +420,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Snow map and snow-covered area (Sentinel-2)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NDSI index (Dozier 1989; Hall et al. 1995, 2002) and rules based on Theia (Gascoin et al. 2019), with a general threshold of 0.5 instead of 0.4 (see <a href="en/com-funciona.html#parametres">the parameters</a>)</td><td class="ajusta">18 XEMA stations, 2016–2026: 87 % accuracy, kappa 0.74 (<a href="en/validacio.html">validation</a>)</td></tr>
       <tr><td class="ajusta">% of normal, % by elevation and aspect</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Computed directly from the snow map; “normal” = mean of the Sentinel-2 seasons since 2017</td><td class="ajusta">Inherits the map validation</td></tr>
       <tr><td class="ajusta">Series since 2000 (MODIS)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NASA MOD10A1 product</td><td class="ajusta">Same stations: 86.6 % accuracy, kappa 0.73</td></tr>
-      <tr><td class="ajusta">Snow line (50 %)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Regional snowline elevation (Krajčí et al. 2014), with a logistic fit</td><td class="ajusta">Matches Krajčí's method (29 m mean difference over 195 days). Against XEMA stations, 86 % correct; when it fails, the station is about 175 m from the line. It marks where half of the terrain is snow-covered: at the stations there is often snow some 250 m lower</td></tr>
+      <tr><td class="ajusta">Snow line (50 %)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Regional snowline elevation (Krajčí et al. 2014), with a logistic fit</td><td class="ajusta">Matches Krajčí's method (29 m mean difference over 195 days). Against XEMA stations, 86 % correct; when it fails, the station is about 165 m from the line (median). It marks where half of the terrain is snow-covered: at the stations there is often snow some 250 m lower</td></tr>
       <tr><td class="ajusta">Snow water, snowfall and melt (ERA5-Land)</td><td>External source</td><td class="ajusta">ECMWF reanalysis (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Underestimates in the mountains: only for comparing years</td></tr>
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature lapse rate, XEMA stations</td><td class="ajusta">Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
@@ -459,10 +459,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Resolution of the figure calculation</td><td class="ajusta">30 m</td><td class="ajusta">The map is drawn at 20 m</td><td>Convention</td></tr>
       <tr class="grup"><th colspan="4">Snow line</th></tr>
       <tr><td class="ajusta">Snow line</td><td class="ajusta">Altitude where the snow-covered % is 50 %</td><td class="ajusta">Krajčí et al. (2014). Logistic fit: 29 m mean difference with their method over 195 days</td><td>Published</td></tr>
-      <tr><td class="ajusta">Comparison with the stations</td><td class="ajusta">Station above the line = snow</td><td class="ajusta">1,912 pairs: 86.2 % correct; when it fails, the station is 165 m from the snow line (median)</td><td><span class="estat-ok">Own validation</span></td></tr>
+      <tr><td class="ajusta">Comparison with the stations</td><td class="ajusta">Station above the line = snow</td><td class="ajusta">1,914 pairs: 86.2 % correct; when it fails, the station is 165 m from the snow line (median)</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr><td class="ajusta">Bands used in the fit</td><td class="ajusta">≥ 5 ha observed, 100 m bands</td><td class="ajusta">Convention</td><td>Convention</td></tr>
-      <tr><td class="ajusta">Minimum quality to give the snow line</td><td class="ajusta">≥ 2 % snow-covered and R² ≥ 0.7</td><td class="ajusta">With R² &lt; 0.7 the snow-line errors are much larger: a median of 929 m compared with 165 m (25 pairs)</td><td><span class="estat-ok">Own validation</span></td></tr>
-      <tr><td class="ajusta">Elevation where snow starts (when there is no 50 % line)</td><td class="ajusta">First band with ≥ 20 % snow cover</td><td class="ajusta">402 pairs: 81.3 % correct at the stations</td><td><span class="estat-ok">Own validation</span></td></tr>
+      <tr><td class="ajusta">Minimum quality to give the snow line</td><td class="ajusta">≥ 2 % snow-covered and R² ≥ 0.7</td><td class="ajusta">Caution: with R² &lt; 0.7 there are only 25 pairs and 1 error (929 m from the snow line, against a 165 m median when the fit is good), too few to test the threshold. Using the 5–95 % snow-covered bands, the median R² is 0.99</td><td>Chosen value, not tested by us</td></tr>
+      <tr><td class="ajusta">Elevation where snow starts (when there is no 50 % line)</td><td class="ajusta">First band with ≥ 20 % snow cover</td><td class="ajusta">403 pairs: 81.1 % correct at the stations</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr><td class="ajusta">Aspects</td><td class="ajusta">N, E, S, W of 90°; flat if slope &lt; 5°</td><td class="ajusta">Usual convention</td><td>Convention</td></tr>
       <tr class="grup"><th colspan="4">% of normal</th></tr>
       <tr><td class="ajusta">Reference</td><td class="ajusta">Mean of the other Sentinel-2 seasons (since 2017) on the same date</td><td class="ajusta">9 seasons: it reflects recent years, not a 30-year climate normal</td><td>Convention</td></tr>
