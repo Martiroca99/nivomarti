@@ -3,7 +3,7 @@
 // barra plegada o del full «Més». Tot passa al navegador: l'índex és dades/cerca.json (scripts/cerca.py, cada dia) i el %
 // nevat d'avui surt de dades/llocs.json, el mateix fitxer de les fitxes dels cims, estacions i rutes (una sola veritat).
 // Sense accents ni majúscules («colomers» troba Colomèrs), per l'inici de qualsevol paraula, i tolera una lletra
-// equivocada. A l'ordinador és una finestreta al mig; al mòbil, una pantalla sencera amb el camp a dalt (el teclat no tapa
+// equivocada o girada (dues en paraules llargues). A l'ordinador és una finestreta al mig; al mòbil, una pantalla sencera amb el camp a dalt (el teclat no tapa
 // res). «Enrere» la tanca.
 (function () {
   if (window.Cerca) { return; }
@@ -71,15 +71,25 @@
     while ((m = re.exec(t))) { out.push([m.index, m[0]]); }
     return out;
   }
-  function dist1(a, b) {   // a (fins a la seva llargada) i el principi de b es diferencien com a molt en 1 lletra?
-    if (Math.abs(a.length - b.length) > 1 && b.length < a.length - 1) { return false; }
-    var i = 0, j = 0, e = 0;
-    while (i < a.length && j < b.length) {
-      if (a[i] === b[j]) { i++; j++; continue; }
-      if (++e > 1) { return false; }
-      if (a[i + 1] === b[j]) { i++; } else if (a[i] === b[j + 1]) { j++; } else { i++; j++; }
+  // Distància d'edició (amb lletres girades: «pedrafroca») entre el que escrius i el començament d'una paraula
+  function osa(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 1; j <= b.length; j++) { d[0][j] = j; }
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        var c = a[i - 1] === b[j - 1] ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) { d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+      }
     }
-    return e + (a.length - i) <= 1;
+    return d[a.length][b.length];
+  }
+  function semblant(tk, w) {   // 1 lletra de marge a partir de 4 lletres; 2 a partir de 8
+    var max = tk.length >= 8 ? 2 : 1, millor = 99;
+    for (var l = tk.length - max; l <= tk.length + max; l++) { if (l > 0 && l <= w.length) { millor = Math.min(millor, osa(tk, w.slice(0, l))); } }
+    if (w.length < tk.length - max) { return false; }
+    return millor <= max;
   }
 
   // ---------- Dades ----------
@@ -103,18 +113,18 @@
       ((d.pagines && d.pagines[lang]) || []).forEach(function (p) {
         items.push({ t: p[0], n: p[1], m: mapa(p[1]), u: p[2], pag: p[3] });
       });
-      items.forEach(function (it) { it.p = paraules(it.m.t); it.zt = it.z ? norm(it.z) : ''; it.href = ARREL + PRE + it.u; });
+      items.forEach(function (it) { it.p = paraules(it.m.t); it.zp = paraules(norm((it.z || '') + ' ' + T.t[it.t] + ' ' + T.g[it.t])); it.href = ARREL + PRE + it.u; });
       return items;
     }).catch(function (e) { carregant = null; throw e; });
     return carregant;
   }
 
   // ---------- Cerca ----------
-  // Puntuació (com més baixa, millor): el nom comença amb el que escrius < una paraula del nom comença amb cada paraula
-  // escrita < és a dins del nom < coincideix amb la zona < amb una lletra equivocada
+  // Puntuació (com més baixa, millor): el nom comença amb el que escrius (paraula sencera abans que mitja) < una paraula del nom comença amb cada paraula
+  // escrita < és a dins del nom < coincideix amb la zona o el tipus («refugi», «glossari») < amb una lletra equivocada
   function puntua(it, q, toks) {
     var t = it.m.t, marques = [], s;
-    if (t.indexOf(q) === 0) { s = 0; marques.push([0, q.length]); } else {
+    if (t.indexOf(q) === 0) { s = /[a-z0-9]/.test(t.charAt(q.length)) ? 0.5 : 0; marques.push([0, q.length]); } else {
       s = 1;
       for (var k = 0; k < toks.length; k++) {
         var tk = toks[k], trobat = false;
@@ -123,9 +133,9 @@
           var i = t.indexOf(tk);
           if (i >= 0 && tk.length >= 3) { marques.push([i, tk.length]); s = Math.max(s, 2); trobat = true; }
         }
-        if (!trobat && it.zt && tk.length >= 3 && paraules(it.zt).some(function (p) { return p[1].indexOf(tk) === 0; })) { s = Math.max(s, 3); trobat = true; }
+        if (!trobat && tk.length >= 3 && it.zp.some(function (p) { return p[1].indexOf(tk) === 0; })) { s = Math.max(s, 3); trobat = true; }
         if (!trobat && tk.length >= 4) {
-          for (w = 0; w < it.p.length; w++) { if (dist1(tk, it.p[w][1])) { marques.push([it.p[w][0], Math.min(tk.length, it.p[w][1].length)]); s = Math.max(s, 4); trobat = true; break; } }
+          for (w = 0; w < it.p.length; w++) { if (semblant(tk, it.p[w][1])) { marques.push([it.p[w][0], Math.min(tk.length, it.p[w][1].length)]); s = Math.max(s, 4); trobat = true; break; } }
         }
         if (!trobat) { return null; }
       }
@@ -143,7 +153,7 @@
     items.forEach(function (it) { var p = puntua(it, qn, toks); if (p) { r.push(p); } });
     // Si hi ha coincidències pel nom, les de només la zona o amb una lletra equivocada sobren (fan soroll)
     if (r.some(function (x) { return x.s < 3; })) { r = r.filter(function (x) { return x.s < 3; }); }
-    r.sort(function (a, b) { return Math.floor(a.s) - Math.floor(b.s) || ORDRE[a.it.t] - ORDRE[b.it.t] || a.s - b.s || (b.it.alt || 0) - (a.it.alt || 0) || a.it.n.length - b.it.n.length; });
+    r.sort(function (a, b) { return a.s - b.s || ORDRE[a.it.t] - ORDRE[b.it.t] || (b.it.alt || 0) - (a.it.alt || 0) || a.it.n.length - b.it.n.length; });
     return r.slice(0, 40);
   }
 
