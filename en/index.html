@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=86798c9c"></script>
+  <script src="i18n/en.js?v=dfb1b6c7"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -18,8 +18,8 @@
   <meta property="og:description" content="Snow-covered area, snow line and aspect in the Catalan Pyrenees, updated every day with new Sentinel-2 images.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og_en.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Snow in Numbers: snow-covered area, comparison with normal and snow line from the latest Sentinel-2 image in the Catalan Pyrenees">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Snow in Numbers · Area, snow line and aspect">
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=258">
+  <link rel="stylesheet" href="estil.css?v=263">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -537,7 +537,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span><i class="m-dubte"></i> cloud / possible snow</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span></span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span id="ll-dubte"><i class="m-dubte"></i> cloud / possible snow</span> <span class="ll-int"><i class="m-zona"></i> snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: snow depth now (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there is snow today, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Forecast new snow</b> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>. Precipitation and 0 °C isotherm forecast hour by hour by Open-Meteo (the highest-resolution model at each point: AROME, ICON, ECMWF…) on a 0.1° grid (about 10 km), interpolated to every point of the terrain (Copernicus DEM). Each hour, below the snow line (isotherm − 300 m) it rains, above the isotherm it is all snow and in between it is a mix; 1 litre makes 1 cm of snow. These are the same rules as the snow line forecast in <a href="en/muntanya.html#cota-prev">In the mountains</a>, which for now is off by about 400 m on average and tends to put the snow line too low (<a href="en/validacio.html#productes">validation</a>): valley floors may get less snow. It ignores wind, melt and the snow already on the ground. It is recalculated every time you open the page.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
@@ -866,7 +866,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=2',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=3',
   'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
 </script>
 <script>
@@ -2210,7 +2210,10 @@ quanScripts(function () {
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
-      document.getElementById('mapa-fora').parentNode.hidden = true;
+      // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
+      document.getElementById('mapa-fora').parentNode.hidden = false;
+      document.getElementById('mapa-fora').textContent = 'fora de l\'àmbit';
+      document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -2224,6 +2227,7 @@ quanScripts(function () {
     document.getElementById('mapa-enllac').hidden = false;
     document.getElementById('mapa-fora').parentNode.hidden = false;
     document.getElementById('mapa-ajuda').hidden = true;
+    document.getElementById('ll-dubte').hidden = false;
     document.getElementById('mapa-peu-estatic').hidden = false;
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
     var img = document.getElementById('mapa-img');
@@ -2289,7 +2293,11 @@ quanScripts(function () {
     mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
     pintaLlegNeu();
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
-    if (window.XemaMapa) { window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }); }   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js)
+    if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
+      var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
+      gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
+    }
     // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
     if (window.Terreny) {
       var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
