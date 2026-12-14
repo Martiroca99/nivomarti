@@ -410,9 +410,13 @@
         var fitxer = window.File ? new File([blob], nf, { type: 'image/jpeg' }) : null;
         if (fitxer && navigator.canShare && navigator.canShare({ files: [fitxer] })) {
           bComp.removeAttribute('aria-disabled');
-          bComp.addEventListener('click', function () {
-            navigator.share({ files: [fitxer], title: text, text: text + '\n' + d.url }).catch(function () {});
-          });
+          var comparteix = function () { return navigator.share({ files: [fitxer], title: text, text: text + '\n' + d.url }); };
+          bComp.addEventListener('click', function () { comparteix().catch(function () {}); });
+          // App al mòbil: el full de compartir del sistema (Instagram, WhatsApp…) s'obre sol amb la imatge ja feta, sense
+          // un segon toc, si el toc del botó encara compta (el navegador el permet uns segons). Si no, queda el botó.
+          if (document.documentElement.classList.contains('app-mobil') && !d.fes && (!navigator.userActivation || navigator.userActivation.isActive)) {
+            comparteix().catch(function () {});
+          }
         } else { bComp.remove(); aBaixa.classList.add('tg-principal'); }
         f.addEventListener('remove', function () { URL.revokeObjectURL(u); });
       }, 'image/jpeg', 0.93);

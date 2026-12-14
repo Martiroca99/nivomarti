@@ -2734,3 +2734,17 @@ document.addEventListener('click', function (e) {
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fes); } else { fes(); }
 })();
+
+// App al mòbil: vibració suau, lliscar entre cims i setmanes, el racó a la portada d'entrada i l'últim estat sencer
+// sense connexió (app.js). Només es baixa quan hi ha la barra de pestanyes (html.app-mobil): a l'ordinador, res.
+(function () {
+  var fet = false;
+  function mira() {
+    if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
+    fet = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=1'; s.async = true;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
+  window.addEventListener('resize', mira);
+})();

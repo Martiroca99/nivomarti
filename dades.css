@@ -143,3 +143,7 @@ details.plec:has(:target)::details-content, details.mes-context:has(:target)::de
 #r-files tr[hidden] { display: none; }
 .r-mes { text-align: center; margin: 12px 0 4px; }
 .r-mes[hidden], .r-mes:has(> button[hidden]) { display: none; }
+
+/* Frase clau sota un gràfic (clima: neu caiguda, temperatura, albedo): la conclusió en negreta, abans de l'explicació */
+.nota-grafic.clau-grafic { font-weight: 600; opacity: .9; }
+.nota-grafic.clau-grafic + .nota-grafic { margin-top: 2px; }
