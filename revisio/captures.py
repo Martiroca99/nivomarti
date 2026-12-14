@@ -97,6 +97,8 @@ JS_REVISA = r'''(idioma) => {
   const out = { solapats: [], menu: [], catala: [] };
   // Els plecs (<details>) també es llegeixen: els obrim tots abans de mirar
   document.querySelectorAll('details').forEach(d => { d.open = true; });
+  // Transicions CSS a mig fer (p. ex. la píndola «Sol als cims» del mòbil, que fon un cim amb el següent): les acabem
+  document.getAnimations().forEach(a => { if (a instanceof CSSTransition) try { a.finish(); } catch (e) {} });
   const desc = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
     (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '') +
     ' «' + (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) + '»';
