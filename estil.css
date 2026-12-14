@@ -3753,3 +3753,33 @@ html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 .ll-mes { margin: 10px 0 6px; }
 /* Gruix a l'estació més propera: «(2.400 m, a 9 km)» i «fa menys d'1 h» no es parteixen */
 #k-gruix-d > span { white-space: nowrap; }
+
+/* ===== Accessibilitat (des. 14): contrast AA en tots dos temes, focus visible al teclat ===== */
+/* Notes sota els gràfics: abans opacity .7 (els enllaços quedaven a 3:1); ara el mateix gris amb color, i els enllaços a 4,5:1 */
+.nota-grafic { opacity: 1; color: var(--suau); }
+.nota-grafic a { color: var(--neu-text, var(--neu)); }
+/* Enllaços blaus petits sobre fons blau clar o crema (mode clar): un blau un pèl més fosc */
+.visor .peu-visor a, .cr-arxiu a, .cr-arxiu .cr-delta.puja { color: #1a62d4; }
+.cr-arxiu .cr-delta.baixa { color: #a14c07; }
+:root[data-tema="fosc"] :is(.visor .peu-visor a, .cr-arxiu a, .cr-arxiu .cr-delta.puja) { color: var(--neu-text); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) :is(.visor .peu-visor a, .cr-arxiu a, .cr-arxiu .cr-delta.puja) { color: var(--neu-text); } }
+/* La píndola BETA quan és un enllaç: el color de l'enllaç li guanyava (blau sobre crema, 4,2:1) */
+a.beta, a.beta:visited { color: #a14c07; }
+:root[data-tema="fosc"] a.beta { color: #fbbf24; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) a.beta { color: #fbbf24; } }
+/* El botó «Tanca el mapa gran» només existeix amb el mapa obert (.mg-boto li tornava a donar display) */
+.leaflet-container:not(.mapa-gran) > .mg-tanca { display: none; }
+/* Zones i camins dels mapes que es poden triar amb el teclat: el contorn es marca en blau en rebre el focus */
+.leaflet-container path.leaflet-interactive:focus { outline: none; }
+.leaflet-container path.leaflet-interactive:focus-visible { stroke: var(--neu); stroke-width: 4px; stroke-opacity: 1; }
+/* Comparador «Abans i ara»: el control lliscant és invisible; amb el teclat es veu un marc al voltant de les imatges */
+.comparador:has(input[type=range]:focus-visible) { outline: 2px solid var(--neu); outline-offset: 2px; }
+/* Mapes amb el focus del teclat (es mouen amb les fletxes) */
+.leaflet-container:focus-visible, .maplibregl-canvas:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+/* Text només per als lectors de pantalla */
+.nomes-lector { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* «Reduir moviment» del sistema: res no es mou ni s'anima (les transicions acaben a l'instant) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
+.novetat-aside { display: contents; }

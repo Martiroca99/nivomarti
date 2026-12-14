@@ -54,7 +54,8 @@
       }
       var b = el('button', 'postal-t' + (i === 0 ? ' nova' : ''));
       b.type = 'button';
-      b.setAttribute('aria-label', fmt(T.veure, p.nom, dia(p.d, true)));
+      // El nom accessible és el text que es veu (cim, altitud i dia); el «Veure la postal…» va de descripció
+      b.title = fmt(T.veure, p.nom, dia(p.d, true));
       var img = el('img');
       img.alt = ''; img.decoding = 'async'; img.width = 640; img.height = 360;
       img.dataset.src = i === 0 ? p.f : p.p;
