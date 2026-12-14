@@ -3687,6 +3687,43 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 }
 /* Premsa al mòbil: «Llegeix més» i «Copia» van a la mateixa línia i es tocaven */
 html.app-mobil .premsa-text .plega-boto { margin-right: 14px; }
+
+/* ===== Mapes a pantalla completa al mòbil (comu.js «mapaGran») ===== */
+.mg-ctrl, .mg-tanca { display: none; }
+html.app-mobil .mg-pot .mg-ctrl { display: block; }
+.mg-boto { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; margin: 0; background: var(--targeta-b); color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mg-boto:active { background: var(--targeta-a); }
+.mg-ctrl .mg-boto + .mg-boto { border-top: 1px solid var(--targeta-vora); }
+.mg-ctrl .mg-soc { display: none; }
+.mg-soc.cerca svg { animation: mg-pols 1s ease-in-out infinite; }
+.mg-soc.actiu { color: #2563eb; }
+@keyframes mg-pols { 50% { opacity: .35; } }
+/* El mapa obert: tota la finestra, per sobre de la barra de pestanyes i sota els fulls inferiors */
+html.mapa-gran-obert, html.mapa-gran-obert body { overflow: hidden; }
+html.mapa-gran-obert .barra-app { visibility: hidden; }
+.leaflet-container.mapa-gran { position: fixed !important; inset: 0 !important; z-index: 2000 !important; width: auto !important; height: auto !important; max-height: none !important;
+  margin: 0 !important; border-radius: 0 !important; border: 0 !important; touch-action: none; }
+.mg-pare { transform: none !important; filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; contain: none !important;
+  will-change: auto !important; z-index: auto !important; isolation: auto !important; content-visibility: visible !important; }
+.mapa-gran .mg-ctrl .mg-obre { display: none; }
+.mapa-gran .mg-ctrl .mg-soc { display: grid; }
+.mapa-gran .mg-ctrl { display: block; }
+.mapa-gran > .mg-tanca { display: grid; position: absolute; z-index: 1001; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid var(--targeta-vora); box-shadow: var(--ombra-targeta); }
+.mapa-gran .leaflet-top { top: env(safe-area-inset-top); }
+.mapa-gran .leaflet-top.leaflet-right { top: calc(58px + env(safe-area-inset-top)); }
+.mapa-gran .leaflet-bottom { bottom: env(safe-area-inset-bottom); }
+.mapa-gran .qa-dos-dits { display: none; }
+.mg-avis { position: absolute; z-index: 1001; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -8px); max-width: calc(100% - 140px); padding: 8px 14px;
+  border-radius: 999px; background: rgba(5, 14, 30, .82); color: #fff; font-size: .9rem; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.mg-avis.si { opacity: 1; transform: translate(-50%, 0); }
+.leaflet-interactive.mg-jo { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); }
+/* Capes: files més altes per al dit */
+html.app-mobil .leaflet-control-layers-expanded label:not(:has(input[type="range"])) { display: flex; align-items: center; min-height: 40px; }
+html.app-mobil .leaflet-control-layers-expanded label > span, html.app-mobil .leaflet-control-layers-expanded label > div { display: flex; align-items: center; gap: 6px; }
+html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[type="checkbox"]) { width: 20px; height: 20px; margin: 0 6px 0 0; flex: none; }
+@media (prefers-reduced-motion: reduce) { .mg-soc.cerca svg { animation: none; } .mg-avis { transition: none; } }
+
 /* ---------- A la muntanya a l'ordinador (≥1100 px): mapes més grans i l'assistent en dues columnes ---------- */
 @media (min-width: 1100px) {
   /* El mapa de tria ocupa tota l'amplada: amb 660 px d'alt l'àmbit (≈1,75:1) hi cap sencer, a la mida gran */
