@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d72a504c"></script>
+  <script src="i18n/en.js?v=01008c6f"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Climate and trends · Snow in Numbers</title>
+  <title>Snow climate and trends since 2000 · Snow in Numbers</title>
   <meta name="description" content="25 years of snow in the Catalan Pyrenees: snow-covered area since 2000 (MODIS), water stored in the snow (ERA5-Land), 0 °C isotherm (XEMA), melt, albedo and season ranking.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/en/clima.html">
   <meta property="og:type" content="website">
@@ -33,10 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=266">
+  <link rel="stylesheet" href="estil.css?v=270">
   <link rel="stylesheet" href="dades.css?v=12">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/en/clima.html#pagina", "url": "https://martiroca99.github.io/nivomarti/en/clima.html", "name": "Climate and trends", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "Snow in Numbers", "url": "https://martiroca99.github.io/nivomarti/en/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/en/clima.html#molla"}, "description": "25 years of snow in the Catalan Pyrenees: snow-covered area since 2000 (MODIS), water stored in the snow (ERA5-Land), 0 °C isotherm (XEMA), melt, albedo and season ranking.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/clima_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/en/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://martiroca99.github.io/nivomarti/en/"}, {"@type": "ListItem", "position": 2, "name": "Climate and trends", "item": "https://martiroca99.github.io/nivomarti/en/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/clima.html">
@@ -369,7 +370,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">How this season compares with all those of the last 25 years. The current figures are from Sentinel-2; the chart, from the MODIS satellites, which have photographed the Pyrenees every day since 2000.</p>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow cover, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and shady slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
+  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and north-facing slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snow-covered area</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -434,7 +435,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">When the snow arrives, when it starts to melt and how fast, in each zone.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">Albedo is the share of light the snow reflects: fresh snow reflects more than 80 %; as it ages and gets dirty this drops, it absorbs more energy and melts faster.</p></details>
   <div class="taula-wrap"><table class="taula" id="f-taula">
-    <thead><tr><th>Zone</th><th class="n">Snow peak</th><th class="n">Melt onset</th><th class="n">Half melted</th><th class="n">Rate</th><th class="n">Water melt</th><th class="n">No snow</th></tr></thead>
+    <thead><tr><th>Zone</th><th class="n">Peak snow</th><th class="n">Melt onset</th><th class="n">Half melted</th><th class="n">Rate</th><th class="n">Meltwater</th><th class="n">No snow</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
   <details class="plec"><summary>How it is computed</summary>
@@ -449,7 +450,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="ranquing">
   <h2>Season ranking</h2>
-  <p class="intro-clima">Every season since 2000, from snowiest to least snowy. Click a column to sort and a row to show that season across the whole page.</p>
+  <p class="intro-clima">Every season since 2000, from snowiest to least snowy. Tap a column to sort and a row to show that season across the whole page.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>
@@ -484,7 +485,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=104"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=105"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=8" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>

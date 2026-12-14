@@ -278,7 +278,10 @@
     boto.type = 'button'; boto.className = 'boto-tema';
     var etiqueta = function () {
       var f = esFosc(), t = f ? txt[1] : txt[0];
-      boto.textContent = f ? '☀' : '☾';
+      // Icona de línia (lluna / sol), nítida a qualsevol pantalla; abans eren els glifs ☾ ☀ de la font del sistema
+      boto.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+        (f ? '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'
+           : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>') + '</svg>';
       boto.title = t; boto.setAttribute('aria-label', t);
     };
     etiqueta();
@@ -1578,7 +1581,17 @@ window.zoomTemporada = (function () {
     brot: '<path d="M7 20.5h10M12 20.5V12"/><path d="M12 12C12 8.5 9.8 6.5 5.5 6.5c0 3.6 2.2 5.5 6.5 5.5zM12 10.5c0-3.6 2.2-6 6.5-6 0 3.6-2.2 6-6.5 6z"/>',
     calendari: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/>',
     termo: '<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>',
-    copa: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4.5M17 5.5h2.5a3 3 0 0 1-3 4.5"/>'
+    copa: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4.5M17 5.5h2.5a3 3 0 0 1-3 4.5"/>',
+    estrellab: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    estrellap: '<path fill="#000" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    refugi: '<path d="M2.5 12 12 4l9.5 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5.5h4V20"/>',
+    play: '<path fill="#000" d="M8 4.9v14.2a.9.9 0 0 0 1.4.8l10.6-7.1a.9.9 0 0 0 0-1.6L9.4 4.1A.9.9 0 0 0 8 4.9z"/>',
+    pausa: '<rect fill="#000" x="6.5" y="4.5" width="3.6" height="15" rx="1.1"/><rect fill="#000" x="13.9" y="4.5" width="3.6" height="15" rx="1.1"/>',
+    amplia: '<path d="M14.5 3.5h6v6M9.5 20.5h-6v-6M20.5 3.5 14 10M3.5 20.5 10 14"/>',
+    pantalla: '<path d="M3.5 8.5v-5h5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5"/>',
+    or: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M11.2 13.1l1.3-.8v5.4"/>',
+    plata: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M10.2 13.4a1.9 1.9 0 1 1 3.3 1.3l-3.3 3h3.7"/>',
+    bronze: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M10.3 12.4h3.4l-1.8 2a1.8 1.8 0 1 1-1.7 2.6"/>'
   };
   // emoji (sense el selector de variant) -> icona
   var M = { '📍': 'pin', '❄': 'neu', '⛰': 'munt', '🏔': 'munt', '📱': 'mobil', '⛷': 'esqui', '📥': 'baixa', '⚠': 'alerta',
@@ -1586,10 +1599,15 @@ window.zoomTemporada = (function () {
     '🖨': 'impr', '📂': 'carpeta', '🌨': 'nevada', '🌧': 'pluja', '⛈': 'tempesta', '☁': 'nuvol', '⛅': 'solnuvol',
     '🌫': 'boira', '☀': 'sol', '🏜': 'sol', '📏': 'regla', '✏': 'llapis', '📡': 'antena', '📄': 'doc', '⭐': 'estrella',
     '⏳': 'rellotge', '🖼': 'imatge', '🔊': 'altaveu', '📉': 'baixada', '📈': 'pujada', '📊': 'barres', '🎄': 'avet',
-    '🌱': 'brot', '🗓': 'calendari', '🌡': 'termo', '🏆': 'copa', '🎚': 'barres' };
+    '🌱': 'brot', '🗓': 'calendari', '🌡': 'termo', '🏆': 'copa', '🎚': 'barres',
+    // Glifs de text que cada sistema dibuixa diferent (o en emoji de color): ☆★ racó, ⌂ refugi, ⏸ ❚❚ ▶ reprodueix,
+    // ⤢ tota la temporada, ⛶ pantalla completa, ⬇ baixa, 🥇🥈🥉 podi. ▶ només dins botons (◀ ▶ de l'«Abans i ara» són fletxes).
+    '☆': 'estrellab', '★': 'estrellap', '⌂': 'refugi', '⏸': 'pausa', '❚❚': 'pausa', '▶': 'play', '⤢': 'amplia',
+    '⛶': 'pantalla', '⬇': 'baixa', '🥇': 'or', '🥈': 'plata', '🥉': 'bronze' };
+  var NOMES_BOTO = { '▶': 1 };
   var url = {}, claus = Object.keys(M);
   var RE = new RegExp('(' + claus.join('|') + ')\\uFE0F?\\u200D?', 'g');
-  var NO = 'header, option, select, textarea, input, script, style, title, svg, canvas, [contenteditable], .presenta, #presenta, .no-ico, .ico';
+  var NO = 'header, option, select, textarea, input, script, style, title, svg, canvas, [contenteditable], .no-ico, .ico';
   function icona(e) {
     var n = M[e];
     if (!url[n]) {
@@ -1603,11 +1621,14 @@ window.zoomTemporada = (function () {
     var t = node.nodeValue; RE.lastIndex = 0;
     if (!RE.test(t)) { return; }
     var p = node.parentNode; if (!p || !p.closest || p.closest(NO)) { return; }
-    var frag = document.createDocumentFragment(), i = 0, m; RE.lastIndex = 0;
+    var boto = p.closest('button, .boto-play, [role="button"]');
+    var frag = document.createDocumentFragment(), i = 0, m, fet = false; RE.lastIndex = 0;
     while ((m = RE.exec(t))) {
+      if (NOMES_BOTO[m[1]] && !boto) { continue; }
       if (m.index > i) { frag.appendChild(document.createTextNode(t.slice(i, m.index))); }
-      frag.appendChild(icona(m[1])); i = m.index + m[0].length;
+      frag.appendChild(icona(m[1])); i = m.index + m[0].length; fet = true;
     }
+    if (!fet) { return; }
     if (i < t.length) { frag.appendChild(document.createTextNode(t.slice(i))); }
     p.replaceChild(frag, node);
   }
