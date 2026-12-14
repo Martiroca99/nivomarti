@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=95c126d3"></script>
+  <script src="i18n/es.js?v=989f3c62"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hidrología nival · La nieve en cifras</title>
+  <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
   <meta name="description" content="Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
   <meta property="og:type" content="website">
@@ -34,10 +34,11 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=264">
+  <link rel="stylesheet" href="estil.css?v=268">
   <link rel="stylesheet" href="dades.css?v=12">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/hidrologia.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/hidrologia_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://martiroca99.github.io/nivomarti/es/hidrologia.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/hidrologia.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/hidrologia.html">
@@ -392,7 +393,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="balanc" data-xifres>
   <h2>Cuánta nieve ha caído y cuánta se ha fundido</h2>
-  <p class="intro-clima">La nieve funciona como un depósito: le entra agua cuando nieva y le sale cuando se funde (hacia el suelo y los ríos).</p>
+  <p class="intro-clima">La nieve funciona como un depósito: entra agua cuando nieva y sale cuando se funde (hacia el suelo y los ríos).</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Lo que queda es la diferencia. Las cifras son del modelo ERA5-Land: sirven para ver el ritmo de la temporada (si ha nevado mucho y se ha fundido enseguida, por ejemplo), no el volumen exacto.</p></details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Nieve caída (en agua)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
@@ -436,7 +437,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic" id="n-pic"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Cuándo se funde: del máximo hasta que ya no queda nieve</h3><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-fusio"></canvas></div>
-      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el día en que el modelo ya no tiene en la zona. Cuanto más abajo, más tarde se ha fundido.</p></div>
+      <p class="nota-grafic">Cada barra va del día en que la nieve guardaba más agua hasta el día en que el modelo ya no tiene nieve en la zona. Cuanto más abajo, más tarde se ha fundido.</p></div>
   </div>
   <div class="records" id="h-records"></div>
   <p class="peu">Récords según el modelo ERA5-Land. Algún invierno, como 2024–25, puede salir demasiado bajo: lo explicamos en <a href="es/hidrologia.html#metode">Cómo se calcula</a>.</p>
