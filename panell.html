@@ -430,6 +430,7 @@
     var at = aig[TOT];
     var kpi = function (et, val, det, cls) { return '<div class="xifra"><span class="et">' + et + '</span><b class="' + (cls || '') + '">' + val + '</b><span class="d' + (cls ? ' ' + cls + '-d' : '') + '">' + det + '</span></div>'; };
     var hT = hab[TOT];
+    // Rang de l'aigua en hm³ sencers, com la «banda d'error» d'hidrologia.html (amb una xifra significativa, 15 sortia com a 20)
     var xifres = [
       kpi(T.k.sup, nf(zt.neu_est_ha / 100) + ' km²', fw(T.nevat, nf(zt.pct_nevat, 1))),
       kpi(T.k.hab, hT ? '<span class="' + (/menys/.test(hT.jud) ? 'baix' : /mes/.test(hT.jud) ? 'alt' : '') + '">' + hT.r + ' %</span>' : '–', hT ? T.jud[hT.jud] + ' · ' + fw(T.rang, hT.rang) : ''),
@@ -437,7 +438,7 @@
       kpi(T.k.allaus, '<span class="pendent">…</span>', T.carregant, 'k-allaus'),
       kpi(T.k.prev, '<span class="pendent">…</span>', T.carregant, 'k-prev'),
       kpi(T.k.xema, '<span class="pendent">…</span>', T.carregant, 'k-xema'),
-      kpi(T.k.aigua + ' <span class="beta">BETA</span>', at ? (at.hm3 < 0.5 ? '&lt; 1' : '≈ ' + aprox(at.hm3)) + ' hm³' : '–', at ? fw(T.aiguaD, aprox(at.hm3 * sa.factor_baix), aprox(at.hm3 * sa.factor_alt), dt(at.dia)) : '')
+      kpi(T.k.aigua + ' <span class="beta">BETA</span>', at ? (at.hm3 < 0.5 ? '&lt; 1' : '≈ ' + aprox(at.hm3)) + ' hm³' : '–', at ? fw(T.aiguaD, nf(Math.max(1, at.hm3 * sa.factor_baix)), nf(at.hm3 * sa.factor_alt), dt(at.dia)) : '')
     ].join('');
 
     var fila = function (n, k) {
