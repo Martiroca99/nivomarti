@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=55fc79be"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/en.js?v=74a9eef4"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
   <meta name="description" content="How much snow there is in the Catalan Pyrenees, where it is and down to what altitude: snow-covered area, snow line by aspect and % of normal from every Sentinel-2 image, validated against Meteocat weather stations.">
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=223">
+  <link rel="stylesheet" href="estil.css?v=224">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -116,7 +116,7 @@
       <p class="pt-xifra"><span id="pt-num">0</span><span class="pt-pc">%</span></p>
       <p class="xifra-portada" id="portada-xifra">below normal</p>
       <div class="pt-barra" aria-hidden="true"><i id="pt-ple"></i><b></b></div>
-      <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>amb neu</span></span><span class="pt-im"><span>Imatge del</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
+      <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>with snow</span></span><span class="pt-im"><span>Image from</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
     </div>
   </div>
   <span class="salta"><span class="salta-toc">Tap to enter</span><span class="salta-clic">Click to enter</span></span>
@@ -217,7 +217,7 @@
   <div class="contingut">
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="./" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/" hreflang="es" lang="es" title="Español">ES</a><a href="en/" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>Snow in Numbers</h1>
-    <p class="subtitol">How much snow there is in the Pyrenees, where, and how low it reaches</p>
+    <p class="subtitol">How much snow there is in the Pyrenees, where it is and how low it reaches</p>
     <p class="tecnic">Sentinel-2 satellite images · updated with every new image · validated against XEMA weather stations</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
@@ -584,9 +584,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v1.2 · validated with 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a> · <a href="en/sobre.html#citar">how to cite</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="en/clima.html">
+    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
+    <b id="avanc-t">How has snow changed since 2000?</b>
+    <span class="sub" id="avanc-s">Trend, record seasons, water in the snow and the 0 °C isotherm · on the Climate and trends page</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">normal</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>Day by day between Sentinel-2 images</b><span>VIIRS satellites every day: daily snow line drawn on 30 m terrain</span></summary>
+    <summary><b>The snow line day by day, between Sentinel-2 images</b><span>VIIRS satellites every day (500 m): daily snow line drawn on 30 m terrain</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 is the reference (20 m), but it passes every 5 days (2-3 days over the Pyrenees, where orbits overlap) and often meets clouds. NASA's VIIRS satellites, the successors of MODIS, pass every day with 500 m pixels: we compute their snow line and draw it on the terrain. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Day"></div>
@@ -605,14 +613,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       </details>
     </div>
   </details>
-  <a class="avanc-clima" id="avanc-clima" href="en/clima.html">
-    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
-    <b id="avanc-t">How has snow changed since 2000?</b>
-    <span class="sub" id="avanc-s">Trend, record seasons, water in the snow and the 0 °C isotherm · on the Climate and trends page</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">normal</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Season maps">
     <button type="button" role="tab" data-pest="comp-bloc">Then and now</button>
