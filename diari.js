@@ -81,8 +81,8 @@
     });
     var el = $('dd-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 14 });
-    L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC,
-      detectRetina: (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches }).addTo(mapa);   // nítid a les pantalles HD de l'ordinador
+    var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches && window.fonsHD;
+    (HD ? window.fonsHD : L.tileLayer)(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);   // nítid a les pantalles HD de l'ordinador (primer normal, després HD)
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'dd-capa', attribution: 'Relleu: Copernicus DEM GLO-30' }).addTo(mapa);
     gz = L.geoJSON(zones, { style: estilZona, interactive: false }).addTo(mapa);
     mapa.fitBounds(gz.getBounds(), { padding: [4, 4] });

@@ -572,8 +572,24 @@ def contorn(mostres):
     return [[round(min(la), 4), round(min(lo), 4)], [round(max(la), 4), round(max(lo), 4)]]
 
 
+def lleuger(r):
+    """llocs.json el llegeixen al navegador muntanya, el cercador, el racó i l'app: només hi van les dades d'avui i la
+    corba d'aquesta temporada amb la banda habitual. Les línies de cada temporada anterior i el rang (corba 'anys' i 'rang')
+    només serveixen per dibuixar el gràfic estàtic de cada fitxa (llocs_pagines.py, que les rep en memòria): fora del JSON
+    el fitxer passa de ~60 kB a ~17 kB comprimit i els mapes del mòbil no l'esperen."""
+    import copy
+    q = copy.deepcopy(r)
+    for k in ('cims', 'estacions', 'rutes'):
+        for l in (q.get(k) or {}).values():
+            c = l.get('corba') if isinstance(l, dict) else None
+            if isinstance(c, dict):
+                c.pop('anys', None)
+                c.pop('rang', None)
+    return q
+
+
 if __name__ == '__main__':
     r = calcula()
-    json.dump(r, open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(lleuger(r), open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     from llocs_pagines import escriu
     escriu(r)

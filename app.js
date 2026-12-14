@@ -261,9 +261,22 @@
       sw.controller.postMessage({ tipus: 'desa-estat', llengua: llengua });
     }).catch(function () {});
   }
+  // Són més d'1 MB: no han de competir amb els mapes. S'espera que la pàgina estigui quieta (cap rajola ni capa de
+  // mapa pendent durant 3 s seguits, i com a mínim 8 s després de carregar) i, amb connexió 3G, no es fa.
   function quanPugui(fn) {
-    var fes = function () { (window.requestIdleCallback || setTimeout)(fn, { timeout: 8000 }); };
-    if (document.readyState === 'complete') { setTimeout(fes, 3000); } else { window.addEventListener('load', function () { setTimeout(fes, 3000); }); }
+    var cx = navigator.connection;
+    if (cx && /3g/.test(cx.effectiveType || '')) { return; }
+    var mira = function () {
+      var voltes = 0, quiet = 0;
+      var iv = setInterval(function () {
+        if (document.hidden) { return; }
+        voltes++;
+        var pendent = [].some.call(document.querySelectorAll('img.leaflet-tile, img.leaflet-image-layer'), function (im) { return !im.complete; });
+        quiet = pendent ? 0 : quiet + 1;
+        if ((voltes >= 8 && quiet >= 3) || voltes >= 60) { clearInterval(iv); (window.requestIdleCallback || setTimeout)(fn, { timeout: 8000 }); }
+      }, 1000);
+    };
+    if (document.readyState === 'complete') { mira(); } else { window.addEventListener('load', mira); }
   }
   quanPugui(desaEstat);
 
