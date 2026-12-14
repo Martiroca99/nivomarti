@@ -305,62 +305,136 @@
       var dia = new Date(a.data).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' });
       var t = (a.titol && (a.titol[LANG] || a.titol.ca)) || '';
       var u = (a.click && (a.click[LANG] || a.click.ca)) || '#';
-      return '<li><a href="' + esc(u) + '"><span class="cr-arxiu-data">' + esc(dia) + '</span> ' + esc(t) + '</a></li>';
+      var x = (a.text && (a.text[LANG] || a.text.ca)) || '';
+      return '<li><a href="' + esc(u) + '"><span class="cr-arxiu-data">' + esc(dia) + '</span> ' + esc(t) + (x ? '<span class="av-text">' + esc(x) + '</span>' : '') + '</a></li>';
     }).join('') : '<li class="carregant">' + M.cap + '</li>';
     llista.setAttribute('translate', 'no');
   }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; natiu(tema); });
 
-  // Avisos natius (Web Push): el navegador es subscriu al mateix tema de ntfy, sense app ni servidor propi.
+  // Avisos natius (Web Push): el navegador es subscriu als temes de ntfy, sense app ni servidor propi.
   // ntfy.sh guarda la subscripció i envia cada avís al servei de notificacions del mòbil (Google, Apple, Mozilla).
-  var NTFY = 'https://ntfy.sh';
+  // Dos interruptors (els avisos generals i els del teu racó) i un avís de prova de cap a cap.
   var T = {
-    ca: { activa: '🔔 Activa els avisos en aquest aparell', desactiva: 'Desactiva-ls', fet: '✓ Avisos activats en aquest aparell.', fent: 'Activant…',
-      no: 'Aquest navegador no pot rebre avisos. Fes servir l\'app ntfy (a sota).', ios: 'A l\'iPhone primer afegeix el web a la pantalla d\'inici («Instal·la l\'app», al peu) i obre\'l des d\'allà.',
-      bloc: 'Has blocat les notificacions d\'aquest web. Activa-les a la configuració del navegador i torna-ho a provar.', error: 'No s\'ha pogut activar. Torna-ho a provar d\'aquí a una estona.', baixa: 'Avisos desactivats en aquest aparell.' },
-    es: { activa: '🔔 Activa los avisos en este dispositivo', desactiva: 'Desactívalos', fet: '✓ Avisos activados en este dispositivo.', fent: 'Activando…',
-      no: 'Este navegador no puede recibir avisos. Usa la app ntfy (abajo).', ios: 'En el iPhone, primero añade la web a la pantalla de inicio («Instala la app», al pie) y ábrela desde allí.',
-      bloc: 'Has bloqueado las notificaciones de esta web. Actívalas en la configuración del navegador y vuelve a probar.', error: 'No se ha podido activar. Vuelve a probar dentro de un rato.', baixa: 'Avisos desactivados en este dispositivo.' },
-    en: { activa: '🔔 Turn on alerts on this device', desactiva: 'Turn them off', fet: '✓ Alerts are on for this device.', fent: 'Turning on…',
-      no: 'This browser can\'t receive alerts. Use the ntfy app (below).', ios: 'On iPhone, first add the site to your Home Screen («Install the app», at the bottom) and open it from there.',
-      bloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', error: 'Couldn\'t turn them on. Please try again later.', baixa: 'Alerts are off for this device.' }
+    ca: { fet: '✓ Avisos activats en aquest aparell.', fent: 'Activant…', baixa: 'Avisos desactivats en aquest aparell.',
+      no: 'Aquest navegador no pot rebre avisos. Fes servir l\'app ntfy (a sota).',
+      iosVell: 'Aquest iPhone té una versió d\'iOS anterior a la 16.4, que encara no permet avisos web. Fes servir l\'app ntfy (a sota) o actualitza l\'iPhone.',
+      bloc: 'Has blocat les notificacions d\'aquest web. Per tornar-les a permetre: {0}',
+      blocAndroid: 'toca el cadenat o la icona ⓘ de la barra d\'adreces › Permisos › Notificacions › Permet.',
+      blocAndroidApp: 'mantén premuda la icona de l\'app › Informació de l\'aplicació › Notificacions › Permet.',
+      blocIos: 'Configuració › Notificacions › La neu en xifres › Permet notificacions.',
+      blocPc: 'fes clic a la icona del cadenat de la barra d\'adreces › Notificacions › Permet.',
+      error: 'No s\'ha pogut activar. Torna-ho a provar d\'aquí a una estona.',
+      racoNo: 'Encara no en tens. Desa\'n un amb l\'estrella ☆ d\'<a href="muntanya.html">A la muntanya</a> o de la fitxa d\'una zona.',
+      racoSi: '{0} · neu nova prevista o vista per Sentinel-2 a {1}', racoFora: '{0} · fora de les zones amb avisos',
+      prova: 'Envia\'m un avís de prova', provant: 'Enviant un avís de prova… (pot trigar uns segons)',
+      provaT: 'Avís de prova', provaM: 'Si veus aquest missatge, els avisos de La neu en xifres funcionen en aquest aparell.',
+      provaOk: '✓ Ha arribat: els avisos funcionen en aquest aparell.',
+      provaTemps: 'No ha arribat en 45 segons. Mira que les notificacions no estiguin silenciades (mode No molestar o estalvi de bateria) i torna-ho a provar.',
+      provaXarxa: 'No s\'ha pogut enviar la prova: el servei d\'avisos no respon. Torna-ho a provar d\'aquí a una estona.' },
+    es: { fet: '✓ Avisos activados en este dispositivo.', fent: 'Activando…', baixa: 'Avisos desactivados en este dispositivo.',
+      no: 'Este navegador no puede recibir avisos. Usa la app ntfy (abajo).',
+      iosVell: 'Este iPhone tiene una versión de iOS anterior a la 16.4, que aún no permite avisos web. Usa la app ntfy (abajo) o actualiza el iPhone.',
+      bloc: 'Has bloqueado las notificaciones de esta web. Para volver a permitirlas: {0}',
+      blocAndroid: 'toca el candado o el icono ⓘ de la barra de direcciones › Permisos › Notificaciones › Permitir.',
+      blocAndroidApp: 'mantén pulsado el icono de la app › Información de la aplicación › Notificaciones › Permitir.',
+      blocIos: 'Ajustes › Notificaciones › La nieve en cifras › Permitir notificaciones.',
+      blocPc: 'haz clic en el icono del candado de la barra de direcciones › Notificaciones › Permitir.',
+      error: 'No se ha podido activar. Vuelve a probar dentro de un rato.',
+      racoNo: 'Aún no tienes. Guarda uno con la estrella ☆ de <a href="es/muntanya.html">En la montaña</a> o de la ficha de una zona.',
+      racoSi: '{0} · nieve nueva prevista o vista por Sentinel-2 en {1}', racoFora: '{0} · fuera de las zonas con avisos',
+      prova: 'Envíame un aviso de prueba', provant: 'Enviando un aviso de prueba… (puede tardar unos segundos)',
+      provaT: 'Aviso de prueba', provaM: 'Si ves este mensaje, los avisos de La nieve en cifras funcionan en este dispositivo.',
+      provaOk: '✓ Ha llegado: los avisos funcionan en este dispositivo.',
+      provaTemps: 'No ha llegado en 45 segundos. Mira que las notificaciones no estén silenciadas (modo No molestar o ahorro de batería) y vuelve a probar.',
+      provaXarxa: 'No se ha podido enviar la prueba: el servicio de avisos no responde. Vuelve a probar dentro de un rato.' },
+    en: { fet: '✓ Alerts are on for this device.', fent: 'Turning on…', baixa: 'Alerts are off for this device.',
+      no: 'This browser can\'t receive alerts. Use the ntfy app (below).',
+      iosVell: 'This iPhone runs an iOS version older than 16.4, which doesn\'t support web alerts yet. Use the ntfy app (below) or update the iPhone.',
+      bloc: 'You have blocked notifications for this site. To allow them again: {0}',
+      blocAndroid: 'tap the padlock or ⓘ icon in the address bar › Permissions › Notifications › Allow.',
+      blocAndroidApp: 'long-press the app icon › App info › Notifications › Allow.',
+      blocIos: 'Settings › Notifications › Snow in Numbers › Allow Notifications.',
+      blocPc: 'click the padlock icon in the address bar › Notifications › Allow.',
+      error: 'Couldn\'t turn them on. Please try again later.',
+      racoNo: 'You don\'t have one yet. Save one with the ☆ star in <a href="en/muntanya.html">In the mountains</a> or on a zone card.',
+      racoSi: '{0} · new snow forecast or seen by Sentinel-2 in {1}', racoFora: '{0} · outside the zones with alerts',
+      prova: 'Send me a test alert', provant: 'Sending a test alert… (it may take a few seconds)',
+      provaT: 'Test alert', provaM: 'If you can see this, Snow in Numbers alerts work on this device.',
+      provaOk: '✓ It arrived: alerts work on this device.',
+      provaTemps: 'It didn\'t arrive within 45 seconds. Check that notifications aren\'t muted (Do Not Disturb or battery saver) and try again.',
+      provaXarxa: 'Couldn\'t send the test: the alert service isn\'t answering. Please try again later.' }
   }[LANG];
+  function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   var fetNatiu = false;
-  // Fa servir avisos-web.js: el mateix permís i la mateixa subscripció que els avisos del teu racó (raco.js)
+  // Fa servir avisos-web.js: el mateix permís i la mateixa subscripció que la campaneta del racó (raco.js)
   function natiu(temaNatiu) {
     if (fetNatiu) { return; }
     fetNatiu = true;
-    var boto = document.getElementById('av-activa'), estat = document.getElementById('av-estat'), AW = window.AvisosWeb;
-    if (!boto || !AW) { return; }
-    boto.setAttribute('translate', 'no'); estat.setAttribute('translate', 'no');
-    function diu(t) { estat.textContent = t || ''; }
-    if (!AW.pot) { diu(AW.ios && !AW.dins ? T.ios : T.no); return; }
-    // Els temes generals (un per idioma): en activar-ne un es treu el d'un altre idioma
-    function general(t) { return /^neu-en-xifres-(ca|es|en)$/.test(t) || t === temaNatiu; }
-    function mostra(on) {
-      boto.hidden = false;
-      boto.disabled = false;
-      boto.textContent = on ? T.desactiva : T.activa;
-      boto.dataset.on = on ? '1' : '';
-      diu(on ? T.fet : '');
+    var AW = window.AvisosWeb, panell = document.getElementById('av-panell'), ios = document.getElementById('av-ios');
+    var gen = document.getElementById('av-general'), rac = document.getElementById('av-raco'), racD = document.getElementById('av-raco-d');
+    var bProva = document.getElementById('av-prova'), estat = document.getElementById('av-estat'), plecNtfy = document.getElementById('av-ntfy');
+    if (!panell || !AW) { return; }
+    [panell, estat, racD].forEach(function (el) { el.setAttribute('translate', 'no'); });
+    function diu(t, html) { if (html) { estat.innerHTML = t; } else { estat.textContent = t || ''; } }
+    // iPhone fora de l'app instal·lada: els passos per instal·lar-la (els avisos web només hi funcionen allà)
+    if (AW.ios && AW.iosV && AW.iosV < 16.04) { panell.hidden = false; panell.classList.add('av-off'); diu(T.iosVell); if (plecNtfy) { plecNtfy.open = true; } return; }
+    if (AW.ios && !AW.dins) {
+      ios.hidden = false;
+      var bi = document.getElementById('av-instal');
+      bi.addEventListener('click', function () { var b = document.querySelector('.boto-app'); if (b) { b.click(); } });
+      return;
     }
-    AW.estat().then(function (e) {
-      mostra(e.on && e.temes.indexOf(temaNatiu) >= 0);
-      AW.renova();
-    }).catch(function () { diu(T.no); });
-    boto.addEventListener('click', function () {
-      boto.disabled = true;
-      if (boto.dataset.on) {
-        AW.canvia([], general).then(function () { mostra(false); diu(T.baixa); }).catch(function () { mostra(true); });
-        return;
-      }
-      diu(T.fent);
-      AW.canvia([temaNatiu], general).then(function () {
-        mostra(true);
-        if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'avisos-natius', event: true }); }
-      }).catch(function (e) {
-        mostra(false);
-        diu(e && e.message === 'bloc' ? T.bloc : (AW.ios && !AW.dins ? T.ios : T.error));
+    panell.hidden = false;
+    if (!AW.pot) { panell.classList.add('av-off'); diu(T.no); if (plecNtfy) { plecNtfy.open = true; } return; }
+    bProva.textContent = T.prova;
+    var racoTema = null;
+    function esGeneral(t) { return /^neu-en-xifres-(ca|es|en)$/.test(t) || t === temaNatiu; }
+    function pinta(b, on) { b.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    function bloc() {
+      return fw(T.bloc, AW.ios ? T.blocIos : AW.android ? (AW.dins ? T.blocAndroidApp : T.blocAndroid) : T.blocPc);
+    }
+    function refresca(missatge) {
+      return AW.estat().then(function (e) {
+        var g = e.on && e.temes.indexOf(temaNatiu) >= 0, r = !!(e.on && racoTema && e.temes.indexOf(racoTema) >= 0);
+        pinta(gen, g); pinta(rac, r);
+        gen.disabled = false; rac.disabled = !racoTema;
+        bProva.hidden = !(g || r);
+        panell.classList.toggle('av-actiu', g || r);
+        if (missatge !== undefined) { diu(missatge); } else if (e.permis === 'denied') { diu(bloc()); } else { diu(g || r ? T.fet : ''); }
+        return e;
       });
+    }
+    AW.raco().then(function (r) {
+      racoTema = r && r.tema;
+      racD.innerHTML = !r ? T.racoNo : '';
+      if (r) {
+        var d = r.tema ? fw(T.racoSi, r.nom, r.frase).replace(/ a el /g, ' al ') : fw(T.racoFora, r.nom);
+        racD.textContent = r.zona && r.tema && (r.nom === r.zona || r.nom === r.frase) ? d.slice(d.indexOf(' · ') + 3).replace(/^./, function (c) { return c.toUpperCase(); }) : d;
+      }
+      return refresca();
+    }).then(function () { AW.renova(); }).catch(function () { diu(T.no); });
+    function commuta(b, tema, treure) {
+      if (b.disabled || !tema) { return; }
+      var on = b.getAttribute('aria-checked') === 'true';
+      gen.disabled = rac.disabled = true;
+      if (!on) { diu(T.fent); }
+      AW.canvia(on ? [] : [tema], treure).then(function () {
+        return refresca(on ? undefined : T.fet).then(function (e) { if (on && !(e.on && e.temes.length)) { diu(T.baixa); } });
+      }).then(function () {
+        if (!on && window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: b === rac ? 'avisos-raco' : 'avisos-natius', event: true }); }
+      }).catch(function (er) {
+        refresca(er && er.message === 'bloc' ? bloc() : T.error);
+      });
+    }
+    gen.addEventListener('click', function () { commuta(gen, temaNatiu, esGeneral); });
+    rac.addEventListener('click', function () { commuta(rac, racoTema, AW.esTemaRaco); });
+    bProva.addEventListener('click', function () {
+      bProva.disabled = true;
+      diu(T.provant);
+      AW.prova(T.provaT, T.provaM).then(function () { diu(T.provaOk); }, function (er) {
+        var m = er && er.message;
+        diu(m === 'temps' ? T.provaTemps : m === 'xarxa' ? T.provaXarxa : m === 'bloc' ? bloc() : T.error);
+      }).then(function () { bProva.disabled = false; });
     });
   }
 })();
