@@ -9,7 +9,7 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#12345f",
+ "background_color": "#08162e",
  "theme_color": "#12345f",
  "categories": [
   "weather",
