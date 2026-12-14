@@ -2724,6 +2724,8 @@
  "menys del 15 %": "under 15 %",
  "Al mapa:": "On the map:",
  "<i class=\"m-neu\"></i> neu detectada <span><i class=\"m-clapes\"></i> clapes de neu</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> núvol / possible neu</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> zona nivoclimàtica</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">fora de l'àmbit</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> estació XEMA: gruix ara (cm)</span>": "<i class=\"m-neu\"></i> detected snow <span><i class=\"m-clapes\"></i> snow patches</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> cloud / possible snow</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> snow-climate zone</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">outside the study area</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> XEMA station: snow depth now (cm)</span>",
+ "El traçat amb els trams de neu i de 30° o més marcats, i on comença la neu continuada, per obrir-lo al mòbil o al GPS.": "The track with the snow and 30°+ stretches marked, and where continuous snow starts, to open on your phone or GPS.",
+ "GPX amb la neu": "GPX with the snow",
  "Neu avui a cims, rutes i estacions · La neu en xifres": "Snow today on peaks, routes and ski resorts · Snow in Numbers",
  "Clima i tendències de la neu des del 2000 · La neu en xifres": "Snow climate and trends since 2000 · Snow in Numbers",
  "Hidrologia nival: aigua de la neu per conques · La neu en xifres": "Snow hydrology: snow water by river basin · Snow in Numbers",
