@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=029b5a86"></script>
+  <script src="i18n/es.js?v=b97d85f1"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Clima y tendencias · La nieve en cifras</title>
+  <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
   <meta name="description" content="25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <meta property="og:type" content="website">
@@ -33,10 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=269">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=270">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/clima.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/clima.html", "name": "Clima y tendencias", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/clima.html#molla"}, "description": "25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/clima_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "Clima y tendencias", "item": "https://martiroca99.github.io/nivomarti/es/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/clima.html">
@@ -410,7 +411,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Agua almacenada en la nieve según el modelo ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve (SWE) de toda la zona, en hectómetros cúbicos, según el reanálisis ERA5-Land.</p><p><b>Cómo leerlo.</b> Sube cuando nieva y baja cuando la nieve se funde. Comparada con la media, dice si hay más o menos reserva de agua de lo habitual. 1 hm³ son mil millones de litros.</p><p><b>Atención.</b> ERA5-Land tiene celdas de unos 9 km y se queda corto en la montaña: sirve para comparar temporadas, no como cifra exacta. Hidrología nival tiene una estimación de alta resolución.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Nieve caída y fusión (mm de agua por día)</h3></div>
-      <div class="lloc"><canvas id="g-bal"></canvas></div>
+      <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
       <p class="nota-grafic">Barras hacia arriba: nieve nueva. Barras hacia abajo: nieve fundida. 1 mm = 1 litro por metro cuadrado.</p></div>
   </div>
 </section>
@@ -424,7 +425,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Todavía no hay datos de las estaciones para esta temporada.</span></div></div>
       <p class="nota-grafic" id="t-iso"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura media diaria de la zona (°C)</h3><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
-      <div class="lloc"><canvas id="g-temp"></canvas></div>
+      <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
       <p class="nota-grafic">Temperatura a 2 m de ERA5-Land por encima de 1.000 m, comparada con la media de todas las temporadas.</p></div>
   </div>
 </section>
@@ -443,7 +444,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curso: fechas provisionales. Hasta que la nieve no se funda de verdad en primavera, el máximo y el inicio de la fusión pueden cambiar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la nieve (%) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles nevados (MODIS), comparado con la media de todas las temporadas.</p></div>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles nevados (MODIS), comparado con la media de todas las temporadas.</p></div>
   </div>
 </section>
 
@@ -484,11 +485,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=8" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=17" defer></script>
+<script src="clima.js?v=18" defer></script>
 <script src="atles.js?v=5" defer></script>
 </body>
 </html>

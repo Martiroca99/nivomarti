@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=1bf2e5b0"></script>
+  <script src="i18n/en.js?v=2a3b8125"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Weekly report · Snow in Numbers</title>
+  <title>Weekly Pyrenees snow report · Snow in Numbers</title>
   <meta name="description" content="How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic report every Monday, with an RSS feed.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/en/cronica.html">
   <meta property="og:type" content="website">
@@ -34,10 +34,11 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=269">
+  <link rel="stylesheet" href="estil.css?v=270">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/en/cronica.html#pagina", "url": "https://martiroca99.github.io/nivomarti/en/cronica.html", "name": "Weekly report", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "Snow in Numbers", "url": "https://martiroca99.github.io/nivomarti/en/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/en/cronica.html#molla"}, "description": "How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic report every Monday, with an RSS feed.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/cronica_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/en/cronica.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://martiroca99.github.io/nivomarti/en/"}, {"@type": "ListItem", "position": 2, "name": "Weekly report", "item": "https://martiroca99.github.io/nivomarti/en/cronica.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/cronica.html">
@@ -374,11 +375,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>📰 There is a new report:</b> every Monday, when the week's report is written.</li>
   </ul>
   <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you about its zone only: when 15 cm or more of new snow is forecast at 2,000 m, or when Sentinel-2 sees new snow (between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images, the 90th percentile, and the forecast confirms it snowed: at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
-  <p>There are only a few alerts, at most one or two a week in winter, and you can unsubscribe whenever you like. No sign-up or email needed.</p>
+  <p>There are only a few alerts: each snowfall is announced once (a second alert only comes if the forecast grows a lot, 15 cm more and one and a half times what was first said) and none are sent at night, from 10 pm to 7 am. Each alert carries the figures: which day, how many centimetres in each zone and how low the snow line drops. You can unsubscribe whenever you like, and no sign-up or email is needed.</p>
   <h3 class="m-h3">On your phone, nothing else to install</h3>
-  <p>Tap the button and allow notifications: alerts will arrive like those of any other app, and tapping one opens the page with the details. On iPhone, first add the site to your Home Screen (“Install the app”, at the bottom of the page) and open it from there.</p>
-  <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Turn on alerts on this device</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
-  <details class="plec plec-h3"><summary>With the ntfy app</summary>
+  <p>Choose which alerts you want and allow notifications: they will arrive like those of any other app, and tapping one opens the page with the details.</p>
+  <div class="av-panell" id="av-panell" hidden>
+    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Snowfalls, avalanches and weekly report</b><small>Whole Pyrenees · one or two alerts a week in winter</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
+    <div class="av-fila"><span class="av-fila-t" id="av-raco-tt"><b>My spot</b><small id="av-raco-d">Loading…</small></span><button type="button" class="av-int" id="av-raco" role="switch" aria-checked="false" aria-labelledby="av-raco-tt" disabled><span></span></button></div>
+    <div class="av-peu"><button type="button" class="m-comparteix av-boto" id="av-prova" hidden>Send me a test alert</button><span class="av-estat" id="av-estat" aria-live="polite"></span></div>
+  </div>
+  <div class="av-ios" id="av-ios" hidden>
+    <p><b>On iPhone, alerts only work from the installed app</b> (iOS 16.4 or later). It takes three steps:</p>
+    <ol class="av-passos">
+      <li>Tap <b>Install the app</b> and follow the steps (in Safari: <b>Share › Add to Home Screen</b>).</li>
+      <li>Open <b>Snow in Numbers</b> from the new icon on your Home Screen.</li>
+      <li>In the app, go to <b>More › Weekly report</b>, scroll down to <b>Alert me on my phone</b> and turn alerts on.</li>
+    </ol>
+    <button type="button" class="m-comparteix av-boto" id="av-instal">Install the app</button>
+  </div>
+  <details class="plec plec-h3" id="av-ntfy"><summary>With the ntfy app</summary>
   <p>If you prefer, you can also get them with <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, a free, open-source notifications app (it's the same service the button above uses).</p>
   <ol class="av-passos">
     <li>Install the ntfy app: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
@@ -400,9 +414,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="avisos-web.js?v=3" defer></script>
-<script src="cronica.js?v=15" defer></script>
+<script src="grafics.js?v=9" defer></script>
+<script src="avisos-web.js?v=5" defer></script>
+<script src="cronica.js?v=17" defer></script>
 </body>
 </html>

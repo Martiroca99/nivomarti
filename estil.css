@@ -3038,7 +3038,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .ll-botons .v3d-obre:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(16, 42, 84, .09); }
 .ll-botons .v3d-obre[href*="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre[download] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 17v2.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V17'/%3E%3C/svg%3E"); }
-.ll-botons .v3d-obre[href*="gpx="] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2.2'/%3E%3Ccircle cx='18' cy='5.5' r='2.2'/%3E%3Cpath d='M8.2 18h7.3a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5h7.3'/%3E%3C/svg%3E"); }
+.ll-botons .v3d-obre[href*="gpx="], .ll-botons .v3d-obre[href*="rutes/"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='18' r='2.2'/%3E%3Ccircle cx='18' cy='5.5' r='2.2'/%3E%3Cpath d='M8.2 18h7.3a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5h7.3'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre[href*="cims/"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
 .ll-botons .v3d-obre.tg-obre { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h3l1.5-2h7l1.5 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E"); }
 .ll-sortir .ll-ic { width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -3834,6 +3834,49 @@ html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
   .leaflet-container { background: #fff !important; }
   footer { border-top: 0.75pt solid #d6dbe4; margin-top: 10pt; padding-top: 6pt; color: #4b5563 !important; font-size: 8.5pt; }
 }
+/* Icones unificades (14 des.): els glifs que quedaven (☆★ ⌂ ▶ ⏸ ⤢ ⛶ ⬇ 🥇🥈🥉, ☾☀ i ⚠ de càrrega) també són icones de línia */
+.boto-tema svg { display: block; }
+:is(a, button, .boto, summary) .ico.ico-estrellap, .ico-estrellap { --ico-c: #d97706; }
+.ico-or { --ico-c: #b88a00; } .ico-plata { --ico-c: #7c8794; } .ico-bronze { --ico-c: #a8622e; }
+.ico-or, .ico-plata, .ico-bronze { width: 1.35em; height: 1.35em; vertical-align: -.3em; }
+:root[data-tema="fosc"] :is(a, button, .boto, summary) .ico.ico-estrellap, :root[data-tema="fosc"] .ico-estrellap { --ico-c: #f5c04a; }
+:root[data-tema="fosc"] .ico-or { --ico-c: #f5c04a; } :root[data-tema="fosc"] .ico-plata { --ico-c: #c3ccd6; } :root[data-tema="fosc"] .ico-bronze { --ico-c: #e09a62; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) :is(a, button, .boto, summary) .ico.ico-estrellap, :root:not([data-tema="clar"]) .ico-estrellap { --ico-c: #f5c04a; }
+  :root:not([data-tema="clar"]) .ico-or { --ico-c: #f5c04a; } :root:not([data-tema="clar"]) .ico-plata { --ico-c: #c3ccd6; } :root:not([data-tema="clar"]) .ico-bronze { --ico-c: #e09a62; }
+}
+.ico-play, .ico-pausa { width: .95em; height: .95em; vertical-align: -.1em; }
+.carregant.error::before { content: ''; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em; background: #c2410c;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.2L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4M12 17.2v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4.2L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9.5v4M12 17.2v.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-tema="fosc"] .carregant.error::before { background: #f0a53a; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .carregant.error::before { background: #f0a53a; } }
+.rt-perfil .rt-calca-ic { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Avisa'm al mòbil (crònica): interruptors dels avisos generals i del racó + avís de prova */
+.av-panell { margin: .7rem 0 1.2rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); overflow: hidden; }
+.av-panell[hidden], .av-ios[hidden] { display: none; }
+.av-fila { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--targeta-vora); }
+.av-fila-t { flex: 1; min-width: 0; text-align: left; hyphens: none; }
+.av-fila-t b { display: block; font-size: 1rem; }
+.av-fila-t small { display: block; margin-top: 2px; font-size: .84rem; line-height: 1.4; color: var(--suau); }
+.av-fila-t small a { color: var(--neu-text, var(--neu)); }
+.av-int { flex: none; position: relative; width: 50px; height: 30px; padding: 0; border-radius: 15px; border: 1px solid var(--targeta-vora);
+  background: color-mix(in srgb, var(--suau) 28%, transparent); cursor: pointer; transition: background .2s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+.av-int span { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(8, 22, 46, .3); transition: transform .2s cubic-bezier(.3, .7, .4, 1); }
+.av-int[aria-checked="true"] { background: var(--neu); border-color: var(--neu); }
+.av-int[aria-checked="true"] span { transform: translateX(20px); }
+.av-int:disabled { opacity: .45; cursor: default; }
+.av-int:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+.av-peu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: 11px 16px 13px; }
+.av-peu .av-estat:empty { display: none; }
+.av-panell.av-off .av-fila { display: none; }
+.av-ios { margin: .7rem 0 1.2rem; padding: 14px 16px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); }
+.av-ios p { margin: 0 0 .4rem; text-align: left; }
+.av-ios .av-passos { margin: 0 0 .7rem; }
+.av-ios .av-passos li { text-align: left; hyphens: manual; }
+.av-darrers .av-text { display: block; margin-top: 2px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
+@media (prefers-reduced-motion: reduce) { .av-int, .av-int span { transition: none; } }
 
 /* ===== App al mòbil: app.js (lliscar, el teu racó a la portada d'entrada, mode sortida) ===== */
 .app-llisca { position: fixed; top: 50%; left: 12px; z-index: 1400; max-width: 62vw; padding: 9px 14px; border-radius: 99px;

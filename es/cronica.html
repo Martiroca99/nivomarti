@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=029b5a86"></script>
+  <script src="i18n/es.js?v=b97d85f1"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Crónica semanal · La nieve en cifras</title>
+  <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
   <meta name="description" content="Cómo ha ido la semana para la nieve en el Pirineo catalán: superficie nevada, cota de nieve, comparación con lo normal y agua guardada en la nieve. Una crónica automática cada lunes, con canal RSS.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
   <meta property="og:type" content="website">
@@ -34,10 +34,11 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=269">
+  <link rel="stylesheet" href="estil.css?v=270">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/cronica.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/cronica.html", "name": "Crónica semanal", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/cronica.html#molla"}, "description": "Cómo ha ido la semana para la nieve en el Pirineo catalán: superficie nevada, cota de nieve, comparación con lo normal y agua guardada en la nieve. Una crónica automática cada lunes, con canal RSS.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/cronica_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/cronica.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "Crónica semanal", "item": "https://martiroca99.github.io/nivomarti/es/cronica.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/cronica.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/cronica.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/cronica.html">
@@ -374,11 +375,24 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
   <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita junto al rincón, en la portada, te avisa solo de su zona: cuando se prevén 15 cm o más de nieve nueva a 2.000 m, o cuando Sentinel-2 ve nieve nueva (entre dos imágenes seguidas con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes, el percentil 90, y la previsión confirma que ha nevado: al menos 0,5 cm algún día a 2.000 m). <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
-  <p>Son pocos avisos, como mucho uno o dos por semana en invierno, y puedes darte de baja cuando quieras. No hace falta registrarse ni dar ningún correo.</p>
+  <p>Son pocos avisos: cada nevada se avisa una sola vez (solo hay un segundo aviso si la previsión crece mucho, 15 cm más y una vez y media lo que se había dicho) y de noche, de 22 a 7 h, no se envía ninguno. Cada aviso lleva las cifras: qué día, cuántos centímetros en cada zona y hasta dónde baja la cota de nieve. Puedes darte de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
   <h3 class="m-h3">En el móvil, sin instalar nada más</h3>
-  <p>Toca el botón y acepta el permiso de notificaciones: los avisos te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle. En el iPhone, antes añade la web a la pantalla de inicio («Instala la app», al pie de la página) y ábrela desde allí.</p>
-  <div class="av-natiu" id="av-natiu"><button type="button" class="m-comparteix av-boto" id="av-activa" hidden>🔔 Activa los avisos en este dispositivo</button> <span class="av-estat" id="av-estat" aria-live="polite"></span></div>
-  <details class="plec plec-h3"><summary>Con la app ntfy</summary>
+  <p>Elige qué avisos quieres y acepta el permiso de notificaciones: te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle.</p>
+  <div class="av-panell" id="av-panell" hidden>
+    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Nevadas, aludes y crónica</b><small>Todo el Pirineo · uno o dos avisos por semana en invierno</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
+    <div class="av-fila"><span class="av-fila-t" id="av-raco-tt"><b>Mi rincón</b><small id="av-raco-d">Cargando…</small></span><button type="button" class="av-int" id="av-raco" role="switch" aria-checked="false" aria-labelledby="av-raco-tt" disabled><span></span></button></div>
+    <div class="av-peu"><button type="button" class="m-comparteix av-boto" id="av-prova" hidden>Envíame un aviso de prueba</button><span class="av-estat" id="av-estat" aria-live="polite"></span></div>
+  </div>
+  <div class="av-ios" id="av-ios" hidden>
+    <p><b>En el iPhone, los avisos solo funcionan desde la app instalada</b> (iOS 16.4 o posterior). Son tres pasos:</p>
+    <ol class="av-passos">
+      <li>Toca <b>Instala la app</b> y sigue las instrucciones (en Safari: <b>Compartir › Añadir a pantalla de inicio</b>).</li>
+      <li>Abre <b>La nieve en cifras</b> desde el icono nuevo de la pantalla de inicio.</li>
+      <li>En la app, ve a <b>Más › Crónica</b>, baja hasta <b>Avísame en el móvil</b> y activa los avisos.</li>
+    </ol>
+    <button type="button" class="m-comparteix av-boto" id="av-instal">Instala la app</button>
+  </div>
+  <details class="plec plec-h3" id="av-ntfy"><summary>Con la app ntfy</summary>
   <p>Si lo prefieres, también puedes recibirlos con <a href="https://ntfy.sh/" target="_blank" rel="noopener">ntfy</a>, una app de notificaciones gratuita y de código abierto (es el mismo servicio que usa el botón de arriba).</p>
   <ol class="av-passos">
     <li>Instala la app ntfy: <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android (Google Play)</a> · <a href="https://f-droid.org/packages/io.heckel.ntfy/" target="_blank" rel="noopener">F-Droid</a> · <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>.</li>
@@ -400,9 +414,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="avisos-web.js?v=3" defer></script>
-<script src="cronica.js?v=15" defer></script>
+<script src="grafics.js?v=9" defer></script>
+<script src="avisos-web.js?v=5" defer></script>
+<script src="cronica.js?v=17" defer></script>
 </body>
 </html>
