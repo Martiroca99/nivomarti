@@ -7,18 +7,18 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'ca-ES';
   var T = {
-    ca: { pl: '▶ Reprodueix la setmana', at: '⏸ Atura', torna: '↻ Torna-la a veure', km2: 'km² nevats', terr: 'del territori', des: 'km² des del {0}',
+    ca: { pl: '▶ Reprodueix la setmana', at: '⏸ Atura', torna: '↻ Torna-la a veure', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000 m', des: 'km² des del {0}',
           img: 'Imatge Sentinel-2 · {0}', setm: 'Mapa setmanal · fins al {0}', nova: 'sense imatge nova', dia: 'Dia de la setmana', neu: 'Neu',
           peu: 'Com ha canviat la neu durant la setmana, dia a dia, amb els mapes de Sentinel-2. Els dies sense imatge clara es manté l\'última. El mapa setmanal (de diumenge) mostra l\'última vista clara de cada punt dels 14 dies anteriors; les xifres són sempre les del mapa que es veu.',
-          setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
-    es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del territorio', des: 'km² desde el {0}',
+          setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', peu1: 'Mapa de neu de l\'última imatge clara de Sentinel-2: aquesta setmana el satèl·lit no ha vist el terra prou net per fer-ne un de nou.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
+    es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', des: 'km² desde el {0}',
           img: 'Imagen Sentinel-2 · {0}', setm: 'Mapa semanal · hasta el {0}', nova: 'sin imagen nueva', dia: 'Día de la semana', neu: 'Nieve',
           peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. Los días sin imagen clara se mantiene la última. El mapa semanal (del domingo) muestra la última vista clara de cada punto de los 14 días anteriores; las cifras son siempre las del mapa que se ve.',
-          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
-    en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the area', des: 'km² since {0}',
+          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen clara de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
+    en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the ground above 1,000 m', des: 'km² since {0}',
           img: 'Sentinel-2 image · {0}', setm: 'Weekly map · up to {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
           peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The weekly map (Sunday) shows the last clear view of each point over the previous 14 days; the figures are always those of the map on screen.',
-          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', rec: 'Today\'s highlight', com: 'How it is decided' }
+          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', peu1: 'Snow map from the last clear Sentinel-2 image: this week the satellite did not see the ground clearly enough to make a new one.', rec: 'Today\'s highlight', com: 'How it is decided' }
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }
@@ -142,7 +142,7 @@
           '<ol class="cr-film-eix" aria-hidden="true">' + dies.map(function (e, j) {
             return '<li style="--j:' + j + '" class="' + (e.nova ? 'nova' : '') + '">' + esc(diaSet(e.d)) + '</li>';
           }).join('') + '</ol></div></div>' : '') +
-        '<figcaption class="peu">' + esc(L.peu) + '</figcaption>';
+        '<figcaption class="peu">' + esc(mou || !abans ? L.peu : L.peu1) + '</figcaption>';
       fig.hidden = false; fig.classList.remove('espera');
       fotos.forEach(function (f) { var im = new Image(); im.src = f.f; });
       FILM.capes = fig.querySelectorAll('.cr-film-capa'); FILM.capa = 0; FILM.num = null; FILM.fCap = null;
@@ -235,12 +235,18 @@
     if (s.length < 2 || !window.Chart) { return; }
     var f = fosc(), col = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', blau = f ? '#5aa2ff' : '#1f6feb';
     var im = c.xifres && c.xifres.imatge;
-    var dades = { labels: s.map(function (p) { return data(p[0]); }),
-      datasets: [{ label: 'km²', data: s.map(function (p) { return p[1]; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
+    // Eix x en dies reals (no categories): entre imatges hi pot haver 3 dies o 2 setmanes, i la corba ho ha de mostrar
+    var t0 = Date.parse(s[0][0]), dia = function (d) { return Math.round((Date.parse(d) - t0) / 864e5); };
+    var dades = {
+      datasets: [{ label: 'km²', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
-    var opts = { maintainAspectRatio: false, animation: false, plugins: { legend: { display: false },
-        tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + it[0].label; }, label: function (x) { return nf(x.raw) + ' km²'; } } } },
-      scales: { x: { ticks: { color: col, maxRotation: 0, autoSkip: true }, grid: { color: gr } },
+    var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 10 } }, plugins: { legend: { display: false },
+        tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },
+      scales: { x: { type: 'linear', min: -0.6, max: dia(s[s.length - 1][0]) + 0.6, grid: { color: gr },
+                     // Una marca a cada imatge (les que no hi caben se salten)
+                     afterBuildTicks: function (ax) { ax.ticks = s.map(function (p) { return { value: dia(p[0]) }; }); },
+                     ticks: { color: col, maxRotation: 0, autoSkip: true, autoSkipPadding: 10,
+                              callback: function (v) { var p = s.filter(function (q) { return dia(q[0]) === v; })[0]; return p ? data(p[0]) : ''; } } },
                 y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
     // Al mòbil el dit no ha d'encertar el punt: n'hi ha prou de tocar a prop (la data més propera)
     if (window.matchMedia('(max-width: 700px)').matches) { opts.interaction = { mode: 'index', intersect: false }; }

@@ -13,7 +13,7 @@ Es fa una sola vegada per imatge nova, dins l'actualització diària (scripts/ac
                     dades/postal_gran.webp   3200 x 1800 (pantalles grans o d'alta densitat)
   4. arxiva()     la galeria de postals (postals.html) en guarda una còpia per sempre, més petita:
                     img/postals/AAAA-MM-DD.webp       1600 x 900 (la mateixa franja 16:9 que postal_gran)
-                    img/postals/AAAA-MM-DD_p.webp      640 x 360 (miniatura de la graella)
+                    img/postals/AAAA-MM-DD_p.webp      960 x 540 (miniatura de la graella)
                   i la llista dades/postals.json (la més nova primer). Unes 350 kB per postal: ~15 MB per temporada.
 
 Les dades que arriben de l'Earth Engine són reflectància x 10000 codificada en 8 bits amb gamma 2,2
@@ -38,7 +38,7 @@ PX = 3200, 2400                      # 10 m per píxel, la resolució nativa de 
 VIS = {'min': 0, 'max': 12000, 'gamma': 2.2}
 F_ARXIU = os.path.join(ARREL, 'dades', 'postals.json')
 DIR_ARXIU = 'img/postals'           # fora de dades/: noms que no canvien mai (el sw.js les desa com a estàtiques)
-ARXIU_PX, MINI_PX = (1600, 900), (640, 360)
+ARXIU_PX, MINI_PX = (1600, 900), (960, 540)   # miniatura nítida a pantalles HD (la graella la mostra a ~410 px)
 SORTIDES = {'alta': 'dades/postal_alta.webp', 'ampla': 'dades/postal_ampla.webp', 'gran': 'dades/postal_gran.webp'}
 
 # Regles de tria (finestra vertical que es veu al mòbil, 12 x 20 km)
@@ -249,13 +249,13 @@ def llegeix_arxiu(arrel=ARREL):
 
 
 def arxiva(gran, cim, data, y, arrel=ARREL):
-    """Guarda la postal a la galeria (img/postals/): la franja 16:9 a 1600 x 900 i una miniatura de 640 x 360.
+    """Guarda la postal a la galeria (img/postals/): la franja 16:9 a 1600 x 900 i una miniatura de 960 x 540.
     gran: la franja 16:9 a mida completa (com postal_gran.webp); y: on queda el cim (fracció de l'alçada)."""
     os.makedirs(os.path.join(arrel, DIR_ARXIU), exist_ok=True)
     gran = gran.convert('RGB')
     f, p = '%s/%s.webp' % (DIR_ARXIU, data), '%s/%s_p.webp' % (DIR_ARXIU, data)
     gran.resize(ARXIU_PX, Image.LANCZOS).save(os.path.join(arrel, f), format='WEBP', quality=60, method=6)
-    gran.resize(MINI_PX, Image.LANCZOS).save(os.path.join(arrel, p), format='WEBP', quality=50, method=6)
+    gran.resize(MINI_PX, Image.LANCZOS).save(os.path.join(arrel, p), format='WEBP', quality=55, method=6)
     nova = {'d': data, 'cim': cim['id'], 'nom': cim['nom'], 'alt': cim['alt'], 'y': round(y, 4), 'f': f, 'p': p}
     llista = [x for x in llegeix_arxiu(arrel) if x.get('d') != data] + [nova]
     llista.sort(key=lambda x: x['d'], reverse=True)
