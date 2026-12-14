@@ -34,40 +34,24 @@ async function obre3d(hash) {
   return [c, p];
 }
 const t0 = Date.now(), log = (m) => console.log(Math.round((Date.now() - t0) / 1000) + 's', m);
-// 1. Fotos del 3D a pantalla completa
+// Fotos netes del 3D (sense botons ni rètols) + posició en pantalla dels cims
+const CIMS = { estats: [1.3976, 42.6668], montcalm: [1.4067, 42.6714], aneto: [0.6566, 42.6312], puigmal: [2.1167, 42.3833] };
 for (const [k, hash] of [
-  ['estats', 'll=42.667,1.398&zm=12.4&b=165&p=72'],
-  ['estats2', 'll=42.655,1.40&zm=12.9&b=200&p=74'],
-  ['aran', 'll=42.70,0.80&zm=11.4&b=160&p=74'],
-  ['maladeta', 'll=42.64,0.66&zm=12.2&b=150&p=72'],
-  ['puigmal', 'll=42.385,2.115&zm=12.4&b=185&p=72'],
-  ['cadi', 'll=42.29,1.68&zm=12.0&b=190&p=70'],
-  ['pirineu', 'z=tot'],
+  ['n_estats', 'll=42.667,1.398&zm=12.4&b=165&p=72'],
+  ['n_estats_lluny', 'll=42.69,1.40&zm=11.9&b=170&p=75'],
+  ['n_estats_sw', 'll=42.66,1.39&zm=11.6&b=200&p=75'],
+  ['n_aran', 'll=42.72,0.85&zm=10.8&b=170&p=75'],
+  ['n_puigmal', 'll=42.40,2.11&zm=11.8&b=185&p=75'],
 ]) {
-  try { const [c, p] = await obre3d(hash); await p.screenshot({ path: path.join(OUT, '3d_' + k + '.png') }); await c.close(); log('3d ' + k); } catch (e) { log('3d ' + k + ' FALLA ' + e.message); }
+  try {
+    const [c, p] = await obre3d(hash);
+    await p.addStyleTag({ content: '.n3-sobre,.n3-controls,.maplibregl-control-container,#n3-carrega{display:none!important}' });
+    await p.evaluate(() => { const m = window.__m; m.getStyle().layers.forEach((l) => { if (l.type === 'symbol') { m.setLayoutProperty(l.id, 'visibility', 'none'); } }); });
+    await quiet(p); await espera(p, 1500);
+    await p.screenshot({ path: path.join(OUT, k + '.png') });
+    const pos = await p.evaluate((C) => { const o = {}; for (const n in C) { const q = window.__m.project(C[n]); o[n] = [q.x, q.y]; } return o; }, CIMS);
+    fs.writeFileSync(path.join(OUT, k + '.json'), JSON.stringify(pos));
+    await c.close(); log(k);
+  } catch (e) { log(k + ' FALLA ' + e.message); }
 }
-// 2. Vídeo: volta lenta al voltant de la Pica d'Estats (fotograma a fotograma)
-try {
-  const [c, p] = await obre3d('ll=42.667,1.398&zm=12.5&b=120&p=72');
-  const N = 270;
-  for (let i = 0; i < N; i++) {
-    await p.evaluate((b) => window.__m.jumpTo({ bearing: b }), 120 + i * 0.3);
-    await quiet(p);
-    await p.screenshot({ path: path.join(FR, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 94 });
-    if (i % 30 === 0) { log('fotograma ' + i); }
-  }
-  execSync(`ffmpeg -y -loglevel error -framerate 30 -i ${FR}/%04d.jpg -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p ${OUT}/3d_volta.mp4`);
-  for (const i of [0, 135, 269]) { fs.copyFileSync(path.join(FR, String(i).padStart(4, '0') + '.jpg'), path.join(OUT, '3d_volta_' + i + '.jpg')); }
-  await c.close(); log('video');
-} catch (e) { log('video FALLA ' + e.message); }
-// 3. Mapa de la portada (ortofoto + neu blanca + estacions)
-try {
-  const c = await ctx(), p = await c.newPage();
-  await p.goto('http://web.local/index.html?cel=2026-12-14T12:30', { waitUntil: 'load', timeout: 90000 });
-  await espera(p, 6000);
-  await p.evaluate(() => { const m = document.querySelector('#mapa-neu'); window.scrollTo(0, m.getBoundingClientRect().top + scrollY - 70); });
-  await espera(p, 20000);
-  await p.screenshot({ path: path.join(OUT, 'mapa_mobil.png') });
-  await c.close(); log('mapa');
-} catch (e) { log('mapa FALLA ' + e.message); }
 await b.close();
