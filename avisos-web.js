@@ -70,7 +70,8 @@
         if (!sub) { return desa([]); }
         return registra(sub, [], 'DELETE').catch(function () {}).then(function () { return sub.unsubscribe(); }).then(function () { return desa([]); });
       }
-      var perm = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+      var perm = Notification.permission === 'granted' ? Promise.resolve('granted') : (permisDemanat || Notification.requestPermission());
+      permisDemanat = null;
       return perm.then(function (p) {
         if (p !== 'granted') { throw new Error(p === 'denied' ? 'bloc' : 'no'); }
         return sub || clauServidor().then(function (k) { return r0.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clau(k) }); });
@@ -79,7 +80,13 @@
   }
 
   // Afegeix o treu uns temes i en substitueix d'altres: canvia(afegir, treure(t) → bool)
+  // Safari (iPhone) només mostra la petició de permís si es fa dins del mateix toc: abans de llegir l'estat
+  // (que és asíncron) ja es demana, i posa() aprofita aquesta mateixa resposta
+  var permisDemanat = null;
   function canvia(afegir, treure) {
+    if (pot && afegir && afegir.length && Notification.permission === 'default' && !permisDemanat) {
+      try { permisDemanat = Promise.resolve(Notification.requestPermission()); } catch (e) { permisDemanat = null; }
+    }
     return estat().then(function (e) {
       var nous = e.temes.filter(function (t) { return !treure || !treure(t); }).concat(afegir || []);
       return posa(nous).then(function () { return nous; });

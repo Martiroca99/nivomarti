@@ -223,7 +223,7 @@
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=1';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=3';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });
