@@ -196,7 +196,10 @@ header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
   header .sc-punts i.actiu { background: #ffd27a; }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) { header .sc-cim { transition: none; } }
-@media (max-width: 600px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 116px; } }
+/* +16 px: el nom de la Pica d'Estats (a l'esquerra) no xoca amb la píndola «Sol als cims» */
+@media (max-width: 600px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 132px; } }
+@media (min-width: 601px) and (max-width: 700px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 166px; } }
+@media (min-width: 701px) and (max-width: 1099px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
 /* Amb la franja dins del contingut, una mica més d'aire perquè no toqui els noms dels cims */
 @media (min-width: 1100px) and (max-width: 1679px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
 @keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
@@ -281,7 +284,9 @@ header .cim-tip a:hover, header .cim-tip a:focus-visible { text-decoration: unde
   header .cims-sk span.ini { transform: translate(-3px, calc(-100% - 6px)); }
   header .cims-sk span.ini.creu { transform: translate(-3px, calc(-100% - 12px)); }
   header .cims-sk span.ini::after { left: 3px; }
-  header .cims-sk span.fi { display: none; }
+  /* Puigmal, a la vora dreta: el nom acaba a la creu (no es talla) */
+  header .cims-sk span.fi { transform: translate(calc(-100% + 3px), calc(-100% - 6px)); }
+  header .cims-sk span.fi.creu { transform: translate(calc(-100% + 3px), calc(-100% - 12px)); }
 }
 header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 header p { margin: 0; opacity: .9; }
