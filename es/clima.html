@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=a3a7aec6"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias · La nieve en cifras</title>
@@ -369,7 +369,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Cómo va esta temporada comparada con todas las de los últimos 25 años. Las cifras de ahora son las de Sentinel-2; el gráfico, de los satélites MODIS, que fotografían el Pirineo cada día desde 2000.</p>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) ve peor las manchas pequeñas y las umbrías, pero tiene 25 temporadas de referencia: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «por debajo de lo habitual» de la portada y el «dentro de lo que pasa 8 años de cada 10» de aquí pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve a manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) ve peor las manchas pequeñas y las umbrías, pero tiene 25 temporadas de referencia: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «por debajo de lo habitual» de la portada y el «dentro de lo que pasa 8 años de cada 10» de aquí pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve en manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superficie nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -394,7 +394,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <div class="m-atles-cont"><canvas id="a-mapa" class="m-atles" height="300" role="img" aria-label="Superficie nevada por día y temporada desde 2000"></canvas><div class="m-atles-tip" id="a-tip" hidden></div></div>
   <div class="m-atles-llegenda"><span>Superficie nevada:</span><span>0 %</span><i class="m-atles-grad" id="a-grad"></i><span>80 % o más</span><span class="m-atles-nd"><i></i>Sin datos</span></div>
-  <p class="m-atles-info">Pasa por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
+  <p class="m-atles-info">Pasa el cursor por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
   <h3 class="m-h3">Calendario típico: probabilidad de encontrar nieve (2000–2025)</h3>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Cargando…</p></div>
   <details class="plec"><summary>Fuentes y detalles</summary>
@@ -449,7 +449,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="ranquing">
   <h2>Ranking de temporadas</h2>
-  <p class="intro-clima">Todas las temporadas desde 2000, de la más nevada a la que menos. Pulsa una columna para ordenar y una fila para ver esa temporada en toda la página.</p>
+  <p class="intro-clima">Todas las temporadas desde 2000, de la más nevada a la menos nevada. Toca una columna para ordenar y una fila para ver esa temporada en toda la página.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c697a023"></script>
+  <script src="i18n/en.js?v=ed45337f"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validation · Snow in Numbers</title>
@@ -348,7 +348,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="resum">Summary</h2>
   <p>A snow figure is only useful if we know when it is wrong.</p>
-  <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with what the automatic stations of the Catalan Meteorological Service (XEMA) that have a snow depth sensor measure: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
+  <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with the measurements from the Catalan Meteorological Service's automatic stations (XEMA) that have a snow depth sensor: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculating…</p>
 
   <div class="xifres revela" aria-label="Main results" data-xifres>
@@ -397,7 +397,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
-  <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
+  <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has had an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
   <details class="plec"><summary>More details</summary>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>They are not the same days.</b> <span id="sm-dies">Calculating…</span></li>
@@ -448,7 +448,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p id="v-nuvols">Calculating…</p>
 
   <h2 id="estacions">By station</h2>
-  <p>Each station is a point, while the satellite sees a pixel. A station with many errors may be the satellite's fault, but also because the sensor sits where wind strips or piles up snow, unlike the surrounding terrain.</p>
+  <p>Each station is a point, while the satellite sees a pixel. If a station has many errors, it may be the satellite's fault, but it may also be because the sensor sits where wind strips or piles up snow, unlike the surrounding terrain.</p>
   <div class="taula-wrap"><table class="taula v-taula" id="t-estacions">
     <thead><tr><th>Station</th><th class="n">Altitude</th><th class="n">S2 pairs</th><th class="n">Snow days</th><th class="n">S2 accuracy</th><th class="n">S2 kappa</th><th class="n">S2 detection</th><th class="n">S2 false alarm</th><th class="n">MODIS accuracy</th></tr></thead>
     <tbody></tbody>
