@@ -1854,8 +1854,63 @@ window.avisError = function (cont, text) {
     if (el.tagName === 'BUTTON') { e.preventDefault(); var fm = fullMes(); el.setAttribute('aria-expanded', 'true'); obre(fm, { titol: T.full, classe: 'fa-full-mes', enTancar: fm._treu }); return; }
     // Tocar la pestanya on ja ets torna a dalt (com a les apps)
     var desti = new URL(el.href, location.href);
-    if (el.getAttribute('aria-current') === 'page' && desti.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); }
+    if (el.getAttribute('aria-current') === 'page' && desti.pathname.replace(/index\.html$/, '') === location.pathname.replace(/index\.html$/, '')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); return; }
+    // Cada pestanya recorda on la vas deixar (la pàgina i l'alçada), com a les apps: tornar-hi et porta allà mateix.
+    // Tocar la pestanya on ja ets des d'una pàgina de dins (un cim, Hidrologia…) et porta a l'inici de la pestanya.
+    var g = (el.className.match(/ba-(\w+)/) || [])[1];
+    if (!g || g === actual || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    var m = null; try { m = JSON.parse(sessionStorage.getItem(clauPest(g)) || 'null'); } catch (er) {}
+    if (!m || !m.u || Date.now() - m.t > 30 * 60 * 1000) { return; }
+    var u; try { u = new URL(m.u, location.href); } catch (er) { return; }
+    if (u.origin !== location.origin) { return; }
+    try { sessionStorage.setItem('ba-torna', JSON.stringify({ u: u.pathname + u.search, y: m.y, id: m.id, off: m.off })); } catch (er) {}
+    if (u.pathname + u.search !== desti.pathname + desti.search) { e.preventDefault(); desaPest(); location.href = u.href; }
   });
+  barra.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // mantenir premut una pestanya no obre el menú d'enllaç
+  // Memòria de cada pestanya (només durant la sessió i 30 minuts)
+  function clauPest(g) { return 'ba-pest:' + lang + ':' + g; }
+  function desaPest() {
+    if (actual === 'mes' || !mq.matches) { return; }
+    // A més de l'alçada, el bloc que tens a dalt de la pantalla (amb id): en tornar, els blocs de més amunt encara no han
+    // carregat i l'alçada sola et deixaria en un altre lloc
+    var m = { u: location.pathname + location.search, y: Math.round(window.scrollY), t: Date.now() };
+    if (window.scrollY > 0) {
+      var el = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight / 3, 220));
+      while (el && el !== document.body && !(el.id && el.getBoundingClientRect().height < 4 * window.innerHeight)) { el = el.parentElement; }
+      if (el && el.id && el !== document.body && !el.closest('.barra-app, .cap-mini, .salt-fix, .fa-full')) { m.id = el.id; m.off = Math.round(el.getBoundingClientRect().top); }
+    }
+    try { sessionStorage.setItem(clauPest(actual), JSON.stringify(m)); } catch (e) {}
+  }
+  window.addEventListener('pagehide', desaPest);
+  // En arribar a la pàgina des de la barra: torna a l'alçada on eres (abans del primer dibuix; si la pàgina encara
+  // no és prou llarga, s'hi torna quan acaben de carregar els blocs; si toques la pantalla, ja no es mou)
+  (function () {
+    var t = null; try { t = JSON.parse(sessionStorage.getItem('ba-torna') || 'null'); sessionStorage.removeItem('ba-torna'); } catch (e) {}
+    if (!t || !(t.y > 0) || location.hash || t.u !== location.pathname + location.search || !mq.matches) { return; }
+    var html = document.documentElement, toc = false, fi = Date.now() + 4000;
+    var para = function () { toc = true; };
+    ['touchstart', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, para, { capture: true, passive: true, once: true }); });
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    var pas = function () {
+      if (toc || Date.now() > fi) { return; }
+      var el = t.id ? document.getElementById(t.id) : null;
+      var objectiu = el && el.getClientRects().length ? window.scrollY + el.getBoundingClientRect().top - (t.off || 0) : t.y;
+      var max = html.scrollHeight - window.innerHeight, y = Math.max(0, Math.min(objectiu, max));
+      if (Math.abs(window.scrollY - y) > 2) { html.style.scrollBehavior = 'auto'; window.scrollTo(0, y); html.style.scrollBehavior = ''; }
+      if (max < objectiu && Date.now() < fi) { setTimeout(pas, 150); }
+    };
+    // Mentre carreguen els gràfics de més amunt, el bloc es manté fix a la pantalla (sense l'ancoratge del navegador,
+    // que agafava un altre bloc com a referència); en tocar la pantalla o als 4 s, tot torna a la normalitat
+    html.style.overflowAnchor = 'none';
+    var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { if (Date.now() < fi) { pas(); } }) : null;
+    if (ro) { ro.observe(document.body); }
+    var allibera = function () { if (ro) { ro.disconnect(); ro = null; } html.style.overflowAnchor = ''; };
+    window.addEventListener('touchstart', allibera, { capture: true, passive: true, once: true });
+    window.addEventListener('wheel', allibera, { capture: true, passive: true, once: true });
+    setTimeout(allibera, 4000);
+    pas();
+    window.addEventListener('load', function () { setTimeout(pas, 60); });
+  })();
 
   // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
   var cap = document.querySelector('header'), mini = null;
@@ -1956,6 +2011,51 @@ window.avisError = function (cont, text) {
   if (mq.addEventListener) { mq.addEventListener('change', aplica); }
 })();
 
+// App instal·lada: estirar avall des de dalt de tot recarrega la pàgina (com a les apps; dins de l'app no hi ha botó
+// de recarregar). Només quan ja ets a dalt, amb un dit i cap avall; mai des d'un mapa, un gràfic, un camp o un full.
+(function () {
+  var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!dins || !('ontouchstart' in window)) { return; }
+  var html = document.documentElement;
+  html.classList.add('app-instal');
+  var FORA = 'input, select, textarea, [contenteditable], .leaflet-container, .maplibregl-map, canvas, .fa-full, .fa-fons, #portada, .barra-app, .presenta, .tg-fons';
+  var LL = 64, ind = null, y0 = null, x0 = 0, d = 0, actiu = false;
+  function fes() {
+    ind = document.createElement('div'); ind.className = 'ptr'; ind.setAttribute('aria-hidden', 'true');
+    ind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>';
+    document.body.appendChild(ind);
+  }
+  function posa(v) { ind.style.transform = 'translate(-50%, ' + v + 'px)'; ind.firstChild.style.transform = 'rotate(' + Math.round(v * 4.2) + 'deg)'; ind.style.opacity = Math.min(1, v / 36); }
+  document.addEventListener('touchstart', function (e) {
+    y0 = null; actiu = false; d = 0;
+    if (!html.classList.contains('app-mobil') || html.classList.contains('fa-obert') || e.touches.length !== 1 || window.scrollY > 0) { return; }
+    if (e.target.closest && e.target.closest(FORA)) { return; }
+    var p = document.getElementById('portada'); if (p && !p.hidden) { return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (y0 == null) { return; }
+    if (e.touches.length !== 1) { y0 = null; acaba(false); return; }
+    var dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!actiu) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { y0 = null; return; }   // gest horitzontal (carrusel, comparador)
+      if (dy < -4 || window.scrollY > 0) { y0 = null; return; }
+      if (dy < 10) { return; }
+      actiu = true; if (!ind) { fes(); } ind.classList.remove('torna', 'carrega');
+    }
+    d = Math.max(0, Math.min(110, (dy - 10) * 0.5));
+    posa(d); ind.classList.toggle('llest', d >= LL);
+  }, { passive: true });
+  function acaba(recarrega) {
+    if (!ind) { return; }
+    ind.classList.add('torna');
+    if (recarrega) { ind.classList.add('carrega'); posa(LL * 0.8); if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} } setTimeout(function () { location.reload(); }, 220); }
+    else { ind.classList.remove('llest'); posa(0); }
+  }
+  document.addEventListener('touchend', function () { if (y0 == null) { return; } y0 = null; if (actiu) { actiu = false; acaba(d >= LL); } }, { passive: true });
+  document.addEventListener('touchcancel', function () { if (y0 == null) { return; } y0 = null; if (actiu) { actiu = false; acaba(false); } }, { passive: true });
+})();
+
 // Al mòbil, les finestretes dels mapes (punt, zona, estació XEMA, observació, simulador) pugen des de baix en un full
 // que es tanca lliscant avall, en lloc de quedar enganxades al mapa tapant-lo. El contingut i els botons són els mateixos
 // (es mou la finestreta de Leaflet sencera dins del full, així els clics delegats continuen funcionant).
@@ -2046,7 +2146,7 @@ document.addEventListener('click', function (e) {
   var mapes = [];
   function cal(m) {
     var c = m.getContainer();
-    return mq.matches && m.options.dosDits !== false && document.body.contains(c) && !c.closest('.fa-full') &&
+    return mq.matches && m.options.dosDits !== false && document.body.contains(c) && !c.closest('.fa-full') && !m._mgObert &&
       c.offsetHeight < window.innerHeight * 0.85;
   }
   function aplica(m) {
@@ -2054,6 +2154,7 @@ document.addEventListener('click', function (e) {
     var si = cal(m);
     if (si && m.dragging.enabled()) { m.dragging.disable(); m._qaDosDits = true; }
     else if (!si && m._qaDosDits) { m.dragging.enable(); m._qaDosDits = false; }
+    if (window.mapaGran) { window.mapaGran.boto(m, si || !!m._mgObert); }
   }
   function totes() { mapes.forEach(aplica); }
   function prepara(m) {
@@ -2075,6 +2176,7 @@ document.addEventListener('click', function (e) {
   }
   // Per als mapes creats abans de DOMContentLoaded (p. ex. llocs.js de les fitxes), que no passen pel ganxo d'inici
   window.mapaDosDits = prepara;
+  window.mapaDosDitsAplica = aplica;
   function pega() {
     var L = window.L;
     if (!L || !L.Map || L.Map._qaDosDits) { return; }
@@ -2085,6 +2187,154 @@ document.addEventListener('click', function (e) {
   window.addEventListener('load', pega);
   if (mq.addEventListener) { mq.addEventListener('change', totes); }
   window.addEventListener('resize', totes);
+})();
+// ===== Mapes a pantalla completa al mòbil =====
+// Els mapes de dins de la pàgina (que al mòbil es mouen amb dos dits) porten un botó ⤢ que els obre a tota la pantalla:
+// allà es mouen amb un dit, com una app de mapes, i hi ha el botó «On sóc» (GPS). La × o el botó enrere del mòbil el
+// tornen al seu lloc, a la mateixa posició de la pàgina. Tocar el mapa continua obrint el full del punt per sobre.
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var T = {
+    ca: { obre: 'Amplia el mapa a tota la pantalla', tanca: 'Tanca el mapa gran', soc: 'On sóc', cerca: 'Buscant la teva posició…', fora: 'Ets fora d’aquest mapa', sense: 'No s’ha pogut saber on ets (permís o senyal GPS)' },
+    es: { obre: 'Amplía el mapa a toda la pantalla', tanca: 'Cierra el mapa grande', soc: 'Dónde estoy', cerca: 'Buscando tu posición…', fora: 'Estás fuera de este mapa', sense: 'No se ha podido saber dónde estás (permiso o señal GPS)' },
+    en: { obre: 'Expand the map to full screen', tanca: 'Close the full-screen map', soc: 'Where am I', cerca: 'Finding your position…', fora: 'You are outside this map', sense: 'Could not get your position (permission or GPS signal)' }
+  }[lang] || null;
+  if (!T) { return; }
+  var SVG = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  var IC_OBRE = '<svg ' + SVG + '><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  var IC_TANCA = '<svg ' + SVG + '><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  var IC_SOC = '<svg ' + SVG + '><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  var obert = null, scrollY0 = 0, pares = [], gps = null, despres = null;
+
+  function avisa(m, text, ms) {
+    var c = m.getContainer(), a = c.querySelector('.mg-avis');
+    if (!a) { a = document.createElement('div'); a.className = 'mg-avis'; a.setAttribute('role', 'status'); c.appendChild(a); }
+    a.textContent = text; a.classList.add('si'); clearTimeout(a._t);
+    if (ms) { a._t = setTimeout(function () { a.classList.remove('si'); }, ms); }
+  }
+  function amagaAvis(m) { var a = m.getContainer().querySelector('.mg-avis'); if (a) { a.classList.remove('si'); } }
+
+  // Un pare amb transform/filter/contain fa que position: fixed quedi tancat dins seu: mentre el mapa és gran, es treuen
+  function alliberaPares(c) {
+    for (var e = c.parentElement; e && e !== document.body; e = e.parentElement) {
+      var cs = getComputedStyle(e);
+      if (cs.transform !== 'none' || cs.filter !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none') || /paint|layout|strict|content/.test(cs.contain || '') ||
+          cs.willChange.indexOf('transform') >= 0 || cs.zIndex !== 'auto' || cs.isolation === 'isolate' || (cs.contentVisibility && cs.contentVisibility !== 'visible')) {
+        e.classList.add('mg-pare'); pares.push(e);
+      }
+    }
+  }
+
+  function obre(m) {
+    if (obert) { return; }
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    obert = m; m._mgObert = true; scrollY0 = window.scrollY;
+    alliberaPares(c);
+    document.documentElement.classList.add('mapa-gran-obert');
+    c.classList.add('mapa-gran');
+    if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
+    if (m.dragging && !m.dragging.enabled() && m.options.dragging !== false) { m.dragging.enable(); }
+    history.pushState({ mg: 1 }, '');
+    requestAnimationFrame(function () { m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false }); });
+    var t = c.querySelector('.mg-tanca'); if (t) { t.focus({ preventScroll: true }); }
+  }
+  // fet: el que s'ha de fer amb el mapa ja petit (p. ex. mostrar la fitxa de sota), un cop l'historial ha tornat enrere
+  function tanca(desHistorial, fet) {
+    var m = obert;
+    if (!m) { if (typeof fet === 'function') { fet(); } return; }
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    obert = null; m._mgObert = false;
+    paraGps();
+    amagaAvis(m);
+    c.classList.remove('mapa-gran');
+    document.documentElement.classList.remove('mapa-gran-obert');
+    pares.forEach(function (e) { e.classList.remove('mg-pare'); }); pares = [];
+    m.closePopup();
+    if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
+    m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false });
+    window.scrollTo(0, scrollY0);
+    var b = c.querySelector('.mg-obre'); if (b) { b.focus({ preventScroll: true }); }
+    if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; history.back(); }
+    else if (typeof fet === 'function') { fet(); }
+  }
+  window.addEventListener('popstate', function () {
+    if (despres) { var f = despres; despres = null; window.scrollTo(0, scrollY0); f(); return; }
+    if (obert && !(history.state && history.state.mg) && !(history.state && history.state.fa)) { tanca(true); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && obert && !document.documentElement.classList.contains('fa-obert')) { tanca(); }
+  });
+
+  // On sóc: un punt blau amb el cercle de precisió; el primer cop hi va, després només el mou
+  function paraGps() {
+    if (!gps) { return; }
+    if (gps.id != null) { navigator.geolocation.clearWatch(gps.id); }
+    if (gps.capa) { gps.capa.remove(); }
+    if (gps.boto) { gps.boto.classList.remove('actiu', 'cerca'); }
+    gps = null;
+  }
+  function soc(m, boto) {
+    if (gps) { paraGps(); amagaAvis(m); return; }
+    if (!navigator.geolocation) { avisa(m, T.sense, 3000); return; }
+    gps = { boto: boto, capa: L.layerGroup().addTo(m), ll: undefined, primer: true };
+    boto.classList.add('cerca'); avisa(m, T.cerca, 0);
+    var g = gps;
+    g.id = navigator.geolocation.watchPosition(function (pos) {
+      if (gps !== g) { return; }
+      var ll = L.latLng(pos.coords.latitude, pos.coords.longitude), prec = Math.min(pos.coords.accuracy || 0, 2000);
+      g.ll = ll; boto.classList.remove('cerca'); boto.classList.add('actiu');
+      g.capa.clearLayers();
+      L.circle(ll, { radius: prec, weight: 1, color: '#2563eb', fillColor: '#2563eb', fillOpacity: 0.12, interactive: false }).addTo(g.capa);
+      L.circleMarker(ll, { radius: 8, weight: 3, color: '#fff', fillColor: '#2563eb', fillOpacity: 1, interactive: false, className: 'mg-jo' }).addTo(g.capa);
+      if (g.primer) {
+        g.primer = false;
+        var lim = m.options.maxBounds;
+        if (lim && !L.latLngBounds(lim).contains(ll)) { avisa(m, T.fora, 3000); }
+        else { amagaAvis(m); m.setView(ll, Math.max(m.getZoom(), 13)); }
+      }
+    }, function () {
+      if (gps !== g) { return; }
+      paraGps(); avisa(m, T.sense, 3500);
+    }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }
+
+  function boto(cls, html, titol, fer) {
+    var b = L.DomUtil.create('button', 'mg-boto ' + cls);
+    b.type = 'button'; b.innerHTML = html; b.title = titol; b.setAttribute('aria-label', titol);
+    L.DomEvent.disableClickPropagation(b);
+    L.DomEvent.on(b, 'click', function (e) { L.DomEvent.preventDefault(e); fer(b); });
+    return b;
+  }
+  var Control = null;
+  function controls(m) {
+    if (m._mgCtrl || !window.L || !L.Control) { return; }
+    Control = Control || L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function (map) {
+        var d = L.DomUtil.create('div', 'leaflet-bar mg-ctrl');
+        d.appendChild(boto('mg-obre', IC_OBRE, T.obre, function () { obre(map); }));
+        d.appendChild(boto('mg-soc', IC_SOC, T.soc, function (b) { soc(map, b); }));
+        return d;
+      }
+    });
+    m._mgCtrl = new Control().addTo(m);
+    var t = boto('mg-tanca', IC_TANCA, T.tanca, function () { tanca(); });
+    m.getContainer().appendChild(t);
+  }
+  window.mapaGran = {
+    // El crida «dos dits» cada cop que decideix si el mapa és dins de la pàgina al mòbil
+    boto: function (m, si) {
+      if (si) { controls(m); }
+      if (m._mgCtrl) { m.getContainer().classList.toggle('mg-pot', !!si); }
+    },
+    // Mapes que no passen per «dos dits» (el de la portada es mou amb un dit i es crea abans que arribi comu.js)
+    afegeix: function (m) { controls(m); m.getContainer().classList.add('mg-pot'); },
+    obre: obre,
+    // Tanca el mapa gran (si n'hi ha) i després fa fet()
+    tanca: function (fet) { tanca(false, fet); },
+    obert: function () { return !!obert; }
+  };
+  if (window.mapaPortada) { window.mapaGran.afegeix(window.mapaPortada); }
 })();
 // ===== QA mòbil: rutes i sortida (només amb html.app-mobil; a l'ordinador no canvia res) =====
 // Pestanyes enganxades (A la muntanya): en canviar de pestanya amb la barra enganxada a dalt, es torna al principi del
@@ -2172,6 +2422,8 @@ document.addEventListener('click', function (e) {
   function mira(el) {
     if (el.closest('details, .ajuda, [hidden], .fa-full, .leaflet-container, .carregant, footer') || el.classList.contains('carregant')) { return; }
     if (!el._pl && AVIS.test(el.textContent)) { return; }
+    // Targeta del veredicte amb dues explicacions: la primera és la frase clau (p. ex. on es calcen els esquís), sencera
+    if (!el._pl && el.matches('.m-veredicte .m-explica') && el.nextElementSibling && el.nextElementSibling.matches('.m-explica')) { return; }
     if (!el._pl) {
       if (!llarg(el)) { return; }
       var d = document.createElement('details'); d.className = 'plec pl-mes';
@@ -2193,6 +2445,34 @@ document.addEventListener('click', function (e) {
     window.addEventListener('resize', aviat);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(inicia, 0); }); } else { setTimeout(inicia, 0); }
+})();
+
+// Llistes llargues de cims, estacions i rutes al mòbil (A la muntanya i les fitxes): se'n veuen les primeres
+// (4 files de dues o 6 rutes) i, a sota, «Mostra'ls tots (N)». Menys scroll i menys feina per pintar.
+// A l'ordinador no canvia res.
+(function () {
+  if (!/(muntanya)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var TOTS = { ca: 'Mostra\'ls tots', es: 'Mostrarlos todos', en: 'Show all' }[lang] || 'Mostra\'ls tots';
+  var arrel = document.documentElement;
+  function obre(l) { l.classList.remove('ll-plegada'); if (l._mes) { l._mes.hidden = true; } }
+  function plega() {
+    if (!arrel.classList.contains('app-mobil')) { return; }
+    [].forEach.call(document.querySelectorAll('.ll-altres'), function (l) {
+      if (l._mes) { return; }
+      var n = l.children.length, lim = l.classList.contains('ll-rutes') ? 6 : 8;
+      if (n <= lim + 4) { return; }
+          [].forEach.call(l.children, function (a, i) { if (i >= lim) { a.classList.add('ll-resta'); } });
+      l.classList.add('ll-plegada');
+      var p = document.createElement('p'); p.className = 'm-mes ll-mes';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'm-comparteix';
+      b.setAttribute('aria-expanded', 'false');
+      b.appendChild(document.createTextNode(TOTS)); b.appendChild(document.createTextNode(' (' + n + ')'));
+      b.addEventListener('click', function () { obre(l); b.setAttribute('aria-expanded', 'true'); var a = l.querySelector('.ll-resta'); if (a) { a.focus({ preventScroll: true }); } });
+      p.appendChild(b); l.parentNode.insertBefore(p, l.nextSibling); l._mes = p;
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', plega); } else { plega(); }
 })();
 
 // Detalls visuals del mòbil:

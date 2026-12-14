@@ -69,6 +69,12 @@
     D.elements.point.hoverRadius = 5;
     D.elements.point.hoverBorderWidth = 2;
     D.elements.bar.borderRadius = 3;
+    // Nitidesa HD: el llenç es dibuixa com a mínim a 2 píxels per punt, també a les pantalles d'ordinador d'1x.
+    // Les línies i els textos queden suaus, i la imatge que es baixa o es comparteix d'un gràfic ample fa més de 2.000 px.
+    D.devicePixelRatio = Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+    // Corbes honestes: interpolació monòtona, la línia mai passa per sobre del valor més alt ni per sota del més baix
+    // entre dos punts (amb la corba cúbica normal, un pic podia semblar més alt del que és).
+    D.elements.line.cubicInterpolationMode = 'monotone';
     // Eixos nets: sense la línia de l'eix ni les marquetes de fora; només la reixa suau de cada gràfic
     D.scale.border.display = false;
     D.scale.grid.drawTicks = false;
