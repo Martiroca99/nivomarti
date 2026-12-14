@@ -294,7 +294,7 @@
   function productes(p) {
     s2ModisProductes(p);
     var f = [], ce = p.cota_estacions || {}, fi = ce.fiable, rb = ce.r2_baix, ini = ce.inici_20;
-    var fu = p.fusio || {}, fm = fu.metode, fc = fu.creuada, ri = p.regla_isoterma, cp = p.cota_prevista, hab = (p.habitual || {})["Tota l'àrea"], er = p.erhin;
+    var fu = p.fusio || {}, fm = fu.metode, fc = fu.creuada, hab = (p.habitual || {})["Tota l'àrea"], er = p.erhin;
     function fila(prod, res, prova, conc, beta) {
       f.push('<tr><td class="ajusta">' + esc(prod) + (beta ? ' ' + BETA : '') + '</td><td><b>' + esc(res) + '</b></td><td class="ajusta">' + esc(prova) + '</td><td class="ajusta">' + esc(conc) + '</td></tr>');
     }
@@ -321,16 +321,6 @@
       fila('Quan es fondrà la neu: la data típica', '±' + num(fc.eam) + ' dies',
         'Validació creuada: la data de cada temporada es compara amb la típica de les altres (' + num(fc.n) + ' casos).',
         'Només el ' + num(fc.dins_p20_p80) + ' % de les dates cau dins la franja que es mostra (hauria de ser el 60 %): és una orientació, no una previsió.', true);
-    }
-    if (ri && ri.n) {
-      fila('Cota de neu prevista: isoterma − 300 m', num(Math.abs(ri.mediana)) + ' m ' + (ri.mediana < 0 ? 'per sobre' : 'per sota'),
-        num(ri.n) + ' nevades: la cota que Sentinel-2 veu just després, comparada amb la isoterma de 0 °C observada (estacions XEMA) els dies de nevada.',
-        'Al Pirineu no es confirma la regla dels 300 m: de mediana, la cota queda ' + num(Math.abs(ri.mediana)) + ' m ' + (ri.mediana < 0 ? 'per sobre' : 'per sota') + ' de la isoterma, i varia molt (±' + num(ri.eam) + ' m). Una part ve de la fusió entre la nevada i la imatge.', true);
-    }
-    if (cp && cp.n) {
-      fila('Cota de neu prevista: la previsió', num(cp.eam) + ' m d\'error',
-        num(cp.n) + ' nevades: la cota prevista (Open-Meteo, isoterma − 300 m) comparada amb la que Sentinel-2 veu després.',
-        'L\'error és gran i la previsió sol donar la cota massa baixa (' + num(Math.abs(cp.mediana)) + ' m de mediana): només com a orientació.', true);
     }
     if (er && er.n) {
       fila('Aigua a la neu contra la CHE (ERHIN)', 'r = ' + num(er.r, 2),

@@ -1,7 +1,7 @@
 // Portada: «Avui al Pirineu», la resposta del dia en tres línies:
 //   1. des de quina cota hi ha neu (Sentinel-2, actual.json, per orientació)
 //   2. el perill d'allaus d'avui (BPA de l'ICGC), resumit per zones
-//   3. què diu la previsió dels pròxims 3 dies (Open-Meteo, un punt per zona; mateix càlcul que la Cota prevista d'A la muntanya)
+//   3. la previsió: enllaç fix a la predicció oficial del Meteocat (Meteomuntanya), sense xifres pròpies
 //   i, només quan n'hi ha, els rècords (dades/records.json, xarxes/records.py: regles a com-funciona.html#glossari-record)
 // L'anomalia respecte a l'habitual és al requadre de just a sota (targetaHabitual).
 (function () {
@@ -10,7 +10,7 @@
   var GRAUS = { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' };
   var COLORS = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
   var MESOS = ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'];
-  // Punt de muntanya representatiu de cada zona (els mateixos que A la muntanya > Cota prevista)
+  // Zones del BPA, amb el nom llarg i el curt
   var ZONES = [
     ['Aran - Franja Nord de la Pallaresa', 42.70, 0.95, 'l\'Aran', 'Aran'],
     ['Ribagorçana - Vall Fosca', 42.55, 0.90, 'la Ribagorçana', 'Ribagorçana'],
@@ -20,7 +20,6 @@
     ['Ter - Freser', 42.38, 2.15, 'el Ter-Freser', 'Ter-Freser'],
     ['Prepirineu', 42.22, 1.75, 'el Prepirineu', 'Prepirineu']
   ];
-  var ALT = 2000, MARGE = 300, PLUJA = 0.1, HORES = 72;
   // Les frases es munten aquí en cada idioma (el traductor automàtic no pot amb frases fetes a trossos)
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
@@ -107,7 +106,7 @@
   // Si una font falla, la rajola s'amaga i les altres omplen la fila (estil.css .rd-graella).
   function esquelets() {
     // (les rajoles ja surten en esquelet a l'HTML, class esq-k, des d'abans d'arribar actual.json)
-    setTimeout(function () { ['rd-cota', 'rd-allaus', 'rd-previsio'].forEach(function (id) { var el = $(id); if (el && el.classList.contains('esq-k')) { el.classList.remove('esq-k'); el.hidden = true; } }); equilibra(); }, 12000);
+    setTimeout(function () { ['rd-cota', 'rd-allaus'].forEach(function (id) { var el = $(id); if (el && el.classList.contains('esq-k')) { el.classList.remove('esq-k'); el.hidden = true; } }); equilibra(); }, 12000);
   }
   function linia(id, html) { var el = $(id); if (el) { var t = el.querySelector('.rd-t'); t.innerHTML = html; t.setAttribute('translate', 'no'); el.hidden = false; } }
 
@@ -237,38 +236,7 @@
     });
   }
 
-  // ---------- 3. Previsió (pròximes 72 h) ----------
-  function previsio() {
-    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZONES.map(function (z) { return z[1]; }).join(',') +
-      '&longitude=' + ZONES.map(function (z) { return z[2]; }).join(',') +
-      '&hourly=freezing_level_height,precipitation&timezone=Europe%2FMadrid&forecast_days=4';
-    json(u).then(function (r) {
-      var d = Array.isArray(r) ? r : [r], ara = Date.now(), millor = null, cotaMin = null, iso = [];
-      d.forEach(function (z, k) {
-        var h = z.hourly, cm = 0, n = 0;
-        h.time.forEach(function (t, i) {
-          var ms = new Date(t).getTime(); if (ms < ara - 3600000 || n >= HORES) { return; }
-          n++;
-          var f = h.freezing_level_height[i], pr = h.precipitation[i] || 0;
-          if (f != null) { iso.push(f); }
-          if (pr && f != null) { cm += pr * Math.max(0, Math.min(1, (ALT - (f - MARGE)) / MARGE)); }   // pluja per sota de la cota, neu per sobre de la isoterma
-          if (pr >= PLUJA && f != null) { var c = Math.max(0, f - MARGE); cotaMin = cotaMin == null ? c : Math.min(cotaMin, c); }
-        });
-        if (!millor || cm > millor.cm) { millor = { cm: cm, nom: LANG === 'ca' ? ZONES[k][4] : nomCurt(ZONES[k]) }; }
-      });
-      var t, v, sub, K = L.k;
-      if (!millor || millor.cm < 1) {
-        var isoMin = iso.length ? Math.min.apply(null, iso) : null;
-        t = L.sense + (isoMin != null ? f(L.iso, nf(arrod(isoMin, 100))) : '');
-        v = K.senseV; sub = isoMin != null ? f(K.iso, nf(arrod(isoMin, 100))) : '';
-      } else {
-        var cm = millor.cm < 5 ? Math.round(millor.cm) : arrod(millor.cm, 5);
-        t = f(L.neva, nf(cm), nf(ALT), millor.nom) + (cotaMin != null ? f(L.baixa, nf(arrod(cotaMin, 100))) : '') + '.';
-        v = f(K.nevaV, nf(cm)); sub = f(K.neva, nf(ALT), millor.nom) + (cotaMin != null ? f(K.cota, nf(arrod(cotaMin, 100))) : '');
-      }
-      tessel('rd-previsio', v, sub, t);
-    }).catch(function () { var el = $('rd-previsio'); if (el) { el.hidden = true; el.classList.remove('esq-k'); } equilibra(); });
-  }
+  // ---------- 3. Previsió: no en fem de pròpia. La rajola enllaça la predicció oficial de muntanya del Meteocat (Meteomuntanya) ----------
 
   // ---------- 4. Nadal (del 15 de desembre al 6 de gener): quanta neu hi sol haver el dia 25, segons MODIS des del 2000 ----------
   // dades/clima/nadal.json el fa scripts/nadal.py a partir de les sèries de Clima i tendències (sense Earth Engine).
@@ -348,7 +316,6 @@
       despres(function () {
         desDe(a);
         allaus();
-        previsio();
         nadal();
         records(a);
         story();

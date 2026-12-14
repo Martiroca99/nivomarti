@@ -81,7 +81,7 @@ let versioNeu = 0;
 const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + '/{z}/{x}/{y}';
 
 // =================== CAPES DE RELLEU (ter://tipus/clau/versió/z/x/y) ===================
-// Terreny d'allaus nevat (pendent > 30° amb la neu de la data triada) i hores de sol al solstici (terreny.js)
+// Hores de sol al solstici (terreny.js). El terreny d'allaus no és una capa: només al planificador de rutes, amb avís.
 const ATR_TER = 'Pendent i sol: càlcul propi amb Copernicus GLO-30';
 async function tesselaTerreny(params) {
   const m = params.url.match(/^ter:\/\/([^/]+)\/([^/]+)\/[^/]+\/(\d+)\/(\d+)\/(\d+)/);
@@ -267,7 +267,7 @@ $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ s
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); });
 function aplicaCims() { if (mapa && mapa.isStyleLoaded()) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
-// ---------- Capa de relleu: cap / terreny d'allaus nevat / hores de sol ----------
+// ---------- Capa de relleu: cap / hores de sol ----------
 function aplicaCapa() {
   if (!mapa || !mapa.getLayer('terreny')) { return; }
   const c = E.capa;
@@ -288,9 +288,7 @@ function llegenda() {
     $('n3-llegenda').innerHTML = window.Terreny.llegenda(E.capa);
     $('n3-llegenda').classList.toggle('n3-llegenda-sol', E.capa === 'sol');
     nota.hidden = false;
-    nota.innerHTML = E.capa === 'allaus'
-      ? '<b>Terreny d\'allaus nevat</b> <a class="beta" href="com-funciona.html#terreny" title="Estimació encara no validada. Mira com es calcula.">BETA</a> <span>Vessants de més de 30° on Sentinel-2 veu neu. Les allaus poden baixar molt més avall d\'on es desprenen. No és un mapa de perill: mira el butlletí d\'allaus.</span>'
-      : '<b>Hores de sol el 21 de desembre</b> <span>El dia més curt de l\'any: sol directe en un dia serè, comptant les ombres de les muntanyes. A les obagues no hi toca gairebé mai i la neu hi aguanta setmanes més.</span>';
+    nota.innerHTML = '<b>Hores de sol el 21 de desembre</b> <span>El dia més curt de l\'any: sol directe en un dia serè, comptant les ombres de les muntanyes. A les obagues no hi toca gairebé mai i la neu hi aguanta setmanes més.</span>';
     return;
   }
   $('n3-llegenda').classList.remove('n3-llegenda-sol');
@@ -374,7 +372,6 @@ function triaData(d) {
   if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }], suau: true }; enviaCapa(clau); }
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
-  if (mapa && E.capa === 'allaus' && mapa.getSource('ter')) { mapa.getSource('ter').setTiles([urlTer()]); }
   $('n3-data').innerHTML = d.ara
     ? '<b>Avui</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
@@ -424,7 +421,7 @@ function llegeixURL() {
   if (p.p && isFinite(p.p)) { out.p = Number(p.p); }
   if (p.d && /^\d{4}-\d\d-\d\d$/.test(p.d)) { out.clau = p.d; }
   if (p.f === 'orto' || p.f === 'topo' || p.f === 'relleu') { out.fons = p.f; }
-  if (p.c === 'allaus' || p.c === 'sol') { out.capa = p.c; }
+  if (p.c === 'sol') { out.capa = p.c; }
   if (out.lat != null && !out.nom) { const l = LLOCS.concat(CIMS_VISTA).find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
 }

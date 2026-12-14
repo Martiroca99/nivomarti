@@ -1,11 +1,10 @@
 // Assistent de sortida (A la muntanya): tries el dia (avui i els 6 següents, perquè el cap de setmana sempre hi sigui) i una zona o un lloc, i et respon
-// en tres línies: on hi ha neu, el perill d'allaus i la previsió per a aquell dia. No té cap regla ni llindar
+// en tres línies: on hi ha neu, el perill d'allaus i on mirar la previsió oficial. No té cap regla ni llindar
 // propi: cada línia és la mateixa xifra que ja dona la pàgina per a aquell lloc o zona.
 //  · Neu (Sentinel-2, última imatge): per a un lloc, la mateixa frase, % i cota que la seva fitxa (muntanya.js);
-//    per a una zona, les orientacions amb neu continuada com a «On trobar neu aquest cap de setmana».
+//    per a una zona, les orientacions amb neu continuada (cota per orientació de l'última imatge).
 //  · Allaus: el grau del Butlletí de Perill d'Allaus (ICGC) vàlid per al dia triat; si encara no ha sortit, el d'avui, dit així.
-//  · Previsió (Open-Meteo): per a un lloc, la mateixa crida que la «Previsió a…» de la fitxa (neu nova a l'altitud
-//    del lloc, isoterma de 0 °C, ratxes); per a una zona, la de «La cota de neu, els pròxims 7 dies» (cpNeu).
+//  · Previsió: no en fem de pròpia. La línia enllaça la predicció oficial de muntanya del Meteocat (Meteomuntanya i Pirineu).
 (function () {
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -19,10 +18,9 @@
       poca: 'Poca neu: cap orientació no arriba a la meitat del terreny nevat', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, fa {1}', dia1: '1 dia', diesN: '{0} dies',
       graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, grau: 'Grau {0}, {1}', sgrau: 'Sense grau (nota informativa)', zona: 'zona {0}',
       noSurt: 'El butlletí de {0} encara no ha sortit (surt la vigília). Avui:', noBpa: 'Butlletí no disponible ara mateix: consulta bpa.icgc.cat', g3: 'Grau 3 (marcat) o més: llegeix el butlletí sencer abans de sortir.',
-      nova: '{0} cm de neu nova a {1} m', sense: 'Sense neu nova prevista a {0} m', cotaPrev: 'cota de neu fins a {0} m', iso: '0 °C al migdia fins a {0} m', isoRang: '0 °C entre {0} i {1} m', isoDia: '0 °C a {0} m', ratxa: 'ratxes fins a {0} km/h',
-      estova: 'La isoterma de 0 °C passa per sobre de la neu: s\'estovarà durant el dia.', estovaLl: 'La isoterma de 0 °C passa per sobre del lloc: la neu s\'estovarà durant el dia.',
-      noPrev: 'No s\'ha pogut carregar la previsió.', lluny: 'A més de 3 dies vista la previsió encara pot canviar força: torna-la a mirar la vigília.', carrega: 'Carregant…', fitxa: 'Fitxa completa ↓', horaria: 'Previsió hora a hora ↓', mapaAllaus: 'Allaus per zones ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Butlletí d\'allaus ↗',
-      avis: 'Orientatiu: diu on és la neu i què preveuen els models, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.' },
+      prevOf: 'Predicció oficial del Meteocat:', pir: 'Pirineu',
+      carrega: 'Carregant…', fitxa: 'Fitxa completa ↓', mapaAllaus: 'Allaus per zones ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Butlletí d\'allaus ↗', geo: 'Geoíndex d\'allaus (ICGC) ↗',
+      avis: 'Orientatiu: diu on és la neu i el perill d\'allaus publicat, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.' },
     es: { loc: 'es-ES', avui: 'Hoy', dema: 'Mañana', on: '¿Dónde?', quan: '¿Qué día?', zones: 'Zonas', cims: 'Cimas', estacions: 'Estaciones de esquí', refugis: 'Refugios', punt: '📍 Punto elegido en el mapa',
       titol: '{0}, en {1}', neu: 'Nieve', allaus: 'Aludes', prev: 'Previsión',
       cap: { 'Hi trobaràs neu': 'Encontrarás nieve', 'Neu probable, a clapes': 'Nieve probable, a manchas', 'Poca neu': 'Poca nieve', 'Sense neu': 'Sin nieve', 'Sense dades': 'Sin datos' },
@@ -32,10 +30,9 @@
       poca: 'Poca nieve: ninguna orientación llega a la mitad del terreno nevado', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, hace {1}', dia1: '1 día', diesN: '{0} días',
       graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, grau: 'Grado {0}, {1}', sgrau: 'Sin grado (nota informativa)', zona: 'zona {0}',
       noSurt: 'El boletín del {0} aún no ha salido (sale la víspera). Hoy:', noBpa: 'Boletín no disponible ahora mismo: consulta bpa.icgc.cat', g3: 'Grado 3 (notable) o más: lee el boletín completo antes de salir.',
-      nova: '{0} cm de nieve nueva a {1} m', sense: 'Sin nieve nueva prevista a {0} m', cotaPrev: 'cota de nieve hasta {0} m', iso: '0 °C al mediodía hasta {0} m', isoRang: '0 °C entre {0} y {1} m', isoDia: '0 °C a {0} m', ratxa: 'rachas de hasta {0} km/h',
-      estova: 'La isoterma de 0 °C pasa por encima de la nieve: se ablandará durante el día.', estovaLl: 'La isoterma de 0 °C pasa por encima del lugar: la nieve se ablandará durante el día.',
-      noPrev: 'No se ha podido cargar la previsión.', lluny: 'A más de 3 días vista la previsión aún puede cambiar bastante: vuelve a mirarla la víspera.', carrega: 'Cargando…', fitxa: 'Ficha completa ↓', horaria: 'Previsión hora a hora ↓', mapaAllaus: 'Aludes por zonas ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Boletín de aludes ↗',
-      avis: 'Orientativo: dice dónde está la nieve y qué prevén los modelos, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.' },
+      prevOf: 'Predicción oficial del Meteocat:', pir: 'Pirineo',
+      carrega: 'Cargando…', fitxa: 'Ficha completa ↓', mapaAllaus: 'Aludes por zonas ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Boletín de aludes ↗', geo: 'Geoíndex de aludes (ICGC) ↗',
+      avis: 'Orientativo: dice dónde está la nieve y el peligro de aludes publicado, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.' },
     en: { loc: 'en-GB', avui: 'Today', dema: 'Tomorrow', on: 'Where?', quan: 'Which day?', zones: 'Zones', cims: 'Peaks', estacions: 'Ski resorts', refugis: 'Huts', punt: '📍 Point chosen on the map',
       titol: '{0}, at {1}', neu: 'Snow', allaus: 'Avalanches', prev: 'Forecast',
       cap: { 'Hi trobaràs neu': 'You will find snow', 'Neu probable, a clapes': 'Snow likely, patchy', 'Poca neu': 'Little snow', 'Sense neu': 'No snow', 'Sense dades': 'No data' },
@@ -45,13 +42,13 @@
       poca: 'Little snow: no aspect reaches half of the ground snow-covered', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, {1} ago', dia1: '1 day', diesN: '{0} days',
       graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, grau: 'Level {0}, {1}', sgrau: 'No level (information note)', zona: '{0} zone',
       noSurt: 'The bulletin for {0} is not out yet (it comes out the day before). Today:', noBpa: 'Bulletin not available right now: check bpa.icgc.cat', g3: 'Level 3 (considerable) or higher: read the full bulletin before going out.',
-      nova: '{0} cm of new snow at {1} m', sense: 'No new snow forecast at {0} m', cotaPrev: 'snow line down to {0} m', iso: '0 °C at midday up to {0} m', isoRang: '0 °C between {0} and {1} m', isoDia: '0 °C at {0} m', ratxa: 'gusts up to {0} km/h',
-      estova: 'The 0 °C level rises above the snow: it will soften during the day.', estovaLl: 'The 0 °C level rises above the place: the snow will soften during the day.',
-      noPrev: 'The forecast could not be loaded.', lluny: 'More than 3 days ahead the forecast can still change a lot: check it again the day before.', carrega: 'Loading…', fitxa: 'Full card ↓', horaria: 'Hourly forecast ↓', mapaAllaus: 'Avalanches by zone ↓', ruta: 'Plan the route ↓', butlleti: 'Avalanche bulletin ↗',
-      avis: 'For guidance only: it says where the snow is and what the models forecast, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.' }
+      prevOf: 'Official Meteocat forecast:', pir: 'Pyrenees',
+      carrega: 'Loading…', fitxa: 'Full card ↓', mapaAllaus: 'Avalanches by zone ↓', ruta: 'Plan the route ↓', butlleti: 'Avalanche bulletin ↗', geo: 'ICGC avalanche Geoindex ↗',
+      avis: 'For guidance only: it says where the snow is and the published avalanche danger, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.' },
   };
   var L = T[LANG] || T.ca;
-  var METEO = 'https://api.open-meteo.com/v1/forecast';
+  var MM = 'https://meteomuntanya.cat/prediccio-cims/', PIR = 'https://www.meteo.cat/prediccio/pirineu';
+  var GEO = 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus';
   var GRAU_COLOR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
 
   function $(id) { return document.getElementById(id); }
@@ -59,7 +56,6 @@
   // Número i unitat sempre junts (espai que no parteix): al mòbil «1.900» quedava al final d'una línia i «m» a la següent
   function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }).replace(/(\d) (m|cm|km|mm|%)(?=$|[\s.,;:)·])/g, '$1\u00a0$2'); }
   function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
-  function m50(x) { return Math.round(x / 50) * 50; }
   // Amb poca cobertura (muntanya) una API pot no respondre mai: als 20 s es dona per fallada i surt l'avís d'error
   function json(u) {
     var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
@@ -132,19 +128,6 @@
       throw new Error('no publicat');
     }).catch(function () { return avui.then(function (z) { return { z: z, propi: false }; }); });
   }
-  function meteoZones() {
-    return memo('zones', function () {
-      return json(METEO + '?latitude=' + CP.zones.map(function (z) { return z[1]; }).join(',') + '&longitude=' + CP.zones.map(function (z) { return z[2]; }).join(',') +
-        '&hourly=freezing_level_height,precipitation&timezone=Europe%2FMadrid&forecast_days=7').then(function (r) { return Array.isArray(r) ? r : [r]; });
-    });
-  }
-  function meteoLloc(ll) {   // la mateixa crida que la previsió de la fitxa (muntanya.js · previsio)
-    var u = METEO + '?latitude=' + ll.lat.toFixed(4) + '&longitude=' + ll.lon.toFixed(4) + '&elevation=' + ll.alt +
-      '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,weather_code' +
-      '&hourly=freezing_level_height&timezone=Europe%2FMadrid&forecast_days=7';
-    return memo(u, function () { return json(u); });
-  }
-
   // ---------- Les tres línies ----------
   function edatImatge(act) {
     var e = Math.max(0, Math.round((dObj(AVUI) - dObj(act.data)) / 86400000));
@@ -167,37 +150,6 @@
     if (!g) { return '<span class="fd-bpa g0">' + esc(L.sgrau) + '</span>'; }
     return '<span class="fd-bpa" style="background:' + GRAU_COLOR[g] + (g === 5 ? ';color:#fff' : '') + '">' + esc(fw(L.grau, g, L.graus[g])) + '</span>';
   }
-  function liniaPrevZona(i, dia, alt, cotaNeu, dades) {
-    var h = dades[i] && dades[i].hourly; if (!h) { throw new Error('sense hores'); }
-    var neu = 0, cotaMin = null, isoMax = null;
-    h.time.forEach(function (t, j) {
-      if (t.slice(0, 10) !== dia) { return; }
-      var pr = h.precipitation[j] || 0, iso = h.freezing_level_height[j], hora = Number(t.slice(11, 13));
-      neu += CP.neu(pr, iso, alt);
-      if (pr >= CP.pluja && iso != null) { var c = Math.max(0, iso - CP.marge); cotaMin = cotaMin == null ? c : Math.min(cotaMin, c); }
-      if (hora >= 10 && hora <= 16 && iso != null) { isoMax = isoMax == null ? iso : Math.max(isoMax, iso); }
-    });
-    var p = [neu >= 0.5 ? '❄️ ' + fw(L.nova, nf(Math.round(neu)), nf(alt)) : fw(L.sense, nf(alt))];
-    if (cotaMin != null && neu >= 0.5) { p.push(fw(L.cotaPrev, nf(m50(cotaMin)))); }
-    if (isoMax != null) { p.push(fw(L.iso, nf(m50(isoMax)))); }
-    return { text: p.join(' · '), nota: cotaNeu != null && isoMax != null && isoMax > cotaNeu ? L.estova : null };
-  }
-  function liniaPrevLloc(ll, k, r) {
-    var d = r.daily, h = r.hourly, dia = d.time[k]; if (!dia) { throw new Error('sense dia'); }
-    var iso = [], isoMig = null;
-    h.time.forEach(function (t, j) {
-      var v = h.freezing_level_height[j]; if (t.slice(0, 10) !== dia || v == null) { return; }
-      iso.push(v); var hora = Number(t.slice(11, 13)); if (hora >= 10 && hora <= 16) { isoMig = isoMig == null ? v : Math.max(isoMig, v); }
-    });
-    var neu = d.snowfall_sum[k] || 0, p = [neu >= 0.5 ? '❄️ ' + fw(L.nova, nf(neu), nf(ll.alt)) : fw(L.sense, nf(ll.alt))];
-    if (iso.length) {
-      var a = m50(Math.min.apply(null, iso)), b = m50(Math.max.apply(null, iso));
-      p.push(a === b ? fw(L.isoDia, nf(a)) : fw(L.isoRang, nf(a), nf(b)));
-    }
-    if (d.wind_gusts_10m_max[k] != null) { p.push(fw(L.ratxa, nf(d.wind_gusts_10m_max[k]))); }
-    return { text: p.join(' · '), nota: isoMig != null && isoMig > ll.alt && ll.av.pct != null && ll.av.pct >= 15 ? L.estovaLl : null };
-  }
-
   var torn = 0;
   function respon() {
     if (!API || !CP || !st.on) { return; }
@@ -216,14 +168,14 @@
       '<p class="as-linia"><span class="as-ic" aria-hidden="true">❄️</span><span><span class="as-et">' + esc(L.neu) + '</span> ' + (neu.html ? neu.text : '<b>' + esc(neu.text) + '</b>') +
         ' <span class="as-font">(' + esc(edatImatge(act)) + ')</span></span></p>' +
       '<p class="as-linia" id="as-l-allaus"><span class="as-ic" aria-hidden="true">⚠️</span><span><span class="as-et">' + esc(L.allaus) + '</span> <span class="carregant">' + esc(L.carrega) + '</span></span></p>' +
-      '<p class="as-linia" id="as-l-prev"><span class="as-ic" aria-hidden="true">🌨️</span><span><span class="as-et">' + esc(L.prev) + '</span> <span class="carregant">' + esc(L.carrega) + '</span></span></p>' +
+      '<p class="as-linia" id="as-l-prev"><span class="as-ic" aria-hidden="true">🌨️</span><span><span class="as-et">' + esc(L.prev) + '</span> ' + esc(L.prevOf) +
+        ' <a href="' + MM + '" target="_blank" rel="noopener">Meteomuntanya</a> · <a href="' + PIR + '" target="_blank" rel="noopener">' + esc(L.pir) + '</a></span></p>' +
       '<div class="as-notes" id="as-notes"></div>' +
       '<p class="as-enllacos">' + (ll && ll.id ? '<a href="#fitxa" data-as="fitxa">' + esc(L.fitxa) + '</a>' : '') +
-        (zi >= 0 ? '<a href="#cp-dies" data-as="hora">' + esc(L.horaria) + '</a>' : '') +
         '<a href="#allaus">' + esc(L.mapaAllaus) + '</a>' + (ll ? '<a href="#ruta">' + esc(L.ruta) + '</a>' : '') +
-        '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + esc(L.butlleti) + '</a></p>';
-    var notes = { allaus: null, prev: null, lluny: st.dia >= 4 ? L.lluny : null };
-    function pintaNotes() { $('as-notes').innerHTML = [notes.lluny, notes.prev, notes.allaus].filter(Boolean).map(function (n) { return '<p class="fd-nota">' + esc(n) + '</p>'; }).join(''); }
+        '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + esc(L.butlleti) + '</a><a href="' + GEO + '" target="_blank" rel="noopener">' + esc(L.geo) + '</a></p>';
+    var notes = { allaus: null };
+    function pintaNotes() { $('as-notes').innerHTML = [notes.allaus].filter(Boolean).map(function (n) { return '<p class="fd-nota">' + esc(n) + '</p>'; }).join(''); }
     function posa(id, html) { var el = $(id); if (el) { el.lastChild.innerHTML = html; } }
     pintaNotes();
 
@@ -236,32 +188,9 @@
       if (g >= 3) { notes.allaus = L.g3; pintaNotes(); }
     }).catch(function () { if (meu === torn) { posa('as-l-allaus', '<span class="as-et">' + esc(L.allaus) + '</span> ' + esc(L.noBpa)); } });
 
-    var prev = ll
-      ? meteoLloc(ll).then(function (r) { return liniaPrevLloc(ll, st.dia, r); })
-      : meteoZones().then(function (d) { return liniaPrevZona(zi, dia, neu.cota != null ? neu.cota : 2000, neu.cota, d); });
-    prev.then(function (p) {
-      if (meu !== torn) { return; }
-      posa('as-l-prev', '<span class="as-et">' + esc(L.prev) + '</span> ' + esc(p.text) + ' <span class="as-font">(Open-Meteo)</span>');
-      if (p.nota) { notes.prev = p.nota; pintaNotes(); }
-    }).catch(function () { if (meu === torn) { posa('as-l-prev', '<span class="as-et">' + esc(L.prev) + '</span> ' + esc(L.noPrev)); } });
 
     var f = out.querySelector('[data-as="fitxa"]');
     if (f) { f.addEventListener('click', function (e) { e.preventDefault(); if (API.lloc() !== ll) { API.mostra(ll); } else { $('fitxa').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); }
-    var hh = out.querySelector('[data-as="hora"]');
-    if (hh) {
-      hh.addEventListener('click', function () {
-        window.cpZonaInicial = zi;
-        var s = $('cp-zona');
-        if (s && s.options.length) { s.value = zi; s.dispatchEvent(new Event('change')); }
-        // La pestanya «Cota prevista» es dibuixa en obrir-se i el bloc baixa: s'hi torna a portar si l'usuari no ha mogut res
-        var mogut = false, atura = function () { mogut = true; };
-        ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, atura, { once: true, passive: true }); });
-        var dalt = document.documentElement.classList.contains('app-mobil') ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;   // al mòbil, sota la capçalera plegada
-        [500, 1300, 2500].forEach(function (ms) {
-          setTimeout(function () { var d = $('cp-dies'); if (!mogut && d && Math.abs(d.getBoundingClientRect().top - dalt) > 40) { d.scrollIntoView({ block: 'start' }); } }, ms);
-        });
-      });
-    }
   }
 
   // ---------- Arrencada ----------

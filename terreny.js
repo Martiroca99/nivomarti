@@ -1,4 +1,5 @@
-// Capes de relleu dels mapes: «Terreny d'allaus nevat» i «Hores de sol a l'hivern».
+// Capa de relleu dels mapes «Hores de sol a l'hivern». (El mode 'allaus', pendent ≥ 30° amb neu, ja no es mostra com a capa:
+// el terreny de 30° només surt al planificador de rutes, amb l'avís que no és una valoració del perill.)
 // Tot al navegador, sense Earth Engine:
 //   dades/relleu/p_FILA_COL.webp  pendent (graus - 25, de 0 a 30)    } calculats un sol cop amb scripts/terreny.py
 //   dades/relleu/s_FILA_COL.webp  hores de sol el 21 de desembre x 4 } sobre el Copernicus GLO-30 (~30 m)
