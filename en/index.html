@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=248">
+  <link rel="stylesheet" href="estil.css?v=254">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -861,7 +861,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=94" defer></script>
+<script src="comu.js?v=99" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2181,6 +2181,7 @@ quanScripts(function () {
   function creaMapa(m) {
     var v = '?v=' + encodeURIComponent(m.data);
     mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true });
+    if (window.mapaGran) { window.mapaGran.afegeix(mapaL); } else { window.mapaPortada = mapaL; }   // ⤢ pantalla completa al mòbil (comu.js)
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
     var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">Institut Cartogràfic i Geològic de Catalunya</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';

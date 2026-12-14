@@ -50,7 +50,7 @@
         onEachFeature: function (f, l) {
           var z = perClau[norm(f.properties.nom).slice(0, 8)], g = z ? Number(z.grau_perill_primari) || 0 : 0;
           l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (g ? g + ' · ' + GRAUS[g][0] : 'Sense grau'), { sticky: true });
-          l.on('click', function () { zonaBpa(f.properties.nom, z); });
+          l.on('click', function () { var fes = function () { zonaBpa(f.properties.nom, z); }; if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); } });
         }
       }).addTo(mapa);
       mapa.fitBounds(capa.getBounds());
