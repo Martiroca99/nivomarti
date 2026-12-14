@@ -875,6 +875,7 @@ quanScripts(function () {
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = [['N', '#1f6feb', '#7048e8'], ['E', '#2e9d52', '#2f9e44'], ['S', '#e5484d', '#e03131'], ['O', '#f59f00', '#f08c00']];
   var serie, actual, perfils = null, diaTriat = null, clauPerfil = '', diesPerfil = [], grafics = {};
+  var perfilsAra = function () {}, diaPendent = null;   // perfilsAra: baixa dades/perfils.json (es defineix quan arriba la sèrie)
   var orientActives = {};          // orientacions visibles als gràfics (per defecte, cap: només el total)
 
   function pintaXips() {
@@ -1089,8 +1090,25 @@ quanScripts(function () {
     pinta();
     // Els perfils de tots els dies (gran) només calen per triar un dia anterior: es baixen quan la pàgina ja s'ha
     // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)
-    var perfilsAra = function () { carrega('dades/perfils.json').then(function (p) { perfils = p; clauPerfil = ''; pinta(); }).catch(function () {}); };
-    if (document.readyState === 'complete') { setTimeout(perfilsAra, 0); } else { window.addEventListener('load', function () { setTimeout(perfilsAra, 0); }); }
+    // Al mòbil són ~120 kB: es baixen només quan t'acostes a «Evolució de la temporada» (o si cal un dia anterior abans)
+    var perfilsDemanats = false;
+    perfilsAra = function () {
+      if (perfilsDemanats) { return; }
+      perfilsDemanats = true;
+      carrega('dades/perfils.json').then(function (p) {
+        perfils = p; clauPerfil = ''; pinta();
+        if (diaPendent != null) { var m = diaPendent; diaPendent = null; triaDia(m); }
+      }).catch(function () { perfilsDemanats = false; });
+    };
+    var evol = document.getElementById('zona-evol'), evolBloc = evol && evol.closest('.barra');
+    if (evolBloc && 'IntersectionObserver' in window) {
+      var ioPerfils = new IntersectionObserver(function (e) {
+        if (e.some(function (x) { return x.isIntersecting; })) { ioPerfils.disconnect(); perfilsAra(); }
+      }, { rootMargin: '1500px 0px' });
+      ioPerfils.observe(evolBloc);
+      document.getElementById('sel-dia').addEventListener('pointerdown', perfilsAra);
+      document.getElementById('sel-dia').addEventListener('focus', perfilsAra);
+    } else if (document.readyState === 'complete') { setTimeout(perfilsAra, 0); } else { window.addEventListener('load', function () { setTimeout(perfilsAra, 0); }); }
   }).catch(errorEstat);   // no s'han pogut baixar (connexió): es diu i es pot tornar a provar
 
   function opcionsBase(extra) {
@@ -2587,6 +2605,7 @@ quanScripts(function () {
   }
 
   function triaDia(ms) {
+    if (!perfils && ms != null && !isNaN(ms)) { diaPendent = ms; perfilsAra(); }   // encara no s'han baixat: es torna a triar quan arribin
     if (!diesPerfil.length || ms == null || isNaN(ms)) { return; }
     var millor = diesPerfil[0];
     diesPerfil.forEach(function (d) { if (Math.abs(new Date(d).getTime() - ms) < Math.abs(new Date(millor).getTime() - ms)) { millor = d; } });
@@ -2716,10 +2735,20 @@ quanScripts(function () {
   }
   document.addEventListener('canvitema', pintaTendencia);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintaTendencia);
-  j('dades/clima/resum.json').then(function (r) {
-    resum = r;
-    pintaTendencia();
-  }).catch(function () {});
+  // La tendència des del 2000 és dins «Més context» (plegat): el resum (~60 kB) es baixa quan t'hi acostes
+  var resumAra = function () {
+    j('dades/clima/resum.json').then(function (r) {
+      resum = r;
+      pintaTendencia();
+    }).catch(function () {});
+  };
+  var mesCtx = document.getElementById('mes-context');
+  if (mesCtx && 'IntersectionObserver' in window) {
+    var ioResum = new IntersectionObserver(function (e) {
+      if (e.some(function (x) { return x.isIntersecting; })) { ioResum.disconnect(); resumAra(); }
+    }, { rootMargin: '1200px 0px' });
+    ioResum.observe(mesCtx);
+  } else { resumAra(); }
 });
 </script>
 <script src="timelapse.js?v=7" defer></script>
