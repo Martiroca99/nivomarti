@@ -1597,7 +1597,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=1', src).href : 'cerca.js?v=1';
+  var url = src ? new URL('cerca.js?v=2', src).href : 'cerca.js?v=2';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
