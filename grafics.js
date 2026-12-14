@@ -231,3 +231,44 @@
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', triaAmagable); } else { triaAmagable(); }
 })();
+
+// Gràfics que es destapen d'esquerra a dreta en aparèixer (comu.js, «destapaVista»): abans es redibuixava el gràfic
+// sencer a cada fotograma durant 1,1 s, i en un mòbil modest el primer scroll per la pàgina anava a batzegades.
+// Ara es dibuixa dues vegades al principi (sense dades i sencer) i cada fotograma només enganxa les dues imatges,
+// la sencera retallada fins on toca. El resultat a la pantalla és el mateix, píxel a píxel.
+(function () {
+  if (typeof Chart === 'undefined' || !Chart.register) { return; }
+  function foto(ch) {
+    var cv = ch.canvas, c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0);
+    return c;
+  }
+  Chart.register({
+    id: 'destapaRapid',
+    beforeDraw: function (ch) {
+      var a = ch.$vista, ca = ch.chartArea, cv = ch.canvas;
+      if (!a || !ca || ch.$fentFoto || !cv || !cv.width) { ch.$cau = null; return; }
+      // Mentre el gràfic encara s'anima (Chart.js, en crear-lo o canviar les dades), dibuix normal
+      if (Chart.animator && Chart.animator.running(ch)) { ch.$cau = null; return; }
+      var c = ch.$cau;
+      if (!c || c.vista !== a || c.w !== cv.width || c.h !== cv.height) {
+        var k = a.k;
+        ch.$fentFoto = true;
+        try {
+          a.k = 0; ch.draw(); var buit = foto(ch);
+          a.k = 1; ch.draw(); var ple = foto(ch);
+          c = ch.$cau = { vista: a, w: cv.width, h: cv.height, buit: buit, ple: ple };
+        } catch (e) { ch.$cau = null; return; } finally { a.k = k; ch.$fentFoto = false; }
+      }
+      var ctx = ch.ctx, x = Math.max(0, Math.min(cv.width, Math.round((ca.left + (ca.right - ca.left) * a.k) * (ch.currentDevicePixelRatio || 1))));
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(c.buit, 0, 0);
+      if (x > 0) { ctx.clearRect(0, 0, x, cv.height); ctx.drawImage(c.ple, 0, 0, x, cv.height, 0, 0, x, cv.height); }
+      ctx.restore();
+      return false;
+    },
+    afterUpdate: function (ch) { ch.$cau = null; },
+    resize: function (ch) { ch.$cau = null; }
+  });
+})();

@@ -108,7 +108,7 @@
     dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * d.s2.per_altitud[k].exactitud; }), backgroundColor: c.s2, yAxisID: 'y' },
       { label: 'Kappa', data: cl.map(function (k) { return d.s2.per_altitud[k].kappa; }), backgroundColor: c.modis, yAxisID: 'y2' }
-    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: innerWidth < 440 ? 9.5 : 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.indexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: eixPct(50), y2: { position: 'right', min: 0, max: 1, grid: { display: false }, ticks: { color: c.suau } } },
+    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: eixPct(50), y2: { position: 'right', min: 0, max: 1, grid: { display: false }, ticks: { color: c.suau } } },
       plugins: { tooltip: { callbacks: { afterBody: function (it) { var k = cl[it[0].dataIndex]; return 'Parelles: ' + num(d.s2.per_altitud[k].n); } } } } }) });
   }
   function grafMes(d) {
@@ -124,7 +124,7 @@
     dibuixa('g-gruix', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: '% d\'encerts', data: cl.map(function (k) { return 100 * d.s2.per_gruix[k].fraccio; }), backgroundColor: c.s2 }
     ] }, options: opcions({ plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: function (it) { return 'Parelles: ' + num(d.s2.per_gruix[cl[it[0].dataIndex]].n); } } } },
-      scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: innerWidth < 440 ? 9.5 : 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.indexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: eixPct(0) } }) });
+      scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: eixPct(0) } }) });
   }
   function grafLlindar(d) {
     var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + ' cm'; });

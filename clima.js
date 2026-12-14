@@ -616,6 +616,24 @@
     selT.value = tr.dataset.a; pinta();
     document.getElementById('context').scrollIntoView({ behavior: 'smooth' });
   });
+  // Al mòbil, el rànquing (26 temporades) ocupava gairebé tres pantalles: es veuen les 10 primeres, la temporada triada
+  // i la que està en curs, amb un botó per desplegar-les totes. A l'ordinador, sempre totes.
+  var rankObert = false, mqRank = window.matchMedia('(max-width: 700px)'), bRank = document.getElementById('r-mes');
+  function plegaRanquing() {
+    var files = document.getElementById('r-files').rows, mob = mqRank.matches, plegar = mob && !rankObert && files.length > 12;
+    [].forEach.call(files, function (tr, i) { tr.hidden = plegar && i >= 10 && !tr.classList.contains('triada') && !tr.classList.contains('en-curs'); });
+    if (!bRank) { return; }
+    bRank.hidden = !mob || files.length <= 12;
+    bRank.textContent = rankObert ? "Mostra'n menys" : 'Mostra totes les temporades';
+    bRank.setAttribute('aria-expanded', rankObert ? 'true' : 'false');
+  }
+  if (bRank) {
+    bRank.addEventListener('click', function () {
+      rankObert = !rankObert; plegaRanquing();
+      if (!rankObert) { document.getElementById('ranquing').scrollIntoView({ block: 'start' }); }
+    });
+  }
+  if (mqRank.addEventListener) { mqRank.addEventListener('change', plegaRanquing); }
   function pintaRanquing(zona, triat) {
     var col = COLS.filter(function (x) { return x.k === ordre.col; })[0];
     document.getElementById('r-cap').innerHTML = '<th class="n">#</th><th>Temporada</th>' + COLS.map(function (x) {
@@ -644,5 +662,6 @@
           return '<td class="n">' + txt + barra + '</td>';
         }).join('') + '</tr>';
     }).join('');
+    plegaRanquing();
   }
 })();
