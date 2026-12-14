@@ -1039,7 +1039,7 @@ document.addEventListener('click', function (e) {
     var revisa = function () { a.classList.toggle('amagada', tapaMapa()); };
     revisa();
     var fora = function () { if (!a.parentNode) { return; } a.classList.add('fora'); setTimeout(function () { a.remove(); }, 300); window.removeEventListener('scroll', desplaca); };
-    var y0 = window.scrollY, desplaca = function () { revisa(); if (Math.abs(window.scrollY - y0) > 400) { fora(); } };
+    var y0 = window.scrollY, rq = 0, desplaca = function () { if (!rq) { rq = requestAnimationFrame(function () { rq = 0; revisa(); }); } if (Math.abs(window.scrollY - y0) > 400) { fora(); } };   // un cop per fotograma: llegia mides a cada esdeveniment de scroll
     window.addEventListener('scroll', desplaca, { passive: true });
     setTimeout(fora, window.matchMedia('(max-width: 700px)').matches ? 8000 : 12000);
   }, 1800);
