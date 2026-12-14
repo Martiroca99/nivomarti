@@ -102,9 +102,33 @@ def fons(c, lim, mida, escala=FONS_ESCALA, sortida='dades/timelapse/fons.jpg'):
     imatge = rgb.blend(fora).blend(vores)
     gran = (int(round(mida[0] * escala)), int(round(mida[1] * escala)))
     try:
-        an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), sortida)
+        if gran[0] <= 1600:
+            an.baixa_miniatura(imatge, params(lim, gran, 'jpg'), sortida)
+        else:       # en una sola peça Earth Engine es queda sense memòria: es baixa a quarts i s'enganxa
+            baixa_a_quarts(imatge, lim, gran, sortida)
     except urllib.error.HTTPError as e:     # Earth Engine explica el motiu al cos de la resposta
         raise RuntimeError('fons: %s %s' % (e.code, e.read()[:500]))
+
+
+def baixa_a_quarts(imatge, lim, mida, sortida):
+    """Baixa una imatge gran en 2×2 peces (mateixa projecció de Mercator) i les enganxa en un sol JPG."""
+    from PIL import Image
+    w, e, s, n = lim
+    W, H = mida
+    xm, ym = W // 2, H // 2
+    lon_m = w + (e - w) * xm / W
+    y_n, y_s = an.merc_y(n), an.merc_y(s)
+    lat_m = math.degrees(2 * math.atan(math.exp(y_n - (y_n - y_s) * ym / H)) - math.pi / 2)
+    tot = Image.new('RGB', (W, H))
+    for (x0, x1, lo0, lo1) in ((0, xm, w, lon_m), (xm, W, lon_m, e)):
+        for (y0, y1, la1, la0) in ((0, ym, n, lat_m), (ym, H, lat_m, s)):
+            tmp = sortida + '.%d_%d.jpg' % (x0, y0)
+            an.baixa_miniatura(imatge, params((lo0, lo1, la0, la1), (x1 - x0, y1 - y0), 'jpg'), tmp)
+            with Image.open(os.path.join(ARREL, tmp)) as peca:
+                tot.paste(peca.convert('RGB').resize((x1 - x0, y1 - y0)), (x0, y0))
+            os.remove(os.path.join(ARREL, tmp))
+    tot.save(os.path.join(ARREL, sortida), 'JPEG', quality=84, progressive=True)
+    print('Desat %s a quarts (%dx%d).' % (sortida, W, H))
 
 
 def composicio(c, diumenge):
