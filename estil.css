@@ -3610,3 +3610,26 @@ html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) 
 
 /* Selector d'idioma i tema arrambat a la dreta de la capçalera (no del contingut de 1.200 px) a les pantalles amples */
 header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
+
+/* Mode fosc: la resta de botons plens blau clar seguien amb text blanc (2,6:1). Mateixa regla que els xips: text blau marí */
+:root[data-tema="fosc"] :is(.visor-facana button, .passos-simples li::before, .rd-boto:hover, .rd-boto:focus-visible, .salta-contingut, .ll-sortir a:hover) { color: #0b1a33; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) :is(.visor-facana button, .passos-simples li::before, .rd-boto:hover, .rd-boto:focus-visible, .salta-contingut, .ll-sortir a:hover) { color: #0b1a33; } }
+/* Mapes en fosc: l'escala de Leaflet i els controls i l'atribució de MapLibre (Neu en 3D) eren caixes blanques */
+:root[data-tema="fosc"] .leaflet-control-scale-line { background: rgba(18, 32, 54, .8); color: var(--text); border-color: var(--suau); }
+:root[data-tema="fosc"] .maplibregl-ctrl-group { background: var(--targeta-b); box-shadow: 0 0 0 1px var(--targeta-vora); }
+:root[data-tema="fosc"] .maplibregl-ctrl-group button + button { border-top-color: var(--targeta-vora); }
+:root[data-tema="fosc"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); }
+:root[data-tema="fosc"] .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--targeta-b) 80%, transparent); color: var(--suau); }
+:root[data-tema="fosc"] .maplibregl-ctrl-attrib a { color: var(--neu); }
+:root[data-tema="fosc"] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .leaflet-control-scale-line { background: rgba(18, 32, 54, .8); color: var(--text); border-color: var(--suau); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl-group { background: var(--targeta-b); box-shadow: 0 0 0 1px var(--targeta-vora); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl-group button + button { border-top-color: var(--targeta-vora); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1) brightness(1.4); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--targeta-b) 80%, transparent); color: var(--suau); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl-attrib a { color: var(--neu); }
+  :root:not([data-tema="clar"]) .maplibregl-ctrl-attrib-button { filter: invert(1); }
+}
+/* Coherència: els subtítols de bloc (.m-h3: muntanya, fitxes, crònica) feien 16 px i els h3 de la resta de pàgines 16,8 px */
+.m-h3 { font-size: 1.05rem; }
