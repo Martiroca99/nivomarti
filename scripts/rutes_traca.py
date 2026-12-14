@@ -20,20 +20,20 @@ R = os.path.join(ARREL, 'dades', 'relleu')
 RUTES = [
     ['puigmal-nuria', 'Puigmal des de Núria', "Puigmal d'Err", ['Núria', 42.3970, 2.1535], [], 'puigmal'],
     ['puigmal-fontalba', 'Puigmal des de Fontalba', "Puigmal d'Err", ['Coll de Fontalba', 42.3681, 2.1450], [], 'puigmal'],
-    ['finestrelles-nuria', 'Pic de Finestrelles des de Núria', 'Pic de Finestrelles', ['Núria', 42.3970, 2.1535], [], None],
+    ['finestrelles-nuria', 'Pic de Finestrelles des de Núria', 'Pic de Finestrelles', ['Núria', 42.3970, 2.1535], [['Coll de Finestrelles', 42.40844, 2.12487]], None],
     ['bastiments-vallter', 'Bastiments des de Vallter', 'Bastiments', ['Vallter 2000', 42.4255, 2.2648], [["Refugi d'Ulldeter", 42.4197, 2.2577]], 'bastiments'],
     ['gra-fajol-vallter', 'Gra de Fajol des de Vallter', 'Gra de Fajol', ['Vallter 2000', 42.4255, 2.2648], [["Refugi d'Ulldeter", 42.4197, 2.2577]], 'gra-fajol'],
     ['tossa-plana-lles', 'Tossa Plana de Lles des del Cap del Rec', 'Tossa Plana de Lles', ['Refugi del Cap del Rec', 42.4313, 1.6683], [], None],
     ['puigpedros-malniu', 'Puigpedrós des de Malniu', 'Puigpedrós', ['Refugi de Malniu', 42.4644, 1.7860], [], 'puigpedros'],
     ['puigllancada-coll-pal', 'Puigllançada des del Coll de Pal', 'Puigllançada', ['Coll de Pal', 42.3039, 1.9222], [], None],
     ['vulturo-prat-aguilo', "Vulturó des del Prat d'Aguiló", 'Vulturó', ["Refugi Prat d'Aguiló", 42.2972, 1.7141], [], 'vulturo'],
-    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879]], 'pica-estats'],
+    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879], ['Estany de Sotllo', 42.651, 1.38335], ["Estany d'Estats", 42.65754, 1.38978], ['Port de Sotllo', 42.66877, 1.39187, 'recte']], 'pica-estats'],
     ['monteixo-pla-selva', 'Monteixo des del Pla de la Selva', 'Monteixo', ['Pla de la Selva', 42.6210, 1.3435], [], 'monteixo'],
-    ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Refugi de Certascan', 42.7039, 1.3065]], 'certascan'],
+    ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Cabana de Guerossos', 42.69918, 1.25802], ['Coll de Certascan', 42.70591, 1.28116]], 'certascan'],
     ['peguera-sant-maurici', 'Peguera des de Sant Maurici', 'Pic de Peguera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [], 'peguera'],
     ['bassiero-amitges', "Bassiero per Amitges", 'Pics de Bassiero - Punta Brulle', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [["Refugi d'Amitges", 42.5967, 0.9846]], 'bassiero'],
     ['gran-tuc-colomers', 'Gran Tuc de Colomèrs des dels Banhs de Tredòs', 'Gran Tuc de Colomèrs', ['Banhs de Tredòs', 42.6480, 0.9350], [['Refugi de Colomèrs', 42.6243, 0.9206]], None],
-    ['montardo-restanca', 'Montardo per la Restanca', 'Montardo', ['Pont de Ressec', 42.6550, 0.8690], [['Refugi de la Restanca', 42.6347, 0.8547]], 'montardo'],
+    ['montardo-restanca', 'Montardo per la Restanca', 'Montardo', ['Pont de Ressec', 42.6550, 0.8690], [['Refugi de la Restanca', 42.6347, 0.8547], ['Coret de Uelhicrestada', 42.62621, 0.87546]], 'montardo'],
     ['molieres-hospital', 'Tuc de Molières des de l\'Hospital de Vielha', 'Tuc de Molières', ['Hospital de Vielha', 42.6230, 0.7680], [], 'molieres'],
     ['comaloforno-cavallers', 'Comaloforno des de Cavallers', 'Pic de Comaloforno', ['Presa de Cavallers', 42.5853, 0.8547], [], 'comaloforno'],
     ['mauberme-bagergue', 'Maubèrme des de Bagergue', 'Pic de Maubermé', ['Bagergue', 42.7290, 0.9150], [], 'mauberme'],
@@ -90,6 +90,12 @@ def marca_osm(A, x0, y0, trams):
     return M
 
 
+# Camins d'OpenStreetMap (dades/rutes/context_osm.json): a l'hivern la traça sol anar per on va el camí d'estiu (accessos pel bosc,
+# colls, passos entre estanys). Costen un 60 %; els de grau alpí (sac_scale alpine_*: grimpades, roca) no tenen avantatge.
+FAC_CAMI = 0.6
+SAC_ALPI = ('alpine_hiking', 'demanding_alpine_hiking', 'difficult_alpine_hiking')
+
+
 def cami(A, S, a, b, lat, M=None):
     """Dijkstra 8-veïns de a a b (fila, col)."""
     H, W = A.shape
@@ -97,7 +103,7 @@ def cami(A, S, a, b, lat, M=None):
     dy = I['pas_lat'] * 110574
     pen = np.where(S > 20, ((S - 20) / 8.0) ** 2, 0) + np.where(S > 45, 200, 0)
     pen = np.where(np.isnan(A), 1e6, pen)
-    fac = (np.where(M, 0.35, 1.0) if M is not None else np.ones(A.shape)).tolist()
+    fac = (M if M is not None else np.ones(A.shape)).tolist()
     pen = pen.tolist()
     Al = np.nan_to_num(A, nan=0).tolist()
     INF = float('inf')
@@ -221,6 +227,17 @@ def sortida_coord(s, osm):
     return (millor or (la, lo)), ('osm' if millor else 'reserva')
 
 
+def lloc_osm(nom, la, lo, llocs):
+    """El lloc d'OpenStreetMap amb aquest nom més proper al punt de reserva (a menys de 3 km): coordenades traçables."""
+    millor, dm = None, 3.0
+    for n, a, b, _ in llocs:
+        if n == nom or n.startswith(nom + ' / '):     # noms bilingües de la ratlla: «Port de Sotllo / Port de Sullo»
+            d = math.hypot((a - la) * 110.6, (b - lo) * 81.7)
+            if d < dm:
+                millor, dm = (a, b), d
+    return millor or (la, lo)
+
+
 def main():
     cims = llegeix('dades', 'cims.json')['cims']
     try:
@@ -231,6 +248,10 @@ def main():
         trams = llegeix('dades', 'rutes', 'osm.json')['trams']
     except FileNotFoundError:
         trams = []
+    try:
+        ctx = llegeix('dades', 'rutes', 'context_osm.json')['rutes']
+    except FileNotFoundError:
+        ctx = {}
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from llocs import Zones
     zones = Zones()
@@ -246,7 +267,8 @@ def main():
             continue
         cl, co, calt = cim_coord(cim, cims)
         (sl, so), font_s = sortida_coord(sort, sort_osm)
-        punts = [(sl, so)] + [(q[1], q[2]) for q in pas] + [(cl, co)]
+        cx = ctx.get(idd, {})
+        punts = [(sl, so)] + [lloc_osm(q[0], q[1], q[2], cx.get('llocs', [])) for q in pas] + [(cl, co)]
         la = [q[0] for q in punts]
         lo = [q[1] for q in punts]
         m = 0.02
@@ -255,11 +277,22 @@ def main():
         S = pendent(A, (s + n) / 2)
         cel = lambda q: (int((I['nord'] - q[0]) / I['pas_lat']) - y0, int((q[1] - I['oest']) / I['pas_lon']) - x0)
         M = marca_osm(A, x0, y0, trams)
+        Mc = marca_osm(A, x0, y0, [[c[2], '', c[3]] for c in cx.get('camins', []) if c[1] not in SAC_ALPI])
+        F = np.where(M, 0.35, np.where(Mc, FAC_CAMI, 1.0))
+        # 'recte' al punt de pas: d'allà al següent, en línia recta (carenes curtes cap al cim que el relleu de 30 m
+        # fa semblar massa dretes i el camí de menys cost voltaria; sovint s'hi va a peu amb els esquís a la motxilla)
+        recte = [False] + [len(q) > 3 and q[3] == 'recte' for q in pas] + [False]
         tot = []
-        for q1, q2 in zip(punts, punts[1:]):
-            c = cami(A, S, cel(q1), cel(q2), (s + n) / 2, M)
+        for k, (q1, q2) in enumerate(zip(punts, punts[1:])):
+            if recte[k]:
+                (i1, j1), (i2, j2) = cel(q1), cel(q2)
+                nn = max(abs(i2 - i1), abs(j2 - j1), 1)
+                c = [(round(i1 + (i2 - i1) * t / nn), round(j1 + (j2 - j1) * t / nn)) for t in range(nn + 1)]
+            else:
+                c = cami(A, S, cel(q1), cel(q2), (s + n) / 2, F)
             tot += c if not tot else c[1:]
         part_osm = sum(1 for i, j in tot if M[i, j]) / len(tot)
+        part_cami = sum(1 for i, j in tot if M[i, j] or Mc[i, j]) / len(tot)
         ll = [[I['nord'] - (i + y0 + 0.5) * I['pas_lat'], I['oest'] + (j + x0 + 0.5) * I['pas_lon']] for i, j in tot]
         ll[0], ll[-1] = [sl, so], [cl, co]
         ll = simplifica(ll, 12)
@@ -274,8 +307,8 @@ def main():
                 zc[m[6]] = zc.get(m[6], 0) + 1
         r = {'id': idd, 'nom': nom, 'cim': cim, 'cim_alt': calt, 'cim_id': idcim, 'sortida': sort[0], 'sortida_font': font_s,
              'pas': [q[0] for q in pas], 'dist': ms[-1][0], 'puja': int(round(puja, -1)), 'alt_ini': ms[0][3], 'alt_max': max(alts),
-             'zona': max(zc, key=zc.get) if zc else None, 'mostres': ms, 'font': 'osm' if part_osm >= 0.6 else 'relleu', 'part_osm': round(part_osm, 2), 'traca': ll}
-        print(idd, font_s, len(ll), 'punts', 'OSM %.0f %%' % (100 * part_osm), file=sys.stderr)
+             'zona': max(zc, key=zc.get) if zc else None, 'mostres': ms, 'font': 'osm' if part_osm >= 0.6 else 'relleu', 'part_osm': round(part_osm, 2), 'part_cami': round(part_cami, 2), 'traca': ll}
+        print(idd, font_s, len(ll), 'punts', 'OSM %.0f %%' % (100 * part_osm), 'camins %.0f %%' % (100 * part_cami), file=sys.stderr)
         out.append(r)
     os.makedirs(os.path.join(ARREL, 'dades', 'rutes', 'gpx'), exist_ok=True)
     for r in out:

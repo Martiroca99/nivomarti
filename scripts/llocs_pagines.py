@@ -607,17 +607,17 @@ TR = {
         'calca0': 'Neu continuada des de la sortida.', 'calca': 'Neu continuada a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida: fins allà, probablement amb els esquís a la motxilla.',
         'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.',
         'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
-        'k_dret': "Terreny d'allaus nevat", 'k_dret_d': '{0}\u00a0km de la ruta passen per terreny de 30° o més (a ~60\u00a0m); d\'aquest, nevat el {1}\u00a0%',
+        'k_dret': "Terreny d'allaus nevat", 'k_dret_d': '{0}\u00a0km de la ruta passen per terreny de 30° o més (a ~60\u00a0m); d\'aquest, nevat el {1}\u00a0%', 'k_dret_or': '; sobretot vessants {0}',
         'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC',
         'g_perfil': 'La neu al llarg de la ruta', 'g_perfil_peu': "Perfil d'altitud del traçat aproximat (relleu Copernicus GLO-30), pintat amb la neu de cada tram de 25\u00a0m el {0}. Les marques vermelles de dalt: trams amb terreny de 30° o més a tocar.",
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'neu', 'clapes': 'clapes', 'sense': 'sense neu', 'nuvol': 'núvol', 'fora': "fora de l'àrea", 'dret': '30° o més',
         'b_gpx': 'GPX aproximat', 'b_gpx_d': "per obrir-lo al planificador de sortides o al mòbil", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
         'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny dret i perill, punt per punt",
-        'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
+        'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m, pels camins d'OpenStreetMap, entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
         'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
         'com': [
-            "<b>El traçat.</b> Camí de menys cost sobre el relleu Copernicus GLO-30 (30\u00a0m) entre la sortida, els punts de pas i el cim, que evita els pendents forts; on OpenStreetMap té un traçat d'esquí de muntanya (piste:type=skitour), el segueix. Cims, refugis i sortides: © col·laboradors d'OpenStreetMap (ODbL). És aproximat: no copiem traces de guies.",
+            "<b>El traçat.</b> Camí de menys cost sobre el relleu Copernicus GLO-30 (30\u00a0m) entre la sortida, els punts de pas i el cim, que evita els pendents forts i va per on hi ha camins d'OpenStreetMap (el camí d'estiu sol marcar per on passa la ruta; els de grimpada no compten); on OpenStreetMap té un traçat d'esquí de muntanya (piste:type=skitour), el segueix. Els punts de pas (refugis, estanys, colls) són els de l'itinerari clàssic, amb les coordenades d'OpenStreetMap. L'orientació del terreny dret és la del pendent més fort a ~60 m de cada tram, en els mateixos 8 punts cardinals que el butlletí d'allaus. Cims, refugis i sortides: © col·laboradors d'OpenStreetMap (ODbL). És aproximat: no copiem traces de guies.",
             "<b>La neu.</b> Cada 25\u00a0m, els 3 × 3 píxels de 20\u00a0m de la capa de neu Sentinel-2 del dia (la mateixa regla que el planificador de sortides i la resta del web): neu, clapes, sense neu o núvol. La xifra: neu = 1, clapes = ½, sense neu = 0, sense comptar els trams tapats.",
             "<b>On es calcen els esquís.</b> El primer punt amb neu des del qual almenys el 70\u00a0% dels 400\u00a0m següents té neu o clapes.",
             "<b>Terreny d'allaus.</b> Trams on hi ha pendents de 30° o més a ~60\u00a0m (2 píxels del relleu), on es poden desencadenar allaus; en diem nevat si el tram té neu o clapes. El perill és el grau del butlletí de l'ICGC per a la zona, el d'avui."],
@@ -634,17 +634,17 @@ TR = {
         'calca0': 'Nieve continua desde la salida.', 'calca': 'Nieve continua a partir de los {0}\u00a0m, a {1}\u00a0km de la salida: hasta allí, probablemente con los esquís en la mochila.',
         'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.',
         'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
-        'k_dret': 'Terreno de aludes nevado', 'k_dret_d': '{0}\u00a0km de la ruta pasan por terreno de 30° o más (a ~60\u00a0m); de este, nevado el {1}\u00a0%',
+        'k_dret': 'Terreno de aludes nevado', 'k_dret_d': '{0}\u00a0km de la ruta pasan por terreno de 30° o más (a ~60\u00a0m); de este, nevado el {1}\u00a0%', 'k_dret_or': '; sobre todo vertientes {0}',
         'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC',
         'g_perfil': 'La nieve a lo largo de la ruta', 'g_perfil_peu': 'Perfil de altitud del trazado aproximado (relieve Copernicus GLO-30), pintado con la nieve de cada tramo de 25\u00a0m el {0}. Las marcas rojas de arriba: tramos con terreno de 30° o más al lado.',
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
         'neu': 'nieve', 'clapes': 'manchas', 'sense': 'sin nieve', 'nuvol': 'nube', 'fora': 'fuera del área', 'dret': '30° o más',
         'b_gpx': 'GPX aproximado', 'b_gpx_d': 'para abrirlo en el planificador de salidas o en el móvil', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años',
         'b_plan': 'Planifica la salida', 'b_plan_d': 'se abre con esta ruta: tramos de nieve, de terreno empinado y peligro, punto por punto',
-        'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes: lee el boletín completo y decide en el terreno.',
+        'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m, por los caminos de OpenStreetMap, entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes: lee el boletín completo y decide en el terreno.',
         'avis_pas': ', pasando por {0}', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
         'com': [
-            '<b>El trazado.</b> Camino de menor coste sobre el relieve Copernicus GLO-30 (30\u00a0m) entre la salida, los puntos de paso y la cumbre, que evita las pendientes fuertes; donde OpenStreetMap tiene un trazado de esquí de montaña (piste:type=skitour), lo sigue. Cumbres, refugios y salidas: © colaboradores de OpenStreetMap (ODbL). Es aproximado: no copiamos trazas de guías.',
+            '<b>El trazado.</b> Camino de menor coste sobre el relieve Copernicus GLO-30 (30\u00a0m) entre la salida, los puntos de paso y la cumbre, que evita las pendientes fuertes y va por donde hay caminos de OpenStreetMap (el camino de verano suele marcar por dónde pasa la ruta; los de trepada no cuentan); donde OpenStreetMap tiene un trazado de esquí de montaña (piste:type=skitour), lo sigue. Los puntos de paso (refugios, lagos, collados) son los del itinerario clásico, con las coordenadas de OpenStreetMap. La orientación del terreno empinado es la de la pendiente más fuerte a ~60 m de cada tramo, en los mismos 8 puntos cardinales que el boletín de aludes. Cumbres, refugios y salidas: © colaboradores de OpenStreetMap (ODbL). Es aproximado: no copiamos trazas de guías.',
             '<b>La nieve.</b> Cada 25\u00a0m, los 3 × 3 píxeles de 20\u00a0m de la capa de nieve Sentinel-2 del día (la misma regla que el planificador de salidas y el resto de la web): nieve, manchas, sin nieve o nube. La cifra: nieve = 1, manchas = ½, sin nieve = 0, sin contar los tramos tapados.',
             '<b>Dónde se calzan los esquís.</b> El primer punto con nieve desde el cual al menos el 70\u00a0% de los 400\u00a0m siguientes tiene nieve o manchas.',
             '<b>Terreno de aludes.</b> Tramos con pendientes de 30° o más a ~60\u00a0m (2 píxeles del relieve), donde se pueden desencadenar aludes; lo llamamos nevado si el tramo tiene nieve o manchas. El peligro es el grado del boletín del ICGC para la zona, el de hoy.'],
@@ -661,17 +661,17 @@ TR = {
         'calca0': 'Continuous snow from the start.', 'calca': 'Continuous snow from {0}\u00a0m, {1}\u00a0km from the start: until there, probably skis on your back.',
         'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.',
         'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
-        'k_dret': 'Snow-covered avalanche terrain', 'k_dret_d': '{0}\u00a0km of the route cross terrain of 30° or more (within ~60\u00a0m); {1}\u00a0% of it has snow',
+        'k_dret': 'Snow-covered avalanche terrain', 'k_dret_d': '{0}\u00a0km of the route cross terrain of 30° or more (within ~60\u00a0m); {1}\u00a0% of it has snow', 'k_dret_or': '; mostly {0}-facing slopes',
         'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': 'zone {0} · ICGC bulletin',
         'g_perfil': 'Snow along the route', 'g_perfil_peu': 'Altitude profile of the approximate track (Copernicus GLO-30 elevation), coloured with the snow of each 25\u00a0m stretch on {0}. Red marks at the top: stretches next to terrain of 30° or more.',
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
         'neu': 'snow', 'clapes': 'patches', 'sense': 'no snow', 'nuvol': 'cloud', 'fora': 'outside the area', 'dret': '30° or more',
         'b_gpx': 'Approximate GPX', 'b_gpx_d': 'to open it in the trip planner or on your phone', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years',
         'b_plan': 'Plan the trip', 'b_plan_d': 'opens with this route: snow, steep terrain and danger, point by point',
-        'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk: read the full bulletin and decide on the ground.",
+        'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model, along OpenStreetMap paths, between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk: read the full bulletin and decide on the ground.",
         'avis_pas': ', via {0}', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
         'com': [
-            '<b>The track.</b> Least-cost path over the Copernicus GLO-30 elevation model (30\u00a0m) between the start, the waypoints and the summit, avoiding steep slopes; where OpenStreetMap has a ski touring track (piste:type=skitour), it follows it. Summits, huts and starts: © OpenStreetMap contributors (ODbL). It is approximate: we do not copy guidebook tracks.',
+            '<b>The track.</b> Least-cost path over the Copernicus GLO-30 elevation model (30\u00a0m) between the start, the waypoints and the summit, avoiding steep slopes and preferring OpenStreetMap paths (the summer path usually shows where the route goes; scrambling paths do not count); where OpenStreetMap has a ski touring track (piste:type=skitour), it follows it. The waypoints (huts, lakes, cols) are those of the classic itinerary, with OpenStreetMap coordinates. The aspect of steep terrain is that of the steepest slope within ~60 m of each stretch, in the same 8 compass points as the avalanche bulletin. Summits, huts and starts: © OpenStreetMap contributors (ODbL). It is approximate: we do not copy guidebook tracks.',
             "<b>The snow.</b> Every 25\u00a0m, the 3 × 3 pixels of 20\u00a0m of the day's Sentinel-2 snow layer (the same rule as the trip planner and the rest of the site): snow, patches, no snow or cloud. The figure: snow = 1, patches = ½, no snow = 0, not counting hidden stretches.",
             '<b>Where to put skis on.</b> The first snowy point from which at least 70\u00a0% of the next 400\u00a0m has snow or patches.',
             "<b>Avalanche terrain.</b> Stretches with slopes of 30° or more within ~60\u00a0m (2 elevation pixels), where avalanches can be triggered; we call it snow-covered if the stretch has snow or patches. The danger is today's ICGC bulletin grade for the zone."],
@@ -749,6 +749,27 @@ def svg_perfil(rt, c, l):
     return ''.join(s)
 
 
+def orient_dret(rt, l):
+    """Cap a on miren els pendents de 30° o més del traçat (rutes.json: orientació del píxel més dret a ~60 m de cada mostra):
+    les orientacions més freqüents fins a cobrir el 60 % dels trams, com a molt 3. Les del butlletí d'allaus es llegeixen igual."""
+    o = [m[5] for m in rt['mostres'] if m[4] >= 30 and m[5]]
+    if len(o) < 8:      # menys de 200 m de terreny dret: no cal
+        return ''
+    comp = sorted({x: o.count(x) for x in set(o)}.items(), key=lambda kv: -kv[1])
+    tria, acum = [], 0
+    for x, n in comp:
+        tria.append(x)
+        acum += n
+        if acum >= 0.6 * len(o) or len(tria) == 3:
+            break
+    ordre = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+    tria.sort(key=ordre.index)
+    if l == 'en':
+        tria = [x.replace('O', 'W') for x in tria]
+    i = {'ca': ' i ', 'es': ' y ', 'en': ' and '}[l]
+    return f(TR[l]['k_dret_or'], (', '.join(tria[:-1]) + i + tria[-1]) if len(tria) > 1 else tria[0])
+
+
 def pagina_ruta(P, r, l, idd, c, rt):
     t, tc = TR[l], T[l]
     data = r['data']
@@ -765,7 +786,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
           xifra(t['k_cim'], nf(c['cim_alt'], l) + '\u00a0m', e(rt['cim'])),
           xifra(t['k_puja'], '≈ %s m' % nf(round(puja, -1), l), e('%s km · %s' % (km_txt(c['dist'], l), t['k_puja_d']))),
           xifra(t['k_dret'], ('%d %%' % c['dret_pct']) if c['dret_pct'] is not None else '–',
-                e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–') if c['dret_m'] else t['k_dret_cap'])),
+                e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–') + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
           '<div class="xifra ll-ample" id="rt-bpa" data-zona="%s"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
               e(c['zona'] or ''), e(t['k_bpa']), e(f(t['k_bpa_d'], z)))]
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
