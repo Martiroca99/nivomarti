@@ -914,7 +914,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
               e(c['zona'] or ''), e(t['k_bpa']), e(f(t['k_bpa_d'], z)))]
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
-    pas = ', '.join(rt['pas'])
+    i_ = {'ca': ' i ', 'es': ' y ', 'en': ' and '}[l]
+    pas = (', '.join(rt['pas'][:-1]) + i_ + rt['pas'][-1]) if len(rt['pas']) > 1 else ''.join(rt['pas'])
     mig = (f(t['avis_pas'], e(pas)) if pas else '') + (t['avis_osm'] if rt.get('part_osm', 0) > 0.05 else '')
     avis = f(t['avis'], mig + (',' if mig else ''), '')    # una sola coma abans de «i el cim»
     gpx = 'dades/rutes/gpx/%s.gpx' % idd
