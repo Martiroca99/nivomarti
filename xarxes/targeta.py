@@ -24,6 +24,14 @@ ZONA = "Tota l'àrea"
 PAS, N = 2, 106                       # com a index.html: un punt cada 2 dies de l'1 de nov. a l'1 de juny
 MIN_PCT_COTA = 2
 MIN_R2_COTA = 0.7          # com la portada (index.html): amb un ajust pitjor la cota no es mostra
+# Les targetes es dibuixen en un llenç de 1200 × 630 punts però es desen al doble (2400 × 1260 px): nítides a les
+# pantalles retina i a X/LinkedIn, que les mostren grans. Totes les mides de sota són en punts (× E en píxels).
+E = 2
+AMPLE, ALT = 1200 * E, 630 * E
+
+
+def e(v):
+    return round(v * E)
 
 MESOS = {
     'ca': ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost",
@@ -128,8 +136,8 @@ def pinta(llengua, act, hab, terc, fons):
     z = act['zones'][ZONA]
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
 
-    dr.text((80, 62), TITOL[llengua], font=font('b', 58), fill=blanc)
-    dr.text((82, 140), t['sub'] + ' · ' + t['img'].format(d=data_llarga(act['data'], llengua)), font=font('m', 25), fill=suau)
+    dr.text((e(80), e(62)), TITOL[llengua], font=font('b', e(58)), fill=blanc)
+    dr.text((e(82), e(140)), t['sub'] + ' · ' + t['img'].format(d=data_llarga(act['data'], llengua)), font=font('m', e(25)), fill=suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]
     if hab is not None:
@@ -139,14 +147,14 @@ def pinta(llengua, act, hab, terc, fons):
     if mostra_cota(z):
         caixes.append((num(z['cota'], llengua) + ' m' if z.get('cota') else z.get('cota_text', '–'), t['cota']))
 
-    x, y0 = 80, 205
-    fb, fe = font('b', 60), font('m', 22)
-    amples = [max(dr.textlength(v, font=fb), dr.textlength(e, font=fe)) for v, e in caixes]
-    sep = (1200 - 160 - sum(amples)) / max(len(caixes) - 1, 1)
-    sep = min(sep, 90)
-    for (v, e), a in zip(caixes, amples):
+    x, y0 = e(80), e(205)
+    fb, fe = font('b', e(60)), font('m', e(22))
+    amples = [max(dr.textlength(v, font=fb), dr.textlength(et, font=fe)) for v, et in caixes]
+    sep = (AMPLE - e(160) - sum(amples)) / max(len(caixes) - 1, 1)
+    sep = min(sep, e(90))
+    for (v, et), a in zip(caixes, amples):
         dr.text((x, y0), v, font=fb, fill=blanc)
-        dr.text((x + 2, y0 + 76), e, font=fe, fill=neu)
+        dr.text((x + E, y0 + e(76)), et, font=fe, fill=neu)
         x += a + sep
     return web(im, t['web'])
 
@@ -226,16 +234,16 @@ def pinta_pagina(llengua, pag, act, hab, val, fons):
     dr = ImageDraw.Draw(capa)
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
 
-    dr.text((82, 64), TITOL[llengua].upper(), font=font('b', 22), fill=neu)
-    ft = font('b', 72)
-    while dr.textlength(titol, font=ft) > 1040:
-        ft = font('b', ft.size - 4)
-    dr.text((78, 96), titol, font=ft, fill=blanc)
-    ff = font('m', 29)
-    y = 200
-    for lin in parteix(dr, frase, ff, 1000)[:2]:
-        dr.text((82, y), lin, font=ff, fill=suau)
-        y += 40
+    dr.text((e(82), e(64)), TITOL[llengua].upper(), font=font('b', e(22)), fill=neu)
+    ft = font('b', e(72))
+    while dr.textlength(titol, font=ft) > e(1040):
+        ft = font('b', ft.size - e(4))
+    dr.text((e(78), e(96)), titol, font=ft, fill=blanc)
+    ff = font('m', e(29))
+    y = e(200)
+    for lin in parteix(dr, frase, ff, e(1000))[:2]:
+        dr.text((e(82), y), lin, font=ff, fill=suau)
+        y += e(40)
 
     # Franja: les xifres de l'última imatge (o, a Validació, el resultat de la validació)
     z = act['zones'][ZONA]
@@ -245,13 +253,13 @@ def pinta_pagina(llengua, pag, act, hab, val, fons):
         trossos = [fr['img'].format(d=data_curta(act['data'], llengua)), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
         if hab is not None:
             trossos.append(fr['hab'].format(v=hab))
-    fp = font('m', 24)
+    fp = font('m', e(24))
     text = '  ·  '.join(trossos)
     w = dr.textlength(text, font=fp)
-    x0, y0 = 80, max(y + 22, 306)
-    dr.rounded_rectangle((x0, y0, x0 + w + 62, y0 + 50), radius=25, fill=(255, 255, 255, 34), outline=(255, 255, 255, 60), width=1)
-    dr.ellipse((x0 + 18, y0 + 20, x0 + 28, y0 + 30), fill=neu + (255,))
-    dr.text((x0 + 38, y0 + 25), text, font=fp, fill=blanc, anchor='lm')
+    x0, y0 = e(80), max(y + e(22), e(306))
+    dr.rounded_rectangle((x0, y0, x0 + w + e(62), y0 + e(50)), radius=e(25), fill=(255, 255, 255, 34), outline=(255, 255, 255, 60), width=E)
+    dr.ellipse((x0 + e(18), y0 + e(20), x0 + e(28), y0 + e(30)), fill=neu + (255,))
+    dr.text((x0 + e(38), y0 + e(25)), text, font=fp, fill=blanc, anchor='lm')
 
     return web(Image.alpha_composite(im, capa), t['web'].rstrip('/') + '/' + pag + '.html')
 
@@ -261,11 +269,11 @@ def web(im, adreca):
     im = im.convert('RGBA')
     capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
     dr = ImageDraw.Draw(capa)
-    f = font('m', 21)
+    f = font('m', e(21))
     w = dr.textlength(adreca, font=f)
-    x1, y1 = 1200 - 34, 630 - 26
-    dr.rounded_rectangle((x1 - w - 36, y1 - 40, x1, y1), radius=20, fill=(8, 22, 46, 150), outline=(255, 255, 255, 50), width=1)
-    dr.text((x1 - w - 18, y1 - 20), adreca, font=f, fill=(255, 255, 255, 240), anchor='lm')
+    x1, y1 = AMPLE - e(34), ALT - e(26)
+    dr.rounded_rectangle((x1 - w - e(36), y1 - e(40), x1, y1), radius=e(20), fill=(8, 22, 46, 150), outline=(255, 255, 255, 50), width=E)
+    dr.text((x1 - w - e(18), y1 - e(20)), adreca, font=f, fill=(255, 255, 255, 240), anchor='lm')
     return Image.alpha_composite(im, capa).convert('RGB')
 
 
@@ -278,9 +286,9 @@ def main():
     # La neu de la silueta baixa fins a la cota d'avui (la mateixa regla que la capçalera, comu.js 1c)
     z = act['zones'][ZONA]
     cota = z['cota'] if mostra_cota(z) and z.get('cota') else 3300 if (z.get('pct_nevat') or 0) < MIN_PCT_COTA else 3100
-    fons = fons_silueta(1200, 630, cota=cota, alt=262, font=font('m', 15), evita=[(600, 555, 1200, 630)])
+    fons = fons_silueta(AMPLE, ALT, cota=cota, alt=e(262), font=font('m', e(15)), evita=[(e(600), e(555), AMPLE, ALT)], escala=E)
     for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
-        pinta(ll, act, hab, terc, fons).save(os.path.join(ARREL, 'img', nom), quality=86, optimize=True, progressive=True)
+        pinta(ll, act, hab, terc, fons).save(os.path.join(ARREL, 'img', nom), quality=84, optimize=True, progressive=True)
     val = None
     try:
         v = json.load(open(os.path.join(ARREL, 'dades', 'validacio.json'), encoding='utf-8'))
@@ -291,7 +299,7 @@ def main():
     for pag in PAGINES:
         for ll in ('ca', 'es', 'en'):
             nom = pag + ('' if ll == 'ca' else '_' + ll) + '.jpg'
-            pinta_pagina(ll, pag, act, hab, val, fons).save(os.path.join(ARREL, 'img', 'og', nom), quality=86, optimize=True, progressive=True)
+            pinta_pagina(ll, pag, act, hab, val, fons).save(os.path.join(ARREL, 'img', 'og', nom), quality=84, optimize=True, progressive=True)
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
     for nom, z in act['zones'].items():
         avui['zones'][nom] = {'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,

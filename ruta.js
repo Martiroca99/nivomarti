@@ -369,6 +369,16 @@
     var app = navigator.standalone === true || (window.matchMedia('(display-mode: standalone)').matches && document.documentElement.classList.contains('app-mobil'));
     if (app) { location.href = url + '&app=1'; } else { window.open(url, '_blank'); }
   }
+  // GPX amb la neu d'avui marcada (gpx-neu.js, es baixa només quan es fa servir)
+  function desaGpx() {
+    if (!ruta) { return; }
+    var r = ruta, fes = function () {
+      window.GpxNeu.desa({ nom: r.nom || 'Ruta', data: N.data, calca: r.calca ? { lat: r.calca.lat, lon: r.calca.lon, alt: Math.round(r.calca.alt / 10) * 10 } : null, fitxer: (String(r.nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'ruta') + '-neu-' + (N.data || '') + '.gpx',
+        punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
+    };
+    if (window.GpxNeu) { fes(); return; }
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=1'; sc.onload = fes; document.head.appendChild(sc);
+  }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
   function processa(nom, punts) {
@@ -544,6 +554,7 @@
       zona.addEventListener('drop', function (e) { e.preventDefault(); llegeixFitxer(e.dataTransfer.files[0]); });
       $('ruta-dibuixa').addEventListener('click', function () { modeDibuix(!dibuix.actiu); if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
       if ($('ruta-full')) { $('ruta-full').addEventListener('click', fullSortida); }
+      if ($('ruta-gpx')) { $('ruta-gpx').addEventListener('click', desaGpx); }
       $('ruta-desfes').addEventListener('click', function () { dibuix.punts.pop(); pintaDibuix(); });
       $('ruta-calcula').addEventListener('click', function () { if (dibuix.punts.length > 1) { processa('Ruta dibuixada', dibuix.punts.slice()); } });
       $('ruta-exemple').addEventListener('click', function () {

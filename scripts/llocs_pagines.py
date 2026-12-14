@@ -30,7 +30,10 @@ T = {
         'fr_est': ['Pistes ben cobertes de neu', 'Neu a bona part de les pistes', 'Poca neu a les pistes', 'Pistes gairebé sense neu'],
         'expl_cim': 'Neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)',
         'expl_est': 'Part de les pistes amb neu (píxels de 20\u00a0m que toquen una pista), segons la imatge Sentinel-2 del {0}.',
-        'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el parte de l\'estació.',
+        'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el {0}.',
+        'parte': "parte de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
+        'k_of_n': '{0} pistes', 'k_of_web': 'web oficial', 'sub_est_sola_alpi': 'Esquí alpí · {0}', 'sub_est_sola_nordic': 'Esquí nòrdic · {0}',
+        'com_of': '<b>Les dades de l\'estació.</b> Cotes, quilòmetres i nombre de pistes publicats per les estacions, FGC Turisme o Turespaña (temporada 2025-26). Les franges de «Neu per altitud» només inclouen les pistes dibuixades a OpenStreetMap, que en algunes estacions no hi són totes.',
         'nuvol': ' Un {0}\u00a0% de les pistes quedava tapat per núvols.',
         'k_cim': 'Al cim', 'k_cim_d': 'píxels de 20\u00a0m del cim', 'k_ratlla': 'El cim és a la ratlla de l\'àrea que analitzem',
         'estat': {'neu': 'Neu', 'clapes': 'Clapes', 'sense': 'Sense neu', 'nuvol': 'Núvol'},
@@ -42,9 +45,12 @@ T = {
                 'molt_menys': 'molta menys neu que de costum', 'poca_base': 'normalment encara no n\'hi ha'},
         'hab_curt': {'molt_mes': 'Molt per sobre', 'mes': 'Per sobre', 'normal': 'Normal', 'menys': 'Per sota', 'molt_menys': 'Molt per sota', 'poca_base': 'Sense referència'},
         'anys': 'temporades {0} a {1}',
-        'g_temp': 'La neu aquesta temporada vs. altres anys', 'g_temp_peu': '% del terreny nevat a la zona entre {0} i {1}\u00a0m{2}, a cada imatge Sentinel-2. Ombra: terç central de les {3}; línia discontínua: la mitjana.',
-        'g_temp_peu_est': '% del terreny nevat a la zona, ponderat amb l\'altitud i l\'orientació de cada punt de les pistes, a cada imatge Sentinel-2. Ombra: terç central de les {0}; línia discontínua: la mitjana.',
-        'g_aquesta': 'aquesta temporada', 'g_mitjana': 'mitjana', 'g_terc': 'el més habitual',
+        'g_temp': 'La neu aquesta temporada vs. altres anys', 'g_temp_peu': '% del terreny nevat a la zona entre {0} i {1}\u00a0m{2}, a cada imatge Sentinel-2. Ombra fosca: terç central de les {3}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
+        'g_temp_peu_est': '% del terreny nevat a la zona, ponderat amb l\'altitud i l\'orientació de cada punt de les pistes, a cada imatge Sentinel-2. Ombra fosca: terç central de les {0}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
+        'g_aquesta': 'aquesta temporada', 'g_mitjana': 'mitjana', 'g_terc': 'el més habitual', 'g_rang': 'de la que menys a la que més', 'g_any': 'cada temporada',
+        'pos': 'En aquesta data, és la {0} temporada amb més neu de les {1} des del {2}.', 'pos_1': 'En aquesta data, és la temporada amb més neu de les {1} des del {2}.',
+        'pos_n': 'En aquesta data, és la temporada amb menys neu de les {1} des del {2}.', 'pos_ext': ' Avui, {4}\u00a0%; les altres, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
+        'tip_any': 'temporada {0}', 'tip_rang': ' · altres anys {0}–{1}\u00a0%',
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
         'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.',
         'g_mapa_peu_est': 'En blau, la neu detectada el {0}. Les línies vermelles són les pistes (OpenStreetMap).',
@@ -79,7 +85,10 @@ T = {
         'fr_est': ['Pistas bien cubiertas de nieve', 'Nieve en buena parte de las pistas', 'Poca nieve en las pistas', 'Pistas casi sin nieve'],
         'expl_cim': 'Nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)',
         'expl_est': 'Parte de las pistas con nieve (píxeles de 20\u00a0m que tocan una pista), según la imagen Sentinel-2 del {0}.',
-        'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el parte de la estación.',
+        'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el {0}.',
+        'parte': 'parte de la estación', 'k_of_alpi': 'Kilómetros de pistas', 'k_of_nordic': 'Kilómetros de circuitos',
+        'k_of_n': '{0} pistas', 'k_of_web': 'web oficial', 'sub_est_sola_alpi': 'Esquí alpino · {0}', 'sub_est_sola_nordic': 'Esquí nórdico · {0}',
+        'com_of': '<b>Los datos de la estación.</b> Cotas, kilómetros y número de pistas publicados por las estaciones, FGC Turisme o Turespaña (temporada 2025-26). Las franjas de «Nieve por altitud» solo incluyen las pistas dibujadas en OpenStreetMap, que en algunas estaciones no están todas.',
         'nuvol': ' Un {0}\u00a0% de las pistas quedaba tapado por nubes.',
         'k_cim': 'En la cumbre', 'k_cim_d': 'píxeles de 20\u00a0m de la cumbre', 'k_ratlla': 'La cumbre está en el límite del área que analizamos',
         'estat': {'neu': 'Nieve', 'clapes': 'Manchas', 'sense': 'Sin nieve', 'nuvol': 'Nube'},
@@ -91,9 +100,12 @@ T = {
                 'molt_menys': 'mucha menos nieve de lo habitual', 'poca_base': 'normalmente aún no hay'},
         'hab_curt': {'molt_mes': 'Muy por encima', 'mes': 'Por encima', 'normal': 'Normal', 'menys': 'Por debajo', 'molt_menys': 'Muy por debajo', 'poca_base': 'Sin referencia'},
         'anys': 'temporadas {0} a {1}',
-        'g_temp': 'La nieve esta temporada vs. otros años', 'g_temp_peu': '% del terreno nevado en la zona entre {0} y {1}\u00a0m{2}, en cada imagen Sentinel-2. Sombra: tercio central de las {3}; línea discontinua: la media.',
-        'g_temp_peu_est': '% del terreno nevado en la zona, ponderado con la altitud y la orientación de cada punto de las pistas, en cada imagen Sentinel-2. Sombra: tercio central de las {0}; línea discontinua: la media.',
-        'g_aquesta': 'esta temporada', 'g_mitjana': 'media', 'g_terc': 'lo más habitual',
+        'g_temp': 'La nieve esta temporada vs. otros años', 'g_temp_peu': '% del terreno nevado en la zona entre {0} y {1}\u00a0m{2}, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {3}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
+        'g_temp_peu_est': '% del terreno nevado en la zona, ponderado con la altitud y la orientación de cada punto de las pistas, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {0}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
+        'g_aquesta': 'esta temporada', 'g_mitjana': 'media', 'g_terc': 'lo más habitual', 'g_rang': 'de la que menos a la que más', 'g_any': 'cada temporada',
+        'pos': 'En esta fecha, es la {0} temporada con más nieve de las {1} desde {2}.', 'pos_1': 'En esta fecha, es la temporada con más nieve de las {1} desde {2}.',
+        'pos_n': 'En esta fecha, es la temporada con menos nieve de las {1} desde {2}.', 'pos_ext': ' Hoy, {4}\u00a0%; las demás, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
+        'tip_any': 'temporada {0}', 'tip_rang': ' · otros años {0}–{1}\u00a0%',
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
         'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.',
         'g_mapa_peu_est': 'En azul, la nieve detectada el {0}. Las líneas rojas son las pistas (OpenStreetMap).',
@@ -128,7 +140,10 @@ T = {
         'fr_est': ['Slopes well covered with snow', 'Snow on a good part of the slopes', 'Little snow on the slopes', 'Slopes almost without snow'],
         'expl_cim': 'Snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)',
         'expl_est': 'Share of the slopes with snow (20\u00a0m pixels touching a slope), from the Sentinel-2 image of {0}.',
-        'avis_est': 'The satellite cannot tell natural from artificial snow, nor which slopes are open: before skiing, check the resort\'s snow report.',
+        'avis_est': 'The satellite cannot tell natural from artificial snow, nor which slopes are open: before skiing, check the {0}.',
+        'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of slopes', 'k_of_nordic': 'Kilometres of trails',
+        'k_of_n': '{0} runs', 'k_of_web': 'official website', 'sub_est_sola_alpi': 'Alpine skiing · {0}', 'sub_est_sola_nordic': 'Cross-country skiing · {0}',
+        'com_of': '<b>Resort figures.</b> Altitudes, kilometres and number of runs as published by the resorts, FGC Turisme or Turespaña (2025-26 season). The «Snow by altitude» bands only include the slopes mapped in OpenStreetMap, which in some resorts are not all there.',
         'nuvol': ' {0}\u00a0% of the slopes was hidden by clouds.',
         'k_cim': 'On the summit', 'k_cim_d': '20\u00a0m pixels around the summit', 'k_ratlla': 'The summit lies on the edge of the area we analyse',
         'estat': {'neu': 'Snow', 'clapes': 'Patches', 'sense': 'No snow', 'nuvol': 'Cloud'},
@@ -140,9 +155,12 @@ T = {
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
         'hab_curt': {'molt_mes': 'Well above', 'mes': 'Above', 'normal': 'Normal', 'menys': 'Below', 'molt_menys': 'Well below', 'poca_base': 'No reference'},
         'anys': 'seasons {0} to {1}',
-        'g_temp': 'Snow this season vs. other years', 'g_temp_peu': '% of snow-covered ground in the zone between {0} and {1}\u00a0m{2}, at each Sentinel-2 image. Shading: middle third of the {3}; dashed line: the mean.',
-        'g_temp_peu_est': '% of snow-covered ground in the zone, weighted by the altitude and aspect of each point of the slopes, at each Sentinel-2 image. Shading: middle third of the {0}; dashed line: the mean.',
-        'g_aquesta': 'this season', 'g_mitjana': 'mean', 'g_terc': 'most usual',
+        'g_temp': 'Snow this season vs. other years', 'g_temp_peu': '% of snow-covered ground in the zone between {0} and {1}\u00a0m{2}, at each Sentinel-2 image. Dark shading: middle third of the {3}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
+        'g_temp_peu_est': '% of snow-covered ground in the zone, weighted by the altitude and aspect of each point of the slopes, at each Sentinel-2 image. Dark shading: middle third of the {0}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
+        'g_aquesta': 'this season', 'g_mitjana': 'mean', 'g_terc': 'most usual', 'g_rang': 'from least to most snow', 'g_any': 'each season',
+        'pos': 'On this date, it is the {0} snowiest of the {1} seasons since {2}.', 'pos_1': 'On this date, it is the snowiest of the {1} seasons since {2}.',
+        'pos_n': 'On this date, it is the least snowy of the {1} seasons since {2}.', 'pos_ext': ' Today {4}\u00a0%; the others range from {3}\u00a0% ({2}) to {1}\u00a0% ({0}).',
+        'tip_any': '{0} season', 'tip_rang': ' · other years {0}–{1}\u00a0%',
         'g_alt': 'Snow by altitude on the slopes', 'g_alt_peu': 'Share of the slopes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
         'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.',
         'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the slopes (OpenStreetMap).',
@@ -209,6 +227,17 @@ def zona_nom(z, l):
         return ZONES.get(l, {}).get(z) or z
 
 
+
+# Mostres de color de la capa de neu sota el mapa (els mateixos colors que la capa: comu.js capaNeu)
+LLEGENDA_NEU = {'ca': ('Neu', 'Clapes de neu', 'Núvol: no es veu'), 'es': ('Nieve', 'Manchas de nieve', 'Nube: no se ve'),
+                'en': ('Snow', 'Patchy snow', 'Cloud: not visible')}
+
+
+def llegenda_neu(l):
+    n, c, v = LLEGENDA_NEU[l]
+    return ('<p class="llegenda-neu"><span><i class="ln-neu"></i>%s</span><span><i class="ln-clapes"></i>%s</span>'
+            '<span><i class="ln-nuvol"></i>%s</span></p>') % (e(n), e(c), e(v))
+
 def color(p):
     if p is None:
         return '#8a94a6'
@@ -272,12 +301,12 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
             '  <meta property="og:type" content="website">\n  <meta property="og:locale" content="%s">\n  <meta property="og:site_name" content="%s">\n'
             '  <meta property="og:title" content="%s">\n  <meta property="og:description" content="%s">\n  <meta property="og:url" content="%s">\n'
-            '  <meta property="og:image" content="%s%s">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n'
+            '  <meta property="og:image" content="%s%s">\n  <meta property="og:image:width" content="2400">\n  <meta property="og:image:height" content="1260">\n'
             '  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="%s">\n  <meta name="twitter:description" content="%s">\n'
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=13" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=14" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
@@ -339,6 +368,17 @@ def svg_temporada(corba, l, data, x1, classe_extra=''):
             s.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" class="ll-reixa ll-reixa-v"/>' % (X(x), X(x), mt, H - mb))
             s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(x), H - 9, ancora, ('%d %s' % (d.day, MES_CURT[l][k])) if k < 8 else ''))
             d = d.replace(day=15) if d.day == 1 else (d.replace(day=1, month=d.month + 1) if d.month < 12 else dt.date(d.year + 1, 1, 1))
+    rg = [x for x in corba.get('rang', []) if x[0] <= x1]
+    if rg:      # de la temporada amb menys neu a la que més, a cada dia
+        up = ' '.join('%.1f,%.1f' % (X(x), Y(hi)) for x, lo, hi in rg)
+        dn = ' '.join('%.1f,%.1f' % (X(x), Y(lo)) for x, lo, hi in reversed(rg))
+        s.append('<polygon points="%s %s" class="ll-rang"/>' % (up, dn))
+    for a, pts in sorted(corba.get('anys', {}).items()):     # cada temporada anterior, una línia fina
+        pts = [q for q in pts if q[0] <= x1]
+        if len(pts) >= 2:
+            nom = '%s-%02d' % (a, (int(a) + 1) % 100)
+            s.append('<polyline points="%s" class="ll-any" data-a="%s"><title>%s</title></polyline>' % (
+                ' '.join('%.1f,%.1f' % (X(x), Y(v)) for x, v in pts), nom, e(f(t['tip_any'], nom))))
     b = [x for x in corba['banda'] if x[0] <= x1]
     if b:
         up = ' '.join('%.1f,%.1f' % (X(x), Y(hi)) for x, m, lo, hi in b)
@@ -353,22 +393,46 @@ def svg_temporada(corba, l, data, x1, classe_extra=''):
             prop = min(corba['banda'], key=lambda q: abs(q[0] - x)) if corba['banda'] else None
             txt = f(t['tip'], data_curta(dia.isoformat(), l), nf(v, l), nf(prop[2], l), nf(prop[3], l)) if prop and abs(prop[0] - x) <= 6 else \
                 f(t['tip_sol'], data_curta(dia.isoformat(), l), nf(v, l))
+            pr = min(corba['rang'], key=lambda q: abs(q[0] - x)) if corba.get('rang') else None
+            if pr and abs(pr[0] - x) <= 6:
+                txt += f(t['tip_rang'], nf(pr[1], l), nf(pr[2], l))
             ara = k == len(m) - 1
             s.append('<circle cx="%.1f" cy="%.1f" r="%s" class="%s" style="--i:%d" data-t="%s"/>' % (X(x), Y(v), '5.5' if ara else '3', 'll-ara' if ara else 'll-punt', k, e(txt)))
     s.append('</svg>')
     return ''.join(s)
 
 
-def grafic_temporada(corba, l, data):
+def ordinal(n, l):
+    if l == 'ca':
+        return {1: '1a', 2: '2a', 3: '3a', 4: '4a'}.get(n, '%da' % n)
+    if l == 'es':
+        return '%d.ª' % n
+    return '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))
+
+
+def frase_posicio(h, l):
+    """Aquesta temporada contra totes: el lloc que ocupa en aquesta data (la mateixa xifra que «Respecte a l'habitual»)."""
+    if not h or not h.get('posicio') or not h.get('max'):
+        return ''
+    t = T[l]
+    n = h['n'] + 1
+    k = 'pos_1' if h['posicio'] == 1 else 'pos_n' if h['posicio'] == n else 'pos'
+    nom = lambda a: '%d-%02d' % (int(a), (int(a) + 1) % 100)
+    txt = f(t[k], ordinal(h['posicio'], l), n, h['des_de']) + f(t['pos_ext'], nom(h['max'][1]), nf(h['max'][0], l), nom(h['min'][1]), nf(h['min'][0], l), nf(h['avui'], l))
+    return '<p class="ll-posicio">%s</p>' % e(txt)
+
+
+def grafic_temporada(corba, l, data, h=None):
     """El gràfic de la temporada. A principi de temporada (menys de 100 dies amb dades) s'obre apropat a les dades,
     com el de la portada (fins a 3 setmanes després de l'última imatge, arrodonit al dia 1 o 15), amb un botó per veure-la sencera."""
     t = T[l]
     m = corba['meva']
     darrer = m[-1][0] if m else None
-    s = ['<div class="ll-temp-caixa">']
+    s = [frase_posicio(h, l), '<div class="ll-temp-caixa">']
     # La llegenda just sota el gràfic; el botó d'apropar/allunyar, després
-    llegenda = '<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span></div>' % (
-        e(t['g_aquesta']), e(t['g_terc']), e(t['g_mitjana']))
+    llegenda = ('<div class="ll-llegenda"><span><i class="ll-q-meva"></i>%s</span><span><i class="ll-q-banda"></i>%s</span><span><i class="ll-q-mitj"></i>%s</span>'
+                '<span><i class="ll-q-rang"></i>%s</span><span><i class="ll-q-any"></i>%s</span></div>') % (
+        e(t['g_aquesta']), e(t['g_terc']), e(t['g_mitjana']), e(t['g_rang']), e(t['g_any']))
     if darrer is not None and darrer < 100 and 212 - darrer > 60:
         ini = inici_temporada(data)
         dz = ini + dt.timedelta(days=darrer + 21)
@@ -528,12 +592,12 @@ def pagina_cim(P, r, l, idd, c):
     h2 = f(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
-        e(t['g_mapa']), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(peu_g),
+        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), e(t['peu']), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'cims', idd)
@@ -550,16 +614,55 @@ def pagina_cim(P, r, l, idd, c):
 
 
 # =============================== ESTACIÓ ===============================
+# Dades publicades per cada estació (temporada 2025-26): cota mínima, cota màxima, km, nombre de pistes, web.
+# Fonts: dossier de la neu 2025-26 d'Ara Lleida (estacions de Lleida), manual de vendes d'hivern 2025 de FGC Turisme
+# (La Molina, Vall de Núria, Vallter, Espot, Port Ainé, Boí Taüll), vallter.cat (km i pistes) i spain.info (Masella).
+# None = no publicat o no fiable (Tavascan: la temporada 2025-26 només va obrir per a nòrdic; Lles: la cota màxima
+# publicada és la de les raquetes). Les pistes d'OSM no sempre hi són totes: per això la cota de la capçalera surt d'aquí.
+OFICIAL = {
+    'baqueira': (1500, 2610, 169, 127, 'https://www.baqueira.es/'),
+    'boi-taull': (2040, 2751, 45, 43, 'https://www.boitaull.cat/'),
+    'espot': (1500, 2500, 25, 22, 'https://www.espotesqui.cat/'),
+    'port-aine': (1650, 2440, 26.7, 25, 'https://www.portaine.cat/'),
+    'tavascan': (None, None, None, None, 'https://www.tavascan.net/'),
+    'sant-joan-erm': (1690, 2150, 42, None, 'https://www.santjoandelerm.com/'),
+    'port-comte': (1700, 2400, 50, 38, 'https://www.portdelcomte.net/'),
+    'lles': (None, None, 25, None, 'https://www.lles.net/'),
+    'masella': (1600, 2535, 74, None, 'https://www.masella.com/'),
+    'la-molina': (1667, 2537, 71, 66, 'https://www.lamolina.cat/'),
+    'nuria': (1964, 2252, 7.6, 11, 'https://www.valldenuria.cat/'),
+    'vallter': (2000, 2535, 12.3, 13, 'https://www.vallter.cat/'),
+}
+
+
+def nf1(x, l):
+    """Quilòmetres: enter si ho és, si no amb un decimal (coma en ca/es)."""
+    if float(x).is_integer():
+        return nf(x, l)
+    v = '%.1f' % x
+    return v.replace('.', ',') if l in ('ca', 'es') else v
+
+
 def pagina_est(P, r, l, idd, c):
     t = T[l]
     data = r['data']
     z = zona_nom(c['zona'], l)
     pct = c['pct']
     fr = t['fr_est'][classe(pct)] if pct is not None else '–'
-    expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else ''), t['avis_est']]
-    sub = f(t['sub_est_' + c['mena']], nf(c['alt_min'], l), nf(c['alt_max'], l), z)
+    of_min, of_max, of_km, of_n, of_web = OFICIAL.get(idd, (None, None, None, None, None))
+    parte = ('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['parte']))) if of_web else e(t['parte'])
+    expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else ''), f(t['avis_est'], parte)]
+    if of_min and of_max:
+        sub = f(t['sub_est_' + c['mena']], nf(of_min, l), nf(of_max, l), z)
+    elif of_web and not of_min and c['mena'] == 'nordic':
+        sub = f(t['sub_est_sola_' + c['mena']], z)     # Lles: OSM només hi té un tros dels circuits
+    else:
+        sub = f(t['sub_est_' + c['mena']], nf(c['alt_min'], l), nf(c['alt_max'], l), z)
     h = c['habitual']
     ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes'] or 0)))]
+    if of_km:
+        det = ([e(f(t['k_of_n'], of_n))] if of_n else []) + ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['k_of_web']))]
+        ks.append(xifra(t['k_of_' + c['mena']], nf1(of_km, l) + '\u00a0km', ' · '.join(det)))
     if c['orient']:
         o = max(c['orient'], key=c['orient'].get)
         ks.append(xifra(t['k_pistes'], t['or'][o].capitalize() if l != 'en' else t['or'][o].capitalize(), e(f(t['k_pistes_d'], c['orient'][o], t['or'][o]))))
@@ -573,16 +676,16 @@ def pagina_est(P, r, l, idd, c):
             nf(lo, l), nf(hi, l), p or 0, color(p), '%d %%' % p if p is not None else e(t['g_alt_poques'])))
     h2 = f(t['q_est'], c['nom'])
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
-           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
-        e(t['g_mapa']), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
+        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
-        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
-        botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])),
+        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
+        botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])) + ('<p>%s</p>' % t['com_of'] if of_km else ''),
         e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), e(t['peu']), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -612,7 +715,7 @@ TR = {
         'g_perfil': 'La neu al llarg de la ruta', 'g_perfil_peu': "Perfil d'altitud del traçat aproximat (relleu Copernicus GLO-30), pintat amb la neu de cada tram de 25\u00a0m el {0}. Les marques vermelles de dalt: trams amb terreny de 30° o més a tocar.",
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'neu', 'clapes': 'clapes', 'sense': 'sense neu', 'nuvol': 'núvol', 'fora': "fora de l'àrea", 'dret': '30° o més',
-        'b_gpx': 'GPX aproximat', 'b_gpx_d': "per obrir-lo al planificador de sortides o al mòbil", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
+        'b_gpx': 'GPX amb la neu', 'b_gpx_d': "traçat aproximat amb els trams de neu i de 30° o més marcats, per al mòbil o el GPS", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
         'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny dret i perill, punt per punt",
         'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
         'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
@@ -639,7 +742,7 @@ TR = {
         'g_perfil': 'La nieve a lo largo de la ruta', 'g_perfil_peu': 'Perfil de altitud del trazado aproximado (relieve Copernicus GLO-30), pintado con la nieve de cada tramo de 25\u00a0m el {0}. Las marcas rojas de arriba: tramos con terreno de 30° o más al lado.',
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
         'neu': 'nieve', 'clapes': 'manchas', 'sense': 'sin nieve', 'nuvol': 'nube', 'fora': 'fuera del área', 'dret': '30° o más',
-        'b_gpx': 'GPX aproximado', 'b_gpx_d': 'para abrirlo en el planificador de salidas o en el móvil', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años',
+        'b_gpx': 'GPX con la nieve', 'b_gpx_d': 'trazado aproximado con los tramos de nieve y de 30° o más marcados, para el móvil o el GPS', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años',
         'b_plan': 'Planifica la salida', 'b_plan_d': 'se abre con esta ruta: tramos de nieve, de terreno empinado y peligro, punto por punto',
         'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes: lee el boletín completo y decide en el terreno.',
         'avis_pas': ', pasando por {0}', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
@@ -666,7 +769,7 @@ TR = {
         'g_perfil': 'Snow along the route', 'g_perfil_peu': 'Altitude profile of the approximate track (Copernicus GLO-30 elevation), coloured with the snow of each 25\u00a0m stretch on {0}. Red marks at the top: stretches next to terrain of 30° or more.',
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
         'neu': 'snow', 'clapes': 'patches', 'sense': 'no snow', 'nuvol': 'cloud', 'fora': 'outside the area', 'dret': '30° or more',
-        'b_gpx': 'Approximate GPX', 'b_gpx_d': 'to open it in the trip planner or on your phone', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years',
+        'b_gpx': 'GPX with the snow', 'b_gpx_d': 'approximate track with the snow and 30°+ stretches marked, for your phone or GPS', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years',
         'b_plan': 'Plan the trip', 'b_plan_d': 'opens with this route: snow, steep terrain and danger, point by point',
         'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk: read the full bulletin and decide on the ground.",
         'avis_pas': ', via {0}', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
@@ -774,7 +877,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     mig = (f(t['avis_pas'], e(pas)) if pas else '') + (t['avis_osm'] if rt.get('part_osm', 0) > 0.05 else '')
     avis = f(t['avis'], mig + (',' if mig else ''), '')    # una sola coma abans de «i el cim»
     gpx = 'dades/rutes/gpx/%s.gpx' % idd
-    bot = ['<a class="v3d-obre" href="%s" download="%s.gpx">%s<small>%s</small></a>' % (gpx, idd, e(t['b_gpx']), e(t['b_gpx_d'])),
+    # Amb JavaScript, llocs.js hi posa la neu d'avui (gpx-neu.js); sense, es baixa el traçat aproximat
+    bot = ['<a class="v3d-obre" href="%s" download="%s.gpx" data-gpx-neu="%s-neu-%s.gpx">%s<small>%s</small></a>' % (gpx, idd, idd, data, e(t['b_gpx']), e(t['b_gpx_d'])),
            '<a class="v3d-obre" href="%smuntanya.html?gpx=%s#ruta">%s →<small>%s</small></a>' % (pre(l), idd, e(t['b_plan']), e(t['b_plan_d']))]
     if rt.get('cim_id') and rt['cim_id'] in r['cims']:
         bot.append('<a class="v3d-obre" href="%s">%s →<small>%s</small></a>' % (cami(l, 'cims', rt['cim_id']), e(t['b_cim']), e(t['b_cim_d'])))
@@ -785,13 +889,13 @@ def pagina_ruta(P, r, l, idd, c, rt):
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
     cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="peu">%s</p></div>\n  </div>\n'
+           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n'
            '  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), sortir(l, rt['cim_id']) if rt.get('cim_id') in r['cims'] else '', endreca(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
-        e(t['g_mapa']), e(f(t['g_mapa_peu'], data_curta(data, l))),
+        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))),
         avis, postal_peca(r, l, lat_c, lon_c, rt['cim']), ''.join(bot),
         e(tc['com']), ''.join('<p>%s</p>' % x for x in t['com']),
         e(t['altres']), altres, e(tc['peu']), pre(l), e(tc['mapa_tot']))
@@ -807,7 +911,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     la_, lo_ = [m[1] for m in ms], [m[2] for m in ms]
     dades = {'tipus': 'ruta', 'id': idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': lat_c, 'lon': lon_c,
              'caixa': [[min(la_), min(lo_)], [max(la_), max(lo_)]],
-             'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa']}
+             'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'a': [round(m[3]) for m in ms], 'p': [round(m[4]) for m in ms], 'pas': [m[0] for m in ms],
+             'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa']}
     return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(t['desc'], nom, data_llarga(data, l)), nom,
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 

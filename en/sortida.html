@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c697a023"></script>
+  <script src="i18n/en.js?v=1bf2e5b0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>My saved trips · Snow in Numbers</title>
@@ -19,8 +19,8 @@
   <meta property="og:description" content="Your saved places and routes, with snow and map ready for when there is no signal.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/sortida.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/sortida_en.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="My saved trips · Snow in Numbers. Your saved places and routes, with snow and map ready for when there is no signal.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="My saved trips · Snow in Numbers">
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=255">
+  <link rel="stylesheet" href="estil.css?v=267">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/sortida.html">
@@ -352,6 +352,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="s-atencio">These are the data from when you saved it. Before setting off, if you have signal, check the day's avalanche bulletin.</p>
     <div class="s-gps-barra"><button type="button" class="m-comparteix ruta-primari" id="s-onsoc" aria-pressed="false">📍 Where am I</button><div class="s-gps" id="s-gps" aria-live="polite"></div></div>
     <div class="s-mapa" id="s-mapa"></div>
+    <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
     <p class="peu">Tap any point on the map to see its altitude, slope and snow. In blue, the snow the satellite saw; the route is coloured by snow and red dots are stretches of 30° or more with snow.</p>
     <div id="s-xifres"></div>
     <div class="grafics" id="s-extra"></div>
