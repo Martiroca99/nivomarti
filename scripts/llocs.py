@@ -391,20 +391,21 @@ def assigna_pistes(estacions, osm, zones):
                 return nom
         return None
     per = {e['id']: [] for e in estacions}
-    tipus_de = {}
     for nom, tip, l in osm['pistes']:
         if len(l) < 2:
             continue
         m = l[len(l) // 2]
         dom = de_domini(m[0], m[1])
-        for e in estacions:
-            if dom is not None:
-                ok = DOMINIS.get(e['id']) == dom
-            else:
-                ok = e['id'] not in DOMINIS and km(e['lat'], e['lon'], m[0], m[1]) < RADI_KM
-            if ok:
-                per[e['id']].append((nom, tip, l))
-                tipus_de.setdefault(e['id'], set()).add(tip[:1])
+        if dom is not None:
+            for e in estacions:
+                if DOMINIS.get(e['id']) == dom:
+                    per[e['id']].append((nom, tip, l))
+            continue
+        # Pista fora de cap domini d'OSM (a OSM molts dominis no tanquen tot el sector: Tavascan, Masella...):
+        # a l'estació més propera, si és a menys de RADI_KM, i només a una (abans podia comptar a dues)
+        d, e = min((km(e['lat'], e['lon'], m[0], m[1]), e['id']) for e in estacions)
+        if d < RADI_KM:
+            per[e].append((nom, tip, l))
     # Una estació d'alpí compta les pistes d'alpí; si només en té de nòrdic, aquestes
     out = {}
     for k, ps in per.items():
