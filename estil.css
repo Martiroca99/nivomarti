@@ -818,7 +818,21 @@ header .primer-pla { fill: var(--terra); }
 .comp-tria select { font: inherit; color: var(--text); padding: 5px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 100%; }
 #comparador-neu.comp-setmanal { background: #0b1424; }
 #comparador-neu.comp-setmanal img { object-fit: fill; }
-@media (max-width: 600px) { .comp-tria { flex-direction: column; align-items: stretch; } .comp-tria select { width: 100%; } }
+/* Dues dates qualssevol: Esquerra [data] ⇄ Dreta [data] */
+.comp-tria-camp { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.comp-tria-camp label { font-weight: 600; }
+.comp-gira { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); transition: border-color .15s, transform .25s ease; }
+.comp-gira[hidden] { display: none; }
+.comp-gira:hover { border-color: var(--neu); }
+.comp-gira:active { transform: rotate(180deg); }
+.comp-gira:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .comp-tria { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; }
+  .comp-tria-camp { display: grid; grid-template-columns: 4.6em 1fr; grid-column: 1; }
+  .comp-tria select { width: 100%; }
+  .comp-gira { grid-column: 2; grid-row: 1 / span 2; }
+}
 
 /* Botó per reproduir la temporada */
 .boto-play { font: inherit; font-size: .88rem; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--neu);
