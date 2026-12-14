@@ -3,6 +3,10 @@
 <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('tema');if(t==='fosc'||t==='clar'){document.documentElement.setAttribute('data-tema',t);}}catch(e){}</script>
 <head>
   <meta charset="utf-8">
+  <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
+     quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
+  window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
+  addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>La neu en xifres · Neu al Pirineu de Catalunya cada dia</title>
   <meta name="description" content="Quanta neu hi ha al Pirineu de Catalunya, on és i a quina cota: superfície nevada, cota de neu per orientació i % de l'habitual amb cada imatge Sentinel-2, validats amb les estacions del Meteocat.">
@@ -36,7 +40,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=271">
+  <link rel="stylesheet" href="estil.css?v=274">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -861,13 +865,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=102" defer></script>
+<script src="comu.js?v=107" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=4',
-  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=8'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=9'];
 </script>
 <script>
 quanScripts(function () {
