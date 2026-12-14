@@ -1,7 +1,24 @@
 {
- "enviats": {},
- "darrers": [],
- "cronica": "2026-12-07",
+ "enviats": {
+  "cronica-2026-12-14": "2026-12-14T07:04Z"
+ },
+ "darrers": [
+  {
+   "data": "2026-12-14T07:04Z",
+   "tipus": "cronica",
+   "titol": {
+    "ca": "Crònica de la setmana: La neu recula: −119 km²",
+    "es": "Crónica de la semana: La nieve retrocede: −119 km²",
+    "en": "This week's snow report: Snow retreats: −119 km²"
+   },
+   "click": {
+    "ca": "https://martiroca99.github.io/nivomarti/cronica.html",
+    "es": "https://martiroca99.github.io/nivomarti/es/cronica.html",
+    "en": "https://martiroca99.github.io/nivomarti/en/cronica.html"
+   }
+  }
+ ],
+ "cronica": "2026-12-14",
  "tema": "neu-en-xifres",
  "bpa": {
   "data": "2026-12-14",
