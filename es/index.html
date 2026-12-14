@@ -85,7 +85,9 @@
     window.quanScripts = function (fn) { if (fet) { fn(); } else { cua.push(fn); } };
     window.carregaScripts = function () {
       if (comencat) { return; }
-      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', window.carregaScripts); return; }
+      // Cal que s'hagi llegit tota la pàgina (la llista scriptsDiferits és al final), però no cal esperar comu.js (defer):
+      // amb DOMContentLoaded, si la línia d'avui sortia un instant abans del final, el mapa esperava comu.js sencer (~1,8 s al mòbil)
+      if (document.readyState === 'loading') { document.addEventListener('readystatechange', function un() { if (document.readyState !== 'loading') { document.removeEventListener('readystatechange', un); window.carregaScripts(); } }); return; }
       comencat = true;
       demana('dades/serie.json');
       var llista = window.scriptsDiferits || [];
@@ -865,13 +867,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=108" defer></script>
+<script src="comu.js?v=109" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
-  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
 </script>
 <script>
 quanScripts(function () {
@@ -2265,10 +2267,12 @@ quanScripts(function () {
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
     var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">Institut Cartogràfic i Geològic de Catalunya</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     // Pantalles d'alta densitat a l'ordinador: rajoles d'un nivell més de detall (nítides, no ampliades); al mòbil no, per anar lleuger
+    // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsHD)
     var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches;
-    var gris = L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, detectRetina: HD, attribution: ATR_ICGC });
-    var orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, detectRetina: HD, attribution: ATR_ICGC });
-    var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, detectRetina: HD,
+    var fons = function (url, op) { return HD && window.fonsHD ? window.fonsHD(url, op) : L.tileLayer(url, op); };
+    var gris = fons(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
+    var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
+    var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
@@ -2817,7 +2821,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=2" defer></script>
+<script src="diari.js?v=3" defer></script>
 <script src="targeta.js?v=7" defer></script>
 </body>
 </html>

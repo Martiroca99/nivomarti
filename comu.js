@@ -425,6 +425,17 @@ window.mascaraAmbit = function (mapa, gj) {
   }
   return grup;
 };
+// Mapa base nítid a les pantalles HD sense fer esperar: primer les rajoles normals (poques, surten de seguida) i, quan ja
+// s'han pintat i el navegador està lliure, a sobre les d'un nivell més de detall (4 vegades més rajoles). Mentre es mou el
+// mapa, les HD esperen que s'aturi (updateWhenIdle); sota sempre hi ha les normals, així mai no es veu el mapa en blanc.
+window.fonsHD = function (url, op) {
+  var base = L.tileLayer(url, op);
+  var hd = L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
+  var grup = L.layerGroup([base]);
+  var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
+  base.on('load', function () { if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
+  return grup;
+};
 window.capaNeu = function (m, op) {
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
@@ -865,7 +876,18 @@ window.netejaGruix = function (punts, op) {
     e.textContent = JSON.stringify({ prefetch: [{ urls: urls.slice(0, 8), eagerness: 'immediate' }] });
     document.head.appendChild(e);
   }
-  var ara = function () { (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); };
+  // No competeix amb els mapes: espera que les rajoles del mapa ja hi siguin (o 20 s) i, amb connexió lenta, no es fa
+  var ef = navigator.connection && navigator.connection.effectiveType;
+  if (ef && /2g|3g/.test(ef)) { return; }
+  var ara = function () {
+    var voltes = 0, quiet = 0;
+    var iv = setInterval(function () {
+      voltes++;
+      var pendent = [].some.call(document.querySelectorAll('img.leaflet-tile, img.leaflet-image-layer'), function (im) { return !im.complete; });
+      quiet = pendent ? 0 : quiet + 1;
+      if ((voltes >= 3 && quiet >= 2) || voltes >= 20) { clearInterval(iv); (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); }
+    }, 1000);
+  };
   if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
 })();
 
@@ -2979,7 +3001,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=1'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=2'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
