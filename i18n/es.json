@@ -2669,5 +2669,12 @@
  "Isoterma 0 °C (diària): 2.446 m": "Isoterma 0 °C (diaria): 2.446 m",
  "Esborra": "Borrar",
  "Neu al Pirineu": "Nieve en el Pirineo",
- "la neu habitual per aquesta data": "la nieve habitual para esta fecha"
+ "la neu habitual per aquesta data": "la nieve habitual para esta fecha",
+ "sense dades recents": "sin datos recientes",
+ "Darrera lectura": "Última lectura",
+ "fa 3 dies": "hace 3 días",
+ "El Meteocat no n'ha publicat cap lectura de gruix en les darreres 12 hores.": "El Meteocat no ha publicado ninguna lectura de espesor en las últimas 12 horas.",
+ "El Meteocat no n'ha publicat cap lectura de gruix en les darreres 12 hores ni abans.": "El Meteocat no ha publicado ninguna lectura de espesor en las últimas 12 horas ni antes.",
+ "Pot ser una avaria del sensor o de la transmissió.": "Puede ser una avería del sensor o de la transmisión.",
+ "13 des. · 14:30": "13 dic. · 14:30"
 }
