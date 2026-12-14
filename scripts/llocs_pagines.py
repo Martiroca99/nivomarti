@@ -613,7 +613,7 @@ TR = {
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'neu', 'clapes': 'clapes', 'sense': 'sense neu', 'nuvol': 'núvol', 'fora': "fora de l'àrea", 'dret': '30° o més',
         'b_gpx': 'GPX aproximat', 'b_gpx_d': "per obrir-lo al planificador de sortides o al mòbil", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys',
-        'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny dret i perill, punt per punt",
+        'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny costerut i perill, punt per punt",
         'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus: llegeix el butlletí sencer i decideix al terreny.",
         'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
         'com': [
