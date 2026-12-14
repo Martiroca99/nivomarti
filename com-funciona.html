@@ -687,7 +687,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-percentil">Percentil</dt>
     <dd>Valor que deixa per sota un cert % dels casos. Als gràfics, la franja entre els percentils 10 i 90 mostra on han caigut 8 de cada 10 temporades en aquella data: si la línia d'aquest any en surt, és una temporada excepcional.</dd>
     <dt id="glossari-tendencia">Tendència</dt>
-    <dd>Recta que resumeix com ha canviat una variable al llarg dels anys, ajustada per mínims quadrats. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.</dd>
+    <dd>Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb la pendent de Sen (Sen, 1968): la mediana de les pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.</dd>
     <dt id="glossari-r2">R² (coeficient de determinació)</dt>
     <dd>Indica, del 0 a l'1, com s'ajusta la corba als punts. A la cota de neu, un R² proper a 1 vol dir que el % nevat puja de manera neta amb l'altitud; si és inferior a 0,7, la cota no es dona. Es calcula amb totes les franges d'altitud; amb només les franges on la neu canvia (5–95 % nevat) dona el mateix valor típic (0,99), així que no és alt per culpa de les franges sense neu.</dd>
     <dt id="glossari-exactitud">Exactitud global</dt>

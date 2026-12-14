@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=d0a0cdfc"></script>
+  <script src="i18n/es.js?v=a63e23e4"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -691,7 +691,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-percentil">Percentil</dt>
     <dd>Valor que deja por debajo un cierto % de los casos. En los gráficos, la franja entre los percentiles 10 y 90 muestra dónde han caído 8 de cada 10 temporadas en esa fecha: si la línea de este año se sale, es una temporada excepcional.</dd>
     <dt id="glossari-tendencia">Tendencia</dt>
-    <dd>Recta que resume cómo ha cambiado una variable a lo largo de los años, ajustada por mínimos cuadrados. Que sea estadísticamente significativa (test de Mann-Kendall, 95 %) quiere decir que es muy poco probable que se deba a la variación natural de un año a otro.</dd>
+    <dd>Recta que resume cómo ha cambiado una variable a lo largo de los años, calculada con la pendiente de Sen (Sen, 1968): la mediana de las pendientes entre cada par de años, poco sensible a los años extremos. Que sea estadísticamente significativa (test de Mann-Kendall, 95 %) quiere decir que es muy poco probable que se deba a la variación natural de un año a otro.</dd>
     <dt id="glossari-r2">R² (coeficiente de determinación)</dt>
     <dd>Indica, del 0 al 1, cómo se ajusta la curva a los puntos. En la cota de nieve, un R² cercano a 1 quiere decir que el % nevado sube de forma limpia con la altitud; si es inferior a 0,7, la cota no se da. Se calcula con todas las franjas de altitud; con solo las franjas donde la nieve cambia (5–95 % nevado) da el mismo valor típico (0,99), así que no es alto por culpa de las franjas sin nieve.</dd>
     <dt id="glossari-exactitud">Exactitud global</dt>
