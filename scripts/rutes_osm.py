@@ -85,7 +85,7 @@ def context():
              'nwr["name"]["tourism"~"^(alpine_hut|wilderness_hut)$"](%s,%s,%s,%s);'
              'nwr["name"]["mountain_pass"](%s,%s,%s,%s);nwr["name"]["place"](%s,%s,%s,%s);'
              'nwr["name"]["amenity"="parking"](%s,%s,%s,%s);nwr["name"]["water"](%s,%s,%s,%s);'
-             'nwr["name"]["waterway"="dam"](%s,%s,%s,%s););out center tags;') % (c * 9)
+             'nwr["name"]["waterway"="dam"](%s,%s,%s,%s););out center tags;') % (c * 8)
         camins, llocs = [], []
         for e in baixa(q)['elements']:
             t = e.get('tags', {})
