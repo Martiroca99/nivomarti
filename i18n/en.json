@@ -2680,5 +2680,12 @@
  "Isoterma 0 °C (diària): 2.446 m": "0 °C isotherm (daily): 2,446 m",
  "Esborra": "Delete",
  "Neu al Pirineu": "Snow in the Pyrenees",
- "la neu habitual per aquesta data": "normal snow for this date"
+ "la neu habitual per aquesta data": "normal snow for this date",
+ "sense dades recents": "no recent data",
+ "Darrera lectura": "Last reading",
+ "fa 3 dies": "3 days ago",
+ "El Meteocat no n'ha publicat cap lectura de gruix en les darreres 12 hores.": "Meteocat has not published any snow depth reading in the last 12 hours.",
+ "El Meteocat no n'ha publicat cap lectura de gruix en les darreres 12 hores ni abans.": "Meteocat has not published any snow depth reading in the last 12 hours or before.",
+ "Pot ser una avaria del sensor o de la transmissió.": "It may be a sensor or transmission fault.",
+ "13 des. · 14:30": "13 Dec · 14:30"
 }

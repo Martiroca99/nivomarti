@@ -12,6 +12,9 @@
   var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
   var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
+  // Estacions de gruix de neu que sempre han de sortir al mapa (les mateixes que les d'InfoGruixNEU a observacio.js).
+  // Si el Meteocat no n'ha publicat cap lectura bona en 12 h, surten en gris, «sense dades recents», en lloc de desaparèixer.
+  var FIXES = ['Z6', 'Z2', 'Z1', 'Z5', 'Z9', 'Z3', 'DG'];
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var DIRS = ['del nord', 'del nord-est', "de l'est", 'del sud-est', 'del sud', 'del sud-oest', "de l'oest", 'del nord-oest'];
 
@@ -28,7 +31,8 @@
   function fa(ms) {
     var m = Math.round(ms / 60000);
     if (m < 60) { return 'fa ' + Math.max(1, m) + ' min'; }
-    return 'fa ' + Math.round(m / 60) + ' h';
+    if (m < 48 * 60) { return 'fa ' + Math.round(m / 60) + ' h'; }
+    return 'fa ' + Math.round(m / 1440) + ' dies';
   }
 
   // ---------- Dades ----------
@@ -44,6 +48,7 @@
       r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }); });
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
+      FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } });
       var llista = "('" + codis.join("','") + "')", vars = [V_TEMP, V_RATXA];
       VENTS.forEach(function (v) { vars.push(v[0], v[1]); });
       return Promise.all([
@@ -62,7 +67,11 @@
           if (!(alt >= ALT_MIN) || !isFinite(lat) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = s[s.length - 1];
-          if (!u || ara - u.x > MASSA_VELL_H * 3600000) { return null; }
+          if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
+            if (FIXES.indexOf(e.codi_estacio) < 0) { return null; }
+            return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
+              senseDades: true, gruix: -1, darrera: u ? { v: Math.max(0, Math.round(u.y)), t: u.x } : null };
+          }
           var est = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
             gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000 };
           // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
@@ -88,6 +97,15 @@
           if (w[V_TEMP]) { est.temp = w[V_TEMP].v; }
           return est;
         }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
+      }).then(function (llista) {
+        // Estacions fixes sense lectures recents: busca'n la darrera lectura de gruix (si n'hi ha) per dir-ho clar
+        var falten = llista.filter(function (e) { return e.senseDades && !e.darrera; });
+        return Promise.all(falten.map(function (e) {
+          return socrata('nzvn-apee', { $select: 'valor_lectura, data_lectura',
+            $where: "codi_estacio='" + e.codi + "' AND codi_variable='" + V_GRUIX + "'", $order: 'data_lectura DESC', $limit: 1 })
+            .then(function (r) { if (r[0]) { e.darrera = { v: Math.max(0, Math.round(Number(r[0].valor_lectura))), t: dataXema(r[0].data_lectura).getTime() }; } })
+            .catch(function () {});
+        })).then(function () { return llista; });
       });
     });
   }
@@ -95,6 +113,10 @@
   // ---------- Dibuix ----------
   function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#3b82f6' : g < 50 ? '#2563eb' : g < 100 ? '#1d4ed8' : '#4338ca'; }
   function icona(e) {
+    if (e.senseDades) {
+      return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
+        html: '<span class="xm-punt" style="--c:#64748b;border-style:dashed"><b style="font-size:12px">–</b></span>' });
+    }
     var neu = e.gruix >= 1, mida = e.gruix >= 100 ? 30 : neu ? 26 : 18;
     // Batec: 3,6 s amb calma, fins a 1,2 s amb 60 km/h o més
     var dur = e.vent != null ? Math.max(1.2, 3.6 - 2.4 * Math.min(1, e.vent / 60)) : 3.6;
@@ -110,6 +132,18 @@
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
   function popup(e, dataImatge) {
     var h = '<div class="xm-pop"><div class="xm-cap"><b translate="no">' + esc(e.nom) + '</b> <span class="xm-alt">' + nf(e.alt) + ' m</span></div>';
+    if (e.senseDades) {
+      h += fila('Gruix de neu', '<span>sense dades recents</span>');
+      if (e.darrera) {
+        var dd = new Date(e.darrera.t);
+        h += fila('Darrera lectura', '<span>' + (e.darrera.v >= 1 ? nf(e.darrera.v) + ' cm' : 'sense neu') + '</span><br><small>' +
+          dd.getDate() + ' ' + MESOS[dd.getMonth()] + ' · ' + hora(dd) + '</small>');
+      }
+      return h + '<p class="xm-peu"><span>El Meteocat no n\'ha publicat cap lectura de gruix en les darreres 12 hores' +
+        (e.darrera ? '' : ' ni abans') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
+        '<br><span>XEMA, Servei Meteorològic de Catalunya.</span></p>' +
+        '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els darrers 15 dies</button></div>';
+    }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
     if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
     if (e.dImg != null && dataImatge) {
@@ -154,7 +188,7 @@
       carrega(op.data).then(function (llista) {
         estat = 'fet';
         llista.forEach(function (e) {
-          var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : 0 });
+          var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
           m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
           g.addLayer(m);
         });
