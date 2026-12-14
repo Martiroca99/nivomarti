@@ -100,7 +100,7 @@
   var LG = (document.documentElement.lang || 'ca').slice(0, 2);
   function lectura(d) { return ({ es: 'Lectura: ', en: 'Reading: ' }[LG] || 'Lectura: ') + hora(d); }
   function dataCat(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
-  function error(el, txt) { el.innerHTML = '<p class="carregant estat-buit">' + esc(txt) + '</p>'; }
+  function error(el, txt) { el.innerHTML = '<p class="carregant error">' + esc(txt) + '</p>'; }   // mateix avís que a la resta del web (comu.js hi afegeix «Torna-ho a provar»)
 
   // ---------- Pestanyes ----------
   var inicials = {}, botons = Array.prototype.slice.call(document.querySelectorAll('#observacio [role=tab]'));
@@ -211,10 +211,10 @@
       });
       if (llista.length) { serieXema(llista[0].codi); }
     }).catch(function () {
-      var txt = 'No s\'han pogut carregar les dades de la XEMA. Torna-ho a provar més tard.', wrap = cos.closest('.taula-wrap');
-      if (!wrap) { cos.innerHTML = '<tr><td colspan="6" class="carregant estat-buit">' + txt + '</td></tr>'; return; }
+      var txt = 'No s\'han pogut carregar les dades de la XEMA.', wrap = cos.closest('.taula-wrap');
+      if (!wrap) { cos.innerHTML = '<tr><td colspan="6" class="carregant error">' + txt + '</td></tr>'; return; }
       // Sense dades: un sol avís a l'amplada del bloc (no una fila de taula més ampla que el mòbil) i sense el gràfic buit
-      wrap.insertAdjacentHTML('beforebegin', '<p class="carregant estat-buit">' + txt + '</p>');
+      wrap.insertAdjacentHTML('beforebegin', '<p class="carregant error">' + txt + '</p>');
       wrap.hidden = true;
       var g = wrap.nextElementSibling; if (g && g.classList.contains('grafics')) { g.hidden = true; }
     });
@@ -332,11 +332,21 @@
       var min = Number(filtre.value), r = Date.now();
       graella.innerHTML = WEBCAMS.filter(function (c) { return c[3] >= min; }).map(function (c) {
         return '<a class="webcam" href="' + CAMS + c[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
-          '<img loading="lazy" alt="' + esc(c[1]) + '" src="' + CAMS + c[0] + '-mini.jpg?r=' + r + '" onerror="this.closest(\'.webcam\').hidden=true">' +
+          '<img loading="lazy" alt="' + esc(c[1]) + '" src="' + CAMS + c[0] + '-mini.jpg?r=' + r + '">' +
           '<div class="peu-cam"><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + ' · ' + nf(c[3]) + ' m</span></div></a>';
       }).join('');
     }
-    filtre.addEventListener('change', pinta);
+    // Una webcam que no respon s'amaga; si no en respon cap, un avís (no una graella buida). Si torna, es torna a veure.
+    var avisCams = document.createElement('p'); avisCams.className = 'carregant error'; avisCams.hidden = true;
+    avisCams.textContent = 'Les webcams no responen ara mateix.';
+    graella.parentNode.insertBefore(avisCams, graella.nextSibling);
+    function revisa() {
+      var totes = graella.querySelectorAll('.webcam'), amagades = graella.querySelectorAll('.webcam[hidden]');
+      avisCams.hidden = !(totes.length && totes.length === amagades.length);
+    }
+    graella.addEventListener('error', function (e) { var w = e.target.closest && e.target.closest('.webcam'); if (w) { w.hidden = true; revisa(); } }, true);
+    graella.addEventListener('load', function (e) { var w = e.target.closest && e.target.closest('.webcam'); if (w && w.hidden) { w.hidden = false; revisa(); } }, true);
+    filtre.addEventListener('change', function () { pinta(); revisa(); });
     pinta();
     setInterval(function () {
       if (document.hidden || $('p-cams').hidden) { return; }

@@ -110,7 +110,8 @@
   function nfs(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x)); }
   function dt(iso, llarg) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LOCD, llarg ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  function json(u) { var o = {}; if (/^https?:/.test(u) && window.AbortController) { var c = new AbortController(); o.signal = c.signal; setTimeout(function () { c.abort(); }, 20000); }   // una font externa lenta no deixa «Carregant…» per sempre
+    return fetch(u, o).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   // Cotes d'una zona amb la regla de la fitxa de zona de la portada i del panell tècnic (panell.html cotes()):
   // 50 % si és fiable; si no, «≈ on comença la neu» (primera franja amb un 20 % nevat). Així totes les pàgines diuen el mateix.
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7, LLINDAR_INICI = 20, COTA_TOP = 3100;

@@ -4123,3 +4123,27 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 
 /* Avís de les rutes: fons de targeta (abans var(--targeta), que no existia, i quedava transparent) */
 .rt-avis { background: var(--targeta-a); }
+
+/* ===== Fonts externes lentes o caigudes (comu.js): botó «Torna-ho a provar», mapa de fons que no arriba, webcams ===== */
+.reintenta { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 0; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--neu); background: transparent; color: var(--neu-text, var(--neu)); font: inherit; font-size: .82rem; font-weight: 600; font-style: normal; line-height: 1.3; cursor: pointer; transition: background .2s, color .2s; vertical-align: middle; }
+.reintenta::before { content: ''; flex: none; width: 1em; height: 1em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.34-5.66'/%3E%3Cpath d='M20 4v5h-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.reintenta:hover, .reintenta:focus-visible { background: var(--neu); color: #fff; }
+.carregant.error .reintenta { display: flex; width: max-content; }
+/* Un gràfic que no ha pogut carregar no deixa l'espai buit del gràfic sota l'avís */
+.grafic .lloc:has(> .carregant.error) { height: auto; }
+/* Mapa de fons que no arriba: píndola a baix del mapa, per sobre del mapa (Leaflet fa servir z-index fins a 1000) */
+.fons-ko { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100% - 24px); width: max-content; padding: 8px 10px 8px 14px; border-radius: 14px; background: rgba(13, 30, 52, .88); color: #e8f0fb; font-size: .84rem; line-height: 1.35; box-shadow: 0 4px 16px rgba(0,0,0,.25); cursor: default; }
+.fons-ko .reintenta { margin: 0; border-color: #8cc0ff; color: #cfe4ff; }
+.fons-ko .reintenta:hover, .fons-ko .reintenta:focus-visible { background: #8cc0ff; color: #0d1e34; }
+@media (max-width: 480px) { .fons-ko { font-size: .78rem; bottom: 22px; padding: 7px 8px 7px 12px; gap: 6px; } }
+/* Webcam: esquelet que brilla fins que arriba la imatge */
+.webcam img:not(.ok), .n3-cam-img img:not(.ok) { background: linear-gradient(90deg, var(--targeta-vora) 30%, color-mix(in srgb, var(--targeta-vora) 35%, transparent) 50%, var(--targeta-vora) 70%) 0 0 / 200% 100%; animation: esq-brilla 1.3s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .webcam img:not(.ok), .n3-cam-img img:not(.ok) { animation: none; } }
+@media print { .reintenta, .fons-ko { display: none !important; } }
+/* 3D: quan el mapa tarda molt, el missatge i els botons dins la pantalla de càrrega */
+.n3-escena-caixa > .v3d-carrega .n3-lent { max-width: 34em; font-weight: 500; font-size: .9rem; line-height: 1.4; color: #dbe7f6; position: relative; z-index: 1; }
+.n3-escena-caixa > .v3d-carrega .n3-lent-botons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+.v3d-carrega .reintenta { border-color: #8cc0ff; color: #cfe4ff; position: relative; z-index: 1; }
+.v3d-carrega .reintenta:hover, .v3d-carrega .reintenta:focus-visible { background: #8cc0ff; color: #0d1e34; }
+.reintenta.sense-ico::before { display: none; }

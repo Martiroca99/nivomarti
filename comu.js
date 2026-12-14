@@ -2985,3 +2985,120 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
   window.addEventListener('resize', mira);
 })();
+
+// ===== Fonts externes lentes o caigudes: mai un «Carregant…» per sempre ni una caixa buida sense explicació =====
+// 1) Les crides GET a fonts externes (Open-Meteo, XEMA, BPA…) que no porten límit propi es tallen als 20 s: així
+//    cada bloc passa al seu missatge d'error en lloc de quedar-se esperant. Les del mateix web no es toquen.
+// 2) Cada avís d'error (.carregant.error) porta un botó «Torna-ho a provar».
+// 3) Els mapes Leaflet sense mapa de fons (servidor de teselles caigut o lent) ho diuen amb una píndola i un botó.
+// 4) Les webcams brillen (esquelet) mentre la imatge arriba.
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var TX = {
+    ca: { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.' },
+    es: { prova: 'Vuelve a probar', fonsKo: 'El mapa de fondo no se ha podido cargar.', fonsLent: 'El mapa de fondo tarda en cargar.' },
+    en: { prova: 'Try again', fonsKo: 'The base map could not be loaded.', fonsLent: 'The base map is taking long to load.' }
+  }[lang] || null;
+  if (!TX) { TX = { prova: 'Torna-ho a provar', fonsKo: 'El mapa de fons no s\'ha pogut carregar.', fonsLent: 'El mapa de fons tarda a carregar.' }; }
+
+  // 1) Límit de temps a les crides externes
+  if (window.fetch && window.AbortController && !window.fetch.ambLimit) {
+    var orig = window.fetch;
+    var amb = function (input, init) {
+      try {
+        if (typeof input === 'string' || input instanceof URL) {
+          var u = new URL(String(input), location.href), m = String((init && init.method) || 'GET').toUpperCase();
+          if (u.origin !== location.origin && /^https?:$/.test(u.protocol) && m === 'GET' && !(init && init.signal)) {
+            var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 20000);
+            var i2 = {}; if (init) { for (var k in init) { i2[k] = init[k]; } }
+            i2.signal = c.signal;
+            return orig.call(window, input, i2).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+          }
+        }
+      } catch (e) { /* si alguna cosa falla, la crida original */ }
+      return orig.apply(window, arguments);
+    };
+    amb.ambLimit = true;
+    window.fetch = amb;
+  }
+
+  function boto(text, fn) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'reintenta'; b.textContent = text;
+    b.setAttribute('translate', 'no');
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    return b;
+  }
+
+  // 2) Botó «Torna-ho a provar» a cada avís d'error
+  function ambBoto(el) {
+    if (!el || el.querySelector('.reintenta') || el.closest('.no-reintent')) { return; }
+    el.appendChild(document.createTextNode(' '));
+    el.appendChild(boto(TX.prova, function () { location.reload(); }));
+  }
+  function busca(n) {
+    if (n.nodeType !== 1) { return; }
+    if (n.matches('.carregant.error')) { ambBoto(n); }
+    else if (n.firstElementChild) { [].forEach.call(n.querySelectorAll('.carregant.error'), ambBoto); }
+  }
+
+  // 3) Mapa de fons de Leaflet que no arriba
+  var errs = new WeakMap();
+  function pindola(cont, text) {
+    var p = cont.querySelector(':scope > .fons-ko');
+    if (!p) {
+      p = document.createElement('div'); p.className = 'fons-ko'; p.setAttribute('role', 'status');
+      var s = document.createElement('span'); p.appendChild(s);
+      p.appendChild(boto(TX.prova, function () { reprova(cont); }));
+      ['pointerdown', 'mousedown', 'touchstart', 'dblclick', 'click', 'wheel'].forEach(function (ev) { p.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+      cont.appendChild(p);
+    }
+    p.firstChild.textContent = text;
+  }
+  function reprova(cont) {
+    errs.set(cont, 0);
+    var p = cont.querySelector(':scope > .fons-ko'); if (p) { p.remove(); }
+    [].forEach.call(cont.querySelectorAll('img.leaflet-tile:not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
+  }
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') { return; }
+    if (im.classList.contains('leaflet-tile')) {
+      var cont = im.closest('.leaflet-container'); if (!cont) { return; }
+      var n = (errs.get(cont) || 0) + 1; errs.set(cont, n);
+      if (n >= 4 && !cont.querySelector('img.leaflet-tile-loaded')) { pindola(cont, TX.fonsKo); }
+    }
+  }, true);
+  document.addEventListener('load', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') { return; }
+    if (im.classList.contains('leaflet-tile')) {
+      var cont = im.closest('.leaflet-container'), p = cont && cont.querySelector(':scope > .fons-ko');
+      if (p) { p.remove(); errs.set(cont, 0); }
+    } else if (im.parentNode && im.parentNode.classList && (im.parentNode.classList.contains('webcam') || im.parentNode.classList.contains('n3-cam-img'))) {
+      im.classList.add('ok');   // 4) fi de l'esquelet de la webcam
+    }
+  }, true);
+  // Teselles que no responen (ni error ni imatge): després de ~16 s sense cap tesel·la, ho diem
+  var lents = new WeakMap(), voltes = 0;
+  var rellotge = setInterval(function () {
+    if (document.hidden) { return; }
+    if (++voltes > 45) { clearInterval(rellotge); return; }   // 3 minuts: prou
+    [].forEach.call(document.querySelectorAll('.leaflet-container'), function (cont) {
+      var pend = cont.querySelector('img.leaflet-tile:not(.leaflet-tile-loaded)'), fet = cont.querySelector('img.leaflet-tile-loaded');
+      if (fet || !pend) { lents.set(cont, 0); return; }
+      var n = (lents.get(cont) || 0) + 1; lents.set(cont, n);
+      if (n >= 4 && !cont.querySelector(':scope > .fons-ko')) { pindola(cont, TX.fonsLent); }
+    });
+  }, 4000);
+  // Quan torna la connexió, es reprova tot sol
+  window.addEventListener('online', function () { [].forEach.call(document.querySelectorAll('.leaflet-container'), function (c) { if (c.querySelector(':scope > .fons-ko')) { reprova(c); } }); });
+
+  function inici() {
+    busca(document.body);
+    if (!('MutationObserver' in window)) { return; }
+    new MutationObserver(function (llista) {
+      for (var i = 0; i < llista.length; i++) { var a = llista[i].addedNodes; for (var j = 0; j < a.length; j++) { busca(a[j]); } }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
