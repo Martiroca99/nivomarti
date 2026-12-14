@@ -2687,5 +2687,6 @@
  "massa núvols": "demasiadas nubes",
  "Cims": "Cumbres",
  "<span id=\"pt-km\">–</span> km² <span>amb neu</span>": "<span id=\"pt-km\">–</span> km² <span>con nieve</span>",
- "<span>Imatge del</span> <span id=\"pt-data\">–</span> · Sentinel-2": "<span>Imagen del</span> <span id=\"pt-data\">–</span> · Sentinel-2"
+ "<span>Imatge del</span> <span id=\"pt-data\">–</span> · Sentinel-2": "<span>Imagen del</span> <span id=\"pt-data\">–</span> · Sentinel-2",
+ "Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb la pendent de Sen (Sen, 1968): la mediana de les pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.": "Recta que resume cómo ha cambiado una variable a lo largo de los años, calculada con la pendiente de Sen (Sen, 1968): la mediana de las pendientes entre cada par de años, poco sensible a los años extremos. Que sea estadísticamente significativa (test de Mann-Kendall, 95 %) quiere decir que es muy poco probable que se deba a la variación natural de un año a otro."
 }

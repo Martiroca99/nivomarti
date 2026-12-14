@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/en.js?v=74a9eef4"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
@@ -2636,14 +2636,16 @@ quanScripts(function () {
     document.getElementById('avanc-mesura').hidden = false;
   };
   if (window.habitualS2) { window.targetaHabitual(window.habitualS2[0], window.habitualS2[1], window.habitualS2[2]); }
-  function tendencia(xs, ys) {      // recta de mínims quadrats + test de Mann-Kendall (com a Clima i tendències)
+  function tendencia(xs, ys) {      // pendent de Sen + test de Mann-Kendall (com a Clima i tendències)
     var n = xs.length; if (n < 5) { return null; }
     var mean = function (v) { return v.reduce(function (p, q) { return p + q; }, 0) / v.length; };
-    var mx = mean(xs), my = mean(ys), sxy = 0, sxx = 0, s = 0, i, k;
-    for (i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); }
-    for (i = 0; i < n - 1; i++) { for (k = i + 1; k < n; k++) { s += Math.sign(ys[k] - ys[i]); } }
+    var my = mean(ys), s = 0, i, k, pend = [];
+    // Pendent de Sen (Sen 1968): mediana de les pendents entre cada parell d'anys; terme independent = mediana de y − b·x
+    var mediana = function (v) { var o = v.slice().sort(function (p, q) { return p - q; }), m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+    for (i = 0; i < n - 1; i++) { for (k = i + 1; k < n; k++) { s += Math.sign(ys[k] - ys[i]); if (xs[k] !== xs[i]) { pend.push((ys[k] - ys[i]) / (xs[k] - xs[i])); } } }
+    var b = mediana(pend), a = mediana(ys.map(function (y, j) { return y - b * xs[j]; }));
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
-    return { b: sxy / sxx, a: my - (sxy / sxx) * mx, z: z, mitjana: my };
+    return { b: b, a: a, z: z, mitjana: my };
   }
   var grafic = null, resum = null;
   function pintaTendencia() {

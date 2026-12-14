@@ -2698,5 +2698,6 @@
  "massa núvols": "too cloudy",
  "Cims": "Peaks",
  "<span id=\"pt-km\">–</span> km² <span>amb neu</span>": "<span id=\"pt-km\">–</span> km² <span>with snow</span>",
- "<span>Imatge del</span> <span id=\"pt-data\">–</span> · Sentinel-2": "<span>Image from</span> <span id=\"pt-data\">–</span> · Sentinel-2"
+ "<span>Imatge del</span> <span id=\"pt-data\">–</span> · Sentinel-2": "<span>Image from</span> <span id=\"pt-data\">–</span> · Sentinel-2",
+ "Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb la pendent de Sen (Sen, 1968): la mediana de les pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.": "A straight line summarising how a variable has changed over the years, computed with Sen's slope (Sen, 1968): the median of the slopes between every pair of years, robust to extreme years. Being statistically significant (Mann-Kendall test, 95 %) means it is very unlikely to be just natural year-to-year variation."
 }

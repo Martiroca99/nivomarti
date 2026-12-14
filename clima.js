@@ -397,14 +397,15 @@
     if (m.data) { return dataCurta(new Date(a + 1, 0, 1 + v).getTime()); }
     return num(v, m.dec) + (m.unitat ? ' ' + m.unitat : '');
   }
-  function tendencia(xs, ys) {      // recta de mínims quadrats + test de Mann-Kendall
+  function tendencia(xs, ys) {      // pendent de Sen + test de Mann-Kendall
     var n = xs.length; if (n < 5) { return null; }
-    var mx = mitjana(xs), my = mitjana(ys), sxy = 0, sxx = 0;
-    for (var i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); }
-    var b = sxy / sxx, s = 0;
-    for (i = 0; i < n - 1; i++) { for (var j = i + 1; j < n; j++) { s += Math.sign(ys[j] - ys[i]); } }
+    // Pendent de Sen (Sen 1968): mediana de les pendents entre cada parell d'anys; terme independent = mediana de y − b·x
+    var mediana = function (v) { var o = v.slice().sort(function (p, q) { return p - q; }), m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; };
+    var s = 0, pend = [], i, j;
+    for (i = 0; i < n - 1; i++) { for (j = i + 1; j < n; j++) { s += Math.sign(ys[j] - ys[i]); if (xs[j] !== xs[i]) { pend.push((ys[j] - ys[i]) / (xs[j] - xs[i])); } } }
+    var b = mediana(pend), a = mediana(ys.map(function (y, k) { return y - b * xs[k]; }));
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
-    return { b: b, a: my - b * mx, z: z };
+    return { b: b, a: a, z: z };
   }
   function pintaHistoria(zona, triat) {
     var m = METRIQUES.filter(function (x) { return x.k === metrica; })[0], c = colors();

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/en.js?v=74a9eef4"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How it works · Snow in Numbers</title>
@@ -691,7 +691,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-percentil">Percentile</dt>
     <dd>A value that a given % of cases fall below. In the charts, the band between the 10th and 90th percentiles shows where 8 out of 10 seasons fell on that date: if this year's line leaves it, the season is exceptional.</dd>
     <dt id="glossari-tendencia">Trend</dt>
-    <dd>A straight line summarising how a variable has changed over the years, fitted by least squares. Being statistically significant (Mann-Kendall test, 95 %) means it is very unlikely to be just natural year-to-year variation.</dd>
+    <dd>A straight line summarising how a variable has changed over the years, computed with Sen's slope (Sen, 1968): the median of the slopes between every pair of years, robust to extreme years. Being statistically significant (Mann-Kendall test, 95 %) means it is very unlikely to be just natural year-to-year variation.</dd>
     <dt id="glossari-r2">R² (coefficient of determination)</dt>
     <dd>Shows, from 0 to 1, how well the curve fits the points. For the snow line, an R² close to 1 means the % snow cover rises cleanly with elevation; below 0.7 no snow line is given. It is computed over all elevation bands; using only the bands where snow changes (5–95 % snow-covered) gives the same typical value (0.99), so it is not high just because of the snow-free bands.</dd>
     <dt id="glossari-exactitud">Overall accuracy</dt>
