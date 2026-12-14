@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b0792d6f"></script>
+  <script src="i18n/en.js?v=ae1c6610"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How it works · Snow in Numbers</title>
@@ -580,7 +580,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta"><a href="dades/fusio.json"><code>fusio.json</code></a></td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td><td class="ajusta">Typical date when the snow melts, and its range, by zone, aspect and 100 m band (Sentinel-2, since 2017).</td><td class="ajusta">Daily</td></tr>
       <tr><td class="ajusta"><a href="dades/validacio.json"><code>validacio.json</code></a></td><td>Validation</td><td class="ajusta">The metrics of the <a href="en/validacio.html">validation</a> of Sentinel-2 and MODIS against XEMA stations (accuracy, kappa, detection, false alarms), by altitude, month and season.</td><td class="ajusta">Monthly (on the 1st)</td></tr>
       <tr><td class="ajusta"><a href="dades/records.json"><code>records.json</code></a></td><td>Own data</td><td class="ajusta">Today's <a href="en/com-funciona.html#glossari-record">records</a>, if any: sentence in ca/es/en, satellite, date and value. The list is usually empty.</td><td class="ajusta">Daily</td></tr>
-      <tr><td class="ajusta"><a href="dades/zones.geojson"><code>zones.geojson</code></a></td><td>Own data</td><td class="ajusta">The boundaries of the seven snow-climate zones, as GeoJSON.</td><td class="ajusta">Does not change</td></tr>
+      <tr><td class="ajusta"><a href="dades/zones.geojson"><code>zones.geojson</code></a></td><td>ICGC</td><td class="ajusta">The boundaries of the seven snow-climate zones, as GeoJSON.</td><td class="ajusta">Does not change</td></tr>
     </tbody></table></div>
 <details class="parametres" id="camps"><summary>What each field means</summary>
   <dl class="camps-json">
@@ -716,7 +716,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Sentinel-2</strong> (harmonised L1C and L2A): contains modified Copernicus Sentinel data, ESA.</li>
     <li><strong>Cloud Score+</strong> for Sentinel-2: Google.</li>
     <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
-    <li><strong>5 m digital elevation model</strong>, study area and snow-climate zones: the author's own data.</li>
+    <li><strong>5 m digital elevation model</strong>, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
     <li>Processing and viewer: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Snow depth (InfoGruixNEU) and Avalanche Danger Bulletin</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
     <li><strong>Automatic weather stations (XEMA)</strong>: Catalan Meteorological Service, via the Generalitat de Catalunya Open Data Portal.</li>
