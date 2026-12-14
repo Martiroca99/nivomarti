@@ -2872,6 +2872,8 @@ document.addEventListener('click', function (e) {
   if (!T) { return; }
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function net(s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // Noms de sèries i eixos: al codi són en català; a es/ i en/ es passen pel traductor (el mateix que fa servir el canvas)
+  function trd(s) { return lang !== 'ca' && window.tradueix && s ? window.tradueix(s) : s; }
   // Títol visible més proper que hi ha abans de l'element dins dels seus contenidors
   function titolDe(el) {
     var x = el.parentElement;
@@ -2903,11 +2905,11 @@ document.addEventListener('click', function (e) {
       var tipus = ch.config.type, cercle = /^(pie|doughnut|polarArea)$/.test(tipus);
       if (cercle) {
         var ds0 = ch.data.datasets[0] || { data: [] }, ls = ch.data.labels || [];
-        ds0.data.forEach(function (v, k) { if (typeof v === 'number' && isFinite(v) && ch.getDataVisibility(k)) { parts.push(net(ls[k]) + ': ' + num(v)); } });
+        ds0.data.forEach(function (v, k) { if (typeof v === 'number' && isFinite(v) && ch.getDataVisibility(k)) { parts.push(trd(net(ls[k])) + ': ' + num(v)); } });
       } else {
         ch.data.datasets.forEach(function (ds, i) {
           if (!ch.isDatasetVisible(i)) { return; }
-          var nom = net(Array.isArray(ds.label) ? ds.label.join(' ') : ds.label);
+          var nom = trd(net(Array.isArray(ds.label) ? ds.label.join(' ') : ds.label));
           if (!nom) { if (ch.data.datasets.length > 1 && (ds.borderWidth === 0 || ds.pointRadius === 0 && ds.fill)) { return; } nom = T.serie + (ch.data.datasets.length > 1 ? ' ' + (i + 1) : ''); }
           var meta = ch.getDatasetMeta(i), iS = meta.iScale, vS = meta.vScale, pp = meta._parsed || [];
           if (!iS || !vS) { return; }
@@ -2922,7 +2924,7 @@ document.addEventListener('click', function (e) {
           if (vistes >= 6) { resta++; return; }
           vistes++;
           var unitat = '', to = ch.options.scales && ch.options.scales[vS.id] && ch.options.scales[vS.id].title;
-          if (to && to.display && to.text) { unitat = net(Array.isArray(to.text) ? to.text.join(' ') : to.text); unitat = nom.indexOf(unitat) >= 0 ? '' : ' (' + unitat + ')'; }
+          if (to && to.display && to.text) { unitat = trd(net(Array.isArray(to.text) ? to.text.join(' ') : to.text)); unitat = nom.indexOf(unitat) >= 0 ? '' : ' (' + unitat + ')'; }
           var temps = /^time/.test(iS.type), llarg = temps && iS.max - iS.min > 400 * 864e5;
           if (!ult) { parts.push(nom + unitat + ': ' + T.sense); return; }
           var on = function (p) {
