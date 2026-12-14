@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=265">
+  <link rel="stylesheet" href="estil.css?v=267">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
@@ -535,6 +535,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
     </div>
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-full">🖨 Full de sortida A4</button><span>Mapa, perfil, trams de 30° o més, perill d'allaus, previsió i el 112, en un full per imprimir o desar en PDF.</span></p>
+    <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX amb la neu</button><span>El traçat amb els trams de neu i de 30° o més marcats, i on comença la neu continuada, per obrir-lo al mòbil o al GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas></div>
         <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>neu</span><span><i style="background:#7fb5ff"></i>clapes</span><span><i style="background:#b08560"></i>sense neu</span><span><i style="background:#e0b84a"></i>núvol</span><span><i style="background:#8a94a6"></i>fora de l'àrea</span><span><i class="fr"></i>pendent de 30° o més</span></div></div>
@@ -634,21 +635,21 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=100"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="punt.js?v=14" defer></script>
 <script src="terreny.js?v=1" defer></script>
 <script src="raco.js?v=5" defer></script>
-<script src="muntanya.js?v=41" defer></script>
+<script src="muntanya.js?v=42" defer></script>
 <script src="muntanya-seccions.js?v=21" defer></script>
 <script src="simulador.js?v=5" defer></script>
-<script src="ruta.js?v=16" defer></script>
+<script src="ruta.js?v=17" defer></script>
 <script src="fusio.js?v=4" defer></script>
-<script src="sortida.js?v=13" defer></script>
+<script src="sortida.js?v=12" defer></script>
 <script src="assistent.js?v=9" defer></script>
 <script src="camp.js?v=2" defer></script>
-<script src="targeta.js?v=8" defer></script>
+<script src="targeta.js?v=7" defer></script>
 </body>
 </html>

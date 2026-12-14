@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c1efc2c2"></script>
+  <script src="i18n/es.js?v=029b5a86"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=265">
+  <link rel="stylesheet" href="estil.css?v=267">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -651,7 +651,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
     <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> nieve <span><i class="m-dubte"></i> sin ninguna imagen despejada</span></span>
-      <span>Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2), pintada sobre la imagen real del satélite de un verano sin nieve. El último fotograma es la última imagen, la misma de la tarjeta y de «Antes y ahora».</span></p>
+      <span>Cada semana muestra la última observación sin nubes de cada punto de los 14 días anteriores (Sentinel-2), pintada sobre la imagen real del satélite de un verano sin nieve. El último fotograma es la imagen más reciente, la misma de la tarjeta y de «Antes y ahora».</span></p>
   </div>
   </div>
 
@@ -740,7 +740,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="panell" role="tabpanel" id="p-xema" aria-labelledby="tab-xema" hidden>
-    <p class="intro">Estaciones automáticas (XEMA) del Servei Meteorològic de Catalunya por encima de 1.400 m que miden el espesor de nieve. Datos semihorarios de la Generalitat (<a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">datos abiertos</a>), consultados en directo. Pulsa una estación para ver sus últimos 15 días.</p>
+    <p class="intro">Estaciones automáticas (XEMA) del Servei Meteorològic de Catalunya por encima de 1.400 m que miden el espesor de nieve. Datos semihorarios de la Generalitat (<a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">datos abiertos</a>), consultados en directo. Toca una estación para ver sus últimos 15 días.</p>
     <div class="taula-wrap"><table class="taula">
       <thead><tr><th>Estación</th><th class="n">Altitud</th><th class="n">Espesor de nieve</th><th class="n">Temperatura</th><th class="n">Viento</th><th>Lectura</th></tr></thead>
       <tbody id="x-files"><tr><td colspan="6" class="carregant">Cargando datos…</td></tr></tbody>
@@ -764,7 +764,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
-    <p class="intro">Última imagen de las cámaras del <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, y su vídeo en directo cuando está en marcha. Las imágenes se refrescan solas cada 5 minutos; pulsa una para verla a tamaño completo.</p>
+    <p class="intro">Última imagen de las cámaras del <a href="https://app.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a>, y su vídeo en directo cuando está en marcha. Las imágenes se refrescan solas cada 5 minutos; toca una para verla a tamaño completo.</p>
     <div id="c-directe-bloc" style="margin-bottom:18px" hidden>
     <h3 style="margin:4px 0 8px">En directo</h3>
     <div class="directe">
@@ -797,7 +797,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="cams-enllacos">
       <a class="cam-enllac" href="https://www.3cat.cat/el-temps/vaqueira/camera/18/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Baqueira Beret</b><span>2.500 m · Val d'Aran</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/Vielha/17/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Vielha</b><span>Val d'Aran</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
-      <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/vall-de-nuria-2-000/12/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Valle de Núria</b><span>2.000 m · Ripollès</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
+      <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/vall-de-nuria-2-000/12/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Vall de Núria</b><span>2.000 m · Ripollès</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/camera/port-comte/43/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Port del Comte</b><span>1.800 m · Solsonès</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
       <a class="cam-enllac" href="https://www.3cat.cat/3catinfo/el-temps/quin-temps-fa-ara/" target="_blank" rel="noopener"><span class="cam-tipus tv3">TV3</span><span class="cam-text"><b>Todas las cámaras de TV3</b><span>Pirineo, costa y ciudades</span></span><span class="cam-obre" aria-hidden="true">↗</span></a>
     </div>
@@ -822,7 +822,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <a class="enllac-pagina revela" href="es/muntanya.html">
     <strong>En la montaña</strong>
-    <span>¿Habrá nieve donde vas? Cimas, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes, previsión y simulador.</span>
+    <span>¿Habrá nieve donde vas? Cumbres, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes, previsión y simulador.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
 
@@ -861,7 +861,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=101" defer></script>
+<script src="comu.js?v=100" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2814,6 +2814,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=2" defer></script>
-<script src="targeta.js?v=8" defer></script>
+<script src="targeta.js?v=7" defer></script>
 </body>
 </html>
