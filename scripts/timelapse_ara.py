@@ -33,6 +33,7 @@ F_ACTUAL = os.path.join(ARREL, 'dades', 'actual.json')
 F_IMATGES = os.path.join(DIR, 'imatges.json')
 F_SERIE = os.path.join(ARREL, 'dades', 'serie.json')
 VISIBLE_MIN = 90      # % visible perquè una imatge es guardi (el mateix que scripts/cronica.py)
+ESCALA_IMG = 2        # els fotogrames d'imatge (crònica) es desen al doble de la mida dels setmanals: nítids a pantalla HD
 NEU = (29, 78, 216)           # blau de neu (1d4ed8), el mateix a la capa del mapa i al timelapse
 DUBTE = (250, 204, 21)        # groc de «sense cap imatge clara» (facc15)
 TOT = "Tota l'àrea"
@@ -200,7 +201,7 @@ def recupera_anterior(idx, imatges, mapa):
     vis = (dia or {}).get('visible')
     if not isinstance(vis, (int, float)) or vis < VISIBLE_MIN:
         return
-    mida = tuple(idx['mida'])
+    mida = (idx['mida'][0] * ESCALA_IMG, idx['mida'][1] * ESCALA_IMG)
     zones = llegeix(os.path.join(ARREL, 'dades', 'zones.geojson')) or {}
     m_neu, m_dub = imatge_de_jpg(f_jpg, idx['limits'], mida, zones)
     fotos = sorted(idx['temporades'].get(str(temporada(data)), []) + imatges.get('imatges', []), key=lambda f: f['d'])
@@ -258,7 +259,9 @@ def main():
         idx['temporades'][any_] = sorted(fotos, key=lambda f: (f['d'], bool(f.get('ara'))))
         print('Fotograma «ara» del timelapse: %s · neu %s ha.' % (data, fotos[-1]['neu_ha']))
         if isinstance(vis, (int, float)) and vis >= VISIBLE_MIN:
-            guarda_imatge(imatges, data, im, fotos[-1]['neu_ha'], fotos[-1]['vist'], 'capa')
+            gran = (mida[0] * ESCALA_IMG, mida[1] * ESCALA_IMG)
+            im_gran = fotograma(Image.open(os.path.join(ARREL, f_capa)), anterior, gran)
+            guarda_imatge(imatges, data, im_gran, fotos[-1]['neu_ha'], fotos[-1]['vist'], 'capa')
     else:
         print('Sense fotograma «ara»: %s.' % motiu)
 
