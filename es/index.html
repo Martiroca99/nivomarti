@@ -865,7 +865,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=108" defer></script>
+<script src="comu.js?v=109" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -894,11 +894,13 @@ quanScripts(function () {
     var b = e.target.closest && e.target.closest('.xip[data-o]');
     if (!b) { return; }
     orientActives[b.dataset.o] = !orientActives[b.dataset.o];
+    var cont = b.closest('.grafic') || b.closest('section');
     pintaXips();
     ['g-cota', 'g-perfil'].forEach(function (id) {
       var g = grafics[id]; if (!g) { return; }
       g.data.datasets.forEach(function (d) { if (d.orient) { d.hidden = !orientActives[d.orient]; } });
-      g.update();
+      // El gràfic del costat del botó canvia de seguida; l'altre (més amunt o més avall), just després i sense animació
+      if (cont && cont.contains(g.canvas)) { g.update(); } else { requestAnimationFrame(function () { setTimeout(function () { if (g.ctx) { g.update('none'); } }, 0); }); }
     });
   });
 
@@ -1036,7 +1038,13 @@ quanScripts(function () {
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
-    document.getElementById('zoom-temp').addEventListener('click', function () { totaTemporada = !totaTemporada; pinta(); });
+    document.getElementById('zoom-temp').addEventListener('click', function () {
+      totaTemporada = !totaTemporada;
+      var gs = [grafics['g-sup'], grafics['g-cota']];
+      if (!posaZoom || !gs[0] || !gs[1]) { pinta(); return; }
+      var max = posaZoom();
+      gs.forEach(function (g) { g.options.scales.x.max = max; g.update('none'); });
+    });
     document.getElementById('comp-tria').addEventListener('change', function () { if (compArgs) { pintaAbansAra.apply(null, compArgs); } });
     // Dreta: «ara» (per defecte) o qualsevol mapa setmanal. Si l'esquerra encara és la imatge clara anterior (no setmanal),
     // passa a ser el mapa setmanal anterior a la data triada, perquè les dues bandes siguin del mateix tipus.
@@ -1167,14 +1175,19 @@ quanScripts(function () {
   // Data d'una altra temporada portada al mateix dia i mes de la temporada triada (per dibuixar-les una sobre l'altra)
   function desplaca(d, anys) { var p = d.split('-'); var x = new Date(+p[0] + anys, +p[1] - 1, +p[2]); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
   function dibuixa(id, cfg) {
-    if (grafics[id]) { grafics[id].destroy(); }
-    grafics[id] = new Chart(document.getElementById(id), cfg);
-    document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
-    preparaDestapa(id);
+    var crea = function () {
+      if (grafics[id]) { grafics[id].destroy(); }
+      grafics[id] = new Chart(document.getElementById(id), cfg);
+      document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
+      preparaDestapa(id);
+    };
+    // Els gràfics de més avall es creen quan t'hi acostes (comu.js graficProper): canviar de zona o de tema no els
+    // refà tots de cop. Els dos de dalt (superfície i cota) es fan de seguida: el zoom i els episodis els fan servir.
+    if (window.graficProper && !/^g-(sup|cota)$/.test(id)) { graficProper(document.getElementById(id), crea); } else { crea(); }
   }
   // Els gràfics de la temporada es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla.
   // Fa servir el mateix retall que ▶ Reprodueix (connector tallTemps): fins que no es veuen, les línies no es pinten.
-  var totaTemporada = false, vistos = {};
+  var totaTemporada = false, vistos = {}, posaZoom = null;
   var ioGrafics = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (!e.isIntersecting) { return; } ioGrafics.unobserve(e.target); vistos[e.target.id] = true; destapa(grafics[e.target.id]); });
   }, { rootMargin: '0px 0px -12% 0px' }) : null;
@@ -1273,14 +1286,18 @@ quanScripts(function () {
     var potZoom = !tempB && ultimaDada != null && ultimaDada - iniMs < 100 * 864e5 && fiMs - ultimaDada > 60 * 864e5;
     var eixZoom = eixTemps, bZoom = document.getElementById('zoom-temp');
     bZoom.hidden = !potZoom;
+    posaZoom = null;
     if (potZoom) {
-      bZoom.textContent = totaTemporada ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
-      bZoom.setAttribute('aria-pressed', totaTemporada ? 'true' : 'false');
-      if (!totaTemporada) {
+      // El botó només canvia el final de l'eix dels dos gràfics (vegeu el seu gestor): no cal tornar a pintar tota la pàgina
+      posaZoom = function () {
+        bZoom.textContent = totaTemporada ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
+        bZoom.setAttribute('aria-pressed', totaTemporada ? 'true' : 'false');
+        if (totaTemporada) { return fiMs; }
         var dz = new Date(ultimaDada + 21 * 864e5);
         var maxZ = (dz.getDate() <= 15 ? new Date(dz.getFullYear(), dz.getMonth(), 15) : new Date(dz.getFullYear(), dz.getMonth() + 1, 1)).getTime();
-        eixZoom = Object.assign({}, eixTemps, { max: Math.min(maxZ, fiMs) });
-      }
+        return Math.min(maxZ, fiMs);
+      };
+      eixZoom = Object.assign({}, eixTemps, { max: posaZoom() });
     }
     var titolData = { onClick: function (e, els, ch) { triaDia(ch.scales.x.getValueForPixel(e.x)); },
                       plugins: { tooltip: { callbacks: {
@@ -2676,8 +2693,10 @@ quanScripts(function () {
     diesPerfil.forEach(function (d) { if (Math.abs(new Date(d).getTime() - ms) < Math.abs(new Date(millor).getTime() - ms)) { millor = d; } });
     diaTriat = millor;
     document.getElementById('sel-dia').value = millor;
-    pintaPerfil();
+    // El perfil és més avall: es pinta després que l'etiqueta del gràfic tocat ja sigui a la pantalla
+    if (!perfilEnCua) { perfilEnCua = true; requestAnimationFrame(function () { setTimeout(function () { perfilEnCua = false; pintaPerfil(); }, 0); }); }
   }
+  var perfilEnCua = false;
 
   function pintaPerfil() {
     if (typeof Chart === 'undefined') { return; }
@@ -2685,7 +2704,7 @@ quanScripts(function () {
     var colorNeu = fosc() ? '#5aa2ff' : '#1f6feb';
     var pf = diaTriat ? perfilDe(diaTriat, zona) : null;
     document.getElementById('perfil-buit').hidden = !!pf;
-    if (!pf) { if (grafics['g-perfil']) { grafics['g-perfil'].destroy(); delete grafics['g-perfil']; } return; }
+    if (!pf) { if (window.graficProper) { graficProper.cancela(document.getElementById('g-perfil')); } if (grafics['g-perfil']) { grafics['g-perfil'].destroy(); delete grafics['g-perfil']; } return; }
     // Barres verticals: una per franja de 100 m (1.000–3.100 m), de baix a dalt d'esquerra a dreta
     var idx = [];
     pf.franges.forEach(function (f, i) { if (Number(f.split('-')[0]) < 3100) { idx.push(i); } });

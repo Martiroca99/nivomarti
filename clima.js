@@ -46,8 +46,9 @@
     return Chart.helpers.merge(o, extra || {});
   }
   function dibuixa(id, cfg) {
-    if (grafics[id]) { grafics[id].destroy(); }
-    grafics[id] = new Chart(document.getElementById(id), cfg);
+    // Es crea quan és a prop de la pantalla (comu.js graficProper): els de més avall no frenen cada toc
+    var crea = function () { if (grafics[id]) { grafics[id].destroy(); } grafics[id] = new Chart(document.getElementById(id), cfg); };
+    if (window.graficProper) { graficProper(document.getElementById(id), crea); } else { crea(); }
   }
 
   // ---------- eix de temporada: 1 de novembre - 1 de juny, amb les mateixes marques cada any

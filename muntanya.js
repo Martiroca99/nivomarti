@@ -360,16 +360,22 @@
     }
 
     paginaLloc(ll);
-    mapaDelLloc(ll);
-    grafics(ll);
-    gruix(ll);
-    bpa(ll);
-    webcam(ll);
-    refugis(ll);
-    previsio(ll);
-    if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
+    // La resta de la fitxa (mapa, gràfics, gruix, allaus, càmeres, refugis, previsió) es fa just després que el títol i
+    // el veredicte ja siguin a la pantalla: als mòbils lents, fer-ho tot dins del toc el retardava mig segon
+    var resta = function () {
+      if (actualLloc !== ll) { return; }   // ja s'ha triat un altre lloc
+      mapaDelLloc(ll);
+      grafics(ll);
+      gruix(ll);
+      bpa(ll);
+      webcam(ll);
+      refugis(ll);
+      previsio(ll);
+      if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
+      document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
+    };
+    if (document.documentElement.classList.contains('app-mobil')) { requestAnimationFrame(function () { setTimeout(resta, 0); }); } else { resta(); }
     $('fitxa').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
     // Mentre baixa, els blocs de dalt (resposta de «Vull sortir…», mapa) encara creixen i la fitxa queda més avall:
     // si l'usuari no ha tocat res, s'hi torna a portar perquè s'aturi just al títol
     var mogut = false, atura = function () { mogut = true; };
@@ -415,8 +421,8 @@
     var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((ll.alt - 1000) / 100)));
     while (i > 0 && p[or][i] == null) { i--; }
     $('f-perfil-t').textContent = '% nevat per altitud · ' + z + (or !== 'total' ? ' · ' + fw(LW.vessantsMin, LW.or[or]) : '');
-    if (grafPerfil) { grafPerfil.destroy(); }
-    grafPerfil = new Chart($('g-perfil'), {
+    // Els dos gràfics es creen quan són a prop de la pantalla (comu.js graficProper): la fitxa surt abans en tocar un lloc
+    var cfgPerfil = {
       type: 'bar',
       data: { labels: p.franges.map(function (f) { return f.replace('-', '–') + '\u00a0m'; }),
         datasets: [{ data: p[or].map(function (v) { return v == null ? 0 : v; }), borderRadius: 3,
@@ -425,7 +431,9 @@
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.raw + '\u00a0% nevat'; } } } },
         scales: { x: { min: 0, max: 100, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { color: s.gr } },
                   y: { reverse: true, ticks: { color: s.c, autoSkip: true, font: { size: 10 } }, grid: { display: false } } } }
-    });
+    };
+    var creaPerfil = function () { if (grafPerfil) { grafPerfil.destroy(); } grafPerfil = new Chart($('g-perfil'), cfgPerfil); };
+    if (window.graficProper) { graficProper($('g-perfil'), creaPerfil); } else { creaPerfil(); }
 
     // Cota de la temporada (serie.json) amb l'altitud del lloc
     // serie.json (~70 KB) només es baixa quan s'obre la primera fitxa, no en carregar la pàgina
@@ -438,8 +446,7 @@
         return { x: new Date(d.data).getTime(), y: v == null ? 3100 : Math.min(3100, Math.max(1000, v)) };
       }).filter(Boolean);
       $('f-cota-t').textContent = 'Cota de neu aquesta temporada (' + z + (or !== 'total' ? ', ' + fw(LW.vessantsMin, LW.or[or]) : '') + ') vs. ' + $('f-nom').textContent;
-      if (grafCota) { grafCota.destroy(); }
-      grafCota = new Chart($('g-cota'), {
+      var cfgCota = {
         type: 'line',
         data: { datasets: [
           { label: 'Cota de neu', data: punts, borderColor: fosc() ? '#5aa2ff' : '#1f6feb', backgroundColor: 'rgba(31,111,235,.12)', fill: 'end', tension: 0.3, pointRadius: 3, borderWidth: 2 },
@@ -450,7 +457,9 @@
             tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                     y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
-      });
+      };
+      var creaCota = function () { if (grafCota) { grafCota.destroy(); } grafCota = new Chart($('g-cota'), cfgCota); };
+      if (window.graficProper) { graficProper($('g-cota'), creaCota); } else { creaCota(); }
     };
     if (D.serie) { pintaCotaTemp(); } else { carregaSerie().then(function () { if (actualLloc === ll) { pintaCotaTemp(); } }); }
   }
