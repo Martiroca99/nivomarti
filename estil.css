@@ -1077,6 +1077,9 @@ section[hidden] { display: none !important; }
   -webkit-hyphens: manual;
   hyphens: manual;
 }
+/* Línies de fonts (Font: Sentinel-2 · mètode · validació…): curtes i plenes de punts volats; justificades
+   feien forats grans entre paraules al mòbil, sobretot en castellà */
+:where(p.procedencia) { text-align: left; }
 
 /* ===================================================================
    Polit del disseny (des. 2026): mateixa identitat, colors i estructura;

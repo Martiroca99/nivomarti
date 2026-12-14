@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=223">
+  <link rel="stylesheet" href="estil.css?v=224">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -583,9 +583,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="clima.html">
+    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
+    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
+    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>Dia a dia entre imatges Sentinel-2</b><span>Satèl·lits VIIRS cada dia: cota de neu diària sobre el relleu de 30 m</span></summary>
+    <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Satèl·lits VIIRS cada dia (500 m): cota de neu diària sobre el relleu de 30 m</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Dia"></div>
@@ -604,14 +612,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       </details>
     </div>
   </details>
-  <a class="avanc-clima" id="avanc-clima" href="clima.html">
-    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
-    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
-    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapes de la temporada">
     <button type="button" role="tab" data-pest="comp-bloc">Abans i ara</button>
