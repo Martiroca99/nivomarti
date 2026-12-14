@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>In the mountains · Snow in Numbers</title>
   <meta name="description" content="Pick a summit, a ski resort or a mountain hut in the Pyrenees and see whether there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger, webcam and forecast.">
@@ -346,10 +346,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="tria">
   <h2>My mountain</h2>
-  <p class="intro-clima">Pick a summit, a ski resort or a hut, or <b>tap anywhere on the map</b>. We tell you whether there is snow, at what altitude it starts on that aspect, how much snow the nearest station measures, the avalanche danger and what the forecast says.</p>
+  <p class="intro-clima">Pick a summit, a ski resort or a hut, or <b>tap anywhere on the map</b>. We tell you whether there is snow, the snow line on that aspect, how much snow the nearest station measures, the avalanche danger and what the forecast says.</p>
   <div class="assistent espera" id="assistent">
     <h3 class="m-h3">🧭 I want to go out… <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
     <div class="as-tria">
@@ -623,9 +624,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </div>
 
-<main>
+<section class="bloc-main">
   <details class="plec"><summary>Sources and details</summary><p class="peu m-credits">Sources: Sentinel-2 snow (Copernicus) processed with Google Earth Engine; depth and wind from XEMA (Meteocat, open data); avalanche danger from the BPA (ICGC); webcams from Projecte 4 Estacions (CC BY-NC-SA); forecast and altitudes from Open-Meteo; MODIS snow cover (NASA); ICGC basemaps. Place coordinates are approximate.</p></details>
   <p class="peu m-credits">This page does not replace the avalanche bulletin or your own judgement in the mountains.</p>
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -640,7 +642,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="punt.js?v=14"></script>
 <script src="terreny.js?v=1"></script>
-<script src="raco.js?v=2"></script>
+<script src="raco.js?v=5"></script>
 <script src="muntanya.js?v=35"></script>
 <script src="muntanya-seccions.js?v=17"></script>
 <script src="simulador.js?v=5"></script>

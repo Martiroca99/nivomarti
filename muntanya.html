@@ -342,10 +342,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="tria">
   <h2>La meva muntanya</h2>
-  <p class="intro-clima">Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>. Et diem si hi ha neu, a quina cota comença a la seva orientació, quant gruix marca l'estació més propera, el perill d'allaus i què diu la previsió.</p>
+  <p class="intro-clima">Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>. Et diem si hi ha neu, la cota de neu a la seva orientació, quant gruix marca l'estació més propera, el perill d'allaus i què diu la previsió.</p>
   <div class="assistent espera" id="assistent">
     <h3 class="m-h3">🧭 Vull sortir… <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
     <div class="as-tria">
@@ -619,9 +620,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </div>
 
-<main>
+<section class="bloc-main">
   <details class="plec"><summary>Fonts i detalls</summary><p class="peu m-credits">Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsió i altituds d'Open-Meteo; superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.</p></details>
   <p class="peu m-credits">Aquesta pàgina no substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p>
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -636,7 +638,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="punt.js?v=14"></script>
 <script src="terreny.js?v=1"></script>
-<script src="raco.js?v=2"></script>
+<script src="raco.js?v=5"></script>
 <script src="muntanya.js?v=35"></script>
 <script src="muntanya-seccions.js?v=17"></script>
 <script src="simulador.js?v=5"></script>

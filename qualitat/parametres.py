@@ -133,7 +133,7 @@ def files():
          ('%s parelles: %s %% d\'encert; quan falla, l\'estació és a %s m de la cota (mediana)' % (n(fi['n']), n(fi['encert']), n(fi['mal_classificades_mediana_m']))) if fi else 'Pendent', 'propi'),
         ('Cota de neu', 'Franges que compten a l\'ajust', '≥ %s ha observades, franges de %s m' % (py(A, 'MIN_HA_AJUST'), py(A, 'PAS')), A, 'Convenció', 'conv'),
         ('Cota de neu', 'Qualitat mínima per donar la cota', '≥ %s %% nevat i R² ≥ %s' % (n(js('index.html', 'MIN_PCT_COTA')), n(js('index.html', 'MIN_R2_COTA'))), 'index.html',
-         ('Amb R² < 0,7 els errors de cota són molt més grans: %s m de mediana davant de %s m (%s parelles)' % (n(r2b.get('mal_classificades_mediana_m')), n(fi.get('mal_classificades_mediana_m')), r2b.get('n'))) if r2b and fi else 'Valors triats', 'propi'),
+         ('Prudència: amb R² < 0,7 només hi ha %s parelles i %s (a %s m de la cota, davant de %s m de mediana quan l\'ajust és bo), massa poques per provar el llindar. Amb les franges del 5 al 95 %% nevat, la R² mediana és 0,99' % (r2b.get('n'), (lambda k: '1 error' if k == 1 else '%s errors' % n(k))(round(r2b.get('n', 0) * (100 - r2b.get('encert', 100)) / 100)), n(r2b.get('mal_classificades_mediana_m')), n(fi.get('mal_classificades_mediana_m')))) if r2b and fi else 'Valors triats', 'triat'),
         ('Cota de neu', 'Cota on comença la neu (quan no hi ha cota del 50 %)', 'Primera franja amb ≥ %s %% nevat' % js('index.html', 'LLINDAR_INICI'), 'index.html',
          ('%s parelles: %s %% d\'encert a les estacions' % (n(ini['n']), n(ini['encert']))) if ini else 'Valor triat', 'propi'),
         ('Cota de neu', 'Orientacions', 'N, E, S, O de 90°; pla si el pendent < %s°' % py(A, 'PENDENT_PLA'), A, 'Convenció habitual', 'conv'),

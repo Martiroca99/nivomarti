@@ -503,6 +503,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 <script>window.portadaSerra && window.portadaSerra();</script>
 
 <section class="dades revela visible" id="estat">
@@ -573,8 +574,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=16" async></script>
-  <script src="raco.js?v=2" async></script>
+  <script src="resposta.js?v=17" async></script>
+  <script src="raco.js?v=5" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -583,9 +584,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="clima.html">
+    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
+    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
+    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
+    <span class="sub avanc-r" id="avanc-r" hidden></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="fl" aria-hidden="true">→</span>
+  </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>Dia a dia entre imatges Sentinel-2</b><span>Satèl·lits VIIRS cada dia: cota de neu diària sobre el relleu de 30 m</span></summary>
+    <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Satèl·lits VIIRS cada dia (500 m): cota de neu diària sobre el relleu de 30 m</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Dia"></div>
@@ -604,14 +613,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       </details>
     </div>
   </details>
-  <a class="avanc-clima" id="avanc-clima" href="clima.html">
-    <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
-    <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
-    <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
-    <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
-    <span class="fl" aria-hidden="true">→</span>
-  </a>
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapes de la temporada">
     <button type="button" role="tab" data-pest="comp-bloc">Abans i ara</button>
@@ -804,7 +805,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 </section>
 
-<main class="ample amb-icones">
+<section class="bloc-main ample amb-icones">
 
   <a class="enllac-pagina revela" href="neu3d.html">
     <strong>Neu en 3D <span class="xip-nou">Nou</span></strong>
@@ -849,6 +850,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </a>
 
 
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -1792,7 +1794,7 @@ quanScripts(function () {
     return null;
   }
   // «Aquest mateix dia, altres anys»: per a cada temporada anterior, el mapa setmanal més proper al mateix dia i mes
-  // que l'última imatge (fins a 7 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
+  // que l'última imatge (fins a 10 dies, només setmanes amb el cel prou clar). Apareixen sols quan hi ha temporades calculades.
   function tempComp(d) { var p = d.split('-'); return Number(p[1]) >= 10 ? Number(p[0]) : Number(p[0]) - 1; }
   function anysComp() {
     var ara = araSetmanal();
@@ -1808,7 +1810,7 @@ quanScripts(function () {
         var q = f.d.split('-'), dd = Math.abs(Date.UTC(+q[0], q[1] - 1, +q[2]) - obj) / 86400000;
         if (dd < dist) { dist = dd; millor = f; }
       });
-      if (millor && dist <= 7) { out.push({ a: a, f: millor }); }
+      if (millor && dist <= 10) { out.push({ a: a, f: millor }); }   // setmanes ennuvolades: el mapa clar més proper, fins a 10 dies
     });
     return out;
   }
@@ -2658,7 +2660,7 @@ quanScripts(function () {
     var perDec = Math.round(tr.b * 10), canvi = Math.round(100 * (v1 - v0) / v0);
     document.getElementById('tend-xifra').textContent = (perDec < 0 ? '−' : '+') + Math.abs(perDec) + (Math.abs(perDec) === 1 ? ' dia' : ' dies') + ' de neu per dècada';
     document.getElementById('tend-sub').textContent = 'De ' + Math.round(v0) + ' dies a ' + Math.round(v1) + ' dies de mitjana segons la tendència (' +
-      (canvi < 0 ? '' : '+') + canvi + '\u00a0% en ' + (a1 - a0) + ' anys)';
+      (canvi < 0 ? '−' + Math.abs(canvi) : '+' + canvi) + '\u00a0% en ' + (a1 - a0) + ' anys)';
     document.getElementById('tend-text').textContent = 'Cada barra és una temporada (de l\'1 d\'octubre al 31 de juliol): els dies que, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS. ' +
       'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota. ' +
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');

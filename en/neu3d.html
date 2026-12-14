@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D · Snow in Numbers</title>
   <meta name="description" content="Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with today's Sentinel-2 image draped on the terrain. Compare it with previous weeks.">
@@ -333,6 +333,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="neu3d">
   <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees.</p>
@@ -381,7 +382,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="n3-ruta">
     <div class="n3-ruta-cap">
-      <h3>Your route in 3D</h3>
+      <h3 role="heading" aria-level="2">Your route in 3D</h3>
       <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Upload a GPX</label>
       <button type="button" class="m-comparteix" id="n3-ruta-exemple">Try an example (Núria – Puigmal)</button>
       <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Remove the route</button>
@@ -419,6 +420,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ul>
   </details>
 </section>
+</main>
 
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -429,6 +431,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=81"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=1"></script>
-<script type="module" src="neu3d.js?v=12"></script>
+<script type="module" src="neu3d.js?v=13"></script>
 </body>
 </html>

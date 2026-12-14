@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Data lab · Snow in Numbers</title>
   <meta name="description" content="Compare snow in the Catalan Pyrenees any way you like: overlay zones, seasons and sources (Sentinel-2, XEMA stations, MODIS and ERA5-Land), find similar seasons and download the chart or the data.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=231">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
@@ -341,6 +341,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="laboratori">
   <p class="intro-clima">Combine the site's data however you like: choose what to see, for which zone and season, and compare. Everything is computed in your browser from the same data as the other pages, with no new satellite processing.</p>
@@ -472,6 +473,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ul>
   </details>
 </section>
+</main>
 
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">

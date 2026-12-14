@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=75ab371c"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/es.js?v=25a1fd20"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>En la montaña · La nieve en cifras</title>
   <meta name="description" content="Elige una cumbre, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes, webcam y previsión.">
@@ -346,10 +346,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="tria">
   <h2>Mi montaña</h2>
-  <p class="intro-clima">Elige una cumbre, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>. Te decimos si hay nieve, a qué cota empieza en su orientación, cuánto espesor marca la estación más cercana, el peligro de aludes y qué dice la previsión.</p>
+  <p class="intro-clima">Elige una cumbre, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>. Te decimos si hay nieve, la cota de nieve en su orientación, cuánto espesor marca la estación más cercana, el peligro de aludes y qué dice la previsión.</p>
   <div class="assistent espera" id="assistent">
     <h3 class="m-h3">🧭 Quiero salir… <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
     <div class="as-tria">
@@ -623,9 +624,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </div>
 
-<main>
+<section class="bloc-main">
   <details class="plec"><summary>Fuentes y detalles</summary><p class="peu m-credits">Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); previsión y altitudes de Open-Meteo; superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas.</p></details>
   <p class="peu m-credits">Esta página no sustituye al boletín de aludes ni a tu criterio en la montaña.</p>
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -640,7 +642,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="punt.js?v=14"></script>
 <script src="terreny.js?v=1"></script>
-<script src="raco.js?v=2"></script>
+<script src="raco.js?v=5"></script>
 <script src="muntanya.js?v=35"></script>
 <script src="muntanya-seccions.js?v=17"></script>
 <script src="simulador.js?v=5"></script>

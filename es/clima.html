@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=75ab371c"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/es.js?v=25a1fd20"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias · La nieve en cifras</title>
   <meta name="description" content="25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=231">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
@@ -342,6 +342,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="c-zona"></select></label>
@@ -456,7 +457,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic">La temporada en curso sale en cursiva y no cuenta para las posiciones hasta que termina.</p>
 </section>
 
-<main>
+<section class="bloc-main">
   <h2 id="metode">De dónde salen los datos</h2>
   <details class="plec"><summary>Fuentes y detalles</summary>
   <ul class="fonts-clima">
@@ -473,6 +474,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <span>El método de la página principal: cómo se detecta la nieve con Sentinel-2 y se calcula la cota.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
+</section>
 </main>
 
 <footer data-dades="dades/clima/resum.json" data-camp="actualitzat">

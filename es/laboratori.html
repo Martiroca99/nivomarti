@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=75ab371c"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/es.js?v=25a1fd20"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Laboratorio de datos · La nieve en cifras</title>
   <meta name="description" content="Compara la nieve del Pirineo de Cataluña como quieras: superpone zonas, temporadas y fuentes (Sentinel-2, estaciones XEMA, MODIS y ERA5-Land), busca temporadas parecidas y descarga el gráfico o los datos.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=231">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
@@ -341,6 +341,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="laboratori">
   <p class="intro-clima">Cruza los datos de la web como quieras: elige qué quieres ver, de qué zona y de qué temporada, y compáralo. Todo se calcula en tu navegador con los mismos datos que el resto de páginas, sin hacer ningún cálculo nuevo con el satélite.</p>
@@ -472,6 +473,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ul>
   </details>
 </section>
+</main>
 
 
 <footer data-dades="dades/serie.json" data-camp="actualitzat">

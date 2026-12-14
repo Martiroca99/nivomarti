@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b87a6eaf"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/en.js?v=2bd596cd"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology · Snow in Numbers</title>
   <meta name="description" content="Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to 2000–2025, accumulation and melt balance, volume by river basin and comparison with reservoirs.">
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=231">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
@@ -343,6 +343,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <div class="tria-clima" id="tria">
   <label>Zone: <select id="h-zona"></select></label>
@@ -482,6 +483,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
   <p class="peu">More on how everything is computed in <a href="en/com-funciona.html">How it works</a>, the comparison with stations in <a href="en/validacio.html">Validation</a> and the long-term trend in <a href="en/clima.html#aigua">Climate and trends</a>.</p>
 </section>
+</main>
 
 <footer data-dades="dades/swe_alta.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/clima.html">Climate and trends</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>

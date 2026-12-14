@@ -80,9 +80,9 @@
     var n = m.n || 1;
     function cel(v, ok) { return '<td class="cel ' + (ok ? 'encert' : 'error') + '">' + num(v) + '<small>' + pct(v / n) + '</small></td>'; }
     $(id).innerHTML = '<h4>' + titol + '</h4><table>' +
-      '<tr><th></th><th>Estació: neu</th><th>Estació: sense neu</th></tr>' +
-      '<tr><th>Satèl·lit: neu</th>' + cel(m.vp, true) + cel(m.fp, false) + '</tr>' +
-      '<tr><th>Satèl·lit: sense neu</th>' + cel(m.fn, false) + cel(m.vn, true) + '</tr></table>';
+      '<tr><td></td><th scope="col">Estació: neu</th><th scope="col">Estació: sense neu</th></tr>' +
+      '<tr><th scope="row">Satèl·lit: neu</th>' + cel(m.vp, true) + cel(m.fp, false) + '</tr>' +
+      '<tr><th scope="row">Satèl·lit: sense neu</th>' + cel(m.fn, false) + cel(m.vn, true) + '</tr></table>';
   }
   function filaMetriques(nom, m) {
     var ic = m.ic95_exactitud ? pct(m.ic95_exactitud[0]) + ' – ' + pct(m.ic95_exactitud[1]) : '–';
@@ -306,7 +306,7 @@
     if (rb && fi) {
       fila('Cota de neu: ajust mínim (R² ≥ 0,7)', num(rb.mal_classificades_mediana_m) + ' m',
         num(rb.n) + ' parelles amb R² inferior a 0,7: quan l\'estació no coincideix, és a ' + num(rb.mal_classificades_mediana_m) + ' m de la cota, davant de ' + num(fi.mal_classificades_mediana_m) + ' m quan l\'ajust és bo.',
-        'Justifica no donar la cota quan l\'ajust és dolent. Poques parelles.');
+        'Massa poques parelles per provar el llindar (' + (Math.round(rb.n * (100 - rb.encert) / 100) === 1 ? 'un sol error' : Math.round(rb.n * (100 - rb.encert) / 100) + ' errors') + '): es manté per prudència, perquè una corba mal ajustada no diu bé on és la cota.');
     }
     if (ini) {
       fila('Cota on comença la neu (20 %)', num(ini.encert) + ' % d\'encert',

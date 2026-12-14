@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=75ab371c"></script>
-  <script src="i18n/idioma.js?v=4"></script>
+  <script src="i18n/es.js?v=25a1fd20"></script>
+  <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival · La nieve en cifras</title>
   <meta name="description" content="Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.">
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=231">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/hidrologia.html">
@@ -343,6 +343,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="h-zona"></select></label>
@@ -482,6 +483,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
   <p class="peu">Más detalles de cómo se calcula todo en <a href="es/com-funciona.html">Cómo funciona</a>, la comparación con las estaciones en <a href="es/validacio.html">Validación</a> y la tendencia a largo plazo en <a href="es/clima.html#aigua">Clima y tendencias</a>.</p>
 </section>
+</main>
 
 <footer data-dades="dades/swe_alta.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a>

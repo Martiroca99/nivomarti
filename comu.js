@@ -784,7 +784,7 @@ window.netejaGruix = function (punts, op) {
     if (!w.hasAttribute('aria-label') && t) {
       var h = w.previousElementSibling;
       while (h && !/^H[2-4]$/.test(h.tagName)) { h = h.previousElementSibling; }
-      var sec = w.closest('section, main');
+      var sec = w.closest('section, main:not(.cos-pagina)');
       if (!h && sec) { h = sec.querySelector('h2, h3'); }
       if (h) { w.setAttribute('role', 'region'); w.setAttribute('aria-label', (h.textContent || '').trim()); }
     }
@@ -2276,7 +2276,7 @@ document.addEventListener('click', function (e) {
   }
   function mira() {
     if (!document.documentElement.classList.contains('app-mobil')) { return; }
-    [].forEach.call(document.querySelectorAll('main p, .dades p'), function (p) {
+    [].forEach.call(document.querySelectorAll('main:not(.cos-pagina) p, .bloc-main p, .dades p'), function (p) {
       if (fets.has(p) || !pla(p) || !p.offsetHeight || p.classList.contains('glossari-index')) { return; }
       var lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
       if (p.offsetHeight > lh * 5.2) { plega(p); }
@@ -2295,6 +2295,61 @@ document.addEventListener('click', function (e) {
   if (!a.classList.contains('attr-oberta')) { e.preventDefault(); a.classList.add('attr-oberta'); return; }
   if (!e.target.closest('a')) { a.classList.remove('attr-oberta'); }
 }, true);   // en captura: Leaflet atura la propagació dels clics dins dels controls
+
+// Accessibilitat: enllaç «Salta al contingut» (el primer que troba el tabulador) a totes les pàgines; porta el focus
+// al contingut principal sense haver de passar per tots els enllaços del menú
+(function () {
+  function posa() {
+    var a = document.querySelector('.salta-contingut'), dest;
+    if (a) {
+      dest = document.getElementById((a.getAttribute('href') || '').replace(/^.*#/, ''));
+    } else {
+      var m = document.querySelector('main');
+      dest = m && m.classList.contains('cos-pagina') ? [].filter.call(m.children, function (x) { return x.getClientRects().length && x.tagName !== 'SCRIPT'; })[0] : (m || document.querySelector('section.dades'));
+      if (!dest) { return; }
+      if (!dest.id) { dest.id = 'contingut'; }
+      var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+      a = document.createElement('a');
+      a.className = 'salta-contingut';
+      a.textContent = ({ es: 'Saltar al contenido', en: 'Skip to content' })[lang] || 'Salta al contingut';
+      a.setAttribute('translate', 'no');
+      document.body.insertBefore(a, document.body.firstChild);
+    }
+    if (!dest) { return; }
+    a.href = location.pathname + location.search + '#' + dest.id;   // amb <base href="../"> un «#id» sol aniria a una altra pàgina
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!dest.hasAttribute('tabindex')) { dest.setAttribute('tabindex', '-1'); dest.style.outline = 'none'; }
+      dest.scrollIntoView({ block: 'start' });
+      dest.focus({ preventScroll: true });
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', posa); } else { posa(); }
+})();
+
+// Sense cobertura (a la muntanya): una franja avisa que es veuen les últimes dades desades i que la previsió,
+// el butlletí d'allaus i les webcams no es poden carregar. Desapareix sola quan torna la connexió.
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2), p;
+  var T = { ca: '<b>Sense connexió.</b> Veus les últimes dades desades en aquest mòbil. La previsió, el butlletí d\'allaus i les webcams tornaran quan hi hagi cobertura.',
+    es: '<b>Sin conexión.</b> Ves los últimos datos guardados en este móvil. La previsión, el boletín de aludes y las webcams volverán cuando haya cobertura.',
+    en: '<b>You\'re offline.</b> You\'re seeing the last data saved on this device. The forecast, the avalanche bulletin and the webcams will come back when you have signal.' };
+  function mostra(off) {
+    if (!p && !off) { return; }
+    if (!p) {
+      var desti = document.querySelector('main.cos-pagina') || document.querySelector('header');
+      if (!desti) { return; }
+      p = document.createElement('p'); p.className = 'fora-linia'; p.setAttribute('role', 'status'); p.setAttribute('translate', 'no');
+      p.innerHTML = '<span>' + (T[lang] || T.ca) + '</span>';
+      if (desti.tagName === 'MAIN') { desti.insertBefore(p, desti.firstChild); } else { desti.parentNode.insertBefore(p, desti.nextSibling); }
+    }
+    p.hidden = !off;
+  }
+  function inici() { if (navigator.onLine === false) { mostra(true); } }
+  window.addEventListener('offline', function () { mostra(true); });
+  window.addEventListener('online', function () { mostra(false); });
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
 
 // iPhone/iPad: Safari no coneix l'extensió .gpx i, amb accept=".gpx,…", deixa tots els fitxers en gris (no se'n pot triar cap).
 // A iOS es treu el filtre; si es tria un fitxer que no és GPX/KML, el lector ja diu que no el pot llegir.
