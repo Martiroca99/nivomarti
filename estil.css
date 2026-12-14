@@ -2079,6 +2079,15 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-reixa { stroke: var(--vora); stroke-width: 1; }
 .ll-eix { fill: var(--suau); font-size: 11px; font-family: inherit; }
 .ll-banda { fill: rgba(31, 111, 235, .14); }
+/* Aquesta temporada contra totes: el rang (de la que menys neu a la que més) i una línia fina per temporada */
+.ll-rang { fill: rgba(31, 111, 235, .06); }
+.ll-any { fill: none; stroke: var(--suau); stroke-width: 1; stroke-opacity: .26; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke-opacity .15s, stroke-width .15s; }
+.ll-any:hover { stroke-opacity: .9; stroke-width: 2; }
+.ll-q-rang { background: rgba(31, 111, 235, .09); }
+.ll-q-any { border-top: 1px solid var(--suau); opacity: .6; height: 0 !important; vertical-align: 3px !important; }
+.ll-posicio { margin: 2px 0 6px; font-size: .92rem; color: var(--text); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+:root[data-tema="fosc"] .ll-rang { fill: rgba(120, 170, 255, .09); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ll-rang { fill: rgba(120, 170, 255, .09); } }
 .ll-mitjana { fill: none; stroke: var(--suau); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .ll-meva { fill: none; stroke: var(--neu); stroke-width: 2.5; stroke-linejoin: round; }
 .ll-punt { fill: var(--neu); }
@@ -2520,8 +2529,8 @@ html.ll-anima .ll-barres:not(.vista) i { transform: scaleX(0); }
 html.ll-anima .ll-temp .ll-meva { stroke-dasharray: 1 1; }
 html.ll-anima .ll-temp-caixa:not(.vista) .ll-meva { stroke-dashoffset: 1; }
 html.ll-anima .ll-temp-caixa.vista .ll-meva { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.4, 0, .2, 1); }
-html.ll-anima .ll-temp-caixa:not(.vista) .ll-banda, html.ll-anima .ll-temp-caixa:not(.vista) .ll-mitjana { opacity: 0; }
-html.ll-anima .ll-temp-caixa .ll-banda, html.ll-anima .ll-temp-caixa .ll-mitjana { transition: opacity .8s ease; }
+html.ll-anima .ll-temp-caixa:not(.vista) :is(.ll-banda, .ll-mitjana, .ll-rang, .ll-any) { opacity: 0; }
+html.ll-anima .ll-temp-caixa :is(.ll-banda, .ll-mitjana, .ll-rang, .ll-any) { transition: opacity .8s ease; }
 html.ll-anima .ll-temp-caixa:not(.vista) circle { opacity: 0; }
 html.ll-anima .ll-temp-caixa.vista circle { animation: ll-punt-entra .35s calc(.25s + var(--i, 0) * .05s) cubic-bezier(.2, 1.4, .4, 1) both; transform-box: fill-box; transform-origin: center; }
 html.ll-anima .ll-temp-caixa.vista .ll-ara { animation: ll-punt-entra .4s 1.3s cubic-bezier(.2, 1.4, .4, 1) both, ll-ara-pols 1.6s 1.8s ease-out 2; }
