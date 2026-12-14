@@ -693,8 +693,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="marc">
     <!-- El visor calcula en directe a Earth Engine (gasta quota del projecte): només es carrega quan es demana -->
     <div class="visor-facana" id="visor-facana">
-      <button type="button" id="visor-carrega">▶ Carrega el visor interactiu</button>
+      <h2 class="visor-titol">Visor interactiu</h2>
       <p>Explora qualsevol dia amb imatge Sentinel-2 des del 2015. Es calcula en directe a Google Earth Engine i pot trigar uns segons.</p>
+      <button type="button" id="visor-carrega">▶ Carrega el visor interactiu</button>
     </div>
   </div>
   <script>
@@ -708,7 +709,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   });
   </script>
   <p class="peu-visor">
-    El visor calcula els resultats en directe a Google Earth Engine: la primera càrrega pot trigar uns segons.
     <a href="https://eemartiroca.projects.earthengine.app/view/ndsitf" target="_blank" rel="noopener">Obre'l a pantalla completa ↗</a>
   </p>
 </section>
@@ -2184,9 +2184,11 @@ quanScripts(function () {
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
     var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">Institut Cartogràfic i Geològic de Catalunya</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-    var gris = L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
-    var orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
-    var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
+    // Pantalles d'alta densitat a l'ordinador: rajoles d'un nivell més de detall (nítides, no ampliades); al mòbil no, per anar lleuger
+    var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches;
+    var gris = L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, detectRetina: HD, attribution: ATR_ICGC });
+    var orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, detectRetina: HD, attribution: ATR_ICGC });
+    var topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, detectRetina: HD,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
@@ -2720,7 +2722,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=7" defer></script>
-<script src="diari.js?v=1" defer></script>
+<script src="diari.js?v=2" defer></script>
 <script src="targeta.js?v=6" defer></script>
 </body>
 </html>
