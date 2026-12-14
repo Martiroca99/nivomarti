@@ -1374,7 +1374,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .ruta-mapa { height: 460px; border-radius: 12px; overflow: hidden; border: 1px solid var(--targeta-vora); }
 .ruta-mapa.dibuixant, .ruta-mapa.dibuixant .leaflet-container { cursor: crosshair; }
 @media (max-width: 700px) { .ruta-mapa { height: 360px; } }
-.ruta-pendents { image-rendering: pixelated; }
+.ruta-pendents { image-rendering: auto; }
 .ruta-calca { display: grid; place-items: center; background: #fff; border: 2px solid var(--neu); border-radius: 50%; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
 #ruta-res .estat { margin-top: 10px; }
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
@@ -1864,6 +1864,9 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-titol { font-size: 1.05rem; }
 .n3-titol span { color: #9cb3cf; font-size: .9rem; margin-left: .3rem; }
 .n3-data { font-size: .88rem; color: #c7d6e8; margin-top: 2px; }
+/* Sobre la neu blanca, el títol i la data necessiten una ombra perquè es llegeixin */
+.n3-sobre { padding-bottom: 1.6rem; background: linear-gradient(rgba(8,17,32,.88), rgba(8,17,32,.55) 55%, rgba(8,17,32,0)); }
+.n3-titol, .n3-data { text-shadow: 0 1px 3px rgba(4,10,20,.85), 0 0 10px rgba(4,10,20,.55); }
 .n3-data.passat b { color: #ffd43b; }
 .n3-controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; justify-content: space-between; padding: .6rem .9rem; background: linear-gradient(rgba(8,17,32,0), rgba(8,17,32,.88)); font-size: .85rem; }
 .n3-gira { height: 34px; padding: 0 .8rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
@@ -3687,6 +3690,27 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 }
 /* Premsa al mòbil: «Llegeix més» i «Copia» van a la mateixa línia i es tocaven */
 html.app-mobil .premsa-text .plega-boto { margin-right: 14px; }
+/* ---------- A la muntanya a l'ordinador (≥1100 px): mapes més grans i l'assistent en dues columnes ---------- */
+@media (min-width: 1100px) {
+  /* El mapa de tria ocupa tota l'amplada: amb 660 px d'alt l'àmbit (≈1,75:1) hi cap sencer, a la mida gran */
+  #tria .m-mapa-tria { height: min(74vh, 660px); }
+  /* «Vull sortir…»: a l'esquerra què i quan, a la dreta la resposta (abans tot apilat i mig buit) */
+  .assistent:not(.espera) { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 26px; align-items: start; }
+  .assistent:not(.espera) > .m-h3 { grid-column: 1 / -1; }
+  .assistent:not(.espera) .as-tria { grid-column: 1; flex-direction: column; align-items: stretch; gap: 12px; }
+  .assistent:not(.espera) .as-camp select { max-width: none; width: 100%; }
+  .assistent:not(.espera) .as-dies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .assistent:not(.espera) .as-dia { padding: 6px 4px; white-space: nowrap; }
+  .assistent:not(.espera) .as-caixa { grid-column: 2; grid-row: 2; margin-top: 0; padding: 2px 0 0 24px; border-top: 0; border-left: 1px solid var(--targeta-vora); align-self: stretch; }
+  .assistent:not(.espera) .as-avis { grid-column: 1 / -1; }
+  /* Fitxa d'un lloc: el mapa del satèl·lit, prou gran per veure-hi la vall */
+  #fitxa .m-mapa-lloc { height: 400px; }
+  /* Fitxes de ruta: el mapa omple tota l'alçada de la targeta, al costat del perfil */
+  .ll-pag .grafics:has(> .rt-gperfil) > .grafic:has(> #ll-mapa) { display: flex; flex-direction: column; }
+  .ll-pag .grafics:has(> .rt-gperfil) > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 340px; }
+  /* Planificador: mapa més alt */
+  .ruta-mapa { height: min(70vh, 600px); }
+}
 /* A la muntanya i fitxes al mòbil: llistes llargues de cims i rutes plegades amb «Mostra'ls tots (N)» (comu.js) */
 html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 .ll-mes { margin: 10px 0 6px; }
