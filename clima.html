@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=223">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="estil.css?v=226">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
@@ -338,6 +338,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="c-zona"></select></label>
@@ -452,7 +453,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic">La temporada en curs surt en cursiva i no compta per a les posicions fins que s'acaba.</p>
 </section>
 
-<main>
+<section class="bloc-main">
   <h2 id="metode">D'on surten les dades</h2>
   <details class="plec"><summary>Fonts i detalls</summary>
   <ul class="fonts-clima">
@@ -469,6 +470,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <span>El mètode de la pàgina principal: com es detecta la neu amb Sentinel-2 i es calcula la cota.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
+</section>
 </main>
 
 <footer data-dades="dades/clima/resum.json" data-camp="actualitzat">
@@ -478,7 +480,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js"></script>
 <script src="grafics.js?v=6"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

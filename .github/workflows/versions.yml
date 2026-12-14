@@ -23,3 +23,6 @@ jobs:
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
       - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
         run: python3 .github/scripts/comprova_sintaxi.py
+      # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
+      - name: Enllaços interns
+        run: python3 .github/scripts/comprova_enllacos.py

@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=223">
+  <link rel="stylesheet" href="estil.css?v=226">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
@@ -333,6 +333,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="neu3d">
   <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees.</p>
@@ -381,7 +382,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="n3-ruta">
     <div class="n3-ruta-cap">
-      <h3>Your route in 3D</h3>
+      <h3 role="heading" aria-level="2">Your route in 3D</h3>
       <label class="m-comparteix n3-ruta-puja"><input type="file" id="n3-ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"> 📂 Upload a GPX</label>
       <button type="button" class="m-comparteix" id="n3-ruta-exemple">Try an example (Núria – Puigmal)</button>
       <button type="button" class="m-comparteix" id="n3-ruta-treu" hidden>✕ Remove the route</button>
@@ -419,6 +420,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </ul>
   </details>
 </section>
+</main>
 
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -427,7 +429,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=1"></script>
 <script type="module" src="neu3d.js?v=13"></script>
 </body>

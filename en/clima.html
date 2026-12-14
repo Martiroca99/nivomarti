@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=223">
-  <link rel="stylesheet" href="dades.css?v=9">
+  <link rel="stylesheet" href="estil.css?v=226">
+  <link rel="stylesheet" href="dades.css?v=11">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
@@ -342,6 +342,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 
 <div class="tria-clima" id="tria">
   <label>Zone: <select id="c-zona"></select></label>
@@ -456,7 +457,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic">The current season is shown in italics and does not count towards the positions until it ends.</p>
 </section>
 
-<main>
+<section class="bloc-main">
   <h2 id="metode">Where the data come from</h2>
   <details class="plec"><summary>Sources and details</summary>
   <ul class="fonts-clima">
@@ -473,6 +474,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <span>The method behind the main page: how snow is detected with Sentinel-2 and how the snow line is calculated.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
+</section>
 </main>
 
 <footer data-dades="dades/clima/resum.json" data-camp="actualitzat">
@@ -481,7 +483,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=74"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=77"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js"></script>
 <script src="grafics.js?v=6"></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js"></script>

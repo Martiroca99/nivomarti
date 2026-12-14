@@ -37,7 +37,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=223">
+  <link rel="stylesheet" href="estil.css?v=226">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -504,6 +504,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
 })();</script>
 </header>
+<main class="cos-pagina" id="contingut">
 <script>window.portadaSerra && window.portadaSerra();</script>
 
 <section class="dades revela visible" id="estat">
@@ -554,7 +555,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida" data-b="sortida">Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar" data-b="lloc">Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Las cifras y los mapas de hoy a pantalla completa, para una reunión o una pantalla grande" data-b="presenta">Presenta</button></div>
+    <div class="rd-accions"><a class="rd-boto" href="es/muntanya.html#ruta" title="Planifica una salida" data-b="sortida">Salida</a><a class="rd-boto" href="es/muntanya.html#avui" title="Dónde hay nieve, lugar a lugar" data-b="lloc">Lugar a lugar</a><a class="rd-boto" id="rd-story" href="img/story_es.jpg" download="nieve-pirineo-story.jpg" title="Imagen vertical con las cifras y el mapa de hoy, lista para Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Las cifras y los mapas de hoy a pantalla completa, para una reunión o una pantalla grande" data-b="presenta">Presenta</button></div>
     <script>
     // Mode presentació: presenta.js i presenta.css només es baixen en tocar el botó (o amb l'adreça #presenta)
     (function () {
@@ -804,7 +805,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 </section>
 
-<main class="ample amb-icones">
+<section class="bloc-main ample amb-icones">
 
   <a class="enllac-pagina revela" href="es/neu3d.html">
     <strong>Nieve en 3D <span class="xip-nou">Nuevo</span></strong>
@@ -849,6 +850,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </a>
 
 
+</section>
 </main>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
@@ -858,7 +860,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=74" defer></script>
+<script src="comu.js?v=77" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui

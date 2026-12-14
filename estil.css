@@ -374,7 +374,7 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 .visor .peu-visor { font-size: .85rem; color: var(--suau); margin: 6px 4px 0; }
 .visor .peu-visor a { color: var(--neu); }
 
-main {
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) {
   max-width: 920px;
   margin: 10px auto 48px;
   padding: 12px 40px 36px;
@@ -383,7 +383,7 @@ main {
   border-radius: 14px;
   box-shadow: 0 10px 34px rgba(13, 43, 85, .10);
 }
-@media (max-width: 600px) { main { margin: 8px 8px 32px; padding: 6px 18px 24px; } }
+@media (max-width: 600px) { :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) { margin: 8px 8px 32px; padding: 6px 18px 24px; } }
 h2 { margin-top: 2.2em; font-size: 1.4rem; border-bottom: 2px solid var(--vora); padding-bottom: 4px; }
 h3 { margin-bottom: .3em; font-size: 1.05rem; }
 code { background: var(--fons); padding: 1px 5px; border-radius: 4px; font-size: .92em; overflow-wrap: anywhere; }
@@ -626,7 +626,7 @@ header .primer-pla { fill: var(--terra); }
   header p { font-size: .92rem; }
   nav { gap: 8px 14px; font-size: .9rem; margin-top: 10px; }
   h2 { font-size: 1.2rem; }
-  .dades, main { margin: 6px 6px 16px; padding: 8px 14px 18px; border-radius: 12px; }
+  .dades, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) { margin: 6px 6px 16px; padding: 8px 14px 18px; border-radius: 12px; }
   .dades .barra { gap: 6px; }
   .dades .barra label { width: 100%; display: flex; align-items: center; gap: 8px; }
   .dades select { flex: 1; min-width: 0; }
@@ -1106,7 +1106,7 @@ h2::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 44px;
   background: linear-gradient(90deg, var(--neu), var(--accent-2)); }
 
 /* Targetes: mateix radi i ombra suau a tot arreu */
-.dades, main { border-radius: 16px; }
+.dades, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) { border-radius: 16px; }
 .grafic, .mapa-neu, .targeta, .xifra, .enllac-pagina { border-radius: 12px; box-shadow: var(--ombra-targeta); }
 .grafic, .mapa-neu, .xifra { transition: border-color .2s, box-shadow .2s; }
 .grafic:hover, .mapa-neu:hover { border-color: color-mix(in srgb, var(--neu) 35%, var(--targeta-vora)); }
@@ -1117,8 +1117,8 @@ h2::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 44px;
 .enllac-pagina strong { letter-spacing: -.01em; }
 
 /* Controls: selects, xips i botons amb la mateixa resposta */
-.dades select, main select { transition: border-color .15s, box-shadow .15s; cursor: pointer; }
-.dades select:hover, main select:hover { border-color: var(--neu); }
+.dades select, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) select { transition: border-color .15s, box-shadow .15s; cursor: pointer; }
+.dades select:hover, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) select:hover { border-color: var(--neu); }
 .xip, .boto-play { transition: background .15s, color .15s, transform .15s, box-shadow .15s; }
 .xip:not(.total):hover, .boto-play:hover { transform: translateY(-1px); box-shadow: 0 3px 10px color-mix(in srgb, var(--c, var(--neu)) 30%, transparent); }
 .boto-play:hover { background: color-mix(in srgb, var(--neu) 10%, transparent); }
@@ -1156,8 +1156,8 @@ html { scroll-padding-top: 12px; }
 :root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile[src*="topografic-gris"]) .capa-neu { filter: brightness(1.45) saturate(1.15); }
 
 /* Pàgina principal: el bloc final d'enllaços fa la mateixa amplada que la resta de seccions */
-main.ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
-main.ample .enllac-pagina { margin: 0; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample .enllac-pagina { margin: 0; }
 
 /* Peu de pàgina */
 footer { position: relative; padding: 30px 24px 34px; line-height: 2; background: linear-gradient(180deg, #0c2141 0%, #081831 100%); }
@@ -1183,7 +1183,7 @@ footer a { white-space: nowrap; }
   nav .pag, nav .seccions a, nav .et-seccions { white-space: nowrap; flex-shrink: 0; }
   nav .seccions { gap: 6px 16px; }
   h2::after { width: 36px; }
-  main.ample { padding: 12px 14px 14px; }
+  :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { padding: 12px 14px 14px; }
   .enllac-pagina { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2119,7 +2119,7 @@ nav .grup.obert .menu-grup { display: block; }
 @media (max-width: 700px) { nav .grup { flex-shrink: 0; } nav .grup-boto { white-space: nowrap; } }
 @media (min-width: 701px) and (max-width: 1240px) { nav .pagines { gap: 6px; } nav .pag { padding: 5px 11px; font-size: .88rem; } }
 /* Portada: si l'última targeta de pàgina queda sola a la fila, ocupa tota l'amplada */
-@media (min-width: 1100px) { main.ample > .enllac-pagina:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample > .enllac-pagina:last-child:nth-child(3n+1) { grid-column: 1 / -1; } }
 /* Portada: «Més context de la temporada» plegat (rànquing, satèl·lit vs. estació, la neu des del 2000) */
 details.mes-context { margin: 16px 0 4px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: linear-gradient(180deg, var(--targeta-a), var(--targeta-b)); box-shadow: var(--ombra-targeta, none); }
 details.mes-context > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 14px 48px 14px 18px; position: relative; }
@@ -2176,8 +2176,8 @@ details.com-llegir > summary::after { content: ''; width: 7px; height: 7px; bord
 details.com-llegir[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
 details.com-llegir[open] > summary { margin-bottom: 6px; }
 @media print { details.plec > summary { display: none; } }
-main > .m-credits, main > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
-main > details.plec:has(> .m-credits) { text-align: center; } main > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > .m-credits, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec:has(> .m-credits) { text-align: center; } :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
 /* El meu racó (raco.js): una línia a dalt d'«Avui al Pirineu» amb la xifra del teu lloc o zona; estrella a les fitxes */
 .rd-raco-fila { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 8px; }
 .rd-raco { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
@@ -2622,36 +2622,36 @@ header.nevant .estels { visibility: hidden; }
 
 /* ===== Portada polida (Dec 13) ===== */
 /* Targetes de les altres pàgines: icona de línia a l'esquerra (mateix blau que la resta d'accents), títols alineats a dalt */
-main.amb-icones .enllac-pagina { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: start; align-content: start; gap: 3px 14px; }
-main.amb-icones .enllac-pagina::before { content: ''; grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 11px;
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: start; align-content: start; gap: 3px 14px; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina::before { content: ''; grid-column: 1; grid-row: 1 / span 2; width: 42px; height: 42px; border-radius: 11px;
   background: color-mix(in srgb, var(--neu) 11%, transparent) var(--ic) center / 24px 24px no-repeat; }
-main.amb-icones .enllac-pagina strong, main.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 2; }
-main.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 3; align-self: center; }
-main.amb-icones .enllac-pagina strong { padding-top: 1px; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina strong, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 2; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina .fletxa-pagina { grid-column: 3; align-self: center; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina strong { padding-top: 1px; }
 .enllac-pagina .xip-nou { color: #3b2a00; font-size: .68rem; }
-@media (max-width: 700px) { main.amb-icones .enllac-pagina::before { width: 36px; height: 36px; border-radius: 10px; background-size: 21px 21px; } }
-main.amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
-main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
-:root[data-tema="fosc"] main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
+@media (max-width: 700px) { :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina::before { width: 36px; height: 36px; border-radius: 10px; background-size: 21px 21px; } }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
+:root[data-tema="fosc"] :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
-  :root:not([data-tema="clar"]) main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="muntanya.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 20.5L9 8.5l4 6.5 2.5-3.5 6 9z'/%3E%3Cpath d='M7.4 11.5l1.6 1.7 1.6-1.2'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="cronica.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='16' rx='2'/%3E%3Cpath d='M3.5 9.5h17M8 2.5v4M16 2.5v4M7.5 13.5h4M7.5 17h7'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="hidrologia.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.8S5.5 10 5.5 14.3a6.5 6.5 0 0 0 13 0C18.5 10 12 2.8 12 2.8z'/%3E%3Cpath d='M9 15a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="clima.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 3.5v17h17'/%3E%3Cpath d='M7.5 15l4-4.5 3 3 5.5-6.5'/%3E%3C/svg%3E"); }
+  :root:not([data-tema="clar"]) :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa2ff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 17v.01'/%3E%3C/svg%3E"); }
 }
 /* Quan el gràfic de l'ICGC no existeix, la caixa blanca desapareix i només queda l'avís (també en mode fosc) */
 .imatge-blanca:has(img[hidden]) { background: none; border: 0; padding: 0; }
@@ -2668,7 +2668,7 @@ main.amb-icones .enllac-pagina[href$="com-funciona.html"] { --ic: url("data:imag
 .cap-grafic .cap-titol > .boto-ajuda, .cap-grafic .cap-titol > .boto-comparteix { margin: 0 0 0 6px; flex: none; }
 .cap-grafic .cap-titol > .boto-ajuda + .boto-comparteix { margin-left: 2px; }
 /* Primer títol d'una targeta: sense el marge de dalt de separar seccions (deixava un forat buit) */
-main > h2:first-child, main > [hidden]:first-child + h2, main > .avis:empty:first-child + h2 { margin-top: .5em; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > h2:first-child, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > [hidden]:first-child + h2, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > .avis:empty:first-child + h2 { margin-top: .5em; }
 /* Mòbil: el títol de la pàgina no passa per sota del selector d'idioma (CA ES EN ☾) */
 @media (max-width: 700px) { header .contingut > h1 { padding-right: 136px; } }
 /* «Com funciona…» i «Tots els paràmetres»: la mateixa fletxa que la resta de plecs del web */
@@ -2838,9 +2838,9 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Tauleta (701–1000 px): les quatre xifres de l'estat en 2×2 (abans 3 + 1 orfe amb les orientacions apretades) */
 @media (min-width: 701px) and (max-width: 1000px) { #estat .estat { grid-template-columns: 1fr 1fr; } }
 /* Targetes de pàgines en 2 columnes: la darrera, si queda sola, ocupa tota la fila */
-@media (min-width: 701px) and (max-width: 1099px) { main.amb-icones > .enllac-pagina:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 701px) and (max-width: 1099px) { :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones > .enllac-pagina:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* Desplegables dins les pàgines de text (Com funciona: CSV i giny): el mateix estil que la resta del web, no el del navegador */
-:where(main) select { font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); max-width: 100%; }
+:where(:is(main:where(:not(.cos-pagina)), section:where(.bloc-main))) select { font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); color: var(--text); max-width: 100%; }
 /* Targetes de pàgina (Sobre, Com funciona, Validació): sense el forat buit sota l'últim paràgraf */
 .targeta > :last-child { margin-bottom: 0; }
 .targeta h3 { margin-bottom: 6px; }
@@ -2949,7 +2949,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   header nav, .idiomes, .boto-lab, .boto-comparteix, .menu-comparteix, .peu button { display: none !important; }
 }
 /* Portada al mòbil: la frase que diu què és la web i per què és fiable també es veu (petita, dues línies) */
-@media (max-width: 600px) { body:has(main.amb-icones) header .tecnic { display: block; font-size: .76rem; line-height: 1.35; opacity: .85; margin: -2px 0 8px; max-width: 34em; } }
+@media (max-width: 600px) { body:has(:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones) header .tecnic { display: block; font-size: .76rem; line-height: 1.35; opacity: .85; margin: -2px 0 8px; max-width: 34em; } }
 
 /* Fitxa: les xifres que porten al seu detall més avall */
 #fitxa .xifra[data-salta] { cursor: pointer; position: relative; transition: border-color .15s, transform .12s; }
@@ -3292,16 +3292,16 @@ html.fa-obert { overflow: hidden; }
 .fa-pop .leaflet-popup-tip-container, .fa-pop .leaflet-popup-close-button { display: none; }
 .fa-pop .leaflet-popup-content a, .fa-pop .leaflet-popup-content button { min-height: 44px; }
 /* Al mòbil, les targetes cap a les altres pàgines llisquen de costat (com les fileres d'una app) */
-html.app-mobil main.ample.amb-icones { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px;
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px;
   padding: 12px 14px 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-html.app-mobil main.ample.amb-icones::-webkit-scrollbar { display: none; }
-html.app-mobil main.ample.amb-icones .enllac-pagina { flex: 0 0 76%; scroll-snap-align: start; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px;
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones::-webkit-scrollbar { display: none; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina { flex: 0 0 76%; scroll-snap-align: start; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px;
   min-height: 190px; padding: 16px; text-align: left; }
-html.app-mobil main.ample.amb-icones .enllac-pagina::before { grid-column: 1; grid-row: 1; }
-html.app-mobil main.ample.amb-icones .enllac-pagina strong, html.app-mobil main.ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
-html.app-mobil main.ample.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
-html.app-mobil main.ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
-html.app-mobil main.ample.amb-icones .enllac-pagina:active { transform: scale(.97); }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina::before { grid-column: 1; grid-row: 1; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina strong, html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina:active { transform: scale(.97); }
 /* Botons dels fulls de mapa: aspecte de botó d'app */
 .fa-pop .punt-links { display: grid; gap: 8px; margin-top: 14px; }
 .fa-pop .punt-links a, .fa-pop .punt-links button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px;
@@ -3350,15 +3350,15 @@ html.app-mobil .m-cerca input { min-width: 0; }
   html.app-mobil header { padding-bottom: 96px; }
 }
 
-html.app-mobil main.ample.amb-icones { overflow-y: hidden; }
-html.app-mobil main.ample.amb-icones .revela { transform: none; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones { overflow-y: hidden; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .revela { transform: none; }
 /* QA mòbil (sobre.html): la filera lliscant de targetes de html.app-mobil main.amb-icones és per a la portada, on el
    <main> només té targetes. A sobre.html el <main class="amb-icones"> és tota la pàgina i quedava en columnes de 30 px:
    allà el main torna a ser un bloc normal i només el grup de targetes (.pagines-sobre) llisca de costat. */
-html.app-mobil main.amb-icones:not(.ample) { display: block; overflow: visible; scroll-snap-type: none; padding: 8px 14px 18px; }
-html.app-mobil main.amb-icones .pagines-sobre { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones:not(.ample) { display: block; overflow: visible; scroll-snap-type: none; padding: 8px 14px 18px; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
   scroll-padding-inline: 14px; margin: 14px -14px 6px; padding: 4px 14px 12px; scrollbar-width: none; }
-html.app-mobil main.amb-icones .pagines-sobre::-webkit-scrollbar { display: none; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre::-webkit-scrollbar { display: none; }
 
 /* QA mòbil (crònica): botó de reproduir i botons de navegació a 44 px, i el control lliscant de la setmana amb una
    zona de toc més alta (abans 16 px). Només ≤ 700 px. */
@@ -3540,7 +3540,7 @@ html.app-mobil header nav .seccions .et-seccions { display: none; }
 /* iPhone amb osca, en horitzontal (viewport-fit=cover): els fons arriben a la vora, però el text i les targetes no passen per sota l'osca */
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) {
   header .contingut { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
-  main, body > section, body > .dades { margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); }
+  :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)), body > section, body > .dades, .cos-pagina > section, .cos-pagina > .dades { margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); }
   footer { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
   .tria-clima, .pest-barra, .cap-mini, html.app-mobil .salt-fix, .salt-fix { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
   .novetat, .avis-app { left: max(16px, env(safe-area-inset-left)); }
@@ -3555,11 +3555,11 @@ html:not(.app-mobil) details.pl-mes { display: none; }
 
 /* Repàs visual del mòbil (detalls): targetes de Sobre com les de la portada, etiqueta «Abans» del comparador
    (la classe .esq és també la de l'esquelet de càrrega), columna «#» del rànquing estreta, xips del 3D endreçats. */
-html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina { flex: 0 0 78%; scroll-snap-align: start; margin: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px; min-height: 180px; padding: 16px; text-align: left; }
-html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina::before { grid-column: 1; grid-row: 1; }
-html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina strong, html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
-html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
-html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina { flex: 0 0 78%; scroll-snap-align: start; margin: 0; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 10px; min-height: 180px; padding: 16px; text-align: left; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina::before { grid-column: 1; grid-row: 1; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina strong, html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
 .comparador .rotul.esq, .pr-c-rot.esq { color: #fff !important; animation: none; min-width: 0; }
 @media (max-width: 480px) { .comparador .rotul.esq { left: 8px; } }
 #r-taula th:first-child, #r-taula td:first-child { min-width: 0; max-width: none; width: 2.8em; text-align: center; }
@@ -3573,7 +3573,7 @@ html.app-mobil main.amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-
 .plega-boto { display: none; }
 html.app-mobil .plega-p:not(.plega-obert) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-bottom: 2px; }
 html.app-mobil .plega-seg:not(.plega-obert) { display: none; }
-html.app-mobil .plega-boto { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 6px 0; min-height: 32px; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--neu); cursor: pointer; }
+html.app-mobil .plega-boto { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 6px 0; min-height: 32px; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--neu-text, var(--neu)); cursor: pointer; }
 html.app-mobil .plega-boto::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
 html.app-mobil .plega-boto[aria-expanded="true"]::before { transform: rotate(-135deg) translate(-1px, -1px); }
 html.app-mobil .plega-boto:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; border-radius: 4px; }
@@ -3633,3 +3633,15 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 }
 /* Coherència: els subtítols de bloc (.m-h3: muntanya, fitxes, crònica) feien 16 px i els h3 de la resta de pàgines 16,8 px */
 .m-h3 { font-size: 1.05rem; }
+
+/* Sense cobertura (comu.js): franja discreta a dalt del contingut mentre no hi ha connexió */
+.fora-linia { max-width: 1200px; margin: 10px auto 4px; padding: 8px 14px; border-radius: 12px; font-size: .88rem; line-height: 1.4;
+  display: flex; gap: 10px; align-items: flex-start; background: #fff4d6; color: #6b4a00; border: 1px solid #f0d58a; box-sizing: border-box; }
+.fora-linia::before { content: ''; flex: none; width: 18px; height: 18px; margin-top: 1px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 5.2-2.7M16.5 10.6a10 10 0 0 1 2.5 1.9M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 5.2-2.7M16.5 10.6a10 10 0 0 1 2.5 1.9M8.5 16.1a5 5 0 0 1 7 0M12 20h.01M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat; }
+.fora-linia[hidden] { display: none; }
+@media (max-width: 600px) { .fora-linia { margin: 8px 8px 4px; font-size: .84rem; } }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .fora-linia { background: #3a2f12; color: #f3dc9b; border-color: #6b5520; } }
+:root[data-tema="fosc"] .fora-linia { background: #3a2f12; color: #f3dc9b; border-color: #6b5520; }
+@media print { .fora-linia { display: none !important; } }

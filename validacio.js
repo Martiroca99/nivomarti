@@ -80,9 +80,9 @@
     var n = m.n || 1;
     function cel(v, ok) { return '<td class="cel ' + (ok ? 'encert' : 'error') + '">' + num(v) + '<small>' + pct(v / n) + '</small></td>'; }
     $(id).innerHTML = '<h4>' + titol + '</h4><table>' +
-      '<tr><th></th><th>Estació: neu</th><th>Estació: sense neu</th></tr>' +
-      '<tr><th>Satèl·lit: neu</th>' + cel(m.vp, true) + cel(m.fp, false) + '</tr>' +
-      '<tr><th>Satèl·lit: sense neu</th>' + cel(m.fn, false) + cel(m.vn, true) + '</tr></table>';
+      '<tr><td></td><th scope="col">Estació: neu</th><th scope="col">Estació: sense neu</th></tr>' +
+      '<tr><th scope="row">Satèl·lit: neu</th>' + cel(m.vp, true) + cel(m.fp, false) + '</tr>' +
+      '<tr><th scope="row">Satèl·lit: sense neu</th>' + cel(m.fn, false) + cel(m.vn, true) + '</tr></table>';
   }
   function filaMetriques(nom, m) {
     var ic = m.ic95_exactitud ? pct(m.ic95_exactitud[0]) + ' – ' + pct(m.ic95_exactitud[1]) : '–';
