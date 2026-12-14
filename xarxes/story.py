@@ -1,20 +1,22 @@
 """Story diària per a Instagram (1080×1920) amb les xifres i el mapa de l'última imatge.
 
 Genera img/story.jpg (català), img/story_es.jpg i img/story_en.jpg. No fa cap crida a Earth Engine:
-llegeix dades/actual.json, dades/serie.json, dades/mapa_neu.jpg (el mateix mapa de la portada) i
-dades/records.json (xarxes/records.py). Les xifres són exactament les de la portada i la targeta (targeta.py).
+llegeix dades/actual.json, dades/serie.json, el mapa de la portada en alta resolució (dades/mapa_rgb.jpg, la imatge
+Sentinel-2 en color real de 3000 px, amb la neu detectada en blanc de dades/mapa_neu_capa.png i les zones de
+dades/zones.geojson, com el mapa de la portada amb la neu blanca i l'exterior enfosquit) i dades/records.json (xarxes/records.py). Les xifres són exactament les de la portada i la targeta (targeta.py).
 Estil de les stories del web: nit blava amb estrelles, muntanyes de la capçalera (index.html), Inter.
 Tot es dibuixa al doble de mida i es redueix al final, perquè les vores quedin nítides.
 
 Ús: python xarxes/story.py   (després de targeta.py i records.py)
 """
 import json
+import math
 import os
 import random
 import re
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from targeta import ZONA, font, num, data_llarga, respecte_habitual, mostra_cota  # noqa: E402
@@ -230,6 +232,39 @@ def sense_html(t):
 
 
 # ---------------------------------------------------------------- story
+def mapa_hd(act):
+    """Mapa d'avui en alta resolució: la imatge Sentinel-2 en color real (3000 px), la neu detectada en blanc
+    (la mateixa capa que la portada: neu opaca, clapes mig transparents) i, fora de les zones, enfosquit (com la portada)."""
+    (la0, lo0), (la1, lo1) = act['mapa']['limits']
+    rgb = Image.open(os.path.join(ARREL, 'dades', 'mapa_rgb.jpg')).convert('RGB')
+    w, h = rgb.size
+    merc = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2))     # capes de Leaflet: Web Mercator
+    y0, y1 = merc(la1), merc(la0)
+    px = lambda lo, la: ((lo - lo0) / (lo1 - lo0) * w, (y0 - merc(la)) / (y0 - y1) * h)
+    base = ImageEnhance.Brightness(ImageEnhance.Color(rgb).enhance(0.85)).enhance(0.78)
+    capa = Image.open(os.path.join(ARREL, 'dades', 'mapa_neu_capa.png'))
+    if capa.size == base.size and capa.mode == 'P':
+        alfa = capa.point([150, 255] + [0] * 254, 'L')       # índex 0 = clapes, 1 = neu, 2 = transparent
+        base.paste(Image.new('RGB', base.size, BLANC), (0, 0), alfa)
+    zones = json.load(open(os.path.join(ARREL, 'dades', 'zones.geojson'), encoding='utf-8'))
+    dins = Image.new('L', base.size, 0)
+    dm, vores = ImageDraw.Draw(dins), []
+    for ft in zones['features']:
+        g = ft['geometry']
+        for pol in (g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']]):
+            anell = [px(*c[:2]) for c in pol[0]]
+            vores.append(anell)
+            dm.polygon(anell, fill=255)
+            for forat in pol[1:]:
+                dm.polygon([px(*c[:2]) for c in forat], fill=0)
+    fora = Image.blend(base, Image.new('RGB', base.size, (10, 24, 48)), 0.55)
+    out = Image.composite(base, fora, dins)
+    dl = ImageDraw.Draw(out, 'RGBA')
+    for anell in vores:
+        dl.line(anell + [anell[0]], fill=(255, 255, 255, 170), width=max(2, round(w / 1000)), joint='curve')
+    return out
+
+
 def pinta(ll, act, hab, terc, mapa, recs, base):
     t = TXT[ll]
     z = act['zones'][ZONA]
@@ -253,7 +288,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         text(dr, (X0, 590 + k * 48), lin, f('m', 36), SUAU)
 
     # dues fitxes: % de l'habitual i cota (les mateixes regles que la portada)
-    y = 680
+    y = 672
     fitxes = []
     if hab is not None:
         lo, hi = terc if terc else (85, 115)
@@ -266,25 +301,12 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     amp = (X1 - X0 - 24 * (len(fitxes) - 1)) / len(fitxes)
     for k, (v, e, e2) in enumerate(fitxes):
         x = X0 + k * (amp + 24)
-        caixa(im, (x, y, x + amp, y + 190), 30, (255, 255, 255, 26), (255, 255, 255, 60))
+        caixa(im, (x, y, x + amp, y + 184), 30, (255, 255, 255, 26), (255, 255, 255, 60))
         dr = ImageDraw.Draw(im)
         text(dr, (x + 34, y + 30), v, f('b', 76), BLANC)
         text(dr, (x + 36, y + 124), e + (' · ' + e2 if e2 else ''), f('m', 27), BLAU_CLAR)
 
-    # mapa (el de la portada) en una targeta blanca
-    y = 905
-    mw = X1 - X0 - 24
-    mh = round(mw * mapa.height / mapa.width)
-    caixa(im, (X0, y, X1, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
-    m = mapa.resize((mw * S, mh * S), Image.LANCZOS)
-    mk = Image.new('L', m.size, 0)
-    ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 22 * S, fill=255)
-    im.paste(m, ((X0 + 12) * S, (y + 12) * S), mk)
-    dr = ImageDraw.Draw(im)
-    text(dr, (W / 2, y + mh + 24 + 29), t['mapa'], f('m', 25), (70, 90, 120), 'mm')
-
     # destacat: el primer rècord (Sentinel-2 primer) o, si no n'hi ha, les zones amb més neu
-    y = y + mh + 24 + 58 + 30
     if recs:
         cos = sense_html(recs[0]['text'][ll])
         titol = t['record']
@@ -293,8 +315,28 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
                     key=lambda p: -p[1])[:3]
         cos = ' · '.join(f'{n} {dec(p, ll)} %' for n, p in zs)
         titol = t['zones']
-    lins = parteix(dr, cos, f('m', 33), X1 - X0 - 68)[:3]
+    lins = parteix(dr, cos, f('m', 33), X1 - X0 - 68)
+    if len(lins) > 3:                                  # massa llarg: tres línies i punts suspensius, mai una frase tallada
+        lins = lins[:3]
+        while lins[2] and dr.textlength(lins[2] + ' …', font=f('m', 33)) > (X1 - X0 - 68) * S:
+            lins[2] = lins[2].rsplit(' ', 1)[0] if ' ' in lins[2] else ''
+        lins[2] = lins[2].rstrip(' ,:;·') + '…'
     alt = 64 + 46 * len(lins) + 22
+
+    # mapa (el de la portada, en alta resolució) en una targeta blanca; tan alt com hi càpiga sobre el peu (1640 px)
+    y = 892
+    mw = X1 - X0 - 24
+    mh = min(round(mw * mapa.height / mapa.width), 1640 - 26 - alt - 58 - 24 - y)
+    caixa(im, (X0, y, X1, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
+    ret = mapa.height - mapa.width * mh / mw          # si no hi cap sencer, es retalla igual per dalt i per baix
+    m = mapa.crop((0, round(ret / 2), mapa.width, round(mapa.height - ret / 2))).resize((mw * S, mh * S), Image.LANCZOS)
+    mk = Image.new('L', m.size, 0)
+    ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 22 * S, fill=255)
+    im.paste(m, ((X0 + 12) * S, (y + 12) * S), mk)
+    dr = ImageDraw.Draw(im)
+    text(dr, (W / 2, y + mh + 24 + 29), t['mapa'], f('m', 25), (70, 90, 120), 'mm')
+
+    y = y + mh + 24 + 58 + 26
     caixa(im, (X0, y, X1, y + alt), 30, (255, 255, 255, 26), (255, 255, 255, 60))
     dr = ImageDraw.Draw(im)
     text(dr, (X0 + 34, y + 28), titol.upper(), f('b', 24), BLAU_CLAR, espai=3)
@@ -331,7 +373,7 @@ def main():
         recs = rec['records'] if rec.get('imatge') == act['data'] else []
     except (OSError, ValueError, KeyError):
         recs = []
-    mapa = Image.open(os.path.join(ARREL, 'dades', 'mapa_neu.jpg')).convert('RGB')
+    mapa = mapa_hd(act)
     base = fons()
     for ll, nom in [('ca', 'story.jpg'), ('es', 'story_es.jpg'), ('en', 'story_en.jpg')]:
         pinta(ll, act, hab, terc, mapa, recs, base).save(os.path.join(ARREL, 'img', nom), quality=90, optimize=True, progressive=True)
