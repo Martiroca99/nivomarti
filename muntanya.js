@@ -45,7 +45,7 @@
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
   // [id, nom, tipus, lat, lon, altitud, orientació principal (de la ruta o de les pistes)] · cims: coordenades del cim a OpenStreetMap
-  // (dades/cims.json); estacions i refugis: aproximades. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
+  // (dades/cims.json); estacions: zona de sortida, i orientació on miren més pistes a OSM (dades/llocs.json); refugis: aproximades. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
   var LLOCS = [
     ['pica-estats', "Pica d'Estats", 'cim', 42.6670, 1.3979, 3143, 'S'],
     ['montardo', "Montardo d'Aran", 'cim', 42.6333, 0.8753, 2833, 'S'],
@@ -68,21 +68,21 @@
     ['gra-fajol', 'Gra de Fajol', 'cim', 42.4155, 2.2478, 2714, 'O'],
     ['balandrau', 'Balandrau', 'cim', 42.3701, 2.2196, 2585, 'N'],
     ['taga', 'Taga', 'cim', 42.2808, 2.2099, 2040, 'S'],
-    ['baqueira', 'Baqueira Beret', 'estacio', 42.6980, 0.9420, 2200, 'N'],
+    ['baqueira', 'Baqueira Beret', 'estacio', 42.6980, 0.9420, 2200, 'O'],
     ['boi-taull', 'Boí Taüll', 'estacio', 42.4790, 0.8650, 2400, 'N'],
     ['espot', 'Espot Esquí', 'estacio', 42.5560, 1.0670, 2100, 'N'],
     ['port-aine', 'Port Ainé', 'estacio', 42.4250, 1.1930, 2100, 'N'],
-    ['tavascan', 'Tavascan', 'estacio', 42.6600, 1.2400, 2000, 'N'],
+    ['tavascan', 'Tavascan', 'estacio', 42.6786, 1.2194, 2000, 'N'],
     ['viros', 'Virós-Vallferrera', 'estacio', 42.5300, 1.3000, 1750, 'N'],
-    ['sant-joan-erm', "Sant Joan de l'Erm", 'estacio', 42.3880, 1.2870, 1800, 'N'],
+    ['sant-joan-erm', "Sant Joan de l'Erm", 'estacio', 42.3970, 1.2806, 1800, 'E'],
     ['port-comte', 'Port del Comte', 'estacio', 42.1800, 1.5600, 2000, 'N'],
     ['tuixent', 'Tuixent - La Vansa', 'estacio', 42.2360, 1.5810, 1950, 'N'],
-    ['lles', 'Lles de Cerdanya', 'estacio', 42.4280, 1.6630, 2000, 'N'],
+    ['lles', 'Lles de Cerdanya', 'estacio', 42.4207, 1.6279, 2000, 'S'],
     ['aransa', 'Aransa', 'estacio', 42.4205, 1.6894, 1950, 'N'],
     ['masella', 'Masella', 'estacio', 42.3400, 1.9030, 2100, 'N'],
     ['la-molina', 'La Molina', 'estacio', 42.3360, 1.9510, 2000, 'N'],
-    ['nuria', 'Vall de Núria', 'estacio', 42.3980, 2.1530, 2050, 'E'],
-    ['vallter', 'Vallter 2000', 'estacio', 42.4260, 2.2670, 2250, 'S'],
+    ['nuria', 'Vall de Núria', 'estacio', 42.3980, 2.1530, 2050, 'O'],
+    ['vallter', 'Vallter 2000', 'estacio', 42.4260, 2.2670, 2250, 'E'],
     ['ref-colomers', 'Refugi de Colomèrs', 'refugi', 42.6267, 0.9300, 2135, 'N'],
     ['ref-restanca', 'Refugi de la Restanca', 'refugi', 42.6234, 0.8608, 2010, 'N'],
     ['ref-saboredo', 'Refugi de Saboredo', 'refugi', 42.6156, 0.9861, 2310, 'N'],
