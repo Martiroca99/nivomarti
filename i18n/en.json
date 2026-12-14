@@ -2701,5 +2701,8 @@
  "<span>Imatge del</span> <span id=\"pt-data\">–</span> · Sentinel-2": "<span>Image from</span> <span id=\"pt-data\">–</span> · Sentinel-2",
  "Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb la pendent de Sen (Sen, 1968): la mediana de les pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.": "A straight line summarising how a variable has changed over the years, computed with Sen's slope (Sen, 1968): the median of the slopes between every pair of years, robust to extreme years. Being statistically significant (Mann-Kendall test, 95 %) means it is very unlikely to be just natural year-to-year variation.",
  "última vista clara": "last clear view",
- "ahir": "yesterday"
+ "ahir": "yesterday",
+ "<strong>Model digital d'elevacions de 5 m</strong>, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.": "<strong>5 m digital elevation model</strong>, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.",
+ "Model d'elevacions de 5 m, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.": "5 m elevation model, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.",
+ "ICGC": "ICGC"
 }
