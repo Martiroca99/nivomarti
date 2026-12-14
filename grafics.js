@@ -29,6 +29,13 @@
     out.push(resta);
     return out;
   }
+  // Últim gest sobre la pàgina: dit (tàctil o llapis) o ratolí
+  var tactil = false;
+  function ditActiu() { return tactil; }
+  ['pointerdown', 'pointermove'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { if (e.pointerType) { tactil = e.pointerType !== 'mouse'; } }, { passive: true, capture: true });
+  });
+  window.addEventListener('touchstart', function () { tactil = true; }, { passive: true, capture: true });
   function inici() {
     if (typeof Chart === 'undefined' || !Chart.defaults) { return; }
     var D = Chart.defaults, T = D.plugins.tooltip;
@@ -100,6 +107,25 @@
         return out;
       };
     }
+    // Mode «perX»: per a cada corba, el punt més proper al dit o al cursor en horitzontal (si cau a prop del dia triat).
+    // Al laboratori les corbes tenen dies diferents (sèries setmanals, temporades): amb «nearest» el globus només en
+    // mostrava una; ara les mostra totes per comparar-les d'un cop d'ull.
+    if (Chart.Interaction && Chart.Interaction.modes && Chart.helpers && Chart.helpers.getRelativePosition) {
+      Chart.Interaction.modes.perX = function (ch, e, opt, final) {
+        var pos = Chart.helpers.getRelativePosition(e, ch), tria = [], dMin = Infinity;
+        if (!ch.isPointInArea(pos)) { return []; }
+        ch.getSortedVisibleDatasetMetas().forEach(function (m) {
+          var bo = null, bd = Infinity;
+          (m.data || []).forEach(function (el, i) {
+            if (!el || el.skip) { return; }
+            var p = el.getProps(['x', 'y'], final); if (!isFinite(p.x) || !isFinite(p.y)) { return; }
+            var d = Math.abs(p.x - pos.x); if (d < bd) { bd = d; bo = { element: el, datasetIndex: m.index, index: i }; }
+          });
+          if (bo) { bo.d = bd; tria.push(bo); dMin = Math.min(dMin, bd); }
+        });
+        return tria.filter(function (t) { return t.d <= dMin + 18; });
+      };
+    }
     // Llegendes amb el dit: cada entrada fa només 12 px d'alt i costava d'encertar. Un toc que cau a prop d'una
     // entrada (fins a 12 px) compta com si fos a sobre. Amb el ratolí, tot igual.
     var gruixut = window.matchMedia && window.matchMedia('(pointer: coarse)');
@@ -120,6 +146,61 @@
         if (millor) { e.x = millor.left + millor.width / 2; e.y = millor.top + millor.height / 2; }
       }
     });
+    // Globus amb el dit: al mòbil, el globus sortia just a sota del dit i tapava el tros de corba que volies llegir.
+    // Ara, quan toques o llisques, el globus s'enganxa a dalt del gràfic i al costat del dit on hi ha més lloc;
+    // la línia guia marca el dia. Amb el ratolí, tot igual que abans.
+    if (Chart.Tooltip && Chart.Tooltip.positioners) {
+      var P = Chart.Tooltip.positioners;
+      P.dit = function (els, pos) {
+        var base = P.average.call(this, els, pos);
+        if (!base || !ditActiu()) { return base; }
+        var ch = this.chart, ca = ch.chartArea; if (!ca) { return base; }
+        var x = base.x, w = this.width || 0, dreta = ca.right - x, esq = x - ca.left;
+        // Al costat contrari del dit si hi cap; si no, on hi hagi més lloc
+        var aEsq = w && dreta >= w + 12 ? esq >= w + 12 && x > (ca.left + ca.right) / 2 : esq > dreta;
+        return { x: x + (aEsq ? -12 : 12), y: ca.top + 2, xAlign: aEsq ? 'right' : 'left', yAlign: 'top' };
+      };
+      T.position = 'dit';
+      T.caretSize = function () { return ditActiu() ? 0 : 6; };
+    }
+    // Títol de l'eix vertical al mòbil: girat 90° es llegia malament i es menjava uns 20 px d'amplada del gràfic.
+    // Ara va en horitzontal a dalt de l'eix, com una etiqueta («km²», «% de la zona nevat»…). A l'ordinador, igual.
+    var estret = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+    Chart.register({
+      id: 'titolEixDalt',
+      beforeInit: function (ch) {
+        if (!estret.matches) { return; }
+        var o = ch.config.options, sc = o && o.scales, tits = [];
+        if (!sc || (ch.config.type === 'bar' && o.indexAxis === 'y')) { return; }
+        Object.keys(sc).forEach(function (id) {
+          var s = sc[id], t = s && s.title;
+          if (!t || !t.display || !t.text || (s.axis || id.charAt(0)) !== 'y' || s.display === false) { return; }
+          tits.push({ id: id, text: Array.isArray(t.text) ? t.text.join(' ') : String(t.text), color: t.color, dreta: s.position === 'right' });
+          t.display = false;
+        });
+        if (!tits.length) { return; }
+        var caixa = {
+          position: 'top', weight: -1, fullSize: true, options: {},
+          isHorizontal: function () { return true; },
+          update: function (mw) { this.width = mw; this.height = 24; return { width: mw, height: 24 }; },
+          draw: function () {
+            var c = ch.ctx, D2 = Chart.defaults;
+            c.save();
+            c.font = '500 11px ' + (D2.font.family || 'sans-serif');
+            c.textBaseline = 'middle';
+            tits.forEach(function (t) {
+              var s = ch.scales[t.id]; if (!s || !s.ticks || !s.ticks.length) { return; }
+              var cl = (s.options && s.options.ticks && s.options.ticks.color) || t.color || D2.color;
+              c.fillStyle = typeof cl === 'function' ? D2.color : cl;
+              c.textAlign = t.dreta ? 'right' : 'left';
+              c.fillText(t.text, t.dreta ? s.right : s.left, caixa.top + 6);
+            });
+            c.restore();
+          }
+        };
+        Chart.layouts.addBox(ch, caixa);
+      }
+    });
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {
@@ -129,6 +210,8 @@
         if (orig.$partit) { return; }
         var nou = function (it) {
           var r = orig.call(this, it), w = it.chart.width || 999;
+          // A les pàgines en castellà i anglès el text es tradueix abans de partir-lo (partit, ja no el reconeixia)
+          if (w < 520 && typeof window.tradueix === 'function') { r = Array.isArray(r) ? r.map(function (l) { return typeof l === 'string' ? window.tradueix(l) : l; }) : typeof r === 'string' ? window.tradueix(r) : r; }
           return w < 520 ? parteix(r, Math.max(22, Math.floor((w - 64) / 6.4))) : r;
         };
         nou.$partit = true; tt.callbacks.label = nou;
