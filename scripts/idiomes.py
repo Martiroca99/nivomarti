@@ -39,6 +39,7 @@ class Traductor:
     def __init__(self, dic):
         self.dic = dic
         self.falten = []
+        self.idioma = None
 
     def t(self, s, origen=True):
         k = norm(s)
@@ -168,10 +169,12 @@ def tradueix_jsonld(bloc, tr):
     def rec(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if k in ('name', 'description', 'alternateName') and isinstance(v, str):
+                if k in ('name', 'description', 'alternateName', 'jobTitle', 'measurementTechnique') and isinstance(v, str):
                     o[k] = tr.t(v)
-                elif k == 'keywords' and isinstance(v, list):
-                    o[k] = [tr.t(x) for x in v]
+                elif k in ('keywords', 'knowsAbout', 'variableMeasured', 'measurementTechnique') and isinstance(v, list):
+                    o[k] = [tr.t(x) if isinstance(x, str) else x for x in v]
+                elif k in ('url', 'item') and isinstance(v, str) and tr.idioma and v.startswith(URL) and not v.startswith(URL + 'dades/'):
+                    o[k] = url_idioma(v, tr.idioma)    # la pàgina en l'idioma de la pàgina (les dades són les mateixes)
                 else:
                     rec(v)
         elif isinstance(o, list):
@@ -181,13 +184,50 @@ def tradueix_jsonld(bloc, tr):
     return m.group(1) + '\n  ' + json.dumps(dades, ensure_ascii=False) + '\n  ' + m.group(3)
 
 
+def url_idioma(u, idioma):
+    resta = u[len(URL):]
+    if any(resta.startswith(i + '/') for i in IDIOMES) or idioma == 'ca':
+        return u
+    return URL + idioma + '/' + resta
+
+
+def jsonld_pagina(src, pag, idioma):
+    """WebPage + BreadcrumbList (Inici › pàgina) per a les pàgines que no en porten de pròpies, fet amb el títol i la
+    descripció ja traduïts de la mateixa pàgina: així Google entén l'estructura del web en els tres idiomes."""
+    if pag == 'index.html' or re.search(r'<meta name="robots" content="noindex', src):
+        return ''
+    cap = src.split('</head>')[0]
+    if re.search(r'"@type":\s*"(WebPage|AboutPage|CollectionPage)"', cap):
+        return ''
+    nom = re.search(r'<meta property="og:title" content="([^"]*)"', cap) or re.search(r'<title>(.*?)</title>', cap, re.S)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', cap)
+    if not nom:
+        return ''
+    nom = htmlmod.unescape(nom.group(1)).split(' · ')[0].strip()
+    web = {'ca': 'La neu en xifres', 'es': 'La nieve en cifras', 'en': 'Snow in Numbers'}[idioma]
+    inici = {'ca': 'Inici', 'es': 'Inicio', 'en': 'Home'}[idioma]
+    url = url_pagina(pag, idioma)
+    og = re.search(r'<meta property="og:image" content="([^"]*)"', cap)
+    pg = {'@type': 'WebPage', '@id': url + '#pagina', 'url': url, 'name': nom, 'inLanguage': idioma,
+          'isPartOf': {'@type': 'WebSite', '@id': URL + '#web', 'name': web, 'url': url_pagina('index.html', idioma)},
+          'breadcrumb': {'@id': url + '#molla'}}
+    if desc:
+        pg['description'] = htmlmod.unescape(desc.group(1))
+    if og:
+        pg['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': og.group(1), 'width': 1200, 'height': 630}
+    ld = {'@context': 'https://schema.org', '@graph': [pg, {'@type': 'BreadcrumbList', '@id': url + '#molla', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': inici, 'item': url_pagina('index.html', idioma)},
+        {'@type': 'ListItem', 'position': 2, 'name': nom, 'item': url}]}]}
+    return '\n  <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
 def url_pagina(pag, idioma):
     camí = '' if pag == 'index.html' else pag
     return URL + ('' if idioma == 'ca' else idioma + '/') + camí
 
 
-def bloc_cap(pag):
-    l = ['<!-- idiomes:inici (generat per scripts/idiomes.py) -->']
+def bloc_cap(pag, idioma='ca', src=''):
+    l = ['<!-- idiomes:inici (generat per scripts/idiomes.py) -->' + jsonld_pagina(src, pag, idioma)]
     for idi in ['ca'] + list(IDIOMES):
         l.append('  <link rel="alternate" hreflang="%s" href="%s">' % (idi, url_pagina(pag, idi)))
     l.append('  <link rel="alternate" hreflang="x-default" href="%s">' % url_pagina(pag, 'ca'))
@@ -215,7 +255,8 @@ def selector(pag, actual):
 def posa_blocs(src, pag, idioma):
     src = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->', '', src, flags=re.S)
     src = re.sub(r'\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', src, flags=re.S)
-    src = re.sub(r'(</head>)', bloc_cap(pag) + '\n\\1', src, count=1)
+    cap = bloc_cap(pag, idioma, src)
+    src = re.sub(r'(</head>)', lambda m: cap + '\n' + m.group(1), src, count=1)
     src = re.sub(r'(<header\b[^>]*>.*?<div class="contingut">)(?:\n[ \t]*(?=\n))+', r'\1', src, count=1, flags=re.S)
     src = re.sub(r'(<header\b[^>]*>.*?<div class="contingut">)', lambda m: m.group(1) + '\n    ' + selector(pag, idioma), src, count=1, flags=re.S)
     return src
@@ -242,6 +283,7 @@ def enllacos(src, pag, idioma, pags):
 
 def genera(idioma, dic, falten):
     tr = Traductor(dic)
+    tr.idioma = idioma
     pags = pagines()
     os.makedirs(os.path.join(ARREL, idioma), exist_ok=True)
     for pag in pags:
