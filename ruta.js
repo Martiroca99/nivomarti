@@ -278,18 +278,28 @@
     if (p < 30) { return null; }
     return p < 35 ? [234, 200, 30] : p < 40 ? [245, 140, 20] : p < 45 ? [225, 40, 40] : [140, 60, 200];
   }
-  // Capa de pendents de 30° o més al voltant de la ruta (es dibuixa en un canvas a 30 m)
+  // Capa de pendents de 30° o més al voltant de la ruta (relleu de 30 m, dibuixat a 7,5 m)
   function capaPendents(m) {
     var xs = m.map(function (p) { return ix(p.lon); }), ys = m.map(function (p) { return iy(p.lat); });
     var mg = 40, x0 = Math.max(1, Math.floor(Math.min.apply(null, xs)) - mg), x1 = Math.min(R.idx.ample - 2, Math.ceil(Math.max.apply(null, xs)) + mg);
     var y0 = Math.max(1, Math.floor(Math.min.apply(null, ys)) - mg), y1 = Math.min(R.idx.alt - 2, Math.ceil(Math.max.apply(null, ys)) + mg);
     return carregaZona(x0 - 1, y0 - 1, x1 + 1, y1 + 1).then(function () {
-      var w = x1 - x0 + 1, h = y1 - y0 + 1, c = document.createElement('canvas'); c.width = w; c.height = h;
-      var cx = c.getContext('2d'), im = cx.createImageData(w, h), latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
-      for (var y = 0; y < h; y++) {
-        for (var x = 0; x < w; x++) {
-          var s = pendentPix(x0 + x, y0 + y, latMig), col = s && colorPend(s.p);
-          if (col) { var k = (y * w + x) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 150; }
+      // Pendent a cada píxel de 30 m; el canvas es dibuixa a 4× interpolant el pendent (bilineal) abans de
+      // classificar-lo: les vores de les classes queden suaus en lloc d'escales de 30 m, amb la mateixa dada
+      var w = x1 - x0 + 1, h = y1 - y0 + 1, F = 4, latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
+      var P = new Float32Array(w * h);
+      for (var yy = 0; yy < h; yy++) { for (var xx = 0; xx < w; xx++) { var s0 = pendentPix(x0 + xx, y0 + yy, latMig); P[yy * w + xx] = s0 ? s0.p : NaN; } }
+      var W = w * F, H = h * F, c = document.createElement('canvas'); c.width = W; c.height = H;
+      var cx = c.getContext('2d'), im = cx.createImageData(W, H);
+      for (var y = 0; y < H; y++) {
+        var fy = Math.min(h - 1, Math.max(0, (y + 0.5) / F - 0.5)), ya = Math.floor(fy), yb = Math.min(h - 1, ya + 1), ty = fy - ya;
+        for (var x = 0; x < W; x++) {
+          var fx = Math.min(w - 1, Math.max(0, (x + 0.5) / F - 0.5)), xa = Math.floor(fx), xb = Math.min(w - 1, xa + 1), tx = fx - xa;
+          var a = P[ya * w + xa], b = P[ya * w + xb], d = P[yb * w + xa], e = P[yb * w + xb];
+          var v = (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
+          if (v !== v) { v = P[Math.round(fy) * w + Math.round(fx)]; }   // vora sense dades: el veí més proper
+          var col = v === v && colorPend(v);
+          if (col) { var k = (y * W + x) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 150; }
         }
       }
       cx.putImageData(im, 0, 0);
@@ -430,6 +440,24 @@
     pintaBpa(r);
   }
 
+  // Trams de 30° o més com a franges contínues darrere del perfil (abans, una barra per mostra: es veien ratlles)
+  function bandesDret(r, maxY) {
+    return { id: 'bandesDret', beforeDatasetsDraw: function (ch) {
+      var xs = ch.scales.x, ys = ch.scales.y, cx = ch.ctx, m = r.m, top = ys.getPixelForValue(maxY), baix = ch.chartArea.bottom, i = 0;
+      cx.save(); cx.fillStyle = 'rgba(225,40,40,.16)';
+      while (i < m.length) {
+        if (!(m[i].pmax >= 30)) { i++; continue; }
+        var j = i; while (j + 1 < m.length && m[j + 1].pmax >= 30) { j++; }
+        // cada mostra representa mig pas a banda i banda
+        var d0 = i > 0 ? (m[i - 1].d + m[i].d) / 2 : m[i].d, d1 = j < m.length - 1 ? (m[j].d + m[j + 1].d) / 2 : m[j].d;
+        var a = xs.getPixelForValue(d0 / 1000), b = xs.getPixelForValue(d1 / 1000);
+        cx.fillRect(a, top, Math.max(2, b - a), baix - top);
+        i = j + 1;
+      }
+      cx.restore();
+    } };
+  }
+
   function pintaPerfil(r) {
     if (typeof Chart === 'undefined') { return; }
     var f = fosc(), c = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
@@ -437,7 +465,6 @@
     // Límits de l'eix en múltiples del pas de les marques: cap marca irregular a dalt (p. ex. 3.100 sobre 2.800)
     var pasY = r.max - r.min > 1500 ? 500 : r.max - r.min > 600 ? 200 : 100;
     var maxY = Math.ceil((r.max + 50) / pasY) * pasY, minY = Math.max(0, Math.floor((r.min - 50) / pasY) * pasY);
-    var franges = r.m.map(function (p) { return { x: p.d / 1000, y: p.pmax >= 30 ? maxY : null }; });
     if (grafic) { grafic.destroy(); }
     grafic = new Chart($('ruta-perfil'), {
       type: 'line',
@@ -445,8 +472,8 @@
         { label: 'Altitud', data: dades, borderWidth: 3, pointRadius: 0, tension: 0.2, fill: { target: 'origin' },
           segment: { borderColor: function (ctx) { return COLORS[r.m[ctx.p1DataIndex].neu]; } },
           borderColor: COLORS.neu, backgroundColor: f ? 'rgba(77,163,255,.10)' : 'rgba(31,111,235,.08)', order: 1 },
-        { label: 'Pendent de 30° o més', data: franges, type: 'bar', backgroundColor: 'rgba(225,40,40,.16)', borderWidth: 0, barPercentage: 1, categoryPercentage: 1, order: 2 }
       ] },
+      plugins: [bandesDret(r, maxY)],
       options: {
         maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false },
