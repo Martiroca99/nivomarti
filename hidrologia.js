@@ -180,7 +180,12 @@
     var t = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     return t ? { mode: 'index', intersect: false } : {};
   }
-  function graf(id, cfg) { if (E.grafs[id]) { E.grafs[id].destroy(); } llegenda(cfg); E.grafs[id] = new Chart($(id), cfg); return E.grafs[id]; }
+  // Es crea quan és a prop de la pantalla (comu.js graficProper): els de més avall no frenen cada toc
+  function graf(id, cfg) {
+    llegenda(cfg);
+    var crea = function () { if (E.grafs[id]) { E.grafs[id].destroy(); } E.grafs[id] = new Chart($(id), cfg); };
+    if (window.graficProper) { graficProper($(id), crea); } else { crea(); }
+  }
 
   // Estat actual (última dada) d'una temporada i zona
   function estat(t, z) {

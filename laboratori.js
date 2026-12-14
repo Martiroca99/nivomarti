@@ -350,9 +350,9 @@
   // ---------- gràfics
   var grafics = {};
   function dibuixa(id, cfg) {
-    if (grafics[id]) { grafics[id].destroy(); }
-    grafics[id] = new Chart($(id), cfg);
-    return grafics[id];
+    // Es crea en el fotograma següent si es veu, o quan t'hi acostes (comu.js graficProper): el botó del mode respon abans
+    var crea = function () { if (grafics[id]) { grafics[id].destroy(); } grafics[id] = new Chart($(id), cfg); };
+    if (window.graficProper) { graficProper($(id), crea); } else { crea(); }
   }
   function eixCalendari(min, max) {
     var c = colors();
@@ -510,7 +510,7 @@
           }
         } else if (E.h && !E.dif && !hab) { nota.push(F('Sense valor habitual: {0}.', tt(v.nom) + ' (' + CURT[v.f] + ')')); }
       });
-      if (!isFinite(min)) { $('s-buit').hidden = false; $('s-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; if (grafics['g-lab-s']) { grafics['g-lab-s'].destroy(); delete grafics['g-lab-s']; } $('s-nota').innerHTML = frases(nota); return; }
+      if (!isFinite(min)) { $('s-buit').hidden = false; $('s-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; if (window.graficProper) { graficProper.cancela($('g-lab-s')); } if (grafics['g-lab-s']) { grafics['g-lab-s'].destroy(); delete grafics['g-lab-s']; } $('s-nota').innerHTML = frases(nota); return; }
       $('s-buit').hidden = true;
       var d0 = new Date(min); d0.setDate(1); var d1 = new Date(max); d1.setMonth(d1.getMonth() + 1, 1);
       var o = opcionsBase();
@@ -628,7 +628,7 @@
       .filter(function (f) { return f.x != null && f.y != null; });
     if (!files.length) {
       $('t-buit').hidden = false; $('t-buit-t').textContent = 'No hi ha cap temporada amb aquests dos indicadors.';
-      if (grafics['g-lab-t']) { grafics['g-lab-t'].destroy(); delete grafics['g-lab-t']; }
+      if (window.graficProper) { graficProper.cancela($('g-lab-t')); } if (grafics['g-lab-t']) { grafics['g-lab-t'].destroy(); delete grafics['g-lab-t']; }
       $('t-files').innerHTML = ''; $('t-nota').textContent = ''; return;
     }
     $('t-buit').hidden = true;
@@ -712,7 +712,7 @@
       var nT = 0; for (i = 0; i <= L; i++) { if (T[i] != null) { nT++; } }
       if (nT < R.min) {
         $('p-buit').hidden = false; $('p-buit-t').textContent = 'Aquesta temporada encara té massa pocs dies amb dades per comparar-la.';
-        if (grafics['g-lab-p']) { grafics['g-lab-p'].destroy(); delete grafics['g-lab-p']; }
+        if (window.graficProper) { graficProper.cancela($('g-lab-p')); } if (grafics['g-lab-p']) { grafics['g-lab-p'].destroy(); delete grafics['g-lab-p']; }
         $('p-llista').innerHTML = ''; $('p-veredicte').textContent = ''; $('p-nota').textContent = ''; exportP = null; return;
       }
       var rank = anys.filter(function (a) { return a !== E.pa; }).map(function (a) {

@@ -290,7 +290,9 @@
       arrel.setAttribute('data-tema', nou);
       try { localStorage.setItem('tema', nou); } catch (e) {}
       etiqueta();
-      document.dispatchEvent(new Event('canvitema'));
+      // Els gràfics i mapes es tornen a pintar després que el canvi de colors ja sigui a la pantalla (als mòbils lents,
+      // fer-ho dins del toc el retardava més d'un segon)
+      requestAnimationFrame(function () { setTimeout(function () { document.dispatchEvent(new Event('canvitema')); }, 0); });
     });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', etiqueta);
     lloc.appendChild(boto);
@@ -1213,7 +1215,10 @@ document.addEventListener('click', function (e) {
         var l = bs.offsetLeft, r = l + bs.offsetWidth;
         if (l < barraP.scrollLeft || r > barraP.scrollLeft + barraP.clientWidth) { barraP.scrollTo({ left: Math.max(0, l - 24), behavior: desa ? 'smooth' : 'auto' }); }
       }
-      window.dispatchEvent(new Event('resize'));
+      // Els mapes i gràfics del panell nou s'ajusten a la mida després que la pestanya ja es vegi (al mòbil lent, fer-ho
+      // dins del toc el retardava: tots els gràfics i mapes de la pàgina escolten «resize»)
+      if (desa) { requestAnimationFrame(function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0); }); }
+      else { window.dispatchEvent(new Event('resize')); }
       return true;
     }
     // Marca de la pestanya triada: una píndola que llisca d'un botó a l'altre
@@ -1339,8 +1344,8 @@ document.addEventListener('click', function (e) {
   function vigila(el) {
     if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
     fets.add(el);
-    var r = el.getBoundingClientRect();
-    if (!carregat && r.bottom > 0 && r.top < window.innerHeight && r.width) { return; }   // ja es veu en carregar: sense animació
+    // Ja es veu en carregar: sense animació (la mida només cal llavors; després forçava un càlcul de la pàgina a cada canvi)
+    if (!carregat) { var r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < window.innerHeight && r.width) { return; } }
     io.observe(el);
   }
   function inici() {
@@ -1512,11 +1517,39 @@ window.zoomTemporada = (function () {
     boto: function (b, potZoom, canvi) {
       if (!b) { return; }
       b.hidden = !potZoom; b.classList.remove('espera');   // «espera»: lloc reservat d'octubre a gener, perquè la pàgina no salti
-      b.textContent = tota ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
-      b.setAttribute('aria-pressed', tota ? 'true' : 'false');
-      if (!b.$zoom) { b.$zoom = true; b.addEventListener('click', function () { tota = !tota; canvi(); }); }
+      var text = function () {
+        b.textContent = tota ? '⤡ Apropa a les dades' : '⤢ Tota la temporada';
+        b.setAttribute('aria-pressed', tota ? 'true' : 'false');
+      };
+      text(); b.$canvi = canvi;
+      // El botó canvia de seguida; els gràfics es tornen a pintar just després (al mòbil lent, abans es quedava aturat)
+      if (!b.$zoom) { b.$zoom = true; b.addEventListener('click', function () { tota = !tota; text(); requestAnimationFrame(function () { setTimeout(b.$canvi, 0); }); }); }
     }
   };
+})();
+
+// Gràfics que es tornen a crear (canvi de zona, de temporada, de tema…): window.graficProper(canvas, crea) crea el
+// gràfic nou quan el canvas és a la pantalla o a menys d'una pantalla, en el fotograma següent; els de més avall
+// es creen quan t'hi acostes. Fins llavors s'hi veu el gràfic anterior (sense parpelleig). Als mòbils lents, tornar
+// a crear tots els gràfics de la pàgina en cada toc la deixava aturada més d'un segon. En imprimir es creen tots.
+window.graficProper = (function () {
+  var pend = new Map();
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) { return; }
+      var f = pend.get(e.target); io.unobserve(e.target); pend.delete(e.target);
+      if (f) { f(); }
+    });
+  }, { rootMargin: '100% 0px' }) : null;
+  window.addEventListener('beforeprint', function () { pend.forEach(function (f, c) { io.unobserve(c); f(); }); pend.clear(); });
+  var f = function (canvas, crea) {
+    if (!io || !canvas) { crea(); return; }
+    if (pend.has(canvas)) { io.unobserve(canvas); }
+    pend.set(canvas, crea); io.observe(canvas);
+  };
+  // Si el gràfic s'esborra abans que s'hagi creat, no s'ha de crear
+  f.cancela = function (canvas) { if (canvas && pend.has(canvas)) { io.unobserve(canvas); pend.delete(canvas); } };
+  return f;
 })();
 
 // Impressió: els gràfics encara no vistos es dibuixen sencers i els plecs («Fonts i detalls»…) s'obren;
@@ -1861,8 +1894,11 @@ window.avisError = function (cont, text) {
     document.body.appendChild(fons); document.body.appendChild(full);
     document.documentElement.classList.add('fa-obert');
     // La resta de la pàgina queda inert mentre el full és obert (lectors de pantalla i teclat)
+    // (Després del primer fotograma: «inert» torna a calcular l'estil de tota la pàgina i, fet al moment del toc, el full
+    // trigava el doble a sortir als mòbils lents. Els tocs fora del full ja els atura la capa de fons.)
     var inerts = [].filter.call(document.body.children, function (n) { return n !== fons && n !== full && !n.inert && n.tagName !== 'SCRIPT'; });
-    inerts.forEach(function (n) { n.inert = true; });
+    var posaInert = function () { if (!fet) { inerts.forEach(function (n) { n.inert = true; }); } };
+    requestAnimationFrame(function () { setTimeout(posaInert, 0); });
     // Un enllaç dins del full: primer es tanca (treu l'entrada de l'historial) i després s'hi va; així «enrere» torna on eres
     full.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]');
@@ -1890,7 +1926,12 @@ window.avisError = function (cont, text) {
     var fet = false;
     function tanca(depressa, desDeHistoria, perUnAltre) {
       if (fet) { return; } fet = true;
-      inerts.forEach(function (n) { n.inert = false; });
+      // També es treu després del fotograma del tancament (vegeu més amunt); el fons ja no captura els tocs
+      var treuInert = function () {
+        inerts.forEach(function (n) { n.inert = false; });
+        if (focusAbans && focusAbans.focus && !depressa) { try { focusAbans.focus({ preventScroll: true }); } catch (e) {} }
+      };
+      if (depressa) { treuInert(); } else { requestAnimationFrame(function () { setTimeout(treuInert, 0); }); }
       if (!desDeHistoria && !perUnAltre && history.state && history.state.fa) { esperaEnrere = true; try { history.back(); } catch (e) { esperaEnrere = false; } }
       else if (!esperaEnrere) { try { history.scrollRestoration = 'auto'; } catch (e) {} }
       fons.classList.remove('si'); full.classList.remove('si'); full.style.transform = '';
@@ -1900,7 +1941,6 @@ window.avisError = function (cont, text) {
       document.removeEventListener('keydown', tecla);
       var treu = function () { fons.remove(); full.remove(); if (op.enTancar) { op.enTancar(); } };
       if (depressa || reduit) { treu(); } else { setTimeout(treu, 320); }
-      if (focusAbans && focusAbans.focus && !depressa) { try { focusAbans.focus({ preventScroll: true }); } catch (e) {} }
       obert = null;
     }
     function tecla(e) {
@@ -2587,13 +2627,19 @@ document.addEventListener('click', function (e) {
   var AVIS = /no substitueix|no sustituye|does not replace|no distingeix|no distingue|cannot tell|orientatiu|orientativ|for guidance/i;
   var arrel = document.documentElement;
   function llarg(el) { var lh = parseFloat(getComputedStyle(el).lineHeight) || 22; return el.scrollHeight > lh * 3.6; }
-  function mira(el) {
-    if (el.closest('details, .ajuda, [hidden], .fa-full, .leaflet-container, .carregant, footer') || el.classList.contains('carregant')) { return; }
-    if (!el._pl && AVIS.test(el.textContent)) { return; }
+  // Es fa en tres passades (filtra; treu el tall i mesura tot de cop; aplica): mesurar element per element obligava
+  // a recalcular la pàgina sencera per cada paràgraf (al mòbil lent, cada canvi de la fitxa es notava)
+  function candidat(el) {
+    if (el.closest('details, .ajuda, [hidden], .fa-full, .leaflet-container, .carregant, footer') || el.classList.contains('carregant')) { return false; }
+    if (!el._pl && AVIS.test(el.textContent)) { return false; }
     // Targeta del veredicte amb dues explicacions: la primera és la frase clau (p. ex. on es calcen els esquís), sencera
-    if (!el._pl && el.matches('.m-veredicte .m-explica') && el.nextElementSibling && el.nextElementSibling.matches('.m-explica')) { return; }
+    if (!el._pl && el.matches('.m-veredicte .m-explica') && el.nextElementSibling && el.nextElementSibling.matches('.m-explica')) { return false; }
+    // El text pot canviar (fitxa d'un altre lloc): es torna a mirar si cal el plec, si no és obert
+    return !el._pl || !el._pl.open;
+  }
+  function aplica(el, cal) {
     if (!el._pl) {
-      if (!llarg(el)) { return; }
+      if (!cal) { return; }
       var d = document.createElement('details'); d.className = 'plec pl-mes';
       var s = document.createElement('summary'); s.textContent = MES; d.appendChild(s);
       el.parentNode.insertBefore(d, el.nextSibling);
@@ -2601,11 +2647,16 @@ document.addEventListener('click', function (e) {
       el._pl = d; el.classList.add('pl-tallat');
       return;
     }
-    // El text pot canviar (fitxa d'un altre lloc): si ara és curt, el plec sobra
-    if (!el._pl.open) { el.classList.remove('pl-tallat'); var cal = llarg(el); el.classList.add('pl-tallat'); el._pl.hidden = !cal; }
+    el.classList.add('pl-tallat'); el._pl.hidden = !cal;   // si ara és curt, el plec sobra
   }
   var pendent = null;
-  function totes() { pendent = null; if (!arrel.classList.contains('app-mobil')) { return; } [].forEach.call(document.querySelectorAll(SEL), mira); }
+  function totes() {
+    pendent = null; if (!arrel.classList.contains('app-mobil')) { return; }
+    var els = [].filter.call(document.querySelectorAll(SEL), candidat);
+    els.forEach(function (el) { if (el._pl) { el.classList.remove('pl-tallat'); } });
+    var cal = els.map(llarg);
+    els.forEach(function (el, i) { aplica(el, cal[i]); });
+  }
   function aviat() { if (!pendent) { pendent = setTimeout(totes, 250); } }
   function inicia() {
     totes();
