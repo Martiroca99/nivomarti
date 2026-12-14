@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=75ab371c"></script>
+  <script src="i18n/es.js?v=d0a0cdfc"></script>
   <script src="i18n/idioma.js?v=4"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona · La nieve en cifras</title>
@@ -420,7 +420,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Mapa y superficie nevada (Sentinel-2)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Índice NDSI (Dozier 1989; Hall et al. 1995, 2002) y reglas basadas en Theia (Gascoin et al. 2019), con umbral general 0,5 en lugar de 0,4 (ver <a href="es/com-funciona.html#parametres">los parámetros</a>)</td><td class="ajusta">18 estaciones XEMA, 2016–2026: 87 % de acierto, kappa 0,74 (<a href="es/validacio.html">validación</a>)</td></tr>
       <tr><td class="ajusta">% de lo habitual, % por altitud y orientación</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cálculo directo sobre el mapa de nieve; «habitual» = media de las temporadas Sentinel-2 desde 2017</td><td class="ajusta">Hereda la validación del mapa</td></tr>
       <tr><td class="ajusta">Series desde 2000 (MODIS)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Producto MOD10A1 de la NASA</td><td class="ajusta">Mismas estaciones: 86,6 % de acierto, kappa 0,73</td></tr>
-      <tr><td class="ajusta">Cota de nieve (50 %)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cota regional de nieve (Krajčí et al. 2014), con un ajuste logístico</td><td class="ajusta">Coincide con el método de Krajčí (29 m de diferencia media en 195 días). Con las estaciones XEMA, 86 % de acierto; cuando falla, la estación está a unos 175 m de la cota. Marca dónde la mitad del terreno está nevado: en las estaciones a menudo hay nieve unos 250 m más abajo</td></tr>
+      <tr><td class="ajusta">Cota de nieve (50 %)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cota regional de nieve (Krajčí et al. 2014), con un ajuste logístico</td><td class="ajusta">Coincide con el método de Krajčí (29 m de diferencia media en 195 días). Con las estaciones XEMA, 86 % de acierto; cuando falla, la estación está a unos 165 m de la cota (mediana). Marca dónde la mitad del terreno está nevado: en las estaciones a menudo hay nieve unos 250 m más abajo</td></tr>
       <tr><td class="ajusta">Agua en la nieve, nieve caída y fundida (ERA5-Land)</td><td>Fuente externa</td><td class="ajusta">Reanálisis del ECMWF (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Se queda corto en la montaña: solo sirve para comparar años</td></tr>
       <tr><td class="ajusta">Isoterma de 0 °C</td><td>Método estándar</td><td class="ajusta">Gradiente de temperatura con la altitud, estaciones XEMA</td><td class="ajusta">Aún no comparada con sondeos</td></tr>
       <tr><td class="ajusta">Peligro de aludes y espesor de nieve en las estaciones</td><td>Fuente oficial</td><td class="ajusta">ICGC y Meteocat</td><td class="ajusta">La de cada organismo</td></tr>
@@ -459,10 +459,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Resolución del cálculo de las cifras</td><td class="ajusta">30 m</td><td class="ajusta">El mapa se dibuja a 20 m</td><td>Convención</td></tr>
       <tr class="grup"><th colspan="4">Cota de nieve</th></tr>
       <tr><td class="ajusta">Cota de nieve</td><td class="ajusta">Altitud donde el % nevado vale 50 %</td><td class="ajusta">Krajčí et al. (2014). Ajuste logístico: 29 m de diferencia media con su método en 195 días</td><td>Publicado</td></tr>
-      <tr><td class="ajusta">Comparación con las estaciones</td><td class="ajusta">Estación por encima de la cota = nieve</td><td class="ajusta">1.912 parejas: 86,2 % de acierto; cuando falla, la estación está a 165 m de la cota (mediana)</td><td><span class="estat-ok">Validación propia</span></td></tr>
+      <tr><td class="ajusta">Comparación con las estaciones</td><td class="ajusta">Estación por encima de la cota = nieve</td><td class="ajusta">1.914 parejas: 86,2 % de acierto; cuando falla, la estación está a 165 m de la cota (mediana)</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Franjas que cuentan en el ajuste</td><td class="ajusta">≥ 5 ha observadas, franjas de 100 m</td><td class="ajusta">Convención</td><td>Convención</td></tr>
-      <tr><td class="ajusta">Calidad mínima para dar la cota</td><td class="ajusta">≥ 2 % nevado y R² ≥ 0,7</td><td class="ajusta">Con R² &lt; 0,7 los errores de cota son mucho mayores: 929 m de mediana frente a 165 m (25 parejas)</td><td><span class="estat-ok">Validación propia</span></td></tr>
-      <tr><td class="ajusta">Cota donde empieza la nieve (cuando no hay cota del 50 %)</td><td class="ajusta">Primera franja con ≥ 20 % nevado</td><td class="ajusta">402 parejas: 81,3 % de acierto en las estaciones</td><td><span class="estat-ok">Validación propia</span></td></tr>
+      <tr><td class="ajusta">Calidad mínima para dar la cota</td><td class="ajusta">≥ 2 % nevado y R² ≥ 0,7</td><td class="ajusta">Prudencia: con R² &lt; 0,7 solo hay 25 parejas y 1 error (a 929 m de la cota, frente a 165 m de mediana cuando el ajuste es bueno), demasiado pocas para probar el umbral. Con las franjas del 5 al 95 % nevado, la R² mediana es 0,99</td><td>Valor elegido, sin prueba propia</td></tr>
+      <tr><td class="ajusta">Cota donde empieza la nieve (cuando no hay cota del 50 %)</td><td class="ajusta">Primera franja con ≥ 20 % nevado</td><td class="ajusta">403 parejas: 81,1 % de acierto en las estaciones</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Orientaciones</td><td class="ajusta">N, E, S, O de 90°; llano si la pendiente &lt; 5°</td><td class="ajusta">Convención habitual</td><td>Convención</td></tr>
       <tr class="grup"><th colspan="4">% respecto a lo habitual</th></tr>
       <tr><td class="ajusta">Referencia</td><td class="ajusta">Media de las otras temporadas Sentinel-2 (desde 2017) en la misma fecha</td><td class="ajusta">9 temporadas: es lo habitual de los últimos años, no una normal climática de 30 años</td><td>Convención</td></tr>
