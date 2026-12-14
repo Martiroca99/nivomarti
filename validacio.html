@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=270">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=271">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/validacio.html#pagina", "url": "https://martiroca99.github.io/nivomarti/validacio.html", "name": "Validació", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/validacio.html#molla"}, "description": "Validació de la neu detectada per satèl·lit (Sentinel-2 i MODIS) amb el gruix de neu mesurat a les estacions de la XEMA: exactitud, kappa, F1, errors i limitacions.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/validacio.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "Validació", "item": "https://martiroca99.github.io/nivomarti/validacio.html"}]}]}</script>
@@ -371,7 +371,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <div class="targeta">
       <h3>3 · Les mètriques</h3>
-      <p>Cada parella és un encert o un error. Amb la matriu de confusió es calculen l'<b>exactitud global</b> (% d'encerts, amb interval de confiança del 95 %), el <b>kappa</b> (encerts per sobre dels que es farien per atzar: més de 0,8 és un acord molt bo), l'<b>F1</b>, la <b>probabilitat de detecció</b> (de cada 100 dies amb neu, quants la veu el satèl·lit) i la <b>falsa alarma</b> (de cada 100 dies que el satèl·lit diu neu, quants no n'hi ha).</p>
+      <p>Cada parella és un encert o un error. Amb la matriu de confusió es calculen l'<b>exactitud global</b> (% d'encerts, amb interval de confiança del 95 %), la <b>kappa</b> (encerts per sobre dels que es farien per atzar: més de 0,8 és un acord molt bo), l'<b>F1</b>, la <b>probabilitat de detecció</b> (de cada 100 dies amb neu, quants la veu el satèl·lit) i la <b>falsa alarma</b> (de cada 100 dies que el satèl·lit diu neu, quants no n'hi ha).</p>
     </div>
   </div>
 
@@ -477,7 +477,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Més detalls</summary>
   <ul class="v-limits">
     <li><b>Un punt contra un píxel.</b> El sensor mesura la neu en uns pocs metres quadrats; Sentinel-2 veu 400 m² i MODIS, 25 hectàrees. Al voltant d'una estació la neu pot ser molt diferent per culpa del vent, el relleu o el sol. Part dels «errors» són diferències reals entre el punt i el píxel.</li>
-    <li><b>Les estacions no són a qualsevol lloc.</b> Són en llocs plans i oberts, la majoria entre 2.100 i 2.550 m. Gairebé no n'hi ha dins el bosc, en vessants drets ni per sobre dels 2.600 m, i són terrenys on la detecció és més difícil (bosc) o on hi ha més neu (cims). Els resultats no es poden extrapolar directament a aquests terrenys.</li>
+    <li><b>Les estacions no són a qualsevol lloc.</b> Són en llocs plans i oberts, la majoria entre 2.100 i 2.550 m. Gairebé no n'hi ha dins el bosc, en vessants costeruts ni per sobre dels 2.600 m, i són terrenys on la detecció és més difícil (bosc) o on hi ha més neu (cims). Els resultats no es poden extrapolar directament a aquests terrenys.</li>
     <li><b>Es valida sobretot la presència de neu.</b> La superfície nevada i la cota de neu del web s'obtenen sumant milions de píxels; aquí es comprova la peça bàsica, si cada píxel està ben classificat (la cota i les dates de fusió es comproven a part, a <a href="#productes">Altres productes</a>). Els errors de píxels aïllats tendeixen a compensar-se en les sumes, però un biaix sistemàtic no.</li>
     <li><b>Només els dies clars.</b> Quan el satèl·lit veu núvols no hi ha comparació possible. Si la màscara de núvols deixa passar algun núvol com si fos neu, o amaga neu com si fos núvol, això només es veu parcialment (vegeu l'apartat de núvols).</li>
     <li><b>El sensor també s'equivoca.</b> El gruix per ultrasons té un soroll d'1-2 cm i a vegades fa lectures errònies (herba alta, neu que cau, gebre). Es descarten valors impossibles i finestres amb salts de més de 40 cm, però les dades de la XEMA que es fan servir són les publicades en obert, no totes revisades.</li>
@@ -511,7 +511,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=105"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=8" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="validacio.js?v=6" defer></script>
 </body>
 </html>

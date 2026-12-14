@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0f512cf8"></script>
+  <script src="i18n/es.js?v=9c0088c0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=270">
+  <link rel="stylesheet" href="estil.css?v=271">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -543,7 +543,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> nieve detectada <span><i class="m-clapes"></i> manchas de nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> nube / posible nieve</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estación XEMA: espesor ahora (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si hoy hay nieve, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
-      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Nieve nueva prevista</b> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>. Precipitación e isoterma de 0 °C previstas hora a hora por Open-Meteo (el modelo de más resolución en cada punto: AROME, ICON, ECMWF…) en una malla de 0,1° (unos 10 km), interpoladas a cada punto del relieve (Copernicus DEM). En cada hora, por debajo de la cota de nieve (isoterma − 300 m) llueve, por encima de la isoterma nieva del todo y en medio es mezcla; 1 litro da 1 cm de nieve. Son las mismas reglas que la cota prevista de <a href="es/muntanya.html#cota-prev">En la montaña</a>, que de momento se equivoca unos 400 m de media y suele dar la cota demasiado baja (<a href="es/validacio.html#productes">validación</a>): en los fondos de valle puede haber menos nieve. No tiene en cuenta el viento, la fusión ni la nieve que ya hay. Se vuelve a calcular cada vez que abres la página.</span>
+      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Nieve nueva prevista</b> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>. Precipitación e isoterma de 0 °C previstas hora a hora por Open-Meteo (el modelo de más resolución en cada punto: AROME, ICON, ECMWF…) en una malla de 0,1° (unos 10 km), interpoladas a cada punto del relieve (Copernicus DEM). En cada hora, por debajo de la cota de nieve (isoterma − 300 m) llueve, por encima de la isoterma nieva del todo y en medio es mezcla; 1 mm de precipitación da 1 cm de nieve. Son las mismas reglas que la cota prevista de <a href="es/muntanya.html#cota-prev">En la montaña</a>, que de momento se equivoca unos 400 m de media y suele dar la cota demasiado baja (<a href="es/validacio.html#productes">validación</a>): en los fondos de valle puede haber menos nieve. No tiene en cuenta el viento, la fusión ni la nieve que ya hay. Se vuelve a calcular cada vez que abres la página.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -870,8 +870,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=3',
-  'vendor/chart.umd.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=7'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=9'];
 </script>
 <script>
 quanScripts(function () {
@@ -2818,6 +2818,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=2" defer></script>
-<script src="targeta.js?v=6" defer></script>
+<script src="targeta.js?v=7" defer></script>
 </body>
 </html>
