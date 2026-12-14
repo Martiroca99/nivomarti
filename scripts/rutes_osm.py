@@ -3,6 +3,9 @@
 Una sola consulta a Overpass dins el rectangle del mapa de neu; desa dades/rutes/osm.json:
   {"font": ..., "trams": [[nom, id_osm, [[lat,lon],...]], ...]}
 scripts/rutes_traça.py fa servir aquests trams quan passen per la ruta; si no n'hi ha, el traçat és aproximat (relleu).
+A més, per a cada ruta (rectangle del traçat actual de dades/rutes/rutes.json amb ~2 km de marge), desa a
+dades/rutes/context_osm.json els camins i pistes (highway=path/footway/track) i els llocs amb nom (colls, cims, estanys,
+refugis, aparcaments, nuclis): serveixen per comprovar i ajustar la sortida, els punts de pas i el traçat de cada ruta.
 Dades © OpenStreetMap contributors (ODbL). S'executa a mà (workflow rutes-osm.yml); els traçats gairebé no canvien.
 """
 import json, os, sys, time, urllib.parse, urllib.request
@@ -68,5 +71,50 @@ def main():
     print(len(llocs), 'punts de sortida')
 
 
+def context(fitxer):
+    """Camins i llocs amb nom al voltant de cada ruta, des d'un extracte d'OpenStreetMap (Geofabrik) filtrat i exportat
+    amb osmium a GeoJSON seqüencial (vegeu .github/workflows/rutes-osm.yml): Overpass no aguanta consultes de camins."""
+    rutes = json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']
+    caixes = {}
+    for r in rutes:
+        la = [p[0] for p in r['traca']]
+        lo = [p[1] for p in r['traca']]
+        caixes[r['id']] = tuple(round(x, 4) for x in (min(la) - 0.02, min(lo) - 0.027, max(la) + 0.02, max(lo) + 0.027))
+    out = {k: {'caixa': c, 'camins': [], 'llocs': []} for k, c in caixes.items()}
+    dins = lambda c, la, lo: c[0] <= la <= c[2] and c[1] <= lo <= c[3]
+    for linia in open(fitxer, encoding='utf-8'):
+        linia = linia.strip().lstrip('\x1e')
+        if not linia:
+            continue
+        f = json.loads(linia)
+        t, g = f.get('properties', {}), f.get('geometry') or {}
+        if g.get('type') == 'LineString' and t.get('highway') in ('path', 'footway', 'track', 'bridleway'):
+            l = [[round(b, 5), round(a, 5)] for a, b in g['coordinates']]
+            for k, c in caixes.items():
+                if any(dins(c, *q) for q in l):
+                    out[k]['camins'].append([t['highway'], t.get('sac_scale', ''), t.get('name', ''), l])
+            continue
+        if not t.get('name'):
+            continue
+        if g.get('type') == 'Point':
+            lo, la = g['coordinates']
+        else:
+            cs = g['coordinates'][0] if g.get('type') == 'Polygon' else g['coordinates'] if g.get('type') == 'LineString' else g['coordinates'][0][0] if g.get('type') == 'MultiPolygon' else None
+            if not cs:
+                continue
+            lo, la = sum(q[0] for q in cs) / len(cs), sum(q[1] for q in cs) / len(cs)
+        for k, c in caixes.items():
+            if dins(c, la, lo):
+                out[k]['llocs'].append([t['name'], round(la, 5), round(lo, 5),
+                                        {x: v for x, v in t.items() if x in ('ele', 'natural', 'tourism', 'mountain_pass', 'place', 'amenity', 'water', 'waterway')}])
+    for k, v in out.items():
+        print(k, len(v['camins']), 'camins', len(v['llocs']), 'llocs')
+    json.dump({'font': '© OpenStreetMap contributors (ODbL), extracte de Geofabrik', 'rutes': out},
+              open(os.path.join(ARREL, 'dades', 'rutes', 'context_osm.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['context']:
+        context(sys.argv[2])
+        raise SystemExit
     main()
