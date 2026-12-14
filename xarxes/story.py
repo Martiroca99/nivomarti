@@ -170,7 +170,7 @@ def muntanyes(im, y0, alt, cota=None):
     for m in re.finditer(r'<path ([^>]*?)/?>', cos):
         at = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
         fill = at.get('fill') or (re.search(r'fill:([^;]+)', at.get('style', '')) or [None, None])[1]
-        if not fill or 'd' not in at:
+        if not fill or fill.strip() == 'none' or 'd' not in at:
             continue
         a = float(at.get('fill-opacity', 1))
         forma = mascara(at['d'])
