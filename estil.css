@@ -3641,3 +3641,6 @@ html.app-mobil .leaflet-control-attribution { max-width: calc(100vw - 72px); whi
 html.app-mobil .leaflet-control-attribution.attr-oberta { white-space: normal; }
 /* Amb la llista de capes oberta, els botons 3D i Previsió (a sota) quedaven mig tapats i tallats: s'amaguen fins que es plega */
 html.app-mobil .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded) .eina-mapa { visibility: hidden; }
+
+/* Selector d'idioma i tema arrambat a la dreta de la capçalera (no del contingut de 1.200 px) a les pantalles amples */
+header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
