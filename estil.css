@@ -2371,6 +2371,7 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
 .leaflet-tooltip.tt-zona-caixa { line-height: 1.35; padding: 5px 9px; border-radius: 8px; }
 .tt-zona { font-size: .82rem; color: #1c69e0; font-weight: 700; }
+.tt-vista { font-size: .74rem; color: var(--suau); }
 /* 5. Micro-interaccions */
 /* Pestanyes: la píndola de color llisca fins al botó triat (comu.js .pest-marca) */
 .pest-barra.amb-marca { position: relative; }
