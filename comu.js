@@ -1667,6 +1667,62 @@ window.avisError = function (cont, text) {
   return d;
 };
 
+// Cercador ràpid (cerca.js): lupa al costat del selector d'idioma, tecla «/» i Ctrl/⌘ K. cerca.js és petit i es baixa
+// quan el navegador està lliure (o en acostar-se a la lupa); l'índex (dades/cerca.json), en obrir-lo o en acostar-s'hi.
+// window.obreCerca(text) l'obre des de qualsevol lloc (la barra plegada i el full «Més» del mòbil també).
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
+    en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
+  var src = document.currentScript && document.currentScript.src;
+  var url = src ? new URL('cerca.js?v=2', src).href : 'cerca.js?v=2';
+  var carrega = null;
+  function script() {
+    if (window.Cerca) { return Promise.resolve(); }
+    if (!carrega) {
+      carrega = new Promise(function (ok, ko) {
+        var s = document.createElement('script'); s.src = url; s.async = true;
+        s.onload = ok; s.onerror = function () { carrega = null; s.remove(); ko(); };
+        document.head.appendChild(s);
+      });
+    }
+    return carrega;
+  }
+  function preCarrega() { script().then(function () { window.Cerca.carrega().catch(function () {}); }).catch(function () {}); }
+  window.obreCerca = function (q) {
+    if (window.Cerca) { window.Cerca.obre(q); return; }
+    // L'iPhone només obre el teclat si un camp rep el focus dins del mateix toc: mentre arriba cerca.js, el té un camp
+    // provisional invisible (cerca.js el treu i passa el focus al seu)
+    if (!document.getElementById('cr-prov')) {
+      var p = document.createElement('input'); p.id = 'cr-prov'; p.type = 'search'; p.setAttribute('aria-hidden', 'true'); p.tabIndex = -1;
+      p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
+      document.body.appendChild(p); p.focus({ preventScroll: true });
+    }
+    script().then(function () { window.Cerca.obre(q); }).catch(function () { var p = document.getElementById('cr-prov'); if (p) { p.remove(); } });
+  };
+  window.botoCerca = function (classe) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = classe;
+    b.title = TXT; b.setAttribute('aria-label', TXT); b.setAttribute('aria-haspopup', 'dialog');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 4.7 4.7"/></svg>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); window.obreCerca(); });
+    b.addEventListener('pointerenter', preCarrega, { once: true });
+    b.addEventListener('touchstart', preCarrega, { once: true, passive: true });
+    return b;
+  };
+  var idi = document.querySelector('header .idiomes');
+  if (idi) { idi.insertBefore(window.botoCerca('boto-cerca'), idi.querySelector('.boto-tema')); }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, escrivint = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    var barra = e.key === '/' && !escrivint && !e.ctrlKey && !e.metaKey && !e.altKey;
+    var k = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K');
+    if ((barra || k) && !document.documentElement.classList.contains('pr-obert')) { e.preventDefault(); window.obreCerca(); }
+  });
+  // Quan el navegador està lliure, ja es baixa cerca.js (uns 10 kB comprimit): la primera obertura és immediata
+  var lliure = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
+  var aviat = function () { lliure(function () { script().catch(function () {}); }, { timeout: 6000 }); };
+  if (document.readyState === 'complete') { aviat(); } else { window.addEventListener('load', aviat); }
+})();
+
 // ===== App al mòbil (≤ 700 px, i també l'app instal·lada) =====
 // Al mòbil el web es comporta com una app: barra de pestanyes a baix (Avui · Mapa 3D · Muntanya · Dades · Més),
 // capçalera que s'encongeix en una barra fina amb la silueta real del Pirineu quan fas scroll, i un full que puja
@@ -1682,11 +1738,11 @@ window.avisError = function (cont, text) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = {
     ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
-      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt' },
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
-      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba' },
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top' }
+      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -1878,6 +1934,7 @@ window.avisError = function (cont, text) {
   function fullMes() {
     var c = document.createElement('div'); c.className = 'fa-mes';
     var h = '<p class="fa-titol">' + T.full + '</p>';
+    if (window.obreCerca) { h += '<button type="button" class="fa-cerca"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 4.7 4.7"/></svg><span>' + T.cerca + '</span></button>'; }
     PAGS.forEach(function (g) {
       h += '<p class="fa-grup">' + g[0] + '</p><div class="fa-graella">';
       g[1].forEach(function (p) {
@@ -1912,6 +1969,8 @@ window.avisError = function (cont, text) {
     [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) {
       a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
     });
+    var fc = c.querySelector('.fa-cerca');
+    if (fc) { fc.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true, false, true); } window.obreCerca(); }); }
     var ap = c.querySelector('.fa-app');
     if (ap) { ap.addEventListener('click', function () { var o = obert; if (o) { o.tanca(); } var b = document.querySelector('.boto-app'); if (b) { b.click(); } }); }
     return c;
@@ -2009,6 +2068,7 @@ window.avisError = function (cont, text) {
     mini.appendChild(t);
     var astre = cap.querySelector('.astre');
     if (astre) { var a = astre.cloneNode(true); a.hidden = astre.hidden; a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
+    if (window.botoCerca) { var cb = window.botoCerca('cm-cerca'); cb.tabIndex = -1; mini.appendChild(cb); }
     mini.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); });
     mini.style.pointerEvents = 'auto';
     document.body.appendChild(mini);
