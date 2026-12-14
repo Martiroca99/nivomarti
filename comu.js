@@ -2172,6 +2172,8 @@ document.addEventListener('click', function (e) {
   function mira(el) {
     if (el.closest('details, .ajuda, [hidden], .fa-full, .leaflet-container, .carregant, footer') || el.classList.contains('carregant')) { return; }
     if (!el._pl && AVIS.test(el.textContent)) { return; }
+    // Targeta del veredicte amb dues explicacions: la primera és la frase clau (p. ex. on es calcen els esquís), sencera
+    if (!el._pl && el.matches('.m-veredicte .m-explica') && el.nextElementSibling && el.nextElementSibling.matches('.m-explica')) { return; }
     if (!el._pl) {
       if (!llarg(el)) { return; }
       var d = document.createElement('details'); d.className = 'plec pl-mes';
@@ -2193,6 +2195,34 @@ document.addEventListener('click', function (e) {
     window.addEventListener('resize', aviat);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function () { setTimeout(inicia, 0); }); } else { setTimeout(inicia, 0); }
+})();
+
+// Llistes llargues de cims, estacions i rutes al mòbil (A la muntanya i les fitxes): se'n veuen les primeres
+// (4 files de dues o 6 rutes) i, a sota, «Mostra'ls tots (N)». Menys scroll i menys feina per pintar.
+// A l'ordinador no canvia res.
+(function () {
+  if (!/(muntanya)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var TOTS = { ca: 'Mostra\'ls tots', es: 'Mostrarlos todos', en: 'Show all' }[lang] || 'Mostra\'ls tots';
+  var arrel = document.documentElement;
+  function obre(l) { l.classList.remove('ll-plegada'); if (l._mes) { l._mes.hidden = true; } }
+  function plega() {
+    if (!arrel.classList.contains('app-mobil')) { return; }
+    [].forEach.call(document.querySelectorAll('.ll-altres'), function (l) {
+      if (l._mes) { return; }
+      var n = l.children.length, lim = l.classList.contains('ll-rutes') ? 6 : 8;
+      if (n <= lim + 4) { return; }
+          [].forEach.call(l.children, function (a, i) { if (i >= lim) { a.classList.add('ll-resta'); } });
+      l.classList.add('ll-plegada');
+      var p = document.createElement('p'); p.className = 'm-mes ll-mes';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'm-comparteix';
+      b.setAttribute('aria-expanded', 'false');
+      b.appendChild(document.createTextNode(TOTS)); b.appendChild(document.createTextNode(' (' + n + ')'));
+      b.addEventListener('click', function () { obre(l); b.setAttribute('aria-expanded', 'true'); var a = l.querySelector('.ll-resta'); if (a) { a.focus({ preventScroll: true }); } });
+      p.appendChild(b); l.parentNode.insertBefore(p, l.nextSibling); l._mes = p;
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', plega); } else { plega(); }
 })();
 
 // Detalls visuals del mòbil:

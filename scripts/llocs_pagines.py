@@ -758,7 +758,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     fr = t['fr'][classe(pct)] if pct is not None else '–'
     cal = c['calca']
     calca = t['calca_no'] if not cal else t['calca0'] if cal['d'] <= 100 else f(t['calca'], nf(cal['alt'], l), km_txt(cal['d'], l))
-    expl = [f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else ''), calca]
+    # Primer on es calcen els esquís (el que vol saber qui hi va); després com es calcula la xifra
+    expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '')]
     puja = max(rt['puja'], c['cim_alt'] - c['alt_ini'])
     ks = [xifra(t['k_sortida'], nf(c['alt_ini'], l) + '\u00a0m', e(rt['sortida'])),
           xifra(t['k_cim'], nf(c['cim_alt'], l) + '\u00a0m', e(rt['cim'])),
