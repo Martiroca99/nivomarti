@@ -11,7 +11,6 @@
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
-  var DIES = ['dg.', 'dl.', 'dt.', 'dc.', 'dj.', 'dv.', 'ds.'];
   var ORIENT = { N: 'nord', E: 'est', S: 'sud', O: 'oest' };
   var ORDRE = ['total', 'N', 'E', 'S', 'O'];
   var GRAUS = { 1: ['Feble', '#ccff66'], 2: ['Moderat', '#ffff00'], 3: ['Marcat', '#ff9900'], 4: ['Fort', '#ff0000'], 5: ['Molt fort', '#000'] };
@@ -568,47 +567,9 @@
     });
   }
 
-  // Previsió Open-Meteo a l'altitud del lloc
+  // Previsió: no en fem de pròpia. La secció enllaça la predicció oficial del Meteocat (Meteomuntanya i Pirineu).
   function previsio(ll) {
-    $('p-nom').textContent = ll.nom; $('p-alt').textContent = nf(ll.alt) + '\u00a0m';
-    $('p-dies').innerHTML = '<p class="carregant">Carregant…</p>'; $('k-nova').textContent = '…'; $('k-nova-d').textContent = '';
-    var u = METEO + 'forecast?latitude=' + ll.lat.toFixed(4) + '&longitude=' + ll.lon.toFixed(4) + '&elevation=' + ll.alt +
-      '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,weather_code' +
-      '&hourly=freezing_level_height&timezone=Europe%2FMadrid&forecast_days=4';
-    json(u).then(function (r) {
-      if (actualLloc !== ll) { return; }
-      var d = r.daily, h = r.hourly, total = 0;
-      var html = d.time.map(function (t, k) {
-        var iso = h.freezing_level_height.filter(function (v, j) { return h.time[j].slice(0, 10) === t && v != null; });
-        var isoMin = iso.length ? Math.min.apply(null, iso) : null, isoMax = iso.length ? Math.max.apply(null, iso) : null;
-        var neu = d.snowfall_sum[k] || 0; total += neu;
-        var dt = new Date(t + 'T12:00:00');
-        var nom = k === 0 ? 'Avui' : k === 1 ? 'Demà' : DIES[dt.getDay()] + ' ' + dt.getDate();
-        var cel = icona(d.weather_code[k]);
-        var ratxa = d.wind_gusts_10m_max[k];
-        return '<div class="m-dia' + (neu >= 1 ? ' amb-neu' : '') + '"><span class="m-dia-nom">' + nom + '</span><span class="m-cel" title="' + cel[1] + '">' + cel[0] + '</span>' +
-          '<span class="m-neu-nova">' + (neu >= 0.5 ? nf(neu) + '\u00a0cm' : '—') + '</span><span class="m-et">neu nova</span>' +
-          '<span class="m-temp"><b>' + nf(Math.round(d.temperature_2m_max[k]) || 0) + '°</b> / ' + nf(Math.round(d.temperature_2m_min[k]) || 0) + '°</span>' +
-          '<span class="m-linia' + (ratxa >= 60 ? ' fort' : '') + '">Ratxa ' + nf(ratxa) + ' km/h</span>' +
-          (isoMin != null ? '<span class="m-linia">0 °C: ' + (Math.round(isoMin / 50) === Math.round(isoMax / 50) ? nf(Math.round(isoMin / 50) * 50) : nf(Math.round(isoMin / 50) * 50) + '–' + nf(Math.round(isoMax / 50) * 50)) + ' m</span>' : '') + '</div>';
-      }).join('');
-      $('p-dies').innerHTML = html;
-      $('k-nova').innerHTML = (total >= 0.5 ? nf(total) : '0') + '<span class="unitat">cm</span>';
-      $('k-nova-d').textContent = total >= 10 ? 'Arriba una bona nevada' : total >= 0.5 ? 'Alguna nevada feble' : 'Sense neu nova a la vista';
-    }).catch(function (e) {
-      if (window.console) { console.warn('previsio', e); }
-      if (actualLloc !== ll) { return; }
-      $('p-dies').innerHTML = '<p class="carregant error">No s\'ha pogut carregar la previsió.</p>'; $('k-nova').textContent = '–';
-    });
-  }
-  function icona(c) {
-    if (c == null) { return ['·', '']; }
-    if (c >= 71 && c <= 77 || c === 85 || c === 86) { return ['❄', 'Neu']; }
-    if (c >= 95) { return ['⛈', 'Tempesta']; }
-    if (c >= 51) { return ['🌧', 'Pluja']; }
-    if (c === 45 || c === 48) { return ['🌫', 'Boira']; }
-    if (c >= 2) { return ['⛅', 'Núvols']; }
-    return ['☀', 'Serè'];
+    $('p-nom').textContent = ll.nom;
   }
 
   // ---------- Pàgines dels cims i estacions (scripts/llocs.py, dades/llocs.json) ----------

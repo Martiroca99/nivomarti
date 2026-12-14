@@ -1,19 +1,17 @@
 """Avisos «Avisa'm» al mòbil amb ntfy (https://ntfy.sh), sense Earth Engine ni cap clau.
 
-Cada execució mira tres coses i, si n'hi ha alguna de nova, publica un avís als canals de ntfy
+Cada execució mira dues coses i, si n'hi ha alguna de nova, publica un avís als canals de ntfy
 (un per idioma: TEMA-ca, TEMA-es, TEMA-en). Qui vulgui els avisos s'hi subscriu amb l'app ntfy.
-  1. Nevada a la vista: >= 15 cm de neu nova a 2.000 m en les pròximes 72 h en alguna zona (Open-Meteo).
+No fem avisos de previsió pròpia (desembre 2026): la previsió és la del Meteocat (Meteomuntanya).
   2. Puja el perill d'allaus: el grau màxim del BPA (ICGC) d'avui arriba a 3 (marcat) o més i és més alt que l'anterior.
   3. Nova crònica setmanal (dades/croniques/index.json).
 A més, els avisos del «meu racó» (raco.js, campaneta de la portada) van a un tema per zona i idioma,
 TEMA-z<i>-<idioma> (z0 = tot el Pirineu, z1..z7 = ZONES), i no surten a la llista general:
-  4. Nevada a la vista a la zona: la mateixa regla 1, mirant només el punt de la zona (z0: qualsevol zona).
   5. Neu nova vista per Sentinel-2 (BETA): entre dues imatges seguides amb almenys la meitat de la zona visible,
      la superfície nevada creix més que el p90 del soroll de la zona (dades/validacio_productes.json, la mateixa
-     regla que les nevades del gràfic de la portada) i algun dia de l'interval Open-Meteo hi dóna >= 0,5 cm de neu
-     a 2.000 m (el mateix llindar que ERA5-Land a la portada; ERA5-Land arriba amb una setmana de retard).
-Sense spam: una nevada s'avisa un sol cop per episodi (es torna a avisar només si la previsió creix molt:
-+15 cm i 1,5 vegades el que s'havia dit), i de nit (22-7 h) no s'envia res.
+     regla que les nevades del gràfic de la portada) i algun dia de l'interval el model (Open-Meteo, hores ja passades,
+     no previsió) hi dóna >= 0,5 cm de neu a 2.000 m (el mateix llindar que ERA5-Land a la portada; ERA5-Land arriba
+     amb una setmana de retard). De nit (22-7 h) no s'envia res.
 L'estat (què s'ha avisat) es desa a dades/avisos.json; així no es repeteix cap avís.
 
   python scripts/avisos.py            # comprova i envia
@@ -184,10 +182,10 @@ def baixa(u):
 
 
 def nevada(passat=0):
-    """Neu nova prevista a 2.000 m a cada zona en les pròximes 72 h; amb passat > 0, també la neu de cada dia
-    dels últims `passat` dies (mateixa fórmula, dades del model de les hores ja passades), a 'dies' {data: cm}."""
+    """Neu de cada dia a 2.000 m a cada zona dels últims `passat` dies, a 'dies' {data: cm}, amb les dades del model
+    de les hores ja passades (només per confirmar les nevades que veu Sentinel-2; no és cap previsió)."""
     u = ('https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&hourly=freezing_level_height,precipitation'
-         '&timezone=Europe%%2FMadrid&forecast_days=4%s') % (','.join(str(z[1]) for z in ZONES), ','.join(str(z[2]) for z in ZONES),
+         '&timezone=Europe%%2FMadrid&forecast_days=1%s') % (','.join(str(z[1]) for z in ZONES), ','.join(str(z[2]) for z in ZONES),
                                                            '&past_days=%d' % min(92, passat) if passat else '')
     r = baixa(u)
     r = r if isinstance(r, list) else [r]
@@ -230,29 +228,8 @@ def allaus():
 
 
 def avisos(estat, n):
-    """Retorna la llista d'avisos nous [{clau, tipus, titol{}, text{}, click{}}] i actualitza l'estat.
-    n = nevada() (o l'excepció si no s'ha pogut llegir la previsió)."""
+    """Retorna la llista d'avisos nous [{clau, tipus, titol{}, text{}, click{}}] i actualitza l'estat."""
     nous = []
-    # 1. Nevada
-    try:
-        if isinstance(n, Exception):
-            raise n
-        top = sorted([x for x in n if x['neu'] >= NEU_MIN], key=lambda x: -x['neu'])
-        if top:
-            avui = dt.date.today()
-            dia = min((x['primer'] for x in top if x['primer']), default=avui.isoformat())
-            fins = max((x['ultim'] for x in top if x['ultim']), default=dia)
-            maxim = round(top[0]['neu'])
-            envia_, creix, ep = episodi(estat, 'tot', dia, fins, maxim)
-            clau = 'nevada-' + dia + ('-mes' if creix else '')
-            if envia_ and clau not in estat['enviats']:
-                cota = min((x['cota'] for x in top if x['cota'] is not None), default=None)
-                nous.append({'clau': clau, 'tipus': 'nevada', 'tags': 'snowflake', 'ep': ('tot', ep),
-                             'titol': {l: f(T[l]['mes_t' if creix else 'nev_t'], quan(dia, l, avui), maxim) for l in IDI},
-                             'text': {l: f(T[l]['nev'], periode(dia, fins, l, avui), llista_neu(top, l), nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
-                             'click': {l: URL + PAG[l] + 'muntanya.html#cota-prev' for l in IDI}})
-    except Exception as e:                         # una font caiguda no ha d'aturar les altres
-        print('Avís: no s\'ha pogut llegir la previsió (%s)' % e)
     # 2. Allaus
     try:
         avui, graus = allaus()
@@ -344,28 +321,6 @@ def racons(estat, n):
     """Avisos del «meu racó»: un per zona (tema TEMA-z<i>-<idioma>). Retorna [{clau, tema, titol{}, text{}, click{}}]."""
     nous = []
     i_ = lambda l: IDI.index(l)
-    # 4. Nevada a la vista a cada zona (z0: la zona on més neu es preveu)
-    if not isinstance(n, Exception):
-        per = {x['zona'][0]: x for x in n}
-        for k, z in enumerate(ZONES_RACO):
-            cand = [x for x in n if x['neu'] >= NEU_MIN] if k == 0 else [x for x in [per.get(z[0])] if x and x['neu'] >= NEU_MIN]
-            if not cand:
-                continue
-            x = max(cand, key=lambda q: q['neu'])
-            avui = dt.date.today()
-            dia = min((q['primer'] for q in cand if q['primer']), default=avui.isoformat())
-            fins = max((q['ultim'] for q in cand if q['ultim']), default=dia)
-            maxim = round(x['neu'])
-            envia_, creix, ep = episodi(estat, 'z%d' % k, dia, fins, maxim)
-            clau = 'raco-z%d-nevada-%s%s' % (k, dia, '-mes' if creix else '')
-            if not envia_ or clau in estat['enviats']:
-                continue
-            cota = min((q['cota'] for q in cand if q['cota'] is not None), default=None)
-            zz = z if k else x['zona']              # z0 (tot el Pirineu): s'anomena la zona on més neu es preveu
-            nous.append({'clau': clau, 'zona': k, 'tags': 'snowflake', 'ep': ('z%d' % k, ep),
-                         'titol': {l: f(T[l]['rmes_t' if creix else 'rn_t'], zz[4][i_(l)], maxim, quan(dia, l, avui)) for l in IDI},
-                         'text': {l: f(T[l]['rn'], periode(dia, fins, l, avui), zz[3][i_(l)], nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
-                         'click': {l: URL + PAG[l] + 'muntanya.html#cota-prev' for l in IDI}})
     # 5. Neu nova vista per Sentinel-2 (BETA)
     try:
         serie = llegeix_json('dades', 'serie.json')

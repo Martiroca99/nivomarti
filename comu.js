@@ -2826,13 +2826,13 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', posa); } else { posa(); }
 })();
 
-// Sense cobertura (a la muntanya): una franja avisa que es veuen les últimes dades desades i que la previsió,
+// Sense cobertura (a la muntanya): una franja avisa que es veuen les últimes dades desades i que
 // el butlletí d'allaus i les webcams no es poden carregar. Desapareix sola quan torna la connexió.
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2), p;
-  var T = { ca: '<b>Sense connexió.</b> Veus les últimes dades desades en aquest mòbil. La previsió, el butlletí d\'allaus i les webcams tornaran quan hi hagi cobertura.',
-    es: '<b>Sin conexión.</b> Ves los últimos datos guardados en este móvil. La previsión, el boletín de aludes y las webcams volverán cuando haya cobertura.',
-    en: '<b>You\'re offline.</b> You\'re seeing the last data saved on this device. The forecast, the avalanche bulletin and the webcams will come back when you have signal.' };
+  var T = { ca: '<b>Sense connexió.</b> Veus les últimes dades desades en aquest mòbil. El butlletí d\'allaus i les webcams tornaran quan hi hagi cobertura.',
+    es: '<b>Sin conexión.</b> Ves los últimos datos guardados en este móvil. El boletín de aludes y las webcams volverán cuando haya cobertura.',
+    en: '<b>You\'re offline.</b> You\'re seeing the last data saved on this device. The avalanche bulletin and the webcams will come back when you have signal.' };
   function mostra(off) {
     if (!p && !off) { return; }
     if (!p) {

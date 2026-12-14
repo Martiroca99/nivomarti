@@ -9,7 +9,7 @@
      per imprimir o desar en PDF. Les dades de la ruta (mostres cada 25 m, trams de 30° o més, neu, capa de pendents)
      arriben de ruta.js per localStorage 'full-sortida': són exactament les mateixes xifres que es veuen a la pàgina.
      Aquí només es carreguen el perill d'allaus (BPA de l'ICGC, la mateixa regla de dia que l'assistent de sortida,
-     assistent.js) i la previsió (Open-Meteo, la mateixa crida diària que la fitxa de lloc, muntanya.js · previsio).
+     assistent.js). La previsió no és pròpia: el full remet a Meteomuntanya (Meteocat).
      Sense Earth Engine. Ús: full-sortida.html?idioma=ca|es|en&dia=0..3 -->
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
@@ -74,10 +74,7 @@
   .bpa-z { display: flex; gap: 7px; align-items: flex-start; padding: 3px 0; border-bottom: 1px solid var(--vora); }
   .bpa-z b { font-size: 8.4pt; } .bpa-z small { display: block; color: var(--suau); font-size: 7.2pt; line-height: 1.3; }
   .avis-g3 { margin: 3px 0 0; font-size: 7.4pt; font-weight: 700; color: var(--vermell); }
-  .prev td, .prev th { padding: 2.2px 3px; font-size: 7.6pt; }
-  .prev td.dia { font-weight: 700; white-space: nowrap; }
-  .prev tr.triat td { background: var(--fons); }
-  .prev .cel { font-size: 9pt; }
+  .prev-of { font-size: 8pt; margin: 2px 0 0; line-height: 1.35; }
   .peu { font-size: 6.8pt; color: var(--suau); margin: 2px 0 0; line-height: 1.3; }
   .pendent { color: var(--suau); font-style: italic; }
   .baix { margin-top: auto; }
@@ -143,12 +140,11 @@
       mes: 'i {0} trams més (els veus a la web)',
       allaus: 'Perill d\'allaus', graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, grau: 'Grau {0}, {1}', senseGrau: 'Sense grau (nota informativa)',
       noSurt: 'El butlletí per al {0} encara no ha sortit (surt el dia abans). Grau d\'avui:', noBpa: 'No s\'ha pogut carregar: mira bpa.icgc.cat', g3: 'Grau 3 o més: llegeix el butlletí sencer abans de sortir.', bpaPeu: 'Butlletí de perill d\'allaus de l\'ICGC (bpa.icgc.cat), que mana sempre.',
-      prev: 'Previsió a la ruta', pc: { dia: 'Dia', cel: 'Cel', neuC: 'Neu nova al punt alt', neuI: 'a l\'inici', t: 'Temp. punt alt', r: 'Ratxa màx.', iso: '0 °C' },
-      prevPeu: 'Open-Meteo al punt més alt ({0} m) i a l\'inici ({1} m), corregit per l\'altitud. Temperatura mín./màx. i ratxa al punt alt.', prevNo: 'No s\'ha pogut carregar la previsió.',
+      prev: 'Previsió i allaus: fonts oficials', prevOf: 'Previsió del temps: meteomuntanya.cat (Meteocat), cims i refugis, consultada la vigília. Perill d\'allaus del dia: bpa.icgc.cat. Zones d\'allaus i pendents: Geoíndex d\'allaus de l\'ICGC (icgc.cat).',
       cel: { s: 'serè', n: 'núvols', b: 'boira', p: 'pluja', ne: 'neu', t: 'tempesta' },
       apunts: 'Per omplir abans de sortir', a: ['Grup', 'Sortida a les', 'Hora límit per girar cua', 'Qui sap on som i quan tornem'],
       sos: 'Emergències', sosTel: 'Qualsevol emergència a la muntanya', sosInici: 'Inici', sosCim: 'Punt més alt', sosPeu: 'Coordenades en graus decimals (WGS84). Si truques, digues on ets, què ha passat i quantes persones sou.',
-      compte: 'Ajuda per preparar la sortida: diu on hi havia neu a l\'última imatge del satèl·lit i què preveuen els models, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.',
+      compte: 'Ajuda per preparar la sortida: diu on hi havia neu a l\'última imatge del satèl·lit, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.',
       font: 'Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, Copernicus). Neu: Sentinel-2 (Copernicus). Mapa: © ICGC.',
       cita: 'La neu en xifres · Dades CC BY-NC 4.0', buit: 'No hi ha cap ruta per imprimir. Ves a <a href="muntanya.html#ruta">A la muntanya › Planifica la sortida</a>, puja un GPX o dibuixa la ruta i toca «🖨 Full de sortida A4».',
       or: {} },
@@ -164,12 +160,11 @@
       mes: 'y {0} tramos más (los ves en la web)',
       allaus: 'Peligro de aludes', graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, grau: 'Grado {0}, {1}', senseGrau: 'Sin grado (nota informativa)',
       noSurt: 'El boletín para el {0} aún no ha salido (sale el día antes). Grado de hoy:', noBpa: 'No se ha podido cargar: consulta bpa.icgc.cat', g3: 'Grado 3 o más: lee el boletín entero antes de salir.', bpaPeu: 'Boletín de peligro de aludes del ICGC (bpa.icgc.cat), que manda siempre.',
-      prev: 'Previsión en la ruta', pc: { dia: 'Día', cel: 'Cielo', neuC: 'Nieve nueva en el punto alto', neuI: 'en el inicio', t: 'Temp. punto alto', r: 'Racha máx.', iso: '0 °C' },
-      prevPeu: 'Open-Meteo en el punto más alto ({0} m) y en el inicio ({1} m), corregido por la altitud. Temperatura mín./máx. y racha en el punto alto.', prevNo: 'No se ha podido cargar la previsión.',
+      prev: 'Previsión y aludes: fuentes oficiales', prevOf: 'Previsión del tiempo: meteomuntanya.cat (Meteocat), cimas y refugios, consultada la víspera. Peligro de aludes del día: bpa.icgc.cat. Zonas de aludes y pendientes: Geoíndex de aludes del ICGC (icgc.cat).',
       cel: { s: 'despejado', n: 'nubes', b: 'niebla', p: 'lluvia', ne: 'nieve', t: 'tormenta' },
       apunts: 'Para rellenar antes de salir', a: ['Grupo', 'Salida a las', 'Hora límite para dar media vuelta', 'Quién sabe dónde estamos y cuándo volvemos'],
       sos: 'Emergencias', sosTel: 'Cualquier emergencia en la montaña', sosInici: 'Inicio', sosCim: 'Punto más alto', sosPeu: 'Coordenadas en grados decimales (WGS84). Si llamas, di dónde estás, qué ha pasado y cuántas personas sois.',
-      compte: 'Ayuda para preparar la salida: dice dónde había nieve en la última imagen del satélite y qué prevén los modelos, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.',
+      compte: 'Ayuda para preparar la salida: dice dónde había nieve en la última imagen del satélite, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.',
       font: 'Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus). Nieve: Sentinel-2 (Copernicus). Mapa: © ICGC.',
       cita: 'La nieve en cifras · Datos CC BY-NC 4.0', buit: 'No hay ninguna ruta para imprimir. Ve a <a href="es/muntanya.html#ruta">En la montaña › Planifica la salida</a>, sube un GPX o dibuja la ruta y toca «🖨 Hoja de salida A4».',
       or: {} },
@@ -185,19 +180,17 @@
       mes: 'and {0} more stretches (see them on the site)',
       allaus: 'Avalanche danger', graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, grau: 'Level {0}, {1}', senseGrau: 'No level (information note)',
       noSurt: 'The bulletin for {0} is not out yet (it comes out the day before). Today:', noBpa: 'Could not be loaded: check bpa.icgc.cat', g3: 'Level 3 or higher: read the full bulletin before going out.', bpaPeu: 'ICGC avalanche bulletin (bpa.icgc.cat), which always prevails.',
-      prev: 'Forecast on the route', pc: { dia: 'Day', cel: 'Sky', neuC: 'New snow at high point', neuI: 'at start', t: 'Temp. high point', r: 'Max gust', iso: '0 °C' },
-      prevPeu: 'Open-Meteo at the highest point ({0} m) and at the start ({1} m), adjusted for elevation. Min/max temperature and gust at the high point.', prevNo: 'The forecast could not be loaded.',
+      prev: 'Forecast and avalanches: official sources', prevOf: 'Weather forecast: meteomuntanya.cat (Meteocat), peaks and huts, checked the day before. Avalanche danger for the day: bpa.icgc.cat. Avalanche zones and slopes: ICGC avalanche Geoindex (icgc.cat).',
       cel: { s: 'clear', n: 'cloudy', b: 'fog', p: 'rain', ne: 'snow', t: 'storm' },
       apunts: 'Fill in before you go', a: ['Group', 'Start time', 'Turn-around time', 'Who knows where we are and when we are back'],
       sos: 'Emergencies', sosTel: 'Any emergency in the mountains', sosInici: 'Start', sosCim: 'Highest point', sosPeu: 'Coordinates in decimal degrees (WGS84). When you call, say where you are, what happened and how many of you there are.',
-      compte: 'An aid to plan your trip: it shows where there was snow in the latest satellite image and what the models forecast, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.',
+      compte: 'An aid to plan your trip: it shows where there was snow in the latest satellite image, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.',
       font: 'Terrain: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, Copernicus). Snow: Sentinel-2 (Copernicus). Map: © ICGC.',
       cita: 'Snow in Numbers · Data CC BY-NC 4.0', buit: 'There is no route to print. Go to <a href="en/muntanya.html#ruta">In the mountains › Plan your outing</a>, upload a GPX or draw the route and tap “🖨 A4 trip sheet”.',
       or: { O: 'W', SO: 'SW', NO: 'NW' } }
   }[LG];
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
   var BPA_API = 'https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=';
-  var METEO = 'https://api.open-meteo.com/v1/forecast';
   var GRAU_COLOR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
   // Els mateixos colors i codis que ruta.js i sortida.js
   var CODI = ['neu', 'clapes', 'sense', 'nuvol', 'fora'];
@@ -211,7 +204,6 @@
   function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function km(m) { return m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2).replace(/0$/, ''); }
   function r10(x) { return Math.round(x / 10) * 10; }
-  function m50(x) { return Math.round(x / 50) * 50; }
   function json(u) { var o = {}; if (/^https?:/.test(u) && window.AbortController) { var c = new AbortController(); o.signal = c.signal; setTimeout(function () { c.abort(); }, 20000); }   // una font externa lenta no deixa «Carregant…» per sempre
     return fetch(u, o).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
@@ -260,7 +252,7 @@
       b.onclick = function () {
         DIA = Number(b.getAttribute('data-k'));
         var u = new URL(location.href); u.searchParams.set('dia', DIA); history.replaceState(null, '', u);
-        pintaDies(); capDia(); allaus(); previsio();
+        pintaDies(); capDia(); allaus();
       };
     });
   }
@@ -307,7 +299,7 @@
         '<div class="sos"><div class="tel">112<small>' + esc(T.sos) + '</small></div><div><b>' + esc(T.sosTel) + '</b></div>' +
         '<div>' + esc(T.sosInici) + ': <code>' + coord(ini.lat, ini.lon) + '</code></div><div>' + esc(T.sosCim) + ' (' + nf(r10(alt.alt || 0)) + ' m): <code>' + coord(alt.lat, alt.lon) + '</code></div>' +
         '<p class="peu">' + esc(T.sosPeu) + '</p></div></div></div>' +
-    '<div><h2>' + esc(T.prev) + '</h2><div id="prev"><p class="pendent">…</p></div><p class="peu">' + esc(fw(T.prevPeu, nf(r10(alt.alt || 0)), nf(r10(ini.alt || 0)))) + '</p></div>' +
+    '<div><h2>' + esc(T.prev) + '</h2><p class="prev-of">' + esc(T.prevOf) + '</p></div>' +
     '<div class="baix apunts"><h2>' + esc(T.apunts) + '</h2><div class="graella">' + T.a.map(function (a) { return '<div class="ll">' + esc(a) + ':</div>'; }).join('') + '</div></div>' +
     '<p class="compte">' + esc(T.compte) + '</p>' +
     '<div class="peu-full"><span>' + esc(T.font) + '</span><span style="white-space:nowrap">' + esc(T.cita) + ' · ' + WEB + '</span></div>' +
@@ -460,45 +452,8 @@
     });
   }
 
-  // ---------- Previsió (Open-Meteo, la mateixa crida diària que la fitxa de lloc) ----------
-  function cel(c) {
-    if (c == null) { return ['·', '']; }
-    if (c >= 71 && c <= 77 || c === 85 || c === 86) { return [ic('neu'), T.cel.ne]; }
-    if (c >= 95) { return [ic('tempesta'), T.cel.t]; }
-    if (c >= 51) { return [ic('pluja'), T.cel.p]; }
-    if (c === 45 || c === 48) { return [ic('boira'), T.cel.b]; }
-    if (c >= 2) { return [ic('solnuvol'), T.cel.n]; }
-    return [ic('sol'), T.cel.s];
-  }
-  function previsio() {
-    var el = $('prev'), dia = DIA, pts = [alt, ini];
-    var u = METEO + '?latitude=' + pts.map(function (p) { return p.lat.toFixed(4); }).join(',') + '&longitude=' + pts.map(function (p) { return p.lon.toFixed(4); }).join(',') +
-      '&elevation=' + pts.map(function (p) { return Math.round(p.alt || 0); }).join(',') +
-      '&daily=snowfall_sum,precipitation_sum,temperature_2m_max,temperature_2m_min,wind_gusts_10m_max,weather_code&hourly=freezing_level_height&timezone=Europe%2FMadrid&forecast_days=7';
-    memo(u, function () { return json(u); }).then(function (r) {
-      if (dia !== DIA) { return; }
-      r = Array.isArray(r) ? r : [r];
-      var a = r[0], b = r[1] || r[0], d = a.daily, h = a.hourly;
-      var fil = [0, 1, 2].map(function (n) { return DIES[dia] ? dMes(DIES[dia], n) : null; });
-      el.innerHTML = '<table class="prev"><thead><tr><th>' + T.pc.dia + '</th><th>' + T.pc.cel + '</th><th class="n">' + T.pc.neuC + '</th><th class="n">' + T.pc.neuI + '</th><th class="n">' + T.pc.t + '</th><th class="n">' + T.pc.r + '</th><th class="n">' + T.pc.iso + '</th></tr></thead><tbody>' +
-        fil.map(function (t, n) {
-          var k = d.time.indexOf(t); if (k < 0) { return ''; }
-          var kb = b.daily.time.indexOf(t);
-          var iso = h.freezing_level_height.filter(function (v, j) { return h.time[j].slice(0, 10) === t && v != null; });
-          var i0 = iso.length ? m50(Math.min.apply(null, iso)) : null, i1 = iso.length ? m50(Math.max.apply(null, iso)) : null;
-          var nA = d.snowfall_sum[k] || 0, nB = kb >= 0 ? (b.daily.snowfall_sum[kb] || 0) : 0, cc = cel(d.weather_code[k]);
-          return '<tr' + (n === 0 ? ' class="triat"' : '') + '><td class="dia">' + esc(majus(dCurt(t))) + '</td><td><span class="cel">' + cc[0] + '</span> ' + esc(cc[1]) + '</td>' +
-            '<td class="n"><b>' + (nA >= 0.5 ? nf(nA) + ' cm' : '—') + '</b></td><td class="n">' + (nB >= 0.5 ? nf(nB) + ' cm' : '—') + '</td>' +
-            '<td class="n">' + nf(Math.round(d.temperature_2m_min[k]) || 0) + '° / ' + nf(Math.round(d.temperature_2m_max[k]) || 0) + '°</td>' +
-            '<td class="n">' + nf(d.wind_gusts_10m_max[k] || 0) + ' km/h</td>' +
-            '<td class="n">' + (i0 == null ? '–' : (i0 === i1 ? nf(i0) : nf(i0) + '–' + nf(i1)) + ' m') + '</td></tr>';
-        }).join('') + '</tbody></table>';
-      ajustaMapa();
-    }).catch(function () { if (dia === DIA) { el.innerHTML = '<p class="pendent">' + esc(T.prevNo) + '</p>'; ajustaMapa(); } });
-  }
-
   $('desa').onclick = function () { window.print(); };
-  mapa(); perfil(); allaus(); previsio();
+  mapa(); perfil(); allaus();
   encaixaPantalla(); window.addEventListener('resize', encaixaPantalla);
 })();
 </script>

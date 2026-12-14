@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=eb7466d1"></script>
+  <script src="i18n/es.js?v=0f9a7c15"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=276">
+  <link rel="stylesheet" href="estil.css?v=277">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -356,7 +356,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Semana siguiente →</button>
       <a class="m-comparteix" id="cr-pdf" href="butlleti.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Boletín en PDF</a>
     </div>
-    <p class="cr-mes">Para ir más allá: <a href="es/#visor">el mapa de la nieve</a> · <a href="es/muntanya.html#cota-prev">la cota prevista</a> · <a href="es/clima.html">el clima de la nieve</a> · <a href="es/muntanya.html#fusio">cuándo se fundirá</a></p>
+    <p class="cr-mes">Para ir más allá: <a href="es/#visor">el mapa de la nieve</a> · <a href="es/clima.html">el clima de la nieve</a> · <a href="es/muntanya.html#fusio">cuándo se fundirá</a></p>
   </article>
 
   <h2 id="arxiu">Todas las crónicas</h2>
@@ -370,16 +370,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="avisos">Avísame en el móvil</h2>
   <p>¿Quieres saberlo sin tener que mirar la web? Te enviamos un aviso al móvil cuando:</p>
   <ul class="av-tipus">
-    <li><b>❄️ Hay una nevada a la vista:</b> la previsión da 15 cm o más de nieve nueva a 2.000 m en las próximas 72 horas en alguna zona. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></li>
     <li><b>⚠️ Sube el peligro de aludes:</b> el boletín del ICGC llega a grado 3 (notable) o más, y es más alto que el día anterior.</li>
     <li><b>📰 Hay crónica nueva:</b> cada lunes, cuando se escribe la crónica de la semana.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita junto al rincón, en la portada, te avisa solo de su zona: cuando se prevén 15 cm o más de nieve nueva a 2.000 m, o cuando Sentinel-2 ve nieve nueva (entre dos imágenes seguidas con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes, el percentil 90, y la previsión confirma que ha nevado: al menos 0,5 cm algún día a 2.000 m). <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
-  <p>Son pocos avisos: cada nevada se avisa una sola vez (solo hay un segundo aviso si la previsión crece mucho, 15 cm más y una vez y media lo que se había dicho) y de noche, de 22 a 7 h, no se envía ninguno. Cada aviso lleva las cifras: qué día, cuántos centímetros en cada zona y hasta dónde baja la cota de nieve. Puedes darte de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
+  <p class="av-raco"><b>⭐ Solo tu rincón:</b> si tienes un rincón guardado (la estrella ☆ de En la montaña o de la ficha de una zona), la campanita junto al rincón, en la portada, te avisa solo de su zona. Lo hace cuando Sentinel-2 ve nieve nueva allí: entre dos imágenes seguidas con al menos la mitad de la zona visible, la superficie nevada crece más que el ruido normal entre imágenes (percentil 90) y el modelo meteorológico confirma que ha nevado esos días (al menos 0,5 cm algún día a 2.000 m). <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
+  <p>Son pocos avisos, y de noche, de 22 a 7 h, no se envía ninguno. No avisamos de previsiones: para saber cuándo viene una nevada, mira la predicción oficial del Meteocat en <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Cada aviso lleva las cifras. Te puedes dar de baja cuando quieras, y no hace falta registrarse ni dar ningún correo.</p>
   <h3 class="m-h3">En el móvil, sin instalar nada más</h3>
   <p>Elige qué avisos quieres y acepta el permiso de notificaciones: te llegarán como los de cualquier otra app, y si tocas uno se abre la página con el detalle.</p>
   <div class="av-panell" id="av-panell" hidden>
-    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Nevadas, aludes y crónica</b><small>Todo el Pirineo · uno o dos avisos por semana en invierno</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
+    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Aludes y crónica</b><small>Todo el Pirineo · pocos avisos en invierno</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
     <div class="av-fila"><span class="av-fila-t" id="av-raco-tt"><b>Mi rincón</b><small id="av-raco-d">Cargando…</small></span><button type="button" class="av-int" id="av-raco" role="switch" aria-checked="false" aria-labelledby="av-raco-tt" disabled><span></span></button></div>
     <div class="av-peu"><button type="button" class="m-comparteix av-boto" id="av-prova" hidden>Envíame un aviso de prueba</button><span class="av-estat" id="av-estat" aria-live="polite"></span></div>
   </div>
@@ -414,10 +413,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=111"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=112"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=17" defer></script>
+<script src="cronica.js?v=18" defer></script>
 </body>
 </html>

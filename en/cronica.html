@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fc236563"></script>
+  <script src="i18n/en.js?v=548ba836"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=276">
+  <link rel="stylesheet" href="estil.css?v=277">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -356,7 +356,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <button type="button" class="m-comparteix" id="cr-seg" hidden>Next week →</button>
       <a class="m-comparteix" id="cr-pdf" href="butlleti.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Bulletin as PDF</a>
     </div>
-    <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/muntanya.html#cota-prev">the forecast snow line</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a></p>
+    <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a></p>
   </article>
 
   <h2 id="arxiu">All reports</h2>
@@ -370,16 +370,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="avisos">Alert me on my phone</h2>
   <p>Want to know without checking the site? We send an alert to your phone when:</p>
   <ul class="av-tipus">
-    <li><b>❄️ A snowfall is on the way:</b> the forecast shows 15 cm or more of new snow at 2,000 m in the next 72 hours in any zone. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></li>
     <li><b>⚠️ Avalanche danger rises:</b> the ICGC bulletin reaches level 3 (Considerable) or higher, and is higher than the day before.</li>
     <li><b>📰 There is a new report:</b> every Monday, when the week's report is written.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you about its zone only: when 15 cm or more of new snow is forecast at 2,000 m, or when Sentinel-2 sees new snow (between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images, the 90th percentile, and the forecast confirms it snowed: at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
-  <p>There are only a few alerts: each snowfall is announced once (a second alert only comes if the forecast grows a lot, 15 cm more and one and a half times what was first said) and none are sent at night, from 10 pm to 7 am. Each alert carries the figures: which day, how many centimetres in each zone and how low the snow line drops. You can unsubscribe whenever you like, and no sign-up or email is needed.</p>
+  <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you only about its zone. It does so when Sentinel-2 sees new snow there: between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images (90th percentile) and the weather model confirms that it snowed on those days (at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
+  <p>There are only a few alerts, and none are sent at night, from 10 pm to 7 am. We do not send forecast alerts: to know when a snowfall is coming, check Meteocat's official forecast on <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Each alert carries the figures. You can unsubscribe whenever you want, with no sign-up and no email.</p>
   <h3 class="m-h3">On your phone, nothing else to install</h3>
   <p>Choose which alerts you want and allow notifications: they will arrive like those of any other app, and tapping one opens the page with the details.</p>
   <div class="av-panell" id="av-panell" hidden>
-    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Snowfalls, avalanches and weekly report</b><small>Whole Pyrenees · one or two alerts a week in winter</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
+    <div class="av-fila"><span class="av-fila-t" id="av-general-t"><b>Avalanches and chronicle</b><small>Whole Pyrenees · few alerts in winter</small></span><button type="button" class="av-int" id="av-general" role="switch" aria-checked="false" aria-labelledby="av-general-t" disabled><span></span></button></div>
     <div class="av-fila"><span class="av-fila-t" id="av-raco-tt"><b>My spot</b><small id="av-raco-d">Loading…</small></span><button type="button" class="av-int" id="av-raco" role="switch" aria-checked="false" aria-labelledby="av-raco-tt" disabled><span></span></button></div>
     <div class="av-peu"><button type="button" class="m-comparteix av-boto" id="av-prova" hidden>Send me a test alert</button><span class="av-estat" id="av-estat" aria-live="polite"></span></div>
   </div>
@@ -414,10 +413,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=111"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=112"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=17" defer></script>
+<script src="cronica.js?v=18" defer></script>
 </body>
 </html>

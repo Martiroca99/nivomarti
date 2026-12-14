@@ -295,12 +295,5 @@
     anim.raf = requestAnimationFrame(pas);
   }
 
-  // Enllaços «Simula-la» de la cota prevista (muntanya-seccions.js)
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-sim-cota]');
-    if (!a) { return; }
-    triaZona(a.getAttribute('data-sim-zona') || TOT, Number(a.getAttribute('data-sim-cota')));
-  });
-
   if ($('simulador')) { quanEsVegi('simulador', init); }
 })();

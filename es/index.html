@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=eb7466d1"></script>
+  <script src="i18n/es.js?v=0f9a7c15"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=276">
+  <link rel="stylesheet" href="estil.css?v=277">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -545,7 +545,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> nieve detectada <span><i class="m-clapes"></i> manchas de nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> nube / posible nieve</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estación XEMA: espesor ahora (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si hoy hay nieve, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
-      <span class="peu-mapa np-peu" id="np-peu" hidden><b>Nieve nueva prevista</b> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>. Precipitación e isoterma de 0 °C previstas hora a hora por Open-Meteo (el modelo de más resolución en cada punto: AROME, ICON, ECMWF…) en una malla de 0,1° (unos 10 km), interpoladas a cada punto del relieve (Copernicus DEM). En cada hora, por debajo de la cota de nieve (isoterma − 300 m) llueve, por encima de la isoterma nieva del todo y en medio es mezcla; 1 mm de precipitación da 1 cm de nieve. Son las mismas reglas que la cota prevista de <a href="es/muntanya.html#cota-prev">En la montaña</a>, que de momento se equivoca unos 400 m de media y suele dar la cota demasiado baja (<a href="es/validacio.html#productes">validación</a>): en los fondos de valle puede haber menos nieve. No tiene en cuenta el viento, la fusión ni la nieve que ya hay. Se vuelve a calcular cada vez que abres la página.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -557,7 +556,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <a class="rd-k esq-k" id="rd-cota" href="es/#e-orient-et"><span class="rd-et" data-ic="🏔">Cota de nieve</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="es/#observacio" hidden><span class="rd-et" data-ic="📏">Cambio de espesor</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k esq-k" id="rd-allaus" href="es/muntanya.html#allaus"><span class="rd-et" data-ic="⚠️">Peligro de aludes</span><span class="rd-v"></span><span class="rd-s"></span></a>
-      <a class="rd-k esq-k" id="rd-previsio" href="es/muntanya.html#cota-prev"><span class="rd-et" data-ic="🌨">Próximos 3 días</span><span class="rd-v"></span><span class="rd-s"></span></a>
+      <a class="rd-k" id="rd-previsio" href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener"><span class="rd-et" data-ic="🌨">Previsión</span><span class="rd-v">Meteocat</span><span class="rd-s">Predicción oficial de cimas y refugios (Meteomuntanya)</span></a>
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
@@ -581,8 +580,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=17" async></script>
-  <script src="raco.js?v=6" async></script>
+  <script src="resposta.js?v=18" async></script>
+  <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -766,7 +765,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="bpa-escala">
       <span><i style="background:#ccff66"></i>1 Débil</span><span><i style="background:#ffff00"></i>2 Limitado</span><span><i style="background:#ff9900"></i>3 Notable</span><span><i style="background:#ff0000"></i>4 Fuerte</span><span><i style="background:repeating-conic-gradient(#000 0 25%,#e00 0 50%) 0 0/6px 6px"></i>5 Muy fuerte</span>
     </div>
-    <p class="obs-peu">Fuente: Institut Cartogràfic i Geològic de Catalunya (ICGC). Consulta siempre el boletín oficial completo antes de salir a la montaña. La Val d'Aran tiene su propio boletín (Conselh Generau d'Aran).</p>
+    <p class="obs-peu">Fuente: Institut Cartogràfic i Geològic de Catalunya (ICGC). Consulta siempre el boletín oficial completo antes de salir a la montaña. La Val d'Aran tiene su propio boletín (Conselh Generau d'Aran). Las zonas a las que han llegado aludes y las pendientes donde se pueden desencadenar están en el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
@@ -828,7 +827,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <a class="enllac-pagina revela" href="es/muntanya.html">
     <strong>En la montaña</strong>
-    <span>¿Habrá nieve donde vas? Cumbres, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes, previsión y simulador.</span>
+    <span>¿Habrá nieve donde vas? Cimas, estaciones y refugios: nieve del satélite, cota por orientación, peligro de aludes y simulador.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
 
@@ -867,12 +866,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=111" defer></script>
+<script src="comu.js?v=112" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'neu-prevista.js?v=4', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'terreny.js?v=1', 'camp.js?v=2', 'xema-mapa.js?v=5',
   'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
 </script>
 <script>
@@ -2265,8 +2264,6 @@ quanScripts(function () {
     if (esperantMapa) { return; }
     var lloc = document.getElementById('mapa-int');
     if (!('IntersectionObserver' in window)) { creaMapa(m); return; }
-    // Enllaç directe a la neu prevista (p. ex. des d'A la muntanya): el mapa es crea ja i s'hi va
-    if (/[#&]prevista\b/.test(location.hash)) { creaMapa(m); setTimeout(function () { lloc.scrollIntoView({ block: 'center' }); }, 300); return; }
     esperantMapa = true;
     var obs = new IntersectionObserver(function (ent) {
       if (!ent.some(function (e) { return e.isIntersecting; })) { return; }
@@ -2323,21 +2320,18 @@ quanScripts(function () {
       var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
       gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
     }
-    // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
+    // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
+    // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
     if (window.Terreny) {
-      var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
-        .map(function (p) { return { url: p.fitxer + v, limits: p.limits }; });
       mapaL.createPane('terreny').style.zIndex = 450;   // per sobre de la neu, per sota de les zones i els punts
-      var tAllaus = Terreny.capaLeaflet('allaus', partsNeu, { pane: 'terreny', opacity: 0.95, attribution: '<span>Pendent: Copernicus GLO-30</span>' });
       var tSol = Terreny.capaLeaflet('sol', null, { pane: 'terreny', opacity: 0.8, attribution: '<span>Sol: càlcul propi amb Copernicus GLO-30</span>' });
-      ctrlCapes.addOverlay(tAllaus, 'Terreny d\'allaus nevat <span class="beta">BETA</span>');
       ctrlCapes.addOverlay(tSol, 'Hores de sol a l\'hivern');
-      // Leaflet desactiva les capes amb minZoom quan el mapa és lluny; aquestes dues s'han de poder triar igualment (en triar-les, el mapa s'apropa sol)
+      // Leaflet desactiva les capes amb minZoom quan el mapa és lluny; aquesta s'ha de poder triar igualment (en triar-la, el mapa s'apropa sol)
       var revisaDesactivades = ctrlCapes._checkDisabledLayers;
       if (revisaDesactivades) {
         ctrlCapes._checkDisabledLayers = function () {
           revisaDesactivades.call(this);
-          (this._layerControlInputs || []).forEach(function (inp) { var c = this._getLayer(inp.layerId); if (c && (c.layer === tAllaus || c.layer === tSol)) { inp.disabled = false; } }, this);
+          (this._layerControlInputs || []).forEach(function (inp) { var c = this._getLayer(inp.layerId); if (c && c.layer === tSol) { inp.disabled = false; } }, this);
         };
         ctrlCapes._checkDisabledLayers();
       }
@@ -2351,27 +2345,20 @@ quanScripts(function () {
         var mi = document.getElementById('mapa-int'); mi.parentNode.insertBefore(caixaT, mi.nextSibling);
       } else { caixaT = new Llegenda().addTo(mapaL).getContainer(); }
       var pintaLleg = function () {
-        var a = mapaL.hasLayer(tAllaus), s = mapaL.hasLayer(tSol), html = '';
-        if (a) {
-          html += '<b>Terreny d\'allaus nevat</b> <a class="beta" href="es/com-funciona.html#terreny" title="Estimació encara no validada. Mira com es calcula.">BETA</a>' +
-            '<div class="terreny-lleg">' + Terreny.llegenda('allaus') + '</div>' +
-            '<p>Vessants de més de 30° amb neu a la imatge del ' + dataLlarga(m.data) + '. No és un mapa de perill: mira el butlletí d\'allaus.</p>';
-        }
+        var s = mapaL.hasLayer(tSol), html = '';
         if (s) {
           html += '<b>Hores de sol el 21 de desembre</b><div class="terreny-lleg">' + Terreny.llegenda('sol') + '</div>' +
             '<p>Sol directe en un dia serè, amb les ombres de les muntanyes. A les obagues la neu aguanta més.</p>';
+          if (mapaL.getZoom() < Terreny.ZMIN) { html += '<p class="terreny-apropa">Apropa\'t al mapa per veure-la.</p>'; }
+          html += '<a class="terreny-mes" href="es/com-funciona.html#terreny">Com es calcula</a>';
         }
-        if ((a || s) && mapaL.getZoom() < Terreny.ZMIN) { html += '<p class="terreny-apropa">Apropa\'t al mapa per veure-la.</p>'; }
-        if (a || s) { html += '<a class="terreny-mes" href="es/com-funciona.html#terreny">Com es calcula</a>'; }
-        caixaT.innerHTML = html; caixaT.hidden = !(a || s);
+        caixaT.innerHTML = html; caixaT.hidden = !s;
       };
       var neuAbansSol = false;   // amb les hores de sol, la neu s'amaga perquè no es barregin els colors; després torna
       mapaL.on('overlayadd', function (e) {
         if (e.layer === tSol && mapaL.hasLayer(neu)) { neuAbansSol = true; mapaL.removeLayer(neu); }
         if (e.layer === neu && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
-        if (e.layer === tAllaus && mapaL.hasLayer(tSol)) { mapaL.removeLayer(tSol); }
-        if (e.layer === tSol && mapaL.hasLayer(tAllaus)) { mapaL.removeLayer(tAllaus); }
-        if ((e.layer === tAllaus || e.layer === tSol) && mapaL.getZoom() < Terreny.ZMIN) { mapaL.setZoomAround(mapaL.getCenter(), Terreny.ZMIN); }
+        if (e.layer === tSol && mapaL.getZoom() < Terreny.ZMIN) { mapaL.setZoomAround(mapaL.getCenter(), Terreny.ZMIN); }
         pintaLleg();
       });
       mapaL.on('overlayremove', function (e) {
@@ -2387,8 +2374,8 @@ quanScripts(function () {
         var treu = function (capa) {
           (ctrlCapes._layerControlInputs || []).forEach(function (x) { var cx = ctrlCapes._getLayer(x.layerId); if (cx && cx.layer === capa) { x.checked = false; } });
         };
-        if (c.layer === tSol) { if (mapaL.hasLayer(neu)) { neuAbansSol = true; } treu(neu); treu(tAllaus); }
-        if (c.layer === tAllaus || c.layer === neu) { treu(tSol); }
+        if (c.layer === tSol) { if (mapaL.hasLayer(neu)) { neuAbansSol = true; } treu(neu); }
+        if (c.layer === neu) { treu(tSol); }
       }, true);
       mapaL.on('zoomend', pintaLleg);
     }
@@ -2413,7 +2400,6 @@ quanScripts(function () {
       } });
       new Boto3d().addTo(mapaL);
     }
-    if (window.NeuPrevista) { window.NeuPrevista.activa(mapaL, { neu: neu }); }   // neu nova prevista 24–72 h (neu-prevista.js)
     mapaL.fitBounds(m.limits);
     // App al mòbil: el Pirineu no es pot treure de la pantalla arrossegant ni allunyant (a l'ordinador, com sempre)
     var limitaMobil = function () {
@@ -2434,7 +2420,7 @@ quanScripts(function () {
       mapaL.getContainer().addEventListener('pointerdown', function () {
         capesObertes = document.documentElement.classList.contains('app-mobil') && capesEl.classList.contains('leaflet-control-layers-expanded');
       }, true);
-      window.Punt.activa(mapaL, { quan: function () { var o = !ometPunt && !capesObertes; ometPunt = false; capesObertes = false; return o; }, extraFn: function (o) { return window.NeuPrevista ? window.NeuPrevista.punt(o.lat, o.lon, o.alt) : ''; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
+      window.Punt.activa(mapaL, { quan: function () { var o = !ometPunt && !capesObertes; ometPunt = false; capesObertes = false; return o; }, zonaBoto: window.matchMedia('(min-width: 701px)').matches ? null : function (nom) {
         var sel = document.getElementById('sel-zona');
         if ([].some.call(sel.options, function (o) { return o.value === nom; })) { fitxaOberta = nom; sel.value = nom; pinta(); vesAFitxa(); }
       } });

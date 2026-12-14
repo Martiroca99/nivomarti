@@ -183,7 +183,7 @@
       tipus: 'lloc', nom: ll.tipus === 'punt' ? $('f-nom').textContent : ll.nom, lat: ll.lat, lon: ll.lon, alt: ll.alt, bbox: b,
       mapa: mapaActual(), sub: $('f-sub').textContent, pct: $('f-pct').textContent, frase: $('f-frase').textContent,
       explica: $('f-explica').textContent, xifres: xifres('#fitxa'),
-      bpa: senseIds($('f-bpa') && $('f-bpa').innerHTML), previsio: senseIds($('p-dies') && $('p-dies').innerHTML)
+      bpa: senseIds($('f-bpa') && $('f-bpa').innerHTML)
     }, boto);
   }
   function desaRuta(boto) {
@@ -274,7 +274,6 @@
     var ex = '';
     if (e.tramsHtml) { ex += '<div class="grafic">' + e.tramsHtml + '</div>'; }
     if (e.bpa) { ex += '<div class="grafic"><h3>' + (e.tipus === 'ruta' ? 'Perill d\'allaus a la ruta' : 'Allaus a la zona') + '</h3><div class="m-bpa ruta-bpa">' + e.bpa + '</div></div>'; }
-    if (e.previsio) { ex += '<div class="grafic ample"><h3>Previsió</h3><div class="m-dies">' + e.previsio + '</div></div>'; }
     $('s-extra').innerHTML = ex;
     $('s-gps').textContent = '';
     pintaMapa(e);
