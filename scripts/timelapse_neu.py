@@ -146,6 +146,19 @@ def composicio(c, diumenge):
     return col.map(classifica).qualityMosaic('t').select('neu').clip(c['geom'])
 
 
+def a_paleta(fitxer):
+    """Desa el PNG com a PNG de paleta (≤ 256 colors amb transparència). Si les vores en tenen més, Earth Engine i
+    l'aprimat el deixen en RGBA, i el web (comu.js pngNeuColor, que canvia la paleta) no hi pot pintar la neu en cian."""
+    from PIL import Image
+    ruta = os.path.join(ARREL, fitxer)
+    with Image.open(ruta) as im:
+        if im.mode == 'P':
+            return
+        im = im.convert('RGBA')
+        im.load()
+    im.quantize(colors=255, method=Image.Quantize.FASTOCTREE).save(ruta, format='PNG', optimize=True)
+
+
 def capa_de(c, neu):
     vist = neu.mask().gt(0)
     return (vist.Not().selfMask().visualize(palette=[COLOR_SENSE], opacity=0.55)
@@ -155,6 +168,7 @@ def capa_de(c, neu):
 def fotograma_hd(c, diumenge, lim, mida, fitxer_hd):
     """Només la imatge HD d'un fotograma que ja existeix (sense tornar a calcular les xifres)."""
     an.baixa_miniatura(capa_de(c, composicio(c, diumenge)), params(lim, mida_hd(mida), 'png'), fitxer_hd)
+    a_paleta(fitxer_hd)
 
 
 def fotograma(c, diumenge, lim, mida, fitxer, fitxer_hd=None):
@@ -162,8 +176,10 @@ def fotograma(c, diumenge, lim, mida, fitxer, fitxer_hd=None):
     vist = neu.mask().gt(0)
     capa = capa_de(c, neu)
     an.baixa_miniatura(capa, params(lim, mida, 'png'), fitxer)
+    a_paleta(fitxer)
     if fitxer_hd:
         an.baixa_miniatura(capa, params(lim, mida_hd(mida), 'png'), fitxer_hd)
+        a_paleta(fitxer_hd)
 
     pila = ee.Image.cat([
         neu.unmask(0).multiply(c['area_ha']).rename('neu_ha'),
