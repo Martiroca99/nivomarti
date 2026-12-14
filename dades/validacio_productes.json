@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-14T11:47Z",
+ "generat": "2026-12-14T12:04Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -3031,22 +3031,22 @@
     "p90_km2": 34
    },
    "Vessant Nord del Cadí - Moixeró": {
-    "n": 58,
+    "n": 60,
     "mediana_km2": 4,
     "p80_km2": 11,
-    "p90_km2": 14
+    "p90_km2": 15
    },
    "Ter - Freser": {
-    "n": 52,
+    "n": 54,
     "mediana_km2": 7,
     "p80_km2": 22,
     "p90_km2": 41
    },
    "Prepirineu": {
-    "n": 73,
+    "n": 75,
     "mediana_km2": 6,
     "p80_km2": 22,
-    "p90_km2": 26
+    "p90_km2": 29
    },
    "Tota l'àrea": {
     "n": 18,
@@ -3151,17 +3151,17 @@
   "gruix_cm": 5,
   "alt_min": 1900,
   "nevades": {
-   "n": 249,
+   "n": 248,
    "amb_neu_nova_pct": 79
   },
   "fusions": {
-   "n": 338,
+   "n": 337,
    "amb_baixada_pct": 55
   },
   "sense_marca": {
-   "n": 597,
+   "n": 599,
    "amb_neu_nova_pct": 23,
-   "amb_baixada_pct": 35
+   "amb_baixada_pct": 34
   }
  }
 }
