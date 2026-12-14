@@ -89,6 +89,23 @@
     document.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' && !tip.hidden && !caixa.contains(ev.target)) { amaga(); } }, true);
   });
 
+  // ---------- GPX amb la neu d'avui (gpx-neu.js): els mateixos estats de cada tram de 25 m que el perfil i el mapa ----------
+  var bg = document.querySelector('a[data-gpx-neu]');
+  if (bg && L0 && L0.tipus === 'ruta' && L0.a && L0.e) {
+    bg.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      var NOM = { n: 'neu', c: 'clapes', s: 'sense', v: 'nuvol', f: 'fora' };
+      var punts = L0.m.map(function (q, i) { return { lat: q[0], lon: q[1], alt: L0.a[i], d: L0.pas[i], pmax: L0.p[i], neu: NOM[L0.e[i]] || 'fora' }; });
+      var calca = null;
+      if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
+      var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
+      if (window.GpxNeu) { fes(); return; }
+      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=1'; sc.onload = fes;
+      sc.onerror = function () { location.href = bg.getAttribute('href'); };
+      document.head.appendChild(sc);
+    });
+  }
+
   // ---------- Perill d'allaus de la zona de la ruta (butlletí BPA de l'ICGC, el d'avui; com muntanya-seccions.js) ----------
   var bpa = document.getElementById('rt-bpa');
   if (bpa && L0) {

@@ -55,7 +55,7 @@
     if (!pot) { return Promise.resolve({ pot: false, ios: ios, dins: dins, on: false, temes: [] }); }
     return Promise.all([reg().then(function (r) { return r.pushManager.getSubscription(); }), config()]).then(function (x) {
       var on = !!x[0] && Notification.permission === 'granted';
-      return { pot: true, ios: ios, dins: dins, on: on, temes: x[1] ? x[1].temes : [], quan: x[1] ? x[1].quan : 0 };
+      return { pot: true, ios: ios, dins: dins, on: on, permis: Notification.permission, temes: x[1] ? x[1].temes : [], quan: x[1] ? x[1].quan : 0 };
     });
   }
 
@@ -96,9 +96,70 @@
   // Renovació silenciosa setmanal (ntfy esborra les subscripcions que no es renoven en 60 dies)
   function renova() {
     return estat().then(function (e) {
-      if (e.on && e.temes.length && Date.now() - (e.quan || 0) > 7 * 864e5) { return posa(e.temes); }
+      // (de pas, treu un tema de prova que hagi quedat si es va tancar la pàgina a mitja prova)
+      var bons = e.temes.filter(function (t) { return !esTemaProva(t); });
+      if (e.on && e.temes.length && (bons.length < e.temes.length || Date.now() - (e.quan || 0) > 7 * 864e5)) { return posa(bons); }
     }).catch(function () {});
   }
 
-  window.AvisosWeb = { pot: pot, ios: ios, dins: dins, estat: estat, posa: posa, canvia: canvia, renova: renova };
+  // ---- Avisos del racó: un tema de ntfy per zona i idioma (neu-en-xifres-z<i>-<idioma>), el mateix ordre que
+  // ZONES_RACO de scripts/avisos.py i ZONES_AV de raco.js. Un cim, estació, refugi o punt rep els de la seva zona.
+  var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
+  if (['ca', 'es', 'en'].indexOf(LANG) < 0) { LANG = 'ca'; }
+  var ZONES = ['Tota l\'àrea', 'Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Perafita - Puigpedrós',
+    'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu'];
+  var FRASE = {
+    ca: ['tot el Pirineu', 'l\'Aran', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineu'],
+    es: ['todo el Pirineo', 'el Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
+    en: ['the whole Pyrenees', 'Aran', 'Ribagorçana', 'Pallaresa', 'Perafita-Puigpedrós', 'Cadí-Moixeró', 'Ter-Freser', 'the Pre-Pyrenees']
+  }[LANG];
+  function esTemaRaco(t) { return /^neu-en-xifres-z\d-(ca|es|en)$/.test(t); }
+  // El racó desat (localStorage 'raco', raco.js) amb el seu tema: {nom, zona, frase, tema}, o null si no n'hi ha
+  function raco() {
+    var r = null;
+    try { r = JSON.parse(localStorage.getItem('raco')); } catch (e) { r = null; }
+    if (!r || !r.t || !r.nom) { return Promise.resolve(null); }
+    var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+    var zP = r.t === 'zona' ? Promise.resolve(r.id) : r.zona ? Promise.resolve(r.zona)
+      : !k || !r.id ? Promise.resolve(null)
+      : fetch('dades/llocs.json').then(function (x) { return x.json(); }).then(function (ll) { return (ll[k] && ll[k][r.id] && ll[k][r.id].zona) || null; }).catch(function () { return null; });
+    return zP.then(function (z) {
+      var i = ZONES.indexOf(z);
+      return { nom: r.t === 'zona' && i === 0 ? FRASE[0] : r.nom, zona: z, frase: i < 0 ? null : FRASE[i], tema: i < 0 ? null : 'neu-en-xifres-z' + i + '-' + LANG };
+    });
+  }
+
+  // ---- Avís de prova de cap a cap: l'aparell s'afegeix un tema de prova propi i aleatori, el web hi publica un
+  // missatge a ntfy.sh i el service worker (sw.js) avisa la pàgina quan l'ha rebut i mostrat. Després es treu el tema.
+  // Errors: 'xarxa' (ntfy no respon), 'temps' (no ha arribat en 45 s), els de posa().
+  function prova(titol, text) {
+    var a = new Uint8Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    var id = Array.prototype.map.call(a, function (x) { return (x % 36).toString(36); }).join('');
+    var tema = 'neu-en-xifres-prova-' + id;
+    var url = new URL('cronica.html?avis=prova-' + id + '#avisos', document.baseURI).href;
+    function treu() { return canvia([], function (t) { return t === tema; }).catch(function () {}); }
+    return canvia([tema]).then(function () {
+      return new Promise(function (ok, ko) {
+        var sw = navigator.serviceWorker, rellotge;
+        function rep(ev) { if (ev.data && ev.data.tipus === 'avis-prova' && ev.data.url === url) { neteja(); ok(); } }
+        function neteja() { clearTimeout(rellotge); sw.removeEventListener('message', rep); }
+        sw.addEventListener('message', rep);
+        if (sw.startMessages) { sw.startMessages(); }
+        rellotge = setTimeout(function () { neteja(); ko(new Error('temps')); }, 45000);
+        fetch(NTFY + '/', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ topic: tema, title: titol, message: text, click: url, tags: ['white_check_mark'] }) })
+          .then(function (r) { if (!r.ok) { throw new Error(); } })
+          .catch(function () { neteja(); ko(new Error('xarxa')); });
+      });
+    }).then(function () { return treu(); }, function (e) { return treu().then(function () { throw e; }); });
+  }
+  function esTemaProva(t) { return /^neu-en-xifres-prova-/.test(t); }
+
+  // Versió d'iOS (els avisos web hi funcionen des de la 16.4, i només amb l'app instal·lada)
+  var iosV = (function () { var m = /OS (\d+)_(\d+)/.exec(ua); return m ? Number(m[1]) + Number(m[2]) / 100 : null; })();
+  var android = /Android/.test(ua);
+
+  window.AvisosWeb = { pot: pot, ios: ios, iosV: iosV, android: android, dins: dins, estat: estat, posa: posa, canvia: canvia, renova: renova,
+    raco: raco, esTemaRaco: esTemaRaco, prova: prova, esTemaProva: esTemaProva };
 })();

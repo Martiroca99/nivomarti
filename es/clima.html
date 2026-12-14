@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=9c0088c0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Clima y tendencias · La nieve en cifras</title>
+  <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
   <meta name="description" content="25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <meta property="og:type" content="website">
@@ -18,8 +18,8 @@
   <meta property="og:description" content="Cómo ha cambiado la nieve en el Pirineo desde 2000: tendencia, temporadas récord, agua en la nieve, isoterma de 0 °C y fusión.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/es/clima.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/clima_es.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Clima y tendencias · La nieve en cifras. Cómo ha cambiado la nieve en el Pirineo desde 2000: tendencia, temporadas récord, agua en la nieve y fusión.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Clima y tendencias · La nieve en cifras">
@@ -33,10 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=254">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=274">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/clima.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/clima.html", "name": "Clima y tendencias", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/clima.html#molla"}, "description": "25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/clima_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "Clima y tendencias", "item": "https://martiroca99.github.io/nivomarti/es/clima.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/clima.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/clima.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/clima.html">
@@ -369,7 +370,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">Cómo va esta temporada comparada con todas las de los últimos 25 años. Las cifras de ahora son las de Sentinel-2; el gráfico, de los satélites MODIS, que fotografían el Pirineo cada día desde 2000.</p>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) ve peor las manchas pequeñas y las umbrías, pero tiene 25 temporadas de referencia: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «por debajo de lo habitual» de la portada y el «dentro de lo que pasa 8 años de cada 10» de aquí pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve a manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
+  <p class="nota-grafic"><b>Dos fuentes, dos papeles.</b> Las cifras de ahora (superficie nevada, % de lo habitual y agua en la nieve) son de Sentinel-2, las mismas que en la <a href="es/">portada</a> y en <a href="es/hidrologia.html">Hidrología</a>: píxeles de 20 m, el mayor detalle. MODIS (píxeles de 500 m, cada día desde 2000) ve peor las manchas pequeñas y las umbrías, pero tiene 25 temporadas de referencia: aquí solo sirve para situar la temporada entre las demás, no para dar cifras de hoy. Por eso el «por debajo de lo habitual» de la portada y el «dentro de lo que pasa 8 años de cada 10» de aquí pueden no coincidir: comparan con periodos distintos (temporadas desde 2017 y desde 2000) y MODIS ve peor la nieve en manchas (<a href="es/validacio.html#s2-modis">por qué</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superficie nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -394,7 +395,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <div class="m-atles-cont"><canvas id="a-mapa" class="m-atles" height="300" role="img" aria-label="Superficie nevada por día y temporada desde 2000"></canvas><div class="m-atles-tip" id="a-tip" hidden></div></div>
   <div class="m-atles-llegenda"><span>Superficie nevada:</span><span>0 %</span><i class="m-atles-grad" id="a-grad"></i><span>80 % o más</span><span class="m-atles-nd"><i></i>Sin datos</span></div>
-  <p class="m-atles-info">Pasa por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
+  <p class="m-atles-info">Pasa el cursor por encima del gráfico (o tócalo) para ver el valor de cada día. La marca naranja indica hasta dónde llegan los datos de la temporada en curso.</p>
   <h3 class="m-h3">Calendario típico: probabilidad de encontrar nieve (2000–2025)</h3>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Cargando…</p></div>
   <details class="plec"><summary>Fuentes y detalles</summary>
@@ -410,7 +411,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Agua almacenada en la nieve según el modelo ERA5-Land (hm³)</h3><div class="ajuda" id="aj-swe" hidden><p><b>Qué muestra.</b> El agua guardada en la nieve (SWE) de toda la zona, en hectómetros cúbicos, según el reanálisis ERA5-Land.</p><p><b>Cómo leerlo.</b> Sube cuando nieva y baja cuando la nieve se funde. Comparada con la media, dice si hay más o menos reserva de agua de lo habitual. 1 hm³ son mil millones de litros.</p><p><b>Atención.</b> ERA5-Land tiene celdas de unos 9 km y se queda corto en la montaña: sirve para comparar temporadas, no como cifra exacta. Hidrología nival tiene una estimación de alta resolución.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=alta_mm.0.t.a~era5_swe.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Nieve caída y fusión (mm de agua por día)</h3></div>
-      <div class="lloc"><canvas id="g-bal"></canvas></div>
+      <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
       <p class="nota-grafic">Barras hacia arriba: nieve nueva. Barras hacia abajo: nieve fundida. 1 mm = 1 litro por metro cuadrado.</p></div>
   </div>
 </section>
@@ -424,7 +425,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Todavía no hay datos de las estaciones para esta temporada.</span></div></div>
       <p class="nota-grafic" id="t-iso"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura media diaria de la zona (°C)</h3><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
-      <div class="lloc"><canvas id="g-temp"></canvas></div>
+      <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
       <p class="nota-grafic">Temperatura a 2 m de ERA5-Land por encima de 1.000 m, comparada con la media de todas las temporadas.</p></div>
   </div>
 </section>
@@ -443,13 +444,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curso: fechas provisionales. Hasta que la nieve no se funda de verdad en primavera, el máximo y el inicio de la fusión pueden cambiar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la nieve (%) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles nevados (MODIS), comparado con la media de todas las temporadas.</p></div>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo medio de los píxeles nevados (MODIS), comparado con la media de todas las temporadas.</p></div>
   </div>
 </section>
 
 <section class="dades revela" id="ranquing">
   <h2>Ranking de temporadas</h2>
-  <p class="intro-clima">Todas las temporadas desde 2000, de la más nevada a la que menos. Pulsa una columna para ordenar y una fila para ver esa temporada en toda la página.</p>
+  <p class="intro-clima">Todas las temporadas desde 2000, de la más nevada a la menos nevada. Toca una columna para ordenar y una fila para ver esa temporada en toda la página.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>
@@ -484,11 +485,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=107"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=8" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=17" defer></script>
+<script src="clima.js?v=18" defer></script>
 <script src="atles.js?v=5" defer></script>
 </body>
 </html>

@@ -242,6 +242,17 @@
     requestAnimationFrame(f);
   }
   var revela = document.querySelectorAll('.revela');
+  // En arribar d'una altra pàgina amb el fos (transició entre pàgines), el que ja es veu a la pantalla hi és des del
+  // primer moment: si no, al fos de la pàgina s'hi sumava el de cada bloc i tot semblava rentat una estona
+  window.revelaJa = window.revelaJa || function () {
+    var h = window.innerHeight;
+    document.querySelectorAll('.revela:not(.visible)').forEach(function (el) {
+      var r = el.getBoundingClientRect(); if (r.top >= h || r.bottom <= 0) { return; }
+      el.style.transition = 'none'; el.classList.add('visible');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.style.transition = ''; }); });
+    });
+  };
+  window.addEventListener('pagereveal', function (e) { if (e.viewTransition) { window.revelaJa(); } });
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entrades) {
       entrades.forEach(function (e) {
@@ -267,7 +278,10 @@
     boto.type = 'button'; boto.className = 'boto-tema';
     var etiqueta = function () {
       var f = esFosc(), t = f ? txt[1] : txt[0];
-      boto.textContent = f ? '☀' : '☾';
+      // Icona de línia (lluna / sol), nítida a qualsevol pantalla; abans eren els glifs ☾ ☀ de la font del sistema
+      boto.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+        (f ? '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>'
+           : '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>') + '</svg>';
       boto.title = t; boto.setAttribute('aria-label', t);
     };
     etiqueta();
@@ -508,11 +522,15 @@ window.netejaGruix = function (punts, op) {
 (function () {
   if (location.hostname !== 'martiroca99.github.io') { return; }
   var BASE = 'https://nivomarti.goatcounter.com';
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
-  s.setAttribute('data-goatcounter', BASE + '/count');
-  document.head.appendChild(s);
+  // Una pàgina preparada per endavant (en tocar l'enllaç) només compta si de debò s'obre
+  var compta = function () {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', BASE + '/count');
+    document.head.appendChild(s);
+  };
+  if (document.prerendering) { document.addEventListener('prerenderingchange', compta, { once: true }); } else { compta(); }
 
   var peu = document.querySelector('footer');
   if (!peu || !window.fetch) { return; }
@@ -810,6 +828,47 @@ window.netejaGruix = function (punts, op) {
   });
 })();
 
+// Canvis de pàgina instantanis (com una app): el navegador es baixa per endavant les pàgines on és probable que
+// vagis (només l'HTML; els estils i el codi ja són a la memòria cau): les pestanyes de la barra de l'app quan la pàgina
+// ja ha carregat, i qualsevol altre enllaç de la web quan hi passes el ratolí per sobre. Amb «estalvi de dades»
+// activat, no es fa. Navegadors sense suport: igual que abans.
+(function () {
+  var js = document.currentScript && document.currentScript.src;
+  if (!js || !window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) { return; }
+  if (navigator.connection && navigator.connection.saveData) { return; }
+  var arrel = new URL('./', js).pathname;   // /nivomarti/ a la web publicada
+  var pagina = { pathname: arrel + '*', search: '', hash: '*' };
+  var noVol = { selector_matches: '[download], [target=_blank], [href$=".pdf"], [href$=".gpx"], [href$=".xml"], [href$=".zip"], [href*="/dades/"], [href*="/img/"]' };
+  var regles = { prefetch: [
+    // Enllaços de la web en general: en passar-hi per sobre o en començar a tocar-los
+    { where: { and: [{ href_matches: pagina }, { not: noVol }] }, eagerness: 'moderate' }
+  ], prerender: [
+    // I en el moment de tocar-lo (abans d'aixecar el dit), la pàgina es comença a dibuixar d'amagat: en obrir-se ja
+    // hi és. No les que tenen el 3D, el GPS o són per imprimir. Les visites només compten si la pàgina s'obre de debò.
+    { where: { and: [{ href_matches: pagina }, { not: noVol },
+      { not: { href_matches: [{ pathname: '*/neu3d.html' }, { pathname: '*/sortida.html' }, { pathname: '*/full-sortida.html' }, { pathname: '*/panell.html' }, { pathname: '*/widget.html' }] } }] },
+      eagerness: 'conservative' }
+  ] };
+  var s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify(regles);
+  document.head.appendChild(s);
+  // Les pestanyes de la barra de l'app (i el menú de dalt a l'ordinador): poques pàgines, quan la pàgina ja és a punt
+  function pestanyes() {
+    var urls = [];
+    document.querySelectorAll(document.documentElement.classList.contains('app-mobil') ? '.barra-app a[href]' : 'header .pagines > a.pag[href]').forEach(function (a) {
+      if (a.getAttribute('aria-current') === 'page') { return; }
+      var u; try { u = new URL(a.href, location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || u.pathname.indexOf(arrel) !== 0) { return; }
+      u.hash = ''; if (urls.indexOf(u.href) < 0 && u.href !== location.href.split('#')[0]) { urls.push(u.href); }
+    });
+    if (!urls.length) { return; }
+    var e = document.createElement('script'); e.type = 'speculationrules';
+    e.textContent = JSON.stringify({ prefetch: [{ urls: urls.slice(0, 8), eagerness: 'immediate' }] });
+    document.head.appendChild(e);
+  }
+  var ara = function () { (window.requestIdleCallback || setTimeout)(pestanyes, { timeout: 2500 }); };
+  if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
+})();
+
 // App instal·lable (PWA): service worker, botó «Instal·la l'app» al peu i, al mòbil, un avís discret
 (function () {
   var js = document.currentScript && document.currentScript.src;
@@ -1027,7 +1086,8 @@ document.addEventListener('click', function (e) {
       if (e.target.closest('.novetat-tanca')) { e.preventDefault(); e.stopPropagation(); marca(); a.classList.add('fora'); setTimeout(function () { a.remove(); }, 300); return; }
       marca();
     });
-    document.body.appendChild(a);
+    var aside = document.createElement('aside'); aside.className = 'novetat-aside'; aside.setAttribute('aria-label', T.nou);
+    aside.appendChild(a); document.body.appendChild(aside);
     // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
     marca();
     // Mai a sobre d'un mapa: si n'hi ha un a la part de baix de la pantalla, l'avís s'amaga fins que el mapa no hi és
@@ -1522,7 +1582,17 @@ window.zoomTemporada = (function () {
     brot: '<path d="M7 20.5h10M12 20.5V12"/><path d="M12 12C12 8.5 9.8 6.5 5.5 6.5c0 3.6 2.2 5.5 6.5 5.5zM12 10.5c0-3.6 2.2-6 6.5-6 0 3.6-2.2 6-6.5 6z"/>',
     calendari: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/>',
     termo: '<path d="M14 14.8V4.5a2 2 0 0 0-4 0v10.3a4 4 0 1 0 4 0z"/><path d="M12 11v6"/>',
-    copa: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4.5M17 5.5h2.5a3 3 0 0 1-3 4.5"/>'
+    copa: '<path d="M8 21h8M12 16.5V21M7 3.5h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a3 3 0 0 0 3 4.5M17 5.5h2.5a3 3 0 0 1-3 4.5"/>',
+    estrellab: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    estrellap: '<path fill="#000" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    refugi: '<path d="M2.5 12 12 4l9.5 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-5.5h4V20"/>',
+    play: '<path fill="#000" d="M8 4.9v14.2a.9.9 0 0 0 1.4.8l10.6-7.1a.9.9 0 0 0 0-1.6L9.4 4.1A.9.9 0 0 0 8 4.9z"/>',
+    pausa: '<rect fill="#000" x="6.5" y="4.5" width="3.6" height="15" rx="1.1"/><rect fill="#000" x="13.9" y="4.5" width="3.6" height="15" rx="1.1"/>',
+    amplia: '<path d="M14.5 3.5h6v6M9.5 20.5h-6v-6M20.5 3.5 14 10M3.5 20.5 10 14"/>',
+    pantalla: '<path d="M3.5 8.5v-5h5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5"/>',
+    or: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M11.2 13.1l1.3-.8v5.4"/>',
+    plata: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M10.2 13.4a1.9 1.9 0 1 1 3.3 1.3l-3.3 3h3.7"/>',
+    bronze: '<circle cx="12" cy="15" r="6"/><path d="M8.6 10 6.2 2.8h3.6L12 7.6l2.2-4.8h3.6L15.4 10"/><path d="M10.3 12.4h3.4l-1.8 2a1.8 1.8 0 1 1-1.7 2.6"/>'
   };
   // emoji (sense el selector de variant) -> icona
   var M = { '📍': 'pin', '❄': 'neu', '⛰': 'munt', '🏔': 'munt', '📱': 'mobil', '⛷': 'esqui', '📥': 'baixa', '⚠': 'alerta',
@@ -1530,10 +1600,15 @@ window.zoomTemporada = (function () {
     '🖨': 'impr', '📂': 'carpeta', '🌨': 'nevada', '🌧': 'pluja', '⛈': 'tempesta', '☁': 'nuvol', '⛅': 'solnuvol',
     '🌫': 'boira', '☀': 'sol', '🏜': 'sol', '📏': 'regla', '✏': 'llapis', '📡': 'antena', '📄': 'doc', '⭐': 'estrella',
     '⏳': 'rellotge', '🖼': 'imatge', '🔊': 'altaveu', '📉': 'baixada', '📈': 'pujada', '📊': 'barres', '🎄': 'avet',
-    '🌱': 'brot', '🗓': 'calendari', '🌡': 'termo', '🏆': 'copa', '🎚': 'barres' };
+    '🌱': 'brot', '🗓': 'calendari', '🌡': 'termo', '🏆': 'copa', '🎚': 'barres',
+    // Glifs de text que cada sistema dibuixa diferent (o en emoji de color): ☆★ racó, ⌂ refugi, ⏸ ❚❚ ▶ reprodueix,
+    // ⤢ tota la temporada, ⛶ pantalla completa, ⬇ baixa, 🥇🥈🥉 podi. ▶ només dins botons (◀ ▶ de l'«Abans i ara» són fletxes).
+    '☆': 'estrellab', '★': 'estrellap', '⌂': 'refugi', '⏸': 'pausa', '❚❚': 'pausa', '▶': 'play', '⤢': 'amplia',
+    '⛶': 'pantalla', '⬇': 'baixa', '🥇': 'or', '🥈': 'plata', '🥉': 'bronze' };
+  var NOMES_BOTO = { '▶': 1 };
   var url = {}, claus = Object.keys(M);
   var RE = new RegExp('(' + claus.join('|') + ')\\uFE0F?\\u200D?', 'g');
-  var NO = 'header, option, select, textarea, input, script, style, title, svg, canvas, [contenteditable], .presenta, #presenta, .no-ico, .ico';
+  var NO = 'header, option, select, textarea, input, script, style, title, svg, canvas, [contenteditable], .no-ico, .ico';
   function icona(e) {
     var n = M[e];
     if (!url[n]) {
@@ -1547,11 +1622,14 @@ window.zoomTemporada = (function () {
     var t = node.nodeValue; RE.lastIndex = 0;
     if (!RE.test(t)) { return; }
     var p = node.parentNode; if (!p || !p.closest || p.closest(NO)) { return; }
-    var frag = document.createDocumentFragment(), i = 0, m; RE.lastIndex = 0;
+    var boto = p.closest('button, .boto-play, [role="button"]');
+    var frag = document.createDocumentFragment(), i = 0, m, fet = false; RE.lastIndex = 0;
     while ((m = RE.exec(t))) {
+      if (NOMES_BOTO[m[1]] && !boto) { continue; }
       if (m.index > i) { frag.appendChild(document.createTextNode(t.slice(i, m.index))); }
-      frag.appendChild(icona(m[1])); i = m.index + m[0].length;
+      frag.appendChild(icona(m[1])); i = m.index + m[0].length; fet = true;
     }
+    if (!fet) { return; }
     if (i < t.length) { frag.appendChild(document.createTextNode(t.slice(i))); }
     p.replaceChild(frag, node);
   }
@@ -1589,6 +1667,62 @@ window.avisError = function (cont, text) {
   return d;
 };
 
+// Cercador ràpid (cerca.js): lupa al costat del selector d'idioma, tecla «/» i Ctrl/⌘ K. cerca.js és petit i es baixa
+// quan el navegador està lliure (o en acostar-se a la lupa); l'índex (dades/cerca.json), en obrir-lo o en acostar-s'hi.
+// window.obreCerca(text) l'obre des de qualsevol lloc (la barra plegada i el full «Més» del mòbil també).
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
+    en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
+  var src = document.currentScript && document.currentScript.src;
+  var url = src ? new URL('cerca.js?v=2', src).href : 'cerca.js?v=2';
+  var carrega = null;
+  function script() {
+    if (window.Cerca) { return Promise.resolve(); }
+    if (!carrega) {
+      carrega = new Promise(function (ok, ko) {
+        var s = document.createElement('script'); s.src = url; s.async = true;
+        s.onload = ok; s.onerror = function () { carrega = null; s.remove(); ko(); };
+        document.head.appendChild(s);
+      });
+    }
+    return carrega;
+  }
+  function preCarrega() { script().then(function () { window.Cerca.carrega().catch(function () {}); }).catch(function () {}); }
+  window.obreCerca = function (q) {
+    if (window.Cerca) { window.Cerca.obre(q); return; }
+    // L'iPhone només obre el teclat si un camp rep el focus dins del mateix toc: mentre arriba cerca.js, el té un camp
+    // provisional invisible (cerca.js el treu i passa el focus al seu)
+    if (!document.getElementById('cr-prov')) {
+      var p = document.createElement('input'); p.id = 'cr-prov'; p.type = 'search'; p.setAttribute('aria-hidden', 'true'); p.tabIndex = -1;
+      p.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
+      document.body.appendChild(p); p.focus({ preventScroll: true });
+    }
+    script().then(function () { window.Cerca.obre(q); }).catch(function () { var p = document.getElementById('cr-prov'); if (p) { p.remove(); } });
+  };
+  window.botoCerca = function (classe) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = classe;
+    b.title = TXT; b.setAttribute('aria-label', TXT); b.setAttribute('aria-haspopup', 'dialog');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 4.7 4.7"/></svg>';
+    b.addEventListener('click', function (e) { e.stopPropagation(); window.obreCerca(); });
+    b.addEventListener('pointerenter', preCarrega, { once: true });
+    b.addEventListener('touchstart', preCarrega, { once: true, passive: true });
+    return b;
+  };
+  var idi = document.querySelector('header .idiomes');
+  if (idi) { idi.insertBefore(window.botoCerca('boto-cerca'), idi.querySelector('.boto-tema')); }
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, escrivint = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    var barra = e.key === '/' && !escrivint && !e.ctrlKey && !e.metaKey && !e.altKey;
+    var k = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K');
+    if ((barra || k) && !document.documentElement.classList.contains('pr-obert')) { e.preventDefault(); window.obreCerca(); }
+  });
+  // Quan el navegador està lliure, ja es baixa cerca.js (uns 10 kB comprimit): la primera obertura és immediata
+  var lliure = window.requestIdleCallback || function (f) { return setTimeout(f, 2500); };
+  var aviat = function () { lliure(function () { script().catch(function () {}); }, { timeout: 6000 }); };
+  if (document.readyState === 'complete') { aviat(); } else { window.addEventListener('load', aviat); }
+})();
+
 // ===== App al mòbil (≤ 700 px, i també l'app instal·lada) =====
 // Al mòbil el web es comporta com una app: barra de pestanyes a baix (Avui · Mapa 3D · Muntanya · Dades · Més),
 // capçalera que s'encongeix en una barra fina amb la silueta real del Pirineu quan fas scroll, i un full que puja
@@ -1604,11 +1738,11 @@ window.avisError = function (cont, text) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = {
     ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
-      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt' },
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
-      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba' },
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top' }
+      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -1800,6 +1934,7 @@ window.avisError = function (cont, text) {
   function fullMes() {
     var c = document.createElement('div'); c.className = 'fa-mes';
     var h = '<p class="fa-titol">' + T.full + '</p>';
+    if (window.obreCerca) { h += '<button type="button" class="fa-cerca"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.3 15.3 4.7 4.7"/></svg><span>' + T.cerca + '</span></button>'; }
     PAGS.forEach(function (g) {
       h += '<p class="fa-grup">' + g[0] + '</p><div class="fa-graella">';
       g[1].forEach(function (p) {
@@ -1834,6 +1969,8 @@ window.avisError = function (cont, text) {
     [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) {
       a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
     });
+    var fc = c.querySelector('.fa-cerca');
+    if (fc) { fc.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true, false, true); } window.obreCerca(); }); }
     var ap = c.querySelector('.fa-app');
     if (ap) { ap.addEventListener('click', function () { var o = obert; if (o) { o.tanca(); } var b = document.querySelector('.boto-app'); if (b) { b.click(); } }); }
     return c;
@@ -1884,7 +2021,9 @@ window.avisError = function (cont, text) {
   window.addEventListener('pagehide', desaPest);
   // En arribar a la pàgina des de la barra: torna a l'alçada on eres (abans del primer dibuix; si la pàgina encara
   // no és prou llarga, s'hi torna quan acaben de carregar els blocs; si toques la pantalla, ja no es mou)
-  (function () {
+  // (si la pàgina s'ha preparat per endavant en tocar l'enllaç, s'espera que es mostri de debò: la nota es desa en el clic)
+  (function torna() {
+    if (document.prerendering) { document.addEventListener('prerenderingchange', torna, { once: true }); return; }
     var t = null; try { t = JSON.parse(sessionStorage.getItem('ba-torna') || 'null'); sessionStorage.removeItem('ba-torna'); } catch (e) {}
     if (!t || !(t.y > 0) || location.hash || t.u !== location.pathname + location.search || !mq.matches) { return; }
     var html = document.documentElement, toc = false, fi = Date.now() + 4000;
@@ -1909,7 +2048,7 @@ window.avisError = function (cont, text) {
     window.addEventListener('wheel', allibera, { capture: true, passive: true, once: true });
     setTimeout(allibera, 4000);
     pas();
-    window.addEventListener('load', function () { setTimeout(pas, 60); });
+    if (document.readyState === 'complete') { setTimeout(pas, 60); } else { window.addEventListener('load', function () { setTimeout(pas, 60); }); }
   })();
 
   // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
@@ -1929,6 +2068,7 @@ window.avisError = function (cont, text) {
     mini.appendChild(t);
     var astre = cap.querySelector('.astre');
     if (astre) { var a = astre.cloneNode(true); a.hidden = astre.hidden; a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
+    if (window.botoCerca) { var cb = window.botoCerca('cm-cerca'); cb.tabIndex = -1; mini.appendChild(cb); }
     mini.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); });
     mini.style.pointerEvents = 'auto';
     document.body.appendChild(mini);
@@ -1947,6 +2087,12 @@ window.avisError = function (cont, text) {
     if (muntat) { return; } muntat = true;
     document.documentElement.classList.add('app-mobil');
     document.body.appendChild(barra);
+    // Portada: la barra de la pàgina d'abans s'ha mantingut quieta durant la transició (index.html); ara ja hi és la nova
+    if (window.vtBarra) {
+      var vb = window.vtBarra; window.vtBarra = null;
+      var altres = document.getAnimations().filter(function (a) { return a !== vb && a.effect && /^::view-transition/.test(a.effect.pseudoElement || ''); });
+      Promise.all(altres.map(function (a) { return a.finished.catch(function () {}); })).then(function () { try { vb.cancel(); } catch (e) {} });
+    }
     if (cap && !mini) { feMini(); }
     if (cap && mini && 'IntersectionObserver' in window) {
       io = new IntersectionObserver(function (es) {
@@ -2652,4 +2798,190 @@ document.addEventListener('click', function (e) {
     });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fes); } else { fes(); }
+})();
+
+// ===== Accessibilitat (des. 14) =====
+// 1) Cada gràfic (Chart.js) porta un text alternatiu per als lectors de pantalla amb les xifres que dibuixa:
+//    el títol de la seva targeta i, per a cada sèrie visible, l'últim valor, el màxim i el mínim (amb la data o categoria).
+//    Es refà cada cop que el gràfic canvia (zona, temporada, orientació...). Els textos fets a mà es conserven al davant.
+// 2) Mapes Leaflet i MapLibre: nom del mapa (títol del bloc) i com es mou amb el teclat; les zones i camins que es poden
+//    triar amb el teclat porten de nom el text de la seva etiqueta (p. ex. «Aran - Franja Nord · 62 % nevat») i s'obren amb Retorn.
+// 3) «Reduir moviment»: els gràfics no s'animen i els desplaçaments suaus de pàgina passen a ser directes.
+(function () {
+  var lang = (document.documentElement.lang || 'ca').slice(0, 2);
+  var loc = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES';
+  var T = {
+    ca: { graf: 'Gràfic', ult: 'últim valor', max: 'màxim', min: 'mínim', mes: 'i {0} sèries més', sense: 'sense dades', serie: 'Sèrie',
+      mapa: 'Mapa', tecles: 'Amb el teclat: fletxes per moure’l, + i − per apropar-lo o allunyar-lo.' },
+    es: { graf: 'Gráfico', ult: 'último valor', max: 'máximo', min: 'mínimo', mes: 'y {0} series más', sense: 'sin datos', serie: 'Serie',
+      mapa: 'Mapa', tecles: 'Con el teclado: flechas para moverlo, + y − para acercarlo o alejarlo.' },
+    en: { graf: 'Chart', ult: 'latest value', max: 'highest', min: 'lowest', mes: 'and {0} more series', sense: 'no data', serie: 'Series',
+      mapa: 'Map', tecles: 'With the keyboard: arrow keys to pan, + and − to zoom.' }
+  }[lang] || null;
+  if (!T) { return; }
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function net(s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // Títol visible més proper que hi ha abans de l'element dins dels seus contenidors
+  function titolDe(el) {
+    var x = el.parentElement;
+    for (var i = 0; x && i < 6 && x !== document.body; i++, x = x.parentElement) {
+      var hs = x.querySelectorAll('h2, h3, h4, figcaption, .m-h3, summary'), millor = null;
+      for (var j = 0; j < hs.length; j++) {
+        if (hs[j].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) { millor = hs[j]; }
+      }
+      if (millor) {
+        var c = millor.cloneNode(true);
+        [].forEach.call(c.querySelectorAll('button, .beta, .confianca, .nomes-vista, svg'), function (b) { b.remove(); });
+        var t = net(c.textContent); if (t) { return t; }
+      }
+    }
+    return '';
+  }
+  function num(v) { var d = Math.abs(v) < 10 ? 1 : 0, r = +Number(v).toFixed(d) || 0; return r.toLocaleString(loc, { maximumFractionDigits: d }); }
+
+  // ---- 1) Gràfics
+  function etiqueta(ch) {
+    try {
+      var c = ch.canvas; if (!c || !ch.data) { return; }
+      if (c.getAttribute('aria-hidden') === 'true') { return; }
+      if (!c.hasAttribute('data-a11y-base')) { c.setAttribute('data-a11y-base', c.getAttribute('aria-label') || ''); }
+      // Si el nom era el títol de la targeta (comu.js, més amunt), es torna a llegir: hi ha títols que canvien amb la zona
+      var base = c.getAttribute('data-a11y-base'), h = c.closest('.grafic') && c.closest('.grafic').querySelector('h3, h4');
+      if (!base || (h && net(h.textContent) === net(base))) { base = titolDe(c); }
+      var parts = [], vistes = 0, resta = 0;
+      var tipus = ch.config.type, cercle = /^(pie|doughnut|polarArea)$/.test(tipus);
+      if (cercle) {
+        var ds0 = ch.data.datasets[0] || { data: [] }, ls = ch.data.labels || [];
+        ds0.data.forEach(function (v, k) { if (typeof v === 'number' && isFinite(v) && ch.getDataVisibility(k)) { parts.push(net(ls[k]) + ': ' + num(v)); } });
+      } else {
+        ch.data.datasets.forEach(function (ds, i) {
+          if (!ch.isDatasetVisible(i)) { return; }
+          var nom = net(Array.isArray(ds.label) ? ds.label.join(' ') : ds.label);
+          if (!nom) { if (ch.data.datasets.length > 1 && (ds.borderWidth === 0 || ds.pointRadius === 0 && ds.fill)) { return; } nom = T.serie + (ch.data.datasets.length > 1 ? ' ' + (i + 1) : ''); }
+          var meta = ch.getDatasetMeta(i), iS = meta.iScale, vS = meta.vScale, pp = meta._parsed || [];
+          if (!iS || !vS) { return; }
+          var ult = null, mx = null, mn = null;
+          for (var k = 0; k < pp.length; k++) {
+            var p = pp[k], v = p && p[vS.axis];
+            if (typeof v !== 'number' || !isFinite(v)) { continue; }
+            if (!ult || p[iS.axis] >= ult[iS.axis]) { ult = p; }
+            if (!mx || v > mx[vS.axis]) { mx = p; }
+            if (!mn || v < mn[vS.axis]) { mn = p; }
+          }
+          if (vistes >= 6) { resta++; return; }
+          vistes++;
+          var unitat = '', to = ch.options.scales && ch.options.scales[vS.id] && ch.options.scales[vS.id].title;
+          if (to && to.display && to.text) { unitat = net(Array.isArray(to.text) ? to.text.join(' ') : to.text); unitat = nom.indexOf(unitat) >= 0 ? '' : ' (' + unitat + ')'; }
+          var temps = /^time/.test(iS.type), llarg = temps && iS.max - iS.min > 400 * 864e5;
+          if (!ult) { parts.push(nom + unitat + ': ' + T.sense); return; }
+          var on = function (p) {
+            var x = p[iS.axis], t;
+            // Dates: dia i mes (l'any només si l'eix passa d'un any: les corbes d'altres temporades es dibuixen sobre l'any d'ara)
+            if (temps) { return new Date(x).toLocaleDateString(loc, llarg ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); }
+            try { t = iS.getLabelForValue(x); } catch (e) { t = null; }
+            if ((t == null || t === '' || /^\d{11,}$/.test(String(t))) && x > 1e11) { t = new Date(x).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }); }
+            return net(Array.isArray(t) ? t.join(' ') : t);
+          };
+          if (mx && mn && mx[vS.axis] === mn[vS.axis]) { parts.push(nom + unitat + ': ' + num(mx[vS.axis])); return; }   // una línia de referència fixa
+          var txt = nom + unitat + ': ' + T.ult + ' ' + num(ult[vS.axis]) + ' (' + on(ult) + ')';
+          if (pp.length > 2 && mx !== mn) { txt += ', ' + T.max + ' ' + num(mx[vS.axis]) + ' (' + on(mx) + '), ' + T.min + ' ' + num(mn[vS.axis]) + ' (' + on(mn) + ')'; }
+          parts.push(txt);
+        });
+        if (resta) { parts.push(T.mes.replace('{0}', resta)); }
+      }
+      var text = (base ? T.graf + ': ' + base.replace(/[.\s]+$/, '') + '. ' : T.graf + '. ') + parts.join('; ') + (parts.length ? '.' : '');
+      c.setAttribute('role', 'img');
+      if (c.getAttribute('aria-label') !== text) { c.setAttribute('aria-label', text); }
+    } catch (e) { /* mai trenca el gràfic */ }
+  }
+  var PLUGIN = { id: 'textAlternatiu', afterUpdate: function (ch) { clearTimeout(ch.$a11y); ch.$a11y = setTimeout(function () { etiqueta(ch); }, 120); } };
+  var fet = false;
+  function registra() {
+    if (fet || typeof Chart === 'undefined' || !Chart.register || !Chart.registry) { return fet; }
+    fet = true;
+    if (reduit && Chart.defaults) { Chart.defaults.animation = false; }
+    Chart.register(PLUGIN);
+    var inst = Chart.instances || {};
+    Object.keys(inst).forEach(function (k) { etiqueta(inst[k]); });
+    return true;
+  }
+  if (!registra()) {
+    var n = 0, iv = setInterval(function () { if (registra() || ++n > 60) { clearInterval(iv); } }, 250);
+    document.addEventListener('DOMContentLoaded', registra);
+    window.addEventListener('load', registra);
+  }
+
+  // ---- 2) Mapes
+  function nomMapa(el) {
+    if (el.hasAttribute('data-a11y-mapa')) { return; }
+    el.setAttribute('data-a11y-mapa', '');
+    var t = el.getAttribute('aria-label') || titolDe(el);
+    if (!el.getAttribute('role')) { el.setAttribute('role', 'region'); }
+    el.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + '. ' : T.mapa + '. ') + T.tecles);
+  }
+  function revisaMapes() {
+    [].forEach.call(document.querySelectorAll('.leaflet-container[tabindex]:not([data-a11y-mapa])'), nomMapa);
+    [].forEach.call(document.querySelectorAll('.maplibregl-canvas:not([data-a11y-mapa])'), function (c) {
+      var m = c.closest('.maplibregl-map'); c.removeAttribute('aria-label');
+      var t = m ? (m.getAttribute('aria-label') || titolDe(m)) : '';
+      c.setAttribute('data-a11y-mapa', '');
+      c.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + '. ' : T.mapa + '. ') + T.tecles);
+    });
+  }
+  var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(revisaMapes, 300); });
+  function iniciMapes() { revisaMapes(); mo.observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', iniciMapes); } else { iniciMapes(); }
+  // Zones i camins amb etiqueta: en rebre el focus (Leaflet hi obre l'etiqueta), el seu text en fa de nom
+  document.addEventListener('focusin', function (e) {
+    var p = e.target;
+    if (!p || !p.classList || !p.classList.contains('leaflet-interactive') || p.tagName.toLowerCase() !== 'path') { return; }
+    var id = p.getAttribute('aria-describedby'), tt = id && document.getElementById(id);
+    var t = '';
+    if (tt) { var cl = tt.cloneNode(true); [].forEach.call(cl.querySelectorAll('br'), function (b) { b.replaceWith(' · '); }); t = net(cl.textContent); }
+    if (t) { p.setAttribute('aria-label', t); }
+    if (!p.getAttribute('role')) { p.setAttribute('role', 'button'); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var p = e.target;
+    if ((e.key !== 'Enter' && e.key !== ' ') || !p || !p.classList || !p.classList.contains('leaflet-interactive') || p.tagName.toLowerCase() !== 'path') { return; }
+    e.preventDefault();
+    var r = p.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    // El punt de dins la zona més proper al centre (les zones còncaves no sempre tenen el centre a dins)
+    var svg = p.ownerSVGElement, pt = svg && svg.createSVGPoint && svg.createSVGPoint(), m = p.getScreenCTM && p.getScreenCTM();
+    if (pt && m && p.isPointInFill) {
+      var inv = m.inverse(), prova = function (cx, cy) { pt.x = cx; pt.y = cy; var q = pt.matrixTransform(inv); return p.isPointInFill(q); };
+      if (!prova(x, y)) {
+        outer: for (var s = 1; s <= 6; s++) { for (var a = 0; a < 16; a++) {
+          var cx = x + Math.cos(a / 16 * 2 * Math.PI) * r.width * s / 14, cy = y + Math.sin(a / 16 * 2 * Math.PI) * r.height * s / 14;
+          if (prova(cx, cy)) { x = cx; y = cy; break outer; }
+        } }
+      }
+    }
+    p.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }));
+  });
+
+  // ---- 3) Reduir moviment: cap desplaçament suau
+  if (reduit) {
+    var treu = function (o) { if (o && typeof o === 'object' && o.behavior === 'smooth') { o = Object.assign({}, o, { behavior: 'auto' }); } return o; };
+    ['scrollTo', 'scrollBy'].forEach(function (f) {
+      var w = window[f]; if (w) { window[f] = function (a, b) { return typeof a === 'object' ? w.call(window, treu(a)) : w.call(window, a, b); }; }
+      var pe = Element.prototype[f]; if (pe) { Element.prototype[f] = function (a, b) { return typeof a === 'object' ? pe.call(this, treu(a)) : pe.call(this, a, b); }; }
+    });
+    var siv = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (a) { return siv.call(this, typeof a === 'object' ? treu(a) : a); };
+  }
+})();
+
+// App al mòbil: vibració suau, lliscar entre cims i setmanes, el racó a la portada d'entrada i l'últim estat sencer
+// sense connexió (app.js). Només es baixa quan hi ha la barra de pestanyes (html.app-mobil): a l'ordinador, res.
+(function () {
+  var fet = false;
+  function mira() {
+    if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
+    fet = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=1'; s.async = true;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
+  window.addEventListener('resize', mira);
 })();

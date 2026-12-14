@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=9c0088c0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mis salidas · La nieve en cifras</title>
@@ -19,8 +19,8 @@
   <meta property="og:description" content="Tus lugares y rutas guardados, con la nieve y el mapa listos para cuando no hay cobertura.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/es/sortida.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/sortida_es.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Mis salidas · La nieve en cifras. Tus lugares y rutas guardados, con la nieve y el mapa listos para cuando no hay cobertura.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mis salidas · La nieve en cifras">
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=274">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/sortida.html">
@@ -352,6 +352,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="s-atencio">Son los datos del momento en que la guardaste. Antes de salir, si tienes cobertura, consulta el boletín de aludes del día.</p>
     <div class="s-gps-barra"><button type="button" class="m-comparteix ruta-primari" id="s-onsoc" aria-pressed="false">📍 Dónde estoy</button><div class="s-gps" id="s-gps" aria-live="polite"></div></div>
     <div class="s-mapa" id="s-mapa"></div>
+    <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
     <p class="peu">Toca cualquier punto del mapa para ver su altitud, pendiente y nieve. En azul, la nieve que veía el satélite; la ruta se pinta según la nieve y los puntos rojos son tramos de 30° o más con nieve.</p>
     <div id="s-xifres"></div>
     <div class="grafics" id="s-extra"></div>
@@ -372,9 +373,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=107"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=14" defer></script>
-<script src="sortida.js?v=11" defer></script>
+<script src="sortida.js?v=12" defer></script>
 </body>
 </html>

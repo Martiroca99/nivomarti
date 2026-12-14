@@ -384,7 +384,7 @@
     var c = colors();
     return {
       locale: 'ca-ES', responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
-      interaction: { mode: 'nearest', axis: 'x', intersect: false },
+      interaction: { mode: Chart.Interaction.modes.perX ? 'perX' : 'nearest', axis: 'x', intersect: false },
       elements: { point: { radius: 0, hoverRadius: 4, hitRadius: 6 }, line: { borderWidth: 1.6, cubicInterpolationMode: 'monotone' } },
       plugins: { legend: { display: true, position: 'bottom', labels: { color: c.text, usePointStyle: true, pointStyle: 'line', boxWidth: 26,
         filter: function (it, d) { return !d.datasets[it.datasetIndex].amagaLlegenda; } } } },

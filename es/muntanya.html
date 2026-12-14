@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e7868d87"></script>
+  <script src="i18n/es.js?v=9c0088c0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>En la montaña · La nieve en cifras</title>
+  <title>Nieve hoy en cumbres, rutas y estaciones · La nieve en cifras</title>
   <meta name="description" content="Elige una cumbre, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes, webcam y previsión.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
   <meta property="og:type" content="website">
@@ -18,8 +18,8 @@
   <meta property="og:description" content="¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/es/muntanya.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/muntanya_es.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="En la montaña · La nieve en cifras. ¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="En la montaña · La nieve en cifras">
@@ -34,9 +34,10 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=274">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/es/muntanya.html#pagina", "url": "https://martiroca99.github.io/nivomarti/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La nieve en cifras", "url": "https://martiroca99.github.io/nivomarti/es/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/es/muntanya.html#molla"}, "description": "Elige una cumbre, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes, webcam y previsión.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/muntanya_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://martiroca99.github.io/nivomarti/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://martiroca99.github.io/nivomarti/es/muntanya.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/muntanya.html">
@@ -374,8 +375,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve alrededor de cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
   <details class="plec"><summary>Cómo leerlo</summary>
-  <p class="peu">El color de cada punto es la nieve que el satélite ve alrededor del lugar (% de terreno nevado) en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>). Toca donde quieras del mapa para hacer la ficha de ese punto exacto.</p>
+  <p class="peu">El color de cada punto es la nieve que el satélite ve alrededor del lugar (% de terreno nevado) en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>). Toca donde quieras en el mapa para hacer la ficha de ese punto exacto.</p>
   </details>
 </section>
 
@@ -413,6 +415,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
       <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m que usamos para la cifra.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
@@ -446,7 +449,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <!-- llocs:inici (generat per scripts/llocs.py) -->
   <h3 class="m-h3" id="llocs-estacions">Las estaciones de esquí, hoy <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
   <p class="peu">Parte de las pistas con nieve según la última imagen del satélite, sobre el trazado de las pistas de OpenStreetMap. Toca una para ver la nieve por altitud y cómo va respecto a lo habitual.</p>
-  <div class="ll-altres ll-munt"><a href="es/estacions/baqueira.html" data-ll="estacions/baqueira"><span>Baqueira Beret</span><b></b></a><a href="es/estacions/boi-taull.html" data-ll="estacions/boi-taull"><span>Boí Taüll</span><b></b></a><a href="es/estacions/espot.html" data-ll="estacions/espot"><span>Espot Esquí</span><b></b></a><a href="es/estacions/la-molina.html" data-ll="estacions/la-molina"><span>La Molina</span><b></b></a><a href="es/estacions/lles.html" data-ll="estacions/lles"><span>Lles de Cerdanya</span><b></b></a><a href="es/estacions/masella.html" data-ll="estacions/masella"><span>Masella</span><b></b></a><a href="es/estacions/port-aine.html" data-ll="estacions/port-aine"><span>Port Ainé</span><b></b></a><a href="es/estacions/port-comte.html" data-ll="estacions/port-comte"><span>Port del Comte</span><b></b></a><a href="es/estacions/sant-joan-erm.html" data-ll="estacions/sant-joan-erm"><span>Sant Joan de l&#x27;Erm</span><b></b></a><a href="es/estacions/tavascan.html" data-ll="estacions/tavascan"><span>Tavascan</span><b></b></a><a href="es/estacions/nuria.html" data-ll="estacions/nuria"><span>Valle de Núria</span><b></b></a><a href="es/estacions/vallter.html" data-ll="estacions/vallter"><span>Vallter 2000</span><b></b></a></div>
+  <div class="ll-altres ll-munt"><a href="es/estacions/baqueira.html" data-ll="estacions/baqueira"><span>Baqueira Beret</span><b></b></a><a href="es/estacions/boi-taull.html" data-ll="estacions/boi-taull"><span>Boí Taüll</span><b></b></a><a href="es/estacions/espot.html" data-ll="estacions/espot"><span>Espot Esquí</span><b></b></a><a href="es/estacions/la-molina.html" data-ll="estacions/la-molina"><span>La Molina</span><b></b></a><a href="es/estacions/lles.html" data-ll="estacions/lles"><span>Lles de Cerdanya</span><b></b></a><a href="es/estacions/masella.html" data-ll="estacions/masella"><span>Masella</span><b></b></a><a href="es/estacions/port-aine.html" data-ll="estacions/port-aine"><span>Port Ainé</span><b></b></a><a href="es/estacions/port-comte.html" data-ll="estacions/port-comte"><span>Port del Comte</span><b></b></a><a href="es/estacions/sant-joan-erm.html" data-ll="estacions/sant-joan-erm"><span>Sant Joan de l&#x27;Erm</span><b></b></a><a href="es/estacions/tavascan.html" data-ll="estacions/tavascan"><span>Tavascan</span><b></b></a><a href="es/estacions/nuria.html" data-ll="estacions/nuria"><span>Vall de Núria</span><b></b></a><a href="es/estacions/vallter.html" data-ll="estacions/vallter"><span>Vallter 2000</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-cims">La nieve en las cumbres</h3>
   <p class="peu">Cada cumbre tiene su página con la nieve de hoy, la cota en la cara de la ruta habitual y la temporada comparada con otros años.</p>
   <div class="ll-altres ll-munt"><a href="es/cims/pica-estats.html" data-ll="cims/pica-estats"><span>Pica d&#x27;Estats</span><b></b></a><a href="es/cims/comaloforno.html" data-ll="cims/comaloforno"><span>Comaloforno</span><b></b></a><a href="es/cims/molieres.html" data-ll="cims/molieres"><span>Tuc de Molières</span><b></b></a><a href="es/cims/besiberri.html" data-ll="cims/besiberri"><span>Besiberri Nord</span><b></b></a><a href="es/cims/peguera.html" data-ll="cims/peguera"><span>Peguera</span><b></b></a><a href="es/cims/puigpedros.html" data-ll="cims/puigpedros"><span>Puigpedrós</span><b></b></a><a href="es/cims/puigmal.html" data-ll="cims/puigmal"><span>Puigmal</span><b></b></a><a href="es/cims/monteixo.html" data-ll="cims/monteixo"><span>Monteixo</span><b></b></a><a href="es/cims/bassiero.html" data-ll="cims/bassiero"><span>Bassiero</span><b></b></a><a href="es/cims/bastiments.html" data-ll="cims/bastiments"><span>Bastiments</span><b></b></a><a href="es/cims/mauberme.html" data-ll="cims/mauberme"><span>Tuc de Maubèrme</span><b></b></a><a href="es/cims/mont-roig.html" data-ll="cims/mont-roig"><span>Mont-roig</span><b></b></a><a href="es/cims/certascan.html" data-ll="cims/certascan"><span>Pic de Certascan</span><b></b></a><a href="es/cims/montardo.html" data-ll="cims/montardo"><span>Montardo d&#x27;Aran</span><b></b></a><a href="es/cims/saloria.html" data-ll="cims/saloria"><span>Salòria</span><b></b></a><a href="es/cims/gra-fajol.html" data-ll="cims/gra-fajol"><span>Gra de Fajol</span><b></b></a><a href="es/cims/vulturo.html" data-ll="cims/vulturo"><span>Vulturó (Cadí)</span><b></b></a><a href="es/cims/balandrau.html" data-ll="cims/balandrau"><span>Balandrau</span><b></b></a><a href="es/cims/tossa-alp.html" data-ll="cims/tossa-alp"><span>Tosa d&#x27;Alp</span><b></b></a><a href="es/cims/pedraforca.html" data-ll="cims/pedraforca"><span>Pedraforca</span><b></b></a><a href="es/cims/taga.html" data-ll="cims/taga"><span>Taga</span><b></b></a></div>
@@ -511,7 +514,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="m-cp-taula-cont"><table class="m-cp-taula" id="cp-taula"><tbody><tr><td class="carregant">Cargando…</td></tr></tbody></table></div>
   <p class="peu"><a href="es/#prevista">❄ Mira la nieve nueva prevista punto a punto, en un mapa de todo el Pirineo →</a></p>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">En cada casilla: nieve nueva prevista a la altitud elegida y, debajo, la cota de nieve más baja del día mientras llueve o nieva. Toca una zona para verla en el gráfico. Previsión de Open-Meteo (modelo de mejor ajuste: ECMWF, ICON, AROME…), un punto de montaña representativo por zona; se actualiza cada vez que abres la página. Nieve nueva = precipitación × parte que cae en forma de nieve, con 1 cm de nieve por cada litro.</p>
+  <p class="peu">En cada casilla: nieve nueva prevista a la altitud elegida y, debajo, la cota de nieve más baja del día mientras llueve o nieva. Toca una zona para verla en el gráfico. Previsión de Open-Meteo (modelo de mejor ajuste: ECMWF, ICON, AROME…), un punto de montaña representativo por zona; se actualiza cada vez que abres la página. Nieve nueva = precipitación × parte que cae en forma de nieve, con 1 cm de nieve por cada mm de precipitación.</p>
   </details>
 </section>
 
@@ -537,6 +540,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="xifra"><span class="etiqueta">Terreno de aludes</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
     </div>
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-full">🖨 Hoja de salida A4</button><span>Mapa, perfil, tramos de 30° o más, peligro de aludes, previsión y el 112, en una hoja para imprimir o guardar en PDF.</span></p>
+    <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX con la nieve</button><span>El trazado con los tramos de nieve y de 30° o más marcados, y dónde empieza la nieve continua, para abrirlo en el móvil o en el GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas></div>
         <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>nieve</span><span><i style="background:#7fb5ff"></i>manchas</span><span><i style="background:#b08560"></i>sin nieve</span><span><i style="background:#e0b84a"></i>nube</span><span><i style="background:#8a94a6"></i>fuera del área</span><span><i class="fr"></i>pendiente de 30° o más</span></div></div>
@@ -582,7 +586,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>¿Cuándo se fundirá la nieve? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Qué muestra.</b> El día de primavera en que, normalmente, cada franja de altitud deja de estar nevada: cuando pasa a tener menos de la mitad del terreno cubierto de nieve.</p><p><b>Cómo se calcula.</b> Con todas las imágenes Sentinel-2 sin nubes desde 2017, por zona, orientación y franja de 100 m. La fecha típica es la mediana de las temporadas; el intervalo es lo que ocurre la mayoría de años (del 20 % al 80 %).</p><p><b>Atención.</b> Son fechas de la franja entera: en una hondonada umbría o en un nevero la nieve dura más. Las imágenes terminan a finales de mayo, y por encima de cierta altitud la nieve todavía está.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div>
+  <h2>¿Cuándo se fundirá la nieve? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Qué muestra.</b> El día de primavera en que, normalmente, cada franja de altitud deja de estar nevada: cuando pasa a tener menos de la mitad del terreno cubierto de nieve.</p><p><b>Cómo se calcula.</b> Con todas las imágenes Sentinel-2 sin nubes desde 2017, por zona, orientación y franja de 100 m. La fecha típica es la mediana de las temporadas; el intervalo es lo que ocurre la mayoría de años (del 20 % al 80 %).</p><p><b>Atención.</b> Son fechas de la franja entera: en una hondonada umbría o en un nevero la nieve dura más. Las imágenes terminan a finales de mayo, y por encima de cierta altitud la nieve sigue ahí.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div>
   <p class="intro-clima">¿Hasta cuándo habrá nieve en tu montaña? Elige la zona, la orientación y la altitud y mira cuándo suele desaparecer la nieve, según todas las primaveras que ha visto el satélite Sentinel-2.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">A medida que avance el invierno, te diremos también si esta temporada va adelantada o atrasada.</p></details>
   <div class="barra m-tria-atles">
@@ -595,13 +599,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><h3>Fecha típica del fin de la nieve por altitud</h3><div class="lloc fu-lloc"><canvas id="fu-graf"></canvas></div>
       <details class="plec"><summary>Cómo leerlo</summary>
-  <p class="peu">Cada línea es una orientación: cuanto más arriba, más tarde se funde la nieve, y en las umbrías (norte) aguanta más que en las solanas (sur). La sombra es el intervalo habitual de la orientación elegida, y el punto grande es la franja elegida.</p>
+  <p class="peu">Cada línea es una orientación: cuanto más arriba, más tarde se funde la nieve, y en las umbrías (norte) aguanta más que en las solanas (sur). La zona sombreada es el intervalo habitual de la orientación elegida, y el punto grande es la franja elegida.</p>
   </details></div>
   </div>
   <h3 class="m-h3">Año a año, en la franja elegida</h3>
   <div class="fu-anys" id="fu-anys"></div>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">«Sin manto»: aquel invierno la franja no llegó a tener más de la mitad del terreno nevado. «Aún nevado en mayo»: la nieve estaba en la última imagen de la temporada. La estimación de esta temporada usa la nieve acumulada de ERA5-Land (Copernicus) y la superficie nevada de MODIS (NASA) desde 2000, y solo se muestra cuando la relación entre ambas es suficientemente fuerte.</p>
+  <p class="peu">«Sin manto»: aquel invierno la franja no llegó a tener más de la mitad del terreno nevado. «Aún nevado en mayo»: la nieve seguía en la última imagen de la temporada. La estimación de esta temporada usa la nieve acumulada de ERA5-Land (Copernicus) y la superficie nevada de MODIS (NASA) desde 2000, y solo se muestra cuando la relación entre ambas es suficientemente fuerte.</p>
   </details>
 </section>
 
@@ -636,21 +640,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=107"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="punt.js?v=14" defer></script>
 <script src="terreny.js?v=1" defer></script>
-<script src="raco.js?v=5" defer></script>
-<script src="muntanya.js?v=41" defer></script>
+<script src="raco.js?v=6" defer></script>
+<script src="muntanya.js?v=42" defer></script>
 <script src="muntanya-seccions.js?v=21" defer></script>
 <script src="simulador.js?v=5" defer></script>
-<script src="ruta.js?v=16" defer></script>
+<script src="ruta.js?v=17" defer></script>
 <script src="fusio.js?v=4" defer></script>
-<script src="sortida.js?v=11" defer></script>
+<script src="sortida.js?v=12" defer></script>
 <script src="assistent.js?v=9" defer></script>
 <script src="camp.js?v=2" defer></script>
-<script src="targeta.js?v=6" defer></script>
+<script src="targeta.js?v=7" defer></script>
 </body>
 </html>
