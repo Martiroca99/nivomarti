@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>A la muntanya · La neu en xifres</title>
+  <title>Neu avui a cims, rutes i estacions · La neu en xifres</title>
   <meta name="description" content="Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus, webcam i previsió.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
   <meta property="og:description" content="Hi haurà neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/muntanya.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/muntanya.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="A la muntanya · La neu en xifres. Hi haurà neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A la muntanya · La neu en xifres">
@@ -30,9 +30,10 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=255">
+  <link rel="stylesheet" href="estil.css?v=271">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#pagina", "url": "https://martiroca99.github.io/nivomarti/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus, webcam i previsió.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/muntanya.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://martiroca99.github.io/nivomarti/muntanya.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/muntanya.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/muntanya.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/muntanya.html">
@@ -370,6 +371,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu al voltant de cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
   <details class="plec"><summary>Com llegir-ho</summary>
   <p class="peu">El color de cada punt és la neu que el satèl·lit veu al voltant del lloc (% de terreny nevat) a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>). Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
   </details>
@@ -409,6 +411,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <div class="grafics">
     <div class="grafic"><h3>El lloc, vist pel satèl·lit</h3><div class="m-mapa-lloc" id="f-mapa"></div>
+      <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
       <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m que fem servir per a la xifra.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
@@ -507,12 +510,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="m-cp-taula-cont"><table class="m-cp-taula" id="cp-taula"><tbody><tr><td class="carregant">Carregant…</td></tr></tbody></table></div>
   <p class="peu"><a href="index.html#prevista">❄ Mira la neu nova prevista punt a punt, en un mapa de tot el Pirineu →</a></p>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="peu">A cada casella: neu nova prevista a l'altitud triada i, a sota, la cota de neu més baixa del dia mentre plou o neva. Toca una zona per veure-la al gràfic. Previsió d'Open-Meteo (model de millor ajust: ECMWF, ICON, AROME…), un punt de muntanya representatiu per zona; s'actualitza cada vegada que obres la pàgina. Neu nova = precipitació × part que cau en forma de neu, amb 1 cm de neu per cada litre.</p>
+  <p class="peu">A cada casella: neu nova prevista a l'altitud triada i, a sota, la cota de neu més baixa del dia mentre plou o neva. Toca una zona per veure-la al gràfic. Previsió d'Open-Meteo (model de millor ajust: ECMWF, ICON, AROME…), un punt de muntanya representatiu per zona; s'actualitza cada vegada que obres la pàgina. Neu nova = precipitació × part que cau en forma de neu, amb 1 cm de neu per cada mm de precipitació.</p>
   </details>
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny dret de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
+  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny costerut de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
   <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p></details>
   <div class="ruta-entrada">
@@ -533,6 +536,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
     </div>
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-full">🖨 Full de sortida A4</button><span>Mapa, perfil, trams de 30° o més, perill d'allaus, previsió i el 112, en un full per imprimir o desar en PDF.</span></p>
+    <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX amb la neu</button><span>El traçat amb els trams de neu i de 30° o més marcats, i on comença la neu continuada, per obrir-lo al mòbil o al GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil d'altitud de la ruta, pintat segons la neu"></canvas></div>
         <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>neu</span><span><i style="background:#7fb5ff"></i>clapes</span><span><i style="background:#b08560"></i>sense neu</span><span><i style="background:#e0b84a"></i>núvol</span><span><i style="background:#8a94a6"></i>fora de l'àrea</span><span><i class="fr"></i>pendent de 30° o més</span></div></div>
@@ -632,21 +636,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=99"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=101"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="punt.js?v=14" defer></script>
 <script src="terreny.js?v=1" defer></script>
-<script src="raco.js?v=5" defer></script>
-<script src="muntanya.js?v=41" defer></script>
+<script src="raco.js?v=6" defer></script>
+<script src="muntanya.js?v=42" defer></script>
 <script src="muntanya-seccions.js?v=21" defer></script>
 <script src="simulador.js?v=5" defer></script>
-<script src="ruta.js?v=16" defer></script>
+<script src="ruta.js?v=17" defer></script>
 <script src="fusio.js?v=4" defer></script>
-<script src="sortida.js?v=11" defer></script>
+<script src="sortida.js?v=12" defer></script>
 <script src="assistent.js?v=9" defer></script>
 <script src="camp.js?v=2" defer></script>
-<script src="targeta.js?v=6" defer></script>
+<script src="targeta.js?v=7" defer></script>
 </body>
 </html>

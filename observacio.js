@@ -223,7 +223,7 @@
   function serieXema(codi) {
     var e = estXema[codi]; if (!e) { return; }
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
-    $('x-titol').textContent = e.nom.replace(/\s*\([\d.]+ m\)/, '') + ' (' + nf(e.alt) + ' m) · gruix de neu i temperatura dels darrers 15 dies';
+    $('x-titol').textContent = e.nom.replace(/\s*\([\d.]+ m\)/, '') + ' (' + nf(e.alt) + ' m) · gruix de neu i temperatura dels últims 15 dies';
     socrata(XEMA_DADES, {
       $select: 'codi_variable, valor_lectura, data_lectura',
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",

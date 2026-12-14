@@ -111,7 +111,8 @@
   }
 
   // ---------- Dibuix ----------
-  function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#3b82f6' : g < 50 ? '#2563eb' : g < 100 ? '#1d4ed8' : '#4338ca'; }
+  // Graons ben separats en lluminositat (es distingeixen també amb daltonisme i en gris); el número ja diu el gruix exacte
+  function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#3b82f6' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
   function icona(e) {
     if (e.senseDades) {
       return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
@@ -136,13 +137,13 @@
       h += fila('Gruix de neu', '<span>sense dades recents</span>');
       if (e.darrera) {
         var dd = new Date(e.darrera.t);
-        h += fila('Darrera lectura', '<span>' + (e.darrera.v >= 1 ? nf(e.darrera.v) + ' cm' : 'sense neu') + '</span><br><small>' +
+        h += fila('Última lectura', '<span>' + (e.darrera.v >= 1 ? nf(e.darrera.v) + ' cm' : 'sense neu') + '</span><br><small>' +
           dd.getDate() + ' ' + MESOS[dd.getMonth()] + ' · ' + hora(dd) + '</small>');
       }
-      return h + '<p class="xm-peu"><span>El Meteocat no n\'ha publicat cap lectura de gruix en les darreres 12 hores' +
+      return h + '<p class="xm-peu"><span>El Meteocat no n\'ha publicat cap lectura de gruix en les últimes 12 hores' +
         (e.darrera ? '' : ' ni abans') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
         '<br><span>XEMA, Servei Meteorològic de Catalunya.</span></p>' +
-        '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els darrers 15 dies</button></div>';
+        '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
     }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
     if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
@@ -157,10 +158,10 @@
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
       (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br><span>XEMA, Servei Meteorològic de Catalunya.</span> <span>Dades sense validar.</span></p>' +
-      '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els darrers 15 dies</button></div>';
+      '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
     return h;
   }
-  // «Mira els darrers 15 dies»: obre la pestanya d'estacions de la secció d'observació i hi tria l'estació
+  // «Mira els últims 15 dies»: obre la pestanya d'estacions de la secció d'observació i hi tria l'estació
   function obreSerie(codi) {
     var tab = document.getElementById('tab-xema');
     if (!tab) { return; }
