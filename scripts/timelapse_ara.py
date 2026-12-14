@@ -253,9 +253,17 @@ def main():
         vells.discard(os.path.join(ARREL, rel))
         zona = (actual.get('zones') or {}).get(TOT) or {}
         vis = actual.get('visible')
-        fotos.append({'d': data, 'f': rel, 'm': actual.get('m'), 'ara': True,
-                      'neu_ha': zona.get('neu_est_ha', zona.get('neu_obs_ha')),
-                      'vist': round(vis / 100, 3) if isinstance(vis, (int, float)) else None})
+        nou = {'d': data, 'f': rel, 'm': actual.get('m'), 'ara': True,
+               'neu_ha': zona.get('neu_est_ha', zona.get('neu_obs_ha')),
+               'vist': round(vis / 100, 3) if isinstance(vis, (int, float)) else None}
+        if idx.get('mida_hd'):      # versió HD per a l'ordinador (la de l'última setmana com a fons dels forats de núvol)
+            f_ant_hd = os.path.join(ARREL, abans[-1].get('hd') or '') if abans and abans[-1].get('hd') else ''
+            ant_hd = Image.open(f_ant_hd) if f_ant_hd and os.path.exists(f_ant_hd) else anterior
+            rel_hd = 'dades/timelapse/%s/ara_%s_hd.png' % (any_, data)
+            desa_paleta(fotograma(Image.open(os.path.join(ARREL, f_capa)), ant_hd, tuple(idx['mida_hd'])), os.path.join(ARREL, rel_hd))
+            vells.discard(os.path.join(ARREL, rel_hd))
+            nou['hd'] = rel_hd
+        fotos.append(nou)
         idx['temporades'][any_] = sorted(fotos, key=lambda f: (f['d'], bool(f.get('ara'))))
         print('Fotograma «ara» del timelapse: %s · neu %s ha.' % (data, fotos[-1]['neu_ha']))
         if isinstance(vis, (int, float)) and vis >= VISIBLE_MIN:

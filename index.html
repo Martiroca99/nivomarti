@@ -1884,10 +1884,13 @@ quanScripts(function () {
   // Els mapes setmanals (blau fosc sobre relleu clar) es tornen a pintar amb l'estil de les imatges del dia:
   // fons fosc, neu en cian clar (el mateix #22d3ee al 55 % sobre blanc) i núvols en groc. Es fa una sola vegada per mapa.
   var compCache = {};
+  // A l'ordinador, els mapes setmanals en HD (2.000 px, fons de 3.000 px) on n'hi ha; al mòbil, els lleugers
+  var TL_HD = window.matchMedia('(min-width: 701px)').matches;
+  function fitxerTL(f) { return TL_HD && f.hd ? f.hd : f.f; }
   function carregaImg(u) { return new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = ko; i.src = u; }); }
   function compostaSetmanal(url) {
     if (!compCache[url]) {
-      compCache[url] = Promise.all([carregaImg(compIdx.fons), carregaImg(url)]).then(function (im) {
+      compCache[url] = Promise.all([carregaImg(TL_HD && compIdx.fons_hd ? compIdx.fons_hd : compIdx.fons), carregaImg(url)]).then(function (im) {
         var W = im[1].naturalWidth, H = im[1].naturalHeight, cv = document.createElement('canvas'), x = cv.getContext('2d');
         cv.width = W; cv.height = H;
         x.drawImage(im[0], 0, 0, W, H); var f = x.getImageData(0, 0, W, H);
@@ -1919,7 +1922,7 @@ quanScripts(function () {
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
     ib.onload = null;
-    posaSetmanal(ia, w.f.f); posaSetmanal(ib, ara.f);
+    posaSetmanal(ia, fitxerTL(w.f)); posaSetmanal(ib, fitxerTL(ara));
     // Mateix marc que les imatges del dia (mateixos límits, en graus): així el mapa no canvia de mida en triar una setmana
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
@@ -2751,7 +2754,7 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=7" defer></script>
+<script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=2" defer></script>
 <script src="targeta.js?v=6" defer></script>
 </body>

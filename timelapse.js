@@ -10,6 +10,9 @@
   var sel = el('tl-temporada'), llis = el('tl-lliscador'), boto = el('tl-play'), capa = el('tl-capa');
   var idx = null, fotos = [], actual = -1, temporitzador = null, demanat = 0;
   var cau = {};      // fitxer -> Promise de la imatge carregada
+  // A l'ordinador el bloc fa ~1.130 px d'ample: s'hi fan servir els fotogrames HD (2.000 px) on n'hi ha; al mòbil, els lleugers
+  var HD = window.matchMedia('(min-width: 701px)').matches;
+  function fitxer(f) { return HD && f.hd ? f.hd : f.f; }
 
   function dataText(d, ambAny) {
     var p = d.split('-');
@@ -51,14 +54,14 @@
     el('tl-ara').hidden = !f.ara;     // darrer fotograma: la darrera imatge (la de la targeta i «Abans i ara»)
     el('tl-xifra').textContent = f.neu_ha != null ? '· ' + km2(f.neu_ha) + ' km² amb neu' : '';
     var lent = setTimeout(function () { if (torn === demanat) { el('tl-carrega').hidden = false; } }, 250);
-    carrega(f.f).then(function (u) {
+    carrega(fitxer(f)).then(function (u) {
       if (torn !== demanat) { return; }
       capa.src = u;
     }, function () {}).then(function () {
       clearTimeout(lent);
       if (torn === demanat) { el('tl-carrega').hidden = true; }
     });
-    for (var k = 1; k <= 2; k++) { if (fotos[i + k]) { carrega(fotos[i + k].f).catch(function () {}); } }
+    for (var k = 1; k <= 2; k++) { if (fotos[i + k]) { carrega(fitxer(fotos[i + k])).catch(function () {}); } }
   }
 
   function atura() {
@@ -71,7 +74,7 @@
     if (actual >= fotos.length - 1 || bloc) { atura(); return; }
     var i = actual + 1;
     // Espera que el fotograma estigui baixat abans de passar al següent (connexions lentes)
-    carrega(fotos[i].f).catch(function () {}).then(function () {
+    carrega(fitxer(fotos[i])).catch(function () {}).then(function () {
       if (!temporitzador) { return; }
       mostra(i);
       temporitzador = setTimeout(seguent, PAS_MS);
@@ -126,7 +129,7 @@
       if (!anys.length) { return; }
       idx = d;
       if (d.mida) { el('tl-marc').style.setProperty('--ratio', d.mida[0] + ' / ' + d.mida[1]); }
-      el('tl-fons').src = d.fons;
+      el('tl-fons').src = HD && d.fons_hd ? d.fons_hd : d.fons;
       anys.forEach(function (a) { var o = document.createElement('option'); o.value = a; o.textContent = nomTemp(a); sel.appendChild(o); });
       sel.closest('label').style.display = anys.length < 2 ? 'none' : '';
       sel.addEventListener('change', function () { triaTemporada(sel.value); });
