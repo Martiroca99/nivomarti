@@ -242,9 +242,7 @@ header .muntanyes {
 header .cims-sk { position: absolute; left: 0; bottom: -1px; width: 100%; height: 210px; pointer-events: none; display: none; }
 header .cims-sk span { position: absolute; transform: translate(-50%, calc(-100% - 6px)); font-size: .68rem; letter-spacing: .02em; color: #fff; opacity: .72; white-space: nowrap; text-shadow: 0 1px 4px rgba(8, 22, 46, .7); }
 header .cims-sk span::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 5px; background: rgba(255, 255, 255, .55); }
-/* Pica d'Estats: la creu del cim (a l'SVG) fa de marca; el nom va just a sobre */
-header .cims-sk span.creu { transform: translate(-50%, calc(-100% - 12px)); }
-header .cims-sk span.creu::after { display: none; }
+/* Pica d'Estats i Puigmal: la creu del cim és a l'SVG; el nom i el pal hi van a sobre igual que als altres cims (skyline.py posa el top a dalt de la creu) */
 header .cims-sk span.vora { transform: translate(14px, calc(-100% - 6px)); }
 header .cims-sk span.vora::after { left: -14px; }
 /* Cims secundaris: més discrets i només on hi ha lloc perquè no s'atapeeixin */
@@ -252,7 +250,7 @@ header .cims-sk span.menor { opacity: .58; font-size: .64rem; display: none; }
 @media (min-width: 1360px) { header .cims-sk span.menor { display: inline; } }
 /* Cims amb fitxa: en passar-hi per sobre o tocar-los, la neu d'avui i l'enllaç a la fitxa (comu.js). El nom no canvia d'aspecte */
 header .cims-sk:has(span[data-lloc]) { z-index: 2; }
-header .cims-sk span[data-lloc] { pointer-events: auto; cursor: pointer; padding: 4px 3px 0; margin: -4px -3px 0; }
+header .cims-sk span[data-lloc] { pointer-events: auto; cursor: pointer; padding: 4px 3px 0; margin: 0 -3px; }
 header .cims-sk span[data-lloc]:hover, header .cims-sk span[data-lloc].obert { opacity: 1; }
 header .cim-tip { position: absolute; z-index: 6; transform: translateY(calc(-100% - 10px)); min-width: 150px; max-width: 220px;
   padding: 7px 10px 8px; border-radius: 10px; color: #fff; font-size: .74rem; line-height: 1.3; text-align: left; white-space: normal;
@@ -282,11 +280,10 @@ header .cim-tip a:hover, header .cim-tip a:focus-visible { text-decoration: unde
 }
 @media (max-width: 400px) {
   header .cims-sk span.ini { transform: translate(-3px, calc(-100% - 6px)); }
-  header .cims-sk span.ini.creu { transform: translate(-3px, calc(-100% - 12px)); }
   header .cims-sk span.ini::after { left: 3px; }
   /* Puigmal, a la vora dreta: el nom acaba a la creu (no es talla) */
   header .cims-sk span.fi { transform: translate(calc(-100% + 3px), calc(-100% - 6px)); }
-  header .cims-sk span.fi.creu { transform: translate(calc(-100% + 3px), calc(-100% - 12px)); }
+  header .cims-sk span.fi::after { left: calc(100% - 3px); }
 }
 header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 header p { margin: 0; opacity: .9; }
@@ -3405,9 +3402,9 @@ html.app-mobil .ajuda { z-index: 1400; }
 html.app-mobil .fa-tanca:focus { outline: none; }
 /* Planifica la sortida: «o arrossega'l aquí» no té sentit amb el dit */
 @media (pointer: coarse) { html.app-mobil .ruta-deixa > span:not(.ic) { display: none; } }
-/* El nom d'un cim s'esvaeix mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
+/* El nom d'un cim s'apaga una mica (però es llegeix) mentre el sol o la lluna hi passen per sobre (scripts/cel.js evitaEtiquetes) */
 header .cims-sk span { transition: opacity .6s ease; }
-header .cims-sk span.sota-astre { opacity: .08; }
+header .cims-sk span.sota-astre { opacity: .42; text-shadow: 0 0 3px rgba(8, 22, 46, .9), 0 1px 6px rgba(8, 22, 46, .8); }
 /* Safari iPhone/iPad (només iOS: -webkit-touch-callout): amb lletra de menys de 16 px, tocar un desplegable o un camp
    fa zoom a la pàgina i la deixa ampliada (barres fixes desquadrades i scroll de costat). A 16 px no en fa. */
 @supports (-webkit-touch-callout: none) {
