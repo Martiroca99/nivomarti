@@ -111,34 +111,34 @@ header .astre.lluna.palida, .portada .astre.lluna.palida { opacity: .6; }
 }
 /* Núvols que passen a poc a poc per sobre de les carenes (scripts/skyline.py + cel.js).
    Només degradats i transform: es pinten un cop i el moviment el fa la GPU. Color = horitzó del cel. */
-header .nuvols, header .boira { position: absolute; left: 0; right: 0; pointer-events: none; overflow: hidden;
+header .nuvols, header .boira, .portada .nuvols, .portada .boira { position: absolute; left: 0; right: 0; pointer-events: none; overflow: hidden;
   --nc: #eef4fb; --nc: color-mix(in srgb, var(--cel3, #7fb0de) 30%, #fff); }
 header .nuvols { bottom: 62px; height: 150px; opacity: calc(var(--nuvol-op, .4) * var(--nuvol-dens, 1)); }
 /* Velocitat i sentit segons el vent d'ara (cel.js + comu.js, Open-Meteo): --vent-v 0,6-1,8 i vent de llevant = cap a l'oest.
    El retard es divideix igual que la durada perquè els núvols no saltin de lloc */
-header .nuvols i, header .boira i { position: absolute; left: 0; display: block;
+header .nuvols i, header .boira i, .portada .nuvols i, .portada .boira i { position: absolute; left: 0; display: block;
   animation: nuvol-passa calc(var(--t, 180s) / var(--vent-v, 1)) linear calc(var(--d, 0s) / var(--vent-v, 1)) infinite; will-change: transform; }
-header.vent-est .nuvols i, header.vent-est .boira i { animation-direction: reverse; }
+header.vent-est .nuvols i, header.vent-est .boira i, .portada.vent-est .nuvols i, .portada.vent-est .boira i { animation-direction: reverse; }
 /* Cel ras: només tres núvols, més fluixos */
-header.cel-ras .nuvols i:nth-child(2), header.cel-ras .nuvols i:nth-child(4) { display: none; }
-header .nuvols i {
+header.cel-ras .nuvols i:nth-child(2), header.cel-ras .nuvols i:nth-child(4), .portada.cel-ras .nuvols i:nth-child(2), .portada.cel-ras .nuvols i:nth-child(4) { display: none; }
+header .nuvols i, .portada .nuvols i {
   background:
     radial-gradient(closest-side, var(--nc), transparent) 4% 78% / 34% 58% no-repeat,
     radial-gradient(closest-side, var(--nc), transparent) 30% 40% / 40% 92% no-repeat,
     radial-gradient(closest-side, var(--nc), transparent) 56% 58% / 42% 80% no-repeat,
     radial-gradient(closest-side, var(--nc), transparent) 82% 72% / 34% 62% no-repeat,
     radial-gradient(closest-side, var(--nc), transparent) 50% 100% / 100% 44% no-repeat; }
-header .nuvols i:nth-child(1) { top: 8%;  width: 340px; height: 62px; --t: 210s; --d: -40s; }
-header .nuvols i:nth-child(2) { top: 34%; width: 240px; height: 44px; --t: 260s; --d: -150s; opacity: .8; }
-header .nuvols i:nth-child(3) { top: 0;   width: 420px; height: 70px; --t: 180s; --d: -105s; }
-header .nuvols i:nth-child(4) { top: 46%; width: 200px; height: 36px; --t: 300s; --d: -250s; opacity: .7; }
-header .nuvols i:nth-child(5) { top: 22%; width: 300px; height: 52px; --t: 230s; --d: -205s; opacity: .85; }
+header .nuvols i:nth-child(1), .portada .nuvols i:nth-child(1) { top: 8%;  width: 340px; height: 62px; --t: 210s; --d: -40s; }
+header .nuvols i:nth-child(2), .portada .nuvols i:nth-child(2) { top: 34%; width: 240px; height: 44px; --t: 260s; --d: -150s; opacity: .8; }
+header .nuvols i:nth-child(3), .portada .nuvols i:nth-child(3) { top: 0;   width: 420px; height: 70px; --t: 180s; --d: -105s; }
+header .nuvols i:nth-child(4), .portada .nuvols i:nth-child(4) { top: 46%; width: 200px; height: 36px; --t: 300s; --d: -250s; opacity: .7; }
+header .nuvols i:nth-child(5), .portada .nuvols i:nth-child(5) { top: 22%; width: 300px; height: 52px; --t: 230s; --d: -205s; opacity: .85; }
 /* Boira de vall: dues faixes llargues i molt fluixes per davant de les carenes del fons */
 header .boira { bottom: 18px; height: 80px; opacity: calc(var(--nuvol-op, .4) * .8 * var(--nuvol-dens, 1)); }
-header .boira i { width: 900px; height: 34px;
+header .boira i, .portada .boira i { width: 900px; height: 34px;
   background: radial-gradient(closest-side, var(--nc), transparent) center / 100% 100% no-repeat; }
-header .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
-header .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
+header .boira i:nth-child(1), .portada .boira i:nth-child(1) { top: 20%; --t: 340s; --d: -60s; }
+header .boira i:nth-child(2), .portada .boira i:nth-child(2) { top: 55%; width: 700px; height: 26px; --t: 420s; --d: -290s; }
 /* Sol als cims (scripts/cel.js): sortida i posta d'avui a Montardo, Pica d'Estats i Puigmal, amb l'arc del sol */
 /* Dins del contingut, sota els enllaços; a pantalles amples, en columna al marge de dalt a l'esquerra */
 header .sol-cims { position: relative; z-index: 2; display: inline-flex; align-items: stretch; margin-top: 14px; max-width: 100%;
@@ -710,14 +710,48 @@ header .primer-pla { fill: var(--terra); }
 .portada .pt-cel { position: absolute; inset: 0; pointer-events: none; }
 .portada .estels { position: absolute; inset: 0 0 35%; animation: pt-fon 1.2s ease both; }
 .portada .astre { position: absolute; width: 34px; height: 34px; left: var(--astre-x, 80%);
-  bottom: calc(min(34svh, 320px) + 14px + var(--astre-alt, .5) * 9svh); transform: translate(-50%, 50%); animation: pt-fon 1.2s ease both; }
+  bottom: calc(var(--serra-h) + 14px + var(--astre-alt, .5) * 9svh); transform: translate(-50%, 50%); animation: pt-fon 1.2s ease both; }
 /* Muntanyes: més altes que a la capçalera i centrades entre la Pica d'Estats i el Puigmal; pugen poc a poc en entrar */
+.portada { --serra-h: min(34svh, 320px); --sw: max(100vw, 1500px); }
 .portada .pt-serra .primer-pla { display: none; }
-.portada .pt-serra { position: absolute; bottom: 0; height: min(34svh, 320px); width: max(100vw, 1500px);
-  left: clamp(calc(100vw - max(100vw, 1500px)), calc(50vw - .62 * max(100vw, 1500px)), 0px);
-  transform-origin: 50% 100%; animation: pt-serra 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+/* Tres capes (fons, mig, davant): pugen una darrere l'altra i es desplacen en inclinar el mòbil (translate, index.html).
+   30 px de marge a cada costat perquè el desplaçament no destapi la vora */
+.portada .pt-serra { position: absolute; bottom: 0; height: var(--serra-h); width: calc(var(--sw) + 60px);
+  left: calc(clamp(calc(100vw - var(--sw)), calc(50vw - .62 * var(--sw)), 0px) - 30px); will-change: transform, translate;
+  animation: pt-serra 1.5s cubic-bezier(.16, .84, .24, 1) both; }
+.portada .pt-c1 { animation-delay: .12s; --pt-y: 26%; }
+.portada .pt-c2 { animation-delay: .26s; --pt-y: 34%; }
+@keyframes pt-serra { from { transform: translateY(var(--pt-y, 18%)); } }
+/* Núvols i boira de la capçalera, a l'escala de la portada */
+.portada .nuvols { bottom: calc(var(--serra-h) - 40px); height: 15svh; opacity: calc(var(--nuvol-op, .4) * var(--nuvol-dens, 1) * .8); animation: pt-fon 2s ease both; }
+.portada .nuvols i { scale: 1.2; transform-origin: 0 50%; }
+/* La portada dura uns segons: els núvols hi passen sis vegades més de pressa que a la capçalera perquè es vegin moure */
+.portada .nuvols i, .portada .boira i { animation-duration: calc(var(--t, 180s) / var(--vent-v, 1) / 6); animation-delay: calc(var(--d, 0s) / var(--vent-v, 1) / 6); }
+.portada .boira { bottom: calc(var(--serra-h) * .32); height: calc(var(--serra-h) * .3); opacity: calc(var(--nuvol-op, .4) * .55 * var(--nuvol-dens, 1)); animation: pt-fon 2.4s ease .4s both; }
+.portada .boira i { width: 1400px; height: 44px; }
+/* Llum d'alba i de posta (cel.js: neu rosada o daurada): la neu dels cims brilla */
+.portada.pt-alba .pt-serra .sk-neu { fill-opacity: 1; }
+.portada.pt-alba .pt-c0 .sk-neu { filter: drop-shadow(0 0 3px var(--mneu)); }
+/* Línia de la cota de neu d'avui sobre la franja del fons, amb la xifra a la dreta */
+.portada .pt-cota-l { stroke: #fff; stroke-opacity: .9; stroke-width: 1.4; stroke-dasharray: 2 4; stroke-linecap: round; animation: pt-fon 1s ease 1.3s both; }
+.portada .pt-cota { position: absolute; z-index: 2; right: 14px; bottom: calc(var(--serra-h) * (1 - var(--cy, .5)) + 6px); margin: 0; font-size: .74rem; letter-spacing: .03em;
+  color: #fff; text-shadow: 0 1px 6px rgba(4, 12, 30, .55); opacity: .95; animation: pt-fon 1s ease 1.4s both; pointer-events: none; }
+.portada .pt-cota b { font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-left: 3px; }
+.portada .pt-cota[hidden] { display: none; }
+@media (min-width: 701px) { .portada .pt-cota { right: max(24px, calc(50vw - 560px)); } }
+/* Ara neva: flocs en tres capes (només transform) i el cel més tapat */
+.portada .pt-flocs { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; opacity: calc(.45 + .18 * var(--neva, 1)); }
+.portada .pt-flocs i { position: absolute; left: -10%; right: -10%; top: -100%; height: 200%; will-change: transform;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, .95) 0 1.4px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .8) 0 1px, transparent 1.6px);
+  background-size: 140px 150px, 90px 110px; background-position: 0 0, 45px 60px; animation: pt-floc 9s linear infinite; }
+.portada .pt-flocs i:nth-child(2) { background-size: 210px 190px, 160px 170px; background-position: 70px 20px, 10px 100px; animation-duration: 6.5s; scale: 1.5; }
+.portada .pt-flocs i:nth-child(3) { background-size: 300px 260px, 240px 230px; background-position: 120px 40px, 30px 150px; animation-duration: 4.8s; scale: 2.1; opacity: .8; }
+@keyframes pt-floc { from { transform: translate(0, 0); } to { transform: translate(-4%, 50%); } }
+.portada.pt-neva .estels { visibility: hidden; }
+.portada.pt-neva .astre { opacity: .18 !important; }
+.portada.pt-neva::before { background: linear-gradient(180deg, rgba(120, 135, 160, .35), rgba(120, 135, 160, .12) 60%, rgba(5, 12, 28, 0)); }
 .portada .contingut-portada { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center;
-  padding: max(26px, env(safe-area-inset-top)) 22px calc(min(34svh, 320px) - 2svh); transition: opacity .35s ease, transform .75s cubic-bezier(.7, 0, .2, 1); }
+  padding: max(26px, env(safe-area-inset-top)) 22px calc(var(--serra-h) - 2svh); transition: opacity .35s ease, transform .75s cubic-bezier(.7, 0, .2, 1); }
 .portada .pt-marca { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; opacity: .95; animation: pt-puja .8s ease both; }
 .portada .pt-marca::before { content: ''; display: inline-block; width: 1.25em; height: .85em; margin-right: .45em; vertical-align: -.06em; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath d='M0 20 9 6l4 5 6-10 11 19z'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -752,7 +786,8 @@ header .primer-pla { fill: var(--terra); }
   transform: rotate(-45deg); animation: pt-avisa 1.6s ease-in-out 1.2s infinite; }
 /* Mòbil apaisat (poca alçada): tot més compacte perquè la xifra no trepitgi les muntanyes */
 @media (max-height: 520px) and (orientation: landscape) {
-  .portada .pt-serra { height: 24svh; }
+  .portada { --serra-h: 24svh; }
+  .portada .pt-cota { display: none; }
   .portada .astre { bottom: calc(24svh + 10px + var(--astre-alt, .5) * 6svh); }
   .portada .contingut-portada { padding: max(12px, env(safe-area-inset-top)) 22px 22svh; }
   .portada .pt-eti { display: none; }
@@ -783,7 +818,6 @@ header .primer-pla { fill: var(--terra); }
 @keyframes portada-entra { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes pt-fon { from { opacity: 0; } }
 @keyframes pt-puja { from { opacity: 0; transform: translateY(10px); } }
-@keyframes pt-serra { from { transform: translateY(8%) scaleY(.9); } }
 @keyframes pt-avisa { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 
 /* Abans i ara */
