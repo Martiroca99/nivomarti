@@ -3960,3 +3960,57 @@ html.ms-obert .barra-app { display: none; }
   .ms-xifres { flex: 1 1 50%; grid-template-columns: 1fr 1fr 1fr; }
   .ms-mapa { flex: 1 1 40%; min-height: 60vh; }
 }
+
+/* ============================================================================================
+   Sistema visual unificat (Dec 14): una sola escala de mides de lletra, espais, radis i ombres.
+   Els components nous han de fer servir aquestes variables. Aquest bloc només acosta els valors
+   que s'havien escampat (.84/.86/.88/.9rem als botons, radis de 10/11/14 px…) a l'escala comuna;
+   no canvia el disseny ni la capçalera.
+   ============================================================================================ */
+:root {
+  /* Lletra: cos 1rem; text secundari, botons, xips i notes */
+  --t-xs: .75rem;      /* etiquetes minúscules, procedència de les dades */
+  --t-s: .8rem;        /* notes sota els gràfics, xips, peu */
+  --t-sm: .875rem;     /* botons i text secundari */
+  --t-titol: 1.02rem;  /* títol dins d'una targeta */
+  --t-intro: 1.08rem;  /* entradeta a dalt de la pàgina */
+  --lh-cos: 1.55;
+  --lh-nota: 1.5;
+  /* Espais (graella de 4 px) */
+  --esp-1: 4px; --esp-2: 8px; --esp-3: 12px; --esp-4: 16px; --esp-5: 24px; --esp-6: 32px;
+  /* Radis: bloc (secció) > targeta > control petit > píndola */
+  --radi-bloc: 16px; --radi: 12px; --radi-petit: 8px; --radi-pill: 999px;
+  /* Ombres: les de targeta ja existien (--ombra-targeta / --ombra-hover); --ombra i --targeta es feien servir sense definir */
+  --ombra: var(--ombra-targeta);
+  --targeta: var(--targeta-a);
+}
+
+/* Targetes de dins d'una secció: tot a 12 px (n'hi havia a 10, 11 i 14 px) */
+.taula-wrap, .record, .v-matriu, .lab-corba, .rd-k, .resposta-dia, .m-veredicte, .assistent, .resposta,
+.cr-article, .n3-dates, .n3-ruta, details.mes-context, details.parametres, .ll-postal-tall, .visor .marc { border-radius: var(--radi); }
+
+/* Botons en forma de píndola: una sola mida de lletra (n'hi havia sis entre .84 i .92rem) */
+.m-comparteix, .boto-play, .boto-csv, .m-filtre, .comparteix-peu, .as-dia, .xip-any, .lab-modes .xip { font-size: var(--t-sm); }
+/* Xips petits i enllaços «Compara»: la mida de nota */
+.xip, .boto-lab { font-size: var(--t-s); }
+.lab-accions .boto-play { font-size: var(--t-s); }
+.boto-comparteix { border-radius: var(--radi-petit); }
+@media (max-width: 600px) {
+  .as-dia { font-size: var(--t-s); }
+  .lab-modes .xip { font-size: var(--t-s); }
+}
+
+/* Notes i peus de gràfic: mateixa mida i interlineat a tot arreu (fora dels plecs, que tenen la seva mida) */
+.nota-grafic, .obs-peu { font-size: var(--t-s); line-height: var(--lh-nota); }
+details.plec > .nota-grafic, details.plec > .obs-peu { font-size: inherit; }
+.procedencia { font-size: var(--t-xs); }
+footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
+
+/* Entradetes de pàgina iguals (Sobre, Premsa i Postals en feien servir tres de diferents) */
+.intro-sobre, .premsa-intro, .postals-intro { font-size: var(--t-intro); line-height: var(--lh-cos); }
+
+/* Títols dels gràfics: al mòbil, tots a la mateixa mida (els de .cap-grafic baixaven a .9rem i els altres no) */
+@media (max-width: 600px) { .grafic h3 { font-size: .9rem; } }
+
+/* Avís de les rutes: fons de targeta (abans var(--targeta), que no existia, i quedava transparent) */
+.rt-avis { background: var(--targeta-a); }
