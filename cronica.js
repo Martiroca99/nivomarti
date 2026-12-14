@@ -242,7 +242,7 @@
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
     var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 10 } }, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },
-      scales: { x: { type: 'linear', min: 0, max: dia(s[s.length - 1][0]), grid: { color: gr },
+      scales: { x: { type: 'linear', min: -0.6, max: dia(s[s.length - 1][0]) + 0.6, grid: { color: gr },
                      // Una marca a cada imatge (les que no hi caben se salten)
                      afterBuildTicks: function (ax) { ax.ticks = s.map(function (p) { return { value: dia(p[0]) }; }); },
                      ticks: { color: col, maxRotation: 0, autoSkip: true, autoSkipPadding: 10,
