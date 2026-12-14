@@ -5,10 +5,10 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=1bf2e5b0"></script>
+  <script src="i18n/en.js?v=7ba2ec5d"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>How it works · Snow in Numbers</title>
+  <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/en/com-funciona.html">
   <meta property="og:type" content="website">
@@ -33,10 +33,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=267">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=271">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/en/com-funciona.html#pagina", "url": "https://martiroca99.github.io/nivomarti/en/com-funciona.html", "name": "How it works", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "Snow in Numbers", "url": "https://martiroca99.github.io/nivomarti/en/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/en/com-funciona.html#molla"}, "description": "How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/com-funciona_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/en/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://martiroca99.github.io/nivomarti/en/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://martiroca99.github.io/nivomarti/en/com-funciona.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/com-funciona.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/com-funciona.html">
@@ -348,7 +349,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">In 5 steps</h2>
   <p>Every day an automatic program checks for new satellite images, looks for snow and works out the numbers you see on the main page. This is how it does it:</p>
   <ol class="passos-simples revela">
-    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
+    <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph every point on Earth every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
     <li><strong>Removing the clouds</strong><span>Clouds and their shadows look a lot like snow. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
     <li><strong>Detecting the snow</strong><span>Snow is very bright in visible light but very dark in shortwave infrared. Comparing the two bands (the NDSI index) tells you, pixel by pixel, whether there is snow.</span></li>
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
@@ -669,7 +670,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satellites and data</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>European satellites of the Copernicus programme (ESA) that photograph the Pyrenees every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
+    <dd>European satellites of the Copernicus programme (ESA) that photograph every point on Earth every 5 days (2-3 days over the Pyrenees, where orbits overlap), with 10 to 20 m pixels. They see visible light and infrared. The site has images since 2015 and series since 2017. They are the source of the current figures.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>A sensor on NASA's Terra and Aqua satellites that has photographed the whole Earth every day since 2000 with 500 m pixels. It sees small snow patches less well but has 25 years of data: it is the source of the long-term trends.</dd>
     <dt id="glossari-bandes">Bands</dt>
@@ -737,7 +738,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=100"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

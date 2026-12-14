@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Laboratori de dades · La neu en xifres</title>
+  <title>Laboratori de dades de la neu al Pirineu · La neu en xifres</title>
   <meta name="description" content="Compara la neu del Pirineu de Catalunya com vulguis: superposa zones, temporades i fonts (Sentinel-2, estacions XEMA, MODIS i ERA5-Land), busca temporades semblants i descarrega el gràfic o les dades.">
   <link rel="canonical" href="https://martiroca99.github.io/nivomarti/laboratori.html">
   <meta property="og:type" content="website">
@@ -29,10 +29,11 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=267">
-  <link rel="stylesheet" href="dades.css?v=12">
+  <link rel="stylesheet" href="estil.css?v=271">
+  <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/laboratori.html#pagina", "url": "https://martiroca99.github.io/nivomarti/laboratori.html", "name": "Laboratori de dades", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/laboratori.html#molla"}, "description": "Compara la neu del Pirineu de Catalunya com vulguis: superposa zones, temporades i fonts (Sentinel-2, estacions XEMA, MODIS i ERA5-Land), busca temporades semblants i descarrega el gràfic o les dades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/laboratori.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "Laboratori de dades", "item": "https://martiroca99.github.io/nivomarti/laboratori.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/laboratori.html">
   <link rel="alternate" hreflang="es" href="https://martiroca99.github.io/nivomarti/es/laboratori.html">
   <link rel="alternate" hreflang="en" href="https://martiroca99.github.io/nivomarti/en/laboratori.html">
@@ -420,7 +421,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="lab-mode" id="mode-p" hidden>
     <h2 id="semblants">Temporades semblants</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>A quina temporada s'assembla?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Què mostra.</b> Compara la corba d'una temporada, fins al darrer dia amb dades, amb la de totes les altres temporades durant els mateixos dies, i ordena-les de més a menys semblant.</p><p><b>Com llegir-lo.</b> La diferència mitjana és quant s'allunyen les dues corbes de mitjana cada dia (en km² o en punts de %). Com més petita, més semblants. Les corbes de les temporades semblants continuen fins al final, perquè vegis com van acabar.</p><p><b>Compte.</b> És una comparació, no una previsió: que el començament s'assembli no vol dir que la resta de la temporada anirà igual.</p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>A quina temporada s'assembla?</h3><div class="ajuda" id="aj-lab-p" hidden><p><b>Què mostra.</b> Compara la corba d'una temporada, fins a l'últim dia amb dades, amb la de totes les altres temporades durant els mateixos dies, i ordena-les de més a menys semblant.</p><p><b>Com llegir-lo.</b> La diferència mitjana és quant s'allunyen les dues corbes de mitjana cada dia (en km² o en punts de %). Com més petita, més semblants. Les corbes de les temporades semblants continuen fins al final, perquè vegis com van acabar.</p><p><b>Compte.</b> És una comparació, no una previsió: que el començament s'assembli no vol dir que la resta de la temporada anirà igual.</p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Temporada: <select id="p-temp"></select></label>
           <label>Zona: <select id="p-zona"></select></label>
@@ -463,7 +464,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Estacions XEMA</b>: gruix de neu mesurat cada dia, amb el mateix filtre de lectures errònies que la resta del web. A «Gruix per cota» es consulten en directe (dades obertes del Meteocat) i es fa la mitjana de les lectures de 09:00 a 12:59 UTC, la mateixa finestra de la validació.</li>
       <li><b>Aigua a la neu, millor estimació</b> (Sentinel-2 + XEMA, des del 2021) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>: el mateix càlcul setmanal de la pàgina d'hidrologia. El gruix per franja que en surt és el gruix de les estacions de més de 2.100 m multiplicat per un factor de cota (0,41 per sota de 1.900 m, que puja fins a 1 a 2.200 m).</li>
       <li><b>MODIS</b> (des del 2000) i <b>ERA5-Land</b> (model) són context climàtic: serveixen per comparar amb el passat, però tenen menys detall.</li>
-      <li><b>L'habitual</b> de Sentinel-2 és la mitjana de les altres temporades Sentinel-2, interpolades cada 2 dies des de l'1 de novembre, el mateix càlcul que el «% de la neu habitual» de la portada. El de MODIS, ERA5-Land i la isoterma és la climatologia de les temporades des del 2000 (la mateixa de la pàgina Clima): la mitjana i el rang de 8 de cada 10 temporades.</li>
+      <li><b>L'habitual</b> de Sentinel-2 és la mitjana de les altres temporades Sentinel-2, interpolades cada 2 dies des de l'1 de novembre, el mateix càlcul que el «% de l'habitual» de la portada. El de MODIS, ERA5-Land i la isoterma és la climatologia de les temporades des del 2000 (la mateixa de la pàgina Clima): la mitjana i el rang de 8 de cada 10 temporades.</li>
       <li><b>La r de Pearson</b> mesura la relació lineal entre dos indicadors, només amb les temporades acabades.</li>
       <li><b>La semblança</b> entre temporades és la diferència absoluta mitjana entre les dues corbes durant els mateixos dies (cal que coincideixin almenys 8 de cada 10 dies).</li>
     </ul>
@@ -479,10 +480,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=100"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=102"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=8" defer></script>
+<script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="laboratori.js?v=9" defer></script>
+<script src="laboratori.js?v=10" defer></script>
 </body>
 </html>

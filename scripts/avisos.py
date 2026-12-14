@@ -12,6 +12,8 @@ TEMA-z<i>-<idioma> (z0 = tot el Pirineu, z1..z7 = ZONES), i no surten a la llist
      la superfície nevada creix més que el p90 del soroll de la zona (dades/validacio_productes.json, la mateixa
      regla que les nevades del gràfic de la portada) i algun dia de l'interval Open-Meteo hi dóna >= 0,5 cm de neu
      a 2.000 m (el mateix llindar que ERA5-Land a la portada; ERA5-Land arriba amb una setmana de retard).
+Sense spam: una nevada s'avisa un sol cop per episodi (es torna a avisar només si la previsió creix molt:
++15 cm i 1,5 vegades el que s'havia dit), i de nit (22-7 h) no s'envia res.
 L'estat (què s'ha avisat) es desa a dades/avisos.json; així no es repeteix cap avís.
 
   python scripts/avisos.py            # comprova i envia
@@ -38,39 +40,55 @@ MARGE = 300           # cota de neu = isoterma de 0 °C − 300 m (com a la web)
 GRAU_MIN = 3
 S2_NEU_CM = 0.5       # cm de neu en un dia a 2.000 m (Open-Meteo) per confirmar una nevada vista per Sentinel-2
 S2_MAX_NUVOLS = 50    # % de la zona sense dades com a màxim (com EPISODI_MAX_NUVOLS a la portada)
+HORA_DE, HORA_FINS = 7, 22   # hora de Catalunya: de nit no s'envia cap avís (es guarda per a l'execució del matí)
 S2_DIES = 10          # només s'avisa d'imatges dels últims 10 dies
 # Punt de muntanya representatiu de cada zona (els mateixos que la web)
 ZONES = [
-    ('Aran - Franja Nord de la Pallaresa', 42.70, 0.95, ("l'Aran", 'el Arán', 'Aran')),
-    ('Ribagorçana - Vall Fosca', 42.55, 0.90, ('la Ribagorçana', 'la Ribagorçana', 'Ribagorçana')),
-    ('Pallaresa', 42.60, 1.20, ('la Pallaresa', 'la Pallaresa', 'Pallaresa')),
-    ('Perafita - Puigpedrós', 42.45, 1.72, ('Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós')),
-    ('Vessant Nord del Cadí - Moixeró', 42.31, 1.72, ('el Cadí-Moixeró', 'el Cadí-Moixeró', 'Cadí-Moixeró')),
-    ('Ter - Freser', 42.38, 2.15, ('el Ter-Freser', 'el Ter-Freser', 'Ter-Freser')),
-    ('Prepirineu', 42.22, 1.75, ('el Prepirineu', 'el Prepirineo', 'the Pre-Pyrenees')),
+    ('Aran - Franja Nord de la Pallaresa', 42.70, 0.95, ("l'Aran", 'el Arán', 'Aran'), ('Aran', 'Arán', 'Aran')),
+    ('Ribagorçana - Vall Fosca', 42.55, 0.90, ('la Ribagorçana', 'la Ribagorçana', 'Ribagorçana'), ('Ribagorçana',) * 3),
+    ('Pallaresa', 42.60, 1.20, ('la Pallaresa', 'la Pallaresa', 'Pallaresa'), ('Pallaresa',) * 3),
+    ('Perafita - Puigpedrós', 42.45, 1.72, ('Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'), ('Perafita-Puigpedrós',) * 3),
+    ('Vessant Nord del Cadí - Moixeró', 42.31, 1.72, ('el Cadí-Moixeró', 'el Cadí-Moixeró', 'Cadí-Moixeró'), ('Cadí-Moixeró',) * 3),
+    ('Ter - Freser', 42.38, 2.15, ('el Ter-Freser', 'el Ter-Freser', 'Ter-Freser'), ('Ter-Freser',) * 3),
+    ('Prepirineu', 42.22, 1.75, ('el Prepirineu', 'el Prepirineo', 'the Pre-Pyrenees'), ('Prepirineu', 'Prepirineo', 'Pre-Pyrenees')),
 ]
-TOTA = ("Tota l'àrea", None, None, ('tot el Pirineu', 'todo el Pirineo', 'the whole Pyrenees'))
+TOTA = ("Tota l'àrea", None, None, ('tot el Pirineu', 'todo el Pirineo', 'the whole Pyrenees'), ('Pirineu', 'Pirineo', 'Pyrenees'))
 ZONES_RACO = [TOTA] + ZONES        # z0..z7: el mateix ordre que ZONES_AV de raco.js
 GRAUS = {'ca': ['', 'feble', 'moderat', 'marcat', 'fort', 'molt fort'], 'es': ['', 'débil', 'moderado', 'notable', 'fuerte', 'muy fuerte'],
          'en': ['', 'low', 'moderate', 'considerable', 'high', 'very high']}
 T = {
-    'ca': {'nev_t': 'Nevada a la vista: fins a {0} cm', 'nev': 'Les pròximes 72 h poden caure fins a {0} cm de neu nova a 2.000 m a {1}, amb la cota de neu baixant fins als {2} m. Previsió orientativa (Open-Meteo).',
-           'rn_t': 'Nevada a la vista a {0}: fins a {1} cm', 'rn': 'Les pròximes 72 h poden caure fins a {0} cm de neu nova a 2.000 m a {1}, amb la cota de neu baixant fins als {2} m. Previsió orientativa (Open-Meteo). Avís del teu racó.',
-           'rs_t': 'Neu nova a {0}', 'rs': 'Sentinel-2 hi veu {0} km² més de neu que el {1} (imatge del {2}): ara hi ha un {3} % de la zona nevat. Estimació BETA. Avís del teu racó.',
+    'ca': {'nev_t': 'Nevada a la vista {0}: fins a {1} cm', 'mes_t': 'La nevada creix {0}: fins a {1} cm',
+           'nev': '{0}, neu nova a 2.000 m: {1}. Cota de neu fins als {2} m. Previsió orientativa (Open-Meteo).',
+           'rn_t': '{0}: fins a {1} cm de neu nova {2}', 'rmes_t': '{0}: la nevada creix, fins a {1} cm {2}',
+           'rn': '{0}, a 2.000 m a {1}. Cota de neu fins als {2} m. Previsió orientativa (Open-Meteo). Avís del teu racó.',
+           'zmes': '{0} zones més', 'zmes1': '1 zona més',
+           'rs_t': 'Neu nova a {0}: +{1} km²', 'rs': 'Sentinel-2 hi veu {0} km² més de neu que el {1} (imatge del {2}): ara hi ha un {3} % de la zona nevat. Estimació BETA. Avís del teu racó.',
            'mesos': ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
-           'all_t': 'Perill d\'allaus {0} ({1})', 'all': 'El butlletí d\'allaus d\'avui puja a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
+           'dies': ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'], 'avui': 'avui', 'dema': 'demà',
+           'all_t': 'Perill d\'allaus {0} ({1})', 'all': 'El butlletí d\'allaus d\'avui arriba a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
+           'all2': 'El butlletí d\'allaus d\'avui puja de grau {3} ({4}) a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
            'cr_t': 'Crònica de la setmana: {0}', 'cr': 'Com ha anat la setmana per a la neu al Pirineu català.', 'i': ' i '},
-    'es': {'nev_t': 'Nevada a la vista: hasta {0} cm', 'nev': 'En las próximas 72 h pueden caer hasta {0} cm de nieve nueva a 2.000 m en {1}, con la cota de nieve bajando hasta los {2} m. Previsión orientativa (Open-Meteo).',
-           'rn_t': 'Nevada a la vista en {0}: hasta {1} cm', 'rn': 'En las próximas 72 h pueden caer hasta {0} cm de nieve nueva a 2.000 m en {1}, con la cota de nieve bajando hasta los {2} m. Previsión orientativa (Open-Meteo). Aviso de tu rincón.',
-           'rs_t': 'Nieve nueva en {0}', 'rs': 'Sentinel-2 ve {0} km² más de nieve que el {1} (imagen del {2}): ahora hay un {3} % de la zona nevado. Estimación BETA. Aviso de tu rincón.',
+    'es': {'nev_t': 'Nevada a la vista {0}: hasta {1} cm', 'mes_t': 'La nevada crece {0}: hasta {1} cm',
+           'nev': '{0}, nieve nueva a 2.000 m: {1}. Cota de nieve hasta los {2} m. Previsión orientativa (Open-Meteo).',
+           'rn_t': '{0}: hasta {1} cm de nieve nueva {2}', 'rmes_t': '{0}: la nevada crece, hasta {1} cm {2}',
+           'rn': '{0}, a 2.000 m en {1}. Cota de nieve hasta los {2} m. Previsión orientativa (Open-Meteo). Aviso de tu rincón.',
+           'zmes': '{0} zonas más', 'zmes1': '1 zona más',
+           'rs_t': 'Nieve nueva en {0}: +{1} km²', 'rs': 'Sentinel-2 ve {0} km² más de nieve que el {1} (imagen del {2}): ahora hay un {3} % de la zona nevado. Estimación BETA. Aviso de tu rincón.',
            'mesos': ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
-           'all_t': 'Peligro de aludes {0} ({1})', 'all': 'El boletín de aludes de hoy sube a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
+           'dies': ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], 'avui': 'hoy', 'dema': 'mañana',
+           'all_t': 'Peligro de aludes {0} ({1})', 'all': 'El boletín de aludes de hoy llega a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
+           'all2': 'El boletín de aludes de hoy sube de grado {3} ({4}) a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
            'cr_t': 'Crónica de la semana: {0}', 'cr': 'Cómo ha ido la semana para la nieve en el Pirineo catalán.', 'i': ' y '},
-    'en': {'nev_t': 'Snowfall ahead: up to {0} cm', 'nev': 'Up to {0} cm of new snow may fall at 2,000 m in {1} over the next 72 h, with the snow line dropping to {2} m. Indicative forecast (Open-Meteo).',
-           'rn_t': 'Snowfall ahead in {0}: up to {1} cm', 'rn': 'Up to {0} cm of new snow may fall at 2,000 m in {1} over the next 72 h, with the snow line dropping to {2} m. Indicative forecast (Open-Meteo). Alert for your spot.',
-           'rs_t': 'New snow in {0}', 'rs': 'Sentinel-2 sees {0} km² more snow than on {1} (image of {2}): {3} % of the zone is now snow-covered. BETA estimate. Alert for your spot.',
+    'en': {'nev_t': 'Snowfall ahead {0}: up to {1} cm', 'mes_t': 'Bigger snowfall ahead {0}: up to {1} cm',
+           'nev': '{0}, new snow at 2,000 m: {1}. Snow line down to {2} m. Indicative forecast (Open-Meteo).',
+           'rn_t': '{0}: up to {1} cm of new snow {2}', 'rmes_t': '{0}: more snow ahead, up to {1} cm {2}',
+           'rn': '{0}, at 2,000 m in {1}. Snow line down to {2} m. Indicative forecast (Open-Meteo). Alert for your spot.',
+           'zmes': '{0} more zones', 'zmes1': '1 more zone',
+           'rs_t': 'New snow in {0}: +{1} km²', 'rs': 'Sentinel-2 sees {0} km² more snow than on {1} (image of {2}): {3} % of the zone is now snow-covered. BETA estimate. Alert for your spot.',
            'mesos': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-           'all_t': 'Avalanche danger {0} ({1})', 'all': 'Today\'s avalanche bulletin rises to level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
+           'dies': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'avui': 'today', 'dema': 'tomorrow',
+           'all_t': 'Avalanche danger {0} ({1})', 'all': 'Today\'s avalanche bulletin reaches level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
+           'all2': 'Today\'s avalanche bulletin rises from level {3} ({4}) to level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
            'cr_t': 'This week\'s snow report: {0}', 'cr': 'How the week went for snow in the Catalan Pyrenees.', 'i': ' and '},
 }
 PAG = {'ca': '', 'es': 'es/', 'en': 'en/'}
@@ -98,6 +116,62 @@ def llista(v, l):
     return v[0] if len(v) == 1 else ', '.join(v[:-1]) + T[l]['i'] + v[-1]
 
 
+def nom_dia(iso, l, avui):
+    """«avui», «demà» o el dia de la setmana (sense article)."""
+    d = dt.date.fromisoformat(iso)
+    return T[l]['avui'] if d <= avui else T[l]['dema'] if d == avui + dt.timedelta(days=1) else T[l]['dies'][d.weekday()]
+
+
+def quan(iso, l, avui):
+    """Per al títol: «dimecres» / «el miércoles» / «on Wednesday» (avui i demà sense article)."""
+    n = nom_dia(iso, l, avui)
+    if n in (T[l]['avui'], T[l]['dema']):
+        return n
+    return {'ca': n, 'es': 'el ' + n, 'en': 'on ' + n}[l]
+
+
+def periode(d1, d2, l, avui):
+    """Per començar el text: «Dimecres», «De demà a dijous», «Del miércoles al viernes», «From today to Thursday»."""
+    if not d2 or d2 <= d1:
+        q = quan(d1, l, avui)
+        return q[0].upper() + q[1:]
+    a, b = nom_dia(d1, l, avui), nom_dia(d2, l, avui)
+    if l == 'ca':
+        return ("D'" if a[0] in 'aeiou' else 'De ') + a + ' a ' + b
+    if l == 'es':
+        ae = a if a in (T[l]['avui'], T[l]['dema']) else 'el ' + a
+        be = b if b in (T[l]['avui'], T[l]['dema']) else 'el ' + b
+        return ('De ' + ae + ' a ' + be).replace('De el ', 'Del ').replace(' a el ', ' al ')
+    return 'From ' + a + ' to ' + b
+
+
+def llista_neu(zs, l):
+    """«Aran 32 cm, Pallaresa 24 cm i 2 zones més» (les zones ja ordenades de més a menys neu)."""
+    v = ['%s %d cm' % (x['zona'][4][IDI.index(l)], round(x['neu'])) for x in zs[:3]]
+    if len(zs) > 3:
+        v.append(T[l]['zmes1'] if len(zs) == 4 else f(T[l]['zmes'], len(zs) - 3))
+    return llista(v, l)
+
+
+def episodi(estat, ambit, primer, ultim, maxim):
+    """Una sola alerta per nevada. Si ja s'ha avisat d'aquest episodi (la nova finestra comença abans que acabés
+    l'anterior o just l'endemà, i fa menys de 5 dies), només es torna a avisar si la previsió creix molt:
+    almenys NEU_MIN cm més i 1,5 vegades el màxim avisat. Retorna (envia?, creix?, registre a desar si s'envia)."""
+    prev = estat.setdefault('nevades', {}).get(ambit)
+    nou = {'des_de': primer, 'fins': ultim, 'max': maxim, 'quan': dt.date.today().isoformat()}
+    if prev:
+        mateix = (dt.date.fromisoformat(primer) <= dt.date.fromisoformat(prev['fins']) + dt.timedelta(days=1)
+                  and (dt.date.today() - dt.date.fromisoformat(prev['quan'])).days < 5)
+        if mateix:
+            nou['des_de'] = min(primer, prev.get('des_de', primer))
+            nou['fins'] = max(ultim, prev['fins'])
+            if maxim >= prev['max'] + NEU_MIN and maxim >= 1.5 * prev['max']:
+                return True, True, nou
+            prev['fins'] = nou['fins']            # el mateix temporal s'allarga: no s'avisa, però segueix sent el mateix
+            return False, False, None
+    return True, False, nou
+
+
 def norm(s):
     s = unicodedata.normalize('NFD', s or '')
     return ''.join(c for c in s.lower() if 'a' <= c <= 'z')
@@ -122,7 +196,7 @@ def nevada(passat=0):
     res = []
     for z, d in zip(ZONES, r):
         h = d['hourly']
-        neu, cota, primer, dies = 0.0, None, None, {}
+        neu, cota, primer, ultim, dies = 0.0, None, None, None, {}
         for t, iso, pr in zip(h['time'], h['freezing_level_height'], h['precipitation']):
             moment = dt.datetime.fromisoformat(t)
             if iso is None or not pr:
@@ -136,9 +210,10 @@ def nevada(passat=0):
             neu += pr * fr                      # 1 cm de neu per mm
             if pr >= 0.1:
                 cota = min(cota, iso - MARGE) if cota is not None else iso - MARGE
-                if fr > 0 and primer is None:
-                    primer = t[:10]
-        res.append({'zona': z, 'neu': neu, 'cota': cota, 'primer': primer, 'dies': dies})
+                if fr > 0:
+                    primer = primer or t[:10]
+                    ultim = t[:10]
+        res.append({'zona': z, 'neu': neu, 'cota': cota, 'primer': primer, 'ultim': ultim, 'dies': dies})
     return res
 
 
@@ -162,20 +237,19 @@ def avisos(estat, n):
     try:
         if isinstance(n, Exception):
             raise n
-        top = [x for x in n if x['neu'] >= NEU_MIN]
+        top = sorted([x for x in n if x['neu'] >= NEU_MIN], key=lambda x: -x['neu'])
         if top:
-            dia = min(x['primer'] for x in top if x['primer']) if any(x['primer'] for x in top) else dt.date.today().isoformat()
-            clau = 'nevada-' + dia
-            # una nevada només s'avisa un cop: també si ja s'ha avisat el dia abans pel mateix episodi
-            ahir = (dt.date.fromisoformat(dia) - dt.timedelta(days=1)).isoformat()
-            if clau not in estat['enviats'] and 'nevada-' + ahir not in estat['enviats']:
-                maxim = round(max(x['neu'] for x in top))
+            avui = dt.date.today()
+            dia = min((x['primer'] for x in top if x['primer']), default=avui.isoformat())
+            fins = max((x['ultim'] for x in top if x['ultim']), default=dia)
+            maxim = round(top[0]['neu'])
+            envia_, creix, ep = episodi(estat, 'tot', dia, fins, maxim)
+            clau = 'nevada-' + dia + ('-mes' if creix else '')
+            if envia_ and clau not in estat['enviats']:
                 cota = min((x['cota'] for x in top if x['cota'] is not None), default=None)
-                top.sort(key=lambda x: -x['neu'])
-                i = lambda l: IDI.index(l)
-                nous.append({'clau': clau, 'tipus': 'nevada', 'tags': 'snowflake',
-                             'titol': {l: f(T[l]['nev_t'], maxim) for l in IDI},
-                             'text': {l: f(T[l]['nev'], maxim, llista([x['zona'][3][i(l)] for x in top[:3]], l), nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
+                nous.append({'clau': clau, 'tipus': 'nevada', 'tags': 'snowflake', 'ep': ('tot', ep),
+                             'titol': {l: f(T[l]['mes_t' if creix else 'nev_t'], quan(dia, l, avui), maxim) for l in IDI},
+                             'text': {l: f(T[l]['nev'], periode(dia, fins, l, avui), llista_neu(top, l), nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
                              'click': {l: URL + PAG[l] + 'muntanya.html#cota-prev' for l in IDI}})
     except Exception as e:                         # una font caiguda no ha d'aturar les altres
         print('Avís: no s\'ha pogut llegir la previsió (%s)' % e)
@@ -189,7 +263,8 @@ def avisos(estat, n):
             i = lambda l: IDI.index(l)
             nous.append({'clau': 'allaus-' + avui, 'tipus': 'allaus', 'tags': 'warning',
                          'titol': {l: f(T[l]['all_t'], GRAUS[l][maxim], maxim) for l in IDI},
-                         'text': {l: f(T[l]['all'], maxim, GRAUS[l][maxim], llista([z[3][i(l)] for z in zs], l)) for l in IDI},
+                         'prioritat': 4 if maxim >= 4 else 3,
+                         'text': {l: f(T[l]['all2' if abans else 'all'], maxim, GRAUS[l][maxim], llista([z[3][i(l)] for z in zs], l), abans, GRAUS[l][abans]) for l in IDI},
                          'click': {l: URL + PAG[l] + 'muntanya.html#allaus' for l in IDI}})
         estat['bpa'] = {'data': avui, 'grau': maxim, 'abans': abans}
     except Exception as e:
@@ -203,12 +278,24 @@ def avisos(estat, n):
             if estat.get('cronica'):              # la primera vegada només es desa, no s'avisa de cròniques velles
                 nous.append({'clau': 'cronica-' + c['data'], 'tipus': 'cronica', 'tags': 'newspaper',
                              'titol': {l: f(T[l]['cr_t'], c['titol'][l]) for l in IDI},
-                             'text': {l: T[l]['cr'] for l in IDI},
+                             'text': {l: primera_frase(c['data'], l) or T[l]['cr'] for l in IDI},
                              'click': {l: URL + PAG[l] + 'cronica.html' for l in IDI}})
             estat['cronica'] = c['data']
     except OSError:
         pass
     return nous
+
+
+def primera_frase(data, l):
+    """La primera frase de la crònica (la mateixa xifra que s'hi llegeix), per al text de l'avís."""
+    try:
+        p = llegeix_json('dades', 'croniques', data + '.json')['paragrafs'][l][0]
+    except (OSError, KeyError, IndexError, ValueError):
+        return None
+    for k in range(len(p) - 2):                   # «1.000 m.» no és un final: cal un espai i una majúscula darrere
+        if p[k] == '.' and p[k + 1] == ' ' and p[k + 2].isupper():
+            return p[:k + 1]
+    return p if len(p) <= 220 else None
 
 
 def data_curta(iso, l):
@@ -265,17 +352,19 @@ def racons(estat, n):
             if not cand:
                 continue
             x = max(cand, key=lambda q: q['neu'])
-            dia = min(q['primer'] for q in cand if q['primer']) if any(q['primer'] for q in cand) else dt.date.today().isoformat()
-            clau = 'raco-z%d-nevada-%s' % (k, dia)
-            ahir = 'raco-z%d-nevada-%s' % (k, (dt.date.fromisoformat(dia) - dt.timedelta(days=1)).isoformat())
-            if clau in estat['enviats'] or ahir in estat['enviats']:
-                continue
+            avui = dt.date.today()
+            dia = min((q['primer'] for q in cand if q['primer']), default=avui.isoformat())
+            fins = max((q['ultim'] for q in cand if q['ultim']), default=dia)
             maxim = round(x['neu'])
+            envia_, creix, ep = episodi(estat, 'z%d' % k, dia, fins, maxim)
+            clau = 'raco-z%d-nevada-%s%s' % (k, dia, '-mes' if creix else '')
+            if not envia_ or clau in estat['enviats']:
+                continue
             cota = min((q['cota'] for q in cand if q['cota'] is not None), default=None)
-            nom = (lambda l: z[3][i_(l)]) if k else (lambda l: x['zona'][3][i_(l)])
-            nous.append({'clau': clau, 'zona': k, 'tags': 'snowflake',
-                         'titol': {l: f(T[l]['rn_t'], z[3][i_(l)], maxim) for l in IDI},
-                         'text': {l: f(T[l]['rn'], maxim, nom(l), nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
+            zz = z if k else x['zona']              # z0 (tot el Pirineu): s'anomena la zona on més neu es preveu
+            nous.append({'clau': clau, 'zona': k, 'tags': 'snowflake', 'ep': ('z%d' % k, ep),
+                         'titol': {l: f(T[l]['rmes_t' if creix else 'rn_t'], zz[4][i_(l)], maxim, quan(dia, l, avui)) for l in IDI},
+                         'text': {l: f(T[l]['rn'], periode(dia, fins, l, avui), zz[3][i_(l)], nf(round((cota or ALT) / 100) * 100, l)) for l in IDI},
                          'click': {l: URL + PAG[l] + 'muntanya.html#cota-prev' for l in IDI}})
     # 5. Neu nova vista per Sentinel-2 (BETA)
     try:
@@ -314,7 +403,7 @@ def racons(estat, n):
         if clau in estat['enviats'] or pct is None:
             continue
         nous.append({'clau': clau, 'zona': k, 'tags': 'satellite',
-                     'titol': {l: f(T[l]['rs_t'], z[3][i_(l)]) for l in IDI},
+                     'titol': {l: f(T[l]['rs_t'], z[3][i_(l)], nf(dv, l)) for l in IDI},
                      'text': {l: f(T[l]['rs'], nf(dv, l), data_curta(da, l), data_curta(db, l), nf1(pct, l)) for l in IDI},
                      'click': {l: URL + PAG[l] + '#zona=' + urllib.parse.quote(z[0]) for l in IDI}})
     return nous
@@ -323,7 +412,7 @@ def racons(estat, n):
 def envia(a):
     for l in IDI:
         cos = {'topic': ('%s-z%d-%s' % (TEMA, a['zona'], l)) if 'zona' in a else ('%s-%s' % (TEMA, l)), 'title': a['titol'][l], 'message': a['text'][l], 'tags': [a['tags']],
-               'click': a['click'][l], 'icon': URL + 'img/app/icona-192.png'}
+               'click': a['click'][l], 'icon': URL + 'img/app/icona-192.png', 'priority': a.get('prioritat', 3)}
         req = urllib.request.Request(NTFY, data=json.dumps(cos).encode('utf-8'), method='POST',
                                      headers={'Content-Type': 'application/json', 'User-Agent': 'neu-en-xifres-avisos'})
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -332,6 +421,11 @@ def envia(a):
 
 def main():
     prova = '--prova' in sys.argv
+    hora = dt.datetime.now(ZoneInfo('Europe/Madrid')).hour
+    if not prova and not (HORA_DE <= hora < HORA_FINS):
+        # De nit no s'envia res: l'execució de les 7 del matí ho trobarà igual (l'estat no es toca)
+        print('Són les %d h a Catalunya: fora de l\'horari d\'avisos (%d-%d h), no s\'envia res.' % (hora, HORA_DE, HORA_FINS))
+        return
     try:
         with open(ESTAT, encoding='utf-8') as fh:
             estat = json.load(fh)
@@ -352,7 +446,9 @@ def main():
             continue
         envia(a)
         estat['enviats'][a['clau']] = ara
-        estat['darrers'].insert(0, {'data': ara, 'tipus': a['tipus'], 'titol': a['titol'], 'click': a['click']})
+        if a.get('ep'):
+            estat['nevades'][a['ep'][0]] = a['ep'][1]
+        estat['darrers'].insert(0, {'data': ara, 'tipus': a['tipus'], 'titol': a['titol'], 'text': a['text'], 'click': a['click']})
     # Avisos del racó: no surten a la llista general; si ntfy en refusa un (límit de peticions), es torna a provar a la propera
     for a in racs:
         print('[racó z%d] %s · %s' % (a['zona'], a['titol']['ca'], a['text']['ca']))
@@ -361,6 +457,8 @@ def main():
         try:
             envia(a)
             estat['enviats'][a['clau']] = ara
+            if a.get('ep'):
+                estat['nevades'][a['ep'][0]] = a['ep'][1]
         except Exception as e:
             print('Avís del racó no enviat (%s)' % e)
     if prova:
