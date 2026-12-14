@@ -14,8 +14,8 @@
   <meta property="og:description" content="Superfície nevada, cota de neu i orientació al Pirineu de Catalunya, actualitzades cada dia amb les imatges Sentinel-2 noves.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="La neu en xifres: superfície nevada, comparació amb l'habitual i cota de neu de l'última imatge Sentinel-2 al Pirineu de Catalunya">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="La neu en xifres · Superfície, cota i orientació">
@@ -36,7 +36,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=258">
+  <link rel="stylesheet" href="estil.css?v=263">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -536,7 +536,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span><i class="m-dubte"></i> núvol / possible neu</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span></span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span id="ll-dubte"><i class="m-dubte"></i> núvol / possible neu</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estació XEMA: gruix ara (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si avui hi ha neu, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa np-peu" id="np-peu" hidden><b>Neu nova prevista</b> <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>. Precipitació i isoterma de 0 °C previstes hora a hora per Open-Meteo (el model de més resolució a cada punt: AROME, ICON, ECMWF…) en una graella de 0,1° (uns 10 km), interpolades a cada punt del relleu (Copernicus DEM). A cada hora, per sota de la cota de neu (isoterma − 300 m) plou, per sobre de la isoterma neva del tot i entremig és barreja; 1 mm de precipitació fa 1 cm de neu. Són les mateixes regles que la cota prevista d'<a href="muntanya.html#cota-prev">A la muntanya</a>, que de moment s'equivoca uns 400 m de mitjana i sol donar la cota massa baixa (<a href="validacio.html#productes">validació</a>): al fons de les valls hi pot haver menys neu. No té en compte el vent, la fusió ni la neu que ja hi ha. Es torna a calcular cada vegada que obres la pàgina.</span>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
@@ -2210,7 +2210,10 @@ quanScripts(function () {
     if (m.capes && m.limits && window.L) {
       document.getElementById('mapa-int').hidden = false;
       document.getElementById('mapa-enllac').hidden = true;
-      document.getElementById('mapa-fora').parentNode.hidden = true;
+      // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
+      document.getElementById('mapa-fora').parentNode.hidden = false;
+      document.getElementById('mapa-fora').textContent = 'fora de l\'àmbit';
+      document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
       document.getElementById('mapa-neu').classList.add('interactiu');
@@ -2224,6 +2227,7 @@ quanScripts(function () {
     document.getElementById('mapa-enllac').hidden = false;
     document.getElementById('mapa-fora').parentNode.hidden = false;
     document.getElementById('mapa-ajuda').hidden = true;
+    document.getElementById('ll-dubte').hidden = false;
     document.getElementById('mapa-peu-estatic').hidden = false;
     var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
     var img = document.getElementById('mapa-img');
@@ -2289,7 +2293,11 @@ quanScripts(function () {
     mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
     pintaLlegNeu();
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
-    if (window.XemaMapa) { window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }); }   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js)
+    if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
+      var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
+      gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
+    }
     // Capes de relleu (terreny.js): pendents de més de 30° amb neu avui i hores de sol al solstici d'hivern
     if (window.Terreny) {
       var partsNeu = ((m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }])
