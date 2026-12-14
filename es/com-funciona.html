@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b97d85f1"></script>
+  <script src="i18n/es.js?v=9c0088c0"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -349,7 +349,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">En 5 pasos</h2>
   <p>Cada día, un programa automático mira si hay imágenes de satélite nuevas, busca la nieve y saca las cifras que ves en la página principal. Así es como lo hace:</p>
   <ol class="passos-simples revela">
-    <li><strong>El satélite hace la foto</strong><span>Los satélites europeos Sentinel-2 fotografían el Pirineo cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con un detalle de 10 a 20 metros. Ven la luz visible y también el infrarrojo, que el ojo humano no ve.</span></li>
+    <li><strong>El satélite hace la foto</strong><span>Los satélites europeos Sentinel-2 fotografían cada punto de la Tierra cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con un detalle de 10 a 20 metros. Ven la luz visible y también el infrarrojo, que el ojo humano no ve.</span></li>
     <li><strong>Se eliminan las nubes</strong><span>Las nubes y sus sombras se parecen mucho a la nieve. Un modelo de Google (Cloud Score+) marca qué píxeles están despejados y cuáles no, y los tapados no se cuentan. Solo se usan los días con al menos la mitad del área visible.</span></li>
     <li><strong>Se detecta la nieve</strong><span>La nieve es muy brillante en luz visible pero muy oscura en el infrarrojo de onda corta. Comparando las dos bandas (el índice NDSI) se puede saber, píxel a píxel, si hay nieve.</span></li>
     <li><strong>Se reparte por altitudes</strong><span>Con un modelo del terreno de 5 m (muestreado a 30 m para las cifras diarias), el territorio se divide en franjas de 100 m de altitud, por zona nivoclimática, por orientación (N, E, S, O) y en bosque o terreno abierto. Para cada franja se calcula qué % está nevado.</span></li>
@@ -670,7 +670,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>Satélites y datos</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
-    <dd>Satélites europeos del programa Copernicus (ESA) que fotografían el Pirineo cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con píxeles de 10 a 20 m. Ven la luz visible y el infrarrojo. En la web hay imágenes desde 2015 y series desde 2017. Son la fuente de las cifras actuales.</dd>
+    <dd>Satélites europeos del programa Copernicus (ESA) que fotografían cada punto de la Tierra cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), con píxeles de 10 a 20 m. Ven la luz visible y el infrarrojo. En la web hay imágenes desde 2015 y series desde 2017. Son la fuente de las cifras actuales.</dd>
     <dt id="glossari-modis">MODIS</dt>
     <dd>Sensor de los satélites Terra y Aqua de la NASA, que fotografía toda la Tierra cada día desde 2000 con píxeles de 500 m. Ve peor las manchas pequeñas pero tiene 25 años de datos: es la fuente de las tendencias a largo plazo.</dd>
     <dt id="glossari-bandes">Bandas</dt>
