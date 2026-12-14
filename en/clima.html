@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d6994128"></script>
+  <script src="i18n/en.js?v=eadaf4a8"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Climate and trends · Snow in Numbers</title>
@@ -18,8 +18,8 @@
   <meta property="og:description" content="How snow in the Pyrenees has changed since 2000: trend, record seasons, water in the snow, 0 °C isotherm and melt.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/clima.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/clima_en.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Climate and trends · Snow in Numbers. How snow in the Pyrenees has changed since 2000: trend, record seasons, water in the snow and melt.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Climate and trends · Snow in Numbers">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=263">
   <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -369,7 +369,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" id="c-avis" hidden></div>
   <p class="intro-clima">How this season compares with all those of the last 25 years. The current figures are from Sentinel-2; the chart, from the MODIS satellites, which have photographed the Pyrenees every day since 2000.</p>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow cover, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and shady slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
+  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and north-facing slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snow-covered area</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -434,7 +434,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">When the snow arrives, when it starts to melt and how fast, in each zone.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">Albedo is the share of light the snow reflects: fresh snow reflects more than 80 %; as it ages and gets dirty this drops, it absorbs more energy and melts faster.</p></details>
   <div class="taula-wrap"><table class="taula" id="f-taula">
-    <thead><tr><th>Zone</th><th class="n">Snow peak</th><th class="n">Melt onset</th><th class="n">Half melted</th><th class="n">Rate</th><th class="n">Water melt</th><th class="n">No snow</th></tr></thead>
+    <thead><tr><th>Zone</th><th class="n">Peak snow</th><th class="n">Melt onset</th><th class="n">Half melted</th><th class="n">Rate</th><th class="n">Meltwater</th><th class="n">No snow</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
   <details class="plec"><summary>How it is computed</summary>
@@ -449,7 +449,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="ranquing">
   <h2>Season ranking</h2>
-  <p class="intro-clima">Every season since 2000, from snowiest to least snowy. Click a column to sort and a row to show that season across the whole page.</p>
+  <p class="intro-clima">Every season since 2000, from snowiest to least snowy. Tap a column to sort and a row to show that season across the whole page.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>

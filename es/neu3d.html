@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=e1abae40"></script>
+  <script src="i18n/es.js?v=472c4a18"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D · La nieve en cifras</title>
@@ -18,8 +18,8 @@
   <meta property="og:description" content="Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, hoy y las semanas anteriores.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/es/neu3d.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/neu3d_es.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Nieve en 3D · La nieve en cifras. Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, hoy y las semanas anteriores.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nieve en 3D · La nieve en cifras">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=263">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <link rel="alternate" hreflang="ca" href="https://martiroca99.github.io/nivomarti/neu3d.html">
@@ -394,7 +394,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas>
       <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
       <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>nieve</span><span><i style="background:#7fb5ff"></i>manchas</span><span><i style="background:#b08560"></i>sin nieve</span><span><i style="background:#e0b84a"></i>nube</span><span><i style="background:#8a94a6"></i>fuera del área</span><span><i class="fr"></i>pendiente de 30° o más</span></div>
-      <p class="nota-grafic">En el mapa, la ruta es naranja y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. No sustituye el boletín de aludes ni tu criterio en la montaña.</p>
+      <p class="nota-grafic">En el mapa, la ruta es naranja y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de los aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. No sustituye el boletín de aludes ni tu criterio en la montaña.</p>
     </div>
   </div>
 
@@ -407,7 +407,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>Cómo funciona la vista 3D</summary>
     <ul>
-      <li><b>Hoy:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas de hoy, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no hagan escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
+      <li><b>Hoy:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas de hoy, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
       <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que el de hoy.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. El sombreado simula una luz desde el noroeste y los colores de fondo van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo, no de hoy: la nieve de hoy es la capa de Sentinel-2.</li>

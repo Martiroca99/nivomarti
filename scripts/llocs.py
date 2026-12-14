@@ -334,25 +334,34 @@ class Habitual:
             pc = 100 * v_avui / mitj
             lo, hi = (100 * terc[0] / mitj, 100 * terc[1] / mitj) if terc and terc[0] else (85, 115)
             jud = 'molt_menys' if pc <= 50 else 'molt_mes' if pc >= 150 else 'menys' if pc < lo else 'mes' if pc > hi else 'normal'
+        # Posició d'aquesta temporada entre totes (1 = la que té més neu en aquesta data)
+        posicio = 1 + sum(1 for v in vals if v > v_avui)
         return {'avui': round(v_avui), 'mitjana': round(mitj), 'terc': [round(t) for t in terc] if terc else None,
+                'posicio': posicio, 'max': [round(max(vals)), max(altres, key=lambda k: -1 if altres[k] is None else altres[k])],
+                'min': [round(min(vals)), min(altres, key=lambda k: 1e9 if altres[k] is None else altres[k])],
                 'n': len(vals), 'des_de': min(t for t, v in altres.items() if v is not None),
                 'fins': max(t for t, v in altres.items() if v is not None), 'judici': jud}
 
     def corba(self, serie, avui):
-        """Per al gràfic: aquesta temporada (punts a cada imatge) i les altres (mitjana i terç central cada 4 dies)."""
+        """Per al gràfic: aquesta temporada (punts a cada imatge) i les altres (mitjana, terç central, mínim i màxim
+        cada 4 dies, i la corba de cada temporada anterior, per veure aquesta contra totes)."""
         t0 = temporada(avui)
         per = {}
         for d, v in serie:
             per.setdefault(temporada(d), []).append((self.dia_temporada(d), v))
         meva = [(x, round(v, 1)) for x, v in per.get(t0, []) if 0 <= x <= 212]
-        banda = []
+        banda, rang, anys = [], [], {}
         for x in range(0, 213, 4):
-            vals = sorted(v for t, p in per.items() if t != t0 for v in [self.interpola(p, x, 40)] if v is not None)
+            per_t = {t: v for t, p in per.items() if t != t0 for v in [self.interpola(p, x, 40)] if v is not None}
+            vals = sorted(per_t.values())
+            for t, v in per_t.items():
+                anys.setdefault(t, []).append((x, round(v, 1)))
             if len(vals) >= 3:
                 lo = vals[js_round((len(vals) - 1) / 3)] if len(vals) >= 5 else vals[0]
                 hi = vals[js_round(2 * (len(vals) - 1) / 3)] if len(vals) >= 5 else vals[-1]
                 banda.append((x, round(sum(vals) / len(vals), 1), round(lo, 1), round(hi, 1)))
-        return {'meva': meva, 'banda': banda}
+                rang.append((x, round(vals[0], 1), round(vals[-1], 1)))
+        return {'meva': meva, 'banda': banda, 'rang': rang, 'anys': {str(t): v for t, v in sorted(anys.items())}}
 
 
 def js_round(x):
@@ -391,20 +400,21 @@ def assigna_pistes(estacions, osm, zones):
                 return nom
         return None
     per = {e['id']: [] for e in estacions}
-    tipus_de = {}
     for nom, tip, l in osm['pistes']:
         if len(l) < 2:
             continue
         m = l[len(l) // 2]
         dom = de_domini(m[0], m[1])
-        for e in estacions:
-            if dom is not None:
-                ok = DOMINIS.get(e['id']) == dom
-            else:
-                ok = e['id'] not in DOMINIS and km(e['lat'], e['lon'], m[0], m[1]) < RADI_KM
-            if ok:
-                per[e['id']].append((nom, tip, l))
-                tipus_de.setdefault(e['id'], set()).add(tip[:1])
+        if dom is not None:
+            for e in estacions:
+                if DOMINIS.get(e['id']) == dom:
+                    per[e['id']].append((nom, tip, l))
+            continue
+        # Pista fora de cap domini d'OSM (a OSM molts dominis no tanquen tot el sector: Tavascan, Masella...):
+        # a l'estació més propera, si és a menys de RADI_KM, i només a una (abans podia comptar a dues)
+        d, e = min((km(e['lat'], e['lon'], m[0], m[1]), e['id']) for e in estacions)
+        if d < RADI_KM:
+            per[e].append((nom, tip, l))
     # Una estació d'alpí compta les pistes d'alpí; si només en té de nòrdic, aquestes
     out = {}
     for k, ps in per.items():

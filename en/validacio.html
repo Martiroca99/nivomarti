@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d6994128"></script>
+  <script src="i18n/en.js?v=eadaf4a8"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validation · Snow in Numbers</title>
@@ -18,8 +18,8 @@
   <meta property="og:description" content="Is the satellite right? Comparison with snow depth measured at XEMA weather stations.">
   <meta property="og:url" content="https://martiroca99.github.io/nivomarti/en/validacio.html">
   <meta property="og:image" content="https://martiroca99.github.io/nivomarti/img/og/validacio_en.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
   <meta property="og:image:alt" content="Validation · Snow in Numbers. Is the satellite right? Comparison with snow depth measured at XEMA weather stations.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Validation · Snow in Numbers">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=254">
+  <link rel="stylesheet" href="estil.css?v=263">
   <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -348,7 +348,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="resum">Summary</h2>
   <p>A snow figure is only useful if we know when it is wrong.</p>
-  <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with what the automatic stations of the Catalan Meteorological Service (XEMA) that have a snow depth sensor measure: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
+  <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with the measurements from the Catalan Meteorological Service's automatic stations (XEMA) that have a snow depth sensor: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
   <p class="v-veredicte" id="v-veredicte">Calculating…</p>
 
   <div class="xifres revela" aria-label="Main results" data-xifres>
@@ -397,7 +397,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
-  <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
+  <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has had an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
   <details class="plec"><summary>More details</summary>
   <ul class="v-limits" id="s2-modis-llista">
     <li><b>They are not the same days.</b> <span id="sm-dies">Calculating…</span></li>
@@ -448,7 +448,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p id="v-nuvols">Calculating…</p>
 
   <h2 id="estacions">By station</h2>
-  <p>Each station is a point, while the satellite sees a pixel. A station with many errors may be the satellite's fault, but also because the sensor sits where wind strips or piles up snow, unlike the surrounding terrain.</p>
+  <p>Each station is a point, while the satellite sees a pixel. If a station has many errors, it may be the satellite's fault, but it may also be because the sensor sits where wind strips or piles up snow, unlike the surrounding terrain.</p>
   <div class="taula-wrap"><table class="taula v-taula" id="t-estacions">
     <thead><tr><th>Station</th><th class="n">Altitude</th><th class="n">S2 pairs</th><th class="n">Snow days</th><th class="n">S2 accuracy</th><th class="n">S2 kappa</th><th class="n">S2 detection</th><th class="n">S2 false alarm</th><th class="n">MODIS accuracy</th></tr></thead>
     <tbody></tbody>
