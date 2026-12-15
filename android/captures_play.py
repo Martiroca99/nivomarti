@@ -15,7 +15,7 @@ PANTALLES = [
     ('2_mapa', '', '#mapa-neu'),
     ('3_muntanya', 'muntanya.html', '#tria'),
     ('4_cim', 'cims/pica-estats.html', '#neu'),
-    ('5_cronica', 'cronica.html', '#cronica'),
+    ('5_cronica', 'cronica.html', '#cr-film'),
     ('6_clima', 'clima.html', '#historia'),
 ]
 
@@ -47,8 +47,10 @@ def main():
                     pg.evaluate(f'window.scrollTo(0, {y})')
                     pg.wait_for_timeout(200)
                 if element:
-                    pg.evaluate(f"document.querySelector('{element}').scrollIntoView({{block: 'start', behavior: 'instant'}})")
-                    pg.evaluate('window.scrollBy(0, -64)')
+                    # Amb scrollTo i no scrollIntoView: la capçalera plegada (enganxada a dalt) no tapa el bloc
+                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - 60, behavior: 'instant'}})")
+                    pg.wait_for_timeout(600)
+                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - 60, behavior: 'instant'}})")
                 else:
                     pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
                 pg.wait_for_timeout(8000)   # que acabin d'arribar les tessel·les del mapa
