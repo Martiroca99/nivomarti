@@ -6,17 +6,17 @@ import os
 import re
 from pathlib import Path
 
-WEB = 'https://martiroca99.github.io/nivomarti/'
+WEB = os.environ.get('WEB', 'https://martiroca99.github.io/nivomarti/')
 SORTIDA = Path('captures-play')
-IDIOMES = ['', 'es/', 'en/']
+IDIOMES = os.environ.get('IDIOMES', ',es/,en/').split(',')
 # (nom, pàgina, element on fer scroll o None)
 PANTALLES = [
-    ('1_avui', '', None),
+    ('1_avui', '', '#resposta-dia'),
     ('2_mapa', '', '#mapa-neu'),
-    ('3_muntanya', 'muntanya.html', None),
-    ('4_cim', 'cims/pica-estats.html', None),
-    ('5_cronica', 'cronica.html', None),
-    ('6_clima', 'clima.html', None),
+    ('3_muntanya', 'muntanya.html', '#tria'),
+    ('4_cim', 'cims/pica-estats.html', '#neu'),
+    ('5_cronica', 'cronica.html', '#cronica'),
+    ('6_clima', 'clima.html', '#historia'),
 ]
 
 
@@ -48,10 +48,10 @@ def main():
                     pg.wait_for_timeout(200)
                 if element:
                     pg.evaluate(f"document.querySelector('{element}').scrollIntoView({{block: 'start', behavior: 'instant'}})")
-                    pg.evaluate('window.scrollBy(0, -60)')
+                    pg.evaluate('window.scrollBy(0, -64)')
                 else:
                     pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
-                pg.wait_for_timeout(3000)
+                pg.wait_for_timeout(8000)   # que acabin d'arribar les tessel·les del mapa
                 fitxer = SORTIDA / f"{(idioma.strip('/') or 'ca')}_{nom}.png"
                 pg.screenshot(path=str(fitxer))
                 print('desada', fitxer)
