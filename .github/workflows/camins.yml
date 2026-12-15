@@ -1,0 +1,80 @@
+name: Camins per al planificador de sortides (OpenStreetMap)
+
+# Teselles de camins per a l'encaminador de muntanya.html#ruta (dades/camins/, format: capçalera de scripts/camins_ruta.py).
+# Extractes de Geofabrik que cobreixen el rectangle 0.55–2.5 E, 42.05–42.95 N: Catalunya, Andorra, Aragó (Ribagorça,
+# a l'oest de 0.75 E) i les antigues regions franceses Migdia-Pirineus (Arieja, Alta Garona: Aran i Vicdessos) i
+# Llenguadoc-Rosselló (Pirineus Orientals: Cerdanya, Capcir, Conflent). S'executa a mà: els camins canvien poc.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/camins_ruta.py', '.github/workflows/camins.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: camins
+  cancel-in-progress: false
+
+jobs:
+  camins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Baixa i retalla els extractes de Geofabrik
+        run: |
+          sudo apt-get install -y -qq osmium-tool > /dev/null
+          # Geofabrik; si no respon (des dels runners de GitHub a vegades no hi ha connexió), el mirall d'openstreetmap.fr
+          G=https://download.geofabrik.de/europe
+          F=https://download.openstreetmap.fr/extracts/europe
+          baixa() {  # nom, camí a Geofabrik, camins alternatius a openstreetmap.fr
+            n=$1; g=$2; shift 2
+            curl -4 -sSfL --retry 2 --connect-timeout 20 -o $n.osm.pbf $G/$g-latest.osm.pbf && return 0
+            for f in "$@"; do curl -4 -sSfL --retry 2 --connect-timeout 30 -o $n.osm.pbf $F/$f-latest.osm.pbf && return 0; done
+            echo "No s'ha pogut baixar $n"; curl -4 -sSL $F/spain/ | grep -o 'href="[^"]*pbf"' | head -40; curl -4 -sSL $F/france/occitanie/ | grep -o 'href="[^"]*pbf"' | head -40
+            return 1
+          }
+          baixa cataluna spain/cataluna spain/catalunya spain/cataluna
+          baixa aragon spain/aragon spain/aragon
+          baixa andorra andorra andorra
+          baixa ariege france/midi-pyrenees france/occitanie/ariege
+          baixa garonne france/midi-pyrenees france/occitanie/haute_garonne || true
+          baixa po france/languedoc-roussillon france/occitanie/pyrenees_orientales
+          for n in cataluna aragon andorra ariege garonne po; do
+            test -s $n.osm.pbf || continue
+            osmium extract -s complete_ways -b 0.55,42.05,2.5,42.95 $n.osm.pbf -o r_$n.osm.pbf
+            rm -f $n.osm.pbf
+          done
+          # Les vies que travessen la frontera surten a dos extractes: osmium merge en deixa una
+          osmium merge r_*.osm.pbf -o pir.osm.pbf
+          osmium tags-filter pir.osm.pbf \
+            w/highway=path,footway,track,bridleway,steps,unclassified,service,residential,tertiary,secondary,primary \
+            w/piste:type=skitour,nordic,hike,sled -o f.osm.pbf
+          # Totes les vies com a línies (cap polígon): area=yes el filtra camins_ruta.py
+          echo '{"linear_tags": true, "area_tags": false}' > export.json
+          osmium export f.osm.pbf -c export.json -f geojsonseq -a type,id -o f.geojsonseq
+          ls -la *.osm.pbf f.geojsonseq
+      - name: Teselles
+        run: |
+          python scripts/camins_ruta.py f.geojsonseq --sortida dades/camins | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '### Núria–Puigmal (42.37–42.40 N, 2.11–2.16 E)' >> "$GITHUB_STEP_SUMMARY"
+          python scripts/camins_ruta.py comprova dades/camins 42.37 42.40 2.11 2.16 | tee -a "$GITHUB_STEP_SUMMARY"
+          du -sh dades/camins | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f *.osm.pbf f.geojsonseq export.json
+      - name: Desa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dades/camins
+          if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
+          git commit -q -m "Camins per al planificador de sortides (OpenStreetMap)"
+          # Si un altre workflow ha escrit al repositori mentrestant, s'hi posa a sobre i es torna a provar
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:${GITHUB_REF_NAME} && exit 0
+            sleep $((i * 10)); git pull -q --rebase origin ${GITHUB_REF_NAME}
+          done
+          exit 1

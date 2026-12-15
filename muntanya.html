@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=279">
+  <link rel="stylesheet" href="estil.css?v=280">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#pagina", "url": "https://martiroca99.github.io/nivomarti/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/muntanya.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://martiroca99.github.io/nivomarti/muntanya.html"}]}]}</script>
@@ -428,16 +428,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny costerut de tot el voltant.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
-  <p class="intro-clima">Puja la traça de la teva sortida (GPX) o dibuixa-la al mapa.</p>
+  <h2>Planifica la sortida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Què fa.</b> Amb la teva traça (GPX) o una ruta dibuixada al mapa, mira on hi ha neu segons l'última imatge del satèl·lit, on comença la neu continuada, el desnivell i per on passes per terreny de 30° o més, que és on es desencadenen la majoria d'allaus.</p><p><b>Com llegir-lo.</b> La ruta es pinta blava on hi ha neu, blau clar on hi ha clapes i marró on no n'hi ha. Els punts vermells marquen trams de 30° o més amb neu. A la capa «Pendents» veus el terreny costerut de tot el voltant.</p><p><b>Traçat automàtic.</b> Tria la sortida i el destí, o toca el mapa on comences i on vols anar: cada tram segueix els camins d'OpenStreetMap i, on no n'hi ha, el relleu, evitant el terreny més dret. Arrossega els punts per canviar-la. És una proposta (BETA): comprova-la sobre el mapa abans de sortir. El temps estimat és sense pauses, amb el mètode Munter amb esquís i la regla del DAV a peu.</p><p><b>Compte.</b> La neu és la de l'última imatge sense núvols, que pot tenir uns quants dies. El relleu és de 30 m. No substitueix el butlletí d'allaus ni el teu criteri a la muntanya.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
+  <p class="intro-clima">Tria d'on surts i on vols anar: la ruta es traça sola pels camins. També la pots dibuixar al mapa o pujar la teva traça (GPX, KML, FIT…).</p>
   <p class="fd-avis ruta-avis">⚠️ Els trams de 30° o més només diuen el pendent del relleu: <b>no són una valoració del perill d'allaus</b>. Un tram sense marcar no vol dir que sigui segur, perquè les allaus poden baixar de més amunt i arribar molt lluny. Abans de sortir, consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus (BPA)</a> i les zones d'allaus del <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Et direm quants quilòmetres van per neu, a quina cota comença la neu continuada (on et calçaràs els esquís o els grampons), el desnivell i quins trams passen per pendents de 30° o més, amb el perill d'allaus d'avui de cada zona. El fitxer no surt del teu dispositiu.</p></details>
+  <div id="ruta-desti"></div>
   <div class="ruta-entrada">
-    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Puja un GPX</b><span>o arrossega'l aquí</span></label>
-    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibuixa-la al mapa</button>
+    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 20c0-4 3-5 6-6s6-3 6-7M5 20h.01M17 4h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Dibuixa-la al mapa</button>
+    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,.kmz,.tcx,.fit,.geojson,.json,.gz,.zip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"><span class="ic" aria-hidden="true">📂</span><b>Puja una traça</b><span>GPX, KML, FIT… de Strava, Wikiloc, Komoot o el teu GPS</span></label>
     <button type="button" class="m-comparteix" id="ruta-exemple">Prova amb un exemple (Núria – Puigmal)</button>
   </div>
-  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden><span>Toca el mapa per afegir punts al llarg del camí.</span><button type="button" class="m-comparteix" id="ruta-desfes" disabled>↶ Desfés</button><button type="button" class="m-comparteix ruta-primari" id="ruta-calcula" disabled>Analitza la ruta</button></div>
+  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden></div>
   <p class="carregant" id="ruta-carrega">Carregant el relleu…</p>
   <p class="ruta-estat" id="ruta-estat" hidden></p>
   <div class="ruta-mapa" id="ruta-mapa"></div>
@@ -445,6 +446,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h3 class="m-h3" id="ruta-nom"></h3>
     <div class="estat">
       <div class="xifra"><span class="etiqueta">Distància</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Temps estimat</span><span class="valor" id="ruta-temps">–</span><span class="detall" id="ruta-temps-d"></span></div>
       <div class="xifra"><span class="etiqueta">Per neu</span><span class="valor" id="ruta-neu">–</span><span class="detall" id="ruta-neu-d"></span></div>
       <div class="xifra"><span class="etiqueta">Neu continuada des de</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
       <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
@@ -606,7 +608,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="muntanya.js?v=45" defer></script>
 <script src="muntanya-seccions.js?v=22" defer></script>
 <script src="simulador.js?v=6" defer></script>
-<script src="ruta.js?v=17" defer></script>
+<script src="ruta-analisi.js?v=2" defer></script>
+<script src="ruta-traca.js?v=2" defer></script>
+<script src="ruta-desti.js?v=2" defer></script>
+<script src="ruta-capes.js?v=2" defer></script>
+<script src="ruta.js?v=20" defer></script>
 <script src="fusio.js?v=4" defer></script>
 <script src="sortida.js?v=13" defer></script>
 <script src="assistent.js?v=11" defer></script>
