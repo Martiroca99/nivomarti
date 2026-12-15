@@ -142,6 +142,8 @@
       esc('eficiència de Nash-Sutcliffe') + ' ' + nf(m.nse, 2) + ' (' + esc('ERA5-Land sol') + ': ' + nf(e.nse, 2) + '). ' +
       '<span> ' + esc('Un punt concret pot tenir molta més o molta menys neu (vent, ombra, relleu), però l\'error de la mitjana de totes les estacions d\'un dia és molt menor') + '.</span>' +
       '<span> ' + esc('Error de la mitjana diària') + ' (80 % ' + esc('dels dies') + '): ' + pc(Math.exp(-md.ln_q90) - 1) + ' / ' + pc(Math.exp(-md.ln_q10) - 1) + '.</span>';
+    // la mateixa franja a la taula de fiabilitat (una sola xifra a tota la pàgina)
+    var eMd = document.getElementById('h-err-md'); if (eMd) { eMd.textContent = pc(Math.exp(-md.ln_q90) - 1) + ' / ' + pc(Math.exp(-md.ln_q10) - 1); }
   }
   function area(z) { return E.r.arees_km2[z || E.zona].total; }
   function u(mm, z) { return mm == null ? null : (E.unitat === 'hm3' ? mm * area(z) / 1000 : mm); }

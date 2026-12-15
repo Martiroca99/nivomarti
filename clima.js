@@ -327,9 +327,9 @@
       plugins: { legend: { labels: Chart.helpers.merge(llegendaRang(), { filter: function (it, ch) { return it.text !== 'p10' && !ch.datasets[it.datasetIndex].orient; } }) },
                  tooltip: tooltipData('%') },
       scales: { x: eix(t.temporada), y: { min: 0, max: 100, title: { display: true, text: '% de la zona nevat' } } } }) });
-    var txt = '';
+    var txt = '', ig = null;
     if (iu >= 0 && cl) {
-      var ig = ultimDiaGrafic(t, iu), dd = dataIdx(t, ig), vv = mz.total[ig];
+      ig = ultimDiaGrafic(t, iu); var dd = dataIdx(t, ig), vv = mz.total[ig];
       var mm2 = climaDia(cl.mitjana, dd), p10 = climaDia(cl.p10, dd), p90 = climaDia(cl.p90, dd);
       if (mm2) {
         // Sense xifres pròpies d'avui (les d'avui són les de Sentinel-2, a dalt): MODIS només situa la temporada entre les del 2000 ençà
@@ -338,7 +338,14 @@
               'era dins del rang ' + periode() + ', per sota de la mitjana d\'aquests anys.');
       }
     }
-    document.getElementById('t-sca').textContent = cl ? txt + ' La banda grisa és on cauen 8 de cada 10 temporades.' : 'La mitjana i el rang de referència sortiran quan s\'hagin calculat les temporades anteriors.';
+    var tSca = document.getElementById('t-sca');
+    tSca.textContent = cl ? txt + ' La banda grisa és on cauen 8 de cada 10 temporades.' : 'La mitjana i el rang de referència sortiran quan s\'hagin calculat les temporades anteriors.';
+    // MODIS pot dir una cosa diferent de la xifra de Sentinel-2 de la portada: es diu per què, perquè no sembli una contradicció
+    if (cl && txt) {
+      var nota = function (t) { var s = document.createElement('span'); s.textContent = ' ' + t; tSca.appendChild(s); };
+      if (t.modis.clar && ig != null && t.modis.clar[ig] != null && t.modis.clar[ig] < 50) { nota('Aquell dia hi havia núvols i el valor de MODIS és interpolat.'); }
+      nota('No és la xifra de la portada, que és de Sentinel-2 (10 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.');
+    }
   }
   function ultimDiaGrafic(t, i) {   // l'últim índex dins de l'eix (fins a l'1 de juny)
     var d0 = parseData(t.inici), fi = new Date(t.temporada + 1, 5, 1);

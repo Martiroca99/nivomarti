@@ -85,11 +85,13 @@ self.addEventListener('activate', function (e) {
 // Les bàsiques (portada, offline.html…) no es retallen mai: sense elles l'app no s'obre fora de línia
 var FIXES = BASIQUES.map(function (u) { return new URL(u, self.location).href; });
 // Últim estat sencer: pàgines (per idioma) i dades que es desen juntes i no es retallen
-var ESTAT_PAGINES = ['', 'muntanya.html', 'cronica.html', 'sortida.html'];
+var ESTAT_PAGINES = ['', 'muntanya.html', 'cronica.html', 'sortida.html', 'clima.html', 'hidrologia.html'];
 var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', 'dades/serie.json', 'dades/zones.geojson',
   'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/perfils.json',
   'dades/clima/resum.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
-  'dades/cota/hipsometria.json', 'dades/relleu/index.json'];
+  'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
+  // la temporada en curs de Clima i Aigua (comença l'octubre)
+  'dades/clima/temporada_' + (function (d) { return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; })(new Date()) + '.json'];
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
   if (/^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }

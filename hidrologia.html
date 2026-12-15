@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=281">
+  <link rel="stylesheet" href="estil.css?v=282">
   <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -459,7 +459,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Font</th><th>Per a què serveix aquí</th><th>Detall</th><th>Des de</th><th>Fiabilitat</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Millor estimació</span><br><small>Sentinel-2 + estacions del Meteocat</small></td><td>Quanta aigua hi ha (volum)</td><td>50 m, setmanal</td><td>2021–22</td><td>A les estacions, l'error de la mitjana diària és ≈ −30 % / +30 % (8 dies de cada 10). El volum de cada zona no està validat: comparat amb la CHE (ERHIN), dona el 54 % del seu</td></tr>
+      <tr><td><span class="t-lila">Millor estimació</span><br><small>Sentinel-2 + estacions del Meteocat</small></td><td>Quanta aigua hi ha (volum)</td><td>50 m, setmanal</td><td>2021–22</td><td>A les estacions, l'error de la mitjana diària és ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 dies de cada 10). El volum de cada zona no està validat: comparat amb la CHE (ERHIN), dona el 54 % del seu</td></tr>
       <tr><td><span class="t-blau">Model ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Si és molt o poc respecte a altres anys; ritme de nevades i fusió</td><td>9 km, diari, uns 5 dies de retard</td><td>2000–01</td><td>Es queda curt de volum; vàlid com a índex relatiu</td></tr>
       <tr><td>Embassaments<br><small>ACA, dades obertes</small></td><td>Comparar la neu amb l'aigua embassada</td><td>Diari</td><td>–</td><td>Dada oficial</td></tr>
     </tbody></table></div>
@@ -484,7 +484,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/swe_alta.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="./">La neu en xifres</a> · <a href="clima.html">Clima i tendències</a> · <a href="muntanya.html">A la muntanya</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a>
-  <p class="peu-llicencia">Dades actualitzades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ca" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ca" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
@@ -493,6 +493,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=25" defer></script>
+<script src="hidrologia.js?v=26" defer></script>
 </body>
 </html>
