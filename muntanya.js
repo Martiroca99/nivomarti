@@ -522,10 +522,12 @@
         '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + esc(z.nom_zona) + ' · butlletí del ' + dataCat(z.databutlleti || avui) + '</span></div></div>' +
         (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
+      document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
     }).catch(function () {
       if (actualLloc !== ll) { return; }
       $('k-bpa').textContent = '–'; $('k-bpa-d').textContent = 'Consulta bpa.icgc.cat';
       $('f-bpa').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
+      document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));
     });
   }
 
