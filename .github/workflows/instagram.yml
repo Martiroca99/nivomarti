@@ -1,0 +1,77 @@
+name: Paquet diari per a Instagram
+
+# Cada matí fa les imatges del dia per a Instagram (4 posts i 8 stories) i el text de cada post (xarxes/instagram.py).
+# No fa servir Earth Engine: llegeix dades/ i img/ del web i el gruix de neu de les estacions XEMA (dades obertes).
+# El paquet queda a la branca «instagram-diari» (només hi ha l'últim dia, sense historial) i com a artefacte de l'execució.
+# No publica res a Instagram.
+on:
+  schedule:
+    - cron: '30 7 * * *'   # 8.30 h d'hivern, després de l'actualització diària de la neu
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: 'Dia (AAAA-MM-DD); buit = avui'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-diari
+  cancel-in-progress: false
+
+jobs:
+  paquet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Instal·la Pillow i la font Inter
+        run: |
+          pip install pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null || true
+
+      - name: Gruix de neu de les estacions (XEMA)
+        continue-on-error: true
+        run: |
+          B=https://analisi.transparenciacatalunya.cat/resource
+          D=$(date -u -d '96 hours ago' +%Y-%m-%dT%H:%M:%S)
+          curl -sS --fail -m 90 -G "$B/nzvn-apee.json" \
+            --data-urlencode "\$select=codi_estacio, valor_lectura, data_lectura, codi_estat" \
+            --data-urlencode "\$where=codi_variable='38' AND data_lectura >= '$D'" \
+            --data-urlencode "\$order=data_lectura" --data-urlencode "\$limit=50000" -o /tmp/lectures.json
+          curl -sS --fail -m 90 -G "$B/yqwd-vj5e.json" \
+            --data-urlencode "\$select=codi_estacio, nom_estacio, altitud, nom_comarca" \
+            --data-urlencode "\$limit=1000" -o /tmp/estacions.json
+          node xarxes/instagram_xema.js /tmp/lectures.json /tmp/estacions.json /tmp/xema.json
+
+      - name: Fa el paquet del dia
+        env:
+          DIA: ${{ github.event.inputs.dia }}
+        run: |
+          DIA=${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}
+          python xarxes/instagram.py --dia "$DIA" --out /tmp/ig --xema /tmp/xema.json
+          echo "DIA=$DIA" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instagram-${{ env.DIA }}
+          path: /tmp/ig
+          retention-days: 14
+
+      - name: Desa el paquet a la branca instagram-diari (sense historial)
+        run: |
+          cd /tmp/ig
+          git init -q -b instagram-diari
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Paquet d'Instagram del $DIA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" instagram-diari
