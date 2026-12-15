@@ -1,0 +1,79 @@
+name: app-android
+
+# Construeix l'app d'Android (Trusted Web Activity feta amb Bubblewrap, carpeta android/) i fa les captures
+# per a la fitxa de Google Play. El paquet (.aab) surt SENSE signar: es signa fora de GitHub amb la clau de pujada.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-android
+  cancel-in-progress: true
+
+jobs:
+  construeix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: android
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Construeix el paquet de Google Play (.aab, sense signar)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ./gradlew bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab ../neu-en-xifres-sense-signar.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-android
+          path: neu-en-xifres-sense-signar.aab
+          retention-days: 30
+      - name: Publica'l a la versió «app-android»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view app-android > /dev/null 2>&1; then
+            gh release create app-android --title "App d'Android (paquet de prova)" --notes "Paquet sense signar de l'app d'Android, refet a cada canvi de la carpeta android/." --prerelease --latest=false --target ${{ github.sha }}
+          fi
+          gh release upload app-android neu-en-xifres-sense-signar.aab --clobber
+
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: android
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instal·la dependències
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
+      - name: Fes les captures per a Google Play
+        run: python android/captures_play.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-play
+          path: captures-play/
+          retention-days: 30
+      - name: Publica-les a la versió «app-android»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd captures-play && zip -q ../captures-play.zip *.png && cd ..
+          for i in 1 2 3 4 5 6; do gh release view app-android > /dev/null 2>&1 && break; sleep 20; done
+          gh release upload app-android captures-play.zip --clobber

@@ -5,3 +5,8 @@ revisio.json
 captures/
 validacio/modis_diari/
 *.orig
+android/.gradle/
+android/app/build/
+android/build/
+android/*.keystore
+android/local.properties

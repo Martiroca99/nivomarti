@@ -1,0 +1,67 @@
+{
+  "packageId": "io.github.martiroca99.neuenxifres",
+  "host": "martiroca99.github.io",
+  "name": "La neu en xifres",
+  "launcherName": "Neu en xifres",
+  "display": "standalone",
+  "themeColor": "#12345F",
+  "themeColorDark": "#08162E",
+  "navigationColor": "#08162E",
+  "navigationColorDark": "#08162E",
+  "navigationDividerColor": "#08162E",
+  "navigationDividerColorDark": "#08162E",
+  "backgroundColor": "#08162E",
+  "enableNotifications": true,
+  "startUrl": "/nivomarti/",
+  "iconUrl": "https://martiroca99.github.io/nivomarti/img/app/icona-512.png",
+  "maskableIconUrl": "https://martiroca99.github.io/nivomarti/img/app/icona-mascara-512.png",
+  "monochromeIconUrl": "https://martiroca99.github.io/nivomarti/img/app/insignia-96.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./upload.keystore",
+    "alias": "upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "A la muntanya",
+      "shortName": "Muntanya",
+      "url": "/nivomarti/muntanya.html",
+      "chosenIconUrl": "https://martiroca99.github.io/nivomarti/img/app/icona-192.png"
+    },
+    {
+      "name": "Les meves sortides",
+      "shortName": "Sortides",
+      "url": "/nivomarti/sortida.html",
+      "chosenIconUrl": "https://martiroca99.github.io/nivomarti/img/app/icona-192.png"
+    },
+    {
+      "name": "Clima i tendències",
+      "shortName": "Clima",
+      "url": "/nivomarti/clima.html",
+      "chosenIconUrl": "https://martiroca99.github.io/nivomarti/img/app/icona-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://martiroca99.github.io/nivomarti/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://martiroca99.github.io/nivomarti/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
