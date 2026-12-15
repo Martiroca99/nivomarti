@@ -650,8 +650,9 @@ if (typeof self !== 'undefined' && typeof importScripts === 'function') {
           cx.drawImage(im, 0, 0);
           var d = cx.getImageData(0, 0, im.width, im.height).data, alt = new Int16Array(im.width * im.height);
           for (var i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
+          var w = im.width;   // abans de close(): després, width val 0
           if (im.close) { im.close(); }
-          return { w: im.width, alt: alt };
+          return { w: w, alt: alt };
         })
         .catch(function () { cau.peces.delete(k); return null; });
       cau.peces.set(k, p);
