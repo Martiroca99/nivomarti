@@ -2361,6 +2361,8 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 /* 5. Micro-interaccions */
 /* Pestanyes: la píndola de color llisca fins al botó triat (comu.js .pest-marca) */
 .pest-barra.amb-marca { position: relative; }
+.pest-barra.dins.amb-marca { z-index: 1; }
+@media (max-width: 480px) { .rd-et { white-space: normal; overflow: visible; } }   /* al mòbil l'etiqueta no es talla: hi ha la data de la imatge */   /* dins la pàgina no ha de passar per damunt de la barra fixa de dalt */
 .pest-barra.amb-marca .pest-marca { position: absolute; left: 0; top: 0; border-radius: 999px; background: linear-gradient(135deg, #3b82f6, #22d3ee); box-shadow: 0 4px 14px rgba(34, 211, 238, .3); pointer-events: none; z-index: 0; opacity: 0;
   transition: transform .35s cubic-bezier(.3, .9, .3, 1), width .35s cubic-bezier(.3, .9, .3, 1), opacity .2s; }
 .pest-barra.amb-marca button { position: relative; z-index: 1; transition: color .25s, border-color .2s; }

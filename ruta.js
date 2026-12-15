@@ -443,7 +443,7 @@
       $('ruta-temps').textContent = RA.formataHores(tm.total);
       // cada tros en el seu element: i18n/idioma.js tradueix les paraules i deixa les hores tal com són
       var sp = function (t) { return '<span>' + esc(t) + '</span>'; };
-      $('ruta-temps-d').innerHTML = sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
+      $('ruta-temps-d').innerHTML = sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + (tm.baixa >= 50 ? ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '') + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
     }
     $('ruta-neu').textContent = km(neuKm) + '\u00a0km';
     $('ruta-neu-d').textContent = mesurat > 0 ? Math.round(100 * (r.neu + r.clapes / 2) / mesurat) + '\u00a0% del recorregut amb dades' +
@@ -598,7 +598,9 @@
       }
       new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
       if (window.RutaDesti && $('ruta-desti')) {
-        window.RutaDesti.activa($('ruta-desti'), { onTria: triaDesti });
+        window.RutaDesti.activa($('ruta-desti'), { onTria: triaDesti,
+          // en esborrar un dels dos punts, el resultat de la ruta d'abans ja no val
+          onBuida: function () { if (!dibuix.actiu) { $('ruta-res').hidden = true; capaRuta.clearLayers(); } } });
       }
       // Enllaç a una ruta dibuixada (muntanya.html#traca=…): s'obre el mode de dibuix amb la ruta
       if (window.RutaTraca && window.RutaTraca.enllac()) { modeDibuix(true); $('ruta').scrollIntoView({ block: 'start' }); }

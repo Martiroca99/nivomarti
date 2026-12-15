@@ -108,6 +108,7 @@
     // Blocs que es fan més tard (timelapse, crònica): s'espera que hi siguin
     var mo = new MutationObserver(function () { var e = document.getElementById(id); if (e) { mo.disconnect(); fn(e); } });
     mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function () { mo.disconnect(); }, 20000);   // si la pàgina no té aquest bloc, no s'espera per sempre
   }
 
   // Timelapse de la portada: lliscar sobre el mapa canvia de setmana (esquerra: la següent)

@@ -3067,5 +3067,7 @@
  "Dibuixa-la al mapa": "Draw it on the map",
  "pujada": "up",
  "baixada": "down",
- "Estació d'esquí": "Ski resort"
+ "Estació d'esquí": "Ski resort",
+ "18,5 % de la zona": "18.5 % of the zone",
+ "Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.": "Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared. It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context."
 }

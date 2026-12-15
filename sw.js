@@ -34,7 +34,7 @@ var CAU_PAGINES = 'neu-pagines-' + VERSIO;
 var CAU_DADES = 'neu-dades-' + VERSIO;
 var MAX_DADES = 120;     // entrades màximes de dades/ desades (mapes i JSON)
 var MAX_PAGINES = 40;
-var TEMPS_XARXA = 6000;  // ms abans de servir la còpia desada si la xarxa no respon
+var TEMPS_XARXA = 2500;  // ms abans de servir la còpia desada si la xarxa no respon
 
 var ARREL = new URL('./', self.location).pathname;   // /nivomarti/
 var BASIQUES = ['./', 'manifest.webmanifest', 'img/app/icona-192.png', 'offline.html'];
@@ -267,7 +267,7 @@ function desaEstat(llengua) {
   }
   // Pàgines: i els seus CSS i JS (els ?v= de la pàgina d'avui; la <base> de les pàgines es/ en/ apunta a l'arrel)
   ESTAT_PAGINES.forEach(function (p) {
-    var url = abs(llengua + p);
+    var url = abs((llengua + p) || './');
     feina.push(function () {
       return guarda(CAU_PAGINES, clauPagina({ url: url }), url).then(function (r) {
         if (!r) { return; }

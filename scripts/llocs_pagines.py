@@ -202,6 +202,14 @@ def f(t, *a):
     return t
 
 
+def fa(t, *a):
+    """Com f(), amb l'article dels cims de nom femení (la Pica d'Estats, la Tosa d'Alp)."""
+    s = f(t, *a)
+    for nom in ('Pica ', 'Tosa '):
+        s = s.replace(' al ' + nom, ' a la ' + nom).replace(' el ' + nom, ' la ' + nom)
+    return s
+
+
 def nf(x, l):
     s = '{:,}'.format(int(round(x)))
     return s.replace(',', '.') if l in ('ca', 'es') else s
@@ -614,7 +622,7 @@ def pagina_cim(P, r, l, idd, c):
     if h:
         ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
-    h2 = f(t['q_cim'], c['nom'])
+    h2 = fa(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
@@ -629,11 +637,11 @@ def pagina_cim(P, r, l, idd, c):
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Mountain', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']},
          'containedInPlace': {'@type': 'Place', 'name': {'ca': 'Pirineu', 'es': 'Pirineo', 'en': 'Pyrenees'}[l]}},
-        {'@type': 'WebPage', 'name': f(t['title_cim'], c['nom'], nf(c['alt'], l)), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
+        {'@type': 'WebPage', 'name': fa(t['title_cim'], c['nom'], nf(c['alt'], l)), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'Mountain', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'cims', c['nom'], url)]}
-    return pagina(P, l, 'cims', idd, f(t['title_cim'], c['nom'], nf(c['alt'], l)),
-                  f(t['desc_cim'], c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
+    return pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
+                  fa(t['desc_cim'], c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
                   {'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']})
 

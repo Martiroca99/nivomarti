@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a5785d4f"></script>
-  <script src="i18n/idioma.js?v=5"></script>
+  <script src="i18n/es.js?v=cc3a9967"></script>
+  <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sobre el proyecto y el autor · La nieve en cifras</title>
   <meta name="description" content="Quién hace La nieve en cifras: Martí Roca Camps, geógrafo. Por qué existe el proyecto, cómo se calcula, de dónde salen los datos y cómo citarlo.">
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=280">
+  <link rel="stylesheet" href="estil.css?v=281">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -412,7 +412,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">El método, en resumen</h2>
   <p>Cada día que hay imágenes nuevas, un programa automático toma las imágenes Sentinel-2, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS, y el agua acumulada en la nieve, del reanálisis ERA5-Land.</p></details>
+  <details class="plec"><summary>Más detalles</summary><p>Cada semana un programa automático toma las imágenes Sentinel-2 de los últimos días, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta. Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS. El agua acumulada en la nieve se estima con Sentinel-2 y las estaciones del Meteocat (BETA); el reanálisis ERA5-Land aporta el contexto histórico.</p></details>
   <p>Todos los detalles, las fórmulas y las limitaciones están en <a href="es/com-funciona.html">Cómo funciona</a>.</p>
 
   <h2 id="fonts">Fuentes de datos</h2>
@@ -466,6 +466,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="premsa.js?v=2" defer></script>
-<script src="comu.js?v=114"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=115"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

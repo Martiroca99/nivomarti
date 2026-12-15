@@ -166,7 +166,7 @@
  "Cota de neu": "Cota de nieve",
  "Cota de neu (50 %)": "Cota de nieve (50 %)",
  "Cota de neu (Sentinel-2)": "Cota de nieve (Sentinel-2)",
- "Cota de neu (Sentinel-2) · Tota l'àrea": "Cota de nieve (Sentinel-2) · Toda la zona",
+ "Cota de neu (Sentinel-2) · Tota l'àrea": "Cota de nieve (Sentinel-2) · Toda el área",
  "Cota de neu a la seva orientació": "Cota de nieve en su orientación",
  "Cota de neu aquesta temporada": "Cota de nieve esta temporada",
  "Cota de neu per orientació": "Cota de nieve por orientación",
@@ -190,7 +190,7 @@
  "Dies de neu": "Días de nieve",
  "Dies de neu acumulats": "Días de nieve acumulados",
  "Dies de neu per temporada": "Días de nieve por temporada",
- "Dies de neu per temporada · Tota l'àrea": "Días de nieve por temporada · Toda la zona",
+ "Dies de neu per temporada · Tota l'àrea": "Días de nieve por temporada · Toda el área",
  "Dies de neu ▼": "Días de nieve ▼",
  "Dins del rang habitual (P10–P90)": "Dentro del rango habitual (P10–P90)",
  "Dins del rang habitual (P10–P90) · mitjana 61 hm³": "Dentro del rango habitual (P10–P90) · media 61 hm³",
@@ -575,7 +575,7 @@
  "Topogràfic gris (ICGC)": "Topográfico gris (ICGC)",
  "Tot el Pirineu català": "Todo el Pirineo catalán",
  "Tot es calcula amb <a href=\"https://earthengine.google.com/\" target=\"_blank\" rel=\"noopener\">Google Earth Engine</a> i s'actualitza sol cada dilluns. Una temporada va de l'1 de novembre a l'1 de juny als gràfics; els càlculs de fusió arriben fins al 31 de juliol.": "Todo se calcula con <a href=\"https://earthengine.google.com/\" target=\"_blank\" rel=\"noopener\">Google Earth Engine</a> y se actualiza solo cada lunes. Una temporada va del 1 de noviembre al 1 de junio en los gráficos; los cálculos de fusión llegan hasta el 31 de julio.",
- "Tota l'àrea": "Toda la zona",
+ "Tota l'àrea": "Toda el área",
  "Total": "Total",
  "Total de neu caiguda a la temporada, en mm d'aigua (ERA5-Land).": "Total de nieve caída en la temporada, en mm de agua (ERA5-Land).",
  "Totes": "Todas",
@@ -3056,5 +3056,7 @@
  "Dibuixa-la al mapa": "Dibújala en el mapa",
  "pujada": "subida",
  "baixada": "bajada",
- "Estació d'esquí": "Estación de esquí"
+ "Estació d'esquí": "Estación de esquí",
+ "18,5 % de la zona": "18,5 % de la zona",
+ "Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.": "Cada semana un programa automático toma las imágenes Sentinel-2 de los últimos días, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta. Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS. El agua acumulada en la nieve se estima con Sentinel-2 y las estaciones del Meteocat (BETA); el reanálisis ERA5-Land aporta el contexto histórico."
 }

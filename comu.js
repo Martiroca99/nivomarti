@@ -2681,6 +2681,8 @@ document.addEventListener('click', function (e) {
     if (!el._pl && AVIS.test(el.textContent)) { return false; }
     // Targeta del veredicte amb dues explicacions: la primera és la frase clau (p. ex. on es calcen els esquís), sencera
     if (!el._pl && el.matches('.m-veredicte .m-explica') && el.nextElementSibling && el.nextElementSibling.matches('.m-explica')) { return false; }
+    // Si a sota (o després de l'avís) la pàgina ja té el seu plec «Més detalls», no se n'hi afegeix un altre: dos de seguits confonen
+    if (!el._pl) { var s1 = el.nextElementSibling, s2 = s1 && s1.nextElementSibling; if ([s1, s2].some(function (x) { return x && x.matches('details.plec:not(.pl-mes)'); })) { return false; } }
     // El text pot canviar (fitxa d'un altre lloc): es torna a mirar si cal el plec, si no és obert
     return !el._pl || !el._pl.open;
   }
@@ -3101,7 +3103,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=2'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=3'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
