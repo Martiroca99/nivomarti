@@ -113,7 +113,7 @@
     return { filter: function (it) { return it.text !== 'p10'; },
       generateLabels: function (ch) {
         var g = colors().gris, l = Chart.defaults.plugins.legend.labels.generateLabels(ch);
-        l.forEach(function (x) { if (x.text === 'p90') { x.text = nom || 'Rang habitual (8 de cada 10 temporades)'; x.pointStyle = 'rect'; x.fillStyle = g + '55'; x.strokeStyle = g + '55'; } });
+        l.forEach(function (x) { if (x.text === 'p90') { x.text = nom || 'Rang ' + periode() + ' (8 de cada 10 temporades)'; x.pointStyle = 'rect'; x.fillStyle = g + '55'; x.strokeStyle = g + '55'; } });
         return l; } };
   }
 
@@ -302,8 +302,9 @@
       }
       document.getElementById('k-dies').innerHTML = num(acum) + '<span class="unitat">dies</span>';
       var dif = Math.round(acum - acumM);
-      document.getElementById('k-dies-d').textContent = !ok ? 'des de l\'1 d\'octubre' :
-        (dif === 0 ? 'com la mitjana' : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana')) + (enCurs ? ' a aquesta data' : '');
+      // MODIS (context de llarg termini): sempre amb la font i el període, perquè no es confongui amb el «% de l'habitual» de Sentinel-2
+      document.getElementById('k-dies-d').textContent = (!ok ? 'des de l\'1 d\'octubre' :
+        (dif === 0 ? 'com la mitjana ' + periode() : (Math.abs(dif) + (Math.abs(dif) === 1 ? ' dia' : ' dies') + (dif > 0 ? ' més' : ' menys') + ' que la mitjana ' + periode())) + (enCurs ? ' a aquesta data' : '')) + ' (MODIS)';
     }
     // Xifra: isoterma
     var xs = t.xema && t.xema.isoterma, ii = ultimIdx(xs);
@@ -332,12 +333,12 @@
       var mm2 = climaDia(cl.mitjana, dd), p10 = climaDia(cl.p10, dd), p90 = climaDia(cl.p90, dd);
       if (mm2) {
         // Sense xifres pròpies d'avui (les d'avui són les de Sentinel-2, a dalt): MODIS només situa la temporada entre les del 2000 ençà
-        txt = 'Segons MODIS, el ' + dataLlarga(dd) + ' la temporada ' + (vv > p90 ? 'era de les més nevades des del 2000 en aquesta data.' :
-              vv < p10 ? 'era de les que tenien menys neu des del 2000 en aquesta data.' : vv >= mm2 ? 'estava dins del que passa 8 anys de cada 10, per sobre de la mitjana.' :
-              'estava dins del que passa 8 anys de cada 10, per sota de la mitjana.');
+        txt = 'Context de 25 anys (MODIS, 500 m): el ' + dataLlarga(dd) + ' la temporada ' + (vv > p90 ? 'era de les més nevades des del 2000 en aquesta data.' :
+              vv < p10 ? 'era de les que tenien menys neu des del 2000 en aquesta data.' : vv >= mm2 ? 'era dins del rang ' + periode() + ', per sobre de la mitjana d\'aquests anys.' :
+              'era dins del rang ' + periode() + ', per sota de la mitjana d\'aquests anys.');
       }
     }
-    document.getElementById('t-sca').textContent = cl ? txt + ' La banda grisa és on cauen 8 de cada 10 temporades.' : 'La mitjana i el rang habitual sortiran quan s\'hagin calculat les temporades anteriors.';
+    document.getElementById('t-sca').textContent = cl ? txt + ' La banda grisa és on cauen 8 de cada 10 temporades.' : 'La mitjana i el rang de referència sortiran quan s\'hagin calculat les temporades anteriors.';
   }
   function ultimDiaGrafic(t, i) {   // l'últim índex dins de l'eix (fins a l'1 de juny)
     var d0 = parseData(t.inici), fi = new Date(t.temporada + 1, 5, 1);
