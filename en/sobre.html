@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fa8de749"></script>
+  <script src="i18n/en.js?v=4c2d52dc"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=281">
+  <link rel="stylesheet" href="estil.css?v=282">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -399,7 +399,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="en/clima.html">
         <strong>Climate and trends</strong>
-        <span>25 years of snow from space: trend, record seasons, water in the snow, 0 °C isotherm, melt and ranking.</span>
+        <span>Over 25 years of snow from space: trend, record seasons, water in the snow, 0 °C isotherm, melt and ranking.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -435,7 +435,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Please also cite the original data sources (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) according to their licences.</p>
   <p>The data can be downloaded as CSV or read as JSON from <a href="en/com-funciona.html#descarrega">Download and reuse the data</a>, which also explains what each field means.</p>
   <details class="plec"><summary>More details</summary>
-  <p><strong>Method version.</strong> v1.2 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. Details and the version history are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
+  <p><strong>Method version.</strong> v1.2 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
   </details>
 
   <h2 id="llicencia">Licence</h2>
@@ -461,7 +461,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · Viewer built with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 

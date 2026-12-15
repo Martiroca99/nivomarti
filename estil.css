@@ -4260,6 +4260,9 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 /* Propostes de punt de sortida */
 .rd-propostes { margin: 12px 0 0; padding: 10px 12px 8px; background: var(--targeta-a); border: 1px solid var(--targeta-vora); border-radius: 14px; }
 .rd-prop-tit { margin: 0 0 6px; font-size: .92rem; }
+details.rd-prop-plec { margin: 0; }
+details.rd-prop-plec[open] > summary { margin-bottom: 6px; }
+details.rd-prop-plec[open] > :not(summary) { border-left: 0; padding-left: 0; margin-left: 0; }
 .rd-prop-llista { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rd-prop { width: 100%; box-sizing: border-box; font: inherit; background: var(--targeta-b); border: 1px solid var(--targeta-vora); }
 .rd-prop:hover { border-color: var(--neu); }

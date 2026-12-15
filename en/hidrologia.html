@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fa8de749"></script>
+  <script src="i18n/en.js?v=4c2d52dc"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=281">
+  <link rel="stylesheet" href="estil.css?v=282">
   <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -463,7 +463,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Source</th><th>What it is used for here</th><th>Detail</th><th>Since</th><th>Reliability</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021–22</td><td>At the stations, the error of the daily mean is ≈ −30 % / +30 % (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 54 % of theirs</td></tr>
+      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021–22</td><td>At the stations, the error of the daily mean is ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 54 % of theirs</td></tr>
       <tr><td><span class="t-blau">ERA5-Land model</span><br><small>Copernicus / ECMWF</small></td><td>Whether it is a lot or a little compared with other years; pace of snowfall and melt</td><td>9 km, daily, about 5 days' delay</td><td>2000–01</td><td>Underestimates the volume; valid as a relative index</td></tr>
       <tr><td>Reservoirs<br><small>ACA, open data</small></td><td>Comparing snow with stored reservoir water</td><td>Daily</td><td>–</td><td>Official data</td></tr>
     </tbody></table></div>
@@ -488,7 +488,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/swe_alta.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/clima.html">Climate and trends</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a>
-  <p class="peu-llicencia">Data updated on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
@@ -497,6 +497,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=25" defer></script>
+<script src="hidrologia.js?v=26" defer></script>
 </body>
 </html>

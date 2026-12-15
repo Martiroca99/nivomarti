@@ -492,6 +492,7 @@
           if (typeof opcions.onTria === 'function') { opcions.onTria(copia(a.punt, a.ruta), copia(b.punt)); }
         }
       } else { resum.hidden = true; ultimaTria = ''; }
+      var plec = prop.querySelector('.rd-prop-plec'); if (plec) { plec.open = !(a && b); }
       marcaProp();
     }
     function pintaPropostes(cim) {
@@ -503,7 +504,8 @@
         if (!sel.desti || sel.desti.punt !== cim) { return; }
         darreresProp = { cim: cim, r: r };
         var l = llistaProp(r);
-        var h = '<h4 class="rd-prop-tit">Punts de sortida proposats</h4>';
+        // un plec: obert mentre es tria la sortida; un cop hi ha ruta es plega perquè el resultat no quedi lluny
+        var h = '<details class="plec rd-prop-plec"' + (sel.inici ? '' : ' open') + '><summary><span>Punts de sortida proposats</span></summary>';
         if (!l.length) { h += '<p class="rd-prop-buit">No hi ha cap punt de sortida conegut a prop. Escriu-ne un o fes servir «Comença on sóc».</p>'; }
         h += '<ul class="rd-prop-llista">' + l.map(function (x, i) {
           var ic = x.ruta ? 'ruta' : (x.p.tipus === 'inici' ? 'ruta' : x.p.tipus);
@@ -513,7 +515,7 @@
         if (r.auto.length) {
           h += '<p class="rd-prop-peu"><a class="beta" href="com-funciona.html#estat-validacio">BETA</a> <span>Propostes automàtiques: punts de sortida coneguts a menys de 12 km, ordenats pel temps de pujada estimat (DIN 33466); els refugis, després dels llocs amb accés per carretera. Distància aproximada. No comprova si la carretera és oberta ni l\'estat de la neu.</span></p>';
         }
-        prop.innerHTML = h;
+        prop.innerHTML = h + '</details>';
         prop.querySelectorAll('.rd-prop').forEach(function (bt) {
           bt.addEventListener('click', function () {
             if (bt.getAttribute('data-gps')) { gps(); return; }

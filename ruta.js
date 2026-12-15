@@ -272,7 +272,7 @@
   }
 
   // =================== PINTAR ===================
-  var mapa, capaRuta, capaPend, capaNeuMapa, grafic, ruta = null, dibuix = { actiu: false }, bpa = null, actual = null;
+  var mapa, capaRuta, capaPend, capaNeuMapa, grafic, ruta = null, deDibuix = false, dibuix = { actiu: false }, bpa = null, actual = null;
 
   function colorPend(p) {
     if (p < 30) { return null; }
@@ -345,7 +345,7 @@
       window.RutaTraca.activa(mapa, {
         barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=2', base: '',
         altituds: altitudsDe,
-        analitza: function (punts, info) { processa(info.nom || 'Ruta dibuixada', punts, info.activitat); }
+        analitza: function (punts, info) { processa(info.nom || 'Ruta dibuixada', punts, info.activitat); deDibuix = true; }
       });
     } else { window.RutaTraca.desactiva(); }
   }
@@ -387,6 +387,7 @@
 
   function processa(nom, punts, activitat) {
     estat('Calculant la ruta…');
+    deDibuix = false;
     modeDibuix(false);
     if (punts.length > 20000) { var kd = Math.ceil(punts.length / 20000), nd = punts.length; punts = punts.filter(function (p, i) { return i % kd === 0 || i === nd - 1; }); }
     var fora = punts.filter(function (p) { var x = ix(p.lon), y = iy(p.lat); return x < 0 || y < 0 || x >= R.idx.ample || y >= R.idx.alt; }).length;
@@ -583,7 +584,15 @@
       ['dragenter', 'dragover'].forEach(function (ev) { zona.addEventListener(ev, function (e) { e.preventDefault(); zona.classList.add('sobre'); }); });
       ['dragleave', 'drop'].forEach(function (ev) { zona.addEventListener(ev, function () { zona.classList.remove('sobre'); }); });
       zona.addEventListener('drop', function (e) { e.preventDefault(); llegeixFitxer(e.dataTransfer.files[0]); });
-      $('ruta-dibuixa').addEventListener('click', function () { modeDibuix(!dibuix.actiu); if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      $('ruta-dibuixa').addEventListener('click', function () {
+        // Una ruta que no ve del dibuix (ruta clàssica, fitxer): s'hi posen uns quants punts de control perquè es pugui retocar, en lloc de començar de zero
+        var sembra = !dibuix.actiu && ruta && !deDibuix && window.RutaTraca && ruta.m && ruta.m.length > 2 ? ruta : null;
+        modeDibuix(!dibuix.actiu);
+        if (sembra) {
+          var m = sembra.m, llarg = m[m.length - 1].d || 0, n = Math.max(2, Math.min(40, Math.round(llarg / 120))), pts = [], j = 0;
+          for (var k = 0; k <= n; k++) { var dk = llarg * k / n; while (j < m.length - 1 && m[j].d < dk) { j++; } pts.push({ lat: m[k === n ? m.length - 1 : j].lat, lon: m[k === n ? m.length - 1 : j].lon }); }
+          window.RutaTraca.posa(pts, { nom: sembra.nom, activitat: sembra.activitat, mode: 'recte' });   // trams rectes: la ruta es queda on era
+        } if (dibuix.actiu) { $('ruta-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
       if ($('ruta-full')) { $('ruta-full').addEventListener('click', fullSortida); }
       if ($('ruta-gpx')) { $('ruta-gpx').addEventListener('click', desaGpx); }
       $('ruta-exemple').addEventListener('click', function () {

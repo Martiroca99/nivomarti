@@ -428,7 +428,7 @@
     opc = opc || {};
     canvia(function () {
       S.p = punts.map(function (q) { return arrod([q.lat, q.lon]); });
-      S.m = S.p.slice(1).map(function () { return 'cami'; });
+      S.m = S.p.slice(1).map(function () { return opc.mode === 'recte' ? 'recte' : 'cami'; });
       if (opc.activitat === 'peu' || opc.activitat === 'esqui') { S.a = opc.activitat; }
     }, opc.nom);
     nomRuta = opc.nom || null;
