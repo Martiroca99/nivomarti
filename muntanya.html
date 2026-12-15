@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=277">
+  <link rel="stylesheet" href="estil.css?v=278">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#pagina", "url": "https://martiroca99.github.io/nivomarti/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/muntanya.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://martiroca99.github.io/nivomarti/muntanya.html"}]}]}</script>
@@ -72,7 +72,7 @@
         <a href="#tria">Tria un lloc</a>
         <a href="#fitxa" class="nav-lloc" hidden>La fitxa</a>
         <a href="#previsio" class="nav-lloc" hidden>Previsió</a>
-        <a href="#avui">On hi ha neu avui</a>
+        <a href="#avui" data-img="cap" data-img-sense="On hi ha neu">On hi ha neu avui</a>
         <a href="#allaus">Allaus</a>
         <a href="#ruta">Planifica la sortida</a>
         <a href="#simulador">Simulador</a>
@@ -437,19 +437,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="avui">
-  <h2>On hi ha neu avui</h2>
+  <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
   <p class="intro-clima">Els llocs amb més neu al voltant (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
   <div class="m-ranquing" id="r-llista"><p class="carregant">Carregant…</p></div>
   <p class="m-mes"><button type="button" class="m-comparteix" id="r-mes" hidden>Mostra'ls tots</button></p>
   <!-- llocs:inici (generat per scripts/llocs.py) -->
-  <h3 class="m-h3" id="llocs-estacions">Les estacions d'esquí, avui <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l&#x27;estat de validació de cada dada.">BETA</a></h3>
+  <h3 class="m-h3" id="llocs-estacions">Les estacions d'esquí <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l&#x27;estat de validació de cada dada.">BETA</a></h3>
   <p class="peu">Part de les pistes amb neu segons l'última imatge del satèl·lit, sobre el traçat de les pistes d'OpenStreetMap. Toca'n una per veure la neu per altitud i com va respecte a l'habitual.</p>
   <div class="ll-altres ll-munt"><a href="estacions/baqueira.html" data-ll="estacions/baqueira"><span>Baqueira Beret</span><b></b></a><a href="estacions/boi-taull.html" data-ll="estacions/boi-taull"><span>Boí Taüll</span><b></b></a><a href="estacions/espot.html" data-ll="estacions/espot"><span>Espot Esquí</span><b></b></a><a href="estacions/la-molina.html" data-ll="estacions/la-molina"><span>La Molina</span><b></b></a><a href="estacions/lles.html" data-ll="estacions/lles"><span>Lles de Cerdanya</span><b></b></a><a href="estacions/masella.html" data-ll="estacions/masella"><span>Masella</span><b></b></a><a href="estacions/port-aine.html" data-ll="estacions/port-aine"><span>Port Ainé</span><b></b></a><a href="estacions/port-comte.html" data-ll="estacions/port-comte"><span>Port del Comte</span><b></b></a><a href="estacions/sant-joan-erm.html" data-ll="estacions/sant-joan-erm"><span>Sant Joan de l&#x27;Erm</span><b></b></a><a href="estacions/tavascan.html" data-ll="estacions/tavascan"><span>Tavascan</span><b></b></a><a href="estacions/nuria.html" data-ll="estacions/nuria"><span>Vall de Núria</span><b></b></a><a href="estacions/vallter.html" data-ll="estacions/vallter"><span>Vallter 2000</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-cims">La neu als cims</h3>
-  <p class="peu">Cada cim té la seva pàgina amb la neu d'avui, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.</p>
+  <p class="peu">Cada cim té la seva pàgina amb la neu de l'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.</p>
   <div class="ll-altres ll-munt"><a href="cims/pica-estats.html" data-ll="cims/pica-estats"><span>Pica d&#x27;Estats</span><b></b></a><a href="cims/comaloforno.html" data-ll="cims/comaloforno"><span>Comaloforno</span><b></b></a><a href="cims/molieres.html" data-ll="cims/molieres"><span>Tuc de Molières</span><b></b></a><a href="cims/besiberri.html" data-ll="cims/besiberri"><span>Besiberri Nord</span><b></b></a><a href="cims/peguera.html" data-ll="cims/peguera"><span>Peguera</span><b></b></a><a href="cims/puigpedros.html" data-ll="cims/puigpedros"><span>Puigpedrós</span><b></b></a><a href="cims/puigmal.html" data-ll="cims/puigmal"><span>Puigmal</span><b></b></a><a href="cims/monteixo.html" data-ll="cims/monteixo"><span>Monteixo</span><b></b></a><a href="cims/bassiero.html" data-ll="cims/bassiero"><span>Bassiero</span><b></b></a><a href="cims/bastiments.html" data-ll="cims/bastiments"><span>Bastiments</span><b></b></a><a href="cims/mauberme.html" data-ll="cims/mauberme"><span>Tuc de Maubèrme</span><b></b></a><a href="cims/mont-roig.html" data-ll="cims/mont-roig"><span>Mont-roig</span><b></b></a><a href="cims/certascan.html" data-ll="cims/certascan"><span>Pic de Certascan</span><b></b></a><a href="cims/montardo.html" data-ll="cims/montardo"><span>Montardo d&#x27;Aran</span><b></b></a><a href="cims/saloria.html" data-ll="cims/saloria"><span>Salòria</span><b></b></a><a href="cims/gra-fajol.html" data-ll="cims/gra-fajol"><span>Gra de Fajol</span><b></b></a><a href="cims/vulturo.html" data-ll="cims/vulturo"><span>Vulturó (Cadí)</span><b></b></a><a href="cims/balandrau.html" data-ll="cims/balandrau"><span>Balandrau</span><b></b></a><a href="cims/tossa-alp.html" data-ll="cims/tossa-alp"><span>Tosa d&#x27;Alp</span><b></b></a><a href="cims/pedraforca.html" data-ll="cims/pedraforca"><span>Pedraforca</span><b></b></a><a href="cims/taga.html" data-ll="cims/taga"><span>Taga</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-rutes">Rutes clàssiques d'esquí de muntanya</h3>
-  <p class="peu">Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu avui, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.</p>
+  <p class="peu">Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.</p>
   <div class="ll-altres ll-munt ll-rutes"><a href="rutes/bassiero-amitges.html" data-ll="rutes/bassiero-amitges"><span>Bassiero per Amitges</span><b></b></a><a href="rutes/bastiments-vallter.html" data-ll="rutes/bastiments-vallter"><span>Bastiments des de Vallter</span><b></b></a><a href="rutes/certascan-graus.html" data-ll="rutes/certascan-graus"><span>Certascan des de Graus</span><b></b></a><a href="rutes/comaloforno-cavallers.html" data-ll="rutes/comaloforno-cavallers"><span>Comaloforno des de Cavallers</span><b></b></a><a href="rutes/gra-fajol-vallter.html" data-ll="rutes/gra-fajol-vallter"><span>Gra de Fajol des de Vallter</span><b></b></a><a href="rutes/gran-tuc-colomers.html" data-ll="rutes/gran-tuc-colomers"><span>Gran Tuc de Colomèrs des dels Banhs de Tredòs</span><b></b></a><a href="rutes/mauberme-bagergue.html" data-ll="rutes/mauberme-bagergue"><span>Maubèrme des de Bagergue</span><b></b></a><a href="rutes/montardo-restanca.html" data-ll="rutes/montardo-restanca"><span>Montardo per la Restanca</span><b></b></a><a href="rutes/monteixo-pla-selva.html" data-ll="rutes/monteixo-pla-selva"><span>Monteixo des del Pla de la Selva</span><b></b></a><a href="rutes/peguera-sant-maurici.html" data-ll="rutes/peguera-sant-maurici"><span>Peguera des de Sant Maurici</span><b></b></a><a href="rutes/finestrelles-nuria.html" data-ll="rutes/finestrelles-nuria"><span>Pic de Finestrelles des de Núria</span><b></b></a><a href="rutes/pica-estats-vallferrera.html" data-ll="rutes/pica-estats-vallferrera"><span>Pica d'Estats des de la Vallferrera</span><b></b></a><a href="rutes/puigllancada-coll-pal.html" data-ll="rutes/puigllancada-coll-pal"><span>Puigllançada des del Coll de Pal</span><b></b></a><a href="rutes/puigmal-fontalba.html" data-ll="rutes/puigmal-fontalba"><span>Puigmal des de Fontalba</span><b></b></a><a href="rutes/puigmal-nuria.html" data-ll="rutes/puigmal-nuria"><span>Puigmal des de Núria</span><b></b></a><a href="rutes/puigpedros-malniu.html" data-ll="rutes/puigpedros-malniu"><span>Puigpedrós des de Malniu</span><b></b></a><a href="rutes/tossa-plana-lles.html" data-ll="rutes/tossa-plana-lles"><span>Tossa Plana de Lles des del Cap del Rec</span><b></b></a><a href="rutes/molieres-hospital.html" data-ll="rutes/molieres-hospital"><span>Tuc de Molières des de l'Hospital de Vielha</span><b></b></a><a href="rutes/vaciver-beret.html" data-ll="rutes/vaciver-beret"><span>Tuc de Vacivèr des del Pla de Beret</span><b></b></a><a href="rutes/vulturo-prat-aguilo.html" data-ll="rutes/vulturo-prat-aguilo"><span>Vulturó des del Prat d'Aguiló</span><b></b></a></div>
   <!-- llocs:fi -->
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v1.2 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a></p>
@@ -515,14 +515,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="simulador">
-  <h2>Simulador de cota de neu <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Què mostra.</b> Fins on arribaria la neu si nevés fins a la cota que tries: tot el terreny per sobre d'aquesta altitud queda pintat com a nevat, i a sota en tens la superfície i el % de la zona.</p><p><b>Obaga i solana.</b> Als vessants que miren al nord la neu sol baixar més, i als que miren al sud aguanta menys. Amb el segon control fas que la cota sigui més baixa a les obagues i més alta a les solanes.</p><p><b>Compte.</b> És una simulació geomètrica a partir del relleu (model d'elevacions de 30 m): no té en compte el bosc, el vent ni la fusió. Per veure la neu real, activa «Neu real d'avui».</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
+  <h2>Simulador de cota de neu <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Què mostra.</b> Fins on arribaria la neu si nevés fins a la cota que tries: tot el terreny per sobre d'aquesta altitud queda pintat com a nevat, i a sota en tens la superfície i el % de la zona.</p><p><b>Obaga i solana.</b> Als vessants que miren al nord la neu sol baixar més, i als que miren al sud aguanta menys. Amb el segon control fas que la cota sigui més baixa a les obagues i més alta a les solanes.</p><p><b>Compte.</b> És una simulació geomètrica a partir del relleu (model d'elevacions de 30 m): no té en compte el bosc, el vent ni la fusió. Per veure la neu real, activa «Neu real del satèl·lit».</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div>
   <p class="intro-clima">Què passaria si nevés fins a 1.500 m? Mou la cota i mira fins on arribaria la neu a tot el Pirineu català o a cada zona nivoclimàtica, amb la superfície que quedaria blanca.</p>
-  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Pots partir de la cota que ha vist el satèl·lit avui i moure-la amunt o avall.</p></details>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Pots partir de la cota que ha vist el satèl·lit a l'última imatge clara i moure-la amunt o avall.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zona: <select id="sim-zona"></select></label>
-    <button type="button" class="m-comparteix" id="sim-avui">📡 Cota d'avui</button>
+    <button type="button" class="m-comparteix" id="sim-avui">📡 Cota del satèl·lit</button>
     <button type="button" class="m-comparteix" id="sim-neva">▶ Fes nevar</button>
-    <label class="sim-real"><input type="checkbox" id="sim-real"> Neu real d'avui</label>
+    <label class="sim-real"><input type="checkbox" id="sim-real"> Neu real del satèl·lit</label>
   </div>
   <div class="sim-controls">
     <label class="sim-control"><span>Cota de neu</span><input type="range" id="sim-cota" min="600" max="3100" step="10" value="1800" aria-describedby="sim-cota-v"><output id="sim-cota-v">1.800 m</output></label>
@@ -533,7 +533,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superfície nevada</span><span class="valor" id="sim-km">–</span><span class="detall" id="sim-km-d"></span></div>
     <div class="xifra"><span class="etiqueta">De la zona, coberta de neu</span><span class="valor" id="sim-pct">–</span><span class="detall" id="sim-pct-d"></span></div>
-    <div class="xifra"><span class="etiqueta">Avui, segons el satèl·lit</span><span class="valor" id="sim-obs">–</span><span class="detall" id="sim-obs-d"></span></div>
+    <div class="xifra"><span class="etiqueta">Segons el satèl·lit</span><span class="valor" id="sim-obs">–</span><span class="detall" id="sim-obs-d"></span></div>
   </div>
   <div class="grafics">
     <div class="grafic ample"><h3>Quant terreny hi ha a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superfície de la zona per franja d'altitud, amb la part nevada en blau"></div>
@@ -601,12 +601,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=112"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=113"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=14" defer></script>
+<script src="punt.js?v=15" defer></script>
 <script src="terreny.js?v=2" defer></script>
 <script src="raco.js?v=7" defer></script>
 <script src="muntanya.js?v=44" defer></script>
@@ -617,6 +617,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="sortida.js?v=13" defer></script>
 <script src="assistent.js?v=10" defer></script>
 <script src="camp.js?v=2" defer></script>
-<script src="targeta.js?v=7" defer></script>
+<script src="targeta.js?v=8" defer></script>
 </body>
 </html>

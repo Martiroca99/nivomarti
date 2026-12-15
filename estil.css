@@ -4080,3 +4080,10 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 .m-prev-oficial { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
 .m-prev-oficial a { text-decoration: none; }
 .ruta-avis { margin: 10px 0 4px; }
+
+/* «Última imatge clara · 7 des.»: quan la imatge de Sentinel-2 no és d'avui, al costat dels títols que abans deien «avui»
+   (comu.js, window.marcaImatge i window.quanImatge; resposta.js a «Avui al Pirineu») */
+.quan-img { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 999px; font-size: .74rem; font-weight: 600; line-height: 1.55; letter-spacing: 0; vertical-align: .18em; white-space: nowrap; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; text-transform: none; }
+.quan-img-d { margin-left: 0; padding: 0; border: 0; background: none; color: inherit; font-weight: inherit; font-size: inherit; vertical-align: baseline; }
+:root[data-tema="fosc"] .quan-img:not(.quan-img-d) { color: #fcd34d; background: rgba(251, 191, 36, .12); border-color: rgba(251, 191, 36, .45); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .quan-img:not(.quan-img-d) { color: #fcd34d; background: rgba(251, 191, 36, .12); border-color: rgba(251, 191, 36, .45); } }
