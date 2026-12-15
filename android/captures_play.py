@@ -10,13 +10,14 @@ WEB = os.environ.get('WEB', 'https://martiroca99.github.io/nivomarti/')
 SORTIDA = Path('captures-play')
 IDIOMES = os.environ.get('IDIOMES', ',es/,en/').split(',')
 # (nom, pàgina, element on fer scroll o None)
+# (nom, pàgina, bloc on fer scroll, píxels per sobre del bloc: capçalera plegada + pestanyes o filtres enganxats)
 PANTALLES = [
-    ('1_avui', '', '#resposta-dia'),
-    ('2_mapa', '', '#mapa-neu'),
-    ('3_muntanya', 'muntanya.html', '#tria'),
-    ('4_cim', 'cims/pica-estats.html', '#neu'),
-    ('5_cronica', 'cronica.html', '#cr-film'),
-    ('6_clima', 'clima.html', '#historia'),
+    ('1_avui', '', '#resposta-dia', 108),
+    ('2_mapa', '', '#mapa-neu', 108),
+    ('3_muntanya', 'muntanya.html', '#tria', 60),
+    ('4_cim', 'cims/pica-estats.html', '#neu', 60),
+    ('5_cronica', 'cronica.html', '#cr-film', 112),
+    ('6_clima', 'clima.html', '#historia .grafic', 168),
 ]
 
 
@@ -34,7 +35,7 @@ def main():
           try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {}""")
         ctx.route(re.compile(r'https://[^/]*earthengine\.(app|googleapis\.com)/'), lambda r: r.abort())
         for idioma in IDIOMES:
-            for nom, pag, element in PANTALLES:
+            for nom, pag, element, marge in PANTALLES:
                 pg = ctx.new_page()
                 pg.goto(WEB + idioma + pag, wait_until='load', timeout=60000)
                 try:
@@ -46,11 +47,11 @@ def main():
                 for y in range(0, 4 * alt, alt // 2):
                     pg.evaluate(f'window.scrollTo(0, {y})')
                     pg.wait_for_timeout(200)
-                if element:
+                if element and pg.query_selector(element):
                     # Amb scrollTo i no scrollIntoView: la capçalera plegada (enganxada a dalt) no tapa el bloc
-                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - 60, behavior: 'instant'}})")
+                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - {marge}, behavior: 'instant'}})")
                     pg.wait_for_timeout(600)
-                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - 60, behavior: 'instant'}})")
+                    pg.evaluate(f"window.scrollTo({{top: document.querySelector('{element}').getBoundingClientRect().top + scrollY - {marge}, behavior: 'instant'}})")
                 else:
                     pg.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
                 pg.wait_for_timeout(8000)   # que acabin d'arribar les tessel·les del mapa
