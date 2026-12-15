@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=dfc1ceaa"></script>
+  <script src="i18n/es.js?v=1cf18a05"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve hoy en cumbres, rutas y estaciones · La nieve en cifras</title>
@@ -432,16 +432,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Planifica la salida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Qué hace.</b> Con tu track (GPX) o una ruta dibujada en el mapa, mira dónde hay nieve según la última imagen del satélite, dónde empieza la nieve continua, el desnivel y por dónde pasas por terreno de 30° o más, que es donde se desencadenan la mayoría de aludes.</p><p><b>Cómo leerlo.</b> La ruta se pinta azul donde hay nieve, azul claro donde hay manchas y marrón donde no hay. Los puntos rojos marcan tramos de 30° o más con nieve. En la capa «Pendientes» ves el terreno empinado de todo el entorno.</p><p><b>Atención.</b> La nieve es la de la última imagen sin nubes, que puede tener unos cuantos días. El relieve es de 30 m. No sustituye el boletín de aludes ni tu criterio en la montaña.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
-  <p class="intro-clima">Sube el track de tu salida (GPX) o dibújalo en el mapa.</p>
+  <h2>Planifica la salida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Qué hace.</b> Con tu track (GPX) o una ruta dibujada en el mapa, mira dónde hay nieve según la última imagen del satélite, dónde empieza la nieve continua, el desnivel y por dónde pasas por terreno de 30° o más, que es donde se desencadenan la mayoría de aludes.</p><p><b>Cómo leerlo.</b> La ruta se pinta azul donde hay nieve, azul claro donde hay manchas y marrón donde no hay. Los puntos rojos marcan tramos de 30° o más con nieve. En la capa «Pendientes» ves el terreno empinado de todo el entorno.</p><p><b>Trazado automático.</b> Elige la salida y el destino, o toca el mapa donde empiezas y adonde quieres ir: cada tramo sigue los caminos de OpenStreetMap y, donde no los hay, el relieve, evitando el terreno más empinado. Arrastra los puntos para cambiarla. Es una propuesta (BETA): compruébala sobre el mapa antes de salir. El tiempo estimado es sin paradas, con el método Munter con esquís y la regla del DAV a pie.</p><p><b>Atención.</b> La nieve es la de la última imagen sin nubes, que puede tener unos cuantos días. El relieve es de 30 m. No sustituye el boletín de aludes ni tu criterio en la montaña.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
+  <p class="intro-clima">Elige desde dónde sales y adónde quieres ir: la ruta se traza sola por los caminos. También puedes dibujarla en el mapa o subir tu track (GPX, KML, FIT…).</p>
   <p class="fd-avis ruta-avis">⚠️ Los tramos de 30° o más solo indican la pendiente del relieve: <b>no son una valoración del peligro de aludes</b>. Un tramo sin marcar no quiere decir que sea seguro, porque los aludes pueden bajar de más arriba y llegar muy lejos. Antes de salir, consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y las zonas de aludes del <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Te diremos cuántos kilómetros van por nieve, a qué cota empieza la nieve continua (donde te pondrás los esquís o los crampones), el desnivel y qué tramos pasan por pendientes de 30° o más, con el peligro de aludes de hoy de cada zona. El archivo no sale de tu dispositivo.</p></details>
+  <div id="ruta-desti"></div>
   <div class="ruta-entrada">
-    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml"><span class="ic" aria-hidden="true">📂</span><b>Sube un GPX</b><span>o arrástralo aquí</span></label>
-    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false">✏️ Dibújala en el mapa</button>
+    <button type="button" class="m-comparteix" id="ruta-dibuixa" aria-pressed="false"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 20c0-4 3-5 6-6s6-3 6-7M5 20h.01M17 4h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Dibújala en el mapa</button>
+    <label class="ruta-deixa" id="ruta-deixa"><input type="file" id="ruta-fitxer" accept=".gpx,.kml,.kmz,.tcx,.fit,.geojson,.json,.gz,.zip,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz"><span class="ic" aria-hidden="true">📂</span><b>Sube un track</b><span>GPX, KML, FIT… de Strava, Wikiloc, Komoot o tu GPS</span></label>
     <button type="button" class="m-comparteix" id="ruta-exemple">Prueba con un ejemplo (Núria – Puigmal)</button>
   </div>
-  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden><span>Toca el mapa para añadir puntos a lo largo del camino.</span><button type="button" class="m-comparteix" id="ruta-desfes" disabled>↶ Deshacer</button><button type="button" class="m-comparteix ruta-primari" id="ruta-calcula" disabled>Analiza la ruta</button></div>
+  <div class="ruta-dibuix-barra" id="ruta-dibuix-barra" hidden></div>
   <p class="carregant" id="ruta-carrega">Cargando el relieve…</p>
   <p class="ruta-estat" id="ruta-estat" hidden></p>
   <div class="ruta-mapa" id="ruta-mapa"></div>
@@ -449,6 +450,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h3 class="m-h3" id="ruta-nom"></h3>
     <div class="estat">
       <div class="xifra"><span class="etiqueta">Distancia</span><span class="valor" id="ruta-dist">–</span><span class="detall" id="ruta-dist-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Tiempo estimado</span><span class="valor" id="ruta-temps">–</span><span class="detall" id="ruta-temps-d"></span></div>
       <div class="xifra"><span class="etiqueta">Por nieve</span><span class="valor" id="ruta-neu">–</span><span class="detall" id="ruta-neu-d"></span></div>
       <div class="xifra"><span class="etiqueta">Nieve continua desde</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
       <div class="xifra"><span class="etiqueta">Terreno de aludes</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
@@ -610,7 +612,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="muntanya.js?v=45" defer></script>
 <script src="muntanya-seccions.js?v=22" defer></script>
 <script src="simulador.js?v=6" defer></script>
-<script src="ruta.js?v=17" defer></script>
+<script src="ruta-analisi.js?v=2" defer></script>
+<script src="ruta-traca.js?v=2" defer></script>
+<script src="ruta-desti.js?v=2" defer></script>
+<script src="ruta-capes.js?v=2" defer></script>
+<script src="ruta.js?v=19" defer></script>
 <script src="fusio.js?v=4" defer></script>
 <script src="sortida.js?v=13" defer></script>
 <script src="assistent.js?v=11" defer></script>

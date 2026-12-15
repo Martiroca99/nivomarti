@@ -286,7 +286,8 @@
     return carregaZona(x0 - 1, y0 - 1, x1 + 1, y1 + 1).then(function () {
       // Pendent a cada píxel de 30 m; el canvas es dibuixa a 4× interpolant el pendent (bilineal) abans de
       // classificar-lo: les vores de les classes queden suaus en lloc d'escales de 30 m, amb la mateixa dada
-      var w = x1 - x0 + 1, h = y1 - y0 + 1, F = 4, latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
+      var w = x1 - x0 + 1, h = y1 - y0 + 1, F = Math.max(1, Math.min(4, Math.floor(Math.sqrt(8e6 / (w * h))))),   // ≤ 8 Mpx: l'iPhone no fa canvas de més de 16,7 Mpx
+         latMig = R.idx.nord - (y0 + y1) / 2 * R.idx.pas_lat;
       var P = new Float32Array(w * h);
       for (var yy = 0; yy < h; yy++) { for (var xx = 0; xx < w; xx++) { var s0 = pendentPix(x0 + xx, y0 + yy, latMig); P[yy * w + xx] = s0 ? s0.p : NaN; } }
       var W = w * F, H = h * F, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -342,7 +343,7 @@
       $('ruta-res').hidden = true; capaRuta.clearLayers();
       if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
       window.RutaTraca.activa(mapa, {
-        barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=1', base: '',
+        barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=2', base: '',
         altituds: altitudsDe,
         analitza: function (punts, info) { processa(info.nom || 'Ruta dibuixada', punts, info.activitat); }
       });
@@ -541,7 +542,7 @@
   // Traces de Strava, Wikiloc, Komoot, Garmin…: GPX, KML/KMZ, TCX, FIT, GeoJSON (ruta-importa.js, es baixa quan cal)
   function importa() {
     if (window.RutaImporta) { return Promise.resolve(window.RutaImporta); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=1'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=2'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
   }
   function llegeixFitxer(f) {
     if (!f) { return; }
