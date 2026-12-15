@@ -2806,5 +2806,9 @@
  "Pots partir de la cota que ha vist el satèl·lit avui i moure-la amunt o avall.": "You can start from the snow line the satellite saw today and move it up or down.",
  "Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.": "Sources: Sentinel-2 snow (Copernicus) processed with Google Earth Engine; XEMA depth and wind (Meteocat, open data); BPA avalanche danger and Geoindex avalanche zones (ICGC); Projecte 4 Estacions webcams (CC BY-NC-SA); elevations of tapped points from Open-Meteo (terrain only; the forecast is Meteocat's); MODIS snow cover (NASA); ICGC base maps. Place coordinates are approximate.",
  "Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu avui, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.": "Twenty classic routes in the Catalan Pyrenees with the share of the route that has snow today, where to put skis on and how much terrain of 30° or more they cross. Approximate tracks.",
- "Predicció oficial de cims i refugis (Meteomuntanya)": "Official forecast for peaks and huts (Meteomuntanya)"
+ "Predicció oficial de cims i refugis (Meteomuntanya)": "Official forecast for peaks and huts (Meteomuntanya)",
+ "Estacions, cims i rutes": "Ski resorts, peaks and routes",
+ "Els llocs amb més neu avui": "Places with the most snow today",
+ "Més eines": "More tools",
+ "Quin dia hi vas?": "Which day are you going?"
 }

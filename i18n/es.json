@@ -2795,5 +2795,9 @@
  "Pots partir de la cota que ha vist el satèl·lit avui i moure-la amunt o avall.": "Puedes partir de la cota que ha visto el satélite hoy y moverla arriba o abajo.",
  "Fonts: neu de Sentinel-2 (Copernicus) processada amb Google Earth Engine; gruix i vent de la XEMA (Meteocat, dades obertes); perill d'allaus del BPA i zones d'allaus del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); altituds dels punts tocats d'Open-Meteo (només el relleu; la previsió és la del Meteocat); superfície nevada MODIS (NASA); mapes base de l'ICGC. Les coordenades dels llocs són aproximades.": "Fuentes: nieve de Sentinel-2 (Copernicus) procesada con Google Earth Engine; espesor y viento de la XEMA (Meteocat, datos abiertos); peligro de aludes del BPA y zonas de aludes del Geoíndex (ICGC); webcams del Projecte 4 Estacions (CC BY-NC-SA); altitudes de los puntos tocados de Open-Meteo (solo el relieve; la previsión es la del Meteocat); superficie nevada MODIS (NASA); mapas base del ICGC. Las coordenadas de los lugares son aproximadas.",
  "Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu avui, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.": "Veinte itinerarios clásicos del Pirineo catalán con la parte del recorrido que tiene nieve hoy, dónde se calzan los esquís y cuánto terreno de 30° o más atraviesan. Trazados aproximados.",
- "Predicció oficial de cims i refugis (Meteomuntanya)": "Predicción oficial de cimas y refugios (Meteomuntanya)"
+ "Predicció oficial de cims i refugis (Meteomuntanya)": "Predicción oficial de cimas y refugios (Meteomuntanya)",
+ "Estacions, cims i rutes": "Estaciones, cimas y rutas",
+ "Els llocs amb més neu avui": "Los lugares con más nieve hoy",
+ "Més eines": "Más herramientas",
+ "Quin dia hi vas?": "¿Qué día vas?"
 }
