@@ -253,7 +253,7 @@
             tooltip: { callbacks: { title: function (it) { return it.length ? hora(new Date(it[0].raw.x)) : ''; } } } },
           scales: {
             x: { type: 'time', time: { unit: 'day' }, ticks: { color: c, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: gr } },
-            y: { beginAtZero: true, position: 'left', title: { display: true, text: 'cm', color: c }, ticks: { color: c }, grid: { color: gr } },
+            y: { beginAtZero: true, suggestedMax: 10, position: 'left', title: { display: true, text: 'cm', color: c }, ticks: { color: c }, grid: { color: gr } },
             y1: { position: 'right', title: { display: true, text: '°C', color: c }, ticks: { color: c }, grid: { drawOnChartArea: false } }
           }
         }
