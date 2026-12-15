@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=17dfd1a5"></script>
+  <script src="i18n/es.js?v=36019dca"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=278">
+  <link rel="stylesheet" href="estil.css?v=279">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -527,7 +527,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <h3 id="fz-nom"></h3>
         <p class="fz-data" id="fz-data"></p>
         <div class="fz-xifres">
-          <div><span class="etiqueta">Nevado ahora</span><b id="fz-pct">–</b><span class="detall" id="fz-ha"></span></div>
+          <div><span class="etiqueta" data-img="data" data-img-sense="Nevat">Nevado ahora</span><b id="fz-pct">–</b><span class="detall" id="fz-ha"></span></div>
           <div><span class="etiqueta" id="fz-cota-et">Cota de nieve</span><b id="fz-cota">–</b><span class="detall" id="fz-cota-d"></span></div>
           <div><span class="etiqueta">Vs. lo habitual</span><b id="fz-hab">–</b><span class="detall" id="fz-hab-d"></span></div>
         </div>
@@ -544,7 +544,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <span class="llegenda-mapa"><i class="m-neu"></i> nieve detectada <span><i class="m-clapes"></i> manchas de nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> nube / posible nieve</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estación XEMA: espesor ahora (cm)</span></span>
-      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si hoy hay nieve, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -580,7 +580,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=18" async></script>
+  <script src="resposta.js?v=19" async></script>
   <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -866,12 +866,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=112" defer></script>
+<script src="comu.js?v=114" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=14', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=5',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=16', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=5',
   'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
 </script>
 <script>
@@ -906,6 +906,12 @@ quanScripts(function () {
   });
 
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  // Rètol de la imatge de la dreta d'«Abans i ara»: «Ara» només si és d'avui; si no, «Última imatge clara» (comu.js quanImatge)
+  function etAra(d, opcio) {
+    var q = d && window.quanImatge ? window.quanImatge(d) : null;
+    if (q && q.avui) { return opcio ? 'Ara · última imatge' : 'Ara'; }
+    return opcio ? 'Última imatge clara' + (q ? ' · ' + q.curta : '') : 'Última imatge clara';
+  }
   function dataLlarga(d) { if (typeof d === 'number') { d = isoLocal(d); } var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function num(x) { return x == null ? '–' : Math.round(x).toLocaleString('ca-ES'); }
@@ -1526,8 +1532,8 @@ quanScripts(function () {
       // La portada d'entrada mostra el mateix % (si encara és oberta)
       if (window.portadaHabitual) { window.portadaHabitual(rPortada, isoLocal(dataDe(kTxt))); }
       // El mateix percentatge (Sentinel-2, el de més detall) al recuadre de sota l'estat actual
-      window.habitualS2 = [rPortada, rang, terciles];
-      if (window.targetaHabitual) { window.targetaHabitual(rPortada, rang, terciles); }
+      window.habitualS2 = [rPortada, rang, terciles, actual.data];
+      if (window.targetaHabitual) { window.targetaHabitual(rPortada, rang, terciles, actual.data); }
     }
   }
 
@@ -1918,7 +1924,7 @@ quanScripts(function () {
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
     // La dreta: «ara» o qualsevol altre mapa setmanal (el darrer no hi surt: ja és l'«ara»)
     var selB = document.getElementById('comp-tria-b'), vb = selB.value, ara = araSetmanal();
-    var hb = '<option value="">Ara · última imatge</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
+    var hb = '<option value="">' + etAra(actual && actual.data, true) + '</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
     if (selB.innerHTML !== hb) { selB.innerHTML = hb; }
     if (vb && [].some.call(selB.options, function (o) { return o.value === vb; })) { selB.value = vb; }
     if (selB.value && !sel.value) { selB.value = ''; }
@@ -1999,7 +2005,7 @@ quanScripts(function () {
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
     document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(w.f.d);
-    document.getElementById('comp-et-ara').textContent = 'Ara · ' + dataLlarga(ara.d) + ' ▶';
+    document.getElementById('comp-et-ara').textContent = etAra(ara.d) + ' · ' + dataLlarga(ara.d) + ' ▶';
     var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); };
     var xifres = w.f.neu_ha != null && ara.neu_ha != null ? ' Superfície nevada: ' + km(w.f.neu_ha) + ' km² el ' + dataLlarga(w.f.d) + ' i ' + km(ara.neu_ha) + ' km² ara.' : '';
     var tw = tempComp(w.f.d);
@@ -2078,7 +2084,7 @@ quanScripts(function () {
     if (ib.complete) { ib.onload(); }
     // Deixar clar quina imatge és quina: rètols amb fletxa i una frase amb les dues dates
     document.getElementById('comp-et-abans').textContent = '◀ Abans · ' + dataLlarga(ant.data);
-    document.getElementById('comp-et-ara').textContent = 'Ara · ' + dataLlarga(ara.data) + ' ▶';
+    document.getElementById('comp-et-ara').textContent = etAra(ara.data) + ' · ' + dataLlarga(ara.data) + ' ▶';
     var dies = Math.round((Date.UTC.apply(null, ara.data.split('-').map(function (x, i) { return i === 1 ? x - 1 : +x; })) -
                            Date.UTC.apply(null, ant.data.split('-').map(function (x, i) { return i === 1 ? x - 1 : +x; }))) / 86400000);
     var despres = dies > 0 ? ' (' + dies + (dies === 1 ? ' dia després' : ' dies després') + ')' : '';
@@ -2739,16 +2745,23 @@ quanScripts(function () {
   function num(x, d) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
   // Percentatge respecte a l'habitual (Sentinel-2, tota l'àrea, temporada actual): per sota, en ambre (dèficit); per sobre, en blau verdós.
   // El crida pintaComparacio quan té el valor.
-  window.targetaHabitual = function (pct, rang, terc) {
+  window.targetaHabitual = function (pct, rang, terc, dataImg) {
     var a = document.getElementById('avanc-clima'), dif = pct - 100, t;
-    if (Math.abs(dif) < 1) { t = 'Hi ha la neu habitual per aquesta data'; }
+    // Si l'última imatge clara no és d'avui, el titular diu de quin dia és (comu.js quanImatge, la mateixa regla a tot el web)
+    var q = dataImg && window.quanImatge ? window.quanImatge(dataImg) : null, antiga = q && !q.avui;
+    if (antiga) {
+      if (Math.abs(dif) < 1) { t = 'El ' + q.curta + ' hi havia la neu habitual per aquella data'; }
+      else if (dif < 0) { t = 'El ' + q.curta + ' la neu estava un ' + (-dif) + '\u00a0% per sota de l\'habitual'; }
+      else { t = 'El ' + q.curta + ' la neu estava un ' + dif + '\u00a0% per sobre de l\'habitual'; }
+    }
+    else if (Math.abs(dif) < 1) { t = 'Hi ha la neu habitual per aquesta data'; }
     else if (dif < 0) { t = 'La neu està un ' + (-dif) + '\u00a0% per sota de l\'habitual per aquesta data'; }
     else { t = 'La neu està un ' + dif + '\u00a0% per sobre de l\'habitual per aquesta data'; }
     a.classList.remove('deficit', 'superavit');
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
     document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
     document.getElementById('avanc-t').textContent = t;
-    document.getElementById('avanc-s').textContent = 'A tota l\'àrea d\'estudi hi ha ara un ' + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
+    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tota l\'àrea d\'estudi hi havia un ' : 'A tota l\'àrea d\'estudi hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
       rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');
@@ -2759,7 +2772,7 @@ quanScripts(function () {
     if (fr && terc) { fr.style.left = (Math.min(terc[0], 200) / 2) + '%'; fr.style.width = ((Math.min(terc[1], 200) - Math.min(terc[0], 200)) / 2) + '%'; fr.hidden = false; }
     document.getElementById('avanc-mesura').hidden = false;
   };
-  if (window.habitualS2) { window.targetaHabitual(window.habitualS2[0], window.habitualS2[1], window.habitualS2[2]); }
+  if (window.habitualS2) { window.targetaHabitual(window.habitualS2[0], window.habitualS2[1], window.habitualS2[2], window.habitualS2[3]); }
   function tendencia(xs, ys) {      // pendent de Sen + test de Mann-Kendall (com a Clima i tendències)
     var n = xs.length; if (n < 5) { return null; }
     var mean = function (v) { return v.reduce(function (p, q) { return p + q; }, 0) / v.length; };
@@ -2827,6 +2840,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=3" defer></script>
-<script src="targeta.js?v=7" defer></script>
+<script src="targeta.js?v=9" defer></script>
 </body>
 </html>
