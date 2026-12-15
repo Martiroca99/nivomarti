@@ -1,84 +1,52 @@
-// Assistent de sortida (A la muntanya): tries el dia (avui i els 6 següents, perquè el cap de setmana sempre hi sigui) i una zona o un lloc, i et respon
-// en tres línies: on hi ha neu, el perill d'allaus i on mirar la previsió oficial. No té cap regla ni llindar
-// propi: cada línia és la mateixa xifra que ja dona la pàgina per a aquell lloc o zona.
-//  · Neu (Sentinel-2, última imatge): per a un lloc, la mateixa frase, % i cota que la seva fitxa (muntanya.js);
-//    per a una zona, les orientacions amb neu continuada (cota per orientació de l'última imatge).
-//  · Allaus: el grau del Butlletí de Perill d'Allaus (ICGC) vàlid per al dia triat; si encara no ha sortit, el d'avui, dit així.
-//  · Previsió: no en fem de pròpia. La línia enllaça la predicció oficial de muntanya del Meteocat (Meteomuntanya i Pirineu).
+// Dia de la sortida, dins la fitxa del lloc (A la muntanya). Abans era un bloc a part («Vull sortir…») amb el seu propi
+// selector de lloc; des que la pàgina no fa previsió pròpia repetia la fitxa, i ara n'és una fila: tries avui, demà o
+// demà passat i la xifra «Perill d'allaus (BPA)» de la fitxa passa a ser la del dia triat. No té cap regla ni llindar propi.
+//  · Allaus: el grau del Butlletí de Perill d'Allaus (ICGC) vàlid per al dia triat; si encara no ha sortit (surt la vigília),
+//    es diu així i es recorda el d'avui. Avui = el que ja hi posa muntanya.js.
+//  · Neu: la de la fitxa (última imatge Sentinel-2); previsió: la predicció oficial del Meteocat (xifra «Previsió del temps»).
 (function () {
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { loc: 'ca-ES', avui: 'Avui', dema: 'Demà', on: 'On?', quan: 'Quin dia?', zones: 'Zones', cims: 'Cims', estacions: 'Estacions d\'esquí', refugis: 'Refugis', punt: '📍 Punt triat al mapa',
-      titol: '{0}, a {1}', neu: 'Neu', allaus: 'Allaus', prev: 'Previsió',
-      cap: { 'Hi trobaràs neu': 'Hi trobaràs neu', 'Neu probable, a clapes': 'Neu probable, a clapes', 'Poca neu': 'Poca neu', 'Sense neu': 'Sense neu', 'Sense dades': 'Sense dades' },
-      pct: '{0} % nevat al voltant', cotaOr: 'a la cara {0}, neu continuada des de {1} m', cotaTot: 'neu continuada des de {0} m a la zona', cotaNo2: 'cares {0}: {1}', cotaNo: 'cares {0} de la zona: sense neu continuada',
-      textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'dades insuficients': 'dades insuficients' },
-      or: { N: 'nord', E: 'est', S: 'sud', O: 'oest' }, cara: 'Cara {0} per sobre de {1} m', cares: 'Cares {0} per sobre de {1} m', i: ' i ',
-      poca: 'Poca neu: cap orientació no arriba a la meitat del terreny nevat', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, fa {1}', dia1: '1 dia', diesN: '{0} dies',
-      graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, grau: 'Grau {0}, {1}', sgrau: 'Sense grau (nota informativa)', zona: 'zona {0}',
-      noSurt: 'El butlletí de {0} encara no ha sortit (surt la vigília). Avui:', noBpa: 'Butlletí no disponible ara mateix: consulta bpa.icgc.cat', g3: 'Grau 3 (marcat) o més: llegeix el butlletí sencer abans de sortir.',
-      prevOf: 'Predicció oficial del Meteocat:', pir: 'Pirineu',
-      carrega: 'Carregant…', fitxa: 'Fitxa completa ↓', mapaAllaus: 'Allaus per zones ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Butlletí d\'allaus ↗', geo: 'Geoíndex d\'allaus (ICGC) ↗',
-      avis: 'Orientatiu: diu on és la neu i el perill d\'allaus publicat, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.' },
-    es: { loc: 'es-ES', avui: 'Hoy', dema: 'Mañana', on: '¿Dónde?', quan: '¿Qué día?', zones: 'Zonas', cims: 'Cimas', estacions: 'Estaciones de esquí', refugis: 'Refugios', punt: '📍 Punto elegido en el mapa',
-      titol: '{0}, en {1}', neu: 'Nieve', allaus: 'Aludes', prev: 'Previsión',
-      cap: { 'Hi trobaràs neu': 'Encontrarás nieve', 'Neu probable, a clapes': 'Nieve probable, a manchas', 'Poca neu': 'Poca nieve', 'Sense neu': 'Sin nieve', 'Sense dades': 'Sin datos' },
-      pct: '{0} % nevado alrededor', cotaOr: 'en la cara {0}, nieve continua desde {1} m', cotaTot: 'nieve continua desde {0} m en la zona', cotaNo2: 'caras {0}: {1}', cotaNo: 'caras {0} de la zona: sin nieve continua',
-      textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50 %', 'dades insuficients': 'datos insuficientes' },
-      or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, cara: 'Cara {0} por encima de {1} m', cares: 'Caras {0} por encima de {1} m', i: ' y ',
-      poca: 'Poca nieve: ninguna orientación llega a la mitad del terreno nevado', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, hace {1}', dia1: '1 día', diesN: '{0} días',
-      graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, grau: 'Grado {0}, {1}', sgrau: 'Sin grado (nota informativa)', zona: 'zona {0}',
-      noSurt: 'El boletín del {0} aún no ha salido (sale la víspera). Hoy:', noBpa: 'Boletín no disponible ahora mismo: consulta bpa.icgc.cat', g3: 'Grado 3 (notable) o más: lee el boletín completo antes de salir.',
-      prevOf: 'Predicción oficial del Meteocat:', pir: 'Pirineo',
-      carrega: 'Cargando…', fitxa: 'Ficha completa ↓', mapaAllaus: 'Aludes por zonas ↓', ruta: 'Planifica la ruta ↓', butlleti: 'Boletín de aludes ↗', geo: 'Geoíndex de aludes (ICGC) ↗',
-      avis: 'Orientativo: dice dónde está la nieve y el peligro de aludes publicado, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.' },
-    en: { loc: 'en-GB', avui: 'Today', dema: 'Tomorrow', on: 'Where?', quan: 'Which day?', zones: 'Zones', cims: 'Peaks', estacions: 'Ski resorts', refugis: 'Huts', punt: '📍 Point chosen on the map',
-      titol: '{0}, at {1}', neu: 'Snow', allaus: 'Avalanches', prev: 'Forecast',
-      cap: { 'Hi trobaràs neu': 'You will find snow', 'Neu probable, a clapes': 'Snow likely, patchy', 'Poca neu': 'Little snow', 'Sense neu': 'No snow', 'Sense dades': 'No data' },
-      pct: '{0} % snow-covered around it', cotaOr: 'on the {0} face, continuous snow from {1} m', cotaTot: 'continuous snow from {0} m in the zone', cotaNo2: '{0}-facing slopes: {1}', cotaNo: '{0}-facing slopes in the zone: no continuous snow',
-      textos: { 'el % nevat no arriba al 50 %': 'less than 50 % is snow-covered', 'dades insuficients': 'not enough data' },
-      or: { N: 'north', E: 'east', S: 'south', O: 'west' }, cara: '{0}-facing slopes above {1} m', cares: '{0}-facing slopes above {1} m', i: ' and ',
-      poca: 'Little snow: no aspect reaches half of the ground snow-covered', img: 'Sentinel-2, {0}', imgFa: 'Sentinel-2, {0}, {1} ago', dia1: '1 day', diesN: '{0} days',
-      graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, grau: 'Level {0}, {1}', sgrau: 'No level (information note)', zona: '{0} zone',
-      noSurt: 'The bulletin for {0} is not out yet (it comes out the day before). Today:', noBpa: 'Bulletin not available right now: check bpa.icgc.cat', g3: 'Level 3 (considerable) or higher: read the full bulletin before going out.',
-      prevOf: 'Official Meteocat forecast:', pir: 'Pyrenees',
-      carrega: 'Loading…', fitxa: 'Full card ↓', mapaAllaus: 'Avalanches by zone ↓', ruta: 'Plan the route ↓', butlleti: 'Avalanche bulletin ↗', geo: 'ICGC avalanche Geoindex ↗',
-      avis: 'For guidance only: it says where the snow is and the published avalanche danger, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.' },
+    ca: { loc: 'ca-ES', avui: 'Avui', dema: 'Demà', quan: 'Quin dia hi vas?', etiq: 'Perill d\'allaus (BPA)', caixa: 'Allaus a la zona', caixaAvui: 'Allaus a la zona, avui',
+      graus: { 1: 'Feble', 2: 'Moderat', 3: 'Marcat', 4: 'Fort', 5: 'Molt fort' }, sgrau: 'Sense grau', grauT: 'grau {0}, {1}', zona: 'zona {0}', per: 'butlletí per a {0}',
+      noSurt: 'Encara no ha sortit', noSurtD: 'Surt la vigília. Avui: {0}', noBpa: 'Consulta bpa.icgc.cat',
+      g3: 'Grau 3 (marcat) o més: llegeix el butlletí sencer abans de sortir.' },
+    es: { loc: 'es-ES', avui: 'Hoy', dema: 'Mañana', quan: '¿Qué día vas?', etiq: 'Peligro de aludes (BPA)', caixa: 'Aludes en la zona', caixaAvui: 'Aludes en la zona, hoy',
+      graus: { 1: 'Débil', 2: 'Limitado', 3: 'Notable', 4: 'Fuerte', 5: 'Muy fuerte' }, sgrau: 'Sin grado', grauT: 'grado {0}, {1}', zona: 'zona {0}', per: 'boletín para el {0}',
+      noSurt: 'Aún no ha salido', noSurtD: 'Sale la víspera. Hoy: {0}', noBpa: 'Consulta bpa.icgc.cat',
+      g3: 'Grado 3 (notable) o más: lee el boletín completo antes de salir.' },
+    en: { loc: 'en-GB', avui: 'Today', dema: 'Tomorrow', quan: 'Which day are you going?', etiq: 'Avalanche danger (BPA)', caixa: 'Avalanches in the zone', caixaAvui: 'Avalanches in the zone, today',
+      graus: { 1: 'Low', 2: 'Moderate', 3: 'Considerable', 4: 'High', 5: 'Very high' }, sgrau: 'No level', grauT: 'level {0}, {1}', zona: '{0} zone', per: 'bulletin for {0}',
+      noSurt: 'Not out yet', noSurtD: 'It comes out the day before. Today: {0}', noBpa: 'Check bpa.icgc.cat',
+      g3: 'Level 3 (considerable) or higher: read the full bulletin before going out.' }
   };
   var L = T[LANG] || T.ca;
-  var MM = 'https://meteomuntanya.cat/prediccio-cims/', PIR = 'https://www.meteo.cat/prediccio/pirineu';
-  var GEO = 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus';
-  var GRAU_COLOR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
+  var GRAU_COLOR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000' };
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  // Número i unitat sempre junts (espai que no parteix): al mòbil «1.900» quedava al final d'una línia i «m» a la següent
-  function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }).replace(/(\d) (m|cm|km|mm|%)(?=$|[\s.,;:)·])/g, '$1\u00a0$2'); }
-  function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
-  // Amb poca cobertura (muntanya) una API pot no respondre mai: als 20 s es dona per fallada i surt l'avís d'error
+  function fw(t) { var a = arguments; return String(t).replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
+  function majus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  // Amb poca cobertura (muntanya) una API pot no respondre mai: als 20 s es dona per fallada
   function json(u) {
     var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
     return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { clearTimeout(t); if (!r.ok) { throw new Error(r.status); } return r.json(); },
       function (e) { clearTimeout(t); throw e; });
   }
-  function llista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + L.i + a[a.length - 1]; }
-  function majus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function dMes(iso, n) { var p = iso.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
   function dObj(iso) { return new Date(iso + 'T12:00:00'); }
   function dCurt(iso) { return dObj(iso).toLocaleDateString(L.loc, { weekday: 'short', day: 'numeric' }); }
-  function dLlarg(iso) { return dObj(iso).toLocaleDateString(L.loc, { weekday: 'long', day: 'numeric', month: 'long' }); }
-  function dImg(iso) { return dObj(iso).toLocaleDateString(L.loc, { day: 'numeric', month: 'short' }); }
+  function dLlarg(iso) { return dObj(iso).toLocaleDateString(L.loc, { weekday: 'long', day: 'numeric' }); }
 
   var arrel = $('assistent');
   if (!arrel) { return; }
   var AVUI = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-  var DIES = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return dMes(AVUI, n); });
-  var st = { dia: 0, on: null, punt: null };
-  var API = null, CP = null, cache = {};
+  // Avui, demà i demà passat: el butlletí surt la vigília, i més enllà no n'hi ha mai (i previsió pròpia no en fem)
+  var DIES = [0, 1, 2].map(function (n) { return dMes(AVUI, n); });
+  var st = { dia: 0 }, CP = null, API = null, cache = {}, avuiHtml = null, torn = 0;
   function memo(clau, fn) { if (!cache[clau]) { cache[clau] = fn().catch(function (e) { delete cache[clau]; throw e; }); } return cache[clau]; }
 
-  // ---------- Controls ----------
   function pintaDies() {
     var cont = $('as-dies');
     cont.innerHTML = DIES.map(function (d, k) {
@@ -86,127 +54,76 @@
       return '<button type="button" class="as-dia" role="radio" aria-checked="' + (k === st.dia) + '" data-k="' + k + '"' + (k === st.dia ? '' : ' tabindex="-1"') + '>' + esc(nom) + '</button>';
     }).join('');
     Array.prototype.forEach.call(cont.querySelectorAll('.as-dia'), function (b) {
-      b.addEventListener('click', function () { st.dia = Number(b.getAttribute('data-k')); pintaDies(); respon(); cont.querySelector('[data-k="' + st.dia + '"]').focus(); });
+      b.addEventListener('click', function () { tria(Number(b.getAttribute('data-k'))); });
       b.addEventListener('keydown', function (e) {
         var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) { return; }
-        e.preventDefault(); st.dia = (st.dia + d + DIES.length) % DIES.length; pintaDies(); respon(); cont.querySelector('[data-k="' + st.dia + '"]').focus();
+        e.preventDefault(); tria((st.dia + d + DIES.length) % DIES.length);
       });
     });
   }
-  function pintaOn() {
-    var sel = $('as-on'), h = '';
-    if (st.punt) { h += '<option value="p">' + esc(L.punt) + '</option>'; }
-    h += '<optgroup label="' + esc(L.zones) + '">' + CP.zones.map(function (z, i) { return '<option value="z' + i + '">' + esc(z[0]) + '</option>'; }).join('') + '</optgroup>';
-    [['cim', L.cims], ['estacio', L.estacions], ['refugi', L.refugis]].forEach(function (g) {
-      var ll = API.llocs.filter(function (x) { return x.tipus === g[0]; }).slice().sort(function (a, b) { return a.nom.localeCompare(b.nom, L.loc); });
-      h += '<optgroup label="' + esc(g[1]) + '">' + ll.map(function (x) { return '<option value="l' + esc(x.id) + '">' + esc(x.nom) + ' · ' + nf(x.alt) + ' m</option>'; }).join('') + '</optgroup>';
-    });
-    sel.innerHTML = h;
-    sel.value = st.on;
-  }
-  function triaLloc(ll) {
-    if (!ll) { return; }
-    if (ll.id) { st.on = 'l' + ll.id; } else { st.punt = ll; st.on = 'p'; }
-    pintaOn(); respon();
+  function tria(k) {
+    st.dia = k; pintaDies(); $('as-dies').querySelector('[data-k="' + k + '"]').focus(); aplica();
   }
 
-  // ---------- Dades ----------
   function bpa(dia) { return memo('bpa' + dia, function () { return json(CP.bpaApi + dia + ';1'); }); }
   function bpaZona(zones, nom) {
     var clau = CP.norm(nom).slice(0, 8);
     return (zones || []).filter(function (x) { return CP.norm(x.nom_zona).slice(0, 8) === clau; })[0] || null;
   }
-  // El butlletí vàlid per al dia triat: per avui, el d'avui; per a un altre dia, només si ja diu que hi arriba
-  function allaus(nomZona) {
-    var dia = DIES[st.dia];
-    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nomZona); });
-    avui.catch(function () {});   // si falla i no se'l fa servir, sense «unhandled rejection»
-    if (st.dia === 0) { return avui.then(function (z) { return { z: z, propi: true }; }); }
+  // El butlletí vàlid per al dia triat: només si ja diu que hi arriba (publicat abans d'aquell dia i vàlid fins aquell dia)
+  function allausDia(nomZona, dia) {
     return bpa(dia).then(function (r) {
       var z = bpaZona(r, nomZona), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);
-      if (z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
-      throw new Error('no publicat');
-    }).catch(function () { return avui.then(function (z) { return { z: z, propi: false }; }); });
+      return z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia ? z : null;
+    }).catch(function () { return null; });
   }
-  // ---------- Les tres línies ----------
-  function edatImatge(act) {
-    var e = Math.max(0, Math.round((dObj(AVUI) - dObj(act.data)) / 86400000));
-    return e === 0 ? fw(L.img, dImg(act.data)) : fw(L.imgFa, dImg(act.data), e === 1 ? L.dia1 : fw(L.diesN, e));
-  }
-  function liniaNeuZona(nom, act) {
-    var z = (act.zones || {})[nom] || {}, nz = CP.neuZona(z.orient || {});
-    var t = nz.cota == null ? L.poca : fw(nz.grup.length > 1 ? L.cares : L.cara, llista(nz.grup.map(function (k) { return L.or[k]; })), nf(nz.cota));
-    return { text: majus(t), cota: nz.cota };
-  }
-  function liniaNeuLloc(ll, act) {
-    var av = ll.av, fr = API.frase(av.pct)[0], c = API.cotaZona(av.zona.nom, ll.or), parts = [];
-    if (av.pct != null) { parts.push(fw(L.pct, av.pct)); }
-    if (c && c.cota) { parts.push(c.or ? fw(L.cotaOr, L.or[c.or], nf(c.cota)) : fw(L.cotaTot, nf(c.cota))); }
-    else if (c && c.or && c.text) { parts.push(c.text === 'dades insuficients' ? fw(L.cotaNo2, L.or[c.or], L.textos[c.text]) : fw(L.cotaNo, L.or[c.or])); }
-    return { text: '<b>' + esc(L.cap[fr] || fr) + '</b>' + (parts.length ? ': ' + esc(parts.join(' · ')) : ''), html: true };
-  }
-  function xipAllaus(z) {
+  function grauHtml(z) {
     var g = z ? Number(z.grau_perill_primari) || 0 : 0;
-    if (!g) { return '<span class="fd-bpa g0">' + esc(L.sgrau) + '</span>'; }
-    return '<span class="fd-bpa" style="background:' + GRAU_COLOR[g] + (g === 5 ? ';color:#fff' : '') + '">' + esc(fw(L.grau, g, L.graus[g])) + '</span>';
+    return g ? '<span class="m-grau g' + g + '" style="background:' + GRAU_COLOR[g] + '">' + g + '</span> ' + esc(L.graus[g]) : esc(L.sgrau);
   }
-  var torn = 0;
-  function respon() {
-    if (!API || !CP || !st.on) { return; }
-    var meu = ++torn, act = API.actual, dia = DIES[st.dia], out = $('as-resposta');
-    var ll = null, zi = null, nomZona, nomLloc;
-    if (st.on.charAt(0) === 'z') { zi = Number(st.on.slice(1)); nomZona = CP.zones[zi][0]; nomLloc = nomZona; }
-    else {
-      ll = st.on === 'p' ? st.punt : API.llocs.filter(function (x) { return 'l' + x.id === st.on; })[0];
-      if (!ll) { return; }
-      nomZona = ll.av.zona.nom; nomLloc = (ll.id ? ll.nom : L.punt.replace(/^📍 /, '')) + ' (' + nf(ll.alt) + '\u00a0m)';
-      zi = CP.zones.map(function (z) { return z[0]; }).indexOf(nomZona);
+  function grauText(z) { var g = z ? Number(z.grau_perill_primari) || 0 : 0; return g ? fw(L.grauT, g, L.graus[g].toLowerCase()) : L.sgrau; }
+
+  function aplica() {
+    var meu = ++torn, ll = API && API.lloc(), et = $('k-bpa-et'), nota = $('as-nota');
+    nota.textContent = ''; nota.hidden = true;
+    // El quadre «Allaus a la zona» de més avall és sempre el butlletí d'avui: amb un altre dia triat, que ho digui
+    $('f-bpa-t').textContent = st.dia === 0 ? L.caixa : L.caixaAvui;
+    if (!ll) { return; }
+    if (st.dia === 0) {
+      et.textContent = L.etiq;
+      if (avuiHtml) { $('k-bpa').innerHTML = avuiHtml[0]; $('k-bpa-d').innerHTML = avuiHtml[1]; }
+      return;
     }
-    var neu = ll ? liniaNeuLloc(ll, act) : liniaNeuZona(nomZona, act);
-    $('as-titol').textContent = fw(L.titol, majus(dLlarg(dia)), nomLloc);
-    out.innerHTML =
-      '<p class="as-linia"><span class="as-ic" aria-hidden="true">❄️</span><span><span class="as-et">' + esc(L.neu) + '</span> ' + (neu.html ? neu.text : '<b>' + esc(neu.text) + '</b>') +
-        ' <span class="as-font">(' + esc(edatImatge(act)) + ')</span></span></p>' +
-      '<p class="as-linia" id="as-l-allaus"><span class="as-ic" aria-hidden="true">⚠️</span><span><span class="as-et">' + esc(L.allaus) + '</span> <span class="carregant">' + esc(L.carrega) + '</span></span></p>' +
-      '<p class="as-linia" id="as-l-prev"><span class="as-ic" aria-hidden="true">🌨️</span><span><span class="as-et">' + esc(L.prev) + '</span> ' + esc(L.prevOf) +
-        ' <a href="' + MM + '" target="_blank" rel="noopener">Meteomuntanya</a> · <a href="' + PIR + '" target="_blank" rel="noopener">' + esc(L.pir) + '</a></span></p>' +
-      '<div class="as-notes" id="as-notes"></div>' +
-      '<p class="as-enllacos">' + (ll && ll.id ? '<a href="#fitxa" data-as="fitxa">' + esc(L.fitxa) + '</a>' : '') +
-        '<a href="#allaus">' + esc(L.mapaAllaus) + '</a>' + (ll ? '<a href="#ruta">' + esc(L.ruta) + '</a>' : '') +
-        '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + esc(L.butlleti) + '</a><a href="' + GEO + '" target="_blank" rel="noopener">' + esc(L.geo) + '</a></p>';
-    var notes = { allaus: null };
-    function pintaNotes() { $('as-notes').innerHTML = [notes.allaus].filter(Boolean).map(function (n) { return '<p class="fd-nota">' + esc(n) + '</p>'; }).join(''); }
-    function posa(id, html) { var el = $(id); if (el) { el.lastChild.innerHTML = html; } }
-    pintaNotes();
-
-    allaus(nomZona).then(function (r) {
+    var dia = DIES[st.dia], nomZona = ll.av.zona.nom;
+    et.textContent = L.etiq + ' · ' + dLlarg(dia);
+    $('k-bpa').textContent = '…'; $('k-bpa-d').textContent = '';
+    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nomZona); }).catch(function () { return null; });
+    Promise.all([allausDia(nomZona, dia), avui]).then(function (r) {
       if (meu !== torn) { return; }
-      if (!r.z) { posa('as-l-allaus', '<span class="as-et">' + esc(L.allaus) + '</span> ' + esc(L.noBpa)); return; }
-      var g = Number(r.z.grau_perill_primari) || 0;
-      posa('as-l-allaus', '<span class="as-et">' + esc(L.allaus) + '</span> ' + (r.propi ? '' : esc(fw(L.noSurt, dCurt(dia))) + ' ') + xipAllaus(r.z) +
-        ' <span class="as-font">' + esc(fw(L.zona, r.z.nom_zona || nomZona)) + '</span>');
-      if (g >= 3) { notes.allaus = L.g3; pintaNotes(); }
-    }).catch(function () { if (meu === torn) { posa('as-l-allaus', '<span class="as-et">' + esc(L.allaus) + '</span> ' + esc(L.noBpa)); } });
-
-
-    var f = out.querySelector('[data-as="fitxa"]');
-    if (f) { f.addEventListener('click', function (e) { e.preventDefault(); if (API.lloc() !== ll) { API.mostra(ll); } else { $('fitxa').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); }
+      var z = r[0], za = r[1];
+      if (z) {
+        $('k-bpa').innerHTML = grauHtml(z);
+        $('k-bpa-d').textContent = fw(L.per, dLlarg(dia)) + ' · ' + fw(L.zona, z.nom_zona);
+        if ((Number(z.grau_perill_primari) || 0) >= 3) { nota.textContent = L.g3; nota.hidden = false; }
+      } else {
+        $('k-bpa').textContent = L.noSurt;
+        $('k-bpa-d').textContent = za ? fw(L.noSurtD, grauText(za)) : L.noBpa;
+      }
+    });
   }
 
-  // ---------- Arrencada ----------
   function inicia() {
     if (API || !window.MuntanyaAPI || !window.CotaPrev) { return; }
     API = window.MuntanyaAPI; CP = window.CotaPrev;
-    var ara = API.lloc();
-    if (ara) { if (ara.id) { st.on = 'l' + ara.id; } else { st.punt = ara; st.on = 'p'; } } else { st.on = 'z0'; }
-    pintaDies(); pintaOn();
-    $('as-on').addEventListener('change', function () { st.on = this.value; respon(); });
-    arrel.hidden = false; arrel.classList.remove('espera');
-    respon();
+    pintaDies(); arrel.hidden = false;
   }
-  $('as-quan').textContent = L.quan; $('as-on-et').textContent = L.on; $('as-avis').textContent = L.avis;
-  setTimeout(function () { if (!API) { arrel.hidden = true; } }, 15000);
+  $('as-quan').textContent = L.quan;
+  // Quan muntanya.js ha pintat el butlletí d'avui per al lloc: el desem (per tornar-hi) i, si hi ha un altre dia triat, el posem
+  document.addEventListener('muntanya:bpa', function () {
+    avuiHtml = [$('k-bpa').innerHTML, $('k-bpa-d').innerHTML];
+    if (st.dia !== 0) { aplica(); }
+  });
+  document.addEventListener('muntanya:lloc', function () { avuiHtml = null; if (st.dia !== 0) { $('k-bpa-et').textContent = L.etiq + ' · ' + dLlarg(DIES[st.dia]); } });
   document.addEventListener('muntanya:llest', inicia);
-  document.addEventListener('muntanya:lloc', function (e) { if (API) { triaLloc(e.detail); } });
   inicia();
 })();

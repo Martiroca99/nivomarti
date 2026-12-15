@@ -4080,3 +4080,15 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 .m-prev-oficial { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
 .m-prev-oficial a { text-decoration: none; }
 .ruta-avis { margin: 10px 0 4px; }
+
+/* ---------- A la muntanya aprimada: dia de la sortida dins la fitxa (assistent.js) i «Més eines» ---------- */
+.fitxa-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 6px; }
+.fitxa-dia > .as-et { font-size: .75rem; font-weight: 600; color: var(--suau); text-transform: uppercase; letter-spacing: .04em; }
+.fitxa-dia .as-dies { display: flex; flex-wrap: nowrap; gap: 6px; }
+.fitxa-dia .fd-nota { flex-basis: 100%; text-align: left; hyphens: manual; }
+.eines-tit { max-width: 1200px; margin: 2.2em auto 0; padding: 0 2px 8px; }
+@media (max-width: 600px) {
+  .fitxa-dia { gap: 6px 10px; }
+  .fitxa-dia .as-dies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 100%; }
+  .eines-tit { margin: 1.8em 8px 0; }
+}
