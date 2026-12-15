@@ -37,7 +37,26 @@ JUDICI = {'molt_menys': "Molta menys neu de l'habitual per aquestes dates.", 'me
           'molt_mes': "Molta més neu de l'habitual per aquestes dates."}
 COMARQUES_PIRINEU = ("Val d'Aran", 'Pallars Sobirà', 'Alta Ribagorça', 'Pallars Jussà', 'Alt Urgell', 'Cerdanya', 'Solsonès',
                      'Berguedà', 'Ripollès')
-ETIQUETES = '#Pirineus #neu #Pirineu #nivologia #muntanya #Catalunya'
+# Instagram només admet 5 etiquetes per post (des del desembre del 2025). Cada post en porta 5:
+# 2 de grans (per arribar a gent nova), 2 del tema del post i 1 del lloc o de la font. Els grups roten cada dia.
+GRANS = [['#pirineus', '#neu'], ['#pirineu', '#muntanya'], ['#pirineus', '#snow'], ['#pirineo', '#nieve'], ['#neu', '#mountains']]
+TEMA = {'neu': [['#nivologia', '#satellit'], ['#Sentinel2', '#observaciodelaterra'], ['#mantellnival', '#Copernicus']],
+        'gruix': [['#esquidemuntanya', '#gruixdeneu'], ['#skimo', '#freeride'], ['#esqui', '#raquetes']],
+        'cim': [['#alpinisme', '#cims'], ['#muntanyisme', '#excursionisme'], ['#cimsdecatalunya', '#mountaineering']],
+        'abansiara': [['#canviclimatic', '#abansiara'], ['#hivern', '#clima'], ['#climatechange', '#Sentinel2']],
+        'sabies': [['#sabiesque', '#ciencia'], ['#clima', '#dades'], ['#curiositats', '#meteorologia']]}
+LLOC_ZONA = {'Aran - Franja Nord de la Pallaresa': '#valdaran', 'Ribagorçana - Vall Fosca': '#altaribagorca', 'Pallaresa': '#pallarssobira',
+             'Perafita - Puigpedrós': '#cerdanya', 'Vessant Nord del Cadí - Moixeró': '#cadimoixero', 'Ter - Freser': '#ripolles',
+             'Prepirineu': '#prepirineu'}
+
+
+def etiquetes(n, tema, lloc):
+    """5 etiquetes, sense repetir-ne cap."""
+    out = []
+    for e in GRANS[n % len(GRANS)] + TEMA[tema][n % len(TEMA[tema])] + [lloc or '#catalunya']:
+        if e.lower() not in [x.lower() for x in out]:
+            out.append(e)
+    return ' '.join(out[:5])
 
 
 # ---------------------------------------------------------------- eines
@@ -349,7 +368,7 @@ def curiositats(D):
                 'text': 'Sabies que el Nadal més blanc %s des del %d va ser el del %d? Aquell 25 de desembre hi havia neu al %d %% '
                         'del terreny per sobre dels 1.000 m. El menys blanc, el %d: un %d %%. La mitjana és del %d %%.'
                         % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana'])),
-                'etiquetes': '#Nadal #clima #MODIS'})
+                'etiquetes': ('sabies', '#nadal')})
     # 2. Fins quan dura la neu a cada altitud (Sentinel-2, dades/fusio.json)
     fu = J('dades/fusio.json')
     tip = fu['zones'][TOT]['total']['tipica']
@@ -378,7 +397,7 @@ def curiositats(D):
                 'text': "Fins quan dura la neu? A %s m, al Pirineu de Catalunya la neu sol aguantar fins a %s. És la data típica "
                         "en què aquella altitud deixa d'estar nevada, segons les imatges Sentinel-2 dels hiverns %d-%d."
                         % (a_txt, ep(dd), fu['temporades'][0], fu['temporades'][-1]),
-                'etiquetes': '#desgel #Sentinel2 #primavera'})
+                'etiquetes': ('sabies', '#desgel')})
     return out
 
 
@@ -437,7 +456,7 @@ def post_neu(D, out):
     text = ("%s km² de neu al Pirineu de Catalunya: el %d %% del que és habitual per aquestes dates.%s\n"
             "És el que veu el satèl·lit Sentinel-2 %s. Mapa i xifres zona per zona a l'enllaç de la bio."
             % (num(z['km2']), D.avui['habitual'], ' La cota de neu, a %s m.' % num(z['cota']) if z.get('cota') else '', quan))
-    return desa(im, out, 'post1_neu_avui.jpg'), text, '#Sentinel2 #esquidemuntanya'
+    return desa(im, out, 'post1_neu_avui.jpg'), text, ('neu', '#catalunya')
 
 
 def estacions_xema(D, n):
@@ -478,7 +497,7 @@ def post_gruix(D, out):
     text = ('Quanta neu hi ha ara mateix al Pirineu? ' + ', '.join('%d cm a %s (%s m)' % (e['gruix'], e['nom'], num(e['alt'])) for e in E[:3])
             + ".\nSón els gruixos que mesuren les estacions automàtiques del Meteocat. A la web els tens tots sobre el mapa, al costat "
               "de la neu que veu el satèl·lit.")
-    return desa(c, out, 'post1_gruix_de_neu.jpg'), text, '#gruixdeneu #Meteocat #esquidemuntanya'
+    return desa(c, out, 'post1_gruix_de_neu.jpg'), text, ('gruix', '#meteocat')
 
 
 def post_cim(D, out, cid, postal):
@@ -499,7 +518,7 @@ def post_cim(D, out, cid, postal):
     text = ("Cim del dia: %s (%s m), vist des de l'espai el %s. El %d %% del voltant del cim té neu. %s\n"
             "Cada cim té la seva fitxa a la web, amb la neu d'ara i la de cada hivern."
             % (cim['nom'], num(cim['alt']), dllarga(D.img, False), cim['pct'], j))
-    return desa(im, out, 'post2_cim_del_dia.jpg'), text, '#cims #Sentinel2 #' + ''.join(ch for ch in cim['nom'].title() if ch.isalnum())
+    return desa(im, out, 'post2_cim_del_dia.jpg'), text, ('cim', LLOC_ZONA.get(cim['zona']))
 
 
 def post_tal_dia(D, out, any_t):
@@ -534,7 +553,7 @@ def post_tal_dia(D, out, any_t):
     text = ("%s, %s i ara. Fa %s per aquestes dates hi havia %s km² de neu al Pirineu de Catalunya; a l'última imatge d'aquest hivern, %s km².\n"
             "A la web pots comparar qualsevol setmana de cada hivern des del 2017."
             % (ep, w['d'][:4], "un any" if fa == 1 else '%d anys' % fa, num(km_a), num(km_b)))
-    return desa(c, out, 'post3_tal_dia_com_avui.jpg'), text, '#abansiara #Sentinel2 #hivern'
+    return desa(c, out, 'post3_tal_dia_com_avui.jpg'), text, ('abansiara', '#catalunya')
 
 
 def post_sabies(D, out, cu):
@@ -734,7 +753,7 @@ def paquet(dia, out, xema=None):
 
     def post(hora, r):
         f, text, etq = r
-        pla['peces'].append({'hora': hora, 'tipus': 'post', 'fitxer': f, 'text': text.strip() + '\n.\n' + ETIQUETES + ' ' + etq})
+        pla['peces'].append({'hora': hora, 'tipus': 'post', 'fitxer': f, 'text': text.strip() + '\n.\n' + etiquetes(D.n + len(pla['peces']), *etq)})
 
     def story(hora, f):
         pla['peces'].append({'hora': hora, 'tipus': 'story', 'fitxer': f})
