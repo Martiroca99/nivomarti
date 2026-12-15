@@ -4,13 +4,13 @@
   var WEB = 'https://martiroca99.github.io/nivomarti/';
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var TT = {
-    ca: { font: 'Font', cita: 'Cita', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (mètode v1.2) [web i conjunt de dades]. ' + WEB,
+    ca: { font: 'Font', cita: 'Cita', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (mètode v2.0) [web i conjunt de dades]. ' + WEB,
           generat: 'Generat', actualitzat: 'Dades actualitzades', unitats: 'Columnes i unitats', notes: 'Notes',
           buit: 'Cel·la buida = sense dada.', llic: 'Llicència: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); les fonts originals mantenen la seva.', carregant: 'Preparant…', error: 'No s\'han pogut carregar les dades. Torna-ho a provar.' },
-    es: { font: 'Fuente', cita: 'Cita', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: superficie nevada del Pirineo de Cataluña (método v1.2) [web y conjunto de datos]. ' + WEB,
+    es: { font: 'Fuente', cita: 'Cita', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: superficie nevada del Pirineo de Cataluña (método v2.0) [web y conjunto de datos]. ' + WEB,
           generat: 'Generado', actualitzat: 'Datos actualizados', unitats: 'Columnas y unidades', notes: 'Notas',
           buit: 'Celda vacía = sin dato.', llic: 'Licencia: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); las fuentes originales mantienen la suya.', carregant: 'Preparando…', error: 'No se han podido cargar los datos. Vuelve a intentarlo.' },
-    en: { font: 'Source', cita: 'Citation', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: snow cover of the Catalan Pyrenees (method v1.2) [website and dataset]. ' + WEB,
+    en: { font: 'Source', cita: 'Citation', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: snow cover of the Catalan Pyrenees (method v2.0) [website and dataset]. ' + WEB,
           generat: 'Generated', actualitzat: 'Data updated', unitats: 'Columns and units', notes: 'Notes',
           buit: 'Empty cell = no data.', llic: 'Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); original sources keep their own licences.', carregant: 'Preparing…', error: 'Could not load the data. Please try again.' }
   };

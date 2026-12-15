@@ -276,6 +276,11 @@
         hm3 = a.mm * a.x.area / 1000;
         $('k-alta').innerHTML = (hm3 < 0.5 ? '0' : '≈ ' + fmtAprox(hm3)) + '<span class="unitat">hm³</span>';
         $('k-alta-d').textContent = 'Ordre de magnitud · setmana del ' + diaMes(a.d) + ' · satèl·lit + estacions';
+        // el mateix rang que el panell tècnic (banda d'error a les estacions, 8 dies de cada 10)
+        if (hm3 >= 0.5 && E.alta.factor_baix && E.alta.factor_alt) {
+          var rg = document.createElement('span'); rg.textContent = 'rang 80 %: ' + nf(Math.max(1, hm3 * E.alta.factor_baix)) + '–' + nf(hm3 * E.alta.factor_alt) + ' hm³';
+          $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(rg);
+        }
         q = hm3 < 0.5 ? 'Pràcticament no hi ha aigua guardada a la neu.' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua (estimació BETA).';
       } else if (s) {
         hm3 = s.swe * area() / 1000;
@@ -477,6 +482,13 @@
     var alts = cl.filter(function (c) { return Number(c) >= 2200; }).reduce(function (a, c) { return a + (t.franges[c].hm3 || 0); }, 0);
     $('n-franges').textContent = 'Total: ' + nf(tot) + ' hm³ (banda d\'error a les estacions, 8 dies de cada 10: ' + nf(tot * fb) + '–' + nf(tot * fa) + ' hm³; el volum no està validat), davant de ' + nf(e5) + ' hm³ d\'ERA5-Land a la mateixa àrea. ' +
       (tot > 0 ? Math.round(100 * alts / tot) + ' % de l\'aigua és per sobre de ' + nf(2200) + ' m.' : '');
+    // El repartiment per cotes pot ser d'una setmana anterior a la xifra de dalt: es diu, perquè no semblin dues xifres del mateix dia
+    var uA = !antiga && ultimAlta(E.actual);
+    if (uA && uA.d !== t.data_franges) {
+      var sp = document.createElement('span');
+      sp.textContent = ' Aquest repartiment és del ' + diaMes(t.data_franges) + '; la xifra de dalt és de la setmana del ' + diaMes(uA.d) + ', i per això no sumen igual.';
+      $('n-franges').appendChild(sp);
+    }
     // Frase a part (perquè es tradueixi sola): el gràfic és d'una temporada anterior
     if (antiga) { $('n-franges').insertBefore(document.createTextNode('Aquesta temporada encara no hi ha cap estimació d\'alta resolució: el gràfic mostra l\'última disponible, de la temporada ' + nomTemp(Number(tAny)) + '. '), $('n-franges').firstChild); }
   }
