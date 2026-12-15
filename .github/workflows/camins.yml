@@ -7,7 +7,7 @@ name: Camins per al planificador de sortides (OpenStreetMap)
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/camins_ruta.py', '.github/workflows/camins.yml']
+    paths: ['scripts/camins_ruta.py', 'scripts/sortides_osm.py', '.github/workflows/camins.yml']
 
 permissions:
   contents: write
@@ -51,6 +51,9 @@ jobs:
           done
           # Les vies que travessen la frontera surten a dos extractes: osmium merge en deixa una
           osmium merge r_*.osm.pbf -o pir.osm.pbf
+          # Punts de sortida: aparcaments, pobles, estacions de tren i d'esquí (scripts/sortides_osm.py)
+          osmium tags-filter pir.osm.pbf nwr/amenity=parking nwr/place=town,village,hamlet,locality nwr/railway=station,halt nwr/landuse=winter_sports -o p.osm.pbf
+          osmium export p.osm.pbf -f geojsonseq -o p.geojsonseq
           osmium tags-filter pir.osm.pbf \
             w/highway=path,footway,track,bridleway,steps,unclassified,service,residential,tertiary,secondary,primary \
             w/piste:type=skitour,nordic,hike,sled -o f.osm.pbf
@@ -60,11 +63,14 @@ jobs:
           ls -la *.osm.pbf f.geojsonseq
       - name: Teselles
         run: |
+          set -o pipefail
+          pip install -q pillow
           python scripts/camins_ruta.py f.geojsonseq --sortida dades/camins | tee -a "$GITHUB_STEP_SUMMARY"
+          python scripts/sortides_osm.py p.geojsonseq | tee -a "$GITHUB_STEP_SUMMARY"
           echo '### Núria–Puigmal (42.37–42.40 N, 2.11–2.16 E)' >> "$GITHUB_STEP_SUMMARY"
           python scripts/camins_ruta.py comprova dades/camins 42.37 42.40 2.11 2.16 | tee -a "$GITHUB_STEP_SUMMARY"
           du -sh dades/camins | tee -a "$GITHUB_STEP_SUMMARY"
-          rm -f *.osm.pbf f.geojsonseq export.json
+          rm -f *.osm.pbf f.geojsonseq p.geojsonseq export.json
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"

@@ -21,13 +21,13 @@
   'use strict';
   var FACTOR_RECTA = 1.31;     // validació pròpia: mediana a les 20 rutes clàssiques (vegeu dalt)
   var RADI_MAX = 12000;        // m en línia recta (la ruta clàssica més llarga en fa 8.300)
-  var DIN_H = 4000, DIN_V = 300;   // DIN 33466: m/h en horitzontal i m/h de pujada
+  var DIN_H = 4000, DIN_V = 300, DIN_B = 500;   // DIN 33466: m/h en horitzontal, de pujada i de baixada
   var MAX_RES = 8;
   var AMBIT = { oest: 0.63, est: 2.42, nord: 42.87, sud: 42.11 };   // el mateix que dades/relleu/index.json
   var STOP = { de: 1, del: 1, dels: 1, d: 1, l: 1, la: 1, les: 1, el: 1, els: 1, es: 1, era: 1, dera: 1, des: 1, i: 1, a: 1 };
-  var ACCES = { aparcament: 1, tren: 1, bus: 1, coll: 1, poble: 1, paratge: 1, lloc: 1, inici: 1 };
+  var ACCES = { aparcament: 1, tren: 1, bus: 1, coll: 1, poble: 1, esqui: 1, paratge: 1, lloc: 1, inici: 1 };
   var TIPUS = {
-    aparcament: 'Aparcament', tren: 'Estació de tren', bus: 'Parada d\'autobús', coll: 'Coll', poble: 'Poble',
+    aparcament: 'Aparcament', tren: 'Estació de tren', esqui: 'Estació d\'esquí', bus: 'Parada d\'autobús', coll: 'Coll', poble: 'Poble',
     paratge: 'Paratge', lloc: 'Lloc', inici: 'Inici de ruta clàssica', refugi: 'Refugi', cim: 'Cim', gps: 'La teva posició'
   };
   var IC = {
@@ -44,6 +44,7 @@
     creu: '<path d="M6 6l12 12M18 6 6 18"/>',
     lupa: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>'
   };
+  IC.esqui = '<path d="M3 20 21 9"/><path d="M5 22 22 12"/><circle cx="15" cy="4.5" r="1.6"/><path d="m9 15 3-5 3 2 2-3"/>';
   IC.inici = IC.ruta; IC.paratge = IC.punt; IC.lloc = IC.punt;
 
   function svg(nom, cls) {
@@ -119,27 +120,32 @@
     t = t || {};
     if (t.amenity === 'parking') { return 'aparcament'; }
     if (t.railway) { return 'tren'; }
+    if (t.landuse === 'winter_sports') { return 'esqui'; }
     if (t.highway === 'bus_stop') { return 'bus'; }
     if (t.mountain_pass || t.natural === 'saddle') { return 'coll'; }
     if (t.place === 'village' || t.place === 'hamlet' || t.place === 'town') { return 'poble'; }
     if (t.place) { return 'paratge'; }
     return 'lloc';
   }
-  var ORDRE_TIPUS = ['inici', 'aparcament', 'tren', 'bus', 'poble', 'coll', 'paratge', 'refugi', 'lloc'];
+  var ORDRE_TIPUS = ['inici', 'aparcament', 'tren', 'esqui', 'bus', 'poble', 'coll', 'paratge', 'refugi', 'lloc'];
   // Mateix nom i a menys d'1,5 km: el mateix punt de sortida (OSM en porta diversos per a Núria, Vallter…)
-  function afegeixSortida(llista, p) {
-    var k = norm(p.nom);
-    for (var i = 0; i < llista.length; i++) {
-      var q = llista[i];
-      if (norm(q.nom) === k && dist(q, p) < 1500) {
+  function afegeixSortida(llista, p, perNom) {
+    var k = norm(p.nom), mateixos = perNom[k] || (perNom[k] = []);
+    for (var i = 0; i < mateixos.length; i++) {
+      var q = mateixos[i];
+      if (dist(q, p) < 1500) {
         if (q.alt == null && p.alt != null) { q.alt = p.alt; }
-        if (p.tipus === 'inici' && q.tipus !== 'inici') { q.lat = p.lat; q.lon = p.lon; q.alt = p.alt != null ? p.alt : q.alt; }
+        // on es deixa el cotxe mana: l'inici d'una ruta clàssica, si no l'aparcament (abans que el centre del poble)
+        if ((p.tipus === 'inici' && q.tipus !== 'inici') || (p.tipus === 'aparcament' && q.tipus !== 'inici' && q.tipus !== 'aparcament')) {
+          q.lat = p.lat; q.lon = p.lon; q.alt = p.alt != null ? p.alt : q.alt;
+        }
         if (ORDRE_TIPUS.indexOf(p.tipus) < ORDRE_TIPUS.indexOf(q.tipus)) { q.tipus = p.tipus; }
         q.acces = q.acces || p.acces;
         if (p.rutes) { q.rutes = (q.rutes || []).concat(p.rutes); }
         return;
       }
     }
+    mateixos.push(p);
     llista.push(p);
   }
   function carregaRutes() {
@@ -155,15 +161,17 @@
   }
   function carregaSortides() {
     if (D.sortides) { return Promise.resolve(D.sortides); }
-    return Promise.all([una('sortides', 'dades/rutes/sortides_osm.json'), una('refugis', 'dades/refugis.json'), carregaRutes()]).then(function (r) {
+    // dades/camins/sortides.json: aparcaments, pobles i estacions de tot l'àmbit (scripts/sortides_osm.py, altitud del relleu)
+    return Promise.all([una('sortides', 'dades/rutes/sortides_osm.json'), una('refugis', 'dades/refugis.json'), carregaRutes(),
+      una('sortidesOsm', 'dades/camins/sortides.json').catch(function () { return {}; })]).then(function (r) {
       if (D.sortides) { return D.sortides; }
-      var l = [];
-      r[2].forEach(function (ru) { afegeixSortida(l, { nom: ru.sortida, lat: ru.ini.lat, lon: ru.ini.lon, alt: ru.alt_ini, tipus: 'inici', acces: true, rutes: [ru.id] }); });
-      (r[0].llocs || []).forEach(function (s) {
+      var l = [], perNom = {};
+      r[2].forEach(function (ru) { afegeixSortida(l, { nom: ru.sortida, lat: ru.ini.lat, lon: ru.ini.lon, alt: ru.alt_ini, tipus: 'inici', acces: true, rutes: [ru.id] }, perNom); });
+      (r[0].llocs || []).concat(r[3].llocs || []).forEach(function (s) {
         var ele = s[3] && Number(s[3].ele), t = tipusOsm(s[3]);
-        afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: isFinite(ele) && ele > 0 ? ele : null, tipus: t, acces: !!ACCES[t] });
+        afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: isFinite(ele) && ele > 0 ? ele : null, tipus: t, acces: !!ACCES[t] }, perNom);
       });
-      (r[1].refugis || []).forEach(function (s) { afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: s[3], tipus: 'refugi', acces: false, id: s[5] || null }); });
+      (r[1].refugis || []).forEach(function (s) { afegeixSortida(l, { nom: s[0], lat: s[1], lon: s[2], alt: s[3], tipus: 'refugi', acces: false, id: s[5] || null }, perNom); });
       D.sortides = l.map(function (p) { p.boost = p.tipus === 'inici' || p.rutes ? 1 : 0; return item(p); });
       return D.sortides;
     });
@@ -234,6 +242,19 @@
     var th = dHor / DIN_H, tv = Math.max(0, dVert) / DIN_V;
     return Math.max(th, tv) + Math.min(th, tv) / 2;
   }
+  // Desnivell positiu i negatiu acumulat sobre la recta sortida → cim (relleu cada ~150 m; s'ignoren oscil·lacions
+  // de menys de 20 m, que són soroll del model de 30 m).
+  function desnivellRecta(a, b) {
+    var n = Math.min(80, Math.max(4, Math.ceil(dist(a, b) / 150))), pts = [];
+    for (var i = 0; i <= n; i++) { pts.push(altRelleu(a.lat + (b.lat - a.lat) * i / n, a.lon + (b.lon - a.lon) * i / n)); }
+    return Promise.all(pts).then(function (z) {
+      z = z.filter(function (v) { return v != null; });
+      if (z.length < 3) { return null; }
+      var puja = 0, baixa = 0, ref = z[0];
+      z.forEach(function (v) { if (v - ref >= 20) { puja += v - ref; ref = v; } else if (ref - v >= 20) { baixa += ref - v; ref = v; } });
+      return { puja: puja, baixa: baixa };
+    });
+  }
   function propostes(cim) {
     return Promise.all([carregaSortides(), carregaRutes()]).then(function (r) {
       var sortides = r[0], rutes = r[1];
@@ -251,8 +272,24 @@
           var dr = dist(s, cim) * FACTOR_RECTA, dz = s.alt == null ? null : cim.alt - s.alt;
           return { p: s, dist: dr, puja: dz, t: tempsDin(dr, dz == null ? 0 : dz) + (dz == null ? 1 : 0) };
         });
+        // Els 12 més ràpids en línia recta es tornen a mirar amb el perfil del relleu sobre la recta: un aparcament alt
+        // a l'altra banda d'una vall (Prat d'Aguiló → Pedraforca) suma la baixada i la tornada a pujar.
         l.sort(function (a, b) { return (a.p.acces === b.p.acces ? 0 : a.p.acces ? -1 : 1) || a.t - b.t; });
-        return { classiques: classiques.slice(0, 2), auto: l.slice(0, 3) };
+        return Promise.all(l.slice(0, 12).map(function (x) {
+          return desnivellRecta(x.p, cim).then(function (dv) {
+            if (!dv) { return; }
+            var th = x.dist / DIN_H, tv = Math.max(dv.puja, x.puja || 0) / DIN_V + dv.baixa / DIN_B;
+            x.t = Math.max(th, tv) + Math.min(th, tv) / 2; x.puja = Math.max(dv.puja, x.puja || 0);
+          });
+        })).then(function () { return l; });
+      }).then(function (l) {
+        l.sort(function (a, b) { return (a.p.acces === b.p.acces ? 0 : a.p.acces ? -1 : 1) || a.t - b.t; });
+        var vistos = {}, triats = [], auto = l.filter(function (x) {   // un sol «Setcases»; i no dos punts a menys de 600 m
+          var k = norm(x.p.nom);
+          if (vistos[k] || triats.some(function (t) { return dist(t, x.p) < 600; })) { return false; }
+          vistos[k] = 1; triats.push(x.p); return true;
+        });
+        return { classiques: classiques.slice(0, 2), auto: auto.slice(0, 3) };
       });
     });
   }
