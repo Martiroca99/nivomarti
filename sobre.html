@@ -35,7 +35,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=280">
+  <link rel="stylesheet" href="estil.css?v=281">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -411,7 +411,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">El mètode, en resum</h2>
   <p>Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS, i l'aigua acumulada a la neu, de la reanàlisi ERA5-Land.</p></details>
+  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.</p></details>
   <p>Tots els detalls, les fórmules i les limitacions són a <a href="com-funciona.html">Com funciona</a>.</p>
 
   <h2 id="fonts">Fonts de dades</h2>
@@ -466,6 +466,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="premsa.js?v=2" defer></script>
-<script src="comu.js?v=114"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=115"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

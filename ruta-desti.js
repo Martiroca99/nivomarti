@@ -366,7 +366,7 @@
         var li = e.target.closest('[role="option"]'); if (!li) { return; }
         tria(C, C.res[Number(li.getAttribute('data-i'))], true);
       });
-      esb.addEventListener('click', function () { esborra(C); inp.focus(); });
+      esb.addEventListener('click', function () { esborra(C); if (typeof opcions.onBuida === 'function') { opcions.onBuida(); } inp.focus(); });
     });
 
     function esborra(C) {

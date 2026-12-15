@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=280">
+  <link rel="stylesheet" href="estil.css?v=281">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#pagina", "url": "https://martiroca99.github.io/nivomarti/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://martiroca99.github.io/nivomarti/#web", "name": "La neu en xifres", "url": "https://martiroca99.github.io/nivomarti/"}, "breadcrumb": {"@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://martiroca99.github.io/nivomarti/img/og/muntanya.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://martiroca99.github.io/nivomarti/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://martiroca99.github.io/nivomarti/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://martiroca99.github.io/nivomarti/muntanya.html"}]}]}</script>
@@ -449,7 +449,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="xifra"><span class="etiqueta">Temps estimat</span><span class="valor" id="ruta-temps">–</span><span class="detall" id="ruta-temps-d"></span></div>
       <div class="xifra"><span class="etiqueta">Per neu</span><span class="valor" id="ruta-neu">–</span><span class="detall" id="ruta-neu-d"></span></div>
       <div class="xifra"><span class="etiqueta">Neu continuada des de</span><span class="valor" id="ruta-calca">–</span><span class="detall" id="ruta-calca-d"></span></div>
-      <div class="xifra"><span class="etiqueta">Terreny d'allaus</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
+      <div class="xifra"><span class="etiqueta">Terreny de 30° o més</span><span class="valor" id="ruta-dret">–</span><span class="detall" id="ruta-dret-d"></span></div>
     </div>
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-full">🖨 Full de sortida A4</button><span>Mapa, perfil, trams de 30° o més, perill d'allaus i el 112, en un full per imprimir o desar en PDF.</span></p>
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX amb la neu</button><span>El traçat amb els trams de neu i de 30° o més marcats, i on comença la neu continuada, per obrir-lo al mòbil o al GPS.</span></p>
@@ -597,7 +597,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=114"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=115"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
@@ -610,9 +610,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="simulador.js?v=6" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
 <script src="ruta-traca.js?v=2" defer></script>
-<script src="ruta-desti.js?v=4" defer></script>
+<script src="ruta-desti.js?v=5" defer></script>
 <script src="ruta-capes.js?v=2" defer></script>
-<script src="ruta.js?v=20" defer></script>
+<script src="ruta.js?v=21" defer></script>
 <script src="fusio.js?v=4" defer></script>
 <script src="sortida.js?v=13" defer></script>
 <script src="assistent.js?v=11" defer></script>

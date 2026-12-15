@@ -414,7 +414,7 @@
   function opcioVar(sel, valor) {
     sel.innerHTML = FONTS.map(function (f) {
       return '<optgroup label="' + esc(f[1]) + '">' + VARS.filter(function (v) { return v.f === f[0]; }).map(function (v) {
-        return '<option value="' + v.k + '"' + (v.k === valor ? ' selected' : '') + '>' + esc(tt(v.nom) + (v.beta ? ' (BETA)' : '') + ' · ' + v.u + ' · ' + CURT[v.f]) + '</option>';
+        return '<option value="' + v.k + '"' + (v.k === valor ? ' selected' : '') + '>' + esc(tt(v.nom) + (v.beta ? ' (BETA)' : '') + ' · ' + tt(v.u) + ' · ' + CURT[v.f]) + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
   }

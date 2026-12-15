@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5b47f721"></script>
-  <script src="i18n/idioma.js?v=5"></script>
+  <script src="i18n/en.js?v=fa8de749"></script>
+  <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
   <meta name="description" content="Who makes Snow in Numbers: Martí Roca Camps, geographer. Why the project exists, how it is calculated, where the data come from and how to cite it.">
@@ -36,7 +36,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=280">
+  <link rel="stylesheet" href="estil.css?v=281">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -412,7 +412,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">The method in brief</h2>
   <p>Whenever new images arrive, an automatic program takes the Sentinel-2 images, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared.</p>
-  <details class="plec"><summary>More details</summary><p>It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS, and the water stored in the snow from the ERA5-Land reanalysis.</p></details>
+  <details class="plec"><summary>More details</summary><p>Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared. It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.</p></details>
   <p>All the details, formulas and limitations are in <a href="en/com-funciona.html">How it works</a>.</p>
 
   <h2 id="fonts">Data sources</h2>
@@ -466,6 +466,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="premsa.js?v=2" defer></script>
-<script src="comu.js?v=114"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=115"></script><i id="comu-llest" hidden></i>
 </body>
 </html>
