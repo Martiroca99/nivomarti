@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ac8b6a49"></script>
+  <script src="i18n/en.js?v=696f28db"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -754,7 +754,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="grafic ample"><h3 id="x-titol">Last 15 days</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
     </div>
     <details class="plec"><summary>Sources and details</summary>
-  <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The data are provisional and unvalidated; the depth sensor can occasionally give wrong values.</p>
+  <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The latest readings are provisional: Meteocat validates a stretch of them every day. When the raw depth sensor drifts from the readings already validated (for example, because of the grass underneath), the site subtracts the difference, and it also discards isolated spikes.</p>
   </details>
   </div>
 

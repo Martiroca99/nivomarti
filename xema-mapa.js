@@ -1,7 +1,9 @@
 // Estacions XEMA (Meteocat) en directe al mapa de la portada: un punt per estació de 1.400 m o més que mesura
 // gruix de neu, amb el gruix d'ara al mig, una fletxa cap on bufa el vent i un batec suau (més ràpid com més vent).
 // - Dades obertes de la Generalitat (Socrata): lectures nzvn-apee (semihoràries) i estacions yqwd-vj5e.
-// - El gruix es neteja amb netejaGruix (comu.js), igual que a la taula d'estacions i a la rajola «Des de la imatge».
+// - El gruix es neteja amb netejaGruix (comu.js), igual que a la taula d'estacions i a la rajola «Des de la imatge»:
+//   treu la desviació del sensor amb les lectures que el Meteocat ja ha validat (per això es demanen 4 dies) i els pics.
+//   El número del punt és gruixAra: la mediana de les 3 últimes lectures.
 // - La línia «Des de la imatge del ...» fa servir la mateixa regla que resposta.js (desDe): primera lectura bona
 //   després de les 11 h UTC del dia de la imatge, i només quan la imatge té 1,5 dies o més. Així el número del
 //   punt i el de la rajola són el mateix.
@@ -37,15 +39,15 @@
 
   // ---------- Dades ----------
   function carrega(dataImatge) {
-    var ara = Date.now(), ini24 = ara - 27 * 3600000;
+    var ara = Date.now(), ini24 = ara - 96 * 3600000;
     var iniImg = dataImatge ? new Date(dataImatge + 'T11:00:00Z').getTime() : null;
     var diesImg = iniImg ? (ara - iniImg) / 86400000 : 0;
     var ambImatge = diesImg >= 1.5 && diesImg <= 20;
     var desde = iso(new Date(ambImatge ? Math.min(ini24, iniImg) : ini24));
-    return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura',
+    return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
       $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'", $order: 'data_lectura', $limit: 50000 }).then(function (r) {
       var per = {};
-      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }); });
+      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } });
@@ -66,14 +68,14 @@
           var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
           if (!(alt >= ALT_MIN) || !isFinite(lat) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
-          var u = s[s.length - 1];
+          var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];
           if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
             if (FIXES.indexOf(e.codi_estacio) < 0) { return null; }
             return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
               senseDades: true, gruix: -1, darrera: u ? { v: Math.max(0, Math.round(u.y)), t: u.x } : null };
           }
           var est = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
-            gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000 };
+            gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000, b: Math.round(u.b || 0), valid: !!u.v };
           // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
           var ref = null;
           s.forEach(function (p) { if (Math.abs(p.x - (u.x - 86400000)) <= 2 * 3600000 && (!ref || Math.abs(p.x - (u.x - 86400000)) < Math.abs(ref.x - (u.x - 86400000)))) { ref = p; } });
@@ -157,7 +159,8 @@
     }
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
-      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br><span>XEMA, Servei Meteorològic de Catalunya.</span> <span>Dades sense validar.</span></p>' +
+      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br><span>XEMA, Servei Meteorològic de Catalunya.</span> ' +
+      (e.valid ? '<span>Lectura validada.</span>' : e.b ? '<span>Lectura en brut, corregida amb les que el Meteocat ja ha validat:</span> ' + signe(-e.b) + ' cm.' : '<span>Dades sense validar.</span>') + '</p>' +
       '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
     return h;
   }

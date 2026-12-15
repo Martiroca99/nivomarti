@@ -784,10 +784,10 @@
   // Gruix de cada estació un dia: mitjana de les lectures de 09:00 a 12:59 UTC, després del filtre de lectures errònies
   function gruixDia(d) {
     return carrega.cauXema && carrega.cauXema[d] ? carrega.cauXema[d] : ((carrega.cauXema = carrega.cauXema || {})[d] = Promise.all([estacionsXema(),
-      socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + d + "T06:00:00' AND data_lectura < '" + d + "T16:00:00'", $order: 'data_lectura', $limit: 20000 })
+      socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + d + "T06:00:00' AND data_lectura < '" + d + "T16:00:00'", $order: 'data_lectura', $limit: 20000 })
     ]).then(function (r) {
       var es = r[0], series = {};
-      r[1].forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura) }); });
+      r[1].forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
       return Object.keys(series).map(function (c) {
         var s = window.netejaGruix ? window.netejaGruix(series[c]) : series[c];
         var v = s.filter(function (p) { var h = new Date(p.x).getUTCHours(); return h >= FINESTRA[0] && h <= FINESTRA[1]; }).map(function (p) { return p.y; });

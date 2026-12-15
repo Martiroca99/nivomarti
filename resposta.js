@@ -168,10 +168,10 @@
     var ini = new Date(a.data + 'T11:00:00Z'), dies = (Date.now() - ini.getTime()) / 86400000;
     if (dies < 1.5 || dies > 20 || !window.netejaGruix) { return; }
     var desde = ini.toISOString().slice(0, 19);
-    socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'",
+    socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'",
       $order: 'data_lectura', $limit: 50000 }).then(function (r) {
       var per = {};
-      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura) }); });
+      r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       return socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (est) {
