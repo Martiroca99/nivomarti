@@ -31,7 +31,7 @@ jobs:
           G=https://download.geofabrik.de/europe
           for u in spain/cataluna spain/aragon andorra france/midi-pyrenees france/languedoc-roussillon; do
             n=$(basename $u)
-            for i in 1 2 3; do curl -sSfL --retry 3 -o $n.osm.pbf $G/$u-latest.osm.pbf && break; sleep 30; done
+            for i in 1 2 3; do curl -4 -sSfL --retry 3 -o $n.osm.pbf $G/$u-latest.osm.pbf && break; sleep 30; done
             test -s $n.osm.pbf
             osmium extract -s complete_ways -b 0.55,42.05,2.5,42.95 $n.osm.pbf -o r_$n.osm.pbf
             rm -f $n.osm.pbf
