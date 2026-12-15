@@ -1,0 +1,777 @@
+"""Paquet diari per a Instagram: 4 posts (1080x1350) i 8 stories (1080x1920) amb el text de cada post.
+
+  python xarxes/instagram.py [--dia AAAA-MM-DD] [--out carpeta] [--xema fitxer.json]
+
+No fa servir Earth Engine: només llegeix dades i imatges que el web ja té (dades/, img/). El gruix de neu de les
+estacions (XEMA) arriba ja calculat per xarxes/instagram_xema.js, que fa servir les mateixes funcions del web.
+Cada dia canvien el cim, la ruta, la zona, l'any de «tal dia com avui» i la curiositat (rotació pel número de dia).
+Regles que es mantenen: Sentinel-2 al davant, «avui» només si la imatge és d'avui, MODIS sempre com a context,
+i cap xifra que no surti dels mateixos fitxers que fa servir el web.
+Escriu les imatges i pla.json (hora, tipus, fitxer i text de cada peça) a la carpeta de sortida.
+"""
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import shutil
+import sys
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
+import silueta  # noqa: E402
+
+TOT = "Tota l'àrea"
+WEB = 'https://martiroca99.github.io/nivomarti/'
+NAVY, FOSC, BLAU, CLAR, GRIS = (11, 32, 70), (8, 18, 36), (31, 111, 235), (246, 248, 251), (80, 95, 120)
+MES = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.']
+MES_DE = ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre',
+          "d'octubre", 'de novembre', 'de desembre']
+CURT = {'Aran - Franja Nord de la Pallaresa': 'Aran', 'Ribagorçana - Vall Fosca': 'Ribagorçana', 'Pallaresa': 'Pallaresa',
+        'Perafita - Puigpedrós': 'Perafita-Puigpedrós', 'Vessant Nord del Cadí - Moixeró': 'Cadí-Moixeró',
+        'Ter - Freser': 'Ter-Freser', 'Prepirineu': 'Prepirineu'}
+JUDICI = {'molt_menys': "Molta menys neu de l'habitual per aquestes dates.", 'menys': "Menys neu de l'habitual per aquestes dates.",
+          'normal': 'Com és habitual per aquestes dates.', 'mes': "Més neu de l'habitual per aquestes dates.",
+          'molt_mes': "Molta més neu de l'habitual per aquestes dates."}
+COMARQUES_PIRINEU = ("Val d'Aran", 'Pallars Sobirà', 'Alta Ribagorça', 'Pallars Jussà', 'Alt Urgell', 'Cerdanya', 'Solsonès',
+                     'Berguedà', 'Ripollès')
+ETIQUETES = '#Pirineus #neu #Pirineu #nivologia #muntanya #Catalunya'
+
+
+# ---------------------------------------------------------------- eines
+def J(p):
+    return json.load(open(os.path.join(ARREL, p), encoding='utf-8'))
+
+
+def F(pes, mida):
+    for n in (pes, pes.replace('InterDisplay', 'Inter')):
+        p = '/usr/share/fonts/opentype/inter/%s.otf' % n
+        if os.path.exists(p):
+            return ImageFont.truetype(p, mida)
+    p = '/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if 'Bold' in pes else '')
+    return ImageFont.truetype(p, mida) if os.path.exists(p) else ImageFont.load_default(mida)
+
+
+def num(n):
+    return f'{int(round(n)):,}'.replace(',', '.')
+
+
+def dcurta(d):
+    return '%d %s' % (int(d[8:10]), MES[int(d[5:7]) - 1])
+
+
+def dllarga(d, amb_any=True):
+    return '%d %s' % (int(d[8:10]), MES_DE[int(d[5:7]) - 1]) + (' de %s' % d[:4] if amb_any else '')
+
+
+def epoca(d):
+    """«Mitjan desembre», «Primers d'abril»… per a la data AAAA-MM-DD."""
+    dia, m = int(d[8:10]), MES_DE[int(d[5:7]) - 1]
+    q = 'Primers' if dia <= 10 else 'Mitjan' if dia <= 20 else 'Finals'
+    return q + (" d'" + m[2:] if m.startswith("d'") else ' ' + (m if q != 'Mitjan' else m[3:]))
+
+
+def cover(im, w, h, cx=.5, cy=.5):
+    s = max(w / im.width, h / im.height)
+    W, H = round(im.width * s), round(im.height * s)
+    im = im.resize((W, H), Image.LANCZOS)
+    x = min(max(0, round(W * cx - w / 2)), W - w)
+    y = min(max(0, round(H * cy - h / 2)), H - h)
+    return im.crop((x, y, x + w, y + h))
+
+
+def ombra(im, y0, y1, amt=215):
+    """Degradat fosc suau de y0 (res) a y1 (amt). Si y0 > y1 l'ombra és a dalt."""
+    w, h = im.size
+    g = Image.new('L', (1, h), 0)
+    for y in range(h):
+        t = min(1, max(0, (y - y0) / (y1 - y0)))
+        g.putpixel((0, y), int(amt * (t * t * (3 - 2 * t))))
+    return Image.composite(Image.new('RGB', im.size, (4, 10, 22)), im, g.resize((w, h)))
+
+
+def spaced(d, x, y, s, f, fill, sp=5, anchor='l'):
+    W = sum(d.textlength(ch, font=f) + sp for ch in s) - sp
+    x -= W if anchor == 'r' else W / 2 if anchor == 'm' else 0
+    for ch in s:
+        d.text((x, y), ch, font=f, fill=fill)
+        x += d.textlength(ch, font=f) + sp
+
+
+def parteix(d, t, f, W):
+    out, cur = [], ''
+    for w in t.split():
+        if cur and d.textlength(cur + ' ' + w, font=f) > W:
+            out.append(cur)
+            cur = w
+        else:
+            cur = (cur + ' ' + w).strip()
+    return out + [cur]
+
+
+def paragraf(d, x, y, t, f, W, fill, lh):
+    for ln in parteix(d, t, f, W):
+        d.text((x, y), ln, font=f, fill=fill)
+        y += lh
+    return y
+
+
+def signatura(d, clar=True, y=64):
+    spaced(d, 70, y, 'LA NEU EN XIFRES', F('Inter-SemiBold', 24), (255, 255, 255) if clar else (120, 140, 175))
+
+
+def titol_baix(im, ybase, eyebrow, lines, sub=None, mida=96, W=940):
+    """Eyebrow + titular + subtítol, ancorats a baix (ybase = final del bloc)."""
+    d = ImageDraw.Draw(im)
+    ft = F('InterDisplay-SemiBold', mida)
+    while mida > 60 and max(d.textlength(ln, font=ft) for ln in lines) > W:
+        mida -= 4
+        ft = F('InterDisplay-SemiBold', mida)
+    fs = F('Inter-Regular', 36)
+    sl = parteix(d, sub, fs, W) if sub else []
+    y = ybase - (42 + len(lines) * (mida + 8) + (26 + len(sl) * 48 if sl else 0))
+    spaced(d, 76, y, eyebrow, F('Inter-SemiBold', 26), (190, 210, 240))
+    y += 42
+    for ln in lines:
+        d.text((70, y), ln, font=ft, fill=(255, 255, 255))
+        y += mida + 8
+    y += 26
+    for ln in sl:
+        d.text((76, y), ln, font=fs, fill=(225, 232, 244))
+        y += 48
+
+
+def titol_dalt(d, y, eyebrow, lines, mida=92, fosc=True, W=940):
+    """Eyebrow + titular a dalt; redueix la lletra si no hi cap. Retorna la y de sota."""
+    ft = F('InterDisplay-SemiBold', mida)
+    while mida > 56 and max(d.textlength(ln, font=ft) for ln in lines) > W:
+        mida -= 4
+        ft = F('InterDisplay-SemiBold', mida)
+    spaced(d, 76, y, eyebrow, F('Inter-SemiBold', 26), (150, 190, 245) if fosc else BLAU)
+    y += 40
+    for ln in lines:
+        d.text((70, y), ln, font=ft, fill=(255, 255, 255) if fosc else NAVY)
+        y += mida + 8
+    return y
+
+
+def pin(im, sx, sy, nom, alt):
+    """Marca d'un cim: anella + línia + etiqueta fosca (com les etiquetes del mapa 3D)."""
+    d = ImageDraw.Draw(im)
+    N = (12, 22, 40)
+    f1, f2 = F('Inter-SemiBold', 38), F('Inter-Regular', 30)
+    w1, w2 = d.textlength(nom, font=f1), d.textlength(alt, font=f2)
+    W = w1 + w2 + 64
+    dx = 1 if sx + 66 + W < im.width - 20 else -1
+    d.ellipse((sx - 25, sy - 25, sx + 25, sy + 25), outline=N, width=3)
+    d.ellipse((sx - 22, sy - 22, sx + 22, sy + 22), outline=(255, 255, 255), width=3)
+    d.ellipse((sx - 7, sy - 7, sx + 7, sy + 7), fill=N)
+    ex, ey = sx + dx * 66, sy - 66
+    d.line((sx + dx * 16, sy - 16, ex, ey), fill=N, width=8)
+    d.line((sx + dx * 16, sy - 16, ex, ey), fill=(255, 255, 255), width=3)
+    bx = ex - 6 if dx > 0 else ex - W + 6
+    by = ey - 52
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(ov).rounded_rectangle((bx, by, bx + W, by + 66), 33, fill=N + (215,))
+    im.paste(ov, (0, 0), ov)
+    d = ImageDraw.Draw(im)
+    d.text((bx + 24, by + 11), nom, font=f1, fill=(255, 255, 255))
+    d.text((bx + 24 + w1 + 14, by + 17), alt, font=f2, fill=(200, 212, 232))
+
+
+def fila(d, x, y, W, nom, pct, h=74):
+    """Fila de llista com les del web: targeta blanca, barra a sota i valor a la dreta."""
+    d.rounded_rectangle((x, y, x + W, y + h), 12, fill=(255, 255, 255), outline=(218, 225, 236), width=2)
+    c = (31, 111, 235) if pct >= 70 else (74, 152, 240) if pct >= 40 else (150, 190, 240) if pct >= 10 else (232, 160, 60)
+    if pct > 0:
+        d.rounded_rectangle((x + 3, y + h - 7, x + 3 + max(8, (W - 6) * min(pct, 100) / 100), y + h - 2), 3, fill=c)
+    d.text((x + 22, y + h / 2 - 4), nom, font=F('Inter-Regular', 31), fill=(25, 35, 55), anchor='lm')
+    v, fv = '%d %%' % pct, F('Inter-SemiBold', 31)
+    d.text((x + W - 22, y + h / 2 - 4), v, font=fv, fill=NAVY, anchor='rm')
+    wv = d.textlength(v, font=fv)
+    d.ellipse((x + W - 22 - wv - 26, y + h / 2 - 11, x + W - 22 - wv - 12, y + h / 2 + 3), fill=c)
+
+
+def panell(c, ptop, eyebrow, title, mida=92):
+    d = ImageDraw.Draw(c)
+    d.rounded_rectangle((0, ptop, c.width, c.height + 80), 48, fill=CLAR)
+    return d, titol_dalt(d, ptop + 66, eyebrow, [title], mida, fosc=False) + 42
+
+
+def peu(d, y, t, fosc=False):
+    return paragraf(d, 72, y, t, F('Inter-Regular', 28), 936, (208, 220, 242) if fosc else GRIS, 40)
+
+
+def cel(h=1920, alt=260):
+    """Cel de nit amb la silueta real del Pirineu a baix (la mateixa de la capçalera del web)."""
+    return silueta.fons(1080, h, alt=alt).convert('RGB')
+
+
+def desa(im, out, nom):
+    im.convert('RGB').save(os.path.join(out, nom), quality=91, optimize=True)
+    return nom
+
+
+# ---------------------------------------------------------------- mapes
+def my(lat):
+    return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+
+class Dades:
+    def __init__(self, dia, xema=None):
+        self.dia = dia
+        self.n = dt.date.fromisoformat(dia).toordinal()
+        self.avui = J('dades/avui.json')
+        self.img = self.avui['data']
+        self.z = self.avui['zones']
+        self.llocs = J('dades/llocs.json')
+        self.tl = J('dades/timelapse/index.json')
+        self.lim = self.tl['limits']
+        self.rutes = {r['id']: r for r in J('dades/rutes/rutes.json')['rutes']}
+        self.postals = J('dades/postals.json')['postals']
+        cr = J('dades/croniques/index.json')
+        self.cronica = J('dades/croniques/%s.json' % cr[0]['data'])['xifres'] if cr else {}
+        self.xema = json.load(open(xema, encoding='utf-8')) if xema and os.path.exists(xema) else None
+        self._rgb = self._fons = None
+        self.nova = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(self.img)).days <= 1
+
+    def etiqueta(self):
+        """«avui» només si la imatge és d'avui (la regla del web)."""
+        return 'SENTINEL-2 · AVUI' if self.img == self.dia else 'ÚLTIMA IMATGE CLARA · SENTINEL-2 · %s' % dcurta(self.img).upper()
+
+    def rgb(self):
+        if self._rgb is None:
+            self._rgb = ImageEnhance.Contrast(Image.open(os.path.join(ARREL, 'dades/mapa_rgb.jpg')).convert('RGB')).enhance(1.08)
+        return self._rgb
+
+    def xy(self, lat, lon, W, H):
+        (s, w), (n, e) = self.lim
+        return (lon - w) / (e - w) * W, (my(n) - my(lat)) / (my(n) - my(s)) * H
+
+    def retall(self, lat, lon, w, h, contorn=None, on=(.5, .5)):
+        """Retall a mida real (sense ampliar) de la imatge en color real, amb el punt (lat, lon) a la posició «on»."""
+        m = self.rgb()
+        x, y = self.xy(lat, lon, *m.size)
+        x0 = int(min(max(0, x - w * on[0]), m.width - w))
+        y0 = int(min(max(0, y - h * on[1]), m.height - h))
+        c = m.crop((x0, y0, x0 + w, y0 + h))
+        if contorn:
+            d = ImageDraw.Draw(c)
+            for an in contorn:
+                pts = [(self.xy(la, lo, *m.size)[0] - x0, self.xy(la, lo, *m.size)[1] - y0) for lo, la in an]
+                d.line(pts + [pts[0]], fill=(255, 255, 255), width=3)
+        return c, (x - x0, y - y0)
+
+    def anells(self, zona):
+        for f in J('dades/zones.geojson')['features']:
+            if f['properties']['nom'] == zona:
+                g = f['geometry']
+                return [p[0] for p in (g['coordinates'] if g['type'] == 'MultiPolygon' else [g['coordinates']])]
+        return []
+
+    def mapa_neu(self, capa):
+        """Mapa de tot l'àmbit: fons fosc + neu blanca d'una capa (setmana passada o imatge d'ara)."""
+        if self._fons is None:
+            b = Image.open(os.path.join(ARREL, 'dades/timelapse/fons_hd.jpg')).convert('RGB').resize((2000, 1146), Image.LANCZOS)
+            self._fons = ImageEnhance.Brightness(b).enhance(.62)
+        a = Image.open(os.path.join(ARREL, capa)).convert('RGBA').resize((2000, 1146), Image.LANCZOS).getchannel('A')
+        im = self._fons.copy()
+        im.paste(Image.new('RGB', im.size, (238, 245, 255)), (0, 0), a.point(lambda v: int(v * .96)))
+        return im
+
+    def setmana_passada(self, any_t):
+        """La setmana d'aquell hivern més propera al dia d'avui (±4 dies, amb el 90 % visible o més)."""
+        avui = dt.date.fromisoformat(self.dia)
+        millor = None
+        for w in self.tl['temporades'].get(str(any_t), []):
+            d = dt.date.fromisoformat(w['d'])
+            dif = abs((d.replace(year=avui.year if d.month == avui.month or abs(d.month - avui.month) < 6 else d.year) - avui).days) \
+                if (d.month, d.day) != (2, 29) else 99
+            dif = min(dif, abs(((d.month - avui.month) * 30 + d.day - avui.day)))
+            if dif <= 4 and w.get('hd') and w.get('vist', 0) >= .9 and (not millor or dif < millor[0]):
+                millor = (dif, w)
+        return millor[1] if millor else None
+
+
+# ---------------------------------------------------------------- tria del dia
+def tria(D):
+    """Què toca avui: tot surt del número de dia, així no es repeteix fins que s'acaba cada llista."""
+    n = D.n
+    cims, rutes, zones = sorted(D.llocs['cims']), sorted(D.llocs['rutes']), list(CURT)
+    t = {'ruta': rutes[n % len(rutes)], 'zona': zones[n % len(zones)]}
+    # El cim de la postal de l'última imatge té foto a 10 m: surt el dia que arriba la imatge; la resta, per torn.
+    postal = D.postals[0] if D.postals and D.postals[0]['d'] == D.img else None
+    t['cim'] = postal['cim'] if postal and D.nova and postal['cim'] in D.llocs['cims'] else cims[n % len(cims)]
+    t['postal'] = bool(postal and postal['cim'] == t['cim'])
+    anys = [a for a in sorted(D.tl['temporades']) if a != max(D.tl['temporades']) and D.setmana_passada(a)]
+    t['any'] = anys[n % len(anys)] if anys else None
+    per_cim = {}
+    for p in D.postals:
+        per_cim.setdefault(p['cim'], []).append(p)
+    arxiu = sorted(c for c, ps in per_cim.items() if len(ps) >= 3)
+    t['arxiu'] = arxiu[n % len(arxiu)] if arxiu else None
+    cs = curiositats(D)
+    t['curiositat'] = cs[n % len(cs)]
+    t['joc'] = cs[(n + max(1, len(cs) // 2)) % len(cs)]
+    return t
+
+
+# ---------------------------------------------------------------- curiositats (gràfic de barres + frase + joc)
+def curiositats(D):
+    """Llista de curiositats possibles avui. Cada una: eyebrow, títol (2 línies), frase, barres, nota i joc."""
+    out = []
+    avui = dt.date.fromisoformat(D.dia)
+    # 1. Nadal més blanc (MODIS, context climàtic): del desembre fins a Reis
+    if avui.month == 12 or (avui.month == 1 and avui.day <= 6):
+        N = J('dades/clima/nadal.json')
+        for zona in [TOT] + list(CURT):
+            r = N['resum'].get(zona)
+            if not r:
+                continue
+            an = sorted((int(a), v[zona]) for a, v in N['anys'].items() if zona in v)
+            on = 'al Pirineu' if zona == TOT else 'a ' + ("l'" if CURT[zona][0] in 'AEIOU' else '') + CURT[zona] \
+                if CURT[zona] not in ('Pallaresa', 'Ribagorçana') else 'a la ' + CURT[zona]
+            on = on.replace("a l'Aran", "a l'Aran").replace('a Prepirineu', 'al Prepirineu')
+            segon = sorted(an, key=lambda x: -x[1])[1]
+            out.append({
+                'id': 'nadal-' + (CURT.get(zona, 'tot')), 'eyebrow': 'NADAL %s' % on.upper(),
+                'titol': ['El Nadal més blanc', 'des del %d: el %d' % (an[0][0], r['max'][0])],
+                'frase': 'El 25 de desembre de %d hi havia neu al %d %% del terreny. El menys blanc, el %d: un %d %%.'
+                         % (r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1])),
+                'barres': [(str(a), v) for a, v in an], 'max': str(r['max'][0]), 'min': str(r['min'][0]), 'unitat': ' %',
+                'mitjana': r['mitjana'], 'cada': 5,
+                'nota': 'Part del terreny per sobre dels 1.000 m amb neu cada 25 de desembre. Satèl·lit MODIS (NASA), '
+                        'que fem servir com a context climàtic.',
+                'joc': ('Quin Nadal va ser', 'més blanc %s?' % on, str(min(segon[0], r['max'][0])), str(max(segon[0], r['max'][0]))),
+                'resposta': ['El %d: el Nadal' % r['max'][0], 'més blanc des del %d' % an[0][0]],
+                'text': 'Sabies que el Nadal més blanc %s des del %d va ser el del %d? Aquell 25 de desembre hi havia neu al %d %% '
+                        'del terreny per sobre dels 1.000 m. El menys blanc, el %d: un %d %%. La mitjana és del %d %%.'
+                        % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana'])),
+                'etiquetes': '#Nadal #clima #MODIS'})
+    # 2. Fins quan dura la neu a cada altitud (Sentinel-2, dades/fusio.json)
+    fu = J('dades/fusio.json')
+    tip = fu['zones'][TOT]['total']['tipica']
+    fr = [(f.split('-')[0], v) for f, v in zip(fu['franges'], tip) if isinstance(v, (int, float))]
+    if len(fr) >= 6:
+        dia_a_data = lambda v: dt.date(2001, 10, 1) + dt.timedelta(days=int(v))   # noqa: E731 (any qualsevol no de traspàs)
+        for alt in ('1500', '2000', '2500'):
+            v = dict(fr).get(alt)
+            if v is None:
+                continue
+            dd, fals = dia_a_data(v), dia_a_data(v + (45 if alt != '2500' else -45))
+            ep = lambda x: epoca(x.isoformat()).lower()   # noqa: E731
+            a_txt = num(int(alt))
+            out.append({
+                'id': 'fusio-' + alt, 'eyebrow': 'FINS QUAN DURA LA NEU',
+                'titol': ['A %s m, la neu dura' % a_txt, 'fins a %s' % ep(dd)],
+                'frase': "És la data típica en què la franja dels %s m deixa d'estar nevada. Cada 100 m més amunt, "
+                         'la neu aguanta uns dies més.' % a_txt,
+                'barres': [(a, x - 92) for a, x in fr if int(a) % 200 == 0 or a == alt], 'max': alt, 'min': None, 'unitat': None,
+                'valor_max': ep(dd), 'mitjana': None, 'cada': 1, 'sufix': ' m',
+                'nota': "Dia en què cada franja d'altitud baixa del 50 %% nevat, mitjana dels hiverns %d-%d. Sentinel-2."
+                        % (fu['temporades'][0], fu['temporades'][-1]),
+                'joc': ('Fins quan dura la neu', 'a %s m al Pirineu?' % a_txt, *sorted([ep(dd).capitalize(), ep(fals).capitalize()],
+                                                                               key=lambda s: s[-3:])),
+                'resposta': ['A %s m, fins a' % a_txt, ep(dd)],
+                'text': "Fins quan dura la neu? A %s m, al Pirineu de Catalunya la neu sol aguantar fins a %s. És la data típica "
+                        "en què aquella altitud deixa d'estar nevada, segons les imatges Sentinel-2 dels hiverns %d-%d."
+                        % (a_txt, ep(dd), fu['temporades'][0], fu['temporades'][-1]),
+                'etiquetes': '#desgel #Sentinel2 #primavera'})
+    return out
+
+
+def grafic(c, x0, y0, W, H, cu, fosc=False):
+    d = ImageDraw.Draw(c)
+    b = cu['barres']
+    n, gap = len(b), 8 if len(b) > 14 else 18
+    bw = (W - gap * (n - 1)) / n
+    vmax = max(v for _, v in b) * 1.12
+    t1 = (215, 225, 245) if fosc else GRIS
+    base = (150, 180, 230) if fosc else (176, 200, 236)
+    hi = (255, 255, 255) if fosc else BLAU
+    lo = (255, 190, 90) if fosc else (240, 170, 70)
+    marques = []
+    for i, (e, v) in enumerate(b):
+        x, h = x0 + i * (bw + gap), H * v / vmax
+        col = hi if e == cu['max'] else lo if e == cu.get('min') else base
+        d.rounded_rectangle((x, y0 + H - h, x + bw, y0 + H), 6, fill=col)
+        if i % cu['cada'] == 0:
+            d.text((x + bw / 2, y0 + H + 16), e, font=F('Inter-Regular', 24), fill=t1, anchor='ma')
+        if e in (cu['max'], cu.get('min')):
+            marques.append((x, h, col, e, v))
+    for x, h, col, e, v in marques:
+        v_txt = ('%d%s' % (round(v), cu['unitat'])) if cu.get('unitat') else cu.get('valor_max', '')
+        fv = F('Inter-SemiBold', 30)
+        wv = d.textlength(v_txt, font=fv)
+        xx = min(max(x + bw / 2, x0 + wv / 2), x0 + W - wv / 2)
+        if not cu.get('unitat'):   # etiqueta de text: amb fons perquè no la tapin les barres veïnes
+            d.rounded_rectangle((xx - wv / 2 - 14, y0 + H - h - 62, xx + wv / 2 + 14, y0 + H - h - 12), 25, fill=(16, 44, 92) if fosc else NAVY)
+            d.text((xx, y0 + H - h - 37), v_txt, font=fv, fill=(255, 255, 255), anchor='mm')
+        else:
+            d.text((xx, y0 + H - h - 12), v_txt, font=fv, fill=col if fosc or e == cu['max'] else (190, 120, 30), anchor='ms')
+    if cu.get('sufix'):
+        d.text((x0 + W, y0 + H + 52), "altitud (m)", font=F('Inter-Regular', 24), fill=t1, anchor='ra')
+    if cu.get('mitjana'):
+        ym = y0 + H - H * cu['mitjana'] / vmax
+        for xx in range(int(x0), int(x0 + W), 18):
+            d.line((xx, ym, xx + 9, ym), fill=(200, 215, 240) if fosc else NAVY, width=2)
+        fm, tm = F('Inter-Medium', 24), 'mitjana %d %%' % round(cu['mitjana'])
+        wm = d.textlength(tm, font=fm)
+        d.rounded_rectangle((x0 + W - wm - 150, ym - 19, x0 + W - 130, ym + 19), 19, fill=(16, 44, 92) if fosc else NAVY)
+        d.text((x0 + W - wm - 140, ym), tm, font=fm, fill=(255, 255, 255), anchor='lm')
+
+
+# ---------------------------------------------------------------- posts (1080 x 1350)
+def post_neu(D, out):
+    z = D.z[TOT]
+    im = cover(D.rgb(), 1080, 1350, cx=.27)
+    im = ombra(ombra(im, 640, 1350, 235), 200, 0, 120)
+    signatura(ImageDraw.Draw(im))
+    sub = "El %d %% de l'habitual per aquestes dates." % D.avui['habitual']
+    if z.get('cota'):
+        sub += ' Cota de neu a %s m.' % num(z['cota'])
+    titol_baix(im, 1270, D.etiqueta(), ['%s km²' % num(z['km2']), 'de neu al Pirineu'], sub)
+    quan = 'avui' if D.img == D.dia else "a l'última imatge clara, la del %s" % dllarga(D.img, False)
+    text = ("%s km² de neu al Pirineu de Catalunya: el %d %% del que és habitual per aquestes dates.%s\n"
+            "És el que veu el satèl·lit Sentinel-2 %s. Mapa i xifres zona per zona a l'enllaç de la bio."
+            % (num(z['km2']), D.avui['habitual'], ' La cota de neu, a %s m.' % num(z['cota']) if z.get('cota') else '', quan))
+    return desa(im, out, 'post1_neu_avui.jpg'), text, '#Sentinel2 #esquidemuntanya'
+
+
+def estacions_xema(D, n):
+    return [e for e in D.xema['est'] if e['comarca'] in COMARQUES_PIRINEU and e['gruix'] > 0][:n] if D.xema else []
+
+
+def hora_xema(D):
+    t = dt.datetime.fromisoformat(D.xema['ara'].replace('Z', '+00:00')).astimezone(dt.timezone(dt.timedelta(hours=1)))
+    return t
+
+
+def llista_xema(d, E, y, pas=150):
+    mx = max(e['gruix'] for e in E)
+    for e in E:
+        fg = F('InterDisplay-SemiBold', 84)
+        d.text((70, y), '%d' % e['gruix'], font=fg, fill=(255, 255, 255))
+        d.text((70 + d.textlength('%d' % e['gruix'], font=fg) + 10, y + 42), 'cm', font=F('Inter-Medium', 34), fill=(175, 195, 228))
+        d.text((300, y + 8), e['nom'], font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
+        d.text((300, y + 60), '%s m · %s' % (num(e['alt']), e['comarca']), font=F('Inter-Regular', 28), fill=(175, 195, 228))
+        d.rounded_rectangle((70, y + 112, 1010, y + 118), 3, fill=(40, 62, 104))
+        d.rounded_rectangle((70, y + 112, 70 + max(10, 940 * e['gruix'] / mx), y + 118), 3, fill=(120, 180, 255))
+        y += pas
+    return y
+
+
+NOTA_XEMA = 'Estacions automàtiques del Meteocat (XEMA) a més de 1.400 m, %s a les %d h. Dades obertes de la Generalitat de Catalunya.'
+
+
+def post_gruix(D, out):
+    E = estacions_xema(D, 5)
+    c = cel(1350, alt=200)
+    d = ImageDraw.Draw(c)
+    signatura(d)
+    y = titol_dalt(d, 128, 'GRUIX DE NEU · ESTACIONS DEL METEOCAT', ['Quanta neu hi ha', 'ara mateix?'], 88)
+    y = llista_xema(d, E, y + 40, 140)
+    t = hora_xema(D)
+    peu(d, y + 10, NOTA_XEMA % (dcurta(t.strftime('%Y-%m-%d')).rstrip('.'), t.hour), True)
+    text = ('Quanta neu hi ha ara mateix al Pirineu? ' + ', '.join('%d cm a %s (%s m)' % (e['gruix'], e['nom'], num(e['alt'])) for e in E[:3])
+            + ".\nSón els gruixos que mesuren les estacions automàtiques del Meteocat. A la web els tens tots sobre el mapa, al costat "
+              "de la neu que veu el satèl·lit.")
+    return desa(c, out, 'post1_gruix_de_neu.jpg'), text, '#gruixdeneu #Meteocat #esquidemuntanya'
+
+
+def post_cim(D, out, cid, postal):
+    cim = D.llocs['cims'][cid]
+    if postal:
+        P = Image.open(os.path.join(ARREL, 'dades/postal_gran.webp')).convert('RGB')
+        W = round(P.width * 1350 / P.height)
+        P = P.resize((W, 1350), Image.LANCZOS)
+        im, sx, sy = ImageEnhance.Contrast(P.crop((W // 2 - 540, 0, W // 2 + 540, 1350))).enhance(1.05), 540, round(1350 * .3)
+    else:
+        im, (sx, sy) = D.retall(cim['lat'], cim['lon'], 1080, 1350, on=(.5, .36))
+    im = ombra(ombra(im, 640, 1350, 245), 200, 0, 130)
+    signatura(ImageDraw.Draw(im))
+    pin(im, round(sx), round(sy), cim['nom'], '%s m' % num(cim['alt']))
+    j = JUDICI.get((cim.get('habitual') or {}).get('judici'), '')
+    titol_baix(im, 1270, 'CIM DEL DIA · IMATGE SENTINEL-2 DEL %s' % dcurta(D.img).upper(), [cim['nom']],
+               ('%d %% del voltant del cim amb neu. %s' % (cim['pct'], j)).strip())
+    text = ("Cim del dia: %s (%s m), vist des de l'espai el %s. El %d %% del voltant del cim té neu. %s\n"
+            "Cada cim té la seva fitxa a la web, amb la neu d'ara i la de cada hivern."
+            % (cim['nom'], num(cim['alt']), dllarga(D.img, False), cim['pct'], j))
+    return desa(im, out, 'post2_cim_del_dia.jpg'), text, '#cims #Sentinel2 #' + ''.join(ch for ch in cim['nom'].title() if ch.isalnum())
+
+
+def post_tal_dia(D, out, any_t):
+    w = D.setmana_passada(any_t)
+    A, B = D.mapa_neu(w['hd']), D.mapa_neu('dades/mapa_neu_capa_blanc.png')
+    c = Image.new('RGB', (1080, 1350), FOSC)
+    d = ImageDraw.Draw(c)
+    spaced(d, 70, 64, 'LA NEU EN XIFRES', F('Inter-SemiBold', 24), (150, 175, 215))
+    ep = epoca(D.dia)
+    titol_dalt(d, 128, 'TAL DIA COM AVUI · SENTINEL-2', ['%s: %s i ara' % (ep, w['d'][:4])], 70)
+
+    def mapa(m, y, a, km):
+        m = m.resize((940, 539), Image.LANCZOS).crop((0, 22, 940, 517))
+        mk = Image.new('L', m.size, 0)
+        ImageDraw.Draw(mk).rounded_rectangle((0, 0, 939, 494), 26, fill=255)
+        c.paste(m, (70, y), mk)
+        f1, f2 = F('InterDisplay-SemiBold', 44), F('Inter-Regular', 32)
+        dd = ImageDraw.Draw(c)
+        wp = dd.textlength(a, font=f1) + dd.textlength(km, font=f2) + 70
+        ov = Image.new('RGBA', c.size, (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle((90, y + 411, 90 + wp, y + 475), 32, fill=(8, 18, 36, 225))
+        c.paste(ov, (0, 0), ov)
+        dd = ImageDraw.Draw(c)
+        dd.text((114, y + 443), a, font=f1, fill=(255, 255, 255), anchor='lm')
+        dd.text((114 + dd.textlength(a, font=f1) + 18, y + 444), km, font=f2, fill=(190, 208, 235), anchor='lm')
+    km_a, km_b = w['neu_ha'] / 100, D.z[TOT]['km2']
+    mapa(A, 282, w['d'][:4], '%s km² de neu' % num(km_a))
+    mapa(B, 795, 'Ara', '%s km² de neu' % num(km_b))
+    ImageDraw.Draw(c).text((76, 1300), 'Neu detectada pel satèl·lit. %s: setmana del %s · Ara: imatge del %s'
+                           % (w['d'][:4], dcurta(w['d']).rstrip('.'), dcurta(D.img).rstrip('.')), font=F('Inter-Regular', 24), fill=(140, 160, 195))
+    fa = int(D.dia[:4]) - int(w['d'][:4])
+    text = ("%s, %s i ara. Fa %s per aquestes dates hi havia %s km² de neu al Pirineu de Catalunya; a l'última imatge d'aquest hivern, %s km².\n"
+            "A la web pots comparar qualsevol setmana de cada hivern des del 2017."
+            % (ep, w['d'][:4], "un any" if fa == 1 else '%d anys' % fa, num(km_a), num(km_b)))
+    return desa(c, out, 'post3_tal_dia_com_avui.jpg'), text, '#abansiara #Sentinel2 #hivern'
+
+
+def post_sabies(D, out, cu):
+    c = Image.new('RGB', (1080, 1350), CLAR)
+    d = ImageDraw.Draw(c)
+    signatura(d, clar=False)
+    y = titol_dalt(d, 128, 'SABIES QUE… · ' + cu['eyebrow'], cu['titol'], 88, fosc=False)
+    y = paragraf(d, 76, y + 34, cu['frase'], F('Inter-Regular', 34), 928, (50, 65, 95), 48)
+    grafic(c, 76, y + 90, 928, 1100 - (y + 90), cu)
+    paragraf(d, 76, 1196, cu['nota'], F('Inter-Regular', 26), 928, GRIS, 38)
+    return desa(c, out, 'post4_sabies_que.jpg'), cu['text'], cu['etiquetes']
+
+
+# ---------------------------------------------------------------- stories (1080 x 1920)
+def story_zona(D, out, zona):
+    an = D.anells(zona)
+    pts = [p for a in an for p in a]
+    lon = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
+    lat = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
+    c = Image.new('RGB', (1080, 1920), CLAR)
+    c.paste(D.retall(lat, lon, 1080, 820, an)[0], (0, 0))
+    z = D.z[zona]
+    d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.img).upper(), CURT[zona])
+    caps = [('%d %%' % round(z['pct_nevat']), 'del terreny amb neu'), ('%s km²' % num(z['km2']), 'de neu'),
+            ('%s m' % num(z['cota']) if z.get('cota') else '—', 'cota de neu')]
+    for i, (v, t) in enumerate(caps):
+        x = 70 + i * 320
+        d.rounded_rectangle((x, y, x + 300, y + 150), 20, fill=(255, 255, 255), outline=(218, 225, 236), width=2)
+        d.text((x + 24, y + 22), v, font=F('InterDisplay-SemiBold', 58), fill=NAVY)
+        d.text((x + 24, y + 98), t, font=F('Inter-Regular', 27), fill=GRIS)
+    y += 194
+    cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona], key=lambda v: -v['pct'])[:6]
+    if cims:
+        spaced(d, 76, y, 'ELS SEUS CIMS', F('Inter-SemiBold', 24), GRIS)
+        y += 46
+        for v in cims:
+            fila(d, 70, y, 940, '%s · %s m' % (v['nom'], num(v['alt'])), v['pct'])
+            y += 86
+    hab = (D.cronica.get('zones') or {}).get(zona, {}).get('hab') if D.cronica.get('imatge') == D.img else None
+    peu(d, y + 18, ('El %d %% de la neu habitual a la zona per aquestes dates. ' % hab if hab is not None else '')
+        + ('Als cims, part del voltant amb neu.' if cims else ''))
+    return desa(c, out, 'story2_zona_del_dia.jpg')
+
+
+def story_estacions(D, out):
+    e = D.llocs['estacions']
+    b = e.get('baqueira') or next(iter(e.values()))
+    c = Image.new('RGB', (1080, 1920), CLAR)
+    c.paste(D.retall(b['lat'] - .02, b['lon'] + .03, 1080, 520)[0], (0, 0))
+    d, y = panell(c, 440, "ESTACIONS D'ESQUÍ · %s" % dcurta(D.img).upper(), 'Pistes amb neu')
+    for v in sorted(e.values(), key=lambda v: -v['pct'])[:12]:
+        fila(d, 70, y, 940, v['nom'], v['pct'])
+        y += 81
+    peu(d, y + 14, "Part de les pistes de cada estació amb neu segons l'última imatge Sentinel-2, sobre el traçat d'OpenStreetMap. Estimació BETA.")
+    return desa(c, out, 'story3_estacions.jpg')
+
+
+def story_rutes(D, out):
+    rs = sorted(D.llocs['rutes'].values(), key=lambda v: -v['pct'])[:12]
+    r0 = D.rutes[max(D.llocs['rutes'], key=lambda k: D.llocs['rutes'][k]['pct'])]['mostres'][-1]
+    c = Image.new('RGB', (1080, 1920), CLAR)
+    c.paste(D.retall(r0[1], r0[2], 1080, 520)[0], (0, 0))
+    d, y = panell(c, 440, 'ESQUÍ DE MUNTANYA · %s' % dcurta(D.img).upper(), 'Les rutes més nevades', 84)
+    for v in rs:
+        fila(d, 70, y, 940, v['nom'], v['pct'])
+        y += 81
+    peu(d, y + 14, "Part del recorregut amb neu segons l'última imatge Sentinel-2. Traçats aproximats: consulta sempre el butlletí "
+                   "de perill d'allaus (BPA) de l'ICGC.")
+    return desa(c, out, 'story3_rutes.jpg')
+
+
+def story_ruta(D, out, rid):
+    r, l = D.rutes[rid], D.llocs['rutes'][rid]
+    c = cel()
+    d = ImageDraw.Draw(c)
+    ft = F('InterDisplay-SemiBold', 88)
+    y = titol_dalt(d, 150, 'RUTA DEL DIA · ESQUÍ DE MUNTANYA', parteix(d, r['nom'], ft, 940)[:3], 88) + 26
+    caps = [('%s km' % ('%.1f' % (r['dist'] / 1000)).replace('.', ','), 'de pujada'), ('+%s m' % num(r['puja']), 'de desnivell'),
+            ('%d %%' % l['pct'], 'amb neu')]
+    for i, (v, t) in enumerate(caps):
+        d.text((70 + i * 345, y), v, font=F('InterDisplay-SemiBold', 60), fill=(255, 255, 255))
+        d.text((72 + i * 345, y + 80), t, font=F('Inter-Regular', 30), fill=(175, 195, 228))
+    y += 190
+    M, est = r['mostres'], l['estat']
+    yb = min(y + 760, 1470)
+    alt_h = yb - y - 60
+    a0, a1 = min(m[3] for m in M) - 60, max(m[3] for m in M) + 40
+    X = lambda dd: 70 + 940 * dd / M[-1][0]              # noqa: E731
+    Y = lambda a: yb - (a - a0) * alt_h / (a1 - a0)      # noqa: E731
+    col = {'n': (244, 248, 255), 'c': (150, 190, 235), 's': (96, 84, 76)}
+    for i in range(len(M) - 1):
+        k = col.get(est[i] if i < len(est) else 's', (90, 100, 120))
+        d.polygon([(X(M[i][0]), yb), (X(M[i][0]), Y(M[i][3])), (X(M[i + 1][0]) + 1, Y(M[i + 1][3])), (X(M[i + 1][0]) + 1, yb)],
+                  fill=tuple(int(v * .78) for v in k))
+        d.line((X(M[i][0]), Y(M[i][3]), X(M[i + 1][0]), Y(M[i + 1][3])), fill=k, width=9)
+    f = F('Inter-Medium', 30)
+    d.text((70, Y(M[0][3]) - 26), '%s · %s m' % (r['sortida'], num(r['alt_ini'])), font=f, fill=(255, 255, 255), anchor='ls')
+    d.text((1010, Y(M[-1][3]) - 26), '%s · %s m' % (r['cim'], num(r['cim_alt'])), font=f, fill=(255, 255, 255), anchor='rs')
+    y, xx = yb + 40, 70
+    for kk, t in (('n', 'neu'), ('c', 'clapes'), ('s', 'sense neu')):
+        d.rounded_rectangle((xx, y + 8, xx + 44, y + 22), 7, fill=col[kk])
+        d.text((xx + 58, y - 4), t, font=F('Inter-Regular', 30), fill=(215, 225, 242))
+        xx += 58 + d.textlength(t, font=F('Inter-Regular', 30)) + 50
+    y += 84
+    if l.get('calca'):
+        d.text((70, y), 'Neu contínua a partir dels %s m' % num(l['calca']['alt']), font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
+        y += 70
+    peu(d, y, "Neu al llarg del recorregut segons la imatge Sentinel-2 del %s. Traçat aproximat: no substitueix el mapa ni el "
+              "butlletí de perill d'allaus (BPA) de l'ICGC." % dcurta(D.img).rstrip('.'), True)
+    return desa(c, out, 'story4_ruta_del_dia.jpg')
+
+
+def story_arxiu(D, out, cid):
+    ps = sorted([p for p in D.postals if p['cim'] == cid], key=lambda p: p['d'])
+    ps = [ps[round(i * (len(ps) - 1) / 3)] for i in range(4)] if len(ps) > 4 else ps
+    c = Image.new('RGB', (1080, 1920), FOSC)
+    d = ImageDraw.Draw(c)
+    H = 392 if len(ps) == 4 else 522
+    y0 = 1920 - len(ps) * H
+    titol_dalt(d, 150, "ARXIU · UN HIVERN DES DE L'ESPAI", [ps[0]['nom']], 96)
+    for i, p in enumerate(ps):
+        im = Image.open(os.path.join(ARREL, p['f'])).convert('RGB')
+        im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+        t = max(0, min(round(im.height * p.get('y', .3) - H * .42), im.height - H))
+        c.paste(ombra(ImageEnhance.Contrast(im.crop((0, t, 1080, t + H))).enhance(1.05), H - 170, H, 170), (0, y0 + i * H))
+        d = ImageDraw.Draw(c)
+        d.text((1010 if i % 2 else 70, y0 + i * H + H - 26), dllarga(p['d']), font=F('InterDisplay-Medium', 46), fill=(255, 255, 255),
+               anchor='rs' if i % 2 else 'ls')
+        if i:
+            d.line((0, y0 + i * H, 1080, y0 + i * H), fill=FOSC, width=6)
+    return desa(c, out, 'story5_arxiu.jpg')
+
+
+def story_gruix(D, out):
+    E = estacions_xema(D, 7)
+    c = cel()
+    d = ImageDraw.Draw(c)
+    y = titol_dalt(d, 150, 'GRUIX DE NEU · ESTACIONS DEL METEOCAT', ['Quanta neu hi ha', 'ara mateix?'])
+    y = llista_xema(d, E, y + 70)
+    t = hora_xema(D)
+    peu(d, y + 16, NOTA_XEMA % (dcurta(t.strftime('%Y-%m-%d')).rstrip('.'), t.hour), True)
+    return desa(c, out, 'story6_gruix_de_neu.jpg')
+
+
+def story_cims(D, out):
+    cims = sorted(D.llocs['cims'].values(), key=lambda v: -v['pct'])[:12]
+    c = Image.new('RGB', (1080, 1920), CLAR)
+    c.paste(D.retall(cims[0]['lat'], cims[0]['lon'], 1080, 520)[0], (0, 0))
+    d, y = panell(c, 440, 'CIMS · SENTINEL-2 · %s' % dcurta(D.img).upper(), 'Els cims més nevats')
+    for v in cims:
+        fila(d, 70, y, 940, '%s · %s m' % (v['nom'], num(v['alt'])), v['pct'])
+        y += 81
+    peu(d, y + 14, "Part del voltant de cada cim amb neu segons l'última imatge Sentinel-2. Cada cim té la seva fitxa a la web.")
+    return desa(c, out, 'story6_cims.jpg')
+
+
+def story_joc(D, out, cu):
+    c = cel(alt=300)
+    d = ImageDraw.Draw(c)
+    spaced(d, 540, 360, 'JOC · ' + cu['eyebrow'], F('Inter-SemiBold', 28), (150, 190, 245), anchor='m')
+    q1, q2, a, b = cu['joc']
+    mida = 104
+    while mida > 60 and max(d.textlength(q, font=F('InterDisplay-SemiBold', mida)) for q in (q1, q2)) > 960:
+        mida -= 4
+    for i, q in enumerate((q1, q2)):
+        d.text((540, 420 + i * (mida + 8)), q, font=F('InterDisplay-SemiBold', mida), fill=(255, 255, 255), anchor='ma')
+    mo = 150
+    while mo > 44 and max(d.textlength(o, font=F('InterDisplay-SemiBold', mo)) for o in (a, b)) > 400:
+        mo -= 6
+    for i, o in enumerate((a, b)):
+        x = 70 + i * 490
+        ov = Image.new('RGBA', c.size, (0, 0, 0, 0))
+        ImageDraw.Draw(ov).rounded_rectangle((x, 760, x + 450, 1040), 40, fill=(255, 255, 255, 34), outline=(255, 255, 255, 120), width=3)
+        c.paste(ov, (0, 0), ov)
+        d = ImageDraw.Draw(c)
+        d.text((x + 225, 900), o, font=F('InterDisplay-SemiBold', mo), fill=(255, 255, 255), anchor='mm')
+    d.text((540, 1110), 'La resposta, a la story següent', font=F('Inter-Regular', 36), fill=(190, 208, 235), anchor='ma')
+    return desa(c, out, 'story7_joc.jpg')
+
+
+def story_resposta(D, out, cu):
+    c = cel()
+    d = ImageDraw.Draw(c)
+    y = titol_dalt(d, 150, 'RESPOSTA · ' + cu['eyebrow'], cu['resposta'], 92)
+    y = paragraf(d, 76, y + 40, cu['frase'], F('Inter-Regular', 38), 928, (220, 230, 245), 54)
+    grafic(c, 76, y + 110, 928, 1340 - (y + 110), cu, fosc=True)
+    peu(d, 1440, cu['nota'], True)
+    return desa(c, out, 'story8_resposta.jpg')
+
+
+# ---------------------------------------------------------------- paquet
+def paquet(dia, out, xema=None):
+    os.makedirs(out, exist_ok=True)
+    D = Dades(dia, xema)
+    t = tria(D)
+    pla = {'dia': dia, 'imatge': D.img, 'tria': {k: (v['id'] if isinstance(v, dict) else v) for k, v in t.items()}, 'peces': []}
+
+    def post(hora, r):
+        f, text, etq = r
+        pla['peces'].append({'hora': hora, 'tipus': 'post', 'fitxer': f, 'text': text.strip() + '\n.\n' + ETIQUETES + ' ' + etq})
+
+    def story(hora, f):
+        pla['peces'].append({'hora': hora, 'tipus': 'story', 'fitxer': f})
+
+    amb_xema = bool(estacions_xema(D, 3))
+    # Posts: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, el gruix de les estacions (dada del dia)
+    post('09:00', post_neu(D, out) if D.nova or not amb_xema else post_gruix(D, out))
+    post('13:00', post_cim(D, out, t['cim'], t['postal']))
+    if t['any']:
+        post('18:00', post_tal_dia(D, out, t['any']))
+    post('21:00', post_sabies(D, out, t['curiositat']))
+    # Stories
+    shutil.copy(os.path.join(ARREL, 'img/story.jpg'), os.path.join(out, 'story1_bon_dia.jpg'))
+    story('08:30', 'story1_bon_dia.jpg')
+    story('10:00', story_zona(D, out, t['zona']))
+    story('12:00', story_estacions(D, out) if D.n % 2 == 0 else story_rutes(D, out))
+    story('14:00', story_ruta(D, out, t['ruta']))
+    if t['arxiu']:
+        story('16:00', story_arxiu(D, out, t['arxiu']))
+    story('19:00', story_gruix(D, out) if amb_xema and D.nova else story_cims(D, out))
+    story('20:00', story_joc(D, out, t['joc']))
+    story('20:05', story_resposta(D, out, t['joc']))
+    pla['peces'].sort(key=lambda p: p['hora'])
+    json.dump(pla, open(os.path.join(out, 'pla.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    with open(os.path.join(out, 'textos.txt'), 'w', encoding='utf-8') as fo:
+        for p in pla['peces']:
+            fo.write('%s  %s  %s\n%s\n\n' % (p['hora'], p['tipus'].upper(), p['fitxer'], p.get('text', '')))
+    return pla
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dia', default=dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date().isoformat())
+    ap.add_argument('--out', default=os.path.join(ARREL, 'xarxes', 'ig'))
+    ap.add_argument('--xema')
+    a = ap.parse_args()
+    p = paquet(a.dia, a.out, a.xema)
+    print(a.dia, p['tria'])
+    for x in p['peces']:
+        print(' ', x['hora'], x['tipus'], x['fitxer'])
