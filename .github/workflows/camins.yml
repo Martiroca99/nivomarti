@@ -63,6 +63,8 @@ jobs:
           ls -la *.osm.pbf f.geojsonseq
       - name: Teselles
         run: |
+          set -o pipefail
+          pip install -q pillow
           python scripts/camins_ruta.py f.geojsonseq --sortida dades/camins | tee -a "$GITHUB_STEP_SUMMARY"
           python scripts/sortides_osm.py p.geojsonseq | tee -a "$GITHUB_STEP_SUMMARY"
           echo '### Núria–Puigmal (42.37–42.40 N, 2.11–2.16 E)' >> "$GITHUB_STEP_SUMMARY"
