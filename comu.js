@@ -550,7 +550,13 @@ window.colorNeuSegonsFons = function (mapa, neu, fotos, imatgesReals) {
 };
 
 // Control de qualitat del gruix de neu de la XEMA (variable 38): treu les lectures errònies del sensor.
-// punts: [{x: temps en ms, y: cm}] ordenats per temps. Retorna una còpia sense les lectures dolentes.
+// punts: [{x: temps en ms, y: cm, v: true si el Meteocat ja l'ha validada (codi_estat 'V')}] ordenats per temps.
+// Retorna una còpia sense les lectures dolentes; cada punt porta «b» = cm de desviació del sensor que se li han tret.
+// 0) Desviació del sensor: les lectures acabades d'arribar són en brut; el Meteocat en valida cada dia un tram de
+//    4-5 hores. Si les lectures en brut de just abans i de just després d'un tram validat (2 h, fins a 4 lectures)
+//    s'allunyen del tram en el mateix sentit 2 cm o més, el sensor porta aquesta desviació (herba, calibratge) i es
+//    resta a les lectures en brut (la del tram validat més proper, a 72 h com a molt). Una nevada no fa això:
+//    canvia el gruix d'un costat del tram, no de tots dos alhora. Les lectures validades no es toquen mai.
 // 1) Fora de rang: valors no numèrics, negatius (es posen a 0) i > 400 cm (com el filtre del servidor).
 // 2) Pics: una lectura que s'allunya en el mateix sentit de la mediana de les lectures d'abans i de les d'després
 //    (finestra de 3 h) més de 8 cm + 10 % del gruix es descarta. Una nevada real puja de mica en mica i es queda,
@@ -560,9 +566,33 @@ window.netejaGruix = function (punts, op) {
   op = op || {};
   var F = op.finestra || 3 * 3600000, M = op.marge == null ? 8 : op.marge, MV = op.margeVora || 20, MAX = op.max || 400;
   var p = punts.filter(function (q) { return isFinite(q.y) && q.y <= MAX; })
-    .map(function (q) { return { x: q.x, y: Math.max(0, q.y) }; });
+    .map(function (q) { return { x: q.x, y: Math.max(0, q.y), v: !!q.v, b: 0 }; });
   function mediana(v) { v.sort(function (a, b) { return a - b; }); var n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; }
+  // 0) Desviació del sensor respecte dels trams validats
+  var trams = [], i = 0, H2 = 2 * 3600000;
+  while (i < p.length) {
+    if (!p[i].v) { i++; continue; }
+    var i0 = i; while (i < p.length && p[i].v) { i++; }
+    var i1 = i - 1, j, abans = [], despres = [];
+    if (i1 - i0 < 3) { continue; }
+    for (j = i0 - 1; j >= 0 && !p[j].v && abans.length < 4 && p[i0].x - p[j].x <= H2; j--) { abans.push(p[j].y); }
+    for (j = i1 + 1; j < p.length && !p[j].v && despres.length < 4 && p[j].x - p[i1].x <= H2; j++) { despres.push(p[j].y); }
+    if (abans.length < 2 || despres.length < 2) { continue; }
+    var dA = mediana(abans) - mediana(p.slice(i0, Math.min(i1, i0 + 3) + 1).map(function (q) { return q.y; }));
+    var dD = mediana(despres) - mediana(p.slice(Math.max(i0, i1 - 3), i1 + 1).map(function (q) { return q.y; }));
+    var b = dA * dD > 0 && Math.min(Math.abs(dA), Math.abs(dD)) >= 2 ? (dA > 0 ? 1 : -1) * Math.round(Math.min(Math.abs(dA), Math.abs(dD))) : 0;
+    trams.push({ a: p[i0].x, z: p[i1].x, b: b });
+  }
+  if (trams.length) {
+    p.forEach(function (q) {
+      if (q.v) { return; }
+      var millor = null, dm = 72 * 3600000;
+      trams.forEach(function (t) { var d = q.x < t.a ? t.a - q.x : q.x - t.z; if (d <= dm) { dm = d; millor = t; } });
+      if (millor && millor.b) { var y = Math.max(0, q.y - millor.b); q.b = q.y - y; q.y = y; }
+    });
+  }
   var dolent = p.map(function (q, i) {
+    if (q.v) { return false; }
     var abans = [], despres = [], j;
     for (j = i - 1; j >= 0 && q.x - p[j].x <= F; j--) { abans.push(p[j].y); }
     for (j = i + 1; j < p.length && p[j].x - q.x <= F; j++) { despres.push(p[j].y); }
@@ -575,6 +605,16 @@ window.netejaGruix = function (punts, op) {
     return r != null && Math.abs(q.y - r) > MV + 0.1 * r;
   });
   return p.filter(function (q, i) { return !dolent[i]; });
+};
+// Gruix «d'ara» d'una estació a partir de la sèrie neta (netejaGruix): la mediana de les 3 últimes lectures
+// (1,5 h com a molt), perquè el sensor en brut balla ±1 cm d'una lectura a l'altra. Si l'última ja és validada, és aquella.
+// Retorna {x: hora de l'última lectura, y: cm, b: desviació del sensor treta} o null.
+window.gruixAra = function (s) {
+  var u = s && s[s.length - 1];
+  if (!u) { return null; }
+  if (u.v) { return u; }
+  var ys = s.slice(-3).filter(function (q) { return u.x - q.x <= 5400000; }).map(function (q) { return q.y; }).sort(function (a, b) { return a - b; });
+  return { x: u.x, y: ys.length === 3 ? ys[1] : u.y, v: false, b: u.b || 0 };
 };
 
 // Comptador de visites amb GoatCounter (sense galetes ni dades personals; no cal avís de consentiment).

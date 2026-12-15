@@ -467,12 +467,12 @@
   var xema = null;
   function carregaXema() {
     if (xema) { return xema; }
-    var desde = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 19);
-    xema = socrata(XEMA_DADES, { $select: 'codi_estacio, valor_lectura, data_lectura', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde + "'", $order: 'data_lectura DESC', $limit: 20000 })
+    var desde = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 19);   // 4 dies: per trobar-hi trams validats (netejaGruix)
+    xema = socrata(XEMA_DADES, { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde + "'", $order: 'data_lectura DESC', $limit: 20000 })
       .then(function (r) {
         var series = {}, ult = {};   // sèrie de 2 dies per estació, neta de lectures errònies del sensor; ens quedem l'última bona
-        r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).unshift({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura) }); });
-        Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = s[s.length - 1]; if (u) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
+        r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).unshift({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
+        Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
         var codis = Object.keys(ult); if (!codis.length) { return []; }
         return socrata(XEMA_ESTACIONS, { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (es) {
           return es.map(function (e) { return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\(.*\)\s*$/, ''), alt: Number(e.altitud), lat: Number(e.latitud), lon: Number(e.longitud), g: ult[e.codi_estacio] }; })

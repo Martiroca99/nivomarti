@@ -146,9 +146,9 @@
       var v = $('g-ara'), d = $('g-ara-d');
       if (!g[5]) { v.textContent = '–'; d.textContent = 'Estació manual: sense sensor automàtic'; return; }
       v.textContent = '…'; d.textContent = '';
-      socrata(XEMA_DADES, { codi_estacio: g[5], codi_variable: V_GRUIX, $order: 'data_lectura DESC', $limit: 48 }).then(function (r) {
+      socrata(XEMA_DADES, { codi_estacio: g[5], codi_variable: V_GRUIX, $order: 'data_lectura DESC', $limit: 192 }).then(function (r) {
         if (selE.value !== String(GRUIX.indexOf(g))) { return; }
-        var s = netejaGruix(r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }; }).reverse()), u = s[s.length - 1];
+        var s = netejaGruix(r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }; }).reverse()), u = gruixAra(s);
         if (!u) { v.textContent = '–'; d.textContent = 'Sense lectures recents'; return; }
         v.textContent = nf(u.y) + ' cm';
         d.textContent = lectura(new Date(u.x)) + ' · XEMA ' + g[5];
@@ -162,6 +162,7 @@
   var grafXema = null, estXema = {};
   function initXema() {
     var cos = $('x-files'), desde = isoUTC(new Date(Date.now() - 2 * 86400000));
+    var desde4 = isoUTC(new Date(Date.now() - 4 * 86400000));   // el gruix, 4 dies: per trobar-hi trams validats (netejaGruix)
     socrata(XEMA_DADES, {
       $select: 'codi_estacio, max(data_lectura) as ultima',
       $where: "codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde + "'",
@@ -173,8 +174,8 @@
       return Promise.all([
         socrata(XEMA_ESTACIONS, { $where: 'codi_estacio in ' + llista, $limit: 500 }),
         socrata(XEMA_DADES, {
-          $select: 'codi_estacio, codi_variable, valor_lectura, data_lectura',
-          $where: 'codi_estacio in ' + llista + " AND codi_variable in ('" + [V_GRUIX, V_TEMP].concat(V_VENT).join("','") + "') AND data_lectura > '" + desde + "'",
+          $select: 'codi_estacio, codi_variable, valor_lectura, data_lectura, codi_estat',
+          $where: 'codi_estacio in ' + llista + " AND ((codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde4 + "') OR (codi_variable in ('" + [V_TEMP].concat(V_VENT).join("','") + "') AND data_lectura > '" + desde + "'))",
           $order: 'data_lectura DESC', $limit: 50000
         })
       ]);
@@ -182,12 +183,12 @@
       res[0].forEach(function (e) { estXema[e.codi_estacio] = { codi: e.codi_estacio, nom: e.nom_estacio, alt: Number(e.altitud), comarca: e.nom_comarca, v: {} }; });
       res[1].forEach(function (l) {      // ordenat de més nou a més antic: ens quedem la primera lectura de cada variable
         var e = estXema[l.codi_estacio]; if (!e) { return; }
-        if (l.codi_variable === V_GRUIX) { (e.sg = e.sg || []).unshift({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) }); return; }
+        if (l.codi_variable === V_GRUIX) { (e.sg = e.sg || []).unshift({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); return; }
         if (e.v[l.codi_variable]) { return; }
         e.v[l.codi_variable] = { val: Number(l.valor_lectura), t: dataXema(l.data_lectura) };
       });
       Object.keys(estXema).forEach(function (k) {   // gruix: última lectura bona després de treure les errònies del sensor
-        var e = estXema[k], s = e.sg ? netejaGruix(e.sg) : [], u = s[s.length - 1];
+        var e = estXema[k], s = e.sg ? netejaGruix(e.sg) : [], u = gruixAra(s);
         if (u) { e.v[V_GRUIX] = { val: u.y, t: new Date(u.x) }; }
       });
       var llista = Object.keys(estXema).map(function (k) { return estXema[k]; })
@@ -225,7 +226,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
     $('x-titol').textContent = e.nom.replace(/\s*\([\d.]+ m\)/, '') + ' (' + nf(e.alt) + ' m) · gruix de neu i temperatura dels últims 15 dies';
     socrata(XEMA_DADES, {
-      $select: 'codi_variable, valor_lectura, data_lectura',
+      $select: 'codi_variable, valor_lectura, data_lectura, codi_estat',
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",
       $order: 'data_lectura', $limit: 5000
     }).then(function (r) {
@@ -233,7 +234,7 @@
       var gruix = [], temp = [];
       r.forEach(function (l) {
         var p = { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) };
-        if (l.codi_variable === V_GRUIX) { p.y = Math.max(0, p.y); gruix.push(p); } else { temp.push(p); }
+        if (l.codi_variable === V_GRUIX) { p.y = Math.max(0, p.y); p.v = l.codi_estat === 'V'; gruix.push(p); } else { temp.push(p); }
       });
       gruix = medianaMobil(netejaGruix(gruix), 2);   // treu les lectures errònies del sensor i suavitza
       var c = fosc() ? '#9aabc2' : '#5b6475', gr = fosc() ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
@@ -252,7 +253,7 @@
             tooltip: { callbacks: { title: function (it) { return it.length ? hora(new Date(it[0].raw.x)) : ''; } } } },
           scales: {
             x: { type: 'time', time: { unit: 'day' }, ticks: { color: c, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: gr } },
-            y: { beginAtZero: true, position: 'left', title: { display: true, text: 'cm', color: c }, ticks: { color: c }, grid: { color: gr } },
+            y: { beginAtZero: true, suggestedMax: 10, position: 'left', title: { display: true, text: 'cm', color: c }, ticks: { color: c }, grid: { color: gr } },
             y1: { position: 'right', title: { display: true, text: '°C', color: c }, ticks: { color: c }, grid: { drawOnChartArea: false } }
           }
         }

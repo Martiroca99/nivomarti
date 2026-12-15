@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0cdc71ab"></script>
+  <script src="i18n/es.js?v=e91c344a"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -580,7 +580,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=20" async></script>
+  <script src="resposta.js?v=21" async></script>
   <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -754,7 +754,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="grafic ample"><h3 id="x-titol">Últimos 15 días</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
     </div>
     <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="obs-peu">Fuente: Servei Meteorològic de Catalunya, a través del Portal de Datos Abiertos de la Generalitat (Licencia abierta de uso de información – Cataluña). Los datos son provisionales y no validados; el sensor de espesor puede dar valores erróneos puntuales.</p>
+  <p class="obs-peu">Fuente: Servei Meteorològic de Catalunya, a través del Portal de Datos Abiertos de la Generalitat (Licencia abierta de uso de información – Cataluña). Las lecturas más recientes son provisionales: el Meteocat valida un tramo cada día. Cuando el sensor de espesor en bruto se desvía de las lecturas ya validadas (por ejemplo, por la hierba de debajo), la web resta la diferencia, y también descarta los picos aislados.</p>
   </details>
   </div>
 
@@ -866,13 +866,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=115" defer></script>
+<script src="comu.js?v=116" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=16', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=5',
-  'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=10'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=16', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=6',
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=12'];
 </script>
 <script>
 quanScripts(function () {
