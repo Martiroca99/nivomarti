@@ -94,7 +94,8 @@
     var net = document.createElement('div'); net.innerHTML = frase;
     [].forEach.call(net.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
     el.setAttribute('data-veu', net.textContent.replace(/\s+/g, ' ').trim());
-    el.setAttribute('translate', 'no'); el.hidden = false; el.classList.remove('esq-k');
+    // La cota de neu ja és a la targeta de just a sota («Cota de neu (50 %)»): aquí no es repeteix; la frase es manté per a «Escolta-ho»
+    el.setAttribute('translate', 'no'); el.hidden = id === 'rd-cota'; el.classList.remove('esq-k');
     equilibra();
   }
   // Al mòbil (2 columnes), si queda un nombre senar de rajoles, l'última ocupa tota la fila (estil.css .rd-k.ample)
@@ -268,7 +269,7 @@
     b.addEventListener('click', function () {
       var ss = window.speechSynthesis;
       if (ss.speaking) { ss.cancel(); b.textContent = L.escoltaT; b.setAttribute('data-b', 'escolta'); return; }
-      var text = [].map.call(document.querySelectorAll('#resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
+      var text = [].map.call(document.querySelectorAll('#resposta-dia #rd-cota[data-veu], #resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
         if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu'); }
         var c = el.cloneNode(true);
         [].forEach.call(c.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
