@@ -441,7 +441,9 @@
     if (RA) {
       var tm = RA.temps(m, { mode: r.activitat, desn: RA.desnivell(m.map(function (p) { return p.alt; }), { metode: 'mitjana5' }) });
       $('ruta-temps').textContent = RA.formataHores(tm.total);
-      $('ruta-temps-d').textContent = (r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': pujada ' + RA.formataHores(tm.pujada) + ' · baixada ' + RA.formataHores(tm.baixada) + ' · sense pauses (' + tm.metode + ')';
+      // cada tros en el seu element: i18n/idioma.js tradueix les paraules i deixa les hores tal com són
+      var sp = function (t) { return '<span>' + esc(t) + '</span>'; };
+      $('ruta-temps-d').innerHTML = sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
     }
     $('ruta-neu').textContent = km(neuKm) + '\u00a0km';
     $('ruta-neu-d').textContent = mesurat > 0 ? Math.round(100 * (r.neu + r.clapes / 2) / mesurat) + '\u00a0% del recorregut amb dades' +

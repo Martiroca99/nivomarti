@@ -3051,14 +3051,9 @@
  "Tria d'on surts i on vols anar: la ruta es traça sola pels camins. També la pots dibuixar al mapa o pujar la teva traça (GPX, KML, FIT…).": "Elige desde dónde sales y adónde quieres ir: la ruta se traza sola por los caminos. También puedes dibujarla en el mapa o subir tu track (GPX, KML, FIT…).",
  "Puja una traça": "Sube un track",
  "GPX, KML, FIT… de Strava, Wikiloc, Komoot o el teu GPS": "GPX, KML, FIT… de Strava, Wikiloc, Komoot o tu GPS",
- "Amb esquís: pujada 2 h 45 min · baixada 45 min · sense pauses (Mètode Munter)": "Con esquís: subida 2 h 45 min · bajada 45 min · sin paradas (Método Munter)",
- "pujada 2 h 45 min": "subida 2 h 45 min",
- "pujada 45 min": "subida 45 min",
- "pujada 3 h": "subida 3 h",
- "baixada 1 h 30 min": "bajada 1 h 30 min",
- "baixada 45 min": "bajada 45 min",
- "baixada 2 h": "bajada 2 h",
  "Llegint el fitxer…": "Leyendo el archivo…",
  "<b>Traçat automàtic.</b> Tria la sortida i el destí, o toca el mapa on comences i on vols anar: cada tram segueix els camins d'OpenStreetMap i, on no n'hi ha, el relleu, evitant el terreny més dret. Arrossega els punts per canviar-la. És una proposta (BETA): comprova-la sobre el mapa abans de sortir. El temps estimat és sense pauses, amb el mètode Munter amb esquís i la regla del DAV a peu.": "<b>Trazado automático.</b> Elige la salida y el destino, o toca el mapa donde empiezas y adonde quieres ir: cada tramo sigue los caminos de OpenStreetMap y, donde no los hay, el relieve, evitando el terreno más empinado. Arrastra los puntos para cambiarla. Es una propuesta (BETA): compruébala sobre el mapa antes de salir. El tiempo estimado es sin paradas, con el método Munter con esquís y la regla del DAV a pie.",
- "Dibuixa-la al mapa": "Dibújala en el mapa"
+ "Dibuixa-la al mapa": "Dibújala en el mapa",
+ "pujada": "subida",
+ "baixada": "bajada"
 }
