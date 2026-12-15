@@ -3066,5 +3066,6 @@
  "<b>Traçat automàtic.</b> Tria la sortida i el destí, o toca el mapa on comences i on vols anar: cada tram segueix els camins d'OpenStreetMap i, on no n'hi ha, el relleu, evitant el terreny més dret. Arrossega els punts per canviar-la. És una proposta (BETA): comprova-la sobre el mapa abans de sortir. El temps estimat és sense pauses, amb el mètode Munter amb esquís i la regla del DAV a peu.": "<b>Automatic routing.</b> Choose the start and the destination, or tap the map where you start and where you want to go: each leg follows OpenStreetMap paths and, where there are none, the terrain, avoiding the steepest ground. Drag the points to change it. It is a suggestion (BETA): check it on the map before you go. The estimated time has no breaks, using the Munter method on skis and the DAV rule on foot.",
  "Dibuixa-la al mapa": "Draw it on the map",
  "pujada": "up",
- "baixada": "down"
+ "baixada": "down",
+ "Estació d'esquí": "Ski resort"
 }

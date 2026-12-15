@@ -13,7 +13,7 @@ Només es desen punts dins de la graella del relleu i per sota dels 2.700 m.
 Ús: python scripts/sortides_osm.py f.geojsonseq [--sortida dades/camins/sortides.json]
 Dades © OpenStreetMap contributors (ODbL).
 """
-import argparse, datetime, json, math, os
+import argparse, datetime, json, math, os, re
 
 from PIL import Image
 
@@ -106,6 +106,8 @@ def main():
             if alt is None or alt > 2700:
                 continue
             nom = (t.get('name:ca') or t.get('name') or '').strip()
+            if tp == 'parking':   # el planificador ja hi posa «Aparcament»: «Parking de Vallter 2000» → «Vallter 2000»
+                nom = re.sub(r"^(?:aparcament|parking|pàrquing|parquing|aparcamiento)\s*(?:de la |de l'|del |dels |de |d')?\s*", '', nom, flags=re.I).strip()
             if tp in ('place', 'esqui', 'tren') and not nom:
                 continue
             et = {'ele': str(alt)}
@@ -131,7 +133,9 @@ def main():
                 if d < dm:
                     millor, dm = q, d
             p[0] = millor[0] if millor else ''
-    punts = sorted((p for p in punts if p[0]), key=lambda p: (p[0], 'amenity' not in p[3], p[1]))
+    # Els paratges (place=locality: bacs, plans, obagues…) només serveixen per posar nom als aparcaments: no tenen accés
+    # per carretera i n'hi ha ~11.000, que farien el fitxer cinc vegades més gran.
+    punts = sorted((p for p in punts if p[0] and p[3].get('place') != 'locality'), key=lambda p: (p[0], 'amenity' not in p[3], p[1]))
     # El mateix nom i tipus a menys de 300 m: un sol punt (aparcaments de diverses àrees, nodes repetits)
     out = []
     for p in punts:
