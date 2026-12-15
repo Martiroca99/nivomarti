@@ -312,6 +312,53 @@ window.diesDes = function (dataISO) {
   var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   return Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(dataISO + 'T00:00:00Z')) / 86400000));
 };
+// 4a. «Avui» només quan la imatge és d'avui. Si l'última imatge clara de Sentinel-2 és d'un altre dia, els títols i les
+//    etiquetes de les xifres del satèl·lit diuen «Última imatge clara · 7 des.» (una sola regla a tot el web).
+//    Els textos van en català: i18n/idioma.js els tradueix (i el mes de la data) a les pàgines es/ i en/.
+window.MESOS_CURTS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+window.quanImatge = function (dataISO) {
+  var p = String(dataISO).split('-'), dies = window.diesDes(dataISO);
+  var curta = Number(p[2]) + ' ' + window.MESOS_CURTS[Number(p[1]) - 1];
+  return { dies: dies, avui: dies === 0, curta: curta,
+    etiqueta: dies === 0 ? 'Imatge d\'avui' : 'Última imatge clara · ' + curta,
+    fa: dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies' };
+};
+// Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
+//   data-img-sense: el text sense «avui» (si la imatge no és d'avui substitueix el primer tros de text)
+//   data-img="pastilla": hi afegeix la pastilla «Última imatge clara · 7 des.»; data-img="data": hi afegeix « · 7 des.»;
+//   data-img="cap": només canvia el text (per a enllaços i botons curts)
+window.marcaImatge = function (dataISO, arrel) {
+  if (!dataISO) { return; }
+  var q = window.quanImatge(dataISO);
+  [].forEach.call((arrel || document).querySelectorAll('[data-img]'), function (el) {
+    if (el.getAttribute('data-img-fet') === dataISO) { return; }
+    el.setAttribute('data-img-fet', dataISO);
+    var vell = el.querySelector('.quan-img'); if (vell) { vell.remove(); }
+    if (q.avui) { if (el.hasAttribute('data-img-avui')) { el.firstChild.nodeValue = el.getAttribute('data-img-avui'); } return; }
+    var t = el.firstChild, sense = el.getAttribute('data-img-sense');
+    if (sense != null && t && t.nodeType === 3) {
+      if (!el.hasAttribute('data-img-avui')) { el.setAttribute('data-img-avui', t.nodeValue); }
+      t.nodeValue = sense;
+    }
+    if (el.getAttribute('data-img') === 'cap') { return; }
+    var s = document.createElement('span');
+    if (el.getAttribute('data-img') === 'data') { s.className = 'quan-img quan-img-d'; s.textContent = '\u00a0· ' + q.curta; }
+    else { s.className = 'quan-img'; s.textContent = q.etiqueta; s.title = q.fa; }
+    s.setAttribute('data-dies', q.dies);
+    // la pastilla va just després del text (abans d'enllaços o etiquetes BETA que hi pugui haver)
+    if (t && t.nodeType === 3) { el.insertBefore(s, t.nextSibling); } else { el.appendChild(s); }
+  });
+};
+(function () {
+  var marca = function () {
+    if (!document.querySelector('[data-img]')) { return; }
+    var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
+    (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
+      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); }
+    }).catch(function () { /* sense dades: el text de sempre */ });
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }
+})();
 window.confianca = function (dataISO, visible, totaArea) {
   var C = window.CONFIANCA, dies = window.diesDes(dataISO), vis = visible == null ? null : Math.round(visible);
   var nivell = (vis != null && vis < C.minVisible) || dies > C.diesMitjana ? 'baixa' : dies > C.diesAlta ? 'mitjana' : 'alta';
@@ -1730,7 +1777,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=2', src).href : 'cerca.js?v=2';
+  var url = src ? new URL('cerca.js?v=3', src).href : 'cerca.js?v=3';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }

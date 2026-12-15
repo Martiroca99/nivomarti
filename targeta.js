@@ -11,25 +11,25 @@
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
-      boto: '📸 Comparteix la imatge', botoC: '📸 Imatge', botoD: "la neu d'avui en una imatge per enviar per WhatsApp o Instagram",
+      boto: '📸 Comparteix la imatge', botoC: '📸 Imatge', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
-      nevat: 'nevat ara', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu d\'avui a {0}'
+      nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}'
     },
     es: {
-      boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de hoy en una imagen para enviar por WhatsApp o Instagram',
+      boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de la última imagen clara en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
-      nevat: 'nevado ahora', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve de hoy en {0}'
+      nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}'
     },
     en: {
-      boto: '📸 Share the image', botoC: '📸 Image', botoD: "today's snow in one image to send on WhatsApp or Instagram",
+      boto: '📸 Share the image', botoC: '📸 Image', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
-      nevat: 'snow-covered now', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: "Today's snow at {0}"
+      nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}'
     }
   }[lang] || null;
   if (!T) { return; }

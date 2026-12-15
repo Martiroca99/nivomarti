@@ -35,7 +35,7 @@
       senseA: 'sense grau a {0}', senseResta: 'a la resta, sense grau (poca neu)', senseGrau: 'sense grau', detall: 'Detall →', bpa: 'Consulta el perill d\'allaus d\'avui al <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de l\'ICGC</a>.',
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0}\u00a0m.',
       neva: 'Pròxims 3 dies: fins a <b>{0}\u00a0cm de neu nova</b> a {1}\u00a0m ({2})', baixa: ', amb la cota de neu baixant fins als {0}\u00a0m', prev: 'Previsió per zones →',
-      k: { quan: 'imatge del {0}', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
+      k: { quan: 'imatge del {0}', ultima: 'Última imatge clara · {0}', avuiImg: 'imatge d\'avui', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
         puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', igualV: 'Estable', igual: 'canvis de menys de 5 cm a {0} estacions', des: 'des del {0}',
         noGrauV: 'Sense grau', noGrau: 'poca neu', tot: 'tot el Pirineu català', resta: 'resta sense grau', restaMenys: 'la resta, més baix', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0 °C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
@@ -53,7 +53,7 @@
       senseA: 'sin grado en {0}', senseResta: 'en el resto, sin grado (poca nieve)', senseGrau: 'sin grado', detall: 'Detalle →', bpa: 'Consulta el peligro de aludes de hoy en el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín del ICGC</a>.',
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0}\u00a0m.',
       neva: 'Próximos 3 días: hasta <b>{0}\u00a0cm de nieve nueva</b> a {1}\u00a0m ({2})', baixa: ', con la cota de nieve bajando hasta los {0}\u00a0m', prev: 'Previsión por zonas →',
-      k: { quan: 'imagen del {0}', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
+      k: { quan: 'imagen del {0}', ultima: 'Última imagen clara · {0}', avuiImg: 'imagen de hoy', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
         puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
         noGrauV: 'Sin grado', noGrau: 'poca nieve', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0 °C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
@@ -71,7 +71,7 @@
       senseA: 'no level in {0}', senseResta: 'no level elsewhere (little snow)', senseGrau: 'no level', detall: 'Details →', bpa: 'Check today\'s avalanche danger in the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC bulletin</a>.',
       sense: 'Next 3 days: <b>no significant snowfall</b>.', iso: ' The 0 °C freezing level will stay above {0}\u00a0m.',
       neva: 'Next 3 days: up to <b>{0}\u00a0cm of new snow</b> at {1}\u00a0m ({2})', baixa: ', with the snow line dropping to {0}\u00a0m', prev: 'Forecast by zone →',
-      k: { quan: 'image of {0}', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
+      k: { quan: 'image of {0}', ultima: 'Latest clear image · {0}', avuiImg: 'today\'s image', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
         puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', igualV: 'Steady', igual: 'changes under 5 cm at {0} stations', des: 'since {0}',
         noGrauV: 'No level', noGrau: 'little snow', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0 °C level above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
@@ -126,7 +126,17 @@
     else if (!parts.length) { t = f(L.comencaTot, nf(arrod(z.cota))); }
     else { t = f(L.comenca, llista(parts)) + (s != null ? f(L.solana, nf(arrod(s))) : L.solanaPoca); }
     var K = L.k, mes = LANG === 'en' ? L.mesos[d.getMonth()].slice(0, 3) : L.mesos[d.getMonth()].replace(/^(de |d')/, '').slice(0, 3) + '.';
-    var q = $('rd-quan'); if (q) { q.textContent = f(K.quan, d.getDate() + ' ' + mes); q.setAttribute('translate', 'no'); q.title = f(L.imatge, quan) + (dies > 1 ? f(L.fa, dies) : dies === 1 ? L.ahir : L.avui); }
+    // Si la imatge no és d'avui, el bloc ho diu ben clar: «Última imatge clara · 7 des.» (comu.js quanImatge, la mateixa regla
+    // a tot el web); la rajola de la cota, l'única xifra del satèl·lit del bloc, porta la data al costat del nom
+    var dLoc = window.diesDes ? window.diesDes(a.data) : Math.max(0, dies);
+    var q = $('rd-quan'); if (q) {
+      q.textContent = dLoc === 0 ? K.avuiImg : f(K.ultima, d.getDate() + ' ' + mes);
+      q.classList.toggle('quan-img', dLoc > 0); q.setAttribute('translate', 'no');
+      q.title = f(L.imatge, quan) + (dLoc > 1 ? f(L.fa, dLoc) : dLoc === 1 ? L.ahir : L.avui);
+    }
+    var etC = document.querySelector('#rd-cota .rd-et');
+    if (etC) { var vd = etC.querySelector('.quan-img-d'); if (!vd) { vd = document.createElement('span'); vd.className = 'quan-img quan-img-d'; vd.setAttribute('translate', 'no'); etC.appendChild(vd); }
+      vd.textContent = dLoc === 0 ? '' : '\u00a0· ' + d.getDate() + ' ' + mes; }
     var v, sub;
     // La xifra grossa és la cota de neu del 50 % de tota l'àrea, la mateixa de la targeta «Cota de neu (50 %)» de sota
     // (mateixa regla: almenys un 2 % nevat i ajust amb R² ≥ 0,7; per sobre de 3.100 m, «> 3.100 m»);

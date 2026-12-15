@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fe7ed271"></script>
+  <script src="i18n/en.js?v=28ad9964"></script>
   <script src="i18n/idioma.js?v=5"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow climate and trends since 2000 · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=277">
+  <link rel="stylesheet" href="estil.css?v=279">
   <link rel="stylesheet" href="dades.css?v=13">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -368,9 +368,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela" id="context" data-xifres>
   <h2>The season in context</h2>
   <div class="avis" id="c-avis" hidden></div>
-  <p class="intro-clima">How this season compares with all those of the last 25 years. The current figures are from Sentinel-2; the chart, from the MODIS satellites, which have photographed the Pyrenees every day since 2000.</p>
+  <p class="intro-clima">The snow-covered area and water figures are the current ones, from Sentinel-2: the same as on the home page. The chart is long-term context: the MODIS satellites place the season among the 25 since 2000.</p>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and north-facing slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why “below normal” on the home page and “within what happens 8 years out of 10” here may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
+  <p class="nota-grafic"><b>Two sources, two roles.</b> The current figures (snow-covered area, % of normal and water in the snow) come from Sentinel-2, the same as on the <a href="en/">home page</a> and on <a href="en/hidrologia.html">Hydrology</a>: 20 m pixels, the finest detail. MODIS (500 m pixels, every day since 2000) sees small patches and north-facing slopes less well, but has 25 reference seasons: here it only places the season among the others, it does not give today's figures. That is why the Sentinel-2 “% of normal” and where MODIS places the season may not match: they compare with different periods (seasons since 2017 and since 2000) and MODIS sees less of the patchy snow (<a href="en/validacio.html#s2-modis">why</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snow-covered area</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -379,9 +379,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta">0 °C isotherm</span><span class="valor" id="k-iso">–</span><span class="detall" id="k-iso-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>% snow-covered area vs. 2000–present</h3><div class="ajuda" id="aj-sca" hidden><p><b>What it shows.</b> The % of the zone covered by snow, day by day, according to the MODIS satellites, compared with every season since 2000.</p><p><b>How to read it.</b> The coloured line is the season; the dashed one, the average; the grey band holds 8 out of 10 seasons (10th–90th percentiles). Above the band, the season is exceptionally snowy.</p><p><b>Keep in mind.</b> MODIS has 500 m pixels: it sees small patches and shaded slopes worse than Sentinel-2. That's why this % doesn't match the one on the home page.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-percentil">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Context since 2000 (MODIS): % snow-covered area</h3><div class="ajuda" id="aj-sca" hidden><p><b>What it shows.</b> The % of the zone covered by snow, day by day, according to the MODIS satellites, compared with every season since 2000.</p><p><b>How to read it.</b> The coloured line is the season; the dashed one, the average; the grey band holds 8 out of 10 seasons (10th–90th percentiles). Above the band, the season is exceptionally snowy.</p><p><b>Keep in mind.</b> MODIS has 500 m pixels: it sees small patches and shaded slopes worse than Sentinel-2. That's why this % doesn't match the one on the home page.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-percentil">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
-      <p class="nota-grafic" id="t-sca"></p></div>
+      <p class="nota-grafic" id="t-sca"></p>
+      <p class="nota-grafic nota-context"><b>This is context, not today’s figure.</b> The reference figure is the Sentinel-2 one (above, “% of normal”): it compares with the seasons since 2017 and sees patchy snow better, so the two may not match. <a href="en/validacio.html#s2-modis">Why →</a></p></div>
   </div>
 </section>
 
@@ -485,11 +486,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=112"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=114"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=19" defer></script>
+<script src="clima.js?v=20h" defer></script>
 <script src="atles.js?v=5" defer></script>
 </body>
 </html>

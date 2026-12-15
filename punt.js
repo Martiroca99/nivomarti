@@ -10,7 +10,7 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var EST = {
     neu: ['❄', 'Neu', 'p-neu'], clapes: ['◐', 'Clapes de neu', 'p-clapes'], sense: ['○', 'Sense neu', 'p-sense'],
-    nuvol: ['☁', 'Núvol: avui no es veu', 'p-nuvol']
+    nuvol: ['☁', 'Núvol: a la imatge no es veia', 'p-nuvol']
   };
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

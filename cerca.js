@@ -14,17 +14,17 @@
   var T = {
     ca: { ph: 'Cerca un cim, una estació, un refugi, una ruta…', tanca: 'Tanca', cancel: 'Cancel·la', buit: 'Cap resultat per a «{0}».', buit2: 'Prova amb una altra paraula o només el començament del nom.',
       recents: 'Cercats fa poc', populars: 'Per començar', esborra: 'Esborra', ajuda: '↑↓ per moure\'t · Intro per obrir · Esc per tancar', error: 'No s\'ha pogut carregar el cercador. Torna-ho a provar.',
-      nevat: '% de terreny nevat avui (Sentinel-2)', titol: 'Cercador', resultats: '{0} resultats', resultat: '1 resultat',
+      nevat: '% de terreny nevat a l\'última imatge clara (Sentinel-2)', titol: 'Cercador', resultats: '{0} resultats', resultat: '1 resultat',
       t: { cim: 'Cim', estacio: 'Estació d\'esquí', ruta: 'Ruta d\'esquí de muntanya', refugi: 'Refugi', zona: 'Zona nivoclimàtica', pagina: 'Pàgina', seccio: 'Secció', glossari: 'Glossari' },
       g: { cim: 'Cims', estacio: 'Estacions d\'esquí', ruta: 'Rutes d\'esquí de muntanya', refugi: 'Refugis', zona: 'Zones', pagina: 'Pàgines', seccio: 'Seccions', glossari: 'Glossari' } },
     es: { ph: 'Busca una cima, una estación, un refugio, una ruta…', tanca: 'Cerrar', cancel: 'Cancelar', buit: 'Ningún resultado para «{0}».', buit2: 'Prueba con otra palabra o solo el principio del nombre.',
       recents: 'Buscados hace poco', populars: 'Para empezar', esborra: 'Borrar', ajuda: '↑↓ para moverte · Intro para abrir · Esc para cerrar', error: 'No se ha podido cargar el buscador. Vuelve a probar.',
-      nevat: '% de terreno nevado hoy (Sentinel-2)', titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
+      nevat: '% de terreno nevado en la última imagen clara (Sentinel-2)', titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
       t: { cim: 'Cima', estacio: 'Estación de esquí', ruta: 'Ruta de esquí de montaña', refugi: 'Refugio', zona: 'Zona nivoclimática', pagina: 'Página', seccio: 'Sección', glossari: 'Glosario' },
       g: { cim: 'Cimas', estacio: 'Estaciones de esquí', ruta: 'Rutas de esquí de montaña', refugi: 'Refugios', zona: 'Zonas', pagina: 'Páginas', seccio: 'Secciones', glossari: 'Glosario' } },
     en: { ph: 'Search a peak, ski resort, hut, route…', tanca: 'Close', cancel: 'Cancel', buit: 'No results for “{0}”.', buit2: 'Try another word or just the start of the name.',
       recents: 'Recent searches', populars: 'To get started', esborra: 'Clear', ajuda: '↑↓ to move · Enter to open · Esc to close', error: 'The search could not be loaded. Please try again.',
-      nevat: '% of ground snow-covered today (Sentinel-2)', titol: 'Search', resultats: '{0} results', resultat: '1 result',
+      nevat: '% of ground snow-covered in the latest clear image (Sentinel-2)', titol: 'Search', resultats: '{0} results', resultat: '1 result',
       t: { cim: 'Peak', estacio: 'Ski resort', ruta: 'Ski touring route', refugi: 'Mountain hut', zona: 'Snow-climate zone', pagina: 'Page', seccio: 'Section', glossari: 'Glossary' },
       g: { cim: 'Peaks', estacio: 'Ski resorts', ruta: 'Ski touring routes', refugi: 'Mountain huts', zona: 'Zones', pagina: 'Pages', seccio: 'Sections', glossari: 'Glossary' } }
   }[lang];
