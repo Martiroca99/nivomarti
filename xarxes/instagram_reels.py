@@ -125,7 +125,7 @@ def reel_hivern(D, cami, a):
         d.text((X(i) + 4, y1 + 12), m, font=fs, fill=TENUE)
     mk = arrodonit((MW, MH))
     M = [mapa(D, w['hd']) for w in S]
-    seg = max(12, min(21, int(FPS * 15 / len(S))))        # fotogrames per setmana: uns 15 s en total
+    seg = max(17, min(24, int(FPS * 18 / len(S))))        # fotogrames per setmana: uns 18 s en total
     v = Video(cami, base)
     fn, fk = I.F('InterDisplay-SemiBold', 84), I.F('Inter-Regular', 48)
     for i in range(len(S)):
@@ -155,7 +155,7 @@ def reel_hivern(D, cami, a):
     dd.ellipse((ex - 14, ey - 14, ex + 14, ey + 14), fill=BLANC)
     v.fotograma(fi, FPS * 3)
     ara = D.z[T]['km2']
-    text = ("Un hivern sencer en vint segons: la temporada %s.\n\n"
+    text = ("Un hivern sencer en menys de mig minut: la temporada %s.\n\n"
             "Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig. La primera neu de la tardor, "
             "les nevades que omplen el mapa i la fosa de primavera, que s'enfila muntanya amunt fins que només queda neu als cims més alts.\n\n"
             "El màxim d'aquella temporada va arribar el %s, amb %s km² de neu al Pirineu de Catalunya. Per comparar: a l'última imatge "
@@ -240,7 +240,7 @@ def reel_zones(D, cami):
     dd.text((70, 1340), 'El %s %% del terreny' % I.coma(D.z[T]['pct_nevat']), font=fp, fill=TENUE)
     v.fotograma(im, int(FPS * 1.6))
     ant = tot
-    vol, pausa = int(FPS * .9), int(FPS * 1.5)
+    vol, pausa = int(FPS * 1.0), int(FPS * 2.3)
     for z in zones:
         for f in range(vol):
             u = (f + 1) / vol
@@ -293,7 +293,7 @@ def reel_mateix_dia(D, cami):
     capca(d, 'SENTINEL-2 · A %s' % ep.upper(), ['El mateix dia,', 'cada hivern'])
     mk = arrodonit((MW, MH))
     mx = max(k for _, k, _ in P)
-    seg = int(FPS * 1.25)
+    seg = int(FPS * 1.6)
     v = Video(cami, base)
     fn, fk, fb = I.F('InterDisplay-SemiBold', 84), I.F('Inter-Regular', 48), I.F('Inter-Regular', 24)
     bx, bw = 70, 940 / len(P)
@@ -381,6 +381,7 @@ def reel_corba(D, cami):
             ex, ey = pts[-1]
             dd.ellipse((ex - 14, ey - 14, ex + 14, ey + 14), fill=BLANC)
             tx = min(ex + 26, 700)
+            dd.rounded_rectangle((tx - 16, ey - 124, tx + 300, ey - 14), 16, fill=(10, 22, 46))
             dd.text((tx, ey - 112), 'Aquest hivern', font=I.F('Inter-SemiBold', 40), fill=BLANC)
             dd.text((tx, ey - 64), '%s km²' % I.num(s_[n - 1][1]), font=I.F('Inter-Regular', 36), fill=SUAU)
         v.fotograma(im)
@@ -408,10 +409,9 @@ def reels_del_dia(D):
     if anys:
         torn += [('hivern', anys[(D.n // 2 + len(anys) // 2) % len(anys)])]
     primer = ('zones', None) if D.nova else torn[D.n % len(torn)]
-    segon = torn[(D.n + 1) % len(torn)]
-    if segon == primer:
-        segon = torn[(D.n + 2) % len(torn)]
-    return [primer, segon]
+    # el segon és sempre d'una altra mena que el primer
+    altres = [x for x in torn[(D.n + 1) % len(torn):] + torn[:(D.n + 1) % len(torn)] if x[0] != primer[0]]
+    return [primer] + altres[:1]
 
 
 def fes(D, out, quin, arg=None, nom=None):

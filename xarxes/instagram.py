@@ -1,4 +1,4 @@
-"""Paquet diari per a Instagram: 4 posts (1080x1350) i 8 stories (1080x1920) amb el text de cada post.
+"""Paquet diari per a Instagram: 2 posts (1080x1350), 2 reels (vídeo 1080x1920) i 8 stories (1080x1920), amb el text de cada post i reel.
 
   python xarxes/instagram.py [--dia AAAA-MM-DD] [--out carpeta] [--xema fitxer.json]
 
@@ -976,10 +976,16 @@ def paquet(dia, out, xema=None):
     amb_xema = bool(estacions_xema(D, 3))
     # Posts: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, el gruix de les estacions (dada del dia)
     post('09:00', post_neu(D, out) if D.nova or not amb_xema else post_gruix(D, out))
-    post('13:00', post_cim(D, out, t['cim'], t['postal']))
-    if t['any']:
-        post('18:00', post_tal_dia(D, out, t['any']))
     post('21:00', post_sabies(D, out, t['curiositat']))
+    # Reels (xarxes/instagram_reels.py): dos vídeos al dia, al migdia i a la tarda, al lloc dels posts del cim i de «tal dia com avui»
+    import instagram_reels as RR
+    RR.I.AVUI_IMG[0], RR.I.NOMS[0] = AVUI_IMG[0], NOMS[0]
+    DR = RR.I.Dades(dia, xema)
+    for hora, (quin, arg) in zip(('13:00', '18:00'), RR.reels_del_dia(DR)):
+        f, text, errors = RR.fes(DR, out, quin, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 2, quin))
+        if errors:
+            ERRORS.setdefault(f, []).extend(errors)
+        pla['peces'].append({'hora': hora, 'tipus': 'reel', 'fitxer': f, 'text': text})
     # Stories
     import story as ST
     s1 = ST.imatge('ca')
