@@ -33,17 +33,17 @@ TXT = {
            'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'cota': 'cota de neu',
            'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'poca neu per calcular-la',
            'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
-           'web': 'martiroca99.github.io/nivomarti'},
+           'web': 'laneuenxifres.cat'},
     'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
            'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
            'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
-           'web': 'martiroca99.github.io/nivomarti/es'},
+           'web': 'laneuenxifres.cat/es'},
     'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
            'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'cota': 'snow line',
            'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow',
            'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
-           'web': 'martiroca99.github.io/nivomarti/en'},
+           'web': 'laneuenxifres.cat/en'},
 }
 BLANC, SUAU, BLAU_CLAR, NAVY = (255, 255, 255), (219, 231, 247), (156, 196, 255), (11, 46, 94)
 

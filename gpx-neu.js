@@ -7,7 +7,7 @@
 // trams de 30° agrupats si són a menys de 100 m i només si fan 40 m o més o passen de 35°. No calcula res de nou: escriu el que ja s'ha calculat.
 (function () {
   'use strict';
-  var WEB = 'https://martiroca99.github.io/nivomarti/';
+  var WEB = 'https://laneuenxifres.cat/';
   var TXT = {
     ca: { neu: 'Neu i clapes (Sentinel-2, {0})', dret: 'Terreny de 30° o més', ini: 'Sortida', fi: 'Final', calca: 'Neu continuada ({0} m)',
       calca_d: 'A partir d\'aquí, almenys el 70 % dels 400 m següents són neu o clapes segons la imatge Sentinel-2 del {0}.',

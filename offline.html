@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Sense connexió · La neu en xifres</title>
   <meta name="theme-color" content="#08162e">
-  <link rel="icon" href="/nivomarti/img/app/favicon-32.png" type="image/png">
+  <link rel="icon" href="/img/app/favicon-32.png" type="image/png">
   <style>
     *{box-sizing:border-box}
     html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -68,13 +68,13 @@
 </svg>
 </div>
 <main>
-  <img class="icona" src="/nivomarti/img/app/icona-192.png" alt="" width="84" height="84">
+  <img class="icona" src="/img/app/icona-192.png" alt="" width="84" height="84">
   <h1 id="t">Sense connexió</h1>
   <p id="d">Aquesta pàgina encara no s'havia obert amb connexió. Les pàgines que ja has visitat es poden consultar amb les últimes dades desades.</p>
   <div class="botons">
     <a class="principal" id="a0" href="" onclick="location.reload();return false;">Torna-ho a provar</a>
-    <a id="a1" href="/nivomarti/sortida.html">Les meves sortides</a>
-    <a id="a2" href="/nivomarti/">La neu en xifres</a>
+    <a id="a1" href="/sortida.html">Les meves sortides</a>
+    <a id="a2" href="/">La neu en xifres</a>
   </div>
 </main>
 <script>
@@ -85,9 +85,9 @@
     en: { tt: 'Offline · Snow in numbers', t: "You're offline", d: "This page hasn't been opened before with a connection. Pages you've already visited are still available with the last saved data.",
       a: ['Try again', 'My saved trips', 'Snow in numbers'] }
   };
-  var m = location.pathname.match(/\/nivomarti\/(es|en)\//), l = m ? m[1] : '';
+  var m = location.pathname.match(/^\/(es|en)\//), l = m ? m[1] : '';
   if (T[l]) {
-    var x = T[l], p = '/nivomarti/' + l + '/';
+    var x = T[l], p = '/' + l + '/';
     document.documentElement.lang = l; document.title = x.tt;
     document.getElementById('t').textContent = x.t; document.getElementById('d').textContent = x.d;
     x.a.forEach(function (t, i) { document.getElementById('a' + i).textContent = t; });

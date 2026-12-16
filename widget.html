@@ -7,7 +7,7 @@
 <title>La neu en xifres · widget</title>
 <link rel="icon" href="img/app/favicon-32.png" type="image/png" sizes="32x32">
 <!-- Widget incrustable: les xifres d'avui (dades/avui.json, les mateixes que la portada) en una targeta petita.
-     Ús: <iframe src="https://martiroca99.github.io/nivomarti/widget.html?zona=pallaresa&idioma=ca" width="100%" height="150" style="border:0;max-width:480px"></iframe>
+     Ús: <iframe src="https://laneuenxifres.cat/widget.html?zona=pallaresa&idioma=ca" width="100%" height="150" style="border:0;max-width:480px"></iframe>
      zona: tot (per defecte), aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu · idioma: ca, es, en · tema: clar, fosc (per defecte, el del sistema) -->
 <style>
   :root { --fons: #ffffff; --vora: #d4e2f1; --text: #1d2330; --suau: #5b6475; --xifra: #0d3b7a; --neu: #1d4ed8; --baix: #b45309; --alt: #047857; }
@@ -42,7 +42,7 @@
 </style>
 </head>
 <body>
-<a class="w" id="w" href="https://martiroca99.github.io/nivomarti/" target="_blank" rel="noopener"><div class="cap"><b>La neu en xifres</b><span></span></div><div class="gran">…</div></a>
+<a class="w" id="w" href="https://laneuenxifres.cat/" target="_blank" rel="noopener"><div class="cap"><b>La neu en xifres</b><span></span></div><div class="gran">…</div></a>
 <script>
 (function () {
   'use strict';
@@ -69,7 +69,7 @@
   function fw(t, v) { return t.replace('{0}', v); }
   function nf(x, d) { return Number(x).toLocaleString(L === 'en' ? 'en-GB' : 'ca-ES', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   var w = document.getElementById('w');
-  w.href = 'https://martiroca99.github.io/nivomarti/' + T.web + (zona === "Tota l'àrea" ? '' : 'muntanya.html');
+  w.href = 'https://laneuenxifres.cat/' + T.web + (zona === "Tota l'àrea" ? '' : 'muntanya.html');
   // Confiança: la mateixa regla que comu.js (window.confianca). Si canvia allà, canvia aquí.
   function conf(d, vis) {
     var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

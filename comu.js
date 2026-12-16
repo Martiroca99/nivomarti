@@ -620,7 +620,7 @@ window.gruixAra = function (s) {
 // Comptador de visites amb GoatCounter (sense galetes ni dades personals; no cal avís de consentiment).
 // Només compta a la web publicada. El total es mostra discretament al peu de pàgina.
 (function () {
-  if (location.hostname !== 'martiroca99.github.io') { return; }
+  if (location.hostname !== 'laneuenxifres.cat') { return; }
   var BASE = 'https://nivomarti.goatcounter.com';
   // Una pàgina preparada per endavant (en tocar l'enllaç) només compta si de debò s'obre
   var compta = function () {
@@ -731,7 +731,7 @@ window.gruixAra = function (s) {
     x.drawImage(canvas, m, cap);
     x.font = '500 ' + (12 * esc) + 'px Inter, system-ui, sans-serif';
     x.globalAlpha = 0.7;
-    x.fillText(T.web + ' · martiroca99.github.io/nivomarti', m, c.height - 11 * esc);
+    x.fillText(T.web + ' · laneuenxifres.cat', m, c.height - 11 * esc);
     if (extra) { x.fillText(extra, m, c.height - 29 * esc); }
     c.toBlob(cb, 'image/png');
   }

@@ -27,7 +27,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'https://martiroca99.github.io/nivomarti/'
+URL = 'https://laneuenxifres.cat/'
 TEMA = os.environ.get('NTFY_TEMA', 'neu-en-xifres')
 NTFY = os.environ.get('NTFY_SERVIDOR', 'https://ntfy.sh')
 ESTAT = os.path.join(ARREL, 'dades', 'avisos.json')

@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 
 ARREL = Path(__file__).resolve().parent.parent
-WEB = os.environ.get('WEB_URL', 'https://martiroca99.github.io/nivomarti/').rstrip('/') + '/'
+WEB = os.environ.get('WEB_URL', 'https://laneuenxifres.cat/').rstrip('/') + '/'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'Martiroca99/nivomarti')
 TOKEN = os.environ.get('GITHUB_TOKEN', '')
 # Gràfics que depenen de fonts externes (XEMA...): si són buits és un avís, no un error nostre

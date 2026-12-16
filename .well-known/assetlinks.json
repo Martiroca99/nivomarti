@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.martiroca99.neuenxifres",
+      "sha256_cert_fingerprints": [
+        "CD:2B:F7:BB:C7:34:0B:EA:59:61:31:53:21:DD:89:1A:01:9A:61:50:7B:B0:91:15:A5:8B:2E:D5:BB:33:1D:AA",
+        "69:87:47:E8:5D:BE:67:43:80:DF:D4:31:BF:AF:90:44:83:62:3A:90:21:BC:9D:C7:F6:37:F9:F3:2B:AA:F1:4D"
+      ]
+    }
+  }
+]

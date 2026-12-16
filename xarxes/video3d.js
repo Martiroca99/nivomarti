@@ -182,7 +182,7 @@ function final(a) {
     text("de l'habitual per a aquestes dates", 74, y0 + 440, 36, '500', 'rgba(232,240,252,.95)');
   }
   caixa(72, 1560, 936, 104, 52, 'rgba(255,255,255,.95)');
-  text('martiroca99.github.io/nivomarti', W / 2, 1626, 38, '700', '#0b2e5e', 'center');
+  text('laneuenxifres.cat', W / 2, 1626, 38, '700', '#0b2e5e', 'center');
   cx.restore();
 }
 function rètols(t) {

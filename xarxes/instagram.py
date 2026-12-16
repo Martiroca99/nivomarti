@@ -27,7 +27,7 @@ import silueta  # noqa: E402
 import instagram_revisio as R  # noqa: E402  (registra cada text dibuixat per revisar-lo)
 
 TOT = "Tota l'àrea"
-WEB = 'https://martiroca99.github.io/nivomarti/'
+WEB = 'https://laneuenxifres.cat/'
 NAVY, FOSC, BLAU, CLAR, GRIS = (11, 32, 70), (8, 18, 36), (31, 111, 235), (246, 248, 251), (80, 95, 120)
 MES = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.']
 MES_DE = ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost", 'de setembre',

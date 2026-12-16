@@ -25,7 +25,7 @@ import sys
 from xml.sax.saxutils import escape
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'https://martiroca99.github.io/nivomarti/'
+URL = 'https://laneuenxifres.cat/'
 TOT = "Tota l'àrea"
 VISIBLE_MIN = 90      # % visible perquè una imatge Sentinel-2 compti (les ennuvolades enganyen)
 DIES_MIN = 5          # la imatge de comparació ha de ser com a mínim 5 dies més antiga

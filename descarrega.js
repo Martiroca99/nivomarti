@@ -1,7 +1,7 @@
 // Descàrrega de dades en CSV (es genera al navegador a partir dels JSON del web; no fa cap càlcul nou).
 // Cada botó amb data-csv="..." genera un fitxer. Separador coma, decimal amb punt, UTF-8.
 (function () {
-  var WEB = 'https://martiroca99.github.io/nivomarti/';
+  var WEB = 'https://laneuenxifres.cat/';
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var TT = {
     ca: { font: 'Font', cita: 'Cita', citaTxt: 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (mètode v2.0) [web i conjunt de dades]. ' + WEB,
@@ -214,7 +214,7 @@
   if (['ca', 'es', 'en'].indexOf(lang) >= 0) { idioma.value = lang; }
   function actualitza() {
     var q = 'zona=' + zona.value + '&idioma=' + idioma.value;
-    codi.textContent = '<iframe src="https://martiroca99.github.io/nivomarti/widget.html?' + q +
+    codi.textContent = '<iframe src="https://laneuenxifres.cat/widget.html?' + q +
       '" width="100%" height="150" style="border:0;max-width:480px" loading="lazy" title="La neu en xifres"></iframe>';
     if (mostra) { mostra.src = 'widget.html?' + q; }
   }

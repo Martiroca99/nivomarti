@@ -44,13 +44,13 @@ MESOS = {
 TXT = {
     'ca': {'sub': 'Pirineu de Catalunya · Sentinel-2', 'img': 'Imatge del {d}',
            'neu': 'superfície nevada', 'hab': "de l'habitual", 'cota': 'cota de neu',
-           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'web': 'martiroca99.github.io/nivomarti'},
+           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'web': 'laneuenxifres.cat'},
     'es': {'sub': 'Pirineo de Cataluña · Sentinel-2', 'img': 'Imagen del {d}',
            'neu': 'superficie nevada', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
-           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'web': 'martiroca99.github.io/nivomarti/es/'},
+           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'web': 'laneuenxifres.cat/es/'},
     'en': {'sub': 'Catalan Pyrenees · Sentinel-2', 'img': 'Image from {d}',
            'neu': 'snow-covered area', 'hab': 'of usual', 'cota': 'snow line',
-           'sobre': 'above usual', 'sota': 'below usual', 'dins': 'about usual', 'web': 'martiroca99.github.io/nivomarti/en/'},
+           'sobre': 'above usual', 'sota': 'below usual', 'dins': 'about usual', 'web': 'laneuenxifres.cat/en/'},
 }
 TITOL = {'ca': 'La neu en xifres', 'es': 'La nieve en cifras', 'en': 'Snow in Numbers'}
 

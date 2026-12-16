@@ -6,7 +6,7 @@ import os
 import re
 from pathlib import Path
 
-WEB = os.environ.get('WEB', 'https://martiroca99.github.io/nivomarti/')
+WEB = os.environ.get('WEB', 'https://laneuenxifres.cat/')
 SORTIDA = Path('captures-play')
 IDIOMES = os.environ.get('IDIOMES', ',es/,en/').split(',')
 # (nom, pàgina, element on fer scroll o None)

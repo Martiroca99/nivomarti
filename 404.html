@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Pàgina no trobada · La neu en xifres</title>
   <meta name="theme-color" content="#08162e">
-  <link rel="icon" href="/nivomarti/img/app/favicon-32.png" type="image/png">
+  <link rel="icon" href="/img/app/favicon-32.png" type="image/png">
   <style>
     *{box-sizing:border-box}
     html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -70,9 +70,9 @@
   <h1 id="t">Aquesta pàgina s'ha fos</h1>
   <p id="d">La pàgina que busques no existeix o ha canviat de lloc. La neu, en canvi, continua on sempre.</p>
   <div class="botons">
-    <a class="principal" id="a0" href="/nivomarti/">La neu d'avui</a>
-    <a id="a1" href="/nivomarti/muntanya.html">A la muntanya</a>
-    <a id="a2" href="/nivomarti/neu3d.html">Neu en 3D</a>
+    <a class="principal" id="a0" href="/">La neu d'avui</a>
+    <a id="a1" href="/muntanya.html">A la muntanya</a>
+    <a id="a2" href="/neu3d.html">Neu en 3D</a>
   </div>
 </main>
 <script>
@@ -83,10 +83,10 @@
     en: { tt: 'Page not found · Snow in numbers', t: 'This page has melted', d: "The page you're looking for doesn't exist or has moved. The snow, however, is right where it always is.",
       a: ["Today's snow", 'In the mountains', 'Snow in 3D'] }
   };
-  var m = location.pathname.match(/\/nivomarti\/(es|en)\//), l = m ? m[1] : '';
+  var m = location.pathname.match(/^\/(es|en)\//), l = m ? m[1] : '';
   if (!l) { var n = (navigator.language || '').slice(0, 2); if (n === 'es' || n === 'en') { l = n; } }
   if (T[l]) {
-    var x = T[l], p = '/nivomarti/' + l + '/';
+    var x = T[l], p = '/' + l + '/';
     document.documentElement.lang = l; document.title = x.tt;
     document.getElementById('t').textContent = x.t; document.getElementById('d').textContent = x.d;
     ['', 'muntanya.html', 'neu3d.html'].forEach(function (f, i) { var a = document.getElementById('a' + i); a.textContent = x.a[i]; a.href = p + f; });

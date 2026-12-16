@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://martiroca99.github.io/nivomarti/sitemap.xml
+Sitemap: https://laneuenxifres.cat/sitemap.xml
