@@ -5,7 +5,7 @@ les pàgines tinguin exactament el mateix aspecte que la resta del web. El text 
 import datetime as dt, html, json, math, os, re
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'https://martiroca99.github.io/nivomarti/'
+URL = 'https://laneuenxifres.cat/'
 IDIOMES = ['ca', 'es', 'en']
 LOCALE = {'ca': 'ca_ES', 'es': 'es_ES', 'en': 'en_GB'}
 SITE = {'ca': 'La neu en xifres', 'es': 'La nieve en cifras', 'en': 'Snow in Numbers'}

@@ -266,7 +266,7 @@
       encaixa(x, p.nom, 74, '800', W - 2 * M); x.fillStyle = '#fff'; x.fillText(p.nom, M, FH + 104);
       x.font = '600 38px ' + FONT; x.fillStyle = '#cfe0f7'; x.fillText(metres(p.alt) + ' · ' + dia(p.d, true), M, FH + 160);
       x.font = '500 25px ' + FONT; x.fillStyle = '#9fb7d8'; x.fillText(T.font, M, FH + 212);
-      var url = 'martiroca99.github.io/nivomarti';
+      var url = 'laneuenxifres.cat';
       x.font = '700 27px ' + FONT; x.fillStyle = '#fff'; x.fillText(url, M, H - 58);
       x.fillStyle = '#5aa2ff'; x.fillRect(M, H - 104, 64, 5);
       return c;

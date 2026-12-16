@@ -7,7 +7,6 @@ import functools
 import http.server
 import os
 import sys
-import tempfile
 import threading
 
 from playwright.sync_api import sync_playwright
@@ -21,9 +20,8 @@ NOMES_CA = ['panell.html', 'butlleti.html', 'widget.html']
 # Avisos del navegador que no depenen del nostre codi
 IGNORA = ('ViewTransition', 'Transition was aborted', 'ResizeObserver loop')
 
-# Servidor local amb el web a /nivomarti/, com a GitHub Pages
-web = tempfile.mkdtemp()
-os.symlink(ARREL, os.path.join(web, 'nivomarti'))
+# Servidor local amb el web a l'arrel, com al domini publicat
+web = ARREL
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -31,7 +29,7 @@ class Silenci(http.server.SimpleHTTPRequestHandler):
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=web))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = 'http://127.0.0.1:%d/nivomarti/' % srv.server_port
+BASE = 'http://127.0.0.1:%d/' % srv.server_port
 
 problemes = []
 with sync_playwright() as pw:

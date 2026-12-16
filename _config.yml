@@ -1,0 +1,2 @@
+# Només perquè GitHub Pages publiqui la carpeta .well-known (enllaç amb l'app d'Android)
+include: [".well-known"]

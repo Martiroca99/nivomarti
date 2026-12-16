@@ -730,7 +730,7 @@
     return o;
   }
   // Enllaç curt: els punts de control (o, si no n'hi ha, la traça simplificada fins que l'enllaç faci < 1.800 caràcters)
-  // base: p. ex. 'https://martiroca99.github.io/nivomarti/muntanya.html'. Paràmetres: r (polyline), m (mode), n (nom), t=1 si és traça.
+  // base: p. ex. 'https://laneuenxifres.cat/muntanya.html'. Paràmetres: r (polyline), m (mode), n (nom), t=1 si és traça.
   function enllacCurt(o, base) {
     var pts = (o.control && o.control.length > 1 ? o.control : o.traca || []).map(ll), esTraca = !(o.control && o.control.length > 1), tol = 5;
     if (pts.length < 2) { throw err('Calen almenys dos punts per fer l\'enllaç.'); }

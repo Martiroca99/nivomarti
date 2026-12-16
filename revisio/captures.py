@@ -36,7 +36,7 @@ from pathlib import Path
 from PIL import Image
 
 ARREL = Path(__file__).resolve().parent.parent
-WEB = os.environ.get('WEB_URL', 'https://martiroca99.github.io/nivomarti/').rstrip('/') + '/'
+WEB = os.environ.get('WEB_URL', 'https://laneuenxifres.cat/').rstrip('/') + '/'
 SORTIDA = Path(os.environ.get('CAPTURES_DIR', ARREL / 'captures'))
 # Pàgines publicades (neu3d.html queda fora: és un mapa 3D WebGL que en un navegador sense GPU surt en blanc)
 PAGINES = ['', 'clima.html', 'muntanya.html', 'hidrologia.html', 'laboratori.html', 'cronica.html',

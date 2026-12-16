@@ -112,7 +112,7 @@
     'Temporades semblants a {0} · {1}': ['Temporadas parecidas a {0} · {1}', 'Seasons similar to {0} · {1}'],
     'La neu en xifres · Laboratori de dades · {0}': ['La nieve en cifras · Laboratorio de datos · {0}', 'Snow in Numbers · Data lab · {0}'],
     'Fonts: {0}': ['Fuentes: {0}', 'Sources: {0}'],
-    'Llicència: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://martiroca99.github.io/nivomarti/': ['Licencia: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://martiroca99.github.io/nivomarti/', 'Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cite: Roca Camps, M. La neu en xifres. https://martiroca99.github.io/nivomarti/']
+    'Llicència: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://laneuenxifres.cat/': ['Licencia: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://laneuenxifres.cat/', 'Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cite: Roca Camps, M. La neu en xifres. https://laneuenxifres.cat/']
   };
   function F(k) {
     var a = Array.prototype.slice.call(arguments, 1), t = FR[k] && IDI !== 'ca' ? FR[k][IDI === 'es' ? 0 : 1] : k;
@@ -1024,7 +1024,7 @@
   function csv(x) {
     var cel = function (v) { v = v == null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var l = ['# ' + x.titol, '# ' + F('La neu en xifres · Laboratori de dades · {0}', location.href), '# ' + F('Fonts: {0}', x.fonts.join(', ')),
-      '# ' + F('Llicència: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://martiroca99.github.io/nivomarti/'),
+      '# ' + F('Llicència: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/) · Cita: Roca Camps, M. La neu en xifres. https://laneuenxifres.cat/'),
       x.cap.join(',')];
     x.files.forEach(function (f) { l.push(f.map(cel).join(',')); });
     return new Blob(['﻿' + l.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });

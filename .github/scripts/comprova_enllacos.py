@@ -19,7 +19,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-URL_WEB = 'https://martiroca99.github.io/nivomarti/'
+URL_WEB = 'https://laneuenxifres.cat/'
 SALTA = ('mailto:', 'tel:', 'data:', 'javascript:', 'blob:', '#')
 # Scripts de totes les pàgines: que llegeixin location.hash no vol dir que la pàgina faci servir l'àncora com a adreça
 COMUNS = {'comu.js', 'punt.js', 'raco.js', 'targeta.js', 'avisos-web.js', 'grafics.js', 'descarrega.js'}
@@ -81,16 +81,13 @@ def interns(pags):
             if '${' in u or '{{' in u or u.startswith(SALTA) or u.startswith('//'):
                 continue
             if u.startswith(URL_WEB):
-                u = u[len(URL_WEB) - len('/nivomarti/'):]
+                u = u[len(URL_WEB) - 1:]
             elif re.match(r'^[a-z]+:', u):
                 continue
             sp = urlsplit(u)
             cami = unquote(sp.path)
-            if cami.startswith('/nivomarti/'):
-                desti = cami[len('/nivomarti/'):]
-            elif cami.startswith('/'):
-                trencats.append((rel, u, 'camí absolut fora del web'))
-                continue
+            if cami.startswith('/'):
+                desti = cami[1:]
             elif cami == '':
                 desti = rel
             else:

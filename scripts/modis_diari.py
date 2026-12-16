@@ -50,7 +50,7 @@ NIVELL = 7                         # conjunt «500m»: 0,5625 / 2^7 graus per p�
 BOIRA_MAX = 0.15                   # dia dubtós si la «boira» hi arriba (triat i comprovat a validacio/valida_modis_diari.py)
 NDSI_NEU = 40                      # NDSI_Snow_Cover >= 40 (NDSI 0,4) -> neu, com clima_neu.py
 ZONA_TOTA = "Tota l'àrea"
-AGENT = 'la-neu-en-xifres/1.0 (+https://martiroca99.github.io/nivomarti/)'
+AGENT = 'la-neu-en-xifres/1.0 (+https://laneuenxifres.cat/)'
 
 
 def baixa(url, intents=4):

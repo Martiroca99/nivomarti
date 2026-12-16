@@ -12,7 +12,7 @@ al navegador amb el mateix diccionari.
 import json, os, re, sys, hashlib, html as htmlmod
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'https://martiroca99.github.io/nivomarti/'
+URL = 'https://laneuenxifres.cat/'
 IDIOMES = {'es': {'nom': 'Español', 'locale': 'es_ES', 'app': 'Nieve en cifras'}, 'en': {'nom': 'English', 'locale': 'en_GB', 'app': 'Snow in Numbers'}}
 EXCLOSES = re.compile(r'^(google[0-9a-f]+|404|offline|widget|butlleti|panell|full-sortida)\.html$')
 INLINE = {'a', 'b', 'i', 'strong', 'em', 'span', 'code', 'sub', 'sup', 'br', 'abbr', 'small', 'u', 'mark', 'time', 'kbd', 'q', 's', 'wbr'}
