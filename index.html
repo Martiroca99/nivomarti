@@ -8,8 +8,8 @@
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>La neu en xifres · Neu al Pirineu de Catalunya cada dia</title>
-  <meta name="description" content="Quanta neu hi ha al Pirineu de Catalunya, on és i a quina cota: superfície nevada, cota de neu per orientació i % de l'habitual amb cada imatge Sentinel-2, validats amb les estacions del Meteocat.">
+  <title>Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres</title>
+  <meta name="description" content="Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.">
   <link rel="canonical" href="https://laneuenxifres.cat/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ca_ES">
@@ -33,6 +33,7 @@
   </script>
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/app/icona-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="img/app/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="img/app/icona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
@@ -515,7 +516,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="estat">
   <div class="barra">
-    <h2>Estat actual de la neu</h2>
+    <h2>Hi ha neu al Pirineu?</h2>
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>

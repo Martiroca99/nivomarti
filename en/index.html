@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e57c4368"></script>
+  <script src="i18n/en.js?v=55e40a58"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Snow in Numbers · Snow in the Catalan Pyrenees every day</title>
-  <meta name="description" content="How much snow there is in the Catalan Pyrenees, where it is and down to what altitude: snow-covered area, snow line by aspect and % of normal from every Sentinel-2 image, validated against Meteocat weather stations.">
+  <title>Is there snow in the Pyrenees? Snow today and map · Snow in Numbers</title>
+  <meta name="description" content="Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -34,6 +34,7 @@
   </script>
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="en/manifest.webmanifest">
+<link rel="icon" href="img/app/icona-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="img/app/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="img/app/icona.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
@@ -516,7 +517,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="estat">
   <div class="barra">
-    <h2>Current snow conditions</h2>
+    <h2>Is there snow in the Pyrenees?</h2>
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
