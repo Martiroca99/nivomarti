@@ -15,7 +15,6 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
