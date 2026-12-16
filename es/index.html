@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=4d75a619"></script>
+  <script src="i18n/es.js?v=b405eae2"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>La nieve en cifras · Nieve en el Pirineo de Cataluña cada día</title>
-  <meta name="description" content="Cuánta nieve hay en el Pirineo de Cataluña, dónde está y a qué cota: superficie nevada, cota de nieve por orientación y % de lo habitual con cada imagen Sentinel-2, validados con las estaciones del Meteocat.">
+  <title>¿Hay nieve en el Pirineo? Nieve hoy, cota y mapa · La nieve en cifras</title>
+  <meta name="description" content="¿Hay nieve en el Pirineo? Mira dónde hay y a partir de qué cota: mapa de la nieve en el Pirineo de Cataluña con cada imagen del satélite Sentinel-2, cota de nieve por orientación y % de lo habitual.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -516,7 +516,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="estat">
   <div class="barra">
-    <h2>Estado actual de la nieve</h2>
+    <h2>¿Hay nieve en el Pirineo?</h2>
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>

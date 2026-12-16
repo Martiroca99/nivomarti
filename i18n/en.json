@@ -3075,5 +3075,9 @@
  "rang 80 %: 8–15 hm³": "80 % range: 8–15 hm³",
  "Aquest repartiment és del 3 des.; la xifra de dalt és de la setmana del 10 des., i per això no sumen igual.": "This breakdown is from 3 Dec; the figure above is for the week of 10 Dec, so the totals differ.",
  "Lectura validada.": "Validated reading.",
- "Lectura en brut, corregida amb les que el Meteocat ja ha validat:": "Raw reading, corrected with those Meteocat has already validated:"
+ "Lectura en brut, corregida amb les que el Meteocat ja ha validat:": "Raw reading, corrected with those Meteocat has already validated:",
+ "Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres": "Is there snow in the Pyrenees? Snow today and map · Snow in Numbers",
+ "Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.": "Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.",
+ "Hi ha neu al Pirineu?": "Is there snow in the Pyrenees?",
+ "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Where is there snow in the Pyrenees? Peaks, routes, resorts"
 }
