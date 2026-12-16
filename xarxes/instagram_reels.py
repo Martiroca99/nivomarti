@@ -101,6 +101,157 @@ def mapa(D, capa):
     return D.mapa_neu(capa).resize((MW, MH), Image.LANCZOS)
 
 
+# ---------------------------------------------------------------- textos (peu de cada reel)
+METODE = ("Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada "
+          "píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols "
+          "no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues "
+          "imatges se'ns pot escapar.")
+
+
+def area_total(D):
+    """km² de tot el terreny analitzat (surt de les mateixes xifres del web: km² de neu i % del terreny)."""
+    z = D.z[T]
+    return z['km2'] / z['pct_nevat'] * 100 if z.get('pct_nevat') else None
+
+
+def maxims(D):
+    """(temporada, km² màxims, data) de cada hivern acabat, amb les setmanes clares."""
+    out = []
+    for a in sorted(D.tl['temporades']):
+        S = clares(D, a)
+        if a != max(D.tl['temporades']) and len(S) >= 12:
+            w = max(S, key=lambda w: w['neu_ha'])
+            out.append((I.temporada(w['d']), w['neu_ha'] / 100, w['d']))
+    return out
+
+
+def el(d, amb_any=True):
+    """«el 10 de gener», «l'11 de febrer», «l'1 de juny»."""
+    t = I.dllarga(d, amb_any)
+    return ("l'" if int(d[8:10]) in (1, 11) else 'el ') + t
+
+
+def del_(d, amb_any=True):
+    t = I.dllarga(d, amb_any)
+    return ("de l'" if int(d[8:10]) in (1, 11) else 'del ') + t
+
+
+def ordinal(n):
+    return {1: 'primer', 2: 'segon', 3: 'tercer', 4: 'quart', 5: 'cinquè', 6: 'sisè', 7: 'setè', 8: 'vuitè', 9: 'novè', 10: 'desè'}.get(n, '%dè' % n)
+
+
+def text_hivern(D, S, km, imax, temp):
+    M = maxims(D)
+    ordre = [m[0] for m in sorted(M, key=lambda m: -m[1])]
+    pos = ordre.index(temp) + 1 if temp in ordre else None
+    area = area_total(D)
+    g = I.variant(D, "Recordes l'hivern %s? Així es va veure des de l'espai." % temp,
+                  "Un hivern sencer en menys de mig minut: la temporada %s." % temp,
+                  "Tota la neu de l'hivern %s, setmana a setmana." % temp)
+    t = [g, "Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: %d imatges en total. "
+            "A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya." % len(S)]
+    # la nevada més gran entre dues imatges seguides
+    j = max(range(1, len(S)), key=lambda i: km[i] - km[i - 1])
+    nevada = km[j] - km[j - 1] >= 600
+    if nevada:
+        dies = (dt.date.fromisoformat(S[j]['d']) - dt.date.fromisoformat(S[j - 1]['d'])).days
+        f = "El moment per fixar-s'hi: entre la imatge %s i la %s, la superfície nevada passa de %s a %s km²." % (
+            del_(S[j - 1]['d'], False), del_(S[j]['d']), I.num(km[j - 1]), I.num(km[j]))
+        if dies > 10:
+            f += " Entremig hi ha %d dies sense cap imatge clara: els núvols de les nevades no deixen veure el terra." % dies
+        t.append(f + (" I aquell salt és, alhora, el màxim de la temporada." if j == imax else " És el salt més gran de tot aquell hivern."))
+    f = ("Són %s km² de neu" % I.num(km[imax])) if nevada and j == imax else "El màxim va arribar %s, amb %s km² de neu" % (el(S[imax]['d']), I.num(km[imax]))
+    if area:
+        f += ": el %d %% de tot el terreny analitzat" % round(100 * km[imax] / area)
+    f += '.'
+    if pos and len(M) >= 4:
+        f += (" És el màxim més alt" if pos == 1 else " És el màxim més baix" if pos == len(M) else " És el %s màxim més alt" % ordinal(pos))
+        f += " de les %d temporades completes que tenim (des de la 2017-18)." % len(M)
+    t.append(f)
+    # la fosa definitiva: la primera imatge a partir de la qual ja no es torna a passar de la meitat del màxim
+    darrera = max(i for i in range(len(S)) if km[i] >= km[imax] / 2)
+    f = ''
+    if darrera + 1 < len(S):
+        f = "Després, la fosa: a partir de la imatge %s la neu ja no torna a passar de la meitat del màxim. " % del_(S[darrera + 1]['d'], False)
+    f += "L'última imatge clara de la temporada, la %s, encara hi veu %s km²" % (del_(S[-1]['d'], False), I.num(km[-1]))
+    f += ", arrecerats als cims i a les obagues més altes." if km[-1] < 400 else "."
+    t.append(f)
+    t.append("I ara? A l'última imatge clara d'aquest hivern (%s) hi ha %s km² de neu." % (I.dllarga(D.img, False), I.num(D.z[T]['km2'])))
+    t += [METODE, "Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
+def text_zones(D, zones):
+    z, hab = D.z[T], D.avui.get('habitual')
+    quan = "avui" if D.img == D.dia else "a l'última imatge clara (%s)" % I.dllarga(D.img, False)
+    g = I.variant(D, "On és la neu del Pirineu? Un vol per les set zones.", "Set zones, set realitats: la neu del Pirineu, de ponent a llevant.",
+                  "La neu no es reparteix igual: mira-ho zona a zona.")
+    f = "El satèl·lit Sentinel-2 veu %s km² de neu al Pirineu de Catalunya %s: el %s %% del terreny" % (I.num(z['km2']), quan, I.coma(z['pct_nevat']))
+    if hab is not None:
+        f += " i el %d %% del que és habitual per aquestes dates" % hab
+    t = [g, f + ". Però la mitjana amaga diferències molt grans:"]
+    t.append('\n'.join('· %s: %s km² (el %s %% del seu terreny)%s' % (
+        I.CURT[x], I.num(D.z[x]['km2']), I.coma(D.z[x]['pct_nevat']),
+        ', neu contínua cap als %s m' % I.num(D.z[x]['cota']) if D.z[x].get('cota') else '') for x in zones))
+    z1 = zones[0]
+    if z['km2']:
+        f = "El %d %% de tota la neu és %s." % (round(100 * D.z[z1]['km2'] / z['km2']), I.de_zona(z1))
+        if I.CURT[z1] == 'Aran':
+            f += (" No és casualitat: l'Aran és l'única zona que mira a l'Atlàntic, i les nevades de nord i de nord-oest hi "
+                  "descarreguen abans de saltar la carena.")
+        t.append(f)
+    r = I.record_frase(D)
+    if r:
+        t.append(r)
+    t += ["Les set zones són les nivoclimàtiques de l'ICGC, les mateixes del butlletí de perill d'allaus.",
+          I.METODE_S2, "El mapa sencer, zona per zona: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
+def text_mateix_dia(D, ep):
+    H = I.hiverns(D)
+    ara = D.z[T]['km2']
+    g = I.variant(D, "El mateix dia, cada hivern.", "Què hi havia al Pirineu a %s dels altres anys?" % ep,
+                  "A %s, cada hivern ha estat diferent." % ep)
+    t = [g, "Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la data d'avui, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:"]
+    t.append('\n'.join(['· %s: %s km²' % (a, I.num(k)) for a, k in H] + ['· Aquest hivern (%s): %s km²' % (I.dllarga(D.img, False), I.num(ara))]))
+    rang = I.rang_hiverns(D, ara)
+    if rang:
+        t.append(rang)
+    if H and min(k for _, k in H) > 0:
+        t.append("Entre l'hivern més nevat i el menys nevat d'aquesta llista hi ha %s vegades més neu en la mateixa setmana del calendari. "
+                 "Aquesta variabilitat d'un any a l'altre és normal al Pirineu: tot depèn de quan arriben les nevades grans "
+                 "i de quant dura el fred després." % I.coma(max(k for _, k in H) / min(k for _, k in H)))
+    t += ["Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació "
+          "explica com va la temporada, no si el clima canvia.", METODE,
+          "Al web pots comparar qualsevol setmana de cada hivern: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
+def text_corba(D):
+    M = maxims(D)
+    g = I.variant(D, "Cada hivern, una corba.", "Tots els hiverns des del 2017 en un sol gràfic.",
+                  "Cap hivern s'assembla a un altre: mira les corbes.")
+    t = [g, "Cada línia és una temporada: els quilòmetres quadrats de neu al Pirineu de Catalunya, setmana a setmana, de novembre a maig. "
+            "La blava és la d'aquest hivern, que ara és a %s km² (imatge del %s)." % (I.num(D.z[T]['km2']), I.dllarga(D.img, False))]
+    if len(M) >= 4:
+        dia = lambda d: (int(d[5:7]) - 11) % 12 * 31 + int(d[8:10])
+        aviat, tard = min(M, key=lambda m: dia(m[2])), max(M, key=lambda m: dia(m[2]))
+        alt, baix = max(M, key=lambda m: m[1]), min(M, key=lambda m: m[1])
+        t.append("Què hi pots llegir:\n"
+                 "· El màxim de l'hivern no té data fixa: ha arribat tan aviat com %s (%s) i tan tard com %s (%s).\n"
+                 "· El màxim més alt és el de la temporada %s, amb %s km²; el més baix, el de la %s, amb %s km².\n"
+                 "· Les pujades són verticals i les baixades, lentes: una sola nevada pot doblar la neu en una setmana, i després "
+                 "la fosa se l'emporta a poc a poc."
+                 % (el(aviat[2], False), aviat[0], el(tard[2], False), tard[0], alt[0], I.num(alt[1]), baix[0], I.num(baix[1])))
+    rang = I.rang_hiverns(D, D.z[T]['km2'])
+    if rang:
+        t.append(rang)
+    t += ["Una precisió: amb aquestes %d temporades es veu la variabilitat d'un any a l'altre, no la tendència del clima. Per a això calen "
+          "sèries de trenta anys o més." % (len(M) + 1), METODE, "Totes les temporades, setmana a setmana, al web: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
 # ---------------------------------------------------------------- 1. Un hivern sencer
 def reel_hivern(D, cami, a):
     S = clares(D, a)
@@ -148,23 +299,13 @@ def reel_hivern(D, cami, a):
     fi.paste(M[imax], (MX, MY), mk)
     dd = ImageDraw.Draw(fi)
     dd.text((70, 1110), 'El màxim: %s km²' % I.num(km[imax]), font=fn, fill=BLAU)
-    dd.text((70, 1212), 'el %s' % I.dllarga(S[imax]['d']), font=fk, fill=SUAU)
+    dd.text((70, 1212), el(S[imax]['d']), font=fk, fill=SUAU)
     pts = [(X(dies[j]), Y(km[j])) for j in range(len(S))]
     dd.line(pts, fill=BLAU, width=7)
     ex, ey = pts[imax]
     dd.ellipse((ex - 14, ey - 14, ex + 14, ey + 14), fill=BLANC)
     v.fotograma(fi, FPS * 3)
-    ara = D.z[T]['km2']
-    text = ("Un hivern sencer en menys de mig minut: la temporada %s.\n\n"
-            "Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig. La primera neu de la tardor, "
-            "les nevades que omplen el mapa i la fosa de primavera, que s'enfila muntanya amunt fins que només queda neu als cims més alts.\n\n"
-            "El màxim d'aquella temporada va arribar el %s, amb %s km² de neu al Pirineu de Catalunya. Per comparar: a l'última imatge "
-            "clara d'aquest hivern (%s) n'hi ha %s km².\n\n"
-            "Com ho mesurem: imatges Sentinel-2 (programa Copernicus) a 10 m de resolució, classificades amb l'índex de neu NDSI. "
-            "Només hi surten les setmanes amb el 90 %% del terreny visible o més; les setmanes de núvols no hi són, i per això el pas "
-            "del temps no és del tot regular.\n\n"
-            "Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio."
-            % (temp, I.dllarga(S[imax]['d']), I.num(km[imax]), I.dllarga(D.img, False), I.num(ara)))
+    text = text_hivern(D, S, km, imax, temp)
     return v.tanca(), text, ('abansiara', None)
 
 
@@ -265,15 +406,7 @@ def reel_zones(D, cami):
     if D.z[T]['km2']:
         dd.text((70, 1272), 'El %d %% és %s' % (round(100 * D.z[z1]['km2'] / D.z[T]['km2']), I.de_zona(z1)), font=fk, fill=SUAU)
     v.fotograma(im, int(FPS * 2.5))
-    quan = "avui" if D.img == D.dia else "a l'última imatge clara (%s)" % I.dllarga(D.img, False)
-    llista = '\n'.join('· %s: %s km² (el %s %% del seu terreny)' % (I.CURT[z], I.num(D.z[z]['km2']), I.coma(D.z[z]['pct_nevat'])) for z in zones)
-    text = ("On és la neu del Pirineu? Un vol per les set zones.\n\n"
-            "El satèl·lit Sentinel-2 veu %s km² de neu al Pirineu de Catalunya %s. Però no està repartida igual:\n\n%s\n\n"
-            "%s\n\n"
-            "Les set zones són les nivoclimàtiques de l'ICGC, les mateixes del butlletí de perill d'allaus. Cada píxel del mapa fa "
-            "10 m de costat i es classifica amb l'índex de neu NDSI; només fem servir imatges sense núvols.\n\n"
-            "El mapa sencer, zona per zona: enllaç a la bio."
-            % (I.num(D.z[T]['km2']), quan, llista, I.zones_frase(D)))
+    text = text_zones(D, zones)
     return v.tanca(), text, ('neu', I.LLOC_ZONA.get(z1))
 
 
@@ -318,16 +451,7 @@ def reel_mateix_dia(D, cami):
         for f in range(seg):
             v.fotograma(pinta(i, f / seg))
     v.fotograma(pinta(len(P) - 1, 1), FPS * 3)
-    rang = I.rang_hiverns(D, D.z[T]['km2'])
-    text = ("El mateix dia, cada hivern.\n\n"
-            "Què hi havia al Pirineu de Catalunya a %s de cada any? Cada mapa és la setmana amb imatge clara de Sentinel-2 més propera "
-            "a la data d'avui, des que hi ha imatges (2017).\n\n"
-            "%s\n\n"
-            "Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; aquesta comparació "
-            "explica com va la temporada, no si el clima canvia.\n\n"
-            "Com ho mesurem: imatges Sentinel-2 (programa Copernicus) a 10 m, classificades amb l'índex de neu NDSI. Només setmanes "
-            "amb el 90 %% del terreny visible o més.\n\n"
-            "Al web pots comparar qualsevol setmana de cada hivern: enllaç a la bio." % (ep, rang))
+    text = text_mateix_dia(D, ep)
     return v.tanca(), text, ('abansiara', None)
 
 
@@ -385,16 +509,7 @@ def reel_corba(D, cami):
             dd.text((tx, ey - 112), 'Aquest hivern', font=I.F('Inter-SemiBold', 40), fill=BLANC)
             dd.text((tx, ey - 64), '%s km²' % I.num(s_[n - 1][1]), font=I.F('Inter-Regular', 36), fill=SUAU)
         v.fotograma(im)
-    rang = I.rang_hiverns(D, D.z[T]['km2'])
-    text = ("Cada hivern, una corba.\n\n"
-            "Cada línia és una temporada: els quilòmetres quadrats de neu al Pirineu de Catalunya, setmana a setmana, de novembre a maig. "
-            "La blava és la d'aquest hivern.\n\n"
-            "%s\n\n"
-            "Fixa't com s'obren les línies: al mateix punt del calendari, entre un hivern i un altre hi pot haver el doble o el triple "
-            "de neu. Aquesta variabilitat d'un any a l'altre és normal al Pirineu, i és el motiu pel qual un sol hivern no diu res del clima.\n\n"
-            "Com ho mesurem: imatges Sentinel-2 (programa Copernicus) a 10 m, classificades amb l'índex de neu NDSI. Només setmanes "
-            "amb el 90 %% del terreny visible o més.\n\n"
-            "Totes les temporades, al web: enllaç a la bio." % rang)
+    text = text_corba(D)
     return v.tanca(), text, ('abansiara', None)
 
 
