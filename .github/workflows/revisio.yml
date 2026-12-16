@@ -32,9 +32,15 @@ jobs:
 
       # Les dades es revisen sempre tal com són a main (el que es publica)
       - name: Agafa les dades publicades (main)
+        # Quan arriba una imatge nova, la targeta de xarxes (que escriu dades/avui.json) corre alhora que
+        # aquesta revisió: si avui.json encara és de la imatge anterior, s'espera (fins a 5 min) que s'actualitzi
         run: |
-          git fetch -q --depth=1 origin main
-          git checkout FETCH_HEAD -- dades
+          for i in 1 2 3 4 5 6; do
+            git fetch -q --depth=1 origin main
+            git checkout FETCH_HEAD -- dades
+            python3 -c "import json,sys; d=lambda f: json.load(open('dades/'+f, encoding='utf-8')).get('data'); sys.exit(d('avui.json') != d('actual.json'))" && break
+            if [ $i -lt 6 ]; then echo "avui.json encara no és de l'última imatge: espero 60 s"; sleep 60; fi
+          done
 
       - uses: actions/setup-python@v6
         with:
