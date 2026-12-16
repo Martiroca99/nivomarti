@@ -9,10 +9,19 @@ les mateixes que la portada, amb el % respecte a l'habitual calculat aquí una s
 El fons és el de la capçalera del web (xarxes/silueta.py): cel de nit i la silueta real del Pirineu,
 amb la neu dels cims fins a la cota de neu d'avui.
 
+Cada text que es dibuixa queda registrat amb la seva caixa i, abans de desar, comprova() mira que cap text en
+trepitgi un altre, ni surti dels marges, ni baixi sobre les muntanyes o l'adreça. Una targeta amb errors no es
+desa (es queda la del dia abans) i el programa acaba amb error perquè es vegi a GitHub.
+
 Ús: python xarxes/targeta.py
+     python xarxes/targeta.py --prova [carpeta]   (casos extrems en ca/es/en, sense tocar res del web)
 """
+import copy
 import json
 import os
+import re
+import sys
+import tempfile
 from datetime import date
 
 from PIL import Image, ImageDraw, ImageFont
@@ -32,6 +41,42 @@ AMPLE, ALT = 1200 * E, 630 * E
 
 def e(v):
     return round(v * E)
+
+
+MARGE = 80                 # marge esquerre i dret dels textos (punts)
+TERRA_Y = 366              # a partir d'aquí hi ha les muntanyes i els noms dels cims: cap text més avall
+SEP_MIN, SEP_MAX = 44, 90  # espai entre les xifres grans de la targeta de la portada
+
+
+def escriu(dr, reg, xy, text, f, fill, anchor='la'):
+    """Dibuixa un text i en desa la caixa, per poder comprovar després que no en trepitja cap altre."""
+    reg.append((text, dr.textbbox(xy, text, font=f, anchor=anchor)))
+    dr.text(xy, text, font=f, fill=fill, anchor=anchor)
+
+
+def encongeix(dr, text, pes, mida, ample, minim=12):
+    """La font més gran (fins a «mida» punts) amb què el text cap en «ample» píxels."""
+    f = font(pes, e(mida))
+    while dr.textlength(text, font=f) > ample and mida > minim:
+        mida -= 1
+        f = font(pes, e(mida))
+    return f
+
+
+def comprova(reg, formes=()):
+    """Errors de maquetació: text fora dels marges, sobre les muntanyes o trepitjant-ne un altre."""
+    err = []
+    x_min, x_max = e(MARGE) - e(6), AMPLE - e(MARGE) + e(6)
+    for t, (x0, y0, x1, y1) in list(reg) + [('(càpsula)', c) for c in formes]:
+        if x0 < x_min or x1 > x_max or y0 < e(20):
+            err.append('fora del marge: «%s»' % t)
+        if y1 > e(TERRA_Y):
+            err.append('sobre les muntanyes: «%s»' % t)
+    for i, (t, a) in enumerate(reg):
+        for u, b in reg[i + 1:]:
+            if min(a[2], b[2]) - max(a[0], b[0]) > 0 and min(a[3], b[3]) - max(a[1], b[1]) > 0:
+                err.append('textos trepitjats: «%s» i «%s»' % (t, u))
+    return err
 
 MESOS = {
     'ca': ['de gener', 'de febrer', 'de març', "d'abril", 'de maig', 'de juny', 'de juliol', "d'agost",
@@ -129,34 +174,57 @@ def data_llarga(d, llengua):
     return f'{dt.day} {MESOS[llengua][dt.month - 1]} de {dt.year}'
 
 
+def text_cota(z, llengua):
+    """La cota per a la targeta: «2.125 m», «> 3.100 m» o res. Les frases llargues («el % nevat no arriba al 50 %»)
+    no hi caben com a xifra gran i només existeixen en català: aleshores la targeta surt sense la cota."""
+    if z.get('cota'):
+        return num(z['cota'], llengua) + ' m'
+    m = re.fullmatch(r'([<>])\s*(\d+)\s*m', (z.get('cota_text') or '').strip())
+    return f'{m.group(1)} {num(int(m.group(2)), llengua)} m' if m else None
+
+
 def pinta(llengua, act, hab, terc, fons):
     t = TXT[llengua]
     im = fons.copy()
     dr = ImageDraw.Draw(im)
+    reg = []
     z = act['zones'][ZONA]
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
+    ample = AMPLE - 2 * e(MARGE)
 
-    dr.text((e(80), e(62)), TITOL[llengua], font=font('b', e(58)), fill=blanc)
-    dr.text((e(82), e(140)), t['sub'] + ' · ' + t['img'].format(d=data_llarga(act['data'], llengua)), font=font('m', e(25)), fill=suau)
+    escriu(dr, reg, (e(MARGE), e(62)), TITOL[llengua], font('b', e(58)), blanc)
+    sub = t['sub'] + ' · ' + t['img'].format(d=data_llarga(act['data'], llengua))
+    escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]
     if hab is not None:
         lo, hi = terc if terc else (85, 115)     # la mateixa regla que la portada (judiciHabitual)
         estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
         caixes.append((f'{hab} %', f"{t['hab']} · {estat}"))
-    if mostra_cota(z):
-        caixes.append((num(z['cota'], llengua) + ' m' if z.get('cota') else z.get('cota_text', '–'), t['cota']))
+    if mostra_cota(z) and text_cota(z, llengua):
+        caixes.append((text_cota(z, llengua), t['cota']))
 
-    x, y0 = e(80), e(205)
-    fb, fe = font('b', e(60)), font('m', e(22))
-    amples = [max(dr.textlength(v, font=fb), dr.textlength(et, font=fe)) for v, et in caixes]
-    sep = (AMPLE - e(160) - sum(amples)) / max(len(caixes) - 1, 1)
-    sep = min(sep, e(90))
+    # Les xifres es reparteixen en columnes que no es toquen mai: si no hi caben amb la separació mínima,
+    # s'encongeixen totes alhora; i si ni així, es treu l'última (la portada continua tenint-la).
+    while True:
+        k = 1.0
+        while True:
+            fb, fe = font('b', e(60 * k)), font('m', e(22 * k))
+            amples = [max(dr.textlength(v, font=fb), dr.textlength(et, font=fe)) for v, et in caixes]
+            lliure = ample - sum(amples)
+            if lliure >= e(SEP_MIN) * (len(caixes) - 1) or k <= 0.6:
+                break
+            k -= 0.04
+        if lliure >= e(SEP_MIN) * (len(caixes) - 1) or len(caixes) == 1:
+            break
+        caixes.pop()
+    sep = min(lliure / max(len(caixes) - 1, 1), e(SEP_MAX))
+    x, y0 = e(MARGE), e(205)
     for (v, et), a in zip(caixes, amples):
-        dr.text((x, y0), v, font=fb, fill=blanc)
-        dr.text((x + E, y0 + e(76)), et, font=fe, fill=neu)
+        escriu(dr, reg, (x, y0), v, fb, blanc)
+        escriu(dr, reg, (x + E, y0 + e(76 * k)), et, fe, neu)
         x += a + sep
-    return web(im, t['web'])
+    return web(im, t['web']), comprova(reg)
 
 
 # Targeta pròpia de cada pàgina: títol, frase curta i una franja amb les xifres de l'última imatge.
@@ -226,23 +294,34 @@ def parteix(dr, text, f, ample):
     return linies + ([ara] if ara else [])
 
 
-def pinta_pagina(llengua, pag, act, hab, val, fons):
-    titol, frase = PAGINES[pag][llengua]
+def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
+    titol, frase = (pagines or PAGINES)[pag][llengua]
     t, fr = TXT[llengua], FRANJA[llengua]
     im = fons.copy().convert('RGBA')
     capa = Image.new('RGBA', im.size, (0, 0, 0, 0))
     dr = ImageDraw.Draw(capa)
+    reg = []
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
+    ample = AMPLE - 2 * e(MARGE)
 
-    dr.text((e(82), e(64)), TITOL[llengua].upper(), font=font('b', e(22)), fill=neu)
-    ft = font('b', e(72))
-    while dr.textlength(titol, font=ft) > e(1040):
-        ft = font('b', ft.size - e(4))
-    dr.text((e(78), e(96)), titol, font=ft, fill=blanc)
-    ff = font('m', e(29))
+    escriu(dr, reg, (e(MARGE + 2), e(64)), TITOL[llengua].upper(), font('b', e(22)), neu)
+    escriu(dr, reg, (e(MARGE - 2), e(96)), titol, encongeix(dr, titol, 'b', 72, ample, 30), blanc)
+    # La frase: dues línies com a molt. Si en calen més, la lletra es fa més petita fins que hi cap.
+    mida = 29
+    while True:
+        ff = font('m', e(mida))
+        linies = parteix(dr, frase, ff, ample - e(40))
+        if len(linies) <= 2 or mida <= 19:
+            break
+        mida -= 1
+    if len(linies) > 2:
+        linies = linies[:2]
+        while dr.textlength(linies[1] + '…', font=ff) > ample - e(40) and ' ' in linies[1]:
+            linies[1] = linies[1].rsplit(' ', 1)[0]
+        linies[1] = linies[1].rstrip(' ,;:.') + '…'
     y = e(200)
-    for lin in parteix(dr, frase, ff, e(1000))[:2]:
-        dr.text((e(82), y), lin, font=ff, fill=suau)
+    for lin in linies:
+        escriu(dr, reg, (e(MARGE + 2), y), lin, ff, suau)
         y += e(40)
 
     # Franja: les xifres de l'última imatge (o, a Validació, el resultat de la validació)
@@ -253,15 +332,16 @@ def pinta_pagina(llengua, pag, act, hab, val, fons):
         trossos = [fr['img'].format(d=data_curta(act['data'], llengua)), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
         if hab is not None:
             trossos.append(fr['hab'].format(v=hab))
-    fp = font('m', e(24))
     text = '  ·  '.join(trossos)
+    fp = encongeix(dr, text, 'm', 24, ample - e(62))
     w = dr.textlength(text, font=fp)
-    x0, y0 = e(80), max(y + e(22), e(306))
-    dr.rounded_rectangle((x0, y0, x0 + w + e(62), y0 + e(50)), radius=e(25), fill=(255, 255, 255, 34), outline=(255, 255, 255, 60), width=E)
+    x0, y0 = e(MARGE), max(y + e(22), e(306))
+    capsula = (x0, y0, x0 + w + e(62), y0 + e(50))
+    dr.rounded_rectangle(capsula, radius=e(25), fill=(255, 255, 255, 34), outline=(255, 255, 255, 60), width=E)
     dr.ellipse((x0 + e(18), y0 + e(20), x0 + e(28), y0 + e(30)), fill=neu + (255,))
-    dr.text((x0 + e(38), y0 + e(25)), text, font=fp, fill=blanc, anchor='lm')
+    escriu(dr, reg, (x0 + e(38), y0 + e(25)), text, fp, blanc, anchor='lm')
 
-    return web(Image.alpha_composite(im, capa), t['web'].rstrip('/') + '/' + pag + '.html')
+    return web(Image.alpha_composite(im, capa), t['web'].rstrip('/') + '/' + pag + '.html'), comprova(reg, [capsula])
 
 
 def web(im, adreca):
@@ -277,29 +357,80 @@ def web(im, adreca):
     return Image.alpha_composite(im, capa).convert('RGB')
 
 
-def main():
+def llegeix():
     act = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
     # Com la portada (dinsTemporada): només 1 de novembre – 1 de juny, perquè el % sigui exactament el mateix
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
     hab, terc = respecte_habitual(serie, act['data'])
-    # La neu de la silueta baixa fins a la cota d'avui (la mateixa regla que la capçalera, comu.js 1c)
-    z = act['zones'][ZONA]
-    cota = z['cota'] if mostra_cota(z) and z.get('cota') else 3300 if (z.get('pct_nevat') or 0) < MIN_PCT_COTA else 3100
-    fons = fons_silueta(AMPLE, ALT, cota=cota, alt=e(262), font=font('m', e(15)), evita=[(e(600), e(555), AMPLE, ALT)], escala=E)
-    for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
-        pinta(ll, act, hab, terc, fons).save(os.path.join(ARREL, 'img', nom), quality=84, optimize=True, progressive=True)
     val = None
     try:
         v = json.load(open(os.path.join(ARREL, 'dades', 'validacio.json'), encoding='utf-8'))
         val = dict(v['s2']['global'], estacions=v['n_estacions'])
     except (OSError, KeyError, ValueError):
         pass
-    os.makedirs(os.path.join(ARREL, 'img', 'og'), exist_ok=True)
-    for pag in PAGINES:
+    return act, hab, terc, val
+
+
+def fons_del_dia(act):
+    # La neu de la silueta baixa fins a la cota d'avui (la mateixa regla que la capçalera, comu.js 1c)
+    z = act['zones'][ZONA]
+    cota = z['cota'] if mostra_cota(z) and z.get('cota') else 3300 if (z.get('pct_nevat') or 0) < MIN_PCT_COTA else 3100
+    return fons_silueta(AMPLE, ALT, cota=cota, alt=e(262), font=font('m', e(15)), evita=[(e(600), e(555), AMPLE, ALT)], escala=E)
+
+
+def totes(act, hab, terc, val, fons, carpeta, pagines=None):
+    """Fa totes les targetes a «carpeta» (og*.jpg i og/). Torna els errors de maquetació; les que en tenen no es desen."""
+    errors = []
+    os.makedirs(os.path.join(carpeta, 'og'), exist_ok=True)
+
+    def desa(resultat, nom):
+        im, err = resultat
+        if err:
+            errors.extend(nom + ': ' + x for x in err)
+        else:
+            im.save(os.path.join(carpeta, nom), quality=84, optimize=True, progressive=True)
+
+    for ll, nom in [('ca', 'og.jpg'), ('es', 'og_es.jpg'), ('en', 'og_en.jpg')]:
+        desa(pinta(ll, act, hab, terc, fons), nom)
+    for pag in (pagines or PAGINES):
         for ll in ('ca', 'es', 'en'):
-            nom = pag + ('' if ll == 'ca' else '_' + ll) + '.jpg'
-            pinta_pagina(ll, pag, act, hab, val, fons).save(os.path.join(ARREL, 'img', 'og', nom), quality=84, optimize=True, progressive=True)
+            desa(pinta_pagina(ll, pag, act, hab, val, fons, pagines), 'og/' + pag + ('' if ll == 'ca' else '_' + ll) + '.jpg')
+    return errors
+
+
+def prova(carpeta):
+    """Casos extrems en ca/es/en: xifres molt llargues o que falten, cota sense número, títols i frases llargs.
+    Falla si en algun cas dos textos es trepitgen o surten del lloc. No toca cap fitxer del web."""
+    act, hab, terc, val = llegeix()
+    fons = fons_del_dia(act)
+
+    def cas(**canvis):
+        a = copy.deepcopy(act)
+        a['zones'][ZONA].update(canvis)
+        return a
+
+    llarga = ' '.join(['Una frase molt llarga per veure què passa quan el text no hi cap de cap manera'] * 4)
+    pagines = dict(PAGINES, llarga={ll: ('Un títol llarguíssim que no hi cabria mai de la vida sencer', llarga) for ll in ('ca', 'es', 'en')})
+    casos = {
+        'avui': (act, hab, terc),
+        'cota-frase': (cas(cota=None, cota_text='el % nevat no arriba al 50 %', pct_nevat=14.2), 39, terc),
+        'cota-alta': (cas(cota=None, cota_text='> 3100 m', pct_nevat=3.0), 8, terc),
+        'cota-baixa': (cas(cota=None, cota_text='< 1000 m', pct_nevat=97.5), 1250, None),
+        'maxims': (dict(cas(cota=3100, cota_text='3100 m', pct_nevat=100.0, neu_est_ha=1234567, r2=0.99), data='2027-09-30'), 1250, terc),
+        'sense-habitual': (cas(cota=2125, cota_text='2125 m'), None, None),
+        'sense-neu': (cas(cota=None, cota_text='dades insuficients', pct_nevat=0.0, neu_est_ha=0), 0, terc),
+    }
+    errors = []
+    for nom, (a, h, tc) in casos.items():
+        errors += [nom + ' · ' + x for x in totes(a, h, tc, val, fons, os.path.join(carpeta, nom), pagines)]
+    print('\n'.join(errors) if errors else 'Targetes: %d casos, cap text trepitjat (%s)' % (len(casos), carpeta))
+    return 1 if errors else 0
+
+
+def main():
+    act, hab, terc, val = llegeix()
+    errors = totes(act, hab, terc, val, fons_del_dia(act), os.path.join(ARREL, 'img'))
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
     for nom, z in act['zones'].items():
         avui['zones'][nom] = {'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
@@ -311,7 +442,14 @@ def main():
     with open(os.path.join(ARREL, 'dades', 'avui.json'), 'w', encoding='utf-8') as fh:
         json.dump(avui, fh, ensure_ascii=False, separators=(',', ':'))
     print('Targeta feta:', act['data'], 'habitual', hab)
+    if errors:
+        print('ERROR de maquetació (aquestes targetes NO s\'han desat):\n  ' + '\n  '.join(errors))
+        return 1
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    if '--prova' in sys.argv:
+        resta = [a for a in sys.argv[1:] if a != '--prova']
+        sys.exit(prova(resta[0] if resta else tempfile.mkdtemp(prefix='targetes-')))
+    sys.exit(main())

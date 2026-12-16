@@ -1,0 +1,26 @@
+name: Prova de la targeta per compartir
+
+# Dibuixa la imatge que surt en compartir el web (portada i cada pàgina, ca/es/en) amb casos extrems
+# (xifres molt llargues, cota sense número, títols llargs) i falla si dos textos es trepitgen o surten del lloc.
+# No fa servir Earth Engine ni desa res.
+on:
+  pull_request:
+    paths: ['xarxes/targeta.py', 'xarxes/silueta.py', '.github/workflows/targeta-prova.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  targeta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null || true
+      - run: python xarxes/targeta.py --prova
