@@ -15,7 +15,6 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
@@ -23,6 +22,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
 import silueta  # noqa: E402
+import instagram_revisio as R  # noqa: E402  (registra cada text dibuixat per revisar-lo)
 
 TOT = "Tota l'àrea"
 WEB = 'https://martiroca99.github.io/nivomarti/'
@@ -114,9 +114,12 @@ def ombra(im, y0, y1, amt=215):
 def spaced(d, x, y, s, f, fill, sp=5, anchor='l'):
     W = sum(d.textlength(ch, font=f) + sp for ch in s) - sp
     x -= W if anchor == 'r' else W / 2 if anchor == 'm' else 0
-    for ch in s:
-        d.text((x, y), ch, font=f, fill=fill)
-        x += d.textlength(ch, font=f) + sp
+    bb = d.textbbox((x, y), s, font=f)
+    R.registra(d, s, (bb[0], bb[1], x + W, bb[3]))
+    with R.muda():
+        for ch in s:
+            d.text((x, y), ch, font=f, fill=fill)
+            x += d.textlength(ch, font=f) + sp
 
 
 def parteix(d, t, f, W):
@@ -225,12 +228,41 @@ def peu(d, y, t, fosc=False):
 
 def cel(h=1920, alt=260):
     """Cel de nit amb la silueta real del Pirineu a baix (la mateixa de la capçalera del web)."""
-    return silueta.fons(1080, h, alt=alt).convert('RGB')
+    return R.silueta(silueta.fons(1080, h, alt=alt).convert('RGB'), h - alt)
+
+
+ERRORS = {}     # fitxer -> llista d'errors de la revisió automàtica
+AVUI_IMG = [True]
+
+
+def revisa(im, nom, extra=()):
+    e = R.maquetacio(im)
+    for t in R.textos(im):
+        e += R.revisa_text(t, AVUI_IMG[0], extra)
+    if e:
+        ERRORS.setdefault(nom, []).extend(dict.fromkeys(e))
+    R.oblida(im)
 
 
 def desa(im, out, nom):
+    revisa(im, nom, NOMS[0])
     im.convert('RGB').save(os.path.join(out, nom), quality=91, optimize=True)
     return nom
+
+
+NOMS = [set()]
+
+
+def noms_propis(D):
+    """Paraules dels noms de llocs, rutes i estacions: el diccionari no les coneix i no són faltes."""
+    t = []
+    for grup in ('cims', 'estacions', 'rutes'):
+        t += [v.get('nom', '') for v in D.llocs.get(grup, {}).values()]
+    t += [r.get(k, '') for r in D.rutes.values() for k in ('nom', 'sortida', 'cim')]
+    t += [p.get('nom', '') for p in D.postals] + list(D.z) + list(CURT.values()) + list(COMARQUES_PIRINEU)
+    if D.xema:
+        t += [e['nom'] + ' ' + e['comarca'] for e in D.xema['est']]
+    return set(R.paraules(' '.join(t)))
 
 
 # ---------------------------------------------------------------- mapes
@@ -576,7 +608,7 @@ def text_gruix(D, E):
 
 def text_cim(D, cim, j):
     h = cim.get('habitual') or {}
-    g = variant(D, 'Cim del dia: %s.' % cim['nom'], "%s, vist des de l'espai." % cim['nom'], 'Avui, des del satèl·lit: %s.' % cim['nom'])
+    g = variant(D, 'Cim del dia: %s.' % cim['nom'], "%s, vist des de l'espai." % cim['nom'], 'Des del satèl·lit: %s.' % cim['nom'])
     t = [g, "%s (%s m, %s). A la imatge Sentinel-2 del %s, el %d %% del voltant del cim té neu. %s"
          % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(D.img, False), cim['pct'], j)]
     if h.get('mitjana') is not None and h.get('n', 0) >= 4:
@@ -638,7 +670,7 @@ def llista_xema(d, E, y, pas=150):
         fg = F('InterDisplay-SemiBold', 84)
         d.text((70, y), '%d' % e['gruix'], font=fg, fill=(255, 255, 255))
         d.text((70 + d.textlength('%d' % e['gruix'], font=fg) + 10, y + 42), 'cm', font=F('Inter-Medium', 34), fill=(175, 195, 228))
-        d.text((300, y + 8), e['nom'], font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
+        d.text((300, y + 8), e['nom'][:1].upper() + e['nom'][1:], font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
         d.text((300, y + 60), '%s m · %s' % (num(e['alt']), e['comarca']), font=F('Inter-Regular', 28), fill=(175, 195, 228))
         d.rounded_rectangle((70, y + 112, 1010, y + 118), 3, fill=(40, 62, 104))
         d.rounded_rectangle((70, y + 112, 70 + max(10, 940 * e['gruix'] / mx), y + 118), 3, fill=(120, 180, 255))
@@ -651,13 +683,13 @@ NOTA_XEMA = 'Estacions automàtiques del Meteocat (XEMA) a més de 1.400 m, %s a
 
 def post_gruix(D, out):
     E = estacions_xema(D, 5)
-    c = cel(1350, alt=200)
+    c = cel(1350, alt=170)
     d = ImageDraw.Draw(c)
     signatura(d)
-    y = titol_dalt(d, 128, 'GRUIX DE NEU · ESTACIONS DEL METEOCAT', ['Quanta neu hi ha', 'ara mateix?'], 88)
-    y = llista_xema(d, E, y + 40, 140)
+    y = titol_dalt(d, 132, 'GRUIX DE NEU · ESTACIONS DEL METEOCAT', ['Quanta neu hi ha', 'ara mateix?'], 84)
+    y = llista_xema(d, E, y + 26, 128)
     t = hora_xema(D)
-    peu(d, y + 10, NOTA_XEMA % (dcurta(t.strftime('%Y-%m-%d')).rstrip('.'), t.hour), True)
+    peu(d, y + 10, NOTA_XEMA % (dllarga(t.strftime('%Y-%m-%d'), False), t.hour), True)
     text = text_gruix(D, E)
     return desa(c, out, 'post1_gruix_de_neu.jpg'), text, ('gruix', '#meteocat')
 
@@ -708,7 +740,7 @@ def post_tal_dia(D, out, any_t):
     mapa(A, 282, w['d'][:4], '%s km² de neu' % num(km_a))
     mapa(B, 795, 'Ara', '%s km² de neu' % num(km_b))
     ImageDraw.Draw(c).text((76, 1300), 'Neu detectada pel satèl·lit. %s: setmana del %s · Ara: imatge del %s'
-                           % (w['d'][:4], dcurta(w['d']).rstrip('.'), dcurta(D.img).rstrip('.')), font=F('Inter-Regular', 24), fill=(140, 160, 195))
+                           % (w['d'][:4], dcurta(w['d']), dcurta(D.img)), font=F('Inter-Regular', 24), fill=(140, 160, 195))
     text = text_tal_dia(D, w, km_a, km_b)
     return desa(c, out, 'post3_tal_dia_com_avui.jpg'), text, ('abansiara', '#catalunya')
 
@@ -795,7 +827,7 @@ def story_ruta(D, out, rid):
         d.text((72 + i * 345, y + 80), t, font=F('Inter-Regular', 30), fill=(175, 195, 228))
     y += 190
     M, est = r['mostres'], l['estat']
-    yb = min(y + 760, 1470)
+    yb = min(y + 760, 1320)   # deixa lloc a la llegenda i al peu, per sobre de les muntanyes
     alt_h = yb - y - 60
     a0, a1 = min(m[3] for m in M) - 60, max(m[3] for m in M) + 40
     X = lambda dd: 70 + 940 * dd / M[-1][0]              # noqa: E731
@@ -804,11 +836,22 @@ def story_ruta(D, out, rid):
     for i in range(len(M) - 1):
         k = col.get(est[i] if i < len(est) else 's', (90, 100, 120))
         d.polygon([(X(M[i][0]), yb), (X(M[i][0]), Y(M[i][3])), (X(M[i + 1][0]) + 1, Y(M[i + 1][3])), (X(M[i + 1][0]) + 1, yb)],
-                  fill=tuple(int(v * .78) for v in k))
+                  fill=tuple(int(v * .9) for v in k))
         d.line((X(M[i][0]), Y(M[i][3]), X(M[i + 1][0]), Y(M[i + 1][3])), fill=k, width=9)
     f = F('Inter-Medium', 30)
-    d.text((70, Y(M[0][3]) - 26), '%s · %s m' % (r['sortida'], num(r['alt_ini'])), font=f, fill=(255, 255, 255), anchor='ls')
-    d.text((1010, Y(M[-1][3]) - 26), '%s · %s m' % (r['cim'], num(r['cim_alt'])), font=f, fill=(255, 255, 255), anchor='rs')
+
+    def sobre(xa, xb):     # la y per sobre del perfil en aquest tram (les etiquetes no el trepitgen)
+        return min([Y(m[3]) for m in M if xa - 10 <= X(m[0]) <= xb + 10] or [yb]) - 22
+    cf = D.llocs['cims'].get(r.get('cim_id') or '')          # el mateix nom i altitud que la fitxa del cim
+    nom_cim, alt_cim = (cf['nom'], cf['alt']) if cf else (r['cim'], r['cim_alt'])
+    t0, t1 = '%s · %s m' % (r['sortida'], num(r['alt_ini'])), '%s · %s m' % (nom_cim, num(alt_cim))
+    w0, w1 = d.textlength(t0, font=f), d.textlength(t1, font=f)
+    y1_ = sobre(1010 - w1, 1010)
+    y0_ = sobre(70, 70 + w0)
+    if 70 + w0 > 1010 - w1 - 20:          # no hi caben a la mateixa alçada: la sortida va més amunt
+        y0_ = min(y0_, y1_ - 48)
+    d.text((70, y0_), t0, font=f, fill=(255, 255, 255), anchor='ls')
+    d.text((1010, y1_), t1, font=f, fill=(255, 255, 255), anchor='rs')
     y, xx = yb + 40, 70
     for kk, t in (('n', 'neu'), ('c', 'clapes'), ('s', 'sense neu')):
         d.rounded_rectangle((xx, y + 8, xx + 44, y + 22), 7, fill=col[kk])
@@ -819,18 +862,27 @@ def story_ruta(D, out, rid):
         d.text((70, y), 'Neu contínua a partir dels %s m' % num(l['calca']['alt']), font=F('Inter-SemiBold', 40), fill=(255, 255, 255))
         y += 70
     peu(d, y, "Neu al llarg del recorregut segons la imatge Sentinel-2 del %s. Traçat aproximat: no substitueix el mapa ni el "
-              "butlletí de perill d'allaus (BPA) de l'ICGC." % dcurta(D.img).rstrip('.'), True)
+              "butlletí de perill d'allaus (BPA) de l'ICGC." % dllarga(D.img, False), True)
     return desa(c, out, 'story4_ruta_del_dia.jpg')
 
 
 def story_arxiu(D, out, cid):
     ps = sorted([p for p in D.postals if p['cim'] == cid], key=lambda p: p['d'])
+    per_t = {}
+    for p in ps:
+        per_t.setdefault(temporada(p['d']), []).append(p)
+    bones = [t for t, v in per_t.items() if len(v) >= 3]
+    if bones:      # un sol hivern, en ordre: és el que diu el títol
+        tt = max(bones)
+        ps, eyebrow = per_t[tt], "ARXIU · L'HIVERN %s DES DE L'ESPAI" % tt
+    else:
+        eyebrow = "ARXIU · EL CIM DES DE L'ESPAI"
     ps = [ps[round(i * (len(ps) - 1) / 3)] for i in range(4)] if len(ps) > 4 else ps
     c = Image.new('RGB', (1080, 1920), FOSC)
     d = ImageDraw.Draw(c)
     H = 392 if len(ps) == 4 else 522
     y0 = 1920 - len(ps) * H
-    titol_dalt(d, 150, "ARXIU · UN HIVERN DES DE L'ESPAI", [ps[0]['nom']], 96)
+    titol_dalt(d, 150, eyebrow, [ps[0]['nom']], 96)
     for i, p in enumerate(ps):
         im = Image.open(os.path.join(ARREL, p['f'])).convert('RGB')
         im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
@@ -849,9 +901,9 @@ def story_gruix(D, out):
     c = cel()
     d = ImageDraw.Draw(c)
     y = titol_dalt(d, 150, 'GRUIX DE NEU · ESTACIONS DEL METEOCAT', ['Quanta neu hi ha', 'ara mateix?'])
-    y = llista_xema(d, E, y + 70)
+    y = llista_xema(d, E, y + 60, 140)
     t = hora_xema(D)
-    peu(d, y + 16, NOTA_XEMA % (dcurta(t.strftime('%Y-%m-%d')).rstrip('.'), t.hour), True)
+    peu(d, y + 16, NOTA_XEMA % (dllarga(t.strftime('%Y-%m-%d'), False), t.hour), True)
     return desa(c, out, 'story6_gruix_de_neu.jpg')
 
 
@@ -905,11 +957,17 @@ def story_resposta(D, out, cu):
 def paquet(dia, out, xema=None):
     os.makedirs(out, exist_ok=True)
     D = Dades(dia, xema)
+    ERRORS.clear()
+    AVUI_IMG[0] = D.img == dia
+    NOMS[0] = noms_propis(D)
     t = tria(D)
     pla = {'dia': dia, 'imatge': D.img, 'tria': {k: (v['id'] if isinstance(v, dict) else v) for k, v in t.items()}, 'peces': []}
 
     def post(hora, r):
         f, text, etq = r
+        e = R.revisa_text(text, AVUI_IMG[0], NOMS[0])
+        if e:
+            ERRORS.setdefault(f, []).extend('peu de foto: ' + x for x in e)
         pla['peces'].append({'hora': hora, 'tipus': 'post', 'fitxer': f, 'text': text.strip() + '\n.\n' + etiquetes(D.n + len(pla['peces']), *etq)})
 
     def story(hora, f):
@@ -923,7 +981,10 @@ def paquet(dia, out, xema=None):
         post('18:00', post_tal_dia(D, out, t['any']))
     post('21:00', post_sabies(D, out, t['curiositat']))
     # Stories
-    shutil.copy(os.path.join(ARREL, 'img/story.jpg'), os.path.join(out, 'story1_bon_dia.jpg'))
+    import story as ST
+    s1 = ST.imatge('ca')
+    revisa(ST.pinta.gran, 'story1_bon_dia.jpg', NOMS[0])
+    s1.save(os.path.join(out, 'story1_bon_dia.jpg'), quality=91, optimize=True)
     story('08:30', 'story1_bon_dia.jpg')
     story('10:00', story_zona(D, out, t['zona']))
     story('12:00', story_estacions(D, out) if D.n % 2 == 0 else story_rutes(D, out))
@@ -933,6 +994,17 @@ def paquet(dia, out, xema=None):
     story('19:00', story_gruix(D, out) if amb_xema and D.nova else story_cims(D, out))
     story('20:00', story_joc(D, out, t['joc']))
     story('20:05', story_resposta(D, out, t['joc']))
+    # Revisió: les peces amb errors no surten (millor una peça menys que una peça amb faltes)
+    pla['descartades'] = []
+    for p in list(pla['peces']):
+        if p['fitxer'] in ERRORS:
+            pla['peces'].remove(p)
+            pla['descartades'].append({'fitxer': p['fitxer'], 'errors': ERRORS[p['fitxer']]})
+            os.replace(os.path.join(out, p['fitxer']), os.path.join(out, 'DESCARTADA_' + p['fitxer']))
+    with open(os.path.join(out, 'revisio.txt'), 'w', encoding='utf-8') as fo:
+        fo.write('Revisió automàtica del %s: %s\n' % (dia, 'tot correcte' if not ERRORS else '%d peces descartades' % len(ERRORS)))
+        for f_, es in ERRORS.items():
+            fo.write('\n%s\n%s\n' % (f_, '\n'.join('  · ' + x for x in es)))
     pla['peces'].sort(key=lambda p: p['hora'])
     json.dump(pla, open(os.path.join(out, 'pla.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     with open(os.path.join(out, 'textos.txt'), 'w', encoding='utf-8') as fo:
@@ -951,3 +1023,6 @@ if __name__ == '__main__':
     print(a.dia, p['tria'])
     for x in p['peces']:
         print(' ', x['hora'], x['tipus'], x['fitxer'])
+    for x in p['descartades']:
+        print('DESCARTADA', x['fitxer'], *x['errors'], sep='\n  ')
+    sys.exit(1 if p['descartades'] else 0)
