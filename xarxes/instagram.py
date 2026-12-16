@@ -14,6 +14,7 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import shutil
 import sys
 
@@ -86,10 +87,9 @@ def dllarga(d, amb_any=True):
 
 
 def epoca(d):
-    """«Mitjan desembre», «Primers d'abril»… per a la data AAAA-MM-DD."""
+    """«Mitjans de desembre», «Principis d'abril», «Finals de gener»… per a la data AAAA-MM-DD."""
     dia, m = int(d[8:10]), MES_DE[int(d[5:7]) - 1]
-    q = 'Primers' if dia <= 10 else 'Mitjan' if dia <= 20 else 'Finals'
-    return q + (" d'" + m[2:] if m.startswith("d'") else ' ' + (m if q != 'Mitjan' else m[3:]))
+    return ('Principis' if dia <= 10 else 'Mitjans' if dia <= 20 else 'Finals') + ' ' + m
 
 
 def cover(im, w, h, cx=.5, cy=.5):
@@ -190,7 +190,7 @@ def pin(im, sx, sy, nom, alt):
     ex, ey = sx + dx * 66, sy - 66
     d.line((sx + dx * 16, sy - 16, ex, ey), fill=N, width=8)
     d.line((sx + dx * 16, sy - 16, ex, ey), fill=(255, 255, 255), width=3)
-    bx = ex - 6 if dx > 0 else ex - W + 6
+    bx = min(max(20, ex - 6 if dx > 0 else ex - W + 6), im.width - 20 - W)
     by = ey - 52
     ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
     ImageDraw.Draw(ov).rounded_rectangle((bx, by, bx + W, by + 66), 33, fill=N + (215,))
@@ -250,6 +250,7 @@ class Dades:
         self.lim = self.tl['limits']
         self.rutes = {r['id']: r for r in J('dades/rutes/rutes.json')['rutes']}
         self.postals = J('dades/postals.json')['postals']
+        self.records = J('dades/records.json').get('records', []) if os.path.exists(os.path.join(ARREL, 'dades/records.json')) else []
         cr = J('dades/croniques/index.json')
         self.cronica = J('dades/croniques/%s.json' % cr[0]['data'])['xifres'] if cr else {}
         self.xema = json.load(open(xema, encoding='utf-8')) if xema and os.path.exists(xema) else None
@@ -365,9 +366,14 @@ def curiositats(D):
                         'que fem servir com a context climàtic.',
                 'joc': ('Quin Nadal va ser', 'més blanc %s?' % on, str(min(segon[0], r['max'][0])), str(max(segon[0], r['max'][0]))),
                 'resposta': ['El %d: el Nadal' % r['max'][0], 'més blanc des del %d' % an[0][0]],
-                'text': 'Sabies que el Nadal més blanc %s des del %d va ser el del %d? Aquell 25 de desembre hi havia neu al %d %% '
-                        'del terreny per sobre dels 1.000 m. El menys blanc, el %d: un %d %%. La mitjana és del %d %%.'
-                        % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana'])),
+                'text': ('Sabies que el Nadal més blanc %s des del %d va ser el del %d?\n\n'
+                         'Aquell 25 de desembre hi havia neu al %d %% del terreny per sobre dels 1.000 m. El menys blanc, el %d: '
+                         'només un %d %%. La mitjana de tots aquests anys és del %d %%, i %d dels %d Nadals van quedar per sota.\n\n'
+                         'Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina '
+                         "per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.\n\n"
+                         'Encara falta per saber com serà aquest Nadal. Tu què hi apostes?'
+                         % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana']),
+                            sum(1 for _, v in an if v < r['mitjana']), len(an))),
                 'etiquetes': ('sabies', '#nadal')})
     # 2. Fins quan dura la neu a cada altitud (Sentinel-2, dades/fusio.json)
     fu = J('dades/fusio.json')
@@ -382,6 +388,9 @@ def curiositats(D):
             dd, fals = dia_a_data(v), dia_a_data(v + (45 if alt != '2500' else -45))
             ep = lambda x: epoca(x.isoformat()).lower()   # noqa: E731
             a_txt = num(int(alt))
+            d15, d25 = dict(fr).get('1500'), dict(fr).get('2500')
+            grad = ('Entre els 1.500 i els 2.500 m hi ha una diferència de %d dies: uns %d dies més de neu per cada 100 m de desnivell.'
+                    % (d25 - d15, round((d25 - d15) / 10))) if d15 is not None and d25 is not None and d25 > d15 else ''
             out.append({
                 'id': 'fusio-' + alt, 'eyebrow': 'FINS QUAN DURA LA NEU',
                 'titol': ['A %s m, la neu dura' % a_txt, 'fins a %s' % ep(dd)],
@@ -394,9 +403,12 @@ def curiositats(D):
                 'joc': ('Fins quan dura la neu', 'a %s m al Pirineu?' % a_txt, *sorted([ep(dd).capitalize(), ep(fals).capitalize()],
                                                                                key=lambda s: s[-3:])),
                 'resposta': ['A %s m, fins a' % a_txt, ep(dd)],
-                'text': "Fins quan dura la neu? A %s m, al Pirineu de Catalunya la neu sol aguantar fins a %s. És la data típica "
-                        "en què aquella altitud deixa d'estar nevada, segons les imatges Sentinel-2 dels hiverns %d-%d."
-                        % (a_txt, ep(dd), fu['temporades'][0], fu['temporades'][-1]),
+                'text': ("Fins quan dura la neu? A %s m, al Pirineu de Catalunya la neu sol aguantar fins a %s.\n\n"
+                         "És la data típica en què aquella franja d'altitud baixa del 50 %% de terreny nevat, mitjana dels hiverns %d-%d "
+                         "amb imatges Sentinel-2. %s\n\n"
+                         "Són mitjanes de tot l'àmbit: en una obaga la neu dura setmanes més que en una solana a la mateixa altitud. "
+                         "Al web tens les dates per zona, orientació i altitud."
+                         % (a_txt, ep(dd), fu['temporades'][0], fu['temporades'][-1], grad)),
                 'etiquetes': ('sabies', '#desgel')})
     return out
 
@@ -442,6 +454,161 @@ def grafic(c, x0, y0, W, H, cu, fosc=False):
         d.text((x0 + W - wm - 140, ym), tm, font=fm, fill=(255, 255, 255), anchor='lm')
 
 
+
+# ---------------------------------------------------------------- textos dels posts
+# Cada text: un ganxo que canvia segons el dia, les xifres amb context (rànquing, zones, rècords),
+# una línia de mètode (d'on surt cada número i què no diu) i on trobar-ne més. Sense inventar res:
+# tot surt dels mateixos fitxers que fa servir el web.
+def variant(D, *ops):
+    return ops[D.n % len(ops)]
+
+
+def coma(x, dec=1):
+    return ('%.*f' % (dec, x)).replace('.', ',')
+
+
+def de_zona(z):
+    """«a l'Aran», «a la Pallaresa», «al Prepirineu», «a Ter-Freser»."""
+    c = CURT.get(z, z)
+    if c in ('Pallaresa', 'Ribagorçana'):
+        return 'a la ' + c
+    if c == 'Prepirineu':
+        return 'al Prepirineu'
+    return "a l'" + c if c[0] in 'AEIOU' else 'a ' + c
+
+
+def temporada(d):
+    """«2023-24» per a una data AAAA-MM-DD (la temporada comença a l'octubre)."""
+    y = int(d[:4]) - (0 if int(d[5:7]) >= 9 else 1)
+    return '%d-%s' % (y, str(y + 1)[2:])
+
+
+def hiverns(D):
+    """(temporada, km²) de cada hivern a la setmana més propera a avui (sèrie Sentinel-2 del timelapse)."""
+    out = []
+    for a in sorted(D.tl['temporades']):
+        if a == max(D.tl['temporades']):
+            continue
+        w = D.setmana_passada(a)
+        if w and w.get('neu_ha') is not None:
+            out.append((temporada(w['d']), w['neu_ha'] / 100))
+    return out
+
+
+def rang_hiverns(D, km_ara):
+    """Frase amb la posició d'aquest hivern entre tots els comparables."""
+    H = hiverns(D)
+    if len(H) < 4:
+        return ''
+    tots = sorted(H + [('ara', km_ara)], key=lambda x: -x[1])
+    pos = [i for i, x in enumerate(tots) if x[0] == 'ara'][0] + 1
+    mx, mn = max(H, key=lambda x: x[1]), min(H, key=lambda x: x[1])
+    n = len(tots)
+    if pos == n:
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
+    elif pos == 1:
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té més en aquest punt de l\'hivern.' % n
+    else:
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
+    return cap + ' La més nevada va ser la %s, amb %s km²; la que menys, la %s, amb %s km².' % (mx[0], num(mx[1]), mn[0], num(mn[1]))
+
+
+def zones_frase(D):
+    zs = [(k, v) for k, v in D.z.items() if k != TOT and v.get('km2') is not None and v.get('visible', 0) >= 90]
+    if len(zs) < 3 or not D.z[TOT].get('km2'):
+        return ''
+    zs.sort(key=lambda x: -x[1]['km2'])
+    (k1, a), (k2, b) = zs[0], zs[-1]
+    part = round(100 * a['km2'] / D.z[TOT]['km2'])
+    t = "On n'hi ha més: %s, amb %s km² (el %s %% del seu terreny), que és el %d %% de tota la neu de l'àmbit." % (
+        de_zona(k1), num(a['km2']), coma(a['pct_nevat']), part)
+    if a.get('cota'):
+        t += ' Allà la neu contínua comença cap als %s m.' % num(a['cota'])
+    t += ' A l\'altre extrem, %s: %s km².' % (de_zona(k2), num(b['km2']))
+    return t
+
+
+def record_frase(D):
+    for r in D.records:
+        if r.get('data') == D.img:
+            return re.sub('<[^>]+>', '', r['text']['ca'])
+    return ''
+
+
+METODE_S2 = ("Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. "
+             "Classifiquem cada píxel amb l'índex de neu NDSI i només fem servir les imatges sense núvols; "
+             "per això la data de la imatge no sempre és la d'avui.")
+
+
+def text_neu(D):
+    z, hab = D.z[TOT], D.avui['habitual']
+    quan = 'avui' if D.img == D.dia else "a l'última imatge clara (%s)" % dllarga(D.img, False)
+    if hab < 50:
+        g = variant(D, 'Hivern de poca neu, de moment.', 'El Pirineu va curt de neu.', 'Menys de la meitat de la neu habitual.')
+    elif hab < 85:
+        g = variant(D, 'Hi ha neu, però menys del que tocaria.', 'Un inici d\'hivern justet.')
+    elif hab <= 115:
+        g = variant(D, 'Un hivern dins la normalitat.', 'Neu com la d\'un any normal.')
+    else:
+        g = variant(D, 'Hivern generós!', 'Més neu de la que tocaria per aquestes dates.')
+    t = [g, "El satèl·lit veu %s km² de neu al Pirineu de Catalunya %s: el %s %% del terreny i el %d %% del que és habitual "
+         "per aquestes dates (mitjana de les temporades anteriors des del 2017)." % (num(z['km2']), quan, coma(z['pct_nevat']), hab)]
+    for f in (record_frase(D), zones_frase(D)):
+        if f:
+            t.append(f)
+    t += [METODE_S2, "Mapa zona per zona, cims, estacions i rutes: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
+def text_gruix(D, E):
+    t = hora_xema(D)
+    g = variant(D, 'Quanta neu hi ha ara mateix al Pirineu?', 'Gruix de neu, en directe.', 'Centímetres de neu, estació per estació.')
+    ll = '\n'.join('· %s (%s m, %s): %d cm' % (e['nom'][:1].upper() + e['nom'][1:], num(e['alt']), e['comarca'], e['gruix']) for e in E)
+    z, hab = D.z[TOT], D.avui['habitual']
+    return '\n\n'.join([
+        g, 'Les estacions automàtiques del Meteocat a més de 1.400 m marcaven això el %s a les %d h:\n%s'
+        % (dllarga(t.strftime('%Y-%m-%d'), False), t.hour, ll),
+        "Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu "
+        "al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: "
+        "%s km² a la imatge del %s, el %d %% de l'habitual." % (num(z['km2']), dllarga(D.img, False), hab),
+        'Totes les estacions, sobre el mapa: enllaç a la bio.'])
+
+
+def text_cim(D, cim, j):
+    h = cim.get('habitual') or {}
+    g = variant(D, 'Cim del dia: %s.' % cim['nom'], "%s, vist des de l'espai." % cim['nom'], 'Avui, des del satèl·lit: %s.' % cim['nom'])
+    t = [g, "%s (%s m, %s). A la imatge Sentinel-2 del %s, el %d %% del voltant del cim té neu. %s"
+         % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(D.img, False), cim['pct'], j)]
+    if h.get('mitjana') is not None and h.get('n', 0) >= 4:
+        f = 'Per aquestes dates, de mitjana, en té el %d %% (%d hiverns, %d-%d).' % (round(h['mitjana']), h['n'], h['des_de'], h['fins'])
+        if h.get('max') and h.get('min'):
+            f += ' El màxim, el %d %% del %d; el mínim, el %d %% del %d.' % (h['max'][0], h['max'][1], h['min'][0], h['min'][1])
+        t.append(f)
+    t += ["El «voltant del cim» és la franja de terreny propera a la cima, analitzada píxel a píxel a 10 m de resolució. "
+          "Si la neu és poca o a clapes, el percentatge baixa encara que des de la vall el cim es vegi blanc.",
+          "Cada cim té la seva fitxa al web, amb la neu d'ara i la de cada hivern: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
+def text_tal_dia(D, w, km_a, km_b):
+    a = int(w['d'][:4])
+    fa = int(D.dia[:4]) - a
+    xs = ['un any', 'dos anys', 'tres anys', 'quatre anys', 'cinc anys', 'sis anys', 'set anys', 'vuit anys', 'nou anys', 'deu anys']
+    g = variant(D, 'Tal dia com avui, fa %s.' % (xs[fa - 1] if 0 < fa <= 10 else '%d anys' % fa),
+                'Abans i ara: la temporada %s contra aquesta.' % temporada(w['d']))
+    r = km_b / km_a if km_a else 0
+    comp = ('%s vegades menys' % coma(1 / r) if r and r < .8 else '%s vegades més' % coma(r) if r > 1.25 else 'una xifra semblant')
+    t = [g, "A %s del %d hi havia %s km² de neu al Pirineu de Catalunya. A l'última imatge d'aquest hivern n'hi ha %s km²: %s."
+         % (epoca(D.dia).lower(), a, num(km_a), num(km_b), comp)]
+    rg = rang_hiverns(D, km_b)
+    if rg:
+        t.append(rg)
+    t += ["Una precisió: un sol hivern no fa tendència. Per parlar de clima calen sèries de trenta anys o més; "
+          "aquestes comparacions expliquen com va aquesta temporada, no si el clima canvia.",
+          "Al web pots comparar qualsevol setmana de cada hivern des del 2017: enllaç a la bio."]
+    return '\n\n'.join(t)
+
+
 # ---------------------------------------------------------------- posts (1080 x 1350)
 def post_neu(D, out):
     z = D.z[TOT]
@@ -452,10 +619,7 @@ def post_neu(D, out):
     if z.get('cota'):
         sub += ' Cota de neu a %s m.' % num(z['cota'])
     titol_baix(im, 1270, D.etiqueta(), ['%s km²' % num(z['km2']), 'de neu al Pirineu'], sub)
-    quan = 'avui' if D.img == D.dia else "a l'última imatge clara, la del %s" % dllarga(D.img, False)
-    text = ("%s km² de neu al Pirineu de Catalunya: el %d %% del que és habitual per aquestes dates.%s\n"
-            "És el que veu el satèl·lit Sentinel-2 %s. Mapa i xifres zona per zona a l'enllaç de la bio."
-            % (num(z['km2']), D.avui['habitual'], ' La cota de neu, a %s m.' % num(z['cota']) if z.get('cota') else '', quan))
+    text = text_neu(D)
     return desa(im, out, 'post1_neu_avui.jpg'), text, ('neu', '#catalunya')
 
 
@@ -494,9 +658,7 @@ def post_gruix(D, out):
     y = llista_xema(d, E, y + 40, 140)
     t = hora_xema(D)
     peu(d, y + 10, NOTA_XEMA % (dcurta(t.strftime('%Y-%m-%d')).rstrip('.'), t.hour), True)
-    text = ('Quanta neu hi ha ara mateix al Pirineu? ' + ', '.join('%d cm a %s (%s m)' % (e['gruix'], e['nom'], num(e['alt'])) for e in E[:3])
-            + ".\nSón els gruixos que mesuren les estacions automàtiques del Meteocat. A la web els tens tots sobre el mapa, al costat "
-              "de la neu que veu el satèl·lit.")
+    text = text_gruix(D, E)
     return desa(c, out, 'post1_gruix_de_neu.jpg'), text, ('gruix', '#meteocat')
 
 
@@ -515,9 +677,7 @@ def post_cim(D, out, cid, postal):
     j = JUDICI.get((cim.get('habitual') or {}).get('judici'), '')
     titol_baix(im, 1270, 'CIM DEL DIA · IMATGE SENTINEL-2 DEL %s' % dcurta(D.img).upper(), [cim['nom']],
                ('%d %% del voltant del cim amb neu. %s' % (cim['pct'], j)).strip())
-    text = ("Cim del dia: %s (%s m), vist des de l'espai el %s. El %d %% del voltant del cim té neu. %s\n"
-            "Cada cim té la seva fitxa a la web, amb la neu d'ara i la de cada hivern."
-            % (cim['nom'], num(cim['alt']), dllarga(D.img, False), cim['pct'], j))
+    text = text_cim(D, cim, j)
     return desa(im, out, 'post2_cim_del_dia.jpg'), text, ('cim', LLOC_ZONA.get(cim['zona']))
 
 
@@ -549,10 +709,7 @@ def post_tal_dia(D, out, any_t):
     mapa(B, 795, 'Ara', '%s km² de neu' % num(km_b))
     ImageDraw.Draw(c).text((76, 1300), 'Neu detectada pel satèl·lit. %s: setmana del %s · Ara: imatge del %s'
                            % (w['d'][:4], dcurta(w['d']).rstrip('.'), dcurta(D.img).rstrip('.')), font=F('Inter-Regular', 24), fill=(140, 160, 195))
-    fa = int(D.dia[:4]) - int(w['d'][:4])
-    text = ("%s, %s i ara. Fa %s per aquestes dates hi havia %s km² de neu al Pirineu de Catalunya; a l'última imatge d'aquest hivern, %s km².\n"
-            "A la web pots comparar qualsevol setmana de cada hivern des del 2017."
-            % (ep, w['d'][:4], "un any" if fa == 1 else '%d anys' % fa, num(km_a), num(km_b)))
+    text = text_tal_dia(D, w, km_a, km_b)
     return desa(c, out, 'post3_tal_dia_com_avui.jpg'), text, ('abansiara', '#catalunya')
 
 
