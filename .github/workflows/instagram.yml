@@ -1,12 +1,21 @@
 name: Paquet diari per a Instagram
 
-# Cada matí fa les peces del dia per a Instagram (2 posts, 2 reels i 8 stories) i el text de cada post i reel (xarxes/instagram.py).
+# Fa les peces d'Instagram d'avui i dels dos dies següents (2 posts, 2 reels i 8 stories al dia) i el text de cada post i reel (xarxes/instagram.py).
+# Es refà cada cop que s'actualitzen les dades de neu. Com que es prepara amb antelació, la peça de cada hora sempre hi és
+# encara que GitHub executi tard les tasques programades.
 # No fa servir Earth Engine: llegeix dades/ i img/ del web i el gruix de neu de les estacions XEMA (dades obertes).
-# El paquet queda a la branca «instagram-diari» (només hi ha l'últim dia, sense historial) i com a artefacte de l'execució.
-# No publica res a Instagram.
+# El paquet queda a la branca «instagram-diari» (sense historial) i com a artefacte de l'execució: a l'arrel hi ha el d'avui,
+# a dies/<dia>/ el de cada dia i a ara/<dia>_<hora>.txt la peça que toca publicar a cada hora.
+# Aquí no es publica res: un escenari de Make llegeix cada hora el fitxer d'ara/ i publica el post o el reel.
 on:
   schedule:
     - cron: '30 7 * * *'   # 8.30 h d'hivern, després de l'actualització diària de la neu
+  workflow_run:
+    workflows: ['Actualitza el mantell nival']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['xarxes/instagram*', 'xarxes/reels-marti/**', '.github/workflows/instagram.yml']
   workflow_dispatch:
     inputs:
       dia:
@@ -23,7 +32,7 @@ concurrency:
 jobs:
   paquet:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
@@ -53,7 +62,7 @@ jobs:
             --data-urlencode "\$limit=1000" -o /tmp/estacions.json
           node xarxes/instagram_xema.js /tmp/lectures.json /tmp/estacions.json /tmp/xema.json
 
-      - name: Fa el paquet del dia
+      - name: Fa el paquet d'avui i dels dos dies següents
         env:
           DIA: ${{ github.event.inputs.dia }}
         run: |
@@ -61,7 +70,7 @@ jobs:
           echo "DIA=$DIA" >> "$GITHUB_ENV"
           # Revisió automàtica (xarxes/instagram_revisio.py): les peces amb faltes o text que no hi cap no surten.
           # Si se'n descarta alguna, el paquet es desa igualment i l'execució acaba en vermell (pas final).
-          if ! python xarxes/instagram.py --dia "$DIA" --out /tmp/ig --xema /tmp/xema.json; then
+          if ! python xarxes/instagram.py --dia "$DIA" --out /tmp/ig --xema /tmp/xema.json --dies 3; then
             echo "REVISIO=ko" >> "$GITHUB_ENV"
             echo "::error::La revisió automàtica ha descartat peces: mira revisio.txt"
             cat /tmp/ig/revisio.txt

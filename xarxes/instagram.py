@@ -15,6 +15,8 @@ import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
@@ -954,6 +956,40 @@ def story_resposta(D, out, cu):
 
 
 # ---------------------------------------------------------------- paquet
+CUA = os.path.join(ARREL, 'xarxes', 'reels-marti')
+BASE = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/instagram-diari/'
+
+
+def video_propi(dia, out):
+    """Vídeos ja acabats (xarxes/reels-marti/cua.json): un cada dia des de «inici», en l'ordre de la llista."""
+    try:
+        cua = json.load(open(os.path.join(CUA, 'cua.json'), encoding='utf-8'))
+    except OSError:
+        return None
+    i = (dt.date.fromisoformat(dia) - dt.date.fromisoformat(cua['inici'])).days
+    if not 0 <= i < len(cua['videos']):
+        return None
+    v = cua['videos'][i]
+    f = 'reel2_' + v['fitxer']
+    shutil.copyfile(os.path.join(CUA, v['fitxer']), os.path.join(out, f))
+    return {'hora': cua['hora'], 'tipus': 'reel', 'fitxer': f, 'text': v['text'], 'portada_ms': v.get('portada_ms', 0)}
+
+
+def publicables(arrel, dies):
+    """Un fitxer per peça a ara/<dia>_<hora>.txt: és el que llegeix Make cada hora (tipus, adreça, mil·lisegon de la portada i text)."""
+    d = os.path.join(arrel, 'ara')
+    os.makedirs(d, exist_ok=True)
+    for dia, pla in dies:
+        for p in pla['peces']:
+            ext = p['fitxer'].rsplit('.', 1)[-1].lower()
+            text = p.get('text', '').strip()
+            if p['tipus'] not in ('post', 'reel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
+                    or len(text) > 2200 or len(re.findall(r'#\w+', text)) > 5:
+                continue
+            with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
+                fo.write('%s\n%sdies/%s/%s\n%d\n%s\n' % (p['tipus'], BASE, dia, p['fitxer'], p.get('portada_ms', 3000), text))
+
+
 def paquet(dia, out, xema=None):
     os.makedirs(out, exist_ok=True)
     D = Dades(dia, xema)
@@ -981,11 +1017,16 @@ def paquet(dia, out, xema=None):
     import instagram_reels as RR
     RR.I.AVUI_IMG[0], RR.I.NOMS[0] = AVUI_IMG[0], NOMS[0]
     DR = RR.I.Dades(dia, xema)
+    propi = video_propi(dia, out)
     for hora, (quin, arg) in zip(('13:00', '18:00'), RR.reels_del_dia(DR)):
+        if propi and hora == propi['hora']:
+            pla['peces'].append(propi)   # vídeo ja fet (xarxes/reels-marti): ocupa el lloc del segon reel
+            continue
         f, text, errors = RR.fes(DR, out, quin, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 2, quin))
         if errors:
             ERRORS.setdefault(f, []).extend(errors)
         pla['peces'].append({'hora': hora, 'tipus': 'reel', 'fitxer': f, 'text': text})
+    R._REG.clear()   # els textos dels vídeos ja estan revisats: que no es barregin amb els de les stories
     # Stories
     import story as ST
     s1 = ST.imatge('ca')
@@ -1024,7 +1065,23 @@ if __name__ == '__main__':
     ap.add_argument('--dia', default=dt.datetime.now(dt.timezone(dt.timedelta(hours=1))).date().isoformat())
     ap.add_argument('--out', default=os.path.join(ARREL, 'xarxes', 'ig'))
     ap.add_argument('--xema')
+    ap.add_argument('--dies', type=int, default=0, help="fa també els dies següents (dies/<dia>/) i els fitxers ara/ que llegeix Make")
     a = ap.parse_args()
+    if a.dies:
+        # El dia d'avui i els següents, per si l'endemà el paquet es refà tard: Make sempre troba la peça de l'hora.
+        fets = []
+        for i in range(a.dies):
+            d = (dt.date.fromisoformat(a.dia) + dt.timedelta(days=i)).isoformat()
+            o = os.path.join(a.out, 'dies', d)
+            # Cada dia en un procés a part: la revisió dels textos dibuixats comença de zero
+            subprocess.run([sys.executable, os.path.abspath(__file__), '--dia', d, '--out', o] + (['--xema', a.xema] if a.xema else []))
+            fets.append((d, json.load(open(os.path.join(o, 'pla.json'), encoding='utf-8'))))
+        publicables(a.out, fets)
+        for f in os.listdir(os.path.join(a.out, 'dies', a.dia)):   # el paquet d'avui també a l'arrel (stories i textos a mà)
+            shutil.copyfile(os.path.join(a.out, 'dies', a.dia, f), os.path.join(a.out, f))
+        for d, p in fets:
+            print(d, [(x['hora'], x['fitxer']) for x in p['peces'] if x['tipus'] != 'story'], 'DESCARTADES: %s' % p['descartades'] if p['descartades'] else '')
+        sys.exit(1 if fets[0][1]['descartades'] else 0)
     p = paquet(a.dia, a.out, a.xema)
     print(a.dia, p['tria'])
     for x in p['peces']:
