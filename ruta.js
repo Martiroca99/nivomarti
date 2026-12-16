@@ -381,7 +381,7 @@
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=1'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=2'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
@@ -545,7 +545,7 @@
   // Traces de Strava, Wikiloc, Komoot, Garmin…: GPX, KML/KMZ, TCX, FIT, GeoJSON (ruta-importa.js, es baixa quan cal)
   function importa() {
     if (window.RutaImporta) { return Promise.resolve(window.RutaImporta); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=2'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=3'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
   }
   function llegeixFitxer(f) {
     if (!f) { return; }
