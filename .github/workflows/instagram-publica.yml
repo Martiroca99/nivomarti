@@ -1,0 +1,59 @@
+name: Publica els posts d'Instagram
+
+# Quatre cops al dia (9, 13, 18 i 21 h de Madrid) avisa Make perquè publiqui el post que toca del paquet del dia
+# (branca «instagram-diari», fet cada matí per «Paquet diari per a Instagram»). Make el publica al compte.
+# Només publica si hi ha el secret MAKE_WEBHOOK_INSTAGRAM i la variable INSTAGRAM_ACTIU val «si»;
+# si no, fa una prova i ensenya al registre què publicaria. Les stories no es publiquen des d'aquí.
+on:
+  schedule:
+    # El cron va en hora UTC i Madrid canvia d'hora: hi ha les dues hores possibles de cada post
+    # i el programa només publica quan a Madrid és l'hora del post (l'altra execució no fa res).
+    - cron: '3 7,8 * * *'     # 9 h
+    - cron: '3 11,12 * * *'   # 13 h
+    - cron: '3 16,17 * * *'   # 18 h
+    - cron: '3 19,20 * * *'   # 21 h
+  workflow_dispatch:
+    inputs:
+      post:
+        description: 'Post que es vol publicar ara (1-4); buit = el de l''hora actual'
+        required: false
+      prova:
+        description: 'Només prova (no publica res)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instagram-publica
+  cancel-in-progress: false
+
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/checkout@v5
+        with:
+          ref: instagram-diari
+          path: paquet
+
+      - name: Avisa Make amb el post que toca
+        env:
+          MAKE_WEBHOOK_INSTAGRAM: ${{ secrets.MAKE_WEBHOOK_INSTAGRAM }}
+          ACTIU: ${{ vars.INSTAGRAM_ACTIU }}
+          POST: ${{ github.event.inputs.post }}
+          PROVA: ${{ github.event.inputs.prova }}
+        run: |
+          ARGS=()
+          [ -n "$POST" ] && ARGS+=(--post "$POST")
+          if [ "$PROVA" = "true" ] || [ "$ACTIU" != "si" ] || [ -z "$MAKE_WEBHOOK_INSTAGRAM" ]; then
+            ARGS+=(--prova)
+          fi
+          python3 xarxes/instagram_publica.py --pla paquet/pla.json \
+            --commit "$(git -C paquet rev-parse HEAD)" --repo "$GITHUB_REPOSITORY" "${ARGS[@]}"
