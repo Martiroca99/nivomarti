@@ -1,4 +1,4 @@
-"""Reels diaris per a Instagram: vídeos verticals (1080x1920, 30 fps, sense so) fets amb les mateixes dades del web.
+"""Reels diaris per a Instagram: vídeos verticals (1080x1920, 30 fps) amb música de fons pròpia (instagram_musica.py) fets amb les mateixes dades del web.
 
   python xarxes/instagram_reels.py [--dia AAAA-MM-DD] [--out carpeta] [--nomes hivern|zones|mateix_dia|corba]
 
@@ -28,6 +28,7 @@ W, H, FPS = 1080, 1920, 30
 T = I.TOT
 BLAU, BLANC, SUAU, TENUE, LINIA = (90, 170, 255), (255, 255, 255), (200, 215, 240), (150, 170, 205), (36, 54, 90)
 MX, MY, MW, MH = 20, 500, 1040, 596          # caixa del mapa (tot l'àmbit hi cap sencer)
+LLAVOR = [0]        # llavor de la música del reel que s'està fent (canvia cada dia i a cada reel)
 MES_NOM = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre']
 
 
@@ -60,11 +61,12 @@ class Video:
 
     def __init__(self, cami, base, noms=()):
         self.cami, self.noms, self.n = cami, noms, 0
+        self.mut = cami[:-4] + '_sense_so.mp4'
         self.fixos = list(R._REG.get(id(base), []))
         self.textos, self.errors = {t for t, _ in self.fixos}, []
         self.p = subprocess.Popen(
             ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '%dx%d' % (W, H), '-r', str(FPS),
-             '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', cami],
+             '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', self.mut],
             stdin=subprocess.PIPE)
 
     def fotograma(self, im, repeteix=1):
@@ -83,6 +85,21 @@ class Video:
         self.p.stdin.close()
         if self.p.wait():
             self.errors.append('ffmpeg ha fallat')
+        # Música de fons pròpia (xarxes/instagram_musica.py): una peça diferent per a cada llavor
+        wav = self.cami[:-4] + '.wav'
+        try:
+            import instagram_musica
+            instagram_musica.desa(wav, self.n / FPS, LLAVOR[0])
+            r = subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', self.mut, '-i', wav, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
+                                '-ar', '44100', '-shortest', '-movflags', '+faststart', self.cami])
+            if r.returncode:
+                raise RuntimeError('ffmpeg no ha pogut afegir la música')
+            os.remove(self.mut)
+        except Exception as e:      # sense música el reel surt igualment, mut
+            print('Reel sense música: %s' % e)
+            os.replace(self.mut, self.cami)
+        if os.path.exists(wav):
+            os.remove(wav)
         for t in sorted(self.textos):
             self.errors += R.revisa_text(t, I.AVUI_IMG[0], self.noms)
         return list(dict.fromkeys(self.errors))
@@ -530,6 +547,7 @@ def fes(D, out, quin, arg=None, nom=None):
     """Fa un reel. Retorna (fitxer, text del peu, errors de la revisió)."""
     nom = nom or 'reel_%s%s.mp4' % (quin, '_' + I.temporada('%s-11-01' % arg) if arg else '')
     cami = os.path.join(out, nom)
+    LLAVOR[0] = D.n * 2 + ['hivern', 'zones', 'mateix_dia', 'corba'].index(quin) % 2
     r = {'hivern': lambda: reel_hivern(D, cami, arg), 'zones': lambda: reel_zones(D, cami),
          'mateix_dia': lambda: reel_mateix_dia(D, cami), 'corba': lambda: reel_corba(D, cami)}[quin]()
     errors, text, etq = r
