@@ -2,7 +2,7 @@
 
   python xarxes/instagram_reels.py [--dia AAAA-MM-DD] [--out carpeta] [--nomes hivern|zones|mateix_dia|corba]
 
-Quatre menes de reel, que roten pel número de dia (reels_del_dia):
+Quatre menes de reel; cada dia en surten dues de diferents (reels_del_dia):
   · hivern      «Un hivern sencer»: totes les setmanes clares d'una temporada passada, amb la corba de km².
   · zones       «La neu, zona a zona»: l'última imatge clara, zona per zona, amb les xifres de dades/avui.json.
   · mateix_dia  «El mateix dia, cada hivern»: la mateixa setmana de cada temporada des del 2017.
@@ -400,18 +400,15 @@ def reel_corba(D, cami):
 
 # ---------------------------------------------------------------- tria i paquet
 def reels_del_dia(D):
-    """Dos reels diferents cada dia. El de zones surt quan arriba una imatge nova; la resta roten pel número de dia."""
+    """Dos reels de mena diferent cada dia: un hivern passat (cada dia un de diferent) i un de l'estat actual
+    (zones, mateix dia o corba, per torn; el de zones surt segur el dia que arriba una imatge nova)."""
     ara = max(D.tl['temporades'])
     anys = [a for a in sorted(D.tl['temporades']) if a != ara and len(clares(D, a)) >= 12]
-    torn = [('hivern', anys[(D.n // 2) % len(anys)])] if anys else []
-    torn += [('mateix_dia', None)] if len(I.hiverns(D)) >= 4 else []
-    torn += [('corba', None)]
-    if anys:
-        torn += [('hivern', anys[(D.n // 2 + len(anys) // 2) % len(anys)])]
-    primer = ('zones', None) if D.nova else torn[D.n % len(torn)]
-    # el segon és sempre d'una altra mena que el primer
-    altres = [x for x in torn[(D.n + 1) % len(torn):] + torn[:(D.n + 1) % len(torn)] if x[0] != primer[0]]
-    return [primer] + altres[:1]
+    actuals = ['zones', 'corba'] + (['mateix_dia'] if len(I.hiverns(D)) >= 4 else [])
+    segon = ('zones' if D.nova else actuals[D.n % len(actuals)], None)
+    if not anys:
+        return [segon, (next(x for x in actuals if x != segon[0]), None)]
+    return [('hivern', anys[D.n % len(anys)]), segon]
 
 
 def fes(D, out, quin, arg=None, nom=None):
