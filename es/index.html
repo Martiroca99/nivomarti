@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=282">
+  <link rel="stylesheet" href="estil.css?v=283">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -152,7 +152,8 @@
     var dif = Math.round(r) - 100, n = document.getElementById('pt-num');
     document.getElementById('portada-xifra').textContent = Math.abs(dif) < 1 ? 'la neu habitual per aquesta data' : (dif < 0 ? 'per sota de l\'habitual' : 'per sobre de l\'habitual');
     p.classList.toggle('pt-igual', Math.abs(dif) < 1); p.classList.toggle('pt-puja', dif >= 1);
-    document.getElementById('pt-ple').style.transform = 'scaleX(' + (Math.min(r, 200) / 200) + ')';
+    // La barra dibuixa el mateix que la xifra: la diferència, des de la ratlla de l'habitual cap a l'esquerra (per sota) o cap a la dreta (per sobre)
+    document.getElementById('pt-ple').style.transform = 'scaleX(' + (Math.min(Math.abs(dif), 100) / 100) + ')';
     if (data) { var d = String(data).split('-'); document.getElementById('pt-data').textContent = Number(d[2]) + ' ' + MESOS[Number(d[1]) - 1] + ' ' + d[0]; }
     // La superfície només si és de la mateixa imatge que la xifra (una sola veritat)
     var dIso = data ? String(data).replace(/-(\d)(?!\d)/g, '-0$1') : null;
