@@ -1,6 +1,6 @@
 name: Paquet diari per a Instagram
 
-# Cada matí fa les imatges del dia per a Instagram (4 posts i 8 stories) i el text de cada post (xarxes/instagram.py).
+# Cada matí fa les peces del dia per a Instagram (2 posts, 2 reels i 8 stories) i el text de cada post i reel (xarxes/instagram.py).
 # No fa servir Earth Engine: llegeix dades/ i img/ del web i el gruix de neu de les estacions XEMA (dades obertes).
 # El paquet queda a la branca «instagram-diari» (només hi ha l'últim dia, sense historial) i com a artefacte de l'execució.
 # No publica res a Instagram.
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   paquet:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -33,10 +33,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Instal·la Pillow, la font Inter i el diccionari català
+      - name: Instal·la Pillow, la font Inter, el diccionari català i ffmpeg
         run: |
           pip install pillow
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca ffmpeg > /dev/null
           echo "neu satèl·lit" | hunspell -i utf-8 -d ca -l   # ha de sortir buit: el diccionari funciona
 
       - name: Gruix de neu de les estacions (XEMA)

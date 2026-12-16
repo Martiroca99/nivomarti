@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Tria el post d'Instagram que toca ara i avisa Make perquè el publiqui.
 
-Llegeix pla.json de la branca «instagram-diari» (el paquet que fa cada matí xarxes/instagram.py), busca el post
-de l'hora actual (hora de Madrid) i envia a un webhook de Make l'adreça pública de la imatge i el text.
-Make el publica al compte amb el mòdul «Instagram for Business: Create a photo post».
+Llegeix pla.json de la branca «instagram-diari» (el paquet que fa cada matí xarxes/instagram.py), busca el post o el reel
+de l'hora actual (hora de Madrid) i envia a un webhook de Make el tipus, l'adreça pública de la imatge o del vídeo i el text.
+Make el publica al compte amb «Instagram for Business: Create a photo post» o «Create a reel post».
 
   python xarxes/instagram_publica.py --pla /tmp/pla.json --commit <sha> --repo Usuari/repo
       [--hora 13] [--post 2] [--prova]
 
   --hora   hora de Madrid (0-23); per defecte, l'actual
-  --post   número de post (1-4) que es vol publicar ara, sigui l'hora que sigui
+  --post   número de peça (1-4, posts i reels per ordre d'hora) que es vol publicar ara, sigui l'hora que sigui
   --prova  no envia res: només ensenya què publicaria
 
 L'adreça del webhook es llegeix de la variable d'entorn MAKE_WEBHOOK_INSTAGRAM (un secret del repositori).
@@ -34,7 +34,7 @@ def tria(pla, avui, hora=None, post=None):
     """Retorna (peça, motiu). peça és None si no s'ha de publicar res; motiu ho explica."""
     if pla.get('dia') != avui:
         raise ValueError("el paquet és del %s i avui és %s: no es publica res" % (pla.get('dia'), avui))
-    posts = [p for p in pla.get('peces', []) if p.get('tipus') == 'post']
+    posts = [p for p in pla.get('peces', []) if p.get('tipus') in ('post', 'reel')]
     if post is not None:
         if not 1 <= post <= len(posts):
             raise ValueError('no hi ha cap post número %d (n\'hi ha %d)' % (post, len(posts)))
@@ -55,9 +55,10 @@ def tria(pla, avui, hora=None, post=None):
     etiquetes = re.findall(r'(?<!\w)#\w+', text)
     if len(etiquetes) > MAX_ETIQUETES:
         raise ValueError('%s té %d etiquetes (màxim %d)' % (peca['fitxer'], len(etiquetes), MAX_ETIQUETES))
-    if not peca['fitxer'].lower().endswith(('.jpg', '.jpeg')):
-        raise ValueError('%s no és un JPEG' % peca['fitxer'])
-    return peca, 'post de les %s' % peca['hora']
+    ext = ('.mp4',) if peca['tipus'] == 'reel' else ('.jpg', '.jpeg')
+    if not peca['fitxer'].lower().endswith(ext):
+        raise ValueError('%s no és un %s' % (peca['fitxer'], 'MP4' if peca['tipus'] == 'reel' else 'JPEG'))
+    return peca, '%s de les %s' % (peca['tipus'], peca['hora'])
 
 
 def main():
@@ -82,20 +83,24 @@ def main():
         print(motiu)
         return 0
 
+    reel = peca['tipus'] == 'reel'
+    adreca = 'https://raw.githubusercontent.com/%s/%s/%s' % (a.repo, a.commit, peca['fitxer'])
     dades = {
-        'image_url': 'https://raw.githubusercontent.com/%s/%s/%s' % (a.repo, a.commit, peca['fitxer']),
+        'tipus': peca['tipus'],
+        'image_url': '' if reel else adreca,
+        'video_url': adreca if reel else '',
         'caption': peca['text'].strip(),
         'dia': pla['dia'],
         'fitxer': peca['fitxer'],
     }
     print('%s: %s' % (motiu, peca['fitxer']))
-    print(dades['image_url'])
+    print(adreca)
     print('---\n' + dades['caption'] + '\n---')
 
     # La imatge ha de ser pública: Instagram la baixa d'aquesta adreça.
     try:
-        with urllib.request.urlopen(urllib.request.Request(dades['image_url'], method='HEAD'), timeout=30) as r:
-            if r.headers.get('content-type') != 'image/jpeg':
+        with urllib.request.urlopen(urllib.request.Request(adreca, method='HEAD'), timeout=30) as r:
+            if not reel and r.headers.get('content-type') != 'image/jpeg':
                 print('::error::la imatge no és un JPEG públic (%s)' % r.headers.get('content-type'))
                 return 1
     except urllib.error.URLError as e:

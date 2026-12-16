@@ -1,6 +1,6 @@
 name: Publica els posts d'Instagram
 
-# Quatre cops al dia (9, 13, 18 i 21 h de Madrid) avisa Make perquè publiqui el post que toca del paquet del dia
+# Quatre cops al dia (9, 13, 18 i 21 h de Madrid) avisa Make perquè publiqui el post o el reel que toca del paquet del dia
 # (branca «instagram-diari», fet cada matí per «Paquet diari per a Instagram»). Make el publica al compte.
 # Només publica si hi ha el secret MAKE_WEBHOOK_INSTAGRAM i la variable INSTAGRAM_ACTIU val «si»;
 # si no, fa una prova i ensenya al registre què publicaria. Les stories no es publiquen des d'aquí.
@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       post:
-        description: 'Post que es vol publicar ara (1-4); buit = el de l''hora actual'
+        description: 'Peça que es vol publicar ara (1-4, per ordre d''hora); buit = la de l''hora actual'
         required: false
       prova:
         description: 'Només prova (no publica res)'
