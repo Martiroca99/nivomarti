@@ -43,14 +43,18 @@ jobs:
         run: |
           git config user.name "actualitzacio-neu[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Abans de res: casos extrems (xifres llargues, cota sense número…) en ca/es/en; cap text es pot trepitjar
+          python xarxes/targeta.py --prova
           for intent in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            python xarxes/targeta.py
+            # Una targeta amb textos trepitjats no es desa (queda la del dia abans); la resta es publica i al final la feina falla
+            malament=0
+            python xarxes/targeta.py || malament=1
             python xarxes/records.py
             python xarxes/story.py
             git add img/og.jpg img/og_es.jpg img/og_en.jpg img/og/ dades/avui.json dades/records.json img/story.jpg img/story_es.jpg img/story_en.jpg
-            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            if git diff --cached --quiet; then echo "Cap canvi."; exit $malament; fi
             git commit -q -m "Targeta per a xarxes actualitzada ($(date -u +%Y-%m-%d))"
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then exit $malament; fi
           done
           exit 1
