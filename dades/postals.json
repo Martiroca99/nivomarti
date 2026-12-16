@@ -6,6 +6,15 @@
  ],
  "postals": [
   {
+   "d": "2026-12-15",
+   "cim": "mauberme",
+   "nom": "Tuc de Maubèrme",
+   "alt": 2880,
+   "y": 0.3,
+   "f": "img/postals/2026-12-15.webp",
+   "p": "img/postals/2026-12-15_p.webp"
+  },
+  {
    "d": "2026-12-07",
    "cim": "montardo",
    "nom": "Montardo d'Aran",
