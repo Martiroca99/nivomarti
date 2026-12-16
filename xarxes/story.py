@@ -29,19 +29,19 @@ ZONES_CURT = {
     'Ter - Freser': 'Ter-Freser', 'Prepirineu': 'Prepirineu',
 }
 TXT = {
-    'ca': {'marca': 'La neu en xifres', 'ull': 'La neu avui al Pirineu', 'img': 'Imatge Sentinel-2 del {d}',
+    'ca': {'marca': 'La neu en xifres', 'ull': 'La neu al Pirineu', 'img': 'Imatge Sentinel-2 del {d}',
            'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'cota': 'cota de neu',
-           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'massa poca neu per donar-la',
+           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'poca neu per calcular-la',
            'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
            'web': 'martiroca99.github.io/nivomarti'},
-    'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve hoy en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
+    'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
            'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
-           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'demasiada poca nieve para darla',
+           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'martiroca99.github.io/nivomarti/es'},
-    'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees today', 'img': 'Sentinel-2 image from {d}',
+    'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
            'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'cota': 'snow line',
-           'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow to give it',
+           'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow',
            'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
            'web': 'martiroca99.github.io/nivomarti/en'},
 }
@@ -304,7 +304,11 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         caixa(im, (x, y, x + amp, y + 184), 30, (255, 255, 255, 26), (255, 255, 255, 60))
         dr = ImageDraw.Draw(im)
         text(dr, (x + 34, y + 30), v, f('b', 76), BLANC)
-        text(dr, (x + 36, y + 124), e + (' · ' + e2 if e2 else ''), f('m', 27), BLAU_CLAR)
+        if e2:   # dues línies: no hi cap en una (regla de la revisió automàtica)
+            text(dr, (x + 36, y + 112), e, f('m', 27), BLAU_CLAR)
+            text(dr, (x + 36, y + 146), e2, f('m', 27), BLAU_CLAR)
+        else:
+            text(dr, (x + 36, y + 124), e, f('m', 27), BLAU_CLAR)
 
     # destacat: el primer rècord (Sentinel-2 primer) o, si no n'hi ha, les zones amb més neu
     if recs:
@@ -352,6 +356,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     caixa(im, (W / 2 - pw / 2 - 40, 1664, W / 2 + pw / 2 + 40, 1744), 40, NAVY + (255,), ombra=14)
     dr = ImageDraw.Draw(im)
     text(dr, (W / 2, 1704), t['web'], pf, BLANC, 'mm')
+    pinta.gran = im          # el llenç gran, per a la revisió automàtica dels textos (xarxes/instagram_revisio.py)
     return im.convert('RGB').resize((W, H), Image.LANCZOS)
 
 
@@ -363,7 +368,7 @@ def _dejavu(mida):
     return font('b', mida * S)
 
 
-def main():
+def dades_story():
     act = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
@@ -373,7 +378,17 @@ def main():
         recs = rec['records'] if rec.get('imatge') == act['data'] else []
     except (OSError, ValueError, KeyError):
         recs = []
-    mapa = mapa_hd(act)
+    return act, hab, terc, mapa_hd(act), recs
+
+
+def imatge(ll='ca'):
+    """La story d'un idioma, sense desar-la (la fa servir també xarxes/instagram.py)."""
+    act, hab, terc, mapa, recs = dades_story()
+    return pinta(ll, act, hab, terc, mapa, recs, fons())
+
+
+def main():
+    act, hab, terc, mapa, recs = dades_story()
     base = fons()
     for ll, nom in [('ca', 'story.jpg'), ('es', 'story_es.jpg'), ('en', 'story_en.jpg')]:
         pinta(ll, act, hab, terc, mapa, recs, base).save(os.path.join(ARREL, 'img', nom), quality=90, optimize=True, progressive=True)

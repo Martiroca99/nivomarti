@@ -33,10 +33,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Instal·la Pillow i la font Inter
+      - name: Instal·la Pillow, la font Inter i el diccionari català
         run: |
           pip install pillow
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca > /dev/null
+          echo "neu satèl·lit" | hunspell -i utf-8 -d ca -l   # ha de sortir buit: el diccionari funciona
 
       - name: Gruix de neu de les estacions (XEMA)
         continue-on-error: true
@@ -57,8 +58,14 @@ jobs:
           DIA: ${{ github.event.inputs.dia }}
         run: |
           DIA=${DIA:-$(TZ=Europe/Madrid date +%Y-%m-%d)}
-          python xarxes/instagram.py --dia "$DIA" --out /tmp/ig --xema /tmp/xema.json
           echo "DIA=$DIA" >> "$GITHUB_ENV"
+          # Revisió automàtica (xarxes/instagram_revisio.py): les peces amb faltes o text que no hi cap no surten.
+          # Si se'n descarta alguna, el paquet es desa igualment i l'execució acaba en vermell (pas final).
+          if ! python xarxes/instagram.py --dia "$DIA" --out /tmp/ig --xema /tmp/xema.json; then
+            echo "REVISIO=ko" >> "$GITHUB_ENV"
+            echo "::error::La revisió automàtica ha descartat peces: mira revisio.txt"
+            cat /tmp/ig/revisio.txt
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
@@ -75,3 +82,9 @@ jobs:
           git add -A
           git commit -q -m "Paquet d'Instagram del $DIA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" instagram-diari
+
+      - name: Avisa si la revisió ha descartat alguna peça
+        if: env.REVISIO == 'ko'
+        run: |
+          cat /tmp/ig/revisio.txt
+          exit 1
