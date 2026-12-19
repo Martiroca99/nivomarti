@@ -1,0 +1,89 @@
+08:30  STORY  story1_bon_dia.jpg
+
+
+09:00  POST  post1_gruix_de_neu.jpg
+Centímetres de neu, estació per estació.
+
+Les estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 19 de desembre a les 13 h:
+· Boí (2.537 m, Alta Ribagorça): 22 cm
+· Sasseuva (2.226 m, Val d'Aran): 19 cm
+· Cadí Nord - Prat d'Aguiló (2.145 m, Cerdanya): 18 cm
+· El Port del Comte (2.288 m, Solsonès): 15 cm
+· Bonaigua (2.262 m, Pallars Sobirà): 14 cm
+
+Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, el 33 % de l'habitual.
+
+Totes les estacions, sobre el mapa: enllaç a la bio.
+.
+#pirineus #neu #esqui #raquetes #meteocat
+
+10:00  STORY  story2_zona_del_dia.jpg
+
+
+12:00  STORY  story3_estacions.jpg
+
+
+13:00  REEL  reel1_hivern.mp4
+Tota la neu de l'hivern 2025-26, setmana a setmana.
+
+Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 23 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.
+
+El moment per fixar-s'hi: entre la imatge del 16 de novembre i la del 23 de novembre de 2025, la superfície nevada passa de 549 a 1.951 km². És el salt més gran de tot aquell hivern.
+
+El màxim va arribar l'11 de gener de 2026, amb 2.628 km² de neu: el 70 % de tot el terreny analitzat. És el cinquè màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).
+
+Després, la fosa: a partir de la imatge del 26 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la del 31 de maig, encara hi veu 58 km², arrecerats als cims i a les obagues més altes.
+
+I ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.
+.
+#pirineu #muntanya #climatechange #Sentinel2 #catalunya
+
+14:00  STORY  story4_ruta_del_dia.jpg
+
+
+16:00  STORY  story5_arxiu.jpg
+
+
+18:00  REEL  reel2_10_Obaga_i_solana.mp4
+I si a la mateixa muntanya la neu arribés 400 metres més avall a l’obaga que a la solana? 🎚️
+
+He fet la prova amb el simulador de La neu en xifres. Comencem amb la cota a 1.800 m a tots els vessants. Després moc el control d’obaga i solana 200 m.
+
+❄️ L’obaga baixa a 1.600 m.
+☀️ La solana puja a 2.000 m.
+La resta del terreny es manté a 1.800 m.
+
+Fixa’t en els marges de la zona blava. En alguns vessants la neu simulada guanya terreny mentre que en d’altres en perd.
+
+És un experiment amb el relleu. El simulador pinta tot el terreny que supera la cota triada i no prediu on nevarà ni quin gruix hi quedarà.
+
+Quina zona i quina cota vols que provem ara? Deixa’m les dues dades als comentaris. 👇
+
+La neu en xifres · Simulador de cota · Copernicus DEM GLO-30
+
+#LaNeuEnXifres #Simulador #Meteorologia #Pirineus #Neu
+
+19:00  STORY  story6_cims.jpg
+
+
+20:00  STORY  story7_joc.jpg
+
+
+20:05  STORY  story8_resposta.jpg
+
+
+21:00  POST  post4_sabies_que.jpg
+Sabies que el Nadal més blanc al Pirineu des del 2000 va ser el del 2025?
+
+Aquell 25 de desembre hi havia neu al 80 % del terreny per sobre dels 1.000 m. El menys blanc, el 2015: només un 21 %. La mitjana de tots aquests anys és del 47 %, i 13 dels 26 Nadals van quedar per sota.
+
+Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.
+
+Encara falta per saber com serà aquest Nadal. Tu què hi apostes?
+.
+#pirineu #muntanya #sabiesque #ciencia #nadal
+

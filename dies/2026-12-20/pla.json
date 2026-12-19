@@ -1,0 +1,82 @@
+{
+ "dia": "2026-12-20",
+ "imatge": "2026-12-15",
+ "tria": {
+  "ruta": "monteixo-pla-selva",
+  "zona": "Aran - Franja Nord de la Pallaresa",
+  "cim": "pica-estats",
+  "postal": false,
+  "any": "2022",
+  "arxiu": "montardo",
+  "curiositat": "nadal-tot",
+  "joc": "nadal-Cadí-Moixeró"
+ },
+ "peces": [
+  {
+   "hora": "08:30",
+   "tipus": "story",
+   "fitxer": "story1_bon_dia.jpg"
+  },
+  {
+   "hora": "09:00",
+   "tipus": "post",
+   "fitxer": "post1_gruix_de_neu.jpg",
+   "text": "Centímetres de neu, estació per estació.\n\nLes estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 19 de desembre a les 13 h:\n· Boí (2.537 m, Alta Ribagorça): 22 cm\n· Sasseuva (2.226 m, Val d'Aran): 19 cm\n· Cadí Nord - Prat d'Aguiló (2.145 m, Cerdanya): 18 cm\n· El Port del Comte (2.288 m, Solsonès): 15 cm\n· Bonaigua (2.262 m, Pallars Sobirà): 14 cm\n\nCompte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, el 33 % de l'habitual.\n\nTotes les estacions, sobre el mapa: enllaç a la bio.\n.\n#pirineus #neu #esqui #raquetes #meteocat"
+  },
+  {
+   "hora": "10:00",
+   "tipus": "story",
+   "fitxer": "story2_zona_del_dia.jpg"
+  },
+  {
+   "hora": "12:00",
+   "tipus": "story",
+   "fitxer": "story3_estacions.jpg"
+  },
+  {
+   "hora": "13:00",
+   "tipus": "reel",
+   "fitxer": "reel1_hivern.mp4",
+   "text": "Tota la neu de l'hivern 2025-26, setmana a setmana.\n\nCada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 23 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.\n\nEl moment per fixar-s'hi: entre la imatge del 16 de novembre i la del 23 de novembre de 2025, la superfície nevada passa de 549 a 1.951 km². És el salt més gran de tot aquell hivern.\n\nEl màxim va arribar l'11 de gener de 2026, amb 2.628 km² de neu: el 70 % de tot el terreny analitzat. És el cinquè màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).\n\nDesprés, la fosa: a partir de la imatge del 26 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la del 31 de maig, encara hi veu 58 km², arrecerats als cims i a les obagues més altes.\n\nI ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.\n\nCom ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.\n\nAl web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.\n.\n#pirineu #muntanya #climatechange #Sentinel2 #catalunya"
+  },
+  {
+   "hora": "14:00",
+   "tipus": "story",
+   "fitxer": "story4_ruta_del_dia.jpg"
+  },
+  {
+   "hora": "16:00",
+   "tipus": "story",
+   "fitxer": "story5_arxiu.jpg"
+  },
+  {
+   "hora": "18:00",
+   "tipus": "reel",
+   "fitxer": "reel2_10_Obaga_i_solana.mp4",
+   "text": "I si a la mateixa muntanya la neu arribés 400 metres més avall a l’obaga que a la solana? 🎚️\n\nHe fet la prova amb el simulador de La neu en xifres. Comencem amb la cota a 1.800 m a tots els vessants. Després moc el control d’obaga i solana 200 m.\n\n❄️ L’obaga baixa a 1.600 m.\n☀️ La solana puja a 2.000 m.\nLa resta del terreny es manté a 1.800 m.\n\nFixa’t en els marges de la zona blava. En alguns vessants la neu simulada guanya terreny mentre que en d’altres en perd.\n\nÉs un experiment amb el relleu. El simulador pinta tot el terreny que supera la cota triada i no prediu on nevarà ni quin gruix hi quedarà.\n\nQuina zona i quina cota vols que provem ara? Deixa’m les dues dades als comentaris. 👇\n\nLa neu en xifres · Simulador de cota · Copernicus DEM GLO-30\n\n#LaNeuEnXifres #Simulador #Meteorologia #Pirineus #Neu",
+   "portada_ms": 2800
+  },
+  {
+   "hora": "19:00",
+   "tipus": "story",
+   "fitxer": "story6_cims.jpg"
+  },
+  {
+   "hora": "20:00",
+   "tipus": "story",
+   "fitxer": "story7_joc.jpg"
+  },
+  {
+   "hora": "20:05",
+   "tipus": "story",
+   "fitxer": "story8_resposta.jpg"
+  },
+  {
+   "hora": "21:00",
+   "tipus": "post",
+   "fitxer": "post4_sabies_que.jpg",
+   "text": "Sabies que el Nadal més blanc al Pirineu des del 2000 va ser el del 2025?\n\nAquell 25 de desembre hi havia neu al 80 % del terreny per sobre dels 1.000 m. El menys blanc, el 2015: només un 21 %. La mitjana de tots aquests anys és del 47 %, i 13 dels 26 Nadals van quedar per sota.\n\nLes dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.\n\nEncara falta per saber com serà aquest Nadal. Tu què hi apostes?\n.\n#pirineu #muntanya #sabiesque #ciencia #nadal"
+  }
+ ],
+ "descartades": []
+}

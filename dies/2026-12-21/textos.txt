@@ -1,0 +1,85 @@
+08:30  STORY  story1_bon_dia.jpg
+
+
+09:00  POST  post1_gruix_de_neu.jpg
+Quanta neu hi ha ara mateix al Pirineu?
+
+Les estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 19 de desembre a les 13 h:
+· Boí (2.537 m, Alta Ribagorça): 22 cm
+· Sasseuva (2.226 m, Val d'Aran): 19 cm
+· Cadí Nord - Prat d'Aguiló (2.145 m, Cerdanya): 18 cm
+· El Port del Comte (2.288 m, Solsonès): 15 cm
+· Bonaigua (2.262 m, Pallars Sobirà): 14 cm
+
+Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, el 33 % de l'habitual.
+
+Totes les estacions, sobre el mapa: enllaç a la bio.
+.
+#pirineu #muntanya #esquidemuntanya #gruixdeneu #meteocat
+
+10:00  STORY  story2_zona_del_dia.jpg
+
+
+12:00  STORY  story3_rutes.jpg
+
+
+13:00  REEL  reel1_hivern.mp4
+Recordes l'hivern 2017-18? Així es va veure des de l'espai.
+
+Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 19 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.
+
+El moment per fixar-s'hi: entre la imatge del 7 de gener i la del 14 de gener de 2018, la superfície nevada passa de 1.939 a 2.829 km². És el salt més gran de tot aquell hivern.
+
+El màxim va arribar l'11 de febrer de 2018, amb 3.191 km² de neu: el 85 % de tot el terreny analitzat. És el màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).
+
+Després, la fosa: a partir de la imatge del 22 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la del 20 de maig, encara hi veu 1.257 km².
+
+I ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.
+.
+#pirineus #snow #canviclimatic #abansiara #catalunya
+
+14:00  STORY  story4_ruta_del_dia.jpg
+
+
+16:00  STORY  story5_arxiu.jpg
+
+
+18:00  REEL  reel2_02_Nadal_blanc.mp4
+Quin Nadal recordes amb més neu? 🎄 Pensa en un any abans de mirar el gràfic.
+
+He anat a buscar els 26 dies de Nadal que tenim a la sèrie del web, del 2000 al 2025. I resulta que entre el Nadal amb menys superfície nevada i el que en tenia més hi ha exactament deu anys.
+
+El 25 de desembre del 2015, la neu cobria el 21,1 % de l’àrea estudiada. El mateix dia del 2025, el 79,6 %. Gairebé quatre de cada cinc quilòmetres quadrats!
+
+Cada barra és un 25 de desembre. Pot fer dies que no nevi i, tot i així, tenir un Nadal ben blanc.
+
+Aquest 2026, quina és la teva aposta? Deixa un percentatge als comentaris i tornem-hi per Nadal. ❄️
+
+📊 La neu en xifres · NASA MODIS · Sèrie diària suavitzada, 2000–2025
+
+#LaNeuEnXifres #Nadal #PirineuCatalà #Neu #Muntanya
+
+19:00  STORY  story6_cims.jpg
+
+
+20:00  STORY  story7_joc.jpg
+
+
+20:05  STORY  story8_resposta.jpg
+
+
+21:00  POST  post4_sabies_que.jpg
+Sabies que el Nadal més blanc a l'Aran des del 2000 va ser el del 2003?
+
+Aquell 25 de desembre hi havia neu al 96 % del terreny per sobre dels 1.000 m. El menys blanc, el 2016: només un 46 %. La mitjana de tots aquests anys és del 83 %, i 8 dels 26 Nadals van quedar per sota.
+
+Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.
+
+Encara falta per saber com serà aquest Nadal. Tu què hi apostes?
+.
+#pirineus #snow #clima #dades #nadal
+

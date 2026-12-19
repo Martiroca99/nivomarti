@@ -1,0 +1,91 @@
+08:30  STORY  story1_bon_dia.jpg
+
+
+09:00  POST  post1_gruix_de_neu.jpg
+Gruix de neu, en directe.
+
+Les estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 19 de desembre a les 13 h:
+· Boí (2.537 m, Alta Ribagorça): 22 cm
+· Sasseuva (2.226 m, Val d'Aran): 19 cm
+· Cadí Nord - Prat d'Aguiló (2.145 m, Cerdanya): 18 cm
+· El Port del Comte (2.288 m, Solsonès): 15 cm
+· Bonaigua (2.262 m, Pallars Sobirà): 14 cm
+
+Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, el 33 % de l'habitual.
+
+Totes les estacions, sobre el mapa: enllaç a la bio.
+.
+#neu #mountains #skimo #freeride #meteocat
+
+10:00  STORY  story2_zona_del_dia.jpg
+
+
+12:00  STORY  story3_rutes.jpg
+
+
+13:00  REEL  reel1_hivern.mp4
+Un hivern sencer en menys de mig minut: la temporada 2024-25.
+
+Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 26 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.
+
+El moment per fixar-s'hi: entre la imatge del 8 de desembre i la del 15 de desembre de 2024, la superfície nevada passa de 373 a 2.451 km². És el salt més gran de tot aquell hivern.
+
+El màxim va arribar el 23 de març de 2025, amb 2.815 km² de neu: el 75 % de tot el terreny analitzat. És el tercer màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).
+
+Després, la fosa: a partir de la imatge del 13 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la de l'1 de juny, encara hi veu 162 km², arrecerats als cims i a les obagues més altes.
+
+I ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.
+.
+#pirineus #neu #hivern #clima #catalunya
+
+14:00  STORY  story4_ruta_del_dia.jpg
+
+
+16:00  STORY  story5_arxiu.jpg
+
+
+18:00  REEL  reel2_03_Set_zones.mp4
+Set zones, set realitats. I totes dins del mateix mapa. 🗺️
+
+El 15 de desembre, el 14,2 % de l’àrea estudiada tenia neu. Ara bé, si només et donés aquesta xifra, què t’imaginaries que trobaries al Ripollès? I a l’Aran?
+
+Així queda el Pirineu català si ordenem les set zones per la proporció de terreny nevat.
+
+🥇 Aran i Franja Nord de la Pallaresa · 40,7 % · 352 km²
+🥈 Ribagorçana i Vall Fosca · 18,4 % · 89 km²
+🥉 Vessant Nord del Cadí-Moixeró · 6,2 % · 8 km²
+Pallaresa · 5,9 % · 62 km²
+Perafita-Puigpedrós · 2,9 % · 8 km²
+Prepirineu · 2,3 % · 12 km²
+Ter-Freser · 0,1 % · 1 km²
+
+Quan tornis a mirar el mapa, fixa’t en el Cadí i la Pallaresa. Saps per què el Cadí queda per davant amb molts menys km² de neu?
+
+Desa el vídeo per comparar-lo amb la pròxima nevada.
+
+🛰️ La neu en xifres · Sentinel-2 · 15/12/2026 · Superfícies arrodonides
+
+#LaNeuEnXifres #Pirineu #Catalunya #Mapes #Nieve
+
+19:00  STORY  story6_cims.jpg
+
+
+20:00  STORY  story7_joc.jpg
+
+
+20:05  STORY  story8_resposta.jpg
+
+
+21:00  POST  post4_sabies_que.jpg
+Fins quan dura la neu? A 2.500 m, al Pirineu de Catalunya la neu sol aguantar fins a mitjans de maig.
+
+És la data típica en què aquella franja d'altitud baixa del 50 % de terreny nevat, mitjana dels hiverns 2017-2025 amb imatges Sentinel-2. Entre els 1.500 i els 2.500 m hi ha una diferència de 83 dies: uns 8 dies més de neu per cada 100 m de desnivell.
+
+Són mitjanes de tot l'àmbit: en una obaga la neu dura setmanes més que en una solana a la mateixa altitud. Al web tens les dates per zona, orientació i altitud.
+.
+#pirineus #neu #curiositats #meteorologia #desgel
+

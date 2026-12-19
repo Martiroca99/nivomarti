@@ -1,0 +1,20 @@
+reel
+https://raw.githubusercontent.com/Martiroca99/nivomarti/instagram-diari/dies/2026-12-21/reel1_hivern.mp4
+3000
+Recordes l'hivern 2017-18? Així es va veure des de l'espai.
+
+Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 19 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.
+
+El moment per fixar-s'hi: entre la imatge del 7 de gener i la del 14 de gener de 2018, la superfície nevada passa de 1.939 a 2.829 km². És el salt més gran de tot aquell hivern.
+
+El màxim va arribar l'11 de febrer de 2018, amb 3.191 km² de neu: el 85 % de tot el terreny analitzat. És el màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).
+
+Després, la fosa: a partir de la imatge del 22 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la del 20 de maig, encara hi veu 1.257 km².
+
+I ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.
+.
+#pirineus #snow #canviclimatic #abansiara #catalunya

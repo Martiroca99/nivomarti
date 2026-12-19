@@ -1,0 +1,20 @@
+reel
+https://raw.githubusercontent.com/Martiroca99/nivomarti/instagram-diari/dies/2026-12-20/reel1_hivern.mp4
+3000
+Tota la neu de l'hivern 2025-26, setmana a setmana.
+
+Cada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 23 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.
+
+El moment per fixar-s'hi: entre la imatge del 16 de novembre i la del 23 de novembre de 2025, la superfície nevada passa de 549 a 1.951 km². És el salt més gran de tot aquell hivern.
+
+El màxim va arribar l'11 de gener de 2026, amb 2.628 km² de neu: el 70 % de tot el terreny analitzat. És el cinquè màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).
+
+Després, la fosa: a partir de la imatge del 26 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la del 31 de maig, encara hi veu 58 km², arrecerats als cims i a les obagues més altes.
+
+I ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.
+
+Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.
+
+Al web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.
+.
+#pirineu #muntanya #climatechange #Sentinel2 #catalunya

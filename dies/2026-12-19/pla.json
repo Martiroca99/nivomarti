@@ -1,0 +1,82 @@
+{
+ "dia": "2026-12-19",
+ "imatge": "2026-12-15",
+ "tria": {
+  "ruta": "montardo-restanca",
+  "zona": "Prepirineu",
+  "cim": "peguera",
+  "postal": false,
+  "any": "2025",
+  "arxiu": "mauberme",
+  "curiositat": "fusio-2500",
+  "joc": "nadal-Perafita-Puigpedrós"
+ },
+ "peces": [
+  {
+   "hora": "08:30",
+   "tipus": "story",
+   "fitxer": "story1_bon_dia.jpg"
+  },
+  {
+   "hora": "09:00",
+   "tipus": "post",
+   "fitxer": "post1_gruix_de_neu.jpg",
+   "text": "Gruix de neu, en directe.\n\nLes estacions automàtiques del Meteocat a més de 1.400 m marcaven això el 19 de desembre a les 13 h:\n· Boí (2.537 m, Alta Ribagorça): 22 cm\n· Sasseuva (2.226 m, Val d'Aran): 19 cm\n· Cadí Nord - Prat d'Aguiló (2.145 m, Cerdanya): 18 cm\n· El Port del Comte (2.288 m, Solsonès): 15 cm\n· Bonaigua (2.262 m, Pallars Sobirà): 14 cm\n\nCompte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: 532 km² a la imatge del 15 de desembre, el 33 % de l'habitual.\n\nTotes les estacions, sobre el mapa: enllaç a la bio.\n.\n#neu #mountains #skimo #freeride #meteocat"
+  },
+  {
+   "hora": "10:00",
+   "tipus": "story",
+   "fitxer": "story2_zona_del_dia.jpg"
+  },
+  {
+   "hora": "12:00",
+   "tipus": "story",
+   "fitxer": "story3_rutes.jpg"
+  },
+  {
+   "hora": "13:00",
+   "tipus": "reel",
+   "fitxer": "reel1_hivern.mp4",
+   "text": "Un hivern sencer en menys de mig minut: la temporada 2024-25.\n\nCada fotograma és una setmana amb imatge clara del satèl·lit Sentinel-2, de novembre a maig: 26 imatges en total. A baix, la corba suma els quilòmetres quadrats de neu de tot el Pirineu de Catalunya.\n\nEl moment per fixar-s'hi: entre la imatge del 8 de desembre i la del 15 de desembre de 2024, la superfície nevada passa de 373 a 2.451 km². És el salt més gran de tot aquell hivern.\n\nEl màxim va arribar el 23 de març de 2025, amb 2.815 km² de neu: el 75 % de tot el terreny analitzat. És el tercer màxim més alt de les 9 temporades completes que tenim (des de la 2017-18).\n\nDesprés, la fosa: a partir de la imatge del 13 d'abril la neu ja no torna a passar de la meitat del màxim. L'última imatge clara de la temporada, la de l'1 de juny, encara hi veu 162 km², arrecerats als cims i a les obagues més altes.\n\nI ara? A l'última imatge clara d'aquest hivern (15 de desembre) hi ha 532 km² de neu.\n\nCom ho mesurem: imatges del satèl·lit Sentinel-2 (programa Copernicus de l'ESA) a 10 m de resolució. Classifiquem cada píxel amb l'índex de neu NDSI i només comptem les setmanes amb el 90 % del terreny visible o més. Les setmanes de núvols no hi són: per això entre una imatge i la següent de vegades hi ha més de set dies, i una nevada curta entre dues imatges se'ns pot escapar.\n\nAl web pots veure qualsevol setmana de cada hivern des del 2017: enllaç a la bio.\n.\n#pirineus #neu #hivern #clima #catalunya"
+  },
+  {
+   "hora": "14:00",
+   "tipus": "story",
+   "fitxer": "story4_ruta_del_dia.jpg"
+  },
+  {
+   "hora": "16:00",
+   "tipus": "story",
+   "fitxer": "story5_arxiu.jpg"
+  },
+  {
+   "hora": "18:00",
+   "tipus": "reel",
+   "fitxer": "reel2_03_Set_zones.mp4",
+   "text": "Set zones, set realitats. I totes dins del mateix mapa. 🗺️\n\nEl 15 de desembre, el 14,2 % de l’àrea estudiada tenia neu. Ara bé, si només et donés aquesta xifra, què t’imaginaries que trobaries al Ripollès? I a l’Aran?\n\nAixí queda el Pirineu català si ordenem les set zones per la proporció de terreny nevat.\n\n🥇 Aran i Franja Nord de la Pallaresa · 40,7 % · 352 km²\n🥈 Ribagorçana i Vall Fosca · 18,4 % · 89 km²\n🥉 Vessant Nord del Cadí-Moixeró · 6,2 % · 8 km²\nPallaresa · 5,9 % · 62 km²\nPerafita-Puigpedrós · 2,9 % · 8 km²\nPrepirineu · 2,3 % · 12 km²\nTer-Freser · 0,1 % · 1 km²\n\nQuan tornis a mirar el mapa, fixa’t en el Cadí i la Pallaresa. Saps per què el Cadí queda per davant amb molts menys km² de neu?\n\nDesa el vídeo per comparar-lo amb la pròxima nevada.\n\n🛰️ La neu en xifres · Sentinel-2 · 15/12/2026 · Superfícies arrodonides\n\n#LaNeuEnXifres #Pirineu #Catalunya #Mapes #Nieve",
+   "portada_ms": 3600
+  },
+  {
+   "hora": "19:00",
+   "tipus": "story",
+   "fitxer": "story6_cims.jpg"
+  },
+  {
+   "hora": "20:00",
+   "tipus": "story",
+   "fitxer": "story7_joc.jpg"
+  },
+  {
+   "hora": "20:05",
+   "tipus": "story",
+   "fitxer": "story8_resposta.jpg"
+  },
+  {
+   "hora": "21:00",
+   "tipus": "post",
+   "fitxer": "post4_sabies_que.jpg",
+   "text": "Fins quan dura la neu? A 2.500 m, al Pirineu de Catalunya la neu sol aguantar fins a mitjans de maig.\n\nÉs la data típica en què aquella franja d'altitud baixa del 50 % de terreny nevat, mitjana dels hiverns 2017-2025 amb imatges Sentinel-2. Entre els 1.500 i els 2.500 m hi ha una diferència de 83 dies: uns 8 dies més de neu per cada 100 m de desnivell.\n\nSón mitjanes de tot l'àmbit: en una obaga la neu dura setmanes més que en una solana a la mateixa altitud. Al web tens les dates per zona, orientació i altitud.\n.\n#pirineus #neu #curiositats #meteorologia #desgel"
+  }
+ ],
+ "descartades": []
+}
