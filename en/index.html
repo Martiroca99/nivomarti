@@ -43,7 +43,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
-  .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
+  .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
+  /* Zona triada al mapa: les altres zones (i la seva neu) s'enfosqueixen una mica i la triada queda ressaltada (enfocaZona) */
+  .leaflet-pane.focus-zona { pointer-events: none; opacity: 0; transition: opacity .45s ease-out; }
+  .leaflet-pane.focus-zona.vist { opacity: 1; }
+  .leaflet-container path.focus-vel { fill: #0f172a; fill-opacity: .38; }
+  .leaflet-container path.focus-linia { fill: none; stroke: #c2410c; stroke-width: 3.2px; stroke-opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 196, 140, .95)); }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
+  :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
+  @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
   <link rel="stylesheet" href="estil.css?v=330">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
@@ -2621,8 +2629,46 @@ quanScripts(function () {
     var r = mapaL.getContainer().getBoundingClientRect(), esVeu = r.bottom > 0 && r.top < window.innerHeight;
     var on = capa ? capa.getBounds() : actual.mapa.limits;
     var op = capa ? { paddingTopLeft: [ample ? 380 : 12, 12], paddingBottomRight: [12, 12] } : {};
-    if (!esVeu || (primer && !capa)) { op.animate = false; mapaL.fitBounds(on, op); return; }
-    op.duration = 0.8; mapaL.flyToBounds(on, op);
+    var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cop = ++copFocus;
+    amagaFocus();
+    if (!esVeu || quiet || (primer && !capa)) { op.animate = false; mapaL.fitBounds(on, op); mostraFocus(capa, cop); return; }
+    // Vol suau: més llarg com més lluny (entre 0,8 i 1,4 s). En arribar, la zona es ressalta.
+    var dz = Math.abs(mapaL.getBoundsZoom(on, false, L.point(ample ? 392 : 24, 24)) - mapaL.getZoom());
+    var dc = mapaL.latLngToContainerPoint(L.latLngBounds(on).getCenter()).distanceTo(mapaL.getSize().divideBy(2));
+    op.duration = Math.min(1.4, 0.8 + dz * 0.12 + Math.min(dc, 600) / 1500);
+    op.easeLinearity = 0.2;
+    mapaL.once('moveend', function () { mostraFocus(capa, cop); });
+    mapaL.flyToBounds(on, op);
+  }
+  // Ressalt de la zona triada: un vel suau damunt de les altres zones (la seva neu queda més apagada) i el contorn de la
+  // triada per sobre. Una sola capa SVG en un panell propi sense clics (els tocs passen a les zones i als punts de sota).
+  var copFocus = 0, grupFocus = null;
+  function amagaFocus() {
+    var pane = mapaL && mapaL.getPane('focus-zona');
+    if (pane) { pane.classList.remove('vist'); }
+  }
+  function mostraFocus(capa, cop) {
+    if (cop !== copFocus || !mapaL || !zonesGeo) { return; }
+    if (!mapaL.getPane('focus-zona')) {
+      var pn = mapaL.createPane('focus-zona'); pn.style.zIndex = 405; pn.classList.add('focus-zona');   // sobre la neu, sota les hores de sol i els punts
+    }
+    var pane = mapaL.getPane('focus-zona');
+    if (grupFocus) { grupFocus.clearLayers(); } else { grupFocus = L.layerGroup().addTo(mapaL); }
+    if (!capa) { return; }
+    var nom = capa.feature.properties.nom, altres = [], meva = [];
+    zonesGeo.features.forEach(function (f) {
+      var gm = f.geometry || {}, pols = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+      pols.forEach(function (pol) {
+        var anells = pol.map(function (a) { return a.map(function (c) { return [c[1], c[0]]; }); });
+        (f.properties.nom === nom ? meva : altres).push(anells);
+      });
+    });
+    var ren = L.svg({ pane: 'focus-zona', padding: 0.5 });
+    if (altres.length) { grupFocus.addLayer(L.polygon(altres, { pane: 'focus-zona', renderer: ren, className: 'focus-vel', stroke: false, fillOpacity: 1, interactive: false })); }
+    if (meva.length) { grupFocus.addLayer(L.polygon(meva, { pane: 'focus-zona', renderer: ren, className: 'focus-linia', fill: false, interactive: false })); }
+    // El vel apareix al fotograma següent (transició d'opacitat al compositor: no fa treballar el mòbil)
+    requestAnimationFrame(function () { if (cop === copFocus) { pane.classList.add('vist'); } });
   }
 
 
