@@ -57,8 +57,9 @@ android {
         applicationId "io.github.martiroca99.neuenxifres"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 3
+        versionName "1.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -210,4 +211,8 @@ dependencies {
     
         implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
     
+    // Només per a les captures del giny (workflow giny-captures.yml), no van dins l'app
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+
 }
