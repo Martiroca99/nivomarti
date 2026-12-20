@@ -98,12 +98,15 @@
       var ix = r[0], im = (r[1].imatges || []).filter(function (e) { return e.f; }), dies = {};
       var fotos = [];
       Object.keys(ix.temporades || {}).forEach(function (a) {
-        (ix.temporades[a] || []).forEach(function (f) { if (f.f && !f.ara && !f.amaga) { fotos.push({ d: f.d, f: f.f, ha: f.neu_ha, s: true }); } });
+        (ix.temporades[a] || []).forEach(function (f) { if (f.f && !f.ara && !f.amaga) { fotos.push({ d: f.d, f: f.hd || f.f, ha: f.neu_ha, s: true }); } });
       });
       im.forEach(function (e) { dies[e.d] = 1; });
       fotos = fotos.filter(function (f) { return !dies[f.d]; }).concat(im.map(function (e) { return { d: e.d, f: e.f, ha: e.neu_ha, s: false }; }));
       fotos.sort(function (a, b) { return a.d < b.d ? -1 : 1; });
-      return { fotos: fotos, ratio: (ix.mida || [1000, 573]).join(' / '), fons: ix.fons || 'dades/timelapse/fons.jpg' };
+      // Fons de relleu: el de 3.000 px només quan la pantalla en pot mostrar més de 1.600 (ordinador retina)
+      var ample = Math.min(window.innerWidth || 800, 800) * (window.devicePixelRatio || 1);
+      var fons = ample > 1600 && ix.fons_hd ? ix.fons_hd : (ix.fons || 'dades/timelapse/fons.jpg');
+      return { fotos: fotos, ratio: (ix.mida || [1000, 573]).join(' / '), fons: fons };
     });
     return FILM.cat;
   }
@@ -112,8 +115,12 @@
     aturaFilm();
     cataleg().then(function (cat) {
       var fi = c.data, ini = isoMes(fi, -7);
-      var dins = cat.fotos.filter(function (f) { return f.d > ini && f.d <= fi; });
-      var abans = cat.fotos.filter(function (f) { return f.d <= ini; }).pop();
+      // Si ja hi ha mapes d'imatges soles per a aquesta setmana, només es fan servir aquests: el mapa setmanal
+      // barreja 14 dies i donaria una xifra diferent de la del text (que és sempre la d'una imatge clara).
+      var nomesImg = cat.fotos.filter(function (f) { return !f.s && f.d <= fi; });
+      var llista = nomesImg.length && nomesImg[nomesImg.length - 1].d >= ini ? nomesImg : cat.fotos;
+      var dins = llista.filter(function (f) { return f.d > ini && f.d <= fi; });
+      var abans = llista.filter(function (f) { return f.d <= ini; }).pop();
       var fotos = (abans ? [abans] : []).concat(dins);
       if (!fotos.length) { fig.hidden = true; return; }
       var x = c.xifres || {}, area = x.km2 && x.pct ? x.km2 / x.pct * 100 : null;   // km² de tot l'àmbit
