@@ -165,9 +165,9 @@
   if (etCims.length && window.fetch) {
     var lgC = (document.documentElement.lang || 'ca').slice(0, 2);
     var TC = {
-      ca: { fr: ['Hi trobaràs neu', 'Neu probable, a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
-      es: { fr: ['Encontrarás nieve', 'Nieve probable, a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
-      en: { fr: ['You will find snow', 'Snow likely, patchy', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
+      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
+      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
+      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
     }[lgC] || null;
     var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
     var llocs = function () {

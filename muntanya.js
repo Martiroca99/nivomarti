@@ -224,8 +224,8 @@
   }
   function frase(p) {
     if (p == null) { return ['Sense dades', 'Aquest punt queda fora de la zona que analitzem.']; }
-    if (p >= 70) { return ['Hi trobaràs neu', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.']; }
-    if (p >= 40) { return ['Neu probable, a clapes', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.']; }
+    if (p >= 70) { return ['Ben nevat', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.']; }
+    if (p >= 40) { return ['Neu a clapes', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.']; }
     if (p >= 15) { return ['Poca neu', 'Només clapes als racons obacs i a les canals.']; }
     return ['Sense neu', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'];
   }

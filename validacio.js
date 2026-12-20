@@ -185,7 +185,7 @@
     if (!e) { $('v-errors').textContent = '–'; return; }
     var frases = [
       'Sentinel-2 diu que hi ha neu i l\'estació no ho confirma en ' + num(e.fp) + ' parelles (falses alarmes).',
-      'En ' + num(e.fp_veinat_neu) + ' d\'aquestes el satèl·lit veia neu també als píxels del voltant: és més probable que el sensor sigui en un lloc on el vent s\'emporta la neu (o que falli) que no pas que s\'equivoqui el satèl·lit.',
+      'En ' + num(e.fp_veinat_neu) + ' d\'aquestes el satèl·lit veia neu també als píxels del voltant: això fa pensar que sovint el sensor és en un lloc on el vent s\'emporta la neu (o que falla), més que no pas un error del satèl·lit.',
       'En ' + num(e.fp_amb_traces) + ' el sensor marcava algun centímetre, per sota del llindar de 2 cm: sovint és una capa fina de neu nova, que el satèl·lit sí que veu.',
       'Al revés, el satèl·lit no veu la neu que mesura l\'estació en ' + num(e.fn) + ' parelles (omissions).',
       'En ' + num(e.fn_menys_10cm) + ' d\'aquestes el gruix era de menys de 10 cm: neu prima, a clapes o fonent-se, que al píxel de 20 m es barreja amb terra, herba o roca.'
@@ -330,7 +330,7 @@
     if (hab) {
       fila('% de l\'habitual: «dins del que és habitual»', num(hab.tercil_baix_pct) + '–' + num(hab.tercil_alt_pct) + ' %',
         'Terciles de les altres temporades Sentinel-2 a la mateixa data (mediana de la temporada, tota l\'àrea).',
-        'Els llindars del web, 85 % i 115 %, hi són a prop.');
+        'El web fa servir aquests terços a cada data; els llindars fixos 85 % i 115 % només quan hi ha menys de 5 temporades.');
     }
     $('t-productes').querySelector('tbody').innerHTML = f.join('') || '<tr><td colspan="4">–</td></tr>';
   }

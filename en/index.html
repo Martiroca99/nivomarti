@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=58d4e468"></script>
+  <script src="i18n/en.js?v=cf863544"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -702,7 +702,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Satellite vs. depth at the station</h3><div class="ajuda" id="aj-estacio" hidden><p><b>What it shows.</b> For a weather station, the % of snow-covered ground the satellite sees in the station's elevation band (blue) and the snow depth measured at the station (grey).</p><p><b>How to read it.</b> If both curves rise and fall together, the satellite and the station tell the same story.</p><p><b>Keep in mind.</b> They don't measure the same thing: the satellite looks at a whole band of the zone, the station at a single point, where wind can strip or pile up snow.</p><p class="ajuda-mes"><a href="en/validacio.html">More on the validation page →</a></p></div><label class="sel-dia">Station: <select id="sel-est" style="max-width:15em"></select></label><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~est.Z1.t.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-est"></canvas><div class="sense-dades" id="est-buit" hidden><span id="est-buit-t">Loading…</span></div></div><p class="nota-grafic" id="est-nota"></p></div>
   </div>
   <div class="grafic tendencia-portada" id="tend-bloc" hidden>
-    <div class="cap-grafic"><h3>Snow since 2000 · snow days per season</h3><div class="ajuda" id="aj-tend" hidden><p><b>What it shows.</b> For each season (1 October to 31 July), how many days, on average, a point in the Catalan Pyrenees was snow-covered, according to the MODIS satellite.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the linear trend: if it goes down, there are fewer snow days every year.</p><p><b>Keep in mind.</b> Years differ a lot, and with 25 seasons the trend is only indicative. The current season is not complete yet and doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div><a class="tend-enllac" href="en/clima.html#historia">More indicators and zones →</a><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="cap-grafic"><h3>Snow since 2000 · snow days per season</h3><div class="ajuda" id="aj-tend" hidden><p><b>What it shows.</b> For each season (1 October to 31 July), how many days, on average, a point in the Catalan Pyrenees was snow-covered, according to the MODIS satellite.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the trend (Sen's slope): if it goes down, there are fewer snow days every year.</p><p><b>Keep in mind.</b> Years differ a lot, and with 25 seasons the trend is only indicative. The current season is not complete yet and doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div><a class="tend-enllac" href="en/clima.html#historia">More indicators and zones →</a><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
     <p class="tend-xifra"><b id="tend-xifra"></b> <span id="tend-sub"></span></p>
     <div class="lloc"><canvas id="g-tend" role="img" aria-label="Snow days per season since 2000, with the trend"></canvas></div>
     <p class="nota-grafic" id="tend-text"></p>
@@ -776,7 +776,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="grafic ample"><h3 id="x-titol">Last 15 days</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
     </div>
     <details class="plec"><summary>Sources and details</summary>
-  <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The latest readings are provisional: Meteocat validates a stretch of them every day. When the raw depth sensor drifts from the readings already validated (for example, because of the grass underneath), the site subtracts the difference, and it also discards isolated spikes.</p>
+  <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The latest readings are provisional: Meteocat validates a stretch of them every day. The site shows snow depth exactly as Meteocat publishes it (the same reading as on meteo.cat) and only discards isolated impossible sensor spikes.</p>
   </details>
   </div>
 
@@ -849,7 +849,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <a class="enllac-pagina revela" href="en/muntanya.html">
     <strong>In the mountains</strong>
-    <span>Will there be snow where you are going? Peaks, resorts and huts: satellite snow, snow line by aspect, avalanche danger and simulator.</span>
+    <span>Is there snow where you're going? Peaks, resorts and huts: satellite snow, snow line by aspect, avalanche danger and simulator.</span>
     <span class="fletxa-pagina" aria-hidden="true">→</span>
   </a>
 
