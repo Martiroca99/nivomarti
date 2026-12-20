@@ -3079,5 +3079,7 @@
  "Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres": "Is there snow in the Pyrenees? Snow today and map · Snow in Numbers",
  "Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.": "Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.",
  "Hi ha neu al Pirineu?": "Is there snow in the Pyrenees?",
- "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Where is there snow in the Pyrenees? Peaks, routes, resorts"
+ "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Where is there snow in the Pyrenees? Peaks, routes, resorts",
+ "Mantell discontinu: cap franja arriba al 50 % nevat (màxim 81 % a 3000–3100 m)": "Patchy snowpack: no band reaches 50 % snow cover (maximum 81 % at 3000–3100 m)",
+ "Clapes de neu sense mantell continu (màxim 81 % a 3000–3100 m)": "Snow patches without a continuous snowpack (maximum 81 % at 3000–3100 m)"
 }

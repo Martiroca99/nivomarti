@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b405eae2"></script>
+  <script src="i18n/es.js?v=65565fde"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -43,6 +43,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=283">
+  <style>
+    /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
+       curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
+       «Google Earth Engine» quedava sol a la segona línia). */
+    .rd-l .rd-t { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    footer { text-wrap: balance; }
+  </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
   // Cada lector en rep una còpia pròpia (JSON.parse del text), perquè alguns codis modifiquen l'objecte.
@@ -582,7 +589,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=21" async></script>
+  <script src="resposta.js?v=22" async></script>
   <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen válida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -2843,7 +2850,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=3" defer></script>
+<script src="diari.js?v=4" defer></script>
 <script src="targeta.js?v=9" defer></script>
 </body>
 </html>
