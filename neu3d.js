@@ -149,8 +149,10 @@ function estil(limits) {
     sources: {
       dem: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: ATR_DEM },
       demo: { type: 'raster-dem', tiles: ['dem://{z}/{x}/{y}'], encoding: 'terrarium', tileSize: 256, maxzoom: 13 },
-      orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: ATR_ICGC },
-      topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 18, attribution: ATR_ICGC },
+      // Ortofoto i topogràfic: cada peça de 256 px de l'ICGC es dibuixa a 128 px (un zoom més de detall). El relleu 3D
+      // pinta el mapa a 2 píxels per píxel de pantalla; amb peces de 256 la foto quedava a la meitat i es veia tova
+      orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 19, attribution: ATR_ICGC },
+      topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: ATR_ICGC },
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 14 (~5 m per píxel de pantalla)
       neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 14, bounds, attribution: ATR_NEU },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
@@ -195,7 +197,9 @@ function creaMapa(inici) {
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
     maxPitch: 75, minZoom: 7.5, maxZoom: 16.5,
     maxBounds: [[lim[0][1] - 0.6, lim[0][0] - 0.4], [lim[1][1] + 0.6, lim[1][0] + 0.4]],
-    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: resolucio.pr
+    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: resolucio.quiet,
+    // A les pantalles d'1 píxel per punt, vores de les carenes sense dents de serra
+    canvasContextAttributes: { antialias: (window.devicePixelRatio || 1) < 1.5 }
   });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: true, showZoom: !MOBIL }), 'top-right');
@@ -230,22 +234,38 @@ function creaMapa(inici) {
   mapa.on('error', (e) => { if (e && e.error && /terrarium|elevation/.test(String(e.error.url || e.error.message || ''))) { avisRelleu(); } });
 }
 // ---------- Fluïdesa: resolució adaptativa ----------
-// Comença nítid (fins a 2 píxels de pantalla per píxel) i, si mentre et mous el mapa no arriba a ~30 imatges per
-// segon de manera continuada, baixa la resolució un graó (2 → 1,6 → 1,3). Mai la torna a pujar en la mateixa visita.
-const resolucio = { pr: Math.min(window.devicePixelRatio || 1, 2), min: 1.3 };
+// Quiet, el mapa es dibuixa a la resolució real de la pantalla (fins a 3 píxels per punt): nítid del tot, i com que
+// quiet no es redibuixa, no costa res. Mentre et mous, si el mòbil o l'ordinador no arriben a ~40 imatges per segon,
+// només durant el moviment es baixa la resolució un graó (cada graó, un 25 % menys de píxels); en parar, torna a HD.
+const DPR = Math.max(1, window.devicePixelRatio || 1);
+const resolucio = { quiet: Math.min(DPR, 3), mou: Math.min(DPR, 3), min: Math.min(DPR, MOBIL ? 1.5 : 1), actual: 0 };
+// El canvi es fa en un fotograma propi (mai dins del dibuix de MapLibre) i es redibuixa al moment: si no, el llenç
+// redimensionat sortiria un instant en blanc
+let resPendent = 0, canviant = false;
+function posaResolucio(pr) {
+  resPendent = pr;
+  requestAnimationFrame(() => {
+    const v = resPendent; if (!v || Math.abs(v - resolucio.actual) < 0.01) { return; }
+    // setPixelRatio dispara movestart/moveend propis: no els prenem per un moviment de l'usuari
+    resolucio.actual = v; canviant = true; mapa.setPixelRatio(v); canviant = false; mapa.redraw();
+  });
+}
 function vigilaFluidesa() {
-  let n = 0, t0 = 0, lents = 0;
-  mapa.on('movestart', () => { n = 0; t0 = performance.now(); });
+  resolucio.actual = resolucio.quiet;
+  let n = 0, t0 = 0, lents = 0, torna = 0;
+  mapa.on('movestart', () => { if (canviant) { return; } clearTimeout(torna); n = 0; t0 = performance.now(); posaResolucio(resolucio.mou); });
+  // Un instant després de parar (no entre dos gestos seguits): resolució plena
+  mapa.on('moveend', () => { if (canviant) { return; } clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving()) { posaResolucio(resolucio.quiet); } }, 180); });
   mapa.on('render', () => {
     if (!mapa.isMoving() || !t0) { return; }
     n++;
     const dt = performance.now() - t0;
-    if (dt < 1500) { return; }
+    if (dt < 1000) { return; }
     const fps = n * 1000 / dt; n = 0; t0 = performance.now();
-    lents = fps < 30 ? lents + 1 : 0;
-    if (lents >= 2 && resolucio.pr > resolucio.min) {
-      resolucio.pr = Math.max(resolucio.min, Math.round((resolucio.pr - 0.35) * 10) / 10); lents = 0;
-      mapa.setPixelRatio(resolucio.pr);
+    lents = fps < 40 ? lents + 1 : 0;
+    if (lents >= 2 && resolucio.mou > resolucio.min) {
+      resolucio.mou = Math.max(resolucio.min, Math.round(resolucio.mou * 0.866 * 100) / 100); lents = 0;
+      posaResolucio(resolucio.mou);
     }
   });
 }
