@@ -947,6 +947,8 @@ section[hidden] { display: none !important; }
 .m-filtre.actiu { background: var(--neu); border-color: var(--neu); color: #fff; }
 .m-mapa-tria { height: min(62vh, 520px); border-radius: 12px; border: 1px solid var(--targeta-vora); overflow: hidden; cursor: crosshair; }
 .m-mapa-lloc { height: 300px; border-radius: 8px; overflow: hidden; }
+/* Mòbil dret: l'àmbit és apaïsat (≈1,3:1), i un mapa de 520 px d'alt deixava mitja pantalla buida a sota del Pirineu */
+@media (max-width: 600px) and (orientation: portrait) { .m-mapa-tria { height: min(62vh, max(300px, 94vw)); } }
 .m-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .m-cap h2 { margin: 2px 0 0; font-size: clamp(1.6rem, 4vw, 2.3rem); }
 .m-tipus { display: inline-block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--neu); }
@@ -2555,6 +2557,7 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
   background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); box-sizing: border-box; }
 .xm-punt b { position: relative; z-index: 2; color: #fff; font: 700 11px/1 system-ui, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .xm-seca .xm-punt { border-width: 1.5px; opacity: .85; }
+.xm-seca .xm-zero { font-size: 10px; }
 .xm-vella .xm-punt { opacity: .6; border-style: dashed; }
 .xm-pols { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #fff; pointer-events: none; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -3327,6 +3330,9 @@ html.app-mobil :is(.xip, .rd-boto, .boto-lab, .m-filtre, .as-dia, .fa-fila, .sal
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child:has(> #ll-mapa) { grid-row: span 2; display: flex; flex-direction: column; }
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
+  /* Cims (2 targetes): el mapa omple l'alçada de la targeta, al costat del gràfic de la temporada (abans quedava un forat a sota) */
+  .ll-pag .grafics > .grafic:has(> #ll-mapa) { display: flex; flex-direction: column; }
+  .ll-pag .grafics > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
 }
 
 /* Correccions de la nit del 13 de desembre (app al mòbil) */
@@ -3555,6 +3561,8 @@ html:not(.app-mobil) details.pl-mes { display: none; }
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
+/* Mòbil dret: el Pirineu és apaïsat; amb el mapa gairebé quadrat quedava una franja buida a sota (sense passar de 360 px) */
+@media (max-width: 700px) and (min-height: 501px) and (orientation: portrait) { .mapa-int { height: max(240px, min(360px, 48svh, 86vw)); } }
 
 /* Repàs visual del mòbil (detalls): targetes de Sobre com les de la portada, etiqueta «Abans» del comparador
    (la classe .esq és també la de l'esquelet de càrrega), columna «#» del rànquing estreta, xips del 3D endreçats. */
@@ -4381,3 +4389,16 @@ input:is([type="search"], [type="text"], :not([type])), input::placeholder { tex
 .cr-records a { color: var(--neu-text); }
 /* Taula de fitxers de dades: l'enllaç sol a la cel·la té zona de toc de 24 px (sense moure la fila) */
 td > a:only-child:has(> code) { display: inline-block; padding-block: 4px; margin-block: -4px; }
+/* ---------- Mapes dins la pàgina, a l'app del mòbil: sense els botons + i − (Dec 20) ----------
+   Al telèfon s'apropa pessigant, com a qualsevol app de mapes; els botons tapaven el racó de dalt a l'esquerra
+   (l'Aran i les seves estacions XEMA quedaven sota ⤢). A pantalla completa (⤢) hi tornen. */
+html.app-mobil .leaflet-container:not(.mapa-gran) .leaflet-control-zoom { display: none; }
+/* Llista de capes al mòbil: si no hi cap (el mapa és baix), una ombra suau a baix avisa que hi ha més a sota (l'opacitat) */
+html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollbar {
+  background:
+    linear-gradient(var(--targeta-b) 30%, transparent) center top / 100% 26px no-repeat local,
+    linear-gradient(transparent, var(--targeta-b) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(8, 15, 30, .22), transparent) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(8, 15, 30, .22), transparent) center bottom / 100% 10px no-repeat scroll;
+  overscroll-behavior: contain;
+}
