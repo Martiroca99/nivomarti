@@ -456,7 +456,7 @@
     var ind = sec.querySelector('.m-indicador'), gran = ind ? ind.getAttribute('aria-label') : '';
     var pct = parseFloat(String(gran).replace(',', '.'));
     var xifres = [].slice.call(sec.querySelectorAll('.estat .xifra')).map(function (el) {
-      return [txt(el.querySelector('.etiqueta')), txt(el.querySelector('.valor')), txt(el.querySelector('.detall'))];
+      return [txt(el.querySelector('.etiqueta')), txt(el.querySelector('.valor')).replace(/(\d)(?=[a-zA-Z%°])/, '$1\u00a0'), txt(el.querySelector('.detall'))];
     }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.\s]*m$/.test(f[1]); });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
@@ -495,7 +495,7 @@
     var xf = [];
     ['k-cota', 'k-gruix'].forEach(function (id) {
       var v = document.getElementById(id); if (!v) { return; }
-      var f = v.parentNode, val = txt(v);
+      var f = v.parentNode, val = txt(v).replace(/(\d)(?=[a-zA-Z%°])/, '$1\u00a0');   // «49cm» (la unitat va en un span amb marge) -> «49 cm»
       if (val && val !== '–') { xf.push([txt(f.querySelector('.etiqueta')), val, txt(document.getElementById(id + '-d'))]); }
     });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.getElementById('f-nom'));
