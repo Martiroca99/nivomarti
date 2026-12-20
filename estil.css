@@ -97,7 +97,7 @@ header {
     radial-gradient(ellipse at var(--astre-x, 80%) calc(100% - 145px - var(--astre-alt, .6) * 55px), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
     linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 45%, var(--cel2, #2f6aa8) 80%, var(--cel3, #7fb0de) 100%);
   color: #fff;
-  padding: 30px 24px 190px;
+  padding: calc(30px + env(safe-area-inset-top, 0px)) 24px 190px;
 }
 header .contingut { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
 /* Menú «Mètode ▾» obert: per sobre dels noms dels cims de la silueta (.cims-sk, z-index 2) */
@@ -4402,3 +4402,7 @@ html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollba
     radial-gradient(farthest-side at 50% 100%, rgba(8, 15, 30, .22), transparent) center bottom / 100% 10px no-repeat scroll;
   overscroll-behavior: contain;
 }
+
+/* App instal·lada (comu.js): franja fixa sota la barra de l'hora de l'iPhone/iPad, del color de dalt de la capçalera */
+.franja-estat { position: fixed; top: 0; left: 0; right: 0; z-index: 3500; height: env(safe-area-inset-top, 0px); background: #08162e; pointer-events: none; }
+@media print { .franja-estat { display: none; } }
