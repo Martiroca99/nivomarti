@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=58d4e468"></script>
+  <script src="i18n/en.js?v=397f1226"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Is there snow in the Pyrenees? Snow today and map · Snow in Numbers</title>
+  <title>Is there snow in the Pyrenees? Snow today, snow line and map · Snow in Numbers</title>
   <meta name="description" content="Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
@@ -582,7 +582,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta" title="Plan a trip: snow and slope on every stretch of the route" data-b="sortida">Plan a route</a><a class="rd-boto" href="en/muntanya.html#avui" title="Snow at every peak, ski resort and hut" data-b="lloc">Peaks and slopes</a><a class="rd-boto" id="rd-story" href="img/story_en.jpg" download="snow-pyrenees-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Today's figures and maps in full screen, for a meeting or a big screen" data-b="presenta">Full screen</button></div>
+    <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta" title="Plan a trip: snow and slope on every stretch of the route" data-b="sortida">Plan a route</a><a class="rd-boto" href="en/muntanya.html#avui" title="Snow at every peak, ski resort and hut" data-b="lloc">Peaks and pistes</a><a class="rd-boto" id="rd-story" href="img/story_en.jpg" download="snow-pyrenees-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Today's figures and maps in full screen, for a meeting or a big screen" data-b="presenta">Full screen</button></div>
     <script>
     // Mode presentació: presenta.js i presenta.css només es baixen en tocar el botó (o amb l'adreça #presenta)
     (function () {
@@ -787,7 +787,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="bpa-escala">
       <span><i style="background:#ccff66"></i>1 Low</span><span><i style="background:#ffff00"></i>2 Moderate</span><span><i style="background:#ff9900"></i>3 Considerable</span><span><i style="background:#ff0000"></i>4 High</span><span><i style="background:repeating-conic-gradient(#000 0 25%,#e00 0 50%) 0 0/6px 6px"></i>5 Very high</span>
     </div>
-    <p class="obs-peu">Source: Institut Cartogràfic i Geològic de Catalunya (ICGC). Always check the full official bulletin before going into the mountains. The Val d'Aran has its own bulletin (Conselh Generau d'Aran). Areas reached by avalanches and the slopes where they can release are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoindex</a>.</p>
+    <p class="obs-peu">Source: Institut Cartogràfic i Geològic de Catalunya (ICGC). Always check the full official bulletin before going into the mountains. The Val d'Aran has its own bulletin (Conselh Generau d'Aran). Areas reached by avalanches and the slopes where they can release are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>.</p>
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
@@ -2874,7 +2874,7 @@ quanScripts(function () {
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');
     var sets = [
       { type: 'bar', label: 'Dies de neu', data: files.map(function (x) { return x.v; }), borderRadius: 3, order: 2,
-        backgroundColor: files.map(function (x) { return !x.complet ? gris + '88' : (x.v >= tr.a + tr.b * x.a ? fred : calid) + 'c0'; }) },
+        backgroundColor: files.map(function (x) { return !x.complet ? gris + '88' : (x.v >= tr.a + tr.b * x.a ? fred : calid) + 'e6'; }) },
       { type: 'line', label: 'Tendència', data: files.map(function (x) { return x.complet ? tr.a + tr.b * x.a : null; }),
         borderColor: text, borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, order: 1 }
     ];

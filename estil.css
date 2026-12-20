@@ -4350,3 +4350,34 @@ html.app-mobil .ruta-entrada > #ruta-exemple { grid-column: 1 / -1; justify-self
 html.app-mobil :is(#allaus, #fusio, #camp, #simulador) .leaflet-container:not(.mapa-gran) { isolation: isolate; }
 /* Camps de cerca i de text: si l'exemple no hi cap (mòbil de 360 px), acaba en «…» en lloc de tallar-se a mitja paraula */
 input:is([type="search"], [type="text"], :not([type])), input::placeholder { text-overflow: ellipsis; }
+
+/* Accessibilitat (des. 20): zones de toc de 44 px com a mínim als mòbils, sense canviar l'aspecte.
+   Una capa invisible (::after) amplia la zona tàctil dels botons i xips petits; :where() perquè qualsevol
+   posició ja definida (absolute, sticky…) mani. Fora: enllaços dins del text i el peu (WCAG els exclou). */
+@media (pointer: coarse) {
+  :where(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
+    .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
+    .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira) { position: relative; }
+  :is(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
+    .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
+    .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira):not(.boto-ajuda)::after {
+    content: ''; position: absolute; pointer-events: auto; background: none;
+    inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2)); }
+  details.com-llegir > summary { position: relative; }
+  details.com-llegir > summary::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+  select { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .ll-altres a { min-height: 44px; box-sizing: border-box; }
+  html.app-mobil .leaflet-touch .leaflet-bar a, html.app-mobil .leaflet-touch .leaflet-bar .mg-boto { width: 44px; height: 44px; line-height: 44px; }
+  /* Barres que es desplacen de costat (overflow) retallaven la zona ampliada: un marge invisible la deixa sencera */
+  .salt-fix .fila { padding-block: 5px; margin-block: -5px; }
+}
+/* «?» i «Comparteix» un al costat de l'altre: la zona ampliada del segon ja no tapa mig «?» */
+.boto-ajuda + .boto-comparteix::after, html.app-mobil .boto-ajuda + .boto-comparteix::after { left: 0; }
+/* Crònica: els enllaços del requadre de rècords, amb el blau per a text petit (4,3:1 → AA) */
+.cr-records a { color: var(--neu-text); }
+/* Taula de fitxers de dades: l'enllaç sol a la cel·la té zona de toc de 24 px (sense moure la fila) */
+td > a:only-child:has(> code) { display: inline-block; padding-block: 4px; margin-block: -4px; }
