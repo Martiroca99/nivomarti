@@ -62,8 +62,8 @@
 </style>
 </head>
 <body>
-<div class="eines"><button type="button" id="desa">Desa en PDF</button><a id="torna" href="cronica.html">← Crònica</a><a id="panell" href="panell.html">Panell tècnic</a></div>
-<div id="fulls"><p class="error">…</p></div>
+<header class="eines"><button type="button" id="desa">Desa en PDF</button><a id="torna" href="cronica.html">← Crònica</a><a id="panell" href="panell.html">Panell tècnic</a></header>
+<main id="fulls"><p class="error">…</p></main>
 <script>
 (function () {
   'use strict';
@@ -231,7 +231,7 @@
     document.getElementById('fulls').innerHTML =
       '<section class="full">' + cap + '<h1>' + esc((c.titol && (c.titol[L] || c.titol.ca)) || '') + '</h1><div class="xifres">' + caixes + '</div>' +
         '<h2>' + T.resum + '</h2><div class="dues"><div class="text">' + par + '</div><div class="mapa">' + mapa + '<h2>' + T.temporada + '</h2>' + temporada(c.serie, im) + '</div></div>' + peu(1) + '</section>' +
-      '<section class="full">' + cap + '<h2>' + T.zones + '</h2><table><thead><tr><th>' + T.zona + '</th><th>' + T.km2 + '</th><th>' + T.pct + '</th><th>' + T.cota + '</th><th>' + T.or.N + '</th><th>' + T.or.E + '</th><th>' + T.or.S + '</th><th>' + T.or.O + '</th></tr></thead><tbody>' + files + '</tbody></table>' +
+      '<section class="full">' + cap + '<h2>' + T.zones + '</h2><table tabindex="0" aria-label="' + T.zones + '"><thead><tr><th>' + T.zona + '</th><th>' + T.km2 + '</th><th>' + T.pct + '</th><th>' + T.cota + '</th><th>' + T.or.N + '</th><th>' + T.or.E + '</th><th>' + T.or.S + '</th><th>' + T.or.O + '</th></tr></thead><tbody>' + files + '</tbody></table>' +
         '<p class="peu">' + fw(T.unitats, dt(im, true)) + '</p>' +
         (par2 ? '<div class="text text-zones">' + par2 + '</div>' : '') +
         '<div class="dues"><div><h2>' + T.rosa + '</h2>' + (perfil ? rosa(perfil) : '') + '</div><div class="nota" style="padding-top:34px"><p>' + T.rosaPeu + '</p><p>' + T.rosaMes + '</p></div></div>' +
