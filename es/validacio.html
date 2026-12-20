@@ -33,7 +33,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.css?v=331">
+  <link rel="stylesheet" href="estil.css?v=332">
+  <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -364,7 +366,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">Resumen</h2>
   <p>Una cifra de nieve solo es útil si sabemos cuándo se equivoca.</p>
   <details class="plec"><summary>Más detalles</summary><p>Para comprobarlo, comparamos lo que dice el satélite con lo que miden las estaciones automáticas del Servei Meteorològic de Catalunya (XEMA) que tienen sensor de espesor de nieve: día a día y estación a estación, desde la temporada 2016-17. Los umbrales generales del algoritmo no se han ajustado con estas estaciones, así que son una referencia independiente. Las dos reglas añadidas en diciembre de 2026 (nieve en sombra profunda y en el bosque) sí se ajustaron con ellas, pero solo con las temporadas 2016-17 a 2020-21, y se comprueban con las posteriores (ver <a href="es/validacio.html#millora">Mejora del algoritmo</a>).</p></details>
-  <p class="v-veredicte" id="v-veredicte">Calculando…</p>
+  <p class="v-veredicte espera" id="v-veredicte">Calculando…</p>
 
   <div class="xifres revela" aria-label="Resultados principales" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">exactitud global (Sentinel-2)</span></div>
@@ -531,6 +533,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=147"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=23" defer></script>
+<script src="validacio.js?v=27" defer></script>
 </body>
 </html>

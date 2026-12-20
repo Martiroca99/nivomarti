@@ -15,21 +15,27 @@
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
-      nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}'
+      nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
+      raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
+      sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
     },
     es: {
       boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de la última imagen clara en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
-      nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}'
+      nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
+      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
+      sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
     en: {
       boto: '📸 Share the image', botoC: '📸 Image', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
-      nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}'
+      nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
+      raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
+      sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
     }
   }[lang] || null;
   if (!T) { return; }
@@ -187,40 +193,9 @@
     return d.toLocaleDateString(lang === 'ca' ? 'ca-ES' : lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   }
 
-  function dibuixa(d, pan, dataNeu) {
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var x = c.getContext('2d');
-    // Cel de nit (com la story del dia) amb estrelles fixes (mateixa llavor: la imatge no canvia en tornar-la a fer)
-    var cel = x.createLinearGradient(0, 0, 0, 900);
-    cel.addColorStop(0, '#071630'); cel.addColorStop(0.55, '#123a6b'); cel.addColorStop(1, '#4f7fb8');
-    x.fillStyle = cel; x.fillRect(0, 0, W, H);
-    var llavor = 7;
-    function rnd() { llavor = (llavor * 16807) % 2147483647; return llavor / 2147483647; }
-    for (var i = 0; i < 110; i++) {
-      var sx = rnd() * W, sy = rnd() * 520, sr = rnd() * 1.6 + 0.4;
-      x.globalAlpha = 0.25 + rnd() * 0.6 * (1 - sy / 600); x.fillStyle = '#fff';
-      x.beginPath(); x.arc(sx, sy, sr, 0, 6.2832); x.fill();
-    }
-    x.globalAlpha = 1;
-
-    // Capçalera
-    var M = 72;
-    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 26px ' + FONT;
-    x.fillText(T.web.toUpperCase().split('').join(' '), M, 92);
-    x.fillStyle = 'rgba(214,230,250,.85)'; x.font = '500 26px ' + FONT;
-    x.fillText(T.vist + ' · ' + dataLlarga(dataNeu), M, 132);
-    var mNom = encaixa(x, d.nom, 92, '800', W - 2 * M);
-    x.fillStyle = '#fff'; x.font = '800 ' + mNom + 'px ' + FONT;
-    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18;
-    x.fillText(d.nom, M, 132 + 30 + mNom);
-    x.shadowBlur = 0;
-    if (d.sub) {
-      x.fillStyle = 'rgba(226,238,252,.92)'; encaixa(x, d.sub, 34, '500', W - 2 * M);
-      x.fillText(d.sub, M, 132 + 30 + mNom + 52);
-    }
-
-    // Panorama
-    var top = 370, base = 860, Hp = base - top, N = pan[0].sil.length, cw = W / N;
+  // El relleu amb la neu (capes de lluny a prop) entre les altures top i base del llenç, i la marca del lloc
+  function pintaPanorama(x, d, pan, top, base) {
+    var Hp = base - top, N = pan[0].sil.length, cw = W / N;
     var amplem = (d.caixa.est - d.caixa.oest) * 111320 * Math.cos(d.caixa.nord * Math.PI / 180), hs = W / amplem;
     var eMax = 0, eBaix = 1e9, davant = pan[pan.length - 1], principal = pan.filter(function (p) { return p.cp.dy === 0; })[0] || pan[0];
     pan.forEach(function (p) { for (var i = 0; i < N; i++) { eMax = Math.max(eMax, p.sil[i]); } });
@@ -243,9 +218,9 @@
       var g = x.createLinearGradient(0, Math.min.apply(null, ys), 0, base + 60);
       g.addColorStop(0, p.cp.c0); g.addColorStop(1, p.cp.c1);
       x.fillStyle = g;
-      x.beginPath(); x.moveTo(0, H);
+      x.beginPath(); x.moveTo(0, base + 400);
       x.lineTo(0, ys[0]); for (var a = 0; a < N; a++) { x.lineTo((a + 0.5) * cw, ys[a]); } x.lineTo(W, ys[N - 1]);
-      x.lineTo(W, H); x.closePath(); x.fill();
+      x.lineTo(W, base + 400); x.closePath(); x.fill();
       // neu: de la silueta fins a la cota, ombrejada cap avall
       var gn = x.createLinearGradient(0, Math.min.apply(null, ys), 0, base);
       gn.addColorStop(0, 'rgba(255,255,255,' + p.cp.neu + ')'); gn.addColorStop(1, 'rgba(196,216,242,' + (p.cp.neu * 0.8) + ')');
@@ -290,6 +265,42 @@
         x.fillStyle = 'rgba(7,22,48,.72)'; arrodonit(x, tx, ty, tw, 46, 23); x.fill();
         x.fillStyle = '#fff'; x.fillText(et, tx + 16, ty + 32);
       }
+
+  }
+
+  function dibuixa(d, pan, dataNeu) {
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    // Cel de nit (com la story del dia) amb estrelles fixes (mateixa llavor: la imatge no canvia en tornar-la a fer)
+    var cel = x.createLinearGradient(0, 0, 0, 900);
+    cel.addColorStop(0, '#071630'); cel.addColorStop(0.55, '#123a6b'); cel.addColorStop(1, '#4f7fb8');
+    x.fillStyle = cel; x.fillRect(0, 0, W, H);
+    var llavor = 7;
+    function rnd() { llavor = (llavor * 16807) % 2147483647; return llavor / 2147483647; }
+    for (var i = 0; i < 110; i++) {
+      var sx = rnd() * W, sy = rnd() * 520, sr = rnd() * 1.6 + 0.4;
+      x.globalAlpha = 0.25 + rnd() * 0.6 * (1 - sy / 600); x.fillStyle = '#fff';
+      x.beginPath(); x.arc(sx, sy, sr, 0, 6.2832); x.fill();
+    }
+    x.globalAlpha = 1;
+
+    // Capçalera
+    var M = 72;
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 26px ' + FONT;
+    x.fillText(T.web.toUpperCase().split('').join(' '), M, 92);
+    x.fillStyle = 'rgba(214,230,250,.85)'; x.font = '500 26px ' + FONT;
+    x.fillText(T.vist + ' · ' + dataLlarga(dataNeu), M, 132);
+    var mNom = encaixa(x, d.nom, 92, '800', W - 2 * M);
+    x.fillStyle = '#fff'; x.font = '800 ' + mNom + 'px ' + FONT;
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18;
+    x.fillText(d.nom, M, 132 + 30 + mNom);
+    x.shadowBlur = 0;
+    if (d.sub) {
+      x.fillStyle = 'rgba(226,238,252,.92)'; encaixa(x, d.sub, 34, '500', W - 2 * M);
+      x.fillText(d.sub, M, 132 + 30 + mNom + 52);
+    }
+
+    pintaPanorama(x, d, pan, 370, 860);
 
     // Plafó de xifres
     var py = base;
@@ -342,6 +353,173 @@
     return c;
   }
 
+
+  // ---------------------------------------------------------------- story del racó (1080 x 1920, Instagram)
+  // El mateix relleu amb la neu, més alt, i les xifres que ja diu la línia «El meu racó» de la portada (raco.js).
+  // Instagram tapa uns 220 px de dalt i de baix: el text important queda entre 200 i 1750.
+  var HS = 1920;
+  function grafStory(x, g, X0, Y0, w, h) {
+    var x1 = g.x1, top = g.top || 1;
+    var X = function (v) { return X0 + w * Math.min(v, x1) / x1; }, Y = function (v) { return Y0 + h - h * Math.min(v, top) / top; };
+    var dins = function (p) { return p[0] <= x1; };
+    // eix i mesos (dia 0 = 1 de novembre)
+    x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(X0, Y0 + h); x.lineTo(X0 + w, Y0 + h); x.stroke();
+    var mesos = [0, 30, 61, 92, 120, 151, 181], loc = T.loc;
+    x.font = '500 22px ' + FONT; x.fillStyle = 'rgba(214,230,250,.7)'; x.textAlign = 'center';
+    mesos.forEach(function (dia, i) {
+      if (dia > x1 - 6) { return; }
+      var nom = new Date(Date.UTC(2026, 10 + i, 15)).toLocaleDateString(loc, { month: 'short', timeZone: 'UTC' }).replace('.', '');
+      x.fillRect(X(dia) - 1, Y0 + h, 2, 8);
+      var mig = Math.min(x1, dia + 15);
+      if (X(mig) - X(dia) > 30) { x.fillText(nom, X(mig), Y0 + h + 34); }
+    });
+    x.textAlign = 'left';
+    var b = g.banda.filter(dins), m = g.mitj.filter(dins), v = g.meva.filter(dins);
+    if (b.length > 1) {
+      x.fillStyle = 'rgba(156,200,255,.26)'; x.beginPath();
+      b.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[2])); });
+      b.slice().reverse().forEach(function (p) { x.lineTo(X(p[0]), Y(p[1])); });
+      x.closePath(); x.fill();
+    }
+    if (m.length > 1) {
+      x.setLineDash([10, 8]); x.strokeStyle = 'rgba(214,230,250,.6)'; x.lineWidth = 2.5; x.beginPath();
+      m.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); }); x.stroke(); x.setLineDash([]);
+    }
+    if (v.length) {
+      x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath();
+      v.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1])); }); x.stroke();
+      var u = v[v.length - 1];
+      x.fillStyle = '#ffd36b'; x.beginPath(); x.arc(X(u[0]), Y(u[1]), 9, 0, 6.2832); x.fill();
+      x.lineCap = 'butt';
+    }
+  }
+  function estrella(x, cx, cy, r) {
+    x.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+      x[i ? 'lineTo' : 'moveTo'](cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+    }
+    x.closePath(); x.fill();
+  }
+  function dibuixaStory(d, pan, dataNeu) {
+    dataNeu = d.dataImg || dataNeu;   // la data de les xifres (actual.json), la mateixa que diu la portada
+    var c = document.createElement('canvas'); c.width = W; c.height = HS;
+    var x = c.getContext('2d'), M = 72;
+    var cel = x.createLinearGradient(0, 0, 0, 1300);
+    cel.addColorStop(0, '#061228'); cel.addColorStop(0.5, '#10335f'); cel.addColorStop(1, '#4f7fb8');
+    x.fillStyle = cel; x.fillRect(0, 0, W, HS);
+    var llavor = 11;
+    function rnd() { llavor = (llavor * 16807) % 2147483647; return llavor / 2147483647; }
+    for (var i = 0; i < 170; i++) {
+      var sx = rnd() * W, sy = rnd() * 760, sr = rnd() * 1.8 + 0.4;
+      x.globalAlpha = 0.25 + rnd() * 0.6 * (1 - sy / 860); x.fillStyle = '#fff';
+      x.beginPath(); x.arc(sx, sy, sr, 0, 6.2832); x.fill();
+    }
+    x.globalAlpha = 1;
+
+    // Capçalera: marca, «★ El meu racó», nom, de què és i de quan és la imatge
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.font = '700 28px ' + FONT;
+    x.fillText(T.web.toUpperCase().split('').join(' '), M, 236);
+    x.font = '700 30px ' + FONT;
+    var et = T.raco.toUpperCase(), ew = x.measureText(et).width + 96;
+    x.fillStyle = 'rgba(224,161,0,.22)'; arrodonit(x, M, 272, ew, 58, 29); x.fill();
+    x.strokeStyle = 'rgba(255,211,107,.75)'; x.lineWidth = 2; arrodonit(x, M, 272, ew, 58, 29); x.stroke();
+    x.fillStyle = '#ffd36b'; estrella(x, M + 36, 301, 15);
+    x.fillStyle = '#fff'; x.fillText(et, M + 64, 312);
+    var ll = [];
+    var mNom = encaixa(x, d.nom, 116, '800', W - 2 * M);
+    if (mNom < 76) { x.font = '800 92px ' + FONT; ll = linies(x, d.nom, W - 2 * M).slice(0, 2); mNom = ll.length > 1 ? encaixa(x, ll.reduce(function (a, b) { return a.length > b.length ? a : b; }), 92, '800', W - 2 * M) : 92; } else { ll = [d.nom]; }
+    x.fillStyle = '#fff'; x.font = '800 ' + mNom + 'px ' + FONT;
+    x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 20;
+    var y = 352;
+    ll.forEach(function (t) { y += mNom * 1.06; x.fillText(t, M, y); });
+    x.shadowBlur = 0;
+    if (d.sub) {
+      y += 54; x.fillStyle = 'rgba(226,238,252,.92)'; encaixa(x, d.sub, 36, '500', W - 2 * M); x.fillText(d.sub, M, y);
+    }
+    var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
+    y += 52; x.font = '600 28px ' + FONT;
+    x.fillStyle = avui ? 'rgba(214,230,250,.9)' : '#ffd36b';
+    var q = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    encaixa(x, q, 28, '600', W - 2 * M); x.fillText(q, M, y);
+
+    // Relleu i neu
+    var base = 1090;
+    pintaPanorama(x, d, pan, Math.max(600, y + 96), base);
+
+    // Plafó
+    var gp = x.createLinearGradient(0, base, 0, HS);
+    gp.addColorStop(0, '#16355e'); gp.addColorStop(1, '#081a35');
+    x.fillStyle = gp; x.fillRect(0, base, W, HS - base);
+    x.fillStyle = 'rgba(255,255,255,.10)'; x.fillRect(0, base, W, 2);
+    var cx = M + 150, cy = base + 206, R = 148;
+    x.lineCap = 'round'; x.lineWidth = 24;
+    x.strokeStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(cx, cy, R, Math.PI, 2 * Math.PI); x.stroke();
+    if (d.pct != null && d.pct > 0) {
+      x.strokeStyle = '#9cc8ff'; x.beginPath(); x.arc(cx, cy, R, Math.PI, Math.PI + Math.PI * Math.min(100, d.pct) / 100); x.stroke();
+    }
+    x.lineCap = 'butt'; x.fillStyle = '#fff'; x.textAlign = 'center';
+    var mg = encaixa(x, d.gran || '–', 80, '800', 2 * R - 90);
+    x.font = '800 ' + mg + 'px ' + FONT; x.fillText(d.gran || '–', cx, cy - 6);
+    x.fillStyle = 'rgba(214,230,250,.9)'; encaixa(x, d.granD || '', 26, '500', 2 * R + 40); x.fillText(d.granD || '', cx, cy + 36);
+    x.textAlign = 'left';
+    var rx = M + 370, rw = W - M - rx, ry = base + 78;
+    (d.xifres || []).slice(0, 2).forEach(function (f) {
+      x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 24px ' + FONT;
+      encaixa(x, f[0].toUpperCase(), 24, '600', rw); x.fillText(f[0].toUpperCase(), rx, ry);
+      x.fillStyle = '#fff'; var mv = encaixa(x, f[1], 48, '700', rw);
+      x.fillText(f[1], rx, ry + mv + 8);
+      ry += mv + 8;
+      if (f[2]) {
+        x.fillStyle = 'rgba(214,230,250,.78)'; x.font = '400 24px ' + FONT;
+        var fl = linies(x, f[2], rw).slice(0, 2);
+        fl.forEach(function (t, n) { x.fillText(t, rx, ry + 36 + n * 30); });
+        ry += 36 + (fl.length - 1) * 30;
+      }
+      ry += 52;
+    });
+    // La temporada: la mateixa corba que el mini-gràfic de la línia del racó
+    if (d.graf) {
+      var gy = base + 340;
+      x.fillStyle = 'rgba(178,204,236,.95)'; x.font = '600 24px ' + FONT;
+      x.fillText(T.sTemp.toUpperCase(), M, gy);
+      // llegenda
+      x.font = '500 23px ' + FONT;
+      var lx = M, ly = gy + 40;
+      x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(lx, ly - 8); x.lineTo(lx + 40, ly - 8); x.stroke();
+      x.fillStyle = 'rgba(226,238,252,.92)'; x.fillText(T.sMeva, lx + 52, ly);
+      lx += 52 + x.measureText(T.sMeva).width + 36;
+      x.fillStyle = 'rgba(156,200,255,.4)'; x.fillRect(lx, ly - 20, 40, 22);
+      x.fillStyle = 'rgba(226,238,252,.92)';
+      encaixa(x, d.graf.llegenda || '', 23, '500', W - M - lx - 52); x.fillText(d.graf.llegenda || '', lx + 52, ly);
+      grafStory(x, d.graf, M, gy + 66, W - 2 * M, 120);
+    }
+    // Peu: fonts i adreça (per sobre de la barra de respostes d'Instagram)
+    x.fillStyle = 'rgba(214,230,250,.6)'; x.font = '400 20px ' + FONT;
+    linies(x, T.sRelleu, W - 2 * M).slice(0, 2).forEach(function (t, n) { x.fillText(t, M, 1690 + n * 24); });
+    var url = 'laneuenxifres.cat';
+    x.font = '700 32px ' + FONT;
+    var uw = x.measureText(url).width + 52;
+    x.fillStyle = 'rgba(255,255,255,.14)'; arrodonit(x, M, 1718, uw, 58, 29); x.fill();
+    x.fillStyle = '#fff'; x.fillText(url, M + 26, 1758);
+    return c;
+  }
+  // d: {nom, sub, gran, granD, pct, xifres, graf, url, text, zona (nom de la zona) | lloc {lat, lon, cim, caixa, marca}}
+  // s: {nom, url, dades: promesa de les dades de dibuixaStory}; la finestra s'obre de seguida, amb «Preparant la imatge…»
+  function story(s) {
+    obre({ nom: s.nom, url: s.url, text: T.sText.replace('{0}', s.nom), titol: T.sTitol, story: true, fitxer: nomFitxer(s.nom).replace(/^neu-/, 'story-'),
+      fes: function () {
+        return Promise.resolve(s.dades).then(function (d) {
+          return (d.zona ? geoZona(d.zona) : Promise.resolve(geoLloc(d.lloc))).then(function (gz) {
+            for (var k in gz) { if (k !== 'fsZona') { d[k] = gz[k]; } }
+            d.marca = d.lloc && d.lloc.marca || null;
+            return fes(d, dibuixaStory);
+          });
+        });
+      } });
+  }
+
   // ---------------------------------------------------------------- finestra
   var CSS = '.tg-fons{position:fixed;inset:0;z-index:3000;background:rgba(5,14,30,.78);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.tg-caixa{position:relative;background:var(--fons,#fff);color:var(--text,#1d2330);border-radius:16px;max-width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}' +
@@ -352,6 +530,7 @@
     '.tg-accions>*{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--targeta-vora,#ccd6e4);background:var(--targeta-a,#f3f7fc);color:inherit;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}' +
     '.tg-accions .tg-principal{background:#1f6feb;border-color:#1f6feb;color:#fff;flex-basis:100%}' +
     '.tg-accions [aria-disabled=true]{opacity:.5;pointer-events:none}' +
+    '.tg-story .tg-img,.tg-story .tg-carrega{aspect-ratio:9/16;width:auto;height:min(62vh,640px);max-width:100%;margin:0 auto}.tg-story .tg-carrega{left:50%;right:auto;transform:translateX(-50%)}' +
     '.tg-tanca{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}' +
     '.ll-botons button.v3d-obre{text-align:left}';
   var estil = false;
@@ -370,7 +549,8 @@
       '<h3 id="tg-t"></h3><img class="tg-img" alt=""><p class="tg-carrega">' + T.prepara + '</p>' +
       '<div class="tg-accions"></div></div>';
     document.body.appendChild(f);
-    f.querySelector('#tg-t').textContent = T.titol;
+    f.querySelector('#tg-t').textContent = d.titol || T.titol;
+    if (d.story) { f.querySelector('.tg-caixa').classList.add('tg-story'); }
     var surt = null;
     var tanca = function (perEnrere) {
       if (!f.parentNode) { return; }
@@ -414,7 +594,7 @@
           bComp.addEventListener('click', function () { comparteix().catch(function () {}); });
           // App al mòbil: el full de compartir del sistema (Instagram, WhatsApp…) s'obre sol amb la imatge ja feta, sense
           // un segon toc, si el toc del botó encara compta (el navegador el permet uns segons). Si no, queda el botó.
-          if (document.documentElement.classList.contains('app-mobil') && !d.fes && (!navigator.userActivation || navigator.userActivation.isActive)) {
+          if (document.documentElement.classList.contains('app-mobil') && (!d.fes || d.story) && (!navigator.userActivation || navigator.userActivation.isActive)) {
             comparteix().catch(function () {});
           }
         } else { bComp.remove(); aBaixa.classList.add('tg-principal'); }
@@ -426,7 +606,7 @@
   }
 
   // Calcula el panorama i dibuixa la imatge. d.caixa = {oest, est, sud, nord} (la vista) i d.prop = latitud del primer pla
-  function fes(d) {
+  function fes(d, dib) {
     var cx = d.caixa, mig = d.mig;   // mig: latitud de la carena principal
     var km = 1 / 111.32;
     var fons = d.fons != null ? d.fons : 14 * km;
@@ -442,7 +622,7 @@
     var tot = { oest: cx.oest, est: cx.est, sud: capes[capes.length - 1].sud, nord: capes[0].nord };
     return Promise.all([relleu(tot), neu(tot), document.fonts ? document.fonts.ready : null]).then(function (r) {
       var pan = panorama(r[0], r[1].neu, cx, capes, 540);
-      return dibuixa(d, pan, r[1].data);
+      return (dib || dibuixa)(d, pan, r[1].data);
     });
   }
 
@@ -519,7 +699,8 @@
   }
 
   // Zones (fitxa de zona de la portada): les xifres de la fitxa oberta
-  function zona(nom, nomNet) {
+  // Vista d'una zona (o de tota l'àrea): la caixa de la zona i les franges del panorama
+  function geoZona(nom) {
     var fsZona = false;
     return un('dades/zones.geojson').then(function (g) {
       var anells = [], fs = g.features.filter(function (f) { return f.properties.nom === nom; });
@@ -530,11 +711,28 @@
       var oe = 180, es = -180, su = 90, no = -90;
       anells.forEach(function (a) { a.forEach(function (p) { oe = Math.min(oe, p[0]); es = Math.max(es, p[0]); su = Math.min(su, p[1]); no = Math.max(no, p[1]); }); });
       fsZona = fs.length > 0;
-      return { oest: Math.max(0.64, oe), est: Math.min(2.41, es), sud: Math.max(42.12, su), nord: Math.min(42.86, no) };
-    }).then(function (b) {
+      var b = { oest: Math.max(0.64, oe), est: Math.min(2.41, es), sud: Math.max(42.12, su), nord: Math.min(42.86, no) };
       var km = 1 / 111.32, kl = km / Math.cos(b.nord * Math.PI / 180);
       var mig = (b.oest + b.est) / 2, half = Math.max((b.est - b.oest) / 2 + 1.5 * kl, 8 * kl);
       var fondaria = b.nord - b.sud;
+      return { fsZona: fsZona, caixa: { oest: mig - half, est: mig + half, sud: b.sud, nord: b.nord },
+        mig: b.sud + fondaria * 0.55, gruix: fondaria * 0.12, prop: fondaria * 0.45, fons: fondaria * 0.35 };
+    });
+  }
+  // Vista d'un lloc: un cim (o un punt) al centre; una estació, la seva caixa de pistes (contorn [[sud, oest], [nord, est]])
+  function geoLloc(L) {
+    var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180);
+    if (L.caixa) {
+      var c = L.caixa, mx = (c[0][1] + c[1][1]) / 2, half = Math.max(5.5 * kl, (c[1][1] - c[0][1]) * 0.75);
+      return { caixa: { oest: mx - half, est: mx + half, sud: c[0][0] - 8 * km, nord: c[1][0] + 14 * km },
+        mig: (c[0][0] + c[1][0]) / 2, gruix: Math.max(1.5 * km, (c[1][0] - c[0][0]) / 2), prop: 6 * km };
+    }
+    return { caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km }, mig: L.lat, gruix: 1.2 * km, prop: 7 * km };
+  }
+
+  function zona(nom, nomNet) {
+    return geoZona(nom).then(function (gz) {
+      var fsZona = gz.fsZona;
       var data = txt(document.getElementById('fz-data'));
       var pctT = txt(document.getElementById('fz-pct')), pct = parseFloat(pctT.replace(',', '.'));
       var xf = [];
@@ -546,8 +744,7 @@
       return {
         nom: fsZona ? nomNet : T.tot, sub: (fsZona ? T.zona + (ha ? ' · ' : '') : '') + (ha ? ha + ' ' + T.km : ''), gran: pctT, pct: isNaN(pct) ? null : pct,
         granD: T.nevat, frase: '', xifres: xf, url: canonica().split('#')[0] + '#zona=' + encodeURIComponent(nom),
-        caixa: { oest: mig - half, est: mig + half, sud: b.sud, nord: b.nord },
-        mig: b.sud + fondaria * 0.55, gruix: fondaria * 0.12, prop: fondaria * 0.45, fons: fondaria * 0.35, dataText: data
+        caixa: gz.caixa, mig: gz.mig, gruix: gz.gruix, prop: gz.prop, fons: gz.fons, dataText: data
       };
     });
   }
@@ -555,7 +752,8 @@
   window.TargetaNeu = {
     obre: obre,
     zona: function (nom, nomNet) { zona(nom, nomNet).then(obre); },
-    lloc: function () { obre(dadesLloc()); }
+    lloc: function () { obre(dadesLloc()); },
+    story: story
   };
   if (document.getElementById('f-veredicte')) {
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', botoMuntanya); } else { botoMuntanya(); }
