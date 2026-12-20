@@ -4388,3 +4388,12 @@ td > a:only-child:has(> code) { display: inline-block; padding-block: 4px; margi
    Al telèfon s'apropa pessigant, com a qualsevol app de mapes; els botons tapaven el racó de dalt a l'esquerra
    (l'Aran i les seves estacions XEMA quedaven sota ⤢). A pantalla completa (⤢) hi tornen. */
 html.app-mobil .leaflet-container:not(.mapa-gran) .leaflet-control-zoom { display: none; }
+/* Llista de capes al mòbil: si no hi cap (el mapa és baix), una ombra suau a baix avisa que hi ha més a sota (l'opacitat) */
+html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollbar {
+  background:
+    linear-gradient(var(--targeta-b) 30%, transparent) center top / 100% 26px no-repeat local,
+    linear-gradient(transparent, var(--targeta-b) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(8, 15, 30, .22), transparent) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(8, 15, 30, .22), transparent) center bottom / 100% 10px no-repeat scroll;
+  overscroll-behavior: contain;
+}
