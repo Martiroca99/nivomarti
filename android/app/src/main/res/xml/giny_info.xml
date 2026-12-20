@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giny «La neu d'avui»: es refà cada 3 hores (les dades són diàries) i es pot canviar de lloc mantenint-lo premut -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="io.github.martiroca99.neuenxifres.GinyTriaActivity"
+    android:description="@string/giny_descripcio"
+    android:initialLayout="@layout/giny_gran"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/giny_previsualitzacio"
+    android:previewLayout="@layout/giny_mostra"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="10800000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />
