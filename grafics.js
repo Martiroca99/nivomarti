@@ -268,7 +268,8 @@
           var x0 = it.chart.$x0, sx = it.chart.scales && it.chart.scales.x;
           if (x0 != null && sx && /^(time|timeseries)$/.test(sx.type) && it.parsed && isFinite(it.parsed.x) &&
               Math.abs(it.parsed.x - x0) >= 864e5 * 0.75 && typeof r === 'string') {
-            var dd = new Date(it.parsed.x); r += ' (' + dd.getDate() + ' ' + MESOS_CA[dd.getMonth()] + ')';
+            // (el text es tradueix abans d'afegir-hi el dia: a les pàgines en castellà i anglès, la plantilla «Sèrie: 12» ja no hi casaria)
+            var dd = new Date(it.parsed.x); if (typeof window.tradueix === 'function') { r = window.tradueix(r); } r += ' (' + dd.getDate() + ' ' + MESOS_CA[dd.getMonth()] + ')';
           }
           // A les pàgines en castellà i anglès el text es tradueix abans de partir-lo (partit, ja no el reconeixia)
           if (w < 520 && typeof window.tradueix === 'function') { r = Array.isArray(r) ? r.map(function (l) { return typeof l === 'string' ? window.tradueix(l) : l; }) : typeof r === 'string' ? window.tradueix(r) : r; }
