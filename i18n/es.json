@@ -3068,5 +3068,9 @@
  "Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres": "¿Hay nieve en el Pirineo? Nieve hoy, cota y mapa · La nieve en cifras",
  "Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.": "¿Hay nieve en el Pirineo? Mira dónde hay y a partir de qué cota: mapa de la nieve en el Pirineo de Cataluña con cada imagen del satélite Sentinel-2, cota de nieve por orientación y % de lo habitual.",
  "Hi ha neu al Pirineu?": "¿Hay nieve en el Pirineo?",
- "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones"
+ "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones",
+ "Set coses a tenir en compte: l'estació mesura un punt i el satèl·lit un píxel, les estacions són en llocs plans i oberts, es valida sobretot si hi ha neu o no, només compten els dies clars, el sensor també s'equivoca, hi ha poques estacions i els llindars es van triar abans d'aquesta validació.": "Siete cosas a tener en cuenta: la estación mide un punto y el satélite un píxel, las estaciones están en lugares llanos y abiertos, se valida sobre todo si hay nieve o no, solo cuentan los días despejados, el sensor también se equivoca, hay pocas estaciones y los umbrales se eligieron antes de esta validación.",
+ "Xifres del model ERA5-Land: serveixen per veure el ritme de la temporada, no el volum. La millor estimació del volum és la de dalt de tot.": "Cifras del modelo ERA5-Land: sirven para ver el ritmo de la temporada, no el volumen. La mejor estimación del volumen es la de arriba del todo.",
+ "Mostra els altres 7 embassaments": "Muestra los otros 7 embalses",
+ "El que queda és la diferència entre la neu caiguda i la fosa. Així es veu, per exemple, si ha nevat molt i s'ha fos de seguida.": "Lo que queda es la diferencia entre la nieve caída y la fundida. Así se ve, por ejemplo, si ha nevado mucho y se ha fundido enseguida."
 }

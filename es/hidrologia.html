@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b405eae2"></script>
+  <script src="i18n/es.js?v=828c8132"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=283">
-  <link rel="stylesheet" href="dades.css?v=13">
+  <link rel="stylesheet" href="dades.css?v=14">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://laneuenxifres.cat/es/hidrologia.html"}]}]}</script>
@@ -394,7 +394,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela" id="balanc" data-xifres>
   <h2>Cuánta nieve ha caído y cuánta se ha fundido</h2>
   <p class="intro-clima">La nieve funciona como un depósito: entra agua cuando nieva y sale cuando se funde (hacia el suelo y los ríos).</p>
-  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Lo que queda es la diferencia. Las cifras son del modelo ERA5-Land: sirven para ver el ritmo de la temporada (si ha nevado mucho y se ha fundido enseguida, por ejemplo), no el volumen exacto.</p></details>
+  <p class="nota-grafic clau-grafic">Cifras del modelo ERA5-Land: sirven para ver el ritmo de la temporada, no el volumen. La mejor estimación del volumen es la de arriba del todo.</p>
+  <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Lo que queda es la diferencia entre la nieve caída y la fundida. Así se ve, por ejemplo, si ha nevado mucho y se ha fundido enseguida.</p></details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Nieve caída (en agua)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
     <div class="xifra"><span class="etiqueta">Ya fundida</span><span class="valor" id="b-abl">–</span><span class="detall" id="b-abl-d"></span></div>
@@ -497,6 +498,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=27" defer></script>
+<script src="hidrologia.js?v=28" defer></script>
 </body>
 </html>

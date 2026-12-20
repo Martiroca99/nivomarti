@@ -610,10 +610,15 @@
     // fmtV: la mateixa xifra arrodonida que la targeta de dalt
     $('w-comp').innerHTML = '<div class="m-comp-fila m-comp-neu"><span>❄ Neu d\'ara</span><span class="m-barra"><i style="width:' + (100 * hm3 / max) + '%"></i></span><b>' + fmtV(hm3) + ' hm³</b></div>' +
       (maxAnt ? '<div class="m-comp-fila m-comp-neu2"><span>❄ Pic de la temporada passada</span><span class="m-barra"><i style="width:' + (100 * maxAnt / max) + '%"></i></span><b>' + fmtV(maxAnt) + ' hm³</b></div>' : '') +
-      CAPACITATS.map(function (c) {
-        return '<div class="m-comp-fila"><span>' + esc(c[0]) + '</span><span class="m-barra"><i style="width:' + (100 * c[1] / max) + '%"></i></span><b>' + nf(c[1]) + ' hm³</b>' +
-          '<small>' + quant(hm3, c[1], 'la neu d\'ara') + (maxAnt ? ' · ' + quant(maxAnt, c[1], 'el pic de l\'any passat') : '') + '</small></div>';
-      }).join('');
+      (function () {
+        var files = CAPACITATS.map(function (c) {
+          return '<div class="m-comp-fila"><span>' + esc(c[0]) + '</span><span class="m-barra"><i style="width:' + (100 * c[1] / max) + '%"></i></span><b>' + nf(c[1]) + ' hm³</b>' +
+            '<small>' + quant(hm3, c[1], 'la neu d\'ara') + (maxAnt ? ' · ' + quant(maxAnt, c[1], 'el pic de l\'any passat') : '') + '</small></div>';
+        });
+        // Els 4 embassaments més grans a la vista; la resta plegada (la llista sencera feia dues pantalles al mòbil)
+        return files.length <= 5 ? files.join('') : files.slice(0, 4).join('') +
+          '<details class="plec m-comp-mes"><summary>Mostra els altres ' + (files.length - 4) + ' embassaments</summary>' + files.slice(4).join('') + '</details>';
+      })();
   }
   function grafAigua() {
     if (!E.neu) { return; }
