@@ -147,3 +147,9 @@ details.plec:has(:target)::details-content, details.mes-context:has(:target)::de
 /* Frase clau sota un gràfic (clima: neu caiguda, temperatura, albedo): la conclusió en negreta, abans de l'explicació */
 .nota-grafic.clau-grafic { font-weight: 600; opacity: .9; }
 .nota-grafic.clau-grafic + .nota-grafic { margin-top: 2px; }
+
+/* Ordinador: noms de fitxer de la taula de dades obertes sense tallar a mitja paraula */
+@media (min-width: 701px) {
+  .taula-dades td:first-child code { white-space: nowrap; word-break: normal; }
+  .taula-dades td:nth-child(4) { min-width: 8.5em; }
+}
