@@ -56,7 +56,7 @@
     if (d) { var i = MESOS_CA.indexOf(d[2]); if (i < 0) { i = MESOS.indexOf(d[2]); } if (i >= 0) { return d[1] + '/' + i + '/' + (d[3] || ''); } }
     return x.replace(/[.,\s]/g, '').replace('−', '-');
   }
-  Object.keys(T).forEach(function (k) {
+  function plantillaDe(k) {
     if (!/\d/.test(k)) { return; }
     var vk = [], pk = plantilla(k, vk);
     if (!vk.length) { return; }
@@ -70,7 +70,8 @@
     // Si algun número de la traducció no s'ha pogut lligar, la plantilla no serveix per a altres valors
     if (/\d/.test(pv.replace(/\{\d+\}/g, '')) && Object.keys(usat).length < vk.length) { return; }
     TP[pk] = pv;
-  });
+  }
+  Object.keys(T).forEach(plantillaDe);
   var RE_DATA = new RegExp('\\b\\d{1,2} (?:' + RE_MES + ')(?: \\d{4})?(?![A-Za-zÀ-ÿ])', 'g');
   function data(x) {
     var m = x.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
@@ -100,6 +101,7 @@
     return null;
   }
   var cache = {};
+  var complet = !D.resta, pendents = [];   // complet: ja hi és tot el diccionari (secció 6)
   function tr(s) {
     if (!s || s.length > 2000 || !/[A-Za-zÀ-ÿ]/.test(s)) { return s; }
     if (cache.hasOwnProperty(s)) { return cache[s]; }
@@ -169,12 +171,12 @@
   function textNode(n) {
     if (salta(n)) { return; }
     var v = n.nodeValue, t = tr(v);
-    if (t !== v) { n.nodeValue = t; }
+    if (t !== v) { n.nodeValue = t; } else if (!complet && pendents.length < 4000 && /[A-Za-zÀ-ÿ]{2}/.test(v)) { pendents.push(n); }
   }
   function atributs(el) {
     for (var i = 0; i < ATR.length; i++) {
       var v = el.getAttribute(ATR[i]);
-      if (v) { var t = tr(v); if (t !== v) { el.setAttribute(ATR[i], t); } }
+      if (v) { var t = tr(v); if (t !== v) { el.setAttribute(ATR[i], t); } else if (!complet && pendents.length < 4000) { pendents.push(el); } }
     }
     if (el.nodeName === 'A') { enllac(el); }
     if ((el.nodeName === 'INPUT') && (el.type === 'button' || el.type === 'submit') && el.value) { el.value = tr(el.value); }
@@ -197,6 +199,27 @@
     }
   });
   obs.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATR.concat(['href']) });
+
+  // 6. La resta del diccionari: els textos que només surten fixos a l'HTML (la pàgina ja arriba traduïda) van en un
+  // fitxer a part (scripts/idiomes.py) que es demana quan la pàgina ja s'ha carregat. Si mentrestant algun script
+  // havia escrit un d'aquests textos, es torna a traduir (només els que s'havien quedat sense traduir).
+  window.I18N_AFEGEIX = function (d) {
+    Object.keys(d || {}).forEach(function (k) { if (!T.hasOwnProperty(k)) { T[k] = d[k]; plantillaDe(k); } });
+    cache = {}; complet = true;
+    var ps = pendents; pendents = [];
+    ps.forEach(function (n) { if (!n.isConnected) { return; } if (n.nodeType === 3) { textNode(n); } else { atributs(n); } });
+    if (document.title) { document.title = tr(document.title); }
+  };
+  function demanaResta() {
+    if (complet || demanaResta.fet) { return; }
+    demanaResta.fet = true;
+    var sc = document.createElement('script'); sc.src = D.resta; sc.async = true; document.head.appendChild(sc);
+  }
+  if (!complet) {
+    if (recull) { demanaResta(); }
+    else if (document.readyState === 'complete') { setTimeout(demanaResta, 0); }
+    else { window.addEventListener('load', function () { setTimeout(demanaResta, 0); }); }
+  }
 
   // Els diàlegs del navegador (alert/confirm) també
   ['alert', 'confirm', 'prompt'].forEach(function (f) {
