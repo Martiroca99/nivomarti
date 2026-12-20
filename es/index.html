@@ -40,11 +40,11 @@
   <link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
-  <link rel="stylesheet" href="estil.css?v=321">
+  <link rel="stylesheet" href="estil.css?v=329">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -891,13 +891,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=137" defer></script>
+<script src="comu.js?v=143" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=17', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=14',
-  'vendor/chart.umd.js', 'grafics.js?v=12', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
+  'vendor/chart.umd.js', 'grafics.js?v=13', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
 </script>
 <script>
 quanScripts(function () {

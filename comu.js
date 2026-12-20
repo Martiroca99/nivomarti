@@ -2417,6 +2417,29 @@ window.avisError = function (cont, text) {
   if (mq.addEventListener) { mq.addEventListener('change', aplica); }
 })();
 
+// App instal·lada a l'iPhone/iPad: la barra de l'hora i la bateria és transparent (black-translucent) i la capçalera
+// hi passa per sota. En fer scroll, el text de la pàgina hi quedaria darrere: una franja fixa del color de dalt del cel
+// de la capçalera (--cel0, que scripts/cel.js canvia amb l'hora) la tapa. Fora de l'app, env(safe-area-inset-top) és 0.
+(function () {
+  var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!dins) { return; }
+  function posa() {
+    if (!document.body || document.querySelector('.franja-estat')) { return; }
+    var f = document.createElement('div'); f.className = 'franja-estat'; f.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(f);
+    var cap = document.querySelector('body > header');
+    if (!cap) { return; }
+    var ultim = '';
+    var color = function () {
+      var c = cap.style.getPropertyValue('--cel0').trim();
+      if (c && c !== ultim) { ultim = c; f.style.background = c; }
+    };
+    color();
+    if (window.MutationObserver) { new MutationObserver(color).observe(cap, { attributes: true, attributeFilter: ['style'] }); }
+  }
+  if (document.body) { posa(); } else { document.addEventListener('DOMContentLoaded', posa); }
+})();
+
 // App instal·lada: estirar avall des de dalt de tot recarrega la pàgina (com a les apps; dins de l'app no hi ha botó
 // de recarregar). Només quan ja ets a dalt, amb un dit i cap avall; mai des d'un mapa, un gràfic, un camp o un full.
 (function () {
