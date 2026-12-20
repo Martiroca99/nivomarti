@@ -5,7 +5,7 @@
 //   Setmanes anteriors: els mapes setmanals del timelapse (~150 m)
 //   Fons opcionals: ortofoto i topogràfic en grisos de l'ICGC. Noms dels cims: OpenStreetMap (dades/cims.json)
 // Enllaç per compartir: #ll=lat,lon&zm=zoom&b=orientació&p=inclinació&d=data (també accepta #z=zona)
-import * as ml from './vendor/maplibre/maplibre-gl.mjs';
+import * as ml from './vendor/maplibre/maplibre-gl.mjs?v=6.22.0';
 
 const MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
 const $ = (id) => document.getElementById(id);
@@ -373,7 +373,7 @@ function triaData(d) {
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>Avui</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   pintaBarres(); desaURL();

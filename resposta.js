@@ -326,6 +326,7 @@
       // (fan servir funcions de comu.js, que es carrega al final).
       despres(function () {
         desDe(a);
+        if (window.xemaViu) { xemaViu(function () { desDe(a); }); }   // el gruix de les estacions, en directe (cada 10 min)
         allaus();
         nadal();
         records(a);

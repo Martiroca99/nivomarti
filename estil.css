@@ -3710,7 +3710,32 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   .ll-pag .grafics:has(> .rt-gperfil) > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 340px; }
   /* Planificador: mapa més alt */
   .ruta-mapa { height: min(70vh, 600px); }
+  /* Fitxa: el gràfic «% nevat per altitud» s'estira fins a l'alçada del mapa del costat (abans mitja targeta buida) */
+  #fitxa .grafics > .grafic:has(> .lloc > #g-perfil) { display: flex; flex-direction: column; }
+  #fitxa .grafics > .grafic > .lloc:has(> #g-perfil) { flex: 1 1 auto; height: auto; min-height: 260px; }
+  /* Rutes: noms llargs («Tuc de Molières des de l'Hospital de Vielha»): 4 columnes en dues línies, no 5 en tres */
+  .ll-altres.ll-rutes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Botons de les fitxes: 5 botons fan 3 + 2 que omplen la fila (abans quedava un forat a la segona) */
+  .ll-botons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ll-botons:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .ll-botons:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+  .ll-botons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Planificador: «Full de sortida A4» i «GPX amb la neu» un al costat de l'altre (abans dues files amb la meitat buida) */
+  .ruta-full { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; width: calc(50% - 14px); vertical-align: top; }
+  .ruta-full > button { flex: none; }
+  .ruta-full > span { padding-top: 6px; }
+  .ruta-full + .ruta-full { margin-left: 20px; }
 }
+/* «Com ho calculem» de les fitxes, amb el mateix plec (fletxa fina) que «Fonts i detalls» i no el triangle del navegador */
+details.fd-com > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--neu); }
+details.fd-com > summary::-webkit-details-marker { display: none; }
+details.fd-com > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
+details.fd-com[open] > summary::before { transform: rotate(45deg); }
+details.fd-com > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* « · 15 des.» enganxat al text del plec (el gap del summary hi afegia un forat) */
+details.plec > summary > .quan-img-d { margin-left: -7px; }
+/* Peu d'«A la muntanya» (fonts i avís): la mateixa amplada que les seccions de dalt, no una targeta estreta i sola */
+section.bloc-main:has(> .m-credits) { max-width: 1200px; padding: 12px 32px 16px; }
 /* A la muntanya i fitxes al mòbil: llistes llargues de cims i rutes plegades amb «Mostra'ls tots (N)» (comu.js) */
 html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 .ll-mes { margin: 10px 0 6px; }
@@ -4285,3 +4310,19 @@ details.rd-prop-plec[open] > :not(summary) { border-left: 0; padding-left: 0; ma
 @media (prefers-reduced-motion: reduce) { .rd-gps.rd-cercant .rd-ic { animation: none; } }
 :root[data-tema="fosc"] .rd-llista { box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .rd-llista { box-shadow: 0 10px 28px rgba(0, 0, 0, .5); } }
+
+/* Toc de Nadal (scripts/cel.js, del 8-XII al 6-I): estel quiet sobre el Pica d'Estats, el cim més alt de Catalunya.
+   Va dins de .cims-sk a la mateixa posició que l'etiqueta i puja per sobre del nom. Sense animació. */
+header .cims-sk .estel-nadal { position: absolute; width: 104px; height: 104px; pointer-events: none;
+  transform: translate(-50%, calc(-50% - 38px));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0-50L6-6 50 0 6 6 0 50-6 6-50 0-6-6Z' fill='%23ffe3a0'/%3E%3Cpath d='M0-26L4-4 26 0 4 4 0 26-4 4-26 0-4-4Z' fill='%23fff6dc' transform='rotate(45)'/%3E%3Ccircle r='5' fill='%23fff'/%3E%3C/svg%3E") center / 34px no-repeat,
+    radial-gradient(circle, rgba(255, 214, 120, .4) 0, rgba(255, 214, 120, .13) 26%, rgba(255, 214, 120, 0) 58%); }
+header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
+@media (max-width: 600px) {
+  header .cims-sk .estel-nadal { width: 80px; height: 80px; transform: translate(-50%, calc(-50% - 35px)); background-size: 26px, auto; }
+}
+/* Una mica més d'aire sota «Sol als cims» perquè l'estel no hi toqui (només mentre hi és) */
+@media (max-width: 600px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 142px; } }
+@media (min-width: 601px) and (max-width: 700px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 184px; } }
+@media (min-width: 701px) and (max-width: 1679px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 224px; } }
+@media (min-width: 1680px) { header.nadal { padding-bottom: 222px; } }

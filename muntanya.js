@@ -470,7 +470,7 @@
     var desde = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 19);   // 4 dies: per trobar-hi trams validats (netejaGruix)
     xema = socrata(XEMA_DADES, { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura > '" + desde + "'", $order: 'data_lectura DESC', $limit: 20000 })
       .then(function (r) {
-        var series = {}, ult = {};   // sèrie de 2 dies per estació, neta de lectures errònies del sensor; ens quedem l'última bona
+        var series = {}, ult = {};   // sèrie de 4 dies per estació, sense els pics impossibles del sensor; ens quedem l'última (com a meteo.cat)
         r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).unshift({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
         Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
         var codis = Object.keys(ult); if (!codis.length) { return []; }
@@ -481,8 +481,11 @@
       });
     return xema;
   }
-  function gruix(ll) {
-    $('k-gruix').textContent = '…'; $('k-gruix-d').textContent = 'Consultant la XEMA';
+  // En directe (comu.js xemaViu): cada 10 min es tornen a demanar les lectures i es repinta el gruix del lloc obert
+  var xemaViuApuntat = false;
+  function gruix(ll, refresc) {
+    if (!xemaViuApuntat && window.xemaViu) { xemaViuApuntat = true; xemaViu(function () { if (actualLloc) { xema = null; gruix(actualLloc, true); } }); }
+    if (!refresc) { $('k-gruix').textContent = '…'; $('k-gruix-d').textContent = 'Consultant la XEMA'; }
     carregaXema().then(function (es) {
       if (actualLloc !== ll) { return; }
       var best = null, sc = 1e9;
@@ -496,7 +499,7 @@
       kd.appendChild(sp('(' + nf(best.alt) + '\u00a0m, a ' + nf(best.km) + '\u00a0km)'));
       kd.appendChild(document.createTextNode(' · '));
       kd.appendChild(sp(h < 1 ? 'fa menys d\'1 h' : 'fa ' + h + ' h'));
-    }).catch(function () { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'No s\'han pogut obtenir les dades'; });
+    }).catch(function () { if (refresc) { return; } $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'No s\'han pogut obtenir les dades'; });
   }
 
   // BPA de la zona

@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=283">
+  <link rel="stylesheet" href="estil.css?v=292">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -104,6 +104,17 @@
 <script id="cel">(function () {
 var h = document.currentScript && document.currentScript.parentNode;
 if (!h || !h.style) return;
+(function () {
+var q = /[?&]nadal=([01])/.exec(location.search), a = new Date(), m = a.getMonth(), d = a.getDate();
+if (!(q ? q[1] === '1' : (m === 11 && d >= 8) || (m === 0 && d <= 6))) return;
+var c = h.querySelector('.cims-sk'), e = c && c.querySelector('span[data-lloc="pica-estats"]');
+if (!e) return;
+var i = document.createElement('i');
+i.className = 'estel-nadal';
+i.style.left = e.style.left; i.style.top = e.style.top;
+c.appendChild(i);
+h.classList.add('nadal');
+})();
 var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
 function altaz(ra, dec, d, lat, lon) {
 var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;
@@ -472,7 +483,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="peu">Part de les pistes amb neu segons l'última imatge del satèl·lit, sobre el traçat de les pistes d'OpenStreetMap. Toca'n una per veure la neu per altitud i com va respecte a l'habitual.</p>
   <div class="ll-altres ll-munt"><a href="estacions/baqueira.html" data-ll="estacions/baqueira"><span>Baqueira Beret</span><b></b></a><a href="estacions/boi-taull.html" data-ll="estacions/boi-taull"><span>Boí Taüll</span><b></b></a><a href="estacions/espot.html" data-ll="estacions/espot"><span>Espot Esquí</span><b></b></a><a href="estacions/la-molina.html" data-ll="estacions/la-molina"><span>La Molina</span><b></b></a><a href="estacions/lles.html" data-ll="estacions/lles"><span>Lles de Cerdanya</span><b></b></a><a href="estacions/masella.html" data-ll="estacions/masella"><span>Masella</span><b></b></a><a href="estacions/port-aine.html" data-ll="estacions/port-aine"><span>Port Ainé</span><b></b></a><a href="estacions/port-comte.html" data-ll="estacions/port-comte"><span>Port del Comte</span><b></b></a><a href="estacions/sant-joan-erm.html" data-ll="estacions/sant-joan-erm"><span>Sant Joan de l&#x27;Erm</span><b></b></a><a href="estacions/tavascan.html" data-ll="estacions/tavascan"><span>Tavascan</span><b></b></a><a href="estacions/nuria.html" data-ll="estacions/nuria"><span>Vall de Núria</span><b></b></a><a href="estacions/vallter.html" data-ll="estacions/vallter"><span>Vallter 2000</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-cims">La neu als cims</h3>
-  <p class="peu">Cada cim té la seva pàgina amb la neu de l'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.</p>
+  <p class="peu">Cada cim té la seva pàgina amb la neu de l'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys. El % és la part del terreny amb neu al voltant del cim.</p>
   <div class="ll-altres ll-munt"><a href="cims/pica-estats.html" data-ll="cims/pica-estats"><span>Pica d&#x27;Estats</span><b></b></a><a href="cims/comaloforno.html" data-ll="cims/comaloforno"><span>Comaloforno</span><b></b></a><a href="cims/molieres.html" data-ll="cims/molieres"><span>Tuc de Molières</span><b></b></a><a href="cims/besiberri.html" data-ll="cims/besiberri"><span>Besiberri Nord</span><b></b></a><a href="cims/peguera.html" data-ll="cims/peguera"><span>Peguera</span><b></b></a><a href="cims/puigpedros.html" data-ll="cims/puigpedros"><span>Puigpedrós</span><b></b></a><a href="cims/puigmal.html" data-ll="cims/puigmal"><span>Puigmal</span><b></b></a><a href="cims/monteixo.html" data-ll="cims/monteixo"><span>Monteixo</span><b></b></a><a href="cims/bassiero.html" data-ll="cims/bassiero"><span>Bassiero</span><b></b></a><a href="cims/bastiments.html" data-ll="cims/bastiments"><span>Bastiments</span><b></b></a><a href="cims/mauberme.html" data-ll="cims/mauberme"><span>Tuc de Maubèrme</span><b></b></a><a href="cims/mont-roig.html" data-ll="cims/mont-roig"><span>Mont-roig</span><b></b></a><a href="cims/certascan.html" data-ll="cims/certascan"><span>Pic de Certascan</span><b></b></a><a href="cims/montardo.html" data-ll="cims/montardo"><span>Montardo d&#x27;Aran</span><b></b></a><a href="cims/saloria.html" data-ll="cims/saloria"><span>Salòria</span><b></b></a><a href="cims/gra-fajol.html" data-ll="cims/gra-fajol"><span>Gra de Fajol</span><b></b></a><a href="cims/vulturo.html" data-ll="cims/vulturo"><span>Vulturó (Cadí)</span><b></b></a><a href="cims/balandrau.html" data-ll="cims/balandrau"><span>Balandrau</span><b></b></a><a href="cims/tossa-alp.html" data-ll="cims/tossa-alp"><span>Tosa d&#x27;Alp</span><b></b></a><a href="cims/pedraforca.html" data-ll="cims/pedraforca"><span>Pedraforca</span><b></b></a><a href="cims/taga.html" data-ll="cims/taga"><span>Taga</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-rutes">Rutes clàssiques d'esquí de muntanya</h3>
   <p class="peu">Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.</p>
@@ -597,7 +608,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=117"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=118"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
@@ -605,8 +616,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="punt.js?v=16" defer></script>
 <script src="terreny.js?v=2" defer></script>
 <script src="raco.js?v=7" defer></script>
-<script src="muntanya.js?v=46" defer></script>
-<script src="muntanya-seccions.js?v=23" defer></script>
+<script src="muntanya.js?v=47" defer></script>
+<script src="muntanya-seccions.js?v=24" defer></script>
 <script src="simulador.js?v=6" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
 <script src="ruta-traca.js?v=3" defer></script>
