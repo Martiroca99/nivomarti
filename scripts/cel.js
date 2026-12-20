@@ -7,6 +7,19 @@
 (function () {
   var h = document.currentScript && document.currentScript.parentNode;
   if (!h || !h.style) return;
+  // Toc de Nadal: un estel quiet sobre el Pica d'Estats del 8 de desembre al 6 de gener (cada any, s'apaga sol).
+  // Per provar-ho: ?nadal=1 (o ?nadal=0 per amagar-lo)
+  (function () {
+    var q = /[?&]nadal=([01])/.exec(location.search), a = new Date(), m = a.getMonth(), d = a.getDate();
+    if (!(q ? q[1] === '1' : (m === 11 && d >= 8) || (m === 0 && d <= 6))) return;
+    var c = h.querySelector('.cims-sk'), e = c && c.querySelector('span[data-lloc="pica-estats"]');
+    if (!e) return;
+    var i = document.createElement('i');
+    i.className = 'estel-nadal';
+    i.style.left = e.style.left; i.style.top = e.style.top;
+    c.appendChild(i);
+    h.classList.add('nadal');
+  })();
   var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
   function altaz(ra, dec, d, lat, lon) {
     var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;

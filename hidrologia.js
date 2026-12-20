@@ -207,6 +207,8 @@
     if (s.min != null && s.swe < s.min) { return 'Per sota del mínim 2000–2025'; }
     if (s.swe > s.p90) { return 'Més alt que 9 anys de cada 10 (per sobre del P90)'; }
     if (s.swe < s.p10) { return 'Més baix que 9 anys de cada 10 (per sota del P10)'; }
+    if (s.mitjana != null && s.swe < 0.5 * s.mitjana) { return 'Molt per sota de la mitjana, tot i que dins del que passa 8 anys de cada 10 (P10–P90)'; }
+    if (s.mitjana != null && s.swe > 1.5 * s.mitjana) { return 'Molt per sobre de la mitjana, tot i que dins del que passa 8 anys de cada 10 (P10–P90)'; }
     return 'Dins del que passa 8 anys de cada 10 (P10–P90)';
   }
 
