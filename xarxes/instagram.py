@@ -557,7 +557,7 @@ def zones_frase(D):
     t = "On n'hi ha més: %s, amb %s km² (el %s %% del seu terreny), que és el %d %% de tota la neu de l'àmbit." % (
         de_zona(k1), num(a['km2']), coma(a['pct_nevat']), part)
     if a.get('cota'):
-        t += ' Allà la neu contínua comença cap als %s m.' % num(a['cota'])
+        t += ' Allà la neu contínua comença cap als %s m.' % num(round(a['cota'] / 50) * 50)
     t += ' A l\'altre extrem, %s: %s km².' % (de_zona(k2), num(b['km2']))
     return t
 
@@ -651,7 +651,7 @@ def post_neu(D, out):
     signatura(ImageDraw.Draw(im))
     sub = "El %d %% de l'habitual per aquestes dates." % D.avui['habitual']
     if z.get('cota'):
-        sub += ' Cota de neu a %s m.' % num(z['cota'])
+        sub += ' Cota de neu cap als %s m.' % num(round(z['cota'] / 50) * 50)
     titol_baix(im, 1270, D.etiqueta(), ['%s km²' % num(z['km2']), 'de neu al Pirineu'], sub)
     text = text_neu(D)
     return desa(im, out, 'post1_neu_avui.jpg'), text, ('neu', '#catalunya')
@@ -769,7 +769,7 @@ def story_zona(D, out, zona):
     z = D.z[zona]
     d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.img).upper(), CURT[zona])
     caps = [('%d %%' % round(z['pct_nevat']), 'del terreny amb neu'), ('%s km²' % num(z['km2']), 'de neu'),
-            ('%s m' % num(z['cota']) if z.get('cota') else '—', 'cota de neu')]
+            ('≈ %s m' % num(round(z['cota'] / 50) * 50) if z.get('cota') else '—', 'cota de neu')]
     for i, (v, t) in enumerate(caps):
         x = 70 + i * 320
         d.rounded_rectangle((x, y, x + 300, y + 150), 20, fill=(255, 255, 255), outline=(218, 225, 236), width=2)

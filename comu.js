@@ -573,6 +573,10 @@ window.colorNeuSegonsFons = function (mapa, neu, fotos, imatgesReals) {
 //    (finestra de 3 h) més de 8 cm + 10 % del gruix es descarta. Una nevada real puja de mica en mica i es queda,
 //    per això no la toca. A la vora de la sèrie (només hi ha lectures d'un costat) el marge és de 20 cm + 10 %.
 // Per a sèries diàries, opcions {finestra: 3 * 86400000, marge: 15}.
+// Cota de neu per mostrar: arrodonida a 50 m (l'error típic de l'ajust és de ~165 m, validacio.html), la mateixa regla
+// que «Avui al Pirineu» (resposta.js) i la crònica (cronica.py). Les dades i els CSV la guarden al metre.
+window.cota50 = function (v) { return v == null ? v : Math.round(v / 50) * 50; };
+
 window.netejaGruix = function (punts, op) {
   op = op || {};
   var F = op.finestra || 3 * 3600000, M = op.marge == null ? 8 : op.marge, MV = op.margeVora || 20, MAX = op.max || 400;

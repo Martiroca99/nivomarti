@@ -109,7 +109,7 @@
         v.textContent = z.pct_nevat.toLocaleString(T.loc) + ' %';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
-        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, nf(z.cota)).replace(/ /g, '\u00a0') : '');
+        s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈ ' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
         return;
       }
       var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;

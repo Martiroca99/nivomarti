@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=2a2ba362"></script>
+  <script src="i18n/es.js?v=0dff2a45"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -606,7 +606,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </script>
   </div>
   <script src="resposta.js?v=25" async></script>
-  <script src="raco.js?v=7" async></script>
+  <script src="raco.js?v=8" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -891,7 +891,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=145" defer></script>
+<script src="comu.js?v=144" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1593,6 +1593,7 @@ quanScripts(function () {
   // l'estació té neu si és per sobre de la cota i no en té si és per sota
   var encertCota = null;
   function m(x) { return num(x); }
+  function mc(x) { return num(Math.round(x / 50) * 50); }   // cota del 50 %: arrodonida a 50 m (comu.js cota50)
   function iniciNeu(llista, franges) {
     if (!llista) { return null; }
     for (var i = 0; i < llista.length; i++) {
@@ -1627,7 +1628,7 @@ quanScripts(function () {
     var afegeixMax = function () { if (onMax) { det.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = onMax; det.appendChild(sp); } };
     if (mode === '50') {
       et.textContent = 'Cota de neu (50 %)';
-      val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : m(c50) + ' m';
+      val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : mc(c50) + ' m';
       det.textContent = 'Per sobre d\'aquesta cota, més de la meitat del terreny és nevat';
       if (encertCota) { det.appendChild(document.createTextNode(' · les estacions XEMA hi coincideixen el ' + num(encertCota) + '\u00a0% dels dies')); }
     } else if (mode === 'inici') {
@@ -1666,11 +1667,11 @@ quanScripts(function () {
       } else {
         var c5 = cota50(z, (z.orient || {})[o[0]]);
         if (c5 == null && pf) { var ci = iniciNeu(pf[o[0]], fr); t = ci == null ? '–' : '≈' + m(ci); }
-        else { t = c5 == null ? '–' : (c5 > COTA_TOP ? '> ' + m(COTA_TOP) : m(c5)); }
+        else { t = c5 == null ? '–' : (c5 > COTA_TOP ? '> ' + m(COTA_TOP) : mc(c5)); }
       }
       return '<div><b>' + t + '</b>' + o[0] + '</div>';
     }).join('');
-    notaO.textContent = perInici ? 'Primera franja amb un ' + LLINDAR_INICI + '\u00a0% de terreny nevat (m)' : 'Metres. ≈ = on comença la neu (sense cota del 50 %)';
+    notaO.textContent = perInici ? 'Primera franja amb un ' + LLINDAR_INICI + '\u00a0% de terreny nevat (m)' : 'Metres, arrodonits a 50 m. ≈ = on comença la neu (sense cota del 50 %)';
   }
 
   // Mapa de neu: el de la zona triada (ampliat) o el de tota l'àrea
@@ -2670,7 +2671,7 @@ quanScripts(function () {
     var et = document.getElementById('fz-cota-et'), val = document.getElementById('fz-cota'), det = document.getElementById('fz-cota-d');
     et.textContent = 'Cota de neu';
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { val.textContent = '–'; det.textContent = 'gairebé sense neu'; }
-    else if (c50 != null) { val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : m(c50) + ' m'; det.textContent = 'on el 50 % és nevat'; }
+    else if (c50 != null) { val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : mc(c50) + ' m'; det.textContent = 'on el 50 % és nevat'; }
     else if (ci != null) { perInici = true; val.textContent = '≈ ' + m(ci) + ' m'; det.textContent = 'on comença la neu'; }
     else { val.textContent = '–'; det.textContent = 'neu dispersa'; }
     // Orientacions
@@ -2680,7 +2681,7 @@ quanScripts(function () {
       document.getElementById('fz-orient-et').textContent = perInici ? 'On comença la neu, per orientació (m)' : 'Cota per orientació (m)';
       document.getElementById('fz-orient').innerHTML = ORIENT.map(function (o) {
         var t, c5 = perInici ? null : cota50(z, (z.orient || {})[o[0]]);
-        if (c5 != null) { t = c5 > COTA_TOP ? '> ' + m(COTA_TOP) : m(c5); }
+        if (c5 != null) { t = c5 > COTA_TOP ? '> ' + m(COTA_TOP) : mc(c5); }
         else { var c = pf ? iniciNeu(pf[o[0]], fr) : null; t = c == null ? '–' : (perInici ? '' : '≈') + m(c); }
         return '<div><b>' + t + '</b>' + o[0] + '</div>';
       }).join('');
@@ -2915,7 +2916,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=4" defer></script>
+<script src="diari.js?v=5" defer></script>
 <script src="targeta.js?v=10" defer></script>
 </body>
 </html>

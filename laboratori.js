@@ -955,7 +955,7 @@
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
       var q = x.q || {}, files = [
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
-        [F('Cota de neu'), x.cota != null ? num(x.cota) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
+        [F('Cota de neu'), x.cota != null ? '≈ ' + num(Math.round(x.cota / 50) * 50) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)],
         [F('Respecte a l\'habitual'), x.hab == null ? '–' : num(x.hab.r) + ' %']

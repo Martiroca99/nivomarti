@@ -126,7 +126,7 @@
         var rl = r0 + RN_FRANGES.length * w + 10;
         svg += '<text x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '" class="rn-lletra">' + T.lletra[or] + '</text>';
       });
-      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + (c && c.cota ? nfl(c.cota) + '\u00a0m' : T.nomes) + '</span>'; }).join('');
+      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + (c && c.cota ? '≈\u00a0' + nfl(cota50(c.cota)) + '\u00a0m' : T.nomes) + '</span>'; }).join('');
       var escala = '<div class="rn-escala"><span>0 %</span><i></i><span>100 %</span></div>';
       el.innerHTML = '<h4>' + T.titol + '</h4><div class="rn-cos"><svg viewBox="-6 -6 232 232" role="img" aria-label="' + esc(T.titol) + '">' + svg + '</svg>' +
         '<div class="rn-info"><p>' + T.cota + '</p><div class="rn-cotes">' + cotes + '</div>' + escala + '</div></div>' +

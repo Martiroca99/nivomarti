@@ -39,7 +39,7 @@
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   function nfl(x) { return Number(x).toLocaleString(LW.loc, { maximumFractionDigits: 0 }); }
   function dataL(iso) { var p = iso.slice(0, 10).split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LW.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
-  function cotaText(t) { return /^\d+ m$/.test(t || '') ? nfl(parseInt(t, 10)) + '\u00a0m' : (LW.textos[t] || t || ''); }
+  function cotaText(t) { return /^\d+ m$/.test(t || '') ? '≈\u00a0' + nfl(cota50(parseInt(t, 10))) + '\u00a0m' : (LW.textos[t] || t || ''); }
   function frIdx(p) { return p == null ? 0 : p >= 70 ? 1 : p >= 40 ? 2 : p >= 15 ? 3 : 4; }
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
@@ -371,7 +371,7 @@
     var c = cotaZona(z.nom, ll.or);
     if (c && c.cota) {
       var dif = ll.alt - c.cota;
-      $('k-cota').textContent = nf(c.cota) + '\u00a0m';
+      $('k-cota').textContent = '≈\u00a0' + nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0} m per sobre' : 'el lloc és {0} m per sota', es: dif >= 0 ? 'el lugar está {0} m por encima' : 'el lugar está {0} m por debajo', en: dif >= 0 ? 'the place is {0} m above' : 'the place is {0} m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
       $('k-cota').textContent = 'Sense cota';

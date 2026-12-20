@@ -83,7 +83,7 @@ def tuit_imatge(avui=None):
         judici = 'per sobre' if hab > hi else 'per sota' if hab < lo else 'dins la mitjana'
         linies.append(f"· {hab} % de l'habitual per a la data: {judici}")
     if mostra_cota(z) and z.get('cota'):
-        linies.append(f'· Cota de neu: {num(z["cota"], "ca")} m')
+        linies.append(f'· Cota de neu: ≈ {num(round(z["cota"] / 50) * 50, "ca")} m')
     try:
         rec = llegeix('dades', 'records.json')
         if rec.get('imatge') == act['data'] and rec.get('records'):
