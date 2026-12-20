@@ -41,6 +41,20 @@
     var D = Chart.defaults, T = D.plugins.tooltip;
     var lletra = getComputedStyle(document.body).fontFamily;
     if (lletra) { D.font.family = lletra; }
+    // Nombres de l'idioma de la pàgina: els eixos que Chart.js formata sol sortien «0.5» a la pàgina en català
+    // (agafava l'idioma del navegador). Ara «0,5» en català i castellà, «0.5» en anglès.
+    var llengua = (document.documentElement.lang || 'ca').slice(0, 2);
+    D.locale = llengua === 'en' ? 'en-GB' : llengua === 'es' ? 'es-ES' : 'ca-ES';
+    // Colors per defecte de textos i reixa segons el tema: un eix que no en tria cap (el gruix de la dreta a
+    // «Satèl·lit vs. gruix a l'estació») sortia gris fosc #666 sobre fons fosc. Es tornen a posar si canvia el tema.
+    function colorsTema() {
+      var f = fosc();
+      D.color = f ? '#9aabc2' : '#5b6475';
+      D.borderColor = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
+    }
+    colorsTema();
+    if (window.MutationObserver) { new MutationObserver(colorsTema).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] }); }
+    if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) { mq.addEventListener('change', colorsTema); } }
     T.backgroundColor = function () { return fosc() ? 'rgba(18, 32, 54, .97)' : 'rgba(255, 255, 255, .97)'; };
     T.borderColor = function () { return fosc() ? 'rgba(90, 130, 180, .45)' : 'rgba(31, 111, 235, .22)'; };
     T.titleColor = function () { return fosc() ? '#dfe7f2' : '#1d2330'; };
