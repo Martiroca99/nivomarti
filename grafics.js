@@ -73,6 +73,13 @@
     T.bodySpacing = 3;
     T.titleFont = { weight: '600', size: 12.5 };
     T.bodyFont = { size: 12 };
+    // Al mòbil estret (≤ 400 px) el globus enganxat a dalt tapava gairebé tot el gràfic: lletra i marges una mica
+    // més petits. I les llegendes de 3-5 sèries feien una fila per entrada: lletra 11,5 i menys separació.
+    if (window.matchMedia && window.matchMedia('(max-width: 400px)').matches) {
+      T.titleFont = { weight: '600', size: 12 }; T.bodyFont = { size: 11.5 };
+      T.padding = { top: 7, bottom: 7, left: 9, right: 9 }; T.bodySpacing = 2; T.titleMarginBottom = 4;
+      D.plugins.legend.labels.font = { size: 11.5 }; D.plugins.legend.labels.padding = 8;
+    }
     T.animation = { duration: 160 };
     // Punt de color de cada línia del globus: el color amb què es veu la sèrie (la línia; per a franges i barres, el farciment)
     T.callbacks.labelColor = function (it) {
