@@ -1498,6 +1498,8 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .punt-zona { font-size: .8rem; }
 .punt-pend { color: #c2410c; font-weight: 600; }
 [data-tema="fosc"] .punt-pend { color: #fb923c; }
+.punt-pend-ref { margin: 1px 0 4px 1.35em; font-size: .84rem; line-height: 1.35; }
+.punt-pend-ref a { color: inherit; color: var(--neu-text, var(--neu)); font-weight: 600; }
 .punt-neu { font-weight: 600; }
 .punt-ic { display: inline-block; width: 1.1em; text-align: center; }
 .punt-neu.p-neu { color: #1f6feb; }

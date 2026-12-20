@@ -601,7 +601,9 @@
       var ult = E.emb[E.emb.length - 1];
       if (ult) {
         $('k-emb').textContent = nf(ult.y) + ' %';
-        $('k-emb-d').textContent = nf(ult.v) + ' de ' + nf(capTot) + ' hm³ · ' + dataCat(new Date(ult.x).toISOString()) + ' · ACA';
+        // En peces separades perquè el traductor (es/en) reconegui «488 de 594 hm³» (abans en anglès sortia «488 de 594»)
+        var ke = $('k-emb-d'); ke.textContent = '';
+        [nf(ult.v) + ' de ' + nf(capTot) + ' hm³', ' · ', dataCat(new Date(ult.x).toISOString()), ' · ACA'].forEach(function (t) { var e = document.createElement('span'); e.textContent = t; ke.appendChild(e); });
       }
       grafAigua();
     }).catch(function () { $('k-emb').classList.remove('esq'); $('k-emb-d').textContent = 'No s\'han pogut carregar les dades de l\'ACA'; });   // sense l'esquelet de «carregant» (comu.js el treu als 12 s)

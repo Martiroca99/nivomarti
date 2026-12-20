@@ -776,7 +776,7 @@
   function estacionsXema() {
     if (!estXema) {
       estXema = socrata('yqwd-vj5e', { $limit: 1000 }).then(function (es) {
-        var o = {}; es.forEach(function (e) { o[e.codi_estacio] = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\(.*\)\s*$/, ''), alt: Number(e.altitud) }; }); return o;
+        var o = {}; es.forEach(function (e) { o[e.codi_estacio] = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud) }; }); return o;
       });
     }
     return estXema;
