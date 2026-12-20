@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b405eae2"></script>
+  <script src="i18n/es.js?v=e3c19d7c"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=292">
-  <link rel="stylesheet" href="dades.css?v=13">
+  <link rel="stylesheet" href="dades.css?v=14">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://laneuenxifres.cat/es/hidrologia.html"}]}]}</script>
@@ -474,7 +474,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Fuente</th><th>Para qué sirve aquí</th><th>Detalle</th><th>Desde</th><th>Fiabilidad</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021–22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 54 % del suyo</td></tr>
+      <tr><td><span class="t-lila">Mejor estimación</span><br><small>Sentinel-2 + estaciones de Meteocat</small></td><td>Cuánta agua hay (volumen)</td><td>50 m, semanal</td><td>2021–22</td><td>En las estaciones, el error de la media diaria es ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 días de cada 10). El volumen de cada zona no está validado: comparado con la CHE (ERHIN), da el 54 % de su volumen total y el 90 % por km² (medianas)</td></tr>
       <tr><td><span class="t-blau">Modelo ERA5-Land</span><br><small>Copernicus / ECMWF</small></td><td>Si es mucho o poco respecto a otros años; ritmo de nevadas y fusión</td><td>9 km, diario, unos 5 días de retraso</td><td>2000–01</td><td>Se queda corto de volumen; válido como índice relativo</td></tr>
       <tr><td>Embalses<br><small>ACA, datos abiertos</small></td><td>Comparar la nieve con el agua embalsada</td><td>Diario</td><td>–</td><td>Dato oficial</td></tr>
     </tbody></table></div>
@@ -508,6 +508,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=27" defer></script>
+<script src="hidrologia.js?v=28" defer></script>
 </body>
 </html>

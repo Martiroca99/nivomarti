@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=55e40a58"></script>
+  <script src="i18n/en.js?v=d45092b7"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=292">
-  <link rel="stylesheet" href="dades.css?v=13">
+  <link rel="stylesheet" href="dades.css?v=14">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/en/hidrologia.html", "name": "Snow hydrology", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/hidrologia.html#molla"}, "description": "Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to 2000–2025, accumulation and melt balance, volume by river basin and comparison with reservoirs.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow hydrology", "item": "https://laneuenxifres.cat/en/hidrologia.html"}]}]}</script>
@@ -474,7 +474,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Source</th><th>What it is used for here</th><th>Detail</th><th>Since</th><th>Reliability</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021–22</td><td>At the stations, the error of the daily mean is ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 54 % of theirs</td></tr>
+      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021–22</td><td>At the stations, the error of the daily mean is ≈ <span id="h-err-md" translate="no">−18 % / +30 %</span> (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 54 % of their total volume and 90 % per km² (medians)</td></tr>
       <tr><td><span class="t-blau">ERA5-Land model</span><br><small>Copernicus / ECMWF</small></td><td>Whether it is a lot or a little compared with other years; pace of snowfall and melt</td><td>9 km, daily, about 5 days' delay</td><td>2000–01</td><td>Underestimates the volume; valid as a relative index</td></tr>
       <tr><td>Reservoirs<br><small>ACA, open data</small></td><td>Comparing snow with stored reservoir water</td><td>Daily</td><td>–</td><td>Official data</td></tr>
     </tbody></table></div>
@@ -508,6 +508,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=27" defer></script>
+<script src="hidrologia.js?v=28" defer></script>
 </body>
 </html>
