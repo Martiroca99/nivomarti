@@ -574,9 +574,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Hoy en el Pirineo</h3><span class="rd-quan" id="rd-quan"></span></div>
-    <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="es/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">Mi rincón</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
+    <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="es/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">Mi rincón</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis rr-story" id="rr-story" hidden></button><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
     <p class="rr-avis-t" id="rr-avis-t" aria-live="polite" hidden></p>
-    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;}}catch(e){}</script>
+    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;document.getElementById('rr-story').hidden=false;}}catch(e){}</script>
     <div class="rd-graella">
       <a class="rd-k" id="rd-cota" href="es/#e-orient-et" hidden><span class="rd-et" data-ic="🏔">Cota de nieve</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="es/#observacio" hidden><span class="rd-et" data-ic="📏">Cambio de espesor</span><span class="rd-v"></span><span class="rd-s"></span></a>
@@ -606,7 +606,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </script>
   </div>
   <script src="resposta.js?v=27" async></script>
-  <script src="raco.js?v=10" async></script>
+  <script src="raco.js?v=11" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -2917,6 +2917,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=7" defer></script>
-<script src="targeta.js?v=10" defer></script>
+<script src="targeta.js?v=11" defer></script>
 </body>
 </html>
