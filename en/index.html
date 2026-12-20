@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=65cb8bbd"></script>
+  <script src="i18n/en.js?v=c4560dd4"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -43,14 +43,47 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
-  .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
-  <link rel="stylesheet" href="estil.css?v=330">
+  .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
+  /* Zona triada al mapa: les altres zones (i la seva neu) s'enfosqueixen una mica i la triada queda ressaltada (enfocaZona) */
+  .leaflet-pane.focus-zona { pointer-events: none; opacity: 0; transition: opacity .45s ease-out; }
+  .leaflet-pane.focus-zona.vist { opacity: 1; }
+  .leaflet-container path.focus-vel { fill: #0f172a; fill-opacity: .38; }
+  .leaflet-container path.focus-linia { fill: none; stroke: #c2410c; stroke-width: 3.2px; stroke-opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 196, 140, .95)); }
+  @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
+  :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
+  @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
+  <link rel="stylesheet" href="estil.css?v=332">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
        «Google Earth Engine» quedava sol a la segona línia). */
     .rd-l .rd-t { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
     footer { text-wrap: balance; }
+    /* Lliscador de temporades sota «Superfície nevada vs. altres temporades» (llisca-temporades.js) */
+    .llisca-temp { --comp: #c2255c; margin: 8px 0 0; }
+    @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .llisca-temp { --comp: #f06595; } }
+    :root[data-tema="fosc"] .llisca-temp { --comp: #f06595; }
+    .llisca-ajuda { margin: 0 0 5px; font-size: var(--t-s, .8rem); color: var(--suau); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .llisca-pista { display: flex; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent; cursor: ew-resize; border: 1px solid var(--vora); border-radius: 999px;
+      background: var(--targeta-a); padding: 3px; }
+    .llisca-pista:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+    .llisca-t { flex: 1 1 0; min-width: 0; text-align: center; padding: 7px 0; border-radius: 999px; font-size: var(--t-s, .8rem);
+      font-weight: 600; font-variant-numeric: tabular-nums; color: var(--suau); white-space: nowrap; overflow: hidden;
+      transition: background-color .12s, color .12s, transform .12s; }
+    .llisca-cap { font-weight: 500; }
+    .llisca-t.triada { background: var(--comp); color: #fff; }
+    .llisca-en-curs .llisca-t.triada { transform: scale(1.12); }
+    .llisca-xifra { margin: 6px 0 0; min-height: 1.3em; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--comp); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .llisca-xifra:empty { display: none; }
+    .llisca-t b, .llisca-t i { font: inherit; } .llisca-t s { text-decoration: none; }
+    @media (max-width: 560px) {
+      .llisca-pista { padding: 2px; }
+      .llisca-t { display: flex; flex-direction: column; justify-content: center; padding: 5px 0; font-size: 12.5px; line-height: 1.1; border-radius: 12px; }
+      .llisca-t s { display: none; } .llisca-t i { font-size: 10.5px; font-weight: 500; opacity: .85; }
+      .llisca-pista { border-radius: 14px; } .llisca-cap { font-size: 11.5px; flex-grow: 1.15; }
+    }
+    @media (prefers-reduced-motion: reduce) { .llisca-t { transition: none; } .llisca-en-curs .llisca-t.triada { transform: none; } }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -574,9 +607,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Today in the Pyrenees</h3><span class="rd-quan" id="rd-quan"></span></div>
-    <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="en/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">My spot</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
+    <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="en/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">My spot</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis rr-story" id="rr-story" hidden></button><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
     <p class="rr-avis-t" id="rr-avis-t" aria-live="polite" hidden></p>
-    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;}}catch(e){}</script>
+    <script>try{var rr=JSON.parse(localStorage.getItem('raco'));if(rr&&rr.nom){var ra=document.getElementById('rd-raco');ra.hidden=false;ra.querySelector('.rr-nom').textContent=rr.nom;document.getElementById('rr-avis').hidden=false;document.getElementById('rr-story').hidden=false;}}catch(e){}</script>
     <div class="rd-graella">
       <a class="rd-k" id="rd-cota" href="en/#e-orient-et" hidden><span class="rd-et" data-ic="🏔">Snow line</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-desde" href="en/#observacio" hidden><span class="rd-et" data-ic="📏">Depth change</span><span class="rd-v"></span><span class="rd-s"></span></a>
@@ -606,7 +639,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </script>
   </div>
   <script src="resposta.js?v=27" async></script>
-  <script src="raco.js?v=10" async></script>
+  <script src="raco.js?v=11" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Latest clear image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -661,6 +694,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="rotul dre" id="comp-et-ara"></span>
       <div class="linia"></div>
       <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Comparison slider position">
+      <button type="button" class="comp-amplia" id="comp-amplia" aria-label="Open “Then and now” full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
     </div>
   </div>
 
@@ -694,7 +728,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>What it shows.</b> The snow-covered area of the zone (km²) in each Sentinel-2 image of the season, with the main snowfalls and melt spells marked on top.</p><p><b>How to read it.</b> Blue bands are snowfalls and orange bands are melt spells: periods between two images in which the snow gained or lost more area than the normal noise between images. The numbers match the list below the chart; tap one to see that day's profile.</p><p><b>Rule (BETA).</b> Consecutive images with at least half of the zone visible are compared. It is a snowfall if the area grows by more than the 90th percentile of the zone's noise (changes between consecutive images with no snowfall or melt) and ERA5-Land shows snowfall (≥ 0.5 mm on some day); it is a melt spell if it drops by the same amount and ERA5-Land shows melt. When the zone has an XEMA station, the measured change in snow depth is added.</p><p><b>Keep in mind.</b> Things can happen between two images that are not seen: a snowfall followed by melt cancel out. The band marks the period between images, not the exact day.</p><p class="ajuda-mes"><a href="en/com-funciona.html#parametres">All parameters →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Snow line (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>What it shows.</b> The altitude above which more than half of the ground is snow-covered, computed from each Sentinel-2 image of the season.</p><p><b>How to read it.</b> The lower the line, the lower the snow reaches. The N, E, S and W buttons show each aspect: on north-facing slopes the snow line is usually lower than on south-facing ones.</p><p><b>Keep in mind.</b> It only appears when there is enough snow and the curve fits well (R² ≥ 0.7). Between two cloud-free images the line just joins the dots: it doesn't know what happened in between.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>There is no data for this season yet.</span></div></div></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><p class="nota-grafic" id="comp-text"></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Slide across the seasons to see each one on the chart</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Season to compare"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% snow cover by altitude band</h3><div class="ajuda" id="aj-perfil" hidden><p><b>What it shows.</b> For a given day, what percentage of the ground is snow-covered in each 100 m elevation band.</p><p><b>How to read it.</b> Bars grow with altitude. Where a bar passes 50 % is the snow line. The N, E, S and W buttons split the aspects.</p><p><b>Keep in mind.</b> Low bands have a lot of forest, which hides part of the snow. The highest bands have little area, so the % can jump a lot from one day to the next.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-franja">More in the glossary →</a></p></div><label class="sel-dia">Day: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>This season's profile is still being calculated.</span></div></div><p class="nota-grafic">Pick the day from the drop-down or tap a point on the season charts.</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
@@ -897,7 +931,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=4', 'xema-mapa.js?v=16',
-  'vendor/chart.umd.js', 'grafics.js?v=14', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
+  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
 quanScripts(function () {
@@ -1103,6 +1137,35 @@ quanScripts(function () {
       pintaAbansAra.apply(null, compArgs);
     });
     var rangComp = document.querySelector('#comparador-neu input');
+    // ⤢ Pantalla completa (comparador-gran.js, es baixa en tocar el botó): la mateixa parella d'imatges, en HD, amb una
+    // cortina que segueix el dit i que es pot ampliar. En tancar, la cortina de la pàgina queda on l'has deixada.
+    var compGranJs = null;
+    function fontsHdComp() {
+      var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+      if (document.getElementById('comparador-neu').classList.contains('comp-setmanal')) {
+        return [ia, ib].map(function (im) { var u = im.getAttribute('data-setmanal-hd'); return u && compIdx ? compostaSetmanal(u, true) : null; });
+      }
+      return [ia.dataset.pla || null, ib.dataset.pla || null];
+    }
+    document.getElementById('comp-amplia').addEventListener('click', function () {
+      var c = document.getElementById('comparador-neu'), ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+      var r = String(getComputedStyle(c).getPropertyValue('--ratio') || '').split('/').map(Number);
+      var obre = function () {
+        var hd = fontsHdComp();
+        window.CompGran.obre({
+          a: ia.currentSrc || ia.src || ia.getAttribute('data-src'), b: ib.currentSrc || ib.src || ib.getAttribute('data-src'), hdA: hd[0], hdB: hd[1],
+          etA: document.getElementById('comp-et-abans').textContent, etB: document.getElementById('comp-et-ara').textContent,
+          ratio: r.length === 2 && r[0] > 0 && r[1] > 0 ? r[0] / r[1] : (ib.naturalWidth ? ib.naturalWidth / ib.naturalHeight : 0),
+          p: Number(rangComp.value) / 100,
+          enTancar: function (p) { rangComp.value = (p * 100).toFixed(1); rangComp.dispatchEvent(new Event('input')); }
+        });
+      };
+      if (window.CompGran) { obre(); return; }
+      if (!compGranJs) {
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=1'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+      }
+      compGranJs.then(obre, function () {});
+    });
     rangComp.addEventListener('input', function () {
       var c = document.getElementById('comparador-neu'), v = Number(rangComp.value);
       c.style.setProperty('--tall', v + '%');
@@ -1572,11 +1635,25 @@ quanScripts(function () {
     }
     document.getElementById('comp-text').textContent = hiHaMitjana ? txt : 'Encara no hi ha prou temporades per calcular la mitjana.';
     // Amb una segona temporada: quanta neu tenia el mateix dia (frase a part perquè es pugui traduir sola)
-    if (tempB && kTxt >= 0 && sevaB[kTxt] != null) {
-      var vA = meva[kTxt], vB = sevaB[kTxt];
-      document.getElementById('comp-text').appendChild(document.createTextNode(' El mateix dia de la temporada ' + tempB + ' n\'hi havia ' + num(Math.round(vB)) + ' km²' +
-        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.')));
+    // Quanta neu tenia una altra temporada el mateix dia (la mateixa frase per a «Compara amb» i per al lliscador)
+    var mateixDia = function (tB, sB) {
+      if (kTxt < 0 || !sB || sB[kTxt] == null) { return ''; }
+      var vA = meva[kTxt], vB = sB[kTxt];
+      return 'El mateix dia de la temporada ' + tB + ' n\'hi havia ' + num(Math.round(vB)) + ' km²' +
+        (vA > 0 ? ', un ' + Math.round(100 * Math.abs(vB / vA - 1)) + '\u00a0% ' + (vB >= vA ? 'més' : 'menys') + ' que la ' + temp + '.' : '.');
+    };
+    if (tempB && mateixDia(tempB, sevaB)) {
+      document.getElementById('comp-text').appendChild(document.createTextNode(' ' + mateixDia(tempB, sevaB)));
     }
+    // Lliscador de temporades sota el gràfic (llisca-temporades.js): li passa les mateixes sèries i la mateixa frase
+    var cauSeries = {};
+    window.compTemporades = { temp: temp, tempB: tempB, colorB: colorB, gris: gris, k: kTxt,
+      temporades: temporades.filter(function (t) { return t !== temp; }).sort(),
+      serie: function (t) { if (!(t in cauSeries)) { cauSeries[t] = serieInterpolada(zona, t); } return cauSeries[t]; },
+      punts: function (sB) { return (sB || []).map(function (v, i) { return { x: dataDe(i), y: v }; }); },
+      etiqueta: function (t) { return 'Temporada ' + tempCurta(t); },
+      frase: function (t) { return mateixDia(t, this.serie(t)); } };
+    document.dispatchEvent(new Event('comp-temporades'));
     if (zona === ZONA_TOTA && temp === actualT && rPortada != null) {
       // La portada d'entrada mostra el mateix % (si encara és oberta)
       if (window.portadaHabitual) { window.portadaHabitual(rPortada, isoLocal(dataDe(kTxt))); }
@@ -1995,9 +2072,9 @@ quanScripts(function () {
   var TL_HD = window.matchMedia('(min-width: 701px)').matches;
   function fitxerTL(f) { return TL_HD && f.hd ? f.hd : f.f; }
   function carregaImg(u) { return new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = ko; i.src = u; }); }
-  function compostaSetmanal(url) {
+  function compostaSetmanal(url, hd) {
     if (!compCache[url]) {
-      compCache[url] = Promise.all([carregaImg(TL_HD && compIdx.fons_hd ? compIdx.fons_hd : compIdx.fons), carregaImg(url)]).then(function (im) {
+      compCache[url] = Promise.all([carregaImg((TL_HD || hd) && compIdx.fons_hd ? compIdx.fons_hd : compIdx.fons), carregaImg(url)]).then(function (im) {
         var W = im[1].naturalWidth, H = im[1].naturalHeight, cv = document.createElement('canvas'), x = cv.getContext('2d');
         cv.width = W; cv.height = H;
         x.drawImage(im[0], 0, 0, W, H); var f = x.getImageData(0, 0, W, H);
@@ -2017,8 +2094,9 @@ quanScripts(function () {
     }
     return compCache[url];
   }
-  function posaSetmanal(img, url) {
+  function posaSetmanal(img, url, hd) {
     img.setAttribute('data-setmanal', url);
+    img.setAttribute('data-setmanal-hd', hd || url);   // la pantalla completa fa servir el mapa HD (2.000 px)
     compostaSetmanal(url).then(function (u) { if (img.getAttribute('data-setmanal') === url) { img.src = u; } }, function () {
       if (img.getAttribute('data-setmanal') === url) { img.src = url; } });
   }
@@ -2028,7 +2106,7 @@ quanScripts(function () {
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');
     ib.onload = null;
-    posaSetmanal(ia, fitxerTL(fa)); posaSetmanal(ib, fitxerTL(fb));
+    posaSetmanal(ia, fitxerTL(fa), fa.hd); posaSetmanal(ib, fitxerTL(fb), fb.hd);
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
     document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(fa.d);
@@ -2055,7 +2133,7 @@ quanScripts(function () {
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
     ib.onload = null;
-    posaSetmanal(ia, fitxerTL(w.f)); posaSetmanal(ib, fitxerTL(ara));
+    posaSetmanal(ia, fitxerTL(w.f), w.f.hd); posaSetmanal(ib, fitxerTL(ara), ara.hd);
     // Mateix marc que les imatges del dia (mateixos límits, en graus): així el mapa no canvia de mida en triar una setmana
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
@@ -2582,8 +2660,46 @@ quanScripts(function () {
     var r = mapaL.getContainer().getBoundingClientRect(), esVeu = r.bottom > 0 && r.top < window.innerHeight;
     var on = capa ? capa.getBounds() : actual.mapa.limits;
     var op = capa ? { paddingTopLeft: [ample ? 380 : 12, 12], paddingBottomRight: [12, 12] } : {};
-    if (!esVeu || (primer && !capa)) { op.animate = false; mapaL.fitBounds(on, op); return; }
-    op.duration = 0.8; mapaL.flyToBounds(on, op);
+    var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cop = ++copFocus;
+    amagaFocus();
+    if (!esVeu || quiet || (primer && !capa)) { op.animate = false; mapaL.fitBounds(on, op); mostraFocus(capa, cop); return; }
+    // Vol suau: més llarg com més lluny (entre 0,8 i 1,4 s). En arribar, la zona es ressalta.
+    var dz = Math.abs(mapaL.getBoundsZoom(on, false, L.point(ample ? 392 : 24, 24)) - mapaL.getZoom());
+    var dc = mapaL.latLngToContainerPoint(L.latLngBounds(on).getCenter()).distanceTo(mapaL.getSize().divideBy(2));
+    op.duration = Math.min(1.4, 0.8 + dz * 0.12 + Math.min(dc, 600) / 1500);
+    op.easeLinearity = 0.2;
+    mapaL.once('moveend', function () { mostraFocus(capa, cop); });
+    mapaL.flyToBounds(on, op);
+  }
+  // Ressalt de la zona triada: un vel suau damunt de les altres zones (la seva neu queda més apagada) i el contorn de la
+  // triada per sobre. Una sola capa SVG en un panell propi sense clics (els tocs passen a les zones i als punts de sota).
+  var copFocus = 0, grupFocus = null;
+  function amagaFocus() {
+    var pane = mapaL && mapaL.getPane('focus-zona');
+    if (pane) { pane.classList.remove('vist'); }
+  }
+  function mostraFocus(capa, cop) {
+    if (cop !== copFocus || !mapaL || !zonesGeo) { return; }
+    if (!mapaL.getPane('focus-zona')) {
+      var pn = mapaL.createPane('focus-zona'); pn.style.zIndex = 405; pn.classList.add('focus-zona');   // sobre la neu, sota les hores de sol i els punts
+    }
+    var pane = mapaL.getPane('focus-zona');
+    if (grupFocus) { grupFocus.clearLayers(); } else { grupFocus = L.layerGroup().addTo(mapaL); }
+    if (!capa) { return; }
+    var nom = capa.feature.properties.nom, altres = [], meva = [];
+    zonesGeo.features.forEach(function (f) {
+      var gm = f.geometry || {}, pols = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+      pols.forEach(function (pol) {
+        var anells = pol.map(function (a) { return a.map(function (c) { return [c[1], c[0]]; }); });
+        (f.properties.nom === nom ? meva : altres).push(anells);
+      });
+    });
+    var ren = L.svg({ pane: 'focus-zona', padding: 0.5 });
+    if (altres.length) { grupFocus.addLayer(L.polygon(altres, { pane: 'focus-zona', renderer: ren, className: 'focus-vel', stroke: false, fillOpacity: 1, interactive: false })); }
+    if (meva.length) { grupFocus.addLayer(L.polygon(meva, { pane: 'focus-zona', renderer: ren, className: 'focus-linia', fill: false, interactive: false })); }
+    // El vel apareix al fotograma següent (transició d'opacitat al compositor: no fa treballar el mòbil)
+    requestAnimationFrame(function () { if (cop === copFocus) { pane.classList.add('vist'); } });
   }
 
 
@@ -2917,6 +3033,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=7" defer></script>
-<script src="targeta.js?v=10" defer></script>
+<script src="targeta.js?v=11" defer></script>
 </body>
 </html>

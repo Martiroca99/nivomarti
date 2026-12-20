@@ -225,7 +225,7 @@ function creaMapa(inici) {
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
-    aplicaFons(); aplicaCims(); activaCams(); aplicaCapa();
+    aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
   });
   mapa.on('moveend', desaURL);
   vigilaFluidesa();
@@ -698,6 +698,96 @@ function activaCams() {
   mapa.on('mouseenter', 'cams', () => { mapa.getCanvas().style.cursor = 'pointer'; });
   mapa.on('mouseleave', 'cams', () => { mapa.getCanvas().style.cursor = ''; });
   aplicaCams();
+}
+
+// ---------- Tocar un cim: la seva fitxa amb la neu d'avui ----------
+// Una sola veritat: els 21 cims amb pàgina pròpia mostren exactament la xifra, el veredicte, l'estat del cim i
+// l'«habitual» de la pàgina (dades/llocs.json, que surt de la mateixa imatge Sentinel-2). La resta de cims, l'estat al
+// cim amb la mateixa regla dels 3 × 3 píxels de 20 m (al treballador) i l'enllaç al punt a «A la muntanya»
+const CIM_TX = {
+  ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], neu: 'de neu', pctD: 'del terreny nevat a l\'altitud i la cara del cim',
+    kCim: 'Al cim', kHab: 'Respecte a l\'habitual', estat: { neu: 'Neu', clapes: 'Clapes', sense: 'Sense neu', nuvol: 'Núvol: no es veu' }, fora: 'Fora de l\'àrea que analitzem',
+    hab: { molt_mes: 'Molt per sobre', mes: 'Per sobre', normal: 'Normal', menys: 'Per sota', molt_menys: 'Molt per sota', poca_base: 'Sense referència' },
+    img: 'Sentinel-2, ', ult: 'Última imatge clara', fitxa: 'Fitxa del cim', punt: 'Obre el punt a «A la muntanya»', calcula: 'Mirant la neu al cim…', pagina: 'cims/', mun: 'muntanya.html' },
+  es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], neu: 'de nieve', pctD: 'del terreno nevado a la altitud y la cara de la cumbre',
+    kCim: 'En la cumbre', kHab: 'Respecto a lo habitual', estat: { neu: 'Nieve', clapes: 'Manchas', sense: 'Sin nieve', nuvol: 'Nube: no se ve' }, fora: 'Fuera del área que analizamos',
+    hab: { molt_mes: 'Muy por encima', mes: 'Por encima', normal: 'Normal', menys: 'Por debajo', molt_menys: 'Muy por debajo', poca_base: 'Sin referencia' },
+    img: 'Sentinel-2, ', ult: 'Última imagen clara', fitxa: 'Ficha de la cumbre', punt: 'Abre el punto en «En la montaña»', calcula: 'Mirando la nieve en la cumbre…', pagina: 'es/cims/', mun: 'es/muntanya.html' },
+  en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], neu: 'snow', pctD: 'of the ground snow-covered at the peak\'s altitude and aspect',
+    kCim: 'On the summit', kHab: 'Compared with usual', estat: { neu: 'Snow', clapes: 'Patches', sense: 'No snow', nuvol: 'Cloud: not visible' }, fora: 'Outside the area we analyse',
+    hab: { molt_mes: 'Well above', mes: 'Above', normal: 'Normal', menys: 'Below', molt_menys: 'Well below', poca_base: 'No reference' },
+    img: 'Sentinel-2, ', ult: 'Latest clear image', fitxa: 'Peak page', punt: 'Open the point in «In the mountains»', calcula: 'Checking the snow on the summit…', pagina: 'en/cims/', mun: 'en/muntanya.html' }
+};
+const CT = CIM_TX[LANG] || CIM_TX.ca;
+const MESOS_L = { es: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+const dataL = (iso) => { const p = String(iso).slice(0, 10).split('-'), d = Number(p[2]), m = Number(p[1]) - 1; return LANG === 'en' ? MESOS_L.en[m] + ' ' + d : LANG === 'es' ? d + ' ' + MESOS_L.es[m] : dataCat(iso); };
+const nfL = (x) => Number(x).toLocaleString(LANG === 'en' ? 'en-GB' : LANG === 'es' ? 'es-ES' : 'ca-ES', { maximumFractionDigits: 0, useGrouping: Math.abs(x) >= 1000 || LANG !== 'es' });
+let llocsCims = null, popCim = null, tocCim = 0;
+const carregaLlocs = () => { if (!llocsCims) { llocsCims = json('dades/llocs.json').catch(() => null); } return llocsCims; };
+// La pàgina del cim que és aquest punt (les coordenades de dades/llocs.json són els cims d'OpenStreetMap)
+function fitxaDe(d, lat, lon) {
+  if (!d || !d.cims) { return null; }
+  let mill = null, dm = 200;
+  Object.keys(d.cims).forEach((id) => { const c = d.cims[id], x = distM({ lat, lon }, c); if (x < dm) { dm = x; mill = Object.assign({ id }, c); } });
+  return mill;
+}
+function htmlCim(c, L, estat, data) {
+  const alt = c[3] != null ? nfL(c[3]) + '\u00a0m' : '';
+  let h = '<div class="n3-cim-cap"><b class="n3-cim-nom">' + escH(L ? L.nom : c[0]) + '</b>' + (alt ? '<span class="n3-cim-alt">' + alt + '</span>' : '') + '</div>';
+  if (L && L.pct != null) {
+    const p = L.pct, k = p >= 70 ? 0 : p >= 40 ? 1 : p >= 15 ? 2 : 3;
+    h += '<div class="n3-cim-xifra"><strong>' + nfL(p) + '\u00a0%</strong><span><b>' + CT.fr[k] + '</b><small>' + CT.pctD + '</small></span></div>' +
+      '<span class="n3-cim-barra" aria-hidden="true"><i style="width:' + Math.max(2, Math.min(100, p)) + '%"></i></span>';
+  }
+  const files = [];
+  if (estat !== undefined) { files.push([CT.kCim, estat === 'pendent' ? '<span class="n3-cim-calc">' + CT.calcula + '</span>' : estat && CT.estat[estat] ? '<i class="n3-cim-estat e-' + estat + '"></i>' + CT.estat[estat] : CT.fora]); }
+  if (L && L.habitual && L.habitual.judici && CT.hab[L.habitual.judici]) { files.push([CT.kHab, CT.hab[L.habitual.judici]]); }
+  if (files.length) { h += '<dl class="n3-cim-files">' + files.map((f) => '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>').join('') + '</dl>'; }
+  if (data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(data).avui ? CT.ult + ' · ' : '') + CT.img + dataL(data) + '</small>'; }
+  h += L
+    ? '<a class="n3-cim-enl boto" href="' + CT.pagina + L.id + '.html">' + CT.fitxa + ' →</a>'
+    : '<a class="n3-cim-enl n3-cim-enl-sec" href="' + CT.mun + '#punt=' + c[1].toFixed(4) + ',' + c[2].toFixed(4) + '">' + CT.punt + ' →</a>';
+  return h;
+}
+async function obreCim(f) {
+  const c = cimsLlista[f.properties.i]; if (!c) { return; }
+  const toc = ++tocCim, lat = c[1], lon = c[2];
+  const d = await carregaLlocs(); if (toc !== tocCim) { return; }
+  const L = fitxaDe(d, lat, lon);
+  // Mateixa data que la resta de xifres d'avui: la de la pàgina del cim si en té, si no la de la capa d'avui
+  const data = L && d.data ? d.data : E.avuiData;
+  let estat = L ? (L.cim || null) : 'pendent';
+  const el = document.createElement('div'); el.className = 'n3-cim';
+  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data); };
+  pinta();
+  if (popCim) { popCim.remove(); popCim = null; }
+  if (popCam) { popCam.remove(); popCam = null; }
+  if (window.fullApp && window.fullApp.actiu()) {
+    window.fullApp.obre(el, { titol: L ? L.nom : c[0], classe: 'fa-full-cim' });
+    // El cim, a la part de dalt del mapa: que no quedi sota el full
+    const h = caixa.clientHeight;
+    if (!reduit) { mapa.easeTo({ center: [lon, lat], offset: [0, -h * 0.18], duration: 650 }); }
+  } else {
+    popCim = new ml.Popup({ className: 'n3-cam-pop n3-cim-pop', maxWidth: '300px', offset: 22, focusAfterOpen: false }).setLngLat([lon, lat]).setDOMContent(el).addTo(mapa);
+    popCim.on('close', () => { if (popCim && !popCim.isOpen()) { popCim = null; } });
+  }
+  if (!L) {
+    // Sense pàgina: l'estat al cim de la imatge d'avui, amb la mateixa regla que les fitxes (3 × 3 píxels de 20 m)
+    try { const r = await new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballador.postMessage({ tipus: 'perfil', id, punts: [{ lat, lon }], clau: 'avui' }); }); estat = r && r[0] ? r[0].neu : null; } catch (e) { estat = null; }
+    if (toc === tocCim) { pinta(); }
+  }
+}
+function activaTocCims() {
+  const capesC = NIVELLS.map((n, k) => 'cims' + k);
+  mapa.on('click', capesC, (e) => {
+    if (!e.features || !e.features[0]) { return; }
+    if (mapa.getLayer('cams') && mapa.queryRenderedFeatures(e.point, { layers: ['cams'] }).length) { return; }   // la webcam, a sobre
+    aturaGir(); obreCim(e.features[0]);
+  });
+  if (!MOBIL) {
+    mapa.on('mouseenter', capesC, () => { mapa.getCanvas().style.cursor = 'pointer'; carregaLlocs(); });
+    mapa.on('mouseleave', capesC, () => { mapa.getCanvas().style.cursor = ''; });
+  }
 }
 
 // ---------- Mòbil: la pestanya «Mapa 3D» porta al mapa ----------
