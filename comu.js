@@ -3048,6 +3048,10 @@ document.addEventListener('click', function (e) {
     for (var i = 0; x && i < 6 && x !== document.body; i++, x = x.parentElement) {
       var hs = x.querySelectorAll('h2, h3, h4, figcaption, .m-h3, summary'), millor = null;
       for (var j = 0; j < hs.length; j++) {
+        // Un «Més detalls» (summary) o un títol de dins d'un plec només val si el plec conté l'element (abans el mapa
+        // de «Tria un lloc» es deia «Mapa: Més detalls»); un peu de figura, només el de la mateixa figura
+        var dt = hs[j].closest('details'), fg = hs[j].tagName === 'FIGCAPTION' ? hs[j].parentElement : null;
+        if ((dt && !dt.contains(el)) || (fg && !fg.contains(el))) { continue; }
         if (hs[j].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) { millor = hs[j]; }
       }
       if (millor) {
@@ -3138,7 +3142,7 @@ document.addEventListener('click', function (e) {
     el.setAttribute('data-a11y-mapa', '');
     var t = el.getAttribute('aria-label') || titolDe(el);
     if (!el.getAttribute('role')) { el.setAttribute('role', 'region'); }
-    el.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + '. ' : T.mapa + '. ') + T.tecles);
+    el.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + (/[?!]$/.test(t.trim()) ? ' ' : '. ') : T.mapa + '. ') + T.tecles);
   }
   function revisaMapes() {
     [].forEach.call(document.querySelectorAll('.leaflet-container[tabindex]:not([data-a11y-mapa])'), nomMapa);
@@ -3146,7 +3150,7 @@ document.addEventListener('click', function (e) {
       var m = c.closest('.maplibregl-map'); c.removeAttribute('aria-label');
       var t = m ? (m.getAttribute('aria-label') || titolDe(m)) : '';
       c.setAttribute('data-a11y-mapa', '');
-      c.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + '. ' : T.mapa + '. ') + T.tecles);
+      c.setAttribute('aria-label', (t ? T.mapa + ': ' + t.replace(/[.\s]+$/, '') + (/[?!]$/.test(t.trim()) ? ' ' : '. ') : T.mapa + '. ') + T.tecles);
     });
   }
   var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(revisaMapes, 300); });

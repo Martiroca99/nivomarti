@@ -14,6 +14,8 @@
   var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
   var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
+  // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
+  var LAT_MIN = 42.0;
   // Estacions de gruix de neu que sempre han de sortir al mapa (les mateixes que les d'InfoGruixNEU a observacio.js).
   // Si el Meteocat no n'ha publicat cap lectura bona en 12 h, surten en gris, «sense dades recents», en lloc de desaparèixer.
   var FIXES = ['Z6', 'Z2', 'Z1', 'Z5', 'Z9', 'Z3', 'DG'];
@@ -66,7 +68,7 @@
         });
         return res[0].map(function (e) {
           var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
-          if (!(alt >= ALT_MIN) || !isFinite(lat) || !isFinite(lon)) { return null; }
+          if (!(alt >= ALT_MIN) || !(lat >= LAT_MIN) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];
           if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
@@ -120,6 +122,7 @@
       return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
         html: '<span class="xm-punt" style="--c:#64748b;border-style:dashed"><b style="font-size:12px">–</b></span>' });
     }
+    // Sense neu, un 0 petit: un cercle gris buit no deia res (la llegenda parla de «gruix ara»)
     var neu = e.gruix >= 1, mida = e.gruix >= 100 ? 30 : neu ? 26 : 18;
     // Batec: 3,6 s amb calma, fins a 1,2 s amb 60 km/h o més
     var dur = e.vent != null ? Math.max(1.2, 3.6 - 2.4 * Math.min(1, e.vent / 60)) : 3.6;
@@ -129,7 +132,7 @@
       className: 'xm-marca' + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
       iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
       html: '<span class="xm-punt" style="--c:' + colorGruix(e.gruix) + ';--t:' + dur.toFixed(1) + 's;--r:' + (Math.random() * 2).toFixed(2) + 's">' +
-        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '') + '</b></span>'
+        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
     });
   }
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }

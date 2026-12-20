@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=4474a726"></script>
+  <script src="i18n/es.js?v=4fb79957"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
-  <link rel="stylesheet" href="estil.css?v=298">
+  <link rel="stylesheet" href="estil.css?v=313">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -892,12 +892,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=130" defer></script>
+<script src="comu.js?v=126" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=17', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=7',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=17', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=14',
   'vendor/chart.umd.js', 'grafics.js?v=11', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
 </script>
 <script>
@@ -2878,7 +2878,7 @@ quanScripts(function () {
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');
     var sets = [
       { type: 'bar', label: 'Dies de neu', data: files.map(function (x) { return x.v; }), borderRadius: 3, order: 2,
-        backgroundColor: files.map(function (x) { return !x.complet ? gris + '88' : (x.v >= tr.a + tr.b * x.a ? fred : calid) + 'c0'; }) },
+        backgroundColor: files.map(function (x) { return !x.complet ? gris + '88' : (x.v >= tr.a + tr.b * x.a ? fred : calid) + 'e6'; }) },
       { type: 'line', label: 'Tendència', data: files.map(function (x) { return x.complet ? tr.a + tr.b * x.a : null; }),
         borderColor: text, borderDash: [6, 4], borderWidth: 1.8, pointRadius: 0, order: 1 }
     ];
