@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=74ad6bb4"></script>
+  <script src="i18n/es.js?v=902520ed"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -364,10 +364,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Desde 2000: la tendencia</h2>
-  <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia lineal: si baja, cada año hay menos.</p>
+  <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia (pendiente de Sen): si baja, cada año hay menos.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="h-titol">Días de nieve por temporada</h3><div class="ajuda" id="aj-hist" hidden><p><b>Qué muestra.</b> Un indicador por temporada desde 2000 (días de nieve, superficie máxima, agua en la nieve, temperatura…). Elígelo con los botones.</p><p><b>Cómo leerlo.</b> Cada barra es una temporada. La línea discontinua es la tendencia lineal. Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p><p><b>Atención.</b> La diferencia entre años es muy grande: la tendencia dice hacia dónde va la media, no cómo será el año que viene. La temporada en curso (en gris) no cuenta para la tendencia.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-tendencia">Más en el glosario →</a></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="h-titol">Días de nieve por temporada</h3><div class="ajuda" id="aj-hist" hidden><p><b>Qué muestra.</b> Un indicador por temporada desde 2000 (días de nieve, superficie máxima, agua en la nieve, temperatura…). Elígelo con los botones.</p><p><b>Cómo leerlo.</b> Cada barra es una temporada. La línea discontinua es la tendencia (pendiente de Sen). Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p><p><b>Atención.</b> La diferencia entre años es muy grande: la tendencia dice hacia dónde va la media, no cómo será el año que viene. La temporada en curso (en gris) no cuenta para la tendencia.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-tendencia">Más en el glosario →</a></p></div>
       <div class="xips" id="h-xips"></div><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=t_hivern&amp;y=dies_neu&amp;z=0" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-hist"></canvas></div>
       <div class="franges" id="h-franges" aria-hidden="true"></div>
@@ -497,7 +497,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=134"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=135"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=12" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
