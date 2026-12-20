@@ -39,7 +39,7 @@ T = {
         'estat': {'neu': 'Neu', 'clapes': 'Clapes', 'sense': 'Sense neu', 'nuvol': 'Núvol'},
         'k_cota': 'Cota de neu a la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecte a l\'habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Neu natural al voltant', 'k_hab_est_d': 'terreny de la zona a l\'altitud i orientació de les pistes: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual per la {0}', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes',
+        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual per la {0}', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes', 'k_neu_d0': 'i cap tros amb clapes',
         'k_pistes': 'On miren les pistes', 'k_pistes_d': '{0}\u00a0% de les pistes', 'k_cota_zona': 'Cota de neu a la zona',
         'hab': {'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum',
                 'molt_menys': 'molta menys neu que de costum', 'poca_base': 'normalment encara no n\'hi ha'},
@@ -94,7 +94,7 @@ T = {
         'estat': {'neu': 'Nieve', 'clapes': 'Manchas', 'sense': 'Sin nieve', 'nuvol': 'Nube'},
         'k_cota': 'Cota de nieve en la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecto a lo habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Nieve natural alrededor', 'k_hab_est_d': 'terreno de la zona a la altitud y orientación de las pistas: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual por la {0}', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas',
+        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual por la {0}', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas', 'k_neu_d0': 'y ningún tramo con manchas',
         'k_pistes': 'Hacia dónde miran las pistas', 'k_pistes_d': '{0}\u00a0% de las pistas', 'k_cota_zona': 'Cota de nieve en la zona',
         'hab': {'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual',
                 'molt_menys': 'mucha menos nieve de lo habitual', 'poca_base': 'normalmente aún no hay'},
@@ -149,7 +149,7 @@ T = {
         'estat': {'neu': 'Snow', 'clapes': 'Patches', 'sense': 'No snow', 'nuvol': 'Cloud'},
         'k_cota': 'Snow line on the {0}', 'k_cota_d': 'zone {0}', 'k_hab': 'Compared with the usual', 'k_hab_d': 'at {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, usual {4}\u00a0% ({5})',
         'k_hab_est': 'Natural snow around', 'k_hab_est_d': 'ground in the zone at the altitude and aspect of the slopes: {3}, {0}\u00a0%, usual {1}\u00a0% ({2})',
-        'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches',
+        'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches', 'k_neu_d0': 'and no patchy snow',
         'k_pistes': 'Where the slopes face', 'k_pistes_d': '{0}\u00a0% of the slopes', 'k_cota_zona': 'Snow line in the zone',
         'hab': {'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual',
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
@@ -735,7 +735,7 @@ def pagina_est(P, r, l, idd, c):
     else:
         sub = f(t['sub_est_' + c['mena']], nf(c['alt_min'], l), nf(c['alt_max'], l), z)
     h = c['habitual']
-    ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes'] or 0)))]
+    ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes']) if c['clapes'] else t['k_neu_d0']))]
     if of_km:
         det = ([e(f(t['k_of_n'], of_n))] if of_n else []) + ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['k_of_web']))]
         ks.append(xifra(t['k_of_' + c['mena']], nf1(of_km, l) + '\u00a0km', ' · '.join(det)))
