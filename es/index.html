@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
-  <link rel="stylesheet" href="estil.css?v=305">
+  <link rel="stylesheet" href="estil.css?v=306">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -894,7 +894,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=17', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=11',
-  'vendor/chart.umd.js', 'grafics.js?v=10', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
+  'vendor/chart.umd.js', 'grafics.js?v=11', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
 </script>
 <script>
 quanScripts(function () {
@@ -1206,6 +1206,8 @@ quanScripts(function () {
   }
   // Data d'una altra temporada portada al mateix dia i mes de la temporada triada (per dibuixar-les una sobre l'altra)
   function desplaca(d, anys) { var p = d.split('-'); var x = new Date(+p[0] + anys, +p[1] - 1, +p[2]); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  // «Temporada 2026-27», com a la resta de gràfics i al selector (abans «2026-2027» només aquí)
+  function tempCurta(t) { return String(t).replace(/^(\d{4})-\d{2}(\d{2})$/, '$1-$2'); }
   function dibuixa(id, cfg) {
     var crea = function () {
       if (grafics[id]) { grafics[id].destroy(); }
@@ -1521,12 +1523,12 @@ quanScripts(function () {
       { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3 },
       { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3 },
       { label: 'Mitjana ' + rang, data: mitjana, borderColor: gris, backgroundColor: gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 },
-      { label: 'Temporada ' + temp, data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
+      { label: 'Temporada ' + tempCurta(temp), data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
         borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1 }
     ];
     var sevaB = tempB ? (serieInterpolada(zona, tempB) || []) : [];
     if (tempB) {
-      sets.push({ label: 'Temporada ' + tempB, data: sevaB.map(function (v, i) { return { x: dataDe(i), y: v }; }),
+      sets.push({ label: 'Temporada ' + tempCurta(tempB), data: sevaB.map(function (v, i) { return { x: dataDe(i), y: v }; }),
         borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, order: 0 });
     }
     document.getElementById('t-comp').textContent = tempB ? 'Superfície nevada: ' + temp + ' vs. ' + tempB : 'Superfície nevada vs. altres temporades';
@@ -2796,7 +2798,7 @@ quanScripts(function () {
                                            label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : it.parsed.y.toLocaleString('ca-ES')) + '\u00a0%'; } } } },
         scales: { y: { min: 0, max: 100, title: { display: true, text: '% nevat' }, ticks: { callback: function (v) { return v + '\u00a0%'; } } },
                   x: { title: { display: true, text: 'Altitud (m)' },
-                       ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 6, callback: function (v, i) { return etiq[i].split('–')[0]; } } } } }) });
+                       ticks: { maxRotation: 0, autoSkip: true, autoSkipPadding: 6, callback: function (v, i) { return num(Number(etiq[i].split('–')[0])); } } } } }) });
   }
 });
 </script>

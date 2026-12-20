@@ -39,7 +39,7 @@ T = {
         'estat': {'neu': 'Neu', 'clapes': 'Clapes', 'sense': 'Sense neu', 'nuvol': 'Núvol'},
         'k_cota': 'Cota de neu a la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecte a l\'habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Neu natural al voltant', 'k_hab_est_d': 'terreny de la zona a l\'altitud i orientació de les pistes: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual per la {0}', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes',
+        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual per la {0}', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes', 'k_neu_d0': 'i cap tros amb clapes',
         'k_pistes': 'On miren les pistes', 'k_pistes_d': '{0}\u00a0% de les pistes', 'k_cota_zona': 'Cota de neu a la zona',
         'hab': {'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum',
                 'molt_menys': 'molta menys neu que de costum', 'poca_base': 'normalment encara no n\'hi ha'},
@@ -66,7 +66,7 @@ T = {
         'alpi': "d'alpí", 'nordic': 'de nòrdic',
         'altres_cims': 'Altres cims', 'altres_est': "Estacions d'esquí", 'mapa_tot': 'Mapa de tots els llocs →',
         'llegir': 'Com llegir-ho',
-        'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el butlletí d\'allaus (ICGC) ni el teu criteri a la muntanya.',
+        'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
         'pct_neu': 'neu',
         'tip': '{0}: {1}\u00a0% nevat · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevat',
         'zoom_tot': '⤢ Tota la temporada', 'zoom_apropa': '⤡ Apropa a les dades',
@@ -94,7 +94,7 @@ T = {
         'estat': {'neu': 'Nieve', 'clapes': 'Manchas', 'sense': 'Sin nieve', 'nuvol': 'Nube'},
         'k_cota': 'Cota de nieve en la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecto a lo habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Nieve natural alrededor', 'k_hab_est_d': 'terreno de la zona a la altitud y orientación de las pistas: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual por la {0}', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas',
+        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual por la {0}', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas', 'k_neu_d0': 'y ningún tramo con manchas',
         'k_pistes': 'Hacia dónde miran las pistas', 'k_pistes_d': '{0}\u00a0% de las pistas', 'k_cota_zona': 'Cota de nieve en la zona',
         'hab': {'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual',
                 'molt_menys': 'mucha menos nieve de lo habitual', 'poca_base': 'normalmente aún no hay'},
@@ -121,7 +121,7 @@ T = {
         'alpi': 'alpino', 'nordic': 'nórdico',
         'altres_cims': 'Otras cumbres', 'altres_est': 'Estaciones de esquí', 'mapa_tot': 'Mapa de todos los lugares →',
         'llegir': 'Cómo leerlo',
-        'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al boletín de aludes (ICGC) ni a tu criterio en la montaña.',
+        'peu': 'Datos actualizados cada día con la última imagen Sentinel-2 sin nubes. Esta página no sustituye al {0} ni al {1} del ICGC, ni a tu criterio en la montaña.', 'peu_bpa': 'boletín de peligro de aludes', 'peu_geo': 'Geoíndex de aludes',
         'pct_neu': 'nieve',
         'tip': '{0}: {1}\u00a0% nevado · habitual {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% nevado',
         'zoom_tot': '⤢ Toda la temporada', 'zoom_apropa': '⤡ Acercar a los datos',
@@ -149,7 +149,7 @@ T = {
         'estat': {'neu': 'Snow', 'clapes': 'Patches', 'sense': 'No snow', 'nuvol': 'Cloud'},
         'k_cota': 'Snow line on the {0}', 'k_cota_d': 'zone {0}', 'k_hab': 'Compared with the usual', 'k_hab_d': 'at {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, usual {4}\u00a0% ({5})',
         'k_hab_est': 'Natural snow around', 'k_hab_est_d': 'ground in the zone at the altitude and aspect of the slopes: {3}, {0}\u00a0%, usual {1}\u00a0% ({2})',
-        'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches',
+        'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches', 'k_neu_d0': 'and no patchy snow',
         'k_pistes': 'Where the slopes face', 'k_pistes_d': '{0}\u00a0% of the slopes', 'k_cota_zona': 'Snow line in the zone',
         'hab': {'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual',
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
@@ -176,7 +176,7 @@ T = {
         'alpi': 'alpine', 'nordic': 'cross-country',
         'altres_cims': 'Other peaks', 'altres_est': 'Ski resorts', 'mapa_tot': 'Map of all places →',
         'llegir': 'How to read it',
-        'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the avalanche bulletin (ICGC) or your own judgement in the mountains.',
+        'peu': 'Data updated every day with the latest cloud-free Sentinel-2 image. This page does not replace the ICGC {0} or {1}, or your own judgement in the mountains.', 'peu_bpa': 'avalanche danger bulletin', 'peu_geo': 'avalanche Geoindex',
         'pct_neu': 'snow',
         'tip': '{0}: {1}\u00a0% snow-covered · normal {2}–{3}\u00a0%', 'tip_sol': '{0}: {1}\u00a0% snow-covered',
         'zoom_tot': '⤢ Whole season', 'zoom_apropa': '⤡ Zoom to data',
@@ -548,6 +548,16 @@ def postal_peca(r, l, lat, lon, nom):
         pre(l), g['data'], e(t['postal_gal']))
 
 
+GEOINDEX = {'ca': 'https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus', 'es': 'https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes', 'en': 'https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches'}
+
+
+def peu_allaus(l):
+    """Peu de les fitxes: les fonts oficials d'allaus (BPA i Geoíndex de l'ICGC), enllaçades."""
+    t = T[l]
+    a = '<a href="%s" target="_blank" rel="noopener">%s</a>'
+    return f(e(t['peu']), a % ('https://bpa.icgc.cat/', e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
+
+
 def anys_txt(h, l):
     if not h:
         return ''
@@ -654,7 +664,7 @@ def pagina_cim(P, r, l, idd, c):
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon'], botons_rutes(r, l, idd)), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
-        e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), e(t['peu']), pre(l), e(t['mapa_tot']))
+        e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'cims', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Mountain', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']},
@@ -725,7 +735,7 @@ def pagina_est(P, r, l, idd, c):
     else:
         sub = f(t['sub_est_' + c['mena']], nf(c['alt_min'], l), nf(c['alt_max'], l), z)
     h = c['habitual']
-    ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes'] or 0)))]
+    ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes']) if c['clapes'] else t['k_neu_d0']))]
     if of_km:
         det = ([e(f(t['k_of_n'], of_n))] if of_n else []) + ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['k_of_web']))]
         ks.append(xifra(t['k_of_' + c['mena']], nf1(of_km, l) + '\u00a0km', ' · '.join(det)))
@@ -752,7 +762,7 @@ def pagina_est(P, r, l, idd, c):
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
         botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])) + ('<p>%s</p>' % t['com_of'] if of_km else ''),
-        e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), e(t['peu']), pre(l), e(t['mapa_tot']))
+        e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'SkiResort', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']},
@@ -990,7 +1000,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))),
         avis, postal_peca(r, l, lat_c, lon_c, cim_nom), ''.join(bot),
         e(tc['com']), ''.join('<p>%s</p>' % x for x in t['com']),
-        e(t['altres']), altres, e(tc['peu']), pre(l), e(tc['mapa_tot']))
+        e(t['altres']), altres, peu_allaus(l), pre(l), e(tc['mapa_tot']))
     url = URL + cami(l, 'rutes', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'TouristTrip', 'name': nom, 'url': url, 'touristType': {'ca': 'Esquí de muntanya', 'es': 'Esquí de montaña', 'en': 'Ski touring'}[l],
