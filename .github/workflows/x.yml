@@ -3,8 +3,9 @@ name: Tuits a X
 # Publica a X (Twitter) les xifres d'una imatge clara nova de Sentinel-2 i la crònica setmanal de cada dilluns
 # (xarxes/tuit.py). Només llegeix el que el web ja ha calculat: no fa servir Earth Engine.
 # S'engega quan s'acaba «Targeta per a xarxes» (la targeta img/og.jpg ja és la del dia).
-# Només publica de veritat si la variable del repositori X_ACTIU val «si» i hi ha els quatre secrets
-# X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN i X_ACCESS_SECRET. Si no, només escriu al registre els tuits que tocarien.
+# Publica a través de Buffer (pla gratuït): cal el secret BUFFER_API_KEY i la variable del repositori X_ACTIU = «si».
+# (Alternativa de pagament: els quatre secrets X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN i X_ACCESS_SECRET de l'API d'X.)
+# Sense això, només escriu al registre els tuits que tocarien.
 on:
   workflow_run:
     workflows: ['Targeta per a xarxes']
@@ -12,10 +13,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'mostra = només ensenya els tuits; publica = publica els que toquin'
+        description: 'mostra = només ensenya els tuits; comprova = prova la clau de Buffer; publica = publica els que toquin'
         default: mostra
         type: choice
-        options: [mostra, publica]
+        options: [mostra, comprova, publica]
 
 permissions:
   contents: write
@@ -43,6 +44,8 @@ jobs:
 
       - name: Publica els tuits que toquin
         env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CANAL: ${{ vars.BUFFER_CANAL }}
           X_API_KEY: ${{ secrets.X_API_KEY }}
           X_API_SECRET: ${{ secrets.X_API_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
@@ -50,7 +53,11 @@ jobs:
           ACTIU: ${{ vars.X_ACTIU }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publica' }}
         run: |
-          if [ "$MODE" = "publica" ] && [ "$ACTIU" = "si" ] && [ -n "$X_API_KEY" ] && [ -n "$X_ACCESS_SECRET" ]; then
+          if [ "$MODE" = "comprova" ]; then
+            python xarxes/tuit.py --comprova
+            exit $?
+          fi
+          if [ "$MODE" = "publica" ] && [ "$ACTIU" = "si" ] && { [ -n "$BUFFER_API_KEY" ] || { [ -n "$X_API_KEY" ] && [ -n "$X_ACCESS_SECRET" ]; }; }; then
             fallat=0
             python xarxes/tuit.py --publica || fallat=1
           else

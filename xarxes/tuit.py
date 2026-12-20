@@ -9,14 +9,20 @@ Dos tipus de tuit, tots dos en català i fets només amb les dades que el web ja
     frases de la crònica, amb la targeta img/og/cronica.jpg.
 Mai cap previsió pròpia ni cap consell d'allaus: només el que ha vist el satèl·lit.
 
-Cap enllaç dins del text: a l'API d'X un tuit amb enllaç costa 0,20 $ i sense, 0,015 $. L'adreça del web ja surt
-dibuixada a les targetes i a la bio del compte.
+Es publica a través de Buffer (pla gratuït, que inclou X i la seva API): cal el secret BUFFER_API_KEY, una clau de
+publish.buffer.com/settings/api del compte de Buffer on hi ha connectat el compte d'X. Les imatges es passen a Buffer
+per adreça pública (raw.githubusercontent.com fixada al commit, perquè no hi hagi memòria cau d'una versió vella).
+Si no hi ha BUFFER_API_KEY però sí els quatre secrets X_*, es publica directament a l'API d'X (de pagament).
+
+Cap enllaç dins del text: a l'API d'X un tuit amb enllaç costa 0,20 $ i sense, 0,015 $, i a més així queda net.
+L'adreça del web ja surt dibuixada a les targetes i a la bio del compte.
 
 L'estat (què ja s'ha publicat) és a dades/xarxes_x.json, perquè cada imatge i cada crònica es publiquin una sola vegada.
 
 Ús:
   python xarxes/tuit.py             mostra els tuits que tocaria publicar (no publica res)
-  python xarxes/tuit.py --publica   els publica (cal X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET)
+  python xarxes/tuit.py --publica   els publica (cal BUFFER_API_KEY, o bé X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET)
+  python xarxes/tuit.py --comprova  comprova la clau de Buffer i diu quin canal d'X faria servir (no publica res)
   python xarxes/tuit.py --mostra    mostra els dos tuits amb les dades d'ara, encara que ja estiguin publicats
 """
 import json
@@ -81,7 +87,9 @@ def tuit_imatge(avui=None):
     try:
         rec = llegeix('dades', 'records.json')
         if rec.get('imatge') == act['data'] and rec.get('records'):
-            linies += ['', '🏆 ' + rec['records'][0]['text']['ca']]
+            frase = '🏆 ' + rec['records'][0]['text']['ca']
+            if longitud('\n'.join(linies + ['', frase])) <= MAX:      # sencera o res: mai una frase tallada
+                linies += ['', frase]
     except (OSError, ValueError, KeyError):
         pass
     text = '\n'.join(linies)
@@ -118,7 +126,96 @@ def retalla(text):
     return text
 
 
+BUFFER_API = 'https://api.buffer.com'
+BUFFER_PUJADES = 'https://uploads.buffer.com/uploads/url'
+REPO = os.environ.get('GITHUB_REPOSITORY', 'Martiroca99/nivomarti')
+
+
+class Enum(str):
+    """Valor d'enumeració de GraphQL: s'escriu sense cometes."""
+
+
+def gql(v):
+    """Literal de GraphQL a partir de dades de Python."""
+    if isinstance(v, Enum):
+        return str(v)
+    if isinstance(v, dict):
+        return '{' + ', '.join(f'{k}: {gql(x)}' for k, x in v.items()) + '}'
+    if isinstance(v, list):
+        return '[' + ', '.join(gql(x) for x in v) + ']'
+    return json.dumps(v, ensure_ascii=False)
+
+
+def buffer_gql(consulta, variables=None):
+    import requests
+    r = requests.post(BUFFER_API, timeout=60, json={'query': consulta, 'variables': variables or {}},
+                      headers={'Authorization': f'Bearer {os.environ["BUFFER_API_KEY"]}'})
+    try:
+        cos = r.json()
+    except ValueError:
+        raise SystemExit(f'Buffer ha respost {r.status_code}: {r.text[:500]}')
+    if r.status_code >= 300 or cos.get('errors'):
+        raise SystemExit(f'Buffer ha respost {r.status_code}: {json.dumps(cos.get("errors") or cos)[:800]}')
+    return cos['data']
+
+
+def buffer_canal():
+    """(organització, canal d'X). BUFFER_CANAL fixa el canal si n'hi ha més d'un d'X."""
+    orgs = buffer_gql('query { account { organizations { id name } } }')['account']['organizations']
+    triat = os.environ.get('BUFFER_CANAL', '').strip()
+    for org in orgs:
+        canals = buffer_gql('query { channels(input: {organizationId: %s}) { id name service } }'
+                            % json.dumps(org['id']))['channels']
+        for c in canals:
+            if (triat and c['id'] == triat) or (not triat and c['service'].lower() in ('twitter', 'x')):
+                return org['id'], c
+    vistos = ', '.join(o['name'] for o in orgs) or 'cap'
+    raise SystemExit(f"No trobo cap canal d'X a Buffer (organitzacions: {vistos}). Connecta-hi el compte d'X.")
+
+
+def url_publica(cami):
+    """Adreça raw fixada al commit actual (git rev-parse HEAD); el fitxer ha d'estar pujat a GitHub."""
+    import subprocess
+    sha = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ARREL, capture_output=True, text=True).stdout.strip()
+    rel = os.path.relpath(cami, ARREL).replace(os.sep, '/')
+    return f'https://raw.githubusercontent.com/{REPO}/{sha or "main"}/{rel}'
+
+
+def buffer_puja(org, cami):
+    import requests
+    r = requests.post(BUFFER_PUJADES, timeout=120,
+                      headers={'Authorization': f'Bearer {os.environ["BUFFER_API_KEY"]}'},
+                      json={'url': url_publica(cami), 'metadata': {'name': os.path.basename(cami), 'organizationId': org}})
+    if r.status_code >= 300:
+        raise SystemExit(f'Error en passar {os.path.basename(cami)} a Buffer: {r.status_code} {r.text[:500]}')
+    cos = r.json()
+    actiu = cos.get('asset') or cos.get('data') or cos
+    if not actiu.get('id'):
+        raise SystemExit(f'Buffer no ha tornat cap id per a {os.path.basename(cami)}: {r.text[:500]}')
+    if r.status_code == 202 or str(actiu.get('status', '')).lower() == 'processing':
+        import time
+        time.sleep(15)                          # imatges petites: Buffer les té a punt en pocs segons
+    return actiu['id']
+
+
+def publica_buffer(text, imatges):
+    org, canal = buffer_canal()
+    actius = [{'image': {'id': buffer_puja(org, cami)}} for cami in imatges[:4]]
+    entrada = {'text': text, 'channelId': canal['id'], 'schedulingType': Enum('automatic'), 'mode': Enum('shareNow')}
+    if actius:
+        entrada['assets'] = actius
+    # L'entrada va escrita dins la consulta (no com a variable) per no dependre del nom intern del tipus d'entrada.
+    mutacio = ('mutation { createPost(input: %s) { __typename '
+               '... on PostActionSuccess { post { id } } ... on MutationError { message } } }' % gql(entrada))
+    res = buffer_gql(mutacio)['createPost']
+    if res.get('__typename') != 'PostActionSuccess':
+        raise SystemExit(f'Buffer no ha publicat: {res.get("message") or res}')
+    return 'buffer:' + res['post']['id']
+
+
 def publica(text, imatges):
+    if os.environ.get('BUFFER_API_KEY'):
+        return publica_buffer(text, imatges)
     import requests
     from requests_oauthlib import OAuth1
     auth = OAuth1(os.environ['X_API_KEY'], os.environ['X_API_SECRET'],
@@ -143,6 +240,10 @@ def publica(text, imatges):
 
 def main():
     args = set(sys.argv[1:])
+    if '--comprova' in args:
+        org, canal = buffer_canal()
+        print(f"Clau de Buffer correcta. Canal d'X: {canal['name']} (id {canal['id']}, organització {org}).")
+        return
     try:
         estat = llegeix('dades', 'xarxes_x.json')
     except (OSError, ValueError):
@@ -168,7 +269,8 @@ def main():
                 print(f'::error::No s\'ha pogut publicar el tuit «{tipus}»: {err}')
                 fallat = True
                 continue
-            print(f'Publicat: https://x.com/i/status/{idt}')
+            print(f'Publicat a Buffer (id {idt[7:]}): surt al compte d\'X en pocs segons.' if idt.startswith('buffer:')
+                  else f'Publicat: https://x.com/i/status/{idt}')
             estat[tipus] = t['clau']
             with open(ESTAT, 'w', encoding='utf-8') as f:
                 json.dump(estat, f, ensure_ascii=False, indent=1)
