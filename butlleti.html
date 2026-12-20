@@ -127,7 +127,7 @@
   function cotes(z, pf) {
     var fr = pf && pf.franges, out = { tot: '–', or: {} }, perInici = false;
     var c50 = fiable(z) && z.cota != null ? z.cota : null, ci = pf ? iniciNeu(pf.total, fr) : null;
-    var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(c); };
+    var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(Math.round(c / 50) * 50); };   // arrodonida a 50 m
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { out.sense = true; }
     else if (c50 != null) { out.tot = fmt(c50); }
     else if (ci != null) { perInici = true; out.tot = '≈\u00a0' + nf(ci); }
@@ -212,7 +212,7 @@
     var caixes = [
       ['<b>' + nf(x.km2) + ' km²</b>', T.sup + (x.dif_km2 != null && x.anterior ? ' · ' + fw(T.vs, nfs(x.dif_km2), dt(x.anterior)) : '')],
       hab && hab.pct != null ? ['<b class="' + cl + '">' + nf(hab.pct) + ' %</b>', fw(T.hab, hab.des_de + '–' + hab.fins_a)] : null,
-      ['<b>' + (ctTot.or.N !== '–' ? ctTot.or.N + '\u00a0m' : x.cota_n ? nf(x.cota_n) + '\u00a0m' : '–') + '</b>', T.obaga + ' · ' + fw(/^≈/.test(ctTot.or.S) ? T.solanaIni : T.solana, ctTot.or.S !== '–' ? ctTot.or.S + '\u00a0m' : x.cota_s ? nf(x.cota_s) + '\u00a0m' : T.poca)],
+      ['<b>' + (ctTot.or.N !== '–' ? ctTot.or.N + '\u00a0m' : x.cota_n ? nf(Math.round(x.cota_n / 50) * 50) + '\u00a0m' : '–') + '</b>', T.obaga + ' · ' + fw(/^≈/.test(ctTot.or.S) ? T.solanaIni : T.solana, ctTot.or.S !== '–' ? ctTot.or.S + '\u00a0m' : x.cota_s ? nf(Math.round(x.cota_s / 50) * 50) + '\u00a0m' : T.poca)],
       x.aigua && x.aigua.hm3 >= 0.5 ? ['<b>≈ ' + aprox(x.aigua.hm3) + ' hm³</b>', T.aigua] : null
     ].filter(Boolean).map(function (k) { return '<div class="xifra">' + k[0] + '<span>' + k[1] + '</span></div>'; }).join('');
     var mapa = act.data === im && act.mapa && act.mapa.capes ? '<div class="mapa-neu"><img src="' + act.mapa.capes.neu + '" alt="">' + zonesSvg(geo, act.mapa.limits) + '</div><p>' + fw(T.mapa, dt(im, true)) + '</p>' : '<p>' + T.mapaVell + '</p>';

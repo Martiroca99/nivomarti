@@ -295,7 +295,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
         fitxes.append((f'{hab} %', t['hab'], estat))
     if mostra_cota(z) and z.get('cota'):
-        fitxes.append((num(z['cota'], ll) + ' m', t['cota'], ''))
+        fitxes.append(('≈ ' + num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota'], ''))
     else:
         fitxes.append(('–', t['cota'], t['nocota']))
     amp = (X1 - X0 - 24 * (len(fitxes) - 1)) / len(fitxes)

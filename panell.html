@@ -206,7 +206,7 @@
   function cotes(z) {
     var pf = z.perfil, fr = pf && pf.franges, out = { tot: '–', or: {} }, perInici = false;
     var c50 = fiable(z) && z.cota != null ? z.cota : null, ci = pf ? iniciNeu(pf.total, fr) : null;
-    var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(c); };
+    var fmt = function (c) { return c > COTA_TOP ? '> ' + nf(COTA_TOP) : nf(Math.round(c / 50) * 50); };   // arrodonida a 50 m
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { out.tot = '<small>' + T.poca + '</small>'; out.sense = true; }
     else if (c50 != null) { out.tot = fmt(c50); }
     else if (ci != null) { perInici = true; out.tot = '≈ ' + nf(ci); }

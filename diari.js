@@ -186,8 +186,8 @@
       $('dd-pct-d').textContent = z ? nf(z.pct_sense_dades) + ' % tapat per núvols' : '';
     } else {
       var oN = z.orient && z.orient.N, oS = z.orient && z.orient.S;
-      $('dd-cota').textContent = z.cota != null ? nf(z.cota) + ' m' : z.cota_text;
-      $('dd-cota-d').textContent = [oN && oN.cota ? 'obaga ' + nf(oN.cota) + ' m' : '', oS && oS.cota ? 'solana ' + nf(oS.cota) + ' m' : ''].filter(Boolean).join(' · ');
+      $('dd-cota').textContent = z.cota != null ? '≈ ' + nf(cota50(z.cota)) + ' m' : z.cota_text;
+      $('dd-cota-d').textContent = [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).join(' · ');
       $('dd-pct').textContent = nf(z.pct_nevat) + ' %';
       $('dd-pct-d').textContent = (z.pct_sense_dades || 0) >= 1 ? nf(z.pct_sense_dades) + ' % tapat per núvols' : 'sense núvols';
     }
