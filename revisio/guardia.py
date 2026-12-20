@@ -36,7 +36,10 @@ UTC = dt.timezone.utc
 # L'actualització va primer: en acabar, GitHub encadena la revisió (workflow_run), que així
 # mira les dades del dia; si ja ha corregut, la revisió no es torna a llançar.
 TASQUES = [
-    ('actualitza.yml', 'diari', (6, 7)),
+    # L'actualització compta des de les 4:50 UTC d'avui (no des de l'horari de GitHub, 06:07): el
+    # guardià corre a les 6:41 de Madrid i és qui fa que la neu del dia surti abans de les 7 h.
+    # Així, l'execució programada d'ahir (que GitHub sol disparar cap a les 12 UTC) no compta per avui.
+    ('actualitza.yml', 'diari', (4, 50)),
     ('revisio.yml', 'diari', (5, 41)),
     ('observacions.yml', 'diari', (5, 23)),
     ('avisos.yml', 'diari', (6, 17)),
