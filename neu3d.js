@@ -373,7 +373,7 @@ function triaData(d) {
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>Avui</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   pintaBarres(); desaURL();

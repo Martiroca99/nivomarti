@@ -572,7 +572,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
-    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta" title="Planifica una sortida" data-b="sortida">Sortida</a><a class="rd-boto" href="muntanya.html#avui" title="On hi ha neu, lloc a lloc" data-b="lloc">Lloc a lloc</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Les xifres i els mapes d'avui a pantalla completa, per a una reunió o una pantalla gran" data-b="presenta">Presenta</button></div>
+    <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta" title="Planifica una sortida: neu i pendent a cada tram de la ruta" data-b="sortida">Planifica ruta</a><a class="rd-boto" href="muntanya.html#avui" title="Neu a cada cim, estació d'esquí i refugi" data-b="lloc">Cims i pistes</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Les xifres i els mapes d'avui a pantalla completa, per a una reunió o una pantalla gran" data-b="presenta">Pantalla completa</button></div>
     <script>
     // Mode presentació: presenta.js i presenta.css només es baixen en tocar el botó (o amb l'adreça #presenta)
     (function () {
@@ -595,7 +595,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script src="resposta.js?v=22" async></script>
   <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
-    <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra"><span class="etiqueta">Última imatge clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de neu (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
@@ -612,7 +612,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Satèl·lits VIIRS cada dia (500 m): cota de neu diària sobre el relleu de 30 m</span></summary>
+    <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Com puja i baixa la cota cada dia, amb un satèl·lit menys detallat (VIIRS, 500 m)</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Dia"></div>
@@ -1586,7 +1586,9 @@ quanScripts(function () {
     else { mode = 'dispersa'; }
 
     var mx = pf ? maximPerfil(pf.total, fr) : null;
-    var onMax = mx ? 'màxim ' + Math.round(mx.pct) + '\u00a0% a ' + mx.franja.replace('-', '–') + ' m' : '';
+    // Entre parèntesis i en un node a part: idioma.js tradueix la plantilla amb números sola (la frase fixa, la seva clau)
+    var onMax = mx ? '(com a màxim, ' + Math.round(mx.pct) + '\u00a0% a ' + mx.franja.split('-').map(function (x) { return m(+x); }).join('–') + '\u00a0m)' : '';
+    var afegeixMax = function () { if (onMax) { det.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = onMax; det.appendChild(sp); } };
     if (mode === '50') {
       et.textContent = 'Cota de neu (50 %)';
       val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : m(c50) + ' m';
@@ -1595,11 +1597,13 @@ quanScripts(function () {
     } else if (mode === 'inici') {
       et.textContent = 'Cota on comença la neu';
       val.textContent = '≈ ' + m(iniciNeu(pf.total, fr)) + ' m';
-      det.textContent = 'Mantell discontinu: cap franja arriba al 50 % nevat (' + onMax + ')';
+      det.textContent = 'La neu és a clapes: no hi ha una cota clara a partir de la qual cobreixi més de la meitat del terreny';
+      afegeixMax();
     } else if (mode === 'dispersa') {
       et.textContent = 'Cota de neu';
       val.textContent = 'Neu dispersa';
-      det.textContent = 'Clapes de neu sense mantell continu' + (onMax ? ' (' + onMax + ')' : '');
+      det.textContent = 'Només clapes de neu, sense una capa contínua';
+      afegeixMax();
     } else {
       et.textContent = 'Cota de neu';
       val.textContent = 'Gairebé sense neu';
