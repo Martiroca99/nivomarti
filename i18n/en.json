@@ -3079,5 +3079,15 @@
  "Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres": "Is there snow in the Pyrenees? Snow today and map · Snow in Numbers",
  "Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.": "Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.",
  "Hi ha neu al Pirineu?": "Is there snow in the Pyrenees?",
- "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Where is there snow in the Pyrenees? Peaks, routes, resorts"
+ "On hi ha neu al Pirineu: cims, rutes i estacions · La neu en xifres": "Where is there snow in the Pyrenees? Peaks, routes, resorts",
+ "Pantalla completa": "Full screen",
+ "Planifica una sortida: neu i pendent a cada tram de la ruta": "Plan a trip: snow and slope on every stretch of the route",
+ "Neu a cada cim, estació d'esquí i refugi": "Snow at every peak, ski resort and hut",
+ "Com puja i baixa la cota cada dia, amb un satèl·lit menys detallat (VIIRS, 500 m)": "How the snow line rises and falls each day, from a less detailed satellite (VIIRS, 500 m)",
+ "La neu és a clapes: no hi ha una cota clara a partir de la qual cobreixi més de la meitat del terreny": "The snow is patchy: there is no clear altitude above which it covers more than half the ground",
+ "Només clapes de neu, sense una capa contínua": "Only patches of snow, no continuous cover",
+ "Cada cim té la seva pàgina amb la neu de l'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys. El % és la part del terreny amb neu al voltant del cim.": "Each peak has its own page with the snow in the latest clear image, the snow line on the face of the usual route and the season compared with other years. The % is the share of the ground under snow around the peak.",
+ "(com a màxim, 81 % a 3.000–3.100 m)": "(at most 81 % at 3,000–3,100 m)",
+ "Planifica ruta": "Plan a route",
+ "Cims i pistes": "Peaks and slopes"
 }
