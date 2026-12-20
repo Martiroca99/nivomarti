@@ -1491,7 +1491,8 @@ document.addEventListener('click', function (e) {
     // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat).
     // El ResizeObserver també avisa de seguida en començar, ja amb la pàgina calculada (sense forçar-ne un càlcul)
     if (window.ResizeObserver) { new ResizeObserver(f).observe(el); } else { f(); }
-    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); }
+    // (document.fonts.ready, només després de la primera pintada: llegir-lo a mitja càrrega obliga a calcular la pàgina)
+    requestAnimationFrame(function () { setTimeout(function () { if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); } }, 0); });
     setTimeout(f, 1500);
   }
   if (!orig) { return; }
@@ -2256,11 +2257,19 @@ window.avisError = function (cont, text) {
   }
   function colors() {
     if (!mini) { return; }
-    ['--cel0', '--cel1', '--cel2', '--cel3', '--m0a', '--m0b', '--m1a', '--m1b', '--m2a', '--m2b', '--mneu', '--nc'].forEach(function (v) {
-      var x = getComputedStyle(cap).getPropertyValue(v); if (x) { mini.style.setProperty(v, x.trim()); }
+    // Primer es llegeix tot i només s'escriu el que ha canviat: cada escriptura a la barra (encara que fos el mateix color)
+    // feia recalcular els estils de tota la pàgina, i això passava diverses vegades per segon mentre es feia scroll
+    var cs = getComputedStyle(cap), nous = ['--cel0', '--cel1', '--cel2', '--cel3', '--m0a', '--m0b', '--m1a', '--m1b', '--m2a', '--m2b', '--mneu', '--nc'].map(function (v) {
+      return [v, cs.getPropertyValue(v).trim()];
     });
+    var fets = mini._colors || (mini._colors = {});
+    nous.forEach(function (p) { if (p[1] && fets[p[0]] !== p[1]) { fets[p[0]] = p[1]; mini.style.setProperty(p[0], p[1]); } });
     var astre = cap.querySelector('.astre'), ca = mini.querySelector('.cm-astre');
-    if (astre && ca) { ca.className = astre.className.replace('astre', 'cm-astre'); ca.hidden = astre.hidden; }
+    if (astre && ca) {
+      var cn = astre.className.replace('astre', 'cm-astre');
+      if (ca.className !== cn) { ca.className = cn; }
+      if (ca.hidden !== astre.hidden) { ca.hidden = astre.hidden; }
+    }
   }
 
   var muntat = false, io = null;
