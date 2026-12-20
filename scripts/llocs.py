@@ -505,6 +505,12 @@ def calcula():
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
             'contorn': contorn(mostres)}
     res['rutes'] = calcula_rutes(neu)
+    # Un sol valor per cim: si la ruta acaba en un cim amb pàgina, l'altitud és la de la pàgina del cim
+    # (rutes.json la treu de l'OSM i a vegades difereix 1 m: Puigmal 2909/2910, Puigpedrós, Maubèrme)
+    for rid, rr in res['rutes'].items():
+        cid = rr.pop('_cim', None)
+        if cid in res.get('cims', {}):
+            rr['cim_alt'] = res['cims'][cid]['alt']
     return res
 
 
@@ -539,7 +545,7 @@ def calcula_rutes(neu):
                 calca = a
                 break
         out[r['id']] = {
-            'nom': r['nom'], 'zona': r['zona'], 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'],
+            'nom': r['nom'], 'zona': r['zona'], 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'], '_cim': r.get('cim_id'),
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
             'parts': {k: round(100 * v / n) for k, v in compta.items()},
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3]},
