@@ -1467,10 +1467,10 @@ document.addEventListener('click', function (e) {
   }
   function inici() {
     var blocs = document.querySelectorAll('[data-xifres]');
-    [].forEach.call(document.querySelectorAll('.omple'), function (b) {
-      var r = b.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < window.innerHeight && r.width) { b.classList.add('vista'); } else { io.observe(b); }
-    });
+    // Primer es llegeixen totes les posicions i després es marquen (llegir després de cada marca recalculava tota la pàgina)
+    var om = [].slice.call(document.querySelectorAll('.omple')), hv = window.innerHeight;
+    var ja = om.map(function (b) { var r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < hv && r.width; });
+    om.forEach(function (b, i) { if (ja[i]) { b.classList.add('vista'); } else { io.observe(b); } });
     if (!blocs.length) { return; }
     [].forEach.call(blocs, function (b) { [].forEach.call(b.querySelectorAll(SEL), vigila); });
     var mo = new MutationObserver(function (cs) {
