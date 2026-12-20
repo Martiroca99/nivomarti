@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=cf863544"></script>
+  <script src="i18n/en.js?v=397f1226"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=298">
+  <link rel="stylesheet" href="estil.css?v=309">
   <link rel="stylesheet" href="dades.css?v=17">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -436,7 +436,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Snow water, snowfall and melt (ERA5-Land)</td><td>External source</td><td class="ajusta">ECMWF reanalysis (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Underestimates in the mountains: only for comparing years</td></tr>
       <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature lapse rate, XEMA stations</td><td class="ajusta">Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
-      <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m elevation model smooths slopes: the real one can be steeper. It only gives the slope, not the danger: the BPA and the ICGC <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoindex</a> prevail</td></tr>
+      <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m elevation model smooths slopes: the real slope can be steeper. It only gives the slope, not the danger: always follow the BPA and the ICGC <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoíndex</a></td></tr>
       <tr><td class="ajusta">Daily VIIRS snow line (home page, “Day by day”)</td><td><span class="beta">BETA</span></td><td class="ajusta">NASA VIIRS NDSI Snow Cover product (NDSI ≥ 0.4) and the same snow line fit as Sentinel-2 (Krajčí et al. 2014); the map paints the 30 m terrain above the line</td><td class="ajusta">Against the same-day Sentinel-2 snow line, 2021-22 to 2026-27 seasons: 66 m mean difference, within 200 m 96 % of the time (83 days). Not yet compared directly with XEMA stations</td></tr>
       <tr><td class="ajusta">Classic ski touring routes</td><td><span class="beta">BETA</span></td><td class="ajusta">Track: least-cost path over the 30 m elevation model between start, waypoints and summit (following OpenStreetMap ski touring tracks where there are any). Snow and terrain of 30° or more with the same rules as the trip planner</td><td class="ajusta">The track is approximate, not a guidebook one: it may take another side of the valley than the real route. Inherits the snow map validation</td></tr>
       <tr><td class="ajusta">Winter sun hours (map layer)</td><td>Standard method</td><td class="ajusta">Sun position and terrain shadows from the 30 m model, on 21 December on a clear day</td><td class="ajusta">Geometric calculation: ignores clouds and fog</td></tr>
@@ -495,7 +495,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">New-snow alert for your spot (Sentinel-2)</td><td class="ajusta">Change between consecutive images (≤ 50 % without data) ≥ 90th percentile of the zone noise, and the Open-Meteo model (past hours, not a forecast) ≥ 0.5 cm of snow at 2,000 m on some day of the interval</td><td class="ajusta">The snowfall rule of the area chart, with Open-Meteo instead of ERA5-Land (which arrives a week late). Not validated separately</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr><td class="ajusta">Avalanche alert</td><td class="ajusta">Danger ≥ 3 (Considerable)</td><td class="ajusta">European avalanche danger scale (EAWS), ICGC bulletin</td><td>Official source</td></tr>
       <tr class="grup"><th colspan="4">In the mountains</th></tr>
-      <tr><td class="ajusta">Avalanche terrain (only in the route planner)</td><td class="ajusta">Slope ≥ 30° with 30 m terrain model</td><td class="ajusta">A slope of about 30° is needed for a slab avalanche to release (Schweizer et al. 2021). A 30 m elevation model smooths slopes. It is not a danger assessment: the BPA and the ICGC avalanche Geoindex prevail</td><td>Published</td></tr>
+      <tr><td class="ajusta">Avalanche terrain (only in the route planner)</td><td class="ajusta">Slope ≥ 30° with 30 m terrain model</td><td class="ajusta">A slope of about 30° is needed for a slab avalanche to release (Schweizer et al. 2021). A 30 m elevation model smooths slopes. It is not a danger assessment: always follow the BPA and the ICGC avalanche Geoíndex</td><td>Published</td></tr>
       <tr class="grup"><th colspan="4">Snow water (hydrology)</th></tr>
       <tr><td class="ajusta">Snow density</td><td class="ajusta">Alpine model</td><td class="ajusta">Sturm et al. (2010)</td><td>Published</td></tr>
       <tr><td class="ajusta">Depth away from the stations</td><td class="ajusta">Altitude factor with stations ≥ 2,100 m</td><td class="ajusta">Our own fit with no proven spatial skill. Against the CHE (ERHIN, 101 weeks) it follows the evolution (r = 0.93); over different basins, it gives 54 % of their total volume and 90 % per km² (medians). That is why only the order of magnitude is given</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
@@ -522,7 +522,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Winter sun hours:</b> the hours of direct sun each point gets on 21 December, the shortest day of the year, on a clear day. Every 5 minutes from sunrise to sunset, the sun’s position is computed (declination −23.44°, latitude of each point) and we check whether the slope faces the sun and whether any mountain blocks it in that direction, up to 40 km away (the method of cast shadows on an elevation model, as in Dozier and Frew, 1990). It ignores clouds, fog and atmospheric refraction. Flat open ground gets about 9 hours; above 1,500 m, one in five points on the map gets less than one. That is why snow lasts weeks longer there.</li>
-    <li><b>Terrain of 30° or more (planner and routes):</b> stretches crossing slopes of 30° or more, the usual threshold below which slab avalanches hardly release (McClung and Schaerer, <i>The Avalanche Handbook</i>). Slope is computed with Horn's method (1981) on the 30 m elevation model, which smooths slopes. <b>It is not a danger map:</b> it does not say whether the snow is stable, and avalanches can come from higher up and run much further down. Areas reached by avalanches, the official slope map and snowpack observations are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoindex</a>; each day's danger, in the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche danger bulletin (BPA)</a>.</li>
+    <li><b>Terrain of 30° or more (planner and routes):</b> stretches crossing slopes of 30° or more, the usual threshold below which slab avalanches rarely release (McClung and Schaerer, <i>The Avalanche Handbook</i>). Slope is computed with Horn's method (1981) on the 30 m elevation model, which smooths slopes. <b>It is not a danger map:</b> it does not say whether the snow is stable, and avalanches can come from higher up and run much further down. Areas reached by avalanches, the official slope map and snowpack observations are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>; each day's danger, in the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche danger bulletin (BPA)</a>.</li>
   </ul>
   </details>
 
@@ -631,7 +631,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 In Catalan</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 In Spanish</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
 
   <h3 id="panell">All of today's figures on one sheet</h3>
-  <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> gathers on a single landscape A4 page, to print or save as PDF, all of today's figures by zone: snow-covered area and % of usual (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, snow depth at XEMA stations and water in the snow (BETA).</p>
+  <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> gathers on a single landscape A4 page, to print or save as PDF, all of today's figures by zone: snow-covered area and % of normal (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, snow depth at XEMA stations and water in the snow (BETA).</p>
 
   <h2 id="glossari">Glossary</h2>
   <p>The technical terms used on the site, explained in a few words. Each term has its own link, for example <code>com-funciona.html#glossari-ndsi</code>.</p>
@@ -743,7 +743,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=125"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=126"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

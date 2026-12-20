@@ -2,7 +2,7 @@
  "id": "/",
  "name": "Snow in Numbers",
  "short_name": "Snow in Numbers",
- "description": "Snow-covered area, snow line and aspect in the Catalan Pyrenees, every week from Sentinel-2 images.",
+ "description": "Snow-covered area, snow line and aspect in the Catalan Pyrenees, updated with every new Sentinel-2 image.",
  "lang": "en",
  "dir": "ltr",
  "start_url": "./",

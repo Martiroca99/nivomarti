@@ -31,7 +31,7 @@
     var f = fosc();
     return { neu: f ? '#5aa2ff' : '#1f6feb', text: f ? '#dfe7f2' : '#1d2330', suau: f ? '#9aabc2' : '#5b6475',
              gris: f ? '#9aabc2' : '#6b7280', reixa: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)',
-             calid: f ? '#ff8a65' : '#e8590c', fred: f ? '#5aa2ff' : '#1f6feb', fusio: f ? '#ffa94d' : '#f08c00' };
+             calid: f ? '#ff8a65' : '#e8590c', fred: f ? '#5aa2ff' : '#1f6feb', fusio: f ? '#ffa94d' : '#dd6b00' };
   }
   function opcions(extra) {
     var c = colors();

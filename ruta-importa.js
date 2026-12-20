@@ -693,6 +693,9 @@
       (p.t ? '<time>' + new Date(p.t).toISOString().replace('.000Z', 'Z') + '</time>' : '') + (dins || '') + '</' + tag + '>';
   }
   function ll(x) { return Array.isArray(x) ? { lat: x[0], lon: x[1], ele: x[2] } : x; }
+
+  // Noms dels punts de control al fitxer exportat, en l'idioma de la pàgina (idioma.js)
+  function nomCtl(i, n) { var t = window.tradueix || function (x) { return x; }; return t(i === 0 ? 'Inici de la ruta' : i === n - 1 ? 'Final de la ruta' : 'Punt ' + i); }
   // o = {nom, desc, traca:[{lat,lon,ele?}|[lat,lon,ele?]], control:[{lat,lon,nom?}], web}
   function aGpx(o) {
     var tr = (o.traca || []).map(ll), ct = (o.control || []).map(ll), nom = o.nom || 'Ruta';
@@ -702,7 +705,7 @@
       '<metadata><name>' + xe(nom) + '</name>' + (o.desc ? '<desc>' + xe(o.desc) + '</desc>' : '') +
       (o.web ? '<link href="' + xe(o.web) + '"><text>La neu en xifres</text></link>' : '') + '<time>' + new Date().toISOString().replace(/\.\d+Z$/, 'Z') + '</time></metadata>'];
     if (ct.length) {
-      s.push('<rte><name>' + xe(nom) + '</name>' + ct.map(function (p, i) { return ptX('rtept', p, '<name>' + xe(p.nom || (i === 0 ? 'Sortida' : i === ct.length - 1 ? 'Final' : 'Punt ' + i)) + '</name>'); }).join('') + '</rte>');
+      s.push('<rte><name>' + xe(nom) + '</name>' + ct.map(function (p, i) { return ptX('rtept', p, '<name>' + xe(p.nom || nomCtl(i, ct.length)) + '</name>'); }).join('') + '</rte>');
     }
     if (tr.length) { s.push('<trk><name>' + xe(nom) + '</name><trkseg>' + tr.map(function (p) { return ptX('trkpt', p); }).join('') + '</trkseg></trk>'); }
     s.push('</gpx>');
@@ -713,7 +716,7 @@
   function aGeoJson(o) {
     var tr = (o.traca || []).map(ll), ct = (o.control || []).map(ll), f = [];
     if (tr.length > 1) { f.push({ type: 'Feature', properties: { name: o.nom || 'Ruta', rol: 'traca' }, geometry: { type: 'LineString', coordinates: tr.map(coord) } }); }
-    ct.forEach(function (p, i) { f.push({ type: 'Feature', properties: { name: p.nom || (i === 0 ? 'Sortida' : i === ct.length - 1 ? 'Final' : 'Punt ' + i), rol: 'control', ordre: i }, geometry: { type: 'Point', coordinates: coord(p) } }); });
+    ct.forEach(function (p, i) { f.push({ type: 'Feature', properties: { name: p.nom || nomCtl(i, ct.length), rol: 'control', ordre: i }, geometry: { type: 'Point', coordinates: coord(p) } }); });
     return JSON.stringify({ type: 'FeatureCollection', name: o.nom || 'Ruta', features: f });
   }
   // Encoded Polyline Algorithm Format (Google Maps Platform): precisió 1e-5 per defecte

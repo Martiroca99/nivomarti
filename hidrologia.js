@@ -48,7 +48,8 @@
   var E = { zona: TOT, unitat: 'hm3', grafs: {}, temps: {} };
 
   // =================== ALTA RESOLUCIÓ (Sentinel-2 + ERA5-Land + XEMA) ===================
-  var LILA = '#7c3aed';
+  // Lila de la sèrie d'alta resolució: en mode fosc, un to més clar (el #7c3aed feia 2,9:1 sobre el fons fosc)
+  function lila() { return fosc() ? '#b69cff' : '#7c3aed'; }
   // Volum experimental: només l'ordre de magnitud (una xifra significativa). La mateixa regla que clima.js,
   // butlleti.html i scripts/cronica.py (fmt_aprox): si es canvia aquí, s'ha de canviar a tot arreu
   function fmtAprox(v) {
@@ -326,12 +327,12 @@
     }
     anys.forEach(function (a) {
       if (a === E.actual) { return; }
-      ds.push({ label: nomTemp(a), data: serie(a, 1), borderColor: a === E.actual - 1 ? (fosc() ? 'rgba(154,171,194,.95)' : 'rgba(71,85,105,.85)') : (fosc() ? 'rgba(154,171,194,.4)' : 'rgba(91,100,117,.3)'), borderWidth: a === E.actual - 1 ? 1.8 : 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 });
+      ds.push({ label: nomTemp(a), data: serie(a, 1), borderColor: a === E.actual - 1 ? (fosc() ? 'rgba(154,171,194,.95)' : 'rgba(71,85,105,.85)') : (fosc() ? 'rgba(154,171,194,.55)' : 'rgba(91,100,117,.3)'), borderWidth: a === E.actual - 1 ? 1.8 : 1.2, pointRadius: 0, spanGaps: true, tension: 0.2 });
     });
     if (anys.indexOf(E.actual) >= 0) {
       ds.push({ label: 'Marge alt', data: serie(E.actual, E.alta.factor_alt), borderWidth: 0, pointRadius: 0, fill: false, spanGaps: true, tension: 0.2 });
       ds.push({ label: 'Marge orientatiu', data: serie(E.actual, E.alta.factor_baix), borderWidth: 0, pointRadius: 0, fill: '-1', spanGaps: true, tension: 0.2, backgroundColor: fosc() ? 'rgba(167,139,250,.25)' : 'rgba(124,58,237,.15)' });
-      ds.push({ label: nomTemp(E.actual), data: serie(E.actual, 1), borderColor: LILA, backgroundColor: LILA, borderWidth: 2.5, pointRadius: 2.5, spanGaps: true, tension: 0.2 });
+      ds.push({ label: nomTemp(E.actual), data: serie(E.actual, 1), borderColor: lila(), backgroundColor: lila(), borderWidth: 2.5, pointRadius: 2.5, spanGaps: true, tension: 0.2 });
     }
     $('t-alta').textContent = 'Millor estimació setmanal (' + uTxt() + ') · ' + nomZona(E.zona);
     graf('g-alta', {
@@ -358,7 +359,7 @@
       { label: '8 de cada 10 anys (P10–P90)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(90,162,255,.22)' : 'rgba(31,111,235,.16)' },
       { label: 'Mitjana 2000–2025', data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
-    if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: '#94a3b8', borderWidth: 1.5, pointRadius: 0 }); }
+    if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: fosc() ? '#94a3b8' : '#64748b', borderWidth: 1.5, pointRadius: 0 }); }
     ds.push({ label: nomTemp(E.temp), data: m(t.era5[E.zona].swe), borderColor: '#e11d48', borderWidth: 2.5, pointRadius: 0, degradat: true });
     ds.forEach(function (d) { d.tension = 0.2; d.spanGaps = false; });
     $('t-corba').textContent = 'Aigua a la neu segons el model ERA5-Land (' + uTxt() + ') · ' + nomZona(E.zona);
@@ -401,8 +402,8 @@
     graf('g-balanc', {
       type: 'line', data: { labels: dies.map(etDia), datasets: [
         { label: 'Neu caiguda', data: acu, borderColor: s.neu, backgroundColor: s.neu, borderWidth: 2, pointRadius: 0 },
-        { label: 'Neu fosa', data: abl, borderColor: '#f97316', backgroundColor: '#f97316', borderWidth: 2, pointRadius: 0 },
-        { label: 'Neu que queda', data: emm, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.2)', fill: 'origin', borderWidth: 2, pointRadius: 0 }
+        { label: 'Neu fosa', data: abl, borderColor: fosc() ? '#f97316' : '#ea580c', backgroundColor: fosc() ? '#f97316' : '#ea580c', borderWidth: 2, pointRadius: 0 },
+        { label: 'Neu que queda', data: emm, borderColor: fosc() ? '#10b981' : '#059669', backgroundColor: 'rgba(16,185,129,.2)', fill: 'origin', borderWidth: 2, pointRadius: 0 }
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } }, tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
@@ -472,7 +473,7 @@
     }
     graf('g-franges', {
       type: 'bar', data: { labels: et, datasets: [
-        { label: 'Alta resolució (Sentinel-2 + estacions)', data: cl.map(function (c) { return t.franges[c].hm3; }), backgroundColor: LILA, borderRadius: 3 },
+        { label: 'Alta resolució (Sentinel-2 + estacions)', data: cl.map(function (c) { return t.franges[c].hm3; }), backgroundColor: lila(), borderRadius: 3 },
         { label: 'ERA5-Land', data: cl.map(function (c) { return t.franges[c].era5_hm3; }), backgroundColor: s.neu, borderRadius: 3 }
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
@@ -540,7 +541,7 @@
     var fus = anys.map(function (a, i) { var d = ind[i]; return d.data_swe_max && d.fi_neu_swe ? [diaTemp(a, d.data_swe_max), diaTemp(a, d.fi_neu_swe)] : null; });
     function etDiaTemp(n) { var d = new Date(2001, 9, 1 + n); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
     graf('g-fusio', {
-      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del pic a la fi de la neu', data: fus, backgroundColor: '#f97316', borderRadius: 3, borderSkipped: false }] },
+      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del pic a la fi de la neu', data: fus, backgroundColor: fosc() ? '#f97316' : '#ea580c', borderRadius: 3, borderSkipped: false }] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { display: false },
           tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Sense neu: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
@@ -630,12 +631,12 @@
     graf('w-graf', {
       type: 'line',
       data: { datasets: (E.neuAlta && E.neuAlta.length ? [
-        { label: 'Aigua a la neu, millor estimació (hm³)', data: E.neuAlta, yAxisID: 'y', borderColor: LILA, backgroundColor: 'rgba(124,58,237,.16)', fill: 'origin', pointRadius: 2, borderWidth: 2.4, tension: 0.2 },
+        { label: 'Aigua a la neu, millor estimació (hm³)', data: E.neuAlta, yAxisID: 'y', borderColor: lila(), backgroundColor: fosc() ? 'rgba(182,156,255,.18)' : 'rgba(124,58,237,.16)', fill: 'origin', pointRadius: 2, borderWidth: 2.4, tension: 0.2 },
         { label: 'Model ERA5-Land (es queda curt)', data: E.neu, yAxisID: 'y', borderColor: s.neu, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.4, tension: 0.2 }
       ] : [
         { label: 'Aigua a la neu, model ERA5-Land (hm³)', data: E.neu, yAxisID: 'y', borderColor: s.neu, backgroundColor: 'rgba(31,111,235,.18)', fill: 'origin', pointRadius: 0, borderWidth: 2, tension: 0.2 }
       ]).concat([
-        { label: 'Embassaments de capçalera (% ple)', data: E.emb, yAxisID: 'y2', borderColor: '#10b981', pointRadius: 0, borderWidth: 2, tension: 0.2 }
+        { label: 'Embassaments de capçalera (% ple)', data: E.emb, yAxisID: 'y2', borderColor: fosc() ? '#10b981' : '#059669', pointRadius: 0, borderWidth: 2, tension: 0.2 }
       ]) },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
