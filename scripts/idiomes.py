@@ -306,17 +306,98 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
-        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=6"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
+        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=7"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
         nou = posa_blocs(nou, pag, idioma)
         nou = '<!-- Pàgina generada automàticament per scripts/idiomes.py a partir de ../%s. No l\'editis a mà. -->\n' % pag + nou
         open(os.path.join(ARREL, idioma, pag), 'w', encoding='utf-8').write(nou)
     falten[idioma] = tr.falten
 
 
+_FONTS = None
+
+
+def fonts_execucio():
+    """Tot el text que poden escriure els scripts al navegador: codi JS, dades JSON, scripts de dins de les pàgines
+    i atributs data-* (que alguns scripts copien a la pàgina). Normalitzat (sense escapades) per poder-hi buscar."""
+    global _FONTS
+    if _FONTS is not None:
+        return _FONTS
+    trossos, textos = [], set()
+    salta = re.compile(r'^\./(?:\.git|node_modules|i18n|es|en)(?:/|$)')
+    for d, dirs, fs in os.walk(ARREL):
+        rel = './' + os.path.relpath(d, ARREL).replace(os.sep, '/')
+        if rel == './.':
+            rel = '.'
+        if salta.match(rel + '/'):
+            dirs[:] = []
+            continue
+        for f in fs:
+            p = os.path.join(d, f)
+            if f.endswith(('.js', '.mjs')):
+                trossos.append(open(p, encoding='utf-8', errors='ignore').read())
+            elif f.endswith(('.json', '.geojson')) and os.path.getsize(p) < 30e6:
+                # De les dades només calen els textos amb lletres (sense coordenades ni números): molt més curt per buscar-hi
+                for x in re.findall(r'"((?:[^"\\]|\\.)*)"', open(p, encoding='utf-8', errors='ignore').read()):
+                    if x not in textos and LLETRES.search(x):
+                        textos.add(x)
+            elif f.endswith('.html'):
+                h = open(p, encoding='utf-8', errors='ignore').read()
+                trossos += re.findall(r'<script\b[^>]*>(.*?)</script\s*>', h, re.S | re.I)
+                trossos += [htmlmod.unescape(x) for x in re.findall(r'\sdata-[\w-]+="([^"]*)"', h)]
+    t = '\n'.join(trossos) + '\n' + '\n'.join(sorted(textos))
+    t = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), t)
+    t = t.replace("\\'", "'").replace('\\"', '"').replace('\\n', ' ')
+    _FONTS = t.replace('\u00a0', ' ').replace('\u202f', ' ')
+    return _FONTS
+
+
+# Trossos d'un text tal com els pot escriure un script: entre números, {n} i els signes que separen
+# (els mateixos que fa servir i18n/idioma.js per traduir a trossos)
+TALL = re.compile(r'\{\d+\}|[-−+]?\d[\d.,:]*|[·:;,()|—–/=→←↑↓«»"\[\]]|\s-\s')
+
+
+def surt_dels_scripts(k, fonts):
+    """Cert si cada tros amb lletres del text català surt en algun script o dada: llavors el navegador el pot
+    necessitar per als textos que escriuen els scripts en arrencar."""
+    kk = k.replace('\u00a0', ' ').replace('\u202f', ' ')
+    for tros in TALL.split(kk):
+        tros = tros.strip(' .!?…\'')
+        if len(tros) < 3 or not LLETRES.search(tros):
+            continue
+        if tros not in fonts:
+            return False
+    return True
+
+
+def inicials():
+    """Textos que el navegador tradueix mentre es carrega alguna pàgina (registrats amb scripts/i18n_inicials.py):
+    trossos fixos de l'HTML que la traducció de la pàgina no cobreix i que idioma.js arregla en arribar."""
+    p = os.path.join(ARREL, 'i18n', 'inicials.json')
+    return set(json.load(open(p, encoding='utf-8'))) if os.path.exists(p) else None
+
+
 def dic_navegador(idioma, dic):
-    """Només els textos curts sense etiquetes: són els que poden sortir dels scripts."""
+    """Només els textos curts sense etiquetes: són els que poden sortir dels scripts.
+    Es parteix en dos fitxers: i18n/<idioma>.js (el que poden escriure els scripts; es carrega a la capçalera) i
+    i18n/<idioma>-resta.js (textos que només surten fixos a l'HTML, que ja arriba traduït; idioma.js el demana
+    quan la pàgina ja s'ha carregat, per si de cas). Al mòbil lent, el diccionari sencer (~90 KB comprimit)
+    endarreria mig segon el primer dibuix de les pàgines en castellà i en anglès."""
     d = {k: v for k, v in dic.items() if v and '<' not in k and len(k) < 400}
-    js = '/* Generat per scripts/idiomes.py a partir de i18n/%s.json */\nwindow.I18N=%s;\n' % (idioma, json.dumps({'idioma': idioma, 't': d}, ensure_ascii=False, separators=(',', ':')))
+    fonts = fonts_execucio()
+    ini = inicials()
+    if ini is None:   # sense la llista de textos d'arrencada no es parteix: tot el diccionari a la capçalera, com abans
+        prim = d
+    else:
+        prim = {k: v for k, v in d.items() if k in ini or surt_dels_scripts(k, fonts)}
+    resta = {k: v for k, v in d.items() if k not in prim}
+    if not resta:
+        js = '/* Generat per scripts/idiomes.py a partir de i18n/%s.json */\nwindow.I18N=%s;\n' % (idioma, json.dumps({'idioma': idioma, 't': prim}, ensure_ascii=False, separators=(',', ':')))
+        open(os.path.join(ARREL, 'i18n', idioma + '.js'), 'w', encoding='utf-8').write(js)
+        return hashlib.md5(js.encode()).hexdigest()[:8]
+    jr = '/* Generat per scripts/idiomes.py a partir de i18n/%s.json: textos que només surten fixos a l\'HTML */\nwindow.I18N_AFEGEIX&&I18N_AFEGEIX(%s);\n' % (idioma, json.dumps(resta, ensure_ascii=False, separators=(',', ':')))
+    open(os.path.join(ARREL, 'i18n', idioma + '-resta.js'), 'w', encoding='utf-8').write(jr)
+    vr = hashlib.md5(jr.encode()).hexdigest()[:8]
+    js = '/* Generat per scripts/idiomes.py a partir de i18n/%s.json */\nwindow.I18N=%s;\n' % (idioma, json.dumps({'idioma': idioma, 't': prim, 'resta': 'i18n/%s-resta.js?v=%s' % (idioma, vr)}, ensure_ascii=False, separators=(',', ':')))
     open(os.path.join(ARREL, 'i18n', idioma + '.js'), 'w', encoding='utf-8').write(js)
     return hashlib.md5(js.encode()).hexdigest()[:8]
 
@@ -359,6 +440,19 @@ if __name__ == '__main__':
         if nou != src:
             open(p, 'w', encoding='utf-8').write(nou)
     sitemap()
+    # Les fitxes de cims/, estacions/ i rutes/ (scripts/llocs_pagines.py) copien les etiquetes del diccionari un cop al
+    # dia: aquí es posen al dia les versions, perquè cap pàgina demani un diccionari vell
+    for idi in IDIOMES:
+        for d, _, fs in os.walk(os.path.join(ARREL, idi)):
+            for f in fs:
+                if not f.endswith('.html'):
+                    continue
+                p = os.path.join(d, f)
+                src = open(p, encoding='utf-8').read()
+                nou = re.sub(r'i18n/%s\.js\?v=[0-9a-z]+' % idi, 'i18n/%s.js?v=%s' % (idi, VERSIO_DIC[idi]), src)
+                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=7', nou)
+                if nou != src:
+                    open(p, 'w', encoding='utf-8').write(nou)
     for idi in IDIOMES:
         print('%s: %d textos sense traduir' % (idi, len(falten[idi])))
     if '--falten' in sys.argv:
