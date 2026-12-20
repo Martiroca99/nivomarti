@@ -3070,7 +3070,6 @@
  "18,5 % de la zona": "18.5 % of the zone",
  "Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.": "Every week an automatic program takes the Sentinel-2 images from the last few days, removes clouds with Cloud Score+ and detects snow with the NDSI index, which compares green light with shortwave infrared. It then splits the terrain into 100 m elevation bands, by snow-climate zone, aspect and forest or open ground, and calculates the <strong>snow line</strong> as the elevation where more than half of the ground is white. The historical series since 2000 comes from MODIS. The water stored in the snow is estimated with Sentinel-2 and the Meteocat stations (BETA); the ERA5-Land reanalysis provides the historical context.",
  "Aquell dia hi havia núvols i el valor de MODIS és interpolat.": "It was cloudy that day and the MODIS value is interpolated.",
- "No és la xifra de la portada, que és de Sentinel-2 (10 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.": "This is not the home page figure, which comes from Sentinel-2 (10 m) and is compared with the seasons since 2017: MODIS (500 m) is compared with those since 2000, so the two may not agree.",
  "rang 80 %: 8–15 hm³": "80 % range: 8–15 hm³",
  "Aquest repartiment és del 3 des.; la xifra de dalt és de la setmana del 10 des., i per això no sumen igual.": "This breakdown is from 3 Dec; the figure above is for the week of 10 Dec, so the totals differ.",
  "Lectura validada.": "Validated reading.",
@@ -3106,5 +3105,6 @@
  "Geoíndex d'allaus de l'ICGC": "ICGC avalanche Geoindex",
  "488 de 594 hm³": "488 of 594 hm³",
  "Punt 42.6200, 1.1200": "Point 42.6200, 1.1200",
- "Punt 3 de 7": "Point 3 of 7"
+ "Punt 3 de 7": "Point 3 of 7",
+ "No és la xifra de la portada, que és de Sentinel-2 (20 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.": "This is not the home page figure, which comes from Sentinel-2 (20 m) and is compared with the seasons since 2017: MODIS (500 m) is compared with those since 2000, so the two may not agree."
 }
