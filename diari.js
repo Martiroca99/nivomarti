@@ -42,7 +42,12 @@
       return carregaImatge(H.mapes[ample]);
     }).then(function (im) {
       preparaPixels(im);
+      // Obre l'últim dia amb xifra (no tapat ni dubtós): un «–» de núvols no diu res. Els dies tapats es poden triar igualment.
       iDia = D.dies.length - 1;
+      for (var k = D.dies.length - 1; k >= 0; k--) {
+        var dk = D.dies[k], zt = dk.zones && dk.zones[TOT];
+        if (!dk.dubtos && zt && (zt.pct_sense_dades || 0) <= MAX_NUVOLS && zt.cota != null) { iDia = k; break; }
+      }
       esperaLeaflet(function () { creaMapa(); fesDies(); tria(iDia); });
       var sel = $('sel-zona');
       if (sel) { sel.addEventListener('change', function () { if (mapa) { gz.setStyle(estilZona); pinta(); xifres(); } }); }
