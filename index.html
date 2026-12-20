@@ -41,6 +41,8 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
+  .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
   <link rel="stylesheet" href="estil.css?v=283">
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -1134,8 +1136,10 @@ quanScripts(function () {
       if (perfilsDemanats) { return; }
       perfilsDemanats = true;
       carrega('dades/perfils.json').then(function (p) {
-        perfils = p; clauPerfil = ''; pinta();
-        if (diaPendent != null) { var m = diaPendent; diaPendent = null; triaDia(m); }
+        perfils = p; clauPerfil = '';
+        // Només canvien el perfil per franges i el gràfic de l'estació: no cal refer tota la pàgina (gràfics, mapa) mentre es fa scroll
+        var fes = function () { refaPerfils(); if (diaPendent != null) { var m = diaPendent; diaPendent = null; triaDia(m); } };
+        if (diaPendent != null) { fes(); } else { quanQuiet(fes); }   // si s'ha triat un dia, de seguida
       }).catch(function () { perfilsDemanats = false; });
     };
     var evol = document.getElementById('zona-evol'), evolBloc = evol && evol.closest('.barra');
@@ -1372,6 +1376,25 @@ quanScripts(function () {
     pintaRanking(zona, temp);
     pintaEstacio(zona, temp, eixTemps, colorNeu, colorText);
 
+    ultimPinta = { zona: zona, temp: temp, dies: dies, args: [zona, temp, eixTemps, colorNeu, colorText] };
+    pintaDiesPerfil(zona, temp, dies);
+  }
+  // Quan arriben els perfils de tots els dies (perfils.json): el selector de dia, el perfil i l'estació (% per franja)
+  var ultimPinta = null;
+  function refaPerfils() {
+    var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
+    if (!ultimPinta || ultimPinta.zona !== zona || ultimPinta.temp !== temp || typeof Chart === 'undefined') { pinta(); return; }
+    pintaEstacio.apply(null, ultimPinta.args);
+    pintaDiesPerfil(zona, temp, ultimPinta.dies);
+  }
+  // Feina gran que pot esperar: quan fa 250 ms que no es mou la pàgina (o com a molt 3 s)
+  function quanQuiet(fn) {
+    var t = 0, fet = false, fi = function () { if (fet) { return; } fet = true; window.removeEventListener('scroll', mou); clearTimeout(t); clearTimeout(tMax); fn(); };
+    var mou = function () { clearTimeout(t); t = setTimeout(fi, 250); };
+    var tMax = setTimeout(fi, 3000);
+    window.addEventListener('scroll', mou, { passive: true }); mou();
+  }
+  function pintaDiesPerfil(zona, temp, dies) {
     // --- Perfil per franges: dies de la temporada triada que en tenen
     diesPerfil = dies.map(function (d) { return d.data; }).filter(function (d) { return perfilDe(d, zona); });
     if (clauPerfil !== temp + '|' + zona || diesPerfil.indexOf(diaTriat) < 0) {
@@ -2135,7 +2158,7 @@ quanScripts(function () {
           });
         }
         if (!pt || !isFinite(pt.x) || !isFinite(pt.y) || pt.x < ca.left - 1 || pt.x > ca.right + 1) { if (d) { d.hidden = true; } return; }
-        if (!d) { d = document.createElement('span'); d.className = 'batec'; d.setAttribute('aria-hidden', 'true'); p.appendChild(d); }
+        if (!d) { d = document.createElement('span'); d.className = 'batec'; d.setAttribute('aria-hidden', 'true'); p.appendChild(d); pausaFora(p); }
         d.hidden = false;
         d.style.left = (c.offsetLeft + pt.x) + 'px'; d.style.top = (c.offsetTop + pt.y) + 'px';
         if (typeof color === 'string') { d.style.setProperty('--c', color); }
@@ -2502,6 +2525,16 @@ quanScripts(function () {
     return { color: '#c2410c', weight: triada ? 3.2 : 2, opacity: triada || tota ? 1 : 0.7, fill: true, fillColor: '#c2410c',
              fillOpacity: triada ? 0.05 : 0 };
   }
+  // Animacions que no s'acaben (anell del gràfic, polsos de les estacions al mapa): quietes mentre no es veuen,
+  // perquè no facin treballar el mòbil a cada fotograma mentre es llegeix una altra part de la pàgina
+  var ioPausa = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('pausa-fora', !e.isIntersecting); });
+  }) : null, enPausa = [];
+  function pausaFora(el) { if (ioPausa && el && enPausa.indexOf(el) < 0) { enPausa.push(el); ioPausa.observe(el); } }
+  pausaFora(document.getElementById('mapa-neu'));
+  // El mapa només vola quan canvia la zona (o la fitxa): tornar a pintar la pàgina (arriben dades, canvia el tema) no el mou,
+  // així no es menja el desplaçament de qui hi ha arrossegat ni fa un vol de 0,8 s mentre es fa scroll. Fora de pantalla, sense vol.
+  var enfocada = null;
   function enfocaZona(zona) {
     if (!mapaL) { return; }
     if (capaZones) { capaZones.setStyle(estilZona); }
@@ -2509,8 +2542,14 @@ quanScripts(function () {
     if (capaZones && zona !== ZONA_TOTA) { capaZones.eachLayer(function (l) { if (l.feature.properties.nom === zona) { capa = l; } }); }
     // Amb la fitxa oberta a pantalla ampla, la zona es centra a la part del mapa que queda lliure
     var ample = fitxaOberta === zona && window.matchMedia('(min-width: 701px)').matches;
-    if (capa) { mapaL.flyToBounds(capa.getBounds(), { paddingTopLeft: [ample ? 380 : 12, 12], paddingBottomRight: [12, 12], duration: 0.8 }); }
-    else { mapaL.flyToBounds(actual.mapa.limits, { duration: 0.8 }); }
+    var clau = zona + '|' + ample + '|' + !!capa;
+    if (clau === enfocada) { return; }
+    var primer = enfocada === null; enfocada = clau;
+    var r = mapaL.getContainer().getBoundingClientRect(), esVeu = r.bottom > 0 && r.top < window.innerHeight;
+    var on = capa ? capa.getBounds() : actual.mapa.limits;
+    var op = capa ? { paddingTopLeft: [ample ? 380 : 12, 12], paddingBottomRight: [12, 12] } : {};
+    if (!esVeu || (primer && !capa)) { op.animate = false; mapaL.fitBounds(on, op); return; }
+    op.duration = 0.8; mapaL.flyToBounds(on, op);
   }
 
 
