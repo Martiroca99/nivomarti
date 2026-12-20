@@ -34,6 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.css?v=330">
+  <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -364,7 +366,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">Summary</h2>
   <p>A snow figure is only useful if we know when it is wrong.</p>
   <details class="plec"><summary>More details</summary><p>To check, we compare what the satellite says with the measurements from the Catalan Meteorological Service's automatic stations (XEMA) that have a snow depth sensor: day by day and station by station, since the 2016-17 season. The algorithm's general thresholds were not tuned with these stations, so they are an independent reference. The two rules added in December 2026 (snow in deep shade and in forest) were tuned with them, but only with the 2016-17 to 2020-21 seasons, and are checked against the later ones (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</p></details>
-  <p class="v-veredicte" id="v-veredicte">Calculating…</p>
+  <p class="v-veredicte espera" id="v-veredicte">Calculating…</p>
 
   <div class="xifres revela" aria-label="Main results" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">overall accuracy (Sentinel-2)</span></div>
@@ -531,6 +533,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=147"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=23" defer></script>
+<script src="validacio.js?v=27" defer></script>
 </body>
 </html>
