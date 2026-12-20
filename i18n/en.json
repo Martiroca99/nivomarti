@@ -3092,6 +3092,8 @@
  "(com a màxim, 81 % a 3.000–3.100 m)": "(at most 81 % at 3,000–3,100 m)",
  "Planifica ruta": "Plan a route",
  "Cims i pistes": "Peaks and slopes",
+ "Mantell discontinu: cap franja arriba al 50 % nevat (màxim 81 % a 3000–3100 m)": "Patchy snowpack: no band reaches 50 % snow cover (maximum 81 % at 3000–3100 m)",
+ "Clapes de neu sense mantell continu (màxim 81 % a 3000–3100 m)": "Snow patches without a continuous snowpack (maximum 81 % at 3000–3100 m)",
  "Set coses a tenir en compte: l'estació mesura un punt i el satèl·lit un píxel, les estacions són en llocs plans i oberts, es valida sobretot si hi ha neu o no, només compten els dies clars, el sensor també s'equivoca, hi ha poques estacions i els llindars es van triar abans d'aquesta validació.": "Seven things to keep in mind: the station measures a point and the satellite a pixel, the stations are on flat, open ground, the validation is mainly about whether there is snow or not, only clear days count, the sensor also makes mistakes, there are few stations, and the thresholds were chosen before this validation.",
  "Xifres del model ERA5-Land: serveixen per veure el ritme de la temporada, no el volum. La millor estimació del volum és la de dalt de tot.": "Figures from the ERA5-Land model: they show the pace of the season, not the volume. The best volume estimate is the one at the very top.",
  "Mostra els altres 7 embassaments": "Show the other 7 reservoirs",

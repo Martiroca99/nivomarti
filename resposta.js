@@ -39,7 +39,7 @@
         puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', igualV: 'Estable', igual: 'canvis de menys de 5 cm a {0} estacions', des: 'des del {0}',
         noGrauV: 'Sense grau', noGrau: 'poca neu', tot: 'tot el Pirineu català', resta: 'resta sense grau', restaMenys: 'la resta, més baix', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0 °C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
-      nadalCurt: 'Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{0} %</b> del Pirineu català (MODIS, context). Més: {1} ({2} %); menys: {3} ({4} %).' },
+      nadalCurt: 'Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{0}&nbsp;%</b> del Pirineu català (MODIS, context). Més: {1} ({2}&nbsp;%); menys: {3} ({4}&nbsp;%).' },
     es: {
       escolta: '🔊', atura: '■', escoltaT: 'Escúchalo', aturaT: 'Para', veu: 'es-ES', record: 'Cómo se decide →',
       nadal: 'En Navidad, desde 2000, la nieve ha cubierto de media el <b>{0} %</b> del Pirineo catalán el día 25 (satélite MODIS, contexto climático). La Navidad más blanca, la de {1} ({2} %); la que menos, la de {3} ({4} %).', clima: 'Clima y tendencias →',
@@ -57,7 +57,7 @@
         puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
         noGrauV: 'Sin grado', noGrau: 'poca nieve', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0 °C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
-      nadalCurt: 'En Navidad, desde 2000, la nieve cubre de media el <b>{0} %</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2} %); menos: {3} ({4} %).' },
+      nadalCurt: 'En Navidad, desde 2000, la nieve cubre de media el <b>{0}&nbsp;%</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2}&nbsp;%); menos: {3} ({4}&nbsp;%).' },
     en: {
       escolta: '🔊', atura: '■', escoltaT: 'Listen', aturaT: 'Stop', veu: 'en-GB', record: 'How it is decided →',
       nadal: 'On Christmas Day since 2000, snow has covered on average <b>{0} %</b> of the Catalan Pyrenees (MODIS satellite, climate context). The whitest Christmas was {1} ({2} %); the least snowy, {3} ({4} %).', clima: 'Climate and trends →',
@@ -75,7 +75,7 @@
         puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', igualV: 'Steady', igual: 'changes under 5 cm at {0} stations', des: 'since {0}',
         noGrauV: 'No level', noGrau: 'little snow', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0 °C level above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
-      nadalCurt: 'At Christmas since 2000, snow has covered on average <b>{0} %</b> of the Catalan Pyrenees (MODIS, context). Most: {1} ({2} %); least: {3} ({4} %).' }
+      nadalCurt: 'At Christmas since 2000, snow has covered on average <b>{0}&nbsp;%</b> of the Catalan Pyrenees (MODIS, context). Most: {1} ({2}&nbsp;%); least: {3} ({4}&nbsp;%).' }
   };
   var L = T[LANG] || T.ca;
   function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
@@ -294,7 +294,7 @@
       if (!v.length) { return; }
       var ic = $('rd-record') && $('rd-record').querySelector('.rd-ic');
       if (ic) { ic.textContent = /max|aviat/.test(v[0].id) ? '📈' : '📉'; }
-      linia('rd-record', v.slice(0, 2).map(function (x) { return x.text[LANG] || x.text.ca; }).join(' ') +
+      linia('rd-record', v.slice(0, 2).map(function (x) { return (x.text[LANG] || x.text.ca).replace(/(\d) (km²|%|m\b|cm\b|ha\b)/g, '$1\u00a0$2'); }).join(' ') +
         ' <a href="com-funciona.html#glossari-record">' + L.record + '</a>');
       // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
       var s = document.createElement('script');
