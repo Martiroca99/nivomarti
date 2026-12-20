@@ -3,7 +3,7 @@
 .postals:has(> .postals-carrega) { min-height: 100vh; }
 .postals-compte { color: var(--suau); font-size: .92rem; margin: 4px 0 6px; text-align: left; }
 .postals h2 { margin-top: 26px; }
-.postals-graella { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; margin: 10px 0 8px; }
+.postals-graella { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 8px; }
 .postal-t { position: relative; display: block; width: 100%; padding: 0; margin: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in;
   aspect-ratio: 16 / 9; background: #1b3459 linear-gradient(135deg, #1b3459, #2f5487); box-shadow: 0 6px 20px rgba(13, 43, 85, .14); font: inherit; color: #fff; text-align: left; }
 .postal-t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.02); transition: opacity .5s ease, transform .6s ease; }
@@ -17,7 +17,8 @@
 .postal-t time { font-size: .82rem; opacity: .92; white-space: nowrap; }
 /* La més nova, gran */
 .postals-graella .postal-t.nova { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
-.postal-t.nova img { object-position: 50% var(--cim-y, 30%); }
+.postals-graella .postal-t.sola { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
+.postal-t.nova img, .postal-t.sola img { object-position: 50% var(--cim-y, 30%); }
 .postal-t.nova b { font-size: 1.3rem; }
 .postal-t .xip-nova { position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(8, 22, 46, .6); font-size: .75rem; font-weight: 700;
   letter-spacing: .03em; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -27,9 +28,6 @@
   .postal-t { border-radius: 9px; }
   .postal-t .postal-text { flex-direction: column; gap: 1px; padding: 38px 9px 7px;
     background: linear-gradient(180deg, rgba(8, 22, 46, 0), rgba(8, 22, 46, .5) 38%, rgba(8, 22, 46, .86)); }
-  /* La última, si queda sola a la fila, ocupa tota l'amplada (sense forat al costat) */
-  .postals-graella:not(:has(.nova)) .postal-t:last-child:nth-child(odd),
-  .postals-graella:has(.nova) .postal-t:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
   .postal-t b { font-size: .84rem; }
   .postal-t b small { display: block; margin: 0; font-size: .74rem; }
   .postal-t time { font-size: .72rem; }

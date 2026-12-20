@@ -60,15 +60,26 @@
       img.alt = ''; img.decoding = 'async'; img.width = 640; img.height = 360;
       img.dataset.src = i === 0 ? p.f : p.p;
       if (i === 0) { img.fetchPriority = 'high'; }
-      if (i === 0) { b.style.setProperty('--cim-y', Math.round(p.y * 100) + '%'); b.appendChild(el('span', 'xip-nova', T.nova)); }
+      if (i === 0) { b.appendChild(el('span', 'xip-nova', T.nova)); }
       b.insertBefore(img, b.firstChild);
       var tx = el('span', 'postal-text'), nom = el('b', null, p.nom);
       nom.appendChild(el('small', null, metres(p.alt)));
       var tm = el('time', null, dia(p.d)); tm.dateTime = p.d;
       tx.appendChild(nom); tx.appendChild(tm); b.appendChild(tx);
       b.addEventListener('click', function () { obre(i); });
+      b.style.setProperty('--cim-y', Math.round(p.y * 100) + '%');
+      b._p = p;
       graella.appendChild(b);
-      if (io && i > 0) { io.observe(img); } else { carrega(img); }
+    });
+    // L'última d'una temporada, si queda sola a la fila de dues, ocupa tota l'amplada (sense forat al costat)
+    // i aleshores es carrega la imatge gran (1.600 px) perquè no es vegi borrosa.
+    Array.prototype.forEach.call(cont.querySelectorAll('.postals-graella'), function (g) {
+      var t = g.querySelectorAll('.postal-t:not(.nova)');
+      if (t.length % 2 === 1) { var u = t[t.length - 1]; u.classList.add('sola'); u.querySelector('img').dataset.src = u._p.f; }
+      Array.prototype.forEach.call(g.querySelectorAll('.postal-t'), function (b) {
+        var img = b.querySelector('img');
+        if (io && !b.classList.contains('nova')) { io.observe(img); } else { carrega(img); }
+      });
     });
   }
   function carrega(img) {
