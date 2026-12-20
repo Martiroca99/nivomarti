@@ -2,8 +2,8 @@
 // gruix de neu, amb el gruix d'ara al mig, una fletxa cap on bufa el vent i un batec suau (més ràpid com més vent).
 // - Dades obertes de la Generalitat (Socrata): lectures nzvn-apee (semihoràries) i estacions yqwd-vj5e.
 // - El gruix es neteja amb netejaGruix (comu.js), igual que a la taula d'estacions i a la rajola «Des de la imatge»:
-//   treu la desviació del sensor amb les lectures que el Meteocat ja ha validat (per això es demanen 4 dies) i els pics.
-//   El número del punt és gruixAra: la mediana de les 3 últimes lectures.
+//   només treu els pics impossibles del sensor (per això es demanen 4 dies: finestra dels pics i canvi en 24 h).
+//   El número del punt és gruixAra: l'última lectura, la mateixa que surt a meteo.cat. Es refresca cada 10 min (xemaViu).
 // - La línia «Des de la imatge del ...» fa servir la mateixa regla que resposta.js (desDe): primera lectura bona
 //   després de les 11 h UTC del dia de la imatge, i només quan la imatge té 1,5 dies o més. Així el número del
 //   punt i el de la rajola són el mateix.
@@ -186,16 +186,31 @@
     op = op || {};
     var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
     var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>Estacions XEMA ara</span>';
+    function pinta(llista) {
+      g.clearLayers();
+      llista.forEach(function (e) {
+        var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
+        m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
+        g.addLayer(m);
+      });
+    }
+    // En directe (comu.js xemaViu): cada 10 minuts es tornen a demanar les lectures i es redibuixen els punts,
+    // si la capa és al mapa i no hi ha cap fitxa d'estació oberta (no se li tanca a qui l'està llegint)
+    var viu = false;
+    function actualitza() {
+      if (estat !== 'fet' || !mapa.hasLayer(g)) { return; }
+      var oberta = false;
+      g.eachLayer(function (m) { if (m.isPopupOpen && m.isPopupOpen()) { oberta = true; } });
+      if (oberta) { return; }
+      carrega(op.data).then(pinta).catch(function () {});
+    }
     function omple() {
       if (estat !== 'res') { return; }
       estat = 'carregant';
       carrega(op.data).then(function (llista) {
         estat = 'fet';
-        llista.forEach(function (e) {
-          var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
-          m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
-          g.addLayer(m);
-        });
+        pinta(llista);
+        if (!viu && window.xemaViu) { viu = true; xemaViu(actualitza); }
       }).catch(function () { estat = 'res'; });
     }
     mapa.on('popupopen', function (ev) {
