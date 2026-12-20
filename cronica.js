@@ -247,12 +247,19 @@
     var dades = {
       datasets: [{ label: 'km²', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
-    var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 10 } }, plugins: { legend: { display: false },
+    var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 16 } }, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },
       scales: { x: { type: 'linear', min: -0.6, max: dia(s[s.length - 1][0]) + 0.6, grid: { color: gr },
                      // Una marca a cada imatge (les que no hi caben se salten)
-                     afterBuildTicks: function (ax) { ax.ticks = s.map(function (p) { return { value: dia(p[0]) }; }); },
-                     ticks: { color: col, maxRotation: 0, autoSkip: true, autoSkipPadding: 10,
+                     // Les imatges no estan espaiades igual (3 dies o 2 setmanes): el salt automàtic de Chart.js les trepitjava
+                     // («20 nov. 27 nov.30 nov.»). Es deixen només les que estan prou lluny de la següent, començant per la darrera.
+                     afterBuildTicks: function (ax) {
+                       var v = s.map(function (p) { return dia(p[0]); }), rang = (ax.max - ax.min) || 1, ample = (ax.chart && ax.chart.width) || 300;
+                       var gap = rang * 80 / Math.max(120, ample - 60), fets = [], ult = Infinity;
+                       for (var i = v.length - 1; i >= 0; i--) { if (ult - v[i] >= gap) { fets.unshift({ value: v[i] }); ult = v[i]; } }
+                       ax.ticks = fets;
+                     },
+                     ticks: { color: col, maxRotation: 0, autoSkip: false,
                               callback: function (v) { var p = s.filter(function (q) { return dia(q[0]) === v; })[0]; return p ? data(p[0]) : ''; } } },
                 y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
     // Al mòbil el dit no ha d'encertar el punt: n'hi ha prou de tocar a prop (la data més propera)

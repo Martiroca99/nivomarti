@@ -440,7 +440,7 @@ header .primer-pla { fill: var(--terra); }
   border: 1px solid var(--targeta-vora);
 }
 .xifra .valor { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--xifra); letter-spacing: -.02em; }
-.xifra .unitat { font-size: 1rem; font-weight: 700; color: var(--neu); margin-left: 2px; }
+.xifra .unitat { font-size: 1rem; font-weight: 700; color: var(--neu); margin-left: .25em; }   /* «2.714 m», no «2.714m» */
 .xifra .etiqueta { display: block; font-size: .85rem; color: var(--suau); margin-top: 4px; }
 
 /* Esquema del procés */
@@ -3569,6 +3569,8 @@ html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb
 /* Textos llargs plegats al mòbil (comu.js): 3 línies + «Llegeix més» */
 .plega-boto { display: none; }
 html.app-mobil .plega-p:not(.plega-obert) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; margin-bottom: 2px; }
+/* Un paràgraf amb farciment a sota (p. ex. el «Destacat d'avui» de la crònica) deixava veure mitja quarta línia dins el farciment: es retalla a la caixa del text */
+html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s { overflow: clip; overflow-clip-margin: content-box; }
 html.app-mobil .plega-seg:not(.plega-obert) { display: none; }
 html.app-mobil .plega-boto { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 6px 0; min-height: 32px; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--neu-text, var(--neu)); cursor: pointer; }
 html.app-mobil .plega-boto::before { content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
@@ -4340,3 +4342,5 @@ html.app-mobil .ruta-entrada > #ruta-exemple { grid-column: 1 / -1; justify-self
 @media (max-width: 700px) { #fitxa .m-cap-botons { align-items: stretch; } #fitxa .m-cap-botons .sortida-llista { order: 9; } }
 /* Més eines al mòbil: els botons + / − / ⤢ dels mapes (z-index 1000 de Leaflet) passaven per sobre de la barra de pestanyes enganxada (999) */
 html.app-mobil :is(#allaus, #fusio, #camp, #simulador) .leaflet-container:not(.mapa-gran) { isolation: isolate; }
+/* Camps de cerca i de text: si l'exemple no hi cap (mòbil de 360 px), acaba en «…» en lloc de tallar-se a mitja paraula */
+input:is([type="search"], [type="text"], :not([type])), input::placeholder { text-overflow: ellipsis; }

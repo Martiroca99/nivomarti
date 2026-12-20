@@ -43,7 +43,7 @@
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }</style>
-  <link rel="stylesheet" href="estil.css?v=296">
+  <link rel="stylesheet" href="estil.css?v=297">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -934,6 +934,7 @@ quanScripts(function () {
     if (q && q.avui) { return opcio ? 'Ara · última imatge' : 'Ara'; }
     return opcio ? 'Última imatge clara' + (q ? ' · ' + q.curta : '') : 'Última imatge clara';
   }
+  function dataComp(d) { var p = String(d).split('-'); return Number(p[0]) === new Date().getFullYear() ? Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] : dataLlarga(d); }
   function dataLlarga(d) { if (typeof d === 'number') { d = isoLocal(d); } var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function isoLocal(ms) { var d = new Date(ms); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function num(x) { return x == null ? '–' : Math.round(x).toLocaleString('ca-ES'); }
@@ -1960,7 +1961,8 @@ quanScripts(function () {
   }
   function omplTriaComp(potAnterior, ant) {
     var sel = document.getElementById('comp-tria'), set = setmanesComp(), valor = sel.value, h = '';
-    if (potAnterior) { h += '<option value="">Imatge clara anterior · ' + dataLlarga(ant.data) + '</option>'; }
+    // Text curt: al mòbil (360-412 px) «Imatge clara anterior · 7 des. 2026» no hi cabia i el desplegable el tallava
+    if (potAnterior) { h += '<option value="">Imatge anterior · ' + dataComp(ant.data) + '</option>'; }
     var perTemp = {};
     set.forEach(function (x) { (perTemp[x.a] = perTemp[x.a] || []).push(x.f); });
     Object.keys(perTemp).sort().reverse().forEach(function (a) {
@@ -2130,8 +2132,9 @@ quanScripts(function () {
     ib.onload = function () { if (ib.naturalWidth) { document.getElementById('comparador-neu').style.setProperty('--ratio', ib.naturalWidth + ' / ' + ib.naturalHeight); } };
     if (ib.complete) { ib.onload(); }
     // Deixar clar quina imatge és quina: rètols amb fletxa i una frase amb les dues dates
-    document.getElementById('comp-et-abans').textContent = '◀ Abans · ' + dataLlarga(ant.data);
-    document.getElementById('comp-et-ara').textContent = etAra(ara.data) + ' · ' + dataLlarga(ara.data) + ' ▶';
+    // Sense l'any quan és el d'ara (en anglès el rètol de la dreta feia dues línies al mòbil); amb l'any si és un altre
+    document.getElementById('comp-et-abans').textContent = '◀ Abans · ' + dataComp(ant.data);
+    document.getElementById('comp-et-ara').textContent = etAra(ara.data) + ' · ' + dataComp(ara.data) + ' ▶';
     var dies = Math.round((Date.UTC.apply(null, ara.data.split('-').map(function (x, i) { return i === 1 ? x - 1 : +x; })) -
                            Date.UTC.apply(null, ant.data.split('-').map(function (x, i) { return i === 1 ? x - 1 : +x; }))) / 86400000);
     var despres = dies > 0 ? ' (' + dies + (dies === 1 ? ' dia després' : ' dies després') + ')' : '';
