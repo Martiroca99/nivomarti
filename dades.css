@@ -162,3 +162,17 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
 
 /* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
 .m-comp-mes > summary { margin-top: 6px; }
+
+/* Laboratori al mòbil («Sèries dia a dia»): primer el gràfic i després els controls de les corbes (abans calia passar
+   una pantalla de desplegables per veure-hi res). A l'ordinador, l'ordre de sempre */
+@media (max-width: 700px) {
+  #mode-s .grafic.ample { display: flex; flex-direction: column; }
+  #mode-s .grafic.ample > * { order: 9; }
+  #mode-s .grafic.ample > .cap-grafic { order: 0; }
+  #mode-s .grafic.ample > #s-titol { order: 1; }
+  #mode-s .grafic.ample > .lab-lloc { order: 2; }
+  #mode-s .grafic.ample > #s-corbes { order: 3; margin-top: 14px; }
+  #mode-s .grafic.ample > .lab-opcions { order: 4; }
+  #mode-s .grafic.ample > #s-nota { order: 5; }
+  #mode-s .grafic.ample > .lab-accions { order: 6; }
+}
