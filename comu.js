@@ -47,8 +47,9 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (e) { actiu = e[0].isIntersecting; engega(); }).observe(cv);
     }
-    window.addEventListener('resize', mida);
-    mida(); engega();
+    // La mida es llegeix quan el navegador ja ha fet el càlcul de la pàgina (ResizeObserver), no a mitja càrrega
+    if (window.ResizeObserver) { new ResizeObserver(function () { mida(); }).observe(cv); } else { window.addEventListener('resize', mida); mida(); }
+    engega();
   }
 
   // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
@@ -664,6 +665,8 @@ window.gruixAra = function (s) {
 (function () {
   var fila = document.querySelector('nav .pagines'), act = fila && fila.querySelector('[aria-current="page"]');
   if (act && act.closest('.menu-grup')) { act = act.closest('.grup'); }
+  // Al mode app del mòbil el menú de dalt no es veu (hi ha la barra de pestanyes): no cal mesurar-lo
+  if (window.matchMedia('(max-width: 700px)').matches) { return; }
   if (!act || fila.scrollWidth <= fila.clientWidth) return;
   fila.scrollLeft = Math.max(0, act.offsetLeft - fila.offsetLeft - 16);
 })();
@@ -1434,8 +1437,11 @@ document.addEventListener('click', function (e) {
       if (k < 1) { requestAnimationFrame(pas); }
     })(performance.now());
   }
+  var inicials = new WeakSet();
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
+      // Ja es veia quan va arribar la xifra (abans del primer scroll): sense animació
+      if (inicials.has(e.target)) { inicials.delete(e.target); if (e.isIntersecting) { io.unobserve(e.target); return; } }
       if (!e.isIntersecting) { return; }
       io.unobserve(e.target);
       if (e.target.classList.contains('omple')) { e.target.classList.add('vista'); } else { anima(e.target); }
@@ -1444,8 +1450,9 @@ document.addEventListener('click', function (e) {
   function vigila(el) {
     if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
     fets.add(el);
-    // Ja es veu en carregar: sense animació (la mida només cal llavors; després forçava un càlcul de la pàgina a cada canvi)
-    if (!carregat) { var r = el.getBoundingClientRect(); if (r.bottom > 0 && r.top < window.innerHeight && r.width) { return; } }
+    // Ja es veu en carregar: sense animació. Ho diu el primer avís de l'IntersectionObserver (mesurar-ho aquí forçava
+    // un càlcul de tota la pàgina cada vegada que arribava una dada)
+    if (!carregat) { inicials.add(el); }
     io.observe(el);
   }
   function inici() {
@@ -1480,9 +1487,10 @@ document.addEventListener('click', function (e) {
   var orig = document.querySelector('header nav .seccions');
   function desborda(el) {
     var f = function () { var d = el.scrollWidth > el.clientWidth + 4; el.classList.toggle('desborda', d && el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
-    el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f); f();
-    // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat)
-    if (window.ResizeObserver) { new ResizeObserver(f).observe(el); }
+    el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f);
+    // l'amplada canvia quan arriben les fonts o el mode app: torna a mirar-ho (si no, l'esvaïment de la dreta queda encallat).
+    // El ResizeObserver també avisa de seguida en començar, ja amb la pàgina calculada (sense forçar-ne un càlcul)
+    if (window.ResizeObserver) { new ResizeObserver(f).observe(el); } else { f(); }
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(f); }
     setTimeout(f, 1500);
   }
@@ -2168,16 +2176,27 @@ window.avisError = function (cont, text) {
   barra.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // mantenir premut una pestanya no obre el menú d'enllaç
   // Memòria de cada pestanya (només durant la sessió i 30 minuts)
   function clauPest(g) { return 'ba-pest:' + lang + ':' + g; }
+  // El bloc de dalt de la pantalla es busca quan s'acaba de fer scroll i el navegador està lliure, no en marxar: en
+  // sortir de la pàgina, elementFromPoint obligava a recalcular-la tota (~100 ms en un mòbil lent) i retardava el canvi
+  // (també l'alçada: llegir scrollY en marxar forçava el mateix càlcul; es desa a cada scroll, que no costa res)
+  var posPest = null, tPos = 0, yPest = 0;
+  function calculaPos() {
+    posPest = null;
+    if (actual === 'mes' || !mq.matches || !(window.scrollY > 0)) { return; }
+    var el = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight / 3, 220));
+    while (el && el !== document.body && !(el.id && el.getBoundingClientRect().height < 4 * window.innerHeight)) { el = el.parentElement; }
+    if (el && el.id && el !== document.body && !el.closest('.barra-app, .cap-mini, .salt-fix, .fa-full')) { posPest = { y: window.scrollY, id: el.id, off: el.getBoundingClientRect().top }; }
+  }
+  window.addEventListener('scroll', function () {
+    yPest = window.scrollY; clearTimeout(tPos);
+    tPos = setTimeout(function () { if (window.requestIdleCallback) { requestIdleCallback(calculaPos, { timeout: 1000 }); } else { calculaPos(); } }, 300);
+  }, { passive: true });
   function desaPest() {
     if (actual === 'mes' || !mq.matches) { return; }
     // A més de l'alçada, el bloc que tens a dalt de la pantalla (amb id): en tornar, els blocs de més amunt encara no han
     // carregat i l'alçada sola et deixaria en un altre lloc
-    var m = { u: location.pathname + location.search, y: Math.round(window.scrollY), t: Date.now() };
-    if (window.scrollY > 0) {
-      var el = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight / 3, 220));
-      while (el && el !== document.body && !(el.id && el.getBoundingClientRect().height < 4 * window.innerHeight)) { el = el.parentElement; }
-      if (el && el.id && el !== document.body && !el.closest('.barra-app, .cap-mini, .salt-fix, .fa-full')) { m.id = el.id; m.off = Math.round(el.getBoundingClientRect().top); }
-    }
+    var y = yPest, m = { u: location.pathname + location.search, y: Math.round(y), t: Date.now() };
+    if (y > 0 && posPest && Math.abs(posPest.y - y) < 40) { m.id = posPest.id; m.off = Math.round(posPest.off + posPest.y - y); }
     try { sessionStorage.setItem(clauPest(actual), JSON.stringify(m)); } catch (e) {}
   }
   window.addEventListener('pagehide', desaPest);
@@ -2877,11 +2896,13 @@ document.addEventListener('click', function (e) {
   }
   function mira() {
     if (!document.documentElement.classList.contains('app-mobil')) { return; }
-    [].forEach.call(document.querySelectorAll('main:not(.cos-pagina) p, .bloc-main p, .dades p'), function (p) {
-      if (fets.has(p) || !pla(p) || !p.offsetHeight || p.classList.contains('glossari-index')) { return; }
+    // Primer es mesura tot i després es plega: mesurar i plegar alternats obligava a recalcular la pàgina a cada paràgraf
+    var llargs = [].filter.call(document.querySelectorAll('main:not(.cos-pagina) p, .bloc-main p, .dades p'), function (p) {
+      if (fets.has(p) || !pla(p) || !p.offsetHeight || p.classList.contains('glossari-index')) { return false; }
       var lh = parseFloat(getComputedStyle(p).lineHeight) || 24;
-      if (p.offsetHeight > lh * 5.2) { plega(p); }
+      return p.offsetHeight > lh * 5.2;
     });
+    llargs.forEach(function (p) { if (!fets.has(p) && !p.classList.contains('plega-seg')) { plega(p); } });
   }
   function inici() { mira(); setTimeout(mira, 2500); window.addEventListener('load', function () { setTimeout(mira, 600); }); window.addEventListener('resize', function () { clearTimeout(mira.t); mira.t = setTimeout(mira, 400); }); }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
