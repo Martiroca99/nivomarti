@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=291">
+  <link rel="stylesheet" href="estil.css?v=292">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -283,6 +283,17 @@
 <script id="cel">(function () {
 var h = document.currentScript && document.currentScript.parentNode;
 if (!h || !h.style) return;
+(function () {
+var q = /[?&]nadal=([01])/.exec(location.search), a = new Date(), m = a.getMonth(), d = a.getDate();
+if (!(q ? q[1] === '1' : (m === 11 && d >= 8) || (m === 0 && d <= 6))) return;
+var c = h.querySelector('.cims-sk'), e = c && c.querySelector('span[data-lloc="pica-estats"]');
+if (!e) return;
+var i = document.createElement('i');
+i.className = 'estel-nadal';
+i.style.left = e.style.left; i.style.top = e.style.top;
+c.appendChild(i);
+h.classList.add('nadal');
+})();
 var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
 function altaz(ra, dec, d, lat, lon) {
 var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;
@@ -588,7 +599,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=23" async></script>
+  <script src="resposta.js?v=24" async></script>
   <script src="raco.js?v=7" async></script>
   <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imatge vàlida</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -875,13 +886,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=117" defer></script>
+<script src="comu.js?v=118" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=16', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=6',
-  'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=12'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=16', 'terreny.js?v=2', 'camp.js?v=2', 'xema-mapa.js?v=7',
+  'vendor/chart.umd.js', 'grafics.js?v=9', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=13'];
 </script>
 <script>
 quanScripts(function () {

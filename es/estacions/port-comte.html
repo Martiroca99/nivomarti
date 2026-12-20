@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=291">
+  <link rel="stylesheet" href="estil.css?v=292">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/port-comte.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/port-comte.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/port-comte.html">
@@ -96,6 +96,17 @@
 <script id="cel">(function () {
 var h = document.currentScript && document.currentScript.parentNode;
 if (!h || !h.style) return;
+(function () {
+var q = /[?&]nadal=([01])/.exec(location.search), a = new Date(), m = a.getMonth(), d = a.getDate();
+if (!(q ? q[1] === '1' : (m === 11 && d >= 8) || (m === 0 && d <= 6))) return;
+var c = h.querySelector('.cims-sk'), e = c && c.querySelector('span[data-lloc="pica-estats"]');
+if (!e) return;
+var i = document.createElement('i');
+i.className = 'estel-nadal';
+i.style.left = e.style.left; i.style.top = e.style.top;
+c.appendChild(i);
+h.classList.add('nadal');
+})();
 var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
 function altaz(ra, dec, d, lat, lon) {
 var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;
@@ -366,7 +377,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=117"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=118"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=16" defer></script>
 <script>window.LLOC = {"tipus": "estacio", "id": "port-comte", "nom": "Port del Comte", "pct": 52, "data": "2026-12-15", "lat": 42.18, "lon": 1.56, "caixa": [[42.1596, 1.5326], [42.1778, 1.5633]]};</script>
