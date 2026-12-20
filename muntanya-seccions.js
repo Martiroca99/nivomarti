@@ -63,6 +63,7 @@
       if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
     });
     gruixXema();
+    if (window.xemaViu) { xemaViu(gruixXema); }   // el gràfic de gruix de les estacions, en directe (cada 10 min)
   }
   function zonaBpa(nom, z) {
     $('al-zona-t').textContent = nom;
@@ -132,6 +133,7 @@
     });
   }
   function gruixXema() {
+    if (!$('al-gruix')) { return; }
     var desde = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 19);
     socrata('nzvn-apee', { $select: 'codi_estacio, max(valor_lectura) as m', $where: "codi_variable='38' AND data_lectura > '" + desde + "'", $group: 'codi_estacio' })
       .then(function (r) {
@@ -146,6 +148,7 @@
         r[1].forEach(function (l) { var e = est[l.codi_estacio]; if (e) { e.punts.push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); } });
         var llista = Object.keys(est).map(function (k) { var e = est[k]; e.punts = netejaGruix(e.punts); return e; }).filter(function (e) { return e.punts.length; }).sort(function (a, b) { return b.alt - a.alt; });
         var s = estil();
+        var vell = window.Chart && Chart.getChart && Chart.getChart($('al-gruix')); if (vell) { vell.destroy(); }
         new Chart($('al-gruix'), {
           type: 'line',
           data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
@@ -155,7 +158,10 @@
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
                       y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { color: s.gr } } } }
         });
-      }).catch(function () { $('al-gruix').parentNode.innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de la XEMA.</p>'; });
+      }).catch(function () {
+        var c = $('al-gruix'); if (!c || (window.Chart && Chart.getChart && Chart.getChart(c))) { return; }   // un refresc que falla deixa el gràfic que hi havia
+        c.parentNode.innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de la XEMA.</p>';
+      });
   }
 
   // =================== ZONES (per a l'assistent de sortida) ===================
