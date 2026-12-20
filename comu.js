@@ -1,3 +1,13 @@
+// Safari (iPhone) no té requestIdleCallback: sense això, «(requestIdleCallback || setTimeout)(f, {timeout})» feia
+// la feina diferida a l'instant, enmig de la primera pintada. Ara espera que el navegador pinti el fotograma.
+if (!window.requestIdleCallback) {
+  window.requestIdleCallback = function (f) {
+    var t = 0;
+    var id = requestAnimationFrame(function () { t = setTimeout(function () { f({ didTimeout: false, timeRemaining: function () { return 0; } }); }, 50); });
+    return { r: id, get t() { return t; } };
+  };
+  window.cancelIdleCallback = function (h) { if (h) { cancelAnimationFrame(h.r); clearTimeout(h.t); } };
+}
 (function () {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -165,9 +175,9 @@
   if (etCims.length && window.fetch) {
     var lgC = (document.documentElement.lang || 'ca').slice(0, 2);
     var TC = {
-      ca: { fr: ['Hi trobaràs neu', 'Neu probable, a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
-      es: { fr: ['Encontrarás nieve', 'Nieve probable, a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
-      en: { fr: ['You will find snow', 'Snow likely, patchy', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
+      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
+      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
+      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
     }[lgC] || null;
     var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
     var llocs = function () {
@@ -1021,6 +1031,10 @@ window.gruixAra = function (s) {
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var android = /Android/.test(ua);
+  // iOS 26: el botó Comparteix ja no és a la barra de Safari, és dins del menú «···». Safari 26 deixa la versió del sistema
+  // congelada a «OS 18_6» a l'agent d'usuari, però «Version/26» sí que és real (altres navegadors d'iOS: «OS 26_x»).
+  var versioIos = ios ? Math.max(+(/Version\/(\d+)/.exec(ua) || [0, 0])[1], +(/OS (\d+)_/.exec(ua) || [0, 0])[1]) : 0;
+  var ios26 = versioIos >= 26;
   var mobil = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
@@ -1029,6 +1043,9 @@ window.gruixAra = function (s) {
           ios: 'Toca <b>Comparteix</b> <span aria-hidden="true">⬆︎</span> i després <b>Afegeix a la pantalla d\'inici</b>.',
           passosIos: ['Obre aquesta pàgina amb <b>Safari</b>.', 'Toca el botó <b>Comparteix</b> {C} a la barra de baix.',
                       'Tria <b>Afegeix a la pantalla d\'inici</b> i toca <b>Afegeix</b>.'],
+          ios26: 'Toca <b>···</b>, després <b>Comparteix</b> <span aria-hidden="true">⬆︎</span> i <b>Afegeix a la pantalla d\'inici</b>.',
+          passosIos26: ['Obre aquesta pàgina amb <b>Safari</b>.', 'Toca el botó <b>···</b> de la barra de baix i després <b>Comparteix</b> {C}.',
+                        'Tria <b>Afegeix a la pantalla d\'inici</b> (si no hi és, toca <b>Més</b>) i toca <b>Afegeix</b>.'],
           passosAndroid: ['Toca el menú <b>⋮</b> de Chrome (a dalt a la dreta).', 'Tria <b>Instal·la l\'aplicació</b> o <b>Afegeix a la pantalla d\'inici</b>.'],
           passosPc: ['Al Chrome o l\'Edge, fes clic a la icona d\'instal·lar {I} de la barra d\'adreces.', 'O al menú <b>⋮</b>: <b>Desa i comparteix › Instal·la la pàgina com a aplicació</b>.'],
           fet: 'L\'app s\'obrirà sola, a pantalla completa, i les pàgines que hagis vist es podran consultar sense connexió.' },
@@ -1037,6 +1054,9 @@ window.gruixAra = function (s) {
           ios: 'Toca <b>Compartir</b> <span aria-hidden="true">⬆︎</span> y luego <b>Añadir a pantalla de inicio</b>.',
           passosIos: ['Abre esta página con <b>Safari</b>.', 'Toca el botón <b>Compartir</b> {C} en la barra inferior.',
                       'Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.'],
+          ios26: 'Toca <b>···</b>, luego <b>Compartir</b> <span aria-hidden="true">⬆︎</span> y <b>Añadir a pantalla de inicio</b>.',
+          passosIos26: ['Abre esta página con <b>Safari</b>.', 'Toca el botón <b>···</b> de la barra inferior y luego <b>Compartir</b> {C}.',
+                        'Elige <b>Añadir a pantalla de inicio</b> (si no aparece, toca <b>Ver más</b>) y toca <b>Añadir</b>.'],
           passosAndroid: ['Toca el menú <b>⋮</b> de Chrome (arriba a la derecha).', 'Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.'],
           passosPc: ['En Chrome o Edge, haz clic en el icono de instalar {I} de la barra de direcciones.', 'O en el menú <b>⋮</b>: <b>Guardar y compartir › Instalar página como aplicación</b>.'],
           fet: 'La app se abrirá a pantalla completa y las páginas que hayas visto se podrán consultar sin conexión.' },
@@ -1045,6 +1065,9 @@ window.gruixAra = function (s) {
           ios: 'Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> then <b>Add to Home Screen</b>.',
           passosIos: ['Open this page in <b>Safari</b>.', 'Tap the <b>Share</b> button {C} in the bottom bar.',
                       'Choose <b>Add to Home Screen</b> and tap <b>Add</b>.'],
+          ios26: 'Tap <b>···</b>, then <b>Share</b> <span aria-hidden="true">⬆︎</span> and <b>Add to Home Screen</b>.',
+          passosIos26: ['Open this page in <b>Safari</b>.', 'Tap the <b>···</b> button in the bottom bar, then <b>Share</b> {C}.',
+                        'Choose <b>Add to Home Screen</b> (if it is not there, tap <b>View More</b>) and tap <b>Add</b>.'],
           passosAndroid: ['Tap Chrome\'s <b>⋮</b> menu (top right).', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.'],
           passosPc: ['In Chrome or Edge, click the install icon {I} in the address bar.', 'Or in the <b>⋮</b> menu: <b>Save and share › Install page as app</b>.'],
           fet: 'The app opens full screen, and pages you have visited stay available offline.' }
@@ -1054,6 +1077,40 @@ window.gruixAra = function (s) {
   var ICONA_INSTAL = '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v6M9.5 11 12 13.5 14.5 11M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ICONA_MOBIL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7M9.5 11.5 12 14l2.5-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var iconaApp = new URL('img/app/icona-192.png', sw).href;
+
+  // iPhone: pantalla d'arrencada de l'app instal·lada. Sense «apple-touch-startup-image», iOS obre l'app amb una pantalla
+  // blanca fins que la pàgina pinta. Es dibuixa aquí (fons blau nit de la capçalera, icona i nom) a la mida exacta
+  // d'aquesta pantalla, i iOS la desa en afegir l'app a la pantalla d'inici. Només a iOS i amb la pàgina ja carregada.
+  if (ios) {
+    var pantallaInici = function () {
+      var r = Math.min(window.devicePixelRatio || 1, 3), w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height);
+      if (!w || !h) { return; }
+      var nom = { ca: 'La neu en xifres', es: 'La nieve en cifras', en: 'Snow in Numbers' }[lang];
+      var ic = new Image();
+      ic.onload = function () {
+        [['portrait', w, h], ['landscape', h, w]].forEach(function (o) {
+          try {
+            var c = document.createElement('canvas'); c.width = Math.round(o[1] * r); c.height = Math.round(o[2] * r);
+            var x = c.getContext('2d'); if (!x) { return; }
+            x.scale(r, r);
+            var g = x.createLinearGradient(0, 0, 0, o[2]); g.addColorStop(0, '#12345f'); g.addColorStop(1, '#08162e');
+            x.fillStyle = g; x.fillRect(0, 0, o[1], o[2]);
+            var m = Math.round(Math.min(o[1], o[2]) * 0.3), cx = o[1] / 2, cy = o[2] / 2 - 24;
+            x.drawImage(ic, cx - m / 2, cy - m / 2, m, m);
+            x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'top';
+            x.font = '600 22px -apple-system, system-ui, sans-serif';
+            x.fillText(nom, cx, cy + m / 2 + 22);
+            var l = document.createElement('link');
+            l.rel = 'apple-touch-startup-image'; l.media = '(orientation: ' + o[0] + ')'; l.href = c.toDataURL('image/png');
+            document.head.appendChild(l);
+          } catch (e) {}
+        });
+      };
+      ic.src = new URL('img/app/icona-512.png', sw).href;
+    };
+    var ara = function () { setTimeout(pantallaInici, 1500); };
+    if (document.readyState === 'complete') { ara(); } else { window.addEventListener('load', ara); }
+  }
 
   var st = document.createElement('style');
   st.textContent = '.avis-app{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2000;display:flex;gap:10px;align-items:center;' +
@@ -1068,7 +1125,7 @@ window.gruixAra = function (s) {
     'footer .boto-app:hover,footer .boto-app:focus-visible{background:rgba(143,193,255,.24);border-color:#fff}' +
     '.guia-app-fons{position:fixed;inset:0;z-index:2001;background:rgba(8,22,46,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:guia-fons .2s ease-out}' +
     '@media(min-width:700px){.guia-app-fons{align-items:center}}' +
-    '.guia-app ol,.guia-app .nota{text-align:left;hyphens:manual}' +   /* justificat deixava forats grans al costat de les icones */
+    '.guia-app ol,.guia-app li,.guia-app .nota{text-align:left;hyphens:manual}' +   /* justificat deixava forats grans al costat de les icones */
     '.guia-app{position:relative;max-width:420px;width:100%;box-sizing:border-box;padding:18px 20px 16px;border-radius:18px;background:var(--targeta-b,#fff);color:var(--text,#1d2330);' +
     'border:1px solid var(--targeta-vora,#d4e2f1);box-shadow:0 14px 40px rgba(8,22,46,.35);font-size:.95rem;line-height:1.45;animation:avis-app .3s ease-out;margin-bottom:env(safe-area-inset-bottom)}' +
     '.guia-app .cap{display:flex;align-items:center;gap:12px;margin-bottom:10px}.guia-app .cap img{width:48px;height:48px;border-radius:12px}' +
@@ -1082,7 +1139,7 @@ window.gruixAra = function (s) {
 
   // Finestreta amb els passos (iPhone, o quan el navegador no ofereix el diàleg d'instal·lació)
   function guia() {
-    var passos = ios ? T.passosIos : (android ? T.passosAndroid : T.passosPc);
+    var passos = ios ? (ios26 ? T.passosIos26 : T.passosIos) : (android ? T.passosAndroid : T.passosPc);
     var fons = document.createElement('div');
     fons.className = 'guia-app-fons';
     fons.innerHTML = '<div class="guia-app" role="dialog" aria-modal="true" aria-labelledby="guia-app-t">' +
@@ -1158,7 +1215,7 @@ window.gruixAra = function (s) {
     caixa.setAttribute('role', 'dialog');
     caixa.setAttribute('aria-label', T.titol);
     caixa.innerHTML = '<img src="' + iconaApp + '" alt="">' +
-      '<p><strong>' + T.titol + '</strong>' + (peticio ? T.text : T.ios) + '</p>' +
+      '<p><strong>' + T.titol + '</strong>' + (peticio ? T.text : (ios26 ? T.ios26 : T.ios)) + '</p>' +
       (peticio ? '<button type="button" class="instal">' + T.boto + '</button>' : '') +
       '<button type="button" class="tanca" aria-label="' + T.tanca + '">×</button>';
     caixa.querySelector('.tanca').addEventListener('click', function () { amaga(true); });

@@ -346,7 +346,7 @@
     if (cl && txt) {
       var nota = function (t) { var s = document.createElement('span'); s.textContent = ' ' + t; tSca.appendChild(s); };
       if (t.modis.clar && ig != null && t.modis.clar[ig] != null && t.modis.clar[ig] < 50) { nota('Aquell dia hi havia núvols i el valor de MODIS és interpolat.'); }
-      nota('No és la xifra de la portada, que és de Sentinel-2 (10 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.');
+      nota('No és la xifra de la portada, que és de Sentinel-2 (20 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.');
     }
   }
   function ultimDiaGrafic(t, i) {   // l'últim índex dins de l'eix (fins a l'1 de juny)
@@ -576,12 +576,9 @@
       var alts = hivern.filter(function (p) { return p.y >= 2500; }).length;
       var mI = mitjana(pIso.map(function (p) { return p.y; }));
       txt.push('Isoterma mitjana d\'aquesta temporada: ' + num(mI) + ' m.');
-      if (hivern.length) { txt.push('De desembre a febrer, ' + alts + (alts === 1 ? ' dia' : ' dies') + ' amb l\'isoterma per sobre dels ' + num(2500) + ' m (pluja o fusió fins a l\'alta muntanya).'); }
-      if (cota.length) {
-        var mC = mitjana(cota.map(function (p) { return p.y; }));
-        txt.push('La cota de neu ha estat de mitjana ' + num(mC) + ' m.');
-      }
-      if (t.xema.estacions) { txt.push('Calculada amb ' + t.xema.estacions.length + ' estacions XEMA (' + num(t.xema.estacions[0][2]) + '–' + num(t.xema.estacions[t.xema.estacions.length - 1][2]) + ' m).'); }
+      if (hivern.length) { txt.push('De desembre a febrer, ' + alts + (alts === 1 ? ' dia' : ' dies') + ' amb la isoterma per sobre dels ' + num(2500) + ' m (pluja o fusió fins a l\'alta muntanya).'); }
+      if (t.xema.estacions) { txt.push('La isoterma es calcula amb ' + t.xema.estacions.length + ' estacions XEMA (' + num(t.xema.estacions[0][2]) + '–' + num(t.xema.estacions[t.xema.estacions.length - 1][2]) + ' m).'); }
+      if (cota.length) { txt.push('La cota de neu de Sentinel-2 (on més de la meitat del terreny és nevat) ha estat de mitjana ' + num(mitjana(cota.map(function (p) { return p.y; }))) + ' m.'); }
     } else if (!cota.length) {
       document.getElementById('iso-buit-t').textContent = 'Encara no hi ha dades de les estacions per a aquesta temporada.';
     }

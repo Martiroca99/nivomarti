@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=4fb79957"></script>
+  <script src="i18n/es.js?v=902520ed"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="estil.css?v=313">
-  <link rel="stylesheet" href="dades.css?v=24">
+  <link rel="stylesheet" href="estil.css?v=321">
+  <link rel="stylesheet" href="dades.css?v=17">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/clima.html#pagina", "url": "https://laneuenxifres.cat/es/clima.html", "name": "Clima y tendencias", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/clima.html#molla"}, "description": "25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Clima y tendencias", "item": "https://laneuenxifres.cat/es/clima.html"}]}]}</script>
@@ -368,10 +368,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Desde 2000: la tendencia</h2>
-  <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia lineal: si baja, cada año hay menos.</p>
+  <p class="intro-clima">Cada barra es una temporada. La línea discontinua es la tendencia (pendiente de Sen): si baja, cada año hay menos.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="h-titol">Días de nieve por temporada</h3><div class="ajuda" id="aj-hist" hidden><p><b>Qué muestra.</b> Un indicador por temporada desde 2000 (días de nieve, superficie máxima, agua en la nieve, temperatura…). Elígelo con los botones.</p><p><b>Cómo leerlo.</b> Cada barra es una temporada. La línea discontinua es la tendencia lineal. Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p><p><b>Atención.</b> La diferencia entre años es muy grande: la tendencia dice hacia dónde va la media, no cómo será el año que viene. La temporada en curso (en gris) no cuenta para la tendencia.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-tendencia">Más en el glosario →</a></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="h-titol">Días de nieve por temporada</h3><div class="ajuda" id="aj-hist" hidden><p><b>Qué muestra.</b> Un indicador por temporada desde 2000 (días de nieve, superficie máxima, agua en la nieve, temperatura…). Elígelo con los botones.</p><p><b>Cómo leerlo.</b> Cada barra es una temporada. La línea discontinua es la tendencia (pendiente de Sen). Las barras azules son temporadas mejores que la tendencia (más nieve o más frío) y las naranjas, peores.</p><p><b>Atención.</b> La diferencia entre años es muy grande: la tendencia dice hacia dónde va la media, no cómo será el año que viene. La temporada en curso (en gris) no cuenta para la tendencia.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-tendencia">Más en el glosario →</a></p></div>
       <div class="xips" id="h-xips"></div><a class="boto-lab" href="es/laboratori.html#m=t&amp;x=t_hivern&amp;y=dies_neu&amp;z=0" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-hist"></canvas></div>
       <div class="franges" id="h-franges" aria-hidden="true"></div>
@@ -501,11 +501,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=133"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=135"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=11" defer></script>
+<script src="grafics.js?v=12" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=29" defer></script>
+<script src="clima.js?v=22i" defer></script>
 <script src="atles.js?v=5" defer></script>
 </body>
 </html>

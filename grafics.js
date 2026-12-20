@@ -29,6 +29,7 @@
     out.push(resta);
     return out;
   }
+  var MESOS_CA = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   // Últim gest sobre la pàgina: dit (tàctil o llapis) o ratolí
   var tactil = false;
   function ditActiu() { return tactil; }
@@ -119,6 +120,38 @@
         var out = [];
         metes.forEach(function (m) { var el = m.data[millor]; if (valid(el)) { out.push({ element: el, datasetIndex: m.index, index: millor }); } });
         return out;
+      };
+    }
+    // Mode «index» honest als eixos de temps: Chart.js agafa el mateix número d'ordre de cada sèrie, i això només és
+    // el mateix dia si totes comencen el mateix dia i tenen un valor diari. Quan no (una sèrie setmanal de Sentinel-2
+    // amb una de diària d'ERA5, tres dies de cota de neu amb l'isoterma diària), el globus barrejava valors de dies
+    // diferents, o no hi sortia la sèrie de Sentinel-2. Ara, en un eix de temps o numèric, es busca a cada sèrie el
+    // valor del mateix dia; una sèrie més espaiada hi surt si en té un a menys de mig interval (i el globus en diu el dia).
+    if (Chart.Interaction && Chart.Interaction.modes && Chart.Interaction.modes.index) {
+      var indexOrig = Chart.Interaction.modes.index;
+      Chart.Interaction.modes.index = function (ch, e, opt, final) {
+        var items = indexOrig.call(this, ch, e, opt, final), sx = ch.scales && ch.scales.x;
+        ch.$x0 = null;
+        if (!items.length || !sx || !/^(time|timeseries|linear)$/.test(sx.type)) { return items; }
+        var m0 = ch.getDatasetMeta(items[0].datasetIndex), p0 = m0 && m0._parsed && m0._parsed[items[0].index];
+        if (!p0 || !isFinite(p0.x)) { return items; }
+        var x0 = p0.x, exactes = [], propers = [];
+        ch.getSortedVisibleDatasetMetas().forEach(function (m) {
+          var ps = m._parsed || [], n = ps.length, millor = -1, dm = Infinity, primer = null, ultim = null, k;
+          for (k = 0; k < n; k++) {
+            var q = ps[k]; if (!q || !isFinite(q.x) || q.y == null || !isFinite(q.y)) { continue; }
+            if (primer === null) { primer = q.x; } ultim = q.x;
+            var d = Math.abs(q.x - x0); if (d < dm) { dm = d; millor = k; }
+          }
+          var el = millor >= 0 && m.data[millor]; if (!el || el.skip) { return; }
+          var pas = n > 1 && ultim > primer ? (ultim - primer) / (n - 1) : 0;
+          if (dm > Math.min(pas * 0.5, 8 * 864e5) && dm > 1e-6) { return; }
+          (dm < 1e-6 ? exactes : propers).push({ element: el, datasetIndex: m.index, index: millor });
+        });
+        // El títol del globus surt del primer element: primer les sèries que tenen valor just aquell dia
+        var out = exactes.concat(propers);
+        ch.$x0 = exactes.length ? x0 : null;
+        return out.length ? out : items;
       };
     }
     // Mode «perX»: per a cada corba, el punt més proper al dit o al cursor en horitzontal (si cau a prop del dia triat).
@@ -224,6 +257,12 @@
         if (orig.$partit) { return; }
         var nou = function (it) {
           var r = orig.call(this, it), w = it.chart.width || 999;
+          // Una sèrie més espaiada que surt al globus amb el valor d'un altre dia (vegeu el mode «index»): se'n diu el dia
+          var x0 = it.chart.$x0, sx = it.chart.scales && it.chart.scales.x;
+          if (x0 != null && sx && /^(time|timeseries)$/.test(sx.type) && it.parsed && isFinite(it.parsed.x) &&
+              Math.abs(it.parsed.x - x0) >= 864e5 * 0.75 && typeof r === 'string') {
+            var dd = new Date(it.parsed.x); r += ' (' + dd.getDate() + ' ' + MESOS_CA[dd.getMonth()] + ')';
+          }
           // A les pàgines en castellà i anglès el text es tradueix abans de partir-lo (partit, ja no el reconeixia)
           if (w < 520 && typeof window.tradueix === 'function') { r = Array.isArray(r) ? r.map(function (l) { return typeof l === 'string' ? window.tradueix(l) : l; }) : typeof r === 'string' ? window.tradueix(r) : r; }
           return w < 520 ? parteix(r, Math.max(22, Math.floor((w - 64) / 6.4))) : r;

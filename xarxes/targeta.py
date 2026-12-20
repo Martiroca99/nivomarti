@@ -233,7 +233,7 @@ PAGINES = {
     'clima': {'ca': ('Clima i tendències', 'Com ha canviat la neu al Pirineu des del 2000: tendència, temporades rècord, aigua a la neu i fusió.'),
               'es': ('Clima y tendencias', 'Cómo ha cambiado la nieve en el Pirineo desde 2000: tendencia, temporadas récord, agua en la nieve y fusión.'),
               'en': ('Climate and trends', 'How snow in the Pyrenees has changed since 2000: trend, record seasons, water in the snow and melt.')},
-    'muntanya': {'ca': ('A la muntanya', 'Hi haurà neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.'),
+    'muntanya': {'ca': ('A la muntanya', 'Hi ha neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.'),
                  'es': ('En la montaña', '¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.'),
                  'en': ('In the mountains', "Will there be snow where you're going? Pick a summit, a resort or a hut and get everything on one card.")},
     'neu3d': {'ca': ('Neu en 3D', 'Gira les valls del Pirineu en 3D i mira on hi ha neu a cada vessant, avui i les setmanes anteriors.'),

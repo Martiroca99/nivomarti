@@ -9,13 +9,13 @@
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { alt: 'Rècord', baix: 'Rècord de poca neu', ara: 'Ara', abansMax: 'Rècord anterior', abansMin: 'Mínim anterior',
+    ca: { alt: 'Rècord', baix: 'Rècord de poca neu', ara: 'Última imatge', abansMax: 'Rècord anterior', abansMin: 'Mínim anterior',
       desMax: 'Últim cop amb més neu', desMin: 'Últim cop amb menys neu', loc: 'ca-ES',
       aria: '{0}: {1}. {2} ({3}): {4}.' },
-    es: { alt: 'Récord', baix: 'Récord de poca nieve', ara: 'Ahora', abansMax: 'Récord anterior', abansMin: 'Mínimo anterior',
+    es: { alt: 'Récord', baix: 'Récord de poca nieve', ara: 'Última imagen', abansMax: 'Récord anterior', abansMin: 'Mínimo anterior',
       desMax: 'Última vez con más nieve', desMin: 'Última vez con menos nieve', loc: 'es-ES',
       aria: '{0}: {1}. {2} ({3}): {4}.' },
-    en: { alt: 'Record', baix: 'Low-snow record', ara: 'Now', abansMax: 'Previous record', abansMin: 'Previous low',
+    en: { alt: 'Record', baix: 'Low-snow record', ara: 'Latest image', abansMax: 'Previous record', abansMin: 'Previous low',
       desMax: 'Last time with more snow', desMin: 'Last time with less snow', loc: 'en-GB',
       aria: '{0}: {1}. {2} ({3}): {4}.' }
   };
