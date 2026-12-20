@@ -175,7 +175,9 @@
       t += '<div class="punt-alt"><b>' + nf(o.alt) + ' m</b></div>';
       if (o.pend != null) {
         t += '<div class="punt-rel">' + (o.or ? '<span>Pendent ' + nf(o.pend) + '°</span> · <span>Orientació</span> <span>' + o.or + '</span>' : '<span>Pla (pendent ' + nf(o.pend) + '°)</span>') + '</div>';
-        if (o.pmax >= 30) { t += '<div class="punt-pend">⚠ <span>Terreny de ' + nf(o.pmax) + '° a tocar: pot fer allaus</span></div>'; }
+        if (o.pmax >= 30) { t += '<div class="punt-pend">⚠ <span>Terreny de ' + nf(o.pmax) + '° a tocar: pot fer allaus</span></div>' +
+          // Qualsevol cosa sobre allaus remet a les fonts oficials (ICGC): el butlletí de perill i el Geoíndex d'allaus
+          '<div class="punt-pend-ref"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></div>'; }
       }
     } else {
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';
