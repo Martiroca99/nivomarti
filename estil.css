@@ -4412,3 +4412,53 @@ html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollba
 /* «El meu racó» i el seu avís actius (mode clar): el text daurat feia 3,3:1; un daurat més fosc (5:1), l'estrella es manté */
 :root[data-tema="clar"] :is(.m-raco.actiu, .fz-accions .fz-raco.actiu, .rr-avis.actiu) { color: #8a6100; }
 @media (prefers-color-scheme: light) { :root:not([data-tema="fosc"]) :is(.m-raco.actiu, .fz-accions .fz-raco.actiu, .rr-avis.actiu) { color: #8a6100; } }
+
+/* «Abans i ara» a pantalla completa (comparador-gran.js): botó ⤢ al comparador i la cortina gran, fosca, a tota la pantalla */
+.comparador .comp-amplia { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(8, 22, 46, .72); color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); -webkit-tap-highlight-color: transparent; }
+.comparador .comp-amplia:hover { background: rgba(8, 22, 46, .9); }
+.comparador .comp-amplia:active { transform: scale(.94); }
+.comparador .comp-amplia:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.comparador.sense-imatges .comp-amplia { display: none; }
+@media (max-width: 480px) { .comparador .comp-amplia { right: 8px; bottom: 8px; width: 38px; height: 38px; } }
+html.cg-obert, html.cg-obert body { overflow: hidden; }
+.cg { position: fixed; inset: 0; z-index: 3600; background: #050b16; color: #fff; opacity: 0; transition: opacity .2s ease;
+  -webkit-user-select: none; user-select: none; overscroll-behavior: contain; }
+.cg.si { opacity: 1; }
+.cg-escena { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: ew-resize; }
+.cg.mou .cg-escena { cursor: grabbing; }
+.cg-marc { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.cg-marc.suau, .cg-linia.suau { transition: transform .25s ease, top .25s ease, height .25s ease; }
+.cg-marc img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: fill; pointer-events: none; -webkit-touch-callout: none; }
+.cg-linia { position: absolute; left: 0; top: 0; width: 0; will-change: transform; pointer-events: none; }
+.cg-linia::before { content: ''; position: absolute; top: 0; bottom: 0; left: -1.5px; width: 3px; background: #fff; box-shadow: 0 0 8px rgba(0, 0, 0, .55); }
+.cg-linia.fora { visibility: hidden; }
+.cg-maneta { position: absolute; top: 50%; left: 0; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; box-shadow: 0 3px 12px rgba(0, 0, 0, .45); transition: transform .15s ease;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+.cg.arrossega .cg-maneta { transform: scale(1.12); }
+.cg-rot { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); max-width: calc(50% - 70px); padding: 5px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; line-height: 1.25;
+  background: rgba(8, 22, 46, .78); color: #fff; pointer-events: none; transition: opacity .2s; }
+.cg-rot.cg-e { left: calc(12px + env(safe-area-inset-left, 0px)); }
+.cg-rot.cg-d { right: calc(64px + env(safe-area-inset-right, 0px)); background: rgba(31, 111, 235, .9); text-align: right; }
+.cg.nomes-ara .cg-e, .cg.nomes-abans .cg-d { opacity: 0; }
+.cg-boto { position: absolute; z-index: 2; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(8, 22, 46, .78); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cg-boto:hover { background: rgba(31, 111, 235, .9); }
+.cg-boto:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.cg-tanca { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+.cg-mida { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+.cg-mida[hidden] { display: none; }
+.cg-pista, .cg-gira, .cg-carrega { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100% - 120px); width: max-content; text-align: center;
+  padding: 6px 14px; border-radius: 999px; font-size: .82rem; line-height: 1.3; background: rgba(8, 22, 46, .82); color: #fff; pointer-events: none; transition: opacity .4s; }
+.cg-pista { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.cg.pista-feta .cg-pista { opacity: 0; }
+.cg-gira { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+.cg.pista-feta .cg-gira { opacity: 0; transition-delay: 2s; }
+.cg-carrega { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); font-weight: 400; }
+.cg-gira[hidden], .cg-carrega[hidden] { display: none; }
+.cg-rang { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cg:has(.cg-rang:focus-visible) .cg-maneta { outline: 3px solid #5aa2ff; outline-offset: 2px; }
+@media (max-width: 480px) { .cg-rot { font-size: .75rem; padding: 4px 10px; max-width: calc(50% - 18px); } .cg-pista { max-width: calc(100% - 80px); } }
+/* Mòbil dret: la imatge queda al mig i els rètols just a sobre (comparador-gran.js en posa el top); el de la dreta ja no topa amb la ×  */
+.cg.sobre .cg-d { right: calc(12px + env(safe-area-inset-right, 0px)); }
+@media (prefers-reduced-motion: reduce) { .cg, .cg-maneta, .cg-marc.suau, .cg-linia.suau { transition: none; } }
