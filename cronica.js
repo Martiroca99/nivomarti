@@ -247,7 +247,7 @@
     var dades = {
       datasets: [{ label: 'km²', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
-    var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 10 } }, plugins: { legend: { display: false },
+    var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 16 } }, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },
       scales: { x: { type: 'linear', min: -0.6, max: dia(s[s.length - 1][0]) + 0.6, grid: { color: gr },
                      // Una marca a cada imatge (les que no hi caben se salten)
@@ -255,7 +255,7 @@
                      // («20 nov. 27 nov.30 nov.»). Es deixen només les que estan prou lluny de la següent, començant per la darrera.
                      afterBuildTicks: function (ax) {
                        var v = s.map(function (p) { return dia(p[0]); }), rang = (ax.max - ax.min) || 1, ample = (ax.chart && ax.chart.width) || 300;
-                       var gap = rang * 58 / Math.max(120, ample - 60), fets = [], ult = Infinity;
+                       var gap = rang * 80 / Math.max(120, ample - 60), fets = [], ult = Infinity;
                        for (var i = v.length - 1; i >= 0; i--) { if (ult - v[i] >= gap) { fets.unshift({ value: v[i] }); ult = v[i]; } }
                        ax.ticks = fets;
                      },
