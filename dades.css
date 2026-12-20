@@ -148,6 +148,12 @@ details.plec:has(:target)::details-content, details.mes-context:has(:target)::de
 .nota-grafic.clau-grafic { font-weight: 600; opacity: .9; }
 .nota-grafic.clau-grafic + .nota-grafic { margin-top: 2px; }
 
+/* Ordinador: noms de fitxer de la taula de dades obertes sense tallar a mitja paraula */
+@media (min-width: 701px) {
+  .taula-dades td:first-child code { white-space: nowrap; word-break: normal; }
+  .taula-dades td:nth-child(4) { min-width: 8.5em; }
+}
+
 /* Mòbil: el veredicte de Validació i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
 html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }

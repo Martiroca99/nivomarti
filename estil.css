@@ -4310,3 +4310,19 @@ details.rd-prop-plec[open] > :not(summary) { border-left: 0; padding-left: 0; ma
 @media (prefers-reduced-motion: reduce) { .rd-gps.rd-cercant .rd-ic { animation: none; } }
 :root[data-tema="fosc"] .rd-llista { box-shadow: 0 10px 28px rgba(0, 0, 0, .5); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .rd-llista { box-shadow: 0 10px 28px rgba(0, 0, 0, .5); } }
+
+/* Toc de Nadal (scripts/cel.js, del 8-XII al 6-I): estel quiet sobre el Pica d'Estats, el cim més alt de Catalunya.
+   Va dins de .cims-sk a la mateixa posició que l'etiqueta i puja per sobre del nom. Sense animació. */
+header .cims-sk .estel-nadal { position: absolute; width: 104px; height: 104px; pointer-events: none;
+  transform: translate(-50%, calc(-50% - 38px));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0-50L6-6 50 0 6 6 0 50-6 6-50 0-6-6Z' fill='%23ffe3a0'/%3E%3Cpath d='M0-26L4-4 26 0 4 4 0 26-4 4-26 0-4-4Z' fill='%23fff6dc' transform='rotate(45)'/%3E%3Ccircle r='5' fill='%23fff'/%3E%3C/svg%3E") center / 34px no-repeat,
+    radial-gradient(circle, rgba(255, 214, 120, .4) 0, rgba(255, 214, 120, .13) 26%, rgba(255, 214, 120, 0) 58%); }
+header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
+@media (max-width: 600px) {
+  header .cims-sk .estel-nadal { width: 80px; height: 80px; transform: translate(-50%, calc(-50% - 35px)); background-size: 26px, auto; }
+}
+/* Una mica més d'aire sota «Sol als cims» perquè l'estel no hi toqui (només mentre hi és) */
+@media (max-width: 600px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 142px; } }
+@media (min-width: 601px) and (max-width: 700px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 184px; } }
+@media (min-width: 701px) and (max-width: 1679px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 224px; } }
+@media (min-width: 1680px) { header.nadal { padding-bottom: 222px; } }

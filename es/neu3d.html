@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=828c8132"></script>
+  <script src="i18n/es.js?v=244789be"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=291">
+  <link rel="stylesheet" href="estil.css?v=292">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/neu3d.html#pagina", "url": "https://laneuenxifres.cat/es/neu3d.html", "name": "Nieve en 3D", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/neu3d.html#molla"}, "description": "Gira los valles del Pirineo catalán en 3D y mira dónde hay nieve en cada vertiente, con la imagen Sentinel-2 de hoy sobre el relieve. Compáralo con las semanas anteriores.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Nieve en 3D", "item": "https://laneuenxifres.cat/es/neu3d.html"}]}]}</script>
@@ -99,6 +99,17 @@
 <script id="cel">(function () {
 var h = document.currentScript && document.currentScript.parentNode;
 if (!h || !h.style) return;
+(function () {
+var q = /[?&]nadal=([01])/.exec(location.search), a = new Date(), m = a.getMonth(), d = a.getDate();
+if (!(q ? q[1] === '1' : (m === 11 && d >= 8) || (m === 0 && d <= 6))) return;
+var c = h.querySelector('.cims-sk'), e = c && c.querySelector('span[data-lloc="pica-estats"]');
+if (!e) return;
+var i = document.createElement('i');
+i.className = 'estel-nadal';
+i.style.left = e.style.left; i.style.top = e.style.top;
+c.appendChild(i);
+h.classList.add('nadal');
+})();
 var R = Math.PI / 180, LAT = 42.5, LON = 1.5;
 function altaz(ra, dec, d, lat, lon) {
 var lst = 280.46061837 + 360.98564736629 * d + (lon == null ? LON : lon), H = (lst - ra) * R, f = (lat == null ? LAT : lat) * R;
@@ -428,7 +439,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=117"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=118"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
 <script type="module" src="neu3d.js?v=19"></script>
 </body>
