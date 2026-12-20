@@ -260,7 +260,7 @@
                        ax.ticks = fets;
                      },
                      ticks: { color: col, maxRotation: 0, autoSkip: false,
-                              callback: function (v) { var p = s.filter(function (q) { return dia(q[0]) === v; })[0]; return p ? data(p[0]) : ''; } } },
+                              callback: function (v) { var p = s.filter(function (q) { return dia(q[0]) === v; })[0]; return p ? data(p[0]).replace(/^(\d+) (de |d[’'])/, '$1 ') : ''; } } },   // «7 nov.», com als altres gràfics
                 y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
     // Al mòbil el dit no ha d'encertar el punt: n'hi ha prou de tocar a prop (la data més propera)
     if (window.matchMedia('(max-width: 700px)').matches) { opts.interaction = { mode: 'index', intersect: false }; }
