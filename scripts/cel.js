@@ -274,7 +274,8 @@
   setInterval(pintaIEvita, 300000);
   if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
   else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
+  // (El web només fa servir lletres del sistema: no cal esperar document.fonts, que es resolia de seguida i forçava
+  // el càlcul d'estil abans del primer dibuix)
   // Fora de la pantalla els núvols s'aturen (no gasten bateria)
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
     h.classList.toggle('cel-fora', !es[0].isIntersecting);

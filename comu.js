@@ -1592,8 +1592,11 @@ document.addEventListener('click', function (e) {
     if (id === actual) { return; }
     actual = id;
     enllacos.concat(copies).forEach(function (a) { if (hashDe(a) === '#' + id) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); } });
-    var c = fila.querySelector('[aria-current]');
-    if (c && fila.scrollWidth > fila.clientWidth) { fila.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
+    // Les mides es llegeixen al fotograma següent, quan el navegador ja recalcula l'estil (no un cop més a part)
+    requestAnimationFrame(function () {
+      var c = fila.querySelector('[aria-current]');
+      if (c && fila.scrollWidth > fila.clientWidth) { fila.scrollTo({ left: c.offsetLeft - 16, behavior: 'smooth' }); }
+    });
   }
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { marca(e.target.id); } });
@@ -3086,6 +3089,9 @@ document.addEventListener('click', function (e) {
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var loc = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[lang] || 'ca-ES';
+  // Dos formatadors de data fets un sol cop (abans un de nou per a cada punt descrit: desenes de ms en cada gràfic)
+  var FD = {};
+  function dataFmt(llarg) { var k = llarg ? 1 : 0; return FD[k] || (FD[k] = new Intl.DateTimeFormat(loc, llarg ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })); }
   var T = {
     ca: { graf: 'Gràfic', ult: 'últim valor', max: 'màxim', min: 'mínim', mes: 'i {0} sèries més', sense: 'sense dades', serie: 'Sèrie',
       mapa: 'Mapa', tecles: 'Amb el teclat: fletxes per moure’l, + i − per apropar-lo o allunyar-lo.' },
@@ -3159,9 +3165,9 @@ document.addEventListener('click', function (e) {
           var on = function (p) {
             var x = p[iS.axis], t;
             // Dates: dia i mes (l'any només si l'eix passa d'un any: les corbes d'altres temporades es dibuixen sobre l'any d'ara)
-            if (temps) { return new Date(x).toLocaleDateString(loc, llarg ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); }
+            if (temps) { return dataFmt(llarg).format(new Date(x)); }
             try { t = iS.getLabelForValue(x); } catch (e) { t = null; }
-            if ((t == null || t === '' || /^\d{11,}$/.test(String(t))) && x > 1e11) { t = new Date(x).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }); }
+            if ((t == null || t === '' || /^\d{11,}$/.test(String(t))) && x > 1e11) { t = dataFmt(true).format(new Date(x)); }
             return net(Array.isArray(t) ? t.join(' ') : t);
           };
           if (mx && mn && mx[vS.axis] === mn[vS.axis]) { parts.push(nom + unitat + ': ' + num(mx[vS.axis])); return; }   // una línia de referència fixa

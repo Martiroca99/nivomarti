@@ -185,7 +185,7 @@
           w = new Worker(u); URL.revokeObjectURL(u);
           w.onmessage = function (e) { acaba(e.data); };
           w.onerror = function () { acaba(null); };
-          w.postMessage(new URL(src, location.href).href);
+          w.postMessage(new URL(src, document.baseURI).href);   // amb <base href="../"> (es/, en/) com la imatge
         } catch (e) { fet = true; ambImatge(src).then(ok); }
       });
     }
