@@ -57,7 +57,8 @@ public class GinyTriaActivity extends Activity {
         seccio(ll, getString(R.string.giny_sec_tot));
         fila(ll, GinyDades.TOT, getString(R.string.giny_pirineu), getString(R.string.giny_tot_sub));
         seccio(ll, getString(R.string.giny_sec_zones));
-        for (String[] z : GinyLlocs.ZONES) { fila(ll, "zona:" + z[0], z[0], getString(R.string.giny_zona_sub)); }
+        nota(ll, getString(R.string.giny_zona_sub));
+        for (String[] z : GinyLlocs.ZONES) { fila(ll, "zona:" + z[0], z[0], null); }
         seccio(ll, getString(R.string.giny_sec_cims));
         llista(ll, GinyLlocs.llista(this, "cims"));
         seccio(ll, getString(R.string.giny_sec_estacions));
@@ -77,6 +78,16 @@ public class GinyTriaActivity extends Activity {
             return in;
         });
         setContentView(sv);
+        // Si el lloc triat és avall de la llista, s'hi va directament
+        sv.post(() -> { if (triada != null && triada.getTop() > sv.getHeight() * 0.7) { sv.scrollTo(0, Math.max(0, triada.getTop() - sv.getHeight() / 3)); } });
+    }
+
+    private View triada;
+
+    private void nota(LinearLayout ll, String s) {
+        TextView n = text(s, 13, SUAU, false);
+        n.setPadding(dp(12), 0, dp(12), dp(4));
+        ll.addView(n);
     }
 
     private void llista(LinearLayout ll, List<GinyLlocs.Lloc> ls) {
@@ -110,6 +121,7 @@ public class GinyTriaActivity extends Activity {
             ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             f.addView(ok);
             f.setSelected(true);
+            triada = f;
         }
         f.setContentDescription(nom + (sub == null ? "" : ", " + sub));
         f.setOnClickListener(v -> tria(clau));

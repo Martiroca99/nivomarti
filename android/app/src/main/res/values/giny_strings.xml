@@ -37,4 +37,5 @@
     <string name="giny_mostra_sub">per sota de l\'habitual</string>
     <string name="giny_mostra_linia">Sentinel-2 · imatge del 15 des.</string>
     <string-array name="giny_mesos"><item>gen.</item><item>febr.</item><item>març</item><item>abr.</item><item>maig</item><item>juny</item><item>jul.</item><item>ag.</item><item>set.</item><item>oct.</item><item>nov.</item><item>des.</item></string-array>
+    <string name="giny_mostra_km">532 km² amb neu</string>
 </resources>

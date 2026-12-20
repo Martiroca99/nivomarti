@@ -37,4 +37,5 @@
     <string name="giny_mostra_sub">por debajo de lo habitual</string>
     <string name="giny_mostra_linia">Sentinel-2 · imagen del 15 dic.</string>
     <string-array name="giny_mesos"><item>ene.</item><item>feb.</item><item>mar.</item><item>abr.</item><item>may.</item><item>jun.</item><item>jul.</item><item>ago.</item><item>sept.</item><item>oct.</item><item>nov.</item><item>dic.</item></string-array>
+    <string name="giny_mostra_km">532 km² con nieve</string>
 </resources>

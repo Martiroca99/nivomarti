@@ -6,7 +6,7 @@
 import os
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ARREL, 'xarxes'))
@@ -40,7 +40,14 @@ def serra(w=W, cota=2500):
         # opacitat de la franja (les del fons, més transparents: s'hi veu el cel)
         capa.putalpha(capa.getchannel('A').point(lambda v: round(v * op)))
         im = Image.alpha_composite(im, capa)
-    return im.resize((w, h), Image.LANCZOS)
+    im = im.resize((w, h), Image.LANCZOS)
+    # Es fon cap avall (la meitat de baix) perquè les cantonades arrodonides del giny quedin netes a tots els telèfons
+    fos = Image.new('L', (1, h))
+    for y in range(h):
+        t = max(0.0, (y / h - 0.45) / 0.55)
+        fos.putpixel((0, y), round(255 * (1 - t) ** 1.6))
+    im.putalpha(ImageChops.multiply(im.getchannel('A'), fos.resize((w, h))))
+    return im
 
 
 if __name__ == '__main__':

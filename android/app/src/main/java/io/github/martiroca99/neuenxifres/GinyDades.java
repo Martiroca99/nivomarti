@@ -32,7 +32,7 @@ final class GinyDades {
 
     /** El que pinta el giny. */
     static final class Vista {
-        String nom = "", valor = "", sub = "", linia = "", conf = "", url = WEB;
+        String nom = "", valor = "", sub = "", linia = "", img = "", conf = "", url = WEB;
         int colorSub = 0xFFDFE7F2;
         int colorConf = 0;          // 0: sense punt
         boolean ambDades;
@@ -142,9 +142,7 @@ final class GinyDades {
                 JSONObject z = zones.optJSONObject(o.optString("zona"));
                 if (z != null && data.equals(avui.optString("data"))) { visible = z.optInt("visible", -1); }
             }
-            // La línia de baix: km² o cota (si n'hi ha) i, si no, la imatge
-            String img = textImatge(c, data);
-            v.linia = v.linia.isEmpty() ? img : v.linia + " · " + img;
+            v.img = textImatge(c, data);          // la imatge, en una línia a part (sempre sencera)
             int dies = diesDes(data);
             int n = (visible >= 0 && visible < 50) || dies > 10 ? 2 : dies > 5 ? 1 : 0;
             v.conf = r.getString(n == 2 ? R.string.giny_conf_baixa : n == 1 ? R.string.giny_conf_mitjana : R.string.giny_conf_alta);
@@ -154,7 +152,8 @@ final class GinyDades {
             if (v.nom.isEmpty()) { v.nom = TOT.equals(lloc) ? r.getString(R.string.giny_pirineu) : GinyLlocs.nom(c, lloc); }
             v.valor = "–";
             v.sub = r.getString(R.string.giny_sense_dades);
-            v.linia = r.getString(R.string.giny_obre);
+            v.linia = "";
+            v.img = r.getString(R.string.giny_obre);
             v.ambDades = false;
         }
         return v;

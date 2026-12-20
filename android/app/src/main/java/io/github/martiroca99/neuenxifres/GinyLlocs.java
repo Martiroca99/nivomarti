@@ -59,7 +59,7 @@ final class GinyLlocs {
             for (Iterator<String> it = o.keys(); it.hasNext(); ) {
                 String id = it.next();
                 JSONObject l = o.getJSONObject(id);
-                String detall = l.has("alt") ? l.getInt("alt") + "\u00a0m · " + nomCurtZona(l.optString("zona")) : nomCurtZona(l.optString("zona"));
+                String detall = l.has("alt") ? GinyDades.nf(c, l.getInt("alt"), 0) + "\u00a0m · " + nomCurtZona(l.optString("zona")) : nomCurtZona(l.optString("zona"));
                 out.add(new Lloc(pre + id, l.getString("nom"), detall));
             }
         } catch (Exception ignored) { }

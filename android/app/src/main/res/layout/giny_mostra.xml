@@ -10,9 +10,9 @@
     <ImageView
         android:id="@+id/g_serra"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
+        android:layout_height="44dp"
         android:layout_gravity="bottom"
-        android:alpha="0.92"
+        android:alpha="0.95"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
         android:src="@drawable/giny_serra" />
@@ -24,7 +24,7 @@
         android:paddingStart="@dimen/giny_marge"
         android:paddingTop="12dp"
         android:paddingEnd="@dimen/giny_marge"
-        android:paddingBottom="44dp">
+        android:paddingBottom="26dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -97,7 +97,7 @@
 
         <TextView
             android:id="@+id/g_linia"
-            android:text="@string/giny_mostra_linia"
+            android:text="@string/giny_mostra_km"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
@@ -105,5 +105,16 @@
             android:maxLines="1"
             android:textColor="#B8C9E3"
             android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/g_img"
+            android:text="@string/giny_mostra_linia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#B8C9E3"
+            android:textSize="11sp" />
     </LinearLayout>
 </FrameLayout>

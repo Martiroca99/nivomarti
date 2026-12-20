@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 /**
  * Giny (widget) «La neu d'avui» de la pantalla d'inici: la neu d'avui del teu racó (o de tot el Pirineu).
  * Es refà cada 3 hores (giny_info.xml), en posar-lo i en canviar-ne el lloc. Tocar-lo obre la seva pàgina a l'app.
- * Tres mides: petita (2x1, 2x2), baixa i ampla (4x1) i gran (3x2 o més).
+ * Tres disposicions: petita (estreta), baixa i ampla (4x1) i gran (3x2 o més, des de 140 dp d'alçada).
  */
 public class GinyNeu extends AppWidgetProvider {
     static final String PREFS = "giny";
@@ -101,7 +101,7 @@ public class GinyNeu extends AppWidgetProvider {
             Map<SizeF, RemoteViews> mides = new HashMap<>();
             mides.put(new SizeF(100f, 40f), pinta(c, R.layout.giny_petit, v, obre));
             mides.put(new SizeF(200f, 40f), pinta(c, R.layout.giny_baix, v, obre));
-            mides.put(new SizeF(170f, 110f), pinta(c, R.layout.giny_gran, v, obre));
+            mides.put(new SizeF(170f, 140f), pinta(c, R.layout.giny_gran, v, obre));
             return new RemoteViews(mides);
         }
         Bundle o = m.getAppWidgetOptions(id);
@@ -112,7 +112,7 @@ public class GinyNeu extends AppWidgetProvider {
 
     /** La disposició que cap en una mida (dp), la mateixa tria que fa Android 12 amb el mapa de mides. */
     static int disposicio(int ampDp, int altDp) {
-        if (ampDp >= 170 && altDp >= 110) { return R.layout.giny_gran; }
+        if (ampDp >= 170 && altDp >= 140) { return R.layout.giny_gran; }
         if (ampDp >= 200) { return R.layout.giny_baix; }
         return R.layout.giny_petit;
     }
@@ -123,8 +123,11 @@ public class GinyNeu extends AppWidgetProvider {
         rv.setTextViewText(R.id.g_valor, v.valor);
         rv.setTextViewText(R.id.g_sub, v.sub);
         rv.setTextColor(R.id.g_sub, v.colorSub);
-        if (layout != R.layout.giny_petit) { rv.setTextViewText(R.id.g_linia, v.linia); }
+        if (layout == R.layout.giny_baix) { rv.setTextViewText(R.id.g_linia, v.img); }
         if (layout == R.layout.giny_gran) {
+            rv.setTextViewText(R.id.g_linia, v.linia);
+            rv.setViewVisibility(R.id.g_linia, v.linia.isEmpty() ? View.GONE : View.VISIBLE);
+            rv.setTextViewText(R.id.g_img, v.img);
             rv.setTextViewText(R.id.g_conf, v.conf);
             rv.setViewVisibility(R.id.g_conf, v.colorConf != 0 ? View.VISIBLE : View.GONE);
         }
@@ -134,7 +137,7 @@ public class GinyNeu extends AppWidgetProvider {
         } else {
             rv.setViewVisibility(R.id.g_punt, View.GONE);
         }
-        String desc = v.nom + ": " + v.valor.replace('\u00a0', ' ') + " " + v.sub + ". " + v.linia + (v.conf.isEmpty() ? "" : ", " + v.conf);
+        String desc = v.nom + ": " + v.valor.replace('\u00a0', ' ') + " " + v.sub + ". " + (v.linia.isEmpty() ? "" : v.linia + ". ") + v.img + (v.conf.isEmpty() ? "" : ", " + v.conf);
         rv.setContentDescription(android.R.id.background, desc);
         if (obre != null) { rv.setOnClickPendingIntent(android.R.id.background, obre); }
         return rv;

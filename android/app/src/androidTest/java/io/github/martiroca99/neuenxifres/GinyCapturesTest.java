@@ -37,7 +37,7 @@ import java.util.Locale;
 public class GinyCapturesTest {
     private static final String[] LLOCS = {"tot", "zona:Aran - Franja Nord de la Pallaresa", "zona:Ter - Freser", "cim:pica-estats", "cim:vulturo", "estacio:baqueira", "sense"};
     // amplada x alçada en dp i disposició
-    private static final int[][] MIDES = {{320, 170, R.layout.giny_gran}, {250, 160, R.layout.giny_gran}, {330, 78, R.layout.giny_baix}, {150, 78, R.layout.giny_petit}, {150, 160, R.layout.giny_petit}};
+    private static final int[][] MIDES = {{320, 170, R.layout.giny_gran}, {250, 145, R.layout.giny_gran}, {330, 78, R.layout.giny_baix}, {150, 78, R.layout.giny_petit}, {150, 160, R.layout.giny_petit}};
 
     @Test
     public void captures() throws Exception {
