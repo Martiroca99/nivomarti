@@ -24,9 +24,30 @@ const COLORS = {
   mapa: { neu: [29, 78, 216, 235], clapes: [147, 197, 253, 220], nuvol: [250, 204, 21, 170] }
 };
 const OMBRA_NEU = [170, 186, 210];   // obaga: blau grisós, com la neu a l'ombra en una foto
-const SOL = (() => { const az = 165 * Math.PI / 180, al = 28 * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.cos(az) * Math.cos(al), Math.sin(al)]; })();
+const vecSol = (azG, alG) => { const az = azG * Math.PI / 180, al = alG * Math.PI / 180; return [Math.sin(az) * Math.cos(al), Math.cos(az) * Math.cos(al), Math.sin(al)]; };
+// Sense sol a l'URL (vídeo 3D): sol d'hivern fix, del sud (azimut 165°, 28° d'altura)
+const LLUM_FIXA = { v: vecSol(165, 28), clar: [255, 255, 255], ombra: OMBRA_NEU, amb: 0.22, esc: 0.72 };
+// Llum de l'hora (neu://clau/real0@azimut,altura/…): mateixa neu, però il·luminada pel sol real d'aquell moment.
+// h = altura del sol sobre l'horitzó (°). Colors entre fotogrames clau: de nit, llum freda i suau, sense direcció forta;
+// al capvespre i a trenc d'alba, la cara il·luminada es torna càlida (la llum travessa més atmosfera) i l'ombra, blava.
+const CLAUS_NEU = [   // [h, clar, ombra, ambient]
+  [-12, [150, 164, 194], [96, 110, 142], 0.55],
+  [-4, [176, 182, 208], [112, 124, 158], 0.45],
+  [1, [255, 214, 186], [138, 152, 186], 0.34],
+  [6, [255, 230, 204], [152, 168, 200], 0.3],
+  [14, [255, 246, 234], [164, 180, 208], 0.24],
+  [22, [255, 255, 255], [170, 186, 210], 0.22]
+]
+function llumHora(az, h) {
+  let k = 0; while (k < CLAUS_NEU.length - 2 && h > CLAUS_NEU[k + 1][0]) { k++; }
+  const a = CLAUS_NEU[k], b = CLAUS_NEU[k + 1], f = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
+  const mix = (p, q) => p.map((v, i) => v + (q[i] - v) * f);
+  // Sota l'horitzó no hi ha sol directe: llum difusa del cel (de dalt) i una mica de la banda on s'ha post o sortirà
+  const al = h > 1 ? h : 1 + 39 * Math.min(1, (1 - h) / 8);
+  return { v: vecSol(az, Math.max(2, Math.min(al, 60))), clar: mix(a[1], b[1]), ombra: mix(a[2], b[2]), amb: a[3] + (b[3] - a[3]) * f, esc: 0.72 };
+}
 // Llum sobre la neu (0 = ombra, 1 = sol de cara) a la resolució del relleu, per a la tessel·la z/x/y
-async function llumNeu(z, x, y) {
+async function llumNeu(z, x, y, SOL) {
   const zd = Math.min(z, 13); if (zd < 9) { return null; }
   const k = z - zd, s = T_DEM >> k, ox = (x - ((x >> k) << k)) * s, oy = (y - ((y >> k) << k)) * s;
   let im; try { im = await demImatge(zd, x >> k, y >> k); } catch (e) { return null; }
@@ -48,12 +69,13 @@ async function llumNeu(z, x, y) {
   return { L, s, S };
 }
 async function tesselaNeu(url) {
-  const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*\/(\d+)\/(\d+)\/(\d+)/);
+  const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
   const capa = m && capes[m[1]], mode = m ? m[2] : 'real', pal = COLORS[mode] || COLORS.real;
-  const z = m ? Number(m[3]) : 0, T = T_NEU;
+  const LL = m && m[3] != null ? llumHora(Number(m[3]), Number(m[4])) : LLUM_FIXA;
+  const z = m ? Number(m[5]) : 0, T = T_NEU;
   const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
   if (capa) {
-    const x = Number(m[4]), y = Number(m[5]), n = Math.pow(2, z);
+    const x = Number(m[6]), y = Number(m[7]), n = Math.pow(2, z);
     const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
     const my0 = Math.PI * (1 - 2 * y / n), my1 = Math.PI * (1 - 2 * (y + 1) / n);
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
@@ -68,7 +90,7 @@ async function tesselaNeu(url) {
       cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
     }
     if (res) {
-      const llum = mode === 'real' ? await llumNeu(z, x, y) : null;
+      const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
       const d = cx.getImageData(0, 0, T, T), px = d.data;
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
@@ -86,8 +108,9 @@ async function tesselaNeu(url) {
           if (neu && llum) {
             const u = (i + 0.5) / T * llum.s + 0.5, u0 = Math.floor(u), fx = u - u0, L = llum.L;
             const lv = (L[r0 + u0] * (1 - fx) + L[r0 + u0 + 1] * fx) * (1 - fy) + (L[r1 + u0] * (1 - fx) + L[r1 + u0 + 1] * fx) * fy;
-            let t = 0.22 + lv / 0.72; t = t < 0 ? 0 : t > 1 ? 1 : t;
-            R = OMBRA_NEU[0] + (R - OMBRA_NEU[0]) * t; G = OMBRA_NEU[1] + (G - OMBRA_NEU[1]) * t; B = OMBRA_NEU[2] + (B - OMBRA_NEU[2]) * t;
+            let t = LL.amb + lv / LL.esc; t = t < 0 ? 0 : t > 1 ? 1 : t;
+            const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
+            R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = col[3] * cob;
         }
