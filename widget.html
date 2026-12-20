@@ -89,7 +89,7 @@
     }
     var xifres = (zona === "Tota l'àrea" ? '<div><b>' + nf(z.km2) + ' km²</b><span>' + T.sup + '</span></div>' : '') +
       '<div><b>' + nf(z.pct_nevat, 1) + ' %</b><span>' + T.nevat + '</span></div>' +
-      (z.cota ? '<div><b>' + nf(z.cota) + ' m</b><span>' + T.cota + '</span></div>' : '');
+      (z.cota ? '<div><b>≈ ' + nf(Math.round(z.cota / 50) * 50) + ' m</b><span>' + T.cota + '</span></div>' : '');
     w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : zona) + '</span></div>' +
       '<div class="gran">' + gran + '</div><div class="xifres">' + xifres + '</div>' +
       '<div class="peu"><span>' + fw(T.img, data) + conf(a.data, z.visible) + '</span><span class="mes">' + T.mes + '</span></div>';

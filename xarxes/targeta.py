@@ -178,7 +178,7 @@ def text_cota(z, llengua):
     """La cota per a la targeta: «2.125 m», «> 3.100 m» o res. Les frases llargues («el % nevat no arriba al 50 %»)
     no hi caben com a xifra gran i només existeixen en català: aleshores la targeta surt sense la cota."""
     if z.get('cota'):
-        return num(z['cota'], llengua) + ' m'
+        return '≈ ' + num(round(z['cota'] / 50) * 50, llengua) + ' m'   # arrodonida a 50 m, com al web
     m = re.fullmatch(r'([<>])\s*(\d+)\s*m', (z.get('cota_text') or '').strip())
     return f'{m.group(1)} {num(int(m.group(2)), llengua)} m' if m else None
 

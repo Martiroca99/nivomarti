@@ -209,7 +209,7 @@ def text_zones(D, zones):
     t = [g, f + ". Però la mitjana amaga diferències molt grans:"]
     t.append('\n'.join('· %s: %s km² (el %s %% del seu terreny)%s' % (
         I.CURT[x], I.num(D.z[x]['km2']), I.coma(D.z[x]['pct_nevat']),
-        ', neu contínua cap als %s m' % I.num(D.z[x]['cota']) if D.z[x].get('cota') else '') for x in zones))
+        ', neu contínua cap als %s m' % I.num(round(D.z[x]['cota'] / 50) * 50) if D.z[x].get('cota') else '') for x in zones))
     z1 = zones[0]
     if z['km2']:
         f = "El %d %% de tota la neu és %s." % (round(100 * D.z[z1]['km2'] / z['km2']), I.de_zona(z1))
@@ -384,7 +384,7 @@ def reel_zones(D, cami):
         dd.text((70, 1272), '%s km² de neu' % I.num(zz['km2']), font=fk, fill=c(SUAU))
         ex = 'El %s %% del terreny' % I.coma(zz['pct_nevat'])
         if zz.get('cota'):
-            ex += ' · neu contínua cap als %s m' % I.num(zz['cota'])
+            ex += ' · neu contínua cap als %s m' % I.num(round(zz['cota'] / 50) * 50)
         dd.text((70, 1340), ex, font=fp, fill=c(TENUE))
         dd.rounded_rectangle((70, 1420, 1010, 1436), 8, fill=LINIA)
         dd.rounded_rectangle((70, 1420, 70 + max(16, 940 * zz['km2'] / maxkm * al), 1436), 8, fill=c(BLAU))

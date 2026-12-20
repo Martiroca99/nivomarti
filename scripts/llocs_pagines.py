@@ -210,6 +210,11 @@ def fa(t, *a):
     return s
 
 
+def cota50(v):
+    """Cota de neu arrodonida a 50 m: l'ajust té un error típic de ~165 m (validació), no té sentit donar-la al metre."""
+    return int(round(v / 50.0)) * 50
+
+
 def nf(x, l):
     s = '{:,}'.format(int(round(x)))
     return s.replace(',', '.') if l in ('ca', 'es') else s
@@ -639,7 +644,7 @@ def pagina_cim(P, r, l, idd, c):
     else:
         ks.append(xifra(t['k_cim'], t['estat'].get(c['cim'], '–'), e(t['k_cim_d'])))
     cota = c['cota_or_text']
-    cota_v = nf(c['cota_or'], l) + '\u00a0m' if c['cota_or'] else '–'
+    cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
     if c['cota_or']:
         cota_d = e(f(t['k_cota_d'], z))
     elif (c.get('franja') or 0) >= 50:
@@ -745,7 +750,7 @@ def pagina_est(P, r, l, idd, c):
     if h:
         ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     if c.get('cota_zona'):
-        ks.append(xifra(t['k_cota_zona'], nf(c['cota_zona'], l) + '\u00a0m', e(f(t['k_cota_d'], z))))
+        ks.append(xifra(t['k_cota_zona'], '≈\u00a0' + nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
     barres = []
     for lo, hi, p in c['bandes']:
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
