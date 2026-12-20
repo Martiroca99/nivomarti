@@ -231,9 +231,9 @@
   }
 
   // ---------- Mapa per triar ----------
-  function capaNeu(m) {
+  function capaNeu(m, op) {
     // A vista general una sola imatge; les peces de 20 m només en apropar-s'hi (comu.js)
-    return window.capaNeu(m, { opacity: 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    return window.capaNeu(m, { opacity: op || 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
@@ -399,7 +399,8 @@
       topo.addTo(mapaLloc);
       if (window.mascaraAmbit) { window.mascaraAmbit(mapaLloc, D.zones); }   // fora de les zones, el fons en gris (comu.js)
       var capes = {};
-      if (actual.mapa && actual.mapa.capes) { capes['Neu detectada'] = capaNeu(actual.mapa).addTo(mapaLloc); }
+      // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms (a 0,85 el blau ho tapava tot)
+      if (actual.mapa && actual.mapa.capes) { capes['Neu detectada'] = capaNeu(actual.mapa, 0.62).addTo(mapaLloc); }
       L.control.layers({ 'Topogràfic (ICGC)': topo, 'Topogràfic gris': gris, 'Ortofoto': orto }, capes, { collapsed: true }).addTo(mapaLloc);
       mapaLloc.capaLloc = L.layerGroup().addTo(mapaLloc);
       if (window.Punt) { window.Punt.activa(mapaLloc); }
@@ -675,6 +676,8 @@
   function carregaSerie() { serieP = serieP || json('dades/serie.json').then(function (d) { D.serie = d; return d; }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
+    // Si la imatge no té cap núvol a l'àmbit, la llegenda no l'anuncia (com a la portada)
+    if (actual.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
     $('m-data-sat').textContent = dataCat(actual.data);
     return carregaPixels();
   }).then(function () {
