@@ -59,6 +59,10 @@
 :root[data-tema="clar"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
+/* iPhone: en girar a horitzontal Safari engrandia la lletra pel seu compte (els textos ja s'adapten sols); i tocar dues
+   vegades de pressa un botó o enllaç feia zoom a la pàgina, com una web antiga. El zoom amb dos dits continua igual. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(a, button, summary, label, select, input, [role="button"], [role="tab"]) { touch-action: manipulation; }
 @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
 img, canvas, iframe { max-width: 100%; }
 body {
