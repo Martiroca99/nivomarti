@@ -3059,7 +3059,6 @@
  "18,5 % de la zona": "18,5 % de la zona",
  "Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.": "Cada semana un programa automático toma las imágenes Sentinel-2 de los últimos días, elimina las nubes con Cloud Score+ y detecta la nieve con el índice NDSI, que compara la luz verde con el infrarrojo de onda corta. Después reparte el territorio en franjas de 100 m de altitud, por zona nivoclimática, orientación y bosque o terreno abierto, y calcula la <strong>cota de nieve</strong> como la altitud donde más de la mitad del terreno está blanco. La serie histórica desde 2000 sale de MODIS. El agua acumulada en la nieve se estima con Sentinel-2 y las estaciones del Meteocat (BETA); el reanálisis ERA5-Land aporta el contexto histórico.",
  "Aquell dia hi havia núvols i el valor de MODIS és interpolat.": "Ese día había nubes y el valor de MODIS está interpolado.",
- "No és la xifra de la portada, que és de Sentinel-2 (10 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.": "No es la cifra de la portada, que es de Sentinel-2 (10 m) y se compara con las temporadas desde 2017: MODIS (500 m) se compara con las de 2000 en adelante, y por eso pueden no coincidir.",
  "rang 80 %: 8–15 hm³": "rango 80 %: 8–15 hm³",
  "Aquest repartiment és del 3 des.; la xifra de dalt és de la setmana del 10 des., i per això no sumen igual.": "Este reparto es del 3 dic.; la cifra de arriba es de la semana del 10 dic., y por eso no suman igual.",
  "Lectura validada.": "Lectura validada.",
@@ -3095,5 +3094,6 @@
  "Geoíndex d'allaus de l'ICGC": "Geoíndex de aludes del ICGC",
  "488 de 594 hm³": "488 de 594 hm³",
  "Punt 42.6200, 1.1200": "Punto 42.6200, 1.1200",
- "Punt 3 de 7": "Punto 3 de 7"
+ "Punt 3 de 7": "Punto 3 de 7",
+ "No és la xifra de la portada, que és de Sentinel-2 (20 m) i es compara amb les temporades des del 2017: MODIS (500 m) es compara amb les del 2000 ençà, i per això poden no coincidir.": "No es la cifra de la portada, que es de Sentinel-2 (20 m) y se compara con las temporadas desde 2017: MODIS (500 m) se compara con las de 2000 en adelante, y por eso pueden no coincidir."
 }
