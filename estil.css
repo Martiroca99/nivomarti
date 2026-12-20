@@ -943,8 +943,6 @@ section[hidden] { display: none !important; }
 .m-filtre.actiu { background: var(--neu); border-color: var(--neu); color: #fff; }
 .m-mapa-tria { height: min(62vh, 520px); border-radius: 12px; border: 1px solid var(--targeta-vora); overflow: hidden; cursor: crosshair; }
 .m-mapa-lloc { height: 300px; border-radius: 8px; overflow: hidden; }
-/* Mòbil dret: l'àmbit és apaïsat (≈1,3:1), i un mapa de 520 px d'alt deixava mitja pantalla buida a sota del Pirineu */
-@media (max-width: 600px) and (orientation: portrait) { .m-mapa-tria { height: min(62vh, max(300px, 94vw)); } }
 .m-cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .m-cap h2 { margin: 2px 0 0; font-size: clamp(1.6rem, 4vw, 2.3rem); }
 .m-tipus { display: inline-block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--neu); }
@@ -3325,9 +3323,6 @@ html.app-mobil :is(.xip, .rd-boto, .boto-lab, .m-filtre, .as-dia, .fa-fila, .sal
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child:has(> #ll-mapa) { grid-row: span 2; display: flex; flex-direction: column; }
   .ll-pag .grafics:has(> .grafic:nth-child(3):last-child) > .grafic:first-child > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
-  /* Cims (2 targetes): el mapa omple l'alçada de la targeta, al costat del gràfic de la temporada (abans quedava un forat a sota) */
-  .ll-pag .grafics > .grafic:has(> #ll-mapa) { display: flex; flex-direction: column; }
-  .ll-pag .grafics > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 300px; }
 }
 
 /* Correccions de la nit del 13 de desembre (app al mòbil) */
@@ -3556,8 +3551,6 @@ html:not(.app-mobil) details.pl-mes { display: none; }
 /* Mapa de la portada en mòbils baixos (360×640): amb les barres fixes, el mapa de 360 px deixava només un 26 % de pantalla
    per fer scroll amb el dit (un dit sobre el mapa el mou). Al mòbil vertical, com a molt un 48 % de l'alçada */
 @media (max-width: 700px) and (min-height: 501px) { .mapa-int { height: max(240px, min(360px, 48svh)); } }
-/* Mòbil dret: el Pirineu és apaïsat; amb el mapa gairebé quadrat quedava una franja buida a sota (sense passar de 360 px) */
-@media (max-width: 700px) and (min-height: 501px) and (orientation: portrait) { .mapa-int { height: max(240px, min(360px, 48svh, 86vw)); } }
 
 /* Repàs visual del mòbil (detalls): targetes de Sobre com les de la portada, etiqueta «Abans» del comparador
    (la classe .esq és també la de l'esquelet de càrrega), columna «#» del rànquing estreta, xips del 3D endreçats. */
@@ -4354,7 +4347,33 @@ html.app-mobil :is(#allaus, #fusio, #camp, #simulador) .leaflet-container:not(.m
 /* Camps de cerca i de text: si l'exemple no hi cap (mòbil de 360 px), acaba en «…» en lloc de tallar-se a mitja paraula */
 input:is([type="search"], [type="text"], :not([type])), input::placeholder { text-overflow: ellipsis; }
 
-/* ---------- Mapes dins la pàgina, a l'app del mòbil: sense els botons + i − (Dec 20) ----------
-   Al telèfon s'apropa pessigant, com a qualsevol app de mapes; els botons tapaven el racó de dalt a l'esquerra
-   (l'Aran i les seves estacions XEMA quedaven sota ⤢). A pantalla completa (⤢) hi tornen. */
-html.app-mobil .leaflet-container:not(.mapa-gran) .leaflet-control-zoom { display: none; }
+/* Accessibilitat (des. 20): zones de toc de 44 px com a mínim als mòbils, sense canviar l'aspecte.
+   Una capa invisible (::after) amplia la zona tàctil dels botons i xips petits; :where() perquè qualsevol
+   posició ja definida (absolute, sticky…) mani. Fora: enllaços dins del text i el peu (WCAG els exclou). */
+@media (pointer: coarse) {
+  :where(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
+    .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
+    .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira) { position: relative; }
+  :is(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
+    .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
+    .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira):not(.boto-ajuda)::after {
+    content: ''; position: absolute; pointer-events: auto; background: none;
+    inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2)); }
+  details.com-llegir > summary { position: relative; }
+  details.com-llegir > summary::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
+  select { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .ll-altres a { min-height: 44px; box-sizing: border-box; }
+  html.app-mobil .leaflet-touch .leaflet-bar a, html.app-mobil .leaflet-touch .leaflet-bar .mg-boto { width: 44px; height: 44px; line-height: 44px; }
+  /* Barres que es desplacen de costat (overflow) retallaven la zona ampliada: un marge invisible la deixa sencera */
+  .salt-fix .fila { padding-block: 5px; margin-block: -5px; }
+}
+/* «?» i «Comparteix» un al costat de l'altre: la zona ampliada del segon ja no tapa mig «?» */
+.boto-ajuda + .boto-comparteix::after, html.app-mobil .boto-ajuda + .boto-comparteix::after { left: 0; }
+/* Crònica: els enllaços del requadre de rècords, amb el blau per a text petit (4,3:1 → AA) */
+.cr-records a { color: var(--neu-text); }
+/* Taula de fitxers de dades: l'enllaç sol a la cel·la té zona de toc de 24 px (sense moure la fila) */
+td > a:only-child:has(> code) { display: inline-block; padding-block: 4px; margin-block: -4px; }
