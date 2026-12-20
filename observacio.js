@@ -143,24 +143,34 @@
       $('g-enllac').href = 'https://app.icgc.cat/web/ca/allaus_gruix_neu_v3.php?e=' + g[0];
       $('g-alt').textContent = g[1] + ' · ' + nf(g[2]) + ' m';
       $('g-info').textContent = 'Orientació ' + g[3] + ' · ' + g[4];
+      araEstacio(g, false);
+    }
+    // Gruix d'ara de l'estació triada (l'última lectura, com a meteo.cat). En directe: es torna a demanar cada 10 min (xemaViu).
+    function araEstacio(g, refresc) {
       var v = $('g-ara'), d = $('g-ara-d');
       if (!g[5]) { v.textContent = '–'; d.textContent = 'Estació manual: sense sensor automàtic'; return; }
-      v.textContent = '…'; d.textContent = '';
+      if (!refresc) { v.textContent = '…'; d.textContent = ''; }
       socrata(XEMA_DADES, { codi_estacio: g[5], codi_variable: V_GRUIX, $order: 'data_lectura DESC', $limit: 192 }).then(function (r) {
         if (selE.value !== String(GRUIX.indexOf(g))) { return; }
         var s = netejaGruix(r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }; }).reverse()), u = gruixAra(s);
         if (!u) { v.textContent = '–'; d.textContent = 'Sense lectures recents'; return; }
         v.textContent = nf(u.y) + ' cm';
         d.textContent = lectura(new Date(u.x)) + ' · XEMA ' + g[5];
-      }).catch(function () { v.textContent = '–'; d.textContent = 'No s\'han pogut obtenir les dades'; });
+      }).catch(function () { if (!refresc) { v.textContent = '–'; d.textContent = 'No s\'han pogut obtenir les dades'; } });
     }
     selE.addEventListener('change', pinta); selT.addEventListener('change', pinta);
     pinta();
+    if (window.xemaViu) { xemaViu(function () { if (!$('p-gruix').hidden) { araEstacio(GRUIX[selE.value], true); } }); }
   }
 
   // ---------- 2. Estacions XEMA (Meteocat) ----------
-  var grafXema = null, estXema = {};
+  var grafXema = null, estXema = {}, triadaXema = null;
   function initXema() {
+    taulaXema(false);
+    // En directe: la taula (i el gràfic de l'estació triada) es tornen a demanar cada 10 min mentre la pestanya és visible
+    if (window.xemaViu) { xemaViu(function () { if (!$('p-xema').hidden) { taulaXema(true); } }); }
+  }
+  function taulaXema(refresc) {
     var cos = $('x-files'), desde = isoUTC(new Date(Date.now() - 2 * 86400000));
     var desde4 = isoUTC(new Date(Date.now() - 4 * 86400000));   // el gruix, 4 dies: per trobar-hi trams validats (netejaGruix)
     socrata(XEMA_DADES, {
@@ -180,6 +190,7 @@
         })
       ]);
     }).then(function (res) {
+      estXema = {};
       res[0].forEach(function (e) { estXema[e.codi_estacio] = { codi: e.codi_estacio, nom: e.nom_estacio, alt: Number(e.altitud), comarca: e.nom_comarca, v: {} }; });
       res[1].forEach(function (l) {      // ordenat de més nou a més antic: ens quedem la primera lectura de cada variable
         var e = estXema[l.codi_estacio]; if (!e) { return; }
@@ -210,8 +221,9 @@
         tr.addEventListener('click', tria);
         tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { tria(); } });
       });
-      if (llista.length) { serieXema(llista[0].codi); }
+      if (llista.length) { serieXema(refresc && estXema[triadaXema] ? triadaXema : llista[0].codi); }
     }).catch(function () {
+      if (refresc) { return; }   // si un refresc falla, es queden les dades que ja hi havia
       var txt = 'No s\'han pogut carregar les dades de la XEMA.', wrap = cos.closest('.taula-wrap');
       if (!wrap) { cos.innerHTML = '<tr><td colspan="6" class="carregant error">' + txt + '</td></tr>'; return; }
       // Sense dades: un sol avís a l'amplada del bloc (no una fila de taula més ampla que el mòbil) i sense el gràfic buit
@@ -223,6 +235,7 @@
 
   function serieXema(codi) {
     var e = estXema[codi]; if (!e) { return; }
+    triadaXema = codi;
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
     $('x-titol').textContent = e.nom.replace(/\s*\([\d.]+ m\)/, '') + ' (' + nf(e.alt) + ' m) · gruix de neu i temperatura dels últims 15 dies';
     socrata(XEMA_DADES, {
@@ -236,7 +249,7 @@
         var p = { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura) };
         if (l.codi_variable === V_GRUIX) { p.y = Math.max(0, p.y); p.v = l.codi_estat === 'V'; gruix.push(p); } else { temp.push(p); }
       });
-      gruix = medianaMobil(netejaGruix(gruix), 2);   // treu les lectures errònies del sensor i suavitza
+      gruix = netejaGruix(gruix);   // només treu els pics impossibles: la corba és la mateixa que la de meteo.cat i acaba en el gruix de la taula
       var c = fosc() ? '#9aabc2' : '#5b6475', gr = fosc() ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
       var neu = fosc() ? '#5aa2ff' : '#1f6feb';
       if (grafXema) { grafXema.destroy(); }
@@ -259,13 +272,6 @@
         }
       });
     }).catch(function () { $('x-titol').textContent = e.nom + ' · no s\'ha pogut carregar la sèrie'; });
-  }
-
-  function medianaMobil(punts, k) {
-    return punts.map(function (p, i) {
-      var v = punts.slice(Math.max(0, i - k), i + k + 1).map(function (q) { return q.y; }).sort(function (a, b) { return a - b; });
-      return { x: p.x, y: v[Math.floor(v.length / 2)] };
-    });
   }
 
   // ---------- 3. BPA ----------

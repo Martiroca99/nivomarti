@@ -448,14 +448,14 @@
 </script>
 <script>
 // CÒPIA de comu.js (window.netejaGruix i window.gruixAra): el panell no carrega comu.js (avisos d'app i novetats). Si es canvia allà, s'ha de canviar aquí.
-// Control de qualitat del gruix de neu de la XEMA (variable 38): treu les lectures errònies del sensor.
+// Control de qualitat del gruix de neu de la XEMA (variable 38): treu només les lectures impossibles del sensor.
 // punts: [{x: temps en ms, y: cm, v: true si el Meteocat ja l'ha validada (codi_estat 'V')}] ordenats per temps.
 // Retorna una còpia sense les lectures dolentes; cada punt porta «b» = cm de desviació del sensor que se li han tret.
-// 0) Desviació del sensor: les lectures acabades d'arribar són en brut; el Meteocat en valida cada dia un tram de
-//    4-5 hores. Si les lectures en brut de just abans i de just després d'un tram validat (2 h, fins a 4 lectures)
-//    s'allunyen del tram en el mateix sentit 2 cm o més, el sensor porta aquesta desviació (herba, calibratge) i es
-//    resta a les lectures en brut (la del tram validat més proper, a 72 h com a molt). Una nevada no fa això:
-//    canvia el gruix d'un costat del tram, no de tots dos alhora. Les lectures validades no es toquen mai.
+// Regla (Martí, 20 des. 2026): el gruix d'ara ha de ser el mateix que publica el Meteocat a meteo.cat (la lectura
+// semihorària en brut), per això per defecte NO es corregeix la desviació del sensor ni se suavitza res.
+// 0) Només amb {desviacio: true}: les lectures en brut de just abans i de just després d'un tram validat (2 h, fins a
+//    4 lectures) que s'allunyen del tram en el mateix sentit 2 cm o més porten aquesta desviació del sensor, i es
+//    resta a les lectures en brut (la del tram validat més proper, a 72 h com a molt). Les validades no es toquen mai.
 // 1) Fora de rang: valors no numèrics, negatius (es posen a 0) i > 400 cm (com el filtre del servidor).
 // 2) Pics: una lectura que s'allunya en el mateix sentit de la mediana de les lectures d'abans i de les d'després
 //    (finestra de 3 h) més de 8 cm + 10 % del gruix es descarta. Una nevada real puja de mica en mica i es queda,
@@ -469,7 +469,7 @@ window.netejaGruix = function (punts, op) {
   function mediana(v) { v.sort(function (a, b) { return a - b; }); var n = v.length; return n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2; }
   // 0) Desviació del sensor respecte dels trams validats
   var trams = [], i = 0, H2 = 2 * 3600000;
-  while (i < p.length) {
+  while (op.desviacio && i < p.length) {
     if (!p[i].v) { i++; continue; }
     var i0 = i; while (i < p.length && p[i].v) { i++; }
     var i1 = i - 1, j, abans = [], despres = [];
@@ -505,15 +505,12 @@ window.netejaGruix = function (punts, op) {
   });
   return p.filter(function (q, i) { return !dolent[i]; });
 };
-// Gruix «d'ara» d'una estació a partir de la sèrie neta (netejaGruix): la mediana de les 3 últimes lectures
-// (1,5 h com a molt), perquè el sensor en brut balla ±1 cm d'una lectura a l'altra. Si l'última ja és validada, és aquella.
-// Retorna {x: hora de l'última lectura, y: cm, b: desviació del sensor treta} o null.
+// Gruix «d'ara» d'una estació a partir de la sèrie neta (netejaGruix): l'última lectura bona, la mateixa que
+// mostra el Meteocat a meteo.cat (abans era la mediana de les 3 últimes i quedava enrere quan nevava o es fonia).
+// Retorna {x: hora de l'última lectura, y: cm, v: validada, b: desviació del sensor treta} o null.
 window.gruixAra = function (s) {
   var u = s && s[s.length - 1];
-  if (!u) { return null; }
-  if (u.v) { return u; }
-  var ys = s.slice(-3).filter(function (q) { return u.x - q.x <= 5400000; }).map(function (q) { return q.y; }).sort(function (a, b) { return a - b; });
-  return { x: u.x, y: ys.length === 3 ? ys[1] : u.y, v: false, b: u.b || 0 };
+  return u ? { x: u.x, y: u.y, v: !!u.v, b: u.b || 0 } : null;
 };
 </script>
 <script>
