@@ -475,7 +475,7 @@
         Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
         var codis = Object.keys(ult); if (!codis.length) { return []; }
         return socrata(XEMA_ESTACIONS, { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (es) {
-          return es.map(function (e) { return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\(.*\)\s*$/, ''), alt: Number(e.altitud), lat: Number(e.latitud), lon: Number(e.longitud), g: ult[e.codi_estacio] }; })
+          return es.map(function (e) { return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud), lat: Number(e.latitud), lon: Number(e.longitud), g: ult[e.codi_estacio] }; })
             .filter(function (e) { return isFinite(e.lat) && e.alt >= 1200; });
         });
       });
