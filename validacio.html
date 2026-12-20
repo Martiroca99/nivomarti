@@ -30,6 +30,8 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.css?v=330">
+  <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -360,7 +362,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="resum">Resum</h2>
   <p>Una xifra de neu només és útil si sabem quan s'equivoca.</p>
   <details class="plec"><summary>Més detalls</summary><p>Per comprovar-ho, comparem el que diu el satèl·lit amb el que mesuren les estacions automàtiques del Servei Meteorològic de Catalunya (XEMA) que tenen sensor de gruix de neu: dia a dia i estació a estació, des de la temporada 2016-17. Els llindars generals de l'algorisme no s'han ajustat amb aquestes estacions, així que en són una referència independent. Les dues regles afegides el desembre de 2026 (neu a l'ombra profunda i al bosc) sí que s'hi van ajustar, però només amb les temporades 2016-17 a 2020-21, i es comproven amb les posteriors (vegeu <a href="#millora">Millora de l'algorisme</a>).</p></details>
-  <p class="v-veredicte" id="v-veredicte">Calculant…</p>
+  <p class="v-veredicte espera" id="v-veredicte">Calculant…</p>
 
   <div class="xifres revela" aria-label="Resultats principals" data-xifres>
     <div class="xifra"><span class="valor"><span id="x-oa">–</span><span class="unitat">%</span></span><span class="etiqueta">exactitud global (Sentinel-2)</span></div>
