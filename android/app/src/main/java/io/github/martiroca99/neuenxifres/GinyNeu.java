@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 /**
  * Giny (widget) «La neu d'avui» de la pantalla d'inici: la neu d'avui del teu racó (o de tot el Pirineu).
  * Es refà cada 3 hores (giny_info.xml), en posar-lo i en canviar-ne el lloc. Tocar-lo obre la seva pàgina a l'app.
- * Tres disposicions: petita (estreta), baixa i ampla (4x1) i gran (3x2 o més, des de 140 dp d'alçada).
+ * Tres disposicions: petita (estreta), baixa i ampla (4x1) i gran (3x2 o més, des de 160 dp d'alçada).
  */
 public class GinyNeu extends AppWidgetProvider {
     static final String PREFS = "giny";
@@ -101,7 +101,7 @@ public class GinyNeu extends AppWidgetProvider {
             Map<SizeF, RemoteViews> mides = new HashMap<>();
             mides.put(new SizeF(100f, 40f), pinta(c, R.layout.giny_petit, v, obre));
             mides.put(new SizeF(200f, 40f), pinta(c, R.layout.giny_baix, v, obre));
-            mides.put(new SizeF(170f, 140f), pinta(c, R.layout.giny_gran, v, obre));
+            mides.put(new SizeF(170f, 160f), pinta(c, R.layout.giny_gran, v, obre));
             return new RemoteViews(mides);
         }
         Bundle o = m.getAppWidgetOptions(id);
@@ -112,7 +112,7 @@ public class GinyNeu extends AppWidgetProvider {
 
     /** La disposició que cap en una mida (dp), la mateixa tria que fa Android 12 amb el mapa de mides. */
     static int disposicio(int ampDp, int altDp) {
-        if (ampDp >= 170 && altDp >= 140) { return R.layout.giny_gran; }
+        if (ampDp >= 170 && altDp >= 160) { return R.layout.giny_gran; }
         if (ampDp >= 200) { return R.layout.giny_baix; }
         return R.layout.giny_petit;
     }

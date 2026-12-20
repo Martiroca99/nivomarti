@@ -85,7 +85,9 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="#B8C9E3"
+                android:shadowColor="#99000000"
+            android:shadowRadius="3"
+            android:textColor="#C9D6EA"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>

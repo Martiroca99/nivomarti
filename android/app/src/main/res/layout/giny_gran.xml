@@ -24,7 +24,7 @@
         android:paddingStart="@dimen/giny_marge"
         android:paddingTop="12dp"
         android:paddingEnd="@dimen/giny_marge"
-        android:paddingBottom="26dp">
+        android:paddingBottom="22dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -97,7 +97,9 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#B8C9E3"
+            android:shadowColor="#99000000"
+            android:shadowRadius="3"
+            android:textColor="#C9D6EA"
             android:textSize="11.5sp" />
 
         <TextView
@@ -107,7 +109,9 @@
             android:layout_marginTop="1dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="#B8C9E3"
+            android:shadowColor="#99000000"
+            android:shadowRadius="3"
+            android:textColor="#C9D6EA"
             android:textSize="11sp" />
     </LinearLayout>
 </FrameLayout>
