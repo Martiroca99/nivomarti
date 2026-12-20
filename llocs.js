@@ -140,8 +140,11 @@
   fons.once('load', llest); setTimeout(llest, 8000);
   if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
   fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+    // Sense núvols a l'àmbit, la llegenda no n'anuncia
+    if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
     if (a.mapa && a.mapa.capes && window.capaNeu) {
-      window.capaNeu(a.mapa, { opacity: 0.8, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+      // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
+      window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
     }
   }).catch(function () {});
   if (L0.tipus === 'ruta') {
@@ -157,8 +160,9 @@
     L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
     L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
   } else if (L0.tipus === 'cim') {
-    L.circle([L0.lat, L0.lon], { radius: 500, color: '#12345f', weight: 1.5, fill: false, dashArray: '4 4', className: 'll-radi' }).addTo(mapa);
-    L.circleMarker([L0.lat, L0.lon], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
+    // El cim i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
+    L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
+    L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
   } else {
     fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {
       L.polyline(ls, { color: '#d9363e', weight: 2, opacity: 0.85, interactive: false }).addTo(mapa);

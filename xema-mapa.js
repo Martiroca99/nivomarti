@@ -14,6 +14,8 @@
   var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
   var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
+  // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
+  var LAT_MIN = 42.0;
   // Estacions de gruix de neu que sempre han de sortir al mapa (les mateixes que les d'InfoGruixNEU a observacio.js).
   // Si el Meteocat no n'ha publicat cap lectura bona en 12 h, surten en gris, «sense dades recents», en lloc de desaparèixer.
   var FIXES = ['Z6', 'Z2', 'Z1', 'Z5', 'Z9', 'Z3', 'DG'];
@@ -66,7 +68,7 @@
         });
         return res[0].map(function (e) {
           var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
-          if (!(alt >= ALT_MIN) || !isFinite(lat) || !isFinite(lon)) { return null; }
+          if (!(alt >= ALT_MIN) || !(lat >= LAT_MIN) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];
           if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
