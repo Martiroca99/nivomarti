@@ -18,7 +18,9 @@
       avFet: '✓ T\'avisarem en aquest aparell quan Sentinel-2 vegi neu nova a {0}.', avBeta: 'BETA',
       avBaixa: 'Avisos del racó desactivats en aquest aparell.', avFent: 'Activant els avisos…',
       avNo: 'Aquest navegador no pot rebre avisos.', avIos: 'A l\'iPhone primer afegeix el web a la pantalla d\'inici («Instal·la l\'app», al peu) i obre\'l des d\'allà.',
-      avBloc: 'Has blocat les notificacions d\'aquest web. Activa-les a la configuració del navegador i torna-ho a provar.', avError: 'No s\'han pogut activar. Torna-ho a provar d\'aquí a una estona.' },
+      avBloc: 'Has blocat les notificacions d\'aquest web. Activa-les a la configuració del navegador i torna-ho a provar.', avError: 'No s\'han pogut activar. Torna-ho a provar d\'aquí a una estona.',
+      st: 'Fes una story del teu racó per a Instagram', stEt: 'Cota de neu', stZ: 'Zona {0}', stZona: 'Zona nivoclimàtica', stSup: 'Superfície nevada',
+      stBL: 'el més habitual, {0}', stBZ: 'mínim–màxim, {0}', stZn: 'nevat a la zona' },
     es: { desa: '☆ Mi rincón', esMeu: '★ Mi rincón', desaT: 'Guarda este lugar como tu rincón: la portada te lo mostrará primero', esT: 'Es tu rincón. Toca para quitarlo',
       nevat: 'nevado', pistes: 'en las pistas', cota: 'cota {0} m',
       nova: 'imagen nueva del {0}', obre: 'abre la ficha', tota: 'Todo el Pirineo catalán', loc: 'es-ES',
@@ -28,7 +30,9 @@
       avFet: '✓ Te avisaremos en este dispositivo cuando Sentinel-2 vea nieve nueva en {0}.', avBeta: 'BETA',
       avBaixa: 'Avisos del rincón desactivados en este dispositivo.', avFent: 'Activando los avisos…',
       avNo: 'Este navegador no puede recibir avisos.', avIos: 'En el iPhone, primero añade la web a la pantalla de inicio («Instala la app», al pie) y ábrela desde allí.',
-      avBloc: 'Has bloqueado las notificaciones de esta web. Actívalas en la configuración del navegador y vuelve a probar.', avError: 'No se han podido activar. Vuelve a probar dentro de un rato.' },
+      avBloc: 'Has bloqueado las notificaciones de esta web. Actívalas en la configuración del navegador y vuelve a probar.', avError: 'No se han podido activar. Vuelve a probar dentro de un rato.',
+      st: 'Haz una story de tu rincón para Instagram', stEt: 'Cota de nieve', stZ: 'Zona {0}', stZona: 'Zona nivoclimática', stSup: 'Superficie nevada',
+      stBL: 'lo más habitual, {0}', stBZ: 'mínimo–máximo, {0}', stZn: 'nevado en la zona' },
     en: { desa: '☆ My spot', esMeu: '★ My spot', desaT: 'Save this place as your spot: the home page will show it first', esT: 'This is your spot. Tap to remove it',
       nevat: 'snow-covered', pistes: 'on the slopes', cota: 'snow line {0} m',
       nova: 'new image of {0}', obre: 'open the card', tota: 'Whole Catalan Pyrenees', loc: 'en-GB',
@@ -38,7 +42,9 @@
       avFet: '✓ We\'ll alert this device when Sentinel-2 sees new snow in {0}.', avBeta: 'BETA',
       avBaixa: 'Spot alerts are off for this device.', avFent: 'Turning on alerts…',
       avNo: 'This browser can\'t receive alerts.', avIos: 'On iPhone, first add the site to your Home Screen (“Install the app”, at the bottom) and open it from there.',
-      avBloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', avError: 'Couldn\'t turn them on. Please try again later.' }
+      avBloc: 'You have blocked notifications for this site. Allow them in your browser settings and try again.', avError: 'Couldn\'t turn them on. Please try again later.',
+      st: 'Make an Instagram story of your spot', stEt: 'Snow line', stZ: 'Zone: {0}', stZona: 'Snow climate zone', stSup: 'Snow-covered area',
+      stBL: 'normal range, {0}', stBZ: 'min–max, {0}', stZn: 'snow-covered in the zone' }
   }[LANG] || null;
   if (!T) { return; }
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
@@ -96,7 +102,7 @@
     var a = document.getElementById('rd-raco'); if (!a) { return; }
     var r = llegeix();
     a.hidden = !r;
-    campana();
+    campana(); botoStory();
     if (!r) { return; }
     var nom = a.querySelector('.rr-nom'), v = a.querySelector('.rr-v'), s = a.querySelector('.rr-s');
     nom.textContent = r.nom;
@@ -196,6 +202,89 @@
     if (!k || !r.id) { pintaGraf(a, null); return; }
     carregaLlocs().then(function (ll) { var c = ll[k] && ll[k][r.id]; pintaGraf(a, c ? grafLloc(c, ll.data || act.data) : null); })
       .catch(function () { pintaGraf(a, null); });
+  }
+
+
+  // ---------- Story del racó (targeta.js dibuixa la imatge 1080 x 1920) ----------
+  // Les xifres són les mateixes que la línia del racó i les fitxes (una sola veritat): % nevat del lloc o de la zona,
+  // cota de la zona amb la mateixa regla (prou neu i ajust fiable, arrodonida a 50 m) i la corba de la temporada del mini-gràfic.
+  function cotaZona(z) {
+    var ok = z && z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
+    return ok ? '≈\u00a0' + nf(cota50(z.cota)) + '\u00a0m' : null;
+  }
+  function arrel() { return new URL(document.querySelector('base') ? document.baseURI : location.href.split('#')[0]).href.split('#')[0]; }
+  function nomZona(n) { return n === ZONES_AV[0] ? T.tota : n; }
+  function urlRaco(r) {
+    return arrel().replace(/[^/]*$/, '') + (LANG === 'ca' ? '' : LANG + '/') +
+      (r.t === 'zona' ? 'index.html#zona=' + encodeURIComponent(r.id) : 'muntanya.html' + (r.id ? '#' + r.id : r.hash || ''));
+  }
+  function dadesStory(r) {
+    return actualP().then(function (act) {
+      var zs = act.zones || {};
+      var d = { nom: r.nom, dataImg: act.data, xifres: [] };
+      function ambZona(zn, propi) {
+        var z = zs[zn];
+        if (!propi) {
+          d.gran = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString(T.loc) + ' %' : '–';
+          d.pct = z ? z.pct_nevat : null;
+          d.granD = r.t === 'zona' ? T.nevat : T.stZn;
+        }
+        var ct = cotaZona(z);
+        if (ct) { d.xifres.push([T.stEt, ct, r.t === 'zona' ? '' : fw(T.stZ, nomZona(zn))]); }
+        if (r.t === 'zona' && z && z.neu_est_ha != null) { d.xifres.push([T.stSup, nf(z.neu_est_ha / 100) + '\u00a0km²', '']); }
+        // Un lloc amb xifra pròpia: també el % nevat de la seva zona, amb el mateix format que la fitxa de zona
+        if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, z.pct_nevat.toLocaleString(T.loc) + '\u00a0%', ct ? '' : nomZona(zn)]); }
+      }
+      if (r.t === 'zona') {
+        d.zona = r.id; d.sub = r.id === ZONES_AV[0] ? '' : T.stZona; ambZona(r.id);
+        var h = window.racoHabZona && window.racoHabZona(r.id), g = h && grafZona(h, act.data);
+        if (g) { g.llegenda = fw(T.stBZ, h.rang); d.graf = g; }
+        return d;
+      }
+      var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+      var propi = function () {
+        // Refugis i punts: la xifra d'A la muntanya si és de la mateixa imatge; si no, la de la seva zona
+        var m = /^#punt=(-?[\d.]+),(-?[\d.]+)/.exec(r.hash || ''), lat = r.lat != null ? r.lat : m ? +m[1] : null, lon = r.lon != null ? r.lon : m ? +m[2] : null;
+        var bo = r.pct != null && r.data === act.data;
+        if (bo) { d.gran = nf(r.pct) + ' %'; d.pct = r.pct; d.granD = T.nevat; }
+        if (r.alt) { d.sub = nf(r.alt) + '\u00a0m'; }
+        if (r.zona) { ambZona(r.zona, bo); } else if (!bo) { d.gran = '–'; d.granD = ''; }
+        if (lat != null) { d.lloc = { lat: lat, lon: lon, marca: { lat: lat, lon: lon, text: r.nom } }; }
+        else { d.zona = r.zona || ZONES_AV[0]; }
+        return d;
+      };
+      if (!k || !r.id) { return propi(); }
+      return carregaLlocs().then(function (ll) {
+        var c = ll[k] && ll[k][r.id];
+        if (!c || c.pct == null) { return propi(); }
+        d.gran = nf(c.pct) + ' %'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
+        d.dataImg = ll.data || act.data;
+        var alt = k === 'cims' ? nf(c.alt) + '\u00a0m' : (c.alt_min && c.alt_max ? nf(c.alt_min) + '–' + nf(c.alt_max) + '\u00a0m' : '');
+        d.sub = [alt, c.zona ? nomZona(c.zona) : ''].filter(Boolean).join(' · ');
+        if (c.zona) { ambZona(c.zona, true); }
+        d.lloc = { lat: c.lat, lon: c.lon, caixa: k === 'estacions' ? c.contorn : null,
+          marca: k === 'cims' ? { lat: c.lat, lon: c.lon, cim: true, text: c.nom + ' · ' + nf(c.alt) + ' m' } : null };
+        var g = grafLloc(c, d.dataImg);
+        if (g) { var hb = c.habitual; g.llegenda = fw(T.stBL, hb && hb.des_de ? hb.des_de + '–' + (hb.fins + 1) : ''); d.graf = g; }
+        return d;
+      }).catch(propi);
+    });
+  }
+  function botoStory() {
+    var b = document.getElementById('rr-story'), r = llegeix();
+    if (!b) { return; }
+    b.hidden = !r;
+    if (!r) { return; }
+    b.setAttribute('translate', 'no'); b.title = T.st; b.setAttribute('aria-label', T.st);
+    if (!b.firstChild) {
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3.2"/><circle cx="12" cy="11" r="3.4"/><path d="M9 17.5h6"/></svg>';
+    }
+    b.onclick = function () {
+      var rr = llegeix(); if (!rr || !window.TargetaNeu || !window.TargetaNeu.story) { return; }
+      // La finestra s'obre al moment (amb «Preparant la imatge…»); a l'app del mòbil el full de compartir surt sol
+      window.TargetaNeu.story({ nom: rr.nom, url: urlRaco(rr), dades: dadesStory(rr) });
+      if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'story-raco', event: true }); }
+    };
   }
 
   // ---------- Avisos del racó al mòbil (Web Push via ntfy.sh, avisos-web.js) ----------
