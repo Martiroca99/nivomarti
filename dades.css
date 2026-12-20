@@ -176,3 +176,26 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
   #mode-s .grafic.ample > #s-nota { order: 5; }
   #mode-s .grafic.ample > .lab-accions { order: 6; }
 }
+
+/* Taules amples com a targetes al mòbil (.taula-targetes: Clima fusió, Validació per estació, Hidrologia per zona).
+   Una targeta per fila: el nom a dalt i cada xifra amb la seva etiqueta (data-et, posada per grafics.js des de la capçalera).
+   A l'ordinador, la taula de sempre */
+@media (max-width: 700px) {
+  .taula-wrap:has(> .taula-targetes) { overflow: visible; border: 0; border-radius: 0; }
+  .taula.taula-targetes, .taula.taula-targetes tbody { display: block; width: 100%; min-width: 0; }
+  .taula.taula-targetes thead { display: none; }
+  .taula.taula-targetes tbody { display: grid; gap: 8px; }
+  .taula.taula-targetes tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; padding: 10px 12px 11px;
+    border: 1px solid var(--targeta-vora); border-radius: 12px; background: var(--targeta-b); }
+  .taula.taula-targetes tr.triada { background: var(--targeta-a); box-shadow: inset 3px 0 0 var(--neu); }
+  .taula.taula-targetes td { display: block; padding: 0; border: 0; white-space: normal; text-align: left !important; min-width: 0 !important; max-width: none;
+    font-size: .92rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .taula.taula-targetes td[data-et] { display: flex; flex-direction: column; }
+  .taula-wrap .taula.taula-targetes td:first-child { grid-column: 1 / -1; position: static; background: none; box-shadow: none !important; max-width: none;
+    font-size: 1rem; padding-bottom: 1px; }
+  .taula.taula-targetes td.ajusta { grid-column: 1 / -1; font-weight: 400; }
+  .taula.taula-targetes td[hidden] { display: none; }
+  .taula.taula-targetes td[data-et]::before { content: attr(data-et); display: block; margin-bottom: 1px; font-size: .68rem; font-weight: 600; line-height: 1.25;
+    letter-spacing: .03em; text-transform: uppercase; color: var(--suau); overflow-wrap: normal; flex: 1 0 auto; }
+  .taula.taula-targetes td.barreta { padding-bottom: 7px; background-position: left 0 bottom 0, left 0 bottom 0; }
+}

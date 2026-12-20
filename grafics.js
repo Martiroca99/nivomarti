@@ -361,3 +361,24 @@
     resize: function (ch) { ch.$cau = null; }
   });
 })();
+
+// Taules amples com a targetes al mòbil (dades.css .taula-targetes): cada cel·la porta l'etiqueta de la seva columna
+// (data-et), presa de la capçalera ja traduïda. Les files es tornen a pintar sovint: s'hi torna quan canvien.
+(function () {
+  function etiqueta(t) {
+    var ths = [].filter.call(t.querySelectorAll('thead th'), function (th) { return !th.hidden; });
+    [].forEach.call(t.querySelectorAll('tbody tr'), function (tr) {
+      [].forEach.call(tr.children, function (td, i) {
+        var et = i && ths[i] ? ths[i].textContent.replace(/\s*[▲▼]\s*$/, '').trim() : '';
+        if (et) { td.setAttribute('data-et', et); } else { td.removeAttribute('data-et'); }
+      });
+    });
+  }
+  function inici() {
+    [].forEach.call(document.querySelectorAll('table.taula-targetes'), function (t) {
+      etiqueta(t);
+      if (window.MutationObserver) { new MutationObserver(function () { etiqueta(t); }).observe(t, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+    });
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
