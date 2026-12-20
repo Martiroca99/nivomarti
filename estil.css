@@ -3710,7 +3710,32 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   .ll-pag .grafics:has(> .rt-gperfil) > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 340px; }
   /* Planificador: mapa més alt */
   .ruta-mapa { height: min(70vh, 600px); }
+  /* Fitxa: el gràfic «% nevat per altitud» s'estira fins a l'alçada del mapa del costat (abans mitja targeta buida) */
+  #fitxa .grafics > .grafic:has(> .lloc > #g-perfil) { display: flex; flex-direction: column; }
+  #fitxa .grafics > .grafic > .lloc:has(> #g-perfil) { flex: 1 1 auto; height: auto; min-height: 260px; }
+  /* Rutes: noms llargs («Tuc de Molières des de l'Hospital de Vielha»): 4 columnes en dues línies, no 5 en tres */
+  .ll-altres.ll-rutes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Botons de les fitxes: 5 botons fan 3 + 2 que omplen la fila (abans quedava un forat a la segona) */
+  .ll-botons:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ll-botons:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .ll-botons:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+  .ll-botons:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Planificador: «Full de sortida A4» i «GPX amb la neu» un al costat de l'altre (abans dues files amb la meitat buida) */
+  .ruta-full { display: inline-flex; flex-wrap: nowrap; align-items: flex-start; width: calc(50% - 14px); vertical-align: top; }
+  .ruta-full > button { flex: none; }
+  .ruta-full > span { padding-top: 6px; }
+  .ruta-full + .ruta-full { margin-left: 20px; }
 }
+/* «Com ho calculem» de les fitxes, amb el mateix plec (fletxa fina) que «Fonts i detalls» i no el triangle del navegador */
+details.fd-com > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 4px 0; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--neu); }
+details.fd-com > summary::-webkit-details-marker { display: none; }
+details.fd-com > summary::before { content: ''; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(-45deg); transition: transform .2s; }
+details.fd-com[open] > summary::before { transform: rotate(45deg); }
+details.fd-com > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* « · 15 des.» enganxat al text del plec (el gap del summary hi afegia un forat) */
+details.plec > summary > .quan-img-d { margin-left: -7px; }
+/* Peu d'«A la muntanya» (fonts i avís): la mateixa amplada que les seccions de dalt, no una targeta estreta i sola */
+section.bloc-main:has(> .m-credits) { max-width: 1200px; padding: 12px 32px 16px; }
 /* A la muntanya i fitxes al mòbil: llistes llargues de cims i rutes plegades amb «Mostra'ls tots (N)» (comu.js) */
 html.app-mobil .ll-altres.ll-plegada > .ll-resta { display: none; }
 .ll-mes { margin: 10px 0 6px; }
