@@ -81,7 +81,8 @@
   function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
 
   function $(id) { return document.getElementById(id); }
-  function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x) { var k = L.loc, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(L.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function arrod(v, p) { return Math.round(v / (p || 50)) * (p || 50); }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }

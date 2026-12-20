@@ -23,7 +23,8 @@
   var DIRS = ['del nord', 'del nord-est', "de l'est", 'del sud-est', 'del sud', 'del sud-oest', "de l'oest", 'del nord-oest'];
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function nf(x, d) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x, d) { d = d || 0; var k = 'ca-ES' + '|' + d, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })); return f.format(Number(x)); }
   function signe(x) { return x > 0 ? '+' + nf(x) : x < 0 ? '−' + nf(-x) : '0'; }
   function iso(d) { return d.toISOString().slice(0, 19); }
   function dataXema(s) { return new Date(String(s).replace(/\.\d+$/, '') + 'Z'); }

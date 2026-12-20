@@ -16,7 +16,8 @@
   var MAX_NUVOLS = 50;   // com Sentinel-2 (MIN_VISIBLE 0,5): amb més de la meitat tapada, la zona no es pinta
 
   function $(id) { return document.getElementById(id); }
-  function nf(x) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: 0 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x) { var k = 'ca-ES', f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
