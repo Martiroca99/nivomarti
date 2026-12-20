@@ -184,9 +184,10 @@ function estil(limits) {
         layout: { 'icon-image': ['concat', 'cim:', ['to-string', ['get', 'i']]], 'icon-anchor': 'bottom', 'icon-padding': MOBIL ? 10 : 16,
           'symbol-sort-key': ['get', 'ord'], 'icon-allow-overlap': false } }))
     ],
-    // Cel d'un dia serè d'hivern: blau net a dalt, horitzó clar i una boira lleugera només a la llunyania
+    // Cel d'un dia serè d'hivern: blau net a dalt i horitzó clar. Sense boira sobre el terra ('fog-ground-blend' 1):
+    // aquella boira obliga a dibuixar tot el relleu una segona vegada a cada fotograma (un terç de la feina)
     sky: { 'sky-color': '#4d86c9', 'horizon-color': '#d6e4f1', 'fog-color': '#dfe8f1', 'sky-horizon-blend': 0.55,
-      'horizon-fog-blend': 0.55, 'fog-ground-blend': 0.18, 'atmosphere-blend': 0 },
+      'horizon-fog-blend': 0.55, 'fog-ground-blend': 1, 'atmosphere-blend': 0 },
     terrain: { source: 'dem', exaggeration: 1 }
   };
 }
@@ -197,9 +198,7 @@ function creaMapa(inici) {
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
     maxPitch: 75, minZoom: 7.5, maxZoom: 16.5,
     maxBounds: [[lim[0][1] - 0.6, lim[0][0] - 0.4], [lim[1][1] + 0.6, lim[1][0] + 0.4]],
-    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: resolucio.quiet,
-    // A les pantalles d'1 píxel per punt, vores de les carenes sense dents de serra
-    canvasContextAttributes: { antialias: (window.devicePixelRatio || 1) < 1.5 }
+    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: resolucio.quiet
   });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: true, showZoom: !MOBIL }), 'top-right');
@@ -235,10 +234,11 @@ function creaMapa(inici) {
 }
 // ---------- Fluïdesa: resolució adaptativa ----------
 // Quiet, el mapa es dibuixa a la resolució real de la pantalla (fins a 3 píxels per punt): nítid del tot, i com que
-// quiet no es redibuixa, no costa res. Mentre et mous, si el mòbil o l'ordinador no arriben a ~40 imatges per segon,
-// només durant el moviment es baixa la resolució un graó (cada graó, un 25 % menys de píxels); en parar, torna a HD.
+// quiet no es redibuixa, no costa res. Mentre et mous es mesura el temps entre fotogrames: si la mitjana passa de
+// 22 ms (menys de ~45 imatges per segon), es baixa la resolució un graó (un 28 % menys de píxels) només mentre et mous,
+// fins a 0,75 a l'ordinador i 1,2 al mòbil. En parar, torna a HD. Si un gest va sobrat (a ~60 imatges per segon), el següent comença un graó amunt.
 const DPR = Math.max(1, window.devicePixelRatio || 1);
-const resolucio = { quiet: Math.min(DPR, 3), mou: Math.min(DPR, 3), min: Math.min(DPR, MOBIL ? 1.5 : 1), actual: 0 };
+const resolucio = { quiet: Math.min(DPR, 3), mou: Math.min(DPR, 3), min: MOBIL ? Math.min(DPR, 1.2) : 0.75, actual: 0 };
 // El canvi es fa en un fotograma propi (mai dins del dibuix de MapLibre) i es redibuixa al moment: si no, el llenç
 // redimensionat sortiria un instant en blanc
 let resPendent = 0, canviant = false;
@@ -250,23 +250,32 @@ function posaResolucio(pr) {
     resolucio.actual = v; canviant = true; mapa.setPixelRatio(v); canviant = false; mapa.redraw();
   });
 }
+const mediana = (a) => { const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
 function vigilaFluidesa() {
   resolucio.actual = resolucio.quiet;
-  let n = 0, t0 = 0, lents = 0, torna = 0;
-  mapa.on('movestart', () => { if (canviant) { return; } clearTimeout(torna); n = 0; t0 = performance.now(); posaResolucio(resolucio.mou); });
-  // Un instant després de parar (no entre dos gestos seguits): resolució plena
-  mapa.on('moveend', () => { if (canviant) { return; } clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving()) { posaResolucio(resolucio.quiet); } }, 180); });
+  let ant = 0, mostres = [], suma = 0, sobrat = false, torna = 0, anim = false;
+  mapa.on('movestart', (e) => {
+    if (canviant) { return; }
+    anim = !e.originalEvent;   // vol o gir automàtic (no el dit): es dibuixa sense parar
+    clearTimeout(torna); ant = 0; mostres = []; suma = 0;
+    if (sobrat && resolucio.mou < resolucio.quiet) { resolucio.mou = Math.min(resolucio.quiet, Math.round(resolucio.mou / 0.85 * 100) / 100); }
+    sobrat = false;
+    posaResolucio(resolucio.mou);
+  });
+  // Un moment després de parar (no entre dos gestos seguits): resolució plena
+  mapa.on('moveend', () => { if (canviant) { return; } clearTimeout(torna); torna = setTimeout(() => { if (!mapa.isMoving()) { posaResolucio(resolucio.quiet); } }, 300); });
   mapa.on('render', () => {
-    if (!mapa.isMoving() || !t0) { return; }
-    n++;
-    const dt = performance.now() - t0;
-    if (dt < 1000) { return; }
-    const fps = n * 1000 / dt; n = 0; t0 = performance.now();
-    lents = fps < 40 ? lents + 1 : 0;
-    if (lents >= 2 && resolucio.mou > resolucio.min) {
-      resolucio.mou = Math.max(resolucio.min, Math.round(resolucio.mou * 0.866 * 100) / 100); lents = 0;
+    if (!mapa.isMoving()) { ant = 0; return; }
+    const ara = performance.now(), dt = ara - ant; ant = ara;
+    if (dt > (anim ? 1000 : 250)) { return; }   // una pausa del dit o del ratolí no és un fotograma lent
+    mostres.push(dt); suma += dt;
+    if (mostres.length < 10 && !(suma > 1000 && mostres.length >= 3)) { return; }   // 10 fotogrames o 1 s
+    suma = 0;
+    const m = mediana(mostres); mostres = [];
+    if (m > 22 && resolucio.mou > resolucio.min) {
+      resolucio.mou = Math.max(resolucio.min, Math.round(resolucio.mou * 0.85 * 100) / 100); sobrat = false;
       posaResolucio(resolucio.mou);
-    }
+    } else if (m < 18) { sobrat = true; }
   });
 }
 let avisat = false;
