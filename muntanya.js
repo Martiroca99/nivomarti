@@ -401,7 +401,7 @@
       var capes = {};
       // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms (a 0,85 el blau ho tapava tot)
       if (actual.mapa && actual.mapa.capes) { capes['Neu detectada'] = capaNeu(actual.mapa, 0.62).addTo(mapaLloc); }
-      L.control.layers({ 'Topogràfic (ICGC)': topo, 'Topogràfic gris': gris, 'Ortofoto': orto }, capes, { collapsed: true }).addTo(mapaLloc);
+      L.control.layers({ 'Topogràfic (ICGC)': topo, 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto }, capes, { collapsed: true }).addTo(mapaLloc);
       mapaLloc.capaLloc = L.layerGroup().addTo(mapaLloc);
       if (window.Punt) { window.Punt.activa(mapaLloc); }
       $('f-3d').addEventListener('click', function () {

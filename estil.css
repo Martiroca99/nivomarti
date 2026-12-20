@@ -2553,6 +2553,7 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
   background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); box-sizing: border-box; }
 .xm-punt b { position: relative; z-index: 2; color: #fff; font: 700 11px/1 system-ui, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .xm-seca .xm-punt { border-width: 1.5px; opacity: .85; }
+.xm-seca .xm-zero { font-size: 10px; }
 .xm-vella .xm-punt { opacity: .6; border-style: dashed; }
 .xm-pols { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #fff; pointer-events: none; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -4388,3 +4389,12 @@ td > a:only-child:has(> code) { display: inline-block; padding-block: 4px; margi
    Al telèfon s'apropa pessigant, com a qualsevol app de mapes; els botons tapaven el racó de dalt a l'esquerra
    (l'Aran i les seves estacions XEMA quedaven sota ⤢). A pantalla completa (⤢) hi tornen. */
 html.app-mobil .leaflet-container:not(.mapa-gran) .leaflet-control-zoom { display: none; }
+/* Llista de capes al mòbil: si no hi cap (el mapa és baix), una ombra suau a baix avisa que hi ha més a sota (l'opacitat) */
+html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollbar {
+  background:
+    linear-gradient(var(--targeta-b) 30%, transparent) center top / 100% 26px no-repeat local,
+    linear-gradient(transparent, var(--targeta-b) 70%) center bottom / 100% 26px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(8, 15, 30, .22), transparent) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(8, 15, 30, .22), transparent) center bottom / 100% 10px no-repeat scroll;
+  overscroll-behavior: contain;
+}
