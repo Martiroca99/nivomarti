@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=296">
-  <link rel="stylesheet" href="dades.css?v=16">
+  <link rel="stylesheet" href="dades.css?v=17">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/hidrologia.html", "name": "Hidrologia nival", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/hidrologia.html#molla"}, "description": "Hidrologia nival del Pirineu català: equivalent en aigua de la neu (SWE) en hm³, anomalia respecte a 2000–2025, balanç d'acumulació i fusió, volum per conques i comparació amb els embassaments.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Hidrologia nival", "item": "https://laneuenxifres.cat/hidrologia.html"}]}]}</script>
@@ -425,7 +425,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="bpa-escala" id="c-escala"></div></div>
     <div class="grafic"><h3>Contribució de cada zona al volum total <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Carregant…</p></div></div>
   </div>
-  <div class="taula-wrap" style="margin-top:14px"><table class="taula" id="c-taula">
+  <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
     <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estacions del Meteocat">Volum (millor estimació)</th><th class="n" title="Respecte a la mitjana 2000–2025 del mateix dia (model ERA5-Land)">Model vs. habitual</th><th class="n" title="Model ERA5-Land">Aigua (model)</th><th class="n" title="Model ERA5-Land">Volum (model)</th><th class="n" id="c-th-max">Pic temporada passada</th><th class="n">Àrea &gt; 1.000 m</th><th>Riu principal (vessant)</th></tr></thead>
     <tbody></tbody></table></div>
   <div class="grafics" id="c-franges-g" hidden>
@@ -503,8 +503,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=124"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=9" defer></script>
+<script src="grafics.js?v=10" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=29" defer></script>
+<script src="hidrologia.js?v=30" defer></script>
 </body>
 </html>
