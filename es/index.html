@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=1ed3fda2"></script>
+  <script src="i18n/es.js?v=50985458"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=330">
+  <link rel="stylesheet" href="estil.css?v=332">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -669,6 +669,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="rotul dre" id="comp-et-ara"></span>
       <div class="linia"></div>
       <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Posición del comparador">
+      <button type="button" class="comp-amplia" id="comp-amplia" aria-label="Abre «Antes y ahora» a pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
     </div>
   </div>
 
@@ -1111,6 +1112,35 @@ quanScripts(function () {
       pintaAbansAra.apply(null, compArgs);
     });
     var rangComp = document.querySelector('#comparador-neu input');
+    // ⤢ Pantalla completa (comparador-gran.js, es baixa en tocar el botó): la mateixa parella d'imatges, en HD, amb una
+    // cortina que segueix el dit i que es pot ampliar. En tancar, la cortina de la pàgina queda on l'has deixada.
+    var compGranJs = null;
+    function fontsHdComp() {
+      var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+      if (document.getElementById('comparador-neu').classList.contains('comp-setmanal')) {
+        return [ia, ib].map(function (im) { var u = im.getAttribute('data-setmanal-hd'); return u && compIdx ? compostaSetmanal(u, true) : null; });
+      }
+      return [ia.dataset.pla || null, ib.dataset.pla || null];
+    }
+    document.getElementById('comp-amplia').addEventListener('click', function () {
+      var c = document.getElementById('comparador-neu'), ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
+      var r = String(getComputedStyle(c).getPropertyValue('--ratio') || '').split('/').map(Number);
+      var obre = function () {
+        var hd = fontsHdComp();
+        window.CompGran.obre({
+          a: ia.currentSrc || ia.src || ia.getAttribute('data-src'), b: ib.currentSrc || ib.src || ib.getAttribute('data-src'), hdA: hd[0], hdB: hd[1],
+          etA: document.getElementById('comp-et-abans').textContent, etB: document.getElementById('comp-et-ara').textContent,
+          ratio: r.length === 2 && r[0] > 0 && r[1] > 0 ? r[0] / r[1] : (ib.naturalWidth ? ib.naturalWidth / ib.naturalHeight : 0),
+          p: Number(rangComp.value) / 100,
+          enTancar: function (p) { rangComp.value = (p * 100).toFixed(1); rangComp.dispatchEvent(new Event('input')); }
+        });
+      };
+      if (window.CompGran) { obre(); return; }
+      if (!compGranJs) {
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=1'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+      }
+      compGranJs.then(obre, function () {});
+    });
     rangComp.addEventListener('input', function () {
       var c = document.getElementById('comparador-neu'), v = Number(rangComp.value);
       c.style.setProperty('--tall', v + '%');
@@ -2003,9 +2033,9 @@ quanScripts(function () {
   var TL_HD = window.matchMedia('(min-width: 701px)').matches;
   function fitxerTL(f) { return TL_HD && f.hd ? f.hd : f.f; }
   function carregaImg(u) { return new Promise(function (ok, ko) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = ko; i.src = u; }); }
-  function compostaSetmanal(url) {
+  function compostaSetmanal(url, hd) {
     if (!compCache[url]) {
-      compCache[url] = Promise.all([carregaImg(TL_HD && compIdx.fons_hd ? compIdx.fons_hd : compIdx.fons), carregaImg(url)]).then(function (im) {
+      compCache[url] = Promise.all([carregaImg((TL_HD || hd) && compIdx.fons_hd ? compIdx.fons_hd : compIdx.fons), carregaImg(url)]).then(function (im) {
         var W = im[1].naturalWidth, H = im[1].naturalHeight, cv = document.createElement('canvas'), x = cv.getContext('2d');
         cv.width = W; cv.height = H;
         x.drawImage(im[0], 0, 0, W, H); var f = x.getImageData(0, 0, W, H);
@@ -2025,8 +2055,9 @@ quanScripts(function () {
     }
     return compCache[url];
   }
-  function posaSetmanal(img, url) {
+  function posaSetmanal(img, url, hd) {
     img.setAttribute('data-setmanal', url);
+    img.setAttribute('data-setmanal-hd', hd || url);   // la pantalla completa fa servir el mapa HD (2.000 px)
     compostaSetmanal(url).then(function (u) { if (img.getAttribute('data-setmanal') === url) { img.src = u; } }, function () {
       if (img.getAttribute('data-setmanal') === url) { img.src = url; } });
   }
@@ -2036,7 +2067,7 @@ quanScripts(function () {
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');
     ib.onload = null;
-    posaSetmanal(ia, fitxerTL(fa)); posaSetmanal(ib, fitxerTL(fb));
+    posaSetmanal(ia, fitxerTL(fa), fa.hd); posaSetmanal(ib, fitxerTL(fb), fb.hd);
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
     document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(fa.d);
@@ -2063,7 +2094,7 @@ quanScripts(function () {
     ia.style.background = ''; ib.style.background = '';
     ia.removeAttribute('data-src'); ib.removeAttribute('data-src');   // tria de l'usuari: no la trepitja la càrrega diferida
     ib.onload = null;
-    posaSetmanal(ia, fitxerTL(w.f)); posaSetmanal(ib, fitxerTL(ara));
+    posaSetmanal(ia, fitxerTL(w.f), w.f.hd); posaSetmanal(ib, fitxerTL(ara), ara.hd);
     // Mateix marc que les imatges del dia (mateixos límits, en graus): així el mapa no canvia de mida en triar una setmana
     var lim = compIdx.limits;
     if (lim) { document.getElementById('comparador-neu').style.setProperty('--ratio', ((lim[1][1] - lim[0][1]) / (lim[1][0] - lim[0][0])).toFixed(4) + ' / 1'); }
