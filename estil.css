@@ -4406,3 +4406,9 @@ html.app-mobil .leaflet-control-layers-expanded .leaflet-control-layers-scrollba
 /* App instal·lada (comu.js): franja fixa sota la barra de l'hora de l'iPhone/iPad, del color de dalt de la capçalera */
 .franja-estat { position: fixed; top: 0; left: 0; right: 0; z-index: 3500; height: env(safe-area-inset-top, 0px); background: #08162e; pointer-events: none; }
 @media print { .franja-estat { display: none; } }
+/* Fitxa del punt (mode clar): els botons blaus sobre el fons blau pàl·lid feien 4,1:1; el blau fosc per a text petit (4,9:1) */
+:root[data-tema="clar"] :is(.punt-links a, .punt-links button, .punt-zbtn, .punt-3d) { color: #1a62d4; }
+@media (prefers-color-scheme: light) { :root:not([data-tema="fosc"]) :is(.punt-links a, .punt-links button, .punt-zbtn, .punt-3d) { color: #1a62d4; } }
+/* «El meu racó» i el seu avís actius (mode clar): el text daurat feia 3,3:1; un daurat més fosc (5:1), l'estrella es manté */
+:root[data-tema="clar"] :is(.m-raco.actiu, .fz-accions .fz-raco.actiu, .rr-avis.actiu) { color: #8a6100; }
+@media (prefers-color-scheme: light) { :root:not([data-tema="fosc"]) :is(.m-raco.actiu, .fz-accions .fz-raco.actiu, .rr-avis.actiu) { color: #8a6100; } }
