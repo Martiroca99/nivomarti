@@ -325,7 +325,7 @@
     var b = $('s-onsoc');
     if (V.gps != null) {
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
-      b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = '📍 On sóc'; b.setAttribute('aria-pressed', 'false');
       encaixaGps();
       return;
     }
@@ -347,11 +347,11 @@
       if (M.obert) { $('ms-estat').textContent = MT[err.code === 1 ? 'permis' : 'senseGps']; }
       $('s-gps').textContent = err.code === 1 ? 'Cal donar permís d\'ubicació al navegador.' : 'No s\'ha pogut obtenir la posició. Prova-ho a cel obert.';
       navigator.geolocation.clearWatch(V.gps); V.gps = null;
-      b.textContent = '📍 On soc'; b.setAttribute('aria-pressed', 'false');
+      b.textContent = '📍 On sóc'; b.setAttribute('aria-pressed', 'false');
       encaixaGps();
     }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
   }
-  // Al mòbil (app): amb «On soc» actiu, el botó, la posició i el mapa sencer (amb els controls i l'escala) caben entre la
+  // Al mòbil (app): amb «On sóc» actiu, el botó, la posició i el mapa sencer (amb els controls i l'escala) caben entre la
   // capçalera plegada i la barra de pestanyes de baix, sense haver de fer scroll per sobre del mapa. A l'ordinador no fa res.
   function encaixaGps(desplaca) {
     var el = $('s-mapa'), arrel = document.documentElement, barra = el.previousElementSibling;
@@ -529,7 +529,7 @@
     $('ms-alt').textContent = c.altitude != null ? mn(c.altitude) + ' m' : '–';
     $('ms-acc').textContent = c.accuracy ? '± ' + mn(c.accuracy) + ' m' : '';
     if (M.lloc || !('wakeLock' in navigator)) { /* l'estat ja diu si la pantalla queda encesa */ } else { $('ms-estat').textContent = ''; }
-    // Ruta: el mateix càlcul que «On soc» (punt més proper de la ruta desada)
+    // Ruta: el mateix càlcul que «On sóc» (punt més proper de la ruta desada)
     var avis = '';
     if (e && e.tipus === 'ruta' && e.punts && e.punts.length) {
       var m = e.punts, mi = 0, dm = Infinity;

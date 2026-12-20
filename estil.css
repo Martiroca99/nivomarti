@@ -4326,3 +4326,17 @@ header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
 @media (min-width: 601px) and (max-width: 700px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 184px; } }
 @media (min-width: 701px) and (max-width: 1679px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 224px; } }
 @media (min-width: 1680px) { header.nadal { padding-bottom: 222px; } }
+
+/* Planifica la sortida al mòbil: les dues maneres d'entrar una ruta, del mateix alt i una al costat de l'altra; l'exemple, com a enllaç a sota */
+html.app-mobil .ruta-entrada { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { min-height: 48px; margin: 0; padding: 8px 10px; justify-content: center; text-align: center; font-size: .9rem; line-height: 1.2; }
+html.app-mobil .ruta-deixa { border-width: 1.5px; gap: 6px; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { border-radius: 14px; }
+html.app-mobil .ruta-deixa > b { font-weight: inherit; }
+html.app-mobil .ruta-deixa { font-weight: 400; color: var(--text); }
+html.app-mobil .ruta-deixa > span:last-child { display: none; }
+html.app-mobil .ruta-entrada > #ruta-exemple { grid-column: 1 / -1; justify-self: center; min-height: 40px; padding: 6px 10px; background: none; border: 0; box-shadow: none; color: var(--neu); font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
+/* Fitxa al mòbil: els quatre botons fan un 2 × 2 i l'enllaç «Les meves sortides» va a sota (abans quedava entremig i «Imatge» sola en una fila) */
+@media (max-width: 700px) { #fitxa .m-cap-botons { align-items: stretch; } #fitxa .m-cap-botons .sortida-llista { order: 9; } }
+/* Més eines al mòbil: els botons + / − / ⤢ dels mapes (z-index 1000 de Leaflet) passaven per sobre de la barra de pestanyes enganxada (999) */
+html.app-mobil :is(#allaus, #fusio, #camp, #simulador) .leaflet-container:not(.mapa-gran) { isolation: isolate; }

@@ -385,14 +385,36 @@ def svg_temporada(corba, l, data, x1, classe_extra=''):
         for i, d in enumerate([0, 30, 61, 92, 120, 151, 181, 212]):
             s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(d), H - 9, 'start' if i == 0 else 'end' if i == 7 else 'middle', MES_CURT[l][i]))
     else:     # zoom de principi de temporada: marques els dies 1 i 15 de cada mes
-        d = ini
+        d, et = ini, []
         while (d - ini).days <= x1:
             x = (d - ini).days
-            ancora = 'start' if x == 0 else 'end' if x == x1 else 'middle'
             k = (d.month - 11) % 12
             s.append('<line x1="%.1f" x2="%.1f" y1="%d" y2="%d" class="ll-reixa ll-reixa-v"/>' % (X(x), X(x), mt, H - mb))
-            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(x), H - 9, ancora, ('%d %s' % (d.day, MES_CURT[l][k])) if k < 8 else ''))
+            if k < 8:
+                et.append((x, '%d %s' % (d.day, MES_CURT[l][k])))
             d = d.replace(day=15) if d.day == 1 else (d.replace(day=1, month=d.month + 1) if d.month < 12 else dt.date(d.year + 1, 1, 1))
+        # Etiquetes sense trepitjar-se: al mòbil el text fa 18 px dins d'un viewBox de 480 (≈ 10 unitats per lletra).
+        # Si les dels dies 1 i 15 no hi caben, només les dels dies 1 (regulars, sense forats estranys).
+        def tram(x, txt, ultima):
+            w = len(txt) * 10 + 8
+            a = 'start' if x == 0 else 'middle'
+            if a == 'middle' and X(x) + w / 2 > W - 2:
+                a = 'end'
+            if ultima and x == x1 and a == 'middle':
+                a = 'end'
+            x0 = X(x) if a == 'start' else X(x) - w if a == 'end' else X(x) - w / 2
+            return a, x0, x0 + w
+        def cap_xoc(llista):
+            fet, fi = [], -1e9
+            for n, (x, txt) in enumerate(llista):
+                a, x0, xf = tram(x, txt, n == len(llista) - 1)
+                if x0 < fi + 6:
+                    return None
+                fet.append((x, txt, a)); fi = xf
+            return fet
+        fet = cap_xoc(et) or cap_xoc([q for q in et if q[1].startswith('1 ')]) or []
+        for x, txt, a in fet:
+            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(x), H - 9, a, txt))
     rg = [x for x in corba.get('rang', []) if x[0] <= x1]
     if rg:      # de la temporada amb menys neu a la que més, a cada dia
         up = ' '.join('%.1f,%.1f' % (X(x), Y(hi)) for x, lo, hi in rg)
