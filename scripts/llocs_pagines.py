@@ -336,10 +336,72 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=20" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=21" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
+
+
+# =============================== VISTA DES DEL CIM ===============================
+# scripts/panorama.py: panoràmica de 360° del relleu des del cim (fixa) + màscara de la neu d'avui (cada dia).
+TV = {
+    'ca': {'h': 'Vista des del cim', 'pista': 'Llisca per girar 360°', 'esq': 'Gira a l\'esquerra', 'dre': 'Gira a la dreta',
+           'aria': 'Panoràmica de 360° des del cim de {0} amb la neu de la imatge Sentinel-2 del {1}',
+           'neu': 'Neu', 'nuvol': 'Núvol: no es veu', 'fora': 'Fora de les zones: sense dada de neu',
+           'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa. Noms dels cims: OpenStreetMap.',
+           'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
+    'es': {'h': 'Vista desde la cima', 'pista': 'Desliza para girar 360°', 'esq': 'Gira a la izquierda', 'dre': 'Gira a la derecha',
+           'aria': 'Panorámica de 360° desde la cima de {0} con la nieve de la imagen Sentinel-2 del {1}',
+           'neu': 'Nieve', 'nuvol': 'Nube: no se ve', 'fora': 'Fuera de las zonas: sin dato de nieve',
+           'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa. Nombres de las cimas: OpenStreetMap.',
+           'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
+    'en': {'h': 'View from the summit', 'pista': 'Swipe to turn 360°', 'esq': 'Turn left', 'dre': 'Turn right',
+           'aria': '360° panorama from the summit of {0} with the snow of the Sentinel-2 image of {1}',
+           'neu': 'Snow', 'nuvol': 'Cloud: not visible', 'fora': 'Outside the zones: no snow data',
+           'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map. Peak names: OpenStreetMap.',
+           'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'km': '{0}\u00a0km away'},
+}
+
+
+def vista_cim(r, l, idd, c):
+    """La panoràmica des del cim, si scripts/panorama.py n'ha fet les imatges. Les imatges es carreguen en apropar-s'hi (llocs.js)."""
+    base = os.path.join(ARREL, 'dades', 'panorama', idd)
+    if not (os.path.exists(base + '.json') and os.path.exists(base + '_m.webp')):
+        return ''
+    P = json.load(open(base + '.json', encoding='utf-8'))
+    try:   # direcció inicial d'avui (scripts/panorama.py, cap on hi ha més neu)
+        P['inici'] = json.load(open(os.path.join(ARREL, 'dades', 'panorama', 'index.json'), encoding='utf-8'))['cims'].get(idd, P['inici'])
+    except Exception:  # noqa: BLE001
+        pass
+    t = TV[l]
+    noms = []
+    for n in P['noms']:
+        if not 0.8 <= n['x'] <= 99.2:      # a la vora de la tira el nom quedaria tallat
+            continue
+        km_ = ('%.1f' % n['km']).replace('.', ',' if l != 'en' else '.') if n['km'] < 10 else str(int(round(n['km'])))
+        tit = '%s · %s\u00a0m · %s' % (n['n'], nf(n['a'], l), f(t['km'], km_))
+        nom = n['n'] if len(n['n']) <= 17 else n['n'][:16].rstrip() + '…'
+        txt = '<span class="lv-t"><b>%s</b><i>%s</i></span>' % (e(nom), nf(n['a'], l))
+        st = 'left:%.3f%%;--y:%.2f' % (n['x'], n['y'])
+        if n.get('f') and n['f'] in r['cims']:
+            noms.append('<a class="lv-nom lv-fitxa" href="%scims/%s.html" style="%s" title="%s">%s</a>' % (pre(l), n['f'], st, e(tit), txt))
+        else:
+            noms.append('<span class="lv-nom" style="%s" title="%s">%s</span>' % (st, e(tit), txt))
+    rumbs = ''.join('<span class="lv-rumb%s" style="left:%.3f%%">%s</span>' % (' lv-card' if i % 2 == 0 else '', (i * 45) / 360 * 100, x)
+                    for i, x in enumerate(t['rumbs'])) + '<span class="lv-rumb lv-card" style="left:100%">N</span>'
+    v = r['data']
+    return ('<figure class="ll-vista" id="vista" data-pano="dades/panorama/%s" data-v="%s" data-inici="%s">'
+            '<h3>%s</h3>'
+            '<div class="lv-marc" tabindex="0" role="img" aria-label="%s"><div class="lv-tira" style="width:calc(var(--lv-h) * %d / %d)">'
+            '<img class="lv-terra" alt="" width="%d" height="%d" decoding="async"><img class="lv-blanc" alt="" width="%d" height="%d" decoding="async">'
+            '<i class="lv-nuvol"></i>%s<div class="lv-rumbs">%s</div></div></div>'
+            '<div class="lv-barra"><button type="button" class="lv-gira" data-d="-1" aria-label="%s">‹</button>'
+            '<span class="lv-pista">%s</span><button type="button" class="lv-gira" data-d="1" aria-label="%s">›</button></div>'
+            '<p class="llegenda-neu lv-llegenda"><span><i class="lv-ln-neu"></i>%s</span><span><i class="lv-ln-nuvol"></i>%s</span><span><i class="lv-ln-fora"></i>%s</span></p>'
+            '<figcaption class="peu">%s</figcaption></figure>\n') % (
+        idd, v, P['inici'], e(t['h']), e(f(t['aria'], c['nom'], data_llarga(v, l))), P['w'], P['h'],
+        P['w'], P['h'], P['w'], P['h'], ''.join(noms), rumbs, e(t['esq']), e(t['pista']), e(t['dre']),
+        e(t['neu']), e(t['nuvol']), e(t['fora']), e(f(t['peu'], data_llarga(v, l))))
 
 
 # =============================== PECES ===============================
@@ -666,7 +728,7 @@ def pagina_cim(P, r, l, idd, c):
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
-        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
+        molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']) + vista_cim(r, l, idd, c),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon'], botons_rutes(r, l, idd)), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
         e(t['altres_cims']), links_llista(r, l, 'cims', idd), e(t['altres_est']), links_llista(r, l, 'estacions', None), peu_allaus(l), pre(l), e(t['mapa_tot']))

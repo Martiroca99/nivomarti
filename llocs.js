@@ -126,6 +126,69 @@
     }).catch(function () { valor.textContent = L0.no_bpa; });
   }
 
+  // ---------- Vista des del cim (scripts/panorama.py): dues imatges fixes del relleu (sense neu i nevat) i la màscara de la
+  // neu d'avui. Es baixen només quan la vista és a prop de la pantalla; el nevat no es mostra fins que hi ha la màscara.
+  var vista = document.getElementById('vista');
+  if (vista) {
+    var marc = vista.querySelector('.lv-marc'), tira = vista.querySelector('.lv-tira');
+    var pano = vista.getAttribute('data-pano'), ver = vista.getAttribute('data-v');
+    var terra = tira.querySelector('.lv-terra'), blanc = tira.querySelector('.lv-blanc'), nuvol = tira.querySelector('.lv-nuvol');
+    var centra = function () {
+      var x = parseFloat(vista.getAttribute('data-inici')) / 100 * tira.offsetWidth - marc.clientWidth / 2;
+      marc.scrollLeft = Math.max(0, x);
+    };
+    centra();
+    var carregaVista = function () {
+      var fet = function (im) { im.classList.add('carregada'); };
+      terra.onload = function () { fet(terra); };
+      terra.src = pano + '_terra.webp?v=1';
+      var m = new Image();
+      m.onload = function () {
+        var u = 'url("' + m.src + '")';
+        [blanc, nuvol].forEach(function (x) { x.style.webkitMaskImage = u; x.style.maskImage = u; });
+        tira.classList.add('amb-mascara');
+        blanc.onload = function () { fet(blanc); fet(nuvol); };
+        blanc.src = pano + '_blanc.webp?v=1';
+      };
+      m.src = new URL(pano + '_m.webp?v=' + ver, document.baseURI).href;
+    };
+    if ('IntersectionObserver' in window) {
+      var iov = new IntersectionObserver(function (es) {
+        if (es.some(function (x) { return x.isIntersecting; })) { iov.disconnect(); carregaVista(); }
+      }, { rootMargin: '400px 0px' });
+      iov.observe(vista);
+    } else { carregaVista(); }
+    // Girar: botons (45°), fletxes del teclat i arrossegar amb el ratolí (amb el dit, el desplaçament natiu)
+    var gira = function (d) {
+      marc.scrollBy({ left: d * tira.offsetWidth / 8, behavior: mou ? 'smooth' : 'auto' });
+    };
+    [].forEach.call(vista.querySelectorAll('.lv-gira'), function (b) { b.addEventListener('click', function () { gira(+b.getAttribute('data-d')); }); });
+    marc.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); gira(ev.key === 'ArrowLeft' ? -0.5 : 0.5); }
+    });
+    var ar = null;
+    marc.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType !== 'mouse' || ev.button !== 0 || ev.target.closest('a')) { return; }
+      ar = { x: ev.clientX, s: marc.scrollLeft, mogut: false };
+      marc.setPointerCapture(ev.pointerId);
+    });
+    marc.addEventListener('pointermove', function (ev) {
+      if (!ar) { return; }
+      var dx = ev.clientX - ar.x;
+      if (Math.abs(dx) > 3) { ar.mogut = true; marc.classList.add('arrossega'); }
+      marc.scrollLeft = ar.s - dx;
+    });
+    var deixa = function () { ar = null; marc.classList.remove('arrossega'); };
+    marc.addEventListener('pointerup', deixa);
+    marc.addEventListener('pointercancel', deixa);
+    var ampleAbans = tira.offsetWidth;
+    window.addEventListener('resize', function () {
+      var w = tira.offsetWidth;
+      if (w && ampleAbans && w !== ampleAbans) { marc.scrollLeft = (marc.scrollLeft + marc.clientWidth / 2) * w / ampleAbans - marc.clientWidth / 2; }
+      ampleAbans = w;
+    });
+  }
+
   // ---------- Mapa ----------
   var el = document.getElementById('ll-mapa');
   if (!L0 || !el || !window.L) { if (el) { el.classList.remove('espera'); } return; }

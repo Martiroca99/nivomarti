@@ -4462,3 +4462,48 @@ html.cg-obert, html.cg-obert body { overflow: hidden; }
 /* Mòbil dret: la imatge queda al mig i els rètols just a sobre (comparador-gran.js en posa el top); el de la dreta ja no topa amb la ×  */
 .cg.sobre .cg-d { right: calc(12px + env(safe-area-inset-right, 0px)); }
 @media (prefers-reduced-motion: reduce) { .cg, .cg-maneta, .cg-marc.suau, .cg-linia.suau { transition: none; } }
+
+/* ---------- Vista des del cim (cims/*.html, scripts/panorama.py + llocs.js) ---------- */
+.ll-vista { margin: 18px 0 6px; }
+.ll-vista h3 { margin: 0 0 8px; }
+.lv-marc { --lv-h: 330px; --lv-banda: 112px; position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 14px; box-shadow: var(--ombra);
+  background: linear-gradient(#6a97cf, #7ea4d4 calc(var(--lv-banda) + 2px)); scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; cursor: grab; outline-offset: 3px; }
+.lv-marc::-webkit-scrollbar { display: none; }
+.lv-marc.arrossega { cursor: grabbing; }
+.lv-tira { position: relative; height: var(--lv-h); margin-top: var(--lv-banda); }
+.lv-tira > img, .lv-nuvol { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; -webkit-user-drag: none; user-select: none; }
+.lv-tira > img { opacity: 0; transition: opacity .5s ease; }
+.lv-tira > img.carregada { opacity: 1; }
+.lv-blanc, .lv-nuvol { -webkit-mask-size: 100% 200%; mask-size: 100% 200%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.lv-blanc { -webkit-mask-position: 0 0; mask-position: 0 0; }
+.lv-nuvol { opacity: 0; transition: opacity .5s ease; -webkit-mask-position: 0 100%; mask-position: 0 100%;
+  background: repeating-linear-gradient(135deg, rgba(244, 213, 97, .62) 0 3px, rgba(244, 213, 97, .22) 3px 7px); }
+.lv-nuvol.carregada { opacity: 1; }
+.lv-tira:not(.amb-mascara) .lv-blanc { visibility: hidden; }
+.lv-nom { position: absolute; top: 0; transform: translate(-50%, -100%); padding-bottom: 4px; font-size: .72rem; line-height: 1.15; color: #10233f; text-decoration: none; white-space: nowrap; }
+.lv-nom::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: max(4px, calc(var(--lv-h) * var(--y) / 100 - 3px)); background: rgba(16, 35, 63, .38); }
+.lv-t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); max-height: calc(var(--lv-banda) - 10px); overflow: hidden; text-overflow: ellipsis; }
+.lv-t b { display: block; font-weight: 600; text-shadow: 0 0 3px rgba(255, 255, 255, .55); }
+.lv-t i { display: block; font-style: normal; font-size: .64rem; opacity: .72; }
+.lv-nom.lv-fitxa b { font-weight: 800; color: #0b2a57; }
+.lv-nom.lv-fitxa::after { background: rgba(11, 42, 87, .8); width: 2px; margin-left: -.5px; }
+a.lv-nom:hover b, a.lv-nom:focus-visible b { text-decoration: underline; }
+.lv-rumbs { position: absolute; left: 0; right: 0; bottom: 6px; height: 0; pointer-events: none; }
+.lv-rumb { position: absolute; bottom: 0; transform: translateX(-50%); font-size: .68rem; font-weight: 700; color: #fff; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 999px; background: rgba(16, 35, 63, .45); }
+.lv-rumb.lv-card { font-size: .76rem; background: rgba(16, 35, 63, .62); }
+.lv-barra { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+.lv-gira { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--vora); background: transparent; color: var(--xifra);
+  font-size: 1.4rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.lv-gira:hover { background: color-mix(in srgb, var(--xifra) 10%, transparent); }
+.lv-pista { font-size: .86rem; color: var(--suau); }
+.lv-llegenda .lv-ln-neu { background: #fbfcff; box-shadow: inset 0 0 0 1px rgba(16, 35, 63, .3); }
+.lv-llegenda .lv-ln-nuvol { background: repeating-linear-gradient(135deg, #f4d561 0 2px, #fbefc0 2px 4px); }
+.lv-llegenda .lv-ln-fora { background: #a9adb3; }
+.ll-vista figcaption { margin-top: 6px; }
+@media (max-width: 700px) {
+  .lv-marc { --lv-h: 236px; --lv-banda: 96px; border-radius: 12px; }
+  .lv-nom { font-size: .7rem; }
+  .lv-t i { display: none; }
+}
+:root[data-tema="fosc"] .lv-marc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
