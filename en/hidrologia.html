@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5174f69f"></script>
+  <script src="i18n/en.js?v=86c50245"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
@@ -35,7 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=292">
-  <link rel="stylesheet" href="dades.css?v=14">
+  <link rel="stylesheet" href="dades.css?v=15">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/en/hidrologia.html", "name": "Snow hydrology", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/hidrologia.html#molla"}, "description": "Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to 2000–2025, accumulation and melt balance, volume by river basin and comparison with reservoirs.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow hydrology", "item": "https://laneuenxifres.cat/en/hidrologia.html"}]}]}</script>
@@ -405,7 +405,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <section class="dades revela" id="balanc" data-xifres>
   <h2>How much snow has fallen and how much has melted</h2>
   <p class="intro-clima">Snow works like a tank: water goes in when it snows and comes out when it melts (into the soil and rivers).</p>
-  <details class="plec"><summary>More details</summary><p class="intro-clima">What remains is the difference. The figures come from the ERA5-Land model: they show the pace of the season (for example, if it snowed a lot and melted straight away), not the exact volume.</p></details>
+  <p class="nota-grafic clau-grafic">Figures from the ERA5-Land model: they show the pace of the season, not the volume. The best volume estimate is the one at the very top.</p>
+  <details class="plec"><summary>More details</summary><p class="intro-clima">What remains is the difference between the snow that fell and the snow that melted. This shows, for example, whether a lot of snow fell and melted straight away.</p></details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Snowfall (as water)</span><span class="valor" id="b-acu">–</span><span class="detall" id="b-acu-d"></span></div>
     <div class="xifra"><span class="etiqueta">Already melted</span><span class="valor" id="b-abl">–</span><span class="detall" id="b-abl-d"></span></div>
@@ -508,6 +509,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=9" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=28" defer></script>
+<script src="hidrologia.js?v=29" defer></script>
 </body>
 </html>

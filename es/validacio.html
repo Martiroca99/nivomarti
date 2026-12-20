@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=db6bb478"></script>
+  <script src="i18n/es.js?v=31f11fa7"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=292">
-  <link rel="stylesheet" href="dades.css?v=14">
+  <link rel="stylesheet" href="dades.css?v=15">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/validacio.html#pagina", "url": "https://laneuenxifres.cat/es/validacio.html", "name": "Validación", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/validacio.html#molla"}, "description": "Validación de la nieve detectada por satélite (Sentinel-2 y MODIS) con el espesor de nieve medido en las estaciones de la XEMA: exactitud, kappa, F1, errores y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Validación", "item": "https://laneuenxifres.cat/es/validacio.html"}]}]}</script>
@@ -409,6 +409,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h3 id="s2-modis">Por qué Sentinel-2 y MODIS no dicen lo mismo</h3>
+  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con las parejas de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
   <p>Todas las cifras de hoy de la web salen de Sentinel-2. MODIS aparece solo como contexto climático, porque tiene una imagen cada día desde 2000 (la serie de <a href="es/clima.html">Clima y tendencias</a>). Con las estaciones, los dos aciertan un porcentaje de días parecido, pero no se pueden leer igual:</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul class="v-limits" id="s2-modis-llista">
@@ -418,7 +419,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Cada uno se compara con un «normal» distinto.</b> La portada compara la nieve de hoy con las temporadas de Sentinel-2 (desde 2017); Clima y tendencias sitúa la temporada entre las de MODIS (desde 2000). Con períodos de referencia distintos, el «más o menos de lo habitual» de una página y de la otra puede no coincidir.</li>
   </ul>
   </details>
-  <p class="nota-grafic"><b>En resumen:</b> para la nieve de hoy, la cota y las orientaciones, Sentinel-2 acierta más y es la única fuente con suficiente detalle. MODIS sirve para saber si una temporada es rara comparada con los últimos 25 años. Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (apartado 6), con las parejas de <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> y el relieve de 30 m de la web.</p>
 
   <div class="grafics duo">
     <div class="grafic"><h3>Por altitud de la estación</h3>
@@ -489,6 +489,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h2 id="limitacions">Limitaciones</h2>
+  <p>Siete cosas a tener en cuenta: la estación mide un punto y el satélite un píxel, las estaciones están en lugares llanos y abiertos, se valida sobre todo si hay nieve o no, solo cuentan los días despejados, el sensor también se equivoca, hay pocas estaciones y los umbrales se eligieron antes de esta validación.</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul class="v-limits">
     <li><b>Un punto contra un píxel.</b> El sensor mide la nieve en unos pocos metros cuadrados; Sentinel-2 ve 400 m² y MODIS, 25 hectáreas. Alrededor de una estación la nieve puede ser muy diferente por el viento, el relieve o el sol. Parte de los «errores» son diferencias reales entre el punto y el píxel.</li>

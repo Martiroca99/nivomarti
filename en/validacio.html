@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5174f69f"></script>
+  <script src="i18n/en.js?v=86c50245"></script>
   <script src="i18n/idioma.js?v=6"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="estil.css?v=292">
-  <link rel="stylesheet" href="dades.css?v=14">
+  <link rel="stylesheet" href="dades.css?v=15">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/validacio.html#pagina", "url": "https://laneuenxifres.cat/en/validacio.html", "name": "Validation", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/validacio.html#molla"}, "description": "Validation of satellite-detected snow (Sentinel-2 and MODIS) against snow depth measured at XEMA weather stations: accuracy, kappa, F1, errors and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/validacio_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/validacio.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Validation", "item": "https://laneuenxifres.cat/en/validacio.html"}]}]}</script>
@@ -409,6 +409,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
+  <p class="nota-grafic"><b>In short:</b> for today's snow, the snow line and aspects, Sentinel-2 is right more often and is the only source with enough detail. MODIS tells whether a season is unusual compared with the last 25 years. Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (section 6), using the pairs in <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> and the site's 30 m terrain model.</p>
   <p>All of today's figures on this site come from Sentinel-2. MODIS appears only as climate context, because it has had an image every day since 2000 (the series in <a href="en/clima.html">Climate and trends</a>). Against the stations both are right on a similar share of days, but they cannot be read the same way:</p>
   <details class="plec"><summary>More details</summary>
   <ul class="v-limits" id="s2-modis-llista">
@@ -418,7 +419,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Each is compared with a different “normal”.</b> The home page compares today's snow with the Sentinel-2 seasons (since 2017); Climate and trends ranks the season among the MODIS ones (since 2000). With different reference periods, the “more or less than usual” of one page and the other may not match.</li>
   </ul>
   </details>
-  <p class="nota-grafic"><b>In short:</b> for today's snow, the snow line and aspects, Sentinel-2 is right more often and is the only source with enough detail. MODIS tells whether a season is unusual compared with the last 25 years. Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> (section 6), using the pairs in <a href="dades/validacio_parelles.csv" download>validacio_parelles.csv</a> and the site's 30 m terrain model.</p>
 
   <div class="grafics duo">
     <div class="grafic"><h3>By station elevation</h3>
@@ -489,6 +489,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 
   <h2 id="limitacions">Limitations</h2>
+  <p>Seven things to keep in mind: the station measures a point and the satellite a pixel, the stations are on flat, open ground, the validation is mainly about whether there is snow or not, only clear days count, the sensor also makes mistakes, there are few stations, and the thresholds were chosen before this validation.</p>
   <details class="plec"><summary>More details</summary>
   <ul class="v-limits">
     <li><b>A point versus a pixel.</b> The sensor measures snow over a few square metres; Sentinel-2 sees 400 m² and MODIS 25 hectares. Around a station snow can vary a lot because of wind, terrain or sun. Some “errors” are real differences between the point and the pixel.</li>

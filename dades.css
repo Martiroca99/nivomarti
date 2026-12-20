@@ -153,3 +153,12 @@ details.plec:has(:target)::details-content, details.mes-context:has(:target)::de
   .taula-dades td:first-child code { white-space: nowrap; word-break: normal; }
   .taula-dades td:nth-child(4) { min-width: 8.5em; }
 }
+
+/* Mòbil: el veredicte de Validació i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
+   són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
+html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
+@supports (-webkit-touch-callout: none) { html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
+
+/* Hidrologia · «Quants embassaments hi caben»: els 4 més grans a la vista, la resta plegada */
+.m-comp-mes > summary { margin-top: 6px; }
