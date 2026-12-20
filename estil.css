@@ -3586,16 +3586,16 @@ html.gpu-justa .barra-app, html.gpu-justa .tria-clima, html.gpu-justa .salt-fix,
 html.gpu-justa .barra-app { background: rgba(255, 255, 255, .97); }
 html.gpu-justa[data-tema="fosc"] .barra-app { background: rgba(13, 26, 46, .97); }
 @media (prefers-color-scheme: dark) { html.gpu-justa:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
-html.gpu-justa .salt-fix { background: rgba(8, 22, 46, .97); }
+html.gpu-justa .salt-fix { background: #08162e; }
 /* Mòbil (app): només la barra de pestanyes de baix es difumina (com les apps); les barres enganxades de dalt, fons gairebé sòlid.
    Tres difuminats a la vegada es recalculaven a cada fotograma de scroll i la portada anava a batzegades */
 html.app-mobil .salt-fix, html.app-mobil .pest-barra, html.app-mobil .tria-clima { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.app-mobil .salt-fix { background: rgba(8, 22, 46, .97); }
+html.app-mobil .salt-fix { background: #08162e; }
 @media (prefers-reduced-transparency: reduce) {
   .barra-app, .tria-clima, .salt-fix, .pest-barra { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .barra-app { background: rgba(255, 255, 255, .97); }
   [data-tema="fosc"] .barra-app { background: rgba(13, 26, 46, .97); }
-  .salt-fix { background: rgba(8, 22, 46, .97); }
+  .salt-fix { background: #08162e; }
 }
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .97); } }
 /* Mapes al mòbil: l'atribució (Leaflet, ICGC, OSM, Sentinel-2) ocupava 3 línies a sobre del mapa. Ara una sola línia
