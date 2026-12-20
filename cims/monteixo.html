@@ -175,9 +175,12 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
-catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+if (isNaN(ms)) return '';
+var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
 function mostra(i) {
@@ -331,9 +334,10 @@ ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - 
 }
 var tEvita;
 function pintaIEvita() { pinta(); evitaEtiquetes(); }
-pintaIEvita();
+pinta();
 setInterval(pintaIEvita, 300000);
-window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
+else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
@@ -374,7 +378,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=124"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=130"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=17" defer></script>
 <script>window.LLOC = {"tipus": "cim", "id": "monteixo", "nom": "Monteixo", "pct": 44, "data": "2026-12-15", "lat": 42.6017, "lon": 1.3616};</script>

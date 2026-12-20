@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="estil.css?v=298">
-  <link rel="stylesheet" href="dades.css?v=17">
+  <link rel="stylesheet" href="dades.css?v=21">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/hidrologia.html", "name": "Hidrologia nival", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/hidrologia.html#molla"}, "description": "Hidrologia nival del Pirineu català: equivalent en aigua de la neu (SWE) en hm³, anomalia respecte a 2000–2025, balanç d'acumulació i fusió, volum per conques i comparació amb els embassaments.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Hidrologia nival", "item": "https://laneuenxifres.cat/hidrologia.html"}]}]}</script>
@@ -186,9 +186,12 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
-catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+if (isNaN(ms)) return '';
+var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
 function mostra(i) {
@@ -342,9 +345,10 @@ ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - 
 }
 var tEvita;
 function pintaIEvita() { pinta(); evitaEtiquetes(); }
-pintaIEvita();
+pinta();
 setInterval(pintaIEvita, 300000);
-window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
+if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
+else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
@@ -500,7 +504,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=124"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=130"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=11" defer></script>

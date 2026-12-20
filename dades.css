@@ -126,8 +126,9 @@ html.app-mobil .tria-clima.tria-amagada { transform: translateY(calc(-100% - 60p
 /* Un enllaç a un terme del glossari o a qualsevol bloc dins d'un plec tancat (com-funciona.html#glossari-ndsi) obre
    el plec de cop, sense l'animació d'alçada: amb l'animació, el contingut encara no existia quan comu.js hi desplaçava
    la pàgina, i aquesta es quedava a dalt de tot (al mòbil, a l'apaïsat i també a l'ordinador). Només afecta el plec
-   que conté el destí de l'enllaç; els altres s'obren amb l'animació de sempre. */
-details.plec:has(:target)::details-content, details.mes-context:has(:target)::details-content { transition: none; }
+   que conté el destí de l'enllaç; els altres s'obren amb l'animació de sempre. La classe la posa comu.js en obrir-lo
+   (abans era «:has(:target)», que obligava a recalcular l'estil de TOTA la pàgina a cada element afegit). */
+details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-content { transition: none; }
 
 /* Mòbil (laboratori i com funciona): desplegables amb lletra de 16 px i més alts. Amb menys de 16 px, Safari d'iPhone
    fa zoom a tota la pàgina cada vegada que se'n toca un (i s'hi queda); a 31 px d'alt eren difícils d'encertar amb el dit */

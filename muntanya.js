@@ -170,6 +170,29 @@
   // ---------- Neu al voltant del punt, llegida de la capa del mapa (píxels blaus) ----------
   function carregaPixels() {
     var m = actual.mapa; if (!m || !m.capes) { return Promise.resolve(null); }
+    var src = m.capes.neu + '?v=' + encodeURIComponent(m.data);
+    // La capa fa 3000 × 1720 píxels: descodificar-la i llegir-ne els 20 MB de píxels costava ~200 ms del fil principal al
+    // mòbil lent, just quan s'havia de pintar la fitxa. Es fa en un treballador (mateixos píxels); si no es pot, com abans.
+    if (window.Worker && window.OffscreenCanvas && window.createImageBitmap && window.Blob && window.URL && URL.createObjectURL) {
+      return new Promise(function (ok) {
+        var w, fet = false, codi = 'onmessage=function(e){fetch(e.data).then(function(r){if(!r.ok)throw 0;return r.blob();})' +
+          '.then(function(b){return createImageBitmap(b);}).then(function(im){var c=new OffscreenCanvas(im.width,im.height),x=c.getContext("2d");' +
+          'x.drawImage(im,0,0);var d=x.getImageData(0,0,im.width,im.height);postMessage({w:im.width,h:im.height,d:d.data},[d.data.buffer]);})' +
+          '.catch(function(){postMessage(null);});};';
+        function acaba(r) { if (fet) { return; } fet = true; try { w.terminate(); } catch (e) {} if (r) { pixels = { w: r.w, h: r.h, d: r.d, lim: m.limits }; ok(pixels); } else { ambImatge(src).then(ok); } }
+        try {
+          var u = URL.createObjectURL(new Blob([codi], { type: 'text/javascript' }));
+          w = new Worker(u); URL.revokeObjectURL(u);
+          w.onmessage = function (e) { acaba(e.data); };
+          w.onerror = function () { acaba(null); };
+          w.postMessage(new URL(src, location.href).href);
+        } catch (e) { fet = true; ambImatge(src).then(ok); }
+      });
+    }
+    return ambImatge(src);
+  }
+  function ambImatge(src) {
+    var m = actual.mapa;
     return new Promise(function (ok) {
       var im = new Image();
       im.onload = function () {
@@ -181,7 +204,7 @@
         ok(pixels);
       };
       im.onerror = function () { ok(null); };
-      im.src = m.capes.neu + '?v=' + encodeURIComponent(m.data);
+      im.src = src;
     });
   }
   function neuLocal(lat, lon, radi) {

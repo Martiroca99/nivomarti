@@ -1282,10 +1282,12 @@ document.addEventListener('click', function (e) {
     var id = location.hash.slice(1), el = id && document.getElementById(id);
     if (!el) { return; }
     // obre tots els plecs que el contenen; si és un títol seguit d'un plec, obre també aquell plec
+    // «obre-ja»: aquests plecs s'obren de cop, sense l'animació d'alçada (dades.css), perquè el desplaçament trobi el destí
     var obert = false, d = el.closest('details');
-    while (d) { if (!d.open) { d.open = true; obert = true; } d = d.parentElement && d.parentElement.closest('details'); }
+    function ja(x) { x.classList.add('obre-ja'); setTimeout(function () { x.classList.remove('obre-ja'); }, 600); }
+    while (d) { if (!d.open) { ja(d); d.open = true; obert = true; } d = d.parentElement && d.parentElement.closest('details'); }
     var seg = el.nextElementSibling;
-    if (/^H[23]$/.test(el.tagName) && seg && seg.matches('details.plec') && !seg.open) { seg.open = true; obert = true; }
+    if (/^H[23]$/.test(el.tagName) && seg && seg.matches('details.plec') && !seg.open) { ja(seg); seg.open = true; obert = true; }
     if (obert) { el.scrollIntoView(); }
   }
   window.addEventListener('hashchange', obre); obre();
@@ -1311,6 +1313,15 @@ document.addEventListener('click', function (e) {
         // El panell nou entra amb un fos suau (estil.css .pest-entra; res amb «reduir moviment»)
         var pn = document.getElementById(id); if (pn) { pn.classList.remove('pest-entra'); void pn.offsetWidth; pn.classList.add('pest-entra'); }
       }
+      var arrencada = !desa && !inicialFet && marca && window.ResizeObserver;   // llavors la píndola la col·loca el ResizeObserver
+      if (!arrencada) { centra(desa); }
+      // Els mapes i gràfics del panell nou s'ajusten a la mida després que la pestanya ja es vegi (al mòbil lent, fer-ho
+      // dins del toc el retardava: tots els gràfics i mapes de la pàgina escolten «resize»)
+      if (desa) { requestAnimationFrame(function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0); }); }
+      else { window.dispatchEvent(new Event('resize')); }
+      return true;
+    }
+    function centra(desa) {
       mouMarca();
       // Al mòbil la barra es desplaça de costat: que la pestanya triada quedi a la vista
       var bs = barraP && barraP.querySelector('[aria-selected="true"]');
@@ -1318,11 +1329,6 @@ document.addEventListener('click', function (e) {
         var l = bs.offsetLeft, r = l + bs.offsetWidth;
         if (l < barraP.scrollLeft || r > barraP.scrollLeft + barraP.clientWidth) { barraP.scrollTo({ left: Math.max(0, l - 24), behavior: desa ? 'smooth' : 'auto' }); }
       }
-      // Els mapes i gràfics del panell nou s'ajusten a la mida després que la pestanya ja es vegi (al mòbil lent, fer-ho
-      // dins del toc el retardava: tots els gràfics i mapes de la pàgina escolten «resize»)
-      if (desa) { requestAnimationFrame(function () { setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0); }); }
-      else { window.dispatchEvent(new Event('resize')); }
-      return true;
     }
     // Marca de la pestanya triada: una píndola que llisca d'un botó a l'altre
     var barraP = cont.querySelector('.pest-barra'), marca = null;
@@ -1339,6 +1345,10 @@ document.addEventListener('click', function (e) {
       if (primer) { void marca.offsetWidth; marca.style.transition = ''; }
     }
     window.addEventListener('resize', function (ev) { if (marca && ev.isTrusted) { marca.style.transition = 'none'; mouMarca(); void marca.offsetWidth; marca.style.transition = ''; } });
+    // A l'arrencada la píndola es col·loca quan el navegador ja ha fet les mides (ResizeObserver), no mentre la pàgina
+    // es carrega: llegir-les llavors obligava a calcular l'estil de tota la pàgina (~150 ms al mòbil lent)
+    var inicialFet = false;
+    if (marca && window.ResizeObserver) { new ResizeObserver(function () { if (!inicialFet || marca.style.opacity === '0') { inicialFet = true; centra(false); } }).observe(barraP); }
     function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
     function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
     botons.forEach(function (b, i) {
@@ -2739,7 +2749,10 @@ document.addEventListener('click', function (e) {
 (function () {
   [].forEach.call(document.querySelectorAll('.pest-barra:not(.dins)'), function (b) {
     var mira = function () { b.classList.toggle('pb-final', b.scrollLeft + b.clientWidth >= b.scrollWidth - 4); b.classList.toggle('pb-inici', b.scrollLeft <= 4); };
-    b.addEventListener('scroll', mira, { passive: true }); window.addEventListener('resize', mira); mira();
+    // La primera mirada quan ja hi ha mides (ResizeObserver, també als canvis d'amplada): llegir-les mentre la pàgina es
+    // carrega forçava a calcular l'estil de tota la pàgina (~140 ms al mòbil lent)
+    b.addEventListener('scroll', mira, { passive: true });
+    if (window.ResizeObserver) { new ResizeObserver(mira).observe(b); } else { window.addEventListener('resize', mira); mira(); }
   });
 })();
 // QA mòbil: textos llargs plegats a «A la muntanya», les fitxes de cims/estacions/rutes i «Les meves sortides».
@@ -2836,11 +2849,10 @@ document.addEventListener('click', function (e) {
     var r = sol && sol.offsetWidth ? sol.getBoundingClientRect() : null;
     // Mòbil (també en horitzontal): tampoc sobre els enllaços «En aquesta pàgina» (el nom d'un cim trepitjava «Observació en directe»)
     var enl = document.documentElement.classList.contains('app-mobil') ? [].map.call(document.querySelectorAll('header .seccions a, header .seccions .et-seccions'), function (a) { return a.getBoundingClientRect(); }) : [];
-    [].forEach.call(et, function (s) {
-      s.classList.remove('tapat-sol');
-      var rs = s.getBoundingClientRect();
-      if ((r && xoca(rs, r, 4)) || enl.some(function (q) { return q.width && xoca(rs, q, 3); })) { s.classList.add('tapat-sol'); }
-    });
+    // Primer totes les lectures i després els canvis (la classe només toca visibility: no mou res); llegir després de
+    // cada canvi recalculava l'estil de tota la pàgina un cop per cim
+    var tapa = [].map.call(et, function (s) { var rs = s.getBoundingClientRect(); return !!((r && xoca(rs, r, 4)) || enl.some(function (q) { return q.width && xoca(rs, q, 3); })); });
+    [].forEach.call(et, function (s, i) { if (s.classList.contains('tapat-sol') !== tapa[i]) { s.classList.toggle('tapat-sol', tapa[i]); } });
   }
   function peu() {
     [].forEach.call(document.querySelectorAll('footer'), function (f) {
@@ -2857,15 +2869,15 @@ document.addEventListener('click', function (e) {
         });
         f._seps = [].slice.call(f.querySelectorAll('.peu-sep'));
       }
-      f._seps.forEach(function (s) { s.classList.remove('peu-sep-tall'); });
-      // Un separador és al tall de línia si el que té just abans o just després és en una altra línia
-      f._seps.forEach(function (s) {
-        var r = s.getClientRects()[0]; if (!r) { return; }
-        var ant = s.previousSibling, seg = s.nextSibling;
-        var rang = function (node, ultim) { if (!node) { return null; } var g = document.createRange(); g.selectNodeContents(node); var rs = g.getClientRects(); return rs.length ? rs[ultim ? rs.length - 1 : 0] : null; };
-        var ra = rang(ant, true), rb = rang(seg, false);
-        if ((ra && Math.abs(ra.top - r.top) > 4) || (rb && Math.abs(rb.top - r.top) > 4)) { s.classList.add('peu-sep-tall'); }
+      // Un separador és al tall de línia si el que té just abans o just després és en una altra línia.
+      // Primer es llegeix tot i després es canvia (peu-sep-tall només toca visibility: no mou cap línia)
+      var rang = function (node, ultim) { if (!node) { return null; } var g = document.createRange(); g.selectNodeContents(node); var rs = g.getClientRects(); return rs.length ? rs[ultim ? rs.length - 1 : 0] : null; };
+      var talls = f._seps.map(function (s) {
+        var r = s.getClientRects()[0]; if (!r) { return false; }
+        var ra = rang(s.previousSibling, true), rb = rang(s.nextSibling, false);
+        return !!((ra && Math.abs(ra.top - r.top) > 4) || (rb && Math.abs(rb.top - r.top) > 4));
       });
+      f._seps.forEach(function (s, i) { if (s.classList.contains('peu-sep-tall') !== talls[i]) { s.classList.toggle('peu-sep-tall', talls[i]); } });
     });
   }
   var pend = false;
@@ -2955,7 +2967,9 @@ document.addEventListener('click', function (e) {
       dest.focus({ preventScroll: true });
     });
   }
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', posa); } else { posa(); }
+  // Després del primer dibuix (busca el primer bloc visible: llegir-ho abans obligava a calcular tota la pàgina)
+  function despres() { requestAnimationFrame(function () { setTimeout(posa, 0); }); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', despres); } else { despres(); }
 })();
 
 // Sense cobertura (a la muntanya): una franja avisa que es veuen les últimes dades desades i que
