@@ -122,6 +122,7 @@
       return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
         html: '<span class="xm-punt" style="--c:#64748b;border-style:dashed"><b style="font-size:12px">–</b></span>' });
     }
+    // Sense neu, un 0 petit: un cercle gris buit no deia res (la llegenda parla de «gruix ara»)
     var neu = e.gruix >= 1, mida = e.gruix >= 100 ? 30 : neu ? 26 : 18;
     // Batec: 3,6 s amb calma, fins a 1,2 s amb 60 km/h o més
     var dur = e.vent != null ? Math.max(1.2, 3.6 - 2.4 * Math.min(1, e.vent / 60)) : 3.6;
@@ -131,7 +132,7 @@
       className: 'xm-marca' + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
       iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
       html: '<span class="xm-punt" style="--c:' + colorGruix(e.gruix) + ';--t:' + dur.toFixed(1) + 's;--r:' + (Math.random() * 2).toFixed(2) + 's">' +
-        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '') + '</b></span>'
+        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
     });
   }
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
