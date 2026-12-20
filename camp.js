@@ -13,7 +13,8 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function nf(x) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: 0 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x) { var k = 'ca-ES', f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataCat(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function dies(iso) { return Math.floor((Date.now() - new Date(iso + 'T12:00:00Z').getTime()) / 864e5); }
   function km(a, b, c, d) {

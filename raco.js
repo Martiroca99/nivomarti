@@ -42,7 +42,8 @@
   }[LANG] || null;
   if (!T) { return; }
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
-  function nf(x) { return Number(x).toLocaleString(T.loc, { maximumFractionDigits: 0 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x) { var k = T.loc, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(T.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function dataC(iso) {
     var p = iso.slice(0, 10).split('-');
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(T.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });

@@ -46,8 +46,10 @@
   var L = T[LANG] || T.ca;
   function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   function $(id) { return document.getElementById(id); }
-  function nf(x) { return Number(x).toLocaleString(L.loc, { maximumFractionDigits: 0 }); }
-  function nf2(x) { return Number(x).toLocaleString(L.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf(x) { var k = L.loc, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(L.loc, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
+  // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
+  function nf2(x) { var k = L.loc, f = (nf2.c || (nf2.c = {}))[k] || (nf2.c[k] = new Intl.NumberFormat(L.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })); return f.format(Number(x)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function estil() { var fo = fosc(); return { c: fo ? '#9aabc2' : '#5b6475', gr: fo ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
