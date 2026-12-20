@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.css?v=330">
-  <link rel="stylesheet" href="dades.css?v=17">
+  <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/laboratori.html#pagina", "url": "https://laneuenxifres.cat/es/laboratori.html", "name": "Laboratorio de datos", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/laboratori.html#molla"}, "description": "Compara la nieve del Pirineo de Cataluña como quieras: superpone zonas, temporadas y fuentes (Sentinel-2, estaciones XEMA, MODIS y ERA5-Land), busca temporadas parecidas y descarga el gráfico o los datos.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Laboratorio de datos", "item": "https://laneuenxifres.cat/es/laboratori.html"}]}]}</script>
@@ -188,9 +188,12 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
-catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+if (isNaN(ms)) return '';
+var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
 function mostra(i) {
@@ -344,10 +347,10 @@ ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - 
 }
 var tEvita;
 function pintaIEvita() { pinta(); evitaEtiquetes(); }
-pintaIEvita();
+pinta();
 setInterval(pintaIEvita, 300000);
-window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
+if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
+else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -494,10 +497,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=144"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=147"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="laboratori.js?v=16" defer></script>
+<script src="laboratori.js?v=30" defer></script>
 </body>
 </html>

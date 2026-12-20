@@ -5,7 +5,8 @@
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var loc = lang === 'en' ? 'en-GB' : lang + '-ES';
   function $(id) { return document.getElementById(id); }
-  function num(v, dec) { return Number(v).toLocaleString(loc, { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }); }
+  var FMT = {};   // un formatador per a cada nombre de decimals (mateix resultat, molt més ràpid)
+  function num(v, dec) { dec = dec || 0; var f = FMT[dec] || (FMT[dec] = new Intl.NumberFormat(loc, { minimumFractionDigits: dec, maximumFractionDigits: dec })); return f.format(Number(v)); }
   function posa(id, html) { var e = $(id); if (e) { e.innerHTML = html; } }
   function json(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(url); } return r.json(); }); }
 

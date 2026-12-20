@@ -367,9 +367,12 @@ var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
 (h.querySelector('.contingut') || h).appendChild(solCims);
+function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
 function hm(t) {
-try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
-catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+if (isNaN(ms)) return '';
+var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
 }
 var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
 function mostra(i) {
@@ -523,10 +526,10 @@ ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - 
 }
 var tEvita;
 function pintaIEvita() { pinta(); evitaEtiquetes(); }
-pintaIEvita();
+pinta();
 setInterval(pintaIEvita, 300000);
-window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
+if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
+else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 if (window.IntersectionObserver) new IntersectionObserver(function (es) {
 h.classList.toggle('cel-fora', !es[0].isIntersecting);
 }).observe(h);
@@ -888,7 +891,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=144" defer></script>
+<script src="comu.js?v=147" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2531,10 +2534,13 @@ quanScripts(function () {
     var capes = [];
     capaZones.eachLayer(function (l) { var p = l.getElement(); if (p && p.getTotalLength) { capes.push(p); } });
     var fi = 0;
+    // Primer totes les mides i els punts de partida, un sol càlcul d'estil, i després les transicions (abans es
+    // forçava un càlcul de tota la pàgina per a cada zona)
+    var lens = capes.map(function (p) { return Math.ceil(p.getTotalLength()); });
+    capes.forEach(function (p, i) { p.style.transition = 'none'; p.style.strokeDasharray = lens[i]; p.style.strokeDashoffset = lens[i]; });
+    if (capes.length) { capes[0].getBoundingClientRect(); }
     capes.forEach(function (p, i) {
-      var len = Math.ceil(p.getTotalLength()), ret = i * 0.12;
-      p.style.transition = 'none'; p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      p.getBoundingClientRect();
+      var ret = i * 0.12;
       p.style.transition = 'stroke-dashoffset 1.3s cubic-bezier(.4, 0, .2, 1) ' + ret + 's';
       p.style.strokeDashoffset = '0';
       fi = Math.max(fi, (1.3 + ret) * 1000);

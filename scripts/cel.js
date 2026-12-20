@@ -94,9 +94,15 @@
   solCims.className = 'sol-cims';
   solCims.setAttribute('role', 'group');
   (h.querySelector('.contingut') || h).appendChild(solCims);
-  function hm(t) {   // hora oficial del Pirineu, encara que el navegador sigui d'un altre fus
-    try { return new Date(t).toLocaleTimeString('ca', { timeZone: 'Europe/Madrid', hour: 'numeric', minute: '2-digit' }); }
-    catch (err) { var q = new Date(t); return q.getHours() + ':' + ('0' + q.getMinutes()).slice(-2); }
+  // Hora oficial del Pirineu (CET/CEST), encara que el navegador sigui d'un altre fus. Es calcula amb la regla de la UE
+  // (horari d'estiu de l'últim diumenge de març a l'últim d'octubre, a la 1 h UTC) en lloc d'Intl amb timeZone, que al
+  // mòbil lent costava 40-130 ms a cada pàgina només per carregar els fusos horaris. Mateix text: «8:05», «21:35».
+  function darrerDiumenge(y, mes) { var d = new Date(Date.UTC(y, mes + 1, 0, 1)); return d.getTime() - d.getUTCDay() * 864e5; }
+  function hm(t) {
+    var q = new Date(t), y = q.getUTCFullYear(), ms = q.getTime();
+    if (isNaN(ms)) return '';
+    var off = ms >= darrerDiumenge(y, 2) && ms < darrerDiumenge(y, 9) ? 2 : 1, l = new Date(ms + off * 36e5);
+    return l.getUTCHours() + ':' + ('0' + l.getUTCMinutes()).slice(-2);
   }
   // Mòbil: una sola càpsula que va passant els cims cada 5 s (o en tocar-la); sense moviment si l'usuari no en vol
   var estret = window.matchMedia && matchMedia('(max-width: 600px)'), quiet = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)'), idxCim = 0;
@@ -261,10 +267,15 @@
   }
   var tEvita;
   function pintaIEvita() { pinta(); evitaEtiquetes(); }
-  pintaIEvita();
+  // A l'arrencada no es llegeix cap mida mentre la pàgina encara es carrega (obligaria a calcular l'estil de tota la
+  // pàgina a mitges, ~100 ms al mòbil lent): ResizeObserver avisa just després del primer dibuix, amb les mides ja fetes,
+  // i també quan canvia l'amplada de la capçalera.
+  pinta();
   setInterval(pintaIEvita, 300000);
-  window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(evitaEtiquetes);
+  if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
+  else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
+  // (El web només fa servir lletres del sistema: no cal esperar document.fonts, que es resolia de seguida i forçava
+  // el càlcul d'estil abans del primer dibuix)
   // Fora de la pantalla els núvols s'aturen (no gasten bateria)
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
     h.classList.toggle('cel-fora', !es[0].isIntersecting);
