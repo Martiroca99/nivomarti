@@ -149,11 +149,15 @@
         var llista = Object.keys(est).map(function (k) { var e = est[k]; e.punts = netejaGruix(e.punts); return e; }).filter(function (e) { return e.punts.length; }).sort(function (a, b) { return b.alt - a.alt; });
         var s = estil();
         var vell = window.Chart && Chart.getChart && Chart.getChart($('al-gruix')); if (vell) { vell.destroy(); }
+        // Amb 10-12 estacions la llegenda fa 6-7 files al mòbil: Chart.js en deixava les últimes retallades i el gràfic
+        // quedava petit. La caixa creix amb les files que calen (unes 2 estacions per fila a 360-412 px).
+        var caixa = $('al-gruix').parentNode, amp = caixa.clientWidth || 320, perFila = Math.max(1, Math.floor(amp / 165));
+        if (amp < 640) { caixa.style.height = Math.max(260, 200 + Math.ceil(llista.length / perFila) * 22) + 'px'; }
         new Chart($('al-gruix'), {
           type: 'line',
           data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
           options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', intersect: false }, parsing: false,
-            plugins: { legend: { position: 'bottom', labels: { color: s.c, boxWidth: 12, font: { size: 11 } } },
+            plugins: { legend: { position: 'bottom', maxHeight: 400, labels: { color: s.c, boxWidth: 12, font: { size: 11 } } },
               tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }, label: function (c) { return c.dataset.label + ': ' + nf(c.raw.y) + '\u00a0cm'; } } } },
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
                       y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { color: s.gr } } } }
