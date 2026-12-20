@@ -5,7 +5,7 @@
 //   Setmanes anteriors: els mapes setmanals del timelapse (~150 m)
 //   Fons opcionals: ortofoto i topogràfic en grisos de l'ICGC. Noms dels cims: OpenStreetMap (dades/cims.json)
 // Enllaç per compartir: #ll=lat,lon&zm=zoom&b=orientació&p=inclinació&d=data (també accepta #z=zona)
-import * as ml from './vendor/maplibre/maplibre-gl.mjs';
+import * as ml from './vendor/maplibre/maplibre-gl.mjs?v=6.22.0';
 
 const MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
 const $ = (id) => document.getElementById(id);
