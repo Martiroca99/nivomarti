@@ -9,6 +9,9 @@ on:
       - 'android/app/src/**'
       - '.github/workflows/giny-captures.yml'
 
+permissions:
+  contents: write
+
 concurrency:
   group: giny-captures-${{ github.ref }}
   cancel-in-progress: true
@@ -66,3 +69,11 @@ jobs:
           name: captures-giny
           path: captures-giny/
           retention-days: 14
+      - name: Publica-les a la versió «app-android» (captures-giny.zip)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd captures-giny && zip -qr ../captures-giny.zip . && cd ..
+          for i in 1 2 3 4 5 6; do gh release view app-android -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 && break; sleep 20; done
+          gh release upload app-android captures-giny.zip --clobber -R "$GITHUB_REPOSITORY"
