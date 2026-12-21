@@ -86,6 +86,7 @@ jobs:
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
+            python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
             python scripts/cerca.py || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
             git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html

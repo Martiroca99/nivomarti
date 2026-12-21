@@ -11,6 +11,7 @@
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
     ca: {
+      fTitol: 'Fons de pantalla', fNota: 'Desa la imatge i posa-la de fons des de la galeria del mòbil.', fPeu: 'Neu: Sentinel-2 (Copernicus) · relleu: Copernicus DEM · laneuenxifres.cat',
       boto: '📸 Comparteix la imatge', botoC: '📸 Imatge', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
@@ -20,6 +21,7 @@
       sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
     },
     es: {
+      fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.', fPeu: 'Nieve: Sentinel-2 (Copernicus) · relieve: Copernicus DEM · laneuenxifres.cat',
       boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de la última imagen clara en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
@@ -29,6 +31,7 @@
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
     en: {
+      fTitol: 'Wallpaper', fNota: 'Save the image and set it as your wallpaper from your phone’s gallery.', fPeu: 'Snow: Sentinel-2 (Copernicus) · relief: Copernicus DEM · laneuenxifres.cat',
       boto: '📸 Share the image', botoC: '📸 Image', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
@@ -76,12 +79,26 @@
           peces[k] = { w: p.w, a: a };
         }).catch(function () {});
       })).then(function () {
-        return function alt(lat, lon) {
+        var alt = function (lat, lon) {
           var x = Math.floor((lon - idx.oest) / idx.pas_lon), y = Math.floor((idx.nord - lat) / idx.pas_lat);
           if (x < 0 || y < 0 || x >= idx.ample || y >= idx.alt) { return 0; }
           var p = peces[Math.floor(y / P) + '_' + Math.floor(x / P)];
           return p ? p.a[(y % P) * p.w + (x % P)] : 0;
         };
+        // bilineal entre els centres de les cel·les (per a l'ombrejat del fons de pantalla, sense escales)
+        alt.b = function (lat, lon) {
+          var fx = (lon - idx.oest) / idx.pas_lon - 0.5, fy = (idx.nord - lat) / idx.pas_lat - 0.5;
+          var x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+          var v = function (X, Y) {
+            if (X < 0 || Y < 0 || X >= idx.ample || Y >= idx.alt) { return 0; }
+            var p = peces[Math.floor(Y / P) + '_' + Math.floor(X / P)];
+            return p ? p.a[(Y % P) * p.w + (X % P)] : 0;
+          };
+          var a = v(x0, y0), b = v(x0 + 1, y0), c = v(x0, y0 + 1), e = v(x0 + 1, y0 + 1);
+          if (!a || !b || !c || !e) { return a || b || c || e; }   // vora del model del terreny
+          return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + e * tx) * ty;
+        };
+        return alt;
       });
     });
   }
@@ -520,6 +537,178 @@
       } });
   }
 
+  // ---------------------------------------------------------------- fons de pantalla
+  // El mapa de neu de l'última imatge vist des de dalt, en vertical i a la mida de la pantalla del mòbil: relleu ombrejat
+  // (Copernicus DEM, ~30 m) i, en blanc, la neu de la capa del mapa (dades/neu/*.png, 20 m). La part de dalt queda neta
+  // per al rellotge; a baix, la zona, les xifres de la fitxa (les mateixes que el web) i la data de la imatge.
+  function midaFons() {
+    var sw = window.screen && screen.width, sh = window.screen && screen.height, r = 2796 / 1290;
+    if (sw && sh && Math.min(sw, sh) <= 1000 && (navigator.maxTouchPoints || 0) > 0) { r = Math.max(sw, sh) / Math.min(sw, sh); }
+    r = Math.max(16 / 9, Math.min(2.4, r));
+    var w = 1290; return { w: w, h: Math.round(w * r / 2) * 2 };
+  }
+  function anellsZona(g, nom) {
+    var out = [];
+    g.features.forEach(function (f) {
+      var cs = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      cs.forEach(function (p) { out.push({ a: p, sel: f.properties.nom === nom }); });
+    });
+    return out;
+  }
+  function vistaFons(anells, lim, R, neuDe) {
+    var rad = Math.PI / 180, yN = mercY(lim[1][0]), yS = mercY(lim[0][0]), xO = lim[0][1] * rad, xE = lim[1][1] * rad;
+    var sel = anells.filter(function (a) { return a.sel; });
+    var vh, cx, cy;   // en unitats de Mercator (radians)
+    if (sel.length) {
+      var oe = 9, es = -9, su = 9, no = -9;
+      sel.forEach(function (s) { s.a.forEach(function (r) { r.forEach(function (p) { oe = Math.min(oe, p[0] * rad); es = Math.max(es, p[0] * rad); su = Math.min(su, mercY(p[1])); no = Math.max(no, mercY(p[1])); }); }); });
+      // la zona, sencera, a la franja entre el rellotge (dalt) i el text (baix): del 22 % al 80 % de l'alçada;
+      // la resta de la imatge és el voltant (les altres zones, apagades fora de l'àmbit)
+      var esc = Math.max((no - su) / 0.56, (es - oe) * 1.08 * R);
+      vh = esc; cx = (oe + es) / 2; cy = (no + su) / 2 + esc * (0.51 - 0.5);
+      return { x0: cx - vh / R / 2, y0: cy + vh / 2, vw: vh / R, vh: vh };
+    } else {
+      // Tot el Pirineu: la franja vertical amb més neu
+      vh = (yN - yS) * 1.02; var vw0 = vh / R, millor = -1;
+      for (var k = 0; k <= 40; k++) {
+        var c0 = xO + vw0 / 2 + (xE - xO - vw0) * k / 40, s = 0;
+        for (var i = 0; i < 24; i++) {
+          for (var j = 0; j < 60; j++) {
+            var lon = (c0 - vw0 / 2 + vw0 * (i + 0.5) / 24) / rad, lat = Math.atan(Math.sinh(yS + (yN - yS) * (j + 0.5) / 60)) / rad;
+            s += Math.max(0, neuDe(lat, lon));
+          }
+        }
+        if (s > millor) { millor = s; cx = c0; }
+      }
+      cy = (yN + yS) / 2;
+    }
+    var vw = vh / R;
+    return { x0: cx - vw / 2, y0: cy + vh / 2, vw: vw, vh: vh };
+  }
+  function mesclaRGB(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+  function dibuixaFons(d, alt, neuDe, anells, v, mida, dataNeu) {
+    var Wf = mida.w, Hf = mida.h, rad = Math.PI / 180, N = Wf * Hf;
+    var c = document.createElement('canvas'); c.width = Wf; c.height = Hf;
+    var x = c.getContext('2d');
+    // dins de les zones (l'àmbit de les dades): un llenç amb els polígons
+    var cm = document.createElement('canvas'); cm.width = Wf; cm.height = Hf;
+    var xm = cm.getContext('2d');
+    var px = function (p) { return [(p[0] * rad - v.x0) / v.vw * Wf, (v.y0 - mercY(p[1])) / v.vh * Hf]; };
+    var cami = function (ctx, filtre) {
+      ctx.beginPath();
+      anells.forEach(function (an) { if (filtre && !filtre(an)) { return; } an.a.forEach(function (r) { r.forEach(function (p, i) { var q = px(p); ctx[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); ctx.closePath(); }); });
+    };
+    xm.fillStyle = '#fff'; cami(xm); xm.fill('evenodd');
+    var dins = xm.getImageData(0, 0, Wf, Hf).data;
+    // la mateixa màscara molt difuminada (reduïda i ampliada amb suavitzat): el relleu de fora s'esvaeix cap al fons fosc
+    var redueix = function (src, f) { var cc = document.createElement('canvas'); cc.width = Math.max(1, Math.round(Wf / f)); cc.height = Math.max(1, Math.round(Hf / f)); var xc = cc.getContext('2d'); xc.imageSmoothingEnabled = true; xc.imageSmoothingQuality = 'high'; xc.drawImage(src, 0, 0, cc.width, cc.height); return cc; };
+    var petit = redueix(redueix(redueix(cm, 8), 24), 64);
+    xm.clearRect(0, 0, Wf, Hf); xm.imageSmoothingEnabled = true; xm.imageSmoothingQuality = 'high';
+    xm.drawImage(redueix(petit, 16), 0, 0, Wf, Hf);
+    var prop = xm.getImageData(0, 0, Wf, Hf).data;
+    // altitud (bilineal) i neu a cada píxel
+    var A = new Float32Array(N), S = new Float32Array(N), Nu = new Uint8Array(N);
+    var lons = new Float64Array(Wf);
+    for (var i = 0; i < Wf; i++) { lons[i] = (v.x0 + v.vw * (i + 0.5) / Wf) / rad; }
+    for (var j = 0; j < Hf; j++) {
+      var lat = Math.atan(Math.sinh(v.y0 - v.vh * (j + 0.5) / Hf)) / rad, o = j * Wf;
+      for (var i2 = 0; i2 < Wf; i2++) {
+        A[o + i2] = alt.b(lat, lons[i2]);
+        if (dins[(o + i2) * 4 + 3] > 0) { var s = neuDe(lat, lons[i2]); if (s < 0) { Nu[o + i2] = 1; } else { S[o + i2] = s; } }
+      }
+    }
+    // vores suaus de la neu (la capa és de 20 m i el fons pot tenir píxels més petits)
+    var S2 = new Float32Array(N);
+    for (var jj = 0; jj < Hf; jj++) {
+      for (var ii = 0; ii < Wf; ii++) {
+        var t = 0, n = 0;
+        for (var dy = -1; dy <= 1; dy++) { var y = jj + dy; if (y < 0 || y >= Hf) { continue; } for (var dx = -1; dx <= 1; dx++) { var xx = ii + dx; if (xx < 0 || xx >= Wf) { continue; } t += S[y * Wf + xx]; n++; } }
+        S2[jj * Wf + ii] = t / n;
+      }
+    }
+    var mpp = v.vw / Wf * 6378137 * Math.cos(Math.atan(Math.sinh(v.y0 - v.vh / 2)));   // metres per píxel al centre
+    var az = 315 * rad, el = 38 * rad, Lx = Math.sin(az) * Math.cos(el), Ly = Math.cos(az) * Math.cos(el), Lz = Math.sin(el);
+    var im = x.createImageData(Wf, Hf), P = im.data;
+    var baix = [16, 30, 50], dalt = [70, 98, 132], fosc = [9, 17, 30], ombraNeu = [150, 172, 204], llumNeu = [255, 255, 255], nuvol = [128, 140, 158];
+    for (var k = 0; k < N; k++) {
+      var col, a = A[k], q = k % Wf, r = (k - q) / Wf;
+      var aW = A[q > 0 ? k - 1 : k], aE = A[q < Wf - 1 ? k + 1 : k], aN = A[r > 0 ? k - Wf : k], aS = A[r < Hf - 1 ? k + Wf : k];
+      var gx = (aE - aW) / (2 * mpp) * 1.4, gy = (aN - aS) / (2 * mpp) * 1.4;   // relleu una mica realçat perquè es llegeixi
+      var nn = Math.sqrt(gx * gx + gy * gy + 1), hs = Math.max(0, (-gx * Lx - gy * Ly + Lz) / nn);
+      if (a <= 0) { col = mesclaRGB(baix, fosc, 1 - 0.3 * Math.min(1, prop[k * 4 + 3] / 160)); } else {   // sense model del terreny: com el terreny pla de fora
+        var te = Math.min(1, Math.max(0, (a - 300) / 2700));
+        col = mesclaRGB(baix, dalt, Math.pow(te, 0.85));
+        var f = 0.38 + 0.95 * hs; col = [col[0] * f, col[1] * f, col[2] * f];
+        if (dins[k * 4 + 3] === 0) { col = mesclaRGB(col, fosc, 1 - 0.3 * Math.min(1, prop[k * 4 + 3] / 160)); }   // fora de les zones, apagat i esvaint-se
+        var sn = S2[k];
+        if (sn > 0) { col = mesclaRGB(col, mesclaRGB(ombraNeu, llumNeu, Math.min(1, Math.pow(hs / 0.9, 1.2))), Math.min(1, sn * 1.15)); }
+        if (Nu[k]) { col = mesclaRGB(col, nuvol, 0.35); }
+      }
+      var p4 = k * 4; P[p4] = col[0]; P[p4 + 1] = col[1]; P[p4 + 2] = col[2]; P[p4 + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    // vores de les zones: fines; la zona triada, una mica més marcada
+    x.lineJoin = 'round';
+    x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 2; cami(x); x.stroke();
+    if (anells.some(function (an) { return an.sel; })) { x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 3.5; cami(x, function (an) { return an.sel; }); x.stroke(); }
+    // ombra de dalt (rellotge) i de baix (text)
+    var gT = x.createLinearGradient(0, 0, 0, Hf * 0.3);
+    gT.addColorStop(0, 'rgba(5,12,24,.55)'); gT.addColorStop(1, 'rgba(5,12,24,0)');
+    x.fillStyle = gT; x.fillRect(0, 0, Wf, Hf * 0.3);
+    var gB = x.createLinearGradient(0, Hf * 0.62, 0, Hf);
+    gB.addColorStop(0, 'rgba(5,12,24,0)'); gB.addColorStop(0.45, 'rgba(5,12,24,.62)'); gB.addColorStop(1, 'rgba(5,12,24,.9)');
+    x.fillStyle = gB; x.fillRect(0, Hf * 0.62, Wf, Hf * 0.38);
+
+    // Text: de baix a dalt, per sobre de la barra de gestos
+    var M = 96, maxW = Wf - 2 * M, y = Hf - Math.round(Hf * 0.075);
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 26px ' + FONT;
+    linies(x, T.fPeu, maxW).slice(0, 2).reverse().forEach(function (t) { x.fillText(t, M, y); y -= 34; });
+    y -= 22;
+    var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
+    var q2 = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    x.fillStyle = avui ? 'rgba(214,230,250,.92)' : '#ffd36b'; encaixa(x, q2, 32, '600', maxW); x.fillText(q2, M, y);
+    y -= 62;
+    var parts = [];
+    if (d.gran && d.gran !== '–') { parts.push(d.gran + ' ' + T.nevat); }
+    if (d.cota) { parts.push(d.cota); }
+    if (parts.length) { x.fillStyle = '#fff'; var l2 = parts.join(' · '); encaixa(x, l2, 46, '600', maxW); x.fillText(l2, M, y); y -= 84; }
+    var mN = encaixa(x, d.nom, 78, '800', maxW), lnN = [d.nom];
+    if (mN < 54) { x.font = '800 64px ' + FONT; lnN = linies(x, d.nom, maxW).slice(0, 2); mN = encaixa(x, lnN.reduce(function (a2, b2) { return a2.length > b2.length ? a2 : b2; }), 64, '800', maxW); }
+    x.fillStyle = '#fff'; x.font = '800 ' + mN + 'px ' + FONT;
+    x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 18;
+    lnN.slice().reverse().forEach(function (t) { x.fillText(t, M, y); y -= mN * 1.08; });
+    x.shadowBlur = 0;
+    y -= 8; x.fillStyle = 'rgba(158,197,255,.95)'; x.font = '700 28px ' + FONT;
+    x.fillText(T.web.toUpperCase().split('').join(' '), M, y);
+    return c;
+  }
+  // nom: la zona de la fitxa oberta a la portada (o res: tot el Pirineu)
+  function fonsPantalla(nom, nomNet) {
+    var mida = midaFons();
+    var nomV = nomNet || T.tot;
+    obre({ nom: nomV, url: canonica().split('#')[0] + (nom ? '#zona=' + encodeURIComponent(nom) : ''), text: T.text.replace('{0}', nomV),
+      titol: T.fTitol, story: true, fonsPantalla: true, aspecte: mida.w + ' / ' + mida.h, nota: T.fNota,
+      fitxer: nomFitxer(nomV).replace(/^neu-/, 'fons-neu-'),
+      fes: function () {
+        return Promise.all([zona(nom, nomV), un('dades/zones.geojson'), un('dades/actual.json'), document.fonts ? document.fonts.ready : null]).then(function (r) {
+          var cv = txt(document.getElementById('fz-cota'));   // la cota de la fitxa, tal com la diu (o res si no n'hi ha)
+          r[0].cota = cv && cv !== '–' ? txt(document.getElementById('fz-cota-et')).toLowerCase() + ' ' + cv : '';
+          var d = r[0], anells = anellsZona(r[1], nom), lim = r[2].mapa.limits, R = mida.h / mida.w, tot = !anells.some(function (a) { return a.sel; });
+          var area = { oest: lim[0][1], est: lim[1][1], sud: lim[0][0], nord: lim[1][0] };
+          // Tot el Pirineu no hi cap en vertical: es tria la franja amb més neu (amb la capa de tota l'àrea)
+          return (tot ? neu(area) : Promise.resolve(null)).then(function (nvA) {
+            var v = vistaFons(anells, lim, R, nvA && nvA.neu), rad = Math.PI / 180;
+            var cx = { oest: v.x0 / rad, est: (v.x0 + v.vw) / rad, nord: Math.atan(Math.sinh(v.y0)) / rad, sud: Math.atan(Math.sinh(v.y0 - v.vh)) / rad };
+            return Promise.all([relleu(cx), neu(cx)]).then(function (rr) {
+              return dibuixaFons(d, rr[0], rr[1].neu, anells, v, mida, r[2].mapa.data);
+            });
+          });
+        });
+      } });
+  }
+
   // ---------------------------------------------------------------- finestra
   var CSS = '.tg-fons{position:fixed;inset:0;z-index:3000;background:rgba(5,14,30,.78);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.tg-caixa{position:relative;background:var(--fons,#fff);color:var(--text,#1d2330);border-radius:16px;max-width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}' +
@@ -531,6 +720,8 @@
     '.tg-accions .tg-principal{background:#1f6feb;border-color:#1f6feb;color:#fff;flex-basis:100%}' +
     '.tg-accions [aria-disabled=true]{opacity:.5;pointer-events:none}' +
     '.tg-story .tg-img,.tg-story .tg-carrega{aspect-ratio:9/16;width:auto;height:min(62vh,640px);max-width:100%;margin:0 auto}.tg-story .tg-carrega{left:50%;right:auto;transform:translateX(-50%)}' +
+    '.tg-story.tg-fp .tg-img,.tg-story.tg-fp .tg-carrega{aspect-ratio:var(--tg-ar)}' +
+    '.tg-nota{margin:10px 2px 0;font-size:.85rem;opacity:.8;text-align:left}' +
     '.tg-tanca{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}' +
     '.ll-botons button.v3d-obre{text-align:left}';
   var estil = false;
@@ -551,6 +742,8 @@
     document.body.appendChild(f);
     f.querySelector('#tg-t').textContent = d.titol || T.titol;
     if (d.story) { f.querySelector('.tg-caixa').classList.add('tg-story'); }
+    if (d.aspecte) { f.querySelector('.tg-caixa').classList.add('tg-fp'); f.querySelector('.tg-caixa').style.setProperty('--tg-ar', d.aspecte); }
+    if (d.nota) { var pn = document.createElement('p'); pn.className = 'tg-nota'; pn.textContent = d.nota; f.querySelector('.tg-caixa').appendChild(pn); }
     var surt = null;
     var tanca = function (perEnrere) {
       if (!f.parentNode) { return; }
@@ -577,7 +770,10 @@
       if (navigator.clipboard) { navigator.clipboard.writeText(d.url).then(fet, function () {}); }
     });
     bComp.setAttribute('aria-disabled', 'true');
-    acc.appendChild(bComp); acc.appendChild(aBaixa); acc.appendChild(aWa); acc.appendChild(bCopia);
+    if (d.fonsPantalla) {   // fons de pantalla: el principal és baixar-la; compartir (al mòbil, «Desa la imatge») al costat
+      aBaixa.classList.add('tg-principal'); bComp.classList.remove('tg-principal');
+      acc.appendChild(aBaixa); acc.appendChild(bComp);
+    } else { acc.appendChild(bComp); acc.appendChild(aBaixa); acc.appendChild(aWa); acc.appendChild(bCopia); }
 
     (d.fes ? d.fes() : fes(d)).then(function (canvas) {   // d.fes: una altra imatge (p. ex. la galeria de postals)
       if (!document.body.contains(f)) { return; }
@@ -594,7 +790,7 @@
           bComp.addEventListener('click', function () { comparteix().catch(function () {}); });
           // App al mòbil: el full de compartir del sistema (Instagram, WhatsApp…) s'obre sol amb la imatge ja feta, sense
           // un segon toc, si el toc del botó encara compta (el navegador el permet uns segons). Si no, queda el botó.
-          if (document.documentElement.classList.contains('app-mobil') && (!d.fes || d.story) && (!navigator.userActivation || navigator.userActivation.isActive)) {
+          if (document.documentElement.classList.contains('app-mobil') && !d.fonsPantalla && (!d.fes || d.story) && (!navigator.userActivation || navigator.userActivation.isActive)) {
             comparteix().catch(function () {});
           }
         } else { bComp.remove(); aBaixa.classList.add('tg-principal'); }
@@ -753,6 +949,7 @@
     obre: obre,
     zona: function (nom, nomNet) { zona(nom, nomNet).then(obre); },
     lloc: function () { obre(dadesLloc()); },
+    fons: fonsPantalla,
     story: story
   };
   if (document.getElementById('f-veredicte')) {

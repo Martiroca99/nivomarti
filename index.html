@@ -55,7 +55,7 @@
   .leaflet-container path.nova-halo { stroke: #0b2545; stroke-width: 4.5px; stroke-opacity: .42; stroke-linejoin: round; }
   .leaflet-container path.nova-linia { stroke: #38bdf8; stroke-width: 2px; stroke-opacity: 1; stroke-linejoin: round; }
   .llegenda-mapa .m-nova { background: transparent; box-shadow: inset 0 0 0 2px #38bdf8, 0 0 0 1px rgba(11, 37, 69, .45); border-radius: 3px; }</style>
-  <link rel="stylesheet" href="estil.css?v=332">
+  <link rel="stylesheet" href="estil.css?v=333">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -608,7 +608,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>Aquesta temporada</span><span><i class="l-mitj"></i>Mitjana</span><span><i class="l-rang"></i>Mínim–màxim</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">Tots els gràfics de la zona ↓</button><a id="fz-clima" href="clima.html">La zona des del 2000 →</a><button type="button" id="fz-comparteix">Comparteix la zona</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">Tots els gràfics de la zona ↓</button><a id="fz-clima" href="clima.html">La zona des del 2000 →</a><button type="button" id="fz-comparteix">Comparteix la zona</button><button type="button" id="fz-fons">Fons de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
@@ -938,7 +938,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=148" defer></script>
+<script src="comu.js?v=149" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2888,6 +2888,11 @@ quanScripts(function () {
     if (window.TargetaNeu) { window.TargetaNeu.zona(fitxaOberta, netejaNom(fitxaOberta)); return; }
     if (window.comparteix) { window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta)); }
   });
+  // Fons de pantalla del mòbil amb el mapa de neu de la zona (targeta.js, fet al navegador)
+  document.getElementById('fz-fons').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (fitxaOberta && window.TargetaNeu && window.TargetaNeu.fons) { window.TargetaNeu.fons(fitxaOberta, netejaNom(fitxaOberta)); }
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fitxaOberta) { tancaFitxa(); } });
   document.getElementById('fz-grafics').addEventListener('click', function () {
     document.getElementById('zona-evol').closest('.barra').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3061,6 +3066,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=7" defer></script>
-<script src="targeta.js?v=11" defer></script>
+<script src="targeta.js?v=12" defer></script>
 </body>
 </html>
