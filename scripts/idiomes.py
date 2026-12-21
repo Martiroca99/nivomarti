@@ -173,6 +173,8 @@ def tradueix_jsonld(bloc, tr):
                     o[k] = tr.t(v)
                 elif k in ('keywords', 'knowsAbout', 'variableMeasured', 'measurementTechnique') and isinstance(v, list):
                     o[k] = [tr.t(x) if isinstance(x, str) else x for x in v]
+                elif k == 'contentUrl' and isinstance(v, str) and tr.idioma and v.startswith(URL + 'dades/csv/ca/'):
+                    o[k] = v.replace('/dades/csv/ca/', '/dades/csv/%s/' % tr.idioma)   # els CSV tenen la capçalera en cada idioma
                 elif k in ('url', 'item') and isinstance(v, str) and tr.idioma and v.startswith(URL) and not v.startswith(URL + 'dades/'):
                     o[k] = url_idioma(v, tr.idioma)    # la pàgina en l'idioma de la pàgina (les dades són les mateixes)
                 else:
@@ -214,7 +216,7 @@ def jsonld_pagina(src, pag, idioma):
     if desc:
         pg['description'] = htmlmod.unescape(desc.group(1))
     if og:
-        pg['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': og.group(1), 'width': 1200, 'height': 630}
+        pg['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': og.group(1), 'width': 2400, 'height': 1260}
     ld = {'@context': 'https://schema.org', '@graph': [pg, {'@type': 'BreadcrumbList', '@id': url + '#molla', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': inici, 'item': url_pagina('index.html', idioma)},
         {'@type': 'ListItem', 'position': 2, 'name': nom, 'item': url}]}]}

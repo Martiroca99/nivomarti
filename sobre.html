@@ -568,6 +568,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Les dades es poden baixar en CSV o llegir en JSON des de <a href="com-funciona.html#descarrega">Descarrega i reutilitza les dades</a>, on també s'explica què vol dir cada camp.</p>
   <details class="plec"><summary>Més detalls</summary>
   <p><strong>Versió del mètode.</strong> v2.0 (desembre de 2026): neu per NDSI amb Sentinel-2 i Cloud Score+, llindars diferents per a bosc i terreny obert i regla per a la neu a l'ombra profunda, cota de neu per franges de 100 m i sèrie històrica MODIS des del 2000. Els detalls són a la <a href="docs/nota-tecnica-metode.pdf">nota tècnica del mètode</a> (PDF).</p>
+  <p>La sèrie Sentinel-2 publicada encara fa servir el llindar NDSI general de 0,5: als fitxers de dades s'identifica com a <code>2.0-ndsi0.5</code>. Quan es recalculi amb 0,4, serà la v2.1. Al repositori hi ha també un fitxer <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> amb la cita.</p>
   </details>
 
   <h2 id="llicencia">Llicència</h2>

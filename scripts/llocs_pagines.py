@@ -324,7 +324,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
     for n in jsonld.get('@graph', []):
         if n.get('@type') == 'WebPage':
             n.setdefault('description', desc)
-            n['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': URL + ('img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l), 'width': 1200, 'height': 630}
+            n['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': URL + ('img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l), 'width': 2400, 'height': 1260}
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
     return ('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per scripts/llocs.py (dades de dades/llocs.json). No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'

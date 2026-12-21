@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a622ecd8"></script>
+  <script src="i18n/es.js?v=3421893c"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sobre el proyecto y el autor · La nieve en cifras</title>
@@ -569,6 +569,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Los datos se pueden descargar en CSV o leer en JSON desde <a href="es/com-funciona.html#descarrega">Descarga y reutiliza los datos</a>, donde también se explica qué significa cada campo.</p>
   <details class="plec"><summary>Más detalles</summary>
   <p><strong>Versión del método.</strong> v2.0 (diciembre de 2026): nieve por NDSI con Sentinel-2 y Cloud Score+, umbrales distintos para bosque y terreno abierto y regla para la nieve en sombra profunda, cota de nieve por franjas de 100 m y serie histórica MODIS desde 2000. Los detalles están en la <a href="docs/nota-tecnica-metode.pdf">nota técnica del método</a> (PDF, en catalán).</p>
+  <p>La serie Sentinel-2 publicada todavía usa el umbral NDSI general de 0,5: en los archivos de datos se identifica como <code>2.0-ndsi0.5</code>. Cuando se recalcule con 0,4, será la v2.1. En el repositorio hay también un archivo <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> con la cita.</p>
   </details>
 
   <h2 id="llicencia">Licencia</h2>

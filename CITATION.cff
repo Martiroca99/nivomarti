@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si fas servir aquestes dades, cita-les així. If you use these data, please cite them as below."
+type: dataset
+title: "La neu en xifres: superfície nevada del Pirineu de Catalunya"
+abstract: >-
+  Snow-covered area, snow line and snow by aspect for the seven nivoclimatic
+  zones of the Catalan Pyrenees, computed for every usable Sentinel-2 image
+  since 2017 (NDSI with Cloud Score+ cloud masking), with a MODIS daily
+  climatology since 2000, ERA5-Land snow water and XEMA 0 °C isotherm, and a
+  validation against XEMA snow-depth stations.
+authors:
+  - family-names: "Roca Camps"
+    given-names: "Martí"
+version: "2.0-ndsi0.5"
+date-released: "2026-12-15"
+url: "https://laneuenxifres.cat/"
+repository-code: "https://github.com/martiroca99/nivomarti"
+license: CC-BY-NC-4.0
+keywords:
+  - snow cover
+  - snow line
+  - Sentinel-2
+  - MODIS
+  - NDSI
+  - Pyrenees
+  - Catalonia

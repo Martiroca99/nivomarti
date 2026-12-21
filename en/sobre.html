@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=0ce0df18"></script>
+  <script src="i18n/en.js?v=b8a411b1"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About the project and the author · Snow in Numbers</title>
@@ -569,6 +569,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>The data can be downloaded as CSV or read as JSON from <a href="en/com-funciona.html#descarrega">Download and reuse the data</a>, which also explains what each field means.</p>
   <details class="plec"><summary>More details</summary>
   <p><strong>Method version.</strong> v2.0 (December 2026): snow from NDSI with Sentinel-2 and Cloud Score+, separate thresholds for forest and open terrain, a rule for snow in deep shadow, snow line by 100 m elevation bands and MODIS historical series since 2000. The details are in the <a href="docs/nota-tecnica-metode.pdf">technical note on the method</a> (PDF, in Catalan).</p>
+  <p>The published Sentinel-2 series still uses the general NDSI threshold of 0.5: in the data files it is identified as <code>2.0-ndsi0.5</code>. When it is recomputed with 0.4, it will be v2.1. The repository also has a <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> file with the citation.</p>
   </details>
 
   <h2 id="llicencia">Licence</h2>
