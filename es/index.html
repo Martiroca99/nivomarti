@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a622ecd8"></script>
+  <script src="i18n/es.js?v=dbec8fcc"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=344">
+  <link rel="stylesheet" href="estil.css?v=345">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1068,7 +1068,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=20', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -2646,6 +2646,41 @@ quanScripts(function () {
     window.colorNeuSegonsFons(mapaL, neu, [orto], [rgb]);
     mapaL.on('baselayerchange overlayadd overlayremove', pintaLlegNeu);
     pintaLlegNeu();
+    // «On falta la neu» (scripts/neu_punt.py): la setmana d'ara comparada amb la mateixa setmana de les temporades completes.
+    // Apagada per defecte; les dades (dades/neu_punt/) només es baixen en activar-la. Al mòbil, la imatge de 1.000 px.
+    var gAnom = L.layerGroup(), anomImg = null, anomLleg = null, anomFora = null, anomPane = mapaL.createPane('anomalia');
+    anomPane.style.zIndex = 420;   // per sobre de la neu (400), per sota dels contorns de zones i els punts
+    anomPane.style.pointerEvents = 'none';
+    ctrlCapes.addOverlay(gAnom, '<span>On falta la neu</span> <span class="beta">BETA</span>');
+    var LlegAnom = L.Control.extend({ options: { position: 'bottomleft' }, onAdd: function () {
+      var d = L.DomUtil.create('div', 'anom-caixa'); L.DomEvent.disableClickPropagation(d); return d;
+    } });
+    gAnom.on('add', function () {
+      fetch('dades/neu_punt/index.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (ix) {
+        var an = ix && ix.anomalia;
+        if (!an || !mapaL.hasLayer(gAnom)) { return; }
+        var petit = window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil');
+        if (!anomImg) {
+          anomImg = L.imageOverlay('dades/neu_punt/' + (petit ? 'anomalia.png' : 'anomalia_hd.png') + '?v=' + encodeURIComponent(ix.signatura), ix.limits,
+            { pane: 'anomalia', opacity: 1, className: 'capa-anom', attribution: 'Neu: Sentinel-2 © Copernicus' });
+        }
+        gAnom.addLayer(anomImg);
+        var k = (an.km2 || {})["Tota l'àrea"] || {}, nf0 = function (x) { return Math.round(x).toLocaleString('ca-ES'); };
+        var dia = new Date(an.data + 'T12:00:00').toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' });
+        var t0 = ix.temporades || [], nT = an.n_temporades || t0.length;
+        if (!anomLleg) { anomLleg = new LlegAnom(); }
+        anomLleg.addTo(mapaL);
+        // Al mòbil, la llegenda va sota el mapa perquè no el tapi; a pantalla completa, a dins (estil.css .anom-fora)
+        if (!anomFora) { var mi = document.getElementById('mapa-int'); anomFora = document.createElement('div'); anomFora.className = 'anom-caixa anom-fora'; mi.parentNode.insertBefore(anomFora, mi.nextSibling); }
+        anomFora.hidden = false;
+        anomFora.innerHTML = anomLleg.getContainer().innerHTML = '<div class="anom-lleg"><span><i class="a-falta"></i>Falta neu</span><span><i class="a-poc"></i>Neu poc habitual</span><span><i class="a-sempre"></i>Neu com sempre</span>' +
+          (k.no_vist >= 1 ? '<span><i class="a-nv"></i>Núvol: no es veu</span>' : '') + '</div>' +
+          '<p><span>Setmana del</span> <span translate="no">' + dia + '</span> <span>comparada amb la mateixa setmana de les ' + nT + ' temporades des del ' + t0[0] + '.</span> ' +
+          '<a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></p>' +
+          (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span></p>' : '');
+      }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });
+    });
+    gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
