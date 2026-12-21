@@ -4616,3 +4616,22 @@ header .neva-ara { right: 52px; }
   header .neva-ara { right: 46px; }
 }
 @media print { :is(header .cel-info, .cel-real) { display: none !important; } }
+/* Lot 2 del paisatge (scripts/cel.js): boira només quan n'hi ha, efemèrides, Flama del Canigó, estels fugaços, cel real del nord */
+header .boira { display: none; }
+header.amb-boira .boira { display: block; opacity: calc(var(--nuvol-op, .4) * 1.15 * var(--boira-op, 1)); }
+header .sc-ico { width: 22px; height: 22px; flex: none; fill: none; stroke: #ffd27a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+header .sc-efem .sc-hores { color: rgba(255, 255, 255, .86); }
+@media (min-width: 1680px) { header .sc-efem .sc-hores { white-space: normal; } header .sc-ico { width: 19px; height: 19px; margin: 0 10px 0 11px; } }
+@media (max-width: 600px) { header .sc-ico { width: 14px; height: 14px; } }
+header .cims-sk .flama-canigo { position: absolute; width: 5px; height: 6px; margin: -7px 0 0 -2.5px; pointer-events: none; border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 65%, #fff6c8 0 30%, #ffb347 60%, #ff6a2b 100%);
+  box-shadow: 0 0 6px 2px rgba(255, 150, 60, .75), 0 0 18px 6px rgba(255, 110, 40, .28); }
+header .estel-fugac { position: absolute; width: 96px; height: 1.6px; margin-left: -96px; pointer-events: none; opacity: 0; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .95)); transform-origin: 100% 50%; transform: rotate(var(--ang, 25deg)); }
+header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes estel-fugac { 0% { opacity: 0; transform: rotate(var(--ang, 25deg)) translateX(0); } 18% { opacity: .9; }
+  100% { opacity: 0; transform: rotate(var(--ang, 25deg)) translateX(190px); } }
+@media (prefers-reduced-motion: reduce) { header .estel-fugac { display: none; } }
+.portada .estels-reals { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.portada .estels-reals circle { fill: #f4f6ff; }
+.portada .estels-reals circle.viu { filter: drop-shadow(0 0 3px rgba(220, 232, 255, .8)); }
