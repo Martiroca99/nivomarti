@@ -32,7 +32,7 @@
 
   var index = [], graf = null;
 
-  function obre(dia, desplaca) {
+  function obre(dia, desplaca, llest) {
     json('dades/croniques/' + dia + '.json').then(function (c) {
       $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
       $('cr-titol').textContent = txt(c.titol);
@@ -42,6 +42,7 @@
       grafic(c);
       film(c);
       records(dia === index[0].data);
+      botoStories(c);
       var i = index.findIndex(function (e) { return e.data === dia; });
       $('cr-ant').hidden = i < 0 || i >= index.length - 1;
       $('cr-seg').hidden = i <= 0;
@@ -51,6 +52,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) { a.classList.toggle('actiu', a.getAttribute('data-dia') === dia); });
       if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (llest) { llest(c); }
     }).catch(errada);
   }
 
@@ -235,6 +237,238 @@
     clearTimeout(FILM.t); FILM.t = null;
     var b = $('cf-play');
     if (b) { b.textContent = fi ? L.torna : L.pl; b.setAttribute('aria-pressed', 'false'); }
+  }
+
+  // ===== La crònica en stories (només al mòbil, com l'app) =====
+  // Un botó sota el títol obre la crònica a pantalla completa, una història per paràgraf: toca a la dreta per
+  // avançar, a l'esquerra per tornar, mantén premut per aturar, llisca avall per tancar. Els textos són els
+  // mateixos de la crònica (scripts/cronica.py) i les xifres grans surten de c.xifres, les mateixes que cita el
+  // text (una sola veritat). El mapa és el de la imatge de la crònica. Sense dades noves ni Earth Engine.
+  var ST = {
+    ca: { obre: 'Mira-la en stories', tanca: 'Tanca', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000 m', hab: 'de l\'habitual per aquestes dates',
+          zones: 'Terreny nevat per zones', cota: 'Cota de neu', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
+          sencera: 'Llegeix-la sencera', ant: '← Setmana anterior', toca: 'Toca per continuar', normal: 'normal', img: 'Imatge Sentinel-2 · {0}', story: 'Història {0} de {1}',
+          ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineu'] },
+    es: { obre: 'Mírala en stories', tanca: 'Cerrar', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', hab: 'de lo habitual para estas fechas',
+          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
+          sencera: 'Léela entera', ant: '← Semana anterior', toca: 'Toca para continuar', normal: 'normal', img: 'Imagen Sentinel-2 · {0}', story: 'Historia {0} de {1}',
+          ZN: ['Arán', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineo'] },
+    en: { obre: 'View as stories', tanca: 'Close', km2: 'km² of snow', terr: 'of the ground above 1,000 m', hab: 'of normal for the date',
+          zones: 'Snow-covered ground by zone', cota: 'Snow line', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
+          sencera: 'Read it in full', ant: '← Previous week', toca: 'Tap to continue', normal: 'normal', img: 'Sentinel-2 image · {0}', story: 'Story {0} of {1}',
+          ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Pre-Pyrenees'] }
+  }[LANG] || null;
+  var ZKEY = ['Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Perafita - Puigpedrós', 'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu'];
+  var mqApp = window.matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)');
+  var ACT = null, STO = null;
+  // Com scripts/cronica.py pct_txt (round de Python: arrodoniment a parell), perquè la barra digui el mateix que el text
+  function rpy(x) { var f = Math.floor(x), d = x - f; return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f; }
+  function pctTxt(x) { return x >= 10 ? String(rpy(x)) : (Math.round(x * 10) / 10).toFixed(1).replace('.', LANG === 'en' ? '.' : ','); }
+  var SVG = {
+    cota: '<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M4 60 L38 18 L52 32 L72 8 L116 60 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 30 H96" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/><path d="M38 18 L31 27 L45 27 Z M72 8 L63 21 L80 21 Z" fill="currentColor" opacity=".85"/></svg>',
+    cims: '<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M8 60 L48 12 L66 34 L78 22 L112 60 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M48 12 L38 24 L58 24 Z M78 22 L71 30 L85 30 Z" fill="currentColor" opacity=".85"/><path d="M48 12 V2 M44 5 H52" stroke="currentColor" stroke-width="2"/></svg>',
+    aigua: '<svg viewBox="0 0 120 64" aria-hidden="true"><path d="M60 4 C60 4 38 30 38 42 A22 22 0 0 0 82 42 C82 30 60 4 60 4 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 44 A10 10 0 0 0 60 54" fill="none" stroke="currentColor" stroke-width="2" opacity=".7"/></svg>',
+    tanca: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg>'
+  };
+  function estilStories() {
+    if ($('cr-st-css')) { return; }
+    var s = document.createElement('style'); s.id = 'cr-st-css';
+    s.textContent =
+      '.cr-st-obre{display:inline-flex;align-items:center;gap:8px;margin:-.3rem 0 1rem}.cr-st-obre svg{width:20px;height:20px}' +
+      '.cr-st{position:fixed;inset:0;z-index:3000;background:#06101f;color:#f2f6fb;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;' +
+        'padding:calc(env(safe-area-inset-top) + 8px) 0 env(safe-area-inset-bottom);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
+      '.cr-st.surt{opacity:0;transform:translateY(40px)}' +
+      '.cr-st-barres{display:flex;gap:4px;padding:0 10px}.cr-st-barres i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}' +
+      '.cr-st-barres i b{display:block;height:100%;width:0;background:#fff}.cr-st-barres i.fet b{width:100%}' +
+      '.cr-st-barres i.ara b{animation:cr-st-ple var(--dur,8s) linear forwards}.cr-st.pausa .cr-st-barres i.ara b{animation-play-state:paused}' +
+      '@keyframes cr-st-ple{to{width:100%}}' +
+      '.cr-st-cap{display:flex;align-items:center;gap:10px;padding:10px 6px 4px 16px;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#b9c6d8}' +
+      '.cr-st-cap span{flex:1}.cr-st-x{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#fff;border-radius:50%}.cr-st-x svg{width:24px;height:24px}' +
+      '.cr-st-sl{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 20px 18px;overflow:hidden}' +
+      '.cr-st-sl.entra{animation:cr-st-entra .32s ease}@keyframes cr-st-entra{from{opacity:0;transform:translateX(18px)}}' +
+      '.cr-st-et,.cr-st-tit{text-align:left;-webkit-hyphens:manual;hyphens:manual}.cr-st-et{margin:0 0 .5rem;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fc0ff}' +
+      '.cr-st-tit{margin:.3rem 0 .8rem;font-size:1.75rem;line-height:1.2;font-weight:800;color:#fff}.cr-st-tit::after{display:none}' +
+      '.cr-st-text{margin:0;font-size:1.12rem;line-height:1.55;text-align:justify;-webkit-hyphens:auto;hyphens:auto;color:#e7eef7}' +
+      '.cr-st-vis{margin:4px 0 18px;flex:0 0 auto}.cr-st-vis svg{display:block;width:120px;height:64px;color:#8fc0ff}' +
+      '.cr-st-gran{font-size:3.4rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#fff}.cr-st-gran small{font-size:1.1rem;font-weight:600;margin-left:6px;color:#b9c6d8}' +
+      '.cr-st-sub{margin-top:6px;font-size:.95rem;color:#b9c6d8}' +
+      '.cr-st .cr-delta{font-size:.8em;vertical-align:.1em}' +
+      '.cr-st-mapa{position:relative;aspect-ratio:var(--ratio,1000 / 573);margin:0 -20px 18px;background:#5b6372;flex:0 0 auto}' +
+      '.cr-st-mapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}' +
+      '.cr-st-sl.mig>:first-child{margin-top:auto}.cr-st-sl.mig>:last-child{margin-bottom:auto}.cr-st-sl.mig .cr-st-toca{margin-top:2rem}' +
+      '.cr-st-mapa span{position:absolute;left:12px;bottom:10px;padding:3px 11px;border-radius:999px;background:rgba(11,20,36,.72);font-size:.78rem}' +
+      '.cr-st-zb{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:.92rem}' +
+      '.cr-st-zb i{height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.cr-st-zb i b{display:block;height:100%;background:#5aa2ff;border-radius:5px}' +
+      '.cr-st-zb em{font-style:normal;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}' +
+      '.cr-st-hb{position:relative;height:12px;margin:14px 0 4px;border-radius:6px;background:rgba(255,255,255,.14)}.cr-st-hb b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#5aa2ff}' +
+      '.cr-st-hb i{position:absolute;top:-5px;bottom:-5px;left:50%;width:2px;background:#fff}.cr-st-hb+small{display:flex;justify-content:space-between;font-size:.75rem;color:#b9c6d8}' +
+      '.cr-st-beta{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid #f6c453;color:#f6c453;font-size:.7rem;vertical-align:middle}' +
+      '.cr-st-corba{width:100%;height:auto;margin:6px 0 16px}' +
+      '.cr-st-bots{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.cr-st-bots button{flex:1 1 auto;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600}' +
+      '.cr-st-bots button.pri{background:#5aa2ff;border-color:#5aa2ff;color:#06101f}' +
+      '.cr-st-toca{margin-top:auto;text-align:center;font-size:.8rem;color:#8a98ad}' +
+      '@media (prefers-reduced-motion:reduce){.cr-st,.cr-st-sl.entra{animation:none;transition:none}}';
+    document.head.appendChild(s);
+  }
+  function botoStories(c) {
+    ACT = c;
+    if (!ST || !mqApp.matches) { return; }
+    estilStories();
+    var b = $('cr-st-obre');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'cr-st-obre'; b.className = 'm-comparteix cr-st-obre';
+      b.innerHTML = SVG.play + '<span>' + esc(ST.obre) + '</span>';
+      b.addEventListener('click', function () { obreStories(ACT, true); });
+      var r = $('cr-records'); r.parentNode.insertBefore(b, r);
+    }
+  }
+  function frameDe(dia) {
+    return cataleg().then(function (cat) {
+      var f = cat.fotos.filter(function (x) { return x.d === dia && !x.s; })[0] || cat.fotos.filter(function (x) { return x.d === dia; })[0];
+      return f ? { fons: cat.fons, f: f, ratio: cat.ratio } : null;
+    }).catch(function () { return null; });
+  }
+  function corba(s, im) {
+    if (!s || s.length < 2) { return ''; }
+    var t0 = Date.parse(s[0][0]), t1 = Date.parse(s[s.length - 1][0]) || t0 + 1, mx = Math.max.apply(null, s.map(function (p) { return p[1]; })) || 1;
+    var W = 320, H = 190, x = function (d) { return 6 + (Date.parse(d) - t0) / (t1 - t0 || 1) * (W - 12); }, y = function (v) { return H - 8 - v / mx * (H - 24); };
+    var pts = s.map(function (p) { return x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1); });
+    var cur = s.filter(function (p) { return p[0] === im; })[0];
+    return '<svg class="cr-st-corba" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' +
+      '<path d="M' + pts[0].split(',')[0] + ',' + (H - 8) + ' L' + pts.join(' L') + ' L' + pts[pts.length - 1].split(',')[0] + ',' + (H - 8) + ' Z" fill="rgba(90,162,255,.22)"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#5aa2ff" stroke-width="2.5" stroke-linejoin="round"/>' +
+      (cur ? '<circle cx="' + x(cur[0]).toFixed(1) + '" cy="' + y(cur[1]).toFixed(1) + '" r="6" fill="#fff" stroke="#5aa2ff" stroke-width="3"/>' +
+        '<text x="' + (x(cur[0]) > W / 2 ? x(cur[0]) - 12 : x(cur[0]) + 12).toFixed(1) + '" y="' + Math.max(16, y(cur[1]) - 14).toFixed(1) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="' + (x(cur[0]) > W / 2 ? 'end' : 'start') + '">' + esc(nf(cur[1])) + ' km²</text>' : '') +
+      '<text x="6" y="' + (H) + '" fill="#8a98ad" font-size="11">' + esc(data(s[0][0])) + '</text><text x="' + (W - 6) + '" y="' + H + '" fill="#8a98ad" font-size="11" text-anchor="end">' + esc(data(s[s.length - 1][0])) + '</text></svg>';
+  }
+  function histories(c, fr) {
+    var x = c.xifres || {}, ps = c.paragrafs[LANG] || c.paragrafs.ca, tp = c.tipus || [], v = [];
+    var titol = txt(c.titol), tdel = /([+\u2212-])\s?\d[\d.,\u00a0]*\s?km²/.test(titol);
+    var mapa = fr ? '<div class="cr-st-mapa" style="--ratio:' + esc(fr.ratio) + '"><img class="cr-st-f" src="' + esc(fr.fons) + '" alt=""><img src="' + esc(fr.f.f) + '" alt=""><span>' + esc(ST.img.replace('{0}', data(fr.f.d, true))) + '</span></div>' : '';
+    v.push({ dur: 6500, html: mapa + '<p class="cr-st-et">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</p><h2 class="cr-st-tit">' + delta(esc(titol)) + '</h2><p class="cr-st-toca">' + esc(ST.toca) + '</p>' });
+    ps.forEach(function (p, i) {
+      var t = tp[i], vis = '', et = '';
+      if (t === 'setmana' && x.km2 != null) {
+        vis = '<div class="cr-st-gran">' + esc(nf(x.km2)) + '<small>' + esc(ST.km2) + '</small></div>' +
+          (x.pct != null ? '<div class="cr-st-sub">' + esc(pctTxt(x.pct)) + '\u00a0% ' + esc(ST.terr) + '</div>' : '');
+        if (tdel && x.dif_km2 != null) { vis += '<div class="cr-st-sub">' + delta((x.dif_km2 > 0 ? '+' : '\u2212') + nf(Math.abs(x.dif_km2)) + '\u00a0km²') + '</div>'; }
+      } else if (t === 'zones' && x.zones) {
+        et = ST.zones;
+        var zs = ZKEY.map(function (k, j) { return x.zones[k] && x.zones[k].pct != null ? { n: ST.ZN[j], p: x.zones[k].pct } : null; }).filter(Boolean).sort(function (a, b) { return b.p - a.p; });
+        vis = '<div class="cr-st-zb">' + zs.map(function (z) { return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.min(100, z.p).toFixed(1) + '%"></b></i><em>' + esc(pctTxt(z.p)) + '\u00a0%</em>'; }).join('') + '</div>';
+      } else if (t === 'habitual' && x.habitual && x.habitual.pct != null) {
+        var h = x.habitual.pct;
+        vis = '<div class="cr-st-gran">' + esc(String(h)) + '\u00a0%</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>' +
+          '<div class="cr-st-hb"><b style="width:' + Math.min(100, h / 2).toFixed(1) + '%"></b><i></i></div><small><span>0\u00a0%</span><span>100\u00a0% · ' + esc(ST.normal) + '</span><span>200\u00a0%</span></small>';
+      } else if (t === 'cota') { et = ST.cota; vis = SVG.cota; }
+      else if (t === 'cims') { et = ST.cims; vis = SVG.cims; }
+      else if (t === 'aigua') { et = ST.aigua; vis = SVG.aigua; }
+      v.push({ dur: Math.min(16000, 5000 + p.length * 40), html: (et ? '<p class="cr-st-et">' + esc(et) + (t === 'aigua' ? '<span class="cr-st-beta">BETA</span>' : '') + '</p>' : '') +
+        (vis ? '<div class="cr-st-vis">' + vis + '</div>' : '') + '<p class="cr-st-text">' + esc(p) + '</p>' });
+    });
+    var i = index.findIndex(function (e) { return e.data === c.data; }), ant = i >= 0 && i < index.length - 1 ? index[i + 1].data : null;
+    v.push({ dur: 0, fi: true, ant: ant, html: '<p class="cr-st-et">' + esc(ST.temp) + '</p>' + corba(c.serie, x.imatge) +
+      '<div class="cr-st-bots"><button type="button" class="pri" data-acc="llegeix">' + esc(ST.sencera) + '</button>' +
+      (ant ? '<button type="button" data-acc="ant">' + esc(ST.ant) + '</button>' : '') + '</div>' });
+    return v;
+  }
+  function obreStories(c, nou) {
+    if (STO) { tancaStories(true); }
+    frameDe((c.xifres || {}).imatge).then(function (fr) {
+      var sl = histories(c, fr), el = document.createElement('div');
+      el.className = 'cr-st'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('translate', 'no');
+      el.setAttribute('aria-label', txt(c.titol));
+      el.innerHTML = '<div class="cr-st-barres">' + sl.map(function () { return '<i><b></b></i>'; }).join('') + '</div>' +
+        '<div class="cr-st-cap"><span>' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span><button type="button" class="cr-st-x" aria-label="' + esc(ST.tanca) + '">' + SVG.tanca + '</button></div>' +
+        '<div class="cr-st-sl" aria-live="polite"></div>';
+      document.body.appendChild(el);
+      STO = { el: el, sl: sl, i: -1, c: c, focus: document.activeElement, url: location.href };
+      document.documentElement.style.overflow = 'hidden';
+      if (nou) { try { history.pushState({ crst: 1 }, ''); STO.hist = true; } catch (e) {} }
+      else if (history.state && history.state.crst) { STO.hist = true; }
+      var bars = el.querySelectorAll('.cr-st-barres i');
+      Array.prototype.forEach.call(bars, function (b) { b.querySelector('b').addEventListener('animationend', function () { if (STO && STO.el === el) { mou(1); } }); });
+      el.querySelector('.cr-st-x').addEventListener('click', function (e) { e.stopPropagation(); surt(); });
+      gestos(el);
+      mostra(0);
+      el.querySelector('.cr-st-x').focus({ preventScroll: true });
+    });
+  }
+  function mostra(i) {
+    var s = STO; if (!s) { return; }
+    i = Math.max(0, Math.min(s.sl.length - 1, i)); s.i = i;
+    var h = s.sl[i], cont = s.el.querySelector('.cr-st-sl');
+    cont.innerHTML = h.html; cont.classList.toggle('mig', !h.fi); cont.classList.remove('entra'); void cont.offsetWidth; cont.classList.add('entra');
+    // Paràgrafs llargs en pantalles petites: la lletra s'encongeix una mica fins que hi cap (no hi ha scroll a les stories)
+    var tx = cont.querySelector('.cr-st-text'), mida = 1.12;
+    while (tx && cont.scrollHeight > cont.clientHeight + 1 && mida > 0.86) { mida -= 0.04; tx.style.fontSize = mida.toFixed(2) + 'rem'; }
+    cont.setAttribute('aria-label', ST.story.replace('{0}', i + 1).replace('{1}', s.sl.length));
+    Array.prototype.forEach.call(s.el.querySelectorAll('.cr-st-barres i'), function (b, j) {
+      b.className = j < i ? 'fet' : j === i ? (h.dur ? 'ara' : 'fet') : '';
+      if (j === i && h.dur) { b.style.setProperty('--dur', h.dur + 'ms'); var bb = b.querySelector('b'); bb.style.animation = 'none'; void bb.offsetWidth; bb.style.animation = ''; }
+    });
+    s.el.classList.remove('pausa');
+    Array.prototype.forEach.call(cont.querySelectorAll('[data-acc]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (b.getAttribute('data-acc') === 'llegeix') { surt(function () { $('cr-cos').scrollIntoView({ behavior: 'smooth', block: 'start' }); }); }
+        else { var ant = h.ant, hi = STO.hist; tancaStories(true); obre(ant, false, function (c2) { if (hi) { try { history.replaceState({ crst: 1 }, '', location.href); } catch (er) {} } obreStories(c2, false); }); }
+      });
+    });
+  }
+  function mou(d) {
+    if (!STO) { return; }
+    if (STO.i + d >= STO.sl.length) { surt(); return; }
+    if (navigator.vibrate && d) { try { navigator.vibrate(6); } catch (e) {} }
+    mostra(STO.i + d);
+  }
+  // Tancar: si hem afegit una entrada a l'historial, enrere (el popstate la tanca); si no, directe
+  function surt(despres) {
+    if (!STO) { return; }
+    STO.despres = despres;
+    if (STO.hist && history.state && history.state.crst) { history.back(); } else { tancaStories(); }
+  }
+  function tancaStories(directe) {
+    var s = STO; if (!s) { return; }
+    STO = null;
+    document.documentElement.style.overflow = '';
+    var fi = function () { s.el.remove(); if (s.despres) { s.despres(); } else if (s.focus && s.focus.focus) { s.focus.focus({ preventScroll: true }); } };
+    if (directe || quiet) { fi(); } else { s.el.classList.add('surt'); setTimeout(fi, 260); }
+  }
+  window.addEventListener('popstate', function () { if (STO) { var u = STO.url; tancaStories(); if (u && u !== location.href) { try { history.replaceState(history.state, '', u); } catch (e) {} } } });
+  document.addEventListener('keydown', function (e) {
+    if (!STO) { return; }
+    if (e.key === 'Escape') { e.preventDefault(); surt(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); mou(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); mou(-1); }
+  });
+  function gestos(el) {
+    var x0, y0, t0, llarg, prem = null;
+    el.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) { return; }
+      x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); llarg = false;
+      prem = setTimeout(function () { llarg = true; el.classList.add('pausa'); }, 220);
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (x0 == null) { return; }
+      var dy = e.clientY - y0;
+      if (dy > 0 && Math.abs(dy) > Math.abs(e.clientX - x0)) { el.style.transform = 'translateY(' + dy * 0.6 + 'px)'; el.style.opacity = String(Math.max(0.4, 1 - dy / 600)); }
+    });
+    var fi = function (e) {
+      if (x0 == null) { return; }
+      clearTimeout(prem);
+      var dx = e.clientX - x0, dy = e.clientY - y0, w = window.innerWidth;
+      x0 = null; el.style.transform = ''; el.style.opacity = '';
+      if (e.type === 'pointercancel') { el.classList.remove('pausa'); return; }
+      if (dy > 90 && dy > Math.abs(dx)) { surt(); return; }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { mou(dx < 0 ? 1 : -1); return; }
+      if (llarg || Date.now() - t0 > 500) { el.classList.remove('pausa'); return; }
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12) { mou(e.clientX < w * 0.3 ? -1 : 1); }
+    };
+    el.addEventListener('pointerup', fi);
+    el.addEventListener('pointercancel', fi);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
   function grafic(c) {
