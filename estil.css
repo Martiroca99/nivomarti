@@ -4462,3 +4462,42 @@ html.cg-obert, html.cg-obert body { overflow: hidden; }
 /* Mòbil dret: la imatge queda al mig i els rètols just a sobre (comparador-gran.js en posa el top); el de la dreta ja no topa amb la ×  */
 .cg.sobre .cg-d { right: calc(12px + env(safe-area-inset-right, 0px)); }
 @media (prefers-reduced-motion: reduce) { .cg, .cg-maneta, .cg-marc.suau, .cg-linia.suau { transition: none; } }
+/* ===== Mode una mà (comu.js): al mòbil, les barres que acompanyen el scroll queden a baix, a l'abast del polze ===== */
+html.app-mobil { --polze-h: 0px; }
+html.app-mobil.polze-salt, html.app-mobil.polze-pest { --polze-h: 50px; }
+/* «En aquesta pàgina»: just a sobre de la barra de pestanyes (abans, sota la capçalera plegada) */
+html.app-mobil .salt-fix { top: auto; bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); padding: 6px 10px; box-shadow: 0 -6px 16px rgba(5, 20, 45, .16);
+  transform: translateY(calc(100% + 8px)); pointer-events: none; }
+html.app-mobil .salt-fix.visible { transform: none; pointer-events: auto; }
+html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(var(--cm-h) + env(safe-area-inset-top)); }
+html.app-mobil:has(.tria-clima) { scroll-padding-top: calc(var(--cm-h) + 120px + env(safe-area-inset-top)); }
+/* Pestanyes d'eines d'«A la muntanya»: al seu lloc fins que les passes; dins dels panells, a baix */
+html.app-mobil .pest-barra.amb-marca:not(.dins), html.app-mobil.cap-plegada .pest-barra:not(.dins) { position: relative; top: auto; }
+html.app-mobil .pest-barra.pb-baix:not(.dins) { position: fixed; left: 0; right: 0; bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); z-index: 1440; max-width: none;
+  margin: 0; padding: 7px 10px; border: 0; border-top: 1px solid var(--pagina-vora); border-radius: 0; box-shadow: 0 -6px 16px rgba(5, 20, 45, .12);
+  animation: polze-puja .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes polze-puja { from { transform: translateY(100%); } }
+.pb-buit, .pb-fi { display: block; height: 0; pointer-events: none; }
+/* El final de la pàgina i els avisos no queden tapats per la barra de baix */
+html.app-mobil body { padding-bottom: calc(var(--ba-h) + var(--polze-h) + env(safe-area-inset-bottom)); }
+html.app-mobil { scroll-padding-bottom: calc(var(--ba-h) + var(--polze-h) + env(safe-area-inset-bottom)); }
+html.app-mobil .novetat, html.app-mobil .avis-app { bottom: calc(var(--ba-h) + var(--polze-h) + 10px + env(safe-area-inset-bottom)); }
+html.app-mobil { scroll-padding-top: calc(var(--cm-h) + 16px + env(safe-area-inset-top)); }
+@media (max-height: 500px) and (orientation: landscape) {
+  html.app-mobil { scroll-padding-top: 16px; }
+  html.app-mobil.polze-salt, html.app-mobil.polze-pest { --polze-h: 44px; }
+  html.app-mobil .salt-fix { top: auto; transform: translateY(calc(100% + 8px)); }
+  html.app-mobil .salt-fix.visible { transform: none; }
+}
+/* Mapa a pantalla completa: tots els botons (zoom, on sóc, capes, tancar) a baix; a dalt només queda el mapa */
+html.app-mobil .mapa-gran .leaflet-top { top: auto; bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; }
+html.app-mobil .mapa-gran .leaflet-top.leaflet-right { top: auto; bottom: calc(26px + 56px + env(safe-area-inset-bottom)); }
+html.app-mobil .mapa-gran .leaflet-top .leaflet-control { margin-top: 0; margin-bottom: 10px; }
+html.app-mobil .mapa-gran > .mg-tanca { top: auto; bottom: calc(36px + env(safe-area-inset-bottom)); right: calc(10px + env(safe-area-inset-right)); width: 48px; height: 48px; }
+html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left { bottom: calc(26px + env(safe-area-inset-bottom)); left: 64px; }
+@media (prefers-reduced-motion: reduce) { html.app-mobil .pest-barra.pb-baix { animation: none; } }
+@media print { .pb-buit, .pb-fi { display: none; } }
+/* Cortina «Abans i ara» a pantalla completa: la × també a baix, a l'abast del polze (el botó de mida, just a sobre) */
+html.app-mobil .cg-tanca { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; }
+html.app-mobil .cg-mida { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
