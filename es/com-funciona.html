@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a622ecd8"></script>
+  <script src="i18n/es.js?v=252e862f"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -53,7 +53,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="com-funciona.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/com-funciona.html" hreflang="es" lang="es" title="Español" aria-current="true">ES</a><a href="en/com-funciona.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Cómo funciona</h1>
     <p class="subtitol">Del satélite a las cifras de nieve</p>
-    <p class="tecnic">Sentinel-2 · índice de nieve NDSI · Google Earth Engine · validado con las estaciones XEMA</p>
+    <p class="tecnic">Sentinel-2 · índice de nieve NDSI · Google Earth Engine · contrastado con las estaciones XEMA</p>
     <nav>
       <div class="pagines" aria-label="Páginas de la web">
         <a class="pag" href="es/">La nieve en cifras</a>
@@ -468,7 +468,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Bosque</td><td class="ajusta">ESA WorldCover 2021, clase 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Fuente oficial</td></tr>
       <tr><td class="ajusta">Manchas de nieve (solo en el mapa, no cuentan)</td><td class="ajusta">NDSI ≥ 0,1, B3 ≥ 0,2, B4 &gt; 0,2</td><td class="ajusta">En las estaciones, el 41 % de estos píxeles tienen nieve, frente a un 10 % en el resto</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Día válido</td><td class="ajusta">≥ 50 % del área visible</td><td class="ajusta">Con menos de la mitad visible, el % nevado de una zona se aleja 9,1 puntos (mediana, 25 casos) de la interpolación entre días despejados, frente a 2,7 a 4,3 puntos con un 50–90 % visible y 3,4 con días despejados</td><td><span class="estat-ok">Validación propia</span></td></tr>
-      <tr><td class="ajusta">Superficie bajo nubes</td><td class="ajusta">La parte tapada de cada franja se comporta como la parte vista</td><td class="ajusta">Con un 50–90 % de la zona visible, el % nevado se aleja 2,7 a 4,3 puntos (mediana, 98 casos) de la interpolación entre días despejados, como los días despejados (3,4): la hipótesis se sostiene. La cifra la lleva separada (km² vistos y estimados)</td><td><span class="estat-ok">Validación propia</span></td></tr>
+      <tr><td class="ajusta">Superficie bajo nubes</td><td class="ajusta">La parte tapada de cada franja se comporta como la parte vista, si se ve al menos la mitad de la zona</td><td class="ajusta">Con un 50–90 % de la zona visible, el % nevado se aleja 2,7 a 4,3 puntos (mediana, 98 casos) de la interpolación entre días despejados, como los días despejados (3,4): la hipótesis se sostiene. Con menos de la mitad visible, la estimación tiende a salir alta (auditoría del 21-XII-2026: +14 puntos de media con el 50–90 % tapado), porque bajo las nubes solo se puede ver la nieve muy brillante: esos días de una zona no entran en las medias, en el % de lo habitual ni en los rankings. La cifra la lleva separada (km² vistos y estimados)</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Resolución del cálculo de las cifras</td><td class="ajusta">30 m</td><td class="ajusta">El mapa se dibuja a 20 m</td><td>Convención</td></tr>
       <tr class="grup"><th colspan="4">Cota de nieve</th></tr>
       <tr><td class="ajusta">Cota de nieve</td><td class="ajusta">Altitud donde el % nevado vale 50 %</td><td class="ajusta">Krajčí et al. (2014). Ajuste logístico: 29 m de diferencia media con su método en 195 días</td><td>Publicado</td></tr>
@@ -648,7 +648,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>La nieve</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Superficie nevada y % nevado</dt>
-    <dd>Parte del terreno cubierta de nieve, en hectáreas (1 ha = 10.000 m²) o en % del área. El % se calcula sobre la parte que el satélite ve sin nubes; la superficie total supone que la parte tapada tiene el mismo % que la parte vista de la misma franja de altitud.</dd>
+    <dd>Parte del terreno cubierta de nieve, en hectáreas (1 ha = 10.000 m²) o en % del área. El % se calcula sobre la parte que el satélite ve sin nubes; la superficie total supone que la parte tapada tiene el mismo % que la parte vista de la misma franja de altitud. Es nieve <i>visible desde arriba</i>: bajo la copa densa del bosque (cerca de la mitad del terreno por encima de 1.000 m) el satélite no puede verla, y los días de mucha nieve el % nevado del bosque sale bastante más bajo que el del terreno abierto de al lado.</dd>
     <dt id="glossari-cota-de-neu">Cota de nieve</dt>
     <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m (≈), porque el error típico frente a las estaciones es de unos 165 m; los datos descargables la guardan al metro.</dd>
     <dt id="glossari-franja">Franja de altitud</dt>
@@ -702,7 +702,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-percentil">Percentil</dt>
     <dd>Valor que deja por debajo un cierto % de los casos. En los gráficos, la franja entre los percentiles 10 y 90 muestra dónde han caído 8 de cada 10 temporadas en esa fecha: si la línea de este año se sale, es una temporada excepcional.</dd>
     <dt id="glossari-tendencia">Tendencia</dt>
-    <dd>Recta que resume cómo ha cambiado una variable a lo largo de los años, calculada con la pendiente de Sen (Sen, 1968): la mediana de las pendientes entre cada par de años, poco sensible a los años extremos. Que sea estadísticamente significativa (test de Mann-Kendall, 95 %) quiere decir que es muy poco probable que se deba a la variación natural de un año a otro.</dd>
+    <dd>Recta que resume cómo ha cambiado una variable a lo largo de los años, calculada con la pendiente de Sen (Sen, 1968): la mediana de las pendientes entre cada par de años, poco sensible a los años extremos. Que sea estadísticamente significativa (test de Mann-Kendall, 95 %) quiere decir que, si no hubiera ninguna tendencia, una serie así saldría menos de 1 vez de cada 20 por la variación de un año a otro. Con unos 25 años, sin embargo, no se puede separar de oscilaciones naturales que duran decenios, y la pendiente tiene un intervalo de incertidumbre ancho (la web lo muestra).</dd>
     <dt id="glossari-r2">R² (coeficiente de determinación)</dt>
     <dd>Indica, del 0 al 1, cómo se ajusta la curva a los puntos. En la cota de nieve, un R² cercano a 1 quiere decir que el % nevado sube de forma limpia con la altitud; si es inferior a 0,7, la cota no se da. Se calcula con todas las franjas de altitud; con solo las franjas donde la nieve cambia (5–95 % nevado) da el mismo valor típico (0,99), así que no es alto por culpa de las franjas sin nieve.</dd>
     <dt id="glossari-exactitud">Exactitud global</dt>
