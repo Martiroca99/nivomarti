@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=5f6c96de"></script>
+  <script src="i18n/es.js?v=0146acb0"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.css?v=347">
-  <link rel="stylesheet" href="dades.css?v=26">
+  <link rel="stylesheet" href="estil.css?v=349">
+  <link rel="stylesheet" href="dades.css?v=27">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script type="application/ld+json">
   {"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La nieve en cifras: clima de la nieve en el Pirineo de Cataluña desde 2000", "description": "Superficie nevada diaria por zona y orientación desde 2000 (MODIS), agua en la nieve, nieve caída y fusión (ERA5-Land), isoterma de 0 °C (XEMA) e indicadores de cada temporada en el Pirineo de Cataluña.", "url": "https://laneuenxifres.cat/es/clima.html", "inLanguage": "es", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["nieve", "Pirineo", "Cataluña", "clima", "MODIS", "ERA5-Land", "tendencia"], "spatialCoverage": {"@type": "Place", "name": "Pirineo de Cataluña", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetección MODIS (índice NDSI)", "Reanálisis ERA5-Land", "Estaciones XEMA"], "variableMeasured": ["Superficie nevada", "Agua en la nieve", "Nieve caída", "Isoterma de 0 °C", "Albedo de la nieve"], "creator": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-21", "distribution": [{"@type": "DataDownload", "name": "Indicadores por temporada desde 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadores por temporada desde 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Lista de archivos CSV, con la serie diaria de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}
@@ -591,6 +591,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic" id="t-hist"></p></div>
   </div>
   <div class="records" id="h-records"></div>
+  <div class="grafics ind-clima" id="ind-hist">
+    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Cuánto cuesta cada grado (MODIS y ERA5-Land, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Qué muestra.</b> Cada punto es una temporada desde el 2000: a la derecha, los inviernos más cálidos (temperatura media de diciembre a febrero, ERA5-Land); arriba, las temporadas con más días de nieve (MODIS). La recta resume cuántos días de nieve se pierden, de media, por cada grado más de invierno.</p><p><b>Cómo leerlo.</b> Cuanto más inclinada es la recta, más sensible es la zona a la temperatura. La franja «entre … y …» es el intervalo de confianza del 95 %: donde está, con toda probabilidad, la pendiente real.</p><p><b>Cuidado.</b> Es lo que ha pasado desde el 2000, no una proyección del futuro. Los inviernos cálidos a menudo son también secos: la recta mezcla el efecto de la temperatura y el de la precipitación. Solo se da la cifra si la relación es estadísticamente clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-grau">Método →</a></p></div></div>
+      <div class="ind-xifra"><span class="valor" id="grau-v">–</span><span class="detall" id="grau-d"></span></div>
+      <div class="lloc"><canvas id="g-grau" aria-label="Días de nieve de cada temporada frente a la temperatura del invierno, con la recta de regresión"></canvas></div>
+      <p class="nota-grafic" id="t-grau"></p>
+      <details class="plec"><summary>Más detalles</summary><p class="nota-grafic" id="grau-mes"></p></details>
+    </div>
+    <div class="grafic ample" id="desembre"><div class="cap-grafic"><h3 id="des-titol">Diciembre no manda (MODIS, contexto)</h3><div class="ajuda" id="aj-des" hidden><p><b>Qué muestra.</b> Si un mes con poca nieve anuncia otro mes con poca nieve. Cada casilla es la correlación (de Spearman) entre el % nevado medio de dos meses, con las temporadas completas desde el 2000 (MODIS).</p><p><b>Cómo leerlo.</b> 1 quiere decir que siempre van de la mano; 0, que no tienen nada que ver; en azul, cuando uno es alto el otro también suele serlo. Las casillas pálidas no son estadísticamente claras (p ≥ 0,05). La casilla con borde es diciembre × abril.</p><p><b>Cuidado.</b> Con 26 temporadas y 21 parejas de meses, alguna casilla puede salir clara por azar. Una correlación baja no quiere decir que diciembre no importe para nada: quiere decir que no permite adivinar abril.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-desembre">Método →</a></p></div></div>
+      <p class="ind-titular" id="des-frase"></p>
+      <div class="lloc lloc-des"><canvas id="g-des" aria-label="Correlación entre el % nevado de los meses de noviembre a mayo"></canvas></div>
+      <p class="nota-grafic" id="t-des"></p>
+      <details class="plec"><summary>Más detalles</summary><p class="nota-grafic">Diciembres y abriles repartidos en tercios (bajo, medio y alto) según el % nevado medio del mes: cuántas temporadas hay en cada combinación.</p><div class="taula-wrap"><table class="taula ind-taula" id="des-taula"></table></div></details>
+    </div>
+  </div>
 </section>
 
 <section class="dades revela" id="context" data-xifres>
@@ -611,6 +625,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
       <p class="nota-grafic nota-context"><b>Esto es contexto, no la cifra de hoy.</b> La cifra de referencia es la de Sentinel-2 (arriba, «% de lo habitual»): compara con las temporadas desde 2017 y ve mejor las manchas, por eso las dos pueden no coincidir. <a href="es/validacio.html#s2-modis">Por qué →</a></p></div>
+  </div>
+  <div class="grafics ind-clima" id="sequera">
+    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequía de nieve (MODIS, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>Qué muestra.</b> Si cada zona tiene menos superficie nevada de lo habitual para la fecha, comparada con las temporadas completas desde el 2000 (MODIS, el mismo valor del gráfico de contexto). Cada fila es una zona y cada columna un día.</p><p><b>Cómo leerlo.</b> Gris: normal o más nieve de lo habitual. Amarillo: algo seco (entre las 3 de cada 10 temporadas con menos nieve). Naranja y rojo: sequía moderada, severa y extrema (entre las 2, 1 o media de cada 10). Granate: la más baja desde el 2000 para ese día.</p><p><b>Cuidado.</b> Es superficie nevada, no agua: una zona puede tener poca nieve pero gruesa, o mucha pero fina. Al principio y al final de la temporada (cuando lo habitual es tener menos de un 10 % nevado) no se clasifica. No dice nada del estado del manto ni del peligro de aludes: para eso, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA del ICGC</a>.</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-sequera">Método →</a></p></div><div class="xips" id="seq-xips"></div></div>
+      <p class="ind-titular" id="seq-titular"></p>
+      <ul class="semafor" id="seq-semafor"></ul>
+      <div class="lloc lloc-seq"><canvas id="g-seq" aria-label="Franja de sequía de nieve: una fila por zona y un color por día"></canvas></div>
+      <div class="seq-llegenda" id="seq-llegenda" aria-hidden="true"></div>
+      <p class="nota-grafic" id="t-seq"></p>
+      <details class="plec"><summary>Más detalles</summary><p class="nota-grafic">Cada día se compara el % nevado MODIS del día (la misma serie suavizada del gráfico de contexto) con el mismo día de cada temporada completa desde el 2000. El percentil dice cuántas temporadas, de cada 100, tenían menos nieve ese día. Umbrales fijos: por debajo del percentil 30, algo seco; del 20, sequía moderada; del 10, severa; del 5, extrema; por debajo de todas, récord. Es la misma idea que los índices de sequía de nieve de la literatura (Huning y AghaKouchak, 2020, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">PNAS</a>), pero con superficie en lugar de agua.</p></details>
+    </div>
   </div>
 </section>
 
@@ -718,7 +742,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=41" defer></script>
+<script src="clima.js?v=42" defer></script>
 <script src="atles.js?v=7" defer></script>
 </body>
 </html>
