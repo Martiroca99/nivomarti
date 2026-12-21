@@ -41,35 +41,6 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <style>/* Portada del mòbil en tres capítols (historia.js): només html.historia; a l'ordinador, res */
-  .hist-lloc, .hist-seg { display: none; }
-  html.historia .hist-lloc { display: block; height: 50px; margin: 2px -6px 12px; }
-  @media screen { html.historia:not([data-hist="avui"]) [data-cap="avui"], html.historia:not([data-hist="setmana"]) [data-cap="setmana"], html.historia:not([data-hist="temporada"]) [data-cap="temporada"] { display: none !important; } }
-  html.historia header .seccions, html.historia .salt-fix { display: none !important; }
-  .hist-barra { display: flex; gap: 6px; height: 50px; box-sizing: border-box; padding: 7px 8px 6px; background: #08162e; border-radius: 12px; color: #fff; }
-  .hist-barra[hidden] { visibility: hidden; display: flex; }
-  :root[data-tema="fosc"] .hist-barra, :root[data-tema="fosc"] .hist-seg { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
-  .hist-barra.fixa { position: fixed; z-index: 1440; left: 0; right: 0; top: calc(var(--cm-h, 52px) + env(safe-area-inset-top)); border-radius: 0; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); box-shadow: 0 6px 14px rgba(5, 20, 45, .22); }
-  .hist-barra button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 2px; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .hb-pista { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .26); overflow: hidden; }
-  .hb-ple { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
-  .hb-nom { font-size: .8rem; font-weight: 600; line-height: 1.15; opacity: .66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; transition: opacity .2s; }
-  .hist-barra [aria-current] .hb-nom { opacity: 1; font-weight: 700; }
-  .hist-barra button:focus-visible { outline: 2px solid #8fc4ff; outline-offset: 2px; border-radius: 6px; }
-  html.historia .hist-seg:not([hidden]) { display: flex; align-items: center; gap: 14px; width: calc(100% - 12px); box-sizing: border-box; margin: 4px 6px 14px; padding: 16px 18px; border: 0; border-radius: 16px; background: #08162e; color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 8px 22px rgba(5, 20, 45, .18); -webkit-tap-highlight-color: transparent; }
-  .hist-seg .hs-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .hist-seg .hs-et { font-size: .74rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #a9c3e6; }
-  .hist-seg .hs-nom { font-size: 1.22rem; line-height: 1.2; }
-  .hist-seg .hs-sub { font-size: .86rem; line-height: 1.35; color: #c9d8ee; text-align: left; hyphens: none; }
-  .hist-seg .hs-fl { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #08162e; font-size: 1.2rem; font-weight: 700; }
-  .hist-seg.hs-torna .hs-fl { transform: scaleX(-1); }
-  .hist-seg:active { transform: scale(.98); }
-  @keyframes hist-entra { from { translate: 34px 0; opacity: 0; } }
-  @keyframes hist-entra-e { from { translate: -34px 0; opacity: 0; } }
-  .hist-entra { animation: hist-entra .3s cubic-bezier(.2, .8, .2, 1); }
-  .hist-entra-e { animation: hist-entra-e .3s cubic-bezier(.2, .8, .2, 1); }
-  @media (prefers-reduced-motion: reduce) { .hist-entra, .hist-entra-e { animation: none; } .hist-seg:active { transform: none; } }
-  @media print { .hist-lloc, .hist-seg { display: none !important; } }</style>
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
   /* Zona triada al mapa: les altres zones (i la seva neu) s'enfosqueixen una mica i la triada queda ressaltada (enfocaZona) */
@@ -613,24 +584,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2>Hi ha neu al Pirineu?</h2>
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
-  <div class="hist-lloc" id="hist-lloc"><div class="hist-barra" id="hist-barra" role="navigation" hidden>
-    <button type="button" data-hist="avui"><i class="hb-pista"><i class="hb-ple"></i></i><span class="hb-nom" translate="no"></span></button>
-    <button type="button" data-hist="setmana"><i class="hb-pista"><i class="hb-ple"></i></i><span class="hb-nom" translate="no"></span></button>
-    <button type="button" data-hist="temporada"><i class="hb-pista"><i class="hb-ple"></i></i><span class="hb-nom" translate="no"></span></button>
-  </div></div>
-  <script>
-  // Mòbil (mateixa condició que el mode app): la portada en tres capítols, Avui · Aquesta setmana · La temporada (historia.js).
-  // Es decideix aquí, abans de dibuixar la resta, perquè els capítols amagats no surtin ni un moment. Es recorda 30 minuts.
-  (function () {
-    if (!window.matchMedia || !matchMedia('(max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches) { return; }
-    var h = document.documentElement, c = 'avui';
-    try { var m = JSON.parse(sessionStorage.getItem('hist:' + (h.lang || 'ca').slice(0, 2))); if (m && Date.now() - m.t < 18e5 && /^(avui|setmana|temporada)$/.test(m.c)) { c = m.c; } } catch (e) {}
-    h.classList.add('historia'); h.setAttribute('data-hist', c);
-    var s = document.createElement('script'); s.src = 'historia.js?v=2'; s.async = true; document.head.appendChild(s);
-  })();
-  </script>
   <div class="avis" id="avis-exemple" hidden></div>
-  <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu" data-cap="avui">
+  <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
     <div class="mapa-caixa">
       <div class="mapa-int" id="mapa-int"></div><script>window.posaPrevia && window.posaPrevia();</script>
       <div class="fitxa-zona" id="fitxa-zona" hidden role="region" aria-label="Fitxa de la zona">
@@ -658,7 +613,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
-  <div class="resposta-dia espera" id="resposta-dia" data-xifres data-cap="avui">
+  <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Avui al Pirineu</h3><span class="rd-quan" id="rd-quan"></span></div>
     <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">El meu racó</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis rr-story" id="rr-story" hidden></button><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
     <p class="rr-avis-t" id="rr-avis-t" aria-live="polite" hidden></p>
@@ -693,15 +648,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <script src="resposta.js?v=27" async></script>
   <script src="raco.js?v=11" async></script>
-  <div class="estat" data-xifres data-cap="avui">
+  <div class="estat" data-xifres>
     <div class="xifra"><span class="etiqueta">Última imatge clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
     <div class="xifra"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de neu (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
-  <p class="procedencia" data-cap="avui">Font: Sentinel-2 (ESA/Copernicus), mètode v2.0 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="clima.html" data-cap="avui">
+  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v2.0 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
+  <a class="avanc-clima" id="avanc-clima" href="clima.html">
     <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
     <span class="sub" id="avanc-s">Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències</span>
@@ -710,7 +665,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <span class="fl" aria-hidden="true">→</span>
   </a>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
-  <details class="mes-context dia-a-dia" id="dia-a-dia" data-cap="setmana">
+  <details class="mes-context dia-a-dia" id="dia-a-dia">
     <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Com puja i baixa la cota cada dia, amb un satèl·lit menys detallat (VIIRS, 500 m)</span></summary>
     <div class="dd-cos">
       <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
@@ -730,7 +685,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       </details>
     </div>
   </details>
-  <div class="grup-pest" id="pest-mapes" data-cap="setmana">
+  <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapes de la temporada">
     <button type="button" role="tab" data-pest="comp-bloc">Abans i ara</button>
     <button type="button" role="tab" data-pest="tl-bloc">La temporada setmana a setmana</button>
@@ -772,20 +727,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   </div>
 
-  <div class="barra" style="margin-top:18px" data-cap="temporada">
+  <div class="barra" style="margin-top:18px">
     <h2 style="margin-top:.4em">Evolució de la temporada <span class="zona-evol" id="zona-evol"></span></h2>
     <div class="accions"><button type="button" class="boto-play" id="play-temp" aria-pressed="false">▶ Reprodueix</button><button type="button" class="boto-play boto-zoom" id="zoom-temp" hidden title="Mostra tota la temporada (de novembre a juny) o només les setmanes amb dades">⤢ Tota la temporada</button>
     <label>Temporada: <select id="sel-temporada"></select></label>
     <label class="sel-compara">Compara amb: <select id="sel-compara"><option value="">cap</option></select></label></div>
   </div>
-  <div class="grafics" data-cap="temporada">
+  <div class="grafics">
     <div class="grafic"><div class="cap-grafic"><h3>Superfície nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Què mostra.</b> La superfície nevada de la zona (km²) amb cada imatge Sentinel-2 de la temporada, i les nevades i les fusions principals marcades a sobre.</p><p><b>Com llegir-lo.</b> Les franges blaves són nevades i les taronges, fusions: períodes entre dues imatges en què la neu ha guanyat o perdut més superfície que el soroll normal entre imatges. Els números porten a la llista de sota el gràfic; toca'n un per veure el perfil d'aquell dia.</p><p><b>Regla (BETA).</b> Es comparen imatges seguides amb almenys la meitat de la zona visible. És nevada si la superfície creix més que el percentil 90 del soroll de la zona (canvis entre imatges seguides sense nevada ni fusió) i ERA5-Land hi veu neu caiguda (≥ 0,5 mm en algun dia); és fusió si baixa el mateix i ERA5-Land hi veu fusió. Quan la zona té estació XEMA, s'hi afegeix el canvi de gruix mesurat.</p><p><b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen. La franja marca el període entre imatges, no el dia exacte.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#parametres">Tots els paràmetres →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Cota de neu (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Què mostra.</b> L'altitud a partir de la qual més de la meitat del terreny és nevat, calculada amb cada imatge Sentinel-2 de la temporada.</p><p><b>Com llegir-lo.</b> Com més avall és la línia, més avall arriba la neu. Els botons N, E, S i O mostren cada orientació: a les obagues (nord) la cota sol ser més baixa que a les solanes (sud).</p><p><b>Compte.</b> Només surt quan hi ha prou neu i la corba s'ajusta bé (R² ≥ 0,7). Entre dues imatges sense núvols la línia només uneix els punts: no sap què ha passat entremig.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Encara no hi ha dades d'aquesta temporada.</span></div></div></div>
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superfície nevada vs. altres temporades</h3><div class="ajuda" id="aj-comp" hidden><p><b>Què mostra.</b> La superfície nevada de la temporada (km²), dia a dia, comparada amb les altres temporades vistes per Sentinel-2.</p><p><b>Com llegir-lo.</b> La línia de color és aquesta temporada; la discontínua grisa, la mitjana; la franja grisa va del mínim al màxim de cada data. Si la línia de color és per sobre de la mitjana, hi ha més neu de l'habitual.</p><p><b>Compte.</b> Sentinel-2 només té temporades des del 2017, així que «habitual» vol dir «habitual en els últims anys». Per al llarg termini, mira Clima i tendències (MODIS, des del 2000).</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-habitual">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Llisca per sobre de les temporades per veure-les al gràfic</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada per comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevat per franja altitudinal</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Què mostra.</b> Per a un dia concret, quin percentatge del terreny és nevat a cada franja de 100 m d'altitud.</p><p><b>Com llegir-lo.</b> Les barres creixen amb l'altitud. On la barra passa del 50 % hi ha la cota de neu. Els botons N, E, S i O separen les orientacions.</p><p><b>Compte.</b> A les franges baixes hi ha molt bosc, que amaga part de la neu. A les franges més altes hi ha poca superfície, i el % pot saltar molt d'un dia a l'altre.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-franja">Més al glossari →</a></p></div><label class="sel-dia">Dia: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil d'aquesta temporada encara s'està calculant.</span></div></div><p class="nota-grafic">Tria el dia al desplegable o toca un punt dels gràfics de temporada.</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
-  <details class="mes-context" id="mes-context" data-cap="temporada">
+  <details class="mes-context" id="mes-context">
     <summary><b>Més context de la temporada</b><span>Rànquing de temporades · Satèl·lit vs. gruix a l'estació · La neu des del 2000</span></summary>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Rànquing de temporades</h3><div class="xips" id="rank-xips"><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="true" data-rank="mitjana">Mitjana</button><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="false" data-rank="maxim">Màxim</button></div><a class="boto-lab" href="laboratori.html#m=t&amp;x=any&amp;y=s2_mitjana&amp;z=0" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><ol class="ranking" id="ranking"></ol><p class="nota-grafic" id="rank-nota"></p></div>
@@ -799,11 +754,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   </details>
 
-  <details class="plec plec-peu" id="e-peu-plec" data-cap="avui"><summary>Com es calcula</summary><p class="peu" id="e-peu"></p></details>
+  <details class="plec plec-peu" id="e-peu-plec"><summary>Com es calcula</summary><p class="peu" id="e-peu"></p></details>
   <script>(function () { var d = document.getElementById('e-peu-plec'); if (!window.matchMedia('(max-width: 700px)').matches) { d.open = true; } })();</script>
 </section>
 
-<section class="visor" id="visor" data-cap="temporada">
+<section class="visor" id="visor">
   <div class="visor-mobil">
     <p>El visor interactiu de Google Earth Engine està pensat per a pantalla gran. Al mòbil, obre'l a pantalla completa.</p>
     <a href="https://eemartiroca.projects.earthengine.app/view/ndsitf" target="_blank" rel="noopener">Obre el visor ↗</a>
@@ -831,7 +786,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </p>
 </section>
 
-<section class="dades revela" id="observacio" data-cap="setmana">
+<section class="dades revela" id="observacio">
   <h2>Observació en directe</h2>
   <div class="pestanyes" role="tablist" aria-label="Fonts d'observació">
     <button role="tab" id="tab-gruix" aria-controls="p-gruix" aria-selected="true">Gruix de neu · InfoGruixNEU</button>
@@ -922,8 +877,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
   </div>
 </section>
-
-<button type="button" class="hist-seg" id="hist-seg" hidden><span class="hs-text"><span class="hs-et"></span><b class="hs-nom"></b><span class="hs-sub"></span></span><span class="hs-fl" aria-hidden="true">→</span></button>
 
 <section class="bloc-main ample amb-icones">
 
