@@ -12,7 +12,9 @@ Cal numpy i Pillow (requirements.txt). Tarda uns 10-20 s.
 ENTRADA I CLASSIFICACIÓ DE CADA PÍXEL
   Cada fotograma setmanal (diumenge, de novembre a maig) és l'última observació clara (sense núvol, Cloud Score+)
   de cada píxel Sentinel-2 dels 14 dies anteriors, classificada com a neu amb NDSI >= 0,5 (el mateix criteri que
-  el mapa del dia, scripts/actualitza_neu.py). Els fotogrames «ara» (scripts/timelapse_ara.py) no es fan servir.
+  el mapa del dia, scripts/actualitza_neu.py). Els fotogrames «ara» (scripts/timelapse_ara.py) no es fan servir per al
+  calendari; per a «On falta la neu» s'usa el de la imatge del mapa de la portada (dades/actual.json), perquè les dues
+  coincideixin, comparat amb el fotograma setmanal més proper (±4 dies) de cada temporada completa.
   Colors del PNG:  neu = (29, 78, 216) amb alfa >= 128  ·  no vist (núvol tots 14 dies) = groc (250, 204, 21) amb
   alfa >= 70 (l'alfa normal és 140)  ·  qualsevol altra cosa = sense neu (dins l'àmbit) o fora de l'àmbit.
   L'àmbit són les 7 zones de dades/zones.geojson (rasteritzades a la mateixa graella).
@@ -494,9 +496,18 @@ def main():
     # 2) Anomalia de l'últim fotograma setmanal de la temporada en curs
     info_anom = None
     if actual_t is not None:
-        ara = sorted([f for f in idx['temporades'][str(actual_t)] if not f.get('ara')], key=lambda f: f['d'])
+        # El mapa d'avui ha de ser el MATEIX que el de la portada (una sola veritat): el fotograma «ara» de la
+        # imatge Sentinel-2 del dia (dades/actual.json), si n'hi ha; si no, l'últim fotograma visible (no «amaga»).
+        try:
+            with open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8') as fh:
+                data_mapa = json.load(fh).get('data')
+        except (OSError, ValueError):
+            data_mapa = None
+        visibles = sorted([f for f in idx['temporades'][str(actual_t)] if not f.get('amaga')], key=lambda f: f['d'])
+        del_dia = [f for f in visibles if f['d'] == data_mapa]
+        ara = sorted(del_dia, key=lambda f: not f.get('ara')) or [f for f in visibles if f['d'] <= (data_mapa or '9999')]
         if ara:
-            fd = ara[-1]
+            fd = ara[0] if del_dia else ara[-1]
             dd = dia_temporada(fd['d'], actual_t)
             triats, passats = {}, []
             for t in completes:

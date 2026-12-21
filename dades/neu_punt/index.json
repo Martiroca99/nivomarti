@@ -1,6 +1,6 @@
 {
  "versio": 1,
- "generat": "2026-12-21T16:37:12Z",
+ "generat": "2026-12-21T17:42:17Z",
  "signatura": "ebe8a3b36ac3f8e0",
  "limits": [
   [
@@ -76,7 +76,7 @@
   "2024": 30,
   "2025": 30
  },
- "fotograma_actual": "2026-12-20",
+ "fotograma_actual": "2026-12-15",
  "regla": {
   "neu": "NDSI >= 0,5 a l'última observació clara dels 14 dies anteriors (fotogrames del timelapse)",
   "setmana": "dies des de l'1 de novembre / 7 (0..30)",
@@ -100,92 +100,92 @@
   "ambit": 185436
  },
  "anomalia": {
-  "data": "2026-12-20",
+  "data": "2026-12-15",
   "temporada": 2026,
-  "dia_temporada": 80,
+  "dia_temporada": 75,
   "comparats": {
    "2017": "2017-12-17",
-   "2018": "2018-12-23",
-   "2019": "2019-12-22",
-   "2020": "2020-12-20",
-   "2021": "2021-12-19",
+   "2018": "2018-12-16",
+   "2019": "2019-12-15",
+   "2020": "2020-12-13",
+   "2021": "2021-12-12",
    "2022": "2022-12-18",
    "2023": "2023-12-17",
-   "2024": "2024-12-22",
-   "2025": "2025-12-21"
+   "2024": "2024-12-15",
+   "2025": "2025-12-14"
   },
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 506.5,
-    "poc_habitual": 192.9,
-    "com_sempre": 811.5,
+    "falta": 551.1,
+    "poc_habitual": 2.9,
+    "com_sempre": 574.9,
     "no_vist": 0.0,
-    "habitual": 1205.4,
-    "neu_avui": 1114.4,
+    "habitual": 1110.1,
+    "neu_avui": 581.6,
     "ambit": 3878.0
    },
    "Aran - Franja Nord de la Pallaresa": {
-    "falta": 235.7,
-    "poc_habitual": 1.3,
-    "com_sempre": 376.8,
+    "falta": 164.8,
+    "poc_habitual": 1.7,
+    "com_sempre": 376.5,
     "no_vist": 0.0,
-    "habitual": 606.1,
-    "neu_avui": 379.9,
+    "habitual": 532.7,
+    "neu_avui": 378.6,
     "ambit": 901.5
    },
    "Ribagorçana - Vall Fosca": {
-    "falta": 79.5,
-    "poc_habitual": 11.7,
-    "com_sempre": 146.9,
+    "falta": 106.1,
+    "poc_habitual": 0.0,
+    "com_sempre": 99.5,
     "no_vist": 0.0,
-    "habitual": 203.4,
-    "neu_avui": 172.9,
+    "habitual": 204.7,
+    "neu_avui": 99.6,
     "ambit": 491.7
    },
    "Pallaresa": {
-    "falta": 156.2,
-    "poc_habitual": 30.9,
-    "com_sempre": 96.2,
+    "falta": 145.5,
+    "poc_habitual": 0.3,
+    "com_sempre": 70.0,
     "no_vist": 0.0,
-    "habitual": 234.7,
-    "neu_avui": 143.9,
+    "habitual": 213.1,
+    "neu_avui": 71.0,
     "ambit": 1115.8
    },
    "Perafita - Puigpedrós": {
-    "falta": 9.1,
-    "poc_habitual": 35.7,
-    "com_sempre": 90.9,
+    "falta": 58.3,
+    "poc_habitual": 0.2,
+    "com_sempre": 8.6,
     "no_vist": 0.0,
-    "habitual": 75.9,
-    "neu_avui": 152.5,
+    "habitual": 66.8,
+    "neu_avui": 8.8,
     "ambit": 271.9
    },
    "Vessant Nord del Cadí - Moixeró": {
-    "falta": 4.2,
-    "poc_habitual": 27.0,
-    "com_sempre": 25.3,
+    "falta": 14.1,
+    "poc_habitual": 0.1,
+    "com_sempre": 8.9,
     "no_vist": 0.0,
-    "habitual": 22.0,
-    "neu_avui": 64.3,
+    "habitual": 22.1,
+    "neu_avui": 9.2,
     "ambit": 133.8
    },
    "Ter - Freser": {
-    "falta": 14.3,
-    "poc_habitual": 18.9,
-    "com_sempre": 51.6,
+    "falta": 43.4,
+    "poc_habitual": 0.0,
+    "com_sempre": 0.7,
     "no_vist": 0.0,
-    "habitual": 41.9,
-    "neu_avui": 92.6,
+    "habitual": 44.0,
+    "neu_avui": 0.7,
     "ambit": 446.1
    },
    "Prepirineu": {
-    "falta": 7.6,
-    "poc_habitual": 67.3,
-    "com_sempre": 23.9,
+    "falta": 18.9,
+    "poc_habitual": 0.4,
+    "com_sempre": 10.8,
     "no_vist": 0.0,
-    "habitual": 21.3,
-    "neu_avui": 108.3,
+    "habitual": 26.6,
+    "neu_avui": 13.7,
     "ambit": 517.2
    }
   }
