@@ -714,7 +714,7 @@ pcv.addEventListener('pointerleave', () => { dibuixaPerfil(); posaPunts(null); $
 window.addEventListener('resize', () => dibuixaPerfil());
 
 // ---------- Webcams ----------
-// Projecte 4 Estacions (CC BY-NC-SA): la imatge es mostra aquí. Roundshot i 3Cat no tenen llicència oberta: només enllaç.
+// Projecte 4 Estacions (CC BY-SA): la imatge es mostra aquí. Roundshot i 3Cat no tenen llicència oberta: només enllaç.
 // Coordenades aproximades: [id, nom, lat, lon, altitud] (les mateixes que «A la muntanya»)
 const CAMS_4E = 'https://app.projecte4estacions.com/snapshots/';
 const WEBCAMS = [

@@ -5,7 +5,7 @@
 # Versión del cálculo (cambia cuando se recalcula la serie): 1
 # Área de cada zona (km², terreno por encima de 1.000 m): tot 3.716,3 · aran 857,3 · ribagorcana 483,7 · pallaresa 1.044,6 · perafita 266,2 · cadi 129,3 · ter 431,4 · prepirineu 503,8
 # Cita: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (método v2.0) [web y conjunto de datos]. https://laneuenxifres.cat/
-# Licencia: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); las fuentes originales mantienen la suya.
+# Licencia: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); las fuentes originales mantienen la suya.
 # Dirección fija: https://laneuenxifres.cat/dades/csv/es/neu_diaria_temporada_2026.csv
 # Columnas y unidades:
 #   data: AAAA-MM-DD
