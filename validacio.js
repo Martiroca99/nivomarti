@@ -35,11 +35,13 @@
     return Chart.helpers.merge(o, extra || {});
   }
   function dibuixa(id, cfg) {
-    if (grafics[id]) { grafics[id].destroy(); }
     // Llegenda com a la resta del web: una línia per a les corbes, un quadrat per a les barres
     var lg = cfg.options && cfg.options.plugins && cfg.options.plugins.legend && cfg.options.plugins.legend.labels;
     if (lg) { if (cfg.type === 'line') { lg.pointStyle = 'line'; lg.boxWidth = 26; } else { lg.usePointStyle = false; lg.boxWidth = 12; lg.boxHeight = 12; } }
-    grafics[id] = new Chart($(id), cfg);
+    // Es crea quan és a prop de la pantalla (comu.js graficProper), com a Clima i Hidrologia: abans es feien els sis
+    // gràfics de cop en arribar les dades (~0,5 s de bloqueig al mòbil lent)
+    var crea = function () { if (grafics[id]) { grafics[id].destroy(); } grafics[id] = new Chart($(id), cfg); };
+    if (window.graficProper) { graficProper($(id), crea); } else { crea(); }
   }
   // Etiquetes de classe amb tipografia neta: «1.000–1.800 m», «2–10 cm», «≥ 100 cm»
   function etiq(k) {
@@ -68,7 +70,7 @@
         'MODIS, amb píxels de 500 m, encerta ' + pct(m.exactitud, 0) + ' dels dies (kappa ' + num(m.kappa, 2) + ').'],
       ['a', 'Per què no diuen el mateix →']
     ];
-    var v = $('v-veredicte'); v.textContent = '';
+    var v = $('v-veredicte'); v.textContent = ''; v.classList.remove('espera');
     peces.forEach(function (p, i) {
       if (!p[1]) { return; }
       if (i) { v.appendChild(document.createTextNode(' ')); }
@@ -261,7 +263,7 @@
       var a = $('v-avis');
       a.textContent = 'Encara no hi ha resultats de la validació: es calculen automàticament i sortiran aquí en acabar.';
       a.hidden = false;
-      $('v-veredicte').textContent = '–';
+      $('v-veredicte').textContent = '–'; $('v-veredicte').classList.remove('espera');
       $('v-nuvols').textContent = '–';
       $('v-errors').textContent = '–';
     })

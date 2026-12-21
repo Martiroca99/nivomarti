@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos del giny (widget) de la pantalla d'inici i de la pantalla «Tria el teu racó» -->
+<resources>
+    <string name="giny_idioma">es</string>
+    <string name="giny_web">es/</string>
+    <string name="giny_nom">La nieve de hoy</string>
+    <string name="giny_descripcio">La nieve de hoy en tu rincón del Pirineo, con la misma cifra Sentinel-2 que la web.</string>
+    <string name="giny_pirineu">Nieve en el Pirineo</string>
+    <string name="giny_per_sota">por debajo de lo habitual</string>
+    <string name="giny_per_sobre">por encima de lo habitual</string>
+    <string name="giny_igual">la nieve habitual para esta fecha</string>
+    <string name="giny_km_neu">%1$s km² con nieve</string>
+    <string name="giny_nevat">del terreno nevado</string>
+    <string name="giny_nevat_cim">nevado</string>
+    <string name="giny_pistes">en las pistas</string>
+    <string name="giny_cota">cota de nieve ≈ %1$s m</string>
+    <string name="giny_img_avui">Sentinel-2 · imagen de hoy</string>
+    <string name="giny_img_data">Sentinel-2 · imagen del %1$s</string>
+    <string name="giny_img_curta_avui">hoy</string>
+    <string name="giny_conf_alta">confianza alta</string>
+    <string name="giny_conf_mitjana">confianza media</string>
+    <string name="giny_conf_baixa">confianza baja</string>
+    <string name="giny_sense_dades">Sin datos ahora mismo</string>
+    <string name="giny_obre">Toca para abrir la web</string>
+    <string name="giny_carregant">Cargando…</string>
+    <string name="giny_tria_titol">Elige tu rincón</string>
+    <string name="giny_tria_text">El widget te mostrará la nieve de hoy de este lugar. Para cambiarlo, mantén pulsado el widget.</string>
+    <string name="giny_sec_tot">Todo el Pirineo</string>
+    <string name="giny_sec_zones">Zonas</string>
+    <string name="giny_sec_cims">Cimas</string>
+    <string name="giny_sec_estacions">Estaciones de esquí</string>
+    <string name="giny_tot_sub" formatted="false">El % de la nieve habitual para esta fecha</string>
+    <string name="giny_zona_sub" formatted="false">% del terreno nevado y cota de nieve</string>
+    <string name="giny_cim_sub" formatted="false">% nevado alrededor de la cima</string>
+    <string name="giny_est_sub" formatted="false">% nevado en las pistas</string>
+    <string name="giny_mostra_valor" formatted="false">67 %</string>
+    <string name="giny_mostra_sub">por debajo de lo habitual</string>
+    <string name="giny_mostra_linia">Sentinel-2 · imagen del 15 dic.</string>
+    <string-array name="giny_mesos"><item>ene.</item><item>feb.</item><item>mar.</item><item>abr.</item><item>may.</item><item>jun.</item><item>jul.</item><item>ago.</item><item>sept.</item><item>oct.</item><item>nov.</item><item>dic.</item></string-array>
+    <string name="giny_mostra_km">532 km² con nieve</string>
+</resources>

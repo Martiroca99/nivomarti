@@ -145,7 +145,7 @@
   };
 
   // --- Lliscar el dit de costat: el capítol segueix el dit i, si passa del llindar, canvia
-  var FORA = 'input, select, textarea, [contenteditable], .leaflet-container, .mapa-caixa, .maplibregl-map, canvas, .fitxa-zona svg, .comparador, .tl-marc, .pest-barra, .xips, .orients, .fa-full, .fa-fons, #portada, .barra-app, .presenta, .mapa-gran, .ll-tip, .dd-mapa';
+  var FORA = 'input, select, textarea, [contenteditable], .llisca-temp, [role="slider"], [role="dialog"], .leaflet-container, .mapa-caixa, .maplibregl-map, canvas, .fitxa-zona svg, .comparador, .tl-marc, .pest-barra, .xips, .orients, .fa-full, .fa-fons, #portada, .barra-app, .presenta, .mapa-gran, .ll-tip, .dd-mapa';
   function llisca(el) {
     for (; el && el !== document.body; el = el.parentElement) {
       if (el.scrollWidth > el.clientWidth + 4) { var ov = getComputedStyle(el).overflowX; if (ov === 'auto' || ov === 'scroll') { return true; } }
