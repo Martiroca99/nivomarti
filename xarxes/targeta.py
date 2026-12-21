@@ -125,8 +125,7 @@ def interpolada(serie, a0):
            if temporada(d['data']) == a0 and ZONA in d['zones'] and d['zones'][ZONA].get('neu_est_ha') is not None]
     if len(pts) < 3:
         return None
-    if pts[0][0] > 0:
-        pts.insert(0, (0, 0))
+    # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
     out, j = [], 0
     for i in range(N + 1):
         x = i * PAS
@@ -134,6 +133,12 @@ def interpolada(serie, a0):
             j += 1
         a, b = pts[j], pts[j + 1]
         if x < pts[0][0] or x > pts[-1][0]:
+            out.append(None)
+            continue
+        if x == a[0] or x == b[0]:
+            out.append(a[1] if x == a[0] else b[1])
+            continue
+        if b[0] - a[0] > 15:
             out.append(None)
             continue
         out.append(a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))

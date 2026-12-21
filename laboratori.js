@@ -260,13 +260,16 @@
     var pts = D.serie.dies.filter(function (d) { return tempS2(d.data) === a && valS2(d.zones[zona], camp) != null; })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / DIA, valS2(d.zones[zona], camp)]; });
     if (pts.length < 3) { return null; }
-    if (pts[0][0] > 0) { pts.unshift([0, 0]); }
+    // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
     var out = [], j = 0;
     for (var i = 0; i <= N_COMP; i++) {
       var x = i * PAS_COMP;
       while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
       var p = pts[j], q = pts[j + 1];
       if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
+      if (x === p[0]) { out.push(p[1]); continue; }
+      if (x === q[0]) { out.push(q[1]); continue; }
+      if (q[0] - p[0] > 15) { out.push(null); continue; }
       out.push(q[0] === p[0] ? p[1] : p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]));
     }
     return out;

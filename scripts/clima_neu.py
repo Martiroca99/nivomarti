@@ -495,7 +495,7 @@ def fes_resum():
                           ('t', lambda t: (t.get('era5') or {}).get(nom, {}).get('t')),
                           ('isoterma', lambda t: (t.get('xema') or {}).get('isoterma') if nom == ZONA_TOTA else None)]:
             series = [per_mmdd(t, treu(t)) for t in temporades.values() if t.get('complet') and treu(t)]
-            est = {'mitjana': [], 'p10': [], 'p90': [], 'min': [], 'max': []}
+            est = {'mitjana': [], 'p10': [], 'p25': [], 'p75': [], 'p90': [], 'min': [], 'max': []}
             for md in dies_tipus:
                 v = [s[md] for s in series if s.get(md) is not None]
                 if len(v) < 3:
@@ -504,6 +504,7 @@ def fes_resum():
                     continue
                 est['mitjana'].append(round(sum(v) / len(v), 1))
                 est['p10'].append(round(percentil(v, 0.1), 1)); est['p90'].append(round(percentil(v, 0.9), 1))
+                est['p25'].append(round(percentil(v, 0.25), 1)); est['p75'].append(round(percentil(v, 0.75), 1))
                 est['min'].append(round(min(v), 1)); est['max'].append(round(max(v), 1))
             if var in ('albedo', 'isoterma'):
                 est = {'mitjana': est['mitjana']}
