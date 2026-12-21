@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=91fa6e42"></script>
+  <script src="i18n/en.js?v=0ce0df18"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -746,7 +746,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><div class="cap-grafic"><h3>Estimated snow-covered area (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>What it shows.</b> The snow-covered area of the zone (km²) in each Sentinel-2 image of the season, with the main rises and falls marked on top.</p><p><b>How to read it.</b> Blue bands are rises with snowfall and orange bands are falls with melt: periods between two images in which the snow gained or lost more area than the normal noise between images. The numbers match the list below the chart; tap one to see that day's profile.</p><p><b>Rule (BETA).</b> Consecutive images with at least half of the zone visible are compared. It is a snowfall if the area grows by more than the 90th percentile of the zone's noise (changes between consecutive images with no snowfall or melt) and ERA5-Land shows snowfall (≥ 0.5 mm on some day); it is a melt spell if it drops by the same amount and ERA5-Land shows melt. When the zone has an XEMA station, the measured change in snow depth is added. The snowfall or melt is that of the ERA5-Land model: it does not mean it is the only cause of the change in area, which can also come from wind or from the light in each image.</p><p><b>Keep in mind.</b> Things can happen between two images that are not seen: a snowfall followed by melt cancel out. The band marks the period between images, not the exact day.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#parametres">All parameters →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Snow line (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>What it shows.</b> The altitude above which more than half of the ground is snow-covered, computed from each Sentinel-2 image of the season.</p><p><b>How to read it.</b> The lower the line, the lower the snow reaches. The N, E, S and W buttons show each aspect: on north-facing slopes the snow line is usually lower than on south-facing ones.</p><p><b>Keep in mind.</b> It only appears when there is enough snow and the curve fits well (R² ≥ 0.7). Between two cloud-free images the line just joins the dots: it doesn't know what happened in between.</p><p><b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>There is no data for this season yet.</span></div></div></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Slide across the seasons to see each one on the chart</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Season to compare"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Snow-covered area vs. other seasons</h3><div class="ajuda" id="aj-comp" hidden><p><b>What it shows.</b> This season's snow-covered area (km²), day by day, compared with the other seasons seen by Sentinel-2.</p><p><b>How to read it.</b> The coloured line is this season; the dashed grey one, the average; the grey band goes from the minimum to the maximum on each date. If the coloured line is above the average, there is more snow than usual.</p><p><b>Keep in mind.</b> Sentinel-2 only has seasons since 2017, so “normal” means “normal in recent years”. For the long term, see Climate and trends (MODIS, since 2000).</p><p>If a season goes more than 15 days without a clear image, its line is dotted there: those days do not count towards the mean or the bands.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-habitual">More in the glossary →</a></p></div><a class="boto-lab" href="en/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Slide across the seasons to see each one on the chart</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Season to compare"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% snow cover by altitude band</h3><div class="ajuda" id="aj-perfil" hidden><p><b>What it shows.</b> For a given day, what percentage of the ground is snow-covered in each 100 m elevation band.</p><p><b>How to read it.</b> Bars grow with altitude. Where a bar passes 50 % is the snow line. The N, E, S and W buttons split the aspects.</p><p><b>Keep in mind.</b> Low bands have a lot of forest, which hides part of the snow. The highest bands have little area, so the % can jump a lot from one day to the next.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-franja">More in the glossary →</a></p></div><label class="sel-dia">Day: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>This season's profile is still being calculated.</span></div></div><p class="nota-grafic">Pick the day from the drop-down or tap a point on the season charts.</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
@@ -950,7 +950,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
-  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
+  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
 quanScripts(function () {
@@ -1637,20 +1637,22 @@ quanScripts(function () {
     anys.sort();
     var rang = anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '';
     var gris = fosc() ? '#9aabc2' : '#6b7280';
+    // Més de 15 dies sense imatge clara: la línia de la temporada hi passa puntejada (no hi ha observació)
+    function tracForat(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
     var sets = [
-      { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3 },
-      { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3 },
-      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3 },
-      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3 },
-      { label: 'Mediana', data: mediana, borderColor: gris, backgroundColor: gris, borderWidth: 1.2, pointRadius: 0, order: 2, hidden: true },
+      // Les franges salten els dies curts sense valor (spanGaps) per no quedar trossejades
+      { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3, spanGaps: true },
+      { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3, spanGaps: true },
+      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3, spanGaps: true },
+      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3, spanGaps: true },
       { label: 'Mitjana ' + rang, data: mitjana, borderColor: gris, backgroundColor: gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 },
       { label: 'Temporada ' + tempCurta(temp), data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
-        borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1 }
+        borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1, spanGaps: true, segment: { borderDash: tracForat } }
     ];
     var sevaB = tempB ? (serieInterpolada(zona, tempB) || []) : [];
     if (tempB) {
       sets.push({ label: 'Temporada ' + tempCurta(tempB), data: sevaB.map(function (v, i) { return { x: dataDe(i), y: v }; }),
-        borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, order: 0 });
+        borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, order: 0, spanGaps: true, segment: { borderDash: tracForat } });
     }
     document.getElementById('t-comp').textContent = tempB ? 'Superfície nevada: ' + temp + ' vs. ' + tempB : 'Superfície nevada vs. altres temporades';
     var hiHaMitjana = mitjana.some(function (p) { return p.y != null; });
@@ -1681,6 +1683,7 @@ quanScripts(function () {
                          if (!hi || hi.y == null) { return []; }
                          var l = ['Màxim històric: ' + num(Math.round(hi.y)) + ' km² (' + hi.t + ')',
                                   'Mínim històric: ' + num(Math.round(lo.y)) + ' km² (' + lo.t + ')'];
+                         if (mediana[k] && mediana[k].y != null) { l.push('Mediana: ' + num(Math.round(mediana[k].y)) + ' km²'); }
                          if (p25[k] && p25[k].y != null) { l.push('Franja central: ' + num(Math.round(p25[k].y)) + '–' + num(Math.round(p75[k].y)) + ' km²'); }
                          return l;
                        } } } },
