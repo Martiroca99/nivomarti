@@ -3218,5 +3218,6 @@
  "del terreny": "del terreno",
  "massa núvols per fer-ne una xifra nova.": "demasiadas nubes para dar una cifra nueva.",
  "hi ha tornat a passar el": "ha vuelto a pasar el",
- "El terreny es veu i no hi ha neu": "El terreno se ve y no hay nieve"
+ "El terreny es veu i no hi ha neu": "El terreno se ve y no hay nieve",
+ "<i class=\"m-neu\"></i> Neu <span><i class=\"m-clapes\"></i> Clapes de neu</span> <span title=\"El terreno se ve y no hay nieve\"><i class=\"m-sense\"></i> Sense neu</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> Núvol: no es veu</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> Zona nivoclimàtica</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">Fora de l'àmbit</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> Estació XEMA: gruix ara (cm)</span>": "<i class=\"m-neu\"></i> Nieve <span><i class=\"m-clapes\"></i> Manchas de nieve</span> <span title=\"El terreno se ve y no hay nieve\"><i class=\"m-sense\"></i> Sin nieve</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> Nube: no se ve</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> Zona nivoclimática</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">Fuera del ámbito</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> Estación XEMA: espesor ahora (cm)</span>"
 }

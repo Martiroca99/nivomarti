@@ -3229,5 +3229,6 @@
  "del terreny": "of terrain",
  "massa núvols per fer-ne una xifra nova.": "too cloudy for a new figure.",
  "hi ha tornat a passar el": "passed again on",
- "El terreny es veu i no hi ha neu": "The ground is visible and snow-free"
+ "El terreny es veu i no hi ha neu": "The ground is visible and snow-free",
+ "<i class=\"m-neu\"></i> Neu <span><i class=\"m-clapes\"></i> Clapes de neu</span> <span title=\"The ground is visible and snow-free\"><i class=\"m-sense\"></i> Sense neu</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> Núvol: no es veu</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> Zona nivoclimàtica</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">Fora de l'àmbit</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> Estació XEMA: gruix ara (cm)</span>": "<i class=\"m-neu\"></i> Snow <span><i class=\"m-clapes\"></i> Patchy snow</span> <span title=\"The ground is visible and snow-free\"><i class=\"m-sense\"></i> No snow</span> <span id=\"ll-dubte\"><i class=\"m-dubte\"></i> Cloud: not visible</span> <span class=\"ll-int\"><i class=\"m-zona\"></i> Snow-climate zone</span> <span hidden><i class=\"m-fora\"></i> <span id=\"mapa-fora\">Outside the study area</span></span> <span class=\"ll-int\" id=\"ll-xema\" hidden><i class=\"m-xema\"></i> XEMA station: depth now (cm)</span>"
 }
