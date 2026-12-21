@@ -4558,3 +4558,17 @@ html.app-mobil .mapa-gran .leaflet-bottom.leaflet-left { bottom: calc(26px + env
 html.app-mobil .cg-tanca { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; }
 html.app-mobil .cg-mida { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
 html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
+
+/* Resum d'avui a dalt del mapa de la portada (lot 3 de l'auditoria) */
+.resum-ara { margin: 0 0 var(--esp-3); padding: var(--esp-2) 0 var(--esp-3); border-bottom: 1px solid var(--vora); }
+.resum-ara p { margin: 0; text-align: left; hyphens: manual; }
+.ra-xifres { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5); align-items: baseline; }
+.ra-x b { font-size: 1.6rem; font-weight: 700; color: var(--xifra); font-variant-numeric: tabular-nums; }
+.ra-x span { font-size: var(--t-sm); color: var(--suau); }
+.ra-x b.deficit { color: #b45309; }
+.ra-x b.superavit { color: #0f7c8a; }
+:root[data-tema="fosc"] .ra-x b.deficit { color: #f0a53a; }
+:root[data-tema="fosc"] .ra-x b.superavit { color: #3cc8b4; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ra-x b.deficit { color: #f0a53a; } :root:not([data-tema="clar"]) .ra-x b.superavit { color: #3cc8b4; } }
+.ra-linia { font-size: var(--t-sm); margin-top: var(--esp-1) !important; color: var(--suau); }
+@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } }
