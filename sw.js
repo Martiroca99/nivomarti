@@ -20,6 +20,12 @@
  *   (JSON i la capa de neu sencera, també les peces de 20 m). Aquestes entrades no es retallen mai: sense cobertura
  *   l'app mostra sempre l'última imatge completa, no només les pàgines que s'havien obert.
  *
+ * - Arrencada a l'instant (només l'app al mòbil, html.app-mobil; comu.js envia 'mode-app'): les pàgines i els JSON que ja
+ *   són desats es serveixen de seguida i es tornen a demanar en segon pla. Si el servidor en té una versió diferent,
+ *   s'avisa la pàgina ('dades-noves'), que es recarrega sola si encara no s'ha tocat o ofereix un botó. Quan s'han
+ *   comprovat totes, 'al-dia'. Després d'un 'fresc' (la recàrrega), 20 s com abans: primer la xarxa, perquè tot
+ *   sigui de la mateixa publicació. A l'ordinador no canvia res.
+ *
  * Pàgines i dades es demanen amb cache: 'no-cache': el navegador pregunta sempre al servidor si
  * han canviat (resposta 304 si no), en lloc de fer servir la còpia HTTP de fins a 10 minuts de
  * GitHub Pages. Així una publicació nova arriba al mòbil (app instal·lada inclosa) a la primera.
@@ -27,7 +33,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v14';
+var VERSIO = 'v15';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -35,6 +41,7 @@ var CAU_DADES = 'neu-dades-' + VERSIO;
 var MAX_DADES = 120;     // entrades màximes de dades/ desades (mapes i JSON)
 var MAX_PAGINES = 40;
 var TEMPS_XARXA = 2500;  // ms abans de servir la còpia desada si la xarxa no respon
+var CAU_PREF = 'app-pref';   // no comença per neu-: no s'esborra en pujar VERSIO
 
 var ARREL = new URL('./', self.location).pathname;   // /nivomarti/
 var BASIQUES = ['./', 'manifest.webmanifest', 'img/app/icona-192.png', 'offline.html'];
@@ -167,6 +174,85 @@ function deSortides(clau) {
   return caches.open(CAU_SORTIDES).then(function (c) { return c.match(clau); }).catch(function () { return undefined; });
 }
 
+// ---- Arrencada a l'instant (app al mòbil) ----
+var modeApp = null;          // null = encara no llegit de CAU_PREF
+var frescFins = 0;           // després d'una recàrrega per dades noves, primer la xarxa fins aquí
+var pendents = {};           // clientId -> {n: comprovacions en curs, canvi: bool, t: temporitzador}
+function llegeixMode() {
+  if (modeApp !== null) { return Promise.resolve(modeApp); }
+  return caches.open(CAU_PREF).then(function (c) { return c.match('mode-app'); })
+    .then(function (r) { return r ? r.text() : '0'; }).then(function (t) { modeApp = t === '1'; return modeApp; })
+    .catch(function () { modeApp = false; return false; });
+}
+function client(id) {
+  // La pàgina nova encara no existeix quan arriba la seva navegació: s'hi torna fins a 4 s
+  return new Promise(function (resol) {
+    var n = 0;
+    (function prova() {
+      if (!id) { return resol(null); }
+      self.clients.get(id).then(function (c) {
+        if (c || ++n > 20) { resol(c || null); } else { setTimeout(prova, 200); }
+      }, function () { resol(null); });
+    })();
+  });
+}
+function avisa(id, m) { return client(id).then(function (c) { if (c) { c.postMessage(m); } }); }
+function comenca(id) {
+  var p = pendents[id] || (pendents[id] = { n: 0, canvi: false, error: false, t: 0 });
+  p.n++; clearTimeout(p.t);
+}
+function acaba(id, canvi, e, error) {
+  var p = pendents[id]; if (!p) { return; }
+  p.n--;
+  if (error) { p.error = true; }
+  if (canvi && !p.canvi) { p.canvi = true; e.waitUntil(avisa(id, { tipus: 'dades-noves' })); }
+  if (p.n <= 0) {
+    // Quan fa 1,5 s que no en queda cap (la pàgina encara pot demanar més JSON), la pàgina és al dia
+    p.t = setTimeout(function () {
+      if (p.n <= 0 && pendents[id] === p) { delete pendents[id]; if (!p.canvi) { avisa(id, { tipus: p.error ? 'sense-xarxa' : 'al-dia' }); } }
+    }, 1500);
+  }
+}
+function igual(a, b) {
+  return Promise.all([a.arrayBuffer(), b.clone().arrayBuffer()]).then(function (x) {
+    if (x[0].byteLength !== x[1].byteLength) { return false; }
+    var u = new Uint8Array(x[0]), v = new Uint8Array(x[1]);
+    for (var i = 0; i < u.length; i++) { if (u[i] !== v[i]) { return false; } }
+    return true;
+  });
+}
+// Còpia desada al moment; la xarxa, en segon pla. compara: avisar la pàgina si el servidor en té una altra versió.
+function desatPrimer(req, cau, max, clau, e, id, compara, navegacio) {
+  return caches.open(cau).then(function (c) {
+    return c.match(clau).then(function (desat) {
+      if (!desat) { return null; }
+      if (navegacio) { e.waitUntil(avisa(id, { tipus: 'des-de-desat', data: desat.headers.get('date') || '' })); }
+      comenca(id);
+      var vell = compara ? desat.clone() : null;   // la pàgina se'n queda el cos: es copia abans
+      var feina = revalida(req).then(function (r) {
+        if (!r || !r.ok || r.type !== 'basic') { acaba(id, false, e, true); return; }
+        return (vell ? igual(vell, r) : Promise.resolve(true)).then(function (iguals) {
+          return c.put(clau, r).then(function () { return retalla(cau, max); }).then(function () { acaba(id, !iguals, e); });
+        });
+      }).catch(function () { acaba(id, false, e, true); });
+      e.waitUntil(feina);
+      return desat;
+    });
+  }).catch(function () { return null; });
+}
+function arrencada(req, e, tipus) {
+  if (Date.now() < frescFins || (self.navigator && self.navigator.onLine === false)) { return Promise.resolve(null); }
+  return llegeixMode().then(function (si) {
+    if (!si) { return null; }
+    if (tipus === 'pagina') {
+      return desatPrimer(req, CAU_PAGINES, MAX_PAGINES, clauPagina(req), e, e.resultingClientId || e.clientId, true, req.mode === 'navigate');
+    }
+    // Dades: els JSON es comparen; les imatges i capes només es renoven (ja porten ?v= de la seva data)
+    var cami = new URL(req.url).pathname;
+    return desatPrimer(req, CAU_DADES, MAX_DADES, req.url, e, e.clientId, /\.(json|geojson)$/.test(cami), false);
+  });
+}
+
 function pagina(req, e) {
   var clau = clauPagina(req);
   return xarxaPrimer(req, CAU_PAGINES, MAX_PAGINES, clau, e).catch(function () {
@@ -220,10 +306,13 @@ self.addEventListener('fetch', function (e) {
   if (cami === 'sw.js') { return; }
 
   if (req.mode === 'navigate' || /\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) {
-    e.respondWith(pagina(req, e));
+    e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
   } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
-    // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa
-    e.respondWith(xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e));
+    // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
+    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami);
+    e.respondWith((dada ? arrencada(req, e, 'dades') : Promise.resolve(null)).then(function (r) {
+      return r || xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e);
+    }));
   } else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) {
     e.respondWith(estatic(req, e));
   }
@@ -307,7 +396,16 @@ function desaEstat(llengua) {
 }
 self.addEventListener('message', function (e) {
   var m = e.data;
-  if (!m || m.tipus !== 'desa-estat' || ['', 'es/', 'en/'].indexOf(m.llengua) < 0) { return; }
+  if (!m) { return; }
+  if (m.tipus === 'mode-app') {
+    var si = !!m.si;
+    if (si === modeApp) { return; }
+    modeApp = si;
+    e.waitUntil(caches.open(CAU_PREF).then(function (c) { return c.put('mode-app', new Response(si ? '1' : '0')); }).catch(function () {}));
+    return;
+  }
+  if (m.tipus === 'fresc') { frescFins = Date.now() + 20000; if (e.ports && e.ports[0]) { e.ports[0].postMessage(1); } return; }
+  if (m.tipus !== 'desa-estat' || ['', 'es/', 'en/'].indexOf(m.llengua) < 0) { return; }
   e.waitUntil(desaEstat(m.llengua).then(function () {
     if (e.source && e.source.postMessage) { e.source.postMessage({ tipus: 'estat-desat' }); }
   }));
