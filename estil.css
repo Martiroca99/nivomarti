@@ -1167,13 +1167,13 @@ html { scroll-padding-top: 12px; }
 :root[data-tema="fosc"] .leaflet-tile[src*="topografic-gris"] { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.82) saturate(.6); }
 :root[data-tema="fosc"] .leaflet-control-layers-toggle { filter: invert(1) brightness(1.4); }
 /* Mode fosc: el mapa topogràfic en color de l'ICGC s'apaga una mica (el vel fosc fa la resta) */
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile[src*="/topografic/"] { filter: brightness(.94); } }
-:root[data-tema="fosc"] .leaflet-tile[src*="/topografic/"] { filter: brightness(.94); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); } }
+:root[data-tema="fosc"] .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); }
 /* Sobre el fons fosc, la capa de neu s'aclareix una mica perquè ressalti igual que en mode clar */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.45) saturate(1.15); }
 }
-:root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+:root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.45) saturate(1.15); }
 
 /* Pàgina principal: el bloc final d'enllaços fa la mateixa amplada que la resta de seccions */
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
@@ -3736,8 +3736,8 @@ html.app-mobil .leaflet-control-layers-expanded :is(input[type="radio"], input[t
   /* Fitxes de ruta: el mapa omple tota l'alçada de la targeta, al costat del perfil */
   .ll-pag .grafics:has(> .rt-gperfil) > .grafic:has(> #ll-mapa) { display: flex; flex-direction: column; }
   .ll-pag .grafics:has(> .rt-gperfil) > .grafic > #ll-mapa { flex: 1 1 auto; min-height: 340px; }
-  /* Planificador: mapa més alt */
-  .ruta-mapa { height: min(70vh, 600px); }
+  /* Planificador: mapa més alt, perquè s'hi vegi tot el Pirineu sense moure'l */
+  .ruta-mapa { height: min(78vh, 680px); }
   /* Fitxa: el gràfic «% nevat per altitud» s'estira fins a l'alçada del mapa del costat (abans mitja targeta buida) */
   #fitxa .grafics > .grafic:has(> .lloc > #g-perfil) { display: flex; flex-direction: column; }
   #fitxa .grafics > .grafic > .lloc:has(> #g-perfil) { flex: 1 1 auto; height: auto; min-height: 260px; }
