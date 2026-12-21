@@ -4596,3 +4596,35 @@ html.amb-grafic-gran, html.amb-grafic-gran body { overflow: hidden; }
 /* Llegenda del mapa: «Sense neu» (terreny vist), per distingir-lo dels núvols i de fora de l'àmbit */
 .llegenda-mapa .m-sense { background: #e7ebe3; box-shadow: inset 0 0 0 1px rgba(8, 15, 30, .25); }
 .mapa-neu.interactiu.neu-blanca .llegenda-mapa .m-sense { background: #4b5a45; box-shadow: 0 0 0 1px rgba(8, 15, 30, .5); }
+/* Paisatge de la capçalera (scripts/cel.js): lluna de dia, nota «Què és real en aquest paisatge?» */
+header .astre.lluna.de-dia { filter: none; }
+header .astre.lluna.de-dia circle { fill-opacity: 0; }
+header .astre.lluna.de-dia path { fill: #fbfcff; }
+header.nevant .astre.de-dia { visibility: hidden; }
+header .cel-info { position: absolute; right: 14px; bottom: 16px; z-index: 2; width: 28px; height: 28px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45);
+  background: rgba(8, 22, 46, .42); color: #fff; cursor: pointer; opacity: .78; transition: opacity .2s; }
+header .cel-info::before { content: ''; position: absolute; inset: -8px; }
+header .cel-info:hover, header .cel-info:focus-visible, header.cel-real-obert .cel-info { opacity: 1; }
+header .cel-info:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+header .cel-info svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+header .cel-info svg .pt { fill: currentColor; stroke: none; }
+.cel-real { position: absolute; right: 14px; bottom: 54px; z-index: 4; width: min(380px, calc(100% - 28px));
+  padding: 14px 40px 12px 16px; border-radius: 14px; background: rgba(8, 20, 44, .94); color: #e9f0fb;
+  border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+  font-size: .82rem; line-height: 1.45; text-align: left; max-height: calc(100% - 66px); overflow-y: auto; overscroll-behavior: contain; }
+.cel-real p { margin: 0 0 7px; color: inherit; text-shadow: none; }
+.cel-real p:last-of-type { margin-bottom: 0; }
+.cel-real b { color: #fff; }
+.cel-real .cr-tit { font-weight: 700; font-size: .9rem; color: #fff; margin-bottom: 8px; }
+.cel-real .cr-tanca { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: none; color: #cfdaf0; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.cel-real .cr-tanca:hover { color: #fff; }
+header .neva-ara { right: 52px; }
+@media (max-width: 600px) {
+  header .cel-info { right: 10px; bottom: 10px; }
+  /* Al mòbil la capçalera és baixa: la nota surt fixa a baix, per sobre de la barra de l'app */
+  .cel-real { position: fixed; left: 10px; right: 10px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 70vh; z-index: 1200; font-size: .84rem; }
+  header .neva-ara { right: 46px; }
+}
+@media print { :is(header .cel-info, .cel-real) { display: none !important; } }

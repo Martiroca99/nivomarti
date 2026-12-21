@@ -34,7 +34,10 @@
     var dec = Math.asin(Math.sin(lat) * Math.cos(ob) + Math.cos(lat) * Math.sin(ob) * Math.sin(lon)) / R;
     return [ra, dec];
   }
-  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function hex(c) {
+    if (c.charAt(0) !== '#') return (c.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  }
   function mix(a, b, t) {
     var x = hex(a), y = hex(b);
     return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(x[i] + (y[i] - x[i]) * t); }).join(',') + ')';
@@ -46,10 +49,15 @@
   var DAURA_M = ['#1f4f8f', '#4f78b8', '#c98f9e', '#ffd2a1', '#e6cad3', '#a9a0c2', '#a99abf', '#5f6a9c', '#6a6d9a', '#33416e', '#ffe6df'];
   var DAURA_T = ['#1d4683', '#4a6aa8', '#c9806a', '#ffbf72', '#ebc6b4', '#b195a2', '#b392a6', '#665f8e', '#6e6488', '#383a63', '#ffdcb6'];
   var DIA = ['#174f8f', '#2a6db5', '#4d92d2', '#9cc9ef', '#c6daf1', '#8fb0d8', '#8aaad4', '#4a70a6', '#5379ad', '#2a4c7c', '#ffffff'];
+  // Nit sense lluna (lluna nova o sota l'horitzó) i nit de lluna plena alta: la neu i les carenes en reben la llum.
+  // NIT és el punt del mig (mitja lluna); de nit es barregen segons la llum de lluna real (fase x altura).
+  var NIT_FOSC = ['#060f24', '#0d2850', '#26598f', '#6c9bc9', '#7690b8', '#4e6b97', '#4f6c99', '#26446f', '#304e7c', '#162c4e', '#c3d1e8'];
+  var NIT_LLUNA = ['#0b1d3a', '#173e6e', '#3874b3', '#8ab9e4', '#a3bbdc', '#6c8cbb', '#6d8dba', '#3a5d8e', '#46689a', '#223e68', '#f1f6ff'];
   var VARS = ['--cel0', '--cel1', '--cel2', '--cel3', '--m0a', '--m0b', '--m1a', '--m1b', '--m2a', '--m2b', '--mneu'];
-  function paleta(e, mati) {
-    var k = [[-14, NIT], [-6, mati ? CREP_M : CREP_T], [2, mati ? DAURA_M : DAURA_T], [12, DIA]];
-    if (e <= k[0][0]) return NIT.slice();
+  function paleta(e, mati, nit) {
+    nit = nit || NIT;
+    var k = [[-14, nit], [-6, mati ? CREP_M : CREP_T], [2, mati ? DAURA_M : DAURA_T], [12, DIA]];
+    if (e <= k[0][0]) return nit.slice();
     for (var i = 1; i < k.length; i++) {
       if (e <= k[i][0]) {
         var t = (e - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
@@ -130,7 +138,7 @@
       marques = CIMS.map(function (c, i) {
         var hs = hores(ara, c);
         if (hs.length < 2) return null;
-        var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil) + ' m';
+        var a = hm(hs[0]), b = hm(hs[1]), alt = String(c.alt).replace(/(\d)(\d{3})$/, '$1' + x.mil + '$2') + ' m';
         var tit = c.llarg + ' (' + alt + '): ' + x.surt + ' ' + a + ', ' + x.pon + ' ' + b;
         html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot;') + '" title="' + tit.replace(/"/g, '&quot;') + '">' +
           '<svg class="sc-arc" viewBox="0 0 52 24" aria-hidden="true">' +
@@ -157,7 +165,13 @@
       });
     });
   }
-  var astre = h.querySelector('.astre'), estels = h.querySelector('.estels');
+  var astre = h.querySelector('.astre'), estels = h.querySelector('.estels'), darrerSol = 0, llunaDia = null;
+  if (astre) {   // segona lluna, per quan es veu de dia (la de .astre fa de sol)
+    llunaDia = astre.cloneNode(true);
+    llunaDia.className = 'astre lluna de-dia';
+    llunaDia.hidden = true;
+    astre.parentNode.insertBefore(llunaDia, astre.nextSibling);
+  }
   function pinta() {
     var m = /[?&]cel=([^&]+)/.exec(location.search), ara = m ? new Date(decodeURIComponent(m[1])) : new Date();
     if (isNaN(ara)) ara = new Date();
@@ -166,10 +180,17 @@
     var lm = 218.316 + 13.176396 * d, mm = (134.963 + 13.064993 * d) * R, fm = (93.272 + 13.22935 * d) * R;
     var ll = lm + 6.289 * Math.sin(mm), lu = eq(ll, 5.128 * Math.sin(fm), ob), lluna = altaz(lu[0], lu[1], d);
     pintaHores(ara);
-    var e = sol[0], p = paleta(e, sol[1] < 180), st = h.style;
+    // Llum de lluna: part il·luminada (elongació lluna-sol) per l'altura sobre l'horitzó (plena a partir de 30°)
+    var D = ((ll - ls) % 360 + 360) % 360, kL = (1 - Math.cos(D * R)) / 2, llumL = kL * Math.max(0, Math.min(1, lluna[0] / 30));
+    if (/[?&]lluna=0/.test(location.search)) llumL = 0;   // per provar una nit sense lluna
+    var nit = llumL < 0.5 ? NIT_FOSC.map(function (c, j) { return mix(c, NIT[j], llumL * 2); }) : NIT.map(function (c, j) { return mix(c, NIT_LLUNA[j], llumL * 2 - 1); });
+    var e = sol[0], p = paleta(e, sol[1] < 180, nit), st = h.style;
+    darrerSol = e;
     VARS.forEach(function (v, i) { st.setProperty(v, p[i]); });
     // Estels de nit; brillantor al voltant de l'astre que es veu
-    if (estels) estels.style.opacity = Math.max(0, Math.min(1, (-5 - e) / 8)).toFixed(2);
+    // (amb lluna plena alta se'n veuen menys, com al cel de debò)
+    if (estels) estels.style.opacity = (Math.max(0, Math.min(1, (-5 - e) / 8)) * (1 - 0.55 * llumL)).toFixed(2);
+    llumCims(e, sol[1] < 180, p[10]);
     // Núvols: agafen el color de l'horitzó (CSS); de nit, més transparents
     st.setProperty('--nuvol-op', (0.3 + 0.28 * Math.max(0, Math.min(1, (e + 10) / 16))).toFixed(2));
     var ensol = e > -1.5, a = ensol ? sol : lluna, visible = ensol || lluna[0] > -1;
@@ -183,13 +204,66 @@
     if (!astre) return;
     astre.hidden = !visible;
     astre.className = 'astre ' + (ensol ? 'sol' + (e < 6 ? ' baix' : '') : 'lluna') + (!ensol && e > -6 ? ' palida' : '');
-    if (!ensol) {   // fase: part il·luminada segons l'elongació lluna-sol
-      var D = ((ll - ls) % 360 + 360) % 360, k = (1 - Math.cos(D * R)) / 2, rx = Math.abs(1 - 2 * k).toFixed(3);
-      var cam = 'M0 -1A1 1 0 0 1 0 1A' + rx + ' 1 0 0 ' + (k < 0.5 ? 0 : 1) + ' 0 -1Z';
-      var pth = astre.querySelector('path');
-      pth.setAttribute('d', cam);
-      pth.setAttribute('transform', D < 180 ? '' : 'scale(-1 1)');
+    if (!ensol) fase(astre, D, kL);
+    // De dia la lluna també hi és quan és sobre l'horitzó: pàl·lida, sense halo, i mai enganxada al sol
+    if (llunaDia) {
+      var xl = Math.max(4, Math.min(96, 50 - (lluna[1] - 180) / 90 * 42));
+      var veu = ensol && lluna[0] > 4 && kL > 0.12 && Math.abs(xl - x) > 9;
+      llunaDia.hidden = !veu;
+      if (veu) {
+        llunaDia.style.setProperty('--astre-x', xl.toFixed(1) + '%');
+        llunaDia.style.setProperty('--astre-alt', Math.sqrt(Math.min(60, lluna[0]) / 60).toFixed(3));
+        llunaDia.style.opacity = (0.5 + 0.3 * Math.max(0, Math.min(1, e / 10))).toFixed(2);
+        fase(llunaDia, D, kL);
+      }
     }
+  }
+  // Fase: part il·luminada segons l'elongació lluna-sol (creixent a la dreta, minvant a l'esquerra)
+  function fase(el, D, k) {
+    var rx = Math.abs(1 - 2 * k).toFixed(3), pth = el.querySelector('path');
+    if (!pth) return;
+    pth.setAttribute('d', 'M0 -1A1 1 0 0 1 0 1A' + rx + ' 1 0 0 ' + (k < 0.5 ? 0 : 1) + ' 0 -1Z');
+    pth.setAttribute('transform', D < 180 ? '' : 'scale(-1 1)');
+  }
+  // ---------- Primer raig i enrogiment dels cims ----------
+  // Abans que surti el sol (i després que es pongui) els cims alts ja (encara) el veuen: l'horitzó des d'un cim és més
+  // baix, -0,833° - 2,076' x arrel(altitud), la mateixa equació de «Sol als cims». Per tant, amb el sol a e graus sota
+  // l'horitzó, la neu per sobre de z = ((-0,833 - e) x 60 / 2,076)² metres és il·luminada i la de sota, a l'ombra.
+  // Amb el sol baix (fins a 7°) la neu alta queda daurada i es va refredant cap avall. Sense animació: es recalcula
+  // cada minut només en aquestes franges.
+  var NS = 'http://www.w3.org/2000/svg', llums = null;
+  function llumCims(e, mati, neu) {
+    var neus = h.querySelectorAll('.muntanyes .sk-neu');
+    if (!neus.length || !svgM) return;
+    var t = 0, z = 0;
+    if (e > -3.4 && e < -0.833) { z = Math.pow((-0.833 - e) * 60 / 2.076, 2); t = 1; }
+    else if (e >= -0.833 && e < 7) { t = 1 - Math.max(0, e) / 7; }
+    if (t < 0.03) {
+      if (llums) [].forEach.call(neus, function (el) { el.style.fill = 'var(--mneu,#fff)'; });
+      return;
+    }
+    if (!llums) {
+      llums = [];
+      [].forEach.call(neus, function (el, i) {
+        var g = document.createElementNS(NS, 'linearGradient');
+        g.id = 'sk-llum' + i;
+        g.setAttribute('gradientUnits', 'userSpaceOnUse');
+        g.setAttribute('x1', 0); g.setAttribute('x2', 0); g.setAttribute('y1', 0); g.setAttribute('y2', 300);
+        for (var j = 0; j < 2; j++) g.appendChild(document.createElementNS(NS, 'stop'));
+        svgM.insertBefore(g, svgM.firstChild);
+        llums.push(g);
+      });
+    }
+    var rosa = e < -0.833, calid = rosa ? (mati ? '#ffb9a8' : '#ffa88f') : (mati ? '#ffe2c0' : '#ffd3a4');
+    var fi = mix(calid, neu, 1 - t);
+    [].forEach.call(neus, function (el, i) {
+      var f = franges[+el.getAttribute('data-f')], dy = f ? f.dy : 0, g = llums[i], st = g.childNodes, a, b;
+      if (rosa) { var y = yDe(Math.max(z, 600), dy); a = y - 2; b = y + 2; }   // ratlla de llum neta
+      else { a = yDe(3100, dy); b = yDe(1700, dy); }   // daurat a dalt que es refreda cap avall
+      st[0].setAttribute('offset', Math.max(0, Math.min(1, a / 300)).toFixed(4)); st[0].setAttribute('stop-color', fi);
+      st[1].setAttribute('offset', Math.max(0, Math.min(1, b / 300)).toFixed(4)); st[1].setAttribute('stop-color', neu);
+      el.style.fill = 'url(#sk-llum' + i + ')';
+    });
   }
   // ---------- Neu dels cims fins a la cota d'avui ----------
   // La mateixa regla que scripts/skyline.py (neu decorativa), però amb la cota de neu del 50 % de l'última imatge
@@ -259,10 +333,10 @@
   // El sol o la lluna no tapen mai el nom d'un cim: l'etiqueta que queda a sota s'esvaeix mentre l'astre hi passa
   var ets = h.querySelectorAll('.cims-sk span');
   function evitaEtiquetes() {
-    var vis = astre && !astre.hidden, a = vis ? astre.getBoundingClientRect() : null, m = 4;
+    var rs = [astre, llunaDia].filter(function (x) { return x && !x.hidden; }).map(function (x) { return x.getBoundingClientRect(); }), m = 4;
     for (var i = 0; i < ets.length; i++) {
       var r = ets[i].getBoundingClientRect();
-      ets[i].classList.toggle('sota-astre', !!(vis && r.width && !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m)));
+      ets[i].classList.toggle('sota-astre', !!(r.width && rs.some(function (a) { return !(r.right < a.left - m || r.left > a.right + m || r.bottom < a.top - m || r.top > a.bottom + m); })));
     }
   }
   var tEvita;
@@ -271,11 +345,72 @@
   // pàgina a mitges, ~100 ms al mòbil lent): ResizeObserver avisa just després del primer dibuix, amb les mides ja fetes,
   // i també quan canvia l'amplada de la capçalera.
   pinta();
-  setInterval(pintaIEvita, 300000);
+  // Cada 5 min; a l'alba i a la posta, cada minut (la llum dels cims hi canvia de pressa)
+  (function torna() { setTimeout(function () { pintaIEvita(); torna(); }, darrerSol > -4 && darrerSol < 8 ? 60000 : 300000); })();
   if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 0); }).observe(h);
   else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
   // (El web només fa servir lletres del sistema: no cal esperar document.fonts, que es resolia de seguida i forçava
   // el càlcul d'estil abans del primer dibuix)
+  // ---------- «Què és real en aquest paisatge?» ----------
+  // Una nota petita que separa el que és calculat, el que és dada i el que és il·lustració (el web no barreja art i dades)
+  var REAL = {
+    ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
+      c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta i la claror de la lluna sobre la neu.',
+      d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+      i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, i els estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
+      del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
+      mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
+    es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
+      c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer y la claridad de la luna sobre la nieve.',
+      d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+      i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, y las estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
+      del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
+      mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
+    en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
+      c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset and the moonlight on the snow.',
+      d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+      i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, and the stars. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
+      del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
+      mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
+  };
+  (function () {
+    var l = (document.documentElement.lang || 'ca').slice(0, 2), x = REAL[l] || REAL.ca;
+    var bt = document.createElement('button'), pn = document.createElement('div');
+    bt.type = 'button'; bt.className = 'cel-info'; bt.setAttribute('aria-label', x.b); bt.title = x.b;
+    bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-controls', 'cel-real');
+    bt.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2"/><path d="M10 9v5"/><circle class="pt" cx="10" cy="6.3" r="1"/></svg>';
+    pn.className = 'cel-real'; pn.id = 'cel-real'; pn.hidden = true; pn.setAttribute('role', 'region'); pn.setAttribute('aria-label', x.t);
+    h.appendChild(bt); h.appendChild(pn);
+    function omple() {
+      var img = x.ult, dc = null;
+      try { dc = JSON.parse(localStorage.getItem('cap-cota-v1') || 'null'); } catch (err) { dc = null; }
+      var q = /[?&]cota=(\d{3,4})/.exec(location.search);
+      if (q) dc = { cota: +q[1] };
+      if (dc && dc.cota) {
+        var m = dc.data ? /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dc.data) : null, c = Math.round(dc.cota / 10) * 10;
+        var dt = m ? +m[3] + ' ' + x.mes[+m[2] - 1] : '';
+        var cs = String(c).replace(/(\d)(\d{3})$/, '$1' + (l === 'en' ? ',' : '.') + '$2');
+        img = dt ? x.del.replace('{d}', dt).replace('{c}', cs) : '(' + cs + '\u00a0m)';
+      }
+      pn.innerHTML = '<p class="cr-tit">' + x.t + '</p><p>' + x.c + '</p><p>' + x.d.replace('{img}', img) + '</p><p>' + x.i + '</p>' +
+        '<button type="button" class="cr-tanca" aria-label="' + x.tanca + '">×</button>';
+      pn.querySelector('.cr-tanca').addEventListener('click', function () { obre(false); bt.focus(); });
+    }
+    var estretNota = window.matchMedia && matchMedia('(max-width: 600px)');
+    function obre(si) {
+      if (si) {
+        omple();
+        // Al mòbil la nota surt fixa a baix, per sobre de tot (dins de la capçalera quedaria sota el contingut)
+        var on = estretNota && estretNota.matches ? document.body : h;
+        if (pn.parentNode !== on) on.appendChild(pn);
+      }
+      pn.hidden = !si; bt.setAttribute('aria-expanded', si ? 'true' : 'false'); h.classList.toggle('cel-real-obert', si);
+    }
+    bt.addEventListener('click', function (ev) { ev.stopPropagation(); obre(pn.hidden); });
+    pn.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    document.addEventListener('click', function () { if (!pn.hidden) obre(false); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !pn.hidden) { obre(false); bt.focus(); } });
+  })();
   // Fora de la pantalla els núvols s'aturen (no gasten bateria)
   if (window.IntersectionObserver) new IntersectionObserver(function (es) {
     h.classList.toggle('cel-fora', !es[0].isIntersecting);

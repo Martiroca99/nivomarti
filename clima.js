@@ -220,7 +220,9 @@
   function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
   function interpS2(dies, zona, t) {
     var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    var pts = dies.filter(function (d) { return tempS2(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
+    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
+    var darrera = dies.length ? dies[dies.length - 1].data : null;
+    var pts = dies.filter(function (d) { var z = d.zones[zona]; return tempS2(d.data) === t && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= 50 || d.data === darrera); })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
     if (pts.length < 3) { return null; }
     // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
@@ -442,7 +444,11 @@
     for (i = 0; i < n - 1; i++) { for (j = i + 1; j < n; j++) { s += Math.sign(ys[j] - ys[i]); if (xs[j] !== xs[i]) { pend.push((ys[j] - ys[i]) / (xs[j] - xs[i])); } } }
     var b = mediana(pend), a = mediana(ys.map(function (y, k) { return y - b * xs[k]; }));
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
-    return { b: b, a: a, z: z };
+    // Interval del 95 % del pendent de Sen (Gilbert 1987): entre les pendents ordenades, a ±1,96·√var(S) del centre
+    var ord = pend.slice().sort(function (p, q) { return p - q; }), Cg = 1.96 * Math.sqrt(vs);
+    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.floor((ord.length + Cg) / 2);
+    var lo = m1 >= 1 ? ord[m1 - 1] : null, hi = m2 < ord.length ? ord[m2] : null;
+    return { b: b, a: a, z: z, lo: lo, hi: hi };
   }
   function pintaHistoria(zona, triat) {
     var m = METRIQUES.filter(function (x) { return x.k === metrica; })[0], c = colors();
@@ -512,7 +518,10 @@
       var perDecada = tr.b * 10, clar = Math.abs(tr.z) >= 1.96;
       var tx = m.data ? (Math.abs(Math.round(perDecada)) + ' dies ' + (perDecada < 0 ? 'abans' : 'més tard'))
                       : (num(Math.abs(perDecada), m.dec || (Math.abs(perDecada) < 10 ? 1 : 0)) + ' ' + m.unitat + (perDecada < 0 ? ' menys' : ' més'));
-      frases.push('Tendència: ' + tx + ' per dècada (' + completes[0].a + '–' + (completes[completes.length - 1].a + 1) + ').',
+      var dec = m.dec || (Math.abs(perDecada) < 10 ? 1 : 0), sg = function (v) { return (v < 0 ? '−' : '+') + num(Math.abs(v), dec); };
+      frases.push('Tendència: ' + tx + ' per dècada (' + completes[0].a + '–' + (completes[completes.length - 1].a + 1) + ').');
+      if (tr.lo != null && tr.hi != null) { frases.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + m.unitat) + ' per dècada.'); }
+      frases.push(
                   clar ? 'És una tendència clara: estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Les diferències entre anys són més grans que la tendència: encara no és estadísticament clara.',
                   m.calor ? 'Barres: en blau, per sota de la línia de tendència (més fred); en taronja, per sobre.' : 'Barres: en blau, per sobre de la línia de tendència; en taronja, per sota.',
                   'La franja de colors de sota compara cada temporada amb la mitjana.');

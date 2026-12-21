@@ -12,21 +12,23 @@ if (!window.requestIdleCallback) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 1. Neu que cau a la capçalera
-  // El dibuix és el mateix de sempre (mateixos flocs, velocitat i vent), però on el navegador ho permet es fa en un
-  // fil a part (OffscreenCanvas dins d'un Worker): així cada fotograma de neu ja no obliga el fil principal a refer
-  // la pàgina sencera (abans, a dalt de tot de la portada, el mòbil treballava ~3/4 del temps només per la neu).
+  // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, cap floc i cap bucle de
+  // dibuix (si a la capçalera hi cau neu, és que ara neva de debò; i sense nevada la pàgina no repinta 60 cops per segon);
+  // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent.
+  // Quan neva, el dibuix es fa en un fil a part (OffscreenCanvas dins d'un Worker) on el navegador ho permet: cada
+  // fotograma de neu ja no obliga el fil principal a refer la pàgina sencera (a dalt de Clima, amb neu, el mòbil hi
+  // dedicava ~3/4 del temps). El Worker només es crea el primer cop que neva; sense nevada no hi ha ni Worker ni missatges.
   var cv = document.getElementById('neu-cau');
   if (cv && !reduit) {
     // Al mòbil els flocs (punts borrosos) es veuen igual a 1x: 4-7 vegades menys píxels per fotograma
-    var dprNeu = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2);
     var portada = document.getElementById('portada');
     // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
     var tapada = function () { return !!portada && !portada.hidden && !portada.classList.contains('fora'); };
     // Codi del dibuix, compartit pel Worker i pel camí de sempre (si el navegador no té OffscreenCanvas)
     var motorNeu = function (cv, raf) {
-      var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+      var NEVADA = [{ n: 0, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
                     { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
-      var cx = cv.getContext('2d'), flocs = [], w = 0, h = 0, dpr = 1, nivell = 0, actiu = true, tap = false, corre = false, mesurat = false;
+      var cx = cv.getContext('2d'), flocs = [], w = 0, h = 0, dpr = 1, nivell = 0, actiu = true, tap = false, corre = false;
       function nouFloc(onsevol) {
         var N = NEVADA[nivell];
         return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
@@ -40,8 +42,8 @@ if (!window.requestIdleCallback) {
         flocs.length = n;
       }
       function pas() {
-        // Fora de la pantalla o tapada per l'entrada, el bucle s'atura del tot; es torna a engegar quan cal
-        if (!actiu || tap) { corre = false; return; }
+        // Fora de la pantalla, tapada per l'entrada o sense nevada, el bucle s'atura del tot; es torna a engegar quan cal
+        if (!actiu || tap || !nivell) { corre = false; if (!nivell && w) { cx.clearRect(0, 0, w, h); } return; }
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
@@ -53,42 +55,49 @@ if (!window.requestIdleCallback) {
         }
         raf(pas);
       }
-      function engega() { if (mesurat && actiu && !tap && !corre) { corre = true; raf(pas); } }
       return function (m) {
-        if ('w' in m) { w = m.w; h = m.h; dpr = m.dpr; mesurat = true; mida(); }
-        if ('nivell' in m && m.nivell !== nivell) { nivell = m.nivell; if (mesurat) { mida(); } }
+        var nou = 'nivell' in m && m.nivell !== nivell;
+        if ('nivell' in m) { nivell = m.nivell; }
         if ('actiu' in m) { actiu = m.actiu; }
         if ('tap' in m) { tap = m.tap; }
-        engega();
+        if ('w' in m) { w = m.w; h = m.h; dpr = m.dpr; }
+        if (('w' in m || nou) && w) { mida(); }
+        if (!nivell && w) { cx.clearRect(0, 0, w, h); }
+        if (actiu && !tap && nivell && w && !corre) { corre = true; raf(pas); }
       };
     };
-    var envia;
-    if (cv.transferControlToOffscreen && window.Worker && window.Blob && window.URL && URL.createObjectURL) {
-      try {
-        var fora = cv.transferControlToOffscreen();
-        var src = 'var motorNeu = ' + motorNeu.toString() + ';\nvar rebre = null;\n' +
-          'var raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };\n' +
-          'self.onmessage = function (e) { if (e.data.cv) { rebre = motorNeu(e.data.cv, raf); } else if (rebre) { rebre(e.data); } };';
-        var u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-        var wk = new Worker(u); URL.revokeObjectURL(u);
-        wk.postMessage({ cv: fora }, [fora]);
-        envia = function (m) { wk.postMessage(m); };
-      } catch (e) { envia = null; }
-    }
-    if (!envia) {
+    var estat = { w: 0, h: 0, dpr: Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2),
+      actiu: true, tap: tapada(), nivell: 0 }, envia = null;
+    var arrenca = function () {
+      if (cv.transferControlToOffscreen && window.Worker && window.Blob && window.URL && URL.createObjectURL) {
+        try {
+          var fora = cv.transferControlToOffscreen();
+          var src = 'var motorNeu = ' + motorNeu.toString() + ';\nvar rebre = null;\n' +
+            'var raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };\n' +
+            'self.onmessage = function (e) { if (e.data.cv) { rebre = motorNeu(e.data.cv, raf); } else if (rebre) { rebre(e.data); } };';
+          var u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+          var wk = new Worker(u); URL.revokeObjectURL(u);
+          wk.postMessage({ cv: fora }, [fora]);
+          envia = function (m) { wk.postMessage(m); };
+        } catch (e) { envia = null; }
+      }
       // Navegadors sense OffscreenCanvas en un Worker: el mateix dibuix al fil principal, com abans
-      try { envia = motorNeu(cv, function (f) { requestAnimationFrame(f); }); } catch (e) { envia = function () {}; }
-    }
-    window.nevaCapcalera = function (nv) { envia({ nivell: nv }); };
+      if (!envia) { try { envia = motorNeu(cv, function (f) { requestAnimationFrame(f); }); } catch (e) { envia = function () {}; } }
+      envia(estat);
+    };
+    var posa = function (m) {
+      for (var k in m) { estat[k] = m[k]; }
+      if (envia) { envia(m); } else if (estat.nivell && estat.w) { arrenca(); }
+    };
+    window.nevaCapcalera = function (nv) { if (nv !== estat.nivell) { posa({ nivell: nv }); } };
     if (portada) {
-      envia({ tap: tapada() });
-      new MutationObserver(function () { envia({ tap: tapada() }); }).observe(portada, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      new MutationObserver(function () { var t = tapada(); if (t !== estat.tap) { posa({ tap: t }); } }).observe(portada, { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { envia({ actiu: e[0].isIntersecting }); }).observe(cv);
+      new IntersectionObserver(function (e) { posa({ actiu: e[0].isIntersecting }); }).observe(cv);
     }
     // La mida es llegeix quan el navegador ja ha fet el càlcul de la pàgina (ResizeObserver), no a mitja càrrega
-    var llegeix = function () { envia({ w: cv.clientWidth, h: cv.clientHeight, dpr: dprNeu }); };
+    var llegeix = function () { posa({ w: cv.clientWidth, h: cv.clientHeight, dpr: estat.dpr }); };
     if (window.ResizeObserver) { new ResizeObserver(llegeix).observe(cv); } else { window.addEventListener('resize', llegeix); llegeix(); }
   }
 
@@ -171,7 +180,7 @@ if (!window.requestIdleCallback) {
           d.cel = celDe(dir, vv, cob);
           try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
           aplica(d);
-        }).catch(function () { /* sense xarxa: neu suau de sempre */ });
+        }).catch(function () { /* sense xarxa: sense flocs (no sabem si neva) */ });
       };
       // Després de carregar la pàgina, quan el navegador estigui lliure: no resta velocitat
       var tard = function () { (window.requestIdleCallback || setTimeout)(consulta, { timeout: 4000 }); };

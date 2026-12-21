@@ -61,7 +61,7 @@
     $('x-est').textContent = num(d.n_estacions);
     var qualif = g.kappa >= 0.8 ? 'Acord molt bo.' : g.kappa >= 0.6 ? 'Acord bo.' : g.kappa >= 0.4 ? 'Acord moderat.' : 'Acord feble.';
     var biaix = g.biaix == null ? '' : g.biaix > 1.1 ? 'Té tendència a veure més neu de la que mesuren les estacions.' :
-      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'No té tendència ni a sobreestimar ni a subestimar la neu.';
+      g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'En conjunt, no té tendència ni a sobreestimar ni a subestimar la neu; per franges d\'altitud sí (vegeu el gràfic per altitud).';
     var peces = [
       ['b', 'Sentinel-2 encerta ' + pct(g.exactitud, 0) + ' dels dies'],
       ['span', '(' + num(g.n) + ' parelles amb ' + num(d.n_estacions) + ' estacions, temporades ' + d.temporades[0] + ' a ' + d.temporades[d.temporades.length - 1] + ').'],
@@ -273,6 +273,15 @@
   var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
   // Per què Sentinel-2 i MODIS no diuen el mateix (2 i 3): gruix, desacords i relleu (validacio_productes.json)
   function s2ModisProductes(p) {
+    // Les estacions no representen la superfície (qualitat/valida_productes.py, bloc 7; auditoria del 21-XII-2026)
+    var rp = p.representativitat, fb = rp && rp.franges && rp.franges[0];
+    if (rp && fb && $('n-alt-repr')) {
+      $('n-alt-r1').textContent = 'Les estacions no representen el terreny per igual: entre ' + num(1000) + ' i ' + num(1800) + '\u00a0m hi ha el ' + num(Math.round(fb.superficie_pct)) +
+        '\u00a0% de la superfície, però només el ' + num(Math.round(fb.parelles_pct)) + '\u00a0% de les parelles, i allà el satèl·lit detecta la neu el ' + num(Math.round(100 * fb.pod)) + '\u00a0% dels dies que n\'hi ha.';
+      $('n-alt-r2').textContent = 'Pesant cada franja per la seva superfície, la detecció és del ' + num(Math.round(100 * rp.pod_ponderada)) + '\u00a0% (en lloc del ' + num(Math.round(100 * rp.pod)) +
+        '\u00a0%). Com que els dies d\'una mateixa estació no són independents, l\'interval del 95\u00a0% de l\'exactitud, remostrejant estacions, és del ' + num(Math.round(1000 * rp.ic95_exactitud_estacions[0]) / 10, 1) + ' al ' + num(Math.round(1000 * rp.ic95_exactitud_estacions[1]) / 10, 1) + '\u00a0%.';
+      $('n-alt-repr').hidden = false;
+    }
     var x = p.s2_modis;
     if (!x) { $('sm-clapes').textContent = ''; $('sm-relleu').textContent = ''; return; }
     var g = x.per_gruix || [], prim = g[0], gros = g[g.length - 1], mc = x.mcnemar, q = (x.nomes_s2 || {}).ndsi_modis_quartils;
