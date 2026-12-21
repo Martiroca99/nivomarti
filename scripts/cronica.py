@@ -85,6 +85,47 @@ def data_txt(iso, l):
     return ('%d %s' % (d.day, MESOS[l][d.month - 1])) if l != 'en' else '%d %s' % (d.day, MESOS[l][d.month - 1])
 
 
+def dates_ep(i0, i1, l):
+    """«del 14 al 16 de desembre», «del 30 de novembre al 2 de desembre», «del 14 de desembre» (i es/en)."""
+    a, b = dt.date.fromisoformat(i0), dt.date.fromisoformat(i1)
+    if l == 'en':
+        if a == b:
+            return 'of %d %s' % (a.day, MESOS[l][a.month - 1])
+        if a.month == b.month:
+            return 'of %d–%d %s' % (a.day, b.day, MESOS[l][b.month - 1])
+        return 'of %d %s – %d %s' % (a.day, MESOS[l][a.month - 1], b.day, MESOS[l][b.month - 1])
+    de = lambda d: ("de l'%d" % d) if l == 'ca' and d in (1, 11) else 'del %d' % d
+    al = lambda d: ("a l'%d" % d) if l == 'ca' and d in (1, 11) else 'al %d' % d
+    if a == b:
+        return '%s %s' % (de(a.day), MESOS[l][a.month - 1])
+    if a.month == b.month:
+        return '%s %s %s' % (de(a.day), al(b.day), MESOS[l][b.month - 1])
+    return '%s %s %s %s' % (de(a.day), MESOS[l][a.month - 1], al(b.day), MESOS[l][b.month - 1])
+
+
+RANG_MAX_EP = 30      # fins a aquest lloc es diu el rànquing des del 2000; més avall, el de la temporada
+
+
+def episodi_setmana(eps, dilluns):
+    """L'episode (dades/episodis.json, scripts/episodis.py) de la setmana de la crònica (els 7 dies fins al dilluns):
+    si n'hi ha més d'un, el millor classificat (les nevades primer si empaten). Si Sentinel-2 no el confirma
+    (confirmat = «no»), no se'n parla: mana Sentinel-2, com a la resta de la crònica."""
+    ini, fi = (dilluns - dt.timedelta(days=6)).isoformat(), dilluns.isoformat()
+    v = [e for e in eps or [] if e['inici'] <= fi and e['fi'] >= ini and e.get('confirmat') != 'no']
+    return min(v, key=lambda e: (e['rang'], e['tipus'] != 'nevada')) if v else None
+
+
+def frase_episodi(e, l):
+    L = T[l]
+    if e['rang'] <= RANG_MAX_EP:
+        r = L['ep_1'] if e['rang'] == 1 else f(L['ep_n'], rang(e['rang'], l))
+    else:
+        r = L['ep_t1'] if e['rang_temporada'] == 1 else f(L['ep_tn'], rang(e['rang_temporada'], l))
+    if e['tipus'] == 'nevada':
+        return f(L['ep_nevada'], dates_ep(e['inici'], e['fi'], l), L['ep_' + e['classe']], nf(e['km2'], l), r)
+    return f(L['ep_fusio'], dates_ep(e['inici'], e['fi'], l), '', nf(e['km2'], l), r)
+
+
 def zona(z, l):
     return ZONA_CURT[z][IDI.index(l)]
 
@@ -217,6 +258,10 @@ class Dades:
         except OSError:
             self.fusio = None
         try:
+            self.episodis = llegeix('dades', 'episodis.json').get('episodis') or []
+        except (OSError, ValueError):
+            self.episodis = []
+        try:
             self.llocs = llegeix('dades', 'llocs.json')     # neu de cada cim amb fitxa, només de l'última imatge
         except OSError:
             self.llocs = None
@@ -334,6 +379,9 @@ T = {
         'aigua_cap': 'Encara gairebé no hi ha aigua guardada a la neu (estimació del {0} amb Sentinel-2 i les estacions).',
         'fusio_ok': ' Amb la neu acumulada fins ara, el model de fusió (MODIS i ERA5-Land, des del 2000) apunta a {0}.', 'fusio_hora': '{0} dies abans del normal', 'fusio_tard': '{0} dies més tard del normal', 'fusio_normal': 'dates normals',
         'rang': ['1a', '2a', '3a', '4a', '5a', '6a', '7a', '8a', '9a', '10a'], 'rang_n': '{0}a',
+        'ep_nevada': ' La nevada {0}, {1}, ha emblanquinat {2} km² i {3} (MODIS).', 'ep_fusio': ' La fusió ràpida {0} s\'ha endut {2} km² de neu i {3} (MODIS).',
+        'ep_atlantica': "d'entrada atlàntica", 'ep_mediterrania': "d'entrada mediterrània", 'ep_general': 'general a tot el Pirineu', 'ep_local': 'local',
+        'ep_1': 'és la més gran des del 2000', 'ep_n': 'és la {0} més gran des del 2000', 'ep_t1': 'és la més gran de la temporada', 'ep_tn': 'és la {0} més gran de la temporada',
     },
     'es': {
         'puja': 'La nieve gana terreno: {0} km²', 'baixa': 'La nieve retrocede: {0} km²',
@@ -364,6 +412,9 @@ T = {
         'aigua_cap': 'Aún casi no hay agua guardada en la nieve (estimación del {0} con Sentinel-2 y las estaciones).',
         'fusio_ok': ' Con la nieve acumulada hasta ahora, el modelo de fusión (MODIS y ERA5-Land, desde 2000) apunta a {0}.', 'fusio_hora': '{0} días antes de lo normal', 'fusio_tard': '{0} días más tarde de lo normal', 'fusio_normal': 'fechas normales',
         'rang': ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª', '10.ª'], 'rang_n': '{0}.ª',
+        'ep_nevada': ' La nevada {0}, {1}, ha cubierto de blanco {2} km² y {3} (MODIS).', 'ep_fusio': ' La fusión rápida {0} se ha llevado {2} km² de nieve y {3} (MODIS).',
+        'ep_atlantica': 'de entrada atlántica', 'ep_mediterrania': 'de entrada mediterránea', 'ep_general': 'generalizada en todo el Pirineo', 'ep_local': 'local',
+        'ep_1': 'es la mayor desde 2000', 'ep_n': 'es la {0} mayor desde 2000', 'ep_t1': 'es la mayor de la temporada', 'ep_tn': 'es la {0} mayor de la temporada',
     },
     'en': {
         'puja': 'Snow gains ground: {0} km²', 'baixa': 'Snow retreats: {0} km²',
@@ -394,6 +445,9 @@ T = {
         'aigua_cap': 'There is still hardly any water stored in the snow (estimate of {0} with Sentinel-2 and the stations).',
         'fusio_ok': ' With the snow accumulated so far, the melt model (MODIS and ERA5-Land, since 2000) points to {0}.', 'fusio_hora': '{0} days earlier than normal', 'fusio_tard': '{0} days later than normal', 'fusio_normal': 'normal dates',
         'rang': ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], 'rang_n': '{0}th',
+        'ep_nevada': ' The snowfall {0}, {1}, whitened {2} km² and {3} (MODIS).', 'ep_fusio': ' The rapid melt {0} took away {2} km² of snow and {3} (MODIS).',
+        'ep_atlantica': 'coming in from the Atlantic', 'ep_mediterrania': 'coming in from the Mediterranean', 'ep_general': 'widespread across the Pyrenees', 'ep_local': 'local',
+        'ep_1': 'is the largest since 2000', 'ep_n': 'is the {0} largest since 2000', 'ep_t1': 'is the largest of the season', 'ep_tn': 'is the {0} largest of the season',
     },
 }
 
@@ -442,9 +496,11 @@ def cims_de(D, imatge, previ):
     return None
 
 
-def cronica(D, dilluns, darrera, previ=None):
+def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     """Crònica del dilluns donat (data). darrera = és la més recent (hi afegeix l'estimació de fusió).
-    previ = la crònica que ja hi havia escrita per a aquest dilluns (per conservar la neu dels cims)."""
+    previ = la crònica que ja hi havia escrita per a aquest dilluns (per conservar la neu dels cims).
+    amb_episodi = hi afegeix la frase de la gran nevada o fusió de la setmana (dades/episodis.json), si n'hi ha:
+    només a les cròniques noves (les passades no es reescriuen)."""
     im = D.imatge(dilluns.isoformat())
     if not im or temporada(dt.date.fromisoformat(im['data'])) != temporada(dilluns):
         return None
@@ -509,6 +565,9 @@ def cronica(D, dilluns, darrera, previ=None):
     if s:
         x['swe'] = s
     area = km * 100 / z1['pct_nevat'] if z1.get('pct_nevat') else None
+    ep = episodi_setmana(D.episodis, dilluns) if amb_episodi else None
+    if ep:
+        x['episodi'] = {k: ep.get(k) for k in ('id', 'tipus', 'inici', 'fi', 'km2', 'classe', 'rang', 'rang_temporada')}
     if darrera and D.fusio:
         e = D.fusio.get('estimacio', {}).get(TOT)
         if e and e.get('valida'):
@@ -544,6 +603,8 @@ def cronica(D, dilluns, darrera, previ=None):
                 t1 += f(L['zona_mes'], zona(zd[0][0], l), nf_sig(zd[0][1], l))
             elif len(zd) == 2:
                 t1 += f(L['zona_mes2'], zona(zd[0][0], l), nf_sig(zd[0][1], l), zona(zd[1][0], l), nf_sig(zd[1][1], l))
+        if ep:
+            t1 += frase_episodi(ep, l)
         p.append(t1)
         tipus.append('setmana')
         # 2. Per zones: on hi ha més neu i on menys (% del terreny de cada zona); i respecte a l'habitual de cada zona
@@ -672,7 +733,9 @@ def main():
         if os.path.exists(cami):
             with open(cami, encoding='utf-8') as fh:
                 previ = json.load(fh)
-        c = cronica(D, d, darrera, previ)
+        # La frase de l'episodi només a la crònica d'aquesta setmana (es torna a escriure cada dia fins al dilluns
+        # següent, i així arriben les dades d'ERA5-Land, que van uns dies tard); les passades queden com eren
+        c = cronica(D, d, darrera, previ, amb_episodi=darrera)
         if c:
             with open(cami, 'w', encoding='utf-8') as fh:
                 json.dump(c, fh, ensure_ascii=False, separators=(',', ':'))
