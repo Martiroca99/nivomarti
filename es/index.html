@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=7d836182"></script>
+  <script src="i18n/es.js?v=f30aa65c"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -591,6 +591,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² de nieve</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">del terreno</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de lo habitual</span></span></p>
     <p class="ra-linia" id="ra-classe" hidden></p>
     <p class="ra-linia" id="ra-canvis"></p>
+    <p class="ra-linia" id="ra-passades" hidden></p>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
   <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
@@ -2793,6 +2794,13 @@ quanScripts(function () {
     }
     parts.push('imatge del ' + dataCurtaIso(actual.data));
     document.getElementById('ra-canvis').textContent = parts.join(' · ');
+    // Passades de Sentinel-2 posteriors a la imatge, descartades perquè la major part de l'àrea quedava tapada
+    var pP = document.getElementById('ra-passades'), pas = serie.passades || {}, desc = Object.keys(pas).filter(function (d) { return d > actual.data; }).sort();
+    if (desc.length) {
+      pP.textContent = 'Sentinel-2 hi ha tornat a passar el ' + desc.map(function (d) { return dataCurtaIso(d) + ' (' + num(pas[d]) + '\u00a0% visible)'; }).join(', ') +
+        ': massa núvols per fer-ne una xifra nova.';
+      pP.hidden = false;
+    } else { pP.hidden = true; }
   }
   function dataCurtaIso(d) { var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function habitualZona(zona) {
