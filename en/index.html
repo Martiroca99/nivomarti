@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=333">
+  <link rel="stylesheet" href="estil.css?v=334">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -934,13 +934,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=149" defer></script>
+<script src="comu.js?v=150" defer></script>
 <script src="origen.js?v=1" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=4', 'xema-mapa.js?v=16',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=5', 'xema-mapa.js?v=16',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -2434,7 +2434,7 @@ quanScripts(function () {
     // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsHD)
     var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches;
     var fons = function (url, op) { return HD && window.fonsHD ? window.fonsHD(url, op) : L.tileLayer(url, op); };
-    var gris = fons(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
+    var gris = fons(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
@@ -2445,7 +2445,7 @@ quanScripts(function () {
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
-    var ctrlCapes = L.control.layers({ 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'Topogràfic en color': topo },
+    var ctrlCapes = L.control.layers({ 'Topogràfic (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'OpenTopoMap': topo },
                      { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
     // Opacitat de les capes (100 = opaca), dins del mateix botó de capes
     var llista = ctrlCapes.getContainer().querySelector('.leaflet-control-layers-list');
@@ -3047,7 +3047,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=7" defer></script>
+<script src="diari.js?v=8" defer></script>
 <script src="targeta.js?v=12" defer></script>
 </body>
 </html>

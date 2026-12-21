@@ -505,7 +505,8 @@
     // a les pantalles tàctils sense ratolí, un dit fa scroll de la pàgina i dos dits fan zoom i mouen el mapa
     var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     var mapa = L.map('c-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, dragging: !tactil });
-    L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    L.tileLayer(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)
     Promise.all([json('dades/zones.geojson'), temporada(E.actual)]).then(function (r) {
       E.files = filesConques(r[1]);
       E.capa = L.geoJSON(r[0], {

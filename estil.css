@@ -1166,11 +1166,14 @@ html { scroll-padding-top: 12px; }
 }
 :root[data-tema="fosc"] .leaflet-tile[src*="topografic-gris"] { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.82) saturate(.6); }
 :root[data-tema="fosc"] .leaflet-control-layers-toggle { filter: invert(1) brightness(1.4); }
+/* Mode fosc: el mapa topogràfic en color de l'ICGC s'apaga una mica (el vel fosc fa la resta) */
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile[src*="/topografic/"] { filter: brightness(.78) saturate(.85); } }
+:root[data-tema="fosc"] .leaflet-tile[src*="/topografic/"] { filter: brightness(.78) saturate(.85); }
 /* Sobre el fons fosc, la capa de neu s'aclareix una mica perquè ressalti igual que en mode clar */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile[src*="topografic-gris"]) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { filter: brightness(1.45) saturate(1.15); }
 }
-:root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile[src*="topografic-gris"]) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+:root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { filter: brightness(1.45) saturate(1.15); }
 
 /* Pàgina principal: el bloc final d'enllaços fa la mateixa amplada que la resta de seccions */
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
@@ -2356,9 +2359,14 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .mapa-int .mapa-previa { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; pointer-events: none; z-index: 500; transition: opacity .4s; }
 .mapa-int .mapa-previa.fora { opacity: 0; }
 /* 4. Mapa viu: zona sota el ratolí il·luminada, i etiqueta amb el % nevat */
-/* Fora de l'àmbit d'estudi (comu.js mascaraAmbit): el fons perd tot el color i s'enfosqueix, perquè les zones ressaltin */
+/* Vel gris translúcid sobre el mapa de fons en color (comu.js velFons): la neu, blanca o blava, ressalta. Sobre l'ortofoto, no cal */
+.leaflet-container path.fons-vel { fill: #7b8594; fill-opacity: .25; }
+.leaflet-container:has(.leaflet-tile[src*="/orto/"]) path.fons-vel { fill-opacity: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.fons-vel { fill: #0b1220; fill-opacity: .42; } }
+:root[data-tema="fosc"] .leaflet-container path.fons-vel { fill: #0b1220; fill-opacity: .42; }
+/* Fora de l'àmbit d'estudi (comu.js mascaraAmbit): el fons perd bona part del color i s'enfosqueix, perquè les zones ressaltin */
 .leaflet-ambit-gris-pane { mix-blend-mode: saturation; }
-.leaflet-container path.ambit-gris { fill: #808080; fill-opacity: 1; }
+.leaflet-container path.ambit-gris { fill: #808080; fill-opacity: .6; }
 .leaflet-container path.ambit-vel { fill: #1b2433; fill-opacity: .34; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; } }
 :root[data-tema="fosc"] .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; }
