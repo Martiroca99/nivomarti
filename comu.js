@@ -3091,6 +3091,87 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
 
+// Arrencada a l'instant (app al mòbil): el service worker serveix l'últim estat desat de seguida i ho torna a demanar en
+// segon pla (sw.js, «Arrencada a l'instant»). Les dates que es veuen són les de les dades desades (marcaImatge diu «Última
+// imatge clara · data» si no és d'avui). Si el servidor en té de noves: si encara no s'ha tocat res, es recarrega sola (ara
+// primer la xarxa, perquè tot sigui de la mateixa publicació); si no, un botó. Si la comprovació triga, una píndola ho diu.
+(function () {
+  var sw = navigator.serviceWorker, html = document.documentElement;
+  if (!sw) { return; }
+  var lang = (html.lang || 'ca').slice(0, 2);
+  var T = { ca: ['Comprovant si hi ha dades noves…', 'Dades al dia', 'Hi ha dades noves · Actualitza'],
+    es: ['Comprobando si hay datos nuevos…', 'Datos al día', 'Hay datos nuevos · Actualiza'],
+    en: ['Checking for new data…', 'Data up to date', 'New data available · Refresh'] }[lang] || null;
+  if (!T) { return; }
+  var app = function () { return html.classList.contains('app-mobil'); };
+  var pill = null, tCompr = 0, tocat = false, inici = Date.now(), fet = false;
+  ['touchstart', 'keydown', 'wheel'].forEach(function (ev) { window.addEventListener(ev, function () { tocat = true; }, { once: true, passive: true, capture: true }); });
+  function posaPill(i, boto) {
+    if (!app()) { return; }
+    if (!pill) {
+      var st = document.createElement('style');
+      st.textContent = '.app-act{position:fixed;left:50%;bottom:calc(var(--ba-h,56px) + env(safe-area-inset-bottom) + 12px);z-index:1600;transform:translate(-50%,8px);opacity:0;' +
+        'display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:var(--t-s,.8rem);font-weight:600;' +
+        'line-height:1.2;white-space:nowrap;color:#0b2545;background:rgba(255,255,255,.94);box-shadow:0 4px 18px rgba(10,30,60,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);' +
+        'transition:opacity .25s,transform .25s;pointer-events:none}.app-act.veu{opacity:1;transform:translate(-50%,0)}.app-act.boto{pointer-events:auto;cursor:pointer;color:#fff;background:var(--neu,#1f6fb2)}' +
+        '.app-act i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:app-act-gira .8s linear infinite}' +
+        '.app-act.boto i,.app-act.ok i{animation:none;border-color:currentColor;border-width:0;background:currentColor;width:8px;height:8px}' +
+        '@keyframes app-act-gira{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.app-act,.app-act i{transition:none;animation:none}}' +
+        '[data-tema="fosc"] .app-act:not(.boto){color:#e6eefa;background:rgba(20,36,62,.94)}@media(prefers-color-scheme:dark){:root:not([data-tema="clar"]) .app-act:not(.boto){color:#e6eefa;background:rgba(20,36,62,.94)}}' +
+        'html.fa-obert .app-act{display:none}@media print{.app-act{display:none}}';
+      document.head.appendChild(st);
+      pill = document.createElement('button'); pill.type = 'button'; pill.className = 'app-act'; pill.setAttribute('translate', 'no');
+      pill.setAttribute('role', 'status'); pill.setAttribute('aria-live', 'polite'); pill.tabIndex = -1;
+      pill.addEventListener('click', function () { if (pill.classList.contains('boto')) { refresca(); } });
+      document.body.appendChild(pill);
+    }
+    pill.innerHTML = '<i aria-hidden="true"></i><span></span>';
+    pill.lastChild.textContent = T[i];
+    pill.classList.toggle('boto', !!boto); pill.classList.toggle('ok', i === 1);
+    pill.tabIndex = boto ? 0 : -1;
+    requestAnimationFrame(function () { pill.classList.add('veu'); });
+  }
+  function treuPill() { if (pill && !pill.classList.contains('boto')) { pill.classList.remove('veu'); } }
+  function refresca() {
+    if (fet) { return; } fet = true;
+    try { sessionStorage.setItem('app-fresc', String(Date.now())); } catch (e) {}
+    var c = sw.controller, anar = function () { location.reload(); };
+    if (!c || !window.MessageChannel) { return anar(); }
+    // El service worker ha de saber-ho abans que arribi la recàrrega (primer la xarxa durant 20 s)
+    var ch = new MessageChannel(), t = setTimeout(anar, 300);
+    ch.port1.onmessage = function () { clearTimeout(t); anar(); };
+    c.postMessage({ tipus: 'fresc' }, [ch.port2]);
+  }
+  function rebut(m) {
+    if (m.tipus === 'des-de-desat') {
+      clearTimeout(tCompr);
+      tCompr = setTimeout(function () { posaPill(0); }, 1200);
+    } else if (m.tipus === 'al-dia') {
+      clearTimeout(tCompr);
+      if (pill && pill.classList.contains('veu') && !pill.classList.contains('boto')) { posaPill(1); setTimeout(treuPill, 1400); }
+    } else if (m.tipus === 'sense-xarxa') {   // no s'ha pogut comprovar: es queden les desades (amb la seva data)
+      clearTimeout(tCompr); treuPill();
+    } else if (m.tipus === 'dades-noves') {
+      clearTimeout(tCompr);
+      var ant = 0; try { ant = +sessionStorage.getItem('app-fresc') || 0; } catch (e) {}
+      // Recàrrega sola només al principi i sense haver tocat res (i no dues vegades seguides)
+      if (!tocat && Date.now() - inici < 8000 && Date.now() - ant > 30000) { refresca(); } else { posaPill(2, true); }
+    }
+  }
+  sw.addEventListener('message', function (e) {
+    var m = e.data;
+    if (!m || typeof m.tipus !== 'string') { return; }
+    if (document.prerendering) {   // pàgina pre-carregada (transicions): s'atén quan s'obre de debò
+      document.addEventListener('prerenderingchange', function () { inici = Date.now(); rebut(m); }, { once: true });
+    } else { rebut(m); }
+  });
+  if (sw.startMessages) { sw.startMessages(); }
+  // Diu al service worker si aquesta és l'app al mòbil (barra de pestanyes) o no
+  function diu() { if (sw.controller) { sw.controller.postMessage({ tipus: 'mode-app', si: app() }); } }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', diu); } else { diu(); }
+  sw.addEventListener('controllerchange', diu);
+})();
+
 // iPhone/iPad: Safari no coneix l'extensió .gpx i, amb accept=".gpx,…", deixa tots els fitxers en gris (no se'n pot triar cap).
 // A iOS es treu el filtre; si es tria un fitxer que no és GPX/KML, el lector ja diu que no el pot llegir.
 (function () {

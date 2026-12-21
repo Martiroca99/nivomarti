@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=8fa40afb"></script>
+  <script src="i18n/en.js?v=f7945a06"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -51,7 +51,11 @@
   .leaflet-container path.focus-linia { fill: none; stroke: #c2410c; stroke-width: 3.2px; stroke-opacity: 1; filter: drop-shadow(0 0 3px rgba(255, 196, 140, .95)); }
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
-  @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
+  @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }
+  /* Neu nova respecte de la imatge clara anterior: contorn fi i quiet, amb un halo fosc perquè es vegi sobre la neu blanca */
+  .leaflet-container path.nova-halo { stroke: #0b2545; stroke-width: 4.5px; stroke-opacity: .42; stroke-linejoin: round; }
+  .leaflet-container path.nova-linia { stroke: #38bdf8; stroke-width: 2px; stroke-opacity: 1; stroke-linejoin: round; }
+  .llegenda-mapa .m-nova { background: transparent; box-shadow: inset 0 0 0 2px #38bdf8, 0 0 0 1px rgba(11, 37, 69, .45); border-radius: 3px; }</style>
   <link rel="stylesheet" href="estil.css?v=333">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
@@ -610,8 +614,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span id="ll-dubte"><i class="m-dubte"></i> cloud / possible snow</span> <span class="ll-int"><i class="m-zona"></i> snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: snow depth now (cm)</span></span>
-      <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
+      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span id="ll-dubte"><i class="m-dubte"></i> cloud / possible snow</span> <span class="ll-int"><i class="m-zona"></i> snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span> <span class="ll-int" id="ll-nova" hidden><i class="m-nova"></i> new snow since <span id="ll-nova-data">–</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: snow depth now (cm)</span></span>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency. The thin blue line outlines new snow: places snow-covered in the latest image that were not in the previous clear image (only slopes in sunlight in both images and patches larger than 10 ha).</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -2470,6 +2474,21 @@ quanScripts(function () {
       var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
       gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
     }
+    // Neu nova: contorn fi de la neu que avui hi és i a la imatge clara anterior no hi era (scripts/neu_nova.py).
+    // Quiet (sense animació); només si és de la mateixa imatge que el mapa (una sola veritat).
+    var llNova = document.getElementById('ll-nova');
+    fetch('dades/neu_nova.json' + v).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.data !== m.data || !j.des_de || !(j.linies || []).length) { return; }
+      var pn = mapaL.createPane('neu-nova'); pn.style.zIndex = 402; pn.style.pointerEvents = 'none';   // sobre la neu, sota el vel de zona
+      var ren = L.svg({ pane: 'neu-nova', padding: 0.5 }), op = { pane: 'neu-nova', renderer: ren, fill: false, interactive: false, smoothFactor: 0.6 };
+      var gNova = L.layerGroup([L.polygon(j.linies, L.extend({ className: 'nova-halo' }, op)), L.polygon(j.linies, L.extend({ className: 'nova-linia' }, op))]);
+      gNova.addTo(mapaL);
+      var d = j.des_de.split('-');
+      document.getElementById('ll-nova-data').textContent = Number(d[2]) + ' ' + MESOS[Number(d[1]) - 1];
+      ctrlCapes.addOverlay(gNova, 'Neu nova');
+      var pintaLlNova = function () { llNova.hidden = !mapaL.hasLayer(gNova); };
+      mapaL.on('overlayadd overlayremove', pintaLlNova); pintaLlNova();
+    }).catch(function () {});
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
     // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
     if (window.Terreny) {
