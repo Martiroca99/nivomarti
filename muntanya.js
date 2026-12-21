@@ -23,17 +23,29 @@
       franja: 'A la zona, el {0} % del terreny entre {1} i {2} m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500 m del punt el satèl·lit hi veu un {0} % de neu',
       localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' (amb un {0} % tapat per núvols)', imatge: '. Imatge Sentinel-2 del {0}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
       punt: 'Punt {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'dades insuficients': 'dades insuficients' },
-      fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'] },
+      fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'],
+      cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense neu fins als cims', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
+        avui: ['Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'Avui la cota de neu és a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'Avui no hi ha neu contínua fins als cims.', 'Avui la neu arriba per sota de 1.000\u00a0m.'],
+        dia: ['El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'El {3} la cota de neu era a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'El {3} no hi havia neu contínua fins als cims.', 'El {3} la neu arribava per sota de 1.000\u00a0m.'],
+        peu: 'La franja blava marca els dies en què la cota de neu és per sota {0}: hi ha neu fins a aquesta altitud.', peuSense: ' Els triangles de dalt són dies en què cap franja d\'altitud fins a 3.200\u00a0m no arriba al 50\u00a0% nevat.' } },
     es: { loc: 'es-ES', or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, vessant: 'vertiente {0}', orientacio: 'orientación {0}', pla: 'terreno llano', zona: 'zona {0}', fora: 'fuera del ámbito · zona más cercana: {0}',
       franja: 'En la zona, el {0} % del terreno entre {1} y {2} m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500 m del punto el satélite ve un {0} % de nieve',
       localI: ', y ', localHi: 'Hay nieve: ', dubte: ' (con un {0} % tapado por nubes)', imatge: '. Imagen Sentinel-2 del {0}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
       punt: 'Punto {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50 %', 'dades insuficients': 'datos insuficientes' },
-      fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'] },
+      fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'],
+      cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin nieve hasta las cimas', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
+        avui: ['Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, prácticamente a la altitud {2}.', 'Hoy no hay nieve continua hasta las cimas.', 'Hoy la nieve llega por debajo de 1.000\u00a0m.'],
+        dia: ['El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, prácticamente a la altitud {2}.', 'El {3} no había nieve continua hasta las cimas.', 'El {3} la nieve llegaba por debajo de 1.000\u00a0m.'],
+        peu: 'La franja azul marca los días en que la cota de nieve está por debajo {0}: hay nieve hasta esa altitud.', peuSense: ' Los triángulos de arriba son días en que ninguna franja de altitud hasta 3.200\u00a0m llega al 50\u00a0% nevado.' } },
     en: { loc: 'en-GB', or: { N: 'north', E: 'east', S: 'south', O: 'west' }, vessant: '{0}-facing slope', orientacio: '{0}-facing', pla: 'flat ground', zona: 'zone {0}', fora: 'outside the study area · nearest zone: {0}',
       franja: 'In this zone, {0} % of the ground between {1} and {2} m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500 m of the point the satellite sees {0} % snow',
       localI: ', and ', localHi: 'There is snow: ', dubte: ' (with {0} % hidden by clouds)', imatge: '. Sentinel-2 image from {0}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
       punt: 'Point {0}', textos: { 'el % nevat no arriba al 50 %': 'less than 50 % is snow-covered', 'dades insuficients': 'not enough data' },
-      fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'] }
+      fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'],
+      cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow up to the summits', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
+        avui: ['Today the snow line is at {0}\u00a0m, {1}\u00a0m below {2}.', 'Today the snow line is at {0}\u00a0m, {1}\u00a0m above {2}.', 'Today the snow line is at {0}\u00a0m, practically at the altitude of {2}.', 'Today there is no continuous snow up to the summits.', 'Today snow reaches below 1,000\u00a0m.'],
+        dia: ['On {3} the snow line was at {0}\u00a0m, {1}\u00a0m below {2}.', 'On {3} the snow line was at {0}\u00a0m, {1}\u00a0m above {2}.', 'On {3} the snow line was at {0}\u00a0m, practically at the altitude of {2}.', 'On {3} there was no continuous snow up to the summits.', 'On {3} snow reached below 1,000\u00a0m.'],
+        peu: 'The blue band marks the days when the snow line is below {0}: there is snow up to that altitude.', peuSense: ' The triangles at the top are days when no altitude band up to 3,200\u00a0m reaches 50\u00a0% snow cover.' } }
   };
   var LW = W[LANG] || W.ca;
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
@@ -464,25 +476,54 @@
     // Cota de la temporada (serie.json) amb l'altitud del lloc
     // serie.json (~70 KB) només es baixa quan s'obre la primera fitxa, no en carregar la pàgina
     var pintaCotaTemp = function () {
-      var ara = new Date(actual.data), any = ara.getMonth() >= 7 ? ara.getFullYear() : ara.getFullYear() - 1;
-      var ini = new Date(any, 10, 1), fi = new Date(any + 1, 5, 1), inici = any + '-10-01';
-      var punts = (D.serie.dies || []).filter(function (d) { return d.data >= inici; }).map(function (d) {
-        var zz = d.zones[z]; if (!zz) { return null; }
-        var v = or !== 'total' && zz.orient && zz.orient[or] ? zz.orient[or].cota : zz.cota;
-        return { x: new Date(d.data).getTime(), y: v == null ? 3100 : Math.min(3100, Math.max(1000, v)) };
-      }).filter(Boolean);
-      $('f-cota-t').textContent = 'Cota de neu aquesta temporada (' + z + (or !== 'total' ? ', ' + fw(LW.vessantsMin, LW.or[or]) : '') + ') vs. ' + $('f-nom').textContent;
+      var C = LW.cota, DIA = 864e5, SOSTRE = 3200, TERRA = 1000;
+      var ara = new Date(actual.data), any = ara.getMonth() >= 7 ? ara.getFullYear() : ara.getFullYear() - 1, inici = any + '-10-01';
+      // Cada imatge, tal com la calcula actualitza_neu.py: cota en metres, o «sense cota» amb el motiu (cota_text).
+      // Es dibuixa sense inventar res: rectes entre imatges, i els dies sense neu contínua fins a 3.200 m no tenen cota
+      // (triangles a dalt de tot), en lloc de fer-los passar per una cota de 3.100 m que no existeix.
+      var punts = [], sense = [], ultim = null;
+      (D.serie.dies || []).forEach(function (d) {
+        if (d.data < inici) { return; }
+        var zz = d.zones[z]; if (!zz) { return; }
+        var o = or !== 'total' && zz.orient && zz.orient[or] ? zz.orient[or] : zz, t = String(o.cota_text || ''), x = new Date(d.data).getTime();
+        if (o.cota != null) { punts.push({ x: x, y: Math.min(SOSTRE, Math.max(TERRA, o.cota)) }); ultim = { data: d.data, v: o.cota }; }
+        else if (/^</.test(t)) { punts.push({ x: x, y: TERRA, baix: true }); ultim = { data: d.data, baix: true }; }
+        else if (/^>/.test(t) || /50/.test(t)) { punts.push({ x: x, y: null }); sense.push({ x: x, y: SOSTRE }); ultim = { data: d.data, sense: true }; }
+        // «dades insuficients»: la imatge no diu res d'aquesta zona i no es dibuixa
+      });
+      // L'eix arriba fins a dues setmanes després d'avui i s'allarga amb la temporada (abans sempre fins al juny)
+      var primer = punts.length ? punts[0].x : Date.now();
+      var ini = new Date(any, primer < new Date(any, 10, 1).getTime() ? 9 : 10, 1).getTime(), juny = new Date(any + 1, 5, 1).getTime();
+      var darrer = punts.length ? punts[punts.length - 1].x : ini;
+      var fi = Math.min(juny, Math.max(ini + 61 * DIA, Math.max(darrer, Math.min(Date.now(), juny)) + 14 * DIA));
+      var del = ll.tipus === 'cim' ? C.del.cim : C.del.lloc;
+      $('f-cota-t').textContent = fw(C.titol, $('f-nom').textContent, nfl(ll.alt));
+      $('f-cota-z').textContent = z + (or !== 'total' ? ', ' + fw(LW.vessantsMin, LW.or[or]) : '');
+      var fr = $('f-cota-f');
+      if (ultim) {
+        var avuiM = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }), llista = ultim.data === avuiM ? C.avui : C.dia;
+        var dif = ultim.v != null ? ll.alt - ultim.v : 0, k = ultim.baix ? 4 : ultim.sense ? 3 : Math.abs(dif) < 30 ? 2 : dif > 0 ? 0 : 1;
+        fr.textContent = fw(llista[k], nfl(ultim.v || 0), nfl(Math.round(Math.abs(dif) / 10) * 10), del, dataLlarga(ultim.data));
+        fr.hidden = false;
+      } else { fr.hidden = true; }
+      $('f-cota-peu').textContent = fw(C.peu, del) + (sense.length ? C.peuSense : '');
+      var blau = fosc() ? '#5aa2ff' : '#1f6feb', farcit = fosc() ? 'rgba(90,162,255,.28)' : 'rgba(31,111,235,.2)', gris = fosc() ? '#8a9ab0' : '#7b8494';
       var cfgCota = {
         type: 'line',
         data: { datasets: [
-          { label: 'Cota de neu', data: punts, borderColor: fosc() ? '#5aa2ff' : '#1f6feb', backgroundColor: 'rgba(31,111,235,.12)', fill: 'end', tension: 0.3, pointRadius: 3, borderWidth: 2 },
-          { label: ll.nom + ' (' + nf(ll.alt) + '\u00a0m)', data: [{ x: ini.getTime(), y: ll.alt }, { x: fi.getTime(), y: ll.alt }], borderColor: '#f97316', borderDash: [6, 5], pointRadius: 0, borderWidth: 2 }
-        ] },
+          // Franja blava entre la cota i l'altitud del lloc, només quan la cota és per sota (el lloc té neu)
+          { label: C.linia, data: punts, borderColor: blau, backgroundColor: farcit, fill: { target: { value: ll.alt }, below: farcit, above: 'rgba(0,0,0,0)' }, tension: 0, cubicInterpolationMode: 'default', spanGaps: false, pointRadius: 3, pointHoverRadius: 5, pointBackgroundColor: blau, borderWidth: 2 },
+          { label: ll.nom + ' (' + nfl(ll.alt) + '\u00a0m)', data: [{ x: ini, y: ll.alt }, { x: fi, y: ll.alt }], borderColor: '#f97316', backgroundColor: 'rgba(0,0,0,0)', borderDash: [6, 5], pointRadius: 0, pointHoverRadius: 0, borderWidth: 2, fill: false },
+          { label: C.sense, data: sense, showLine: false, pointStyle: 'triangle', pointRadius: 5, pointHoverRadius: 7, borderColor: gris, backgroundColor: gris, clip: false, fill: false }
+        ].filter(function (ds, i) { return i < 2 || sense.length; }) },
         options: { maintainAspectRatio: false, animation: { duration: 400 }, interaction: { mode: 'nearest', intersect: false },
+          layout: { padding: { top: 6 } },
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
-            tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; }, label: function (c) { return c.dataset.label.split(' (')[0] + ': ' + nf(c.raw.y) + '\u00a0m'; } } } },
-          scales: { x: { type: 'time', min: ini.getTime(), max: fi.getTime(), time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
-                    y: { min: 1000, max: ll.alt > 3100 ? 3200 : 3100, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nf(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
+            tooltip: { filter: function (it) { return it.datasetIndex !== 1; },
+              callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; },
+                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ' + nfl(c.raw.y) + '\u00a0m'; } } } },
+          scales: { x: { type: 'time', min: ini, max: fi, time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
+                    y: { min: TERRA, max: SOSTRE, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nfl(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       };
       var creaCota = function () { if (grafCota) { grafCota.destroy(); } grafCota = new Chart($('g-cota'), cfgCota); };
       if (window.graficProper) { graficProper($('g-cota'), creaCota); } else { creaCota(); }

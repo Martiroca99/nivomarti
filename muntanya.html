@@ -420,8 +420,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">La barra ressaltada és la franja d'altitud del lloc.</p></div>
-    <div class="grafic ample"><h3 id="f-cota-t">La cota de neu aquesta temporada vs. l'altitud del lloc</h3><div class="lloc"><canvas id="g-cota"></canvas></div>
-      <p class="peu">Quan la línia de la cota és per sota de la línia discontínua, el lloc queda dins la neu.</p></div>
+    <div class="grafic ample"><h3 id="f-cota-t">La cota de neu aquesta temporada vs. l'altitud del lloc</h3><p class="peu f-cota-zona" id="f-cota-z" style="margin:-4px 0 6px;text-align:left"></p><p class="f-cota-frase" id="f-cota-f" style="margin:0 0 8px;font-weight:600;font-size:.92rem;text-align:left" hidden></p><div class="lloc"><canvas id="g-cota"></canvas></div>
+      <p class="peu" id="f-cota-peu">Quan la línia de la cota és per sota de la línia discontínua, el lloc queda dins la neu.</p></div>
   </div>
 
   <div class="grafics">
@@ -619,7 +619,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="punt.js?v=19" defer></script>
 <script src="terreny.js?v=2" defer></script>
 <script src="raco.js?v=11" defer></script>
-<script src="muntanya.js?v=74" defer></script>
+<script src="muntanya.js?v=75" defer></script>
 <script src="muntanya-seccions.js?v=33" defer></script>
 <script src="simulador.js?v=11" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
