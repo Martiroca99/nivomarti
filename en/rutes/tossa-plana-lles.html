@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=344">
+  <link rel="stylesheet" href="estil.css?v=345">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/rutes/tossa-plana-lles.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/rutes/tossa-plana-lles.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/rutes/tossa-plana-lles.html">
@@ -179,6 +179,41 @@ es: { tit: 'Sol en las cimas', avui: 'hoy', surt: 'sale el sol a las', pon: 'se 
 en: { tit: 'Sun on the peaks', avui: 'today', surt: 'sunrise', pon: 'sunset', mil: ',' }
 };
 var ARC = 'M4 21A22 17 0 0 1 48 21';
+var EF = {
+ca: { eq0: 'Equinocci de primavera', eq90: "Solstici d'estiu", eq180: 'Equinocci de tardor', eq270: "Solstici d'hivern",
+d0: 'dia i nit iguals', d90: 'el dia més llarg', d180: 'dia i nit iguals', d270: 'el dia més curt', sol: 'de sol',
+pluja: 'Pluja d\'estels', max: 'màxim aquesta nit', flama: 'Flama del Canigó', flamaT: 'nit de Sant Joan',
+ecl: 'Eclipsi de sol', eclT: 'parcial al Pirineu', a: ['Quadràntides', 'Lírides', 'Perseides', 'Oriònides', 'Gemínides'] },
+es: { eq0: 'Equinoccio de primavera', eq90: 'Solsticio de verano', eq180: 'Equinoccio de otoño', eq270: 'Solsticio de invierno',
+d0: 'día y noche iguales', d90: 'el día más largo', d180: 'día y noche iguales', d270: 'el día más corto', sol: 'de sol',
+pluja: 'Lluvia de estrellas', max: 'máximo esta noche', flama: 'Llama del Canigó', flamaT: 'noche de San Juan',
+ecl: 'Eclipse de sol', eclT: 'parcial en el Pirineo', a: ['Cuadrántidas', 'Líridas', 'Perseidas', 'Oriónidas', 'Gemínidas'] },
+en: { eq0: 'Spring equinox', eq90: 'Summer solstice', eq180: 'Autumn equinox', eq270: 'Winter solstice',
+d0: 'equal day and night', d90: 'the longest day', d180: 'equal day and night', d270: 'the shortest day', sol: 'of sun',
+pluja: 'Meteor shower', max: 'peak tonight', flama: 'Canigó Flame', flamaT: "St John's Eve",
+ecl: 'Solar eclipse', eclT: 'partial in the Pyrenees', a: ['Quadrantids', 'Lyrids', 'Perseids', 'Orionids', 'Geminids'] }
+};
+var PLUGES = [[0, 3], [3, 22], [7, 12], [9, 21], [11, 14]];
+function efemeride(ara, hsEstats) {
+var l = (document.documentElement.lang || 'ca').slice(0, 2), x = EF[l] || EF.ca, m = ara.getMonth(), dd = ara.getDate(), y = ara.getFullYear();
+var t0 = new Date(y, m, dd).getTime(), d0 = (t0 - 946728000000) / 864e5, a0 = solLon(d0), a1 = solLon(d0 + 1);
+for (var k = 0; k < 4; k++) {
+var q = 90 * k, u0 = ((a0 - q) % 360 + 540) % 360 - 180, u1 = ((a1 - q) % 360 + 540) % 360 - 180;
+if (u0 < 0 && u1 >= 0) {
+var durada = '';
+if (hsEstats && hsEstats.length === 2) { var mn = Math.round((hsEstats[1] - hsEstats[0]) / 6e4); durada = ': ' + Math.floor(mn / 60) + '\u00a0h ' + (mn % 60) + '\u00a0min ' + x.sol; }
+return { tit: x['eq' + q], txt: x['d' + q] + durada, ico: 'sol' };
+}
+}
+for (k = 0; k < PLUGES.length; k++) if (PLUGES[k][0] === m && PLUGES[k][1] === dd) return { tit: x.pluja, txt: x.a[k] + ' · ' + x.max, ico: 'estel', pluja: true };
+if (m === 5 && dd === 23) return { tit: x.flama, txt: x.flamaT, ico: 'flama', flama: true };
+if (y === 2027 && m === 7 && dd === 2) return { tit: x.ecl, txt: x.eclT, ico: 'sol' };
+return null;
+}
+var ICONES = { sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+estel: '<path d="M4 20 15 9"/><path d="m17 3 1.2 2.8L21 7l-2.8 1.2L17 11l-1.2-2.8L13 7l2.8-1.2z"/>',
+flama: '<path d="M12 21c-3.3 0-5.5-2.2-5.5-5.2 0-3.4 3-5.2 3.6-9.3 2.7 1.7 4.2 4.4 3.9 7 1-.5 1.7-1.5 2-2.6 1.1 1.3 1.5 2.9 1.5 4.6 0 3.2-2.2 5.5-5.5 5.5z"/>' };
+var efAvui = null;
 var solCims = document.createElement('div'), diaHores = '', marques = [];
 solCims.className = 'sol-cims';
 solCims.setAttribute('role', 'group');
@@ -225,7 +260,15 @@ html += '<div class="sc-cim" role="img" aria-label="' + tit.replace(/"/g, '&quot
 '<span class="sc-txt"><b>' + c.nom + '</b><span class="sc-hores"><i class="sc-amunt"></i>' + a + '<i class="sc-avall"></i>' + b + '</span></span></div>';
 return hs;
 });
-solCims.innerHTML = html + '<span class="sc-punts" aria-hidden="true"><i></i><i></i><i></i></span>';
+efAvui = efemeride(ara, marques[1]);
+var punts = '<i></i><i></i><i></i>';
+if (efAvui) {
+html += '<div class="sc-cim sc-efem" role="note" aria-label="' + (efAvui.tit + ': ' + efAvui.txt).replace(/"/g, '&quot;') + '">' +
+'<svg class="sc-ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONES[efAvui.ico] + '</svg>' +
+'<span class="sc-txt"><b>' + efAvui.tit + '</b><span class="sc-hores">' + efAvui.txt + '</span></span></div>';
+punts += '<i></i>';
+}
+solCims.innerHTML = html + '<span class="sc-punts" aria-hidden="true">' + punts + '</span>';
 mostra(idxCim);
 }
 var cs = solCims.querySelectorAll('.sc-cim'), k = 0;
@@ -241,7 +284,30 @@ c.setAttribute('cy', (21 - 17 * Math.sin(th)).toFixed(1));
 });
 });
 }
-var astre = h.querySelector('.astre'), estels = h.querySelector('.estels'), darrerSol = 0, llunaDia = null;
+var flamaEl = null;
+function flamaCanigo(si) {
+var c = h.querySelector('.cims-sk'), e = null;
+if (c) [].forEach.call(c.querySelectorAll('span'), function (s) { if (/Canig/.test(s.textContent)) e = s; });
+if (!si || !e) { if (flamaEl) flamaEl.hidden = true; return; }
+if (!flamaEl) { flamaEl = document.createElement('i'); flamaEl.className = 'flama-canigo'; c.appendChild(flamaEl); }
+flamaEl.style.left = e.style.left; flamaEl.style.top = e.style.top;
+}
+var fugac = null, tFugac = 0, nitPluja = false;
+function programaFugac() {
+clearTimeout(tFugac);
+if (!nitPluja || (quiet && quiet.matches)) return;
+tFugac = setTimeout(function () {
+if (nitPluja && !document.hidden && !h.classList.contains('cel-fora') && !h.classList.contains('nevant')) {
+if (!fugac) { fugac = document.createElement('i'); fugac.className = 'estel-fugac'; fugac.setAttribute('aria-hidden', 'true'); h.insertBefore(fugac, h.firstChild); }
+fugac.style.left = (12 + Math.random() * 70).toFixed(1) + '%';
+fugac.style.top = (6 + Math.random() * 22).toFixed(1) + '%';
+fugac.style.setProperty('--ang', (18 + Math.random() * 22).toFixed(0) + 'deg');
+fugac.classList.remove('passa'); void fugac.offsetWidth; fugac.classList.add('passa');
+}
+programaFugac();
+}, /[?&]fugac=1/.test(location.search) ? 1500 : 25000 + Math.random() * 45000);
+}
+var astre = h.querySelector('.astre'), estels = h.querySelector('.estels'), darrerSol = 0, llunaDia = null, darrerAra = null;
 if (astre) {
 llunaDia = astre.cloneNode(true);
 llunaDia.className = 'astre lluna de-dia';
@@ -260,7 +326,11 @@ var D = ((ll - ls) % 360 + 360) % 360, kL = (1 - Math.cos(D * R)) / 2, llumL = k
 if (/[?&]lluna=0/.test(location.search)) llumL = 0;
 var nit = llumL < 0.5 ? NIT_FOSC.map(function (c, j) { return mix(c, NIT[j], llumL * 2); }) : NIT.map(function (c, j) { return mix(c, NIT_LLUNA[j], llumL * 2 - 1); });
 var e = sol[0], p = paleta(e, sol[1] < 180, nit), st = h.style;
-darrerSol = e;
+darrerSol = e; darrerAra = ara;
+var ahir = new Date(ara.getTime() - 864e5), ef = efAvui && efAvui.pluja ? efAvui : (ara.getHours() < 12 ? efemeride(ahir) : null);
+var ara_pluja = !!(ef && ef.pluja) && e < -12 && (efAvui && efAvui.pluja ? ara.getHours() >= 12 : true);
+if (ara_pluja !== nitPluja) { nitPluja = ara_pluja; programaFugac(); }
+if (flamaEl || (efAvui && efAvui.flama)) flamaCanigo(!!(efAvui && efAvui.flama) && ara.getHours() * 60 + ara.getMinutes() >= 1290);
 VARS.forEach(function (v, i) { st.setProperty(v, p[i]); });
 if (estels) estels.style.opacity = (Math.max(0, Math.min(1, (-5 - e) / 8)) * (1 - 0.55 * llumL)).toFixed(2);
 llumCims(e, sol[1] < 180, p[10]);
@@ -294,6 +364,26 @@ if (!pth) return;
 pth.setAttribute('d', 'M0 -1A1 1 0 0 1 0 1A' + rx + ' 1 0 0 ' + (k < 0.5 ? 0 : 1) + ' 0 -1Z');
 pth.setAttribute('transform', D < 180 ? '' : 'scale(-1 1)');
 }
+var ESTELS = [[37.95, 89.26, 1.98], [222.68, 74.16, 2.08], [230.18, 71.83, 3.05], [263.05, 86.59, 4.35], [251.49, 82.04, 4.2], [236.01, 77.79, 4.3],
+[165.93, 61.75, 1.79], [165.46, 56.38, 2.37], [178.46, 53.69, 2.44], [183.86, 57.03, 3.31], [193.51, 55.96, 1.77], [200.98, 54.93, 2.23], [206.89, 49.31, 1.86],
+[2.29, 59.15, 2.27], [10.13, 56.54, 2.24], [14.18, 60.72, 2.15], [21.45, 60.24, 2.68], [28.6, 63.67, 3.37],
+[319.64, 62.59, 2.51], [322.16, 70.56, 3.23], [354.84, 77.63, 3.21],
+[269.15, 51.49, 2.24], [262.61, 52.3, 2.79], [211.1, 64.38, 3.65], [257.2, 65.71, 3.17], [288.14, 67.66, 3.07], [231.23, 58.97, 3.29],
+[51.08, 49.86, 1.79], [47.04, 40.96, 2.12], [79.17, 46.0, 0.08], [89.88, 44.95, 1.9],
+[279.23, 38.78, 0.03], [310.36, 45.28, 1.25], [305.56, 40.26, 2.23], [311.55, 33.97, 2.48], [296.24, 45.13, 2.87], [292.68, 27.96, 3.05],
+[213.92, 19.18, -0.05], [113.65, 31.89, 1.58], [116.33, 28.03, 1.14], [194.0, 38.32, 2.9], [233.67, 26.71, 2.22], [221.25, 27.07, 2.37],
+[2.1, 29.09, 2.06], [17.43, 35.62, 2.05], [30.97, 42.33, 2.1]];
+window.estelsNord = function (cont, W, Hh, y0) {
+var t = darrerAra || new Date(), d = (t.getTime() - 946728000000) / 864e5, s = Math.max(W, 700) / 140, sv = Math.min(s, (y0 - 16) / 90), o = '';
+ESTELS.forEach(function (e) {
+var a = altaz(e[0], e[1], d), az = ((a[1] + 180) % 360 + 360) % 360 - 180;
+if (a[0] < 1) return;
+var x = W / 2 + az * s, y = y0 - a[0] * sv;
+if (x < -4 || x > W + 4 || y < 4) return;
+o += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + Math.max(0.9, 2.7 - 0.5 * e[2]).toFixed(2) + '" opacity="' + Math.max(0.5, Math.min(1, 1.1 - 0.13 * e[2])).toFixed(2) + '"' + (e[2] < 1.6 ? ' class="viu"' : '') + '/>';
+});
+cont.insertAdjacentHTML('beforeend', '<svg class="estels-reals" width="' + W + '" height="' + Hh + '" viewBox="0 0 ' + W + ' ' + Hh + '" aria-hidden="true">' + o + '</svg>');
+};
 var NS = 'http://www.w3.org/2000/svg', llums = null;
 function llumCims(e, mati, neu) {
 var neus = h.querySelectorAll('.muntanyes .sk-neu');
@@ -382,6 +472,8 @@ if (d.vel != null) st.setProperty('--vent-v', d.vel.toFixed(2));
 h.classList.toggle('vent-est', !!d.est);
 if (d.dens != null) st.setProperty('--nuvol-dens', d.dens.toFixed(2));
 h.classList.toggle('cel-ras', d.ras === true);
+h.classList.toggle('amb-boira', d.boira > 0);
+if (d.boira > 0) st.setProperty('--boira-op', Math.min(1, d.boira).toFixed(2));
 }
 window.nuvolsCapcalera = nuvolsAra;
 try {
@@ -404,21 +496,21 @@ if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita)
 else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
-c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta i la claror de la lluna sobre la neu.',
-d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
-i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, i els estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
+c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
+d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
+i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
 del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
-c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer y la claridad de la luna sobre la nieve.',
-d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
-i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, y las estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
+c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
+d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
+i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
 del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
-c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset and the moonlight on the snow.',
-d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
-i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, and the stars. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
+c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
+d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
+i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
 del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
 mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] }
 };
@@ -496,7 +588,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=156"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=157"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=19" defer></script>
 <script>window.LLOC = {"tipus": "ruta", "id": "tossa-plana-lles", "nom": "Tossa Plana de Lles from Cap del Rec", "pct": 3, "data": "2026-12-15", "lat": 42.4682, "lon": 1.6565, "caixa": [[42.4313, 1.6565], [42.4682, 1.6683]], "m": [[42.4313, 1.6683], [42.43152, 1.66827], [42.43175, 1.66824], [42.43197, 1.6682], [42.43218, 1.66809], [42.43236, 1.66791], [42.43254, 1.66773], [42.43272, 1.66755], [42.43291, 1.66737], [42.43313, 1.66736], [42.43335, 1.66736], [42.43358, 1.66736], [42.43381, 1.66736], [42.43403, 1.66736], [42.43426, 1.66736], [42.43449, 1.66736], [42.43471, 1.66736], [42.43494, 1.66736], [42.43516, 1.66736], [42.43539, 1.66736], [42.43562, 1.66736], [42.43584, 1.66736], [42.43607, 1.66736], [42.43629, 1.66736], [42.43652, 1.66736], [42.43675, 1.66736], [42.43697, 1.66736], [42.4372, 1.66736], [42.43742, 1.66736], [42.43765, 1.66736], [42.43788, 1.66736], [42.43809, 1.66727], [42.4383, 1.66717], [42.43851, 1.66704], [42.43869, 1.66686], [42.43887, 1.66668], [42.43905, 1.6665], [42.43924, 1.66632], [42.43942, 1.66614], [42.4396, 1.66596], [42.43978, 1.66578], [42.43996, 1.6656], [42.44015, 1.66542], [42.44037, 1.66536], [42.44059, 1.66531], [42.44081, 1.66525], [42.44103, 1.66519], [42.44126, 1.66513], [42.44144, 1.66495], [42.44162, 1.66477], [42.4418, 1.66459], [42.44198, 1.66441], [42.44216, 1.66423], [42.44234, 1.66405], [42.44255, 1.66393], [42.44277, 1.66383], [42.44298, 1.66375], [42.44321, 1.66375], [42.44343, 1.66375], [42.44366, 1.66375], [42.44389, 1.66375], [42.44411, 1.66375], [42.44434, 1.66375], [42.44456, 1.66375], [42.44479, 1.66375], [42.44502, 1.66375], [42.44524, 1.66375], [42.44547, 1.66375], [42.44569, 1.66375], [42.44592, 1.66375], [42.44614, 1.66383], [42.44635, 1.66394], [42.44656, 1.66406], [42.44674, 1.66424], [42.44692, 1.66442], [42.4471, 1.6646], [42.44728, 1.66478], [42.44748, 1.66492], [42.44769, 1.66503], [42.4479, 1.66513], [42.44811, 1.66524], [42.44833, 1.66535], [42.44853, 1.66548], [42.44871, 1.66566], [42.44889, 1.66584], [42.44907, 1.66602], [42.44925, 1.6662], [42.44944, 1.66639], [42.44962, 1.66657], [42.4498, 1.66675], [42.44998, 1.66693], [42.45016, 1.66711], [42.45034, 1.66729], [42.45052, 1.66747], [42.45071, 1.66766], [42.45089, 1.66784], [42.45109, 1.66792], [42.45132, 1.66792], [42.45155, 1.66792], [42.45177, 1.66792], [42.452, 1.66792], [42.45222, 1.66792], [42.45243, 1.66785], [42.45261, 1.66767], [42.45283, 1.66764], [42.45306, 1.66764], [42.45329, 1.66764], [42.45351, 1.66764], [42.45374, 1.66764], [42.45396, 1.66764], [42.45419, 1.66764], [42.45442, 1.66764], [42.45464, 1.66764], [42.45487, 1.66765], [42.45505, 1.66783], [42.45523, 1.66801], [42.45541, 1.66819], [42.45564, 1.66819], [42.45587, 1.66819], [42.45609, 1.66819], [42.45632, 1.66819], [42.45654, 1.66819], [42.45677, 1.66819], [42.457, 1.66819], [42.45722, 1.66819], [42.45745, 1.66819], [42.45767, 1.66819], [42.4579, 1.66819], [42.45813, 1.66819], [42.45834, 1.66809], [42.45854, 1.66796], [42.45874, 1.66783], [42.45895, 1.66769], [42.45916, 1.66764], [42.45939, 1.66764], [42.45962, 1.66764], [42.45984, 1.66764], [42.46007, 1.66764], [42.46029, 1.66764], [42.4605, 1.66756], [42.46068, 1.66738], [42.46086, 1.6672], [42.46104, 1.66702], [42.46123, 1.66683], [42.46141, 1.66665], [42.46159, 1.66647], [42.46177, 1.66629], [42.46181, 1.66601], [42.46197, 1.66581], [42.46215, 1.66563], [42.46233, 1.66545], [42.46236, 1.66517], [42.46236, 1.66486], [42.46237, 1.66457], [42.46256, 1.66439], [42.46264, 1.66414], [42.46275, 1.66392], [42.46294, 1.66373], [42.46312, 1.66355], [42.4633, 1.66337], [42.46348, 1.66319], [42.46366, 1.66301], [42.46375, 1.66276], [42.46375, 1.66246], [42.46375, 1.66215], [42.46389, 1.66194], [42.46407, 1.66176], [42.46425, 1.66158], [42.46443, 1.6614], [42.46461, 1.66122], [42.46479, 1.66104], [42.46498, 1.66085], [42.46516, 1.66067], [42.46534, 1.66049], [42.46552, 1.66031], [42.46569, 1.66012], [42.46572, 1.65983], [42.4659, 1.65965], [42.46608, 1.65947], [42.46626, 1.65929], [42.46645, 1.65911], [42.46653, 1.65887], [42.46664, 1.65864], [42.46681, 1.65845], [42.46681, 1.65814], [42.46686, 1.65787], [42.46704, 1.65769], [42.46722, 1.6575], [42.4674, 1.65732], [42.46758, 1.65713], [42.46776, 1.65695], [42.46794, 1.65677], [42.46812, 1.65658], [42.4682, 1.6565]], "e": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssccccsssssssssssssssssssssssssssscssssssssssssccnncss", "a": [1956, 1960, 1964, 1970, 1970, 1976, 1981, 1981, 1986, 1989, 1994, 1994, 1999, 2003, 2005, 2007, 2007, 2011, 2013, 2015, 2017, 2022, 2022, 2025, 2029, 2030, 2028, 2028, 2028, 2031, 2036, 2043, 2041, 2047, 2054, 2054, 2057, 2060, 2060, 2068, 2074, 2074, 2082, 2087, 2092, 2090, 2100, 2107, 2114, 2114, 2123, 2132, 2132, 2138, 2144, 2143, 2149, 2153, 2156, 2162, 2162, 2167, 2173, 2175, 2179, 2182, 2182, 2185, 2189, 2194, 2197, 2203, 2208, 2220, 2220, 2231, 2242, 2242, 2255, 2261, 2268, 2270, 2279, 2287, 2300, 2300, 2309, 2309, 2317, 2322, 2322, 2329, 2334, 2334, 2340, 2343, 2343, 2347, 2355, 2360, 2365, 2369, 2369, 2372, 2377, 2384, 2384, 2389, 2396, 2400, 2406, 2406, 2416, 2426, 2437, 2437, 2449, 2460, 2472, 2472, 2483, 2494, 2505, 2518, 2530, 2530, 2541, 2551, 2562, 2574, 2575, 2587, 2599, 2599, 2614, 2628, 2637, 2647, 2657, 2657, 2669, 2681, 2681, 2690, 2699, 2699, 2708, 2713, 2719, 2719, 2723, 2725, 2727, 2729, 2735, 2739, 2739, 2744, 2748, 2748, 2753, 2759, 2762, 2765, 2768, 2770, 2774, 2781, 2781, 2789, 2796, 2796, 2804, 2811, 2811, 2816, 2818, 2825, 2825, 2842, 2859, 2864, 2864, 2881, 2886, 2886, 2891, 2891, 2894, 2896, 2896, 2898, 2901, 2901], "p": [15, 16, 16, 17, 17, 17, 17, 17, 17, 17, 14, 14, 13, 15, 15, 15, 15, 15, 13, 13, 13, 12, 12, 9, 8, 9, 11, 11, 17, 18, 18, 18, 18, 18, 20, 20, 22, 22, 22, 22, 20, 20, 18, 17, 17, 17, 17, 19, 19, 19, 19, 18, 18, 16, 16, 13, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17, 19, 19, 19, 20, 20, 20, 21, 21, 21, 21, 21, 20, 21, 23, 21, 22, 20, 20, 20, 19, 19, 20, 20, 20, 18, 14, 14, 14, 13, 13, 12, 12, 12, 12, 11, 11, 12, 12, 12, 12, 12, 14, 18, 19, 19, 20, 24, 24, 24, 23, 24, 30, 30, 33, 34, 34, 34, 34, 34, 37, 38, 39, 41, 38, 41, 36, 36, 36, 36, 34, 31, 29, 29, 29, 26, 26, 18, 17, 17, 16, 17, 16, 16, 12, 10, 12, 12, 12, 12, 12, 12, 10, 10, 11, 13, 13, 13, 13, 12, 13, 12, 12, 12, 13, 13, 28, 35, 35, 36, 34, 40, 40, 40, 41, 41, 41, 42, 40, 30, 31, 31, 31, 19, 19, 14, 31, 31], "pas": [0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325, 350, 375, 400, 425, 450, 475, 500, 525, 550, 575, 600, 625, 650, 675, 700, 725, 750, 775, 800, 825, 850, 875, 900, 925, 950, 975, 1000, 1025, 1050, 1075, 1100, 1125, 1150, 1175, 1200, 1225, 1250, 1275, 1300, 1325, 1350, 1375, 1400, 1425, 1450, 1475, 1500, 1525, 1550, 1575, 1600, 1625, 1650, 1675, 1700, 1725, 1750, 1775, 1800, 1825, 1850, 1875, 1900, 1925, 1950, 1975, 2000, 2025, 2050, 2075, 2100, 2125, 2150, 2175, 2200, 2225, 2250, 2275, 2300, 2325, 2350, 2375, 2400, 2425, 2450, 2475, 2500, 2525, 2550, 2575, 2600, 2625, 2650, 2675, 2700, 2725, 2750, 2775, 2800, 2825, 2850, 2875, 2900, 2925, 2950, 2975, 3000, 3025, 3050, 3075, 3100, 3125, 3150, 3175, 3200, 3225, 3250, 3275, 3300, 3325, 3350, 3375, 3400, 3425, 3450, 3475, 3500, 3525, 3550, 3575, 3600, 3625, 3650, 3675, 3700, 3725, 3750, 3775, 3800, 3825, 3850, 3875, 3900, 3925, 3950, 3975, 4000, 4025, 4050, 4075, 4100, 4125, 4150, 4175, 4200, 4225, 4250, 4275, 4300, 4325, 4350, 4375, 4400, 4425, 4450, 4475, 4500, 4525, 4550, 4575, 4600, 4625, 4650, 4675, 4700, 4725, 4750, 4775, 4800, 4811], "calca": null, "colors": {"n": "#1d4ed8", "c": "#93c5fd", "s": "#b08560", "v": "#f4d561", "f": "#8a94a6"}, "graus": ["", "1 · Low", "2 · Moderate", "3 · Considerable", "4 · High", "5 · Very high"], "sense_grau": "no grade", "no_bpa": "not available"};</script>
