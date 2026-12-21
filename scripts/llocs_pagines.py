@@ -740,11 +740,14 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
     if d != r['data']:
         font += ' (%s)' % f(t['vella'], data_curta(r['data'], l))
     pct_h = '–' if pct is None else '%d<small>\u00a0%%</small>' % pct
-    return ('%s<div class="ll-foto"><img src="dades/cims_foto/%s.webp?v=%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
+    # La foto és la imatge gran del mòbil (LCP) però va amb loading="lazy" perquè l'ordinador no la baixi (allà no es veu):
+    # el preload només al mòbil vertical la demana des del principi, i la <img> la troba ja baixada
+    return ('%s<link rel="preload" as="image" href="dades/cims_foto/%s.webp?v=%s" media="(max-width: 700px) and (orientation: portrait)" fetchpriority="high">'
+            '<div class="ll-foto"><img src="dades/cims_foto/%s.webp?v=%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
             'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin" aria-hidden="true"></i></div>'
             '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
             '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
-        FOTO_CSS, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
+        FOTO_CSS, idd, d, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
         e(f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
 
 
