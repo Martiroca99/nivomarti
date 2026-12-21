@@ -5,7 +5,7 @@
 //   neu://clau/mode/z/x/y  capa de neu (peces Web Mercator del web) amb els colors de la vista
 // Missatges: {tipus:'config', base, dem, idxRel} · {tipus:'capa', clau, parts:[{url,limits}], suau} · {tipus:'tessel·la', id, url} · {tipus:'perfil', id, punts, clau}
 const T_DEM = 256, T_NEU = 512;
-let BASE = '', DEM = '', idxRel = null;
+let BASE = '', DEM = '', ORTO = '', idxRel = null;
 const capes = {};
 const imatges = {};
 const pecesRel = {};
@@ -68,6 +68,124 @@ async function llumNeu(z, x, y, SOL) {
   }
   return { L, s, S };
 }
+// Classe de cada píxel de les peces (mateixos colors que tots els mapes del web): 0 res · 1 clapes · 2 neu · 3 núvol
+function classe(r, g, b, a) {
+  if (a < 128) { return 0; }
+  if (b > r + 40) { return r < 100 ? 2 : 1; }
+  return (r > 150 && g > 120 && b < 140) ? 3 : 0;
+}
+// Pesos de la B-spline cúbica: un camp suau a partir dels píxels de 0 i 1, sense escales
+function pesosCR(t) {
+  const u = 1 - t, t2 = t * t, t3 = t2 * t;
+  return [u * u * u / 6, (3 * t3 - 6 * t2 + 4) / 6, (-3 * t3 + 3 * t2 + 3 * t + 1) / 6, t3 / 6];
+}
+// Neu en HD quan t'hi apropes: el contorn dels píxels de 20 m es dibuixa com una corba (B-spline tallada a 0,5) amb
+// antialiàs d'1 píxel de pantalla, en lloc de seguir les escales de la quadrícula. Cap píxel no es perd ni se'n crea:
+// un píxel de neu aïllat (o un forat aïllat dins la neu) que la corba faria desaparèixer es dibuixa com un punt rodó.
+async function campsHD(capa, lon0, lon1, my0, my1, T) {
+  const cob = new Float32Array(T * T), fneu = new Float32Array(T * T), nuv = new Float32Array(T * T);
+  let res = false, aug = 1;
+  for (const p of capa.parts) {
+    const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
+    if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
+    let im; try { im = await bitmap(p.url); } catch (e) { continue; }
+    const W = im.width, H = im.height;
+    const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
+    const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
+    aug = T / (sx1 - sx);
+    const x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2), x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2);
+    const y0 = Math.max(0, Math.floor(sy) - 2), y1 = Math.min(H, Math.ceil(sy1) + 2);
+    const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
+    const c = new OffscreenCanvas(w, h), cx = c.getContext('2d', { willReadFrequently: true });
+    cx.imageSmoothingEnabled = false; cx.drawImage(im, x0, y0, w, h, 0, 0, w, h);
+    const d = cx.getImageData(0, 0, w, h).data, K = new Uint8Array(w * h);
+    let algun = false;
+    for (let q = 0; q < w * h; q++) { const v = classe(d[q * 4], d[q * 4 + 1], d[q * 4 + 2], d[q * 4 + 3]); K[q] = v; if (v) { algun = true; } }
+    if (!algun) { res = true; continue; }
+    // U = classe del bloc de 4 × 4 que comença a cada píxel si és tot igual (255 si no): camí ràpid lluny de les vores
+    const U = new Uint8Array(w * h).fill(255);
+    for (let b = 0; b + 3 < h; b++) {
+      for (let a = 0; a + 3 < w; a++) {
+        const c0 = K[b * w + a]; let ig = true;
+        for (let r = 0; r < 4 && ig; r++) { const o = (b + r) * w + a; ig = K[o] === c0 && K[o + 1] === c0 && K[o + 2] === c0 && K[o + 3] === c0; }
+        if (ig) { U[b * w + a] = c0; }
+      }
+    }
+    // Per a cada columna i fila de la tessel·la: els 4 píxels veïns i els seus pesos (la quadrícula és separable)
+    const CI = new Int32Array(T * 4), CW = new Float32Array(T * 4), dins = new Uint8Array(T), AX = new Uint8Array(T), DX = new Float32Array(T);
+    for (let i = 0; i < T; i++) {
+      const u = sx + (i + 0.5) / T * (sx1 - sx); dins[i] = u >= 0 && u < W ? 1 : 0;
+      const g = u - 0.5, g0 = Math.floor(g), fx = g - g0, pw = pesosCR(fx);
+      AX[i] = fx >= 0.5 ? 2 : 1; DX[i] = fx >= 0.5 ? 1 - fx : fx;
+      for (let k = 0; k < 4; k++) { CI[i * 4 + k] = Math.min(w - 1, Math.max(0, g0 - 1 + k - x0)); CW[i * 4 + k] = pw[k]; }
+    }
+    for (let j = 0; j < T; j++) {
+      const v = sy + (j + 0.5) / T * (sy1 - sy); if (v < 0 || v >= H) { continue; }
+      const g = v - 0.5, g0 = Math.floor(g), fyy = g - g0, pw = pesosCR(fyy), RI = [], by = fyy >= 0.5 ? 2 : 1, dy = fyy >= 0.5 ? 1 - fyy : fyy;
+      for (let k = 0; k < 4; k++) { RI.push(Math.min(h - 1, Math.max(0, g0 - 1 + k - y0)) * w); }
+      const filaBloc = RI[3] - RI[0] === 3 * w;
+      for (let i = 0; i < T; i++) {
+        if (!dins[i]) { continue; }
+        if (filaBloc && CI[i * 4 + 3] - CI[i * 4] === 3) {
+          const ub = U[RI[0] + CI[i * 4]];
+          if (ub !== 255) { const q = j * T + i; cob[q] = ub === 1 || ub === 2 ? 1 : 0; nuv[q] = ub === 3 ? 1 : 0; fneu[q] = ub === 1 ? 0 : 1; continue; }
+        }
+        let s = 0, n = 0, nv = 0, tot = 0;
+        for (let b = 0; b < 4; b++) {
+          const ro = RI[b], wy = pw[b];
+          for (let a = 0; a < 4; a++) {
+            const kk = K[ro + CI[i * 4 + a]];
+            if (kk) { const wt = wy * CW[i * 4 + a]; tot++; if (kk === 3) { nv += wt; } else { s += wt; if (kk === 2) { n += wt; } } }
+          }
+        }
+        const q = j * T + i;
+        if (!tot) { cob[q] = 0; nuv[q] = 0; continue; }
+        // El píxel de dades més proper mana a dins d'un cercle de radi 0,38 píxels al voltant del seu centre
+        const kp = K[RI[by] + CI[i * 4 + AX[i]]], dd = Math.sqrt(DX[i] * DX[i] + dy * dy), dot = (0.38 - dd) * aug + 0.5;
+        if (dot > 0) {
+          const dins1 = 0.5 + (Math.min(1, dot) - 0.5) / aug, fora1 = 0.5 + (0.5 - Math.min(1, dot)) / aug;
+          if (kp === 1 || kp === 2) { if (s < dins1) { s = dins1; if (kp === 2) { n = s; } } } else if (s > fora1) { s = fora1; }
+          if (kp === 3) { if (nv < dins1) { nv = dins1; } } else if (nv > fora1) { nv = fora1; }
+        }
+        cob[q] = s; nuv[q] = nv; fneu[q] = s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1);
+      }
+    }
+    res = true;
+  }
+  return res ? { cob, fneu, nuv, aug } : null;
+}
+// Textura de l'ortofoto de l'ICGC (només el detall fi, el «passa-alt» de la lluminositat): fa que la neu tingui
+// el gra del terreny com en una foto aèria. No canvia on hi ha neu ni on no n'hi ha. Si no hi ha ortofoto, res.
+async function texturaOrto(z, x, y, T) {
+  if (!ORTO || z < 13 || z > 18) { return null; }
+  const c = new OffscreenCanvas(T, T), cx = c.getContext('2d', { willReadFrequently: true });
+  const h = T >> 1, Z = z + 1;
+  const ims = await Promise.all([0, 1, 2, 3].map((k) => {
+    const u = ORTO.replace('{z}', Z).replace('{x}', 2 * x + (k & 1)).replace('{y}', 2 * y + (k >> 1));
+    return fetch(u).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? createImageBitmap(b) : null)).catch(() => null);
+  }));
+  if (ims.some((m) => !m)) { return null; }
+  ims.forEach((m, k) => { cx.drawImage(m, (k & 1) * h, (k >> 1) * h, h, h); m.close && m.close(); });
+  const d = cx.getImageData(0, 0, T, T).data, N = T * T, L = new Float32Array(N), B = new Float32Array(N), tmp = new Float32Array(N);
+  for (let q = 0; q < N; q++) { L[q] = 0.3 * d[q * 4] + 0.59 * d[q * 4 + 1] + 0.11 * d[q * 4 + 2]; }
+  // desenfocament de caixa separable (radi 2 px: només el gra fi, no les taques grans) per treure'n el to general i quedar-se el detall
+  const R = 2, D = 2 * R + 1;
+  for (let j = 0; j < T; j++) {
+    let s = 0; const o = j * T;
+    for (let i = -R; i <= R; i++) { s += L[o + Math.min(T - 1, Math.max(0, i))]; }
+    for (let i = 0; i < T; i++) { tmp[o + i] = s / D; s += L[o + Math.min(T - 1, i + R + 1)] - L[o + Math.max(0, i - R)]; }
+  }
+  for (let i = 0; i < T; i++) {
+    let s = 0;
+    for (let j = -R; j <= R; j++) { s += tmp[Math.min(T - 1, Math.max(0, j)) * T + i]; }
+    for (let j = 0; j < T; j++) { B[j * T + i] = s / D; s += tmp[Math.min(T - 1, j + R + 1) * T + i] - tmp[Math.max(0, j - R) * T + i]; }
+  }
+  for (let q = 0; q < N; q++) { const v = (L[q] - B[q]) / 255; L[q] = v < -0.05 ? -0.05 : v > 0.05 ? 0.05 : v; }
+  return L;
+}
+// ±5 % de detall de l'ortofoto → ±5 % de brillantor a la neu de prop (z ≥ 14), menys a z13: de més lluny, el gra
+// de l'ortofoto ja no es veu com a gra sinó com a taques, i podria semblar neu a clapes on n'hi ha tota.
+const forcaTextura = (z) => (z >= 14 ? 1 : 0.4), BASE_TEXTURA = 0.97;
 async function tesselaNeu(url) {
   const m = url.match(/^neu:\/\/([^/]+)\/([a-z]+)\d*(?:@(-?[\d.]+),(-?[\d.]+))?\/(\d+)\/(\d+)\/(\d+)/);
   const capa = m && capes[m[1]], mode = m ? m[2] : 'real', pal = COLORS[mode] || COLORS.real;
@@ -78,32 +196,50 @@ async function tesselaNeu(url) {
     const x = Number(m[6]), y = Number(m[7]), n = Math.pow(2, z);
     const lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
     const my0 = Math.PI * (1 - 2 * y / n), my1 = Math.PI * (1 - 2 * (y + 1) / n);
-    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
-    let res = false;
-    for (const p of capa.parts) {
-      const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
-      if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
-      let im; try { im = await bitmap(p.url); } catch (e) { continue; }
-      const W = im.width, H = im.height;
-      const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
-      const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-      cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
+    // De lluny (cada píxel de pantalla cobreix més d'un píxel de dades), el navegador ja en fa la mitjana bé.
+    // De prop, mostreig HD (campsHD).
+    let hd = null;
+    if (z >= 12) { hd = await campsHD(capa, lon0, lon1, my0, my1, T); }
+    let res = !!hd;
+    if (!hd) {
+      cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+      for (const p of capa.parts) {
+        const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
+        if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
+        let im; try { im = await bitmap(p.url); } catch (e) { continue; }
+        const W = im.width, H = im.height;
+        const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
+        const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
+        cx.drawImage(im, sx, sy, sx1 - sx, sy1 - sy, 0, 0, T, T); res = true;
+      }
     }
     if (res) {
       const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
-      const d = cx.getImageData(0, 0, T, T), px = d.data;
+      const tex = mode === 'real' && hd && hd.cob.some((v) => v > 0.4) ? await texturaOrto(z, x, y, T) : null, FT = forcaTextura(z);
+      const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data;
+      const aug = hd ? Math.max(1, hd.aug) : 1; 
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
         let fy = 0, r0 = 0, r1 = 0;
         if (llum) { const v = (j + 0.5) / T * llum.s + 0.5; const v0 = Math.floor(v); fy = v - v0; r0 = v0 * llum.S; r1 = (v0 + 1) * llum.S; }
         for (let i = 0; i < T; i++, k += 4) {
-          const a = px[k + 3];
-          if (a < 60) { px[k + 3] = 0; continue; }
-          const r = px[k], g = px[k + 1], b = px[k + 2];
-          let col = null, neu = false;
-          if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; neu = true; } else if (r > 150 && g > 120 && b < 140) { col = pal.nuvol; }
-          if (!col) { px[k + 3] = 0; continue; }
-          const cob = Math.min(1, (a - 60) / 110);   // cobertura: vora suau
+          let col = null, neu = false, cob = 0;
+          if (hd) {
+            const q = k >> 2, s = hd.cob[q], nv = hd.nuv[q];
+            if (s >= nv && s > 0.5 - 0.5 / aug) {
+              cob = Math.min(1, (s - 0.5) * aug + 0.5); neu = true;
+              const f = Math.max(0, Math.min(1, (hd.fneu[q] - 0.5) * aug + 0.5)), A = pal.neu, Cl = pal.clapes;   // vora neta també entre neu i clapes
+              col = [Cl[0] + (A[0] - Cl[0]) * f, Cl[1] + (A[1] - Cl[1]) * f, Cl[2] + (A[2] - Cl[2]) * f, Cl[3] + (A[3] - Cl[3]) * f];
+            } else if (nv > 0.5 - 0.5 / aug) { cob = Math.min(1, (nv - 0.5) * aug + 0.5); col = pal.nuvol; }
+            if (!col) { continue; }
+          } else {
+            const a = px[k + 3];
+            if (a < 60) { px[k + 3] = 0; continue; }
+            const r = px[k], g = px[k + 1], b = px[k + 2];
+            if (b > r + 40) { col = r < 100 ? pal.neu : pal.clapes; neu = true; } else if (r > 150 && g > 120 && b < 140) { col = pal.nuvol; }
+            if (!col) { px[k + 3] = 0; continue; }
+            cob = Math.min(1, (a - 60) / 110);   // cobertura: vora suau
+          }
           let R = col[0], G = col[1], B = col[2];
           if (neu && llum) {
             const u = (i + 0.5) / T * llum.s + 0.5, u0 = Math.floor(u), fx = u - u0, L = llum.L;
@@ -112,6 +248,7 @@ async function tesselaNeu(url) {
             const O = LL.ombra, C = LL.clar;   // el color de la neu (o de les clapes) tenyit per la llum
             R = O[0] + (C[0] * R / 255 - O[0]) * t; G = O[1] + (C[1] * G / 255 - O[1]) * t; B = O[2] + (C[2] * B / 255 - O[2]) * t;
           }
+          if (neu && tex) { const f = BASE_TEXTURA * (1 + FT * tex[k >> 2]); R *= f; G *= f; B *= f; }
           px[k] = R; px[k + 1] = G; px[k + 2] = B; px[k + 3] = col[3] * cob;
         }
       }
@@ -261,7 +398,7 @@ async function perfil(punts, clau) {
 
 self.onmessage = async (e) => {
   const d = e.data;
-  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; idxRel = d.idxRel; return; }
+  if (d.tipus === 'config') { BASE = d.base; DEM = d.dem; ORTO = d.orto || ''; idxRel = d.idxRel; return; }
   if (d.tipus === 'perfil') {
     try { self.postMessage({ id: d.id, perfil: await perfil(d.punts, d.clau) }); } catch (err) { self.postMessage({ id: d.id, error: String(err && err.message || err) }); }
     return;
