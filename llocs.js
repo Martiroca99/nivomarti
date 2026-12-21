@@ -189,8 +189,34 @@
     });
   }
 
+  // ---------- Setmanes amb neu de cada temporada (scripts/llocs_historia.py, pintat per llocs_pagines.py): l'etiqueta de cada
+  // casella (data i %) en passar-hi el ratolí o tocar-la. El text ja ve escrit (i traduït) a data-t.
+  [].forEach.call(document.querySelectorAll('.lh-bloc'), function (bloc) {
+    var g = bloc.querySelector('.lh-g[role=img]'), tip = bloc.querySelector('.lh-tip'), sel = null;
+    if (!g || !tip) { return; }
+    function amaga() { tip.hidden = true; if (sel) { sel.classList.remove('sel'); sel = null; } }
+    function mostra(ev) {
+      var c = ev.target.closest && ev.target.closest('.lh-c[data-t]');
+      if (!c) { if (ev.type === 'pointermove' && ev.pointerType === 'mouse') { amaga(); } return; }
+      if (c === sel) { return; }
+      amaga();
+      sel = c; c.classList.add('sel');
+      tip.textContent = c.getAttribute('data-t');
+      tip.hidden = false;
+      tip.style.left = '0px';
+      var br = bloc.getBoundingClientRect(), cr = c.getBoundingClientRect(), w = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(br.width - w, cr.left - br.left + cr.width / 2 - w / 2)) + 'px';
+      var top = cr.top - br.top - tip.offsetHeight - 8;
+      tip.style.top = (top < 0 ? cr.bottom - br.top + 8 : top) + 'px';
+    }
+    g.addEventListener('pointermove', mostra);
+    g.addEventListener('pointerdown', mostra);
+    g.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { amaga(); } });
+    document.addEventListener('pointerdown', function (ev) { if (!tip.hidden && !g.contains(ev.target)) { amaga(); } }, true);
+  });
+
   // ---------- Mapa ----------
-  var el = document.getElementById('ll-mapa');
+  var el =document.getElementById('ll-mapa');
   if (!L0 || !el || !window.L) { if (el) { el.classList.remove('espera'); } return; }
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
   var ATR = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
