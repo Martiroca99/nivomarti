@@ -459,12 +459,19 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
   }).catch(function () { return null; });
   return NEU_BLANCA[clau];
 };
-// Fora de les zones nivoclimàtiques el mapa de fons es veu gris i enfosquit, perquè ressalti l'àmbit d'estudi (tots els mapes).
-// Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una treu el color (mix-blend-mode, estil.css)
+// El mapa de fons es veu en color, amb un vel gris translúcid a sobre perquè la neu (blanca o blava) ressalti (velFons).
+// Fora de les zones nivoclimàtiques el vel és més fort: hi perd part del color i s'enfosqueix, perquè ressalti l'àmbit d'estudi.
+// Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una apaga el color (mix-blend-mode, estil.css)
 // i l'altra l'enfosqueix. La neu ja ve retallada a les zones, i les zones, rutes i punts queden a sobre.
 // gj: el GeoJSON de les zones; si no hi és, es baixa dades/zones.geojson.
+window.velFons = function (mapa) {
+  if (!mapa.getPane('fons-vel')) { mapa.createPane('fons-vel').style.zIndex = 340; }
+  return L.polygon([[-85, -180], [85, -180], [85, 180], [-85, 180]], { pane: 'fons-vel', renderer: L.svg({ pane: 'fons-vel', padding: 1 }),
+    className: 'fons-vel', stroke: false, fillOpacity: 1, interactive: false }).addTo(mapa);
+};
 window.mascaraAmbit = function (mapa, gj) {
   var grup = L.layerGroup().addTo(mapa);
+  grup.addLayer(window.velFons(mapa));
   var pinta = function (g) {
     if (!g || !g.features) { return; }
     var anells = [[[-85, -180], [85, -180], [85, 180], [-85, 180]]];
