@@ -163,7 +163,7 @@
   var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
   function htmlCal(c) {
     if (!c || c.set === 255) { return ''; }
-    var t = '<div class="punt-cal"><span class="punt-ic" aria-hidden="true">📅</span> <span>Neu habitual aquí:</span> ';
+    var t = '<div class="punt-cal"><span class="punt-ic" aria-hidden="true">🗓</span> <span>Neu habitual aquí:</span> ';
     if (c.set === 254) { return t + '<span>poques dades</span> ' + BETA + '</div>'; }
     if (c.set === 0) {
       return t + '<span>no n\'hi sol haver</span> <span>(algunes temporades, fins a ' + nf(c.max) + ' setmanes)</span> ' + BETA + '</div>';
