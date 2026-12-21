@@ -4,7 +4,7 @@
 # Method version (metode_versio): 2.0-ndsi0.5
 # Processing version (changes when the series is recomputed): 5
 # Citation: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v2.0) [website and dataset]. https://laneuenxifres.cat/
-# Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); original sources keep their own licences.
+# Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); original sources keep their own licences.
 # Stable URL: https://laneuenxifres.cat/dades/csv/en/aigua_neu_conques.csv
 # Columns and units:
 #   data: YYYY-MM-DD (weekly)

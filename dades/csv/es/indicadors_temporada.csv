@@ -1,10 +1,10 @@
 ﻿# Indicadores de nieve por temporada y zona, desde 2000
 # Fuente: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
-# Datos actualizados: 2026-12-21T14:25Z
+# Datos actualizados: 2026-12-21T17:09Z
 # Versión del método (metode_versio): 2.0
 # Área de cada zona (km², terreno por encima de 1.000 m): tot 3.716,3 · aran 857,3 · ribagorcana 483,7 · pallaresa 1.044,6 · perafita 266,2 · cadi 129,3 · ter 431,4 · prepirineu 503,8
 # Cita: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (método v2.0) [web y conjunto de datos]. https://laneuenxifres.cat/
-# Licencia: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); las fuentes originales mantienen la suya.
+# Licencia: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); las fuentes originales mantienen la suya.
 # Dirección fija: https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv
 # Columnas y unidades:
 #   temporada: año de inicio (2025 = octubre 2025 – julio 2026)

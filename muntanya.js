@@ -610,7 +610,7 @@
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
       '<img alt="' + esc(best[1]) + '" src="' + CAMS + best[0] + '-mini.jpg?r=' + r + '" onerror="this.parentNode.innerHTML=\'<p class=&quot;carregant error&quot;>La webcam no respon ara mateix.</p>\'">' +
       '<div class="peu-cam"><b>' + esc(best[1]) + '</b><span>' + nf(best[4]) + '\u00a0m · a ' + nf(best.km) + '\u00a0km del lloc</span></div></a>' +
-      '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-NC-SA), s\'actualitza cada pocs minuts.</p>';
+      '<p class="peu">Imatge del <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), s\'actualitza cada pocs minuts.</p>';
   }
 
   // Refugis a prop (dades/refugis.json, d'OpenStreetMap amb scripts/refugis_osm.py): els 3 més propers en 25 km,

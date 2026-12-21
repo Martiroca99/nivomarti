@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=41138880"></script>
+  <script src="i18n/en.js?v=a1a86162"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -772,7 +772,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Download and reuse the data</h2>
   <p>All the data on this site is open.</p>
-  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
+  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
   <p>Every series shown on the website can be downloaded as CSV (comma separator, decimal point, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, the update date, the method version, the area of each zone, the citation and the meaning and units of every column.</p>
@@ -956,12 +956,12 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li>Processing and viewer: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Snow depth (InfoGruixNEU) and Avalanche Danger Bulletin</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
     <li><strong>Automatic weather stations (XEMA)</strong>: Catalan Meteorological Service, via the Generalitat de Catalunya Open Data Portal.</li>
-    <li><strong>Webcams</strong>: Projecte 4 Estacions, CC BY-NC-SA 4.0. 360° panoramas (Roundshot) from each ski resort and TV3 cameras (3Cat): linked only, their images are not copied.</li>
+    <li><strong>Webcams</strong>: Projecte 4 Estacions, CC BY-SA 4.0. 360° panoramas (Roundshot) from each ski resort and TV3 cameras (3Cat): linked only, their images are not copied.</li>
     <li><strong>Interactive map</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; basemaps © OpenStreetMap and OpenTopoMap (CC BY-SA) and orthophoto © Esri.</li>
     <li><strong>Charts</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
   </details>
-  <p>The data, maps and charts produced on this site are published under a <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> licence. How to cite them: see <a href="en/sobre.html#citar">About</a>.</p>
+  <p>The data, maps and charts produced on this site are published under a <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> licence. How to cite them: see <a href="en/sobre.html#citar">About</a>.</p>
 
   <p><a class="tornar" href="en/">← Back to Snow in Numbers</a></p>
 
@@ -969,11 +969,11 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · Viewer built with <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>
-  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.en" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
+  <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=158"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=159"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

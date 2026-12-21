@@ -48,13 +48,13 @@ VERSIO_MODIS = '2.0'
 QUALITAT_A, QUALITAT_B = 80, 50
 MIN_R2_COTA, MIN_PCT_COTA = 0.7, 2      # els mateixos llindars que index.html (fiable())
 
-LLIC = 'https://creativecommons.org/licenses/by-nc/4.0/'
+LLIC = 'https://creativecommons.org/licenses/by/4.0/'
 
 T = {
     'ca': {
         'font': 'Font', 'actualitzat': 'Dades actualitzades', 'versio': 'Versió del mètode (metode_versio)',
         'calcul': 'Versió del càlcul (canvia quan es recalcula la sèrie)', 'area': 'Àrea de cada zona (km², terreny per sobre dels 1.000 m)',
-        'cita': 'Cita', 'llic': 'Llicència: CC BY-NC 4.0 (' + LLIC + '); les fonts originals mantenen la seva.',
+        'cita': 'Cita', 'llic': 'Llicència: CC BY 4.0 (' + LLIC + '); les fonts originals mantenen la seva.',
         'adreca': 'Adreça fixa', 'unitats': 'Columnes i unitats', 'notes': 'Notes', 'marques': 'Valors de cota_flag i cota_X_flag', 'buit': 'Cel·la buida = sense dada.',
         'cita_txt': 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (mètode v{v}) [web i conjunt de dades]. ' + WEB,
         'dif_area': 'La mateixa àrea dona {s2} km² amb Sentinel-2 i {modis} km² amb MODIS: la diferència ve sobretot de la mida del píxel (30 m o 500 m) a les vores de les zones.',
@@ -62,7 +62,7 @@ T = {
     'es': {
         'font': 'Fuente', 'actualitzat': 'Datos actualizados', 'versio': 'Versión del método (metode_versio)',
         'calcul': 'Versión del cálculo (cambia cuando se recalcula la serie)', 'area': 'Área de cada zona (km², terreno por encima de 1.000 m)',
-        'cita': 'Cita', 'llic': 'Licencia: CC BY-NC 4.0 (' + LLIC + '); las fuentes originales mantienen la suya.',
+        'cita': 'Cita', 'llic': 'Licencia: CC BY 4.0 (' + LLIC + '); las fuentes originales mantienen la suya.',
         'adreca': 'Dirección fija', 'unitats': 'Columnas y unidades', 'notes': 'Notas', 'marques': 'Valores de cota_flag y cota_X_flag', 'buit': 'Celda vacía = sin dato.',
         'cita_txt': 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya (método v{v}) [web y conjunto de datos]. ' + WEB,
         'dif_area': 'La misma área da {s2} km² con Sentinel-2 y {modis} km² con MODIS: la diferencia viene sobre todo del tamaño del píxel (30 m o 500 m) en los bordes de las zonas.',
@@ -70,7 +70,7 @@ T = {
     'en': {
         'font': 'Source', 'actualitzat': 'Data updated', 'versio': 'Method version (metode_versio)',
         'calcul': 'Processing version (changes when the series is recomputed)', 'area': 'Area of each zone (km², terrain above 1,000 m)',
-        'cita': 'Citation', 'llic': 'Licence: CC BY-NC 4.0 (' + LLIC + '); original sources keep their own licences.',
+        'cita': 'Citation', 'llic': 'Licence: CC BY 4.0 (' + LLIC + '); original sources keep their own licences.',
         'adreca': 'Stable URL', 'unitats': 'Columns and units', 'notes': 'Notes', 'marques': 'Values of cota_flag and cota_X_flag', 'buit': 'Empty cell = no data.',
         'cita_txt': 'Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v{v}) [website and dataset]. ' + WEB,
         'dif_area': 'The same area is {s2} km² with Sentinel-2 and {modis} km² with MODIS: the difference comes mainly from the pixel size (30 m or 500 m) along the zone edges.',

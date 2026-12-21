@@ -51,7 +51,7 @@ See also [`CITATION.cff`](CITATION.cff). Please cite the original data sources t
 
 ## Licence
 
-Data, maps and charts: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Source data
+Data, maps and charts: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source data
 keep their own licences. Details in [`LICENSE`](LICENSE).
 
 ## Repository
