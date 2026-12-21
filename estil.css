@@ -1419,6 +1419,9 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .cr-cos p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 .8rem; }
 .cr-records { margin: 0 0 1rem; padding: .55rem .8rem; border-left: 3px solid var(--neu); background: var(--targeta-a); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
 .cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
+/* Mentre arriba la crònica: el títol i els rècords ja ocupen el seu lloc, i la pel·lícula de sota no salta (CLS 0,13 → ~0) */
+.cr-titol:empty { min-height: 1.6em; }
+.cr-records.reserva:empty { min-height: calc(3 * 1.5em + 1.1rem); visibility: hidden; }
 /* «Com ha anat la setmana» animat (cronica.js film) */
 .cr-film { margin: 0 0 1.1rem; }
 .cr-film.espera .cr-film-marc { background: linear-gradient(90deg, #5b6372 30%, #6b7383 50%, #5b6372 70%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; }
@@ -2771,6 +2774,10 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
     repeating-linear-gradient(180deg, transparent 0 calc(25% - 1px), var(--targeta-vora) calc(25% - 1px) 25%);
   animation: esq-brilla 1.3s linear 9, esq-fora .4s 11.6s forwards; }
 @media (prefers-reduced-motion: reduce) { .grafics .lloc:not(.dibuixat)::before { animation: esq-fora .4s 11.6s forwards; } }
+/* Esquelets fora de la pantalla: aturats (comu.js posa .esq-quiet amb un IntersectionObserver); la fosa dels 12 s segueix igual */
+.esq.esq-quiet, .carregant.viu.esq-quiet { animation-play-state: paused; }
+.grafics .lloc.esq-quiet:not(.dibuixat)::before { animation-play-state: paused, running; }
+@media (prefers-reduced-motion: reduce) { .grafics .lloc.esq-quiet:not(.dibuixat)::before { animation-play-state: running; } }
 /* Targeta «respecte a l'habitual»: icona de tendència dibuixada (abans un emoji 📈/📉 que canviava segons el mòbil) */
 .avanc-clima .ic { width: 46px; height: 46px; border-radius: 12px; font-size: 0; align-self: start;
   background: rgba(255, 255, 255, .16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E") center / 26px 26px no-repeat; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
@@ -4571,6 +4578,11 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 :root[data-tema="fosc"] .ra-x b.superavit { color: #3cc8b4; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ra-x b.deficit { color: #f0a53a; } :root:not([data-tema="clar"]) .ra-x b.superavit { color: #3cc8b4; } }
 .ra-linia { font-size: var(--t-sm); margin-top: var(--esp-1) !important; color: var(--suau); }
+/* Mentre arriben les dades, la franja ja ocupa el lloc (sense la línia opcional de passades) i el mapa no salta avall (CLS 0,15 → ~0) */
+.resum-ara.espera { min-height: 116px; }
+@media (max-width: 799px) { .resum-ara.espera { min-height: 200px; } }
+@media (max-width: 480px) { .resum-ara.espera { min-height: 222px; } .resum-ara.espera .ra-x { flex-basis: 100%; } }
+@media (max-width: 380px) { .resum-ara.espera { min-height: 262px; } }
 @media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } }
 
 /* Gràfic a pantalla completa (menú del botó de compartir de cada gràfic, comu.js obreGran) */

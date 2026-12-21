@@ -12,36 +12,36 @@ if (!window.requestIdleCallback) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 1. Neu que cau a la capçalera
+  // El dibuix és el mateix de sempre (mateixos flocs, velocitat i vent), però on el navegador ho permet es fa en un
+  // fil a part (OffscreenCanvas dins d'un Worker): així cada fotograma de neu ja no obliga el fil principal a refer
+  // la pàgina sencera (abans, a dalt de tot de la portada, el mòbil treballava ~3/4 del temps només per la neu).
   var cv = document.getElementById('neu-cau');
   if (cv && !reduit) {
     // Al mòbil els flocs (punts borrosos) es veuen igual a 1x: 4-7 vegades menys píxels per fotograma
-    var cx = cv.getContext('2d'), flocs = [], w, h, dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2);
-    function mida() {
-      w = cv.clientWidth; h = cv.clientHeight;
-      cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
-      while (flocs.length < n) { flocs.push(nouFloc(true)); }
-      flocs.length = n;
-    }
-    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, uns quants flocs;
-    // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent
-    var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
-                  { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
-    var nivell = 0;
-    function nouFloc(onsevol) {
-      var N = NEVADA[nivell];
-      return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
-               r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
-               a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
-    }
-    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); } };
-    var actiu = true, corre = false, portada = document.getElementById('portada');
-    function engega() { if (actiu && !corre) { corre = true; requestAnimationFrame(pas); } }
-    function pas() {
-      // Fora de la pantalla el bucle s'atura del tot (sense rAF, el navegador no repinta cada fotograma); l'IO el torna a engegar
-      if (!actiu) { corre = false; return; }
-      // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
-      if (actiu && (!portada || portada.hidden || portada.classList.contains('fora'))) {
+    var dprNeu = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2);
+    var portada = document.getElementById('portada');
+    // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
+    var tapada = function () { return !!portada && !portada.hidden && !portada.classList.contains('fora'); };
+    // Codi del dibuix, compartit pel Worker i pel camí de sempre (si el navegador no té OffscreenCanvas)
+    var motorNeu = function (cv, raf) {
+      var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+                    { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
+      var cx = cv.getContext('2d'), flocs = [], w = 0, h = 0, dpr = 1, nivell = 0, actiu = true, tap = false, corre = false, mesurat = false;
+      function nouFloc(onsevol) {
+        var N = NEVADA[nivell];
+        return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
+                 r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
+                 a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
+      }
+      function mida() {
+        cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
+        while (flocs.length < n) { flocs.push(nouFloc(true)); }
+        flocs.length = n;
+      }
+      function pas() {
+        // Fora de la pantalla o tapada per l'entrada, el bucle s'atura del tot; es torna a engegar quan cal
+        if (!actiu || tap) { corre = false; return; }
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
@@ -51,15 +51,45 @@ if (!window.requestIdleCallback) {
           cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
           cx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx.fill();
         }
+        raf(pas);
       }
-      requestAnimationFrame(pas);
+      function engega() { if (mesurat && actiu && !tap && !corre) { corre = true; raf(pas); } }
+      return function (m) {
+        if ('w' in m) { w = m.w; h = m.h; dpr = m.dpr; mesurat = true; mida(); }
+        if ('nivell' in m && m.nivell !== nivell) { nivell = m.nivell; if (mesurat) { mida(); } }
+        if ('actiu' in m) { actiu = m.actiu; }
+        if ('tap' in m) { tap = m.tap; }
+        engega();
+      };
+    };
+    var envia;
+    if (cv.transferControlToOffscreen && window.Worker && window.Blob && window.URL && URL.createObjectURL) {
+      try {
+        var fora = cv.transferControlToOffscreen();
+        var src = 'var motorNeu = ' + motorNeu.toString() + ';\nvar rebre = null;\n' +
+          'var raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };\n' +
+          'self.onmessage = function (e) { if (e.data.cv) { rebre = motorNeu(e.data.cv, raf); } else if (rebre) { rebre(e.data); } };';
+        var u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+        var wk = new Worker(u); URL.revokeObjectURL(u);
+        wk.postMessage({ cv: fora }, [fora]);
+        envia = function (m) { wk.postMessage(m); };
+      } catch (e) { envia = null; }
+    }
+    if (!envia) {
+      // Navegadors sense OffscreenCanvas en un Worker: el mateix dibuix al fil principal, com abans
+      try { envia = motorNeu(cv, function (f) { requestAnimationFrame(f); }); } catch (e) { envia = function () {}; }
+    }
+    window.nevaCapcalera = function (nv) { envia({ nivell: nv }); };
+    if (portada) {
+      envia({ tap: tapada() });
+      new MutationObserver(function () { envia({ tap: tapada() }); }).observe(portada, { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { actiu = e[0].isIntersecting; engega(); }).observe(cv);
+      new IntersectionObserver(function (e) { envia({ actiu: e[0].isIntersecting }); }).observe(cv);
     }
     // La mida es llegeix quan el navegador ja ha fet el càlcul de la pàgina (ResizeObserver), no a mitja càrrega
-    if (window.ResizeObserver) { new ResizeObserver(function () { mida(); }).observe(cv); } else { window.addEventListener('resize', mida); mida(); }
-    engega();
+    var llegeix = function () { envia({ w: cv.clientWidth, h: cv.clientHeight, dpr: dprNeu }); };
+    if (window.ResizeObserver) { new ResizeObserver(llegeix).observe(cv); } else { window.addEventListener('resize', llegeix); llegeix(); }
   }
 
   // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
@@ -1536,7 +1566,7 @@ document.addEventListener('click', function (e) {
 // Esquelets de càrrega: les xifres que encara diuen «–» brillen fins que arriba la dada (o fins a 12 s: llavors
 // es queda el «–», que vol dir «sense dada»). Els «Carregant…» també brillen. No canvia cap text ni cap número.
 (function () {
-  var SEL = '.xifra .valor, .orients b, .gruix-cap .valor';
+  var SEL = '.xifra .valor, .orients b, .gruix-cap .valor, .ra-x b';
   function marca(arrel) {
     [].forEach.call(arrel.querySelectorAll(SEL), function (el) {
       if (el.textContent.trim() === '–' && !el.children.length) { el.classList.add('esq'); }
@@ -1557,7 +1587,15 @@ document.addEventListener('click', function (e) {
       });
     });
     [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    // Els esquelets que són fora de la pantalla no brillen (la brillantor es repinta a cada fotograma al fil principal:
+    // a la portada i a Clima eren uns 2 s de feina del mòbil durant els primers 12 s). En entrar a la pantalla brillen igual.
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('esq-quiet', !e.isIntersecting); }); });
+      [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu, .grafics .lloc:not(.dibuixat)'), function (el) { io.observe(el); });
+    }
     setTimeout(function () {
+      if (io) { io.disconnect(); }   // .esq-quiet es queda: als 12 s l'esquelet ja s'ha fos i no ha de tornar a brillar d'amagat
       [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot)'), function (el) { el.classList.remove('esq'); });   // .rotul.esq = costat esquerre del comparador, no és un esquelet
       [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
       mo.disconnect();

@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=343">
+  <link rel="stylesheet" href="estil.css?v=344">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -587,7 +587,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2>Is there snow in the Pyrenees?</h2>
     <label>Zone: <select id="sel-zona"></select></label>
   </div>
-  <div class="resum-ara" id="resum-ara" hidden aria-live="polite">
+  <div class="resum-ara espera" id="resum-ara" aria-live="polite">
     <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² of snow</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">of terrain</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">of normal</span></span></p>
     <p class="ra-linia" id="ra-classe" hidden></p>
     <p class="ra-linia" id="ra-canvis"></p>
@@ -943,7 +943,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=155" defer></script>
+<script src="comu.js?v=156" defer></script>
 <script src="origen.js?v=2" defer></script>
 
 <script>
@@ -1029,7 +1029,13 @@ quanScripts(function () {
   }
   // Temporada: de l'1 de novembre a l'1 de juny
   function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
-  function temporadaDe(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
+  // Es crida desenes de milers de vegades per canvi de zona o temporada (bucles de temporades × dies): es recorda el resultat
+  var cauTemporada = Object.create(null);
+  function temporadaDe(d) {
+    var t = cauTemporada[d];
+    if (t === undefined) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); t = cauTemporada[d] = m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
+    return t;
+  }
 
   // La cota només és fiable si hi ha prou neu i l'ajust és bo
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7;
@@ -1538,9 +1544,26 @@ quanScripts(function () {
 
   // Sèrie diària interpolada (cada 2 dies des de l'1 de novembre) de la superfície nevada d'una temporada
   var PAS_COMP = 2, N_COMP = 106;   // 212 dies (1 nov. - 1 juny)
+  // Les mateixes dades donen sempre la mateixa corba: es calcula un cop per zona i temporada (abans, cada canvi de zona
+  // recorria tots els dies de la sèrie per a cada temporada, i el cost creixia amb el quadrat de l'historial).
+  // Es torna una còpia perquè ningú pugui tocar la desada.
+  var cauInterp = { serie: null, dies: null, fet: null };
+  function diesDeTemporada(t) {
+    if (cauInterp.serie !== serie) {
+      cauInterp = { serie: serie, dies: Object.create(null), fet: Object.create(null) };
+      serie.dies.forEach(function (d) { var k = temporadaDe(d.data); (cauInterp.dies[k] || (cauInterp.dies[k] = [])).push(d); });
+    }
+    return cauInterp.dies[t] || [];
+  }
   function serieInterpolada(zona, t) {
+    var dies = diesDeTemporada(t), clau = zona + '|' + t;
+    if (!(clau in cauInterp.fet)) { cauInterp.fet[clau] = calculaInterpolada(zona, t, dies); }
+    var r = cauInterp.fet[clau];
+    return r && r.slice();
+  }
+  function calculaInterpolada(zona, t, dies) {
     var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    var pts = serie.dies.filter(function (d) { return temporadaDe(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
+    var pts = dies.filter(function (d) { return d.zones[zona] && d.zones[zona].neu_est_ha != null; })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });   // en km²
     if (pts.length < 3) { return null; }
     // Entre dues imatges clares es fa una recta, però només si són a 15 dies o menys (tres passades de Sentinel-2):
@@ -1572,9 +1595,9 @@ quanScripts(function () {
       var v = si.filter(function (x) { return x != null; });
       var mitjana = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
       var max = 0, quan = null;
-      serie.dies.forEach(function (d) {
+      diesDeTemporada(t).forEach(function (d) {
         var z = d.zones[zona];
-        if (temporadaDe(d.data) === t && z && z.neu_est_ha != null && z.neu_est_ha / 100 > max) { max = z.neu_est_ha / 100; quan = d.data; }
+        if (z && z.neu_est_ha != null && z.neu_est_ha / 100 > max) { max = z.neu_est_ha / 100; quan = d.data; }
       });
       return { t: t, mitjana: mitjana, maxim: max, quan: quan, enCurs: t === actualT };
     }).filter(Boolean);
@@ -2794,6 +2817,7 @@ quanScripts(function () {
   function pintaResum(zona, z) {
     var caixa = document.getElementById('resum-ara');
     if (!caixa) { return; }
+    caixa.classList.remove('espera');
     if (!z || z.neu_est_ha == null) { caixa.hidden = true; return; }
     caixa.hidden = false;
     var km = z.neu_est_ha / 100;
