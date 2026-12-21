@@ -3242,5 +3242,6 @@
  "Sentinel-2: mediana i franja P25–P75 (amb 5 temporades o més). MODIS: P10–P90 i P25–P75": "Sentinel-2: median and P25–P75 band (with 5 or more seasons). MODIS: P10–P90 and P25–P75",
  "Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit": "With 9 seasons, P10 and P90 are practically the minimum and maximum; with MODIS's 25 they are meaningful",
  "la més baixa de 8 temporades": "the lowest of 8 seasons",
- "la més alta de 8 temporades": "the highest of 8 seasons"
+ "la més alta de 8 temporades": "the highest of 8 seasons",
+ "Si una temporada passa més de 15 dies sense cap imatge clara, la seva línia hi és puntejada: aquells dies no compten per a la mitjana ni per a les franges.": "If a season goes more than 15 days without a clear image, its line is dotted there: those days do not count towards the mean or the bands."
 }

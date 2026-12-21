@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c6611342"></script>
+  <script src="i18n/es.js?v=a622ecd8"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -746,7 +746,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><div class="cap-grafic"><h3>Superficie nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Qué muestra.</b> La superficie nevada de la zona (km²) con cada imagen Sentinel-2 de la temporada, con las subidas y bajadas principales marcadas encima.</p><p><b>Cómo leerlo.</b> Las franjas azules son subidas con nevada y las naranjas, bajadas con fusión: periodos entre dos imágenes en los que la nieve ha ganado o perdido más superficie que el ruido normal entre imágenes. Los números remiten a la lista bajo el gráfico; toca uno para ver el perfil de ese día.</p><p><b>Regla (BETA).</b> Se comparan imágenes consecutivas con al menos la mitad de la zona visible. Es nevada si la superficie crece más que el percentil 90 del ruido de la zona (cambios entre imágenes consecutivas sin nevada ni fusión) y ERA5-Land registra nieve caída (≥ 0,5 mm algún día); es fusión si baja lo mismo y ERA5-Land registra fusión. Cuando la zona tiene estación XEMA, se añade el cambio de espesor medido. La nevada o la fusión son las del modelo ERA5-Land: no quiere decir que sean la única causa del cambio de superficie, que también puede deberse al viento o a la luz de cada imagen.</p><p><b>Atención.</b> Entre dos imágenes pueden pasar cosas que no se ven: una nevada y una fusión seguidas se compensan. La franja marca el periodo entre imágenes, no el día exacto.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#parametres">Todos los parámetros →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Cota de nieve (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Qué muestra.</b> La altitud a partir de la cual más de la mitad del terreno está nevado, calculada con cada imagen Sentinel-2 de la temporada.</p><p><b>Cómo leerlo.</b> Cuanto más abajo está la línea, más abajo llega la nieve. Los botones N, E, S y O muestran cada orientación: en las umbrías (norte) la cota suele ser más baja que en las solanas (sur).</p><p><b>Atención.</b> Solo aparece cuando hay suficiente nieve y la curva se ajusta bien (R² ≥ 0,7). Entre dos imágenes sin nubes la línea solo une los puntos: no sabe qué ha pasado entretanto.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Todavía no hay datos de esta temporada.</span></div></div></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superficie nevada vs. otras temporadas</h3><div class="ajuda" id="aj-comp" hidden><p><b>Qué muestra.</b> La superficie nevada de la temporada (km²), día a día, comparada con las otras temporadas vistas por Sentinel-2.</p><p><b>Cómo leerlo.</b> La línea de color es esta temporada; la discontinua gris, la media; la franja gris va del mínimo al máximo de cada fecha. Si la línea de color está por encima de la media, hay más nieve de lo habitual.</p><p><b>Atención.</b> Sentinel-2 solo tiene temporadas desde 2017, así que «habitual» quiere decir «habitual en los últimos años». Para el largo plazo, mira Clima y tendencias (MODIS, desde 2000).</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-habitual">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Desliza por encima de las temporadas para verlas en el gráfico</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada para comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superficie nevada vs. otras temporadas</h3><div class="ajuda" id="aj-comp" hidden><p><b>Qué muestra.</b> La superficie nevada de la temporada (km²), día a día, comparada con las otras temporadas vistas por Sentinel-2.</p><p><b>Cómo leerlo.</b> La línea de color es esta temporada; la discontinua gris, la media; la franja gris va del mínimo al máximo de cada fecha. Si la línea de color está por encima de la media, hay más nieve de lo habitual.</p><p><b>Atención.</b> Sentinel-2 solo tiene temporadas desde 2017, así que «habitual» quiere decir «habitual en los últimos años». Para el largo plazo, mira Clima y tendencias (MODIS, desde 2000).</p><p>Si una temporada pasa más de 15 días sin ninguna imagen despejada, su línea es punteada: esos días no cuentan para la media ni para las franjas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-habitual">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Desliza por encima de las temporadas para verlas en el gráfico</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada para comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevado por franja de altitud</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Qué muestra.</b> Para un día concreto, qué porcentaje del terreno está nevado en cada franja de 100 m de altitud.</p><p><b>Cómo leerlo.</b> Las barras crecen con la altitud. Donde la barra pasa del 50 % está la cota de nieve. Los botones N, E, S y O separan las orientaciones.</p><p><b>Atención.</b> En las franjas bajas hay mucho bosque, que esconde parte de la nieve. En las franjas más altas hay poca superficie, y el % puede saltar mucho de un día a otro.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-franja">Más en el glosario →</a></p></div><label class="sel-dia">Día: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil de esta temporada todavía se está calculando.</span></div></div><p class="nota-grafic">Elige el día en el desplegable o toca un punto de los gráficos de temporada.</p></div>
   </div>
   <!-- Més context (plegat): rànquing, satèl·lit vs. estació i la neu des del 2000 (MODIS) -->
@@ -950,7 +950,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
-  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
+  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
 quanScripts(function () {
@@ -1637,20 +1637,22 @@ quanScripts(function () {
     anys.sort();
     var rang = anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '';
     var gris = fosc() ? '#9aabc2' : '#6b7280';
+    // Més de 15 dies sense imatge clara: la línia de la temporada hi passa puntejada (no hi ha observació)
+    function tracForat(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
     var sets = [
-      { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3 },
-      { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3 },
-      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3 },
-      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3 },
-      { label: 'Mediana', data: mediana, borderColor: gris, backgroundColor: gris, borderWidth: 1.2, pointRadius: 0, order: 2, hidden: true },
+      // Les franges salten els dies curts sense valor (spanGaps) per no quedar trossejades
+      { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3, spanGaps: true },
+      { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3, spanGaps: true },
+      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3, spanGaps: true },
+      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3, spanGaps: true },
       { label: 'Mitjana ' + rang, data: mitjana, borderColor: gris, backgroundColor: gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 },
       { label: 'Temporada ' + tempCurta(temp), data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
-        borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1 }
+        borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1, spanGaps: true, segment: { borderDash: tracForat } }
     ];
     var sevaB = tempB ? (serieInterpolada(zona, tempB) || []) : [];
     if (tempB) {
       sets.push({ label: 'Temporada ' + tempCurta(tempB), data: sevaB.map(function (v, i) { return { x: dataDe(i), y: v }; }),
-        borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, order: 0 });
+        borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, order: 0, spanGaps: true, segment: { borderDash: tracForat } });
     }
     document.getElementById('t-comp').textContent = tempB ? 'Superfície nevada: ' + temp + ' vs. ' + tempB : 'Superfície nevada vs. altres temporades';
     var hiHaMitjana = mitjana.some(function (p) { return p.y != null; });
@@ -1681,6 +1683,7 @@ quanScripts(function () {
                          if (!hi || hi.y == null) { return []; }
                          var l = ['Màxim històric: ' + num(Math.round(hi.y)) + ' km² (' + hi.t + ')',
                                   'Mínim històric: ' + num(Math.round(lo.y)) + ' km² (' + lo.t + ')'];
+                         if (mediana[k] && mediana[k].y != null) { l.push('Mediana: ' + num(Math.round(mediana[k].y)) + ' km²'); }
                          if (p25[k] && p25[k].y != null) { l.push('Franja central: ' + num(Math.round(p25[k].y)) + '–' + num(Math.round(p75[k].y)) + ' km²'); }
                          return l;
                        } } } },

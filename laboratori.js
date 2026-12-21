@@ -253,6 +253,8 @@
     });
   }
 
+  // Tram sense dades (p. ex. més de 15 dies sense imatge clara): puntejat
+  function FORAT(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
   // ---------- Sentinel-2 interpolat cada 2 dies des de l'1 de novembre (el mateix càlcul que la portada)
   function valS2(q, camp) { return q == null ? null : camp === 'km2' ? (q.neu_est_ha == null ? null : q.neu_est_ha / 100) : q.pct_nevat; }
   function interpS2(zona, a, camp) {
@@ -500,7 +502,7 @@
         fonts[CURT[v.f]] = 1; if (v.beta) { beta = true; } if (v.f === 'modis' || v.f === 'era5') { ctx = true; }
         if (!pts.length) { nota.push(F('Sense dades: {0}.', etiqueta(cb))); }
         pts.forEach(function (p) { min = Math.min(min, p.x); max = Math.max(max, p.x); files.push([etiqueta(cb), p.d, p.y, u]); });
-        ds.push({ label: etiquetaCurta(cb, corbes), data: pts, borderColor: col, backgroundColor: col, yAxisID: eix ? 'y1' : 'y', spanGaps: true,
+        ds.push({ label: etiquetaCurta(cb, corbes), data: pts, borderColor: col, backgroundColor: col, yAxisID: eix ? 'y1' : 'y', spanGaps: true, segment: { borderDash: FORAT },
           pointRadius: v.punts ? 2.5 : 0, borderWidth: i === 0 ? 2.2 : 1.7, unitat: v.u, dec: v.dec, order: 1 });
         if (E.h && !E.dif && hab) {
           var clau = cb.v + cb.z + cb.o;
@@ -729,8 +731,8 @@
       $('p-buit').hidden = true;
       var top = rank.slice(0, 3), pal = c.pal;
       var serieDs = function (a) { return R.s[a].map(function (y, k) { return y == null ? null : { x: R.x(a, k), y: y, d: R.d(a, k) }; }).filter(Boolean); };
-      var ds = [{ label: nomTemp(E.pa), data: serieDs(E.pa), borderColor: pal[0], backgroundColor: pal[0], borderWidth: 3, order: 0, spanGaps: true }];
-      top.forEach(function (r, k) { ds.push({ label: F('{0} (diferència {1})', nomTemp(r.a), num(r.d, R.dec) + ' ' + R.u), data: serieDs(r.a), borderColor: pal[k + 1], backgroundColor: pal[k + 1], borderWidth: 1.6, order: 1, spanGaps: true }); });
+      var ds = [{ label: nomTemp(E.pa), data: serieDs(E.pa), borderColor: pal[0], backgroundColor: pal[0], borderWidth: 3, order: 0, spanGaps: true, segment: { borderDash: FORAT }, }];
+      top.forEach(function (r, k) { ds.push({ label: F('{0} (diferència {1})', nomTemp(r.a), num(r.d, R.dec) + ' ' + R.u), data: serieDs(r.a), borderColor: pal[k + 1], backgroundColor: pal[k + 1], borderWidth: 1.6, order: 1, spanGaps: true, segment: { borderDash: FORAT }, }); });
       var o = opcionsBase(), fiX = R.x(E.pa, L);
       o.scales.x = eixCalendari(new Date(2003, E.pf === 's2' ? 10 : 9, 1).getTime(), new Date(2004, E.pf === 's2' ? 5 : 6, E.pf === 's2' ? 1 : 31).getTime());
       o.scales.y = eixY(R.u, false, c); o.scales.y.min = 0;

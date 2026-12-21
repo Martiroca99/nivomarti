@@ -59,7 +59,8 @@
     C.temporades.forEach(function (t) {
       var s = C.serie(t); if (!s) { return; }
       ch.data.datasets.push({ label: C.etiqueta(t), ombra: true, data: C.punts(s), borderColor: g, backgroundColor: g,
-        borderWidth: 1, pointRadius: 0, pointHoverRadius: 0, fill: false, order: 5, t: t });
+        borderWidth: 1, pointRadius: 0, pointHoverRadius: 0, fill: false, order: 5, t: t,
+        spanGaps: true, segment: { borderDash: function (c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; } } });
     });
     ombres = true;
   }
@@ -78,8 +79,14 @@
       var pts = ch.getDatasetMeta(i).data, ctx = ch.ctx, a = ch.chartArea, ant = null;
       ctx.save(); ctx.beginPath(); ctx.rect(a.left, a.top - 2, a.right - a.left, a.bottom - a.top + 4); ctx.clip();
       ctx.beginPath(); ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ch.$destacaColor;
+      var forat = false;
       pts.forEach(function (p) {
-        if (!p || p.skip || !isFinite(p.y)) { ant = null; return; }
+        if (!p || p.skip || !isFinite(p.y)) { if (ant) { forat = true; } return; }
+        // Dies sense imatge clara (més de 15 dies): el tram es fa puntejat, com al gràfic
+        if (forat && ant) {
+          ctx.stroke(); ctx.beginPath(); ctx.setLineDash([2, 5]); ctx.moveTo(ant.x, ant.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+          ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ant = p; forat = false; return;
+        }
         if (!ant) { ctx.moveTo(p.x, p.y); }
         else if (ant.cp2x != null && p.cp1x != null) { ctx.bezierCurveTo(ant.cp2x, ant.cp2y, p.cp1x, p.cp1y, p.x, p.y); }
         else { ctx.lineTo(p.x, p.y); }
