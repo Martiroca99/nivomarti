@@ -42,7 +42,7 @@ jobs:
           cache: pip
 
       - name: Instal·la dependències
-        run: pip install -r requirements.txt numpy scipy scikit-image   # numpy/scipy/scikit-image: scripts/neu_nova.py
+        run: pip install -r requirements.txt
 
       # Un «push» que només canvia scripts locals (crònica, fusió, timelapse, portada) no necessita Earth Engine:
       # es refan els fitxers locals i prou. L'Earth Engine només s'executa si canvia scripts/actualitza_neu.py.
@@ -82,7 +82,6 @@ jobs:
               python scripts/actualitza_neu.py
             fi
             python scripts/neu_blanca.py || echo "::warning::No s'han pogut fer les capes de neu blanques"
-            python scripts/neu_nova.py || echo "::warning::No s'ha pogut calcular la neu nova (dades/neu_nova.json)"
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
