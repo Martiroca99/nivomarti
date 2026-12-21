@@ -2986,7 +2986,8 @@ quanScripts(function () {
     if (frase.length && h.menys != null && h.fora && h.fora.length) { det.push(L.fora(h.fora)); }
     var pD = document.getElementById('ra-detall');
     pD.textContent = det.join(' ');
-    if (/[?&]resum=b/.test(location.search) && !document.getElementById('ra-plec')) {   // PROVA: variant plegada
+    // El detall va plegat sota la frase (decisió de Martí, 21-XII-2026): tot hi és, però no omple el mòbil abans del mapa
+    if (!document.getElementById('ra-plec')) {
       var dt = document.createElement('details'); dt.className = 'plec ra-plec'; dt.id = 'ra-plec';
       dt.innerHTML = '<summary>' + L.plec + '</summary>'; pD.parentNode.insertBefore(dt, pD); dt.appendChild(pD);
     }
