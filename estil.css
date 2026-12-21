@@ -4594,8 +4594,10 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 :root[data-tema="fosc"] .ra-x b.deficit { color: #f0a53a; }
 :root[data-tema="fosc"] .ra-x b.superavit { color: #3cc8b4; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ra-x b.deficit { color: #f0a53a; } :root:not([data-tema="clar"]) .ra-x b.superavit { color: #3cc8b4; } }
-.ra-linia { font-size: var(--t-sm); margin-top: var(--esp-1) !important; color: var(--suau); }
-@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } }
+.ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); max-width: 62em; text-wrap: pretty; }
+.ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); max-width: 75em; text-wrap: pretty; }
+.ra-plec { margin: var(--esp-2) 0 0; } .ra-plec .ra-detall { margin-top: var(--esp-1) !important; }
+@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: 1rem; } }
 
 /* Gràfic a pantalla completa (menú del botó de compartir de cada gràfic, comu.js obreGran) */
 html.amb-grafic-gran, html.amb-grafic-gran body { overflow: hidden; }
