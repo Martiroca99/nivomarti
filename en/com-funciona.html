@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6a6c8565"></script>
+  <script src="i18n/en.js?v=497371e1"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -717,7 +717,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>data</code>, <code>actualitzat</code></dt><dd>Image date (YYYY-MM-DD) and time the file was generated (UTC).</dd>
     <dt><code>zones</code></dt><dd>One entry per zone, named as on the site, plus <code>Tota l'àrea</code> (all seven zones together). All figures count only terrain above 1,000 m.</dd>
     <dt><code>km2</code></dt><dd>Snow-covered area, in km² (<code>avui.json</code>).</dd>
-    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Snow seen without clouds and snow estimated over the whole zone, in hectares. For the estimate, the hidden part of each 100 m band is given the same % as the visible part. With no clouds, both are equal.</dd>
+    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Snow seen without clouds and snow estimated over the whole zone, in hectares. In the estimate, the hidden part of each 100 m band, with forest and open ground kept apart, is counted with the % snow-covered of the part Cloud Score+ sees without clouds. The total area is the sum of the zones. Without clouds, both are equal.</dd>
+    <dt><code>bosc</code>, <code>obert</code>, <code>ndsi_alt</code></dt><dd>% snow-covered of the visible part of forest and of open ground (<code>pct_vist</code>) and their % of the area (<code>pct_area</code>). <code>ndsi_alt</code> is the estimated snow, in hectares, with other NDSI thresholds for open ground.</dd>
     <dt><code>pct_nevat</code></dt><dd>% of the zone covered by snow.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% of the zone that cannot be seen (clouds or outside the image) and % of the whole area visible that day.</dd>
     <dt><code>cota</code>, <code>cota_text</code>, <code>r2</code></dt><dd>Snow line in metres: the altitude where half the terrain is snow-covered. It is <code>null</code> when it cannot be given, and <code>cota_text</code> says why. <code>r2</code> is the quality of the fit (0–1): the site only shows the snow line with 2 % or more snow cover and <code>r2</code> ≥ 0.7.</dd>

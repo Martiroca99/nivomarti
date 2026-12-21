@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=252e862f"></script>
+  <script src="i18n/es.js?v=2a963c7b"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -717,7 +717,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>data</code>, <code>actualitzat</code></dt><dd>Día de la imagen (AAAA-MM-DD) y hora en que se generó el fichero (UTC).</dd>
     <dt><code>zones</code></dt><dd>Una entrada por zona, con el nombre tal como sale en la web, más <code>Tota l'àrea</code> (las siete zonas juntas). Todas las cifras cuentan solo el terreno por encima de los 1.000 m.</dd>
     <dt><code>km2</code></dt><dd>Superficie nevada, en km² (<code>avui.json</code>).</dd>
-    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m se cuenta con el mismo % que la parte vista. Si no hay nubes, son iguales.</dd>
+    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m, separando bosque y terreno abierto, se cuenta con el % nevado de la parte que Cloud Score+ ve sin nubes. El total del área es la suma de las zonas. Si no hay nubes, son iguales.</dd>
+    <dt><code>bosc</code>, <code>obert</code>, <code>ndsi_alt</code></dt><dd>% nevado de la parte vista del bosque y del terreno abierto (<code>pct_vist</code>) y su % del área (<code>pct_area</code>). <code>ndsi_alt</code> es la nieve estimada, en hectáreas, con otros umbrales de NDSI del terreno abierto.</dd>
     <dt><code>pct_nevat</code></dt><dd>% de la zona cubierto de nieve.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% de la zona que no se ve (nubes o fuera de la imagen) y % de toda el área visible ese día.</dd>
     <dt><code>cota</code>, <code>cota_text</code>, <code>r2</code></dt><dd>Cota de nieve en metros: la altitud donde la mitad del terreno está nevado. Vale <code>null</code> cuando no se puede dar, y <code>cota_text</code> dice por qué. <code>r2</code> es la calidad del ajuste (0–1): la web solo muestra la cota con un 2 % nevado o más y <code>r2</code> ≥ 0,7.</dd>
