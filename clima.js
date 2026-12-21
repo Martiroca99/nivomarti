@@ -211,6 +211,7 @@
     }).catch(function () {});
     pintaHistoria(zona, a);
     pintaRanquing(zona, a);
+    if (ind) { pintaInd(); }
   }
 
   // ---------- Sentinel-2 per davant: les xifres d'ara són les mateixes que a la portada i a Hidrologia
@@ -703,5 +704,244 @@
         }).join('') + '</tr>';
     }).join('');
     plegaRanquing();
+  }
+
+  // ---------- Indicadors (scripts/indicadors_neu.py → dades/clima/indicadors.json): sequera de neu, quant costa
+  // cada grau i el desembre no mana. Tot el càlcul és a Python; aquí només es pinta. Es carrega quan els blocs són a prop.
+  var ind = null, indCarregant = false, seqTemp = null;
+  var CURT = { "Tota l'àrea": 'Tot el Pirineu', 'Aran - Franja Nord de la Pallaresa': 'Aran', 'Ribagorçana - Vall Fosca': 'Ribagorçana',
+               'Pallaresa': 'Pallaresa', 'Perafita - Puigpedrós': 'Perafita', 'Vessant Nord del Cadí - Moixeró': 'Cadí',
+               'Ter - Freser': 'Ter-Freser', 'Prepirineu': 'Prepirineu' };
+  var SEQ = {   // codi → [nivell per al CSV, nom, color clar, color fosc]
+    'n': [0, 'normal', '#cfd8e3', '#55698a'], '0': [1, 'una mica sec', '#fde68a', '#a88a1e'], '1': [2, 'sequera moderada', '#fdba74', '#d9822b'],
+    '2': [3, 'sequera severa', '#f97316', '#f97316'], '3': [4, 'sequera extrema', '#dc2626', '#ef4444'], '4': [5, 'rècord: la més baixa des del 2000', '#7f1d1d', '#b91c1c'],
+    '-': [null, 'sense temporada', 'rgba(148,163,184,.18)', 'rgba(148,163,184,.07)'] };
+  var MESOS_LLARGS = ['Novembre', 'Desembre', 'Gener', 'Febrer', 'Març', 'Abril', 'Maig'];
+  var MES_FRASE = ['novembre', 'desembre', 'gener', 'febrer', 'març'];
+  function colSeq(k) { var e = SEQ[k]; return e ? e[fosc() ? 3 : 2] : 'transparent'; }
+  function nomCurt(z) { return CURT[z] || netejaNom(z); }
+  function signe(x, d) { return (x < 0 ? '−' : x > 0 ? '+' : '') + num(Math.abs(x), d); }
+  // «p = 0,05», «p = 0,0005» o «p ≤ 0,0001» (sense «<»: el diccionari del navegador no admet claus amb «<»)
+  function pv(p) { return p < 0.0001 ? '≤ 0,0001' : '= ' + num(p, p < 0.001 ? 4 : p < 0.01 ? 3 : 2); }
+  function r2d(r) { return num(Math.round(r * 100) / 100 || 0, 2); }   // sense «-0,00»
+  function span(pare, txt, cls) { var e = document.createElement('span'); if (cls) { e.className = cls; } e.textContent = txt; pare.appendChild(e); return e; }
+  function frases(el, llista) { el.textContent = ''; llista.filter(Boolean).forEach(function (f, i) { if (i) { el.appendChild(document.createTextNode(' ')); } span(el, f); }); }
+  function diesTemporada(a, n) {   // dates (ms) dels dies de temporada sense el 29 de febrer, com a l'script
+    var out = [], d = new Date(a, 9, 1);
+    while (out.length < n) { if (!(d.getMonth() === 1 && d.getDate() === 29)) { out.push(d.getTime()); } d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
+    return out;
+  }
+  function carregaInd() {
+    if (ind || indCarregant) { return; }
+    indCarregant = true;
+    carrega('dades/clima/indicadors.json').then(function (d) { ind = d; pintaInd(); }).catch(function () {
+      ['ind-hist', 'sequera'].forEach(function (id) { var e = document.getElementById(id); if (e) { e.hidden = true; } });
+    });
+  }
+  (function () {
+    var blocs = ['ind-hist', 'sequera'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!('IntersectionObserver' in window)) { carregaInd(); return; }
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); carregaInd(); } }, { rootMargin: '800px 0px' });
+    blocs.forEach(function (b) { io.observe(b); });
+  })();
+  function pintaInd() {
+    if (!ind || !resum || typeof Chart === 'undefined') { return; }
+    var zona = selZ.value, a = Number(selT.value);
+    if (seqTemp == null || pintaInd.ultimaT !== a) { seqTemp = ind.sequera.temporades[String(a)] ? a : ind.temporada_actual; }
+    pintaInd.ultimaT = a;
+    pintaSequera(zona);
+    pintaGrau(zona, a);
+    pintaDesembre(zona);
+  }
+
+  // --- A) Monitor de sequera de neu
+  function pintaSequera(zona) {
+    var S = ind.sequera, actual = ind.temporada_actual, c = colors();
+    // Xips: temporada en curs + les 5 amb més dies de sequera (tot el Pirineu) + la triada a dalt
+    var xips = [actual].concat(S.mes_seques.slice().sort(function (p, q) { return q - p; }));
+    if (xips.indexOf(seqTemp) < 0) { xips.splice(1, 0, seqTemp); }
+    var cx = document.getElementById('seq-xips');
+    cx.innerHTML = xips.map(function (t) {
+      return '<button type="button" class="xip-any" data-t="' + t + '" aria-pressed="' + (t === seqTemp) + '">' + nomTemp(t) + (t === actual ? ' (en curs)' : '') + '</button>';
+    }).join('');
+    // Semàfor d'avui (temporada en curs) i titular de la zona triada
+    var sem = document.getElementById('seq-semafor'), tit = document.getElementById('seq-titular');
+    sem.innerHTML = ''; tit.textContent = '';
+    var av = S.actual || {};
+    ind.zones.forEach(function (z) {
+      var e = av[z]; if (!e) { return; }
+      var li = document.createElement('li'); if (z === zona) { li.className = 'triada'; }
+      var pt = document.createElement('i'); pt.style.background = colSeq(e.classe); li.appendChild(pt);
+      span(li, nomCurt(z), 'sem-zona');
+      span(li, SEQ[e.classe] ? SEQ[e.classe][1] : '–', 'sem-classe');
+      if (e.classe !== 'n' && e.classe !== '-') { span(li, (e.sequera_des_de && e.classe !== '0' ? 'des del ' + dataCurta(e.sequera_des_de) : 'des del ' + dataCurta(e.des_de)), 'sem-des'); }
+      sem.appendChild(li);
+    });
+    var ez = av[zona];
+    if (ez) {
+      span(tit, netejaNom(zona) + ': ');
+      var cl = ez.classe, txt;
+      if (cl === 'n') { txt = 'sense sequera de neu: el ' + num(ez.percentil) + ' % de les temporades tenien menys neu a aquesta data.'; }
+      else if (cl === '-') { txt = 'encara no és temporada de neu (l\'habitual és menys d\'un 10 % nevat).'; }
+      else if (cl === '0') { txt = 'una mica sec des del ' + dataCurta(ez.des_de) + '.'; }
+      else { txt = (cl === '4' ? 'rècord de poca neu' : SEQ[cl][1]) + ' des del ' + dataCurta(ez.sequera_des_de || ez.des_de) + '.'; }
+      span(tit, txt.replace(/\.\.$/, '.'), 'sem-clau');   // «des del 7 des.» ja acaba en punt
+      span(tit, ' ');
+      span(tit, 'Dada del ' + dataCurta(ez.data) + ' (MODIS).', 'sem-font');
+    }
+    // Franja: una fila per zona (la de dalt, tot el Pirineu), un color per dia
+    var t = S.temporades[String(seqTemp)] || {}, zs = ind.zones.slice().reverse();
+    var ds = zs.map(function (z) {
+      var e = t[z] || { classes: '' }, dies = diesTemporada(seqTemp, e.classes.length), dat = [];
+      for (var i = 0; i < e.classes.length; i++) {
+        var k = e.classes[i]; if (k === '.') { continue; }
+        dat.push({ x: dies[i], y: SEQ[k] ? SEQ[k][0] : null, u: 1, k: k, p: e.percentil ? e.percentil[i] : null });
+      }
+      return { label: netejaNom(z), data: dat, parsing: { xAxisKey: 'x', yAxisKey: 'u' }, stack: 's', barPercentage: 1, categoryPercentage: 1, borderWidth: 0,
+               backgroundColor: function (ctx) { var r = ctx.raw; return r ? colSeq(r.k) : 'transparent'; }, hoverBackgroundColor: function (ctx) { var r = ctx.raw; return r ? colSeq(r.k) : 'transparent'; } };
+    });
+    var ultimaD = null;
+    if (seqTemp === actual) { var ea = av[ZONA_TOTA]; ultimaD = ea ? parseData(ea.data).getTime() : null; }
+    var ex = eix(seqTemp);
+    if (seqTemp !== actual) { ex.max = new Date(seqTemp + 1, 5, 1).getTime(); }
+    dibuixa('g-seq', { type: 'bar', data: { datasets: ds }, options: opcions({
+      animation: false, interaction: { mode: 'nearest', intersect: true },
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        title: function (it) { return it.length ? it[0].dataset.label + ' · ' + dataLlarga(it[0].raw.x) : ''; },
+        label: function (it) { var r = it.raw; return SEQ[r.k][1] + (r.p != null ? ' (percentil ' + num(r.p) + ')' : ''); } } } },
+      scales: { x: Chart.helpers.merge(ex, { offset: false, grid: { display: false } }),
+                y: { stacked: true, min: 0, max: zs.length, grid: { display: false }, border: { display: false },
+                     afterBuildTicks: function (sc) { sc.ticks = zs.map(function (z, i) { return { value: i + 0.5 }; }); },
+                     ticks: { autoSkip: false, color: c.text, font: function (ctx) { var z = zs[Math.floor(ctx.tick ? ctx.tick.value : 0)]; return { weight: z === zona ? '700' : '400', size: 11.5 }; },
+                              callback: function (v) { return nomCurt(zs[Math.floor(v)]); } } } } }) });
+    // Llegenda i nota
+    document.getElementById('seq-llegenda').innerHTML = ['n', '0', '1', '2', '3', '4', '-'].map(function (k) {
+      return '<span><i style="background:' + colSeq(k) + '"></i>' + SEQ[k][1] + '</span>';
+    }).join('');
+    var ez2 = t[zona] || {}, nota = [];
+    if (seqTemp !== actual || ez2.dies_s1) {
+      nota.push((seqTemp === actual ? 'Aquesta temporada, fins ara: ' : 'Temporada ' + nomTemp(seqTemp) + ': ') + num(ez2.dies_s1 || 0) + ' dies en sequera moderada o pitjor.');
+      if (ez2.tirada_max) { nota.push('La tirada més llarga, ' + num(ez2.tirada_max) + ' dies seguits (del ' + dataCurta(ez2.tirada_max_dates[0]) + ' al ' + dataCurta(ez2.tirada_max_dates[1]) + ').'); }
+    }
+    nota.push('Comparat amb ' + (seqTemp === actual ? S.n_referencia.actual : S.n_referencia.passades) + ' temporades completes des del 2000 (MODIS, context).');
+    frases(document.getElementById('t-seq'), nota);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#seq-xips .xip-any');
+    if (!b || !ind) { return; }
+    seqTemp = Number(b.dataset.t); pintaSequera(selZ.value);
+  });
+
+  // --- B) Quant costa cada grau
+  function pintaGrau(zona, triat) {
+    var g = (ind.grau || {})[zona] || {}, r = g.dies_neu, c = colors();
+    var v = document.getElementById('grau-v'), d = document.getElementById('grau-d');
+    d.textContent = '';
+    if (!r) { v.textContent = '–'; return; }
+    if (r.mostra) {
+      v.textContent = signe(Math.round(r.pendent)) + ' dies per cada grau';
+      span(d, netejaNom(zona) + ' · ');
+      span(d, 'cada grau més d\'hivern, ' + num(Math.abs(r.pendent), 1) + ' dies de neu menys (entre ' + num(Math.abs(r.ic95[1]), 0) + ' i ' + num(Math.abs(r.ic95[0]), 0) + ')');
+    } else {
+      v.textContent = 'Sense xifra clara';
+      span(d, netejaNom(zona) + ' · ');
+      span(d, 'aquí la relació no és estadísticament clara (p ' + pv(r.p) + '): no se\'n dona pendent');
+    }
+    var pts = (r.punts || []).map(function (q) { return { x: q[1], y: q[2], a: q[0] }; });
+    var xs = pts.map(function (q) { return q.x; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    var ys = pts.map(function (q) { return q.y; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var sets = [{ type: 'scatter', label: 'Temporades completes', data: pts, order: 2,
+      backgroundColor: pts.map(function (q) { return q.a === triat ? c.text : c.neu + 'b0'; }), borderColor: pts.map(function (q) { return q.a === triat ? c.text : c.neu; }),
+      pointRadius: pts.map(function (q) { return q.a === triat ? 6.5 : 4; }), pointHoverRadius: 7 }];
+    if (r.mostra) {
+      sets.push({ type: 'line', label: 'Recta (mínims quadrats)', data: [{ x: x0, y: r.ordenada + r.pendent * x0 }, { x: x1, y: r.ordenada + r.pendent * x1 }],
+                  borderColor: c.calid, borderWidth: 2, pointRadius: 0, order: 1 });
+    }
+    var ac = g.actual;
+    if (ac && ac.t_hivern_fins_ara != null) {
+      sets.push({ type: 'line', label: nomTemp(ac.temporada) + ' fins ara (' + ac.dies_t + ' dies d\'hivern)', data: [{ x: ac.t_hivern_fins_ara, y: Math.floor(y0 * 0.9) }, { x: ac.t_hivern_fins_ara, y: Math.ceil(y1 * 1.05) }],
+                  borderColor: c.gris, borderDash: [5, 4], borderWidth: 1.6, pointRadius: 0, order: 3, amagaTooltip: true });
+    }
+    dibuixa('g-grau', { type: 'scatter', data: { datasets: sets }, options: opcions({
+      interaction: { mode: 'nearest', intersect: true },
+      plugins: { legend: { labels: { filter: function (it) { return true; } } }, tooltip: { filter: function (it) { return it.datasetIndex === 0; }, callbacks: {
+        title: function (it) { return it.length ? 'Temporada ' + nomTemp(it[0].raw.a) : ''; },
+        label: function (it) { return 'Hivern: ' + num(it.raw.x, 1) + ' °C · ' + num(it.raw.y) + ' dies de neu'; } } } },
+      scales: { x: { type: 'linear', title: { display: true, text: 'Temperatura mitjana de l\'hivern, des.–febr. (°C, ERA5-Land)' }, ticks: { callback: function (q) { return num(q, 1); } } },
+                y: { title: { display: true, text: 'Dies de neu (MODIS)' } } } }) });
+    var nota = ['Cada punt és una temporada completa (' + r.n + ').'];
+    if (r.mostra) { nota.push('r = ' + num(r.r, 2) + ', p ' + pv(r.p) + '. És el que ha passat des del 2000, no una projecció: els hiverns càlids solen ser també més secs, i la recta barreja totes dues coses.'); }
+    if (ac && ac.t_hivern_fins_ara != null) { nota.push('La línia discontínua és la temperatura de l\'hivern en curs fins ara (provisional).'); }
+    frases(document.getElementById('t-grau'), nota);
+    var mes = [], sm = g.sup_max_km2, fu = g.fusio;
+    if (r.mostra) { mes.push('Interval de confiança del 95 % del pendent per bootstrap (' + num(r.bootstrap.repliques) + ' rèpliques): entre ' + signe(r.ic95[0], 1) + ' i ' + signe(r.ic95[1], 1) + ' dies per grau.'); }
+    if (sm) { mes.push(sm.mostra ? 'Superfície màxima: ' + signe(sm.pendent, 0) + ' km² per grau (p ' + pv(sm.p) + ').' : 'Superfície màxima: sense relació clara amb la temperatura (p ' + pv(sm.p) + ').'); }
+    if (fu) { mes.push(fu.mostra ? 'Data de fusió: ' + signe(fu.pendent, 0) + ' dies per grau (p ' + pv(fu.p) + ').' : 'Data de fusió: sense relació clara amb la temperatura (p ' + pv(fu.p) + ').'); }
+    mes.push('Temperatura: mitjana de desembre a febrer d\'ERA5-Land a la zona. Dies de neu: dies que, de mitjana, un punt de la zona ha estat nevat (MODIS).');
+    frases(document.getElementById('grau-mes'), mes);
+  }
+
+  // --- C) El desembre no mana
+  function pintaDesembre(zona) {
+    var D = (ind.desembre || {})[zona]; if (!D) { return; }
+    var c = colors(), n = D.mesos.length, di = 1, ai = 5, da = D.desembre_abril;
+    document.getElementById('des-titol').textContent = (da.prediu ? 'Aquí el desembre sí que mana' : 'El desembre no mana') + ' (MODIS, context)';
+    var b = D.tercils.baix, nb = b.baix + b.mig + b.alt, fr = document.getElementById('des-frase');
+    if (da.prediu) {
+      frases(fr, [netejaNom(zona) + ':', 'els desembres amb poca neu solen anar seguits d\'abrils amb poca neu (correlació ' + r2d(da.r) + ', p ' + pv(da.p) + ').']);
+    } else {
+      frases(fr, [netejaNom(zona) + ':', 'de ' + nb + ' desembres amb poca neu, ' + (b.baix <= nb / 3 ? 'només ' : '') + b.baix + ' van acabar amb un abril pobre i ' + b.alt + ' amb un abril dels més nevats.']);
+    }
+    // Mapa de calor: una barra apilada per casella (u = 1); y guarda la correlació per al CSV
+    var sets = [];
+    for (var i = n - 1; i >= 0; i--) {
+      sets.push({ label: MESOS_LLARGS[i], stack: 'm', barPercentage: 1, categoryPercentage: 1, borderWidth: function (ctx) { var r = ctx.raw; return r && ((r.i === di && r.j === ai) || (r.i === ai && r.j === di)) ? 2.5 : 1; },
+        borderColor: function (ctx) { var r = ctx.raw; return r && ((r.i === di && r.j === ai) || (r.i === ai && r.j === di)) ? c.text : (fosc() ? '#0f1b2d' : '#ffffff'); },
+        parsing: { xAxisKey: 'x', yAxisKey: 'u' },
+        data: D.mesos.map(function (m, j) { return { x: MESOS_LLARGS[j], y: D.r[i][j], u: 1, i: i, j: j, p: D.p[i][j], n: D.n[i][j] }; }),
+        backgroundColor: function (ctx) {
+          var r = ctx.raw; if (!r) { return 'transparent'; }
+          if (r.i === r.j) { return fosc() ? '#2a3648' : '#e5e9f0'; }
+          var v = r.y || 0, clar = r.p != null && r.p < 0.05, al = (clar ? 0.25 + 0.7 * Math.min(1, Math.abs(v)) : 0.10 + 0.15 * Math.min(1, Math.abs(v)));
+          return v >= 0 ? 'rgba(31,111,235,' + al.toFixed(2) + ')' : 'rgba(232,89,12,' + al.toFixed(2) + ')';
+        } });
+    }
+    var textCaselles = { id: 'textCaselles', afterDatasetsDraw: function (ch) {
+      var x = ch.ctx; x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = (ch.width < 420 ? '10.5' : '12') + 'px ' + (Chart.defaults.font.family || 'sans-serif');
+      ch.data.datasets.forEach(function (ds, k) {
+        ch.getDatasetMeta(k).data.forEach(function (el, j) {
+          var r = ds.data[j]; if (!r || r.i === r.j) { return; }
+          var clar = r.p != null && r.p < 0.05;
+          x.fillStyle = clar && Math.abs(r.y) > 0.5 ? '#fff' : (fosc() ? '#dfe7f2' : '#1d2330');
+          x.globalAlpha = clar ? 1 : 0.6;
+          x.fillText(r2d(r.y), el.x, (el.y + el.base) / 2);
+        });
+      });
+      x.restore(); } };
+    dibuixa('g-des', { type: 'bar', data: { labels: MESOS_LLARGS, datasets: sets }, plugins: [textCaselles], options: opcions({
+      animation: false, interaction: { mode: 'nearest', intersect: true },
+      plugins: { legend: { display: false }, tooltip: { callbacks: {
+        title: function (it) { var r = it.length && it[0].raw; return r ? MESOS_LLARGS[r.i] + ' · ' + MESOS_LLARGS[r.j] : ''; },
+        label: function (it) { var r = it.raw; return r.i === r.j ? '–' : 'Correlació ' + r2d(r.y) + ' (p ' + pv(r.p) + ', ' + r.n + ' temporades)'; } } } },
+      scales: { x: { stacked: true, position: 'top', grid: { display: false }, border: { display: false }, ticks: { color: c.text, autoSkip: false, callback: function (v, i) { var m = MESOS_LLARGS[i]; return ch3(m); } } },
+                y: { stacked: true, min: 0, max: n, reverse: false, grid: { display: false }, border: { display: false },
+                     afterBuildTicks: function (sc) { var t = []; for (var k = 0; k < n; k++) { t.push({ value: k + 0.5 }); } sc.ticks = t; },
+                     ticks: { autoSkip: false, color: c.text, callback: function (v) { return ch3(MESOS_LLARGS[n - 1 - Math.floor(v)]); } } } } }) });
+    var nota = ['Correlació desembre-abril: ' + r2d(da.r) + ' (Spearman, ' + da.n + ' temporades' + (da.p < 0.05 ? '' : ', no significativa') + ').'];
+    if (D.millor_abril && !da.prediu) { nota.push('El mes que més s\'assembla a l\'abril és el ' + MES_FRASE[D.mesos.indexOf(D.millor_abril.mes)] + ' (' + r2d(D.millor_abril.r) + '): els mesos propers sí que s\'assemblen.'); }
+    else { nota.push('Els mesos seguits sí que s\'assemblen; els allunyats, gairebé no.'); }
+    frases(document.getElementById('t-des'), nota);
+    var noms = { baix: 'baix', mig: 'mig', alt: 'alt' }, T = D.tercils, TA = D.tercils_anys;
+    document.getElementById('des-taula').innerHTML = '<thead><tr><th>Desembre</th><th class="n">Abril baix</th><th class="n">Abril mig</th><th class="n">Abril alt</th></tr></thead><tbody>' +
+      ['baix', 'mig', 'alt'].map(function (f) {
+        return '<tr><td>' + 'Desembre ' + noms[f] + '</td>' + ['baix', 'mig', 'alt'].map(function (k) {
+          return '<td class="n" title="' + TA[f][k].map(nomTemp).join(', ') + '">' + T[f][k] + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+  }
+  function ch3(m) {   // al mòbil, el mes en 3 lletres (de la traducció, si n'hi ha)
+    if (!m) { return ''; }
+    var t = window.tradueix ? window.tradueix(m) : m;
+    return window.matchMedia && window.matchMedia('(max-width: 560px)').matches ? t.slice(0, 3) : t;
   }
 })();

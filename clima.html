@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.css?v=344">
-  <link rel="stylesheet" href="dades.css?v=26">
+  <link rel="stylesheet" href="dades.css?v=27">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/clima.html#pagina", "url": "https://laneuenxifres.cat/clima.html", "name": "Clima i tendències", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/clima.html#molla"}, "description": "25 anys de neu al Pirineu de Catalunya: superfície nevada des del 2000 (MODIS), aigua acumulada a la neu (ERA5-Land), isoterma de 0 °C (XEMA), fusió, albedo i rànquing de temporades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Clima i tendències", "item": "https://laneuenxifres.cat/clima.html"}]}]}</script>
@@ -492,6 +492,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic" id="t-hist"></p></div>
   </div>
   <div class="records" id="h-records"></div>
+  <div class="grafics ind-clima" id="ind-hist">
+    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Quant costa cada grau (MODIS i ERA5-Land, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Què mostra.</b> Cada punt és una temporada des del 2000: a la dreta, els hiverns més càlids (temperatura mitjana de desembre a febrer, ERA5-Land); a dalt, les temporades amb més dies de neu (MODIS). La recta resumeix quants dies de neu es perden, de mitjana, per cada grau més d'hivern.</p><p><b>Com llegir-lo.</b> Com més inclinada és la recta, més sensible és la zona a la temperatura. La franja «entre … i …» és l'interval de confiança del 95 %: on és, amb tota probabilitat, el pendent real.</p><p><b>Compte.</b> És el que ha passat des del 2000, no una projecció del futur. Els hiverns càlids sovint són també secs: la recta barreja l'efecte de la temperatura i el de la precipitació. Només es dona la xifra si la relació és estadísticament clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="com-funciona.html#ind-grau">Mètode →</a></p></div></div>
+      <div class="ind-xifra"><span class="valor" id="grau-v">–</span><span class="detall" id="grau-d"></span></div>
+      <div class="lloc"><canvas id="g-grau" aria-label="Dies de neu de cada temporada contra la temperatura de l'hivern, amb la recta de regressió"></canvas></div>
+      <p class="nota-grafic" id="t-grau"></p>
+      <details class="plec"><summary>Més detalls</summary><p class="nota-grafic" id="grau-mes"></p></details>
+    </div>
+    <div class="grafic ample" id="desembre"><div class="cap-grafic"><h3 id="des-titol">El desembre no mana (MODIS, context)</h3><div class="ajuda" id="aj-des" hidden><p><b>Què mostra.</b> Si un mes amb poca neu anuncia un altre mes amb poca neu. Cada casella és la correlació (de Spearman) entre el % nevat mitjà de dos mesos, amb les temporades completes des del 2000 (MODIS).</p><p><b>Com llegir-lo.</b> 1 vol dir que van sempre de bracet; 0, que no tenen res a veure; en blau, quan un és alt l'altre també ho sol ser. Les caselles pàl·lides no són estadísticament clares (p ≥ 0,05). La casella amb vora és desembre × abril.</p><p><b>Compte.</b> Amb 26 temporades i 21 parelles de mesos, alguna casella pot sortir clara per atzar. Una correlació baixa no vol dir que el desembre no importi per a res: vol dir que no permet endevinar l'abril.</p><p class="ajuda-mes"><a href="com-funciona.html#ind-desembre">Mètode →</a></p></div></div>
+      <p class="ind-titular" id="des-frase"></p>
+      <div class="lloc lloc-des"><canvas id="g-des" aria-label="Correlació entre el % nevat dels mesos de novembre a maig"></canvas></div>
+      <p class="nota-grafic" id="t-des"></p>
+      <details class="plec"><summary>Més detalls</summary><p class="nota-grafic">Desembres i abrils repartits en terços (baix, mig i alt) segons el % nevat mitjà del mes: quantes temporades hi ha a cada combinació.</p><div class="taula-wrap"><table class="taula ind-taula" id="des-taula"></table></div></details>
+    </div>
+  </div>
 </section>
 
 <section class="dades revela" id="context" data-xifres>
@@ -512,6 +526,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
       <p class="nota-grafic nota-context"><b>Això és context, no la xifra d'avui.</b> La xifra de referència és la de Sentinel-2 (a dalt, «% de l'habitual»): compara amb les temporades des del 2017 i veu millor les clapes, per això les dues poden no coincidir. <a href="validacio.html#s2-modis">Per què →</a></p></div>
+  </div>
+  <div class="grafics ind-clima" id="sequera">
+    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequera de neu (MODIS, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>Què mostra.</b> Si cada zona té menys superfície nevada que l'habitual per a la data, comparada amb les temporades completes des del 2000 (MODIS, mitjana de 15 dies). Cada fila és una zona i cada columna un dia.</p><p><b>Com llegir-lo.</b> Gris: normal o més neu que l'habitual. Groc: una mica sec (entre les 3 de cada 10 temporades amb menys neu). Taronja i vermell: sequera moderada, severa i extrema (entre les 2, 1 o mitja de cada 10). Granat: la més baixa des del 2000 per a aquell dia.</p><p><b>Compte.</b> És superfície nevada, no aigua: una zona pot tenir poca neu però gruixuda, o molta però prima. Al principi i al final de la temporada (quan l'habitual és tenir menys d'un 10 % nevat) no es classifica. No diu res de l'estat del mantell ni del perill d'allaus: per a això, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA de l'ICGC</a>.</p><p class="ajuda-mes"><a href="com-funciona.html#ind-sequera">Mètode →</a></p></div><div class="xips" id="seq-xips"></div></div>
+      <p class="ind-titular" id="seq-titular"></p>
+      <ul class="semafor" id="seq-semafor"></ul>
+      <div class="lloc lloc-seq"><canvas id="g-seq" aria-label="Franja de sequera de neu: una fila per zona i un color per dia"></canvas></div>
+      <div class="seq-llegenda" id="seq-llegenda" aria-hidden="true"></div>
+      <p class="nota-grafic" id="t-seq"></p>
+      <details class="plec"><summary>Més detalls</summary><p class="nota-grafic">Cada dia es compara la mitjana de 15 dies del % nevat MODIS (7 abans i 7 després; a la temporada en curs, només els d'abans) amb la mateixa finestra de cada temporada completa des del 2000. El percentil diu quantes temporades, de cada 100, tenien menys neu aquell dia. Llindars fixos: per sota del percentil 30, una mica sec; del 20, sequera moderada; del 10, severa; del 5, extrema; per sota de totes, rècord. És la mateixa idea que els índexs de sequera de neu de la literatura (Huning i AghaKouchak, 2020, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">PNAS</a>), però amb superfície en lloc d'aigua.</p></details>
+    </div>
   </div>
 </section>
 
@@ -620,7 +644,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=40" defer></script>
+<script src="clima.js?v=41" defer></script>
 <script src="atles.js?v=7" defer></script>
 </body>
 </html>
