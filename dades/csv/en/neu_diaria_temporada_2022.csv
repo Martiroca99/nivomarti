@@ -5,7 +5,7 @@
 # Processing version (changes when the series is recomputed): 1
 # Area of each zone (km², terrain above 1,000 m): tot 3,716.3 · aran 857.3 · ribagorcana 483.7 · pallaresa 1,044.6 · perafita 266.2 · cadi 129.3 · ter 431.4 · prepirineu 503.8
 # Citation: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v2.0) [website and dataset]. https://laneuenxifres.cat/
-# Licence: CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/); original sources keep their own licences.
+# Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); original sources keep their own licences.
 # Stable URL: https://laneuenxifres.cat/dades/csv/en/neu_diaria_temporada_2022.csv
 # Columns and units:
 #   data: YYYY-MM-DD

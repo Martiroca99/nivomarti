@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=8e12839a"></script>
+  <script src="i18n/es.js?v=5f6c96de"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <title>Nieve en el Balandrau (2.585 m) · La nieve en cifras</title>
   <meta name="description" content="¿Hay nieve en el Balandrau (2.585 m)? 1 % de terreno nevado a la altitud de la cima según el Sentinel-2 el 15 de diciembre de 2026, cota de nieve en la cara norte y comparación con lo habitual.">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=349">
+  <link rel="stylesheet" href="estil.css?v=347">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/cims/balandrau.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/cims/balandrau.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/cims/balandrau.html">
@@ -496,19 +496,19 @@ if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(tEvita)
 else { evitaEtiquetes(); window.addEventListener('resize', function () { clearTimeout(tEvita); tEvita = setTimeout(evitaEtiquetes, 200); }); }
 var REAL = {
 ca: { b: 'Què és real en aquest paisatge?', t: 'Què és real en aquest paisatge',
-c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
+c: '<b>Calculat</b> per a l\'hora d\'ara: el sol, la lluna i la seva fase, el color del cel, la llum als cims a l\'alba i a la posta, la claror de la lluna sobre la neu i, a la pantalla d\'entrada, els estels del cel del nord.',
 d: '<b>Dades</b>: la neu baixa fins a la cota de neu de la imatge Sentinel-2 {img}. Els núvols, la boira, el vent i la nevada segueixen el model Open-Meteo d\'ara: si hi cau neu, és que ara neva al Pirineu.',
 i: '<b>Il·lustració</b>: els colors, la forma dels núvols i de la boira, els estels de la capçalera i els estels fugaços de les nits de pluja d\'estels. La silueta és el relleu real vist des del sud, amb l\'altura exagerada unes 6-8 vegades; el sol i la lluna van a la seva direcció real, però més a prop de les carenes.',
 del: 'del {d} ({c}\u00a0m)', ult: 'més recent', tanca: 'Tanca',
 mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'] },
 es: { b: '¿Qué es real en este paisaje?', t: 'Qué es real en este paisaje',
-c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
+c: '<b>Calculado</b> para la hora actual: el sol, la luna y su fase, el color del cielo, la luz en las cimas al amanecer y al atardecer, la claridad de la luna sobre la nieve y, en la pantalla de entrada, las estrellas del cielo del norte.',
 d: '<b>Datos</b>: la nieve baja hasta la cota de nieve de la imagen Sentinel-2 {img}. Las nubes, la niebla, el viento y la nevada siguen el modelo Open-Meteo actual: si cae nieve, es que ahora nieva en el Pirineo.',
 i: '<b>Ilustración</b>: los colores, la forma de las nubes y de la niebla, las estrellas de la cabecera y las fugaces de las noches de lluvia de estrellas. La silueta es el relieve real visto desde el sur, con la altura exagerada unas 6-8 veces; el sol y la luna van en su dirección real, pero más cerca de las crestas.',
 del: 'del {d} ({c}\u00a0m)', ult: 'más reciente', tanca: 'Cerrar',
 mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'] },
 en: { b: 'What is real in this landscape?', t: 'What is real in this landscape',
-c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
+c: '<b>Calculated</b> for the current time: the sun, the moon and its phase, the sky colour, the light on the peaks at sunrise and sunset, the moonlight on the snow and, on the entry screen, the stars of the northern sky.',
 d: '<b>Data</b>: the snow comes down to the snow line of the Sentinel-2 image {img}. Clouds, mist, wind and snowfall follow the current Open-Meteo model: if snow is falling here, it is snowing in the Pyrenees now.',
 i: '<b>Illustration</b>: the colours, the shape of the clouds and mist, the stars in the header and the shooting stars on meteor-shower nights. The silhouette is the real relief seen from the south, with height exaggerated about 6-8 times; the sun and moon sit in their real direction, but closer to the ridges.',
 del: 'of {d} ({c}\u00a0m)', ult: 'most recent', tanca: 'Close',
@@ -588,16 +588,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/">La nieve en cifras</a> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/com-funciona.html">Cómo funciona</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es" rel="license noopener" target="_blank">CC BY-NC 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=158"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=159"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script src="punt.js?v=22" defer></script>
+<script src="punt.js?v=20" defer></script>
 <script>window.LLOC = {"tipus": "cim", "id": "balandrau", "nom": "Balandrau", "pct": 1, "data": "2026-12-15", "lat": 42.3701, "lon": 2.2196};</script>
 <script src="raco.js?v=11" defer></script>
-<script src="llocs.js?v=25" defer></script>
+<script src="llocs.js?v=24" defer></script>
 <script src="targeta.js?v=12" defer></script>
 </body>
 </html>
