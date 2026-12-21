@@ -654,21 +654,21 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script src="resposta.js?v=27" async></script>
   <script src="raco.js?v=11" async></script>
   <div class="estat" data-xifres>
-    <div class="xifra"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
-    <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
+    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra" data-origen="sup"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
+    <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
+    <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v2.0 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a> · <a href="es/sobre.html#citar">cómo citarlo</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
+  <div class="avanc-emb"><a class="avanc-clima" id="avanc-clima" href="es/clima.html" data-origen="habitual">
     <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
     <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
     <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
     <span class="fl" aria-hidden="true">→</span>
-  </a>
+  </a></div>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
     <summary><b>La cota día a día, entre imágenes Sentinel-2</b><span>Cómo sube y baja la cota cada día, con un satélite menos detallado (VIIRS, 500 m)</span></summary>
@@ -676,7 +676,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="dd-intro">Sentinel-2 es la referencia (20 m), pero pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan) y a menudo encuentra nubes. Los satélites VIIRS de la NASA, sucesores de MODIS, pasan cada día con píxeles de 500 m: calculamos su cota de nieve y la pintamos sobre el relieve. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Día"></div>
       <div class="dd-xifres">
-        <div class="xifra"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
+        <div class="xifra" data-origen="viirs"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
         <div class="xifra"><span class="etiqueta">Terreno nevado (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
       </div>
       <div class="dd-mapa" id="dd-mapa"><p class="carregant">Cargando…</p></div>
@@ -809,7 +809,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <label>Temporada: <select id="g-temporada"></select></label>
     </div>
     <div class="gruix-cap" style="margin-top:12px">
-      <div class="xifra"><span class="etiqueta">Espesor ahora (sensor automático)</span><span class="valor" id="g-ara">–</span><span class="detall" id="g-ara-d"></span></div>
+      <div class="xifra" data-origen="gruix"><span class="etiqueta">Espesor ahora (sensor automático)</span><span class="valor" id="g-ara">–</span><span class="detall" id="g-ara-d"></span></div>
       <div class="xifra"><span class="etiqueta">Estación</span><span class="valor" id="g-alt" style="font-size:1.3rem">–</span><span class="detall" id="g-info"></span></div>
     </div>
     <div class="imatge-blanca"><a id="g-enllac" target="_blank" rel="noopener" aria-label="Gráfico de la evolución del espesor de nieve (ICGC)"><img id="g-img" alt="Gráfico de la evolución del espesor de nieve (ICGC)"></a></div>
@@ -939,6 +939,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <script src="comu.js?v=149" defer></script>
+<script src="origen.js?v=1" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
