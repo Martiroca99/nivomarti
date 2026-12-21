@@ -56,6 +56,7 @@
     'relació moderada, van junts': ['relación moderada, van juntos', 'moderate relationship, they move together'],
     'relació moderada, van al revés': ['relación moderada, van al revés', 'moderate relationship, they move in opposite directions'],
     'relació feble o cap': ['relación débil o nula', 'weak or no relationship'],
+    'Els dos eixos mesuren el mateix (en unitats diferents): la relació és perfecta per força i no diu res.': ['Los dos ejes miden lo mismo (en unidades distintas): la relación es perfecta por fuerza y no dice nada.', 'Both axes measure the same thing (in different units): the relationship is perfect by construction and tells you nothing.'],
     'Calen almenys 5 temporades acabades per calcular la relació.': ['Hacen falta al menos 5 temporadas terminadas para calcular la relación.', 'At least 5 completed seasons are needed to compute the relationship.'],
     'Eix vertical:': ['Eje vertical:', 'Vertical axis:'],
     'Eix horitzontal:': ['Eje horizontal:', 'Horizontal axis:'],
@@ -334,6 +335,7 @@
     E.h = q.h === '1'; E.dif = q.d === '1';
     if (q.x && (q.x === 'any' || IND[q.x])) { E.tx = q.x; }
     if (q.y && IND[q.y]) { E.ty = q.y; }
+    if (E.tx === E.ty) { E.tx = 'any'; }      // adreça amb el mateix indicador als dos eixos: per temporada
     if (q.z != null && q.z !== '') { E.tz = E.pz = Math.max(0, Math.min(zones.length - 1, Number(q.z) || 0)); }
     if (q.a) { E.pa = q.a === 'a' ? null : Number(q.a); }
     if (q.f === 'modis' || q.f === 's2') { E.pf = q.f; }
@@ -467,6 +469,13 @@
       if (v.est && !c.e) { c.e = (estacions()[0] || {}).codi; }
       if (ts.indexOf(c.a) < 0) { c.a = ts[ts.length - 1]; }
     } else if (k === 'z') { c.z = Number(s.value); } else if (k === 'a') { c.a = Number(s.value); } else { c[k] = s.value; }
+    // Dues corbes idèntiques no comparen res: si passa, aquesta passa a una temporada que no hi sigui
+    var igual = function (p, q) { return p.v === q.v && p.z === q.z && p.o === q.o && p.e === q.e; };
+    if (E.corbes.some(function (q, j) { return j !== i && igual(q, c) && q.a === c.a; })) {
+      var usades = E.corbes.filter(function (q, j) { return j !== i && igual(q, c); }).map(function (q) { return q.a; });
+      var lliures = tempsVar(VAR[c.v]).filter(function (a) { return usades.indexOf(a) < 0; });
+      if (lliures.length) { c.a = lliures[lliures.length - 1]; }
+    }
     pintaCorbes(); pintaSeries();
   });
   $('s-corbes').addEventListener('click', function (e) {
@@ -558,8 +567,8 @@
     { k: 'fusio', f: 'modis', nom: 'Data de fusió', data: true, desc: 'Primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim.' },
     { k: 'vel_fusio_km2_dia', f: 'modis', nom: 'Velocitat de fusió', u: 'km²/dia', dec: 1, desc: 'Superfície nevada que es perd cada dia mentre es fon, entre el 80 % i el 20 % del màxim.' },
     { k: 'albedo_primavera', f: 'modis', nom: 'Albedo de primavera', u: '%', dec: 1, beta: true, desc: 'Albedo mitjà de la neu al març i l\'abril. Com més baix, més bruta o envellida és la neu.' },
-    { k: 'swe_max_mm', f: 'era5', nom: 'Aigua màxima a la neu', u: 'mm', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en mm (ERA5-Land).' },
-    { k: 'swe_max_hm3', f: 'era5', nom: 'Aigua màxima a la neu (volum)', u: 'hm³', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en hm³ (ERA5-Land).' },
+    { k: 'swe_max_mm', f: 'era5', mesura: 'swe_max', nom: 'Aigua màxima a la neu', u: 'mm', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en mm (ERA5-Land).' },
+    { k: 'swe_max_hm3', f: 'era5', mesura: 'swe_max', nom: 'Aigua màxima a la neu (volum)', u: 'hm³', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada, en hm³ (ERA5-Land).' },
     { k: 'data_swe_max', f: 'era5', nom: "Dia del màxim d'aigua", data: true, desc: 'Dia en què la neu guardava més aigua (ERA5-Land).' },
     { k: 'fi_neu_swe', f: 'era5', nom: "Fi de l'aigua a la neu", data: true, desc: 'Primer dia, després del màxim, en què l\'aigua a la neu baixa del 10 % del màxim (ERA5-Land).' },
     { k: 'fusio_mm_dia', f: 'era5', nom: 'Fusió mitjana', u: 'mm/dia', dec: 1, desc: 'Aigua que perd la neu cada dia de mitjana, des del màxim fins que en queda el 10 % (ERA5-Land).' },
@@ -567,11 +576,12 @@
     { k: 't_hivern', f: 'era5', nom: "Temperatura d'hivern", u: '°C', dec: 1, desc: 'Temperatura mitjana a 2 m per sobre dels 1.000 m, de desembre a febrer (ERA5-Land).' }
   ];
   var IND = { any: { k: 'any', nom: 'Temporada', u: '' } }; INDS.forEach(function (x) { IND[x.k] = x; });
-  function opcionsInd(sel, valor, ambAny) {
+  function opcionsInd(sel, valor, ambAny, altre) {
+    // L'indicador de l'altre eix no es pot triar: el mateix indicador als dos eixos és una comparació buida
     sel.innerHTML = (ambAny ? '<option value="any"' + (valor === 'any' ? ' selected' : '') + '>Temporada (any)</option>' : '') + FONTS.map(function (f) {
       var l = INDS.filter(function (x) { return x.f === f[0]; }); if (!l.length) { return ''; }
       return '<optgroup label="' + esc(f[1]) + '">' + l.map(function (x) {
-        return '<option value="' + x.k + '"' + (x.k === valor ? ' selected' : '') + '>' + esc(tt(x.nom) + (x.beta ? ' (BETA)' : '') + (x.u ? ' · ' + x.u : '')) + '</option>';
+        return '<option value="' + x.k + '"' + (x.k === valor ? ' selected' : '') + (x.k === altre ? ' disabled' : '') + '>' + esc(tt(x.nom) + (x.beta ? ' (BETA)' : '') + (x.u ? ' · ' + x.u : '')) + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
   }
@@ -621,7 +631,11 @@
   ['t-x', 't-y', 't-zona'].forEach(function (id) {
     $(id).addEventListener('change', function () {
       if (!IND[$('t-x').value] || !IND[$('t-y').value]) { return; }   // opcions encara buides: la pestanya no s'ha obert
-      E.tx = $('t-x').value; E.ty = $('t-y').value; E.tz = Number($('t-zona').value); pintaTemporades();
+      var nx = $('t-x').value, ny = $('t-y').value;
+      if (nx === ny) {        // mai el mateix indicador als dos eixos: s'intercanvien
+        if (id === 't-x') { ny = E.tx !== 'any' ? E.tx : (nx !== 'dies_neu' ? 'dies_neu' : 's2_mitjana'); } else { nx = E.ty; }
+      }
+      E.tx = nx; E.ty = ny; E.tz = Number($('t-zona').value); pintaTemporades();
     });
   });
   $('t-cap').addEventListener('click', function (e) {
@@ -631,7 +645,7 @@
   });
   function pintaTemporades() {
     desaAdreca();
-    opcionsInd($('t-x'), E.tx, true); opcionsInd($('t-y'), E.ty, false); $('t-zona').value = E.tz;
+    opcionsInd($('t-x'), E.tx, true, E.ty); opcionsInd($('t-y'), E.ty, false, E.tx); $('t-zona').value = E.tz;
     var X = IND[E.tx], Y = IND[E.ty], z = (X.tota || Y.tota) ? ZONA_TOTA : zones[E.tz], c = colors();
     $('t-zona').disabled = !!(X.tota || Y.tota);
     var vals = valorsTemporada(z), anys = Object.keys(vals).map(Number).sort();
@@ -650,13 +664,15 @@
     var ds = [{ label: 'Temporades acabades', data: acabades.map(punt), pointRadius: 5, pointHoverRadius: 7, showLine: X.k === 'any', borderColor: c.gris + '88', borderWidth: 1,
       pointBackgroundColor: acabades.map(function (f) { return colorAny(f.a); }), pointBorderColor: acabades.map(function (f) { return colorAny(f.a); }) }];
     if (enCurs.length) { ds.push({ label: 'Temporada en curs (encara no ha acabat)', data: enCurs.map(punt), pointRadius: 6, pointStyle: 'circle', borderColor: '#e8590c', pointBorderColor: '#e8590c', pointBorderWidth: 2, pointBackgroundColor: 'transparent', backgroundColor: 'transparent' }); }
-    var eixInd = function (x, pos) {
+    var eixInd = function (x, pos, eix) {
       var o = { position: pos, title: { display: true, text: x.k === 'any' ? 'Temporada' : tt(x.nom) + (x.u ? ' (' + x.u + ')' : ''), color: c.suau }, ticks: { color: c.suau }, grid: { color: c.reixa } };
       if (x.data || x.k === 'any') { o.ticks.callback = function (v) { return fmtInd(x, v); }; }
+      else if (files.every(function (f) { return f[eix] >= 0; })) { o.beginAtZero = true; }   // quantitats: els dos eixos des de 0
       if (x.k === 'any') { o.ticks.stepSize = 2; o.ticks.callback = function (v) { return v % 1 ? '' : nomTemp(v); }; }
       return o;
     };
-    var r = pearson(acabades.map(function (f) { return [f.x, f.y]; })), txt = [];
+    var mateix = X.mesura && X.mesura === Y.mesura;    // la mateixa mesura en unitats diferents: r = 1 per força
+    var r = mateix ? null : pearson(acabades.map(function (f) { return [f.x, f.y]; })), txt = [];
     if (r != null && X.k !== 'any') {     // recta de mínims quadrats (només temporades acabades)
       var n = acabades.length, mx = 0, my = 0, sxy = 0, sxx = 0, xmin = Infinity, xmax = -Infinity;
       acabades.forEach(function (f) { mx += f.x / n; my += f.y / n; xmin = Math.min(xmin, f.x); xmax = Math.max(xmax, f.x); });
@@ -669,9 +685,9 @@
       plugins: { legend: { position: 'bottom', labels: { color: c.text, usePointStyle: true } },
         tooltip: { filter: function (it) { return it.raw && it.raw.a != null; }, callbacks: { title: function (it) { return it.length ? nomTemp(it[0].raw.a) : ''; },
           label: function (it) { return (X.k === 'any' ? '' : tt(X.nom) + ': ' + fmtInd(X, it.raw.x) + ' · ') + tt(Y.nom) + ': ' + fmtInd(Y, it.raw.y); } } } },
-      scales: { x: eixInd(X, 'bottom'), y: eixInd(Y, 'left') } } });
+      scales: { x: eixInd(X, 'bottom', 'x'), y: eixInd(Y, 'left', 'y') } } });
     if (X.k !== 'any') {
-      txt.push(r == null ? F('Calen almenys 5 temporades acabades per calcular la relació.') :
+      txt.push(mateix ? F('Els dos eixos mesuren el mateix (en unitats diferents): la relació és perfecta per força i no diu res.') : r == null ? F('Calen almenys 5 temporades acabades per calcular la relació.') :
         F('r de Pearson = {0} ({1} temporades acabades): {2}. Relació no vol dir causa.', num(r, 2), acabades.length,
           F(Math.abs(r) >= 0.7 ? (r > 0 ? 'relació forta, van junts' : 'relació forta, van al revés') : Math.abs(r) >= 0.4 ? (r > 0 ? 'relació moderada, van junts' : 'relació moderada, van al revés') : 'relació feble o cap')));
     }
@@ -838,7 +854,7 @@
   function pintaGruix() {
     var dies = Object.keys(D.perfils.dies).sort().reverse();
     if (!E.gd || dies.indexOf(E.gd) < 0) { E.gd = dies[0]; }
-    if (E.gd2 && dies.indexOf(E.gd2) < 0) { E.gd2 = null; }
+    if (E.gd2 && (dies.indexOf(E.gd2) < 0 || E.gd2 === E.gd)) { E.gd2 = null; }   // el mateix dia dues vegades no compara res
     $('g-dia').innerHTML = dies.map(function (d) { return '<option value="' + d + '">' + dataLlarga(d) + '</option>'; }).join('');
     $('g-dia2').innerHTML = '<option value="">' + esc(F('cap')) + '</option>' + dies.map(function (d) { return '<option value="' + d + '">' + dataLlarga(d) + '</option>'; }).join('');
     $('g-dia').value = E.gd; $('g-dia2').value = E.gd2 || ''; $('g-zona').value = E.gz || 0;
