@@ -120,8 +120,9 @@
   function creaMapa() {
     var el = $('sim-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
-    if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones); }   // fora de les zones, el fons en gris (comu.js)
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones); }   // fora de les zones, vel gris (comu.js)
+    if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'sim-capa', attribution: ATR_DEM }).addTo(mapa);
     capaZones = L.geoJSON(zones, {
       style: function () { return { color: fosc() ? '#9aabc2' : '#46526a', weight: 1, opacity: 0.7, fill: false }; },

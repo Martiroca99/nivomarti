@@ -262,9 +262,10 @@
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapaTria);
-    if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, el fons en gris (comu.js)
-    if (actual.mapa && actual.mapa.capes) { capaNeu(actual.mapa).addTo(mapaTria); }
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapaTria);
+    if (window.mascaraAmbit) { window.mascaraAmbit(mapaTria, D.zones); }   // fora de les zones, vel gris (comu.js)
+    var neuTria = actual.mapa && actual.mapa.capes ? capaNeu(actual.mapa).addTo(mapaTria) : null;
+    if (window.opcioOrto) { window.opcioOrto(mapaTria, topo, neuTria); }   // topogràfic o ortofoto (comu.js)
     mapaTria.fitBounds(actual.mapa ? actual.mapa.limits : [[42.1, 0.64], [42.86, 2.41]]);
     capaMarques = L.layerGroup().addTo(mapaTria);
     mapaTria.on('click', function (e) {

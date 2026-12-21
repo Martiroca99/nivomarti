@@ -469,6 +469,15 @@ window.velFons = function (mapa) {
   return L.polygon([[-85, -180], [85, -180], [85, 180], [-85, 180]], { pane: 'fons-vel', renderer: L.svg({ pane: 'fons-vel', padding: 1 }),
     className: 'fons-vel', stroke: false, fillOpacity: 1, interactive: false }).addTo(mapa);
 };
+// Botó de capes amb l'opció d'ortofoto de l'ICGC al costat del topogràfic (topo: la capa de fons ja posada). Si es passa
+// la capa de neu, es pinta blanca sobre la foto i blava sobre el mapa (colorNeuSegonsFons). Torna la capa d'ortofoto.
+window.opcioOrto = function (mapa, topo, neu) {
+  var atr = ((topo.getLayers ? topo.getLayers()[0] : topo) || {}).options.attribution;
+  var orto = (window.fonsNitid || L.tileLayer)('https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: atr });
+  L.control.layers({ 'Topogràfic (ICGC)': topo, 'Ortofoto (ICGC)': orto }, {}, { collapsed: true }).addTo(mapa);
+  if (neu && window.colorNeuSegonsFons) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
+  return orto;
+};
 window.mascaraAmbit = function (mapa, gj) {
   var grup = L.layerGroup().addTo(mapa);
   grup.addLayer(window.velFons(mapa));
