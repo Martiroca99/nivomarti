@@ -145,14 +145,16 @@ def dins_temporada_s2(d):
     return m >= 11 or m <= 5 or (m == 6 and dia == 1)
 
 
+MAX_FORAT_S2 = 15   # dies: més enllà, entre dues imatges clares no s'interpola
+
+
 def interpolada_s2(dies, a0, zona_s2=TOT):
     ini = dt.date(a0, 11, 1)
     pts = [((dt.date.fromisoformat(d['data']) - ini).days, d['zones'][zona_s2]['neu_est_ha'] / 100) for d in dies
            if temporada_s2(d['data']) == a0 and d['zones'].get(zona_s2) and d['zones'][zona_s2].get('neu_est_ha') is not None]
     if len(pts) < 3:
         return None
-    if pts[0][0] > 0:
-        pts.insert(0, (0, 0))
+    # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
     out, j = [], 0
     for i in range(N_S2 + 1):
         x = i * PAS_S2
@@ -160,6 +162,12 @@ def interpolada_s2(dies, a0, zona_s2=TOT):
             j += 1
         a, b = pts[j], pts[j + 1]
         if x < pts[0][0] or x > pts[-1][0]:
+            out.append(None)
+            continue
+        if x == a[0] or x == b[0]:
+            out.append(a[1] if x == a[0] else b[1])
+            continue
+        if b[0] - a[0] > MAX_FORAT_S2:
             out.append(None)
             continue
         out.append(a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))

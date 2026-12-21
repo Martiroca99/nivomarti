@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b7816ada"></script>
+  <script src="i18n/es.js?v=c4ada471"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -943,8 +943,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=154" defer></script>
-<script src="origen.js?v=1" defer></script>
+<script src="comu.js?v=155" defer></script>
+<script src="origen.js?v=2" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1532,13 +1532,18 @@ quanScripts(function () {
     var pts = serie.dies.filter(function (d) { return temporadaDe(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });   // en km²
     if (pts.length < 3) { return null; }
-    if (pts[0][0] > 0) { pts.unshift([0, 0]); }
-    var out = [], j = 0;
+    // Entre dues imatges clares es fa una recta, però només si són a 15 dies o menys (tres passades de Sentinel-2):
+    // més enllà, el valor d'aquells dies és desconegut i es deixa buit. Abans de la primera imatge clara no es posa
+    // cap zero (decisió del 21-XII-2026: abans s'interpolava fins a 35 dies i es forçava 0 km² l'1 de novembre).
+    var MAX_FORAT = 15, out = [], j = 0;
     for (var i = 0; i <= N_COMP; i++) {
       var x = i * PAS_COMP;
       while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
       var a = pts[j], b = pts[j + 1];
       if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
+      if (x === a[0]) { out.push(a[1]); continue; }
+      if (x === b[0]) { out.push(b[1]); continue; }
+      if (b[0] - a[0] > MAX_FORAT) { out.push(null); continue; }
       out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
     }
     return out;
@@ -1601,10 +1606,17 @@ quanScripts(function () {
       .map(function (t) { return { t: t, s: serieInterpolada(zona, t) }; }).filter(function (o) { return o.s; });
     var meva = serieInterpolada(zona, temp) || [];
     var dataDe = function (i) { return new Date(anyIni, 10, 1 + i * PAS_COMP).getTime(); };
-    var mitjana = [], minim = [], maxim = [];
+    var mitjana = [], minim = [], maxim = [], mediana = [], p25 = [], p75 = [];
+    // Percentil amb interpolació lineal (tipus 7 de Hyndman i Fan, el de R i Excel)
+    function percentil(ord, q) { var h = (ord.length - 1) * q, b = Math.floor(h); return ord[b] + (h - b) * ((ord[b + 1] != null ? ord[b + 1] : ord[b]) - ord[b]); }
     for (var i = 0; i <= N_COMP; i++) {
       var v = altres.filter(function (o) { return o.s[i] != null; }).map(function (o) { return { t: o.t, y: o.s[i] }; });
       var ok = v.length >= 3, lo = null, hi = null;
+      // Mediana i franja P25–P75 només amb 5 temporades o més (amb poques, els percentils són gairebé els extrems)
+      var ord = v.map(function (o) { return o.y; }).sort(function (a, b) { return a - b; }), okP = ord.length >= 5;
+      mediana.push({ x: dataDe(i), y: okP ? percentil(ord, 0.5) : null });
+      p25.push({ x: dataDe(i), y: okP ? percentil(ord, 0.25) : null });
+      p75.push({ x: dataDe(i), y: okP ? percentil(ord, 0.75) : null });
       v.forEach(function (o) { if (!lo || o.y < lo.y) { lo = o; } if (!hi || o.y > hi.y) { hi = o; } });
       mitjana.push({ x: dataDe(i), y: ok ? v.reduce(function (a, o) { return a + o.y; }, 0) / v.length : null });
       minim.push({ x: dataDe(i), y: ok ? lo.y : null, t: ok ? lo.t : null });
@@ -1617,6 +1629,9 @@ quanScripts(function () {
     var sets = [
       { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3 },
       { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3 },
+      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3 },
+      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3 },
+      { label: 'Mediana', data: mediana, borderColor: gris, backgroundColor: gris, borderWidth: 1.2, pointRadius: 0, order: 2, hidden: true },
       { label: 'Mitjana ' + rang, data: mitjana, borderColor: gris, backgroundColor: gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 },
       { label: 'Temporada ' + tempCurta(temp), data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
         borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1 }
@@ -1631,20 +1646,32 @@ quanScripts(function () {
     dibuixa('g-comp', { type: 'line', data: { datasets: sets }, options: opcionsBase({
       plugins: {
         legend: { display: true, position: 'bottom', labels: { color: colorText, usePointStyle: true, pointStyle: 'line', boxWidth: 26,
-                  filter: function (it) { return it.text !== 'Mínim'; },
+                  filter: function (it) { return it.text !== 'Mínim' && it.text !== 'P25'; },
                   generateLabels: function (ch) {
                     var l = Chart.defaults.plugins.legend.labels.generateLabels(ch);
-                    l.forEach(function (x) { if (x.text === 'Màxim') { x.text = 'Rang mínim–màxim'; x.pointStyle = 'rect'; x.fillStyle = gris + '55'; x.strokeStyle = gris + '55'; } });
-                    return l; } } },
-        tooltip: { filter: function (it) { return it.dataset.label !== 'Mínim' && it.dataset.label !== 'Màxim'; },
+                    l.forEach(function (x) { if (x.text === 'Màxim') { x.text = 'Rang mínim–màxim'; x.pointStyle = 'rect'; x.fillStyle = gris + '55'; x.strokeStyle = gris + '55'; }
+                      if (x.text === 'P75') { x.text = 'Franja central (P25–P75)'; x.pointStyle = 'rect'; x.fillStyle = gris + '88'; x.strokeStyle = gris + '88'; } });
+                    return l; },
+                  // La llegenda encén i apaga cada capa; el mínim i el P25 van amb el màxim i el P75
+                  },
+                  onClick: function (e, it, lg) {
+                    var ch = lg.chart, ds = ch.data.datasets, i = it.datasetIndex, parella = { 'Màxim': 'Mínim', 'P75': 'P25' }[ds[i].label];
+                    var vis = !ch.isDatasetVisible(i);
+                    ch.setDatasetVisibility(i, vis);
+                    if (parella) { ds.forEach(function (d, j) { if (d.label === parella) { ch.setDatasetVisibility(j, vis); } }); }
+                    ch.update();
+                  } },
+        tooltip: { filter: function (it) { return ['Mínim', 'Màxim', 'P25', 'P75'].indexOf(it.dataset.label) < 0; },
           callbacks: { title: function (it) { return it.length ? dataLlarga(isoLocal(it[0].parsed.x)) : ''; },
                        label: function (it) { return it.dataset.label + ': ' + (it.parsed.y == null ? '–' : num(Math.round(it.parsed.y))) + ' km²'; },
                        // Màxim i mínim històrics d'aquella data, amb la temporada que els va fer
                        afterBody: function (it) {
                          var k = it.length ? it[0].dataIndex : -1, hi = maxim[k], lo = minim[k];
                          if (!hi || hi.y == null) { return []; }
-                         return ['Màxim històric: ' + num(Math.round(hi.y)) + ' km² (' + hi.t + ')',
-                                 'Mínim històric: ' + num(Math.round(lo.y)) + ' km² (' + lo.t + ')'];
+                         var l = ['Màxim històric: ' + num(Math.round(hi.y)) + ' km² (' + hi.t + ')',
+                                  'Mínim històric: ' + num(Math.round(lo.y)) + ' km² (' + lo.t + ')'];
+                         if (p25[k] && p25[k].y != null) { l.push('Franja central: ' + num(Math.round(p25[k].y)) + '–' + num(Math.round(p75[k].y)) + ' km²'); }
+                         return l;
                        } } } },
       scales: { x: eixTemps, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }) });
     // Frase resum: com va la temporada respecte a la mitjana
@@ -2771,9 +2798,9 @@ quanScripts(function () {
     var pC = document.getElementById('ra-classe');
     if (h.menys != null && h.nAltres >= 5 && !h.poca) {
       var n = h.nAltres, t, rang = h.rang ? ' (' + h.rang + ')' : '';
-      if (h.menys === 0) { t = 'Menys neu que a cap de les ' + n + ' temporades anteriors per aquesta data' + rang + '.'; }
-      else if (h.menys === n) { t = 'Més neu que a cap de les ' + n + ' temporades anteriors per aquesta data' + rang + '.'; }
-      else { t = 'Per aquesta data, ' + h.menys + ' de les ' + n + ' temporades anteriors tenien menys neu' + rang + '.'; }
+      if (h.menys === 0) { t = 'Menys neu que a cap de les ' + n + ' temporades anteriors amb dades per aquesta data' + rang + '.'; }
+      else if (h.menys === n) { t = 'Més neu que a cap de les ' + n + ' temporades anteriors amb dades per aquesta data' + rang + '.'; }
+      else { t = 'Per aquesta data, ' + h.menys + ' de les ' + n + ' temporades anteriors amb dades tenien menys neu' + rang + '.'; }
       pC.textContent = t; pC.hidden = false;
     } else { pC.hidden = true; }
     // Canvis respecte de la imatge clara anterior i de fa uns 30 dies (±7), amb la superfície estimada de la mateixa zona

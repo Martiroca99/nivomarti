@@ -474,6 +474,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Cota on comença la neu (quan no hi ha cota del 50 %)</td><td class="ajusta">Primera franja amb ≥ 20 % nevat</td><td class="ajusta">403 parelles: 81,1 % d'encert a les estacions</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr><td class="ajusta">Orientacions</td><td class="ajusta">N, E, S, O de 90°; pla si el pendent &lt; 5°</td><td class="ajusta">Convenció habitual</td><td>Convenció</td></tr>
       <tr class="grup"><th colspan="4">% de l'habitual</th></tr>
+      <tr><td class="ajusta">Dies entre imatges clares</td><td class="ajusta">Recta cada 2 dies entre dues imatges clares separades 15 dies o menys; més enllà, la data queda sense valor. Sense zero forçat l'1 de novembre</td><td class="ajusta">15 dies són unes tres passades de Sentinel-2. Abans (fins al 21-XII-2026) s'interpolava fins a 35 dies i es posava 0 km² l'1 de novembre: el % de l'habitual del 15-XII-2026 passa del 33 % al 31 %</td><td>Convenció</td></tr>
+      <tr><td class="ajusta">Franges dels gràfics</td><td class="ajusta">Sentinel-2: mediana i franja P25–P75 (amb 5 temporades o més). MODIS: P10–P90 i P25–P75</td><td class="ajusta">Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit</td><td>Convenció</td></tr>
       <tr><td class="ajusta">Referència</td><td class="ajusta">Mitjana de les altres temporades Sentinel-2 (des del 2017) a la mateixa data</td><td class="ajusta">9 temporades: és l'habitual dels últims anys, no una normal climàtica de 30 anys</td><td>Convenció</td></tr>
       <tr><td class="ajusta">«Dins del que és habitual»</td><td class="ajusta">Dins el terç central de les altres temporades a la mateixa data (85–115 % si n'hi ha menys de 5)</td><td class="ajusta">Com els butlletins climàtics, que classifiquen per terços o percentils dels anys de referència i no per un % fix: aquí els terços cauen, de mediana, al 81 % i al 110 %</td><td>Convenció</td></tr>
       <tr><td class="ajusta">«Molt per sota / molt per sobre» (crònica)</td><td class="ajusta">Per sota del 50 % o per sobre del 150 %</td><td class="ajusta">La temporada més pobra i la més rica a la mateixa data queden, de mediana, al 51 % i al 167 %</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
@@ -743,7 +745,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=154"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=155"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

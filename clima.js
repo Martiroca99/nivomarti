@@ -106,15 +106,21 @@
   function rangSets(c, cl, f, nomBanda) {   // banda p10-p90 + mitjana
     return [
       { label: 'p90', data: puntsClima(c.any, cl.p90, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '2e', fill: '+1', order: 3, amagaTooltip: true },
-      { label: 'p10', data: puntsClima(c.any, cl.p10, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '2e', fill: false, order: 3, amagaTooltip: true },
+      { label: 'p10', data: puntsClima(c.any, cl.p10, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '2e', fill: false, order: 3, amagaTooltip: true }
+    ].concat(cl.p25 && cl.p75 ? [
+      // Franja central (la meitat de les temporades), més fosca a dins de la banda p10–p90
+      { label: 'p75', data: puntsClima(c.any, cl.p75, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '40', fill: '+1', order: 3, amagaTooltip: true },
+      { label: 'p25', data: puntsClima(c.any, cl.p25, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '40', fill: false, order: 3, amagaTooltip: true }
+    ] : []).concat([
       { label: 'Mitjana ' + periode(), data: puntsClima(c.any, cl.mitjana, f), borderColor: c.gris, backgroundColor: c.gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 }
-    ];
+    ]);
   }
   function llegendaRang(nom) {
-    return { filter: function (it) { return it.text !== 'p10'; },
+    return { filter: function (it) { return it.text !== 'p10' && it.text !== 'p25'; },
       generateLabels: function (ch) {
         var g = colors().gris, l = Chart.defaults.plugins.legend.labels.generateLabels(ch);
-        l.forEach(function (x) { if (x.text === 'p90') { x.text = nom || 'Rang ' + periode() + ' (8 de cada 10 temporades)'; x.pointStyle = 'rect'; x.fillStyle = g + '55'; x.strokeStyle = g + '55'; } });
+        l.forEach(function (x) { if (x.text === 'p90') { x.text = nom || 'Rang ' + periode() + ' (8 de cada 10 temporades)'; x.pointStyle = 'rect'; x.fillStyle = g + '55'; x.strokeStyle = g + '55'; }
+          if (x.text === 'p75') { x.text = 'Franja central (la meitat de les temporades)'; x.pointStyle = 'rect'; x.fillStyle = g + '88'; x.strokeStyle = g + '88'; } });
         return l; } };
   }
 
@@ -211,13 +217,16 @@
     var pts = dies.filter(function (d) { return tempS2(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
     if (pts.length < 3) { return null; }
-    if (pts[0][0] > 0) { pts.unshift([0, 0]); }
+    // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
     var out = [], j = 0;
     for (var i = 0; i <= N_S2; i++) {
       var x = i * PAS_S2;
       while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
       var a = pts[j], b = pts[j + 1];
       if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
+      if (x === a[0]) { out.push(a[1]); continue; }
+      if (x === b[0]) { out.push(b[1]); continue; }
+      if (b[0] - a[0] > 15) { out.push(null); continue; }
       out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
     }
     return out;
@@ -325,7 +334,7 @@
       sets.push({ label: o[0], orient: o[0], hidden: !orientActives[o[0]], data: punts(t, mz[o[0]]), borderColor: o[1], backgroundColor: o[1], borderWidth: 1.4, order: 0 });
     });
     dibuixa('g-sca', { type: 'line', data: { datasets: sets }, options: opcions({
-      plugins: { legend: { labels: Chart.helpers.merge(llegendaRang(), { filter: function (it, ch) { return it.text !== 'p10' && !ch.datasets[it.datasetIndex].orient; } }) },
+      plugins: { legend: { labels: Chart.helpers.merge(llegendaRang(), { filter: function (it, ch) { return it.text !== 'p10' && it.text !== 'p25' && !ch.datasets[it.datasetIndex].orient; } }) },
                  tooltip: tooltipData('%') },
       scales: { x: eix(t.temporada), y: { min: 0, max: 100, title: { display: true, text: '% de la zona nevat' } } } }) });
     var txt = '', ig = null;
