@@ -5,11 +5,11 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=c1e5b57b"></script>
+  <script src="i18n/es.js?v=38eb5a65"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hidrología nival: agua de la nieve por cuencas · La nieve en cifras</title>
-  <meta name="description" content="Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.">
+  <meta name="description" content="Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a los inviernos desde 2000, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/hidrologia.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a 2000–2025, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://laneuenxifres.cat/es/hidrologia.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/es/hidrologia.html", "name": "Hidrología nival", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/hidrologia.html#molla"}, "description": "Hidrología nival del Pirineo catalán: equivalente en agua de la nieve (SWE) en hm³, anomalía respecto a los inviernos desde 2000, balance de acumulación y fusión, volumen por cuencas y comparación con los embalses.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Hidrología nival", "item": "https://laneuenxifres.cat/es/hidrologia.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/hidrologia.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/hidrologia.html">
@@ -395,11 +395,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="corba">
-  <h2>¿Es mucho o poco? La temporada comparada con 2000–2025</h2>
-  <p class="intro-clima">Cada día de la temporada (en rojo) comparado con el mismo día de los 25 inviernos anteriores, según el modelo ERA5-Land.</p>
+  <h2>¿Es mucho o poco? La temporada comparada con los inviernos desde 2000</h2>
+  <p class="intro-clima">Cada día de la temporada (en rojo) comparado con el mismo día de todos los inviernos completos desde 2000, según el modelo ERA5-Land.</p>
   <details class="plec"><summary>Cómo leerlo</summary><p class="intro-clima">La franja azul oscura es donde quedan 8 de cada 10 años; la clara, del mínimo al máximo. Si la línea roja queda por debajo de la franja oscura, es un año muy pobre en nieve; por encima, muy rico. Los valores absolutos del modelo son bajos: fíjate en la posición, no en la cifra.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalente en agua de la nieve</h3><div class="ajuda" id="aj-corba" hidden><p><b>Qué muestra.</b> El agua acumulada en la nieve esta temporada, sobre la distribución de todas las temporadas 2000–2025, todo según el modelo ERA5-Land.</p><p><b>Cómo leerlo.</b> La franja oscura contiene 8 de cada 10 temporadas (percentiles 10–90) y la clara va del mínimo al máximo. Si la línea sale de la franja, la temporada es excepcional.</p><p><b>Atención.</b> ERA5-Land se queda corto en valor absoluto (celdas de 9 km): sirve para comparar años, no para saber el volumen. El volumen, en el gráfico lila de arriba.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Equivalente en agua de la nieve</h3><div class="ajuda" id="aj-corba" hidden><p><b>Qué muestra.</b> El agua acumulada en la nieve esta temporada, sobre la distribución de todas las temporadas acabadas desde 2000, todo según el modelo ERA5-Land.</p><p><b>Cómo leerlo.</b> La franja oscura contiene 8 de cada 10 temporadas (percentiles 10–90) y la clara va del mínimo al máximo. Si la línea sale de la franja, la temporada es excepcional.</p><p><b>Atención.</b> ERA5-Land se queda corto en valor absoluto (celdas de 9 km): sirve para comparar años, no para saber el volumen. El volumen, en el gráfico lila de arriba.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-swe">Más en el glosario →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -433,7 +433,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Contribución de cada zona al volumen total <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Cargando…</p></div></div>
   </div>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media 2000–2025 del mismo día (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Pico temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n c-alta" hidden title="Sentinel-2 + estaciones de Meteocat">Volumen (mejor estimación)</th><th class="n" title="Respecto a la media del mismo día desde 2000 (modelo ERA5-Land)">Modelo vs. habitual</th><th class="n" title="Modelo ERA5-Land">Agua (modelo)</th><th class="n" title="Modelo ERA5-Land">Volumen (modelo)</th><th class="n" id="c-th-max">Pico temporada pasada</th><th class="n">Área &gt; 1.000 m</th><th>Río principal (vertiente)</th></tr></thead>
     <tbody></tbody></table></div>
   <div class="grafics" id="c-franges-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">Dónde está el agua: volumen por franja de altitud</span> <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3></div>
@@ -512,6 +512,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=35" defer></script>
+<script src="hidrologia.js?v=36" defer></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ Sentinel-2 sempre per davant (com a tot el web):
     (index.html pintaComparacio) i la targeta per a xarxes (xarxes/targeta.py);
   - aigua a la neu: estimació experimental (Sentinel-2 + estacions, dades/swe_alta.json), només l'ordre de magnitud
     (fmt_aprox), la mateixa xifra que hidrologia.html; sense % d'ERA5-Land (no validat, mètode en revisió);
-  - MODIS (dades/clima/) només com a context històric 2000–2025: posició entre els 25 hiverns;
+  - MODIS (dades/clima/) només com a context històric des del 2000: posició entre els hiverns acabats;
   - fusió (dades/fusio.json).
 """
 import datetime as dt
@@ -320,7 +320,7 @@ T = {
         'aviat': 'Encara és massa aviat per comparar amb l\'habitual: a la tardor la neu va i ve.',
         'aigua': 'L\'aigua guardada a la neu és de l\'ordre de {0} hm³ ({1}). És una estimació BETA, feta amb Sentinel-2 i les estacions de neu, que segueix bé com puja i baixa la neu però no el volum exacte (comparada amb la CHE).',
         'aigua_cap': 'Encara gairebé no hi ha aigua guardada a la neu (estimació del {0} amb Sentinel-2 i les estacions).',
-        'fusio_ok': ' Amb la neu acumulada fins ara, el model de fusió (MODIS i ERA5-Land, 2000–2025) apunta a {0}.', 'fusio_hora': '{0} dies abans del normal', 'fusio_tard': '{0} dies més tard del normal', 'fusio_normal': 'dates normals',
+        'fusio_ok': ' Amb la neu acumulada fins ara, el model de fusió (MODIS i ERA5-Land, des del 2000) apunta a {0}.', 'fusio_hora': '{0} dies abans del normal', 'fusio_tard': '{0} dies més tard del normal', 'fusio_normal': 'dates normals',
         'rang': ['1a', '2a', '3a', '4a', '5a', '6a', '7a', '8a', '9a', '10a'], 'rang_n': '{0}a',
     },
     'es': {
@@ -350,7 +350,7 @@ T = {
         'aviat': 'Aún es demasiado pronto para comparar con lo habitual: en otoño la nieve va y viene.',
         'aigua': 'El agua guardada en la nieve es del orden de {0} hm³ ({1}). Es una estimación BETA, hecha con Sentinel-2 y las estaciones de nieve, que sigue bien cómo sube y baja la nieve pero no el volumen exacto (comparada con la CHE).',
         'aigua_cap': 'Aún casi no hay agua guardada en la nieve (estimación del {0} con Sentinel-2 y las estaciones).',
-        'fusio_ok': ' Con la nieve acumulada hasta ahora, el modelo de fusión (MODIS y ERA5-Land, 2000–2025) apunta a {0}.', 'fusio_hora': '{0} días antes de lo normal', 'fusio_tard': '{0} días más tarde de lo normal', 'fusio_normal': 'fechas normales',
+        'fusio_ok': ' Con la nieve acumulada hasta ahora, el modelo de fusión (MODIS y ERA5-Land, desde 2000) apunta a {0}.', 'fusio_hora': '{0} días antes de lo normal', 'fusio_tard': '{0} días más tarde de lo normal', 'fusio_normal': 'fechas normales',
         'rang': ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª', '10.ª'], 'rang_n': '{0}.ª',
     },
     'en': {
@@ -380,7 +380,7 @@ T = {
         'aviat': 'It is still too early to compare with normal: in autumn snow comes and goes.',
         'aigua': 'The water stored in the snow is of the order of {0} hm³ ({1}). This is a BETA estimate, made with Sentinel-2 and the snow stations, which tracks the rise and fall of the snow well but not its exact volume (compared with the Ebro Basin Authority, CHE).',
         'aigua_cap': 'There is still hardly any water stored in the snow (estimate of {0} with Sentinel-2 and the stations).',
-        'fusio_ok': ' With the snow accumulated so far, the melt model (MODIS and ERA5-Land, 2000–2025) points to {0}.', 'fusio_hora': '{0} days earlier than normal', 'fusio_tard': '{0} days later than normal', 'fusio_normal': 'normal dates',
+        'fusio_ok': ' With the snow accumulated so far, the melt model (MODIS and ERA5-Land, since 2000) points to {0}.', 'fusio_hora': '{0} days earlier than normal', 'fusio_tard': '{0} days later than normal', 'fusio_normal': 'normal dates',
         'rang': ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], 'rang_n': '{0}th',
     },
 }

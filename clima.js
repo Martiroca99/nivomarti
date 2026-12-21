@@ -367,9 +367,9 @@
     if (iw >= 0) {
       var d = dataIdx(t, ultimDiaGrafic(t, iw)), v = ez.swe[ultimDiaGrafic(t, iw)], m = cl && climaDia(cl.mitjana, d);
       // La quantitat d'ara és la millor estimació (Sentinel-2 + estacions, com a Hidrologia); el model ERA5-Land
-      // d'aquest gràfic només serveix per comparar amb 2000–2025
+      // d'aquest gràfic només serveix per comparar amb el període climàtic (periode())
       txt = (aa && aa.hm3 >= 0.5 ? 'Ara: de l\'ordre de ' + fmtAprox(aa.hm3) + ' hm³ d\'aigua a la neu (estimació BETA, Sentinel-2 + estacions, ' + dataCurta(aa.data) + '). ' : '') +
-            'El gràfic és el model ERA5-Land, que sol quedar-se curt però permet comparar amb el 2000–2025' +
+            'El gràfic és el model ERA5-Land, que sol quedar-se curt però permet comparar amb el ' + periode() +
             (m && m >= 5 ? ': el ' + dataLlarga(d) + ' hi havia un ' + num(100 * v / m) + ' % de l\'aigua normal per aquella data.' : '.') + ' 1 hm³ = mil milions de litres.';
     }
     document.getElementById('t-swe').textContent = txt;
