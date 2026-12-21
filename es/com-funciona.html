@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=a622ecd8"></script>
+  <script src="i18n/es.js?v=3fbb8346"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -564,7 +564,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Horas de sol en invierno (capa de los mapas)</td><td>Método estándar</td><td class="ajusta">Posición del sol y sombras del relieve de 30 m, el 21 de diciembre en un día despejado</td><td class="ajusta">Cálculo geométrico: no tiene en cuenta nubes ni niebla</td></tr>
       <tr><td class="ajusta">Agua en la nieve (Sentinel-2 + estaciones)</td><td><span class="beta">BETA</span></td><td class="ajusta">Densidad de la nieve de Sturm et al. (2010) y espesor de las estaciones XEMA</td><td class="ajusta">Hecha: no acierta el volumen de cada zona. Comparada con la CHE (programa ERHIN, 101 semanas), sigue bien cómo sube y baja (r = 0,93). Las zonas no son las mismas cuencas: en total da un 54 % del volumen de la CHE, y por km², un 90 %. Por eso solo se da el orden de magnitud</td></tr>
       <tr><td class="ajusta">Cuándo se fundirá la nieve</td><td><span class="beta">BETA</span></td><td class="ajusta">Mediana de las primaveras vistas por Sentinel-2 desde 2017 (pocas temporadas)</td><td class="ajusta">Hecha: en las estaciones la nieve dura unos 19 días más que en la franja (mediana, 67 casos), y de una temporada a otra la fecha real se aleja de media 20 días de la típica</td></tr>
-      <tr><td class="ajusta">Nevadas y fusiones de la temporada</td><td><span class="beta">BETA</span></td><td class="ajusta">Cambio de superficie Sentinel-2 entre imágenes consecutivas mayor que el ruido medido en cada zona, con la nieve caída o la fusión de ERA5-Land</td><td class="ajusta">Hecha con las estaciones XEMA: el 79 % de las nevadas marcadas traen nieve nueva a la estación (el 23 % cuando no se marca ninguna). Las fusiones aciertan menos (55 %, frente al 35 %): a menudo la nieve se funde más abajo de las estaciones</td></tr>
+      <tr><td class="ajusta">Nevadas y fusiones de la temporada</td><td><span class="beta">BETA</span></td><td class="ajusta">Cambio de superficie Sentinel-2 entre imágenes consecutivas mayor que el ruido medido en cada zona, con la nieve caída o la fusión de ERA5-Land</td><td class="ajusta">Hecha con las estaciones XEMA: el 79 % de las nevadas marcadas traen nieve nueva a la estación (el 23 % cuando no se marca ninguna). Las fusiones aciertan menos (55 %, frente al 34 %): a menudo la nieve se funde más abajo de las estaciones</td></tr>
       <tr><td class="ajusta">Simulador de cota</td><td><span class="beta">BETA</span></td><td class="ajusta">Simulación con el relieve: no es una medida ni una previsión</td><td class="ajusta">No se aplica</td></tr>
     </tbody></table></div>
   <p class="peu">Las referencias completas y el detalle de cada umbral están en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF)</a>.</p>
@@ -605,7 +605,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr class="grup"><th colspan="4">Crónica semanal</th></tr>
       <tr><td class="ajusta">«Semana estable»</td><td class="ajusta">Cambio &lt; 100 km²</td><td class="ajusta">Entre imágenes seguidas sin nevada ni fusión, la superficie varía 68 km² de mediana y 104 km² en el percentil 80 (18 parejas): un cambio menor puede ser ruido</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr class="grup"><th colspan="4">Evolución de la temporada</th></tr>
-      <tr><td class="ajusta">Nevadas y fusiones marcadas en el gráfico de superficie</td><td class="ajusta">Cambio entre imágenes consecutivas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y ERA5-Land ≥ 0,5 mm de nieve caída (nevada) o de fusión algún día</td><td class="ajusta">Ruido de cada zona medido entre imágenes sin nevada ni fusión. Con las estaciones XEMA de la zona (≥ 1.900 m): el 79 % de los intervalos marcados como nevada tienen ≥ 5 cm de nieve nueva (23 % de los no marcados) y el 55 % de los de fusión pierden ≥ 5 cm (35 % de los no marcados)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
+      <tr><td class="ajusta">Nevadas y fusiones marcadas en el gráfico de superficie</td><td class="ajusta">Cambio entre imágenes consecutivas (≤ 50 % sin datos) ≥ percentil 90 del ruido de la zona, y ERA5-Land ≥ 0,5 mm de nieve caída (nevada) o de fusión algún día</td><td class="ajusta">Ruido de cada zona medido entre imágenes sin nevada ni fusión. Con las estaciones XEMA de la zona (≥ 1.900 m): el 79 % de los intervalos marcados como nevada tienen ≥ 5 cm de nieve nueva (23 % de los no marcados) y el 55 % de los de fusión pierden ≥ 5 cm (34 % de los no marcados)</td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Clima (MODIS, ERA5-Land, estaciones)</th></tr>
       <tr><td class="ajusta">Nieve MODIS</td><td class="ajusta">NDSI_Snow_Cover ≥ 40</td><td class="ajusta">Hall et al. (2002). Validación con las estaciones: 86,6 % de acierto, kappa 0,73</td><td><span class="estat-ok">Validado</span></td></tr>
       <tr><td class="ajusta">Día MODIS válido</td><td class="ajusta">≥ 50 % sin nubes</td><td class="ajusta">Los días que la cumplen se parecen más a Sentinel-2 (error cuadrático de 8,6 a 7,1 puntos)</td><td>Valor elegido, sin prueba propia</td></tr>
@@ -867,7 +867,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=156"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=157"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
