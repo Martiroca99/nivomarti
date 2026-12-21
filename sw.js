@@ -152,7 +152,8 @@ function xarxaPrimer(req, cau, max, clau, e) {
   // Si la xarxa falla o triga massa, l'última còpia desada (si n'hi ha)
   return new Promise(function (resol, rebutja) {
     var fet = false;
-    var t = setTimeout(function () {
+    // cache: 'reload' vol la versió del servidor: la còpia desada només si no hi ha xarxa, no perquè trigui
+    var t = req.cache === 'reload' ? 0 : setTimeout(function () {
       desat().then(function (r) { if (r && !fet) { fet = true; resol(r); } });
     }, TEMPS_XARXA);
     xarxa.then(function (r) {
@@ -312,7 +313,8 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
   } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
-    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami);
+    // cache: 'reload' (les xifres d'una story o d'una targeta): sempre la xarxa, mai la còpia desada de l'arrencada
+    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami) && req.cache !== 'reload';
     e.respondWith((dada ? arrencada(req, e, 'dades') : Promise.resolve(null)).then(function (r) {
       return r || xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e);
     }));

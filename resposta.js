@@ -333,9 +333,18 @@
   }
 
   // Story d'avui en l'idioma de la pàgina (xarxes/story.py: img/story.jpg, story_es.jpg, story_en.jpg)
+  // L'adreça porta la versió de la imatge (dades/story.json, v) i el fitxer baixat, la data de la imatge: així ni la
+  // memòria cau ni un fitxer baixat un altre dia amb el mateix nom (el mòbil obre el que ja té) no poden tornar la story anterior.
   function story() {
     var b = $('rd-story');
-    if (b && LANG !== 'ca') { b.href = 'img/story_' + LANG + '.jpg'; }
+    if (!b) { return; }
+    var img = 'img/story' + (LANG === 'ca' ? '' : '_' + LANG) + '.jpg';
+    b.href = img;
+    fetch('dades/story.json', { cache: 'reload' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (s) {
+      if (!s || !s.v || !s.data) { return; }
+      b.href = img + '?v=' + encodeURIComponent(s.v);
+      b.setAttribute('download', 'neu-pirineu-story-' + s.data + (LANG === 'ca' ? '' : '-' + LANG) + '.jpg');
+    }).catch(function () {});
   }
 
   function init() {
