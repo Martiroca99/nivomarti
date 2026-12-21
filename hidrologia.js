@@ -40,7 +40,7 @@
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function socrata(t, p) { return json(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
-  function nomTemp(a) { return a + '–' + String(a + 1).slice(2); }
+  function nomTemp(a) { return a + '-' + String(a + 1).slice(2); }
   function nomZona(z) { return z === TOT ? 'Tot el Pirineu català' : z; }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', neu: f ? '#5aa2ff' : '#1f6feb' }; }
   function colorAnom(p) { if (p == null) { return '#cfd6e0'; } for (var i = 0; i < ESCALA.length; i++) { if (p < ESCALA[i][0]) { return ESCALA[i][1]; } } return ESCALA[ESCALA.length - 1][1]; }
@@ -170,7 +170,7 @@
         var ds = ch.data.datasets[l.datasetIndex] || {}, t = ds.type || ch.config.type;
         if (t === 'line' && ds.borderWidth !== 0) { l.pointStyle = 'line'; l.lineWidth = Math.max(2, ds.borderWidth || 2); }
         else { l.pointStyle = 'rect'; if (t === 'line') { l.strokeStyle = l.fillStyle; l.lineWidth = 0; } }
-        // Temporades seguides amb la mateixa línia (les anteriors, en gris): una sola entrada «2021–22 … 2024–25»
+        // Temporades seguides amb la mateixa línia (les anteriors, en gris): una sola entrada «2021-22 … 2024-25»
         var p = out[out.length - 1], pd = p && ch.data.datasets[p.datasetIndex], TEMP = /^\d{4}[–-]\d{2}/;
         if (p && pd && TEMP.test(l.text) && TEMP.test(p.$primer || p.text) && pd.borderColor === ds.borderColor && pd.borderWidth === ds.borderWidth && l.hidden === p.hidden) {
           p.$primer = p.$primer || p.text; p.text = p.$primer + ' … ' + l.text; p.$tots = (p.$tots || [p.datasetIndex]).concat(l.datasetIndex); return;
@@ -357,20 +357,20 @@
     function m(arr) { return arr.map(function (v) { return u(v); }); }
     var ds = [
       { label: 'Màxim', data: m(c.max), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(90,162,255,.10)' : 'rgba(31,111,235,.07)' },
+      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.10)' : 'rgba(107,114,128,.09)' },
       { label: 'P90', data: m(c.p90), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: '8 de cada 10 anys (P10–P90)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(90,162,255,.22)' : 'rgba(31,111,235,.16)' },
+      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.24)' : 'rgba(107,114,128,.18)' },
       { label: 'Mitjana ' + periode(), data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
     if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: fosc() ? '#94a3b8' : '#64748b', borderWidth: 1.5, pointRadius: 0 }); }
-    ds.push({ label: nomTemp(E.temp), data: m(t.era5[E.zona].swe), borderColor: '#e11d48', borderWidth: 2.5, pointRadius: 0, degradat: true });
+    ds.push({ label: nomTemp(E.temp), data: m(t.era5[E.zona].swe), borderColor: s.neu, borderWidth: 2.5, pointRadius: 0, degradat: true });
     ds.forEach(function (d) { d.tension = 0.2; d.spanGaps = false; });
     $('t-corba').textContent = 'Aigua a la neu segons el model ERA5-Land (' + uTxt() + ') · ' + nomZona(E.zona);
     graf('g-corba', {
       type: 'line', data: { labels: dies.map(etDia), datasets: ds },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Màxim' && l.text !== 'P90'; } } },
-          tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label.replace('Mínim–màxim', 'Mínim').replace('8 de cada 10 anys (P10–P90)', 'P10') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
+          tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label.replace('Rang mínim–màxim', 'Mínim').replace(/^Rang .* \(8 de cada 10 temporades\)$/, 'P10') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
         scales: { x: { min: 0, max: fiEix(ultim(t.era5[E.zona].swe)), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
@@ -455,7 +455,7 @@
     for (var i = 0; i < anys.length && !t; i++) { var x = E.alta.temporades[anys[i]]; if (x.franges) { t = x; tAny = anys[i]; } }
     if (!t) { return; }
     var cl = Object.keys(t.franges).sort(function (a, b) { return a - b; }), s = estil();
-    var et = cl.map(function (c) { var c2 = Number(c) + 200; return c2 > 3000 ? '> ' + nf(Number(c)) + ' m' : nf(Number(c)) + '–' + nf(c2) + ' m'; });
+    var et = cl.map(function (c) { var c2 = Number(c) + 200; return c2 > 3000 ? '> ' + nf(Number(c)) + '\u00a0m' : nf(Number(c)) + '–' + nf(c2) + '\u00a0m'; });
     var fb = E.alta.factor_baix, fa = E.alta.factor_alt, dd = new Date(t.data_franges + 'T00:00:00');
     $('c-franges-g').hidden = false;
     $('t-franges').textContent = 'On és l\'aigua: volum per franja de cota · Tot el Pirineu català · ' + dd.getDate() + ' ' + MESOS[dd.getMonth()] + ' ' + dd.getFullYear();
@@ -533,14 +533,14 @@
     graf('g-pic', {
       type: 'bar', data: { labels: anys.map(nomTemp), datasets: [
         { type: 'line', label: 'Mitjana de les temporades completes', data: anys.map(function () { return mitj; }), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
-        { label: 'Màxim de la temporada', data: pics, backgroundColor: anys.map(function (a, i) { return ind[i].complet ? s.neu : 'rgba(225,29,72,.55)'; }), borderRadius: 3 }
+        { label: 'Màxim de la temporada', data: pics, backgroundColor: anys.map(function (a, i) { return ind[i].complet ? s.neu : (fosc() ? 'rgba(154,171,194,.5)' : 'rgba(107,114,128,.53)'); }), borderRadius: 3 }
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
           tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
-    $('n-pic').textContent = 'En vermell, la temporada en curs (pic provisional). Mitjana del pic: ' + (mitj == null ? '–' : nf(mitj, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt()) + '.';
+    $('n-pic').textContent = 'En gris, la temporada en curs (pic provisional). Mitjana del pic: ' + (mitj == null ? '–' : nf(mitj, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt()) + '.';
     // Període de fusió (barres flotants en dies des de l'1 d'octubre)
     var fus = anys.map(function (a, i) { var d = ind[i]; return d.data_swe_max && d.fi_neu_swe ? [diaTemp(a, d.data_swe_max), diaTemp(a, d.fi_neu_swe)] : null; });
     function etDiaTemp(n) { var d = new Date(2001, 9, 1 + n); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
@@ -648,7 +648,7 @@
         // Al mòbil, les etiquetes dels mesos rectes (inclinades es menjaven la meitat de l'alçada del gràfic)
         scales: { x: { type: 'time', time: { unit: 'month' }, ticks: { color: s.c, maxRotation: function (c) { return c.chart.width < 520 ? 0 : 50; }, autoSkipPadding: 6, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                   y: { min: 0, position: 'left', title: { display: true, text: 'hm³ a la neu', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } },
-                  y2: { min: 0, max: 100, position: 'right', title: { display: true, text: '% embassaments', color: s.c }, ticks: { color: s.c, callback: function (v) { return v + ' %'; } }, grid: { display: false } } } }
+                  y2: { min: 0, max: 100, position: 'right', title: { display: true, text: '% embassaments', color: s.c }, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { display: false } } } }
     });
   }
 })();

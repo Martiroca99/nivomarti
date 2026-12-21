@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=337">
+  <link rel="stylesheet" href="estil.css?v=338">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -602,14 +602,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <span class="etiqueta" id="fz-graf-t">Superfície nevada d'aquesta temporada</span>
           <svg id="fz-svg" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Superfície nevada d'aquesta temporada comparada amb les anteriors"></svg>
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
-          <div class="fz-llegenda"><span><i class="l-ara"></i>Aquesta temporada</span><span><i class="l-mitj"></i>Mitjana</span><span><i class="l-rang"></i>Mínim–màxim</span></div>
+          <div class="fz-llegenda"><span><i class="l-ara"></i>Aquesta temporada</span><span><i class="l-mitj"></i>Mitjana</span><span><i class="l-rang"></i>Rang mínim–màxim</span></div>
         </div>
         <div class="fz-accions"><button type="button" id="fz-grafics">Tots els gràfics de la zona ↓</button><a id="fz-clima" href="clima.html">La zona des del 2000 →</a><button type="button" id="fz-comparteix">Comparteix la zona</button><button type="button" id="fz-fons">Fons de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> neu detectada <span><i class="m-clapes"></i> clapes de neu</span> <span id="ll-dubte"><i class="m-dubte"></i> núvol / possible neu</span> <span class="ll-int"><i class="m-zona"></i> zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> estació XEMA: gruix ara (cm)</span></span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació XEMA: gruix ara (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
@@ -637,7 +637,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=2'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=4';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=5';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -722,7 +722,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <input type="range" id="tl-lliscador" min="0" max="0" value="0" step="1" aria-label="Setmana de la temporada">
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
-    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> neu <span><i class="m-dubte"></i> sense cap imatge clara</span></span>
+    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Neu <span><i class="m-dubte"></i> Sense cap imatge clara</span></span>
       <span>Cada setmana mostra l'última observació sense núvols de cada punt dels 14 dies anteriors (Sentinel-2), pintada sobre la imatge real del satèl·lit d'un estiu sense neu. L'últim fotograma és la imatge més recent, la mateixa de la targeta i d'«Abans i ara».</span></p>
   </div>
   </div>
@@ -1428,7 +1428,7 @@ quanScripts(function () {
       return pts;
     }
 
-    var setsSup = [{ label: tempB ? temp : 'Neu estimada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
+    var setsSup = [{ label: tempB ? temp : 'Superfície nevada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu,
         batec: typeof actual !== 'undefined' && !!actual && temporadaDe(actual.data) === temp }];
     if (tempB) {
@@ -1464,7 +1464,7 @@ quanScripts(function () {
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
-      scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
+      scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }), titolData) });
 
     episodisPinta();
 
@@ -1844,7 +1844,7 @@ quanScripts(function () {
       dibuixa('g-est', { type: 'line', data: { datasets: [
         { label: '% nevat (satèl·lit)', data: sat, borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.4, spanGaps: true, yAxisID: 'y', order: 1,
           pointRadius: 2.5 },
-        { label: 'Gruix (cm)', data: gruix, borderColor: gris, backgroundColor: gris + '33', fill: 'origin', borderWidth: 1.4, spanGaps: true, yAxisID: 'y2', order: 2 }
+        { label: 'Gruix de neu (cm)', data: gruix, borderColor: gris, backgroundColor: gris + '33', fill: 'origin', borderWidth: 1.4, spanGaps: true, yAxisID: 'y2', order: 2 }
       ] }, options: opcionsBase({
         plugins: { legend: { display: true, position: 'bottom', labels: { color: colorText, usePointStyle: true, pointStyle: 'line', boxWidth: 26 } },
           tooltip: { callbacks: { title: function (it) { return it.length ? dataLlarga(isoLocal(it[0].parsed.x)) : ''; },
@@ -2384,7 +2384,7 @@ quanScripts(function () {
       document.getElementById('mapa-enllac').hidden = true;
       // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
       document.getElementById('mapa-fora').parentNode.hidden = false;
-      document.getElementById('mapa-fora').textContent = 'fora de l\'àmbit';
+      document.getElementById('mapa-fora').textContent = 'Fora de l\'àmbit';
       document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
@@ -2405,7 +2405,7 @@ quanScripts(function () {
     var img = document.getElementById('mapa-img');
     if (img.getAttribute('src') !== url) { img.src = url; }
     document.getElementById('mapa-enllac').href = url;
-    document.getElementById('mapa-fora').textContent = teZona ? 'fora de la zona' : 'fora de l\'àmbit';
+    document.getElementById('mapa-fora').textContent = teZona ? 'Fora de la zona' : 'Fora de l\'àmbit';
   }
 
   // El mapa (i les seves imatges) només es crea quan s'hi arriba fent scroll: la pàgina carrega més ràpid al mòbil

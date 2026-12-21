@@ -11,7 +11,7 @@
   var TOPO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
   var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>';
   var ZMIN = 11, ZMAX = 15, MAX_TESSEL = 900;
-  var COLORS = { neu: '#1f6feb', clapes: '#7fb5ff', sense: '#b08560', nuvol: '#e0b84a', fora: '#8a94a6' };
+  var COLORS = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
   var NOMS = { neu: 'neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol (no se sap)', fora: 'fora de l\'àrea' };
   var CODI = ['neu', 'clapes', 'sense', 'nuvol', 'fora'];
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
@@ -258,7 +258,7 @@
     if (e.tipus === 'lloc') {
       // Indicador de neu com el de la fitxa (arc), amb la xifra desada tal qual
       var pn = parseFloat(String(e.pct).replace(',', '.')), arc = isFinite(pn) ? Math.max(0, Math.min(100, pn)) : 0;
-      var col = !isFinite(pn) ? '#8a94a6' : pn >= 70 ? '#1f6feb' : pn >= 40 ? '#4da3ff' : pn >= 15 ? '#9cc8ff' : '#c9a27a';
+      var col = !isFinite(pn) ? '#8a94a6' : pn >= 70 ? '#1d4ed8' : pn >= 40 ? '#3b82f6' : pn >= 15 ? '#93c5fd' : '#c9a27a';
       h += '<p class="s-sub">' + esc(e.sub) + '</p><div class="s-veredicte"><svg viewBox="0 0 120 70" class="m-indicador s-indicador" role="img" aria-label="' + esc(e.pct) + '">' +
         '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>' +
         '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="' + arc + ' 100"/>' +

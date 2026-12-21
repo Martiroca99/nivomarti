@@ -32,7 +32,7 @@
     var f = fosc();
     return { neu: f ? '#5aa2ff' : '#1f6feb', text: f ? '#dfe7f2' : '#1d2330', suau: f ? '#9aabc2' : '#5b6475',
              gris: f ? '#9aabc2' : '#6b7280', reixa: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)',
-             calid: f ? '#ff8a65' : '#e8590c', fred: f ? '#5aa2ff' : '#1f6feb', fusio: f ? '#ffa94d' : '#dd6b00' };
+             calid: f ? '#ff8a65' : '#e8590c', fred: f ? '#5aa2ff' : '#1f6feb', fusio: f ? '#f97316' : '#ea580c' };
   }
   function opcions(extra) {
     var c = colors();
@@ -375,13 +375,13 @@
     document.getElementById('t-swe').textContent = txt;
     dibuixa('g-bal', { type: 'bar', data: { datasets: [
       { label: 'Neu caiguda', data: punts(t, ez.neu), backgroundColor: c.neu, borderWidth: 0, barPercentage: 1, categoryPercentage: 1 },
-      { label: 'Fusió', data: punts(t, ez.fusio, function (v) { return -v; }), backgroundColor: c.fusio, borderWidth: 0, barPercentage: 1, categoryPercentage: 1 }
+      { label: 'Neu fosa', data: punts(t, ez.fusio, function (v) { return -v; }), backgroundColor: c.fusio, borderWidth: 0, barPercentage: 1, categoryPercentage: 1 }
     ] }, options: opcions({
       plugins: { legend: { labels: { pointStyle: 'rect' } }, tooltip: { callbacks: {
         title: function (it) { return it.length ? dataLlarga(it[0].parsed.x) : ''; },
         label: function (it) { return it.dataset.label + ': ' + num(Math.abs(it.parsed.y), 1) + ' mm'; } } } },
       scales: { x: Chart.helpers.merge(eix(t.temporada), { stacked: true, offset: false }), y: { stacked: true, title: { display: true, text: 'mm' },
-                ticks: { callback: function (v) { return num(Math.abs(v), v % 1 ? 1 : 0); } } } } }) });    var suma = function (sr) { return punts(t, sr).reduce(function (a, p) { return p.y != null ? (a || 0) + p.y : a; }, null); };
+                ticks: { callback: function (v, i, tt) { return num(Math.abs(v), tt.some(function (x) { return x.value % 1; }) ? 1 : 0); } } } } }) });    var suma = function (sr) { return punts(t, sr).reduce(function (a, p) { return p.y != null ? (a || 0) + p.y : a; }, null); };
     var sN = suma(ez.neu), sF = suma(ez.fusio);
     frase('k-bal', sN != null ? (t.complet ? 'Tota la temporada: ' : 'Aquesta temporada, fins ara: ') + num(sN) +
       ' mm d\'aigua en neu caiguda i ' + num(sF || 0) + ' mm en neu fosa.' : '');
@@ -568,7 +568,7 @@
     if (!tieneIso && cota.length) { buit.hidden = true; }
     dibuixa('g-iso', { type: 'line', data: { datasets: sets }, options: opcions({
       plugins: { tooltip: tooltipData('m') },
-      scales: { x: eix(t.temporada), y: { min: 0, max: 4000, title: { display: true, text: 'altitud (m)' } } } }) });
+      scales: { x: eix(t.temporada), y: { min: 0, max: 4000, title: { display: true, text: 'Altitud (m)' } } } }) });
     var txt = [];
     if (tieneIso) {
       var hivern = pIso.filter(function (p) { var mm = new Date(p.x).getMonth(); return p.y != null && (mm === 11 || mm <= 1); });

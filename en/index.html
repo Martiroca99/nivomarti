@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b13d96ee"></script>
+  <script src="i18n/en.js?v=e7c3802b"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=337">
+  <link rel="stylesheet" href="estil.css?v=338">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -603,14 +603,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <span class="etiqueta" id="fz-graf-t">Snow-covered area this season</span>
           <svg id="fz-svg" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Superfície nevada d'aquesta temporada comparada amb les anteriors"></svg>
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
-          <div class="fz-llegenda"><span><i class="l-ara"></i>This season</span><span><i class="l-mitj"></i>Mean</span><span><i class="l-rang"></i>Min–max</span></div>
+          <div class="fz-llegenda"><span><i class="l-ara"></i>This season</span><span><i class="l-mitj"></i>Mean</span><span><i class="l-rang"></i>Min–max range</span></div>
         </div>
         <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-fons">Wallpaper</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> detected snow <span><i class="m-clapes"></i> snow patches</span> <span id="ll-dubte"><i class="m-dubte"></i> cloud / possible snow</span> <span class="ll-int"><i class="m-zona"></i> snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: snow depth now (cm)</span></span>
+      <span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: depth now (cm)</span></span>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
@@ -638,7 +638,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (demanat) { return; }
         demanat = true;
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=2'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=4';
+        var s = document.createElement('script'); s.src = 'presenta.js?v=5';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -723,7 +723,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <input type="range" id="tl-lliscador" min="0" max="0" value="0" step="1" aria-label="Week of the season">
       <div class="tl-eix"><span id="tl-ini"></span><span id="tl-fi"></span></div>
     </div>
-    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> snow <span><i class="m-dubte"></i> no clear image</span></span>
+    <p class="nota-grafic tl-nota"><span class="llegenda-mapa"><i class="m-neu tl-neu"></i> Snow <span><i class="m-dubte"></i> No clear image</span></span>
       <span>Each week shows the latest cloud-free observation of each point over the previous 14 days (Sentinel-2), drawn over the real satellite image of a snow-free summer. The last frame is the latest image, the same one as in the card and in “Then and now”.</span></p>
   </div>
   </div>
@@ -1428,7 +1428,7 @@ quanScripts(function () {
       return pts;
     }
 
-    var setsSup = [{ label: tempB ? temp : 'Neu estimada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
+    var setsSup = [{ label: tempB ? temp : 'Superfície nevada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu,
         batec: typeof actual !== 'undefined' && !!actual && temporadaDe(actual.data) === temp }];
     if (tempB) {
@@ -1464,7 +1464,7 @@ quanScripts(function () {
     dibuixa('g-cota', { type: 'line', data: { datasets: sets }, options: Chart.helpers.merge(opcionsBase({
       plugins: { legend: llegendaComp, tooltip: { callbacks: {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
-      scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'm' } } } }), titolData) });
+      scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }), titolData) });
 
     episodisPinta();
 
@@ -1844,7 +1844,7 @@ quanScripts(function () {
       dibuixa('g-est', { type: 'line', data: { datasets: [
         { label: '% nevat (satèl·lit)', data: sat, borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.4, spanGaps: true, yAxisID: 'y', order: 1,
           pointRadius: 2.5 },
-        { label: 'Gruix (cm)', data: gruix, borderColor: gris, backgroundColor: gris + '33', fill: 'origin', borderWidth: 1.4, spanGaps: true, yAxisID: 'y2', order: 2 }
+        { label: 'Gruix de neu (cm)', data: gruix, borderColor: gris, backgroundColor: gris + '33', fill: 'origin', borderWidth: 1.4, spanGaps: true, yAxisID: 'y2', order: 2 }
       ] }, options: opcionsBase({
         plugins: { legend: { display: true, position: 'bottom', labels: { color: colorText, usePointStyle: true, pointStyle: 'line', boxWidth: 26 } },
           tooltip: { callbacks: { title: function (it) { return it.length ? dataLlarga(isoLocal(it[0].parsed.x)) : ''; },
@@ -2384,7 +2384,7 @@ quanScripts(function () {
       document.getElementById('mapa-enllac').hidden = true;
       // Llegenda: fora de les zones el fons és gris (mascaraAmbit); el groc de núvol només si aquesta imatge en té
       document.getElementById('mapa-fora').parentNode.hidden = false;
-      document.getElementById('mapa-fora').textContent = 'fora de l\'àmbit';
+      document.getElementById('mapa-fora').textContent = 'Fora de l\'àmbit';
       document.getElementById('ll-dubte').hidden = !!(actual && actual.visible >= 100);
       document.getElementById('mapa-ajuda').hidden = false;
       document.getElementById('mapa-peu-estatic').hidden = true;
@@ -2405,7 +2405,7 @@ quanScripts(function () {
     var img = document.getElementById('mapa-img');
     if (img.getAttribute('src') !== url) { img.src = url; }
     document.getElementById('mapa-enllac').href = url;
-    document.getElementById('mapa-fora').textContent = teZona ? 'fora de la zona' : 'fora de l\'àmbit';
+    document.getElementById('mapa-fora').textContent = teZona ? 'Fora de la zona' : 'Fora de l\'àmbit';
   }
 
   // El mapa (i les seves imatges) només es crea quan s'hi arriba fent scroll: la pàgina carrega més ràpid al mòbil

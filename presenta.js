@@ -15,17 +15,17 @@
   var T = {
     ca: { titol: 'Mode presentació', avui: 'Avui al Pirineu català', imatge: 'Imatge Sentinel-2', mapa: 'Mapa de neu', cota: 'Cota de neu',
       hab: 'Respecte a l\'habitual', munt: 'A la muntanya', abans: 'Abans i ara', record: 'Rècord', mes: 'Més dades, cada dia',
-      neu: 'neu detectada', clapes: 'clapes de neu', nuvol: 'núvol / possible neu', fora: 'fora de l\'àmbit', foraZ: 'fora de la zona',
+      neu: 'Neu', clapes: 'Clapes de neu', nuvol: 'Núvol: no es veu', fora: 'Fora de l\'àmbit', foraZ: 'Fora de la zona',
       ant: 'Anterior', seg: 'Següent', auto: 'Passi automàtic (P)', pausa: 'Atura el passi (P)', pc: 'Pantalla completa (F)', tanca: 'Surt (Esc)',
       dia: 'Diapositiva {0} de {1}', ves: 'Ves a la diapositiva {0}', zona: 'Zona' },
     es: { titol: 'Modo presentación', avui: 'Hoy en el Pirineo catalán', imatge: 'Imagen Sentinel-2', mapa: 'Mapa de nieve', cota: 'Cota de nieve',
       hab: 'Respecto a lo normal', munt: 'En la montaña', abans: 'Antes y ahora', record: 'Récord', mes: 'Más datos, cada día',
-      neu: 'nieve detectada', clapes: 'manchas de nieve', nuvol: 'nube / posible nieve', fora: 'fuera del ámbito', foraZ: 'fuera de la zona',
+      neu: 'Nieve', clapes: 'Manchas de nieve', nuvol: 'Nube: no se ve', fora: 'Fuera del ámbito', foraZ: 'Fuera de la zona',
       ant: 'Anterior', seg: 'Siguiente', auto: 'Pase automático (P)', pausa: 'Detén el pase (P)', pc: 'Pantalla completa (F)', tanca: 'Salir (Esc)',
       dia: 'Diapositiva {0} de {1}', ves: 'Ir a la diapositiva {0}', zona: 'Zona' },
     en: { titol: 'Presentation mode', avui: 'Today in the Catalan Pyrenees', imatge: 'Sentinel-2 image', mapa: 'Snow map', cota: 'Snow line',
       hab: 'Compared with normal', munt: 'In the mountains', abans: 'Then and now', record: 'Record', mes: 'More data, every day',
-      neu: 'snow detected', clapes: 'snow patches', nuvol: 'cloud / possible snow', fora: 'outside the study area', foraZ: 'outside the zone',
+      neu: 'Snow', clapes: 'Patchy snow', nuvol: 'Cloud: not visible', fora: 'Outside the study area', foraZ: 'Outside the zone',
       ant: 'Previous', seg: 'Next', auto: 'Autoplay (P)', pausa: 'Stop autoplay (P)', pc: 'Full screen (F)', tanca: 'Exit (Esc)',
       dia: 'Slide {0} of {1}', ves: 'Go to slide {0}', zona: 'Zone' }
   };

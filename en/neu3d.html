@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b13d96ee"></script>
+  <script src="i18n/en.js?v=e7c3802b"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=337">
+  <link rel="stylesheet" href="estil.css?v=338">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -440,7 +440,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="n3-ruta-xifres" id="n3-ruta-xifres"></div>
       <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Elevation profile of the route, coloured by snow"></canvas>
       <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
-      <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>snow</span><span><i style="background:#7fb5ff"></i>patches</span><span><i style="background:#b08560"></i>no snow</span><span><i style="background:#e0b84a"></i>cloud</span><span><i style="background:#8a94a6"></i>outside the area</span><span><i class="fr"></i>slope of 30° or more</span></div>
+      <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Snow</span><span><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span><i style="background:#f4d561"></i>Cloud: not visible</span><span><i style="background:#8a94a6"></i>Outside the study area</span><span><i class="fr"></i>Slope of 30° or more</span></div>
       <p class="nota-grafic">On the map the route is orange, and red where it crosses terrain of 30° or more (within 60 m), which is where most avalanches are triggered. For each section and the avalanche danger of each zone, use <a href="en/muntanya.html#ruta">Plan your outing</a>. It does not replace the avalanche bulletin or your own judgement in the mountains.</p>
     </div>
   </div>
@@ -477,6 +477,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=150"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=24"></script>
+<script type="module" src="neu3d.js?v=25"></script>
 </body>
 </html>

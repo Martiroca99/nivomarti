@@ -144,7 +144,7 @@
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function color(p) {   // 0–100 → de gris pedra a blau neu
     if (p == null) { return '#8a94a6'; }
-    return p >= 70 ? '#1f6feb' : p >= 40 ? '#4da3ff' : p >= 15 ? '#9cc8ff' : '#c9a27a';
+    return p >= 70 ? '#1d4ed8' : p >= 40 ? '#3b82f6' : p >= 15 ? '#93c5fd' : '#c9a27a';
   }
 
   // ---------- Zona nivològica del punt ----------
