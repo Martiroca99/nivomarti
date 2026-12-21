@@ -917,6 +917,12 @@ window.gruixAra = function (s) {
   // Gràfics
   document.querySelectorAll('.grafic .cap-grafic h3').forEach(function (h3) {
     var g = h3.closest('.grafic'), sec = h3.closest('section[id]');
+    // Lectors de pantalla: cada gràfic sense descripció pròpia es presenta amb el seu títol
+    var cv = g.querySelector('canvas');
+    if (cv && !cv.hasAttribute('aria-label') && !cv.hasAttribute('aria-labelledby')) {
+      if (!h3.id) { h3.id = 'tg-' + (cv.id || Math.random().toString(36).slice(2, 8)); }
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-labelledby', h3.id);
+    }
     if (g.hasAttribute('data-sense-comparteix')) { return; }   // el laboratori té els seus botons
     var b = botoIcona(T.graf);
     h3.parentNode.insertBefore(b, h3.nextSibling);   // fora del h3: alguns títols els reescriu el script
