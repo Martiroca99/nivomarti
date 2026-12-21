@@ -10,7 +10,8 @@ El 29 de febrer s'omet per alinear els dies de temporada (304 dies), com a la cl
 MODIS i ERA5-Land són CONTEXT (des del 2000); la xifra de referència del web és Sentinel-2.
 
 A) SEQUERA DE NEU (MODIS, superfície; NO és aigua)
-   Per zona i dia de temporada: mitjana mòbil centrada de 15 dies (d−7..d+7) del % nevat MODIS, ignorant dies sense
+   Per zona i dia de temporada: el % nevat MODIS del dia (sèrie ja suavitzada, la mateixa del gràfic de context de Clima; abans era una
+   mitjana de 15 dies, però deia una altra cosa que el gràfic del costat), ignorant dies sense
    dada (cal ≥ 7 dies amb dada a la finestra; a l'últim dia de la temporada en curs la finestra queda tallada pel
    final i n'hi ha 8). Referència: la mateixa finestra, el mateix dia de temporada, a totes les temporades completes
    tret de la que es classifica (temporada en curs: les 26 completes 2000-2025; una de passada: les altres 25).
@@ -65,8 +66,8 @@ CLIMA = os.path.join(ARREL, 'dades', 'clima')
 SORTIDA = os.path.join(CLIMA, 'indicadors.json')
 TOTA = "Tota l'àrea"
 
-FINESTRA = 7            # mitjana mòbil centrada de 2·7+1 = 15 dies
-MIN_DIES = 7            # dies amb dada a la finestra
+FINESTRA = 0            # el valor del dia: la sèrie MODIS ja ve suavitzada (σ = 2 dies) de clima_neu.py, la mateixa del gràfic de context
+MIN_DIES = 1            # dies amb dada a la finestra
 MIN_MEDIANA = 10.0      # % nevat: per sota, «sense temporada»
 CLASSES = [             # (codi, llindar superior exclusiu del percentil, nom)
     ('4', None, 'rècord'), ('3', 5, 'extrema'), ('2', 10, 'severa'), ('1', 20, 'moderada'), ('0', 30, 'una mica sec')]
