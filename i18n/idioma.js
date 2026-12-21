@@ -100,7 +100,7 @@
     if (mm >= 0) { return MESOS[mm]; }
     return null;
   }
-  var cache = {};
+  var cache = {}, trossos = {};   // trossos: textos traduïts només a trossos (pot ser que el diccionari sencer els tingui)
   var complet = !D.resta, pendents = [];   // complet: ja hi és tot el diccionari (secció 6)
   function tr(s) {
     if (!s || s.length > 2000 || !/[A-Za-zÀ-ÿ]/.test(s)) { return s; }
@@ -122,6 +122,7 @@
         }
         var res = omple(parts.join(''), vals);
         r = alguna || res !== cos ? res : null;
+        if (r != null && !complet) { trossos[m[1] + r + m[3]] = true; }
         if (recull && !alguna) { falten[cos] = (falten[cos] || 0) + 1; }
       }
     }
@@ -171,12 +172,19 @@
   function textNode(n) {
     if (salta(n)) { return; }
     var v = n.nodeValue, t = tr(v);
-    if (t !== v) { n.nodeValue = t; } else if (!complet && pendents.length < 4000 && /[A-Za-zÀ-ÿ]{2}/.test(v)) { pendents.push(n); }
+    // Si només s'ha traduït a trossos abans d'arribar la resta del diccionari, es guarda l'original per tornar-hi
+    // (p. ex. «Confiança mitjana: la imatge té…» quedava «Confianza media: la imatge té…»)
+    if (!complet && pendents.length < 4000 && (t === v ? /[A-Za-zÀ-ÿ]{2}/.test(v) : trossos[t])) { pendents.push({ n: n, v: v, t: t }); }
+    if (t !== v) { n.nodeValue = t; }
   }
   function atributs(el) {
     for (var i = 0; i < ATR.length; i++) {
       var v = el.getAttribute(ATR[i]);
-      if (v) { var t = tr(v); if (t !== v) { el.setAttribute(ATR[i], t); } else if (!complet && pendents.length < 4000) { pendents.push(el); } }
+      if (v) {
+        var t = tr(v);
+        if (!complet && pendents.length < 4000 && (t === v || trossos[t])) { pendents.push({ n: el, a: ATR[i], v: v, t: t }); }
+        if (t !== v) { el.setAttribute(ATR[i], t); }
+      }
     }
     if (el.nodeName === 'A') { enllac(el); }
     if ((el.nodeName === 'INPUT') && (el.type === 'button' || el.type === 'submit') && el.value) { el.value = tr(el.value); }
@@ -205,9 +213,17 @@
   // havia escrit un d'aquests textos, es torna a traduir (només els que s'havien quedat sense traduir).
   window.I18N_AFEGEIX = function (d) {
     Object.keys(d || {}).forEach(function (k) { if (!T.hasOwnProperty(k)) { T[k] = d[k]; plantillaDe(k); } });
-    cache = {}; complet = true;
+    cache = {}; trossos = {}; complet = true;
     var ps = pendents; pendents = [];
-    ps.forEach(function (n) { if (!n.isConnected) { return; } if (n.nodeType === 3) { textNode(n); } else { atributs(n); } });
+    ps.forEach(function (p) {
+      var n = p.n;
+      if (!n.isConnected) { return; }
+      if (p.a) {
+        // Només si ningú no l'ha canviat mentrestant (l'atribut encara és l'original o la traducció a trossos)
+        var ara = n.getAttribute(p.a), t = tr(p.v);
+        if (ara !== t && (ara === p.v || ara === p.t)) { n.setAttribute(p.a, t); }
+      } else if (n.nodeValue === p.v || n.nodeValue === p.t) { n.nodeValue = tr(p.v); }
+    });
     if (document.title) { document.title = tr(document.title); }
   };
   function demanaResta() {
