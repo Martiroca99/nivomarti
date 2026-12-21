@@ -7,18 +7,18 @@
    "font": "Sentinel-2",
    "data": "2026-12-15",
    "valor_km2": 532,
-   "temporades": 9,
+   "temporades": 8,
    "compara": {
     "ara": 532,
-    "abans": 1069,
-    "abans_temp": "2025-26",
+    "abans": 1165,
+    "abans_temp": "2023-24",
     "unitat": "km²",
     "tipus": "record"
    },
    "text": {
-    "ca": "La superfície nevada més petita per a aquesta època de les 9 temporades comparables amb Sentinel-2 (des del 2017): <b>532 km²</b>.",
-    "es": "La menor superficie nevada para esta época de las 9 temporadas comparables con Sentinel-2 (desde 2017): <b>532 km²</b>.",
-    "en": "The smallest snow-covered area for this time of year in the 9 comparable Sentinel-2 seasons (since 2017): <b>532 km²</b>."
+    "ca": "La superfície nevada més petita per a aquesta època de les 8 temporades comparables amb Sentinel-2 (des del 2017): <b>532 km²</b>.",
+    "es": "La menor superficie nevada para esta época de las 8 temporadas comparables con Sentinel-2 (desde 2017): <b>532 km²</b>.",
+    "en": "The smallest snow-covered area for this time of year in the 8 comparable Sentinel-2 seasons (since 2017): <b>532 km²</b>."
    }
   },
   {
