@@ -87,8 +87,7 @@
     });
     var el = $('dd-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 14 });
-    var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches && window.fonsHD;
-    (HD ? window.fonsHD : L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);   // nítid a les pantalles HD de l'ordinador (primer normal, després HD)
+    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);   // nítid a les pantalles HD (primer normal, després HD; comu.js fonsNitid)
     if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'dd-capa', attribution: 'Relleu: Copernicus DEM GLO-30' }).addTo(mapa);
     gz = L.geoJSON(zones, { style: estilZona, interactive: false }).addTo(mapa);

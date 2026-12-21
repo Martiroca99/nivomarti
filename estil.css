@@ -2509,9 +2509,17 @@ html.ll-anima .ll-temp-caixa.vista .ll-ara { animation: ll-punt-entra .4s 1.3s c
 /* La postal del dia, retallada al voltant del lloc */
 .ll-postal { margin: 16px 0 6px; }
 .ll-postal h3 { margin: 0 0 8px; }
-.ll-postal-tall { position: relative; overflow: hidden; border-radius: 14px; background: #2f3a33; box-shadow: var(--ombra); }
-.ll-postal-mou { position: absolute; inset: 0; transform-origin: var(--ox, 50%) var(--oy, 50%); }
-.ll-postal-tall img { position: absolute; max-width: none; height: auto; display: block; opacity: 0; transition: opacity .6s ease; }
+/* El tall: --cw x --ch píxels de la imatge (10 m/píxel) al voltant del lloc (--x, --y); al mòbil 1.000, a l'ordinador 1.600
+   perquè no s'hagi d'ampliar la foto de satèl·lit més enllà de la seva resolució (scripts/llocs_pagines.py postal_peca) */
+.ll-postal-tall { --cw: 1000; --ch: calc(var(--cw) * .562); --x0: clamp(0, var(--x) - var(--cw) / 2, var(--W) - var(--cw));
+  --y0: clamp(0, var(--y) - var(--ch) * .55, var(--gh) - var(--ch));
+  --px: calc((var(--x) - var(--x0)) / var(--cw) * 100%); --py: calc((var(--y) - var(--y0)) / var(--ch) * 100%);
+  aspect-ratio: 1000 / 562; position: relative; overflow: hidden; border-radius: 14px; background: #2f3a33; box-shadow: var(--ombra); }
+@media (min-width: 701px) { .ll-postal-tall { --cw: 1600; } }
+.ll-postal-mou { position: absolute; inset: 0; transform-origin: var(--px, 50%) var(--py, 50%); }
+.ll-postal-tall img { position: absolute; max-width: none; height: auto; display: block; opacity: 0; transition: opacity .6s ease;
+  width: calc(var(--W) / var(--cw) * 100%); left: calc(var(--x0) / var(--cw) * -100%); top: calc(var(--y0) / var(--ch) * -100%); }
+.ll-postal-tall .ll-postal-pin { left: var(--px); top: var(--py); }
 .ll-postal-tall img.carregada, html:not(.ll-anima) .ll-postal-tall img { opacity: 1; }
 .ll-postal-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 .ll-postal-pin b { order: -1; padding: 3px 10px; margin-bottom: 4px; border-radius: 999px; font-size: .82rem; font-weight: 700; color: #12233d; background: rgba(255, 255, 255, .92); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); white-space: nowrap; }
