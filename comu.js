@@ -1589,7 +1589,7 @@ document.addEventListener('click', function (e) {
   document.body.appendChild(barra);
   desborda(fila);
   var cap = document.querySelector('header');
-  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); }).observe(cap);
+  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); document.documentElement.classList.toggle('polze-salt', !es[0].isIntersecting); }).observe(cap);
   // Secció actual: la que ocupa la franja del mig de la pantalla
   var actual = null;
   function marca(id) {
@@ -2784,7 +2784,9 @@ document.addEventListener('click', function (e) {
     barra.addEventListener('click', function (ev) {
       if (!document.documentElement.classList.contains('app-mobil') || !ev.target.closest('[data-pest]')) { return; }
       var r = barra.getBoundingClientRect(), c = cont.getBoundingClientRect();
-      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - (parseFloat(getComputedStyle(barra).top) || 0), behavior: 'auto' }); }
+      // Amb la barra a baix (mode una mà), es torna al principi del grup sota la capçalera plegada
+      var dalt = barra.classList.contains('pb-baix') ? (document.querySelector('.cap-mini') || { offsetHeight: 0 }).offsetHeight : (parseFloat(getComputedStyle(barra).top) || 0);
+      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - dalt, behavior: 'auto' }); }
     });
   });
 })();
@@ -3422,4 +3424,45 @@ document.addEventListener('click', function (e) {
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// ===== Mode una mà (només html.app-mobil; a l'ordinador no canvia res) =====
+// Les barres que acompanyen el scroll queden a baix, a tocar del polze, just a sobre de la barra de pestanyes:
+// · «En aquesta pàgina» (.salt-fix): estil.css la posa a baix; html.polze-salt quan es veu (comu.js, més amunt).
+// · Les pestanyes d'eines d'«A la muntanya» (.pest-barra): quan ja has passat la barra i ets dins dels panells, la barra
+//   baixa a sota (html.polze-pest, .pb-baix) i un buit de la mateixa alçada evita que la pàgina salti; en sortir del
+//   grup (per dalt o per baix) torna al seu lloc. Dues marques invisibles i IntersectionObserver: res es mesura en fer scroll.
+(function () {
+  var html = document.documentElement;
+  if (!('IntersectionObserver' in window)) { return; }
+  [].forEach.call(document.querySelectorAll('.grup-pest'), function (cont) {
+    var barra = cont.querySelector('.pest-barra:not(.dins)'); if (!barra) { return; }
+    var buit = document.createElement('div'); buit.className = 'pb-buit'; buit.setAttribute('aria-hidden', 'true');
+    barra.parentNode.insertBefore(buit, barra);
+    var fi = document.createElement('div'); fi.className = 'pb-fi'; fi.setAttribute('aria-hidden', 'true');
+    cont.appendChild(fi);
+    var passada = false, dins = false, baix = false;
+    function posa() {
+      var si = html.classList.contains('app-mobil') && passada && dins;
+      if (si === baix) { return; }
+      baix = si;
+      // L'alçada del buit es llegeix abans de canviar res (una sola lectura, en el canvi)
+      if (si) { buit.style.height = barra.offsetHeight + 'px'; }
+      else { buit.style.height = ''; }
+      barra.classList.toggle('pb-baix', si);
+      html.classList.toggle('polze-pest', si);
+    }
+    // La marca d'inici (just a sobre de la barra) ha sortit per dalt, sota la capçalera plegada
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      passada = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0) + 1;
+      posa();
+    }, { rootMargin: '-60px 0px 0px 0px' }).observe(buit);
+    // La marca del final encara és més avall de la franja de les barres de baix
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      dins = !e.isIntersecting && e.boundingClientRect.top > (e.rootBounds ? e.rootBounds.bottom : window.innerHeight) - 1;
+      posa();
+    }, { rootMargin: '0px 0px -130px 0px' }).observe(fi);
+  });
 })();
