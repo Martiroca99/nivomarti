@@ -8,7 +8,7 @@
   var ordre = { col: 'dies_neu', desc: true };
 
   // ---------- utilitats
-  function netejaNom(n) { Object.keys(NOMS_BONS).forEach(function (k) { n = n.split(k).join(NOMS_BONS[k]); }); return n; }
+  function netejaNom(n) { if (n === "Tota l'àrea") { return 'Tot el Pirineu català'; } Object.keys(NOMS_BONS).forEach(function (k) { n = n.split(k).join(NOMS_BONS[k]); }); return n; }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Un formatador per a cada nombre de decimals (crear-lo a cada xifra costava desenes de ms al mòbil lent; mateix resultat)
   function num(x, d) { if (x == null || isNaN(x)) { return '–'; } d = d || 0; var f = (num.c || (num.c = {}))[d] || (num.c[d] = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: d, minimumFractionDigits: d })); return f.format(Number(x)); }
@@ -432,7 +432,7 @@
   function pintaHistoria(zona, triat) {
     var m = METRIQUES.filter(function (x) { return x.k === metrica; })[0], c = colors();
     var z = m.nomesTota ? ZONA_TOTA : zona;
-    document.getElementById('h-titol').textContent = m.titol + (m.nomesTota ? ' · tota l\'àrea' : ' · ' + netejaNom(zona));
+    document.getElementById('h-titol').textContent = m.titol + (m.nomesTota ? ' · tot el Pirineu català' : ' · ' + netejaNom(zona));
     var files = resum.temporades.map(function (a) {
       var ind = (resum.indicadors[a] || {})[z] || {};
       return { a: a, v: valorMetrica(m, ind, a), complet: ind.complet };
