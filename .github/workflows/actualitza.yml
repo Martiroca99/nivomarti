@@ -12,6 +12,7 @@ on:
       - 'scripts/timelapse_ara.py'
       - 'scripts/fusio.py'
       - 'scripts/cronica.py'
+      - 'scripts/neu_punt.py'
       - 'scripts/llocs.py'
       - 'scripts/llocs_pagines.py'
       - 'scripts/dades_csv.py'
@@ -86,6 +87,7 @@ jobs:
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
+            python scripts/neu_punt.py || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
             python scripts/panorama.py || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
             python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
