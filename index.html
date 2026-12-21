@@ -2826,7 +2826,7 @@ quanScripts(function () {
         anomFora.hidden = false;
         anomFora.innerHTML = anomLleg.getContainer().innerHTML = '<div class="anom-lleg"><span><i class="a-falta"></i>Falta neu</span><span><i class="a-poc"></i>Neu poc habitual</span><span><i class="a-sempre"></i>Neu com sempre</span>' +
           (k.no_vist >= 1 ? '<span><i class="a-nv"></i>Núvol: no es veu</span>' : '') + '</div>' +
-          '<p><span>Setmana del</span> <span translate="no">' + dia + '</span> <span>comparada amb la mateixa setmana de les ' + nT + ' temporades des del ' + t0[0] + '.</span> ' +
+          '<p><span>Imatge del mapa,</span> <span translate="no">' + dia + '</span> <span>comparada amb la mateixa setmana de les ' + nT + ' temporades des del ' + t0[0] + '.</span> ' +
           '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></p>' +
           (k.habitual ? '<p><b>Falta neu a ' + nf0(k.falta) + '\u00a0km²</b> <span>dels ' + nf0(k.habitual) + '\u00a0km² on gairebé sempre n\'hi ha</span></p>' : '');
       }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e80cb381"></script>
+  <script src="i18n/en.js?v=b19112bf"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -768,7 +768,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul>
     <li><b>Data:</b> each weekly map is the last cloud-free observation of each Sentinel-2 pixel in the previous 14 days, with snow if NDSI ≥ 0.5. The 9 complete seasons are used (2017-18 to 2025-26), on a ~145&nbsp;m grid (calendar) and ~72&nbsp;m (home page layer).</li>
     <li><b>Calendar:</b> for each season, the first and last week with snow and the number of weeks with snow. If the pixel is not seen (cloud) for 2 weeks or less between two weeks with snow, those weeks count as snow; if the gap is longer, they do not count. A season counts if the pixel was seen in 60&nbsp;% of the maps, and the median is only given with 5 seasons or more. The range “between X and Y depending on the year” is the minimum and maximum number of weeks with snow.</li>
-    <li><b>Where snow is missing:</b> for the latest week, the map for the same day of the season (±4 days) is taken from each complete season. <b>Missing snow</b> = no snow today but there was in at least 7 out of 9 years (≥ 75&nbsp;% of the times it was seen, with at least 5 views); <b>unusual snow</b> = snow today but only in ≤ 25&nbsp;% of years; <b>snow as usual</b> = snow today and usually there is (≥ 50&nbsp;%). The km² use the real size of each pixel (Web Mercator corrected for latitude).</li>
+    <li><b>Where snow is missing:</b> for the home map image (the same date and the same snow), the weekly map for the same day of the season (±4 days) is taken from each complete season. <b>Missing snow</b> = no snow today but there was in at least 7 out of 9 years (≥ 75&nbsp;% of the times it was seen, with at least 5 views); <b>unusual snow</b> = snow today but only in ≤ 25&nbsp;% of years; <b>snow as usual</b> = snow today and usually there is (≥ 50&nbsp;%). The km² use the real size of each pixel (Web Mercator corrected for latitude).</li>
     <li><b>Validation:</b> at 16 XEMA stations, weeks with snow in the station's pixel against weeks with ≥ 5&nbsp;cm snow depth on the map day (86 station-seasons): r = 0.68, the satellite counts 1.8 more weeks on average and the mean absolute error is 4.5 weeks. The large differences are at Ulldeter and Núria (+9 weeks in the satellite), probably because the station does not represent the ~145&nbsp;m pixel (wind, surrounding terrain); at Boí, Bonaigua, Certascan or Lac Redon the difference is ±2 weeks. Results are in <a href="dades/neu_punt/validacio.json"><code>neu_punt/validacio.json</code></a>.</li>
     <li><b>Limitations:</b> only 9 seasons (“usual” means “in these 9”, not a 30-year climatology); dates have an error of up to ±7 days due to the weekly resolution; the maps start around 5-12 November and end in late May, so “early November” and “late May or later” may be earlier or later; persistent cloud shortens the duration; dense forest, mountain shadows and very thin snow may count as no snow. If the snow threshold (NDSI 0.5) is ever changed, all weekly maps must be redone. Full method: <code>scripts/neu_punt.py</code>.</li>
   </ul>
