@@ -123,9 +123,9 @@ def files():
          ('Amb menys de la meitat visible, el %% nevat d\'una zona s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '
           'davant de %s punts amb un 50–90 %% visible i %s amb dies clars' % (n(ev['0-50']['mediana']), ev['0-50']['n'], ev_mig, n(ev['90-100']['mediana'])))
          if ev_ok else 'Cada xifra diu quina part de l\'àrea era visible', 'propi' if ev_ok else 'triat'),
-        ('Detecció de neu (Sentinel-2)', 'Superfície sota núvols', 'La part tapada de cada franja es comporta com la part vista', A,
+        ('Detecció de neu (Sentinel-2)', 'Superfície sota núvols', 'La part tapada de cada franja es comporta com la part vista, si es veu almenys la meitat de la zona', A,
          ('Amb un 50–90 %% de la zona visible, el %% nevat s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '
-          'com els dies clars (%s): la hipòtesi aguanta. La xifra la porta separada (km² vistos i estimats)' % (ev_mig, ev['70-90']['n'] + ev['50-70']['n'], n(ev['90-100']['mediana'])))
+          'com els dies clars (%s): la hipòtesi aguanta. Amb menys de la meitat visible, l\'estimació tendeix a sortir alta (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50–90 %% tapat), perquè sota els núvols només es pot veure la neu molt brillant: aquells dies d\'una zona no entren a les mitjanes, al %% de l\'habitual ni als rànquings. La xifra la porta separada (km² vistos i estimats)' % (ev_mig, ev['70-90']['n'] + ev['50-70']['n'], n(ev['90-100']['mediana'])))
          if ev_ok else 'Hipòtesi sense prova pròpia: la xifra la porta separada (km² vistos i estimats)', 'propi' if ev_ok else 'beta'),
         ('Detecció de neu (Sentinel-2)', 'Resolució del càlcul de les xifres', '%s m' % py(A, 'ESCALA'), A, 'El mapa es dibuixa a %s m' % py(A, 'MIDA_PIXEL_NEU'), 'conv'),
         ('Cota de neu', 'Cota de neu', 'Altitud on el % nevat val 50 %', A, 'Krajčí et al. (2014). Ajust logístic: 29 m de diferència mitjana amb el seu mètode en 195 dies', 'pub'),
@@ -137,6 +137,10 @@ def files():
         ('Cota de neu', 'Cota on comença la neu (quan no hi ha cota del 50 %)', 'Primera franja amb ≥ %s %% nevat' % js('index.html', 'LLINDAR_INICI'), 'index.html',
          ('%s parelles: %s %% d\'encert a les estacions' % (n(ini['n']), n(ini['encert']))) if ini else 'Valor triat', 'propi'),
         ('Cota de neu', 'Orientacions', 'N, E, S, O de 90°; pla si el pendent < %s°' % py(A, 'PENDENT_PLA'), A, 'Convenció habitual', 'conv'),
+        ('% de l\'habitual', 'Dies entre imatges clares', 'Recta cada 2 dies entre dues imatges clares separades %s dies o menys; més enllà, la data queda sense valor. Sense zero forçat l\'1 de novembre' % js('index.html', 'MAX_FORAT'), 'index.html',
+         '%s dies són unes tres passades de Sentinel-2. Abans (fins al 21-XII-2026) s\'interpolava fins a 35 dies i es posava 0 km² l\'1 de novembre: el %% de l\'habitual del 15-XII-2026 passa del 33 %% al 31 %%' % js('index.html', 'MAX_FORAT'), 'conv'),
+        ('% de l\'habitual', 'Franges dels gràfics', 'Sentinel-2: mediana i franja P25–P75 (amb 5 temporades o més). MODIS: P10–P90 i P25–P75', 'index.html',
+         'Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit', 'conv'),
         ('% de l\'habitual', 'Referència', 'Mitjana de les altres temporades Sentinel-2 (des del 2017) a la mateixa data', 'index.html', '9 temporades: és l\'habitual dels últims anys, no una normal climàtica de 30 anys', 'conv'),
         ('% de l\'habitual', '«Dins del que és habitual»', 'Dins el terç central de les altres temporades a la mateixa data (85–115 % si n\'hi ha menys de 5)', 'index.html',
          'Com els butlletins climàtics, que classifiquen per terços o percentils dels anys de referència i no per un % fix' + ((': aquí els terços cauen, de mediana, al %s %% i al %s %%' % (hab.get('tercil_baix_pct'), hab.get('tercil_alt_pct'))) if hab else ''), 'conv'),

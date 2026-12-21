@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=1c08d08c"></script>
+  <script src="i18n/en.js?v=41138880"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -656,7 +656,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Winter sun hours (map layer)</td><td>Standard method</td><td class="ajusta">Sun position and terrain shadows from the 30 m model, on 21 December on a clear day</td><td class="ajusta">Geometric calculation: ignores clouds and fog</td></tr>
       <tr><td class="ajusta">Snow water (Sentinel-2 + stations)</td><td><span class="beta">BETA</span></td><td class="ajusta">Snow density from Sturm et al. (2010) and XEMA station snow depth</td><td class="ajusta">Done: it does not get each zone's volume right. Compared with the CHE (ERHIN programme, 101 weeks), it follows the rises and falls well (r = 0.93). The zones are not the same basins: in total it gives 54 % of the CHE volume, and per km², 90 %. That is why only the order of magnitude is given</td></tr>
       <tr><td class="ajusta">When the snow will melt</td><td><span class="beta">BETA</span></td><td class="ajusta">Median of the springs seen by Sentinel-2 since 2017 (few seasons)</td><td class="ajusta">Done: at the stations snow lasts about 19 days longer than in the band (median, 67 cases), and from one season to the next the real date is on average 20 days away from the typical one</td></tr>
-      <tr><td class="ajusta">Snowfalls and melt spells of the season</td><td><span class="beta">BETA</span></td><td class="ajusta">Change in Sentinel-2 snow area between consecutive images larger than the measured noise of each zone, with ERA5-Land snowfall or melt</td><td class="ajusta">Done with the XEMA stations: 79 % of the marked snowfalls bring new snow at the station (23 % when none is marked). Melt spells are less reliable (55 % against 35 %): snow often melts below the stations</td></tr>
+      <tr><td class="ajusta">Snowfalls and melt spells of the season</td><td><span class="beta">BETA</span></td><td class="ajusta">Change in Sentinel-2 snow area between consecutive images larger than the measured noise of each zone, with ERA5-Land snowfall or melt</td><td class="ajusta">Done with the XEMA stations: 79 % of the marked snowfalls bring new snow at the station (23 % when none is marked). Melt spells are less reliable (55 % against 34 %): snow often melts below the stations</td></tr>
       <tr><td class="ajusta">Snow line simulator</td><td><span class="beta">BETA</span></td><td class="ajusta">Terrain-based simulation: not a measurement or a forecast</td><td class="ajusta">Not applicable</td></tr>
     </tbody></table></div>
   <p class="peu">Full references and the detail of each threshold are in the <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">technical method note (PDF)</a>.</p>
@@ -697,7 +697,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr class="grup"><th colspan="4">Weekly report</th></tr>
       <tr><td class="ajusta">“Steady week”</td><td class="ajusta">Change &lt; 100 km²</td><td class="ajusta">Between consecutive images with no snowfall or melt, the area varies by 68 km² (median) and 104 km² (80th percentile) over 18 pairs: a smaller change may be noise</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr class="grup"><th colspan="4">Season evolution</th></tr>
-      <tr><td class="ajusta">Snowfalls and melt spells marked on the area chart</td><td class="ajusta">Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and ERA5-Land ≥ 0.5 mm of snowfall (snowfall) or melt on some day</td><td class="ajusta">Noise of each zone measured between images with no snowfall or melt. With the zone's XEMA stations (≥ 1,900 m): 79 % of intervals marked as snowfall have ≥ 5 cm of new snow (23 % of unmarked ones) and 55 % of melt intervals lose ≥ 5 cm (35 % of unmarked ones)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
+      <tr><td class="ajusta">Snowfalls and melt spells marked on the area chart</td><td class="ajusta">Change between consecutive images (≤ 50 % no data) ≥ 90th percentile of the zone's noise, and ERA5-Land ≥ 0.5 mm of snowfall (snowfall) or melt on some day</td><td class="ajusta">Noise of each zone measured between images with no snowfall or melt. With the zone's XEMA stations (≥ 1,900 m): 79 % of intervals marked as snowfall have ≥ 5 cm of new snow (23 % of unmarked ones) and 55 % of melt intervals lose ≥ 5 cm (34 % of unmarked ones)</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
       <tr class="grup"><th colspan="4">Climate (MODIS, ERA5-Land, stations)</th></tr>
       <tr><td class="ajusta">MODIS snow</td><td class="ajusta">NDSI_Snow_Cover ≥ 40</td><td class="ajusta">Hall et al. (2002). Validation with the stations: 86.6 % correct, kappa 0.73</td><td><span class="estat-ok">Validated</span></td></tr>
       <tr><td class="ajusta">Valid MODIS day</td><td class="ajusta">≥ 50 % cloud-free</td><td class="ajusta">Days that meet it agree better with Sentinel-2 (RMSE from 8.6 to 7.1 points)</td><td>Chosen value, not tested by us</td></tr>
@@ -973,7 +973,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=157"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=158"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
