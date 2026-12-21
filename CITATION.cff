@@ -15,7 +15,7 @@ version: "2.0-ndsi0.5"
 date-released: "2026-12-15"
 url: "https://laneuenxifres.cat/"
 repository-code: "https://github.com/martiroca99/nivomarti"
-license: CC-BY-NC-4.0
+license: CC-BY-4.0
 keywords:
   - snow cover
   - snow line
