@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-21T16:31Z",
+ "generat": "2026-12-21T16:40Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -3134,49 +3134,6 @@
    "p75_m": 321,
    "mes_de_100m": 0.982
   }
- },
- "representativitat": {
-  "n": 4845,
-  "estacions": 18,
-  "franges": [
-   {
-    "franja": "1000-1800 m",
-    "superficie_pct": 49.3,
-    "parelles_pct": 20.3,
-    "n": 983,
-    "pod": 0.446,
-    "exactitud": 0.883
-   },
-   {
-    "franja": "1800-2200 m",
-    "superficie_pct": 29.1,
-    "parelles_pct": 17.7,
-    "n": 858,
-    "pod": 0.914,
-    "exactitud": 0.854
-   },
-   {
-    "franja": "2200-3200 m",
-    "superficie_pct": 21.7,
-    "parelles_pct": 62.0,
-    "n": 3004,
-    "pod": 0.919,
-    "exactitud": 0.873
-   }
-  ],
-  "pod": 0.887,
-  "pod_ponderada": 0.685,
-  "exactitud": 0.872,
-  "exactitud_ponderada": 0.872,
-  "ic95_exactitud_estacions": [
-   0.842,
-   0.905
-  ],
-  "ic95_kappa_estacions": [
-   0.666,
-   0.802
-  ],
-  "nota": "Ponderat = mitjana de les franges pesades per la seva superfície (Copernicus DEM, tota l'àrea). IC per estacions: remostreig amb reemplaçament de les estacions senceres (2000 vegades)."
  },
  "cota_prevista": {
   "n": 79,
