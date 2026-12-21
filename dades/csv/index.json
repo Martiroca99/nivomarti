@@ -1,0 +1,46 @@
+{
+ "descripcio": "CSV estables de La neu en xifres. Mateixes files a ca/, es/ i en/; només canvia la capçalera (#).",
+ "metode_versio": {
+  "sentinel2": "2.0-ndsi0.5",
+  "modis": "2.0"
+ },
+ "llicencia": "https://creativecommons.org/licenses/by-nc/4.0/",
+ "idiomes": [
+  "ca",
+  "es",
+  "en"
+ ],
+ "fitxers": [
+  "aigua_neu_conques.csv",
+  "indicadors_temporada.csv",
+  "neu_diaria_temporada_2000.csv",
+  "neu_diaria_temporada_2001.csv",
+  "neu_diaria_temporada_2002.csv",
+  "neu_diaria_temporada_2003.csv",
+  "neu_diaria_temporada_2004.csv",
+  "neu_diaria_temporada_2005.csv",
+  "neu_diaria_temporada_2006.csv",
+  "neu_diaria_temporada_2007.csv",
+  "neu_diaria_temporada_2008.csv",
+  "neu_diaria_temporada_2009.csv",
+  "neu_diaria_temporada_2010.csv",
+  "neu_diaria_temporada_2011.csv",
+  "neu_diaria_temporada_2012.csv",
+  "neu_diaria_temporada_2013.csv",
+  "neu_diaria_temporada_2014.csv",
+  "neu_diaria_temporada_2015.csv",
+  "neu_diaria_temporada_2016.csv",
+  "neu_diaria_temporada_2017.csv",
+  "neu_diaria_temporada_2018.csv",
+  "neu_diaria_temporada_2019.csv",
+  "neu_diaria_temporada_2020.csv",
+  "neu_diaria_temporada_2021.csv",
+  "neu_diaria_temporada_2022.csv",
+  "neu_diaria_temporada_2023.csv",
+  "neu_diaria_temporada_2024.csv",
+  "neu_diaria_temporada_2025.csv",
+  "neu_diaria_temporada_2026.csv",
+  "neu_sentinel2_zones.csv"
+ ],
+ "url": "https://laneuenxifres.cat/dades/csv/{idioma}/{fitxer}"
+}

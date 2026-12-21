@@ -109,6 +109,8 @@ if (!window.requestIdleCallback) {
       [42.60, 1.20, 'la Pallaresa', 'Pallaresa', 'Pallaresa'], [42.45, 1.72, 'Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'],
       [42.31, 1.72, 'el Cadí-Moixeró', 'Cadí-Moixeró', 'Cadí-Moixeró'], [42.38, 2.15, 'el Ter-Freser', 'Ter-Freser', 'Ter-Freser'],
       [42.22, 1.75, 'el Prepirineu', 'Prepirineo', 'Pre-Pyrenees']];
+    // Dos punts més, només per a la boira: la plana de Lleida (180 m) i la Seu d'Urgell (690 m), on es fan les inversions
+    var BOIRA_PT = [[41.62, 0.63, 180], [42.36, 1.46, 690]];
     var idi = (document.documentElement.lang || 'ca').slice(0, 2), ci = idi === 'es' ? 3 : idi === 'en' ? 4 : 2;
     var CLAU = 'neva-ara-v2', MAXT = 20 * 60000;
     var nivellCodi = function (c, sf) {   // codis WMO: 71/77/85 feble, 73 moderada, 75/86 forta
@@ -156,9 +158,22 @@ if (!window.requestIdleCallback) {
       u = n ? u / n : 0; c = nc ? c / nc : 50;
       return { vel: Math.max(0.6, Math.min(1.8, (Math.abs(u) + 10) / 25)), est: u < -2, dens: c < 15 ? 0.75 : 0.8 + 0.35 * c / 100, ras: c < 15 };
     };
+    // Boira (0-1): boira (codis WMO 45/48) a la plana, a la vall o a les zones, o bé núvol baix a la plana (>= 80 %)
+    // amb el Pirineu més aviat clar (<= 50 %): mar de núvols. Sense dades, sense boira.
+    var boiraDe = function (pl, zones, cobZ) {
+      var fog = function (c) { return c === 45 || c === 48; }, b = 0;
+      if (pl.some(function (z) { return fog((z.current || {}).weather_code); }) || zones.some(function (z) { return fog((z.current || {}).weather_code); })) { b = 1; }
+      var cz = cobZ.filter(function (v) { return v != null; }), mz = cz.length ? cz.reduce(function (a, v) { return a + v; }, 0) / cz.length : 100;
+      var baix = pl[0] && pl[0].current ? pl[0].current.cloud_cover_low : null;
+      if (!b && baix != null && baix >= 80 && mz <= 50) { b = 0.8; }
+      return b;
+    };
     var prova = /[?&]neva=(\d)/.exec(location.search);   // per provar: ?neva=0..3
     var provaCel = /[?&]vent=(\d+),(\d+),(\d+)/.exec(location.search);   // per provar: ?vent=direcció,km/h,% núvols (p. ex. 90,40,80)
-    if (provaCel) {
+    var provaBoira = /[?&]boira=([01])/.exec(location.search);   // per provar: ?boira=1 / ?boira=0
+    if (provaBoira) {
+      aplica({ nivell: 0, zones: [], cel: { boira: +provaBoira[1] } });
+    } else if (provaCel) {
       aplica({ nivell: 0, zones: [], cel: celDe([+provaCel[1]], [+provaCel[2]], [+provaCel[3]]) });
     } else if (prova) {
       aplica({ nivell: +prova[1], zones: +prova[1] ? [0, 2, 3] : [] });
@@ -166,18 +181,20 @@ if (!window.requestIdleCallback) {
       aplica(desat);
     } else {
       var consulta = function () {
-        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).join(',') +
-          '&longitude=' + ZN.map(function (z) { return z[1]; }).join(',') +
-          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m';
+        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).concat(BOIRA_PT.map(function (z) { return z[0]; })).join(',') +
+          '&longitude=' + ZN.map(function (z) { return z[1]; }).concat(BOIRA_PT.map(function (z) { return z[1]; })).join(',') +
+          '&elevation=' + ZN.map(function () { return 2000; }).concat(BOIRA_PT.map(function (z) { return z[2]; })).join(',') +
+          '&current=snowfall,weather_code,cloud_cover,cloud_cover_low,wind_speed_10m,wind_direction_10m';
         fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
           if (!r) { return; }
-          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] }, dir = [], vv = [], cob = [];
+          var tots = Array.isArray(r) ? r : [r], a = tots.slice(0, ZN.length), pl = tots.slice(ZN.length), d = { t: Date.now(), nivell: 0, zones: [] }, dir = [], vv = [], cob = [];
           a.forEach(function (z, k) {
             var c = z.current || {}, nv = nivellCodi(c.weather_code, c.snowfall || 0);
             if (nv) { d.zones.push(k); d.nivell = Math.max(d.nivell, nv); }
             dir.push(c.wind_direction_10m); vv.push(c.wind_speed_10m); cob.push(c.cloud_cover);
           });
-          d.cel = celDe(dir, vv, cob);
+          d.cel = celDe(dir, vv, cob) || {};
+          d.cel.boira = boiraDe(pl, a, cob);
           try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
           aplica(d);
         }).catch(function () { /* sense xarxa: sense flocs (no sabem si neva) */ });
