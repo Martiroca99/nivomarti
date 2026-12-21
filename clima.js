@@ -165,8 +165,14 @@
     // #zona=… (des de la fitxa d'una zona al mapa de la portada)
     var hz = location.hash.match(/zona=([^&]+)/);
     if (hz) { var nz = decodeURIComponent(hz[1]); if (resum.zones.indexOf(nz) >= 0) { selZ.value = nz; } }
-    selZ.addEventListener('change', pinta);
-    selT.addEventListener('change', pinta);
+    // L'adreça guarda la zona i la temporada triades (#zona=…&temporada=…), per compartir la consulta tal com es veu
+    function desaConsulta() {
+      var p = [];
+      if (selZ.value && selZ.value !== ZONA_TOTA) { p.push('zona=' + encodeURIComponent(selZ.value)); }
+      if (selT.value && selT.selectedIndex > 0) { p.push('temporada=' + selT.value); }
+      try { history.replaceState(history.state, '', location.pathname + location.search + (p.length ? '#' + p.join('&') : '')); } catch (e) {}
+    }
+    [selZ, selT].forEach(function (s) { s.addEventListener('change', function () { pinta(); desaConsulta(); }); });
     // Gràfic «Des del 2000»: abans de cada toc, quina barra tenia el globus obert (vegeu onClick a pintaHistoria)
     var cvHist = document.getElementById('g-hist');
     cvHist.addEventListener('pointerdown', function (e) {

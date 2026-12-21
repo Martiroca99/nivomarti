@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=352914ad"></script>
+  <script src="i18n/en.js?v=91fa6e42"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -1126,10 +1126,16 @@ quanScripts(function () {
     temporades.reverse().forEach(function (t) { selT.add(new Option(t, t)); });
     var selC = document.getElementById('sel-compara');
     temporades.forEach(function (t) { selC.add(new Option(t, t)); });
-    selC.addEventListener('change', pinta);
+    // L'adreça guarda la consulta (#zona=…&temporada=…&compara=…) per poder-la compartir tal com es veu
+    function desaConsulta() {
+      var p = [];
+      if (selZ.value && selZ.value !== ZONA_TOTA) { p.push('zona=' + encodeURIComponent(selZ.value)); }
+      if (selT.value && selT.selectedIndex > 0) { p.push('temporada=' + selT.value); }
+      if (selC.value) { p.push('compara=' + selC.value); }
+      try { history.replaceState(history.state, '', location.pathname + location.search + (p.length ? '#' + p.join('&') : '#estat')); } catch (e) {}
+    }
+    [selZ, selT, selC].forEach(function (s) { s.addEventListener('change', function () { pinta(); desaConsulta(); }); });
     pintaXips();
-    selZ.addEventListener('change', pinta);
-    selT.addEventListener('change', pinta);
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
@@ -1240,6 +1246,11 @@ quanScripts(function () {
       document.getElementById('sel-zona').value = zh; fitxaOberta = zh;
       setTimeout(function () { var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ block: 'center' }); } }, 400);
     }
+    var hT = location.hash.match(/temporada=(\d{4}-\d{4})/), hC = location.hash.match(/compara=(\d{4}-\d{4})/);
+    var teOpcio = function (sel, v) { return [].some.call(sel.options, function (o) { return o.value === v; }); };
+    if (hT && teOpcio(selT, hT[1])) { selT.value = hT[1]; }
+    if (hC && teOpcio(selC, hC[1])) { selC.value = hC[1]; }
+    if (hT || hC) { setTimeout(function () { var ev = document.getElementById('play-temp'); if (ev) { ev.closest('.barra').scrollIntoView({ block: 'start' }); } }, 600); }
     pinta();
     // Els perfils de tots els dies (gran) només calen per triar un dia anterior: es baixen quan la pàgina ja s'ha
     // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)
@@ -2792,7 +2803,8 @@ quanScripts(function () {
     else if (h.poca) { bH.textContent = num(h.kmMitj); tH.textContent = 'km² de mitjana per aquesta data'; }
     else {
       bH.textContent = h.r + '\u00a0%'; tH.textContent = 'de l\'habitual';
-      if (h.terc) { bH.className = h.r < h.terc[0] ? 'deficit' : h.r > h.terc[1] ? 'superavit' : ''; }
+      var jR = judiciHabitual(h.r, h.terc);   // la mateixa regla que la fitxa i la crònica
+      bH.className = jR === 'mes' || jR === 'molt_mes' ? 'superavit' : jR === 'menys' || jR === 'molt_menys' ? 'deficit' : '';
     }
     // Com anem de neu: posició entre les temporades anteriors per aquesta mateixa data (sense percentils: hi ha poques temporades)
     var pC = document.getElementById('ra-classe');
@@ -2934,6 +2946,11 @@ quanScripts(function () {
       var jz = judiciHabitual(h.r, h.terc);
       habD.textContent = jz === 'molt_mes' ? 'molt per sobre de l\'habitual' : jz === 'mes' ? 'per sobre de l\'habitual' : jz === 'molt_menys' ? 'molt per sota de l\'habitual' : jz === 'menys' ? 'per sota de l\'habitual' : 'dins del que és habitual';
       if (jz === 'mes' || jz === 'molt_mes') { hab.classList.add('superavit'); } else if (jz === 'menys' || jz === 'molt_menys') { hab.classList.add('deficit'); }
+      // Extrems: la temporada amb menys (o més) neu de totes les que tenen dades per aquesta data
+      if (h.nAltres >= 5 && (h.menys === 0 || h.menys === h.nAltres)) {
+        habD.appendChild(document.createElement('br'));
+        habD.appendChild(document.createTextNode((h.menys === 0 ? 'la més baixa de ' : 'la més alta de ') + (h.nAltres + 1) + ' temporades'));
+      }
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
