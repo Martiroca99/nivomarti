@@ -169,9 +169,9 @@
   <div class="contingut-portada">
     <p class="pt-marca">La neu en xifres</p>
     <div class="pt-dada" id="pt-dada">
-      <p class="pt-eti">Neu al Pirineu</p>
+      <p class="pt-eti">Neu al Pirineu respecte a l'habitual</p>
       <p class="pt-xifra"><span id="pt-num">0</span><span class="pt-pc">%</span></p>
-      <p class="xifra-portada" id="portada-xifra">per sota de l'habitual</p>
+      <p class="xifra-portada" id="portada-xifra">de la neu habitual per aquesta data</p>
       <div class="pt-barra" aria-hidden="true"><i id="pt-ple"></i><b></b></div>
       <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>amb neu</span></span><span class="pt-im"><span>Imatge del</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
     </div>
@@ -201,7 +201,9 @@
   function posa(r, data, km) {
     if (r == null || !isFinite(r)) { return; }
     var dif = Math.round(r) - 100, n = document.getElementById('pt-num');
-    document.getElementById('portada-xifra').textContent = Math.abs(dif) < 1 ? 'la neu habitual per aquesta data' : (dif < 0 ? 'per sota de l\'habitual' : 'per sobre de l\'habitual');
+    // La xifra grossa és el % de l'habitual (33 % = un terç de la neu mitjana d'aquesta data), no la diferència:
+    // un «67 %» gros sota «Neu al Pirineu» es llegia com a superfície nevada. La diferència va a la línia de sota.
+    document.getElementById('portada-xifra').textContent = Math.abs(dif) < 1 ? 'la neu habitual per aquesta data' : (dif < 0 ? 'un ' + (-dif) + '\u00a0% menys que la mitjana d\'aquesta data' : 'un ' + dif + '\u00a0% més que la mitjana d\'aquesta data');
     p.classList.toggle('pt-igual', Math.abs(dif) < 1); p.classList.toggle('pt-puja', dif >= 1);
     // La barra dibuixa el mateix que la xifra: la diferència, des de la ratlla de l'habitual cap a l'esquerra (per sota) o cap a la dreta (per sobre)
     document.getElementById('pt-ple').style.transform = 'scaleX(' + (Math.min(Math.abs(dif), 100) / 100) + ')';
@@ -212,7 +214,7 @@
     var fKm = p.querySelector('.pt-km');
     if (kmAvui && (!dIso || kmAvui.d === dIso)) { document.getElementById('pt-km').textContent = Math.round(kmAvui.km).toLocaleString('ca-ES'); fKm.hidden = false; }
     else if (dIso) { fKm.hidden = true; }
-    var fi = Math.abs(dif) < 1 ? 100 : Math.abs(dif), ini = mostrat == null ? 0 : mostrat;
+    var fi = Math.abs(dif) < 1 ? 100 : Math.round(r), ini = mostrat == null ? 0 : mostrat;
     mostrat = fi;
     p.classList.add('amb-dada');
     if (reduit || ini === fi) { n.textContent = fi; return; }
@@ -624,6 +626,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <a class="rd-k esq-k" id="rd-allaus" href="muntanya.html#allaus"><span class="rd-et" data-ic="⚠️">Perill d'allaus</span><span class="rd-v"></span><span class="rd-s"></span></a>
       <a class="rd-k" id="rd-previsio" href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener"><span class="rd-et" data-ic="🌨">Previsió</span><span class="rd-v">Meteocat</span><span class="rd-s">Predicció oficial de cims i refugis (Meteomuntanya)</span></a>
     </div>
+    <p class="rd-l" id="rd-desfas" hidden><span class="rd-ic" aria-hidden="true">❄</span><span class="rd-t"></span></p>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
     <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
     <div class="rd-accions"><a class="rd-boto" href="muntanya.html#ruta" title="Planifica una sortida: neu i pendent a cada tram de la ruta" data-b="sortida">Planifica ruta</a><a class="rd-boto" href="muntanya.html#avui" title="Neu a cada cim, estació d'esquí i refugi" data-b="lloc">Cims i pistes</a><a class="rd-boto" id="rd-story" href="img/story.jpg" download="neu-pirineu-story.jpg" title="Imatge vertical amb les xifres i el mapa d'avui, a punt per a Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Les xifres i els mapes d'avui a pantalla completa, per a una reunió o una pantalla gran" data-b="presenta">Pantalla completa</button></div>
@@ -646,7 +649,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=28" async></script>
+  <script src="resposta.js?v=29" async></script>
   <script src="raco.js?v=11" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Última imatge clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
@@ -734,7 +737,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sel-compara">Compara amb: <select id="sel-compara"><option value="">cap</option></select></label></div>
   </div>
   <div class="grafics">
-    <div class="grafic"><div class="cap-grafic"><h3>Superfície nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Què mostra.</b> La superfície nevada de la zona (km²) amb cada imatge Sentinel-2 de la temporada, i les nevades i les fusions principals marcades a sobre.</p><p><b>Com llegir-lo.</b> Les franges blaves són nevades i les taronges, fusions: períodes entre dues imatges en què la neu ha guanyat o perdut més superfície que el soroll normal entre imatges. Els números porten a la llista de sota el gràfic; toca'n un per veure el perfil d'aquell dia.</p><p><b>Regla (BETA).</b> Es comparen imatges seguides amb almenys la meitat de la zona visible. És nevada si la superfície creix més que el percentil 90 del soroll de la zona (canvis entre imatges seguides sense nevada ni fusió) i ERA5-Land hi veu neu caiguda (≥ 0,5 mm en algun dia); és fusió si baixa el mateix i ERA5-Land hi veu fusió. Quan la zona té estació XEMA, s'hi afegeix el canvi de gruix mesurat.</p><p><b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen. La franja marca el període entre imatges, no el dia exacte.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#parametres">Tots els paràmetres →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Superfície nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Què mostra.</b> La superfície nevada de la zona (km²) amb cada imatge Sentinel-2 de la temporada, i les pujades i baixades principals marcades a sobre.</p><p><b>Com llegir-lo.</b> Les franges blaves són pujades amb nevada i les taronges, baixades amb fusió: períodes entre dues imatges en què la neu ha guanyat o perdut més superfície que el soroll normal entre imatges. Els números porten a la llista de sota el gràfic; toca'n un per veure el perfil d'aquell dia.</p><p><b>Regla (BETA).</b> Es comparen imatges seguides amb almenys la meitat de la zona visible. És nevada si la superfície creix més que el percentil 90 del soroll de la zona (canvis entre imatges seguides sense nevada ni fusió) i ERA5-Land hi veu neu caiguda (≥ 0,5 mm en algun dia); és fusió si baixa el mateix i ERA5-Land hi veu fusió. Quan la zona té estació XEMA, s'hi afegeix el canvi de gruix mesurat. La nevada o la fusió són les del model ERA5-Land: no vol dir que siguin l'única causa del canvi de superfície, que també pot venir del vent o de la llum de cada imatge.</p><p><b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen. La franja marca el període entre imatges, no el dia exacte.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#parametres">Tots els paràmetres →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
     <div class="grafic"><div class="cap-grafic"><h3>Cota de neu (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Què mostra.</b> L'altitud a partir de la qual més de la meitat del terreny és nevat, calculada amb cada imatge Sentinel-2 de la temporada.</p><p><b>Com llegir-lo.</b> Com més avall és la línia, més avall arriba la neu. Els botons N, E, S i O mostren cada orientació: a les obagues (nord) la cota sol ser més baixa que a les solanes (sud).</p><p><b>Compte.</b> Només surt quan hi ha prou neu i la corba s'ajusta bé (R² ≥ 0,7). Entre dues imatges sense núvols la línia només uneix els punts: no sap què ha passat entremig.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Encara no hi ha dades d'aquesta temporada.</span></div></div></div>
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superfície nevada vs. altres temporades</h3><div class="ajuda" id="aj-comp" hidden><p><b>Què mostra.</b> La superfície nevada de la temporada (km²), dia a dia, comparada amb les altres temporades vistes per Sentinel-2.</p><p><b>Com llegir-lo.</b> La línia de color és aquesta temporada; la discontínua grisa, la mitjana; la franja grisa va del mínim al màxim de cada data. Si la línia de color és per sobre de la mitjana, hi ha més neu de l'habitual.</p><p><b>Compte.</b> Sentinel-2 només té temporades des del 2017, així que «habitual» vol dir «habitual en els últims anys». Per al llarg termini, mira Clima i tendències (MODIS, des del 2000).</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-habitual">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Llisca per sobre de les temporades per veure-les al gràfic</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada per comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevat per franja altitudinal</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Què mostra.</b> Per a un dia concret, quin percentatge del terreny és nevat a cada franja de 100 m d'altitud.</p><p><b>Com llegir-lo.</b> Les barres creixen amb l'altitud. On la barra passa del 50 % hi ha la cota de neu. Els botons N, E, S i O separen les orientacions.</p><p><b>Compte.</b> A les franges baixes hi ha molt bosc, que amaga part de la neu. A les franges més altes hi ha poca superfície, i el % pot saltar molt d'un dia a l'altre.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-franja">Més al glossari →</a></p></div><label class="sel-dia">Dia: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil d'aquesta temporada encara s'està calculant.</span></div></div><p class="nota-grafic">Tria el dia al desplegable o toca un punt dels gràfics de temporada.</p></div>
@@ -946,6 +949,14 @@ window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.
 <script>
 quanScripts(function () {
   var ZONA_TOTA = "Tota l'àrea";
+  // Denominador dels % de tota l'àrea: terreny per sobre de 1.000 m de les 7 zones (ICGC). No ve a les dades: es treu
+  // de la imatge amb més % nevat (km² ÷ %), on l'arrodoniment del % pesa menys, i es dona arrodonit a 10 km².
+  var AREA_TOTA_KM2 = 3740;
+  function areaDe(dies, zona) {
+    var b = null;
+    dies.forEach(function (d) { var z = d.zones && d.zones[zona]; if (z && z.pct_nevat >= 20 && z.neu_est_ha != null && (!b || z.pct_nevat > b.pct_nevat)) { b = z; } });
+    return b ? Math.round(b.neu_est_ha / b.pct_nevat / 10) * 10 : null;
+  }
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = [['N', '#1f6feb', '#7048e8'], ['E', '#2e9d52', '#2f9e44'], ['S', '#e5484d', '#e03131'], ['O', '#f59f00', '#f08c00']];
   var serie, actual, perfils = null, diaTriat = null, clauPerfil = '', diesPerfil = [], grafics = {};
@@ -1053,7 +1064,7 @@ quanScripts(function () {
 
   // Alguns noms de l'asset de zones tenen els accents malmesos
   var NOMS_BONS = { 'Ribagor\ufffdana': 'Ribagorçana', 'Puigpedr\ufffds': 'Puigpedrós', 'Cad\ufffd': 'Cadí', 'Moixer\ufffd': 'Moixeró' };
-  function netejaNom(n) { Object.keys(NOMS_BONS).forEach(function (k) { n = n.split(k).join(NOMS_BONS[k]); }); return n; }
+  function netejaNom(n) { if (n === "Tota l'àrea") { return 'Tot el Pirineu català'; } Object.keys(NOMS_BONS).forEach(function (k) { n = n.split(k).join(NOMS_BONS[k]); }); return n; }   // el mateix nom a tot el web (Clima, atles, hidrologia, simulador)
 
   function carrega(f) {
     var pre = window.dadesPrecarregades && window.dadesPrecarregades(f);
@@ -1098,6 +1109,7 @@ quanScripts(function () {
       av.hidden = false;
       av.textContent = '⚠ Dades d\'exemple inventades per provar la pàgina. Se substituiran automàticament quan s\'executi el primer càlcul real.';
     }
+    AREA_TOTA_KM2 = areaDe(serie.dies, ZONA_TOTA) || AREA_TOTA_KM2;
     var selZ = document.getElementById('sel-zona');
     (serie.zones || [ZONA_TOTA]).forEach(function (z) { selZ.add(new Option(netejaNom(z), z)); });
     var temporades = [];
@@ -1351,7 +1363,7 @@ quanScripts(function () {
     } else { eVis.textContent = actual.visible + '\u00a0% de l\'àrea visible'; }
     if (z) {
       compta(document.getElementById('e-sup'), z.neu_est_ha == null ? null : z.neu_est_ha / 100, ' km²');
-      document.getElementById('e-pct').textContent = (z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES')) + (zona === ZONA_TOTA ? '\u00a0% de l\'àrea d\'estudi' : '\u00a0% de la zona');
+      document.getElementById('e-pct').textContent = (z.pct_nevat == null ? '–' : z.pct_nevat.toLocaleString('ca-ES')) + (zona === ZONA_TOTA ? '\u00a0% de ' + num(AREA_TOTA_KM2) + '\u00a0km² per sobre de ' + num(1000) + '\u00a0m' : '\u00a0% de la zona');
       // Part estimada sota núvols (la part tapada de cada franja es suposa com la vista): es diu a part
       var sotaNuvols = z.neu_est_ha != null && z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
       if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + ' km² estimats sota núvols')); }
@@ -1719,9 +1731,10 @@ quanScripts(function () {
       det.textContent = 'Per sobre d\'aquesta cota, més de la meitat del terreny és nevat';
       if (encertCota) { det.appendChild(document.createTextNode(' · les estacions XEMA hi coincideixen el ' + num(encertCota) + '\u00a0% dels dies')); }
     } else if (mode === 'inici') {
-      et.textContent = 'Cota on comença la neu';
+      // Dues mesures diferents amb noms diferents a tot el web: «Cota de neu» (50 % del terreny nevat) i «On comença la neu» (20 %)
+      et.textContent = 'On comença la neu';
       val.textContent = '≈ ' + m(iniciNeu(pf.total, fr)) + ' m';
-      det.textContent = 'La neu és a clapes: no hi ha una cota clara a partir de la qual cobreixi més de la meitat del terreny';
+      det.textContent = 'Primera franja amb un 20\u00a0% de terreny nevat. No es dona cota de neu (50\u00a0%) perquè la neu és a clapes: no hi ha una altitud clara a partir de la qual cobreixi més de la meitat del terreny';
       afegeixMax();
     } else if (mode === 'dispersa') {
       et.textContent = 'Cota de neu';
@@ -1940,7 +1953,7 @@ quanScripts(function () {
           var ep = eps.filter(function (x) { return x.b === p.x; })[0];
           if (ep) {
             p.notaOrig = p.nota; p.notaEp = true;
-            p.nota = (ep.tipus === 'neu' ? 'Nevada des del ' : 'Fusió des del ') + dataCurtaEp(ep.a) + ': ' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²';
+            p.nota = (ep.tipus === 'neu' ? 'Pujada amb nevada des del ' : 'Baixada amb fusió des del ') + dataCurtaEp(ep.a) + ': ' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²';
           }
         });
         g.$episodis = eps; g.update('none');
@@ -1948,8 +1961,11 @@ quanScripts(function () {
       cont.hidden = !eps.some(function (x) { return x.principal; });
       if (cont.hidden) { cont.innerHTML = ''; return; }
       var c = colorsEp();
-      cont.innerHTML = '<span class="ep-cap"><span class="ep-ll"><i style="background:' + c.neu + '"></i><span>Nevades</span></span>' +
-        '<span class="ep-ll"><i style="background:' + c.fusio + '"></i><span>Fusions</span></span>' +
+      cont.innerHTML = '<span class="ep-cap"><span class="ep-ll"><i style="background:' + c.neu + '"></i><span>Pujades amb nevada</span></span>' +
+        '<span class="ep-ll"><i style="background:' + c.fusio + '"></i><span>Baixades amb fusió</span></span>' +
+        // No s'atribueix la causa: la nevada o la fusió són les del model ERA5-Land aquells dies; la superfície també pot canviar pel vent,
+        // la sublimació o la llum de cada imatge
+        '<span class="ep-ll" title="Nevada o fusió segons el model ERA5-Land en aquells dies. La superfície nevada també pot canviar per altres causes, com el vent."><span>(ERA5-Land)</span></span>' +
         '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a></span>';
       eps.filter(function (x) { return x.principal; }).forEach(function (ep) {
         var b = document.createElement('button');
@@ -2738,11 +2754,14 @@ quanScripts(function () {
       minim.push(ok ? Math.min.apply(null, v) : null);
       maxim.push(ok ? Math.max.apply(null, v) : null);
     }
-    var r = null, terc = null;
+    var r = null, terc = null, kmAra = null, kmMitj = null;
     for (var k = meva.length - 1; k >= 0; k--) {
-      if (meva[k] != null && mitjana[k]) { r = Math.round(100 * meva[k] / mitjana[k]); terc = tercilsPct(altres.map(function (x) { return x[k]; }), mitjana[k]); break; }
+      if (meva[k] != null && mitjana[k]) { r = Math.round(100 * meva[k] / mitjana[k]); terc = tercilsPct(altres.map(function (x) { return x[k]; }), mitjana[k]); kmAra = meva[k]; kmMitj = mitjana[k]; break; }
     }
-    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT,
+    // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
+    // d'una imatge a l'altra: es donen els km² en lloc del %
+    var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
+    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
   // La línia «El meu racó» (raco.js) hi dibuixa el mateix mini-gràfic de temporada que aquesta fitxa
@@ -2815,6 +2834,7 @@ quanScripts(function () {
     var h = habitualZona(zona), hab = document.getElementById('fz-hab'), habD = document.getElementById('fz-hab-d');
     hab.classList.remove('deficit', 'superavit');
     if (h.r == null) { hab.textContent = '–'; habD.textContent = 'encara sense prou dades'; }
+    else if (h.poca) { hab.textContent = num(h.kmAra) + '\u00a0km²'; habD.textContent = 'per aquesta data, de mitjana ' + num(h.kmMitj) + '\u00a0km²'; }
     else {
       hab.textContent = h.r + '\u00a0%';
       var jz = judiciHabitual(h.r, h.terc);
@@ -2966,7 +2986,7 @@ quanScripts(function () {
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
     document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
     document.getElementById('avanc-t').textContent = t;
-    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tota l\'àrea d\'estudi hi havia un ' : 'A tota l\'àrea d\'estudi hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
+    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
       rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');

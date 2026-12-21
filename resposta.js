@@ -36,9 +36,11 @@
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0}\u00a0m.',
       neva: 'Pròxims 3 dies: fins a <b>{0}\u00a0cm de neu nova</b> a {1}\u00a0m ({2})', baixa: ', amb la cota de neu baixant fins als {0}\u00a0m', prev: 'Previsió per zones →',
       k: { quan: 'imatge del {0}', ultima: 'Última imatge clara · {0}', avuiImg: 'imatge d\'avui', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
-        puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', igualV: 'Estable', igual: 'canvis de menys de 5 cm a {0} estacions', des: 'des del {0}',
+        puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', med: 'mediana de {0} estacions des del {1} · màx. {2} a {3}', igualV: 'Estable', igual: 'canvis de menys de 5 cm a {0} estacions', des: 'des del {0}',
         noGrauV: 'Sense grau', noGrau: 'poca neu', tot: 'tot el Pirineu català', resta: 'resta sense grau', restaMenys: 'la resta, més baix', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0 °C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
+      avis: 'Des de la imatge del {0} el gruix de neu ha pujat a <b>{1} de {2}</b> estacions XEMA: ara hi pot haver més neu que la que mostra el satèl·lit.',
+      nadalAra: 'Context MODIS, un satèl·lit de menys detall que no es compara amb la xifra de Sentinel-2: el {0} hi havia neu al <b>{1}&nbsp;%</b> del Pirineu català, i per Nadal, des del 2000, la mitjana és del {2}&nbsp;% (més: {3}, {4}&nbsp;%; menys: {5}, {6}&nbsp;%).',
       nadalCurt: 'Per Nadal, des del 2000, la neu cobreix de mitjana el <b>{0}&nbsp;%</b> del Pirineu català (MODIS, context). Més: {1} ({2}&nbsp;%); menys: {3} ({4}&nbsp;%).' },
     es: {
       escolta: '🔊', atura: '■', escoltaT: 'Escúchalo', aturaT: 'Para', veu: 'es-ES', record: 'Cómo se decide →',
@@ -54,9 +56,11 @@
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0}\u00a0m.',
       neva: 'Próximos 3 días: hasta <b>{0}\u00a0cm de nieve nueva</b> a {1}\u00a0m ({2})', baixa: ', con la cota de nieve bajando hasta los {0}\u00a0m', prev: 'Previsión por zonas →',
       k: { quan: 'imagen del {0}', ultima: 'Última imagen clara · {0}', avuiImg: 'imagen de hoy', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
-        puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
+        puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', med: 'mediana de {0} estaciones desde el {1} · máx. {2} en {3}', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
         noGrauV: 'Sin grado', noGrau: 'poca nieve', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0 °C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
+      avis: 'Desde la imagen del {0} el espesor de nieve ha subido en <b>{1} de {2}</b> estaciones XEMA: ahora puede haber más nieve de la que muestra el satélite.',
+      nadalAra: 'Contexto MODIS, un satélite de menos detalle que no se compara con la cifra de Sentinel-2: el {0} había nieve en el <b>{1}&nbsp;%</b> del Pirineo catalán, y en Navidad, desde 2000, la media es del {2}&nbsp;% (más: {3}, {4}&nbsp;%; menos: {5}, {6}&nbsp;%).',
       nadalCurt: 'En Navidad, desde 2000, la nieve cubre de media el <b>{0}&nbsp;%</b> del Pirineo catalán (MODIS, contexto). Más: {1} ({2}&nbsp;%); menos: {3} ({4}&nbsp;%).' },
     en: {
       escolta: '🔊', atura: '■', escoltaT: 'Listen', aturaT: 'Stop', veu: 'en-GB', record: 'How it is decided →',
@@ -72,9 +76,11 @@
       sense: 'Next 3 days: <b>no significant snowfall</b>.', iso: ' The 0 °C freezing level will stay above {0}\u00a0m.',
       neva: 'Next 3 days: up to <b>{0}\u00a0cm of new snow</b> at {1}\u00a0m ({2})', baixa: ', with the snow line dropping to {0}\u00a0m', prev: 'Forecast by zone →',
       k: { quan: 'image of {0}', ultima: 'Latest clear image · {0}', avuiImg: 'today\'s image', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
-        puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', igualV: 'Steady', igual: 'changes under 5 cm at {0} stations', des: 'since {0}',
+        puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', med: 'median of {0} stations since {1} · max {2} at {3}', igualV: 'Steady', igual: 'changes under 5 cm at {0} stations', des: 'since {0}',
         noGrauV: 'No level', noGrau: 'little snow', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0 °C level above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
+      avis: 'Since the {0} image, snow depth has risen at <b>{1} of {2}</b> XEMA stations: there may now be more snow than the satellite shows.',
+      nadalAra: 'MODIS context, a coarser satellite not comparable with the Sentinel-2 figure: on {0} snow covered <b>{1}&nbsp;%</b> of the Catalan Pyrenees, and at Christmas since 2000 the average is {2}&nbsp;% (most: {3}, {4}&nbsp;%; least: {5}, {6}&nbsp;%).',
       nadalCurt: 'At Christmas since 2000, snow has covered on average <b>{0}&nbsp;%</b> of the Catalan Pyrenees (MODIS, context). Most: {1} ({2}&nbsp;%); least: {3} ({4}&nbsp;%).' }
   };
   var L = T[LANG] || T.ca;
@@ -190,10 +196,18 @@
         var up = canvis.filter(function (c) { return c.d >= LLINDAR; }), dn = canvis.filter(function (c) { return c.d <= -LLINDAR; });
         var max = function (v, sgn) { return v.reduce(function (m, c) { return !m || sgn * c.d > sgn * m.d ? c : m; }, null); };
         var t, v, sub, K = L.k, des = f(K.des, d.getDate() + ' ' + (LANG === 'en' ? L.mesos[d.getMonth()].slice(0, 3) : L.mesos[d.getMonth()].replace(/^(de |d')/, '').slice(0, 3) + '.'));
-        if (up.length && up.length >= dn.length) { var m = max(up, 1); t = f(L.puja, up.length, canvis.length, nf(m.d), m.nom); v = '+' + nf(m.d) + '\u00a0cm'; sub = f(K.puja, m.nom, up.length, canvis.length); }
-        else if (dn.length) { var n = max(dn, -1); t = f(L.baixa2, dn.length, canvis.length, nf(-n.d), n.nom); v = '−' + nf(-n.d) + '\u00a0cm'; sub = f(K.baixa, n.nom, dn.length, canvis.length); }
+        // La xifra grossa és la mediana de les estacions (el valor representatiu), no l'estació que més ha canviat;
+        // el màxim i el període van a la línia de sota
+        var ord = canvis.map(function (c) { return c.d; }).sort(function (p, q) { return p - q; }), nn = ord.length;
+        var med = nn % 2 ? ord[(nn - 1) / 2] : Math.round((ord[nn / 2 - 1] + ord[nn / 2]) / 2);
+        var cm = function (x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x)) + '\u00a0cm'; };
+        var dCurt = d.getDate() + ' ' + (LANG === 'en' ? L.mesos[d.getMonth()].slice(0, 3) : L.mesos[d.getMonth()].replace(/^(de |d')/, '').slice(0, 3) + '.');
+        if (up.length && up.length >= dn.length) { var m = max(up, 1); t = f(L.puja, up.length, canvis.length, nf(m.d), m.nom); v = Math.abs(med) >= LLINDAR ? cm(med) : K.igualV; sub = f(K.med, nn, dCurt, cm(m.d), m.nom); }
+        else if (dn.length) { var n = max(dn, -1); t = f(L.baixa2, dn.length, canvis.length, nf(-n.d), n.nom); v = Math.abs(med) >= LLINDAR ? cm(med) : K.igualV; sub = f(K.med, nn, dCurt, cm(n.d), n.nom); }
         else { t = f(L.igual, canvis.length); v = K.igualV; sub = f(K.igual, canvis.length); }
         tessel('rd-desde', v, sub, f(L.desde, quan, t) + '. ' + L.xema + '.');
+        // Si des de la imatge ha nevat a la majoria d'estacions, la xifra del satèl·lit pot haver quedat curta: es diu, sense estimar res
+        if (up.length * 2 > canvis.length && med >= LLINDAR) { linia('rd-desfas', f(L.avis, quan, up.length, canvis.length)); }
       });
     }).catch(function () {});
   }
@@ -255,9 +269,22 @@
   function nadal() {
     var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(5);
     if (!(avui >= '12-15' || avui <= '01-06')) { return; }
-    json('dades/clima/nadal.json').then(function (n) {
+    // La mitjana de Nadal és de MODIS: perquè no es compari amb el % de Sentinel-2 del bloc, es dona al costat
+    // de l'últim valor MODIS de la temporada (la mateixa sèrie suavitzada de Clima i tendències i de la crònica)
+    var ara = new Date(), aT = ara.getMonth() >= 9 ? ara.getFullYear() : ara.getFullYear() - 1;
+    var tempM = json('dades/clima/temporada_' + aT + '.json').catch(function () { return null; });
+    Promise.all([json('dades/clima/nadal.json'), tempM]).then(function (res) {
+      var n = res[0], t = res[1];
       var r = n.resum && n.resum["Tota l'àrea"]; if (!r) { return; }
-      linia('rd-nadal', f(L.nadalCurt, nf(r.mitjana), r.max[0], nf(r.max[1]), r.min[0], nf(r.min[1])) + ' <a href="clima.html">' + L.clima + '</a>');
+      var ser = t && t.modis && t.modis.zones && t.modis.zones["Tota l'àrea"] && t.modis.zones["Tota l'àrea"].total, i = ser ? ser.length - 1 : -1;
+      while (i >= 0 && ser[i] == null) { i--; }
+      var txt;
+      if (i >= 0) {
+        var dm = new Date(t.inici + 'T12:00:00'); dm.setDate(dm.getDate() + i);
+        var dTxt = dm.getDate() + ' ' + (LANG === 'en' ? L.mesos[dm.getMonth()].slice(0, 3) : L.mesos[dm.getMonth()].replace(/^(de |d')/, '').slice(0, 3) + '.');
+        txt = f(L.nadalAra, dTxt, nf(ser[i]), nf(r.mitjana), r.max[0], nf(r.max[1]), r.min[0], nf(r.min[1]));
+      } else { txt = f(L.nadalCurt, nf(r.mitjana), r.max[0], nf(r.max[1]), r.min[0], nf(r.min[1])); }
+      linia('rd-nadal', txt + ' <a href="clima.html">' + L.clima + '</a>');
     }).catch(function () {});
   }
 

@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var ZONA_TOTA = "Tota l'àrea";
+  // Nom que es veu (el mateix a tot el web); les claus de les dades continuen sent «Tota l'àrea»
+  function nomVisible(z) { return z === ZONA_TOTA ? 'Tot el Pirineu català' : z; }
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
   var DIA = 86400000, MAX_CORBES = 6;
@@ -397,7 +399,7 @@
   }
 
   // ================= MODE 1: sèries dia a dia
-  function lloc(c) { var v = VAR[c.v]; return v.est ? nomEst(c.e) : v.tota ? ZONA_TOTA : zones[c.z]; }
+  function lloc(c) { var v = VAR[c.v]; return v.est ? nomEst(c.e) : nomVisible(v.tota ? ZONA_TOTA : zones[c.z]); }
   function etiqueta(c) {
     var v = VAR[c.v], o = v.or && c.o !== 't' ? ' ' + c.o : '';
     return tt(v.nom) + o + ' (' + CURT[v.f] + (v.beta ? ', BETA' : '') + ') · ' + lloc(c) + ' · ' + nomTemp(c.a);
@@ -429,8 +431,8 @@
         return '<option value="' + e.codi + '"' + (e.codi === c.e ? ' selected' : '') + '>' + esc(nomEst(e.codi)) + '</option>'; }).join('') + '</select></label>';
     } else if (!v.tota) {
       h += '<label><span class="lab-et">Zona</span><select data-c="z">' + zones.map(function (z, k) {
-        return '<option value="' + k + '"' + (k === c.z ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select></label>';
-    } else { h += '<label><span class="lab-et">Zona</span><select disabled><option>' + esc(ZONA_TOTA) + '</option></select></label>'; }
+        return '<option value="' + k + '"' + (k === c.z ? ' selected' : '') + '>' + esc(nomVisible(z)) + '</option>'; }).join('') + '</select></label>';
+    } else { h += '<label><span class="lab-et">Zona</span><select disabled><option>' + esc(nomVisible(ZONA_TOTA)) + '</option></select></label>'; }
     if (v.or) {
       h += '<label><span class="lab-et">Orientació</span><select data-c="o">' + ORIENT.map(function (o) {
         return '<option value="' + o[0] + '"' + (o[0] === c.o ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
@@ -1092,7 +1094,7 @@
     D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3];
     zones = (D.serie.zones || D.resum.zones).map(netejaNom);
     D.serie.dies.forEach(function (d) { var n = {}; Object.keys(d.zones).forEach(function (k) { n[netejaNom(k)] = d.zones[k]; }); d.zones = n; });
-    var opZ = zones.map(function (z, k) { return '<option value="' + k + '">' + esc(z) + '</option>'; }).join('');
+    var opZ = zones.map(function (z, k) { return '<option value="' + k + '">' + esc(nomVisible(z)) + '</option>'; }).join('');
     $('t-zona').innerHTML = opZ; $('p-zona').innerHTML = opZ; $('g-zona').innerHTML = opZ;
     $('z-a').innerHTML = opZ; $('z-b').innerHTML = opZ;
     if (!llegeixAdreca() || (E.m === 's' && !E.corbes.length)) {
