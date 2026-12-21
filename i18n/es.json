@@ -3229,5 +3229,7 @@
  "15 dies són unes tres passades de Sentinel-2. Abans (fins al 21-XII-2026) s'interpolava fins a 35 dies i es posava 0 km² l'1 de novembre: el % de l'habitual del 15-XII-2026 passa del 33 % al 31 %": "15 días son unas tres pasadas de Sentinel-2. Antes (hasta el 21-XII-2026) se interpolaba hasta 35 días y se ponía 0 km² el 1 de noviembre: el % de lo habitual del 15-XII-2026 pasa del 33 % al 31 %",
  "Franges dels gràfics": "Franjas de los gráficos",
  "Sentinel-2: mediana i franja P25–P75 (amb 5 temporades o més). MODIS: P10–P90 i P25–P75": "Sentinel-2: mediana y franja P25–P75 (con 5 temporadas o más). MODIS: P10–P90 y P25–P75",
- "Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit": "Con 9 temporadas, el P10 y el P90 son prácticamente el mínimo y el máximo; con las 25 de MODIS sí tienen sentido"
+ "Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit": "Con 9 temporadas, el P10 y el P90 son prácticamente el mínimo y el máximo; con las 25 de MODIS sí tienen sentido",
+ "la més baixa de 8 temporades": "la más baja de 8 temporadas",
+ "la més alta de 8 temporades": "la más alta de 8 temporadas"
 }
