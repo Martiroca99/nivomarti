@@ -1126,10 +1126,16 @@ quanScripts(function () {
     temporades.reverse().forEach(function (t) { selT.add(new Option(t, t)); });
     var selC = document.getElementById('sel-compara');
     temporades.forEach(function (t) { selC.add(new Option(t, t)); });
-    selC.addEventListener('change', pinta);
+    // L'adreça guarda la consulta (#zona=…&temporada=…&compara=…) per poder-la compartir tal com es veu
+    function desaConsulta() {
+      var p = [];
+      if (selZ.value && selZ.value !== ZONA_TOTA) { p.push('zona=' + encodeURIComponent(selZ.value)); }
+      if (selT.value && selT.selectedIndex > 0) { p.push('temporada=' + selT.value); }
+      if (selC.value) { p.push('compara=' + selC.value); }
+      try { history.replaceState(history.state, '', location.pathname + location.search + (p.length ? '#' + p.join('&') : '#estat')); } catch (e) {}
+    }
+    [selZ, selT, selC].forEach(function (s) { s.addEventListener('change', function () { pinta(); desaConsulta(); }); });
     pintaXips();
-    selZ.addEventListener('change', pinta);
-    selT.addEventListener('change', pinta);
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pinta);
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
@@ -1240,6 +1246,11 @@ quanScripts(function () {
       document.getElementById('sel-zona').value = zh; fitxaOberta = zh;
       setTimeout(function () { var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ block: 'center' }); } }, 400);
     }
+    var hT = location.hash.match(/temporada=(\d{4}-\d{4})/), hC = location.hash.match(/compara=(\d{4}-\d{4})/);
+    var teOpcio = function (sel, v) { return [].some.call(sel.options, function (o) { return o.value === v; }); };
+    if (hT && teOpcio(selT, hT[1])) { selT.value = hT[1]; }
+    if (hC && teOpcio(selC, hC[1])) { selC.value = hC[1]; }
+    if (hT || hC) { setTimeout(function () { var ev = document.getElementById('play-temp'); if (ev) { ev.closest('.barra').scrollIntoView({ block: 'start' }); } }, 600); }
     pinta();
     // Els perfils de tots els dies (gran) només calen per triar un dia anterior: es baixen quan la pàgina ja s'ha
     // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)

@@ -131,7 +131,7 @@ def temporada(d):
     return d.year if d.month >= 10 else d.year - 1
 
 
-# Sèrie Sentinel-2 interpolada cada 2 dies des de l'1 de novembre (igual que index.html i xarxes/targeta.py)
+# Sèrie Sentinel-2 interpolada cada 2 dies entre imatges clares a 15 dies o menys (igual que index.html i xarxes/targeta.py)
 PAS_S2, N_S2 = 2, 106
 
 
