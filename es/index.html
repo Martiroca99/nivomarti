@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=78ac7890"></script>
+  <script src="i18n/es.js?v=c1e5b57b"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,13 +52,22 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=333">
+  <link rel="stylesheet" href="estil.css?v=335">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
        «Google Earth Engine» quedava sol a la segona línia). */
     .rd-l .rd-t { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
     footer { text-wrap: balance; }
+    /* Comparar dues dates amb dos dits o arrossegant (dues-dates.js) */
+    .dd-caixa { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
+      padding: 5px 10px; border-radius: 10px; background: var(--targeta-b); border: 1px solid var(--targeta-vora);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .14); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .dd-caixa .dd-dates, .dd-caixa .dd-det { font-size: var(--t-s, .8rem); color: var(--suau); }
+    .dd-caixa .dd-dif { font-size: 1rem; color: var(--text); }
+    .dd-pista { margin: 4px 0 0; font-size: var(--t-s, .8rem); color: var(--suau); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    #g-sup, #g-cota { touch-action: pan-y; }
+    #g-sup.dd-arrossega, #g-cota.dd-arrossega { cursor: ew-resize; }
     /* Lliscador de temporades sota «Superfície nevada vs. altres temporades» (llisca-temporades.js) */
     .llisca-temp { --comp: #c2255c; margin: 8px 0 0; }
     @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .llisca-temp { --comp: #f06595; } }
@@ -596,7 +605,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>Esta temporada</span><span><i class="l-mitj"></i>Media</span><span><i class="l-rang"></i>Mínimo–máximo</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-clima" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-clima" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button><button type="button" id="fz-fons">Fondo de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
@@ -641,21 +650,21 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script src="resposta.js?v=27" async></script>
   <script src="raco.js?v=11" async></script>
   <div class="estat" data-xifres>
-    <div class="xifra"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
-    <div class="xifra"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
-    <div class="xifra"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
+    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra" data-origen="sup"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
+    <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
+    <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), método v2.0 · validado con 18 estaciones XEMA (<a href="es/validacio.html">validación</a>) · <a href="es/com-funciona.html#parametres">todos los parámetros</a> · <a href="es/sobre.html#citar">cómo citarlo</a></p>
-  <a class="avanc-clima" id="avanc-clima" href="es/clima.html">
+  <div class="avanc-emb"><a class="avanc-clima" id="avanc-clima" href="es/clima.html" data-origen="habitual">
     <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">¿Cómo ha cambiado la nieve desde 2000?</b>
     <span class="sub" id="avanc-s">Tendencia, temporadas récord, agua en la nieve e isoterma de 0 °C · en la página Clima y tendencias</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
     <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">habitual</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
     <span class="fl" aria-hidden="true">→</span>
-  </a>
+  </a></div>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
     <summary><b>La cota día a día, entre imágenes Sentinel-2</b><span>Cómo sube y baja la cota cada día, con un satélite menos detallado (VIIRS, 500 m)</span></summary>
@@ -663,7 +672,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="dd-intro">Sentinel-2 es la referencia (20 m), pero pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan) y a menudo encuentra nubes. Los satélites VIIRS de la NASA, sucesores de MODIS, pasan cada día con píxeles de 500 m: calculamos su cota de nieve y la pintamos sobre el relieve. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Día"></div>
       <div class="dd-xifres">
-        <div class="xifra"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
+        <div class="xifra" data-origen="viirs"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
         <div class="xifra"><span class="etiqueta">Terreno nevado (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
       </div>
       <div class="dd-mapa" id="dd-mapa"><p class="carregant">Cargando…</p></div>
@@ -726,8 +735,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sel-compara">Comparar con: <select id="sel-compara"><option value="">ninguna</option></select></label></div>
   </div>
   <div class="grafics">
-    <div class="grafic"><div class="cap-grafic"><h3>Superficie nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Qué muestra.</b> La superficie nevada de la zona (km²) con cada imagen Sentinel-2 de la temporada, con las nevadas y las fusiones principales marcadas encima.</p><p><b>Cómo leerlo.</b> Las franjas azules son nevadas y las naranjas, fusiones: periodos entre dos imágenes en los que la nieve ha ganado o perdido más superficie que el ruido normal entre imágenes. Los números remiten a la lista bajo el gráfico; toca uno para ver el perfil de ese día.</p><p><b>Regla (BETA).</b> Se comparan imágenes consecutivas con al menos la mitad de la zona visible. Es nevada si la superficie crece más que el percentil 90 del ruido de la zona (cambios entre imágenes consecutivas sin nevada ni fusión) y ERA5-Land registra nieve caída (≥ 0,5 mm algún día); es fusión si baja lo mismo y ERA5-Land registra fusión. Cuando la zona tiene estación XEMA, se añade el cambio de espesor medido.</p><p><b>Atención.</b> Entre dos imágenes pueden pasar cosas que no se ven: una nevada y una fusión seguidas se compensan. La franja marca el periodo entre imágenes, no el día exacto.</p><p class="ajuda-mes"><a href="es/com-funciona.html#parametres">Todos los parámetros →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><div class="ep-llista" id="sup-ep" hidden></div></div>
-    <div class="grafic"><div class="cap-grafic"><h3>Cota de nieve (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Qué muestra.</b> La altitud a partir de la cual más de la mitad del terreno está nevado, calculada con cada imagen Sentinel-2 de la temporada.</p><p><b>Cómo leerlo.</b> Cuanto más abajo está la línea, más abajo llega la nieve. Los botones N, E, S y O muestran cada orientación: en las umbrías (norte) la cota suele ser más baja que en las solanas (sur).</p><p><b>Atención.</b> Solo aparece cuando hay suficiente nieve y la curva se ajusta bien (R² ≥ 0,7). Entre dos imágenes sin nubes la línea solo une los puntos: no sabe qué ha pasado entretanto.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Todavía no hay datos de esta temporada.</span></div></div></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Superficie nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Qué muestra.</b> La superficie nevada de la zona (km²) con cada imagen Sentinel-2 de la temporada, con las nevadas y las fusiones principales marcadas encima.</p><p><b>Cómo leerlo.</b> Las franjas azules son nevadas y las naranjas, fusiones: periodos entre dos imágenes en los que la nieve ha ganado o perdido más superficie que el ruido normal entre imágenes. Los números remiten a la lista bajo el gráfico; toca uno para ver el perfil de ese día.</p><p><b>Regla (BETA).</b> Se comparan imágenes consecutivas con al menos la mitad de la zona visible. Es nevada si la superficie crece más que el percentil 90 del ruido de la zona (cambios entre imágenes consecutivas sin nevada ni fusión) y ERA5-Land registra nieve caída (≥ 0,5 mm algún día); es fusión si baja lo mismo y ERA5-Land registra fusión. Cuando la zona tiene estación XEMA, se añade el cambio de espesor medido.</p><p><b>Atención.</b> Entre dos imágenes pueden pasar cosas que no se ven: una nevada y una fusión seguidas se compensan. La franja marca el periodo entre imágenes, no el día exacto.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#parametres">Todos los parámetros →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Cota de nieve (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Qué muestra.</b> La altitud a partir de la cual más de la mitad del terreno está nevado, calculada con cada imagen Sentinel-2 de la temporada.</p><p><b>Cómo leerlo.</b> Cuanto más abajo está la línea, más abajo llega la nieve. Los botones N, E, S y O muestran cada orientación: en las umbrías (norte) la cota suele ser más baja que en las solanas (sur).</p><p><b>Atención.</b> Solo aparece cuando hay suficiente nieve y la curva se ajusta bien (R² ≥ 0,7). Entre dos imágenes sin nubes la línea solo une los puntos: no sabe qué ha pasado entretanto.</p><p><b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Todavía no hay datos de esta temporada.</span></div></div></div>
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superficie nevada vs. otras temporadas</h3><div class="ajuda" id="aj-comp" hidden><p><b>Qué muestra.</b> La superficie nevada de la temporada (km²), día a día, comparada con las otras temporadas vistas por Sentinel-2.</p><p><b>Cómo leerlo.</b> La línea de color es esta temporada; la discontinua gris, la media; la franja gris va del mínimo al máximo de cada fecha. Si la línea de color está por encima de la media, hay más nieve de lo habitual.</p><p><b>Atención.</b> Sentinel-2 solo tiene temporadas desde 2017, así que «habitual» quiere decir «habitual en los últimos años». Para el largo plazo, mira Clima y tendencias (MODIS, desde 2000).</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-habitual">Más en el glosario →</a></p></div><a class="boto-lab" href="es/laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Desliza por encima de las temporadas para verlas en el gráfico</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada para comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevado por franja de altitud</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Qué muestra.</b> Para un día concreto, qué porcentaje del terreno está nevado en cada franja de 100 m de altitud.</p><p><b>Cómo leerlo.</b> Las barras crecen con la altitud. Donde la barra pasa del 50 % está la cota de nieve. Los botones N, E, S y O separan las orientaciones.</p><p><b>Atención.</b> En las franjas bajas hay mucho bosque, que esconde parte de la nieve. En las franjas más altas hay poca superficie, y el % puede saltar mucho de un día a otro.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-franja">Más en el glosario →</a></p></div><label class="sel-dia">Día: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil de esta temporada todavía se está calculando.</span></div></div><p class="nota-grafic">Elige el día en el desplegable o toca un punto de los gráficos de temporada.</p></div>
   </div>
@@ -796,7 +805,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <label>Temporada: <select id="g-temporada"></select></label>
     </div>
     <div class="gruix-cap" style="margin-top:12px">
-      <div class="xifra"><span class="etiqueta">Espesor ahora (sensor automático)</span><span class="valor" id="g-ara">–</span><span class="detall" id="g-ara-d"></span></div>
+      <div class="xifra" data-origen="gruix"><span class="etiqueta">Espesor ahora (sensor automático)</span><span class="valor" id="g-ara">–</span><span class="detall" id="g-ara-d"></span></div>
       <div class="xifra"><span class="etiqueta">Estación</span><span class="valor" id="g-alt" style="font-size:1.3rem">–</span><span class="detall" id="g-info"></span></div>
     </div>
     <div class="imatge-blanca"><a id="g-enllac" target="_blank" rel="noopener" aria-label="Gráfico de la evolución del espesor de nieve (ICGC)"><img id="g-img" alt="Gráfico de la evolución del espesor de nieve (ICGC)"></a></div>
@@ -925,13 +934,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=147" defer></script>
+<script src="comu.js?v=150" defer></script>
+<script src="origen.js?v=1" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=4', 'xema-mapa.js?v=16',
-  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=5', 'xema-mapa.js?v=16',
+  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
 quanScripts(function () {
@@ -2424,7 +2434,7 @@ quanScripts(function () {
     // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsHD)
     var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches;
     var fons = function (url, op) { return HD && window.fonsHD ? window.fonsHD(url, op) : L.tileLayer(url, op); };
-    var gris = fons(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
+    var gris = fons(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
@@ -2435,7 +2445,7 @@ quanScripts(function () {
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
-    var ctrlCapes = L.control.layers({ 'Topogràfic gris (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'Topogràfic en color': topo },
+    var ctrlCapes = L.control.layers({ 'Topogràfic (ICGC)': gris, 'Ortofoto (ICGC)': orto, 'OpenTopoMap': topo },
                      { 'Imatge Sentinel-2 del dia': rgb, 'Neu detectada': neu }, { collapsed: true }).addTo(mapaL);
     // Opacitat de les capes (100 = opaca), dins del mateix botó de capes
     var llista = ctrlCapes.getContainer().querySelector('.leaflet-control-layers-list');
@@ -2860,6 +2870,11 @@ quanScripts(function () {
     if (window.TargetaNeu) { window.TargetaNeu.zona(fitxaOberta, netejaNom(fitxaOberta)); return; }
     if (window.comparteix) { window.comparteix(this, location.href.split('#')[0] + '#zona=' + encodeURIComponent(fitxaOberta), netejaNom(fitxaOberta)); }
   });
+  // Fons de pantalla del mòbil amb el mapa de neu de la zona (targeta.js, fet al navegador)
+  document.getElementById('fz-fons').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (fitxaOberta && window.TargetaNeu && window.TargetaNeu.fons) { window.TargetaNeu.fons(fitxaOberta, netejaNom(fitxaOberta)); }
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fitxaOberta) { tancaFitxa(); } });
   document.getElementById('fz-grafics').addEventListener('click', function () {
     document.getElementById('zona-evol').closest('.barra').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3032,7 +3047,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=7" defer></script>
-<script src="targeta.js?v=11" defer></script>
+<script src="diari.js?v=8" defer></script>
+<script src="targeta.js?v=12" defer></script>
 </body>
 </html>

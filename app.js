@@ -7,6 +7,9 @@
 //      la línia «El meu racó», que omple raco.js) i un toc hi porta directament.
 //   4. Últim estat sencer sense connexió: un cop per imatge nova es demana al service worker (sw.js, 'desa-estat') que
 //      desi la portada, A la muntanya, la crònica i les sortides amb totes les dades.
+//   5. Quan hi ha una imatge nova des de l'última visita i les xifres de la portada han canviat: una marca quieta al
+//      costat de la xifra («+120 km² des de la teva última visita») i una vibració curta, un sol cop per imatge. Un so
+//      molt suau, només si s'ha activat al full «Més» (comu.js, localStorage 'app-so'; per defecte, apagat).
 (function () {
   'use strict';
   var html = document.documentElement;
@@ -280,6 +283,110 @@
     if (document.readyState === 'complete') { mira(); } else { window.addEventListener('load', mira); }
   }
   quanPugui(desaEstat);
+
+  // ---------- 5. Les xifres han canviat des de l'última visita ----------
+  // Es compara la imatge Sentinel-2 que es veu ara amb la de l'última visita (la mateixa regla d'una sola veritat: les
+  // dues xifres de tota l'àrea, la superfície nevada de dades/actual.json i el % de l'habitual de window.habitualS2,
+  // que són les mateixes que pinta la portada). La marca es manté tot el dia; la vibració i el so, només el primer cop.
+  var X = {
+    ca: { des: 'des de la teva última visita', img: 'imatge del {0}', pts: ['punt', 'punts'], km: 'km²', mesos: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], loc: 'ca-ES' },
+    es: { des: 'desde tu última visita', img: 'imagen del {0}', pts: ['punto', 'puntos'], km: 'km²', mesos: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], loc: 'es-ES' },
+    en: { des: 'since your last visit', img: '{0} image', pts: ['point', 'points'], km: 'km²', mesos: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], loc: 'en-GB' }
+  }[LANG];
+  function canvisXifres() {
+    var eSup = document.getElementById('e-sup'), avT = document.getElementById('avanc-t');
+    if (!eSup || !avT) { return; }
+    var CLAU = 'app-xifres', avui = new Date().toLocaleDateString('sv');   // AAAA-MM-DD local
+    function llegeix(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+    function desa(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function dataCurta(iso) { var d = String(iso).split('-'); return Number(d[2]) + ' ' + X.mesos[Number(d[1]) - 1]; }
+    var nf = new Intl.NumberFormat(X.loc, { maximumFractionDigits: 0 });
+    function signe(v) { return (v > 0 ? '+' : '\u2212') + nf.format(Math.abs(v)); }
+    function estil() {
+      if (document.getElementById('cx-estil')) { return; }
+      var st = document.createElement('style'); st.id = 'cx-estil';
+      st.textContent = '.canvi-xifra{display:flex;align-items:flex-start;gap:5px;margin-top:6px;font-size:.78rem;line-height:1.3;font-weight:600;color:var(--suau,#5b6475);text-align:left;hyphens:none}' +
+        '.canvi-xifra svg{flex:none;width:12px;height:12px;margin-top:.18em}.canvi-xifra.puja svg{color:var(--neu,#1f6feb)}.canvi-xifra.baixa svg{color:#c2410c;transform:rotate(180deg)}' +
+        'html[data-tema="fosc"] .canvi-xifra.baixa svg{color:#ff9e6b}@media (prefers-color-scheme:dark){html:not([data-tema="clar"]) .canvi-xifra.baixa svg{color:#ff9e6b}}' +
+        '.canvi-xifra b{display:inline;font-size:inherit;line-height:inherit;font-weight:700;color:var(--text,inherit)}.canvi-xifra .cx-d{font-weight:400}' +
+        '.avanc-clima .canvi-xifra{margin:2px 0 0;color:inherit;opacity:.95}.avanc-clima .canvi-xifra b{color:inherit}.avanc-clima .canvi-xifra svg{color:currentColor!important}';
+      document.head.appendChild(st);
+    }
+    var FLETXA = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 10.5 9h-9z" fill="currentColor"/></svg>';
+    function marca(lloc, dif, unitat, dAnt, abans) {
+      var el = lloc.parentNode.querySelector('.canvi-xifra');
+      if (!el) { el = document.createElement('span'); el.setAttribute('translate', 'no'); lloc.parentNode.insertBefore(el, abans || lloc.nextSibling); }
+      el.className = 'canvi-xifra ' + (dif > 0 ? 'puja' : 'baixa');
+      el.innerHTML = FLETXA + '<span><b>' + signe(dif) + '\u00a0' + unitat + '</b> ' + X.des + ' <span class="cx-d">(' + X.img.replace('{0}', dataCurta(dAnt)) + ')</span></span>';
+      return el;
+    }
+    function pinta(m) {
+      estil();
+      var sel = document.getElementById('sel-zona'), mSup = null;
+      if (m.km) {
+        mSup = marca(document.getElementById('e-pct') || eSup, m.km, X.km, m.dAnt);
+        var tota = function () { mSup.hidden = !!(sel && sel.value && sel.value !== "Tota l'àrea"); };
+        tota(); if (sel) { sel.addEventListener('change', tota); }
+      }
+      if (m.hab) { marca(avT, m.hab, X.pts[Math.abs(m.hab) === 1 ? 0 : 1], m.dAnt, document.getElementById('avanc-s')); }
+    }
+    // Vibració (i so) quan la marca es veu i la persona ja ha tocat la pantalla: el navegador no deixa vibrar abans
+    function avisa() {
+      var el = document.querySelector('.canvi-xifra:not([hidden])'); if (!el) { return; }
+      var fet = false;
+      function ara() {
+        if (fet || document.hidden) { return; }
+        var ua = navigator.userActivation;
+        if (ua && !ua.hasBeenActive) { return; }
+        var r = el.getBoundingClientRect();
+        if (!r.height || r.bottom < 0 || r.top > innerHeight) { return; }
+        fet = true; neteja();
+        if (potVibrar && !quiet.matches) { try { navigator.vibrate([14, 90, 22]); } catch (e) {} }
+        if (localStorage.getItem('app-so') === '1') { so(); }
+      }
+      function neteja() { ['scroll', 'pointerup', 'visibilitychange'].forEach(function (t) { document.removeEventListener(t, ara, true); }); }
+      ['scroll', 'pointerup', 'visibilitychange'].forEach(function (t) { document.addEventListener(t, ara, { capture: true, passive: true }); });
+      setTimeout(ara, 600);
+    }
+    // Dues notes molt fluixes i curtes (com una gota): ni música ni alarma
+    function so() {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) { return; }
+      try {
+        var ac = new C(), t = ac.currentTime + 0.02;
+        [[1046.5, 0], [1568, 0.11]].forEach(function (n) {
+          var o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.0001, t + n[1]); g.gain.exponentialRampToValueAtTime(0.05, t + n[1] + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.22);
+          o.connect(g); g.connect(ac.destination); o.start(t + n[1]); o.stop(t + n[1] + 0.25);
+        });
+        setTimeout(function () { ac.close(); }, 800);
+      } catch (e) {}
+    }
+    var actual = fetch('dades/actual.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
+    // El % de l'habitual el calcula la pàgina de la sèrie: s'espera fins a 15 s (si no arriba, només la superfície)
+    var habitual = new Promise(function (ok) {
+      var n = 0, iv = setInterval(function () { if (window.habitualS2 || ++n > 30) { clearInterval(iv); ok(window.habitualS2 || null); } }, 500);
+    });
+    Promise.all([actual, habitual]).then(function (r) {
+      var a = r[0], h = r[1], z = a.zones && a.zones["Tota l'àrea"];
+      if (!a.data || !z) { return; }
+      var ara = { d: a.data, km: z.neu_est_ha == null ? null : Math.round(z.neu_est_ha / 100), hab: h && h[3] === a.data ? Math.round(h[0]) : null };
+      var ant = llegeix(CLAU), m = llegeix(CLAU + ':marca');
+      // Ja avisat avui per aquesta imatge: només la marca
+      if (m && m.d === ara.d && m.dia === avui) { pinta(m); return; }
+      if (ant && ant.d && ant.d < ara.d) {
+        var nou = { d: ara.d, dAnt: ant.d, dia: avui,
+          km: ara.km != null && ant.km != null ? ara.km - ant.km : 0,
+          hab: ara.hab != null && ant.hab != null ? ara.hab - ant.hab : 0 };
+        desa(CLAU, ara);
+        if (nou.km || nou.hab) { desa(CLAU + ':marca', nou); pinta(nou); avisa(); }
+        return;
+      }
+      // Primera visita o la mateixa imatge: es desa (completant el % si abans no havia arribat)
+      if (!ant || !ant.d || (ant.d === ara.d && ant.hab == null && ara.hab != null)) { desa(CLAU, ara); }
+    }).catch(function () {});
+  }
+  if (X) { if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', canvisXifres); } else { canvisXifres(); } }
 
   window.appMobil = { vibra: vibra, gest: gest };
 })();

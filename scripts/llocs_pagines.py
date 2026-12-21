@@ -336,7 +336,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=21" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=22" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
@@ -688,6 +688,65 @@ def jsonld_breadcrumb(l, carpeta, nom, url):
 
 
 # =============================== CIM ===============================
+
+# Fitxa del cim a pantalla completa al mòbil: la foto Sentinel-2 del cim (scripts/foto_cims.py) de fons de la capçalera,
+# amb la xifra a baix. Només al mode app del mòbil en vertical (a l'ordinador la capçalera no canvia i la foto no es baixa:
+# la imatge és loading=lazy dins d'un element amagat). CSS en línia: la pàgina es fa cada dia i no depèn d'estil.css?v=.
+FOTO_T = {
+    'ca': {'font': 'Imatge Sentinel-2 en color real', 'del': 'del', 'vella': "l'última sense núvols al cim; xifres del {0}",
+           'expl': 'de terreny nevat entre {0} i {1}\u00a0m ({2})', 'local': ' i al voltant del cim', 'mes': 'Totes les dades', 'alt': 'Imatge Sentinel-2 en color real de {0}, {1}'},
+    'es': {'font': 'Imagen Sentinel-2 en color real', 'del': 'del', 'vella': 'la última sin nubes en la cima; cifras del {0}',
+           'expl': 'de terreno nevado entre {0} y {1}\u00a0m ({2})', 'local': ' y alrededor de la cima', 'mes': 'Todos los datos', 'alt': 'Imagen Sentinel-2 en color real de {0}, {1}'},
+    'en': {'font': 'Sentinel-2 true-colour image', 'del': 'of', 'vella': 'the latest cloud-free one at the summit; figures from {0}',
+           'expl': 'snow-covered ground between {0} and {1}\u00a0m ({2})', 'local': ' and around the summit', 'mes': 'All the data', 'alt': 'Sentinel-2 true-colour image of {0}, {1}'},
+}
+
+FOTO_CSS = ('<style>header .ll-foto,header .ll-heroi{display:none}'
+            '@media (orientation:portrait){'
+            'html.app-mobil header.cap-foto{min-height:calc(100svh - var(--ba-h,60px) - env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:#0e2238;padding-bottom:78px!important}'
+            'html.app-mobil header.cap-foto>:is(canvas,.estels,.astre,.nuvols,svg.muntanyes,.boira,.cims-sk){display:none!important}'
+            'html.app-mobil header.cap-foto .sol-cims,html.app-mobil header.cap-foto .tecnic{display:none!important}'
+            'html.app-mobil header.cap-foto>.contingut{position:relative;z-index:2}'
+            'html.app-mobil header.cap-foto h1,html.app-mobil header.cap-foto .subtitol{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}'
+            'html.app-mobil header.cap-foto .ll-foto{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;background:#0e2238}'
+            'header .ll-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;opacity:0;transition:opacity .5s ease}'
+            'header .ll-foto.ok img{opacity:1}'
+            'header .ll-foto::before,header .ll-foto::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}'
+            'header .ll-foto::before{top:0;height:34%;background:linear-gradient(rgba(6,16,32,.72),rgba(6,16,32,.28) 60%,transparent)}'
+            'header .ll-foto::after{bottom:0;height:52%;background:linear-gradient(transparent,rgba(6,16,32,.5) 38%,rgba(6,16,32,.88))}'
+            'header .ll-foto-pin{position:absolute;z-index:1;left:50%;top:38%;width:22px;height:22px;margin:-11px 0 0 -11px;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(0,0,0,.25)}'
+            'html.app-mobil header.cap-foto .ll-heroi{display:block;position:relative;z-index:2;color:#fff;padding:0 20px;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.5)}'
+            '.ll-heroi .lh-pct{margin:0;font-size:clamp(3.6rem,19vw,4.8rem);font-weight:800;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}'
+            '.ll-heroi .lh-pct small{font-size:.5em;font-weight:700;margin-left:.06em}'
+            '.ll-heroi .lh-frase{margin:.35rem 0 0;font-size:1.32rem;font-weight:700;display:flex;align-items:center;gap:.5rem}'
+            '.ll-heroi .lh-frase::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}'
+            '.ll-heroi .lh-expl{margin:.2rem 0 0;font-size:.98rem;opacity:.92;text-align:left;hyphens:manual}'
+            '.ll-heroi .lh-font{margin:.9rem 0 0;font-size:.8rem;opacity:.85;text-align:left;hyphens:manual;line-height:1.35}'
+            '.ll-heroi .lh-baixa{display:inline-flex;align-items:center;gap:.45rem;margin-top:.9rem;min-height:44px;padding:0 1.1rem;border-radius:999px;background:rgba(255,255,255,.16);'
+            'border:1px solid rgba(255,255,255,.38);color:#fff;font-weight:600;font-size:.95rem;text-decoration:none;text-shadow:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}'
+            '.ll-heroi .lh-baixa svg{width:16px;height:16px}'
+            'html.app-mobil header.cap-foto~main .ll-pag>.m-veredicte{display:none}'
+            '}</style>')
+
+
+def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
+    """(capçalera amb foto) el bloc que va dins del <header>, o '' si el cim encara no té foto."""
+    g = (r.get('_fotos') or {}).get(idd)
+    if not g or not g.get('data') or not os.path.exists(os.path.join(ARREL, 'dades', 'cims_foto', idd + '.webp')):
+        return ''
+    t, d = FOTO_T[l], g['data']
+    font = '%s %s %s' % (t['font'], t['del'], data_llarga(d, l))
+    if d != r['data']:
+        font += ' (%s)' % f(t['vella'], data_curta(r['data'], l))
+    pct_h = '–' if pct is None else '%d<small>\u00a0%%</small>' % pct
+    return ('%s<div class="ll-foto"><img src="dades/cims_foto/%s.webp?v=%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
+            'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin" aria-hidden="true"></i></div>'
+            '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
+            '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
+        FOTO_CSS, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
+        e(f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
+
+
 def pagina_cim(P, r, l, idd, c):
     t = T[l]
     data = r['data']
@@ -739,10 +798,14 @@ def pagina_cim(P, r, l, idd, c):
         {'@type': 'WebPage', 'name': fa(t['title_cim'], c['nom'], nf(c['alt'], l)), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'Mountain', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'cims', c['nom'], url)]}
-    return pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
+    html = pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
                   fa(t['desc_cim'], c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
                   {'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']})
+    heroi = foto_cim(r, l, idd, c, pct, fr, a0, a1, cara)
+    if heroi:
+        html = html.replace('<header>', '<header class="cap-foto">', 1).replace('</header>', heroi + '</header>', 1)
+    return html
 
 
 # =============================== ESTACIÓ ===============================
@@ -1089,6 +1152,10 @@ def pagina_ruta(P, r, l, idd, c, rt):
 # =============================== ESCRIU ===============================
 def escriu(r, pistes=None):
     r['_postal'] = postal_de_avui(r)
+    try:
+        r['_fotos'] = json.load(open(os.path.join(ARREL, 'dades', 'cims_foto.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        r['_fotos'] = {}
     traces = {}
     if r.get('rutes'):
         traces = {x['id']: x for x in json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']}

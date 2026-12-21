@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.css?v=333">
+  <link rel="stylesheet" href="estil.css?v=335">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -393,6 +393,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="n3-sobre">
       <div class="n3-titol"><b id="n3-nom">–</b></div>
       <div class="n3-data" id="n3-data"></div>
+      <div class="n3-llum" id="n3-llum" hidden></div>
     </div>
     <div class="n3-controls">
       <div class="v3d-mira" role="group" aria-label="Mira els vessants orientats a"><span>Mira els vessants orientats a:</span>
@@ -471,8 +472,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=147"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=150"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=23"></script>
+<script type="module" src="neu3d.js?v=24"></script>
 </body>
 </html>

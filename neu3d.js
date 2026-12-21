@@ -45,8 +45,12 @@ const CIMS_VISTA = [
 ];
 const TOT = { nom: 'Pirineu català', lat: 42.30, lon: 1.50, zm: 8.7, p: 58, b: 0 };
 const TX = {
-  es: { 'Vés a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general' },
-  en: { 'Vés a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview' }
+  es: { 'Vés a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
+    'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
+    "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
+  en: { 'Vés a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
+    'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
+    "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
 };
 const tx = (x) => (TX[LANG] && TX[LANG][x]) || x;
 const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E: 'E', S: 'S', O: 'O' };
@@ -56,6 +60,62 @@ const ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopen
 const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 const ATR_DEM = 'Relleu: Copernicus GLO-30 © DLR, Airbus; <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (EU-DEM © Copernicus)';
 const ATR_NEU = 'Neu: Sentinel-2 © Copernicus';
+
+// =================== LLUM DE L'HORA ===================
+// El relleu i la neu s'il·luminen amb el sol real del moment en què obres la pàgina (hora de Madrid, al centre del
+// Pirineu català): matí, migdia, capvespre o nit. Es calcula un cop en obrir-la i no canvia sola (res no es mou);
+// si tornes a la pestanya més d'una hora després, s'actualitza. ?hora=17:10 fixa una hora d'avui (per a proves).
+// Posició del sol: fórmules aproximades de l'Observatori Naval dels EUA (USNO), precises a ~0,1°.
+function posicioSol(ms, lat, lon) {
+  const r = Math.PI / 180, d = ms / 86400000 - 10957.5;   // dies des de J2000.0
+  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r, e = (23.439 - 0.00000036 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const gmst = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24;
+  const H = (gmst * 15 + lon) * r - ra, f = lat * r;
+  const h = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(f) - Math.sin(f) * Math.cos(H));
+  return { az: ((az / r) % 360 + 360) % 360, h: h / r };
+}
+// Moment de la llum: ara, o l'hora d'avui de ?hora=HH:MM (hora de Madrid)
+function momentLlum() {
+  const m = /^(\d{1,2}):(\d\d)$/.exec(new URLSearchParams(location.search).get('hora') || '');
+  const ara = Date.now();
+  if (!m) { return ara; }
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ara));
+  const hh = Number(parts.find((x) => x.type === 'hour').value), mm = Number(parts.find((x) => x.type === 'minute').value);
+  return ara + ((Number(m[1]) * 60 + Number(m[2])) - (hh * 60 + mm)) * 60000;
+}
+// Fotogrames clau segons l'altura del sol (°): cel, vel de color sobre el terra (opacitat), brillantor màxima del fons
+const CLAUS_LLUM = [
+  //  h     cel        horitzó    boira      vel        op    brill. satur.
+  [-12, '#0a1830', '#1d2d4d', '#18263f', '#0b1a3a', 0.40, 0.62, -0.35],
+  [-4, '#25437a', '#c98a82', '#8a83a2', '#33407a', 0.26, 0.76, -0.2],
+  [1, '#3d68a7', '#f1a877', '#e6c0a2', '#ff9050', 0.09, 0.92, 0],
+  [6, '#4777ba', '#f0cdac', '#eadacb', '#ffb070', 0.045, 0.98, 0],
+  [14, '#4b82c5', '#dde2e7', '#e2e6eb', '#ffd9a8', 0.025, 1, 0],
+  [22, '#4d86c9', '#d6e4f1', '#dfe8f1', '#ffffff', 0, 1, 0]
+];
+const hex2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const mesclaHex = (a, b, f) => '#' + hex2(a).map((v, i) => Math.round(v + (hex2(b)[i] - v) * f).toString(16).padStart(2, '0')).join('');
+function calculaLlum() {
+  const ms = momentLlum(), sol = posicioSol(ms, 42.45, 1.45);
+  let k = 0; while (k < CLAUS_LLUM.length - 2 && sol.h > CLAUS_LLUM[k + 1][0]) { k++; }
+  const a = CLAUS_LLUM[k], b = CLAUS_LLUM[k + 1], f = Math.max(0, Math.min(1, (sol.h - a[0]) / (b[0] - a[0])));
+  const n = (i) => a[i] + (b[i] - a[i]) * f, c = (i) => mesclaHex(a[i], b[i], f);
+  return { ms, az: sol.az, h: sol.h, cel: c(1), horitzo: c(2), boira: c(3), vel: c(4), op: n(5), brill: n(6), satur: n(7), calculat: Date.now() };
+}
+let LLUM = calculaLlum();
+const celLlum = () => ({ 'sky-color': LLUM.cel, 'horizon-color': LLUM.horitzo, 'fog-color': LLUM.boira, 'sky-horizon-blend': 0.55,
+  'horizon-fog-blend': 0.55, 'fog-ground-blend': 1, 'atmosphere-blend': 0 });
+// Moment del dia en paraules, per al rètol de sobre el mapa
+function momentDia() {
+  const h = LLUM.h, mati = LLUM.az < 180;
+  if (h < -6) { return 'nit'; }
+  if (h < 1) { return mati ? "trenc d'alba" : 'capvespre'; }
+  if (h < 9) { return mati ? 'sol baix del matí' : 'sol baix de la tarda'; }
+  return Math.abs(LLUM.az - 180) < 30 ? 'sol de migdia' : mati ? 'sol del matí' : 'sol de la tarda';
+}
 const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
 const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
@@ -63,7 +123,7 @@ const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avui
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=3', import.meta.url));
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=4', import.meta.url));
 const pendents = new Map();
 let idTessela = 0;
 treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };
@@ -78,7 +138,7 @@ function enviaCapa(clau) { const c = capes[clau]; if (c) { treballador.postMessa
 ml.addProtocol('neu', demanaTessela);
 ml.addProtocol('dem', demanaTessela);
 let versioNeu = 0;
-const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + '/{z}/{x}/{y}';
+const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + (E.mode === 'real' ? '@' + LLUM.az.toFixed(1) + ',' + LLUM.h.toFixed(1) : '') + '/{z}/{x}/{y}';
 
 // =================== CAPES DE RELLEU (ter://tipus/clau/versió/z/x/y) ===================
 // Hores de sol al solstici (terreny.js). El terreny d'allaus no és una capa: només al planificador de rutes, amb avís.
@@ -158,7 +218,8 @@ function estil(limits) {
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
-      'ruta-punts': { type: 'geojson', data: BUIT }
+      'ruta-punts': { type: 'geojson', data: BUIT },
+      llum: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-3, 40], [5, 40], [5, 45], [-3, 45], [-3, 40]]] } } }
     },
     layers: [
       { id: 'fons', type: 'background', paint: { 'background-color': '#9aa37f' } },
@@ -170,8 +231,12 @@ function estil(limits) {
       { id: 'neu', type: 'raster', source: 'neu', paint: { 'raster-fade-duration': 0 } },
       { id: 'terreny', type: 'raster', source: 'ter', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.95 } },
       // L'ombrejat va per sobre de la neu: així la neu també té relleu
-      { id: 'ombra', type: 'hillshade', source: 'demo', paint: { 'hillshade-method': 'igor', 'hillshade-illumination-direction': 315,
+      // Ombrejat amb la direcció real del sol d'aquesta hora (respecte del nord, no de la pantalla)
+      { id: 'ombra', type: 'hillshade', source: 'demo', paint: { 'hillshade-method': 'igor', 'hillshade-illumination-anchor': 'map',
+        'hillshade-illumination-direction': Math.round(LLUM.az) % 360,
         'hillshade-exaggeration': 0.5, 'hillshade-shadow-color': '#33425a', 'hillshade-highlight-color': 'rgba(255,255,255,0.5)' } },
+      // Vel de la llum de l'hora: càlid al capvespre, blau fosc de nit, res al migdia. Un sol polígon, sobre el relleu
+      { id: 'llum', type: 'fill', source: 'llum', paint: { 'fill-color': LLUM.vel, 'fill-opacity': 0, 'fill-antialias': false } },
       // Ruta GPX: taronja, i vermella on passa per terreny de 30° o més
       { id: 'ruta-vora', type: 'line', source: 'ruta', layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': '#0a1628', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 14, 8] } },
@@ -184,10 +249,9 @@ function estil(limits) {
         layout: { 'icon-image': ['concat', 'cim:', ['to-string', ['get', 'i']]], 'icon-anchor': 'bottom', 'icon-padding': MOBIL ? 10 : 16,
           'symbol-sort-key': ['get', 'ord'], 'icon-allow-overlap': false } }))
     ],
-    // Cel d'un dia serè d'hivern: blau net a dalt i horitzó clar. Sense boira sobre el terra ('fog-ground-blend' 1):
+    // Cel segons l'hora (al migdia, blau net a dalt i horitzó clar). Sense boira sobre el terra ('fog-ground-blend' 1):
     // aquella boira obliga a dibuixar tot el relleu una segona vegada a cada fotograma (un terç de la feina)
-    sky: { 'sky-color': '#4d86c9', 'horizon-color': '#d6e4f1', 'fog-color': '#dfe8f1', 'sky-horizon-blend': 0.55,
-      'horizon-fog-blend': 0.55, 'fog-ground-blend': 1, 'atmosphere-blend': 0 },
+    sky: celLlum(),
     terrain: { source: 'dem', exaggeration: 1 }
   };
 }
@@ -290,10 +354,45 @@ function aplicaFons() {
   mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' ? 'visible' : 'none');
   // Sobre l'ortofoto (que ja té ombres) l'ombrejat va molt fluix
   mapa.setPaintProperty('ombra', 'hillshade-exaggeration', f === 'orto' ? 0.12 : f === 'topo' ? 0.35 : 0.5);
+  aplicaLlum();
 }
+// Llum de l'hora sobre el mapa. Amb els colors del mapa o les hores de sol (colors de dades, amb llegenda) no es
+// tenyeix res: només el cel canvia
+function aplicaLlum() {
+  if (!mapa || !mapa.getLayer('llum')) { return; }
+  const dades = E.mode === 'mapa' || E.capa === 'sol';
+  mapa.setPaintProperty('llum', 'fill-color', LLUM.vel);
+  mapa.setPaintProperty('llum', 'fill-opacity', dades ? 0 : LLUM.op);
+  ['orto', 'topo'].forEach((id) => {
+    mapa.setPaintProperty(id, 'raster-brightness-max', dades ? 1 : LLUM.brill);
+    if (id === 'orto') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
+  });
+  rotulLlum();
+}
+// Estil del rètol aquí (i no a estil.css) perquè només el fa servir aquesta pàgina
+{ const st = document.createElement('style'); st.textContent = '.n3-llum{display:inline-flex;align-items:center;gap:.35rem;margin-top:5px;padding:2px .55rem 2px .45rem;border-radius:999px;font-size:.78rem;color:#f3e6cf;background:rgba(8,17,32,.45);border:1px solid rgba(255,255,255,.14)}.n3-llum[hidden]{display:none}.n3-llum svg{width:14px;height:14px;flex:none;fill:none;stroke:#ffd27a;stroke-width:1.5;stroke-linecap:round}.n3-llum svg circle{fill:#ffd27a;stroke:none}.n3-llum.nit{color:#d5def0}.n3-llum.nit svg{stroke:none;fill:#c9d6ee}'; document.head.append(st); }
+function rotulLlum() {
+  const el = $('n3-llum'); if (!el) { return; }
+  const hora = new Intl.DateTimeFormat('ca-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(LLUM.ms));
+  const nit = LLUM.h < -6;
+  el.hidden = false;
+  el.classList.toggle('nit', nit);
+  el.innerHTML = (nit ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.2a6 6 0 1 0 3.3 9.6A5 5 0 0 1 10.5 2.2Z"/></svg>'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg>')
+    + '<span>' + tx('Llum de les') + ' ' + hora + ' · ' + tx(momentDia()) + '</span>';
+  el.title = tx("El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.");
+}
+// Si tornes a la pàgina més d'una hora després, la llum es posa al dia (d'un cop, sense animació)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !mapa || new URLSearchParams(location.search).has('hora') || Date.now() - LLUM.calculat < 3600000) { return; }
+  LLUM = calculaLlum();
+  mapa.setSky(celLlum());
+  mapa.setPaintProperty('ombra', 'hillshade-illumination-direction', Math.round(LLUM.az) % 360);
+  refesNeu(); aplicaLlum();
+});
 document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); desaURL(); } }));
 $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); } });
-$('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); });
+$('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
 function aplicaCims() { if (mapa && mapa.isStyleLoaded()) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
 // ---------- Capa de relleu: cap / hores de sol ----------
@@ -305,6 +404,7 @@ function aplicaCapa() {
   mapa.setLayoutProperty('terreny', 'visibility', c === 'cap' ? 'none' : 'visible');
   mapa.setPaintProperty('terreny', 'raster-opacity', c === 'sol' ? 0.8 : 0.95);
   mapa.setLayoutProperty('neu', 'visibility', c === 'sol' ? 'none' : 'visible');   // amb el sol, la neu s'amaga perquè no es barregin colors
+  aplicaLlum();
   llegenda();
   if (c !== 'cap' && mapa.getZoom() < 10) { mapa.easeTo({ zoom: 10.5, duration: reduit ? 0 : 800 }); }
 }

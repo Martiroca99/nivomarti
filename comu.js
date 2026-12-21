@@ -459,12 +459,19 @@ window.pngNeuColor = function (url, rgb, alfaNeu, alfaClapes) {
   }).catch(function () { return null; });
   return NEU_BLANCA[clau];
 };
-// Fora de les zones nivoclimàtiques el mapa de fons es veu gris i enfosquit, perquè ressalti l'àmbit d'estudi (tots els mapes).
-// Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una treu el color (mix-blend-mode, estil.css)
+// El mapa de fons es veu en color, amb un vel gris translúcid a sobre perquè la neu (blanca o blava) ressalti (velFons).
+// Fora de les zones nivoclimàtiques el vel és més fort: hi perd part del color i s'enfosqueix, perquè ressalti l'àmbit d'estudi.
+// Un polígon del món amb un forat per zona, en dues capes entre el fons i la neu: una apaga el color (mix-blend-mode, estil.css)
 // i l'altra l'enfosqueix. La neu ja ve retallada a les zones, i les zones, rutes i punts queden a sobre.
 // gj: el GeoJSON de les zones; si no hi és, es baixa dades/zones.geojson.
+window.velFons = function (mapa) {
+  if (!mapa.getPane('fons-vel')) { mapa.createPane('fons-vel').style.zIndex = 340; }
+  return L.polygon([[-85, -180], [85, -180], [85, 180], [-85, 180]], { pane: 'fons-vel', renderer: L.svg({ pane: 'fons-vel', padding: 1 }),
+    className: 'fons-vel', stroke: false, fillOpacity: 1, interactive: false }).addTo(mapa);
+};
 window.mascaraAmbit = function (mapa, gj) {
   var grup = L.layerGroup().addTo(mapa);
+  grup.addLayer(window.velFons(mapa));
   var pinta = function (g) {
     if (!g || !g.features) { return; }
     var anells = [[[-85, -180], [85, -180], [85, 180], [-85, 180]]];
@@ -1589,7 +1596,7 @@ document.addEventListener('click', function (e) {
   document.body.appendChild(barra);
   desborda(fila);
   var cap = document.querySelector('header');
-  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); }).observe(cap);
+  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); document.documentElement.classList.toggle('polze-salt', !es[0].isIntersecting); }).observe(cap);
   // Secció actual: la que ocupa la franja del mig de la pantalla
   var actual = null;
   function marca(id) {
@@ -1976,11 +1983,11 @@ window.avisError = function (cont, text) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = {
     ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
-      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', so: 'So suau quan canvia una xifra', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
-      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
+      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -2000,6 +2007,7 @@ window.avisError = function (cont, text) {
     validacio: '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/>',
     sobre: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     lluna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    so: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     app: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>'
   };
   window.fullApp = null;
@@ -2192,6 +2200,8 @@ window.avisError = function (cont, text) {
     var idi = document.querySelector('header .idiomes');
     if (idi) { h += '<div class="fa-fila"><span>' + T.idioma + '</span><div class="fa-seg fa-idiomes">' + idi.innerHTML + '</div></div>'; }
     h += '<label class="fa-fila"><span class="fa-ic-t">' + SVG(IC.lluna) + T.tema + '</span><input type="checkbox" class="fa-interruptor" role="switch"></label>';
+    // So suau quan una xifra de la portada canvia des de l'última visita (app.js, apartat 5). Per defecte, apagat.
+    h += '<label class="fa-fila"><span class="fa-ic-t">' + SVG(IC.so) + T.so + '</span><input type="checkbox" class="fa-interruptor fa-so" role="switch"></label>';
     var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     if (!dins && document.querySelector('.boto-app')) { h += '<button type="button" class="fa-fila fa-app"><span class="fa-ic-t">' + SVG(IC.app) + T.app + '</span><span aria-hidden="true">›</span></button>'; }
     h += '</div>';
@@ -2214,6 +2224,9 @@ window.avisError = function (cont, text) {
     [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) {
       a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
     });
+    var so = c.querySelector('.fa-so');
+    try { so.checked = localStorage.getItem('app-so') === '1'; } catch (e) {}
+    so.addEventListener('change', function () { try { if (so.checked) { localStorage.setItem('app-so', '1'); } else { localStorage.removeItem('app-so'); } } catch (e) {} });
     var fc = c.querySelector('.fa-cerca');
     if (fc) { fc.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true, false, true); } window.obreCerca(); }); }
     var ap = c.querySelector('.fa-app');
@@ -2778,7 +2791,9 @@ document.addEventListener('click', function (e) {
     barra.addEventListener('click', function (ev) {
       if (!document.documentElement.classList.contains('app-mobil') || !ev.target.closest('[data-pest]')) { return; }
       var r = barra.getBoundingClientRect(), c = cont.getBoundingClientRect();
-      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - (parseFloat(getComputedStyle(barra).top) || 0), behavior: 'auto' }); }
+      // Amb la barra a baix (mode una mà), es torna al principi del grup sota la capçalera plegada
+      var dalt = barra.classList.contains('pb-baix') ? (document.querySelector('.cap-mini') || { offsetHeight: 0 }).offsetHeight : (parseFloat(getComputedStyle(barra).top) || 0);
+      if (r.top - c.top > 12) { window.scrollTo({ top: window.scrollY + c.top - dalt, behavior: 'auto' }); }
     });
   });
 })();
@@ -3083,6 +3098,87 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
 })();
 
+// Arrencada a l'instant (app al mòbil): el service worker serveix l'últim estat desat de seguida i ho torna a demanar en
+// segon pla (sw.js, «Arrencada a l'instant»). Les dates que es veuen són les de les dades desades (marcaImatge diu «Última
+// imatge clara · data» si no és d'avui). Si el servidor en té de noves: si encara no s'ha tocat res, es recarrega sola (ara
+// primer la xarxa, perquè tot sigui de la mateixa publicació); si no, un botó. Si la comprovació triga, una píndola ho diu.
+(function () {
+  var sw = navigator.serviceWorker, html = document.documentElement;
+  if (!sw) { return; }
+  var lang = (html.lang || 'ca').slice(0, 2);
+  var T = { ca: ['Comprovant si hi ha dades noves…', 'Dades al dia', 'Hi ha dades noves · Actualitza'],
+    es: ['Comprobando si hay datos nuevos…', 'Datos al día', 'Hay datos nuevos · Actualiza'],
+    en: ['Checking for new data…', 'Data up to date', 'New data available · Refresh'] }[lang] || null;
+  if (!T) { return; }
+  var app = function () { return html.classList.contains('app-mobil'); };
+  var pill = null, tCompr = 0, tocat = false, inici = Date.now(), fet = false;
+  ['touchstart', 'keydown', 'wheel'].forEach(function (ev) { window.addEventListener(ev, function () { tocat = true; }, { once: true, passive: true, capture: true }); });
+  function posaPill(i, boto) {
+    if (!app()) { return; }
+    if (!pill) {
+      var st = document.createElement('style');
+      st.textContent = '.app-act{position:fixed;left:50%;bottom:calc(var(--ba-h,56px) + env(safe-area-inset-bottom) + 12px);z-index:1600;transform:translate(-50%,8px);opacity:0;' +
+        'display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px 14px;border:0;border-radius:999px;font:inherit;font-size:var(--t-s,.8rem);font-weight:600;' +
+        'line-height:1.2;white-space:nowrap;color:#0b2545;background:rgba(255,255,255,.94);box-shadow:0 4px 18px rgba(10,30,60,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);' +
+        'transition:opacity .25s,transform .25s;pointer-events:none}.app-act.veu{opacity:1;transform:translate(-50%,0)}.app-act.boto{pointer-events:auto;cursor:pointer;color:#fff;background:var(--neu,#1f6fb2)}' +
+        '.app-act i{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:app-act-gira .8s linear infinite}' +
+        '.app-act.boto i,.app-act.ok i{animation:none;border-color:currentColor;border-width:0;background:currentColor;width:8px;height:8px}' +
+        '@keyframes app-act-gira{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.app-act,.app-act i{transition:none;animation:none}}' +
+        '[data-tema="fosc"] .app-act:not(.boto){color:#e6eefa;background:rgba(20,36,62,.94)}@media(prefers-color-scheme:dark){:root:not([data-tema="clar"]) .app-act:not(.boto){color:#e6eefa;background:rgba(20,36,62,.94)}}' +
+        'html.fa-obert .app-act{display:none}@media print{.app-act{display:none}}';
+      document.head.appendChild(st);
+      pill = document.createElement('button'); pill.type = 'button'; pill.className = 'app-act'; pill.setAttribute('translate', 'no');
+      pill.setAttribute('role', 'status'); pill.setAttribute('aria-live', 'polite'); pill.tabIndex = -1;
+      pill.addEventListener('click', function () { if (pill.classList.contains('boto')) { refresca(); } });
+      document.body.appendChild(pill);
+    }
+    pill.innerHTML = '<i aria-hidden="true"></i><span></span>';
+    pill.lastChild.textContent = T[i];
+    pill.classList.toggle('boto', !!boto); pill.classList.toggle('ok', i === 1);
+    pill.tabIndex = boto ? 0 : -1;
+    requestAnimationFrame(function () { pill.classList.add('veu'); });
+  }
+  function treuPill() { if (pill && !pill.classList.contains('boto')) { pill.classList.remove('veu'); } }
+  function refresca() {
+    if (fet) { return; } fet = true;
+    try { sessionStorage.setItem('app-fresc', String(Date.now())); } catch (e) {}
+    var c = sw.controller, anar = function () { location.reload(); };
+    if (!c || !window.MessageChannel) { return anar(); }
+    // El service worker ha de saber-ho abans que arribi la recàrrega (primer la xarxa durant 20 s)
+    var ch = new MessageChannel(), t = setTimeout(anar, 300);
+    ch.port1.onmessage = function () { clearTimeout(t); anar(); };
+    c.postMessage({ tipus: 'fresc' }, [ch.port2]);
+  }
+  function rebut(m) {
+    if (m.tipus === 'des-de-desat') {
+      clearTimeout(tCompr);
+      tCompr = setTimeout(function () { posaPill(0); }, 1200);
+    } else if (m.tipus === 'al-dia') {
+      clearTimeout(tCompr);
+      if (pill && pill.classList.contains('veu') && !pill.classList.contains('boto')) { posaPill(1); setTimeout(treuPill, 1400); }
+    } else if (m.tipus === 'sense-xarxa') {   // no s'ha pogut comprovar: es queden les desades (amb la seva data)
+      clearTimeout(tCompr); treuPill();
+    } else if (m.tipus === 'dades-noves') {
+      clearTimeout(tCompr);
+      var ant = 0; try { ant = +sessionStorage.getItem('app-fresc') || 0; } catch (e) {}
+      // Recàrrega sola només al principi i sense haver tocat res (i no dues vegades seguides)
+      if (!tocat && Date.now() - inici < 8000 && Date.now() - ant > 30000) { refresca(); } else { posaPill(2, true); }
+    }
+  }
+  sw.addEventListener('message', function (e) {
+    var m = e.data;
+    if (!m || typeof m.tipus !== 'string') { return; }
+    if (document.prerendering) {   // pàgina pre-carregada (transicions): s'atén quan s'obre de debò
+      document.addEventListener('prerenderingchange', function () { inici = Date.now(); rebut(m); }, { once: true });
+    } else { rebut(m); }
+  });
+  if (sw.startMessages) { sw.startMessages(); }
+  // Diu al service worker si aquesta és l'app al mòbil (barra de pestanyes) o no
+  function diu() { if (sw.controller) { sw.controller.postMessage({ tipus: 'mode-app', si: app() }); } }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', diu); } else { diu(); }
+  sw.addEventListener('controllerchange', diu);
+})();
+
 // iPhone/iPad: Safari no coneix l'extensió .gpx i, amb accept=".gpx,…", deixa tots els fitxers en gris (no se'n pot triar cap).
 // A iOS es treu el filtre; si es tria un fitxer que no és GPX/KML, el lector ja diu que no el pot llegir.
 (function () {
@@ -3294,7 +3390,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=3'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=4'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
@@ -3416,4 +3512,45 @@ document.addEventListener('click', function (e) {
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
+})();
+
+// ===== Mode una mà (només html.app-mobil; a l'ordinador no canvia res) =====
+// Les barres que acompanyen el scroll queden a baix, a tocar del polze, just a sobre de la barra de pestanyes:
+// · «En aquesta pàgina» (.salt-fix): estil.css la posa a baix; html.polze-salt quan es veu (comu.js, més amunt).
+// · Les pestanyes d'eines d'«A la muntanya» (.pest-barra): quan ja has passat la barra i ets dins dels panells, la barra
+//   baixa a sota (html.polze-pest, .pb-baix) i un buit de la mateixa alçada evita que la pàgina salti; en sortir del
+//   grup (per dalt o per baix) torna al seu lloc. Dues marques invisibles i IntersectionObserver: res es mesura en fer scroll.
+(function () {
+  var html = document.documentElement;
+  if (!('IntersectionObserver' in window)) { return; }
+  [].forEach.call(document.querySelectorAll('.grup-pest'), function (cont) {
+    var barra = cont.querySelector('.pest-barra:not(.dins)'); if (!barra) { return; }
+    var buit = document.createElement('div'); buit.className = 'pb-buit'; buit.setAttribute('aria-hidden', 'true');
+    barra.parentNode.insertBefore(buit, barra);
+    var fi = document.createElement('div'); fi.className = 'pb-fi'; fi.setAttribute('aria-hidden', 'true');
+    cont.appendChild(fi);
+    var passada = false, dins = false, baix = false;
+    function posa() {
+      var si = html.classList.contains('app-mobil') && passada && dins;
+      if (si === baix) { return; }
+      baix = si;
+      // L'alçada del buit es llegeix abans de canviar res (una sola lectura, en el canvi)
+      if (si) { buit.style.height = barra.offsetHeight + 'px'; }
+      else { buit.style.height = ''; }
+      barra.classList.toggle('pb-baix', si);
+      html.classList.toggle('polze-pest', si);
+    }
+    // La marca d'inici (just a sobre de la barra) ha sortit per dalt, sota la capçalera plegada
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      passada = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0) + 1;
+      posa();
+    }, { rootMargin: '-60px 0px 0px 0px' }).observe(buit);
+    // La marca del final encara és més avall de la franja de les barres de baix
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      dins = !e.isIntersecting && e.boundingClientRect.top > (e.rootBounds ? e.rootBounds.bottom : window.innerHeight) - 1;
+      posa();
+    }, { rootMargin: '0px 0px -130px 0px' }).observe(fi);
+  });
 })();
