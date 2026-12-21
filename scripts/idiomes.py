@@ -306,7 +306,7 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
-        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=7"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
+        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=8"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
         nou = posa_blocs(nou, pag, idioma)
         nou = '<!-- Pàgina generada automàticament per scripts/idiomes.py a partir de ../%s. No l\'editis a mà. -->\n' % pag + nou
         open(os.path.join(ARREL, idioma, pag), 'w', encoding='utf-8').write(nou)
@@ -450,7 +450,7 @@ if __name__ == '__main__':
                 p = os.path.join(d, f)
                 src = open(p, encoding='utf-8').read()
                 nou = re.sub(r'i18n/%s\.js\?v=[0-9a-z]+' % idi, 'i18n/%s.js?v=%s' % (idi, VERSIO_DIC[idi]), src)
-                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=7', nou)
+                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=8', nou)
                 if nou != src:
                     open(p, 'w', encoding='utf-8').write(nou)
     for idi in IDIOMES:

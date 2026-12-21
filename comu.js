@@ -3305,6 +3305,9 @@ document.addEventListener('click', function (e) {
             var x = p[iS.axis], t;
             // Dates: dia i mes (l'any només si l'eix passa d'un any: les corbes d'altres temporades es dibuixen sobre l'any d'ara)
             if (temps) { return dataFmt(llarg).format(new Date(x)); }
+            // Eix lineal en dies (crònica): el punt porta la data a part ({x: 38, d: '2026-12-15'}); si no, sortia «(38)»
+            var raw = ds.data[pp.indexOf(p)];
+            if (raw && typeof raw.d === 'string' && /^\d{4}-\d\d-\d\d/.test(raw.d)) { return dataFmt(false).format(new Date(raw.d + 'T12:00:00')); }
             try { t = iS.getLabelForValue(x); } catch (e) { t = null; }
             if ((t == null || t === '' || /^\d{11,}$/.test(String(t))) && x > 1e11) { t = dataFmt(true).format(new Date(x)); }
             return net(Array.isArray(t) ? t.join(' ') : t);
