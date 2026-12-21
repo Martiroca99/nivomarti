@@ -9,13 +9,13 @@
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { alt: 'Rècord', baix: 'Rècord de poca neu', ara: 'Última imatge', abansMax: 'Rècord anterior', abansMin: 'Mínim anterior',
+    ca: { alt: 'Rècord', baix: 'Rècord de poca neu', curtMax: 'Màxim de {0} temporades', curtMin: 'Mínim de {0} temporades', abansMaxCurt: 'Màxim anterior', ara: 'Última imatge', abansMax: 'Rècord anterior', abansMin: 'Mínim anterior',
       desMax: 'Últim cop amb més neu', desMin: 'Últim cop amb menys neu', loc: 'ca-ES',
       aria: '{0}: {1}. {2} ({3}): {4}.' },
-    es: { alt: 'Récord', baix: 'Récord de poca nieve', ara: 'Última imagen', abansMax: 'Récord anterior', abansMin: 'Mínimo anterior',
+    es: { alt: 'Récord', baix: 'Récord de poca nieve', curtMax: 'Máximo de {0} temporadas', curtMin: 'Mínimo de {0} temporadas', abansMaxCurt: 'Máximo anterior', ara: 'Última imagen', abansMax: 'Récord anterior', abansMin: 'Mínimo anterior',
       desMax: 'Última vez con más nieve', desMin: 'Última vez con menos nieve', loc: 'es-ES',
       aria: '{0}: {1}. {2} ({3}): {4}.' },
-    en: { alt: 'Record', baix: 'Low-snow record', ara: 'Latest image', abansMax: 'Previous record', abansMin: 'Previous low',
+    en: { alt: 'Record', baix: 'Low-snow record', curtMax: 'Highest in {0} seasons', curtMin: 'Lowest in {0} seasons', abansMaxCurt: 'Previous high', ara: 'Latest image', abansMax: 'Previous record', abansMin: 'Previous low',
       desMax: 'Last time with more snow', desMin: 'Last time with less snow', loc: 'en-GB',
       aria: '{0}: {1}. {2} ({3}): {4}.' }
   };
@@ -30,10 +30,10 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
 
   // Barra: tot va de 0 al valor més gran (+12 % de marge), perquè la llargada sigui proporcional a la xifra
-  function barra(c, id) {
+  function barra(c, id, curt) {
     var dalt = alt(id), max = Math.max(c.ara, c.abans) * 1.12 || 1;
     var quan = c.abans_temp || c.abans_any;
-    var etAbans = c.tipus === 'des' ? (dalt ? L.desMax : L.desMin) : (dalt ? L.abansMax : L.abansMin);
+    var etAbans = c.tipus === 'des' ? (dalt ? L.desMax : L.desMin) : (dalt ? (curt ? L.abansMaxCurt : L.abansMax) : L.abansMin);
     var b = el('span', 'rv-barra');
     b.setAttribute('role', 'img');
     b.setAttribute('aria-label', f(L.aria, L.ara, num(c.ara, c.unitat), etAbans, quan, num(c.abans, c.unitat)));
@@ -83,13 +83,15 @@
     var ic = linia.querySelector('.rd-ic');
     var ins = el('span', 'rv-ins');
     ins.appendChild(el('span', 'rv-copa', dalt ? '🏆' : '📉'));
-    ins.appendChild(el('span', 'rv-nom', dalt ? L.alt : L.baix));
+    // Amb una sèrie curta (Sentinel-2, des del 2017) no en diem «rècord»: «mínim/màxim de N temporades»
+    var curt = r0.temporades != null && r0.temporades < 20;
+    ins.appendChild(el('span', 'rv-nom', curt ? f(dalt ? L.curtMax : L.curtMin, r0.temporades) : dalt ? L.alt : L.baix));
     ins.setAttribute('translate', 'no');
     if (ic) { ic.replaceWith(ins); } else { linia.insertBefore(ins, linia.firstChild); }
     var c = v.filter(function (x) { return x.compara && x.compara.ara != null && x.compara.abans != null; })[0];
     var b = null;
     if (c) {
-      b = barra(c.compara, c.id);
+      b = barra(c.compara, c.id, c.temporades != null && c.temporades < 20);
       b.setAttribute('translate', 'no');
       linia.appendChild(b);
     }

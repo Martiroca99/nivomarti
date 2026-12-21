@@ -5,11 +5,11 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=8565d57c"></script>
+  <script src="i18n/en.js?v=b13d96ee"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
-  <meta name="description" content="Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to 2000–2025, accumulation and melt balance, volume by river basin and comparison with reservoirs.">
+  <meta name="description" content="Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to the winters since 2000, accumulation and melt balance, volume by river basin and comparison with reservoirs.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/hidrologia.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/en/hidrologia.html", "name": "Snow hydrology", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/hidrologia.html#molla"}, "description": "Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to 2000–2025, accumulation and melt balance, volume by river basin and comparison with reservoirs.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow hydrology", "item": "https://laneuenxifres.cat/en/hidrologia.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/en/hidrologia.html", "name": "Snow hydrology", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/hidrologia.html#molla"}, "description": "Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to the winters since 2000, accumulation and melt balance, volume by river basin and comparison with reservoirs.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow hydrology", "item": "https://laneuenxifres.cat/en/hidrologia.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/hidrologia.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/hidrologia.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/hidrologia.html">
@@ -395,11 +395,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="corba">
-  <h2>A lot or a little? The season compared with 2000–2025</h2>
-  <p class="intro-clima">Each day of the season (in red) compared with the same day of the previous 25 winters, according to the ERA5-Land model.</p>
+  <h2>Is it a lot or a little? The season compared with the winters since 2000</h2>
+  <p class="intro-clima">Each day of the season (in red) compared with the same day of every completed winter since 2000, according to the ERA5-Land model.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark blue band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the red line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water accumulated in the snow this season, over the distribution of all 2000–2025 seasons, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water accumulated in the snow this season, over the distribution of all completed since 2000 seasons, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -433,7 +433,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Contribution of each zone to the total volume <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Loading…</p></div></div>
   </div>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zone</th><th class="n c-alta" hidden title="Sentinel-2 + Meteocat stations">Volume (best estimate)</th><th class="n" title="Relative to the 2000–2025 mean for the same day (ERA5-Land model)">Model vs. normal</th><th class="n" title="ERA5-Land model">Water (model)</th><th class="n" title="ERA5-Land model">Volume (model)</th><th class="n" id="c-th-max">Last season's peak</th><th class="n">Area &gt; 1,000 m</th><th>Main river (watershed)</th></tr></thead>
+    <thead><tr><th>Zone</th><th class="n c-alta" hidden title="Sentinel-2 + Meteocat stations">Volume (best estimate)</th><th class="n" title="Compared with the same-day mean since 2000 (ERA5-Land model)">Model vs. normal</th><th class="n" title="ERA5-Land model">Water (model)</th><th class="n" title="ERA5-Land model">Volume (model)</th><th class="n" id="c-th-max">Last season's peak</th><th class="n">Area &gt; 1,000 m</th><th>Main river (watershed)</th></tr></thead>
     <tbody></tbody></table></div>
   <div class="grafics" id="c-franges-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">Where the water is: volume by elevation band</span> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
@@ -512,6 +512,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="hidrologia.js?v=35" defer></script>
+<script src="hidrologia.js?v=36" defer></script>
 </body>
 </html>
