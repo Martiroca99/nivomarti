@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=38eb5a65"></script>
+  <script src="i18n/es.js?v=8111c0d2"></script>
   <script src="i18n/idioma.js?v=7"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones</title>
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.css?v=337">
+  <link rel="stylesheet" href="estil.css?v=338">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/muntanya.html#pagina", "url": "https://laneuenxifres.cat/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/muntanya.html#molla"}, "description": "Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_es.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://laneuenxifres.cat/es/muntanya.html"}]}]}</script>
@@ -473,7 +473,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX con la nieve</button><span>El trazado con los tramos de nieve y de 30° o más marcados, y dónde empieza la nieve continua, para abrirlo en el móvil o en el GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Perfil de la ruta</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas></div>
-        <div class="ruta-llegenda"><span><i style="background:#1f6feb"></i>nieve</span><span><i style="background:#7fb5ff"></i>manchas</span><span><i style="background:#b08560"></i>sin nieve</span><span><i style="background:#e0b84a"></i>nube</span><span><i style="background:#8a94a6"></i>fuera del área</span><span><i class="fr"></i>pendiente de 30° o más</span></div></div>
+        <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Nieve</span><span><i style="background:#93c5fd"></i>Manchas de nieve</span><span><i style="background:#b08560"></i>Sin nieve</span><span><i style="background:#f4d561"></i>Nube: no se ve</span><span><i style="background:#8a94a6"></i>Fuera del ámbito</span><span><i class="fr"></i>Pendiente de 30° o más</span></div></div>
       <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
       <div class="grafic"><h3>Peligro de aludes en la ruta</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
     </div>
@@ -623,16 +623,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="punt.js?v=19" defer></script>
 <script src="terreny.js?v=2" defer></script>
 <script src="raco.js?v=11" defer></script>
-<script src="muntanya.js?v=71" defer></script>
+<script src="muntanya.js?v=72" defer></script>
 <script src="muntanya-seccions.js?v=31" defer></script>
 <script src="simulador.js?v=9" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
 <script src="ruta-traca.js?v=5" defer></script>
 <script src="ruta-desti.js?v=8" defer></script>
 <script src="ruta-capes.js?v=2" defer></script>
-<script src="ruta.js?v=25i" defer></script>
-<script src="fusio.js?v=6" defer></script>
-<script src="sortida.js?v=16" defer></script>
+<script src="ruta.js?v=26" defer></script>
+<script src="fusio.js?v=7" defer></script>
+<script src="sortida.js?v=17" defer></script>
 <script src="assistent.js?v=11" defer></script>
 <script src="camp.js?v=5" defer></script>
 <script src="targeta.js?v=12" defer></script>

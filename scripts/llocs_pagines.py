@@ -263,7 +263,7 @@ def llegenda_neu(l):
 def color(p):
     if p is None:
         return '#8a94a6'
-    return '#1f6feb' if p >= 70 else '#4da3ff' if p >= 40 else '#9cc8ff' if p >= 15 else '#c9a27a'
+    return '#1d4ed8' if p >= 70 else '#3b82f6' if p >= 40 else '#93c5fd' if p >= 15 else '#c9a27a'
 
 
 def omple(p):
@@ -347,17 +347,17 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
 TV = {
     'ca': {'h': 'Vista des del cim', 'pista': 'Llisca per girar 360°', 'esq': 'Gira a l\'esquerra', 'dre': 'Gira a la dreta',
            'aria': 'Panoràmica de 360° des del cim de {0} amb la neu de la imatge Sentinel-2 del {1}',
-           'neu': 'Neu', 'nuvol': 'Núvol: no es veu', 'fora': 'Fora de les zones: sense dada de neu',
+           'neu': 'Neu', 'nuvol': 'Núvol: no es veu', 'fora': "Fora de l'àmbit: sense dades de neu",
            'peu': 'El relleu tal com es veu des de dalt, calculat amb el model del terreny Copernicus GLO-30 (i AWS Terrain Tiles més enllà), amb la curvatura de la Terra i l\'alçada exagerada 2 vegades. La neu és la de la imatge Sentinel-2 del {0}, la mateixa del mapa. Noms dels cims: OpenStreetMap.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'es': {'h': 'Vista desde la cima', 'pista': 'Desliza para girar 360°', 'esq': 'Gira a la izquierda', 'dre': 'Gira a la derecha',
            'aria': 'Panorámica de 360° desde la cima de {0} con la nieve de la imagen Sentinel-2 del {1}',
-           'neu': 'Nieve', 'nuvol': 'Nube: no se ve', 'fora': 'Fuera de las zonas: sin dato de nieve',
+           'neu': 'Nieve', 'nuvol': 'Nube: no se ve', 'fora': 'Fuera del ámbito: sin datos de nieve',
            'peu': 'El relieve tal como se ve desde arriba, calculado con el modelo del terreno Copernicus GLO-30 (y AWS Terrain Tiles más allá), con la curvatura de la Tierra y la altura exagerada 2 veces. La nieve es la de la imagen Sentinel-2 del {0}, la misma del mapa. Nombres de las cimas: OpenStreetMap.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], 'km': 'a {0}\u00a0km'},
     'en': {'h': 'View from the summit', 'pista': 'Swipe to turn 360°', 'esq': 'Turn left', 'dre': 'Turn right',
            'aria': '360° panorama from the summit of {0} with the snow of the Sentinel-2 image of {1}',
-           'neu': 'Snow', 'nuvol': 'Cloud: not visible', 'fora': 'Outside the zones: no snow data',
+           'neu': 'Snow', 'nuvol': 'Cloud: not visible', 'fora': 'Outside the study area: no snow data',
            'peu': 'The relief as seen from the top, computed from the Copernicus GLO-30 terrain model (and AWS Terrain Tiles beyond), with the Earth\'s curvature and heights exaggerated 2 times. The snow is from the Sentinel-2 image of {0}, the same as the map. Peak names: OpenStreetMap.',
            'rumbs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'km': '{0}\u00a0km away'},
 }
@@ -920,7 +920,7 @@ TR = {
         'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC',
         'g_perfil': 'La neu al llarg de la ruta', 'g_perfil_peu': "Perfil d'altitud del traçat aproximat (relleu Copernicus GLO-30), pintat amb la neu de cada tram de 25\u00a0m el {0}. Les marques vermelles de dalt: trams amb terreny de 30° o més a tocar.",
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
-        'neu': 'neu', 'clapes': 'clapes', 'sense': 'sense neu', 'nuvol': 'núvol', 'fora': "fora de l'àrea", 'dret': '30° o més',
+        'neu': 'Neu', 'clapes': 'Clapes de neu', 'sense': 'Sense neu', 'nuvol_ll': 'Núvol: no es veu', 'fora': "Fora de l'àmbit", 'dret': 'Pendent de 30° o més',
         'b_gpx': 'GPX amb la neu', 'b_gpx_d': "traçat aproximat amb els trams de neu i de 30° o més marcats, per al mòbil o el GPS", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys', 'b_ruta_d': 'ruta d\'esquí de muntanya: neu sobre el traçat a l\'última imatge clara',
         'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny costerut i perill, punt per punt",
         'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m, pels camins d'OpenStreetMap, entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus. Els trams de 30° o més només diuen el pendent: <b>no són una valoració del perill</b>, i un tram sense marcar no vol dir que sigui segur. Abans de sortir, llegeix el <a href=\"https://bpa.icgc.cat/\" target=\"_blank\" rel=\"noopener\">butlletí de perill d'allaus</a>, mira les zones d'allaus del <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a> i decideix al terreny.",
@@ -947,7 +947,7 @@ TR = {
         'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC',
         'g_perfil': 'La nieve a lo largo de la ruta', 'g_perfil_peu': 'Perfil de altitud del trazado aproximado (relieve Copernicus GLO-30), pintado con la nieve de cada tramo de 25\u00a0m el {0}. Las marcas rojas de arriba: tramos con terreno de 30° o más al lado.',
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
-        'neu': 'nieve', 'clapes': 'manchas', 'sense': 'sin nieve', 'nuvol': 'nube', 'fora': 'fuera del área', 'dret': '30° o más',
+        'neu': 'Nieve', 'clapes': 'Manchas de nieve', 'sense': 'Sin nieve', 'nuvol_ll': 'Nube: no se ve', 'fora': 'Fuera del ámbito', 'dret': 'Pendiente de 30° o más',
         'b_gpx': 'GPX con la nieve', 'b_gpx_d': 'trazado aproximado con los tramos de nieve y de 30° o más marcados, para el móvil o el GPS', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años', 'b_ruta_d': 'ruta de esquí de montaña: nieve sobre el trazado en la última imagen clara',
         'b_plan': 'Planifica la salida', 'b_plan_d': 'se abre con esta ruta: tramos de nieve, de terreno empinado y peligro, punto por punto',
         'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m, por los caminos de OpenStreetMap, entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes. Los tramos de 30° o más solo indican la pendiente: <b>no son una valoración del peligro</b>, y un tramo sin marcar no quiere decir que sea seguro. Antes de salir, lee el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a>, mira las zonas de aludes del <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a> y decide en el terreno.',
@@ -974,7 +974,7 @@ TR = {
         'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': 'zone {0} · ICGC bulletin',
         'g_perfil': 'Snow along the route', 'g_perfil_peu': 'Altitude profile of the approximate track (Copernicus GLO-30 elevation), coloured with the snow of each 25\u00a0m stretch on {0}. Red marks at the top: stretches next to terrain of 30° or more.',
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
-        'neu': 'snow', 'clapes': 'patches', 'sense': 'no snow', 'nuvol': 'cloud', 'fora': 'outside the area', 'dret': '30° or more',
+        'neu': 'Snow', 'clapes': 'Patchy snow', 'sense': 'No snow', 'nuvol_ll': 'Cloud: not visible', 'fora': 'Outside the study area', 'dret': 'Slope of 30° or more',
         'b_gpx': 'GPX with the snow', 'b_gpx_d': 'approximate track with the snow and 30°+ stretches marked, for your phone or GPS', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years', 'b_ruta_d': 'ski touring route: snow along the track in the latest clear image',
         'b_plan': 'Plan the trip', 'b_plan_d': 'opens with this route: snow, steep terrain and danger, point by point',
         'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model, along OpenStreetMap paths, between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk. Stretches of 30° or more only show the slope: <b>they are not a danger assessment</b>, and an unmarked stretch is not necessarily safe. Before you go, read the <a href=\"https://bpa.icgc.cat/\" target=\"_blank\" rel=\"noopener\">avalanche danger bulletin</a>, check the avalanche zones in the <a href=\"https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches\" target=\"_blank\" rel=\"noopener\">ICGC avalanche Geoindex</a> and decide on the ground.",
@@ -988,8 +988,8 @@ TR = {
         'graus': ['', '1 · Low', '2 · Moderate', '3 · Considerable', '4 · High', '5 · Very high'],
         'bloc_h': 'Classic ski touring routes', 'bloc_p': "Twenty classic routes in the Catalan Pyrenees with the share of the route with snow in the latest clear image, where to put skis on and how much terrain of 30° or more they cross. Approximate tracks.",
     }}
-COLORS_RUTA = {'n': '#1f6feb', 'c': '#7fb5ff', 's': '#b08560', 'v': '#e0b84a', 'f': '#8a94a6'}
-NOM_CLASSE = {'n': 'neu', 'c': 'clapes', 's': 'sense', 'v': 'nuvol', 'f': 'fora'}
+COLORS_RUTA = {'n': '#1d4ed8', 'c': '#93c5fd', 's': '#b08560', 'v': '#f4d561', 'f': '#8a94a6'}
+NOM_CLASSE = {'n': 'neu', 'c': 'clapes', 's': 'sense', 'v': 'nuvol_ll', 'f': 'fora'}
 
 
 def nom_ruta(nom, l):

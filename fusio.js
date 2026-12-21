@@ -8,7 +8,7 @@
   'use strict';
   var TOT = "Tota l'àrea";
   var ORDRE = ['N', 'E', 'S', 'O'];
-  var COL = { N: '#1f6feb', E: '#2da44e', S: '#e8590c', O: '#8250df', total: '#6e7781' };
+  var COL = { N: '#7048e8', E: '#2f9e44', S: '#e03131', O: '#f08c00', total: '#1f6feb' };
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   // Les frases es munten aquí en cada idioma (el traductor automàtic no pot amb frases fetes a trossos)
   var T = {

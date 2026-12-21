@@ -480,7 +480,7 @@
     // Eix x en dies reals (no categories): entre imatges hi pot haver 3 dies o 2 setmanes, i la corba ho ha de mostrar
     var t0 = Date.parse(s[0][0]), dia = function (d) { return Math.round((Date.parse(d) - t0) / 864e5); };
     var dades = {
-      datasets: [{ label: 'km²', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
+      datasets: [{ label: 'Superfície nevada (km²)', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
     var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 16 } }, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },

@@ -423,7 +423,7 @@ function llegenda() {
   $('n3-llegenda').classList.remove('n3-llegenda-sol');
   nota.hidden = true;
   $('n3-llegenda').innerHTML = E.mode === 'mapa'
-    ? '<span>' + q('#1d4ed8') + 'Neu</span><span>' + q('#93c5fd') + 'Clapes de neu</span><span>' + q('#fcd34d') + 'Núvol: no es veu</span>'
+    ? '<span>' + q('#1d4ed8') + 'Neu</span><span>' + q('#93c5fd') + 'Clapes de neu</span><span>' + q('#f4d561') + 'Núvol: no es veu</span>'
     : '<span>' + q('#f6f9ff') + 'Neu</span><span>' + q('#c7cfd4') + 'Clapes de neu</span><span>' + q('#e8cf63') + 'Núvol: no es veu</span>';
 }
 
@@ -559,7 +559,7 @@ function llegeixURL() {
 // ---------- Ruta GPX ----------
 // La traça es llegeix al navegador (no s'envia enlloc). Mostres cada 25 m amb el mateix criteri que «Planifica la sortida».
 const PAS_RUTA = 25;
-const COL_NEU = { neu: '#1f6feb', clapes: '#7fb5ff', sense: '#b08560', nuvol: '#e0b84a', fora: '#8a94a6' };
+const COL_NEU = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
 let ruta = null;
 const TR_RUTA = {
   es: { 'El fitxer no és un GPX vàlid.': 'El archivo no es un GPX válido.', 'No hi he trobat cap traça (calen almenys dos punts).': 'No he encontrado ningún track (hacen falta al menos dos puntos).',

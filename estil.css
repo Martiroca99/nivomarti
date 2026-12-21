@@ -1383,7 +1383,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 #ruta-res .estat { margin-top: 10px; }
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
 .ruta-llegenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-.ruta-llegenda i.fr { height: 10px; background: rgba(225,40,40,.25); }
+.ruta-llegenda i.fr { height: 10px; background: rgba(225,29,72,.3); }
 .ruta-trams h4 { margin: 0 0 8px; font-size: 1rem; }
 .ruta-trams ol { margin: 0; padding-left: 1.3em; font-size: .9rem; }
 .ruta-trams li { margin: 4px 0; }
@@ -1995,7 +1995,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-ruta-punt { min-height: 1.2em; margin: .2rem 0 0; font-size: .84rem; color: var(--suau); text-align: left; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .n3-ruta { padding: .8rem .75rem; } .n3-ruta-perfil { height: 150px; } }
 .n3-ruta-xifres b small { display: block; font-size: .78rem; font-weight: 500; color: var(--suau); }
-.n3-ruta .ruta-llegenda i.fr { height: 4px; background: #e5383b; }
+.n3-ruta .ruta-llegenda i.fr { height: 4px; background: #e11d48; }
 
 /* ---- Neu en 3D: webcams ---- */
 .n3-cam-pop .maplibregl-popup-content { padding: 10px 12px 10px; border-radius: 12px; background: var(--targeta-b); color: var(--text); box-shadow: 0 6px 22px rgba(10,22,40,.25); font-size: .86rem; display: flex; flex-direction: column; gap: 5px; text-align: left; }
@@ -3890,8 +3890,8 @@ a.beta, a.beta:visited { color: #a14c07; }
 .llegenda-neu .ln-tit { font-weight: 600; color: var(--text); }
 .llegenda-neu .ln-sep { flex-basis: 100%; height: 0; }
 /* Punts del mapa de muntanya.js (color(p)): % de terreny nevat al voltant */
-.llegenda-neu .ln-p70 { background: #1f6feb; } .llegenda-neu .ln-p40 { background: #4da3ff; }
-.llegenda-neu .ln-p15 { background: #9cc8ff; } .llegenda-neu .ln-p0 { background: #c9a27a; }
+.llegenda-neu .ln-p70 { background: #1d4ed8; } .llegenda-neu .ln-p40 { background: #3b82f6; }
+.llegenda-neu .ln-p15 { background: #93c5fd; } .llegenda-neu .ln-p0 { background: #c9a27a; }
 .mapa-neu.interactiu .llegenda-mapa .m-fora { background: #5f6670; }
 .llegenda-mapa .m-dubte { background: #f4d561; }   /* opac: amb transparència es tornava verd oliva sobre el fons fosc */
 

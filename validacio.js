@@ -48,7 +48,7 @@
     return String(k).replace(/>=\s*/, '≥ ').replace(/(\d+)-(\d+)/, function (x, a, b) { return num(+a) + '–' + num(+b); });
   }
   function eixPct(min) {
-    return { min: min, max: 100, ticks: { callback: function (v) { return v + ' %'; } } };
+    return { min: min, max: 100, ticks: { callback: function (v) { return v + '\u00a0%'; } } };
   }
 
   // ---------- resum
@@ -111,7 +111,7 @@
     dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * d.s2.per_altitud[k].exactitud; }), backgroundColor: c.s2, yAxisID: 'y' },
       { label: 'Kappa', data: cl.map(function (k) { return d.s2.per_altitud[k].kappa; }), backgroundColor: c.modis, yAxisID: 'y2' }
-    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: { min: 0, max: 100, title: { display: true, text: 'Exactitud', color: c.suau }, ticks: { stepSize: 10, callback: function (v) { return v + ' %'; } } }, y2: { position: 'right', min: 0, max: 1, title: { display: true, text: 'Kappa', color: c.suau }, grid: { display: false }, ticks: { color: c.suau, stepSize: 0.1 } } },
+    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: { min: 0, max: 100, title: { display: true, text: 'Exactitud', color: c.suau }, ticks: { stepSize: 10, callback: function (v) { return v + '\u00a0%'; } } }, y2: { position: 'right', min: 0, max: 1, title: { display: true, text: 'Kappa', color: c.suau }, grid: { display: false }, ticks: { color: c.suau, stepSize: 0.1 } } },
       plugins: { tooltip: { callbacks: { afterBody: function (it) { var k = cl[it[0].dataIndex]; return 'Parelles: ' + num(d.s2.per_altitud[k].n); } } } } }) });
   }
   function grafMes(d) {

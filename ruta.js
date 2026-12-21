@@ -14,7 +14,7 @@
   var ORIENT = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   var PAS = 25;            // m entre mostres de la ruta
   var RADI_PENDENT = 2;    // píxels (~60 m) al voltant de la ruta on es mira el pendent màxim
-  var COLORS = { neu: '#1f6feb', clapes: '#7fb5ff', sense: '#b08560', nuvol: '#e0b84a', fora: '#8a94a6' };
+  var COLORS = { neu: '#1d4ed8', clapes: '#93c5fd', sense: '#b08560', nuvol: '#f4d561', fora: '#8a94a6' };
   var NOMS = { neu: 'neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol (no se sap)', fora: 'fora de l\'àrea' };
 
   function $(id) { return document.getElementById(id); }
