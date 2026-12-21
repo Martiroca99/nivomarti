@@ -123,9 +123,9 @@ def files():
          ('Amb menys de la meitat visible, el %% nevat d\'una zona s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '
           'davant de %s punts amb un 50–90 %% visible i %s amb dies clars' % (n(ev['0-50']['mediana']), ev['0-50']['n'], ev_mig, n(ev['90-100']['mediana'])))
          if ev_ok else 'Cada xifra diu quina part de l\'àrea era visible', 'propi' if ev_ok else 'triat'),
-        ('Detecció de neu (Sentinel-2)', 'Superfície sota núvols', 'La part tapada de cada franja es comporta com la part vista', A,
+        ('Detecció de neu (Sentinel-2)', 'Superfície sota núvols', 'La part tapada de cada franja es comporta com la part vista, si es veu almenys la meitat de la zona', A,
          ('Amb un 50–90 %% de la zona visible, el %% nevat s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '
-          'com els dies clars (%s): la hipòtesi aguanta. La xifra la porta separada (km² vistos i estimats)' % (ev_mig, ev['70-90']['n'] + ev['50-70']['n'], n(ev['90-100']['mediana'])))
+          'com els dies clars (%s): la hipòtesi aguanta. Amb menys de la meitat visible, l\'estimació tendeix a sortir alta (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50–90 %% tapat), perquè sota els núvols només es pot veure la neu molt brillant: aquells dies d\'una zona no entren a les mitjanes, al %% de l\'habitual ni als rànquings. La xifra la porta separada (km² vistos i estimats)' % (ev_mig, ev['70-90']['n'] + ev['50-70']['n'], n(ev['90-100']['mediana'])))
          if ev_ok else 'Hipòtesi sense prova pròpia: la xifra la porta separada (km² vistos i estimats)', 'propi' if ev_ok else 'beta'),
         ('Detecció de neu (Sentinel-2)', 'Resolució del càlcul de les xifres', '%s m' % py(A, 'ESCALA'), A, 'El mapa es dibuixa a %s m' % py(A, 'MIDA_PIXEL_NEU'), 'conv'),
         ('Cota de neu', 'Cota de neu', 'Altitud on el % nevat val 50 %', A, 'Krajčí et al. (2014). Ajust logístic: 29 m de diferència mitjana amb el seu mètode en 195 dies', 'pub'),

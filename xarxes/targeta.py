@@ -121,8 +121,11 @@ def dies_des_1nov(d, a0):
 
 
 def interpolada(serie, a0):
+    # Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
+    darrera = serie['dies'][-1]['data'] if serie['dies'] else None
     pts = [(dies_des_1nov(d['data'], a0), d['zones'][ZONA]['neu_est_ha']) for d in serie['dies']
-           if temporada(d['data']) == a0 and ZONA in d['zones'] and d['zones'][ZONA].get('neu_est_ha') is not None]
+           if temporada(d['data']) == a0 and ZONA in d['zones'] and d['zones'][ZONA].get('neu_est_ha') is not None
+           and ((d['zones'][ZONA].get('pct_sense_dades') or 0) <= 50 or d['data'] == darrera)]
     if len(pts) < 3:
         return None
     # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)

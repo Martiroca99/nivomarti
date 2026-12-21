@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=3fbb8346"></script>
+  <script src="i18n/es.js?v=29408c96"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -547,7 +547,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics duo">
     <div class="grafic"><h3>Por altitud de la estación</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
-      <p class="nota-grafic">Exactitud y kappa de Sentinel-2 por franja de altitud.</p></div>
+      <p class="nota-grafic">Exactitud y kappa de Sentinel-2 por franja de altitud.</p>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span id="n-alt-r2"></span></p></div>
     <div class="grafic"><h3>Por mes</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
       <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 y MODIS según el mes. De diciembre a febrero son los meses más difíciles: el sol está bajo, las umbrías quedan a la sombra todo el día y el viento reparte la nieve nueva.</p></div>
@@ -652,6 +653,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=157"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=28" defer></script>
+<script src="validacio.js?v=29" defer></script>
 </body>
 </html>
