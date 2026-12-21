@@ -123,7 +123,7 @@ const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avui
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=4', import.meta.url));
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=5', import.meta.url));
 const pendents = new Map();
 let idTessela = 0;
 treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };
@@ -915,7 +915,7 @@ if (!suportaWebGL()) {
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || tx('Pirineu català');
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null)]).then(([actual, dates, ir]) => {
-    treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, idxRel: ir });
+    treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
     E.actual = actual;
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
     E.avuiData = m.data;
