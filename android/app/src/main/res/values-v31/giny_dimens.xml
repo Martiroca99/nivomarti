@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 o més: les mateixes cantonades que la resta de ginys del telèfon -->
+    <dimen name="giny_radi">@android:dimen/system_app_widget_background_radius</dimen>
+    <dimen name="giny_marge">16dp</dimen>
+</resources>
