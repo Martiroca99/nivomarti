@@ -218,8 +218,10 @@
     return arrel().replace(/[^/]*$/, '') + (LANG === 'ca' ? '' : LANG + '/') +
       (r.t === 'zona' ? 'index.html#zona=' + encodeURIComponent(r.id) : 'muntanya.html' + (r.id ? '#' + r.id : r.hash || ''));
   }
+  // La story fa servir sempre les dades del servidor (targeta.js dadesFresques), no les que la pàgina va llegir en obrir-se
+  function fresca(u, siNo) { return window.dadesFresques ? window.dadesFresques(u) : siNo(); }
   function dadesStory(r) {
-    return actualP().then(function (act) {
+    return fresca('dades/actual.json', actualP).then(function (act) {
       var zs = act.zones || {};
       var d = { nom: r.nom, dataImg: act.data, xifres: [] };
       function ambZona(zn, propi) {
@@ -254,7 +256,7 @@
         return d;
       };
       if (!k || !r.id) { return propi(); }
-      return carregaLlocs().then(function (ll) {
+      return fresca('dades/llocs.json', carregaLlocs).then(function (ll) {
         var c = ll[k] && ll[k][r.id];
         if (!c || c.pct == null) { return propi(); }
         d.gran = nf(c.pct) + ' %'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;

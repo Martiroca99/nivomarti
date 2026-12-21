@@ -268,6 +268,13 @@ def revisa_coherencia():
     h = avui.get('habitual')
     if h is not None and not (0 <= h <= 500):
         probl.append(f'% de l\'habitual fora de rang: {h}')
+    # La story del dia (img/story*.jpg) ha de dir el mateix que la portada (xarxes/comprova_story.py)
+    try:
+        sys.path.insert(0, str(ARREL / 'xarxes'))
+        from comprova_story import diferencies
+        probl += ['story: ' + d for d in diferencies(llegeix_json('dades/story.json'), avui, act)]
+    except Exception as e:
+        probl.append(f'no es poden comparar les xifres de la story amb les de la portada: {e}')
     # Les dades derivades han d'anar amb l'última imatge
     try:
         fusio = llegeix_json('dades/fusio.json')

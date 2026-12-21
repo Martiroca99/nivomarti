@@ -52,7 +52,9 @@ jobs:
             python xarxes/targeta.py || malament=1
             python xarxes/records.py
             python xarxes/story.py
-            git add img/og.jpg img/og_es.jpg img/og_en.jpg img/og/ dades/avui.json dades/records.json img/story.jpg img/story_es.jpg img/story_en.jpg
+            # La story ha de dir el mateix que la portada (data, km², % nevat, % de l'habitual): si no, la feina acaba en vermell
+            python xarxes/comprova_story.py || malament=1
+            git add img/og.jpg img/og_es.jpg img/og_en.jpg img/og/ dades/avui.json dades/records.json img/story.jpg img/story_es.jpg img/story_en.jpg dades/story.json
             if git diff --cached --quiet; then echo "Cap canvi."; exit $malament; fi
             git commit -q -m "Targeta per a xarxes actualitzada ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit $malament; fi

@@ -402,12 +402,30 @@ def imatge(ll='ca'):
     return pinta(ll, act, hab, terc, mapa, recs, fons())
 
 
+def xifres_story(act, hab):
+    """Les xifres que la story dibuixa (dades/story.json): xarxes/comprova_story.py i la revisió diària les comparen
+    amb dades/avui.json, i el botó «Story» de la portada en fa servir la data i la versió."""
+    z = act['zones'][ZONA]
+    return {'data': act['data'], 'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
+            'pct_nevat': z.get('pct_nevat'), 'habitual': hab}
+
+
 def main():
+    import hashlib
     act, hab, terc, mapa, recs = dades_story()
     base = fons()
+    h = hashlib.sha1()
     for ll, nom in [('ca', 'story.jpg'), ('es', 'story_es.jpg'), ('en', 'story_en.jpg')]:
-        pinta(ll, act, hab, terc, mapa, recs, base).save(os.path.join(ARREL, 'img', nom), quality=90, optimize=True, progressive=True)
-    print('Story feta:', act['data'], 'rècords', len(recs))
+        cami = os.path.join(ARREL, 'img', nom)
+        pinta(ll, act, hab, terc, mapa, recs, base).save(cami, quality=90, optimize=True, progressive=True)
+        with open(cami, 'rb') as fh:
+            h.update(fh.read())
+    # v: canvia cada vegada que canvia la imatge (img/story.jpg?v=…): cap memòria cau ni cap fitxer baixat abans no la pot tapar
+    meta = dict(xifres_story(act, hab), v=h.hexdigest()[:10])
+    with open(os.path.join(ARREL, 'dades', 'story.json'), 'w', encoding='utf-8') as fh:
+        json.dump(meta, fh, ensure_ascii=False)
+        fh.write('\n')
+    print('Story feta:', act['data'], 'rècords', len(recs), meta)
 
 
 if __name__ == '__main__':
