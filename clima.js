@@ -103,11 +103,13 @@
   function ultimIdx(v) { if (!v) { return -1; } for (var i = v.length - 1; i >= 0; i--) { if (v[i] != null) { return i; } } return -1; }
   function dataIdx(t, i) { var d0 = parseData(t.inici); return iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)); }
   function periode() { var p = resum.periode_clima; return p ? p[0] + '–' + (p[1] + 1) : ''; }
+  // Franja P25–P75 desactivada (21-XII): enfosquia els gràfics i tapava la mitjana discontínua. Les dades continuen a resum.json.
+  var FRANJA_CENTRAL = false;
   function rangSets(c, cl, f, nomBanda) {   // banda p10-p90 + mitjana
     return [
       { label: 'p90', data: puntsClima(c.any, cl.p90, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '2e', fill: '+1', order: 3, amagaTooltip: true },
       { label: 'p10', data: puntsClima(c.any, cl.p10, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '2e', fill: false, order: 3, amagaTooltip: true }
-    ].concat(cl.p25 && cl.p75 ? [
+    ].concat(FRANJA_CENTRAL && cl.p25 && cl.p75 ? [
       // Franja central (la meitat de les temporades), més fosca a dins de la banda p10–p90
       { label: 'p75', data: puntsClima(c.any, cl.p75, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '40', fill: '+1', order: 3, amagaTooltip: true },
       { label: 'p25', data: puntsClima(c.any, cl.p25, f), borderWidth: 0, pointRadius: 0, backgroundColor: c.gris + '40', fill: false, order: 3, amagaTooltip: true }

@@ -1930,11 +1930,12 @@ quanScripts(function () {
     // Més de 15 dies sense imatge clara: la línia de la temporada hi passa puntejada (no hi ha observació)
     function tracForat(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
     var sets = [
+      // Franja central P25–P75 suau (21-XII): més fosca tapava la mitjana discontínua
       // Les franges salten els dies curts sense valor (spanGaps) per no quedar trossejades
       { label: 'Màxim', data: maxim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: '+1', order: 3, spanGaps: true },
       { label: 'Mínim', data: minim, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '2e', fill: false, order: 3, spanGaps: true },
-      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: '+1', order: 3, spanGaps: true },
-      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '40', fill: false, order: 3, spanGaps: true },
+      { label: 'P75', data: p75, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '1a', fill: '+1', order: 3, spanGaps: true },
+      { label: 'P25', data: p25, borderWidth: 0, pointRadius: 0, backgroundColor: gris + '1a', fill: false, order: 3, spanGaps: true },
       { label: 'Mitjana ' + rang, data: mitjana, borderColor: gris, backgroundColor: gris, borderWidth: 1.6, borderDash: [6, 4], order: 2 },
       { label: 'Temporada ' + tempCurta(temp), data: meva.map(function (v, i) { return { x: dataDe(i), y: v }; }),
         borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, order: 1, spanGaps: true, segment: { borderDash: tracForat } }
@@ -1953,7 +1954,7 @@ quanScripts(function () {
                   generateLabels: function (ch) {
                     var l = Chart.defaults.plugins.legend.labels.generateLabels(ch);
                     l.forEach(function (x) { if (x.text === 'Màxim') { x.text = 'Rang mínim–màxim'; x.pointStyle = 'rect'; x.fillStyle = gris + '55'; x.strokeStyle = gris + '55'; }
-                      if (x.text === 'P75') { x.text = 'Franja central (P25–P75)'; x.pointStyle = 'rect'; x.fillStyle = gris + '88'; x.strokeStyle = gris + '88'; } });
+                      if (x.text === 'P75') { x.text = 'Franja central (P25–P75)'; x.pointStyle = 'rect'; x.fillStyle = gris + '70'; x.strokeStyle = gris + '70'; } });
                     return l; },
                   // La llegenda encén i apaga cada capa; el mínim i el P25 van amb el màxim i el P75
                   },
