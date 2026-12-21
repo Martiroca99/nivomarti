@@ -1,9 +1,29 @@
 {
  "enviats": {
   "cronica-2026-12-14": "2026-12-14T07:04Z",
-  "cronica-2026-12-21": "2026-12-21T06:41Z"
+  "cronica-2026-12-21": "2026-12-21T06:41Z",
+  "allaus-2026-12-21": "2026-12-21T14:22Z"
  },
  "darrers": [
+  {
+   "data": "2026-12-21T14:22Z",
+   "tipus": "allaus",
+   "titol": {
+    "ca": "Perill d'allaus marcat (3)",
+    "es": "Peligro de aludes notable (3)",
+    "en": "Avalanche danger considerable (3)"
+   },
+   "text": {
+    "ca": "El butlletí d'allaus d'avui puja de grau 2 (moderat) a grau 3 (marcat) a l'Aran. Consulta'l abans de sortir: bpa.icgc.cat",
+    "es": "El boletín de aludes de hoy sube de grado 2 (moderado) a grado 3 (notable) en el Arán. Consúltalo antes de salir: bpa.icgc.cat",
+    "en": "Today's avalanche bulletin rises from level 2 (moderate) to level 3 (considerable) in Aran. Check it before you go: bpa.icgc.cat"
+   },
+   "click": {
+    "ca": "https://laneuenxifres.cat/muntanya.html#allaus",
+    "es": "https://laneuenxifres.cat/es/muntanya.html#allaus",
+    "en": "https://laneuenxifres.cat/en/muntanya.html#allaus"
+   }
+  },
   {
    "data": "2026-12-21T06:41Z",
    "tipus": "cronica",
@@ -42,7 +62,7 @@
  "tema": "neu-en-xifres",
  "bpa": {
   "data": "2026-12-21",
-  "grau": 2,
+  "grau": 3,
   "abans": 2
  },
  "raco_s2": {
