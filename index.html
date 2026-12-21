@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=338">
+  <link rel="stylesheet" href="estil.css?v=339">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -934,13 +934,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=150" defer></script>
+<script src="comu.js?v=151" defer></script>
 <script src="origen.js?v=1" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=5', 'xema-mapa.js?v=16',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=19', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=1', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -2430,10 +2430,9 @@ quanScripts(function () {
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
     var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
     var ATR_ICGC = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">Institut Cartogràfic i Geològic de Catalunya</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-    // Pantalles d'alta densitat a l'ordinador: rajoles d'un nivell més de detall (nítides, no ampliades); al mòbil no, per anar lleuger
-    // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsHD)
-    var HD = (window.devicePixelRatio || 1) > 1.2 && window.matchMedia('(min-width: 701px)').matches;
-    var fons = function (url, op) { return HD && window.fonsHD ? window.fonsHD(url, op) : L.tileLayer(url, op); };
+    // Pantalles d'alta densitat (mòbil i ordinador): rajoles d'un nivell més de detall (nítides, no ampliades).
+    // Primer es pinten les rajoles normals (poques, el mapa surt de seguida) i, quan ja es veuen, les HD a sobre (comu.js fonsNitid)
+    var fons = function (url, op) { return window.fonsNitid ? window.fonsNitid(url, op) : L.tileLayer(url, op); };
     var gris = fons(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var orto = fons(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { minZoom: 1, maxZoom: 18, attribution: ATR_ICGC });
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
@@ -3047,7 +3046,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=8" defer></script>
+<script src="diari.js?v=9" defer></script>
 <script src="targeta.js?v=12" defer></script>
 </body>
 </html>

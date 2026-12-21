@@ -314,8 +314,8 @@
 
   function creaMapa() {
     mapa = L.map('ruta-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = L.tileLayer(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
-    var orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
+    var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, el fons en gris (comu.js)
     mapa.fitBounds([[42.3, 0.7], [42.85, 2.35]]);
     mapa.capes = L.control.layers({ 'Topogràfic': topo, 'Ortofoto': orto }, {}, { collapsed: true }).addTo(mapa);

@@ -500,8 +500,15 @@ window.fonsHD = function (url, op) {
   var hd = L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
   var grup = L.layerGroup([base]);
   var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
-  base.on('load', function () { if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
+  base.on('load', function () { grup.fire('load'); if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
   return grup;
+};
+// Fons de mapa nítid a qualsevol pantalla d'alta densitat (mòbil inclòs): primer les rajoles normals i, quan ja es veuen,
+// les HD a sobre (fonsHD). Amb «estalvi de dades» o connexió lenta, només les normals.
+window.fonsNitid = function (url, op) {
+  var c = navigator.connection || {};
+  var hd = (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
+  return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
 };
 window.capaNeu = function (m, op) {
   var v = '?v=' + encodeURIComponent(m.data);

@@ -120,7 +120,7 @@
   function creaMapa() {
     var el = $('sim-mapa'); el.innerHTML = '';
     mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
-    L.tileLayer(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones); }   // fora de les zones, el fons en gris (comu.js)
     capa = new CapaCanvas('', H.limits, { canvas: cv, className: 'sim-capa', attribution: ATR_DEM }).addTo(mapa);
     capaZones = L.geoJSON(zones, {

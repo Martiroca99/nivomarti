@@ -336,7 +336,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=22" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=23" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
@@ -587,11 +587,14 @@ def postal_de_avui(r):
         return None
 
 
-POSTAL_TALL = (1000, 562)        # el tall que es mostra: 10 x 5,6 km a 10 m per píxel
+POSTAL_TALL = (1000, 562)        # el tall que es mostra al mòbil: 10 x 5,6 km a 10 m per píxel
+# A l'ordinador (estil.css, ≥701 px) el tall és de 1.600 px (16 km): el requadre hi fa ~2.300 píxels de pantalla i amb
+# 1.000 px de satèl·lit s'hauria d'ampliar 2,3 vegades (borrós). La posició del tall la calcula el CSS (clamp) a partir de
+# --x/--y (el lloc, en píxels de la imatge), perquè valgui per a les dues mides.
 
 
 def postal_peca(r, l, lat, lon, nom):
-    """Si el lloc surt dins la postal del dia, un tall de 10 km de la imatge real (sense cap consulta més a l'Earth Engine:
+    """Si el lloc surt dins la postal del dia, un tall de 10-16 km de la imatge real (sense cap consulta més a l'Earth Engine:
     és la mateixa imatge, retallada pel navegador)."""
     g = r.get('_postal')
     if not g:
@@ -602,16 +605,14 @@ def postal_peca(r, l, lat, lon, nom):
     marge = 80
     if not (marge <= x <= g['W'] - marge and marge <= y <= g['gh'] - marge):
         return ''
-    x0 = max(0, min(g['W'] - cw, x - cw / 2))
-    y0 = max(0, min(g['gh'] - ch, y - ch * 0.55))
     t = T[l]
-    img = ('<img src="dades/postal_gran.webp?v=%s" alt="%s" loading="lazy" decoding="async" width="%d" height="%d" '
-           'style="width:%.3f%%;left:%.3f%%;top:%.3f%%">') % (
-        g['data'], e(t['postal_h'] + ' · ' + nom), g['W'], g['gh'], g['W'] / cw * 100, -x0 / cw * 100, -y0 / ch * 100)
-    pin = '<span class="ll-postal-pin" style="left:%.2f%%;top:%.2f%%"><i></i><b>%s</b></span>' % ((x - x0) / cw * 100, (y - y0) / ch * 100, e(nom))
-    return ('<figure class="ll-postal"><h3>%s</h3><div class="ll-postal-tall" style="aspect-ratio:%d/%d"><div class="ll-postal-mou" style="--ox:%.2f%%;--oy:%.2f%%">%s</div>%s</div>'
+    img = ('<img src="dades/postal_gran.webp?v=%s" alt="%s" loading="lazy" decoding="async" width="%d" height="%d">') % (
+        g['data'], e(t['postal_h'] + ' · ' + nom), g['W'], g['gh'])
+    pin = '<span class="ll-postal-pin"><i></i><b>%s</b></span>' % e(nom)
+    return ('<figure class="ll-postal"><h3>%s</h3><div class="ll-postal-tall" style="--W:%d;--gh:%d;--x:%.1f;--y:%.1f">'
+            '<div class="ll-postal-mou">%s</div>%s</div>'
             '<figcaption class="peu">%s <a href="%spostals.html#%s">%s →</a></figcaption></figure>\n') % (
-        e(t['postal_h']), cw, ch, (x - x0) / cw * 100, (y - y0) / ch * 100, img, pin, e(f(t['postal_peu'], data_llarga(g['data'], l))),
+        e(t['postal_h']), g['W'], g['gh'], x, y, img, pin, e(f(t['postal_peu'], data_llarga(g['data'], l))),
         pre(l), g['data'], e(t['postal_gal']))
 
 
