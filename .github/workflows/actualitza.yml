@@ -14,6 +14,7 @@ on:
       - 'scripts/cronica.py'
       - 'scripts/llocs.py'
       - 'scripts/llocs_pagines.py'
+      - 'scripts/dades_csv.py'
       - '.github/workflows/actualitza.yml'
   workflow_dispatch:
     inputs:
@@ -89,7 +90,9 @@ jobs:
             python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
             python scripts/cerca.py || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
+            python scripts/dades_csv.py || echo "::warning::No s'han pogut fer els CSV de dades/csv/"
             git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
+            git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
             git add dades/ img/postals/
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Dades de neu actualitzades ($(date -u +%Y-%m-%d))"
