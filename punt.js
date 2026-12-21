@@ -3,6 +3,7 @@
 //   dades/relleu/index.json + r_FILA_COL.webp  relleu Copernicus GLO-30 (~30 m), altitud = R*256 + G
 //   capa de neu del mapa (actual.json -> mapa.capes.neu_parts, 20 m, Web Mercator)
 //   perfil del dia de la zona (actual.json -> zones[zona].perfil: % nevat per franja i orientació)
+//   calendari habitual de la neu per píxel (dades/neu_punt/, scripts/neu_punt.py): només en obrir la primera fitxa
 // Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
 (function () {
   'use strict';
@@ -126,6 +127,57 @@
     });
   }
 
+  // =================== CALENDARI HABITUAL DE LA NEU (scripts/neu_punt.py) ===================
+  // dades/neu_punt/calendari.png (R = setmana mediana de la primera neu, G = de l'última, B = setmanes amb neu;
+  // 254 = poques dades, 255 = mai neu o fora) i calendari_rang.png (R = mínim, G = màxim, B = temporades vàlides).
+  // Mateixa graella Web Mercator que el timelapse. Només es baixen en obrir la primera fitxa.
+  var CAL = null;
+  function calendari(lat, lon) {
+    if (!CAL) {
+      CAL = un('dades/neu_punt/index.json').then(function (idx) {
+        if (!idx || !idx.limits) { return null; }
+        var v = '?v=' + encodeURIComponent(idx.signatura || idx.versio);
+        return Promise.all([carregaImatge('dades/neu_punt/calendari.png' + v), carregaImatge('dades/neu_punt/calendari_rang.png' + v)]).then(function (ims) {
+          return { idx: idx, c: pixelsDe(ims[0]), r: pixelsDe(ims[1]) };
+        });
+      }).catch(function () { CAL = null; return null; });
+    }
+    return CAL.then(function (C) {
+      if (!C) { return null; }
+      var l = C.idx.limits;
+      if (lat < l[0][0] || lat > l[1][0] || lon < l[0][1] || lon > l[1][1]) { return null; }
+      var X = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * C.c.w);
+      var Y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * C.c.h);
+      if (X < 0 || Y < 0 || X >= C.c.w || Y >= C.c.h) { return null; }
+      var k = (Y * C.c.w + X) * 4;
+      return { pri: C.c.d[k], ult: C.c.d[k + 1], set: C.c.d[k + 2], min: C.r.d[k], max: C.r.d[k + 1], n: C.r.d[k + 2] };
+    });
+  }
+  // Setmana (des de l'1 de novembre) -> «principis / mitjan / finals» del mes, pel dia del mig de la setmana
+  var MES_LLARG = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  function partMes(w) {
+    var d = new Date(Date.UTC(2025, 10, 1 + w * 7 + 3)), dia = d.getUTCDate(), m = MES_LLARG[d.getUTCMonth()];
+    var vocal = /^[aeiouàèéíòóú]/.test(m);
+    return dia <= 10 ? 'principis ' + (vocal ? 'd\'' : 'de ') + m : dia <= 20 ? 'mitjan ' + m : 'finals ' + (vocal ? 'd\'' : 'de ') + m;
+  }
+  var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
+  function htmlCal(c) {
+    if (!c || c.set === 255) { return ''; }
+    var t = '<div class="punt-cal"><span class="punt-ic" aria-hidden="true">🗓</span> <span>Neu habitual aquí:</span> ';
+    if (c.set === 254) { return t + '<span>poques dades</span> ' + BETA + '</div>'; }
+    if (c.set === 0) {
+      return t + '<span>no n\'hi sol haver</span> <span>(algunes temporades, fins a ' + nf(c.max) + ' setmanes)</span> ' + BETA + '</div>';
+    }
+    var de = c.pri <= 1 ? 'de principis de novembre' : 'de ' + partMes(c.pri);
+    var a = c.ult >= 29 ? 'a finals de maig o més tard' : 'a ' + partMes(c.ult);
+    t += '<span>' + de + '</span> <span>' + a + '</span> <span>(unes ' + nf(c.set) + ' setmanes; entre ' + nf(c.min) + ' i ' + nf(c.max) + ' segons l\'any)</span> ' + BETA;
+    // Mini barra de l'1 de novembre a principis de juny (31 setmanes): la franja habitual
+    var esq = c.pri * 7 / 217 * 100, ample = Math.max(2, (Math.min(c.ult, 30) - c.pri + 1) * 7 / 217 * 100);
+    t += '<div class="punt-cal-barra" aria-hidden="true"><i style="left:' + esq.toFixed(1) + '%;width:' + Math.min(100 - esq, ample).toFixed(1) + '%"></i></div>' +
+      '<div class="punt-cal-mesos" aria-hidden="true"><span>nov.</span><span>des.</span><span>gen.</span><span>febr.</span><span>març</span><span>abr.</span><span>maig</span></div>';
+    return t + '</div>';
+  }
+
   // =================== ZONES ===================
   function dinsAnell(x, y, a) {
     var dins = false;
@@ -194,6 +246,7 @@
     } else if (o.data) {
       t += '<div class="punt-neu p-fora"><span>Fora del mapa de neu</span></div>';
     }
+    if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + ' % del terreny</span></div>';
     }
@@ -213,7 +266,9 @@
     op = op || {};
     var p = L.popup({ className: 'punt-popup', maxWidth: 270, autoPanPadding: [16, 16] }).setLatLng(ll)
       .setContent('<div class="punt-pop"><span class="punt-carrega">Calculant…</span></div>').openOn(mapa);
-    info(ll.lat, ll.lng).then(function (o) {
+    // El calendari habitual de la neu només es baixa en obrir la primera fitxa (no a Punt.info, que fan servir altres pàgines)
+    Promise.all([info(ll.lat, ll.lng), calendari(ll.lat, ll.lng).catch(function () { return null; })]).then(function (r) {
+      var o = r[0]; o.cal = r[1];
       if (!mapa.hasLayer(p)) { return; }
       p.setContent(html(o, op));
       var b = p.getElement() && p.getElement().querySelector('.punt-zbtn');
@@ -255,5 +310,5 @@
     mapa.on('dblclick zoomstart movestart', function () { clearTimeout(espera); espera = null; });
   }
 
-  window.Punt = { info: info, relleu: relleu, popup: popup, html: html, activa: activa, obre3d: obre3d };
+  window.Punt = { calendari: calendari, info: info, relleu: relleu, popup: popup, html: html, activa: activa, obre3d: obre3d };
 })();
