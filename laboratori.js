@@ -259,7 +259,9 @@
   function valS2(q, camp) { return q == null ? null : camp === 'km2' ? (q.neu_est_ha == null ? null : q.neu_est_ha / 100) : q.pct_nevat; }
   function interpS2(zona, a, camp) {
     var ini = Date.UTC(a, 10, 1);
-    var pts = D.serie.dies.filter(function (d) { return tempS2(d.data) === a && valS2(d.zones[zona], camp) != null; })
+    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
+    var dd = D.serie.dies, darrera = dd.length ? dd[dd.length - 1].data : null;
+    var pts = dd.filter(function (d) { var q = d.zones[zona]; return tempS2(d.data) === a && valS2(q, camp) != null && (q.pct_sense_dades == null || q.pct_sense_dades <= 50 || d.data === darrera); })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / DIA, valS2(d.zones[zona], camp)]; });
     if (pts.length < 3) { return null; }
     // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
@@ -589,7 +591,7 @@
     tempsS2().forEach(function (a) {
       var si = interpS2(z, a, 'km2'); if (!si) { return; }
       var v = si.filter(function (x) { return x != null; }), mx = 0;
-      D.serie.dies.forEach(function (d) { var q = d.zones[z]; if (tempS2(d.data) === a && q && q.neu_est_ha != null && q.neu_est_ha / 100 > mx) { mx = q.neu_est_ha / 100; } });
+      D.serie.dies.forEach(function (d) { var q = d.zones[z]; if (tempS2(d.data) === a && q && q.neu_est_ha != null && (q.pct_sense_dades == null || q.pct_sense_dades <= 50) && q.neu_est_ha / 100 > mx) { mx = q.neu_est_ha / 100; } });
       out[a] = out[a] || {}; out[a].s2_mitjana = v.reduce(function (p, q) { return p + q; }, 0) / v.length; out[a].s2_max = mx;
       if (a === act) { out[a].enCursS2 = true; }
     });
