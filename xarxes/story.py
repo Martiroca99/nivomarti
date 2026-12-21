@@ -31,17 +31,17 @@ ZONES_CURT = {
 TXT = {
     'ca': {'marca': 'La neu en xifres', 'ull': 'La neu al Pirineu', 'img': 'Imatge Sentinel-2 del {d}',
            'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'cota': 'cota de neu',
-           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'poca neu per calcular-la',
+           'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'poca neu per calcular-la', 'inici': 'on comença la neu', 'nocota_v': 'Poca neu',
            'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
            'web': 'laneuenxifres.cat'},
     'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
            'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
-           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla',
+           'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla', 'inici': 'dónde empieza la nieve', 'nocota_v': 'Poca nieve',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'laneuenxifres.cat/es'},
     'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
            'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'cota': 'snow line',
-           'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow',
+           'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow', 'inici': 'where snow starts', 'nocota_v': 'Little snow',
            'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
            'web': 'laneuenxifres.cat/en'},
 }
@@ -120,6 +120,18 @@ def camins(d):
     if cur:
         pols.append(cur)
     return pols
+
+
+def inici_neu(z, llindar=20, sostre=3100):
+    """Primera franja de 100 m amb ≥ 20 % nevat (la regla «On comença la neu» de la portada, index.html iniciNeu)."""
+    pf = z.get('perfil') or {}
+    for fr, v in zip(pf.get('franges') or [], pf.get('total') or []):
+        baix = int(fr.split('-')[0])
+        if baix >= sostre:
+            break
+        if v is not None and v >= llindar:
+            return baix
+    return None
 
 
 def muntanyes(im, y0, alt, cota=None):
@@ -296,8 +308,11 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         fitxes.append((f'{hab} %', t['hab'], estat))
     if mostra_cota(z) and z.get('cota'):
         fitxes.append(('≈ ' + num(round(z['cota'] / 50) * 50, ll) + ' m', t['cota'], ''))
+    elif inici_neu(z) is not None:
+        # Sense cota del 50 %: «on comença la neu» (primera franja amb un 20 % nevat), com la rajola de la portada
+        fitxes.append(('≈ ' + num(inici_neu(z), ll) + ' m', t['inici'], ''))
     else:
-        fitxes.append(('–', t['cota'], t['nocota']))
+        fitxes.append((t['nocota_v'], t['cota'], ''))
     amp = (X1 - X0 - 24 * (len(fitxes) - 1)) / len(fitxes)
     for k, (v, e, e2) in enumerate(fitxes):
         x = X0 + k * (amp + 24)

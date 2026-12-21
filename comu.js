@@ -1377,6 +1377,8 @@ document.addEventListener('click', function (e) {
   if (!T || new Date() > FI || /laboratori\.html$/.test(location.pathname) || document.body.classList.contains('sense-novetat')) { return; }
   try { if (localStorage.getItem(CLAU) === 'vist') { return; } } catch (e) { return; }
   if (window.matchMedia('(display-mode: standalone)').matches && !document.querySelector('footer')) { return; }
+  // Qui arriba de fora (Instagram, Google, un enllaç) primer ha de veure les xifres: l'avís només surt navegant dins el web
+  try { if (!document.referrer || new URL(document.referrer).origin !== location.origin) { return; } } catch (e) { return; }
   setTimeout(function () {
     if (document.querySelector('.avis-app, .guia-app')) { return; }   // no se superposa a l'avís d'instal·lar l'app
     var a = document.createElement('a');
@@ -1394,7 +1396,7 @@ document.addEventListener('click', function (e) {
     // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
     marca();
     // Mai a sobre d'un mapa: si n'hi ha un a la part de baix de la pantalla, l'avís s'amaga fins que el mapa no hi és
-    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador';
+    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador, #resum-ara, .estat[data-xifres]';   // ni sobre les xifres del dia
     var tapaMapa = function () {
       var r = a.getBoundingClientRect(), dalt = Math.min(r.top || window.innerHeight - 100, window.innerHeight - 100);
       return [].some.call(document.querySelectorAll(MAPES), function (m) { var q = m.getBoundingClientRect(); return q.width && q.bottom > dalt && q.top < window.innerHeight; });

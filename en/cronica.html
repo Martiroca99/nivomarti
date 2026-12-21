@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=594c8d41"></script>
+  <script src="i18n/en.js?v=41138880"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -34,29 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=347">
-  <style>/* «Les grans nevades des del 2000» (cronica.js, episodis) */
-.gn { margin: 2rem 0; }
-.gn-titular { font-size: 1.05rem; }
-.gn-filtres { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: .6rem 0 .8rem; }
-.gn-zona-l { font-size: .88rem; color: var(--suau); display: inline-flex; gap: 6px; align-items: center; }
-.gn-zona-l select { font: inherit; color: var(--text); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 15em; }
-.gn-grafic { margin: 0 0 12px; }
-.grafic .lloc.gn-lloc { height: 600px; }
-@media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } .gn-zona-l { width: 100%; } .gn-zona-l select { flex: 1; max-width: none; } }
-.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
-.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
-.gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
-.gn-fitxa .gn-rang { font-weight: 700; }
-.gn-fitxa .gn-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--suau); font-size: 1.2rem; cursor: pointer; }
-.gn-fitxa .gn-x:hover, .gn-fitxa .gn-x:focus-visible { background: rgba(127, 127, 127, .14); color: var(--text); }
-.gn-zb { display: grid; grid-template-columns: max-content 1fr 4.2em; gap: 3px 8px; align-items: center; font-size: .8rem; margin: 6px 0 8px; max-width: 30rem; }
-.gn-zb span { color: var(--suau); }
-.gn-zb i { display: block; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .14); overflow: hidden; }
-.gn-zb b { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--neu)); }
-.gn-zb em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
-.gn-fitxa .gn-s2 { font-size: .84rem; color: var(--suau); }
-</style>
+  <link rel="stylesheet" href="estil.css?v=346">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -609,29 +587,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="arxiu">All reports</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Loading…</li></ul>
 
-  <section id="grans-nevades" class="gn">
-  <h2>Major snowfalls since 2000 <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2>
-  <p class="gn-titular" id="gn-titular">Every major snowfall and every rapid melt the satellite has seen in the Catalan Pyrenees since 2000, with its signature: whether the snow came in from the west (Atlantic) or from the east (Mediterranean).</p>
-  <div class="gn-filtres">
-    <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Type of episode"></div>
-    <label class="gn-zona-l">Zone <select id="gn-zona"><option value="">Whole Catalan Pyrenees</option></select></label>
-  </div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Every snowfall and every rapid melt, season by season (MODIS, context since 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>What it shows.</b> Each dot is a major snowfall (above each season's line) or a rapid melt (below, in orange), seen by the MODIS satellite since 2000.</p><p><b>How to read it.</b> The bigger the dot, the more km² of ground turned white (or lost its snow). The colour tells where the snowfall came in: blue, from the west (Atlantic, mostly Aran and Ribagorçana); green, from the east (Mediterranean, mostly Ter-Freser and Perafita); purple, widespread across almost all the Pyrenees; grey, local. Tap a dot to see its card.</p><p><b>Caution.</b> The km² say how much area turned white, not how much snow fell: a very deep snowfall on old snow gains few km². MODIS has 500 m pixels and cannot see through clouds: the last clear day before is compared with the first one after.</p><p class="ajuda-mes"><a href="en/com-funciona.html#episodis">How it is calculated →</a></p></div></div>
-    <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
-    <p class="peu">MODIS (500 m) as context since 2000. Since 2017, each episode is checked with Sentinel-2 (20 m) when there are clear images nearby.</p>
-  </div>
-  <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Where the snow came in each season (% of km² gained)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>What it shows.</b> Of all the area whitened by a season's major snowfalls, which part came from an Atlantic, Mediterranean, widespread or local snowfall.</p><p><b>How to read it.</b> A very blue bar is a winter of westerly snowfalls; a very green one, of easterly storms coming in from the east.</p><p><b>Caution.</b> It counts km² gained, not depth. The current season is not complete yet.</p></div></div>
-    <div class="lloc"><canvas id="gn-reg"></canvas></div>
-    <p class="peu" id="gn-reg-peu">MODIS, context since 2000.</p>
-  </div>
-  <details class="plec"><summary>More details</summary>
-  <p>A snowfall enters the catalogue when the snow-covered area of the whole Catalan Pyrenees grows more than the normal MODIS noise (the 95th percentile of 3-day changes without snowfall, about 50&nbsp;km²) between two clear days at most 7 days apart, and the ERA5-Land model gives snowfall. A melt is rapid when the snow retreats more than in 95&nbsp;% of the periods without snowfall of the same length, with melt in ERA5-Land or the 0&nbsp;°C level above 2,500&nbsp;m. The signature compares the relative gain of the west (Aran and Ribagorçana) with that of the east (Ter-Freser and Perafita).</p>
-  <p id="gn-validacio">Validation with the XEMA snow stations: loading…</p>
-  <p>It is not a forecast and says nothing about avalanche danger: for the mountains, check the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Avalanche Geoindex</a>. Open data: <a href="dades/episodis.json"><code>episodis.json</code></a> · <a href="en/com-funciona.html#episodis">method</a>.</p>
-  </details>
-  </section>
-
   <h2 id="subscriu">Get it every Monday</h2>
   <p>The report writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
   <p class="cr-rss"><a href="cronica.xml" class="m-comparteix" id="cr-rss">📰 Weekly report RSS feed</a> <button type="button" class="m-comparteix" id="cr-copia">Copy the address</button></p>
@@ -683,10 +638,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=157"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=158"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=26" defer></script>
+<script src="cronica.js?v=25" defer></script>
 </body>
 </html>

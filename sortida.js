@@ -394,7 +394,7 @@
         if (o.alt != null) { t.push('<span>Relleu: ' + nf(o.alt) + ' m</span>'); }
         if (o.pend != null) { t.push('<span>pendent ' + nf(o.pend) + '°</span>' + (o.or ? ' <span>' + o.or + '</span>' : '')); }
         if (o.neu) { t.push('<span>' + { neu: '❄ neu', clapes: 'clapes de neu', sense: 'sense neu', nuvol: 'núvol' }[o.neu] + '</span>'); }
-        el.innerHTML = t.join(' · ') + (o.pmax >= 30 && ruta.indexOf('Ara passes') < 0 ? '<br><b class="s-dret">⚠ <span>Terreny de ' + nf(o.pmax) + '° a tocar: pot fer allaus</span></b>' : '');
+        el.innerHTML = t.join(' · ') + (o.pmax >= 30 && ruta.indexOf('Ara passes') < 0 ? '<br><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més)</span>' : '');
         encaixaGps();
       }).catch(function () {});
     }
@@ -409,21 +409,21 @@
   var MT = {
     ca: { boto: 'Mode sortida', botoD: 'pantalla fosca i sempre encesa', tanca: 'Surt del mode sortida', alt: 'Altitud (GPS)', neu: 'Neu on ets',
       cota: 'Cota de neu', pend: 'Pendent', ruta: 'Ruta', falta: 'falten {0} km · +{1} m', fet: 'km {0} de {1}', fora: 'Ets a {0} m de la ruta',
-      dret: 'Pròxim tram de 30° o més: d\'aquí a {0} km', araDret: 'Ara: terreny de 30° o més', aTocar: 'Terreny de {0}° a tocar: pot fer allaus', per: '{0} m per sobre', sota: '{0} m per sota',
+      dret: 'Pròxim tram de 30° o més: d\'aquí a {0} km', araDret: 'Ara: terreny de 30° o més', aTocar: 'Pendent de {0}° a prop (30° o més)', per: '{0} m per sobre', sota: '{0} m per sota',
       sense: 'sense prou neu a la zona per calcular-la', imatge: 'imatge del {0}', buscant: 'Buscant el senyal del GPS…',
       encesa: 'Pantalla sempre encesa', noEncesa: 'Aquest mòbil no pot mantenir la pantalla encesa: toca-la de tant en tant',
       permis: 'Cal donar permís d\'ubicació.', senseGps: 'No hi ha senyal del GPS. Prova-ho a cel obert.', sota2: 'Dades desades el {0}. Porta sempre mapa i consulta el butlletí d\'allaus.',
       neuK: { neu: 'Neu', clapes: 'Clapes de neu', sense: 'Sense neu', nuvol: 'No se sap (núvol)' }, loc: 'ca-ES' },
     es: { boto: 'Modo salida', botoD: 'pantalla oscura y siempre encendida', tanca: 'Salir del modo salida', alt: 'Altitud (GPS)', neu: 'Nieve donde estás',
       cota: 'Cota de nieve', pend: 'Pendiente', ruta: 'Ruta', falta: 'faltan {0} km · +{1} m', fet: 'km {0} de {1}', fora: 'Estás a {0} m de la ruta',
-      dret: 'Próximo tramo de 30° o más: a {0} km', araDret: 'Ahora: terreno de 30° o más', aTocar: 'Terreno de {0}° al lado: puede haber aludes', per: '{0} m por encima', sota: '{0} m por debajo',
+      dret: 'Próximo tramo de 30° o más: a {0} km', araDret: 'Ahora: terreno de 30° o más', aTocar: 'Pendiente de {0}° cerca (30° o más)', per: '{0} m por encima', sota: '{0} m por debajo',
       sense: 'sin nieve suficiente en la zona para calcularla', imatge: 'imagen del {0}', buscant: 'Buscando la señal del GPS…',
       encesa: 'Pantalla siempre encendida', noEncesa: 'Este móvil no puede mantener la pantalla encendida: tócala de vez en cuando',
       permis: 'Hay que dar permiso de ubicación.', senseGps: 'No hay señal del GPS. Prueba a cielo abierto.', sota2: 'Datos guardados el {0}. Lleva siempre mapa y consulta el boletín de aludes.',
       neuK: { neu: 'Nieve', clapes: 'Manchas de nieve', sense: 'Sin nieve', nuvol: 'No se sabe (nube)' }, loc: 'es-ES' },
     en: { boto: 'Trip mode', botoD: 'dark screen that stays on', tanca: 'Leave trip mode', alt: 'Altitude (GPS)', neu: 'Snow where you are',
       cota: 'Snow line', pend: 'Slope', ruta: 'Route', falta: '{0} km · +{1} m to go', fet: 'km {0} of {1}', fora: 'You are {0} m off the route',
-      dret: 'Next stretch of 30° or more: in {0} km', araDret: 'Now: terrain of 30° or more', aTocar: '{0}° terrain right next to you: avalanche terrain', per: '{0} m above it', sota: '{0} m below it',
+      dret: 'Next stretch of 30° or more: in {0} km', araDret: 'Now: terrain of 30° or more', aTocar: '{0}° slope nearby (30° or steeper)', per: '{0} m above it', sota: '{0} m below it',
       sense: 'not enough snow in the zone to work it out', imatge: 'image of {0}', buscant: 'Looking for GPS signal…',
       encesa: 'Screen stays on', noEncesa: 'This phone can\'t keep the screen on: tap it now and then',
       permis: 'Location permission is needed.', senseGps: 'No GPS signal. Try under open sky.', sota2: 'Data saved on {0}. Always carry a map and check the avalanche bulletin.',
@@ -565,7 +565,7 @@
         $('ms-pend').textContent = o.pend != null ? mn(o.pend) + '°' : '–';
         $('ms-or').textContent = (o.or || '') + (o.alt != null ? (o.or ? ' · ' : '') + mn(o.alt) + ' m' : '');
         var av = avis || (o.pmax >= 30 ? mf(MT.aTocar, mn(o.pmax)) : '');
-        $('ms-avis').textContent = av ? '⚠ ' + av : ''; $('ms-avis').hidden = !av;
+        $('ms-avis').textContent = av ? (avis ? '⚠ ' : '') + av : ''; $('ms-avis').hidden = !av;
       }).catch(function () {});
     } else { $('ms-avis').textContent = avis ? '⚠ ' + avis : ''; $('ms-avis').hidden = !avis; }
   }

@@ -526,7 +526,7 @@
       $('ruta-calca').textContent = nf(Math.round(r.calca.alt / 10) * 10) + '\u00a0m';
       $('ruta-calca-d').textContent = 'Al km ' + km(r.calca.d) + ': a partir d\'aquí la neu és continuada';
     } else {
-      $('ruta-calca').textContent = '–';
+      $('ruta-calca').textContent = 'Enlloc';   // una paraula, no un guionet que sembla una dada que falta
       $('ruta-calca-d').textContent = neuKm > 0 ? 'La neu no és continuada en cap tram llarg' : 'No hi ha neu a la ruta';
     }
     $('ruta-dret').textContent = km(r.dret) + '\u00a0km';

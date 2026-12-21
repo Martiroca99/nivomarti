@@ -1161,13 +1161,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=157" defer></script>
+<script src="comu.js?v=158" defer></script>
 <script src="origen.js?v=2" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=21', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=16',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=22', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -1281,7 +1281,7 @@ quanScripts(function () {
     var t = v.cota_text || '';
     if (z.pct_nevat != null && z.pct_nevat < MIN_PCT_COTA) { return { y: 3100, nota: 'Gairebé sense neu: cota per sobre de 3.100 m' }; }
     if (v.cota != null) { return fiable(z) ? Math.max(1000, Math.min(3100, v.cota)) : null; }
-    if (t.indexOf('>') === 0 || t.indexOf('50 %') >= 0) { return { y: 3100, nota: 'Cap franja arriba al 50 % nevat' }; }
+    if (t.indexOf('>') === 0 || t.indexOf('50 %') >= 0) { return { y: 3100, nota: 'Sense cota del 50 %: la neu no cobreix la meitat del terreny a cap altitud (punt buit al sostre)' }; }
     if (t.indexOf('<') === 0) { return { y: 1000, nota: 'Neu fins a les cotes més baixes' }; }
     return null;
   }
@@ -1717,7 +1717,10 @@ quanScripts(function () {
 
     // Total: línia gruixuda al davant; orientacions: línies fines. Línies contínues, sense buits.
     var sets = [{ label: tempB ? temp : 'Total', data: suavitza(ambInici(punts(function (r) { return valorCota(r, r); }), 3100)),
-                  borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, spanGaps: true, order: 0, pointRadius: puntImatge }];
+                  borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, spanGaps: true, order: 0, pointRadius: puntImatge,
+                  // Dies sense cota mesurable (posats al sostre o al terra del gràfic): punt buit, no és una cota observada
+                  pointBackgroundColor: function (c) { var r = c.raw; return r && r.nota && r.nota !== 'Inici de temporada' ? 'rgba(0,0,0,0)' : colorNeu; },
+                  pointBorderColor: colorNeu, pointBorderWidth: 1.5 }];
     ORIENT.forEach(function (o) {
       sets.push({ label: o[0], data: suavitza(ambInici(punts(function (r) { return valorCota(r, (r.orient || {})[o[0]]); }), 3100)),
         borderColor: o[2] + 'cc', backgroundColor: o[2], borderWidth: 1.2, spanGaps: true, order: 1,
