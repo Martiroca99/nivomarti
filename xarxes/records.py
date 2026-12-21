@@ -10,7 +10,7 @@ Regles (conservadores a propòsit; si no es compleixen, no es diu res):
      necessiten com a mínim 6. Només es diu si és la més alta o la més baixa de totes, i amb un marge de més
      del 10 % sobre la següent (la interpolació i el núvol donen soroll). Una "més baixa" només
      té sentit si normalment n'hi ha: la mediana de les altres ha de passar de 100 km² (i la "més alta" també).
-  2. MODIS (sèrie des del 2000, context climàtic). % nevat de "Tota l'àrea" l'últim dia amb dada contra el
+  2. MODIS (sèrie des del 2000, context climàtic). % nevat de "Tota l'àrea" l'últim dia amb dada i el 50 % de l'àrea vista (no interpolat) contra el
      mateix dia del calendari de les 26 temporades 2000-2025. Es diu si és el valor més alt o més baix de la
      sèrie, o "des del AAAA" si les 10 temporades anteriors o més hi queden totes per sota (o per sobre).
      No es diu res si la mediana d'aquell dia és inferior al 10 % (a la tardor tot és gairebé zero).
@@ -35,6 +35,7 @@ from targeta import ZONA, PAS, N, temporada, dies_des_1nov, interpolada, MESOS  
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S2_FINESTRA, S2_MIN_TEMP, S2_MIN_KM2, S2_MARGE = 8, 6, 100, 0.10
 MODIS_SALT, MODIS_MIN_MED = 10, 10
+MODIS_CLAR_MIN = 50      # % mínim de l'àrea sense núvols perquè un dia MODIS pugui donar un rècord
 LLINDARS, FRESC, RETARD = (25, 50), 21, 14
 ZONES_CURT = {
     'Aran - Franja Nord de la Pallaresa': {'ca': "a l'Aran", 'es': 'en Arán', 'en': 'in Aran'},
@@ -217,7 +218,11 @@ def records_modis(temp, actual=None, i=None):
     t = temp[actual]
     v = t['modis']['zones'][ZONA]['total']
     if i is None:
-        i = max((k for k, x in enumerate(v) if x is not None), default=None)
+        # L'últim dia amb dada i almenys el 50 % de l'àrea vista: un rècord no pot sortir d'un dia interpolat sota els núvols
+        clar = t['modis'].get('clar') or []
+        ult = max((k for k, x in enumerate(v) if x is not None), default=None)
+        vist = lambda k: not clar or (k < len(clar) and clar[k] is not None and clar[k] >= MODIS_CLAR_MIN)
+        i = max((k for k, x in enumerate(v) if x is not None and vist(k) and ult - k <= 7), default=None) if ult is not None else None
     if i is None:
         return []
     d = date(actual, 10, 1) + timedelta(days=i)
