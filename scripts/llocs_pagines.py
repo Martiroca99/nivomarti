@@ -741,8 +741,9 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
         font += ' (%s)' % f(t['vella'], data_curta(r['data'], l))
     pct_h = '–' if pct is None else '%d<small>\u00a0%%</small>' % pct
     # La foto és la imatge gran del mòbil (LCP) però va amb loading="lazy" perquè l'ordinador no la baixi (allà no es veu):
-    # el preload només al mòbil vertical la demana des del principi, i la <img> la troba ja baixada
-    return ('%s<link rel="preload" as="image" href="dades/cims_foto/%s.webp?v=%s" media="(max-width: 700px) and (orientation: portrait)" fetchpriority="high">'
+    # el preload només al mòbil vertical la demana des del principi, i la <img> la troba ja baixada. Sense fetchpriority:
+    # amb prioritat alta competia amb l'estil i endarreria la primera pintada mig segon (FCP 1,8 → 2,3 s amb 4G lent)
+    return ('%s<link rel="preload" as="image" href="dades/cims_foto/%s.webp?v=%s" media="(max-width: 700px) and (orientation: portrait)">'
             '<div class="ll-foto"><img src="dades/cims_foto/%s.webp?v=%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
             'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin" aria-hidden="true"></i></div>'
             '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
