@@ -4569,6 +4569,7 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 /* Resum d'avui a dalt del mapa de la portada (lot 3 de l'auditoria) */
 .resum-ara { margin: 0 0 var(--esp-3); padding: var(--esp-2) 0 var(--esp-3); border-bottom: 1px solid var(--vora); }
 .resum-ara p { margin: 0; text-align: left; hyphens: manual; }
+.resum-ara p.ra-frase, .resum-ara p.ra-detall { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 2; }
 .ra-xifres { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5); align-items: baseline; }
 .ra-x b { font-size: 1.6rem; font-weight: 700; color: var(--xifra); font-variant-numeric: tabular-nums; }
 .ra-x span { font-size: var(--t-sm); color: var(--suau); }
@@ -4577,10 +4578,10 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 :root[data-tema="fosc"] .ra-x b.deficit { color: #f0a53a; }
 :root[data-tema="fosc"] .ra-x b.superavit { color: #3cc8b4; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ra-x b.deficit { color: #f0a53a; } :root:not([data-tema="clar"]) .ra-x b.superavit { color: #3cc8b4; } }
-.ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); max-width: 62em; text-wrap: pretty; }
-.ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); max-width: 75em; text-wrap: pretty; }
+.ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); text-wrap: pretty; }
+.ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); text-wrap: pretty; }
 .ra-plec { margin: var(--esp-2) 0 0; } .ra-plec .ra-detall { margin-top: var(--esp-1) !important; }
-@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: 1rem; } }
+@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: .95rem; } }
 /* Mentre arriben les dades, la franja ja ocupa el lloc i el mapa no salta avall (CLS 0,15 → ~0) */
 .resum-ara.espera { min-height: 150px; }
 @media (max-width: 799px) { .resum-ara.espera { min-height: 215px; } }
@@ -4615,7 +4616,8 @@ header .cel-info svg .pt { fill: currentColor; stroke: none; }
   padding: 14px 40px 12px 16px; border-radius: 14px; background: rgba(8, 20, 44, .94); color: #e9f0fb;
   border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
   font-size: .82rem; line-height: 1.45; text-align: left; max-height: calc(100% - 66px); overflow-y: auto; overscroll-behavior: contain; }
-.cel-real p { margin: 0 0 7px; color: inherit; text-shadow: none; }
+.cel-real p { margin: 0 0 7px; color: inherit; text-shadow: none; text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
+.cel-real p.cr-tit { text-align: left; }
 .cel-real p:last-of-type { margin-bottom: 0; }
 .cel-real b { color: #fff; }
 .cel-real .cr-tit { font-weight: 700; font-size: .9rem; color: #fff; margin-bottom: 8px; }

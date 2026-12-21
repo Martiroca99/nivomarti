@@ -26,6 +26,8 @@ URL = 'https://laneuenxifres.cat/'
 IDIOMES = ['ca', 'es', 'en']
 LOCALE = {'ca': 'ca_ES', 'es': 'es_ES', 'en': 'en_GB'}
 TOT = "Tota l'àrea"
+# Màxim de dies entre dues imatges clares per interpolar (el mateix que index.html MAX_FORAT i la resta de còpies)
+MAX_FORAT = 15
 ORDRE = ['total', 'N', 'E', 'S', 'O']
 
 # Estacions amb domini esquiable a OpenStreetMap (landuse=winter_sports): les pistes de dins el domini són de l'estació.
@@ -298,8 +300,9 @@ class Habitual:
         return (d - dt.date(temporada(d), 11, 1)).days
 
     @staticmethod
-    def interpola(pts, x, forat=30):
+    def interpola(pts, x, forat=None):
         """pts = [(dia de temporada, valor)] ordenats; None si x cau fora o entre imatges massa separades."""
+        forat = MAX_FORAT if forat is None else forat
         for (xa, va), (xb, vb) in zip(pts, pts[1:]):
             if xa <= x <= xb:
                 if xb - xa > forat:
@@ -352,7 +355,7 @@ class Habitual:
         meva = [(x, round(v, 1)) for x, v in per.get(t0, []) if 0 <= x <= 212]
         banda, rang, anys = [], [], {}
         for x in range(0, 213, 4):
-            per_t = {t: v for t, p in per.items() if t != t0 for v in [self.interpola(p, x, 40)] if v is not None}
+            per_t = {t: v for t, p in per.items() if t != t0 for v in [self.interpola(p, x)] if v is not None}
             vals = sorted(per_t.values())
             for t, v in per_t.items():
                 anys.setdefault(t, []).append((x, round(v, 1)))

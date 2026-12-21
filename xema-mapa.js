@@ -117,7 +117,7 @@
 
   // ---------- Dibuix ----------
   // Graons ben separats en lluminositat (es distingeixen també amb daltonisme i en gris); el número ja diu el gruix exacte
-  function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#3b82f6' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
+  function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#2563eb' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
   function icona(e) {
     if (e.senseDades) {
       return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
