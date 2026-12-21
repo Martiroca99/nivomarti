@@ -36,70 +36,101 @@
 }
 @media (prefers-reduced-motion: reduce) { .postal-t img { transition: none; transform: none; } }
 
-/* Visor (lightbox) */
-.pv { position: fixed; inset: 0; z-index: 2500; background: rgba(4, 11, 24, .97); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 12px 12px 10px; animation: pv-entra .25s ease both; touch-action: pan-y; }
+/* Visor a pantalla completa (postals.js): la postal sencera a tota la pantalla, les veïnes al costat, botons damunt */
+html.pv-obert { overflow: hidden; }
+.pv { position: fixed; inset: 0; z-index: 2500; background: #03070f; color: #fff; overflow: hidden; touch-action: none; overscroll-behavior: contain;
+  animation: pv-entra .22s ease both; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 @keyframes pv-entra { from { opacity: 0; } to { opacity: 1; } }
-.pv-marc { position: relative; width: min(100%, calc((100vh - 240px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #0d2343; box-shadow: 0 18px 60px rgba(0, 0, 0, .5); }
-.pv-marc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .3s ease; }
-.pv-marc img.esvaint { opacity: .25; }
+.pv.tancant { background: rgba(3, 7, 15, var(--pv-op, 1)); }
+.pv.tancant > :not(.pv-escena) { opacity: 0; }
+.pv.surt { opacity: 0; transition: opacity .16s ease; }
+.pv-escena { position: absolute; inset: 0; overflow: hidden; cursor: grab; }
+.pv.ampliada .pv-escena { cursor: move; }
+.pv-cinta { display: flex; height: 100%; will-change: transform; }
+.pv-diapo { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
+.pv-zoom { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.pv-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .pv-pin { position: absolute; transform: translate(-50%, calc(-100% - 10px)); padding: 3px 10px; border-radius: 999px; background: rgba(8, 22, 46, .62); font-size: .86rem; font-weight: 700;
-  white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .2s; }
 .pv-pin::after { content: ''; position: absolute; left: 50%; bottom: -10px; width: 7px; height: 7px; margin-left: -4.5px; border: 1px solid #fff; border-radius: 50%;
   background: rgba(255, 255, 255, .35); box-shadow: 0 0 0 2px rgba(8, 22, 46, .4); }
-.pv-peu { width: min(100%, calc((100vh - 240px) * 16 / 9)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; text-align: left; }
-.pv-titol { margin: 0; font-size: 1.15rem; line-height: 1.25; -webkit-hyphens: none; hyphens: none; }
+.pv.ampliada .pv-pin, .pv.net .pv-pin { opacity: 0; }
+/* Barres de dalt i de baix, damunt la foto; un toc les amaga */
+.pv-dalt, .pv-baix, .pv-fletxa { transition: opacity .22s ease, transform .22s ease; }
+.pv.net .pv-dalt, .pv.net .pv-baix, .pv.net .pv-fletxa { opacity: 0; pointer-events: none; }
+.pv.net .pv-dalt { transform: translateY(-8px); }
+.pv.net .pv-baix { transform: translateY(8px); }
+.pv-dalt { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgba(3, 7, 15, .7), rgba(3, 7, 15, 0)); pointer-events: none; }
+.pv-dalt > * { pointer-events: auto; }
+.pv-compte { font-size: .9rem; font-weight: 600; opacity: .85; font-variant-numeric: tabular-nums; }
+.pv-botons { display: flex; gap: 8px; }
+.pv-boto, .pv-fletxa { border: 0; background: rgba(255, 255, 255, .13); color: #fff; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pv-boto { width: 44px; height: 44px; }
+.pv-boto:hover, .pv-fletxa:hover { background: rgba(255, 255, 255, .26); }
+.pv-boto:focus-visible, .pv-fletxa:focus-visible, .pv-accions > :focus-visible { outline: 2px solid #8cc0ff; outline-offset: 2px; }
+.pv-fletxa { position: absolute; top: 50%; width: 52px; height: 52px; margin-top: -26px; z-index: 2; }
+.pv-fletxa svg { width: 26px; height: 26px; }
+.pv-fletxa[disabled] { opacity: 0; pointer-events: none; }
+.pv-ant { left: max(16px, env(safe-area-inset-left)); } .pv-seg { right: max(16px, env(safe-area-inset-right)); }
+.pv-baix { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px max(16px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: linear-gradient(0deg, rgba(3, 7, 15, .82), rgba(3, 7, 15, .55) 55%, rgba(3, 7, 15, 0)); pointer-events: none; }
+.pv-baix > * { pointer-events: auto; }
+.pv-peu { max-width: 1400px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 18px; text-align: left; }
+.pv-titol { margin: 0; font-size: 1.2rem; line-height: 1.25; -webkit-hyphens: none; hyphens: none; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 .pv-titol a { color: #fff; text-decoration: none; }
 .pv-titol a:hover, .pv-titol a:focus-visible { text-decoration: underline; }
-.pv-titol small { display: block; font-size: .85rem; font-weight: 500; opacity: .8; margin-top: 2px; }
+.pv-titol small span { white-space: nowrap; }
+.pv-titol small { display: block; font-size: .85rem; font-weight: 500; opacity: .82; margin-top: 3px; }
 .pv-accions { display: flex; flex-wrap: wrap; gap: 8px; }
-.pv-accions a, .pv-accions button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 7px 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .28);
-  background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pv-accions a, .pv-accions button { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 7px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .26);
+  background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: .9rem; font-weight: 700; text-decoration: none; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); white-space: nowrap; }
+.pv-accions svg { width: 18px; height: 18px; flex: none; }
+.pv-accions .curt { display: none; }
 .pv-accions a:hover, .pv-accions button:hover { background: rgba(255, 255, 255, .2); }
 .pv-accions .pv-principal { background: #1f6feb; border-color: #1f6feb; }
-.pv-tanca, .pv-fletxa { position: absolute; border: 0; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.pv-tanca { top: 12px; right: 12px; width: 44px; height: 44px; font-size: 1.7rem; line-height: 1; z-index: 2; }
-.pv-fletxa { top: 50%; width: 48px; height: 48px; margin-top: -54px; font-size: 1.5rem; z-index: 2; }
-.pv-fletxa:hover, .pv-tanca:hover { background: rgba(255, 255, 255, .24); }
-.pv-fletxa[disabled] { opacity: .25; cursor: default; }
-.pv-ant { left: 14px; } .pv-seg { right: 14px; }
-.pv-compte { position: absolute; top: 22px; left: 18px; font-size: .85rem; opacity: .75; }
-/* Tira de miniatures del visor */
-.pv-tira { width: min(100%, calc((100vh - 240px) * 16 / 9)); display: flex; gap: 6px; margin-top: 12px; padding: 4px 2px 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+.pv-accions .pv-principal:hover { background: #3b82f6; }
+/* Tira de miniatures */
+.pv-tira { max-width: 1400px; display: flex; gap: 6px; margin: 12px auto 0; padding: 4px 2px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity;
+  touch-action: pan-x; overscroll-behavior-x: contain; }
 .pv-tira::-webkit-scrollbar { display: none; }
-.pv-mini { flex: none; width: 72px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: 7px; overflow: hidden; background: #0d2343; cursor: pointer;
+.pv-mini { flex: none; width: 76px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: 7px; overflow: hidden; background: #0d2343; cursor: pointer;
   opacity: .5; transition: opacity .2s, border-color .2s, transform .2s; scroll-snap-align: center; }
 .pv-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pv-mini:hover { opacity: .85; }
 .pv-mini[aria-current] { opacity: 1; border-color: #fff; transform: translateY(-2px); }
 .pv-mini:focus-visible { outline: 2px solid #5aa2ff; outline-offset: 2px; }
+/* Pista del primer cop */
+.pv-pista { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.96); margin: 0; padding: 10px 16px; border-radius: 12px; max-width: calc(100% - 40px);
+  background: rgba(3, 7, 15, .72); font-size: .9rem; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pv-pista.veu { opacity: 1; transform: translate(-50%, -50%); }
 @media (max-height: 560px) { .pv-tira { display: none; } }
-@media (prefers-reduced-motion: reduce) { .pv-mini { transition: none; } .pv-mini[aria-current] { transform: none; } }
 @media (max-width: 700px) {
-  .pv { padding: 56px 0 14px; }
-  .pv-tira { width: 100%; padding: 4px 14px 6px; margin-top: 16px; }
-  .pv-marc, .pv-peu { width: 100%; border-radius: 0; }
-  .pv-marc { aspect-ratio: 4 / 3; }   /* més alta al mòbil: 900 px d'imatge per a ~300 px de pantalla, nítida */
-  .pv-peu { padding: 0 14px; }
-  .pv-accions { width: 100%; }
-  .pv-accions > * { flex: 1 1 auto; justify-content: center; }
-  .pv-fletxa { top: auto; bottom: 14px; margin: 0; display: none; }
-  .pv-compte { top: 20px; left: 16px; }
+  .pv-fletxa { display: none; }
+  .pv-titol { font-size: 1.05rem; }
+  .pv-accions { width: 100%; flex-wrap: nowrap; }
+  .pv-accions a, .pv-accions button { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 54px; padding: 6px 4px; font-size: .74rem; line-height: 1.15; }
+  .pv-accions svg { width: 20px; height: 20px; }
+  .pv-accions .curt { display: inline; }
+  .pv-accions .llarg { display: none; }
+  .pv-accions > * span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .pv-tira { margin-left: calc(-1 * max(16px, env(safe-area-inset-left))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right))); padding: 4px 14px; }
+  .pv-mini { width: 64px; }
 }
-/* Visor al mòbil: la foto segueix el dit (lliscar per canviar de postal, avall per tancar) i el fons no es desplaça */
-.pv { touch-action: none; overscroll-behavior: contain; }
-.pv-tira { touch-action: pan-x; overscroll-behavior-x: contain; }
-.pv-marc { transition: transform .25s ease; }
-.pv.arrossega .pv-marc { transform: translate(var(--pv-dx, 0px), var(--pv-dy, 0px)); transition: none; }
-.pv.arrossega { background: rgba(4, 11, 24, calc(.97 * var(--pv-op, 1))); }
-.pv.arrossega > :not(.pv-marc) { opacity: var(--pv-op, 1); }
-/* Mòbil apaïsat: la foto al costat del peu, molt més gran (abans quedava a 267 x 150 px) */
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
-  .pv { flex-direction: row; align-items: center; gap: 18px; padding: 10px 72px; }
-  .pv-marc { width: min(calc(100% - 238px), calc((100vh - 20px) * 16 / 9)); aspect-ratio: 16 / 9; flex: none; }
-  .pv-peu { width: 220px; flex: none; flex-direction: column; align-items: stretch; margin-top: 0; padding: 0; }
-  .pv-accions > * { flex: 1 1 auto; justify-content: center; }
-  .pv-compte { top: 14px; left: 16px; }
-  .pv-tanca { top: 8px; right: 12px; }
-  .pv-fletxa { top: 50%; margin-top: -24px; }
+/* Mòbil apaïsat: la foto a tota l'alçada; títol i botons en una franja a baix, sense tira */
+@media (max-height: 500px) and (orientation: landscape) {
+  .pv-baix { padding-top: 34px; }
+  .pv-peu { flex-wrap: nowrap; align-items: center; }
+  .pv-accions { width: auto; flex: none; }
+  .pv-accions a, .pv-accions button { flex: none; flex-direction: row; min-height: 40px; padding: 6px 12px; font-size: .86rem; }
+  .pv-titol small { font-size: .78rem; }
+  .pv-fletxa { display: flex; width: 44px; height: 44px; margin-top: -22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv, .pv-pista, .pv-mini, .pv-dalt, .pv-baix, .pv-fletxa { animation: none; transition: none; }
+  .pv-mini[aria-current] { transform: none; }
 }
