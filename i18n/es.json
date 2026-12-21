@@ -3129,5 +3129,23 @@
  "Obre «Abans i ara» a pantalla completa": "Abre «Antes y ahora» a pantalla completa",
  "Llisca per sobre de les temporades per veure-les al gràfic": "Desliza por encima de las temporadas para verlas en el gráfico",
  "Temporada per comparar": "Temporada para comparar",
+<<<<<<< HEAD
  "Fons de pantalla": "Fondo de pantalla"
+=======
+ "Arrossega fins a una altra data": "Arrastra hasta otra fecha",
+ "Separa els dits per triar dues dates": "Separa los dedos para elegir dos fechas",
+ "3 des. → 18 des. · 15 dies": "3 dic. → 18 dic. · 15 días",
+ "3 des. → 4 des. · 1 dia": "3 dic. → 4 dic. · 1 día",
+ "120 km² més de neu": "120 km² más de nieve",
+ "120 km² menys de neu": "120 km² menos de nieve",
+ "Sense canvis": "Sin cambios",
+ "Cota 150 m més baixa": "Cota 150 m más baja",
+ "Cota 150 m més alta": "Cota 150 m más alta",
+ "De 410 a 530 km² (+29 %)": "De 410 a 530 km² (+29 %)",
+ "De 410 a 530 km²": "De 410 a 530 km²",
+ "De 1.950 a 1.800 m": "De 1.950 a 1.800 m",
+ "Posa dos dits sobre el gràfic per comparar dues dates.": "Pon dos dedos sobre el gráfico para comparar dos fechas.",
+ "Arrossega sobre el gràfic per comparar dues dates.": "Arrastra sobre el gráfico para comparar dos fechas.",
+ "<b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.": "<b>Dos fechas.</b> Pon dos dedos sobre el gráfico (o arrastra el ratón por encima) y verás la diferencia entre las dos imágenes más cercanas."
+>>>>>>> origin/main
 }
