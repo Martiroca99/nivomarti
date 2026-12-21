@@ -58,7 +58,7 @@
 
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada() {
-    $('cr-film').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true;
+    $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true;
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
   }
@@ -74,17 +74,19 @@
   // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
   function records(mostra) {
     var el = $('cr-records');
-    el.hidden = true;
-    if (!mostra) { return; }
+    // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així la pel·lícula de sota no salta
+    var amaga = function () { el.hidden = true; el.classList.remove('reserva'); };
+    if (!el.classList.contains('reserva')) { el.hidden = true; }
+    if (!mostra) { amaga(); return; }
     json('dades/records.json').then(function (r) {
       var v = (r && r.records) || [];
-      if (!v.length) { return; }
+      if (!v.length) { amaga(); return; }
       el.innerHTML = '<b>' + esc(L.rec) + ':</b> ' + v.slice(0, 3).map(function (x) {
         return esc(x.text[LANG] || x.text.ca).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
       }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
       el.setAttribute('translate', 'no');
-      el.hidden = false;
-    }).catch(function () {});
+      el.classList.remove('reserva'); el.hidden = false;
+    }).catch(amaga);
   }
 
   // «Com ha anat la setmana» animat: els mapes de neu de la setmana, dia a dia, amb les xifres al costat.

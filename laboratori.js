@@ -620,6 +620,7 @@
   var ordreT = { k: 'any', desc: true }, exportT = null;
   ['t-x', 't-y', 't-zona'].forEach(function (id) {
     $(id).addEventListener('change', function () {
+      if (!IND[$('t-x').value] || !IND[$('t-y').value]) { return; }   // opcions encara buides: la pestanya no s'ha obert
       E.tx = $('t-x').value; E.ty = $('t-y').value; E.tz = Number($('t-zona').value); pintaTemporades();
     });
   });
@@ -831,7 +832,8 @@
     }).catch(function () { return null; });
   }
   ['g-dia', 'g-dia2', 'g-zona'].forEach(function (id) {
-    $(id).addEventListener('change', function () { E.gd = $('g-dia').value; E.gd2 = $('g-dia2').value || null; E.gz = Number($('g-zona').value); pintaGruix(); });
+    // Si la pestanya encara no té les dades (es carreguen en obrir-la), no es toca res: abans saltava un error
+    $(id).addEventListener('change', function () { if (!D.perfils) { return; } E.gd = $('g-dia').value; E.gd2 = $('g-dia2').value || null; E.gz = Number($('g-zona').value); pintaGruix(); });
   });
   function pintaGruix() {
     var dies = Object.keys(D.perfils.dies).sort().reverse();

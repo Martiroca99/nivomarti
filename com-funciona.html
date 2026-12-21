@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.css?v=349">
+  <link rel="stylesheet" href="estil.css?v=350">
   <link rel="stylesheet" href="dades.css?v=27">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -765,7 +765,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul>
     <li><b>Dades:</b> cada mapa setmanal és l'última observació sense núvols de cada píxel Sentinel-2 dels 14 dies anteriors, amb neu si l'NDSI ≥ 0,5. Es fan servir les 9 temporades completes (2017-18 a 2025-26), en una graella de ~145&nbsp;m (calendari) i ~72&nbsp;m (capa de la portada).</li>
     <li><b>Calendari:</b> per a cada temporada, la primera i l'última setmana amb neu i el nombre de setmanes amb neu. Si entre dues setmanes amb neu el píxel no es veu (núvol) 2 setmanes o menys, aquestes setmanes compten com a neu; si el forat és més llarg, no compten. Una temporada compta si el píxel s'ha vist en el 60&nbsp;% dels mapes, i la mediana només es dona amb 5 temporades o més. L'interval «entre X i Y segons l'any» és el mínim i el màxim de setmanes amb neu.</li>
-    <li><b>On falta la neu:</b> per a l'última setmana, es busca el mapa del mateix dia de temporada (±4 dies) de cada temporada completa. <b>Falta neu</b> = avui no n'hi ha però n'hi havia almenys 7 de cada 9 anys (≥ 75&nbsp;% de les vegades que es va veure, amb 5 vistes com a mínim); <b>neu poc habitual</b> = avui n'hi ha i només n'hi havia ≤ 25&nbsp;% dels anys; <b>neu com sempre</b> = avui n'hi ha i n'hi sol haver (≥ 50&nbsp;%). Els km² es calculen amb la mida real de cada píxel (Web Mercator corregit per la latitud).</li>
+    <li><b>On falta la neu:</b> per a la imatge del mapa de la portada (la mateixa data i la mateixa neu), es busca el mapa setmanal del mateix dia de temporada (±4 dies) de cada temporada completa. <b>Falta neu</b> = avui no n'hi ha però n'hi havia almenys 7 de cada 9 anys (≥ 75&nbsp;% de les vegades que es va veure, amb 5 vistes com a mínim); <b>neu poc habitual</b> = avui n'hi ha i només n'hi havia ≤ 25&nbsp;% dels anys; <b>neu com sempre</b> = avui n'hi ha i n'hi sol haver (≥ 50&nbsp;%). Els km² es calculen amb la mida real de cada píxel (Web Mercator corregit per la latitud).</li>
     <li><b>Validació:</b> a 16 estacions XEMA, les setmanes amb neu al píxel de l'estació i les setmanes amb ≥ 5&nbsp;cm de gruix el dia del mapa (86 temporades-estació): r = 0,68, el satèl·lit en compta 1,8 setmanes més de mitjana i l'error absolut mitjà és de 4,5 setmanes. Les grans diferències són a Ulldeter i Núria (+9 setmanes al satèl·lit), segurament perquè l'estació no representa el píxel de ~145&nbsp;m (vent, terreny del voltant); a Boí, Bonaigua, Certascan o Lac Redon la diferència és de ±2 setmanes. Els resultats són a <a href="dades/neu_punt/validacio.json"><code>neu_punt/validacio.json</code></a>.</li>
     <li><b>Limitacions:</b> només 9 temporades («habitual» vol dir «en aquestes 9», no una climatologia de 30 anys); la data té un error de fins a ±7 dies per la resolució setmanal; els mapes comencen cap al 5-12 de novembre i acaben a finals de maig, de manera que «principis de novembre» i «finals de maig o més tard» poden ser abans o després; el núvol persistent escurça la durada; bosc dens, ombres de muntanya i neu molt prima poden passar per sense neu. Si mai es canvia el llindar de neu (NDSI 0,5), s'han de refer tots els mapes setmanals. Mètode complet: <code>scripts/neu_punt.py</code>.</li>
   </ul>
@@ -1030,7 +1030,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=159"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=160"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
