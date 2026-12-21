@@ -11,6 +11,7 @@ on:
       - 'scripts/portada.py'
       - 'scripts/timelapse_ara.py'
       - 'scripts/fusio.py'
+      - 'scripts/episodis.py'
       - 'scripts/cronica.py'
       - 'scripts/llocs.py'
       - 'scripts/llocs_pagines.py'
@@ -84,6 +85,7 @@ jobs:
             python scripts/neu_blanca.py || echo "::warning::No s'han pogut fer les capes de neu blanques"
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
+            python scripts/episodis.py || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
             python scripts/panorama.py || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
             python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
