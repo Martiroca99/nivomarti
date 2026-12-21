@@ -68,7 +68,9 @@
   function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
   function interpS2(dies, zona, t) {
     var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    var pts = dies.filter(function (d) { return tempS2(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
+    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
+    var darrera = dies.length ? dies[dies.length - 1].data : null;
+    var pts = dies.filter(function (d) { var z = d.zones[zona]; return tempS2(d.data) === t && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= 50 || d.data === darrera); })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
     if (pts.length < 3) { return null; }
     // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)

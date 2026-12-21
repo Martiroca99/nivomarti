@@ -49,7 +49,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="com-funciona.html" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/com-funciona.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/com-funciona.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Com funciona</h1>
     <p class="subtitol">Del satèl·lit a les xifres de neu</p>
-    <p class="tecnic">Sentinel-2 · índex de neu NDSI · Google Earth Engine · validat amb les estacions XEMA</p>
+    <p class="tecnic">Sentinel-2 · índex de neu NDSI · Google Earth Engine · contrastat amb les estacions XEMA</p>
     <nav>
       <div class="pagines" aria-label="Pàgines del web">
         <a class="pag" href="./">La neu en xifres</a>
@@ -583,7 +583,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Bosc</td><td class="ajusta">ESA WorldCover 2021, classe 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Font oficial</td></tr>
       <tr><td class="ajusta">Clapes de neu (només al mapa, no compten)</td><td class="ajusta">NDSI ≥ 0,1, B3 ≥ 0,2, B4 &gt; 0,2</td><td class="ajusta">A les estacions, 41 % d'aquests píxels tenen neu, davant d'un 10 % a la resta</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr><td class="ajusta">Dia vàlid</td><td class="ajusta">≥ 50 % de l'àrea visible</td><td class="ajusta">Amb menys de la meitat visible, el % nevat d'una zona s'allunya 9,1 punts (mediana, 25 casos) de la interpolació entre dies clars, davant de 2,7 a 4,3 punts amb un 50–90 % visible i 3,4 amb dies clars</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
-      <tr><td class="ajusta">Superfície sota núvols</td><td class="ajusta">La part tapada de cada franja es comporta com la part vista</td><td class="ajusta">Amb un 50–90 % de la zona visible, el % nevat s'allunya 2,7 a 4,3 punts (mediana, 98 casos) de la interpolació entre dies clars, com els dies clars (3,4): la hipòtesi aguanta. La xifra la porta separada (km² vistos i estimats)</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
+      <tr><td class="ajusta">Superfície sota núvols</td><td class="ajusta">La part tapada de cada franja es comporta com la part vista, si es veu almenys la meitat de la zona</td><td class="ajusta">Amb un 50–90 % de la zona visible, el % nevat s'allunya 2,7 a 4,3 punts (mediana, 98 casos) de la interpolació entre dies clars, com els dies clars (3,4): la hipòtesi aguanta. Amb menys de la meitat visible, l'estimació tendeix a sortir alta (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50–90 % tapat), perquè sota els núvols només es pot veure la neu molt brillant: aquells dies d'una zona no entren a les mitjanes, al % de l'habitual ni als rànquings. La xifra la porta separada (km² vistos i estimats)</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr><td class="ajusta">Resolució del càlcul de les xifres</td><td class="ajusta">30 m</td><td class="ajusta">El mapa es dibuixa a 20 m</td><td>Convenció</td></tr>
       <tr class="grup"><th colspan="4">Cota de neu</th></tr>
       <tr><td class="ajusta">Cota de neu</td><td class="ajusta">Altitud on el % nevat val 50 %</td><td class="ajusta">Krajčí et al. (2014). Ajust logístic: 29 m de diferència mitjana amb el seu mètode en 195 dies</td><td>Publicat</td></tr>
@@ -763,7 +763,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <h3>La neu</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Superfície nevada i % nevat</dt>
-    <dd>Part del terreny coberta de neu, en hectàrees (1 ha = 10.000 m²) o en % de l'àrea. El % es calcula sobre la part que el satèl·lit veu sense núvols; la superfície total suposa que la part tapada té el mateix % que la part vista de la mateixa franja d'altitud.</dd>
+    <dd>Part del terreny coberta de neu, en hectàrees (1 ha = 10.000 m²) o en % de l'àrea. El % es calcula sobre la part que el satèl·lit veu sense núvols; la superfície total suposa que la part tapada té el mateix % que la part vista de la mateixa franja d'altitud. És neu <i>visible des de dalt</i>: sota la capçada densa del bosc (prop de la meitat del terreny per sobre de 1.000 m) el satèl·lit no la pot veure, i els dies de molta neu el % nevat del bosc surt força més baix que el del terreny obert del costat.</dd>
     <dt id="glossari-cota-de-neu">Cota de neu</dt>
     <dd>Altitud a partir de la qual més de la meitat del terreny està nevat. S'obté ajustant una corba al % nevat de cada <a href="#glossari-franja">franja d'altitud</a> i buscant on val el 50 %. No és la cota on comença la neu (hi pot haver clapes més avall) ni la cota on neva, que depèn de la temperatura del moment. Al web es mostra arrodonida a 50 m (≈), perquè l'error típic contra les estacions és d'uns 165 m; les dades descarregables la guarden al metre.</dd>
     <dt id="glossari-franja">Franja d'altitud</dt>
@@ -817,7 +817,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-percentil">Percentil</dt>
     <dd>Valor que deixa per sota un cert % dels casos. Als gràfics, la franja entre els percentils 10 i 90 mostra on han caigut 8 de cada 10 temporades en aquella data: si la línia d'aquest any en surt, és una temporada excepcional.</dd>
     <dt id="glossari-tendencia">Tendència</dt>
-    <dd>Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb el pendent de Sen (Sen, 1968): la mediana dels pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que és molt poc probable que sigui fruit de la variació natural d'un any a l'altre.</dd>
+    <dd>Recta que resumeix com ha canviat una variable al llarg dels anys, calculada amb el pendent de Sen (Sen, 1968): la mediana dels pendents entre cada parell d'anys, poc sensible als anys extrems. Que sigui estadísticament significativa (test de Mann-Kendall, 95 %) vol dir que, si no hi hagués cap tendència, una sèrie així sortiria menys d'1 vegada de cada 20 per la variació d'un any a l'altre. Amb uns 25 anys, però, no es pot separar d'oscil·lacions naturals que duren decennis, i el pendent té un interval d'incertesa ample (el web el mostra).</dd>
     <dt id="glossari-r2">R² (coeficient de determinació)</dt>
     <dd>Indica, del 0 a l'1, com s'ajusta la corba als punts. A la cota de neu, un R² proper a 1 vol dir que el % nevat puja de manera neta amb l'altitud; si és inferior a 0,7, la cota no es dona. Es calcula amb totes les franges d'altitud; amb només les franges on la neu canvia (5–95 % nevat) dona el mateix valor típic (0,99), així que no és alt per culpa de les franges sense neu.</dd>
     <dt id="glossari-exactitud">Exactitud global</dt>

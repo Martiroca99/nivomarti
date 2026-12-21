@@ -543,7 +543,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics duo">
     <div class="grafic"><h3>Per altitud de l'estació</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
-      <p class="nota-grafic">Exactitud i kappa de Sentinel-2 per franja d'altitud.</p></div>
+      <p class="nota-grafic">Exactitud i kappa de Sentinel-2 per franja d'altitud.</p>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span id="n-alt-r2"></span></p></div>
     <div class="grafic"><h3>Per mes</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
       <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. De desembre a febrer són els mesos més difícils: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p></div>
@@ -648,6 +649,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=156"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=28" defer></script>
+<script src="validacio.js?v=29" defer></script>
 </body>
 </html>
