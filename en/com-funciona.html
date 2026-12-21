@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=98b530c6"></script>
+  <script src="i18n/en.js?v=f81ae331"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="dades.css?v=26">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/en/com-funciona.html", "name": "How it works", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/com-funciona.html#molla"}, "description": "How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_en.jpg", "width": 1200, "height": 630}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://laneuenxifres.cat/en/com-funciona.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/en/com-funciona.html", "name": "How it works", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/com-funciona.html#molla"}, "description": "How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://laneuenxifres.cat/en/com-funciona.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/com-funciona.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/com-funciona.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/com-funciona.html">
@@ -775,7 +775,21 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY-NC 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
-  <p>Every series shown on the site can be downloaded as CSV (comma separator, dot decimals, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, update date, citation, and the meaning and units of each column.</p>
+  <p>Every series shown on the website can be downloaded as CSV (comma separator, decimal point, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, the update date, the method version, the area of each zone, the citation and the meaning and units of every column.</p>
+  <details class="plec" id="csv-adreces"><summary>Stable URLs and quality flags</summary>
+  <p>The files are regenerated every day and have a stable URL that can be read directly from Python or R (<code>pandas.read_csv(url, comment='#')</code>). The same version exists in Catalan, Spanish and English: only the <code>#</code> lines change. The full list is in <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
+  <ul class="llista-adreces" style="overflow-wrap:anywhere;text-align:left">
+    <li><code data-csv-adreca="neu_sentinel2_zones.csv">https://laneuenxifres.cat/dades/csv/en/neu_sentinel2_zones.csv</code></li>
+    <li><code data-csv-adreca="indicadors_temporada.csv">https://laneuenxifres.cat/dades/csv/en/indicadors_temporada.csv</code></li>
+    <li><code data-csv-adreca="neu_diaria_temporada_2025.csv">https://laneuenxifres.cat/dades/csv/en/neu_diaria_temporada_2025.csv</code> (one per season, since 2000)</li>
+    <li><code data-csv-adreca="aigua_neu_conques.csv">https://laneuenxifres.cat/dades/csv/en/aigua_neu_conques.csv</code></li>
+  </ul>
+  <ul class="llista-camps-csv" style="text-align:left">
+    <li><code>zona_id</code>: short identifier of the zone (tot, aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu).</li>
+    <li><code>qualitat</code>: how much of the zone was seen cloud-free. A, 80 % or more; B, between 50 % and 80 %; C, less than 50 %, in which case the figure is mostly an estimate. It is our own convention, not validated.</li>
+    <li><code>cota_flag</code>: why the snow line is empty, or whether it is reliable. ok, reliable; no_arriba_50, no band reaches 50 % snow cover (little snow); sota_1000, the snow line is below 1,000 m (a lot of snow); sobre_3200; r2_baix or poca_neu, there is a snow line but the website does not show it.</li>
+  </ul>
+  </details>
   <ul class="llista-csv">
     <li><button type="button" class="boto-csv" data-csv="serie">Snow and snow line by zone (Sentinel-2)</button> <span>Every image since 2017: % snow-covered, hectares of snow and snow line by zone and aspect.</span></li>
     <li><button type="button" class="boto-csv" data-csv="indicadors">Indicators by season</button> <span>Since 2000: snow days, maximum extent, melt date, peak water, snowfall, winter temperature and winter isotherm.</span></li>
@@ -968,6 +982,6 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   s.value = String(a);
 })();
 </script>
-<script src="descarrega.js?v=7" defer></script>
+<script src="descarrega.js?v=8" defer></script>
 </body>
 </html>

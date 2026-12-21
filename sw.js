@@ -304,6 +304,9 @@ self.addEventListener('fetch', function (e) {
   if (req.headers.has('range')) { return; }
   var cami = u.pathname.slice(ARREL.length);
   if (cami === 'sw.js') { return; }
+  // CSV de descàrrega (dades/csv/): el navegador els baixa directament, sense desar-los a la memòria cau
+  // (si no, «totes les temporades» ompliria la cau de dades amb 27 fitxers i n'expulsaria els mapes)
+  if (/^dades\/csv\//.test(cami)) { return; }
 
   if (req.mode === 'navigate' || /\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
@@ -326,7 +329,7 @@ self.addEventListener('message', function (e) {
     var u; try { u = new URL(s); } catch (err) { return null; }
     if (u.origin !== self.location.origin || u.pathname.indexOf(ARREL) !== 0) { return null; }
     var cami = u.pathname.slice(ARREL.length), cau, clau;
-    if (cami === 'sw.js') { return null; }
+    if (cami === 'sw.js' || /^dades\/csv\//.test(cami)) { return null; }
     if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
     else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
     else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
