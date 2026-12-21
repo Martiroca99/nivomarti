@@ -1976,11 +1976,11 @@ window.avisError = function (cont, text) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = {
     ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
-      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', so: 'So suau quan canvia una xifra', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
-      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
+      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -2000,6 +2000,7 @@ window.avisError = function (cont, text) {
     validacio: '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/>',
     sobre: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     lluna: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    so: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
     app: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>'
   };
   window.fullApp = null;
@@ -2192,6 +2193,8 @@ window.avisError = function (cont, text) {
     var idi = document.querySelector('header .idiomes');
     if (idi) { h += '<div class="fa-fila"><span>' + T.idioma + '</span><div class="fa-seg fa-idiomes">' + idi.innerHTML + '</div></div>'; }
     h += '<label class="fa-fila"><span class="fa-ic-t">' + SVG(IC.lluna) + T.tema + '</span><input type="checkbox" class="fa-interruptor" role="switch"></label>';
+    // So suau quan una xifra de la portada canvia des de l'última visita (app.js, apartat 5). Per defecte, apagat.
+    h += '<label class="fa-fila"><span class="fa-ic-t">' + SVG(IC.so) + T.so + '</span><input type="checkbox" class="fa-interruptor fa-so" role="switch"></label>';
     var dins = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     if (!dins && document.querySelector('.boto-app')) { h += '<button type="button" class="fa-fila fa-app"><span class="fa-ic-t">' + SVG(IC.app) + T.app + '</span><span aria-hidden="true">›</span></button>'; }
     h += '</div>';
@@ -2214,6 +2217,9 @@ window.avisError = function (cont, text) {
     [].forEach.call(c.querySelectorAll('.fa-idiomes a'), function (a) {
       a.addEventListener('click', function () { if (a.getAttribute('aria-current') !== 'true') { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; } });
     });
+    var so = c.querySelector('.fa-so');
+    try { so.checked = localStorage.getItem('app-so') === '1'; } catch (e) {}
+    so.addEventListener('change', function () { try { if (so.checked) { localStorage.setItem('app-so', '1'); } else { localStorage.removeItem('app-so'); } } catch (e) {} });
     var fc = c.querySelector('.fa-cerca');
     if (fc) { fc.addEventListener('click', function () { var o = obert; if (o) { o.tanca(true, false, true); } window.obreCerca(); }); }
     var ap = c.querySelector('.fa-app');
@@ -3294,7 +3300,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=3'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=4'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
