@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=89db9cfa"></script>
+  <script src="i18n/en.js?v=852b410f"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -614,6 +614,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p>Normalised Difference Snow Index:</p>
       <div class="formula">NDSI = (B3 − B11) / (B3 + B11)</div>
       <p>A pixel is snow if NDSI exceeds the threshold (0.5 in open areas and 0.4 in forest) and near-infrared reflectance (B8) is above 0.11, to rule out water.</p>
+      <p>Resolution: band B11 has 20 m pixels, so the snow map is drawn at 20 m; the figures (km², % and snow line) are computed at 30 m, like the series since 2017.</p>
       <p>Snow mixed with rock (NDSI ≥ 0.4 and red B4 &gt; 0.2) and snow on shaded north-facing slopes (NDSI ≥ 0.6, even if dark; and in deep shade, NDSI ≥ 0.88 with almost zero B11) also count as snow, outside lakes. Pixels that the cloud filter flags as cloud but have a clear snow signature are treated as seen. On the map, snow patches (bright pixels with NDSI ≥ 0.1 that fall short of snow: snow mixed with rock or with sparse trees) are shown in light blue, but they do not count in the numbers.</p>
     </div>
     <div class="targeta">
@@ -639,12 +640,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-tecnica"><strong>Technical note.</strong> The full method, data sources, uncertainties and the comparison between sensors (Sentinel-2 and MODIS) and with the literature are described in the <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">technical note on the method (PDF in Catalan)</a>.</p>
 
   <h2 id="estat-validacio">Validation status of each figure</h2>
-  <p>Every figure on this site has a published basis, an official source or our own validation against independent measurements. Those that don't yet have one carry the <span class="beta">BETA</span> label: they are estimates, may change and should not be used as exact figures.</p>
+  <p>Every figure on this site has a published basis, an official source or our own validation against independent measurements. Those that don't yet have one carry the <span class="beta">BETA</span> label: they are estimates, may change and should not be used as exact figures. “Derived” means a calculation or definition built on a validated figure: it has no validation of its own, but inherits that of the underlying figure.</p>
   <div class="taula-wrap"><table class="taula taula-estat">
     <thead><tr><th>Figure</th><th>Status</th><th>Basis</th><th>Validation</th></tr></thead>
     <tbody>
       <tr><td class="ajusta">Snow map and snow-covered area (Sentinel-2)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NDSI index (Dozier 1989; Hall et al. 1995, 2002) and rules based on Theia (Gascoin et al. 2019), with a general threshold of 0.5 instead of 0.4 (see <a href="en/com-funciona.html#parametres">the parameters</a>)</td><td class="ajusta">18 XEMA stations, 2016–2026: 87 % accuracy, kappa 0.74 (<a href="en/validacio.html">validation</a>)</td></tr>
-      <tr><td class="ajusta">% of normal, % by elevation and aspect</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Computed directly from the snow map; “normal” = mean of the Sentinel-2 seasons since 2017</td><td class="ajusta">Inherits the map validation</td></tr>
+      <tr><td class="ajusta">% of normal, % by elevation and aspect</td><td>Derived</td><td class="ajusta">Computed directly from the snow map; “normal” = mean of the Sentinel-2 seasons since 2017</td><td class="ajusta">Inherits the map validation</td></tr>
       <tr><td class="ajusta">Series since 2000 (MODIS)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NASA MOD10A1 product</td><td class="ajusta">Same stations: 86.6 % accuracy, kappa 0.73</td></tr>
       <tr><td class="ajusta">Snow line (50 %)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Regional snow line elevation (Krajčí et al. 2014), with a logistic fit</td><td class="ajusta">Matches Krajčí's method (29 m mean difference over 195 days). Against XEMA stations, 86 % correct; when it fails, the station is about 165 m from the line (median). It marks where half of the terrain is snow-covered: at the stations there is often snow some 250 m lower</td></tr>
       <tr><td class="ajusta">Snow water, snowfall and melt (ERA5-Land)</td><td>External source</td><td class="ajusta">ECMWF reanalysis (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Underestimates in the mountains: only for comparing years</td></tr>
@@ -875,7 +876,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-superficie">Snow-covered area and % snow cover</dt>
     <dd>Part of the ground covered by snow, in hectares (1 ha = 10,000 m²) or as a % of the area. The % is computed over the part the satellite sees without clouds; the total area assumes the hidden part has the same % as the visible part of the same elevation band. It is snow <i>visible from above</i>: under dense forest canopy (about half of the ground above 1,000 m) the satellite cannot see it, and on very snowy days the forest's % snow-covered comes out well below that of the open ground next to it.</dd>
     <dt id="glossari-cota-de-neu">Snow line</dt>
-    <dd>Elevation above which more than half of the ground is snow-covered. It is found by fitting a curve to the % snow cover of each <a href="en/com-funciona.html#glossari-franja">elevation band</a> and finding where it reaches 50 %. It is not the elevation where snow begins (there may be patches lower down) nor the snow level during a snowfall, which depends on the temperature at that moment. On the site it is shown rounded to 50 m (≈), because the typical error against the stations is about 165 m; the downloadable data keep it to the metre.</dd>
+    <dd>Elevation above which more than half of the ground is snow-covered. It is found by fitting a curve to the % snow cover of each <a href="en/com-funciona.html#glossari-franja">elevation band</a> and finding where it reaches 50 %. It is not the elevation where snow begins (there may be patches lower down) nor the snow level during a snowfall, which depends on the temperature at that moment. On the site it is shown rounded to 50 m (≈); the downloadable data keep it to the metre. Against the XEMA stations it is right on 86 % of days; when it is wrong, the station is about 165 m from the snow line (median of the errors), and stations often have snow about 250 m below the snow line, because it marks where half the ground is snow-covered, not where snow begins.</dd>
     <dt id="glossari-franja">Elevation band</dt>
     <dd>A 100 m elevation interval (for example, from 1,800 to 1,900 m). The study area is split into 22 bands between 1,000 and 3,200 m.</dd>
     <dt id="glossari-orientacio">Aspect</dt>

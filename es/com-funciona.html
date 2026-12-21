@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=5f6c96de"></script>
+  <script src="i18n/es.js?v=690e37ca"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -614,6 +614,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p>Índice de nieve de diferencia normalizada:</p>
       <div class="formula">NDSI = (B3 − B11) / (B3 + B11)</div>
       <p>Un píxel es nieve si el NDSI supera el umbral (0,5 en zonas abiertas y 0,4 en bosque) y la reflectancia en el infrarrojo cercano (B8) es superior a 0,11, para descartar el agua.</p>
+      <p>Resolución: la banda B11 tiene píxeles de 20 m, y por eso el mapa de nieve se dibuja a 20 m; las cifras (km², % y cota) se calculan a 30 m, como la serie desde 2017.</p>
       <p>Además, se cuenta como nieve la nieve mezclada con roca (NDSI ≥ 0,4 y rojo B4 &gt; 0,2) y la nieve de las umbrías sombreadas (NDSI ≥ 0,6, aunque sea oscura; y en sombra profunda, NDSI ≥ 0,88 con B11 casi nulo), fuera de los lagos. Los píxeles que el filtro de nubes marca como nube pero tienen una firma clara de nieve se consideran vistos. En el mapa, las manchas de nieve (píxeles brillantes con NDSI ≥ 0,1 que no llegan a nieve: nieve mezclada con roca o con árboles dispersos) salen en azul claro, pero no cuentan en las cifras.</p>
     </div>
     <div class="targeta">
@@ -639,12 +640,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-tecnica"><strong>Nota técnica.</strong> El método completo, las fuentes, las incertidumbres y la comparación entre sensores (Sentinel-2 y MODIS) y con la literatura se describen en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF en catalán)</a>.</p>
 
   <h2 id="estat-validacio">Estado de validación de cada dato</h2>
-  <p>Cada dato de la web tiene una base publicada, una fuente oficial o una validación nuestra con medidas independientes. Los que aún no la tienen llevan la etiqueta <span class="beta">BETA</span>: son estimaciones, pueden cambiar y no deben usarse como cifra exacta.</p>
+  <p>Cada dato de la web tiene una base publicada, una fuente oficial o una validación nuestra con medidas independientes. Los que aún no la tienen llevan la etiqueta <span class="beta">BETA</span>: son estimaciones, pueden cambiar y no deben usarse como cifra exacta. «Derivado» quiere decir que es un cálculo o una definición hecha sobre un dato validado: no tiene validación propia, pero hereda la del dato de base.</p>
   <div class="taula-wrap"><table class="taula taula-estat">
     <thead><tr><th>Dato</th><th>Estado</th><th>Base</th><th>Validación</th></tr></thead>
     <tbody>
       <tr><td class="ajusta">Mapa y superficie nevada (Sentinel-2)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Índice NDSI (Dozier 1989; Hall et al. 1995, 2002) y reglas basadas en Theia (Gascoin et al. 2019), con umbral general 0,5 en lugar de 0,4 (ver <a href="es/com-funciona.html#parametres">los parámetros</a>)</td><td class="ajusta">18 estaciones XEMA, 2016–2026: 87 % de acierto, kappa 0,74 (<a href="es/validacio.html">validación</a>)</td></tr>
-      <tr><td class="ajusta">% de lo habitual, % por altitud y orientación</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cálculo directo sobre el mapa de nieve; «habitual» = media de las temporadas Sentinel-2 desde 2017</td><td class="ajusta">Hereda la validación del mapa</td></tr>
+      <tr><td class="ajusta">% de lo habitual, % por altitud y orientación</td><td>Derivado</td><td class="ajusta">Cálculo directo sobre el mapa de nieve; «habitual» = media de las temporadas Sentinel-2 desde 2017</td><td class="ajusta">Hereda la validación del mapa</td></tr>
       <tr><td class="ajusta">Series desde 2000 (MODIS)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Producto MOD10A1 de la NASA</td><td class="ajusta">Mismas estaciones: 86,6 % de acierto, kappa 0,73</td></tr>
       <tr><td class="ajusta">Cota de nieve (50 %)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cota regional de nieve (Krajčí et al. 2014), con un ajuste logístico</td><td class="ajusta">Coincide con el método de Krajčí (29 m de diferencia media en 195 días). Con las estaciones XEMA, 86 % de acierto; cuando falla, la estación está a unos 165 m de la cota (mediana). Marca donde la mitad del terreno está nevado: en las estaciones a menudo hay nieve unos 250 m más abajo</td></tr>
       <tr><td class="ajusta">Agua en la nieve, nieve caída y fundida (ERA5-Land)</td><td>Fuente externa</td><td class="ajusta">Reanálisis del ECMWF (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Se queda corto en la montaña: solo sirve para comparar años</td></tr>
@@ -875,7 +876,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-superficie">Superficie nevada y % nevado</dt>
     <dd>Parte del terreno cubierta de nieve, en hectáreas (1 ha = 10.000 m²) o en % del área. El % se calcula sobre la parte que el satélite ve sin nubes; la superficie total supone que la parte tapada tiene el mismo % que la parte vista de la misma franja de altitud. Es nieve <i>visible desde arriba</i>: bajo la copa densa del bosque (cerca de la mitad del terreno por encima de 1.000 m) el satélite no puede verla, y los días de mucha nieve el % nevado del bosque sale bastante más bajo que el del terreno abierto de al lado.</dd>
     <dt id="glossari-cota-de-neu">Cota de nieve</dt>
-    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m (≈), porque el error típico frente a las estaciones es de unos 165 m; los datos descargables la guardan al metro.</dd>
+    <dd>Altitud a partir de la cual más de la mitad del terreno está nevado. Se obtiene ajustando una curva al % nevado de cada <a href="es/com-funciona.html#glossari-franja">franja de altitud</a> y buscando dónde vale el 50 %. No es la cota donde empieza la nieve (puede haber manchas más abajo) ni la cota a la que nieva, que depende de la temperatura del momento. En la web se muestra redondeada a 50 m (≈); los datos descargables la guardan al metro. Frente a las estaciones XEMA acierta el 86 % de los días; cuando falla, la estación está a unos 165 m de la cota (mediana de los errores), y en las estaciones a menudo hay nieve unos 250 m por debajo de la cota, porque marca dónde está nevada la mitad del terreno y no dónde empieza la nieve.</dd>
     <dt id="glossari-franja">Franja de altitud</dt>
     <dd>Intervalo de 100 m de altitud (por ejemplo, de 1.800 a 1.900 m). El área de estudio se divide en 22 franjas entre 1.000 y 3.200 m.</dd>
     <dt id="glossari-orientacio">Orientación</dt>
