@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=5f6c96de"></script>
+  <script src="i18n/es.js?v=0146acb0"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -34,7 +34,29 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
-  <link rel="stylesheet" href="estil.css?v=349">
+  <link rel="stylesheet" href="estil.css?v=350">
+  <style>/* «Les grans nevades des del 2000» (cronica.js, episodis) */
+.gn { margin: 2rem 0; }
+.gn-titular { font-size: 1.05rem; }
+.gn-filtres { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: .6rem 0 .8rem; }
+.gn-zona-l { font-size: .88rem; color: var(--suau); display: inline-flex; gap: 6px; align-items: center; }
+.gn-zona-l select { font: inherit; color: var(--text); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 15em; }
+.gn-grafic { margin: 0 0 12px; }
+.grafic .lloc.gn-lloc { height: 600px; }
+@media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } .gn-zona-l { width: 100%; } .gn-zona-l select { flex: 1; max-width: none; } }
+.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
+.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
+.gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
+.gn-fitxa .gn-rang { font-weight: 700; }
+.gn-fitxa .gn-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--suau); font-size: 1.2rem; cursor: pointer; }
+.gn-fitxa .gn-x:hover, .gn-fitxa .gn-x:focus-visible { background: rgba(127, 127, 127, .14); color: var(--text); }
+.gn-zb { display: grid; grid-template-columns: max-content 1fr 4.2em; gap: 3px 8px; align-items: center; font-size: .8rem; margin: 6px 0 8px; max-width: 30rem; }
+.gn-zb span { color: var(--suau); }
+.gn-zb i { display: block; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .14); overflow: hidden; }
+.gn-zb b { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--neu)); }
+.gn-zb em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+.gn-fitxa .gn-s2 { font-size: .84rem; color: var(--suau); }
+</style>
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -587,6 +609,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="arxiu">Todas las crónicas</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Cargando…</li></ul>
 
+  <section id="grans-nevades" class="gn">
+  <h2>Las grandes nevadas desde 2000 <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2>
+  <p class="gn-titular" id="gn-titular">Cada gran nevada y cada fusión rápida que el satélite ha visto en el Pirineo catalán desde 2000, con su firma: si la nieve ha entrado por el oeste (atlántica) o por el este (mediterránea).</p>
+  <div class="gn-filtres">
+    <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Tipo de episodio"></div>
+    <label class="gn-zona-l">Zona <select id="gn-zona"><option value="">Todo el Pirineo catalán</option></select></label>
+  </div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada y cada fusión rápida, temporada a temporada (MODIS, contexto desde 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>Qué muestra.</b> Cada punto es una gran nevada (encima de la línea de cada temporada) o una fusión rápida (debajo, en naranja), vistas por el satélite MODIS desde 2000.</p><p><b>Cómo leerlo.</b> Cuanto mayor es el punto, más km² de terreno han quedado blancos (o se han quedado sin nieve). El color dice por dónde ha entrado la nevada: azul, por el oeste (atlántica, sobre todo Arán y Ribagorçana); verde, por el este (mediterránea, sobre todo Ter-Freser y Perafita); lila, general en casi todo el Pirineo; gris, local. Toca un punto para ver su ficha.</p><p><b>Atención.</b> Los km² dicen cuánta superficie ha quedado blanca, no cuánta nieve ha caído: una nevada muy gruesa sobre nieve vieja gana pocos km². MODIS tiene píxeles de 500 m y no ve a través de las nubes: se compara el último día despejado de antes con el primero de después.</p><p class="ajuda-mes"><a href="es/com-funciona.html#episodis">Cómo se calcula →</a></p></div></div>
+    <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
+    <p class="peu">MODIS (500 m) como contexto desde 2000. Desde 2017, cada episodio se comprueba con Sentinel-2 (20 m) cuando hay imágenes despejadas cerca.</p>
+  </div>
+  <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Por dónde ha entrado la nieve cada temporada (% de los km² ganados)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Qué muestra.</b> De toda la superficie que han blanqueado las grandes nevadas de una temporada, qué parte lo ha hecho con una nevada atlántica, mediterránea, general o local.</p><p><b>Cómo leerlo.</b> Una barra muy azul es un invierno de nevadas del oeste; una muy verde, de entradas de levante por el este.</p><p><b>Atención.</b> Cuenta km² ganados, no espesor. La temporada en curso aún no está completa.</p></div></div>
+    <div class="lloc"><canvas id="gn-reg"></canvas></div>
+    <p class="peu" id="gn-reg-peu">MODIS, contexto desde 2000.</p>
+  </div>
+  <details class="plec"><summary>Más detalles</summary>
+  <p>Una nevada entra en el catálogo cuando la superficie nevada de todo el Pirineo catalán crece más que el ruido normal de MODIS (el percentil 95 de los cambios en 3 días sin nieve caída, unos 50&nbsp;km²) entre dos días despejados separados como mucho 7 días, y el modelo ERA5-Land da nieve caída. Una fusión es rápida cuando la nieve retrocede más que en el 95&nbsp;% de los periodos sin nevada de la misma duración, con fusión en ERA5-Land o la isoterma de 0&nbsp;°C por encima de los 2.500&nbsp;m. La firma compara la ganancia relativa del oeste (Arán y Ribagorçana) con la del este (Ter-Freser y Perafita).</p>
+  <p id="gn-validacio">Validación con las estaciones de nieve de la XEMA: cargando…</p>
+  <p>No es ninguna previsión ni dice nada del peligro de aludes: para la montaña, mira el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC. Datos abiertos: <a href="dades/episodis.json"><code>episodis.json</code></a> · <a href="es/com-funciona.html#episodis">método</a>.</p>
+  </details>
+  </section>
+
   <h2 id="subscriu">Recíbela cada lunes</h2>
   <p>La crónica se escribe sola cada lunes por la mañana, cuando llegan los datos nuevos del satélite. Para recibirla sin tener que entrar en la web, añade este canal a tu lector de noticias (Feedly, Inoreader, NetNewsWire…):</p>
   <p class="cr-rss"><a href="cronica.xml" class="m-comparteix" id="cr-rss">📰 Canal RSS de la crónica</a> <button type="button" class="m-comparteix" id="cr-copia">Copia la dirección</button></p>
@@ -642,6 +687,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=26" defer></script>
+<script src="cronica.js?v=27" defer></script>
 </body>
 </html>

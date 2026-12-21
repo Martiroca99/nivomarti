@@ -336,7 +336,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=24" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=25" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
@@ -889,14 +889,14 @@ def pagina_est(P, r, l, idd, c):
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n%s  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
-        botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])) + ('<p>%s</p>' % t['com_of'] if of_km else ''),
+        bloc_historia(r, l, 'estacio', idd, c['mena']), botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])) + ('<p>%s</p>' % t['com_of'] if of_km else ''),
         e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -1126,13 +1126,13 @@ def pagina_ruta(P, r, l, idd, c, rt):
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
     cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n'
+           '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n%s'
            '  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), sortir(l, rt['cim_id']) if rt.get('cim_id') in r['cims'] else '', endreca(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
-        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))),
+        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), bloc_historia(r, l, 'ruta', idd),
         avis, postal_peca(r, l, lat_c, lon_c, cim_nom), ''.join(bot),
         e(tc['com']), ''.join('<p>%s</p>' % x for x in t['com']),
         e(t['altres']), altres, peu_allaus(l), pre(l), e(tc['mapa_tot']))
@@ -1154,6 +1154,208 @@ def pagina_ruta(P, r, l, idd, c, rt):
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 
 
+# =============================== HISTÒRIA: SETMANES AMB NEU (dades/llocs_historia.json) ===============================
+# scripts/llocs_historia.py compta, a cada fotograma setmanal del timelapse, la part de les pistes o de la ruta amb neu.
+# Es pinta aquí (estàtic) perquè aquestes pàgines ja es refan cada dia just després del càlcul, el text ja surt traduït
+# i es veu sense JavaScript; llocs.js només hi posa l'etiqueta de cada casella. CSS en línia, com FOTO_CSS.
+TH = {
+    'ca': {'h_est': 'Setmanes amb neu a les pistes (vista pel satèl·lit)', 'h_ruta': 'Quan sol estar nevada tota la ruta',
+           'frase_est': 'Les últimes {0} temporades: entre {1} ({2}) i {3} setmanes ({4}) amb almenys mitja estació nevada; mediana {5}.',
+           'frase_ruta': 'Les últimes {0} temporades: entre {1} ({2}) i {3} setmanes ({4}) amb almenys el 90\u00a0% de la ruta nevada; mediana {5}.',
+           'fin_ruta': 'Finestra típica: {0} a {1} (≥\u00a0{2} de {3} temporades{4}).', 'fin_est': 'Normalment (≥\u00a0{2} de {3} temporades{4}), {0} a {1}.',
+           'fin_forats': ', {0} de les {1} setmanes', 'de': 'de ',
+           'fin_no_ruta': 'No hi ha una finestra fixa: la ruta sencera nevada (≥\u00a090\u00a0%) dura poques setmanes i no són les mateixes cada any (com a molt {0} de {1} temporades la mateixa setmana).',
+           'fin_no_est': 'No hi ha cap setmana del calendari amb mitja estació nevada en almenys {0} de {1} temporades.',
+           'per': ['principis {d}', 'mitjan {n}', 'finals {d}'],
+           'mes_n': ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
+           'tip_est': '{0}: {1}\u00a0% de les pistes amb neu', 'tip_ruta': '{0}: {1}\u00a0% de la ruta amb neu', 'tip_cota': ' · neu contínua des del cim fins a {0}\u00a0m',
+           'tip_nd': '{0}: sense dades (núvols més de 14 dies)', 'curs': 'en curs',
+           'tot_est': 'setmanes amb ≥\u00a050\u00a0%', 'tot_ruta': 'setmanes amb ≥\u00a090\u00a0%',
+           'll': ['≥\u00a090\u00a0%', '50–90\u00a0%', '15–50\u00a0%', 'menys del 15\u00a0%', 'sense dades'],
+           'll_est': 'Cada casella és una setmana, de novembre a maig, pintada amb la part de les pistes que el satèl·lit veu amb neu. A la dreta, les setmanes amb almenys la meitat de les pistes nevades.',
+           'll_ruta': 'Cada casella és una setmana, de novembre a maig, pintada amb la part de la ruta que el satèl·lit veu amb neu. Compten (a la dreta) les setmanes amb almenys el 90\u00a0% de la ruta nevada, en blau fosc.',
+           'aria_est': 'Setmanes amb almenys la meitat de les pistes nevades, per temporada: {0}.', 'aria_ruta': 'Setmanes amb almenys el 90\u00a0% de la ruta nevada, per temporada: {0}.',
+           'nota_ruta': 'És la continuïtat de la neu vista pel satèl·lit, no l\'estat de la neu ni el perill d\'allaus: consulta el {0} i el {1} de l\'ICGC.',
+           'bpa': 'BPA', 'geo': 'Geoíndex Allaus',
+           'nordic': 'Circuits de nòrdic sovint dins el bosc: sota els arbres el satèl·lit no veu bé la neu, i aquí poden sortir menys setmanes de les que hi ha hagut neu.',
+           'mes': 'Més detalls',
+           'det_est': 'Neu vista pel satèl·lit a les pistes: el Sentinel-2 no distingeix la neu natural de la fabricada ni de la trepitjada, i no és el que diu el parte de l\'estació. Cada setmana és l\'última observació clara de cada píxel dels 14 dies anteriors al diumenge (el mateix fotograma del timelapse), així que dues setmanes seguides comparteixen dies. Els píxels són de ~75\u00a0m: les pistes estretes i les de bosc es barregen amb el terreny del costat. Els trossos tapats per núvols no compten; si ho estava més de la meitat de les pistes, la setmana surt «sense dades» (gris). No diu res de l\'estat de la neu.',
+           'det_ruta': 'La part de les mostres del traçat aproximat (una cada 25\u00a0m) que el satèl·lit veu amb neu, a cada fotograma setmanal del timelapse (l\'última observació clara dels 14 dies anteriors al diumenge; dues setmanes seguides comparteixen dies). Píxels de ~75\u00a0m: un corredor estret o un bosc poden no sortir nevats encara que s\'hi pugui passar amb esquís, i al revés. Els trams tapats per núvols no compten; si ho estava més de la meitat de la ruta, la setmana surt «sense dades» (gris). La «finestra típica» són les setmanes del calendari amb almenys el 90\u00a0% de la ruta nevada en almenys 5 de les 9 temporades completes.',
+           'metode': 'Com es calcula'},
+    'es': {'h_est': 'Semanas con nieve en las pistas (vista por el satélite)', 'h_ruta': 'Cuándo suele estar nevada toda la ruta',
+           'frase_est': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos la mitad de las pistas nevadas; mediana {5}.',
+           'frase_ruta': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos el 90\u00a0% de la ruta nevada; mediana {5}.',
+           'fin_ruta': 'Ventana típica: {0} a {1} (≥\u00a0{2} de {3} temporadas{4}).', 'fin_est': 'Normalmente (≥\u00a0{2} de {3} temporadas{4}), {0} a {1}.',
+           'fin_forats': ', {0} de las {1} semanas', 'de': 'de ',
+           'fin_no_ruta': 'No hay una ventana fija: la ruta entera nevada (≥\u00a090\u00a0%) dura pocas semanas y no son las mismas cada año (como mucho {0} de {1} temporadas la misma semana).',
+           'fin_no_est': 'No hay ninguna semana del calendario con la mitad de las pistas nevadas en al menos {0} de {1} temporadas.',
+           'per': ['principios {d}', 'mediados {d}', 'finales {d}'],
+           'mes_n': ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+           'tip_est': '{0}: {1}\u00a0% de las pistas con nieve', 'tip_ruta': '{0}: {1}\u00a0% de la ruta con nieve', 'tip_cota': ' · nieve continua desde la cima hasta {0}\u00a0m',
+           'tip_nd': '{0}: sin datos (nubes más de 14 días)', 'curs': 'en curso',
+           'tot_est': 'semanas con ≥\u00a050\u00a0%', 'tot_ruta': 'semanas con ≥\u00a090\u00a0%',
+           'll': ['≥\u00a090\u00a0%', '50–90\u00a0%', '15–50\u00a0%', 'menos del 15\u00a0%', 'sin datos'],
+           'll_est': 'Cada casilla es una semana, de noviembre a mayo, pintada con la parte de las pistas que el satélite ve con nieve. A la derecha, las semanas con al menos la mitad de las pistas nevadas.',
+           'll_ruta': 'Cada casilla es una semana, de noviembre a mayo, pintada con la parte de la ruta que el satélite ve con nieve. Cuentan (a la derecha) las semanas con al menos el 90\u00a0% de la ruta nevada, en azul oscuro.',
+           'aria_est': 'Semanas con al menos la mitad de las pistas nevadas, por temporada: {0}.', 'aria_ruta': 'Semanas con al menos el 90\u00a0% de la ruta nevada, por temporada: {0}.',
+           'nota_ruta': 'Es la continuidad de la nieve vista por el satélite, no el estado de la nieve ni el peligro de aludes: consulta el {0} y el {1} del ICGC.',
+           'bpa': 'BPA', 'geo': 'Geoíndex Aludes',
+           'nordic': 'Circuitos de nórdico a menudo dentro del bosque: bajo los árboles el satélite no ve bien la nieve, y aquí pueden salir menos semanas de las que ha habido nieve.',
+           'mes': 'Más detalles',
+           'det_est': 'Nieve vista por el satélite en las pistas: el Sentinel-2 no distingue la nieve natural de la fabricada ni de la pisada, y no es lo que dice el parte de la estación. Cada semana es la última observación clara de cada píxel de los 14 días anteriores al domingo (el mismo fotograma del timelapse), así que dos semanas seguidas comparten días. Los píxeles son de ~75\u00a0m: las pistas estrechas y las de bosque se mezclan con el terreno de al lado. Los trozos tapados por nubes no cuentan; si lo estaba más de la mitad de las pistas, la semana sale «sin datos» (gris). No dice nada del estado de la nieve.',
+           'det_ruta': 'La parte de las muestras del trazado aproximado (una cada 25\u00a0m) que el satélite ve con nieve, en cada fotograma semanal del timelapse (la última observación clara de los 14 días anteriores al domingo; dos semanas seguidas comparten días). Píxeles de ~75\u00a0m: un corredor estrecho o un bosque pueden no salir nevados aunque se pueda pasar con esquís, y al revés. Los tramos tapados por nubes no cuentan; si lo estaba más de la mitad de la ruta, la semana sale «sin datos» (gris). La «ventana típica» son las semanas del calendario con al menos el 90\u00a0% de la ruta nevada en al menos 5 de las 9 temporadas completas.',
+           'metode': 'Cómo se calcula'},
+    'en': {'h_est': 'Weeks with snow on the pistes (seen by satellite)', 'h_ruta': 'When the whole route is usually snow-covered',
+           'frase_est': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least half the pistes snow-covered; median {5}.',
+           'frase_ruta': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least 90\u00a0% of the route snow-covered; median {5}.',
+           'fin_ruta': 'Typical window: {0} to {1} (≥\u00a0{2} of {3} seasons{4}).', 'fin_est': 'Usually (≥\u00a0{2} of {3} seasons{4}), {0} to {1}.',
+           'fin_forats': ', {0} of the {1} weeks', 'de': '',
+           'fin_no_ruta': 'There is no fixed window: the whole route snow-covered (≥\u00a090\u00a0%) lasts only a few weeks, and not the same ones every year (at most {0} of {1} seasons in the same week).',
+           'fin_no_est': 'No calendar week has half the pistes snow-covered in at least {0} of {1} seasons.',
+           'per': ['early {n}', 'mid-{n}', 'late {n}'],
+           'mes_n': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+           'tip_est': '{0}: {1}\u00a0% of the pistes with snow', 'tip_ruta': '{0}: {1}\u00a0% of the route with snow', 'tip_cota': ' · continuous snow from the summit down to {0}\u00a0m',
+           'tip_nd': '{0}: no data (clouds for over 14 days)', 'curs': 'ongoing',
+           'tot_est': 'weeks with ≥\u00a050\u00a0%', 'tot_ruta': 'weeks with ≥\u00a090\u00a0%',
+           'll': ['≥\u00a090\u00a0%', '50–90\u00a0%', '15–50\u00a0%', 'under 15\u00a0%', 'no data'],
+           'll_est': 'Each square is a week, from November to May, coloured with the share of the pistes the satellite sees with snow. On the right, the weeks with at least half the pistes snow-covered.',
+           'll_ruta': 'Each square is a week, from November to May, coloured with the share of the route the satellite sees with snow. The count on the right is the weeks with at least 90\u00a0% of the route snow-covered, in dark blue.',
+           'aria_est': 'Weeks with at least half the pistes snow-covered, by season: {0}.', 'aria_ruta': 'Weeks with at least 90\u00a0% of the route snow-covered, by season: {0}.',
+           'nota_ruta': 'This is how continuous the snow looks from the satellite, not the snow conditions or the avalanche danger: check the ICGC {0} and {1}.',
+           'bpa': 'BPA', 'geo': 'Avalanche Geoindex',
+           'nordic': 'Cross-country trails are often in the forest: the satellite does not see the snow well under the trees, so fewer weeks may show here than actually had snow.',
+           'mes': 'More details',
+           'det_est': 'Snow seen by satellite on the pistes: Sentinel-2 cannot tell natural snow from machine-made or groomed snow, and this is not the resort\'s snow report. Each week is the latest clear observation of each pixel in the 14 days before the Sunday (the same timelapse frame), so two consecutive weeks share days. Pixels are ~75\u00a0m: narrow and forest pistes are mixed with the ground next to them. Parts hidden by clouds do not count; if more than half the pistes were hidden, the week shows as “no data” (grey). It says nothing about snow conditions.',
+           'det_ruta': 'The share of the samples of the approximate track (one every 25\u00a0m) that the satellite sees with snow, in each weekly timelapse frame (the latest clear observation in the 14 days before the Sunday; two consecutive weeks share days). Pixels are ~75\u00a0m: a narrow gully or a forest may not show snow even if you can get through on skis, and vice versa. Stretches hidden by clouds do not count; if more than half the route was hidden, the week shows as “no data” (grey). The “typical window” is the calendar weeks with at least 90\u00a0% of the route snow-covered in at least 5 of the 9 complete seasons.',
+           'metode': 'How it is calculated'},
+}
+HIST_COLORS = ['#1d4ed8', '#3b82f6', '#93c5fd', '#c9a27a', '#8a94a6']
+HIST_CSS = ('<style>'
+            '.lh-bloc{margin-top:16px;position:relative}.lh-tip{white-space:normal;max-width:min(330px,100%);box-sizing:border-box}'
+            '.lh-bloc h3 .beta{margin-left:6px;vertical-align:middle}'
+            '.lh-frase{margin:4px 0 2px;font-weight:600}.lh-fin{margin:2px 0 8px}'
+            '.lh-g{position:relative;display:grid;grid-template-columns:4.9em repeat(30,minmax(0,1fr)) 2.2em;column-gap:2px;row-gap:3px;align-items:center;font-size:.78rem;font-variant-numeric:tabular-nums;margin:6px 0 4px;touch-action:manipulation}'
+            '.lh-gm{margin-bottom:0}.lh-g .lh-m{grid-row:1;color:var(--suau);font-size:.72rem;white-space:nowrap;overflow:visible;line-height:1.1;border-left:1px solid var(--targeta-vora);padding-left:2px}'
+            '.lh-g .lh-a{grid-column:1;color:var(--suau);white-space:nowrap}.lh-g .lh-a.ara{color:var(--text);font-weight:700}'
+            '.lh-g .lh-n{text-align:right;font-weight:700;color:var(--xifra)}.lh-g .lh-cap{grid-row:1;grid-column:32;text-align:right;color:var(--suau);font-size:.7rem}'
+            '.lh-c{display:block;height:16px;border-radius:2px;background:var(--c);cursor:default}'
+            '.lh-c.k4{background:repeating-linear-gradient(135deg,#8a94a6 0 2px,#b6bdca 2px 4px)}'
+            '.lh-c.buit{background:none;box-shadow:inset 0 0 0 1px var(--targeta-vora)}'
+            '.lh-c.sel{outline:2px solid var(--text);outline-offset:1px}'
+            '.lh-ruta .lh-c.k1{background:#93c5fd}.lh-ruta .lh-c.k2{background:#d4e3fb}'
+            '.lh-ll{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:.8rem;color:var(--suau)}'
+            '.lh-ll span{display:inline-flex;align-items:center;gap:5px}.lh-ll i{width:12px;height:12px;border-radius:2px;display:inline-block}'
+            '.lh-nota{font-size:.85rem}'
+            '@media (max-width:600px){.lh-g{grid-template-columns:4.6em repeat(30,minmax(0,1fr)) 1.7em;column-gap:1px;font-size:.72rem}.lh-c{height:14px;border-radius:1px}.lh-g .lh-m{font-size:.62rem}}'
+            '</style>')
+
+
+def temp_txt(t):
+    t = int(t)
+    return '%d-%02d' % (t, (t + 1) % 100)
+
+
+def hist_classe(p):
+    return 4 if p is None else 0 if p >= 90 else 1 if p >= 50 else 2 if p >= 15 else 3
+
+
+def hist_periode(k, l, fi=False):
+    """Setmana del calendari (0 = 7-13 nov.) -> «mitjan desembre» / «principis d'abril» / «mid-December»."""
+    d = dt.date(2021, 11, 7) + dt.timedelta(days=7 * k + (6 if fi else 0))
+    t = TH[l]
+    tros = t['per'][0 if d.day <= 10 else 1 if d.day <= 20 else 2]
+    return tros.replace('{d}', MESOS[l][d.month - 1]).replace('{n}', t['mes_n'][d.month - 1])
+
+
+def num_l(x, l):
+    s = ('%d' % x) if float(x).is_integer() else ('%.1f' % x)
+    return s.replace('.', ',') if l != 'en' else s
+
+
+def bloc_historia(r, l, tipus, idd, mena=None):
+    """Graella de setmanes amb neu per temporada (estació o ruta), o '' si encara no hi ha dades/llocs_historia.json."""
+    H = (r.get('_historia') or {}).get('estacions' if tipus == 'estacio' else 'rutes', {}).get(idd)
+    if not H or not H.get('calendari'):
+        return ''
+    t = TH[l]
+    es_est = tipus == 'estacio'
+    llindar = 50 if es_est else 90
+    act = r['_historia']['actual']
+    cal = H['calendari']
+    temps = sorted(H['temporades'], key=int, reverse=True)
+    w0 = r['_historia'].get('setmana0', '11-07')
+    files, aria = [], []
+    # Capçalera: el nom del mes a la setmana que conté el dia 1
+    mesos = ''
+    for i, nom in enumerate(MES_CURT[l][:7]):
+        if i == 0:
+            k = 0
+        else:
+            m = (11 + i - 1) % 12 + 1
+            k = (dt.date(2021 if m >= 8 else 2022, m, 1) - dt.date(2021, 11, 7)).days // 7
+        mesos += '<span class="lh-m" style="grid-column:%d/span 3">%s</span>' % (k + 2, e(nom))
+    mesos += '<span class="lh-cap" aria-hidden="true">≥%d</span>' % llindar
+    for tt in temps:
+        ll = H['temporades'][tt]
+        per = {}
+        for x in ll:
+            d = dt.date.fromisoformat(x[0])
+            k = (d - dt.date(int(tt), int(w0[:2]), int(w0[3:]))).days // 7
+            if 0 <= k < 30:
+                per[k] = x
+        cel = []
+        for k in range(30):
+            x = per.get(k)
+            if not x:
+                cel.append('<i class="lh-c buit"></i>')
+                continue
+            p = x[1]
+            dl = data_llarga(x[0], l)
+            if p is None:
+                tip = f(t['tip_nd'], dl)
+            else:
+                tip = f(t['tip_est' if es_est else 'tip_ruta'], dl, p)
+                if not es_est and len(x) > 2 and x[2] is not None and p > 0:
+                    tip += f(t['tip_cota'], nf(x[2], l))
+            c = hist_classe(p)
+            cel.append('<i class="lh-c k%d" style="--c:%s" data-t="%s"></i>' % (c, HIST_COLORS[c], e(tip)))
+        n = H['resum'][tt]['n']
+        lab = temp_txt(tt)
+        files.append('<span class="lh-a%s"%s>%s</span>%s<b class="lh-n">%d</b>' % (
+            ' ara' if tt == act else '', (' title="%s"' % e(t['curs'])) if tt == act else '', lab, ''.join(cel), n))
+        aria.append('%s%s, %d' % (lab, (' (%s)' % t['curs']) if tt == act else '', n))
+    g = '<div class="lh-g lh-gm" aria-hidden="true">%s</div><div class="lh-g" role="img" aria-label="%s">%s</div>' % (
+        mesos, e(f(t['aria_est' if es_est else 'aria_ruta'], '; '.join(aria))), ''.join(files))
+    mn, mx = cal['min'], cal['max']
+    frase = f(t['frase_est' if es_est else 'frase_ruta'], cal['temporades'], mn[0], temp_txt(mn[1]).replace('-', '\u2011'), mx[0], temp_txt(mx[1]).replace('-', '\u2011'), num_l(cal['mediana'], l))
+    tip_ = cal['tipic']
+    nt, lt = cal['temporades'], cal['llindar_temporades']
+    clara = len(tip_) >= 4 and len(tip_) / (tip_[-1] - tip_[0] + 1) >= 0.6
+    if clara:
+        span = tip_[-1] - tip_[0] + 1
+        forats = f(t['fin_forats'], len(tip_), span) if len(tip_) < span and not es_est else ''
+        a, b = hist_periode(tip_[0], l), hist_periode(tip_[-1], l, True)
+        fin = f(t['fin_est' if es_est else 'fin_ruta'], t['de'] + a, b, lt, nt, forats)
+    elif es_est:
+        fin = f(t['fin_no_est'], lt, nt)
+    else:
+        fin = f(t['fin_no_ruta'], max(int(v) for v in cal['per_setmana'].values()), nt)
+    fin = fin[0].upper() + fin[1:]
+    cols = HIST_COLORS if es_est else [HIST_COLORS[0], '#93c5fd', '#d4e3fb'] + HIST_COLORS[3:]
+    ll = ''.join('<span><i style="background:%s"></i>%s</span>' % (cols[i] if i < 4 else 'repeating-linear-gradient(135deg,#8a94a6 0 2px,#b6bdca 2px 4px)', e(x)) for i, x in enumerate(t['ll']))
+    nota = ''
+    if not es_est:
+        a_ = '<a href="%s" target="_blank" rel="noopener">%s</a>'
+        nota = '<p class="peu lh-nota">%s</p>' % f(e(t['nota_ruta']), a_ % ('https://bpa.icgc.cat/', e(t['bpa'])), a_ % (GEOINDEX[l], e(t['geo'])))
+    nordic = '<p class="peu">%s</p>' % e(t['nordic']) if es_est and mena == 'nordic' else ''
+    metode = '%scom-funciona.html#historia-llocs' % pre(l)
+    return ('  <div class="grafic lh-bloc%s" id="historia">%s<h3>%s %s</h3><p class="lh-frase">%s</p><p class="lh-fin">%s</p>%s'
+            '<div class="ll-llegenda lh-ll">%s</div>%s<p class="peu">%s</p>%s'
+            '<details class="plec"><summary>%s</summary><p class="peu">%s <a href="%s">%s →</a></p></details><div class="ll-tip lh-tip" hidden></div></div>\n') % (
+        '' if es_est else ' lh-ruta', HIST_CSS, e(t['h_est' if es_est else 'h_ruta']), beta(l), e(frase), e(fin), g, ll, nordic,
+        e(t['ll_est' if es_est else 'll_ruta']), nota, e(t['mes']), e(t['det_est' if es_est else 'det_ruta']), metode, e(t['metode']))
+
+
 # =============================== ESCRIU ===============================
 def escriu(r, pistes=None):
     r['_postal'] = postal_de_avui(r)
@@ -1165,6 +1367,10 @@ def escriu(r, pistes=None):
     if r.get('rutes'):
         traces = {x['id']: x for x in json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']}
     r['_rutes_cim'] = {}
+    try:   # scripts/llocs_historia.py (setmanes amb neu de cada temporada); sense el fitxer, les pàgines no porten el bloc
+        r['_historia'] = json.load(open(os.path.join(ARREL, 'dades', 'llocs_historia.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        r['_historia'] = {}
     for k in sorted(r.get('rutes', {}), key=lambda k: nom_ruta(r['rutes'][k]['nom'], 'ca')):
         if traces.get(k, {}).get('cim_id'):
             r['_rutes_cim'].setdefault(traces[k]['cim_id'], []).append(k)
