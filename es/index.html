@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=1f1f7c37"></script>
+  <script src="i18n/es.js?v=3ae8977b"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=350">
+  <link rel="stylesheet" href="estil.css?v=351">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -806,11 +806,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2>¿Hay nieve en el Pirineo?</h2>
     <label>Zona: <select id="sel-zona"></select></label>
   </div>
-  <div class="resum-ara espera" id="resum-ara" aria-live="polite">
-    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² de nieve</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">del terreno</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de lo habitual</span></span></p>
-    <p class="ra-frase" id="ra-frase" translate="no" hidden></p>
-    <p class="ra-detall" id="ra-detall" translate="no"></p>
-  </div>
   <div class="avis" id="avis-exemple" hidden></div>
   <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
     <div class="mapa-caixa">
@@ -836,10 +831,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
-      <span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación XEMA: espesor ahora (cm)</span></span>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación XEMA: espesor ahora (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
+  <div class="resum-ara espera" id="resum-ara" aria-live="polite">
+    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² de nieve</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">del terreno</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de lo habitual</span></span></p>
+    <p class="ra-frase" id="ra-frase" translate="no" hidden></p>
+    <p class="ra-detall" id="ra-detall" translate="no"></p>
+  </div>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
     <div class="rd-cap"><h3>Hoy en el Pirineo</h3><span class="rd-quan" id="rd-quan"></span></div>
     <div class="rd-raco-fila"><a class="rd-raco" id="rd-raco" href="es/muntanya.html" hidden><span class="rr-ic" aria-hidden="true">★</span><span class="rr-cap"><span class="rr-et">Mi rincón</span><b class="rr-nom" translate="no"></b></span><span class="rr-graf" hidden></span><span class="rr-dada"><b class="rr-v" translate="no"></b> <span class="rr-s" translate="no"></span></span><span class="rr-fl" aria-hidden="true">→</span></a><button type="button" class="rr-avis rr-story" id="rr-story" hidden></button><button type="button" class="rr-avis" id="rr-avis" aria-pressed="false" hidden></button></div>
