@@ -362,9 +362,9 @@
     function m(arr) { return arr.map(function (v) { return u(v); }); }
     var ds = [
       { label: 'Màxim', data: m(c.max), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.10)' : 'rgba(107,114,128,.09)' },
+      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.07)' : 'rgba(107,114,128,.06)' },
       { label: 'P90', data: m(c.p90), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.24)' : 'rgba(107,114,128,.18)' },
+      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.16)' : 'rgba(107,114,128,.12)' },
       { label: 'Mitjana ' + periode(), data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
     if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: fosc() ? '#94a3b8' : '#64748b', borderWidth: 1.5, pointRadius: 0 }); }
