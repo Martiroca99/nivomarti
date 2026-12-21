@@ -3140,6 +3140,9 @@
  "Obre «Abans i ara» a pantalla completa": "Open “Then and now” full screen",
  "Llisca per sobre de les temporades per veure-les al gràfic": "Slide across the seasons to see each one on the chart",
  "Temporada per comparar": "Season to compare",
+<<<<<<< HEAD
+ "Fons de pantalla": "Wallpaper"
+=======
  "Arrossega fins a una altra data": "Drag to another date",
  "Separa els dits per triar dues dates": "Spread your fingers to pick two dates",
  "3 des. → 18 des. · 15 dies": "3 Dec → 18 Dec · 15 days",
@@ -3155,4 +3158,5 @@
  "Posa dos dits sobre el gràfic per comparar dues dates.": "Place two fingers on the chart to compare two dates.",
  "Arrossega sobre el gràfic per comparar dues dates.": "Drag across the chart to compare two dates.",
  "<b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.": "<b>Two dates.</b> Place two fingers on the chart (or drag the mouse across it) to see the difference between the two nearest images."
+>>>>>>> origin/main
 }
