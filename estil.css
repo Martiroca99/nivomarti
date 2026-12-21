@@ -2364,12 +2364,11 @@ html.anima-barres .omple:not(.vista) .franja { opacity: 0; }
 .leaflet-container:has(.leaflet-tile[src*="/orto/"]) path.fons-vel { fill-opacity: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.fons-vel { fill: #0b1220; fill-opacity: .42; } }
 :root[data-tema="fosc"] .leaflet-container path.fons-vel { fill: #0b1220; fill-opacity: .42; }
-/* Fora de l'àmbit d'estudi (comu.js mascaraAmbit): el fons perd bona part del color i s'enfosqueix, perquè les zones ressaltin */
-.leaflet-ambit-gris-pane { mix-blend-mode: saturation; }
-.leaflet-container path.ambit-gris { fill: #808080; fill-opacity: .6; }
-.leaflet-container path.ambit-vel { fill: #1b2433; fill-opacity: .34; }
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; } }
-:root[data-tema="fosc"] .leaflet-container path.ambit-vel { fill: #03070f; fill-opacity: .55; }
+/* Fora de l'àmbit d'estudi (comu.js mascaraAmbit): el fons manté el color, amb un vel gris translúcid més fort, perquè les zones ressaltin */
+.leaflet-ambit-gris-pane { display: none; }
+.leaflet-container path.ambit-vel { fill: #3a4352; fill-opacity: .5; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.ambit-vel { fill: #1a2230; fill-opacity: .6; } }
+:root[data-tema="fosc"] .leaflet-container path.ambit-vel { fill: #1a2230; fill-opacity: .6; }
 /* Contorn de les zones de la portada amb una vora de llum suau, que es llegeix sobre el gris de fora */
 .mapa-int path.zona-contorn { filter: drop-shadow(0 0 2.5px rgba(255, 196, 140, .85)); }
 .mapa-int path.zona-sobre { filter: drop-shadow(0 0 5px rgba(255, 145, 60, .95)); }
