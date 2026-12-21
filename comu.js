@@ -23,9 +23,10 @@ if (!window.requestIdleCallback) {
       while (flocs.length < n) { flocs.push(nouFloc(true)); }
       flocs.length = n;
     }
-    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, uns quants flocs;
+    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, cap floc i cap bucle de
+    // dibuix (si a la capçalera hi cau neu, és que ara neva de debò; i sense nevada la pàgina no repinta 60 cops per segon);
     // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent
-    var NEVADA = [{ n: 0.45, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+    var NEVADA = [{ n: 0, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
                   { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
     var nivell = 0;
     function nouFloc(onsevol) {
@@ -34,12 +35,12 @@ if (!window.requestIdleCallback) {
                r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
                a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
     }
-    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); } };
+    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); engega(); } };
     var actiu = true, corre = false, portada = document.getElementById('portada');
-    function engega() { if (actiu && !corre) { corre = true; requestAnimationFrame(pas); } }
+    function engega() { if (actiu && nivell && !corre) { corre = true; requestAnimationFrame(pas); } }
     function pas() {
       // Fora de la pantalla el bucle s'atura del tot (sense rAF, el navegador no repinta cada fotograma); l'IO el torna a engegar
-      if (!actiu) { corre = false; return; }
+      if (!actiu || !nivell) { corre = false; if (!nivell && w) { cx.clearRect(0, 0, w, h); } return; }
       // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
       if (actiu && (!portada || portada.hidden || portada.classList.contains('fora'))) {
         cx.clearRect(0, 0, w, h);
@@ -141,7 +142,7 @@ if (!window.requestIdleCallback) {
           d.cel = celDe(dir, vv, cob);
           try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
           aplica(d);
-        }).catch(function () { /* sense xarxa: neu suau de sempre */ });
+        }).catch(function () { /* sense xarxa: sense flocs (no sabem si neva) */ });
       };
       // Després de carregar la pàgina, quan el navegador estigui lliure: no resta velocitat
       var tard = function () { (window.requestIdleCallback || setTimeout)(consulta, { timeout: 4000 }); };
