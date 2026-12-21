@@ -97,7 +97,8 @@
   }
   function creaMapa(d) {
     mapa = L.map('camp-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
-    L.tileLayer(ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    L.tileLayer(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)
     mapa.fitBounds([[42.15, 0.65], [42.86, 2.45]]);
     capaObs = L.layerGroup().addTo(mapa);
     d.obs.slice().reverse().forEach(function (o) { var m = marca(o); m.obs = o; capaObs.addLayer(m); });
