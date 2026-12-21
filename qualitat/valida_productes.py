@@ -32,6 +32,10 @@ Què comprova (cada bloc diu les dades que fa servir i el criteri, perquè es pu
    satèl·lit segons el gruix mesurat, i NDSI de MODIS els dies que Sentinel-2 veu neu i MODIS no.
    I el desnivell que hi ha dins d'una cel·la de 500 m (la mida d'un píxel de MODIS) a l'alta muntanya
    de l'àrea d'estudi (mitjana ≥ 1.500 m), amb el relleu de 30 m del web (dades/relleu).
+7. Representativitat de la validació (auditoria del 21-XII-2026): les parelles estació-dia de Sentinel-2 es
+   concentren a les estacions altes, però la meitat del terreny és entre 1.000 i 1.800 m. Detecció i exactitud
+   per franja, ponderades per la superfície de cada franja (dades/cota/hipsometria.json), i interval del 95 %
+   de l'exactitud i la kappa remostrejant estacions senceres (les parelles d'una estació no són independents).
 """
 import datetime as dt
 import json
@@ -653,6 +657,64 @@ def s2_modis():
             'desnivell_pixel_modis': desnivell_pixel_modis()}
 
 
+FRANGES_VALIDACIO = [(1000, 1800), (1800, 2200), (2200, 3200)]     # les de validacio/valida_neu.py
+
+
+def matriu_parelles(ps):
+    vp = sum(1 for s, o in ps if s and o); fp = sum(1 for s, o in ps if s and not o)
+    fn = sum(1 for s, o in ps if not s and o); vn = sum(1 for s, o in ps if not s and not o)
+    n = vp + fp + fn + vn
+    if not n:
+        return None
+    oa = (vp + vn) / n
+    pe = ((vp + fp) * (vp + fn) + (fn + vn) * (fp + vn)) / n / n
+    return {'n': n, 'exactitud': oa, 'kappa': (oa - pe) / (1 - pe) if pe < 1 else None,
+            'pod': vp / (vp + fn) if vp + fn else None}
+
+
+def representativitat(repeticions=2000):
+    import csv
+    import random
+    files = [r for r in csv.DictReader(open(D('validacio_parelles.csv'), encoding='utf-8'))
+             if r['sensor'] == 'Sentinel-2' and r['satel_lit_clar'] == '1']
+    if not files:
+        return None
+    H = llegeix('cota', 'hipsometria.json')
+    z = H['zones'][ZT]
+    arr = [sum(v[i] for v in z.values()) for i in range(len(next(iter(z.values()))))]
+    area = lambda lo, hi: sum(a for i, a in enumerate(arr) if lo < H['base'] + H['pas'] * i <= hi)
+    tot = area(1000, 3200)
+    franges, pod_w, oa_w = [], 0.0, 0.0
+    for lo, hi in FRANGES_VALIDACIO:
+        ps = [(r['satel_lit_neu'] == '1', r['neu_terreny'] == '1') for r in files if lo <= int(r['altitud_m']) < hi]
+        m = matriu_parelles(ps)
+        w = area(lo, hi) / tot
+        franges.append({'franja': '%d-%d m' % (lo, hi), 'superficie_pct': round(100 * w, 1),
+                        'parelles_pct': round(100 * len(ps) / len(files), 1), 'n': len(ps),
+                        'pod': round(m['pod'], 3), 'exactitud': round(m['exactitud'], 3)})
+        pod_w += w * m['pod']; oa_w += w * m['exactitud']
+    tots = [(r['satel_lit_neu'] == '1', r['neu_terreny'] == '1') for r in files]
+    g = matriu_parelles(tots)
+    per = {}
+    for r in files:
+        per.setdefault(r['codi_estacio'], []).append((r['satel_lit_neu'] == '1', r['neu_terreny'] == '1'))
+    est = sorted(per)
+    rnd = random.Random(20261221)          # llavor fixa: el resultat es pot repetir
+    oa, kk = [], []
+    for _ in range(repeticions):
+        m = matriu_parelles([p for e in rnd.choices(est, k=len(est)) for p in per[e]])
+        oa.append(m['exactitud']); kk.append(m['kappa'])
+    oa.sort(); kk.sort()
+    q = lambda v, p: round(v[int(p * (len(v) - 1))], 3)
+    return {'n': len(files), 'estacions': len(est), 'franges': franges,
+            'pod': round(g['pod'], 3), 'pod_ponderada': round(pod_w, 3),
+            'exactitud': round(g['exactitud'], 3), 'exactitud_ponderada': round(oa_w, 3),
+            'ic95_exactitud_estacions': [q(oa, 0.025), q(oa, 0.975)],
+            'ic95_kappa_estacions': [q(kk, 0.025), q(kk, 0.975)],
+            'nota': 'Ponderat = mitjana de les franges pesades per la seva superfície (Copernicus DEM, tota l\'àrea). '
+                    'IC per estacions: remostreig amb reemplaçament de les estacions senceres (%d vegades).' % repeticions}
+
+
 def main():
     est, gruix = estacions_i_gruix()
     out = {'versio': VERSIO, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
@@ -663,7 +725,8 @@ def main():
            'erhin': valida_erhin(),
            'habitual': dispersio_habitual(),
            'soroll_superficie': soroll_superficie(),
-           's2_modis': s2_modis()}
+           's2_modis': s2_modis(),
+           'representativitat': representativitat()}
     out['cota_prevista'] = valida_previsio(out['regla_isoterma'].get('casos', []))
     out['episodis'] = valida_episodis(est, gruix, out['soroll_superficie'])
     with open(D('validacio_productes.json'), 'w', encoding='utf-8') as fh:

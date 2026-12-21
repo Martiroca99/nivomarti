@@ -286,7 +286,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="./" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/" hreflang="es" lang="es" title="Español">ES</a><a href="en/" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>La neu en xifres</h1>
     <p class="subtitol">Quanta neu hi ha al Pirineu, on és i a quina cota</p>
-    <p class="tecnic">Imatges del satèl·lit Sentinel-2 · s'actualitza amb cada imatge nova · validat amb les estacions XEMA</p>
+    <p class="tecnic">Imatges del satèl·lit Sentinel-2 · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA</p>
     <nav>
       <div class="pagines" aria-label="Pàgines del web">
         <a class="pag" href="./" aria-current="page">La neu en xifres</a>
@@ -883,7 +883,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span></div>
   </div>
-  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v2.0 · validat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
+  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v2.0 · contrastat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
   <div class="avanc-emb"><a class="avanc-clima" id="avanc-clima" href="clima.html" data-origen="habitual">
     <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">Com ha canviat la neu des del 2000?</b>
@@ -1757,9 +1757,17 @@ quanScripts(function () {
 
   // Sèrie diària interpolada (cada 2 dies des de l'1 de novembre) de la superfície nevada d'una temporada
   var PAS_COMP = 2, N_COMP = 106;   // 212 dies (1 nov. - 1 juny)
+  // Dia útil per a les sèries d'una zona: amb un 50 % o menys de la zona sense dades. Més tapat, l'estimació sota núvols
+  // s'infla (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50-90 % tapat). L'última imatge sempre compta,
+  // perquè és la xifra d'avui de tot el web (allà ja surt «Confiança baixa»).
+  var MAX_TAPAT = 50;
+  function diaUtil(d, zona) {
+    var z = d.zones && d.zones[zona];
+    return !!z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= MAX_TAPAT || d.data === serie.dies[serie.dies.length - 1].data);
+  }
   function serieInterpolada(zona, t) {
     var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    var pts = serie.dies.filter(function (d) { return temporadaDe(d.data) === t && d.zones[zona] && d.zones[zona].neu_est_ha != null; })
+    var pts = serie.dies.filter(function (d) { return temporadaDe(d.data) === t && diaUtil(d, zona); })
       .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });   // en km²
     if (pts.length < 3) { return null; }
     // Entre dues imatges clares es fa una recta, però només si són a 15 dies o menys (tres passades de Sentinel-2):
@@ -1785,15 +1793,28 @@ quanScripts(function () {
     var temporades = [];
     serie.dies.forEach(function (d) { var t = temporadaDe(d.data); if (temporades.indexOf(t) < 0) { temporades.push(t); } });
     var actualT = temporadaDe(actual.data);
+    // Mitjana amb el mateix suport per a totes les temporades acabades: cada dia sense valor (més de 15 dies sense
+    // imatge clara) s'omple amb la mitjana de les altres temporades acabades aquell dia. Si no, una temporada sense
+    // dades al desembre tindria una «mitjana» feta sobretot amb mesos més nevats (auditoria del 21-XII-2026).
+    var sers = {};
+    temporades.forEach(function (t) { sers[t] = serieInterpolada(zona, t); });
+    var acabades = temporades.filter(function (t) { return t !== actualT && sers[t]; });
     var files = temporades.map(function (t) {
-      var si = serieInterpolada(zona, t);
+      var si = sers[t];
       if (!si) { return null; }
-      var v = si.filter(function (x) { return x != null; });
+      var v = [];
+      si.forEach(function (x, i) {
+        if (x == null && t !== actualT) {
+          var o = acabades.filter(function (u) { return u !== t && sers[u][i] != null; }).map(function (u) { return sers[u][i]; });
+          x = o.length ? o.reduce(function (a, b) { return a + b; }, 0) / o.length : null;
+        }
+        if (x != null) { v.push(x); }
+      });
       var mitjana = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
       var max = 0, quan = null;
       serie.dies.forEach(function (d) {
         var z = d.zones[zona];
-        if (temporadaDe(d.data) === t && z && z.neu_est_ha != null && z.neu_est_ha / 100 > max) { max = z.neu_est_ha / 100; quan = d.data; }
+        if (temporadaDe(d.data) === t && diaUtil(d, zona) && z.neu_est_ha / 100 > max) { max = z.neu_est_ha / 100; quan = d.data; }
       });
       return { t: t, mitjana: mitjana, maxim: max, quan: quan, enCurs: t === actualT };
     }).filter(Boolean);
@@ -1811,6 +1832,7 @@ quanScripts(function () {
       ? 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny.'
       : 'Superfície nevada màxima de la temporada.') +
       (mesN.length ? ' La més nevada: ' + mesN[0].t + '. La més seca: ' + mesN[mesN.length - 1].t + '.' : '') +
+      (modeRank === 'mitjana' ? ' Els dies sense imatge clara s\'omplen amb la mitjana de les altres temporades. Les del mig es diferencien poc: el seu ordre pot canviar d\'un mètode a un altre.' : '') +
       ' La temporada en curs surt al final perquè encara no és completa. Toca una fila per veure-la als gràfics.';
   }
   document.addEventListener('click', function (e) {
@@ -3342,7 +3364,11 @@ quanScripts(function () {
     for (i = 0; i < n - 1; i++) { for (k = i + 1; k < n; k++) { s += Math.sign(ys[k] - ys[i]); if (xs[k] !== xs[i]) { pend.push((ys[k] - ys[i]) / (xs[k] - xs[i])); } } }
     var b = mediana(pend), a = mediana(ys.map(function (y, j) { return y - b * xs[j]; }));
     var vs = n * (n - 1) * (2 * n + 5) / 18, z = s > 0 ? (s - 1) / Math.sqrt(vs) : s < 0 ? (s + 1) / Math.sqrt(vs) : 0;
-    return { b: b, a: a, z: z, mitjana: my };
+    // Interval del 95 % del pendent de Sen (Gilbert 1987): entre les pendents ordenades, a ±1,96·√var(S) del centre
+    var ord = pend.slice().sort(function (p, q) { return p - q; }), Cg = 1.96 * Math.sqrt(vs);
+    var m1 = Math.floor((ord.length - Cg) / 2), m2 = Math.floor((ord.length + Cg) / 2);
+    var lo = m1 >= 1 ? ord[m1 - 1] : null, hi = m2 < ord.length ? ord[m2] : null;
+    return { b: b, a: a, z: z, mitjana: my, lo: lo, hi: hi };
   }
   var grafic = null, resum = null;
   function pintaTendencia() {
@@ -3355,10 +3381,12 @@ quanScripts(function () {
     var tr = tendencia(comp.map(function (x) { return x.a; }), comp.map(function (x) { return x.v; }));
     if (!tr) { return; }
     var a0 = comp[0].a, a1 = comp[comp.length - 1].a, v0 = tr.a + tr.b * a0, v1 = tr.a + tr.b * a1;
+    var signe = function (v) { var r = Math.round(v); return (r < 0 ? '−' : r > 0 ? '+' : '') + Math.abs(r); };
     var perDec = Math.round(tr.b * 10), canvi = Math.round(100 * (v1 - v0) / v0);
     document.getElementById('tend-xifra').textContent = (perDec < 0 ? '−' : '+') + Math.abs(perDec) + (Math.abs(perDec) === 1 ? ' dia' : ' dies') + ' de neu per dècada';
     document.getElementById('tend-sub').textContent = 'De ' + Math.round(v0) + ' dies a ' + Math.round(v1) + ' dies de mitjana segons la tendència (' +
-      (canvi < 0 ? '−' + Math.abs(canvi) : '+' + canvi) + '\u00a0% en ' + (a1 - a0) + ' anys)';
+      (canvi < 0 ? '−' + Math.abs(canvi) : '+' + canvi) + '\u00a0% en ' + (a1 - a0) + ' anys)' +
+      (tr.lo != null && tr.hi != null ? '. Interval del 95\u00a0%: de ' + signe(tr.lo * 10) + ' a ' + signe(tr.hi * 10) + ' dies per dècada' : '');
     document.getElementById('tend-text').textContent = 'Cada barra és una temporada (de l\'1 d\'octubre al 31 de juliol): els dies que, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS. ' +
       'La línia discontínua és la tendència: en blau, les temporades que queden per sobre de la línia; en taronja, les que queden per sota. ' +
       (Math.abs(tr.z) >= 1.96 ? 'La tendència és estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Els anys varien molt i la tendència encara no és estadísticament clara.');

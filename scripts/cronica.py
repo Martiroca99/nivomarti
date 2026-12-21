@@ -146,12 +146,16 @@ def dins_temporada_s2(d):
 
 
 MAX_FORAT_S2 = 15   # dies: més enllà, entre dues imatges clares no s'interpola
+MAX_TAPAT = 50      # % de la zona sense dades: més tapat, el dia no compta per a la sèrie (auditoria del 21-XII-2026)
 
 
 def interpolada_s2(dies, a0, zona_s2=TOT):
     ini = dt.date(a0, 11, 1)
+    # Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
+    darrera = dies[-1]['data'] if dies else None
     pts = [((dt.date.fromisoformat(d['data']) - ini).days, d['zones'][zona_s2]['neu_est_ha'] / 100) for d in dies
-           if temporada_s2(d['data']) == a0 and d['zones'].get(zona_s2) and d['zones'][zona_s2].get('neu_est_ha') is not None]
+           if temporada_s2(d['data']) == a0 and d['zones'].get(zona_s2) and d['zones'][zona_s2].get('neu_est_ha') is not None
+           and ((d['zones'][zona_s2].get('pct_sense_dades') or 0) <= MAX_TAPAT or d['data'] == darrera)]
     if len(pts) < 3:
         return None
     # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
