@@ -197,7 +197,8 @@
   var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
   if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // al mòbil, un dit fa scroll de la pàgina (comu.js)
   var fons = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR }).addTo(mapa);
-  if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, el fons en gris (comu.js)
+  if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
+  var orto = window.opcioOrto ? window.opcioOrto(mapa, fons) : null;   // topogràfic o ortofoto (comu.js)
   // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)
   function llest() { el.classList.remove('espera'); }
   fons.once('load', llest); setTimeout(llest, 8000);
@@ -207,7 +208,8 @@
     if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
     if (a.mapa && a.mapa.capes && window.capaNeu) {
       // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
-      window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+      var neu = window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+      if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
     }
   }).catch(function () {});
   if (L0.tipus === 'ruta') {
