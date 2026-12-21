@@ -90,12 +90,9 @@ jobs:
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             python scripts/episodis.py || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
             python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
-<<<<<<< HEAD
             python scripts/neu_punt.py || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
             python scripts/indicadors_neu.py || echo "::warning::No s'han pogut calcular els indicadors climàtics (dades/clima/indicadors.json)"
-=======
             python scripts/llocs_historia.py || echo "::warning::No s'ha pogut calcular la història de neu de les estacions i rutes (dades/llocs_historia.json)"
->>>>>>> nf-llocs
             python scripts/panorama.py || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
             python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
