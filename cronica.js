@@ -363,7 +363,9 @@
         vis = '<div class="cr-st-zb">' + zs.map(function (z) { return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.min(100, z.p).toFixed(1) + '%"></b></i><em>' + esc(pctTxt(z.p)) + '\u00a0%</em>'; }).join('') + '</div>';
       } else if (t === 'habitual' && x.habitual && x.habitual.pct != null) {
         var h = x.habitual.pct;
-        vis = '<div class="cr-st-gran">' + esc(String(h)) + '\u00a0%</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>' +
+        var pT = window.posicioText && x.habitual.lloc ? window.posicioText({ lloc: x.habitual.lloc, de: x.habitual.de }) : null, hT = esc(String(h)) + '\u00a0%';
+        vis = (pT ? '<div class="cr-st-gran">' + esc(pT.curt) + '</div><div class="cr-st-sub">' + esc(pT.que) + '</div><div class="cr-st-sub">' + hT + ' ' + esc(ST.hab) + '</div>'
+          : '<div class="cr-st-gran">' + hT + '</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>') +
           '<div class="cr-st-hb"><b style="width:' + Math.min(100, h / 2).toFixed(1) + '%"></b><i></i></div><small><span>0\u00a0%</span><span>100\u00a0% · ' + esc(ST.normal) + '</span><span>200\u00a0%</span></small>';
       } else if (t === 'cota') { et = ST.cota; vis = SVG.cota; }
       else if (t === 'cims') { et = ST.cims; vis = SVG.cims; }

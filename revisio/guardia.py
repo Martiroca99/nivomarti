@@ -47,6 +47,7 @@ TASQUES = [
     ('clima.yml', 'dilluns', (7, 37)),
     ('swe_alta.yml', 'dilluns', (8, 43)),
     ('timelapse.yml', 'dilluns', (9, 47)),
+    ('recalcul.yml', 'dilluns', (10, 23)),
     ('validacio.yml', 'mensual-4', (8, 13)),
 ]
 # En aquests, una execució per «push» és una prova d'un canvi, no la feina del dia.

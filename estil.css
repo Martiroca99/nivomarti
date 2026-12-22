@@ -4632,6 +4632,9 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 .ra-xifres { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5); align-items: baseline; }
 .ra-x b { font-size: 1.6rem; font-weight: 700; color: var(--xifra); font-variant-numeric: tabular-nums; }
 .ra-x span { font-size: var(--t-sm); color: var(--suau); }
+.ra-x[hidden] { display: none; }
+.ra-xifres.ra-segona { margin-top: 2px; }
+.ra-segona .ra-x b { font-size: 1.1rem; }
 .ra-x b.deficit { color: #b45309; }
 .ra-x b.superavit { color: #0f7c8a; }
 :root[data-tema="fosc"] .ra-x b.deficit { color: #f0a53a; }
@@ -4640,7 +4643,7 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 .ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); text-wrap: pretty; }
 .ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); text-wrap: pretty; }
 .ra-plec { margin: var(--esp-2) 0 0; } .ra-plec .ra-detall { margin-top: var(--esp-1) !important; }
-@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: .95rem; } }
+@media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-segona .ra-x b { font-size: 1.05rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: .95rem; } }
 /* Mentre arriben les dades, la franja ja ocupa el lloc i el mapa no salta avall (CLS 0,15 → ~0) */
 .resum-ara.espera { min-height: 150px; }
 @media (max-width: 799px) { .resum-ara.espera { min-height: 215px; } }
@@ -4717,3 +4720,23 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 .mapa-neu figcaption details.plec-llegenda .llegenda-mapa > i:first-child { margin-left: 0; }
 /* Avís del bosc dens a la fitxa del punt (punt.js) */
 .punt-bosc { color: var(--suau); font-size: .85em; line-height: 1.35; }
+/* Posició entre temporades («8a de 8 temporades, de més a menys neu»), en línia pròpia davant del % de l'habitual */
+.xifra .detall .pos-temp { display: block; font-weight: 600; color: var(--text); }
+/* Com funciona: estat de les dades i registre de correccions (transparencia.js) */
+.ed-frase { font-weight: 600; min-height: 3em; }
+#ed-taula { min-height: 480px; }
+@media (max-width: 640px) { #ed-taula { min-height: 700px; } }
+.estat-tard, .estat-falla { font-weight: 700; white-space: nowrap; color: #b45309; }
+.estat-falla { color: #b91c1c; }
+.estat-neutre { color: var(--suau); }
+:root[data-tema="fosc"] .estat-tard { color: #fbbf24; }
+:root[data-tema="fosc"] .estat-falla { color: #f87171; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .estat-tard { color: #fbbf24; } :root:not([data-tema="clar"]) .estat-falla { color: #f87171; } }
+#co-llista { min-height: 420px; }
+.correccions { list-style: none; margin: 0; padding: 0; }
+.correccions li { padding: var(--esp-3) 0; border-top: 1px solid var(--vora); }
+.correccions h3 { margin: 2px 0 var(--esp-2); font-size: var(--t-titol); text-align: left; }
+.correccions .co-cap { margin: 0; font-size: var(--t-sm); color: var(--suau); text-align: left; }
+.correccions dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px var(--esp-3); margin: 0; }
+.correccions dt { color: var(--suau); font-size: var(--t-sm); }
+.correccions dd { margin: 0; text-align: left; hyphens: manual; }

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=945096bc"></script>
+  <script src="i18n/es.js?v=1201cbab"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=98dbe5fa">
+  <link rel="stylesheet" href="estil.min.css?v=ef5fbdf1">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=28">
@@ -705,6 +705,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic">Cálculo: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · datos: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Se vuelve a calcular el día 2 de cada mes.</p>
   </details>
 
+  <div id="recalcul-bloc" hidden>
+  <h3 id="recalcul">La misma nieve, calculada por otra vía</h3>
+  <p>Cada semana volvemos a calcular una imagen despejada fuera de Google Earth Engine, con otro programa, y publicamos la diferencia.</p>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
+  <details class="plec"><summary>Diferencia por zona y día</summary>
+  <p class="nota-grafic">Superficie nevada, en km². Entre paréntesis, la diferencia con la web en puntos de porcentaje nevado.</p>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
+    <thead><tr><th>Zona</th><th class="n">Web</th><th class="n">Misma imagen</th><th class="n">Imagen corregida</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="nota-grafic" style="margin:16px 0 6px">Los últimos días comparados:</p>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul-dies">
+    <thead><tr><th>Toda el área</th><th class="n">Web</th><th class="n">Misma imagen</th><th class="n">Imagen corregida</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p><b>Misma imagen</b>: la que usa la web (Sentinel-2 L1C), descargada de un archivo público. Comprueba el cálculo: debería dar casi lo mismo.</p>
+  <p><b>Imagen corregida</b>: la versión sin el efecto de la atmósfera (Sentinel-2 L2A). Muestra cuánto depende la cifra del tipo de imagen.</p>
+  <p>Las dos usan los mismos umbrales de nieve que la web, otro filtro de nubes y otro modelo del terreno. Por eso comprueban el cálculo, pero no si había nieve en el suelo: de eso se ocupa la comparación con las estaciones.</p>
+  <p class="nota-grafic">Cálculo: <a href="https://github.com/Martiroca99/nivomarti/tree/main/qualitat/recalcul" target="_blank" rel="noopener">qualitat/recalcul</a> · datos: <a href="dades/recalcul.json">recalcul.json</a>.</p>
+  </details>
+  </div>
+
   <h2 id="limitacions">Limitaciones</h2>
   <p>Siete cosas a tener en cuenta: la estación mide un punto y el satélite un píxel, las estaciones están en lugares llanos y abiertos, se valida sobre todo si hay nieve o no, solo cuentan los días despejados, el sensor también se equivoca, hay pocas estaciones y los umbrales se eligieron antes de esta validación.</p>
   <details class="plec"><summary>Más detalles</summary>
@@ -742,9 +764,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=167"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=169"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=15" defer></script>
-<script src="validacio.js?v=29" defer></script>
+<script src="validacio.js?v=31" defer></script>
 </body>
 </html>

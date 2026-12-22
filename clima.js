@@ -277,7 +277,7 @@
     if (!ult) { return null; }
     var actualT = neuS2.temporadaDe(dies[dies.length - 1].data), h = neuS2.habitual(dies, zona, actualT);
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, pos: h ? h.posicio : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '' };
   }
   // Aigua a la neu: estimació BETA (Sentinel-2 + estacions), la mateixa xifra que Hidrologia
   // Volum experimental: només l'ordre de magnitud (una xifra significativa), la mateixa regla que hidrologia.js (fmtAprox)
@@ -304,7 +304,10 @@
     if (s2 && s2.temp === t.temporada) {
       // Sentinel-2: la mateixa xifra i el mateix % que la portada
       document.getElementById('k-sup').innerHTML = num(s2.km2) + '<span class="unitat">km²</span>';
-      document.getElementById('k-sup-d').textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + (window.pctPetit(s2.r, s2.km2) ? 'menys de l\'1' : s2.r) + ' % de l\'habitual (' + s2.rang + ')' : '');
+      // Ordre de tot el web: km², posició entre temporades i, després, el % de l'habitual
+      var kd = document.getElementById('k-sup-d'), pT = window.posicioText && window.posicioText(s2.pos);
+      kd.textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + (window.pctPetit(s2.r, s2.km2) ? 'menys de l\'1' : s2.r) + ' % de l\'habitual (' + s2.rang + ')' : '');
+      if (pT) { var sp = document.createElement('span'); sp.className = 'pos-temp'; sp.setAttribute('translate', 'no'); sp.textContent = pT.sencer; kd.insertBefore(sp, kd.firstChild); }
     } else if (enCurs && iu >= 0) {
       var d = dataIdx(t, iu), v = mz.total[iu];
       document.getElementById('k-sup').innerHTML = num(v * area / 100) + '<span class="unitat">km²</span>';

@@ -33,7 +33,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from targeta import ZONA, mostra_cota, num, respecte_habitual  # noqa: E402  (les mateixes regles que la targeta)
+from targeta import ZONA, mostra_cota, num, posicio, respecte_habitual, text_posicio  # noqa: E402  (les mateixes regles que la targeta)
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESTAT = os.path.join(ARREL, 'dades', 'xarxes_x.json')
@@ -78,6 +78,9 @@ def tuit_imatge(avui=None):
     linies = [f'❄️ Neu al Pirineu de Catalunya', cap, '']
     pct = f' ({str(z["pct_nevat"]).replace(".", ",")} % del terreny)' if z.get('pct_nevat') is not None else ''
     linies.append(f'· {num(z["neu_est_ha"] / 100, "ca")} km² nevats{pct}')
+    p = posicio(serie, act['data'])
+    if p:
+        linies.append(f'· {text_posicio(p, "ca")} temporades en aquesta data, de més a menys neu')
     if hab is not None:
         lo, hi = terc if terc else (85, 115)        # la regla de la portada i la targeta (judiciHabitual)
         judici = 'per sobre' if hab > hi else 'per sota' if hab < lo else 'dins la mitjana'

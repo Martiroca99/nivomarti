@@ -328,7 +328,7 @@
         var tota = function () { mSup.hidden = !!(sel && sel.value && sel.value !== "Tota l'àrea"); };
         tota(); if (sel) { sel.addEventListener('change', tota); }
       }
-      if (m.hab) { marca(avT, m.hab, X.pts[Math.abs(m.hab) === 1 ? 0 : 1], m.dAnt, document.getElementById('avanc-s')); }
+      if (m.hab) { marca(avT, m.hab, X.pts[Math.abs(m.hab) === 1 ? 0 : 1], m.dAnt, document.getElementById('avanc-r')); }   // després de la frase que diu el %
     }
     // Vibració (i so) quan la marca es veu i la persona ja ha tocat la pantalla: el navegador no deixa vibrar abans
     function avisa() {

@@ -25,6 +25,7 @@
     "per sobre de l'habitual": ["por encima de lo habitual", "above usual"],
     'dins del que és habitual': ["dentro de lo habitual", "within the usual range"],
     'Superfície nevada': ["Superficie nevada", "Snow-covered area"],
+    'Posició entre temporades': ["Posición entre temporadas", "Rank among seasons"],
     'Cota de neu': ["Cota de nieve", "Snow line"],
     'gairebé sense neu': ["casi sin nieve", "almost no snow"],
     'no arriba al 50 % nevat': ["no llega al 50 % nevado", "under 50 % snow-covered"],
@@ -936,7 +937,7 @@
   function pctHabitual(z) {
     // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
     var h = neuS2.habitual(D.serie.dies, z, tempTxt(actualS2()));
-    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115] } : null;
+    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
   // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)
@@ -954,10 +955,11 @@
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
       var q = x.q || {}, files = [
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
+        [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %'],
         [F('Cota de neu'), x.cota != null ? '≈ ' + num(Math.round(x.cota / 50) * 50) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
-        [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %']
+        [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
       ];
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.z) + '</b></div>' +
         '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +

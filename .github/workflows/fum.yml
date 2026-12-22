@@ -66,3 +66,7 @@ jobs:
       - run: bash .github/scripts/navegador.sh
       - name: Dades velles, errors de càrrega i pantalla d'entrada
         run: python3 .github/scripts/prova_estats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_estats.py; }
+      - name: Posició entre temporades
+        run: python3 .github/scripts/prova_posicio.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_posicio.py; }
+      - name: Estat de les dades i registre de correccions
+        run: python3 .github/scripts/prova_correccions.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_correccions.py; }

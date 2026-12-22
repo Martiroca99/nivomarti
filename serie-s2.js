@@ -9,10 +9,12 @@
  *   21-XII-2026: +14 punts de mitjana amb el 50-90 % tapat). L'última imatge sempre compta: és la xifra d'avui de tot el web.
  * - Entre dues imatges clares es fa una recta, només si són a 15 dies o menys (tres passades). Més enllà, i abans de la
  *   primera imatge, el valor és desconegut (null), mai zero. Calen 3 imatges per tenir sèrie.
+ * - Posició entre temporades: 1 + les altres amb més neu aquell mateix dia. Cal que sigui el dia de l'última imatge, 5 temporades
+ *   més per comparar, la zona vista almenys a mitges i una mitjana del 5 % de la zona o més (si gairebé mai no hi ha neu, no diu res).
  * - L'habitual és la mitjana de les altres temporades el mateix dia (3 o més). «Normal» és el seu terç central (5 o més).
  */
 (function () {
-  var N = 212, MAX_TAPAT = 50, MAX_FORAT = 15, DIA = 86400000;
+  var N = 212, MAX_TAPAT = 50, MAX_FORAT = 15, MIN_POSICIO = 5, DIA = 86400000;
 
   function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
   // Es crida desenes de milers de vegades (temporades × dies): es recorda el resultat
@@ -80,17 +82,31 @@
     }
     return null;
   }
+  // Lloc de la temporada en curs entre les que es poden comparar el mateix dia (1 = la que té més neu): {lloc, de}, o null.
+  // c: el resultat de compara()
+  function posicio(dies, zona, c) {
+    if (!c || !c.darrer || c.vals.length < MIN_POSICIO) { return null; }
+    var ult = null, max = null;
+    dies.forEach(function (d) {
+      var z = d.zones && d.zones[zona]; if (!z || z.neu_est_ha == null) { return; }
+      ult = z; if (z.pct_nevat >= 20 && (!max || z.pct_nevat > max.pct_nevat)) { max = z; }
+    });
+    if (!ult || ult.pct_sense_dades > MAX_TAPAT) { return null; }
+    var area = max ? max.neu_est_ha / max.pct_nevat : null;   // km², deduïda del dia més nevat
+    if (area && c.mitjana < 0.05 * area) { return null; }
+    return { lloc: 1 + c.vals.filter(function (x) { return x > c.valor; }).length, de: c.vals.length + 1 };
+  }
   // Temporades de la sèrie, sense la t, en ordre
   function altresTemporades(dies, t) {
     var anys = [];
     dies.forEach(function (d) { var x = temporadaDe(d.data); if (x !== t && anys.indexOf(x) < 0) { anys.push(x); } });
     return anys.sort();
   }
-  // compara() de la temporada t d'una zona, amb rang: «2017–2026»
+  // compara() de la temporada t d'una zona, amb rang («2017–2026») i posicio
   function habitual(dies, zona, t) {
     var anys = altresTemporades(dies, t);
     var c = compara(interpola(dies, zona, t), anys.map(function (a) { return interpola(dies, zona, a); }).filter(Boolean));
-    if (c) { c.rang = anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4); }
+    if (c) { c.rang = anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4); c.posicio = posicio(dies, zona, c); }
     return c;
   }
   function judici(r, terc) {
@@ -99,5 +115,5 @@
   }
 
   window.neuS2 = { N: N, MAX_TAPAT: MAX_TAPAT, dinsTemporada: dinsTemporada, temporadaDe: temporadaDe, diaUtil: diaUtil, interpola: interpola,
-    tercilsPct: tercilsPct, mitjana: mitjana, compara: compara, altresTemporades: altresTemporades, habitual: habitual, judici: judici };
+    tercilsPct: tercilsPct, mitjana: mitjana, compara: compara, posicio: posicio, altresTemporades: altresTemporades, habitual: habitual, judici: judici };
 })();
