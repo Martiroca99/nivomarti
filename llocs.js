@@ -237,47 +237,58 @@
   // ---------- Mapa ----------
   var el =document.getElementById('ll-mapa');
   if (!L0 || !el || !window.L) { if (el) { el.classList.remove('espera'); } return; }
-  var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
-  var ATR = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-  var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
-  if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // al mòbil, un dit fa scroll de la pàgina (comu.js)
-  var fons = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR }).addTo(mapa);
-  if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
-  var orto = window.opcioOrto ? window.opcioOrto(mapa, fons) : null;   // topogràfic o ortofoto (comu.js)
-  // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)
-  function llest() { el.classList.remove('espera'); }
-  fons.once('load', llest); setTimeout(llest, 8000);
-  if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
-  fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
-    // Sense núvols a l'àmbit, la llegenda no n'anuncia
-    if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
-    if (a.mapa && a.mapa.capes && window.capaNeu) {
-      // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
-      var neu = window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
-      if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
-    }
-  }).catch(function () {});
-  if (L0.tipus === 'ruta') {
-    // Traçat pintat amb la neu de cada mostra de 25 m (la mateixa que el perfil), sobre un contorn fosc perquè es llegeixi damunt la neu
-    L.polyline(L0.m, { color: '#0b1d33', weight: 6, opacity: 0.55, interactive: false }).addTo(mapa);
-    var i = 0;
-    while (i < L0.m.length - 1) {
-      var k = L0.e[i], j = i;
-      while (j < L0.m.length - 1 && L0.e[j] === k) { j++; }
-      L.polyline(L0.m.slice(i, j + 1), { color: L0.colors[k], weight: 3.5, opacity: 1, interactive: false }).addTo(mapa);
-      i = j;
-    }
-    L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
-    L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
-  } else if (L0.tipus === 'cim') {
-    // El cim i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
-    L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
-    L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
-  } else {
-    fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {
-      L.polyline(ls, { color: '#d9363e', weight: 2, opacity: 0.85, interactive: false }).addTo(mapa);
+  // El mapa es fa quan t'hi acostes: les rajoles de l'ICGC pesen, i al mòbil, amb el mapa més avall que la primera
+  // pantalla, feien esperar uns quants segons la foto del cim.
+  var fet = false;
+  function vesMapa() { if (!fet) { fet = true; fesMapa(); } }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); vesMapa(); } }, { rootMargin: '400px 0px' });
+    io.observe(el);
+    window.addEventListener('beforeprint', vesMapa);
+  } else { vesMapa(); }
+  function fesMapa() {
+    var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/';
+    var ATR = '© <a href="https://www.icgc.cat/" target="_blank" rel="noopener">ICGC</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    var mapa = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
+    if (window.mapaDosDits) { window.mapaDosDits(mapa); }   // al mòbil, un dit fa scroll de la pàgina (comu.js)
+    var fons = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR }).addTo(mapa);
+    if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
+    var orto = window.opcioOrto ? window.opcioOrto(mapa, fons) : null;   // topogràfic o ortofoto (comu.js)
+    // Esquelet: el requadre brilla fins que arriba el fons del mapa (o 8 s)
+    function llest() { el.classList.remove('espera'); }
+    fons.once('load', llest); setTimeout(llest, 8000);
+    if (L0.m) { mapa.fitBounds(L0.m, { padding: [18, 18] }); } else if (L0.caixa) { mapa.fitBounds(L0.caixa, { padding: [18, 18] }); } else { mapa.setView([L0.lat, L0.lon], 13.5); }
+    fetch('dades/actual.json').then(function (r) { return r.json(); }).then(function (a) {
+      // Sense núvols a l'àmbit, la llegenda no n'anuncia
+      if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
+      if (a.mapa && a.mapa.capes && window.capaNeu) {
+        // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
+        var neu = window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+        if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
+      }
     }).catch(function () {});
+    if (L0.tipus === 'ruta') {
+      // Traçat pintat amb la neu de cada mostra de 25 m (la mateixa que el perfil), sobre un contorn fosc perquè es llegeixi damunt la neu
+      L.polyline(L0.m, { color: '#0b1d33', weight: 6, opacity: 0.55, interactive: false }).addTo(mapa);
+      var i = 0;
+      while (i < L0.m.length - 1) {
+        var k = L0.e[i], j = i;
+        while (j < L0.m.length - 1 && L0.e[j] === k) { j++; }
+        L.polyline(L0.m.slice(i, j + 1), { color: L0.colors[k], weight: 3.5, opacity: 1, interactive: false }).addTo(mapa);
+        i = j;
+      }
+      L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
+      L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
+    } else if (L0.tipus === 'cim') {
+      // El cim i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
+      L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
+      L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
+    } else {
+      fetch('dades/pistes/' + L0.id + '.json').then(function (r) { return r.json(); }).then(function (ls) {
+        L.polyline(ls, { color: '#d9363e', weight: 2, opacity: 0.85, interactive: false }).addTo(mapa);
+      }).catch(function () {});
+    }
+    // Toca qualsevol punt: altitud, pendent, orientació i neu (punt.js), com a la resta de mapes
+    if (window.Punt) { window.Punt.activa(mapa); }
   }
-  // Toca qualsevol punt: altitud, pendent, orientació i neu (punt.js), com a la resta de mapes
-  if (window.Punt) { window.Punt.activa(mapa); }
 })();

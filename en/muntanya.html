@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=465e2439">
+  <link rel="stylesheet" href="estil.min.css?v=7467d407">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -737,7 +737,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>Avalanche danger by zone</h3><div class="m-mapa-lloc" id="al-mapa"></div>
       <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Low</span><span><i style="background:#ffff00"></i>2 Moderate</span><span><i style="background:#ff9900"></i>3 Considerable</span><span><i style="background:#ff0000"></i>4 High</span><span><i style="background:#000"></i>5 Very high</span><span><i style="background:#cfd6e0"></i>No rating</span></div></div>
-    <div class="grafic"><h3 id="al-zona-t">Tap a zone on the map</h3><div id="al-zona" class="m-bpa"><p class="carregant">Loading the bulletin…</p></div></div>
+    <div class="grafic"><h3 id="al-zona-t">Tap a zone on the map</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Loading the bulletin…</p></div></div>
     <div class="grafic ample"><h3>Snow depth over the last 10 days (XEMA stations ≥ 1,800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
       <p class="peu">XEMA open data (Meteocat), every 30 minutes. Tap the legend to hide or show stations.</p></div>
   </div>
@@ -838,10 +838,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=172"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=16" defer></script>
+<script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="punt.js?v=27" defer></script>
 <script src="terreny.js?v=2" defer></script>
@@ -849,7 +849,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
 <script src="muntanya.js?v=84" defer></script>
-<script src="muntanya-seccions.js?v=36" defer></script>
+<script src="muntanya-seccions.js?v=37" defer></script>
 <script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
 <script src="ruta-traca.js?v=6" defer></script>

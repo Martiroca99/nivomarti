@@ -149,6 +149,9 @@
     if (!graf) { return; }
     graf.data.datasets = dades();
     graf.update('none');
+    descriu();
+  }
+  function descriu() {
     // Alternativa en text per al lector de pantalla: quants episodis es veuen (amb els filtres) i els cinc més grans
     var v = visibles(), nev = v.filter(function (e) { return e.tipus === 'nevada'; }).length;
     var tops = v.slice().sort(function (a, b) { return b.km2 - a.km2; }).slice(0, 5).map(function (e) { return interval(e.inici, e.fi) + ' (' + (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + ' km²)'; });
@@ -186,7 +189,7 @@
         }
       }
     });
-    pinta();
+    descriu();
   }
 
   function grafRegim() {
@@ -280,8 +283,10 @@
       D.max = Math.max.apply(null, d.episodis.map(function (e) { return e.km2; }));
       var espera = function () {
         if (!window.Chart) { setTimeout(espera, 120); return; }
-        xips(); titular(); grafic(); grafRegim();
-        fitxa(d.episodis[d.episodis.length - 1], false);   // l'últim episodi, obert
+        // Cada peça en una tasca pròpia: juntes aturaven el desplaçament 0,7 s en un mòbil modest
+        triat = d.episodis[d.episodis.length - 1];   // l'últim episodi, obert
+        (window.perPassos ? window.perPassos() : function (l) { l.forEach(function (p) { p(); }); })(
+          [function () { xips(); titular(); fitxa(triat, false); }, grafic, grafRegim]);
         if (window.MutationObserver) {
           new MutationObserver(function () { if (graf) { xipsColor(); grafic(); grafRegim(); if (triat) { fitxa(triat, false); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
         }
@@ -295,7 +300,7 @@
   function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
 
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '600px 0px' });
+    var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '1500px 0px' });
     io.observe(sec);
   } else { engega(); }
 })();

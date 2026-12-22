@@ -28,11 +28,11 @@
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function dataCat(iso) { var p = iso.slice(0, 10).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1] + ' ' + p[0]; }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
-  function quanEsVegi(id, fn) {
+  function quanEsVegi(id, fn, marge) {
     var el = $(id), fet = false;
     function go() { if (!fet) { fet = true; fn(); } }
     if (!('IntersectionObserver' in window)) { go(); return; }
-    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '300px 0px' });
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: (marge || 300) + 'px 0px' });
     io.observe(el);
   }
 
@@ -68,7 +68,7 @@
       // Sense butlletí, l'avís va al lloc del seu text; la rosa de neu (Sentinel-2) s'hi queda
       if (!bpa.length) { var av = $('al-zona').querySelector('.carregant') || $('al-zona'); av.outerHTML = '<p class="carregant error">' + (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
     }).catch(function () {   // sense els límits de les zones no hi ha res per tocar: enllaç al butlletí oficial
-      $('al-zona-t').textContent = 'Perill d\'allaus per zona';
+      $('al-zona-t').textContent = 'Perill d\'allaus per zona'; $('al-zona').classList.remove('espera');
       $('al-zona').innerHTML = '<p class="carregant error">No s\'han pogut carregar les zones del mapa. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
     });
     gruixXema();
@@ -122,6 +122,7 @@
   function rosaNival(nom) {
     if (!rnDades) { rnDades = json('dades/actual.json').catch(function () { return null; }); }
     rnDades.then(function (act) {
+      $('al-zona').classList.remove('espera');
       var el = document.querySelector('.rosa-nival[data-zona="' + nom.replace(/"/g, '\\"') + '"]');
       var z = act && act.zones && act.zones[nom];
       if (!el || !z || !z.perfil) { return; }
@@ -206,5 +207,5 @@
   // Per a l'assistent de sortida (assistent.js)
   window.CotaPrev = { zones: CP_ZONES, neuZona: fdNeu, graus: GRAUS, bpaApi: BPA_API, norm: norm };
 
-  quanEsVegi('allaus', initAllaus);
+  quanEsVegi('allaus', initAllaus, 900);   // abans d'arribar-hi: el butlletí de l'ICGC triga a respondre
 })();
