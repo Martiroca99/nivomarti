@@ -139,7 +139,7 @@ def genera_andorra(html):
     p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu a Andorra?</h2>')
     p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
     p.canvia('Zona nivoclimàtica</span>', 'Parròquia</span>')
-    p.patro(r' <span class="ll-int" id="ll-xema" hidden>.*?</span>', '<span id="ll-xema" hidden></span>')
+    p.canvia('Estació (XEMA o Andorra): gruix ara (cm)', 'Estació: gruix ara (cm)')
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
     p.canvia('Fitxa de la zona"', 'Fitxa de la parròquia"')
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
@@ -171,8 +171,12 @@ def genera_andorra(html):
   </a>
 </section>''')
     p.patro(r'\n  Visor fet amb <a href="https://earthengine\.google\.com/"[^>]*>Google Earth Engine</a>', '\n  <a href="./">La neu al Pirineu català</a>')
-    p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', "Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; mapes de fons, ICGC")
-    p.patro(r"'camp\.js\?v=\d+', 'xema-mapa\.js\?v=\d+',", '')
+    p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', "Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC")
+    p.patro(r"'camp\.js\?v=\d+', ", '')
+    # Al mapa, només les estacions d'Andorra (xema-mapa.js, capaAndorra)
+    p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
+    p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
+    p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')
     p.patro(r", 'bpa\.js\?v=\d+', 'observacio\.js\?v=\d+'", '')
     p.patro(r'<script src="diari\.js\?v=\d+" defer></script>\n', '')
 
