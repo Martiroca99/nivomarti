@@ -733,7 +733,7 @@
     '.tg-accions [aria-disabled=true]{opacity:.5;pointer-events:none}' +
     '.tg-story .tg-img,.tg-story .tg-carrega{aspect-ratio:9/16;width:auto;height:min(62vh,640px);max-width:100%;margin:0 auto}.tg-story .tg-carrega{left:50%;right:auto;transform:translateX(-50%)}' +
     '.tg-story.tg-fp .tg-img,.tg-story.tg-fp .tg-carrega{aspect-ratio:var(--tg-ar)}' +
-    '.tg-nota{margin:10px 2px 0;font-size:.85rem;opacity:.8;text-align:left}' +
+    '.tg-nota{margin:10px 2px 0;font-size:.85rem;opacity:.8}' +
     '.tg-tanca{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer}' +
     '.ll-botons button.v3d-obre{text-align:left}';
   var estil = false;
