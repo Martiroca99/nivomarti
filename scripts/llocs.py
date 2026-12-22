@@ -209,7 +209,8 @@ class NeuGeneral:
                         dubte += 1
                     else:
                         neu += 0.5
-        return {'neu': 100 * neu / tot, 'dubte': 100 * dubte / tot} if tot else None
+        # El % de neu és de la part vista: el que tapen els núvols no és terra sense neu
+        return {'neu': 100 * neu / (tot - dubte) if tot > dubte else 0, 'dubte': 100 * dubte / tot} if tot else None
 
 
 # =============================== RELLEU ===============================
@@ -271,13 +272,13 @@ def valor_perfil(fila, i):
     return None if k is None else fila[k]
 
 
-TOT_TAPAT = 99.5      # % de l'entorn sota els núvols que la fitxa escriuria com a «100 %» (muntanya.js, TOT_TAPAT)
+MAX_TAPAT = 50        # si els núvols tapen més d'aquest % de l'entorn, el que se'n veu no el representa (muntanya.js, MAX_TAPAT)
 
 
 def valor_cim(fila, i, loc):
-    """Com muntanya.js avalua: (% nevat, franja usada o None, valor de la franja, entorn o None, tot tapat?).
-    Si els núvols tapaven tot l'entorn no se'n sap res (no és un 0 %) i només val la franja del cim, no la de sota."""
-    tapat = loc is not None and loc['dubte'] >= TOT_TAPAT
+    """Com muntanya.js avalua: (% nevat, franja usada o None, valor de la franja, entorn o None, % tapat o 0).
+    Si els núvols tapaven més de la meitat de l'entorn no se'n sap prou (no és un 0 %) i només val la franja del cim, no la de sota."""
+    tapat = loc['dubte'] if loc is not None and loc['dubte'] > MAX_TAPAT else 0
     if tapat:
         loc = None
     k = None if not fila else (i if fila[i] is not None else None) if tapat else franja_perfil(fila, i)
@@ -475,7 +476,7 @@ def calcula():
              'cota_zona': zon.get('cota'),
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
         if tapat:       # només hi és si passa
-            c['tapat'] = True
+            c['tapat'] = js_round(tapat)
         res['cims'][ll['id']] = c
 
     osm = llegeix('dades', 'pistes_osm.json')

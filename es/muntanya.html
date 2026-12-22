@@ -632,7 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
-      <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja).</p>
+      <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja). Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale la franja.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">La barra resaltada es la franja de altitud del lugar o, si no hay datos, la más cercana por debajo que los tiene.</p></div>
@@ -848,7 +848,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=16" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=83" defer></script>
+<script src="muntanya.js?v=84" defer></script>
 <script src="muntanya-seccions.js?v=36" defer></script>
 <script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
