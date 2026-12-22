@@ -33,6 +33,7 @@ sys.modules['ee'] = types.ModuleType('ee')
 import actualitza_neu as web  # noqa: E402
 
 CRS, RES = 'EPSG:32631', 20
+F_ZONES = os.path.join(ARREL, 'dades', 'zones.geojson')     # scripts/andorra.py hi posa les parròquies
 MARGE = 4000                # m que la graella s'estén al voltant de les zones
 TESSELES = ('CH', 'DH', 'CG', 'DG')                 # tessel·les 31T que cobreixen totes les zones
 AWS = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
@@ -40,6 +41,7 @@ GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
 GCS_LLISTA = 'https://storage.googleapis.com/storage/v1/b/gcp-public-data-sentinel-2/o?'
 SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol segur i cirrus
 SCL_OMBRA = 3
+SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
 DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_E{0}_00_DEM.tif'
 WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E000_Map.tif'
 AIGUA = 'https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_0E_50Nv1_4_2021.tif'
@@ -69,7 +71,7 @@ def baixa(url, intents=4):
 
 # ---------------------------------------------------------------- graella i capes que no canvien
 def graella():
-    z = json.load(open(os.path.join(ARREL, 'dades', 'zones.geojson'), encoding='utf-8'))
+    z = json.load(open(F_ZONES, encoding='utf-8'))
     geoms = [transform_geom('EPSG:4326', CRS, f['geometry']) for f in z['features']]
     xs, ys = [], []
 
@@ -204,6 +206,8 @@ def imatge(data, font, c, extres=(), fils=6):
     for t in TESSELES:
         l2a = escenes_l2a(data, t)
         l1c = escenes_l1c(data, t) if font == 'l1c' else []
+        if SATELLIT_SENSE_L1C and l1c:
+            l2a = [x for x in l2a if x[0] in {y[0] for y in l1c}]
         if not l2a or (font == 'l1c' and {x[0] for x in l1c} != {x[0] for x in l2a}):
             raise SenseImatge('31T%s del %s: L2A %s, L1C %s' % (t, data, [x[0] for x in l2a], [x[0] for x in l1c]))
         passades.update(l2a)
