@@ -292,7 +292,7 @@ def indicadors(r):
         ('swe_max_mm', d3('màxim d\'aigua a la neu (mm, ERA5-Land)', 'máximo de agua en la nieve (mm, ERA5-Land)', 'maximum snow water equivalent (mm, ERA5-Land)')),
         ('data_swe_max', d3('data del màxim d\'aigua', 'fecha del máximo de agua', 'date of the maximum SWE')),
         ('swe_max_hm3', d3('màxim d\'aigua a la neu (hm³, ERA5-Land)', 'máximo de agua en la nieve (hm³, ERA5-Land)', 'maximum snow water equivalent (hm³, ERA5-Land)')),
-        ('fi_neu_swe', d3('data en què l\'aigua de la neu arriba a 0', 'fecha en que el agua de la nieve llega a 0', 'date when snow water reaches 0')),
+        ('fi_neu_swe', d3('primer dia que l\'aigua de la neu baixa del 10 % del màxim de la temporada', 'primer día en que el agua de la nieve baja del 10 % del máximo de la temporada', 'first day snow water falls below 10 % of the season maximum')),
         ('fusio_mm_dia', d3('fusió mitjana (mm/dia, ERA5-Land)', 'fusión media (mm/día, ERA5-Land)', 'mean melt (mm/day, ERA5-Land)')),
         ('neu_caiguda_mm', d3('neu caiguda a la temporada (mm d\'aigua, ERA5-Land)', 'nieve caída en la temporada (mm de agua, ERA5-Land)', 'snowfall in the season (mm water equivalent, ERA5-Land)')),
         ('t_hivern_c', d3('temperatura mitjana desembre-febrer per sobre dels 1.000 m (°C, ERA5-Land)', 'temperatura media diciembre-febrero por encima de 1.000 m (°C, ERA5-Land)', 'mean December-February temperature above 1,000 m (°C, ERA5-Land)')),
@@ -415,9 +415,9 @@ def swe(s2_versio):
               'Copernicus Sentinel-2 + XEMA snow depth (Meteocat), compared with Copernicus ERA5-Land')
     notes = [d3('Estimació BETA, no validada; vegeu ' + WEB + 'hidrologia.html.', 'Estimación BETA, no validada; ver ' + WEB + 'es/hidrologia.html.',
                 'BETA estimate, not validated; see ' + WEB + 'en/hidrologia.html.'),
-             d3('Abans de la temporada 2021-22 hi ha massa poques estacions amb dades netes: aquelles temporades són menys fiables.',
-                'Antes de la temporada 2021-22 hay demasiadas pocas estaciones con datos limpios: esas temporadas son menos fiables.',
-                'Before the 2021-22 season there are too few stations with clean data: those seasons are less reliable.')]
+             d3('NO FER SERVIR swe, gruix_cm ni ref_gruix_cm d\'abans del 15-11-2021: el gruix de les estacions hi és en mm i es va llegir en cm. neu_km2, vist i era5 són correctes.',
+                'NO USAR swe, gruix_cm ni ref_gruix_cm anteriores al 15-11-2021: el espesor de las estaciones está en mm y se leyó en cm. neu_km2, vist y era5 son correctos.',
+                'DO NOT USE swe, gruix_cm or ref_gruix_cm before 2021-11-15: station snow depth there is in mm and was read as cm. neu_km2, vist and era5 are correct.')]
     nom = 'aigua_neu_conques.csv'
     calc = ', '.join(str(v) for v in sorted(x for x in versions if x is not None)) or None
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, act, s2_versio, calc, None, col, notes), col, files)}

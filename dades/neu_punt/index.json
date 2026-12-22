@@ -1,6 +1,6 @@
 {
  "versio": 1,
- "generat": "2026-12-21T17:42:17Z",
+ "generat": "2026-12-22T16:30:20Z",
  "signatura": "ebe8a3b36ac3f8e0",
  "limits": [
   [
@@ -191,13 +191,13 @@
   }
  },
  "validacio": {
-  "r": 0.68,
+  "r": 0.616,
   "global": {
    "n": 86,
-   "biaix_setmanes": 1.78,
-   "mae_setmanes": 4.5,
-   "r": 0.68,
-   "mitjana_estacio": 17.7,
+   "biaix_setmanes": 2.63,
+   "mae_setmanes": 5.12,
+   "r": 0.616,
+   "mitjana_estacio": 16.8,
    "mitjana_pixel": 19.5
   }
  }

@@ -40,7 +40,7 @@
     var t = opcions[i];
     pista.setAttribute('aria-valuemin', '0'); pista.setAttribute('aria-valuemax', String(opcions.length - 1));
     pista.setAttribute('aria-valuenow', String(i));
-    pista.setAttribute('aria-valuetext', pista.children[i] ? pista.children[i].textContent : (t || 'cap'));
+    pista.setAttribute('aria-valuetext', t && pista.children[i] ? pista.children[i].textContent : (window.tradueix ? window.tradueix('cap') : 'cap'));
   }
 
   // Línies fluixes de totes les altres temporades: es posen en començar a lliscar i se'n van en aixecar el dit

@@ -185,7 +185,7 @@
     rang.addEventListener('input', function () { p = Number(rang.value) / 100; demana(); });
     function tecla(e) {
       if (e.key === 'Escape') { e.preventDefault(); tanca(); return; }
-      if (e.target === rang) { return; }
+      if (e.target === rang && e.key !== 'Tab') { return; }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); p = Math.min(1, Math.max(0, p + (e.key === 'ArrowLeft' ? -0.02 : 0.02))); demana(); }
       else if (e.key === '+' || e.key === '=') { zoomA(s * 1.5, W / 2, H / 2, true); }
       else if (e.key === '-') { zoomA(s / 1.5, W / 2, H / 2, true); }

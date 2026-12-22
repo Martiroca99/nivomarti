@@ -150,7 +150,7 @@
     'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu'];
   var FRASE = {
     ca: ['tot el Pirineu', 'l\'Aran', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineu'],
-    es: ['todo el Pirineo', 'el Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
+    es: ['todo el Pirineo', 'Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
     en: ['the whole Pyrenees', 'Aran', 'Ribagorçana', 'Pallaresa', 'Perafita-Puigpedrós', 'Cadí-Moixeró', 'Ter-Freser', 'the Pre-Pyrenees']
   }[LANG];
   function esTemaRaco(t) { return /^neu-en-xifres-z\d-(ca|es|en)$/.test(t); }
@@ -212,5 +212,5 @@
   var android = /Android/.test(ua);
 
   window.AvisosWeb = { pot: pot, ios: ios, iosV: iosV, android: android, dins: dins, estat: estat, posa: posa, canvia: canvia, renova: renova,
-    raco: raco, esTemaRaco: esTemaRaco, prova: prova, esTemaProva: esTemaProva };
+    raco: raco, esTemaRaco: esTemaRaco, servidor: servidor, prova: prova, esTemaProva: esTemaProva };
 })();

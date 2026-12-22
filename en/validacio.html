@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=65c4cf12"></script>
-  <script src="i18n/idioma.js?v=8"></script>
+  <script src="i18n/en.js?v=90c74575"></script>
+  <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
   <meta name="description" content="Validation of satellite-detected snow (Sentinel-2 and MODIS) against snow depth measured at XEMA weather stations: accuracy, kappa, F1, errors and limitations.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=30">
@@ -589,6 +589,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">How it was done</h2>
   <p>On every cloud-free day, the 20 m Sentinel-2 pixel where the station stands (with the same snow rule as the website) is compared with the depth the station measures: there is snow if the depth is 2 cm or more.</p>
+  <p class="nota-grafic"><b>Correction of 22 December 2026.</b> Until 14 November 2021 the source gives snow depth in millimetres, and we read it as centimetres. The figures on this page have been redone, but for the 2016-17 to 2020-21 seasons 4,772 station-days with snow (32 %) are still missing, nearly all deeper than 60 cm: the filter had discarded them as impossible, and the images will have to be checked again.</p>
   <details class="plec"><summary>The reference, the satellite and the metrics</summary>
   <div class="targetes targetes-v revela">
     <div class="targeta">
@@ -621,7 +622,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <tbody></tbody>
   </table></div>
   <details class="plec"><summary>More details</summary>
-  <p class="nota-grafic"><b>Bias</b>: days the satellite says snow divided by days with snow. Above 1 means it overestimates; below 1, that it underestimates. The “same days” rows compare Sentinel-2 and MODIS only on the days and stations both see clearly, so the comparison is fair.</p>
+  <p class="nota-grafic"><b>Bias</b>: days the satellite says snow divided by days with snow. Above 1 means it overestimates; below 1, that it underestimates. The “same days” rows compare Sentinel-2 and MODIS only on the days and stations both see clearly, so the comparison is fair. The 95 % interval in the table assumes that all days are independent; since days at the same station are not, the realistic one is wider (it is below the chart by altitude).</p>
   </details>
 
   <h3 id="s2-modis">Why Sentinel-2 and MODIS disagree</h3>
@@ -640,10 +641,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>By station elevation</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Sentinel-2 accuracy and kappa by elevation band.</p>
-      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span id="n-alt-r2"></span></p></div>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>Most of these omissions are readings of a few centimetres with the pixel clearly snow-free: it may be grass under the sensor or snow that had already melted around it.</span> <span id="n-alt-r2"></span></p></div>
     <div class="grafic"><h3>By month</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Sentinel-2 and MODIS accuracy by month. December to February are the hardest months: the sun is low, north-facing slopes stay in shadow all day and wind redistributes fresh snow.</p></div>
+      <p class="nota-grafic" id="n-mes">Sentinel-2 and MODIS accuracy by month. For Sentinel-2, the hardest months are December to February: the sun is low, north-facing slopes stay in shadow all day and wind redistributes fresh snow.</p></div>
     <div class="grafic"><h3>By snow depth</h3>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
       <p class="nota-grafic">% of Sentinel-2 hits by depth measured at the station. Errors concentrate in snow only a few centimetres deep.</p></div>
@@ -687,11 +688,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary>
   <p>Differences between stations are large, and looking at the pairs one by one shows why:</p>
   <ul>
-    <li><b>Ulldeter, Núria and Salòria</b> pile up false alarms in midwinter: the sensor reads 0 cm while the satellite sees bright snow in the pixel and all around it. These are sites where wind sweeps the snow away (or the sensor fails), and the error is very likely in the reference, not the satellite.</li>
-    <li><b>Cadí Nord</b> concentrates the omissions: it is inside the forest on a north-facing slope, and from December to January the snow is so deeply shaded that the pixel is very dark. NDSI is very high there (close to 0.9), but the previous rule discarded it. It was the clearest algorithm error found, and since December 2026 it has been fixed (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</li>
-    <li><b>Malniu</b> measures plenty of snow while the satellite sees vegetation: the pixel includes trees or the station is in a clearing, and tree crowns hide the snow beneath.</li>
+    <li><b>Ulldeter, Núria and Salòria</b> build up false alarms (at Ulldeter and Núria mostly in mid-winter; at Salòria more in spring): the sensor reads 0 cm while the satellite sees bright snow in the pixel and its neighbours. The wind may be blowing the snow off the sensor, or the sensor may be failing. At Ulldeter the error is probably in the reference, because MODIS usually sees snow there too; at Núria and Salòria we cannot be sure.</li>
+    <li><b>Cadí Nord</b> used to concentrate the omissions caused by shadow: it is inside the forest on a north-facing slope, and from December to January the snow is so deeply shaded that the pixel is very dark. NDSI is very high there (close to 0.9), but the previous rule discarded it. It was the clearest algorithm error found, and since December 2026 it has been fixed (see <a href="en/validacio.html#millora">Algorithm improvement</a>).</li>
+    <li><b>Malniu</b> is now the station with most misses: it measures snow while the satellite sees vegetation: the pixel includes trees or the station is in a clearing, and tree crowns hide the snow beneath.</li>
     <li><b>Valley-floor</b> stations (Das, Molló, Vielha) get little snow, often only a few centimetres; some omissions are 3-6 cm sensor readings outside winter (grass or zero drift), not snow.</li>
-    <li>Stations with a representative sensor and surroundings (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) have kappas between 0.76 and 0.90.</li>
+    <li>Stations with a representative sensor and surroundings (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) have kappas between 0.78 and 0.90.</li>
   </ul>
   </details>
 
@@ -702,7 +703,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <tbody><tr><td colspan="4" class="carregant">Loading…</td></tr></tbody>
   </table></div>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="nota-grafic">Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · data: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Recalculated on the 2nd of each month.</p>
+  <p class="nota-grafic">Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · data: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Recalculated on the 5th of each month.</p>
   </details>
 
   <div id="recalcul-bloc" hidden>
@@ -733,7 +734,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="v-limits">
     <li><b>A point versus a pixel.</b> The sensor measures snow over a few square metres; Sentinel-2 sees 400 m² and MODIS 25 hectares. Around a station snow can vary a lot because of wind, terrain or sun. Some “errors” are real differences between the point and the pixel.</li>
     <li><b>Stations are not just anywhere.</b> They sit on flat, open sites, most between 2,100 and 2,550 m. There are almost none in forest, on steep slopes or above 2,600 m, terrain where detection is harder (forest) or where there is more snow (summits). The results cannot be directly extrapolated to that terrain.</li>
-    <li><b>What is validated is mainly the presence of snow.</b> The site's snow-covered area and snow line come from adding up millions of pixels; here we check the basic piece, whether each pixel is correctly classified (the snow line and the melt dates are checked separately, under <a href="en/validacio.html#productes">Other products</a>). Errors of isolated pixels tend to cancel out in the sums, but a systematic bias does not.</li>
+    <li><b>What is validated is mainly the presence of snow.</b> The site's snow-covered area and snow line come from adding up millions of pixels; here we check the basic piece, whether each pixel is correctly classified (the snow line and the melt dates are checked separately, under <a href="en/validacio.html#productes">The other figures on the site</a>). Errors of isolated pixels tend to cancel out in the sums, but a systematic bias does not.</li>
     <li><b>Clear days only.</b> When the satellite sees clouds no comparison is possible. If the cloud mask lets a cloud through as snow, or hides snow as cloud, this is only partly visible (see the clouds section).</li>
     <li><b>The sensor can be wrong too.</b> Ultrasonic depth has 1-2 cm of noise and sometimes gives wrong readings (tall grass, falling snow, rime). Impossible values and windows with jumps of more than 40 cm are discarded, but the XEMA data used are the open published data, not all reviewed.</li>
     <li><b>Few stations.</b> With fewer than 20 stations, a single faulty one can shift the results. That is why they are also shown station by station.</li>
@@ -764,9 +765,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=16" defer></script>
-<script src="validacio.js?v=31" defer></script>
+<script src="validacio.js?v=32" defer></script>
 </body>
 </html>

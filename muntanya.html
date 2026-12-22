@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -574,16 +574,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <input id="m-cerca" type="search" list="m-llista" placeholder="Busca: Pica d'Estats, Baqueira, refugi de Colomers…" autocomplete="off" aria-label="Busca un lloc">
     <datalist id="m-llista"></datalist>
     <div class="m-filtres" role="group" aria-label="Tipus de lloc">
-      <button type="button" class="m-filtre actiu" data-tipus="">Tots</button>
-      <button type="button" class="m-filtre" data-tipus="cim">⛰ Cims</button>
-      <button type="button" class="m-filtre" data-tipus="estacio">⛷ Estacions</button>
-      <button type="button" class="m-filtre" data-tipus="refugi">⌂ Refugis</button>
+      <button type="button" class="m-filtre actiu" aria-pressed="true" data-tipus="">Tots</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="cim">⛰ Cims</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="estacio">⛷ Estacions</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="refugi">⌂ Refugis</button>
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu al voltant de cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Neu a cada lloc:</span><span><i class="ln-punt ln-p70"></i><span>70 % o més</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menys del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">Al mapa:</span><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
   <details class="plec"><summary>Com llegir-ho</summary>
-  <p class="peu">El color de cada punt és la neu que el satèl·lit veu al voltant del lloc (% de terreny nevat) a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>). Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
+  <p class="peu">El color de cada punt és el % de terreny nevat a l'última imatge Sentinel-2 (<span id="m-data-sat">–</span>): la mitjana entre la neu que es veu en un radi de 500 m del lloc i la de la seva franja d'altitud i orientació a tota la zona. Fora de l'àmbit, només la de la franja. Toca on vulguis del mapa per fer la fitxa d'aquell punt exacte.</p>
   </details>
 </section>
 
@@ -628,10 +628,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>El lloc, vist pel satèl·lit</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
-      <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m que fem servir per a la xifra.</p>
+      <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m: la xifra del lloc és la mitjana entre la neu d'aquest cercle i la de la seva franja d'altitud i orientació a la zona (fora de l'àmbit, només la de la franja).</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
-      <p class="peu">La barra ressaltada és la franja d'altitud del lloc.</p></div>
+      <p class="peu">La barra ressaltada és la franja d'altitud del lloc o, si no hi ha dades, la més propera per sota que en té.</p></div>
     <div class="grafic ample"><h3 id="f-cota-t">La cota de neu aquesta temporada vs. l'altitud del lloc</h3><p class="peu f-cota-zona" id="f-cota-z" style="margin:-4px 0 6px"></p><p class="f-cota-frase" id="f-cota-f" style="margin:0 0 8px;font-weight:600;font-size:.92rem" hidden></p><div class="lloc"><canvas id="g-cota"></canvas></div>
       <p class="peu" id="f-cota-peu">Quan la línia de la cota és per sota de la línia discontínua, el lloc queda dins la neu.</p></div>
   </div>
@@ -709,8 +709,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="parcs-taula"><p class="carregant">Carregant…</p></div>
   <p class="peu">Neu: Sentinel-2 (Copernicus). Límits: ICGC. <a href="com-funciona.html#parcs">Com es calcula</a> · <a href="dades/csv/ca/neu_parcs_naturals.csv" download>Baixa la sèrie setmanal des del 2017 (CSV)</a></p>
   </details>
-  <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu">Els llocs amb més neu avui</summary>
-  <p class="intro-clima">Els llocs amb més neu al voltant (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
+  <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu" data-img-avui="Els llocs amb més neu avui">Els llocs amb més neu</summary>
+  <p class="intro-clima">Els llocs amb més neu (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
   <div class="m-ranquing" id="r-llista"><p class="carregant">Carregant…</p></div>
   <p class="m-mes"><button type="button" class="m-comparteix" id="r-mes" hidden>Mostra'ls tots</button></p>
   </details>
@@ -774,7 +774,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>Quan es fondrà la neu? <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Què mostra.</b> El dia de primavera en què, normalment, cada franja d'altitud deixa d'estar nevada: quan passa a tenir menys de la meitat del terreny cobert de neu.</p><p><b>Com es calcula.</b> Amb totes les imatges Sentinel-2 sense núvols des del 2017, per zona, orientació i franja de 100 m. La data típica és la mediana de les temporades; l'interval és el que passa la majoria d'anys (del 20 % al 80 %).</p><p><b>Compte.</b> Són dates de la franja sencera: en un clot ombrívol o en una congesta la neu hi dura més. Les imatges s'acaben a finals de maig, i per sobre de certa altitud la neu encara hi és.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div>
+  <h2>Quan es fondrà la neu? <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Què mostra.</b> El dia de primavera en què, normalment, cada franja d'altitud deixa d'estar nevada: quan passa a tenir menys de la meitat del terreny cobert de neu.</p><p><b>Com es calcula.</b> Amb totes les imatges Sentinel-2 sense núvols des del 2017, per zona, orientació i franja de 100 m. La data típica és la mediana de les temporades; l'interval és el que passa la majoria d'anys (del 20 % al 80 %).</p><p><b>Compte.</b> Són dates de la franja sencera: en un clot ombrívol o en una congesta la neu hi dura més. Les imatges s'acaben al maig (alguns anys, a principis de mes), i per sobre de certa altitud la neu encara hi és.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div>
   <p class="intro-clima">Fins quan hi haurà neu a la teva muntanya? Tria la zona, l'orientació i l'altitud i mira quan sol desaparèixer la neu, segons totes les primaveres que ha vist el satèl·lit Sentinel-2.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">A mesura que avanci l'hivern, t'hi direm també si aquesta temporada va avançada o endarrerida.</p></details>
   <div class="barra m-tria-atles">
@@ -794,12 +794,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="fu-frase fu-dies-frase" id="fu-dies"></p>
   <div id="fu-dies-taula"></div>
   <details class="plec"><summary>Com llegir-ho</summary>
-  <p class="peu">Cada casella és la tirada més llarga de dies seguits amb neu d'un hivern típic, de novembre a maig: la meitat del terreny passa d'aquests dies i l'altra meitat no hi arriba. Surt dels mapes setmanals de Sentinel-2, i per això les xifres van de set en set. Un «+» vol dir que molts anys la neu encara hi és a l'últim mapa, a finals de maig. El bosc dens no hi compta. A les estacions de la XEMA, el satèl·lit i el gruix mesurat difereixen de 41 dies de mitjana en un hivern i un punt concrets: serveix per comparar altituds i vessants, no per saber què passarà en un lloc exacte. <a href="com-funciona.html#persistencia">Com es calcula</a></p>
+  <p class="peu">Cada casella és la tirada més llarga de dies seguits amb neu d'un hivern típic, de novembre a maig: la meitat del terreny passa d'aquests dies i l'altra meitat no hi arriba. Surt dels mapes setmanals de Sentinel-2, i per això les xifres van de set en set. Un «+» vol dir que molts anys la neu encara hi és a l'últim mapa, a finals de maig. El bosc dens no hi compta. A les estacions de la XEMA, el satèl·lit i el gruix mesurat difereixen de 44 dies de mitjana en un hivern i un punt concrets: serveix per comparar altituds i vessants, no per saber què passarà en un lloc exacte. <a href="com-funciona.html#persistencia">Com es calcula</a></p>
   </details>
   <h3 class="m-h3">Any a any, a la franja triada</h3>
   <div class="fu-anys" id="fu-anys"></div>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="peu">«Sense mantell»: aquell hivern la franja no va arribar a tenir més de la meitat del terreny nevat. «Encara nevat al maig»: la neu hi era a l'última imatge de la temporada. L'estimació d'aquesta temporada fa servir la neu acumulada d'ERA5-Land (Copernicus) i la superfície nevada de MODIS (NASA) des del 2000, i només es mostra quan la relació entre totes dues és prou forta.</p>
+  <p class="peu">«Sense mantell»: aquell hivern la franja no va arribar a tenir més de la meitat del terreny nevat. «Encara nevat al maig»: la neu hi era a l'última imatge de la temporada. «Sense dades»: la zona no té prou terreny d'aquella orientació a aquella altitud. L'estimació d'aquesta temporada fa servir la neu acumulada d'ERA5-Land (Copernicus) i la superfície nevada de MODIS (NASA) des del 2000, i només es mostra quan la relació entre totes dues és prou forta.</p>
   </details>
 </section>
 
@@ -834,29 +834,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=16" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=25" defer></script>
+<script src="punt.js?v=26" defer></script>
 <script src="terreny.js?v=2" defer></script>
-<script src="raco.js?v=15" defer></script>
+<script src="raco.js?v=16" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=81" defer></script>
-<script src="muntanya-seccions.js?v=35" defer></script>
-<script src="simulador.js?v=11" defer></script>
+<script src="muntanya.js?v=82" defer></script>
+<script src="muntanya-seccions.js?v=36" defer></script>
+<script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
-<script src="ruta-traca.js?v=5" defer></script>
-<script src="ruta-desti.js?v=8" defer></script>
+<script src="ruta-traca.js?v=6" defer></script>
+<script src="ruta-desti.js?v=9" defer></script>
 <script src="ruta-capes.js?v=2" defer></script>
-<script src="ruta.js?v=30" defer></script>
-<script src="fusio.js?v=10" defer></script>
+<script src="ruta.js?v=31" defer></script>
+<script src="fusio.js?v=11" defer></script>
 <script src="parcs.js?v=1" defer></script>
-<script src="sortida.js?v=18" defer></script>
-<script src="assistent.js?v=12" defer></script>
-<script src="camp.js?v=6" defer></script>
-<script src="targeta.js?v=15" defer></script>
+<script src="sortida.js?v=19" defer></script>
+<script src="assistent.js?v=13" defer></script>
+<script src="camp.js?v=7" defer></script>
+<script src="targeta.js?v=16" defer></script>
 </body>
 </html>

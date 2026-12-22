@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-22T13:01Z",
+ "generat": "2026-12-22T17:12Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -101,9 +101,9 @@
     "alt": 1002,
     "zona": "Aran - Franja Nord de la Pallaresa",
     "temporada": 2017,
-    "estacio": 193,
+    "estacio": 171,
     "satel_lit": 140,
-    "diferencia": -53
+    "diferencia": -31
    },
    {
     "codi": "CU",
@@ -111,9 +111,9 @@
     "alt": 1002,
     "zona": "Aran - Franja Nord de la Pallaresa",
     "temporada": 2018,
-    "estacio": 188,
+    "estacio": 143,
     "satel_lit": 131,
-    "diferencia": -57
+    "diferencia": -12
    },
    {
     "codi": "DG",
@@ -121,9 +121,9 @@
     "alt": 1971,
     "zona": "Ter - Freser",
     "temporada": 2018,
-    "estacio": 231,
+    "estacio": 229,
     "satel_lit": 128,
-    "diferencia": -103
+    "diferencia": -101
    },
    {
     "codi": "DG",
@@ -131,9 +131,9 @@
     "alt": 1971,
     "zona": "Ter - Freser",
     "temporada": 2019,
-    "estacio": 211,
+    "estacio": 186,
     "satel_lit": 138,
-    "diferencia": -73
+    "diferencia": -48
    },
    {
     "codi": "DG",
@@ -141,9 +141,9 @@
     "alt": 1971,
     "zona": "Ter - Freser",
     "temporada": 2020,
-    "estacio": 223,
+    "estacio": 213,
     "satel_lit": 108,
-    "diferencia": -115
+    "diferencia": -105
    },
    {
     "codi": "DG",
@@ -291,9 +291,9 @@
     "alt": 2229,
     "zona": "Perafita - Puigpedrós",
     "temporada": 2018,
-    "estacio": 229,
+    "estacio": 209,
     "satel_lit": 164,
-    "diferencia": -65
+    "diferencia": -45
    },
    {
     "codi": "Z3",
@@ -311,9 +311,9 @@
     "alt": 2229,
     "zona": "Perafita - Puigpedrós",
     "temporada": 2020,
-    "estacio": 216,
+    "estacio": 215,
     "satel_lit": 172,
-    "diferencia": -44
+    "diferencia": -43
    },
    {
     "codi": "Z3",
@@ -501,9 +501,9 @@
     "alt": 2316,
     "zona": "Prepirineu",
     "temporada": 2020,
-    "estacio": 224,
+    "estacio": 217,
     "satel_lit": 161,
-    "diferencia": -63
+    "diferencia": -56
    },
    {
     "codi": "Z8",
@@ -531,9 +531,9 @@
     "alt": 2145,
     "zona": "Vessant Nord del Cadí - Moixeró",
     "temporada": 2020,
-    "estacio": 224,
+    "estacio": 221,
     "satel_lit": 200,
-    "diferencia": -24
+    "diferencia": -21
    },
    {
     "codi": "Z9",
@@ -601,9 +601,9 @@
     "alt": 2451,
     "zona": "Pallaresa",
     "temporada": 2020,
-    "estacio": 226,
+    "estacio": 223,
     "satel_lit": 182,
-    "diferencia": -44
+    "diferencia": -41
    },
    {
     "codi": "ZB",
@@ -651,9 +651,9 @@
     "alt": 2413,
     "zona": "Ter - Freser",
     "temporada": 2018,
-    "estacio": 239,
+    "estacio": 238,
     "satel_lit": 217,
-    "diferencia": -22
+    "diferencia": -21
    },
    {
     "codi": "ZC",
@@ -661,9 +661,9 @@
     "alt": 2413,
     "zona": "Ter - Freser",
     "temporada": 2020,
-    "estacio": 223,
+    "estacio": 218,
     "satel_lit": 176,
-    "diferencia": -47
+    "diferencia": -42
    },
    {
     "codi": "ZC",
@@ -780,12 +780,12 @@
   },
   "metode": {
    "n": 67,
-   "biaix": -27.2,
-   "mediana": -19,
-   "eam": 28.4,
-   "eqm": 39.0,
+   "biaix": -25.0,
+   "mediana": -17,
+   "eam": 26.2,
+   "eqm": 36.1,
    "p10": -66,
-   "p25": -44,
+   "p25": -41,
    "p75": -5,
    "p90": 1
   }
@@ -793,9 +793,9 @@
  "cota_estacions": {
   "fiable": {
    "n": 1914,
-   "encert": 86.2,
-   "mal_classificades_mediana_m": 165,
-   "neu_50pct_m": -250,
+   "encert": 86.3,
+   "mal_classificades_mediana_m": 163,
+   "neu_50pct_m": -230,
    "transicio_25_75_m": 549
   },
   "r2_baix": {
@@ -805,10 +805,10 @@
   },
   "inici_20": {
    "n": 403,
-   "encert": 81.1,
-   "mal_classificades_mediana_m": 162,
-   "neu_50pct_m": 90,
-   "transicio_25_75_m": 571
+   "encert": 81.6,
+   "mal_classificades_mediana_m": 144,
+   "neu_50pct_m": 135,
+   "transicio_25_75_m": 527
   },
   "nota": "d = altitud de l'estació − cota de la seva zona. neu_50pct_m: valor de d on la meitat de les estacions tenen neu (negatiu: les estacions tenen neu per sota de la cota del satèl·lit)."
  },
@@ -3076,45 +3076,45 @@
  },
  "s2_modis": {
   "mcnemar": {
-   "s2_encerta": 146,
-   "modis_encerta": 86,
-   "chi2": 15.0,
-   "p": 0.00011
+   "s2_encerta": 143,
+   "modis_encerta": 89,
+   "chi2": 12.1,
+   "p": 0.0005
   },
   "n_comuns": 3157,
   "per_gruix": [
    {
     "de_cm": 2,
     "a_cm": 10,
-    "n": 314,
-    "deteccio_s2": 0.608,
-    "deteccio_modis": 0.525
+    "n": 457,
+    "deteccio_s2": 0.722,
+    "deteccio_modis": 0.637
    },
    {
     "de_cm": 10,
     "a_cm": 30,
-    "n": 311,
-    "deteccio_s2": 0.884,
-    "deteccio_modis": 0.785
+    "n": 500,
+    "deteccio_s2": 0.93,
+    "deteccio_modis": 0.848
    },
    {
     "de_cm": 30,
     "a_cm": 60,
-    "n": 289,
-    "deteccio_s2": 0.952,
-    "deteccio_modis": 0.903
+    "n": 451,
+    "deteccio_s2": 0.969,
+    "deteccio_modis": 0.929
    },
    {
     "de_cm": 60,
     "a_cm": null,
-    "n": 890,
-    "deteccio_s2": 0.964,
-    "deteccio_modis": 0.928
+    "n": 346,
+    "deteccio_s2": 0.997,
+    "deteccio_modis": 0.991
    }
   ],
   "nomes_s2": {
    "n": 189,
-   "amb_neu_estacio": 129,
+   "amb_neu_estacio": 124,
    "ndsi_modis_quartils": [
     0.16,
     0.26,
@@ -3123,7 +3123,7 @@
   },
   "nomes_modis": {
    "n": 43,
-   "amb_neu_estacio": 26
+   "amb_neu_estacio": 24
   },
   "desnivell_pixel_modis": {
    "n_cel_les": 10971,
@@ -3144,37 +3144,37 @@
     "superficie_pct": 49.3,
     "parelles_pct": 20.3,
     "n": 983,
-    "pod": 0.446,
-    "exactitud": 0.883
+    "pod": 0.47,
+    "exactitud": 0.893
    },
    {
     "franja": "1800-2200 m",
     "superficie_pct": 29.1,
     "parelles_pct": 17.7,
     "n": 858,
-    "pod": 0.914,
-    "exactitud": 0.854
+    "pod": 0.917,
+    "exactitud": 0.841
    },
    {
     "franja": "2200-3200 m",
     "superficie_pct": 21.7,
     "parelles_pct": 62.0,
     "n": 3004,
-    "pod": 0.919,
+    "pod": 0.928,
     "exactitud": 0.873
    }
   ],
-  "pod": 0.887,
-  "pod_ponderada": 0.685,
-  "exactitud": 0.872,
-  "exactitud_ponderada": 0.872,
+  "pod": 0.899,
+  "pod_ponderada": 0.699,
+  "exactitud": 0.871,
+  "exactitud_ponderada": 0.874,
   "ic95_exactitud_estacions": [
-   0.842,
-   0.905
+   0.84,
+   0.908
   ],
   "ic95_kappa_estacions": [
-   0.666,
-   0.802
+   0.663,
+   0.806
   ],
   "nota": "Ponderat = mitjana de les franges pesades per la seva superfície (Copernicus DEM, tota l'àrea). IC per estacions: remostreig amb reemplaçament de les estacions senceres (2000 vegades)."
  },
@@ -3195,16 +3195,16 @@
   "alt_min": 1900,
   "nevades": {
    "n": 248,
-   "amb_neu_nova_pct": 79
+   "amb_neu_nova_pct": 76
   },
   "fusions": {
    "n": 337,
-   "amb_baixada_pct": 55
+   "amb_baixada_pct": 42
   },
   "sense_marca": {
    "n": 599,
-   "amb_neu_nova_pct": 23,
-   "amb_baixada_pct": 34
+   "amb_neu_nova_pct": 16,
+   "amb_baixada_pct": 21
   }
  }
 }

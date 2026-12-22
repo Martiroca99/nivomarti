@@ -33,6 +33,7 @@
   function dia(d, llarg) {
     return new Date(d + 'T12:00:00').toLocaleDateString(LOC, llarg ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  var CIMS = (lang === 'es' || lang === 'en' ? lang + '/' : '') + 'cims/';   // la pàgina del cim, en l'idioma de la galeria
   function metres(m) { return Number(m).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + ' m'; }   // 2.833 m (ca/es), 2,833 m (en), com a la resta del web
   function temporada(d) { var y = +d.slice(0, 4), m = +d.slice(5, 7); var a = m >= 9 ? y : y - 1; return a + '-' + String(a + 1).slice(2); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
@@ -130,7 +131,7 @@
       diapos.forEach(function (d) { d.zoom.style.transition = 'none'; d.zoom.style.transform = ''; });
       dxPista = 0;
       document.body.appendChild(pv);
-      document.documentElement.classList.add('pv-obert');
+      document.documentElement.classList.add('pv-obert'); fonsInert(true);
       mides();
       if (!(history.state && history.state.pv)) {
         history.replaceState(history.state, '', location.pathname + location.search);   // la galeria, sense #data
@@ -141,11 +142,18 @@
     mostra(i, !jaObert);
     if (!jaObert) { pv.querySelector('.pv-tanca').focus({ preventScroll: true }); pista(); }
   }
+  // Amb el visor obert, el tabulador i el lector de pantalla no surten a la pàgina de sota (la finestra de compartir s'obre després)
+  var inerts = [];
+  function fonsInert(si) {
+    if (si) { inerts = [].filter.call(document.body.children, function (e) { return e !== pv && !e.inert; }); }
+    inerts.forEach(function (e) { e.inert = si; });
+    if (!si) { inerts = []; }
+  }
   function tanca(desDeHistorial) {
     if (!pv || !pv.parentNode) { return; }
     if (document.fullscreenElement === pv && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
     pv.remove(); actual = -1;
-    document.documentElement.classList.remove('pv-obert');
+    document.documentElement.classList.remove('pv-obert'); fonsInert(false);
     if (desDeHistorial !== true) {
       if (history.state && history.state.pv) { history.back(); }
       else if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
@@ -305,13 +313,13 @@
     posaPins();
     pintaCinta(!sensaAnim && abans >= 0 && Math.abs(abans - i) === 1);
     var a = pv.querySelector('.pv-titol a');
-    a.textContent = p.nom + ' · ' + metres(p.alt); a.href = 'cims/' + p.cim + '.html';
+    a.textContent = p.nom + ' · ' + metres(p.alt); a.href = CIMS + p.cim + '.html';
     var sm = pv.querySelector('.pv-titol small'); sm.textContent = '';
     (dia(p.d, true) + ' · ' + T.font).split(' · ').forEach(function (t, k) {   // talla la línia només entre trossos
       if (k) { sm.appendChild(document.createTextNode(' · ')); }
       sm.appendChild(el('span', null, t));
     });
-    pv.querySelector('.pv-cim').href = 'cims/' + p.cim + '.html';
+    pv.querySelector('.pv-cim').href = CIMS + p.cim + '.html';
     var bx = pv.querySelector('.pv-baixa'), fh = p.h || p.f;
     bx.href = fh; bx.setAttribute('download', 'postal-' + p.cim + '-' + p.d + '.webp');
     pv.querySelector('.pv-compte').textContent = (i + 1) + ' / ' + llista.length;

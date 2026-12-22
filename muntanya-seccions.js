@@ -32,7 +32,7 @@
     var el = $(id), fet = false;
     function go() { if (!fet) { fet = true; fn(); } }
     if (!('IntersectionObserver' in window)) { go(); return; }
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '300px 0px' });
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '300px 0px' });
     io.observe(el);
   }
 
@@ -46,7 +46,7 @@
     Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {
       var bpa = r[1] || [], perClau = {};
       bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
-      if (bpa.length) { $('al-dates').textContent = 'Butlletí emès el ' + dataCat(bpa[0].databutlleti) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(bpa[0].datavalidesabutlleti) : '') + '.'; }
+      if (bpa.length) { $('al-dates').textContent = ('Butlletí emès el ' + dataCat(bpa[0].databutlleti) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(bpa[0].datavalidesabutlleti) : '') + '.').replace(/ (el|al) (?=(1|11) )/g, function (m, a) { return RN_LANG !== 'ca' ? m : a === 'el' ? ' l\'' : ' a l\''; }); }
       var capa = L.geoJSON(r[0], {
         style: function (f) {
           var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
@@ -65,7 +65,11 @@
       var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: Bpa.grau(z) }; })
         .sort(function (a, b) { return b.g - a.g; })[0];
       if (pitjor) { zonaBpa(pitjor.nom, pitjor.z); }
-      if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant error">' + (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
+      // Sense butlletí, l'avís va al lloc del seu text; la rosa de neu (Sentinel-2) s'hi queda
+      if (!bpa.length) { var av = $('al-zona').querySelector('.carregant') || $('al-zona'); av.outerHTML = '<p class="carregant error">' + (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
+    }).catch(function () {   // sense els límits de les zones no hi ha res per tocar: enllaç al butlletí oficial
+      $('al-zona-t').textContent = 'Perill d\'allaus per zona';
+      $('al-zona').innerHTML = '<p class="carregant error">No s\'han pogut carregar les zones del mapa. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
     });
     gruixXema();
     if (window.xemaViu) { xemaViu(gruixXema); }   // el gràfic de gruix de les estacions, en directe (cada 10 min)
@@ -92,11 +96,11 @@
   var RN_LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var RN_T = {
     ca: { loc: 'ca-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Nord', E: 'Est', S: 'Sud', O: 'Oest' }, titol: 'On hi ha neu, per orientació i altitud', nevat: '{0} % nevat', sense: 'sense terreny',
-      peu: 'Sentinel-2, {0}. A fora, el terreny més baix ({1}); al centre, el més alt (més de {2} m). Com la rosa del butlletí d\'allaus, però amb la neu que veu el satèl·lit.', cota: 'Neu continuada (més de la meitat del terreny) a partir de:', nomes: 'no arriba al 50 %' },
+      peu: 'Sentinel-2, {0}. A fora, el terreny més baix ({1}); al centre, el més alt (més de {2} m). Com la rosa del butlletí d\'allaus, però amb la neu que veu el satèl·lit.', cota: 'Cota de neu (més de la meitat del terreny nevat):', nomes: 'no arriba al 50 %', baix: 'per sota de 1.000\u00a0m', algunes: 'només en algunes franges', nd: 'sense dades' },
     es: { loc: 'es-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Norte', E: 'Este', S: 'Sur', O: 'Oeste' }, titol: 'Dónde hay nieve, por orientación y altitud', nevat: '{0} % nevado', sense: 'sin terreno',
-      peu: 'Sentinel-2, {0}. Fuera, el terreno más bajo ({1}); en el centro, el más alto (más de {2} m). Como la rosa del boletín de aludes, pero con la nieve que ve el satélite.', cota: 'Nieve continua (más de la mitad del terreno) a partir de:', nomes: 'no llega al 50 %' },
+      peu: 'Sentinel-2, {0}. Fuera, el terreno más bajo ({1}); en el centro, el más alto (más de {2} m). Como la rosa del boletín de aludes, pero con la nieve que ve el satélite.', cota: 'Cota de nieve (más de la mitad del terreno nevado):', nomes: 'no llega al 50 %', baix: 'por debajo de 1.000\u00a0m', algunes: 'solo en algunas franjas', nd: 'sin datos' },
     en: { loc: 'en-GB', lletra: { N: 'N', E: 'E', S: 'S', O: 'W' }, nom: { N: 'North', E: 'East', S: 'South', O: 'West' }, titol: 'Where the snow is, by aspect and elevation', nevat: '{0} % snow-covered', sense: 'no terrain',
-      peu: 'Sentinel-2, {0}. Outside, the lowest terrain ({1}); in the centre, the highest (above {2} m). Like the avalanche bulletin rose, but with the snow the satellite sees.', cota: 'Continuous snow (more than half the ground) from:', nomes: 'below 50 %' }
+      peu: 'Sentinel-2, {0}. Outside, the lowest terrain ({1}); in the centre, the highest (above {2} m). Like the avalanche bulletin rose, but with the snow the satellite sees.', cota: 'Snow line (more than half the ground snow-covered):', nomes: 'below 50 %', baix: 'below 1,000\u00a0m', algunes: 'only in some bands', nd: 'no data' }
   };
   var rnDades = null;
   function rnFw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
@@ -109,6 +113,11 @@
   function rnSector(cx, cy, r1, r2, a1, a2) {
     function p(r, a) { return (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
     return 'M' + p(r2, a1) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p(r2, a2) + 'L' + p(r1, a2) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p(r1, a1) + 'Z';
+  }
+  // Cota d'una orientació o, si no n'hi ha, per què (cota_text d'actualitza_neu.py)
+  function rnCota(c, T, nfl) {
+    var t = String((c && c.cota_text) || '');
+    return c && c.cota ? nfl(cota50(c.cota)) + '\u00a0m' : /^</.test(t) ? T.baix : /fiable/.test(t) ? T.algunes : !t || /insuficients/.test(t) ? T.nd : T.nomes;
   }
   function rosaNival(nom) {
     if (!rnDades) { rnDades = json('dades/actual.json').catch(function () { return null; }); }
@@ -130,7 +139,7 @@
         var rl = r0 + RN_FRANGES.length * w + 10;
         svg += '<text x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '" class="rn-lletra">' + T.lletra[or] + '</text>';
       });
-      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + (c && c.cota ? '≈\u00a0' + nfl(cota50(c.cota)) + '\u00a0m' : T.nomes) + '</span>'; }).join('');
+      var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + rnCota(c, T, nfl) + '</span>'; }).join('');
       var escala = '<div class="rn-escala"><span>0 %</span><i></i><span>100 %</span></div>';
       el.innerHTML = '<h4>' + T.titol + '</h4><div class="rn-cos"><svg viewBox="-6 -6 232 232" role="img" aria-label="' + esc(T.titol) + '">' + svg + '</svg>' +
         '<div class="rn-info"><p>' + T.cota + '</p><div class="rn-cotes">' + cotes + '</div>' + escala + '</div></div>' +
@@ -162,7 +171,9 @@
           type: 'line',
           data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: pal[i % 6], backgroundColor: pal[i % 6], borderDash: i % 12 < 6 ? [] : [6, 3], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
           options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', intersect: false }, parsing: false,
-            plugins: { legend: { position: 'bottom', maxHeight: 400, labels: { color: s.c, boxWidth: 22, usePointStyle: true, pointStyle: 'line', font: { size: 11 } } },
+            plugins: { legend: { position: 'bottom', maxHeight: 400, labels: { color: s.c, boxWidth: 22, usePointStyle: true, pointStyle: 'line', font: { size: 11 },
+              // La marca de la llegenda, amb el mateix traç (continu o discontinu) que la línia
+              generateLabels: function (ch) { return Chart.defaults.plugins.legend.labels.generateLabels(ch).map(function (l) { l.lineDash = ch.data.datasets[l.datasetIndex].borderDash; l.lineWidth = 2; return l; }); } } },
               tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }, label: function (c) { return c.dataset.label + ': ' + nf(c.raw.y) + '\u00a0cm'; } } } },
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
                       y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { color: s.gr } } } }
@@ -185,7 +196,7 @@
     ['Ter - Freser'],
     ['Prepirineu']
   ];
-  // Orientacions amb neu continuada (> 50 % del terreny nevat a l'última imatge Sentinel-2, actual.json · zones[z].orient):
+  // Orientacions amb cota de neu (> 50 % del terreny nevat a l'última imatge Sentinel-2, actual.json · zones[z].orient):
   // la més baixa i les que hi queden a menys de 100 m; cota arrodonida a 50 m
   function fdNeu(o) {
     var amb = RN_ORIENT.filter(function (k) { return o[k] && o[k].cota; }).sort(function (a, b) { return o[a].cota - o[b].cota; });

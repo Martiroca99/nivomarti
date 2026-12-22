@@ -60,13 +60,14 @@ jobs:
           extra=""
           if [ "$FORCA" = "sí" ] || [ "$FORCA" = "si" ]; then extra="--forca"; fi
           darrer=$(( 10#$(date -u +%m) >= 11 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))   # inclou la temporada en curs
-          errors=0
+          errors=0; actual=ok
           for any in $(seq "$darrer" -1 "$primer"); do
             echo "::group::Temporada $any-$((any + 1))"
             for intent in 1 2 3 4; do
               git fetch -q origin "$BRANCA" && git reset -q --hard "origin/$BRANCA"
               if ! python validacio/valida_neu.py --temporada "$any" $extra; then
-                echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1)); break
+                echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1))
+                if [ "$any" = "$darrer" ]; then actual=ko; fi; break
               fi
               git add dades/validacio/ dades/validacio.json dades/validacio_parelles.csv
               if git diff --cached --quiet; then break; fi
@@ -77,4 +78,4 @@ jobs:
             echo "::endgroup::"
           done
           python validacio/valida_neu.py --metriques | tee -a "$GITHUB_STEP_SUMMARY"
-          [ "$errors" -lt 3 ]
+          [ "$errors" -lt 3 ] && [ "$actual" = ok ]   # si falla la temporada en curs (l'única que canvia), vermell

@@ -62,6 +62,8 @@ XEMA = 'https://analisi.transparenciacatalunya.cat/resource/'
 XEMA_DADES = XEMA + 'nzvn-apee.json'
 XEMA_EST = XEMA + 'yqwd-vj5e.json'
 V_GRUIX = '38'
+CANVI_UNITAT = '2021-11-15'      # la XEMA dona el gruix en mil·límetres fins al 14-11-2021 (UTC) i en centímetres des del
+                                 # 15-11-2021 a les 00:00 UTC, encara que la metadada digui sempre «cm»
 
 FRANGES_ALT = [(1000, 1800), (1800, 2200), (2200, 3200)]
 
@@ -125,6 +127,11 @@ def estacions_pirineu():
     return est
 
 
+def gruix_cm(valor, data):
+    """Gruix de la variable 38 en cm. data: text ISO en UTC (dia o hora). Igual que gruixCm() de comu.js."""
+    return float(valor) / 10 if data[:10] < CANVI_UNITAT else float(valor)
+
+
 def gruix_diari(est, any_ini):
     """{codi: {data: [gruix mitjà cm, nombre de lectures]}} a la finestra FINESTRA_UTC."""
     ini, fi = limits(any_ini)
@@ -147,7 +154,8 @@ def gruix_diari(est, any_ini):
             '$group': 'codi_estacio, dia', '$limit': 50000})
         for f in files:
             try:
-                g, gmin, gmax, n = float(f['g']), float(f['gmin']), float(f['gmax']), int(float(f['n']))
+                g, gmin, gmax = (gruix_cm(f[k], f['dia']) for k in ('g', 'gmin', 'gmax'))
+                n = int(float(f['n']))
             except (KeyError, TypeError, ValueError):
                 continue
             # Control de qualitat: valors impossibles o finestra amb un salt brusc (lectura errònia del sensor)

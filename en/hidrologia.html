@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=65c4cf12"></script>
-  <script src="i18n/idioma.js?v=8"></script>
+  <script src="i18n/en.js?v=90c74575"></script>
+  <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
   <meta name="description" content="Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to the winters since 2000, accumulation and melt balance, volume by river basin and comparison with reservoirs.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -608,10 +608,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="corba">
   <h2>Is it a lot or a little? The season compared with the winters since 2000</h2>
-  <p class="intro-clima">Each day of the season (in red) compared with the same day of every completed winter since 2000, according to the ERA5-Land model.</p>
-  <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark blue band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the red line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
+  <p class="intro-clima">Each day of the season (in blue) compared with the same day of every completed winter since 2000, according to the ERA5-Land model.</p>
+  <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark grey band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the blue line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water accumulated in the snow this season, over the distribution of all completed since 2000 seasons, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water stored in the snow this season, plotted over the range of all completed seasons since 2000, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -629,7 +629,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta">Melt rate (last 7 days)</span><span class="valor" id="b-taxa">–</span><span class="detall" id="b-taxa-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Snowfall, melt and what remains</h3><div class="ajuda" id="aj-balanc" hidden><p><b>What it shows.</b> Since 1 October, how much snow has fallen (accumulation), how much has melted (ablation) and how much is left (stored), all as water.</p><p><b>How to read it.</b> Snowfall (blue) and melt (orange) can only go up. The difference between them is roughly the snow that remains (green). When the orange line climbs quickly, it is thaw season.</p><p><b>Keep in mind.</b> These are ERA5-Land model data. The balance doesn't close exactly: sublimation and rain on snow are not included.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-fusio">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-balanc">Snowfall, melt and what remains</h3><div class="ajuda" id="aj-balanc" hidden><p><b>What it shows.</b> Since 1 October, how much snow has fallen, how much has melted and how much is left, all as water.</p><p><b>How to read it.</b> Snowfall (blue) and melt (orange) can only go up. The difference between them is roughly the snow that remains (green). When the orange line climbs quickly, it is thaw season.</p><p><b>Keep in mind.</b> These are ERA5-Land model data. The balance doesn't close exactly: sublimation and rain on snow are not included.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-fusio">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-balanc"></canvas></div>
       <p class="nota-grafic">Cumulative totals since 1 October. Melted snow is roughly the water the snow has already released to rivers and soil.</p></div>
   </div>
@@ -657,22 +657,22 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="historic" data-xifres>
   <h2>Snowy and snow-poor years (2000–now)</h2>
-  <p class="intro-clima">The most water the snow held each winter and when it melted, from the day of the maximum until none is left. ERA5-Land model: compare years with each other.</p>
+  <p class="intro-clima">The most water the snow held each winter and when it melted, from the day of the maximum until it first drops below 10 % of the maximum. ERA5-Land model: compare years with each other.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-pic">Maximum water in the snow each winter</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=neu_caiguda_mm&amp;y=swe_max_hm3&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-pic"></canvas></div>
       <p class="nota-grafic" id="n-pic"></p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>When it melts: from the maximum until no snow is left</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>When it melts: from the maximum until less than 10 % is left</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-fusio"></canvas></div>
-      <p class="nota-grafic">Each bar runs from the day the snow held the most water to the day the model has none left in the zone. The lower it is, the later it melted.</p></div>
+      <p class="nota-grafic">Each bar runs from the day the snow held the most water to the first day with less than 10 % of that maximum left, according to the model. It does not mean there is no snow at all: it may snow again afterwards. The lower it is, the later it melted.</p></div>
   </div>
   <div class="records" id="h-records"></div>
-  <p class="peu">Records according to the ERA5-Land model. Some winters, like 2024-25, may come out too low: we explain why in <a href="en/hidrologia.html#metode">How it is computed</a>.</p>
+  <p class="peu">Records according to the ERA5-Land model. The melt date is the first day after the maximum on which the water drops below 10 % of the maximum. Some winters, like 2024-25, may come out too low: we explain why in <a href="en/hidrologia.html#metode">How it is computed</a>.</p>
 </section>
 
 <section class="dades revela" id="embassaments">
   <h2>Snow and reservoirs</h2>
-  <p class="intro-clima">Snow acts as a natural reservoir that regulates river flow: it holds back winter precipitation and releases it in spring. Here the snow reserve of the whole Catalan Pyrenees is compared with the reservoirs.</p>
+  <p class="intro-clima">Snow acts as a natural reservoir that regulates river flow: it holds back winter precipitation and releases it in spring. Here the snow reserve of the whole Catalan Pyrenees is compared with the reservoirs. It is a comparison of volumes: the snow of each zone only feeds the reservoirs on its own river, and the snow draining into the Garonne fills none of these.</p>
   <div class="grafics">
     <div class="grafic ample"><h3>Water in the snow (hm³) and headwater reservoirs (% full), last 15 months</h3><div class="lloc"><canvas id="w-graf"></canvas></div>
       <details class="plec"><summary>Sources and details</summary>
@@ -706,7 +706,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p><b>Limitations.</b> With 9 km cells the relief is heavily smoothed: ridges and high ground, where there is more snow, carry little weight, and ERA5-Land tends to underestimate absolute SWE in the Pyrenees. The values should be read mainly as a relative index (comparing years and zones) rather than an exact volume. Melt is not the same as river flow: part of it infiltrates, evaporates or reaches the rivers weeks later.</p>
     <p id="m-alta-p" hidden><b>Best estimate (high resolution).</b> With 9 km cells, ERA5-Land gives <span id="m-era5-biaix">72</span> % less snow depth at the XEMA stations than is measured there. That is why the volume is also computed at 50 m resolution: snow is located with the site's Sentinel-2 mask (latest clear observation of each pixel over the previous 7 days; pixels hidden by clouds take the snow fraction of the same zone, elevation band and aspect) and depth comes from the XEMA automatic stations: the mean of the stations above 2,100 m with snow, which below 1,900 m is scaled by the factor observed at the low stations (≈ 0.4) and varies linearly between 1,900 and 2,200 m. Readings above 4 m, which come from stuck sensors, are discarded, as are depth jumps not justified by precipitation (ERA5-Land at the station). Density follows the alpine snow model of Sturm et al. (2010), by depth and date. It has been computed weekly since the 2021-22 season: before that, many station depth readings fail the filter and too few remain. The uncertainty band (80 %) comes from the cross-validation and includes ±15 % for density, which the stations do not measure. The stations are on flat sites between 1,000 and 2,550 m: wind-scoured ridges, drifts and the highest terrain are not represented. Correcting ERA5-Land with elevation was also tried, but in validation it did not beat the station mean.</p>
     <p id="m-alta-v" hidden></p>
-    <p><b>Reservoirs.</b> Daily volume of the reservoirs in Catalonia's internal basins (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, open data</a>). Capacities of the Ebro basin reservoirs according to the CHE.</p>
+    <p><b>Reservoirs.</b> Daily volume of the reservoirs in Catalonia's internal basins (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, open data</a>). The capacities of the reservoirs in these basins come from the same data (volume divided by % full); those in the Ebro basin, from the CHE.</p>
   </div>
   </details>
   <p class="peu">More on how everything is computed in <a href="en/com-funciona.html">How it works</a>, the comparison with stations in <a href="en/validacio.html">Validation</a> and the long-term trend in <a href="en/clima.html#aigua">Climate and trends</a>.</p>
@@ -719,13 +719,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=16" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=46" defer></script>
+<script src="hidrologia.js?v=47" defer></script>
 </body>
 </html>

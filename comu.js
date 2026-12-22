@@ -94,7 +94,7 @@ if (!window.requestIdleCallback) {
       new MutationObserver(function () { var t = tapada(); if (t !== estat.tap) { posa({ tap: t }); } }).observe(portada, { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { posa({ actiu: e[0].isIntersecting }); }).observe(cv);
+      new IntersectionObserver(function (e) { posa({ actiu: e[e.length - 1].isIntersecting }); }).observe(cv);
     }
     // La mida es llegeix quan el navegador ja ha fet el càlcul de la pàgina (ResizeObserver), no a mitja càrrega
     var llegeix = function () { posa({ w: cv.clientWidth, h: cv.clientHeight, dpr: estat.dpr }); };
@@ -123,7 +123,8 @@ if (!window.requestIdleCallback) {
       var llista = function (a, i) { return a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' ' + i + ' ' + a[a.length - 1]; };
       if (idi === 'es') { return total ? 'Ahora nieva en todo el Pirineo' : 'Ahora nieva en ' + llista(z, 'y'); }
       if (idi === 'en') { return total ? 'Snowing now across the Pyrenees' : 'Snowing now in ' + llista(z, 'and'); }
-      return total ? 'Ara neva a tot el Pirineu' : 'Ara neva a ' + llista(z, 'i');
+      // Els noms porten l'article: «a el Cadí-Moixeró» → «al Cadí-Moixeró»
+      return total ? 'Ara neva a tot el Pirineu' : 'Ara neva ' + llista(z.map(function (n) { return ('a ' + n).replace(/^a el /, 'al '); }), 'i');
     };
     var aplica = function (d) {
       if (d && d.cel && window.nuvolsCapcalera) { window.nuvolsCapcalera(d.cel); }
@@ -231,9 +232,9 @@ if (!window.requestIdleCallback) {
   if (etCims.length && window.fetch) {
     var lgC = (document.documentElement.lang || 'ca').slice(0, 2);
     var TC = {
-      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
-      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
-      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
+      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], quasi: 'Gairebé sense neu', img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
+      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], quasi: 'Casi sin nieve', img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
+      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], quasi: 'Almost no snow', img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
     }[lgC] || null;
     var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
     var llocs = function () {
@@ -266,10 +267,10 @@ if (!window.requestIdleCallback) {
         var alt = L ? String(L.alt).replace(/(\d)(\d{3})$/, '$1' + TC.mil + '$2') + ' m' : '';
         var p = L && L.pct != null ? L.pct : null, k = p == null ? -1 : p >= 70 ? 0 : p >= 40 ? 1 : p >= 15 ? 2 : 3;
         var dt = d && d.data ? new Date(d.data + 'T12:00:00') : null;
-        var quan = dt ? (lgC === 'en' ? TC.mes[dt.getMonth()] + ' ' + dt.getDate() : dt.getDate() + ' ' + TC.mes[dt.getMonth()]) : '';
+        var quan = dt ? dt.getDate() + ' ' + TC.mes[dt.getMonth()] : '';
         tip.innerHTML = '<b>' + esc(L ? L.nom : et.textContent) + (alt ? ' <span style="font-weight:400;opacity:.75">' + alt + '</span>' : '') + '</b>' +
           (p != null ? '<span class="ct-pct"><strong>' + p + ' %</strong> ' + TC.neu + '</span><span class="ct-barra"><i style="width:' + Math.max(2, Math.min(100, p)) + '%"></i></span>' +
-            '<span>' + TC.fr[k] + '</span>' : '') +
+            '<span>' + (k === 3 && p > 0 ? TC.quasi : TC.fr[k]) + '</span>' : '') +
           (quan ? '<small>' + TC.img + quan + '</small>' : '') +
           '<a href="' + url(id) + '">' + TC.fitxa + '</a>';
         tip.hidden = false;
@@ -729,6 +730,14 @@ window.colorNeuSegonsFons = function (mapa, neu, fotos, imatgesReals) {
 // que «Avui al Pirineu» (resposta.js) i la crònica (cronica.py). Les dades i els CSV la guarden al metre.
 window.cota50 = function (v) { return v == null ? v : Math.round(v / 50) * 50; };
 
+// Gruix de neu de la XEMA (variable 38) en cm. L'API del Meteocat dona mil·límetres fins al 14-11-2021 i centímetres
+// des del 15-11-2021 a les 00:00 UTC (Ulldeter passa de 190 a 19 aquella mitjanit). data: text ISO en UTC, Date o ms.
+window.gruixCm = function (valor, data) {
+  if (valor == null || valor === '') { return NaN; }
+  var t = typeof data === 'string' ? Date.parse(/[zZ]$|[+-]\d\d:?\d\d$/.test(data) ? data : (data.length > 10 ? data + 'Z' : data)) : +data;
+  return t < Date.UTC(2021, 10, 15) ? Number(valor) / 10 : Number(valor);
+};
+
 window.netejaGruix = function (punts, op) {
   op = op || {};
   var F = op.finestra || 3 * 3600000, M = op.marge == null ? 8 : op.marge, MV = op.margeVora || 20, MAX = op.max || 400;
@@ -912,7 +921,7 @@ window.gruixAra = function (s) {
   // Només quan el peu s'acosta a la pantalla: el fitxer pot ser gran (resum.json, serie.json) i no ha de competir amb la càrrega
   var vist = function (fes) {
     if (!peu || !('IntersectionObserver' in window)) { return fes(); }
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); fes(); } }, { rootMargin: '600px 0px' });
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); fes(); } }, { rootMargin: '600px 0px' });
     io.observe(peu);
   };
   vist(function () { fetch(url).then(function (r) { return r.json(); }).then(function (d) {
@@ -1709,7 +1718,7 @@ document.addEventListener('click', function (e) {
     var inicialFet = false;
     if (marca && window.ResizeObserver) { new ResizeObserver(function () { if (!inicialFet || marca.style.opacity === '0') { inicialFet = true; centra(false); } }).observe(barraP); }
     function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
-    function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
+    function perHash(h) { var el = null; try { el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) {} var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
     botons.forEach(function (b, i) {
       b.setAttribute('aria-controls', b.getAttribute('data-pest'));
       b.addEventListener('click', function () {
@@ -1899,7 +1908,7 @@ document.addEventListener('click', function (e) {
   document.body.appendChild(barra);
   desborda(fila);
   var cap = document.querySelector('header');
-  new IntersectionObserver(function (es) { barra.classList.toggle('visible', !es[0].isIntersecting); document.documentElement.classList.toggle('polze-salt', !es[0].isIntersecting); }).observe(cap);
+  new IntersectionObserver(function (es) { var fora = !es[es.length - 1].isIntersecting; barra.classList.toggle('visible', fora); document.documentElement.classList.toggle('polze-salt', fora); }).observe(cap);
   // Secció actual: la que ocupa la franja del mig de la pantalla
   var actual = null;
   function marca(id) {
@@ -2262,7 +2271,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=3', src).href : 'cerca.js?v=3';
+  var url = src ? new URL('cerca.js?v=4', src).href : 'cerca.js?v=4';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2329,7 +2338,7 @@ window.avisError = function (cont, text) {
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
       gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Daily postcards', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
+      gMes: 'More', postals: 'Pictures of the day', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search for a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -2715,7 +2724,7 @@ window.avisError = function (cont, text) {
     if (cap && !mini) { feMini(); }
     if (cap && mini && 'IntersectionObserver' in window) {
       io = new IntersectionObserver(function (es) {
-        var plega = !es[0].isIntersecting;
+        var plega = !es[es.length - 1].isIntersecting;
         if (plega) { colors(); }
         document.documentElement.classList.toggle('cap-plegada', plega);
       }, { rootMargin: '-64px 0px 0px 0px' });
@@ -2884,6 +2893,23 @@ window.avisError = function (cont, text) {
   if (window.quanScripts) { window.quanScripts(pega); }   // index.html: Leaflet arriba amb carregaScripts, sovint després de 'load'
 })();
 
+// Botons dels mapes de Leaflet en català (de sèrie: «Zoom in», «Zoom out», «Layers»); a es/ i en/ els tradueix i18n/idioma.js
+(function () {
+  if ((document.documentElement.lang || 'ca').slice(0, 2) !== 'ca') { return; }
+  function pega() {
+    var C = window.L && window.L.Control;
+    if (!C || !C.Zoom || !C.Layers || C._enCatala) { return; }
+    C._enCatala = true;
+    C.Zoom.mergeOptions({ zoomInTitle: 'Apropa', zoomOutTitle: 'Allunya' });
+    var inici = C.Layers.prototype._initLayout;
+    C.Layers.prototype._initLayout = function () { inici.apply(this, arguments); this._layersLink.title = 'Capes'; };
+  }
+  pega();
+  document.addEventListener('DOMContentLoaded', pega);
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'SCRIPT') { pega(); } }, true);
+  if (window.quanScripts) { window.quanScripts(pega); }
+})();
+
 /* QA mòbil: codi */
 // Un enllaç dins d'un full que només canvia el # (p. ex. «Fitxa completa del punt» a muntanya.html) no recarrega la
 // pàgina: el full es quedava obert tapant la fitxa nova.
@@ -2978,12 +3004,12 @@ document.addEventListener('click', function (e) {
 })();
 // ===== Mapes a pantalla completa al mòbil =====
 // Els mapes de dins de la pàgina (que al mòbil es mouen amb dos dits) porten un botó ⤢ que els obre a tota la pantalla:
-// allà es mouen amb un dit, com una app de mapes, i hi ha el botó «On sóc» (GPS). La × o el botó enrere del mòbil el
+// allà es mouen amb un dit, com una app de mapes, i hi ha el botó «On soc» (GPS). La × o el botó enrere del mòbil el
 // tornen al seu lloc, a la mateixa posició de la pàgina. Tocar el mapa continua obrint el full del punt per sobre.
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { obre: 'Amplia el mapa a tota la pantalla', tanca: 'Tanca el mapa gran', soc: 'On sóc', cerca: 'Buscant la teva posició…', fora: 'Ets fora d’aquest mapa', sense: 'No s’ha pogut saber on ets (permís o senyal GPS)' },
+    ca: { obre: 'Amplia el mapa a tota la pantalla', tanca: 'Tanca el mapa gran', soc: 'On soc', cerca: 'Buscant la teva posició…', fora: 'Ets fora d’aquest mapa', sense: 'No s’ha pogut saber on ets (permís o senyal GPS)' },
     es: { obre: 'Amplía el mapa a toda la pantalla', tanca: 'Cierra el mapa grande', soc: 'Dónde estoy', cerca: 'Buscando tu posición…', fora: 'Estás fuera de este mapa', sense: 'No se ha podido saber dónde estás (permiso o señal GPS)' },
     en: { obre: 'Expand the map to full screen', tanca: 'Close the full-screen map', soc: 'Where am I', cerca: 'Finding your position…', fora: 'You are outside this map', sense: 'Could not get your position (permission or GPS signal)' }
   }[lang] || null;
@@ -3053,7 +3079,7 @@ document.addEventListener('click', function (e) {
     if (e.key === 'Escape' && obert && !document.documentElement.classList.contains('fa-obert')) { tanca(); }
   });
 
-  // On sóc: un punt blau amb el cercle de precisió; el primer cop hi va, després només el mou
+  // On soc: un punt blau amb el cercle de precisió; el primer cop hi va, després només el mou
   function paraGps() {
     if (!gps) { return; }
     if (gps.id != null) { navigator.geolocation.clearWatch(gps.id); }
@@ -3154,7 +3180,7 @@ document.addEventListener('click', function (e) {
   }, true);
 })();
 
-// Mòbil (html.app-mobil): la barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
+// La barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
 // d'un salt (enllaç #secció, càrrega amb #, botó de la barra). L'observador de més amunt només marca una secció quan
 // el seu títol travessa la franja del mig de la pantalla, i amb un salt no la travessa mai: la barra es quedava
 // marcant una secció d'abans. Aquí, en desplaçar-se: l'última secció visible amb el títol a la meitat de dalt
@@ -3166,15 +3192,17 @@ document.addEventListener('click', function (e) {
   var pendent = false;
   function marca() {
     pendent = false;
-    if (!document.documentElement.classList.contains('app-mobil')) { return; }
-    var cur = null, primer = null, darrer = null, lim = window.innerHeight * 0.45;
+    var cur = null, primer = null, darrer = null, salt = null, lim = window.innerHeight * 0.45;
+    var dalt = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     var final = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
     ids.forEach(function (id) {
       var el = document.getElementById(id); if (!el || !el.getClientRects().length) { return; }
       primer = primer || id; darrer = id;
-      if (el.getBoundingClientRect().top < lim) { cur = id; }
+      var y = el.getBoundingClientRect().top;
+      if (y < lim) { cur = id; }
+      if (Math.abs(y - dalt) < 8) { salt = id; }   // s'hi acaba de saltar: és aquesta, encara que la següent també es vegi
     });
-    cur = final ? darrer : cur || primer; if (!cur) { return; }
+    cur = salt || (final ? darrer : cur || primer); if (!cur) { return; }
     enllacos.forEach(function (a) {
       var si = a.hash === '#' + cur;
       if (si && a.getAttribute('aria-current') !== 'location') {
@@ -3605,15 +3633,19 @@ document.addEventListener('click', function (e) {
       // Si el nom era el títol de la targeta (comu.js, més amunt), es torna a llegir: hi ha títols que canvien amb la zona
       var base = c.getAttribute('data-a11y-base'), h = c.closest('.grafic') && c.closest('.grafic').querySelector('h3, h4');
       if (!base || (h && net(h.textContent) === net(base))) { base = titolDe(c); }
-      var parts = [], vistes = 0, resta = 0;
+      var parts = [], resta = 0;
       var tipus = ch.config.type, cercle = /^(pie|doughnut|polarArea)$/.test(tipus);
       if (cercle) {
         var ds0 = ch.data.datasets[0] || { data: [] }, ls = ch.data.labels || [];
         ds0.data.forEach(function (v, k) { if (typeof v === 'number' && isFinite(v) && ch.getDataVisibility(k)) { parts.push(trd(net(ls[k])) + ': ' + num(v)); } });
       } else {
+        // Se'n descriuen 6: primer les línies i barres de debò i després les vores de les franges (sense traç), que
+        // abans deixaven fora la temporada actual. nomA11y: nom de la vora quan el de la llegenda és el de la franja
+        var vora = function (ds) { return ds.borderWidth === 0 && (ds.type || tipus) === 'line'; }, tria = [];
+        [false, true].forEach(function (v) { ch.data.datasets.forEach(function (ds, i) { if (ch.isDatasetVisible(i) && vora(ds) === v && tria.length < 6) { tria.push(i); } }); });
         ch.data.datasets.forEach(function (ds, i) {
           if (!ch.isDatasetVisible(i)) { return; }
-          var nom = trd(net(Array.isArray(ds.label) ? ds.label.join(' ') : ds.label));
+          var nom = trd(net(ds.nomA11y || (Array.isArray(ds.label) ? ds.label.join(' ') : ds.label)));
           if (!nom) { if (ch.data.datasets.length > 1 && (ds.borderWidth === 0 || ds.pointRadius === 0 && ds.fill)) { return; } nom = T.serie + (ch.data.datasets.length > 1 ? ' ' + (i + 1) : ''); }
           var meta = ch.getDatasetMeta(i), iS = meta.iScale, vS = meta.vScale, pp = meta._parsed || [];
           if (!iS || !vS) { return; }
@@ -3625,8 +3657,7 @@ document.addEventListener('click', function (e) {
             if (!mx || v > mx[vS.axis]) { mx = p; }
             if (!mn || v < mn[vS.axis]) { mn = p; }
           }
-          if (vistes >= 6) { resta++; return; }
-          vistes++;
+          if (tria.indexOf(i) < 0) { resta++; return; }
           var unitat = '', to = ch.options.scales && ch.options.scales[vS.id] && ch.options.scales[vS.id].title;
           if (to && to.display && to.text) { unitat = trd(net(Array.isArray(to.text) ? to.text.join(' ') : to.text)); unitat = nom.indexOf(unitat) >= 0 ? '' : ' (' + unitat + ')'; }
           var temps = /^time/.test(iS.type), llarg = temps && iS.max - iS.min > 400 * 864e5;

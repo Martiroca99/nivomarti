@@ -37,6 +37,9 @@ jobs:
       # El % de l'habitual es calcula al navegador i en Python: a cada data i a cada zona ha de donar el mateix
       - name: Sèrie de Sentinel-2 igual a tot arreu
         run: python3 .github/scripts/prova_serie_s2.py
+      # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
+      - name: Unitats del gruix de neu de la XEMA
+        run: python3 .github/scripts/prova_gruix_xema.py
       # andorra/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
       - name: Andorra (dades i pàgina generada)
         run: python3 .github/scripts/prova_andorra.py

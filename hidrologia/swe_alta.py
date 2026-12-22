@@ -58,8 +58,8 @@ DIR_VALIDACIO = os.path.join(ARREL, 'dades', 'validacio')
 ZONA_TOTA = "Tota l'àrea"
 
 ERA5 = 'ECMWF/ERA5_LAND/DAILY_AGGR'
-PRIMERA_TEMPORADA = 2021        # al web, des de 2021-22: abans, el filtre de salts deixa massa poques
-                                # estacions de referència (dades de gruix de la XEMA poc fiables 2016-2021)
+PRIMERA_TEMPORADA = 2021        # al web, des de 2021-22. Les temporades anteriors es van descartar perquè el gruix hi
+                                # semblava poc fiable; era la unitat: mil·límetres fins al 14-11-2021 (gruix_cm)
 INICI = (10, 1)                 # com la resta de la pàgina d'hidrologia: 1 d'octubre…
 FI = (7, 31)                    # …31 de juliol
 PAS_DIES = 7                    # una estimació per setmana
@@ -72,8 +72,7 @@ ALT_REF = 2100                  # estacions de referència (alta muntanya)
 Z_BAIX, Z_ALT = 1900, 2200      # rampa del factor de cota h(z)
 MIN_NEU = 2                     # cm: per sota, l'estació no té neu (com la pàgina de validació)
 MIN_EST = 3                     # estacions de referència mínimes per fer servir un dia
-MAX_GRUIX = 400                 # cm: lectures més altes es descarten (sensors encallats o mal calibrats:
-                                # n'hi ha sèries seguides de 5-6 m a 2.300 m, físicament improbables)
+MAX_GRUIX = 400                 # cm: lectures més altes es descarten (sensors encallats o mal calibrats)
 PUJADA_NEU = 3                  # cm de pujada de gruix admesos per mm de precipitació d'ERA5-Land. Es fa servir
                                 # la precipitació total i no la neu caiguda perquè a la cel·la (més baixa que
                                 # l'estació) pot ploure quan a l'estació neva; la neu nova fa ~1 cm per mm
@@ -398,7 +397,7 @@ def dates_temporada(any_ini, fins):
 
 def gruix_xema(codis, dates):
     """{data: {codi: gruix cm}} a la finestra de 09-12 UTC (mateix control de qualitat que validacio)."""
-    from valida_neu import socrata, XEMA_DADES, V_GRUIX, FINESTRA_UTC
+    from valida_neu import socrata, gruix_cm, XEMA_DADES, V_GRUIX, FINESTRA_UTC
     llista = '(' + ','.join("'%s'" % k for k in sorted(codis)) + ')'
     sortida = {}
     d0 = dt.date.fromisoformat(min(dates)) - dt.timedelta(days=REINICI + 15)
@@ -419,7 +418,8 @@ def gruix_xema(codis, dates):
         for f in files:
             d = f['dia'][:10]
             try:
-                g, gmin, gmax, n = float(f['g']), float(f['gmin']), float(f['gmax']), int(float(f['n']))
+                g, gmin, gmax = (gruix_cm(f[k], f['dia']) for k in ('g', 'gmin', 'gmax'))
+                n = int(float(f['n']))
             except (KeyError, TypeError, ValueError):
                 continue
             if g < -5 or g > MAX_GRUIX or n < 3 or (gmax - gmin) > 40:

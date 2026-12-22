@@ -218,7 +218,7 @@
     }
     var de = c.pri <= 1 ? 'de principis de novembre' : 'de ' + partMes(c.pri);
     var a = c.ult >= 29 ? 'a finals de maig o més tard' : 'a ' + partMes(c.ult);
-    t += '<span>' + de + '</span> <span>' + a + '</span> <span>(unes ' + nf(c.set) + ' setmanes; entre ' + nf(c.min) + ' i ' + nf(c.max) + ' segons l\'any)</span> ' + BETA;
+    t += '<span>' + de + '</span> <span>' + a + '</span> <span>(' + (c.set === 1 ? '1 setmana' : 'unes ' + nf(c.set) + ' setmanes') + '; entre ' + nf(c.min) + ' i ' + nf(c.max) + ' segons l\'any)</span> ' + BETA;
     // Mini barra de l'1 de novembre a principis de juny (31 setmanes): la franja habitual
     var esq = c.pri * 7 / 217 * 100, ample = Math.max(2, (Math.min(c.ult, 30) - c.pri + 1) * 7 / 217 * 100);
     t += '<div class="punt-cal-barra" aria-hidden="true"><i style="left:' + esq.toFixed(1) + '%;width:' + Math.min(100 - esq, ample).toFixed(1) + '%"></i></div>' +
@@ -266,7 +266,8 @@
       if (o.zona && o.alt != null) { o.pct = pctFranja(actual, o.zona, o.alt, o.or4); }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
       return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
-        o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; }
+        // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
+        o.neu = !o.zona && q[0] === 'sense' ? null : q[0]; if (q[1]) { o.sol = q[1].sol; }
         if (o.zona && o.neu === 'nuvol') {
           return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
         }
@@ -303,7 +304,7 @@
       if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
-      t += '<div class="punt-neu p-fora"><span>Fora del mapa de neu</span></div>';
+      t += '<div class="punt-neu p-fora"><span>' + (o.zona ? 'Sense dades de neu en aquest punt' : 'Fora del mapa de neu') + '</span></div>';
     }
     if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {

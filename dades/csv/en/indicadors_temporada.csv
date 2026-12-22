@@ -22,7 +22,7 @@
 #   swe_max_mm: maximum snow water equivalent (mm, ERA5-Land)
 #   data_swe_max: date of the maximum SWE
 #   swe_max_hm3: maximum snow water equivalent (hm³, ERA5-Land)
-#   fi_neu_swe: date when snow water reaches 0
+#   fi_neu_swe: first day snow water falls below 10 % of the season maximum
 #   fusio_mm_dia: mean melt (mm/day, ERA5-Land)
 #   neu_caiguda_mm: snowfall in the season (mm water equivalent, ERA5-Land)
 #   t_hivern_c: mean December-February temperature above 1,000 m (°C, ERA5-Land)

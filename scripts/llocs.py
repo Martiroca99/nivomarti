@@ -38,6 +38,10 @@ DOMINIS = {
     'la-molina': "Estació d'esquí de la Molina", 'vallter': 'Vallter 2000'
 }
 RADI_KM = 4.0
+# Estacions amb pàgina encara que OpenStreetMap no en tingui cap pista: surten sense % (Lles: els circuits d'OSM són els d'Aransa)
+SENSE_PISTES = ('lles',)
+# Estacions amb pistes a OpenStreetMap que encara no tenen pàgina (només fitxa a muntanya.html): Aransa, 2,5 dels 31 km dibuixats; Tuixent, per decidir
+SENSE_PAGINA = ('aransa', 'tuixent')
 
 
 def ruta(*c):
@@ -257,12 +261,14 @@ def franja(alt):
     return max(0, min(21, int(math.floor((alt - 1000) / 100))))
 
 
-def valor_perfil(fila, i):
+def franja_perfil(fila, i):
     """Com muntanya.js pctFranja: si la franja no té dada en aquesta orientació, la de sota més propera."""
-    for k in range(i, -1, -1):
-        if fila[k] is not None:
-            return fila[k]
-    return None
+    return next((k for k in range(i, -1, -1) if fila[k] is not None), None)
+
+
+def valor_perfil(fila, i):
+    k = franja_perfil(fila, i)
+    return None if k is None else fila[k]
 
 
 def temporada(d):
@@ -443,14 +449,15 @@ def calcula():
             continue
         perf = actual['zones'].get(z['nom'], {}).get('perfil')
         i = franja(ll['alt'])
-        pf = valor_perfil(perf[ll['or']] if perf and perf.get(ll['or']) else perf['total'], i) if perf else None
+        fila = (perf.get(ll['or']) or perf['total']) if perf else None
+        pf = valor_perfil(fila, i) if perf else None
         loc = gen.local(ll['lat'], ll['lon'], 500) if z['dins'] else None   # com muntanya.js avalua
         pct = pf if loc is None else loc['neu'] if pf is None else 0.5 * pf + 0.5 * loc['neu']
         zon = actual['zones'][z['nom']]
         orz = zon.get('orient', {}).get(ll['or'], {})
         serie = hab.serie(z['nom'], [(i, ll['or'], 1)])
         c = {'nom': ll['nom'], 'alt': ll['alt'], 'lat': round(lat, 5), 'lon': round(lon, 5), 'or': ll['or'], 'zona': z['nom'],
-             'pct': None if pct is None else js_round(pct), 'franja': pf, 'local': None if loc is None else round(loc['neu']),
+             'pct': None if pct is None else js_round(pct), 'franja': pf, 'franja_de': 1000 + 100 * i if pf is None else 1000 + 100 * franja_perfil(fila, i), 'local': None if loc is None else round(loc['neu']),
              'cim': neu.estat(lat, lon), 'ratlla': not z['dins'], 'cota_or': orz.get('cota'), 'cota_or_text': orz.get('cota_text'),
              'cota_zona': zon.get('cota'),
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
@@ -460,8 +467,18 @@ def calcula():
     ests = [x for x in L if x['tipus'] == 'estacio']
     assig = assigna_pistes(ests, osm, zones)
     for e in ests:
+        if e['id'] in SENSE_PAGINA:
+            continue
         ps, mena = assig[e['id']]
         mostres = mostres_pistes(ps, neu, rel, zones)
+        if len(mostres) < 30 and e['id'] in SENSE_PISTES:
+            z = zones.de(e['lat'], e['lon'])
+            desa_pistes(e['id'], [])
+            res['estacions'][e['id']] = {
+                'nom': e['nom'], 'lat': e['lat'], 'lon': e['lon'], 'zona': z['nom'], 'mena': mena, 'pct': None, 'neu': None, 'clapes': None,
+                'nuvol': 0, 'alt_min': None, 'alt_max': None, 'ha_pistes': 0, 'n_pistes': 0, 'orient': {}, 'bandes': [], 'habitual': None,
+                'corba': None, 'contorn': [[round(e['lat'] - 0.012, 4), round(e['lon'] - 0.016, 4)], [round(e['lat'] + 0.012, 4), round(e['lon'] + 0.016, 4)]]}
+            continue
         if len(mostres) < 30:
             print('Sense prou pistes a OSM:', e['nom'], len(mostres), file=sys.stderr)
             continue
@@ -547,11 +564,19 @@ def calcula_rutes(neu):
             if t >= min(fin, n - a) and sum(cl[b] in ('neu', 'clapes') for b in range(a, a + t)) / t >= 0.7:
                 calca = a
                 break
+        # Què hi ha més amunt d'aquest punt: % de mostres vistes sense neu i el tros seguit sense neu més llarg
+        dalt = [k for k in cl[calca:] if k in ('neu', 'clapes', 'sense')] if calca is not None else []
+        nu = 100 * dalt.count('sense') / len(dalt) if dalt else 0
+        tall = max((len(x) for x in ''.join('s' if k == 'sense' else '.' for k in cl[calca or 0:]).split('.')), default=0) * 25
+        zc = {}
+        for m in ms:
+            if m[6]:
+                zc[m[6]] = zc.get(m[6], 0) + 1
         out[r['id']] = {
-            'nom': r['nom'], 'zona': r['zona'], 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'], '_cim': r.get('cim_id'),
+            'nom': r['nom'], 'zona': r['zona'], 'zones': sorted(zc, key=lambda k: -zc[k]), 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'], '_cim': r.get('cim_id'),
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
             'parts': {k: round(100 * v / n) for k, v in compta.items()},
-            'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3]},
+            'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
             'estat': ''.join({'neu': 'n', 'clapes': 'c', 'sense': 's', 'nuvol': 'v', 'fora': 'f'}[k] for k in cl)}

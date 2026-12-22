@@ -13,17 +13,17 @@
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { titol: 'Mode presentació', avui: 'Avui al Pirineu català', imatge: 'Imatge Sentinel-2', mapa: 'Mapa de neu', cota: 'Cota de neu',
+    ca: { titol: 'Mode presentació', avui: 'Avui al Pirineu català', neuA: 'La neu al Pirineu català', imatge: 'Imatge Sentinel-2', mapa: 'Mapa de neu', cota: 'Cota de neu',
       hab: 'Respecte a l\'habitual', munt: 'A la muntanya', abans: 'Abans i ara', record: 'Rècord', mes: 'Més dades, cada dia',
       neu: 'Neu', clapes: 'Clapes de neu', nuvol: 'Núvol: no es veu', fora: 'Fora de l\'àmbit', foraZ: 'Fora de la zona',
       ant: 'Anterior', seg: 'Següent', auto: 'Passi automàtic (P)', pausa: 'Atura el passi (P)', pc: 'Pantalla completa (F)', tanca: 'Surt (Esc)',
       dia: 'Diapositiva {0} de {1}', ves: 'Ves a la diapositiva {0}', zona: 'Zona' },
-    es: { titol: 'Modo presentación', avui: 'Hoy en el Pirineo catalán', imatge: 'Imagen Sentinel-2', mapa: 'Mapa de nieve', cota: 'Cota de nieve',
+    es: { titol: 'Modo presentación', avui: 'Hoy en el Pirineo catalán', neuA: 'La nieve en el Pirineo catalán', imatge: 'Imagen Sentinel-2', mapa: 'Mapa de nieve', cota: 'Cota de nieve',
       hab: 'Respecto a lo normal', munt: 'En la montaña', abans: 'Antes y ahora', record: 'Récord', mes: 'Más datos, cada día',
       neu: 'Nieve', clapes: 'Manchas de nieve', nuvol: 'Nube: no se ve', fora: 'Fuera del ámbito', foraZ: 'Fuera de la zona',
       ant: 'Anterior', seg: 'Siguiente', auto: 'Pase automático (P)', pausa: 'Detén el pase (P)', pc: 'Pantalla completa (F)', tanca: 'Salir (Esc)',
       dia: 'Diapositiva {0} de {1}', ves: 'Ir a la diapositiva {0}', zona: 'Zona' },
-    en: { titol: 'Presentation mode', avui: 'Today in the Catalan Pyrenees', imatge: 'Sentinel-2 image', mapa: 'Snow map', cota: 'Snow line',
+    en: { titol: 'Presentation mode', avui: 'Today in the Catalan Pyrenees', neuA: 'Snow in the Catalan Pyrenees', imatge: 'Sentinel-2 image', mapa: 'Snow map', cota: 'Snow line',
       hab: 'Compared with normal', munt: 'In the mountains', abans: 'Then and now', record: 'Record', mes: 'More data, every day',
       neu: 'Snow', clapes: 'Patchy snow', nuvol: 'Cloud: not visible', fora: 'Outside the study area', foraZ: 'Outside the zone',
       ant: 'Previous', seg: 'Next', auto: 'Autoplay (P)', pausa: 'Stop autoplay (P)', pc: 'Full screen (F)', tanca: 'Exit (Esc)',
@@ -63,11 +63,13 @@
   }
   function nova(cls, nom) { var d = el('section', 'pr-dia ' + cls); d.setAttribute('aria-roledescription', 'slide'); d.setAttribute('aria-label', nom); return d; }
 
-  function diaPortada() {
+  function diaPortada(act) {
     var sup = ple('e-sup');
     if (!sup) { return null; }
-    var d = nova('pr-portada', L.avui), z = nomZona();
-    cap(d, L.avui + (z ? ' · ' + z : ''), null);
+    // «Avui» només si la imatge és d'avui (comu.js quanImatge, la mateixa regla a tot el web)
+    var q0 = act && act.data && window.quanImatge ? window.quanImatge(act.data) : null, tit = q0 && q0.avui ? L.avui : L.neuA;
+    var d = nova('pr-portada', tit), z = nomZona();
+    cap(d, tit + (z ? ' · ' + z : ''), null);
     var cos = el('div', 'pr-cos');
     cos.appendChild(el('p', 'pr-et', etiqueta('e-sup')));
     cos.appendChild(el('p', 'pr-gran', sup));
@@ -279,6 +281,7 @@
   function tecla(e) {
     if (!arrel || e.altKey || e.ctrlKey || e.metaKey) { return; }
     var k = e.key;
+    if ((k === ' ' || k === 'Spacebar') && e.target && e.target.closest && e.target.closest('button, a[href]')) { return; }   // l'espai activa el botó que té el focus
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Spacebar') { ves(ara + 1, 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { ves(ara - 1, -1); }
     else if (k === 'Home') { ves(0, -1); }
@@ -322,7 +325,7 @@
   }
 
   function munta(act) {
-    dies = [diaPortada(), diaMapa(act), diaCota(), diaHabitual(), diaRecord(), diaMuntanya(), diaAbansAra(), diaFinal()].filter(Boolean);
+    dies = [diaPortada(act), diaMapa(act), diaCota(), diaHabitual(), diaRecord(), diaMuntanya(), diaAbansAra(), diaFinal()].filter(Boolean);
     arrel = el('div', 'pr');
     arrel.setAttribute('role', 'dialog');
     arrel.setAttribute('aria-modal', 'true');

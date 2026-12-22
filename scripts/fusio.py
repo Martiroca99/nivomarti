@@ -46,10 +46,13 @@ def percentil(v, p):
 
 
 def fusio_franja(obs):
-    """obs: [(dia, pct)] d'una temporada. Retorna (dia de fusió | 'despres' | None si no hi ha neu continuada)."""
+    """obs: [(dia, pct)] d'una temporada. Retorna dia de fusió | 'despres' | None si la franja no arriba al llindar |
+    'sense_dades' si no en té cap valor des de l'1 de gener (terreny massa petit o inexistent a aquesta altitud)."""
     obs = [(d, p) for d, p in obs if p is not None]
     hiver = [(d, p) for d, p in obs if d >= DIA_MIN]
-    if not hiver or max(p for _, p in hiver) < LLINDAR:
+    if not hiver:
+        return 'sense_dades'
+    if max(p for _, p in hiver) < LLINDAR:
         return None
     ultima = max(i for i, (d, p) in enumerate(obs) if p >= LLINDAR)
     if ultima == len(obs) - 1:
@@ -98,11 +101,11 @@ def tipiques():
                         if z and k < len(z) and f < len(z[k]):
                             obs.append((dia(data, t), z[k][f]))
                     r = fusio_franja(obs)
-                    res['anys'].setdefault(str(t), []).append(r if r is None or r == 'despres' else int(r))
+                    res['anys'].setdefault(str(t), []).append(r if r is None or isinstance(r, str) else int(r))
                     if r == 'despres':
                         desp += 1
-                        vals.append(245)            # 1 de juny, com a mínim
-                    elif r is not None:
+                        vals.append(245)            # farciment (3 de juny): no és cap data mesurada i fusio.js no l'ensenya com a data
+                    elif r not in (None, 'sense_dades'):
                         vals.append(r)
                 n = len(vals)
                 if n < 4 or desp * 2 > n:
@@ -161,7 +164,7 @@ def estimacio():
         pred = my + b * (swe[d] - mx)
         res = [y - (my + b * (x - mx)) for x, y in zip(xs, ys)]
         out[zona] = {'dia': d, 'data': (dt.date(actual, 10, 1) + dt.timedelta(days=d)).isoformat(),
-                     'r': round(rr, 2), 'n': len(xs), 'valida': rr >= R_MIN,
+                     'r': round(rr, 2) + 0.0, 'n': len(xs), 'valida': rr >= R_MIN,
                      'desplacament': round(pred - st.median(ys)),
                      'error': round(st.pstdev(res)), 'swe_mm': swe[d]}
     return out

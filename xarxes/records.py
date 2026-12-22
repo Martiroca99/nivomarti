@@ -258,7 +258,7 @@ def records_modis(temp, actual=None, i=None):
                             'text': totes('aviat_mai', p=p, d=lambda ll: dia_mes(dc, ll))})
                 break
             if actual - max(abans) >= MODIS_SALT:
-                a = max(abans)
+                a = any_cal(max(abans), (dc.month, dc.day))   # l'any de la data, no el d'inici de la temporada
                 out.append({'id': 'aviat', 'font': 'MODIS', 'data': dc.isoformat(), 'llindar': p, 'des_de': a,
                             'text': totes('aviat', p=p, d=lambda ll: dia_mes(dc, ll), a=a)})
                 break
@@ -269,7 +269,7 @@ def records_modis(temp, actual=None, i=None):
                             'text': totes('tard_mai', p=p)})
                 break
             if actual - max(tard) >= MODIS_SALT:
-                a = max(tard)
+                a = any_cal(max(tard), dia)
                 out.append({'id': 'tard', 'font': 'MODIS', 'data': d.isoformat(), 'llindar': p, 'des_de': a,
                             'text': totes('tard', p=p, a=a)})
                 break

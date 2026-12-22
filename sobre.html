@@ -35,7 +35,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -642,8 +642,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="fonts">Fonts de dades</h2>
   <details class="plec"><summary>Fonts i detalls</summary>
   <ul>
-    <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
+    <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
     <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superfície nevada diària a 500 m des del 2000.</li>
+    <li><strong>Landsat</strong> (USGS / NASA): neu mitjana de cada hivern del 1984 al 2021 i fotos antigues.</li>
     <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): aigua a la neu, neu caiguda, fusió i temperatura, a uns 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, dades obertes): gruix de neu, temperatura i vent a les estacions automàtiques.</li>
     <li><strong>BPA</strong> (Butlletí de Perill d'Allaus, ICGC): perill d'allaus per zones.</li>
@@ -673,7 +674,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Ni aquest web ni la seva app demanen cap registre, fan servir galetes de publicitat o venen dades a ningú. El que tries (idioma, racó preferit, sortides desades) es guarda només al teu mòbil o ordinador.</p>
   <details class="plec"><summary>Més detalls</summary>
   <p><strong>Visites.</strong> El comptador GoatCounter compta les visites de manera anònima, sense galetes i sense guardar dades personals.</p>
-  <p><strong>Ubicació.</strong> Només es fa servir si la demanes («On sóc», mode sortida o una observació de camp) i es queda al teu dispositiu, tret que tu mateix l'afegeixis a una observació.</p>
+  <p><strong>Ubicació.</strong> Només es fa servir si la demanes («On soc», mode sortida o una observació de camp) i es queda al teu dispositiu, tret que tu mateix l'afegeixis a una observació.</p>
   <p><strong>Avisos al mòbil.</strong> Si actives «Avisa'm al mòbil», el servei ntfy.sh guarda la subscripció per poder-te enviar els avisos. Els pots desactivar quan vulguis.</p>
   <p><strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub.</p>
   <p><strong>Mapes i dades externes.</strong> El navegador baixa els mapes i les dades directament dels seus proveïdors (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), que, com qualsevol web, en reben l'adreça IP.</p>
@@ -692,7 +693,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=18" defer></script>
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="premsa.js?v=19" defer></script>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

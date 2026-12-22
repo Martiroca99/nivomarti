@@ -21,6 +21,20 @@ IDIOMES = ('ca', 'es', 'en')
 # Pàgines del web on es busquen seccions; postals i premsa no són al menú de dalt però també es poden trobar
 PAGINES = ['index.html', 'neu3d.html', 'clima.html', 'muntanya.html', 'hidrologia.html', 'laboratori.html', 'cronica.html',
            'com-funciona.html', 'validacio.html', 'sobre.html', 'postals.html', 'premsa.html']
+# Paraules amb què la gent busca una secció i que no surten al seu títol (ca, es i en juntes; sense accents ni majúscules no cal)
+CLAUS = {
+    'index.html': 'portada inici inicio home avui hoy today',
+    'index.html#visor': 'mapa map satel·lit satelite satellite sentinel',
+    'index.html#observacio': 'webcam webcams camera camara camaras meteocat xema gruix espesor depth',
+    'muntanya.html#previsio': 'meteo temps tiempo weather nevada snowfall isoterma cota zero degree freezing level',
+    'muntanya.html#ruta': 'planificador planner gpx track ruta route pendent pendiente slope',
+    'cronica.html#avisos': 'avis avisos aviso alerta alertas alert alerts notificacions notificaciones notifications',
+    'cronica.html#subscriu': 'correu correo email newsletter rss',
+    'clima.html#isoterma': 'zero degree freezing level',
+}
+# Perill d'allaus: porta al butlletí oficial (pestanya BPA d'Observació en directe); el web no en fa cap valoració
+ALLAUS = {'ca': "Perill d'allaus (butlletí de l'ICGC)", 'es': 'Peligro de aludes (boletín del ICGC)', 'en': 'Avalanche danger (ICGC bulletin)'}
+CLAUS_ALLAUS = 'allau allaus alud aludes avalancha avalanche avalanches bpa butlleti boletin bulletin perill peligro danger risc riesgo risk icgc'
 
 
 def ruta(*p):
@@ -171,14 +185,16 @@ def main():
                         titol = net(t)
             if pag not in vistos:
                 vistos.add(pag)
-                llista.append(['pagina', titol, pag, None])
+                llista.append(['pagina', titol, pag, None] + ([CLAUS[pag]] if pag in CLAUS else []))
             m = re.search(r'<div class="seccions">(.*?)</div>', s, re.S)
             for u, t in (re.findall(r'<a href="([^"]*)"[^>]*>(.*?)</a>', m.group(1), re.S) if m else []):
                 u = treu_pre(u, pag)
                 if '#' not in u or u in vistos:
                     continue
                 vistos.add(u)
-                llista.append(['seccio', net(t), u, titol])
+                llista.append(['seccio', net(t), u, titol] + ([CLAUS[u]] if u in CLAUS else []))
+                if u == 'index.html#observacio':
+                    llista.append(['seccio', ALLAUS[l], u, titol, CLAUS_ALLAUS])
             if pag == 'com-funciona.html':
                 for gid, t in re.findall(r'<dt id="(glossari-[^"]+)"[^>]*>(.*?)</dt>', s, re.S):
                     llista.append(['glossari', net(t), pag + '#' + gid, None])

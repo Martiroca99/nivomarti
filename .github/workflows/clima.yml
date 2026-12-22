@@ -11,7 +11,7 @@ on:
     branches: [main]            # (per provar en una branca, llança-ho a mà amb workflow_dispatch)
     paths:
       - 'scripts/clima_neu.py'
-      - '.github/workflows/clima.yml'
+      # canviar aquest fitxer no el llança: gastaria quota sense que el càlcul hagi canviat
   workflow_dispatch:
     inputs:
       des_de:
@@ -60,13 +60,14 @@ jobs:
           extra=""
           if [ "$FORCA" = "sí" ] || [ "$FORCA" = "si" ]; then extra="--forca"; fi
           darrer=$(( 10#$(date -u +%m) >= 10 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))   # inclou la temporada en curs
-          errors=0
+          errors=0; actual=ok
           for any in $(seq "$darrer" -1 "$primer"); do
             echo "::group::Temporada $any-$((any + 1))"
             for intent in 1 2 3 4; do
               git fetch -q origin "$BRANCA" && git reset -q --hard "origin/$BRANCA"
               if ! python scripts/clima_neu.py --temporada "$any" $extra; then
-                echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1)); break
+                echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1))
+                if [ "$any" = "$darrer" ]; then actual=ko; fi; break
               fi
               git add dades/clima/
               if git diff --cached --quiet; then break; fi
@@ -76,9 +77,9 @@ jobs:
             done
             echo "::endgroup::"
           done
-          [ "$errors" -lt 3 ]
+          [ "$errors" -lt 3 ] && [ "$actual" = ok ]   # si falla la temporada en curs (l'única que canvia), vermell
 
-      # La crònica setmanal i els indicadors climàtics (indicadors_neu.py) fan servir MODIS i ERA5-Land: es tornen a escriure amb les dades noves (sense Earth Engine)
+      # La crònica setmanal, els indicadors climàtics (indicadors_neu.py) i la neu del dia de Nadal (nadal.py) fan servir MODIS i ERA5-Land: es tornen a escriure amb les dades noves (sense Earth Engine)
       - name: Actualitza la crònica setmanal
         if: always() && github.ref_name == 'main'
         run: |
@@ -86,7 +87,8 @@ jobs:
             git fetch -q origin main && git reset -q --hard origin/main
             python scripts/cronica.py
             python scripts/indicadors_neu.py || echo "::warning::No s'han pogut calcular els indicadors climàtics"
-            git add dades/croniques/ cronica.xml dades/clima/indicadors.json
+            python scripts/nadal.py || echo "::warning::No s'ha pogut actualitzar la neu del dia de Nadal"
+            git add dades/croniques/ cronica.xml dades/clima/indicadors.json dades/clima/nadal.json
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Crònica setmanal actualitzada ($(date -u +%Y-%m-%d))"
             if git push origin HEAD:main; then exit 0; fi

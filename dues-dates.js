@@ -1,7 +1,7 @@
 // dues-dates.js — portada: comparar dues dates als gràfics de la temporada («Superfície nevada estimada» i «Cota de neu»).
 // Al mòbil: dos dits sobre el gràfic. A l'ordinador: arrossegar el ratolí. Cada dit (o cada extrem) s'enganxa a la
 // imatge Sentinel-2 més propera de la temporada triada i a dalt surt la diferència entre les dues.
-// Els valors són els mateixos que mostra el globus del gràfic (el punt dibuixat): aquí no es calcula cap xifra nova.
+// Els valors són els mesurats a cada imatge, els que diu el globus del gràfic: aquí no es calcula cap xifra nova.
 // En aixecar els dits la comparació es queda; un toc al gràfic (o fora) la treu.
 (function () {
   var IDS = { 'g-sup': 'sup', 'g-cota': 'cota' };
@@ -28,7 +28,9 @@
     if (!ds || !meta || meta.hidden || !a) { return out; }
     ds.data.forEach(function (p, i) {
       var el = meta.data[i];
-      if (!p || p.y == null || p.nota || typeof p.x !== 'string' || !el || el.skip || !isFinite(el.x) || el.x < a.left - 1 || el.x > a.right + 1) { return; }
+      // La nota d'un episodi (nevada o fusió, posaEpisodis) no treu la imatge; la dels dies sense mesura, sí
+      var nota = p && (p.notaEp ? p.notaOrig : p.nota);
+      if (!p || p.y == null || nota || typeof p.x !== 'string' || !el || el.skip || !isFinite(el.x) || el.x < a.left - 1 || el.x > a.right + 1) { return; }
       out.push({ p: p, x: el.x, y: el.y });
     });
     return out;
@@ -89,7 +91,9 @@
       l3 = 'De ' + num(va) + ' a ' + num(vb) + ' km²' + (pct != null ? ' (' + signe(pct) + ' %)' : '');
     } else {
       // Cota: arrodonida a 50 m, com a les targetes (l'error típic és d'uns 165 m: una diferència de 48 m no diu res)
-      va = Math.round(a.y / 50) * 50; vb = Math.round(b.y / 50) * 50; dif = vb - va;
+      // i amb el valor mesurat, no el de la línia suavitzada
+      var mes = function (p) { return p.real != null ? p.real : p.y; };
+      va = Math.round(mes(a) / 50) * 50; vb = Math.round(mes(b) / 50) * 50; dif = vb - va;
       l1 = dif < 0 ? 'Cota ' + num(-dif) + ' m més baixa' : dif > 0 ? 'Cota ' + num(dif) + ' m més alta' : 'Sense canvis';
       l3 = 'De ' + num(va) + ' a ' + num(vb) + ' m';
     }

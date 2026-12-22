@@ -663,7 +663,7 @@ def post_neu(D, out):
     sub = ("%da de %d temporades, de més a menys neu, i el %d %% de l'habitual." % (p['lloc'], p['de'], D.avui['habitual'])
            if p else "El %d %% de l'habitual per aquestes dates." % D.avui['habitual'])
     if z.get('cota'):
-        sub += ' Cota de neu cap als %s m.' % num(round(z['cota'] / 50) * 50)
+        sub += ' Cota de neu cap als %s m.' % num(int(z['cota'] / 50 + .5) * 50)
     titol_baix(im, 1270, D.etiqueta(), ['%s km²' % num(z['km2']), 'de neu al Pirineu'], sub)
     text = text_neu(D)
     return desa(im, out, 'post1_neu_avui.jpg'), text, ('neu', '#catalunya')
@@ -781,7 +781,7 @@ def story_zona(D, out, zona):
     z = D.z[zona]
     d, y = panell(c, 740, 'ZONA DEL DIA · SENTINEL-2 · %s' % dcurta(D.img).upper(), CURT[zona])
     caps = [('%d %%' % round(z['pct_nevat']), 'del terreny amb neu'), ('%s km²' % num(z['km2']), 'de neu'),
-            ('≈ %s m' % num(round(z['cota'] / 50) * 50) if z.get('cota') else '—', 'cota de neu')]
+            ('≈ %s m' % num(int(z['cota'] / 50 + .5) * 50) if z.get('cota') else '—', 'cota de neu')]
     for i, (v, t) in enumerate(caps):
         x = 70 + i * 320
         d.rounded_rectangle((x, y, x + 300, y + 150), 20, fill=(255, 255, 255), outline=(218, 225, 236), width=2)
@@ -807,7 +807,7 @@ def story_estacions(D, out):
     c = Image.new('RGB', (1080, 1920), CLAR)
     c.paste(D.retall(b['lat'] - .02, b['lon'] + .03, 1080, 520)[0], (0, 0))
     d, y = panell(c, 440, "ESTACIONS D'ESQUÍ · %s" % dcurta(D.img).upper(), 'Pistes amb neu')
-    for v in sorted(e.values(), key=lambda v: -v['pct'])[:12]:
+    for v in sorted((v for v in e.values() if v['pct'] is not None), key=lambda v: -v['pct'])[:12]:
         fila(d, 70, y, 940, v['nom'], v['pct'])
         y += 81
     peu(d, y + 14, "Part de les pistes de cada estació amb neu segons l'última imatge Sentinel-2, sobre el traçat d'OpenStreetMap. Estimació BETA.")

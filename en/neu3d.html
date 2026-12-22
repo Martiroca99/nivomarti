@@ -5,25 +5,25 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=65c4cf12"></script>
-  <script src="i18n/idioma.js?v=8"></script>
+  <script src="i18n/en.js?v=90c74575"></script>
+  <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow in 3D: map of the snowy Pyrenees · Snow in Numbers</title>
-  <meta name="description" content="Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with today's Sentinel-2 image draped on the terrain. Compare it with previous weeks.">
+  <meta name="description" content="Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with the latest clear Sentinel-2 image draped on the terrain. Compare it with previous weeks.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/neu3d.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Snow in Numbers">
   <meta property="og:title" content="Snow in 3D · Snow in Numbers">
-  <meta property="og:description" content="Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.">
+  <meta property="og:description" content="Spin the Pyrenean valleys in 3D and see where the snow is on each slope, in the latest clear image and in previous weeks.">
   <meta property="og:url" content="https://laneuenxifres.cat/en/neu3d.html">
   <meta property="og:image" content="https://laneuenxifres.cat/img/og/neu3d_en.jpg">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
-  <meta property="og:image:alt" content="Snow in 3D · Snow in Numbers. Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.">
+  <meta property="og:image:alt" content="Snow in 3D · Snow in Numbers. Spin the Pyrenean valleys in 3D and see where the snow is on each slope, in the latest clear image and in previous weeks.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Snow in 3D · Snow in Numbers">
-  <meta name="twitter:description" content="Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.">
+  <meta name="twitter:description" content="Spin the Pyrenean valleys in 3D and see where the snow is on each slope, in the latest clear image and in previous weeks.">
   <meta name="twitter:image" content="https://laneuenxifres.cat/img/og/neu3d_en.jpg">
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="en/manifest.webmanifest">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -67,9 +67,11 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
 .fa-full-cim .n3-cim-cap{padding-right:44px}
 .fa-full-cim .n3-cim-nom{font-size:1.15rem}
 .fa-full-cim .n3-cim-xifra strong{font-size:2.3rem}
-.fa-full-cim a.n3-cim-enl{min-height:46px;font-size:.98rem}</style>
+.fa-full-cim a.n3-cim-enl{min-height:46px;font-size:.98rem}
+/* Alt contrast de Windows: l'opció triada i els colors de la llegenda es continuen distingint */
+@media (forced-colors:active){.n3-opcions input:checked+span,.n3-escena-caixa [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}.n3-llegenda i{forced-color-adjust:none}}</style>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/neu3d.html#pagina", "url": "https://laneuenxifres.cat/en/neu3d.html", "name": "Snow in 3D", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/neu3d.html#molla"}, "description": "Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with today's Sentinel-2 image draped on the terrain. Compare it with previous weeks.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in 3D", "item": "https://laneuenxifres.cat/en/neu3d.html"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/neu3d.html#pagina", "url": "https://laneuenxifres.cat/en/neu3d.html", "name": "Snow in 3D", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/neu3d.html#molla"}, "description": "Spin the valleys of the Catalan Pyrenees in 3D and see where the snow is on each slope, with the latest clear Sentinel-2 image draped on the terrain. Compare it with previous weeks.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/neu3d_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/neu3d.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow in 3D", "item": "https://laneuenxifres.cat/en/neu3d.html"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/neu3d.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/neu3d.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/neu3d.html">
@@ -85,7 +87,7 @@ html[data-tema="fosc"] a.n3-cim-enl:not(.n3-cim-enl-sec){color:#0a1628}
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="neu3d.html" hreflang="ca" lang="ca" title="Català">CA</a><a href="es/neu3d.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/neu3d.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a></div><!-- /idiomes:selector -->
     <h1>Snow in 3D</h1>
     <p class="subtitol">Fly over the Pyrenees and see where there is snow on every slope</p>
-    <p class="tecnic">Sentinel-2 snow (20 m) on the terrain of the whole Pyrenees, with free navigation — today and previous weeks</p>
+    <p class="tecnic">Sentinel-2 snow (20 m) on the terrain of the whole Pyrenees, with free navigation — latest clear image and previous weeks</p>
     <nav>
       <div class="pagines" aria-label="Site pages">
         <a class="pag" href="en/">Snow in Numbers</a>
@@ -594,6 +596,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main class="cos-pagina" id="contingut">
 
 <section class="dades revela visible" id="neu3d">
+  <div class="avis" data-avis-dada hidden></div>
   <p class="intro-clima">The snow seen by the Sentinel-2 satellite, draped over the terrain of the whole Pyrenees.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">Go wherever you like: drag to move, rotate and tilt with two fingers (or the right mouse button) and zoom in to see every slope. Below you can step through the previous weeks.</p></details>
 
@@ -665,10 +668,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="parametres">
     <summary>How the 3D view works</summary>
     <ul>
-      <li><b>Today:</b> the same Sentinel-2 snow layer (20 m) as all of today's maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
-      <li><b>Previous weeks:</b> the weekly maps from “The season week by week” (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than today's.</li>
-      <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Shading simulates light from the north-west, and background colours go from meadow (valleys) to rock (peaks).</li>
-      <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image, not today's: today's snow is the Sentinel-2 layer.</li>
+      <li><b>Latest clear image:</b> the same Sentinel-2 snow layer (20 m) as all the other maps, with the same date. Snow edges are rounded at half a pixel so they don't look stepped, without adding detail. In yellow, what clouds were hiding.</li>
+      <li><b>Previous weeks:</b> the weekly maps from “The season week by week” (home page): for each pixel, the latest cloud-free observation in the previous 14 days, at about 150 m resolution. That's why they look blurrier than the latest image.</li>
+      <li><b>Terrain:</b> in the high mountains, the Copernicus GLO-30 model (~30 m), the same used by the snow-line simulator and the route planner; elsewhere, the Terrain Tiles from the AWS open archive (in Europe, Copernicus EU-DEM). Only the part you look at is downloaded. Snow and terrain are lit with the real position of the sun at the time you look at the map. With the “Terrain” background, colours go from meadow (valleys) to rock (peaks).</li>
+      <li><b>Orthophoto and topographic map:</b> the ICGC base maps. The orthophoto is an archive image: the snow to trust is the Sentinel-2 layer.</li>
       <li><b>Peak names:</b> from OpenStreetMap (© OpenStreetMap contributors, ODbL licence), with the altitude recorded there. The map shows those that fit without overlapping, highest first; zoom in and more appear.</li>
       <li><b>Webcams:</b> in blue, those of <a href="https://www.projecte4estacions.com/" target="_blank" rel="noopener">Projecte 4 Estacions</a> (CC BY-SA), with the live image; in grey, 360° cameras from Roundshot and 3Cat, which have no open licence and open on their own website. Positions are approximate.</li>
       <li><b>Your route:</b> the GPX is read in your browser and is not sent anywhere. Every 25 m it looks up elevation and slope (GLO-30, ~30 m; steepest slope within ~60 m) and whether there is snow, as in “Plan your outing”. The snow is from the day you have selected.</li>
@@ -686,8 +689,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=28"></script>
+<script type="module" src="neu3d.js?v=29"></script>
 </body>
 </html>

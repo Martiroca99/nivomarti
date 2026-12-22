@@ -10,7 +10,7 @@ on:
     branches: [main]            # (per provar en una branca, llança-ho a mà amb workflow_dispatch)
     paths:
       - 'scripts/timelapse_neu.py'
-      - '.github/workflows/timelapse.yml'
+      # canviar aquest fitxer no el llança: gastaria quota sense que el càlcul hagi canviat
   workflow_dispatch:
     inputs:
       des_de:
@@ -85,11 +85,12 @@ jobs:
           if [ "$HD" = "sí" ] || [ "$HD" = "si" ]; then extra="$extra --hd"; fi
           darrer=$(( 10#$(date -u +%m) >= 10 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))   # temporada en curs
           primer=${DES_DE:-$darrer}
-          errors=0
+          errors=0; actual=ok
           for any in $(seq "$darrer" -1 "$primer"); do
             echo "::group::Temporada $any-$((any + 1))"
             if ! python scripts/timelapse_neu.py --temporada "$any" $extra; then
               echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1))
+              if [ "$any" = "$darrer" ]; then actual=ko; fi
             fi
             desa "Timelapse de la neu: temporada $any-$((any + 1))"
             echo "::endgroup::"
@@ -97,4 +98,4 @@ jobs:
           # Calendari de la neu per píxel i «On falta la neu» (sense Earth Engine; no reescriu res si els fotogrames no han canviat)
           python scripts/neu_punt.py || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
           desa "Neu habitual per píxel (dades/neu_punt/)"
-          [ "$errors" -lt 3 ]
+          [ "$errors" -lt 3 ] && [ "$actual" = ok ]   # si falla la temporada en curs (l'única que canvia), vermell

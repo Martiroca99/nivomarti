@@ -49,6 +49,7 @@ TASQUES = [
     ('timelapse.yml', 'dilluns', (9, 47)),
     ('recalcul.yml', 'dilluns', (10, 23)),
     ('validacio.yml', 'mensual-4', (8, 13)),
+    ('qualitat.yml', 'mensual-5', (9, 29)),
 ]
 # En aquests, una execució per «push» és una prova d'un canvi, no la feina del dia.
 NOMES_PROGRAMADES = {'revisio.yml'}

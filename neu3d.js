@@ -24,7 +24,7 @@ const LLOCS = [
   { nom: 'Sant Maurici i els Encantats', lat: 42.582, lon: 1.000, zona: 'Pallaresa', b: 0 },
   { nom: "Pica d'Estats", lat: 42.667, lon: 1.398, zona: 'Pallaresa', b: 20 },
   { nom: 'Aigüestortes', lat: 42.573, lon: 0.944, zona: 'Ribagorçana - Vall Fosca', b: 340 },
-  { nom: 'Montarto i la Restanca', lat: 42.660, lon: 0.870, zona: 'Aran - Franja Nord de la Pallaresa', b: 10 },
+  { nom: 'Montardo i la Restanca', lat: 42.660, lon: 0.870, zona: 'Aran - Franja Nord de la Pallaresa', b: 10 },
   { nom: 'Puigpedrós', lat: 42.480, lon: 1.790, zona: 'Perafita - Puigpedrós', b: 0 },
   { nom: 'Cadí', lat: 42.290, lon: 1.650, zona: 'Vessant Nord del Cadí - Moixeró', b: 170, p: 64 },
   { nom: 'Vall de Núria', lat: 42.397, lon: 2.153, zona: 'Ter - Freser', b: 0 },
@@ -39,18 +39,23 @@ const CIMS_VISTA = [
   { nom: 'Monteixo', lat: 42.6017, lon: 1.3616, alt: 2905, b: 0 },
   { nom: 'Tossa Plana de Lles', lat: 42.4682, lon: 1.6565, alt: 2904, b: 0 },
   { nom: 'Pic Carlit', lat: 42.5698, lon: 1.9321, alt: 2921, b: 330 },
-  { nom: "Puigmal d'Err", lat: 42.3833, lon: 2.1168, alt: 2909, b: 0 },
+  { nom: 'Puigmal', lat: 42.3833, lon: 2.1168, alt: 2910, b: 0 },
   { nom: 'Bastiments', lat: 42.4262, lon: 2.2329, alt: 2881, b: 340 },
   { nom: 'Vulturó (Cadí)', lat: 42.2858, lon: 1.6364, alt: 2648, b: 175, p: 64 }
 ];
 const TOT = { nom: 'Pirineu català', lat: 42.30, lon: 1.50, zm: 8.7, p: 58, b: 0 };
 const TX = {
-  es: { 'Vés a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
+  es: { 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
     'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
-  en: { 'Vés a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
+  en: { 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
     'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
+};
+// Textos dels botons de MapLibre (en anglès si no se li diuen)
+const ML = {
+  ca: { 'NavigationControl.ZoomIn': 'Apropa', 'NavigationControl.ZoomOut': 'Allunya', 'NavigationControl.ResetBearing': 'Arrossega per girar el mapa; toca per tornar al nord', 'FullscreenControl.Enter': 'Pantalla completa', 'FullscreenControl.Exit': 'Surt de la pantalla completa', 'AttributionControl.ToggleAttribution': 'Mostra o amaga els crèdits', 'Popup.Close': 'Tanca', 'Map.Title': 'Mapa', 'Marker.Title': 'Marca al mapa' },
+  es: { 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar', 'NavigationControl.ResetBearing': 'Arrastra para girar el mapa; toca para volver al norte', 'FullscreenControl.Enter': 'Pantalla completa', 'FullscreenControl.Exit': 'Salir de la pantalla completa', 'AttributionControl.ToggleAttribution': 'Mostrar u ocultar los créditos', 'Popup.Close': 'Cerrar', 'Map.Title': 'Mapa', 'Marker.Title': 'Marca en el mapa' }
 };
 const tx = (x) => (TX[LANG] && TX[LANG][x]) || x;
 const LLETRES = LANG === 'en' ? { N: 'N', E: 'E', S: 'S', O: 'W' } : { N: 'N', E: 'E', S: 'S', O: 'O' };
@@ -262,7 +267,7 @@ function creaMapa(inici) {
     container: caixa, style: estil(lim), center: [inici.lon, inici.lat], zoom: inici.zm, bearing: inici.b, pitch: inici.p,
     maxPitch: 75, minZoom: 7.5, maxZoom: 16.5,
     maxBounds: [[lim[0][1] - 0.6, lim[0][0] - 0.4], [lim[1][1] + 0.6, lim[1][0] + 0.4]],
-    attributionControl: { compact: true }, fadeDuration: 300, pixelRatio: resolucio.quiet
+    attributionControl: { compact: true }, locale: ML[LANG] || {}, fadeDuration: 300, pixelRatio: resolucio.quiet
   });
   // Al mòbil, els botons + i − sobren (es pellisca) i tapaven rètols: només la brúixola
   mapa.addControl(new ml.NavigationControl({ visualizePitch: true, showZoom: !MOBIL }), 'top-right');
@@ -450,7 +455,7 @@ $('n3-gira').addEventListener('click', () => {
 // i la durada depèn de la distància (curta si és a prop, mai més de 3,5 s)
 const sel = $('n3-lloc');
 const opt = (v, l) => '<option value="' + v + '">' + l.nom + '</option>';
-sel.innerHTML = '<option value="">' + tx('Vés a…') + '</option>' + opt('t', { nom: tx('Tot el Pirineu') }) +
+sel.innerHTML = '<option value="">' + tx('Ves a…') + '</option>' + opt('t', { nom: tx('Tot el Pirineu') }) +
   '<optgroup label="' + tx('Zones') + '">' + LLOCS.map((l, i) => opt('z' + i, l)).join('') + '</optgroup>' +
   '<optgroup label="' + tx('Cims') + '">' + CIMS_VISTA.map((l, i) => opt('c' + i, l)).join('') + '</optgroup>';
 function vola(l, nom) {
@@ -581,7 +586,9 @@ function llegeixGpx(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
   const n = doc.querySelector('trk > name, rte > name, metadata > name');
-  let pts = [...doc.querySelectorAll('trkpt')]; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
+  // Un GPX pot dur la mateixa ruta més d'un cop (el «GPX amb la neu» d'aquest web hi afegeix els trams nevats): només la primera traça
+  const trk = doc.querySelector('trk');
+  let pts = trk ? [...trk.querySelectorAll('trkpt')] : []; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
   let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter((p) => isFinite(p.lat) && isFinite(p.lon));
   if (!l.length) {   // KML: <coordinates>lon,lat,alt …</coordinates>
     [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) { l.push({ lat: v[1], lon: v[0] }); } }));
@@ -718,13 +725,13 @@ window.addEventListener('resize', () => dibuixaPerfil());
 // Coordenades aproximades: [id, nom, lat, lon, altitud] (les mateixes que «A la muntanya»)
 const CAMS_4E = 'https://app.projecte4estacions.com/snapshots/';
 const WEBCAMS = [
-  ['refugiamitges', "Refugi d'Amitges", 42.5933, 0.9867, 2365], ['peulla', 'La Peülla (Alt Àneu)', 42.6640, 1.0500, 2300],
-  ['boi-taull-mulleres', 'Boí Taüll - Cap de Mulleres', 42.4750, 0.8700, 2280], ['refugicolomers', 'Refugi de Colomèrs', 42.6267, 0.9300, 2135],
-  ['refugimalniu', 'Refugi de Malniu', 42.4664, 1.7808, 2125], ['portdelcomte1', 'Port del Comte - El Querol', 42.1800, 1.5600, 2110],
+  ['refugiamitges', "Refugi d'Amitges", 42.5967, 0.9846, 2365], ['peulla', 'La Peülla (Alt Àneu)', 42.6640, 1.0500, 2300],
+  ['boi-taull-mulleres', 'Boí Taüll - Cap de Mulleres', 42.4680, 0.8710, 2280], ['refugicolomers', 'Refugi de Colomèrs', 42.6243, 0.9206, 2135],
+  ['refugimalniu', 'Refugi de Malniu', 42.4644, 1.7860, 2125], ['portdelcomte1', 'Port del Comte - El Querol', 42.1603, 1.5566, 2110],
   ['bonaigua', 'Port de la Bonaigua', 42.6630, 1.0030, 2070], ['lles-estacio', 'Lles de Cerdanya', 42.4280, 1.6630, 1960],
-  ['tuixentlavansa', 'Tuixent - La Vansa', 42.2360, 1.5810, 1930], ['aransa-estacio', 'Aransa', 42.4205, 1.6894, 1895],
-  ['refugirasos', 'Refugi Rasos de Peguera', 42.1406, 1.7522, 1760], ['santjoan-estacio', "Sant Joan de l'Erm", 42.3880, 1.2870, 1725],
-  ['viros-estacio', 'Virós-Vallferrera', 42.5300, 1.3000, 1680], ['montgarri', 'Montgarri', 42.7630, 0.9930, 1650],
+  ['tuixentlavansa', 'Tuixent - La Vansa', 42.2126, 1.5228, 1930], ['aransa-estacio', 'Aransa', 42.4226, 1.6362, 1895],
+  ['refugirasos', 'Refugi Rasos de Peguera', 42.1367, 1.7628, 1760], ['santjoan-estacio', "Sant Joan de l'Erm", 42.3880, 1.2870, 1725],
+  ['viros-estacio', 'Virós-Vallferrera', 42.5211, 1.3069, 1680], ['montgarri', 'Montgarri', 42.7630, 0.9930, 1650],
   ['vall-isil', 'Sorpe', 42.6250, 1.1100, 1640], ['espitau-vielha', 'Espitau de Vielha', 42.6270, 0.7630, 1620],
   ['taull', 'Taüll', 42.5190, 0.8480, 1550], ['meranges', 'Meranges', 42.4470, 1.7860, 1550],
   ['boi', 'Boí', 42.5220, 0.8340, 1270], ['planoles', 'Planoles', 42.3160, 2.1030, 1265],

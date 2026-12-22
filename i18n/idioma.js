@@ -103,7 +103,7 @@
   var cache = {}, trossos = {};   // trossos: textos traduïts només a trossos (pot ser que el diccionari sencer els tingui)
   var complet = !D.resta, pendents = [];   // complet: ja hi és tot el diccionari (secció 6)
   function tr(s) {
-    if (!s || s.length > 2000 || !/[A-Za-zÀ-ÿ]/.test(s)) { return s; }
+    if (!s || s.length > 2000 || !/[A-Za-zÀ-ÿ]/.test(s) || /^\S*laneuenxifres\.cat\/\S*$/.test(s)) { return s; }   // una adreça no es tradueix
     if (cache.hasOwnProperty(s)) { return cache[s]; }
     var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), cos = m[2].replace(/\s+/g, ' ');
     var r = peca(cos);
@@ -149,9 +149,10 @@
   // 4. Enllaços: amb <base href="../">, les #àncores i les pàgines del web han d'anar a la carpeta de l'idioma
   var pag = location.pathname.split('/').pop();
   var PAGINES = /^(?:\.\/|index\.html|[a-z0-9-]+\.html)?(#.*)?$/;
+  var UNA = /^(404|offline|widget|butlleti|panell|full-sortida)\.html/;   // una sola versió, sense es/ ni en/ (EXCLOSES de scripts/idiomes.py)
   function enllac(a) {
     var h = a.getAttribute('href');
-    if (h == null || /^[a-z]+:|^\/\/|^\//i.test(h) || h.indexOf(IDI + '/') === 0 || a.closest('.idiomes')) { return; }
+    if (h == null || /^[a-z]+:|^\/\/|^\//i.test(h) || h.indexOf(IDI + '/') === 0 || UNA.test(h) || a.closest('.idiomes')) { return; }
     if (h.charAt(0) === '#') { a.setAttribute('href', IDI + '/' + pag + h); return; }
     if (PAGINES.test(h) && !/^(es|en|dades|img|vendor|i18n)\//.test(h)) {
       a.setAttribute('href', IDI + '/' + h.replace(/^\.\/|^index\.html/, ''));
@@ -168,7 +169,7 @@
   // 5. Observa els canvis del document i tradueix el que hi entra
   var ATR = ['title', 'aria-label', 'alt', 'placeholder'];
   // translate="no": text que ha de quedar en català (p. ex. el text oficial del butlletí d'allaus); traduir-lo a trossos el faria il·legible
-  function salta(n) { var p = n.parentNode; return p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || (p.closest && p.closest('pre')) || (p.closest && p.closest('[translate="no"]'))); }
+  function salta(n) { var p = n.parentNode; return p && (p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE' || p.nodeName === 'TEXTAREA' || (p.closest && p.closest('pre,code')) || (p.closest && p.closest('[translate="no"]'))); }
   function textNode(n) {
     if (salta(n)) { return; }
     var v = n.nodeValue, t = tr(v);

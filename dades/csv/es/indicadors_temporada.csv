@@ -22,7 +22,7 @@
 #   swe_max_mm: máximo de agua en la nieve (mm, ERA5-Land)
 #   data_swe_max: fecha del máximo de agua
 #   swe_max_hm3: máximo de agua en la nieve (hm³, ERA5-Land)
-#   fi_neu_swe: fecha en que el agua de la nieve llega a 0
+#   fi_neu_swe: primer día en que el agua de la nieve baja del 10 % del máximo de la temporada
 #   fusio_mm_dia: fusión media (mm/día, ERA5-Land)
 #   neu_caiguda_mm: nieve caída en la temporada (mm de agua, ERA5-Land)
 #   t_hivern_c: temperatura media diciembre-febrero por encima de 1.000 m (°C, ERA5-Land)

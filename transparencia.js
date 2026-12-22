@@ -34,7 +34,7 @@
       imatge: 'The latest clear Sentinel-2 image is {0}.', nuvols: 'The satellite passed over again {0}, but clouds hid too much of the ground: this is not a failure.',
       mirat: 'checked {0}', imatgeDe: 'image {0}', lectura: 'reading {0}', finsA: 'valid until {0}', setmana: 'week {0}', el: 'from {0}', els: 'on {0}', i: ' and ',
       dia: 'daily', set: 'weekly', mes: 'monthly', dir: 'every half hour', bpa: 'daily, in winter',
-      n: { neu: 'Snow cover and snow line (Sentinel-2)', viirs: 'Day-by-day snow line (VIIRS)', llocs: 'Peaks, resorts and routes', clima: 'Climate and trends (MODIS and ERA5-Land)', aigua: 'Water in the snow', time: 'Weekly maps (time-lapse)', cronica: 'Weekly chronicle', informe: 'Monthly report', valida: 'Validation against stations', xema: 'Snow depth at stations (Meteocat)', bpa: 'Avalanche danger (ICGC)' },
+      n: { neu: 'Snow cover and snow line (Sentinel-2)', viirs: 'Day-by-day snow line (VIIRS)', llocs: 'Peaks, resorts and routes', clima: 'Climate and trends (MODIS and ERA5-Land)', aigua: 'Water in the snow', time: 'Weekly maps (time-lapse)', cronica: 'Weekly report', informe: 'Monthly report', valida: 'Validation against stations', xema: 'Snow depth at stations (Meteocat)', bpa: 'Avalanche danger (ICGC)' },
       error: 'The data status could not be checked. Try again in a while.',
       cAbans: 'Before', cAra: 'Now', cMotiu: 'Why', cAbast: 'Where', error1: 'Error', metode: 'Method change', cMes: 'Show the {0} earlier ones', cError: 'The log could not be loaded. Try again in a while.' }
   }[LANG] || null;
@@ -53,6 +53,9 @@
   // «del 15 de desembre», «de l'11 d'abril», «from 15 December»
   function del(v) { var t = dia(v), n = parseInt(t, 10); return LANG === 'ca' ? (n === 1 || n === 11 ? 'de l\'' : 'del ') + t : LANG === 'es' ? 'del ' + t : 'from ' + t; }
   function article(v) { var t = dia(v), n = parseInt(t, 10); return LANG === 'ca' ? (n === 1 || n === 11 ? 'l\'' : 'el ') + t : LANG === 'es' ? 'el ' + t : 'on ' + t; }
+  // «vàlid fins al 23», «fins a l'11»; «válido hasta el 23»; «valid until 23 December»
+  function finsA(v) { return LANG === 'en' ? dia(v) : LANG === 'ca' ? ('a ' + article(v)).replace(/^a el /, 'al ') : article(v); }
+  function setmana(v) { return f(T.setmana, LANG === 'en' ? 'of ' + dia(v) : del(v)); }
   function hora(v) { return new Date(ms(v)).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
   function quan(v) { return article(v) + ', ' + hora(v); }
   // De juny a mig novembre moltes dades no es renoven: no és cap retard
@@ -78,13 +81,13 @@
           .then(function (r) { var v = r[0] && r[0].d; v = v ? v.replace(/\.\d+$/, '') + 'Z' : null; return v ? { e: estat(v, 6 * H), t: f(T.lectura, quan(v)) } : { e: 'tard', t: '–' }; });
       })()],
       ['bpa', T.bpa, json('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) + ';1', 20000).then(function (l) {
-        try { var v = window.Bpa.vigents(l), fins = v.map(function (z) { return String(z.datavalidesabutlleti || z.databutlleti).slice(0, 10); }).sort().pop(); return { e: 'ok', t: f(T.finsA, article(fins)) }; }
-        catch (e) { return { e: 'sense', t: e.fins ? f(T.finsA, article(e.fins)) : '–' }; }
+        try { var v = window.Bpa.vigents(l), fins = v.map(function (z) { return String(z.datavalidesabutlleti || z.databutlleti).slice(0, 10); }).sort().pop(); return { e: 'ok', t: f(T.finsA, finsA(fins)) }; }
+        catch (e) { return { e: 'sense', t: e.fins ? f(T.finsA, finsA(e.fins)) : '–' }; }
       })],
-      ['aigua', T.set, json(d + 'swe_alta.json').then(function (a) { var k = Object.keys(a.temporades).sort().pop(), s = a.temporades[k].dies; return { e: estat(a.actualitzat, 9 * D, true), t: (s.length ? f(T.setmana, del(s[s.length - 1])) + ' · ' : '') + f(T.mirat, article(a.actualitzat)) }; })],
+      ['aigua', T.set, json(d + 'swe_alta.json').then(function (a) { var k = Object.keys(a.temporades).sort().pop(), s = a.temporades[k].dies; return { e: estat(a.actualitzat, 9 * D, true), t: (s.length ? setmana(s[s.length - 1]) + ' · ' : '') + f(T.mirat, article(a.actualitzat)) }; })],
       ['clima', T.set, json(d + 'web/resum_ara.json').then(function (a) { return { e: estat(a.actualitzat, 9 * D, true), t: f(T.mirat, article(a.actualitzat)) }; })],
-      ['time', T.set, json(d + 'timelapse/index.json').then(function (a) { var k = Object.keys(a.temporades).sort().pop(), s = a.temporades[k]; s = s.setmanes || s.fotogrames || s; var u = s.map(function (x) { return x.d; }).sort().pop(); return { e: estat(u, 10 * D, true), t: f(T.setmana, del(u)) }; })],
-      ['cronica', T.set, json(d + 'croniques/index.json').then(function (a) { return { e: estat(a[0].data, 9 * D, true), t: f(T.setmana, del(a[0].data)) }; })],
+      ['time', T.set, json(d + 'timelapse/index.json').then(function (a) { var k = Object.keys(a.temporades).sort().pop(), s = a.temporades[k]; s = s.setmanes || s.fotogrames || s; var u = s.map(function (x) { return x.d; }).sort().pop(); return { e: estat(u, 10 * D, true), t: setmana(u) }; })],
+      ['cronica', T.set, json(d + 'croniques/index.json').then(function (a) { return { e: estat(a[0].data, 9 * D, true), t: setmana(a[0].data) }; })],
       ['informe', T.mes, json(d + 'informes/index.json').then(function (a) { return { e: estat(a[0].mes + '-28', 45 * D, true), t: new Date(ms(a[0].mes + '-15')).toLocaleDateString(LOC, { month: 'long', year: 'numeric' }) }; })],
       ['valida', T.mes, json(d + 'validacio.json').then(function (a) { return { e: estat(a.generat, 40 * D, true), t: f(T.mirat, article(a.generat)) }; })]
     ];

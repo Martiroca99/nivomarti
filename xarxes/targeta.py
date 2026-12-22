@@ -98,7 +98,7 @@ TXT = {
            'neu': 'superficie nevada', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
            'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'web': 'laneuenxifres.cat/es/'},
     'en': {'sub': 'Catalan Pyrenees · Sentinel-2', 'img': 'Image from {d}',
-           'neu': 'snow-covered area', 'hab': 'of usual', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
+           'neu': 'snow-covered area', 'hab': 'of normal', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
            'sobre': 'above usual', 'sota': 'below usual', 'dins': 'about usual', 'web': 'laneuenxifres.cat/en/'},
 }
 TITOL = {'ca': 'La neu en xifres', 'es': 'La nieve en cifras', 'en': 'Snow in Numbers'}
@@ -225,11 +225,11 @@ PAGINES = {
               'es': ('Clima y tendencias', 'Cómo ha cambiado la nieve en el Pirineo desde 2000: tendencia, temporadas récord, agua en la nieve y fusión.'),
               'en': ('Climate and trends', 'How snow in the Pyrenees has changed since 2000: trend, record seasons, water in the snow and melt.')},
     'muntanya': {'ca': ('A la muntanya', 'Hi ha neu on vas? Tria un cim, una estació o un refugi i ho tens tot en una sola fitxa.'),
-                 'es': ('En la montaña', '¿Habrá nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.'),
-                 'en': ('In the mountains', "Will there be snow where you're going? Pick a summit, a resort or a hut and get everything on one card.")},
-    'neu3d': {'ca': ('Neu en 3D', 'Gira les valls del Pirineu en 3D i mira on hi ha neu a cada vessant, avui i les setmanes anteriors.'),
-              'es': ('Nieve en 3D', 'Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, hoy y las semanas anteriores.'),
-              'en': ('Snow in 3D', 'Spin the Pyrenean valleys in 3D and see where the snow is on each slope, today and in previous weeks.')},
+                 'es': ('En la montaña', '¿Hay nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.'),
+                 'en': ('In the mountains', "Is there snow where you're going? Pick a summit, a resort or a hut and get everything on one card.")},
+    'neu3d': {'ca': ('Neu en 3D', "Gira les valls del Pirineu en 3D i mira on hi ha neu a cada vessant, a l'última imatge clara i les setmanes anteriors."),
+              'es': ('Nieve en 3D', 'Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, en la última imagen clara y las semanas anteriores.'),
+              'en': ('Snow in 3D', 'Spin the Pyrenean valleys in 3D and see where the snow is on each slope, in the latest clear image and in previous weeks.')},
     'hidrologia': {'ca': ('Hidrologia nival', "Quanta aigua guarda la neu del Pirineu? Volum, conques i embassaments."),
                    'es': ('Hidrología nival', '¿Cuánta agua guarda la nieve del Pirineo? Volumen, cuencas y embalses.'),
                    'en': ('Snow hydrology', 'How much water does the Pyrenean snowpack hold? Volume, basins and reservoirs.')},
@@ -263,7 +263,7 @@ FRANJA = {
            'val': 'Sentinel-2 encerta el {p} % dels dies', 'val2': '{n} comparacions amb {e} estacions XEMA'},
     'es': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevados', 'pos': '{p} temporadas', 'hab': '{v} % de lo habitual',
            'val': 'Sentinel-2 acierta el {p} % de los días', 'val2': '{n} comparaciones con {e} estaciones XEMA'},
-    'en': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² of snow', 'pos': '{p} seasons', 'hab': '{v} % of usual',
+    'en': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² of snow', 'pos': '{p} seasons', 'hab': '{v} % of normal',
            'val': 'Sentinel-2 is right on {p} % of days', 'val2': '{n} comparisons with {e} XEMA stations'},
 }
 

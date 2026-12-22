@@ -58,7 +58,7 @@
     function final() { if (ple) { ple.style.width = b._fi + '%'; } ins.classList.add('rv-batut'); linia.classList.add('rv-fet'); }
     if (reduit || !('IntersectionObserver' in window) || !window.requestAnimationFrame) { final(); return; }
     var io = new IntersectionObserver(function (e) {
-      if (!e[0].isIntersecting) { return; }
+      if (!e.some(function (x) { return x.isIntersecting; })) { return; }
       io.disconnect();
       linia.classList.add('rv-entra');
       if (!ple) { setTimeout(final, 550); return; }

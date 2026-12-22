@@ -75,13 +75,13 @@ T = {
         'mapa': 'Mapa de neu del {0}. En blau, la neu detectada. Fons: Sentinel-2.', 'mapa_no': 'No hi ha cap mapa desat d\'aquest mes.',
         'l_ara': 'temporada {0}', 'l_mitj': 'mitjana de les anteriors', 'l_rang': 'entre la que menys i la que més', 'eix': 'Superfície nevada (km²), Sentinel-2. Els punts són les imatges clares; ombrejat, el mes de l\'informe.',
         'c': ['Zona', 'km²', '% nevat', 'Màxim del mes', '% de l\'habitual', 'Cota 50 %', 'Obaga (N)', 'Solana (S)'], 'tot': 'Tot el Pirineu de Catalunya',
-        'zn': 'Cotes en metres, on més de la meitat del terreny és nevat; «≈», altitud on comença la neu quan cap franja no arriba al 50 %. El % de l\'habitual és del {0}; «–», sense prou neu habitual o imatges per comparar.',
-        'zn0': 'Cotes en metres, on més de la meitat del terreny és nevat; «≈», altitud on comença la neu quan cap franja no arriba al 50 %.', 'tapada': 'tapada',
+        'zn': 'Cotes en metres, on més de la meitat del terreny és nevat; «≈», altitud on comença la neu quan no es pot donar una cota del 50 % fiable. El % de l\'habitual és del {0}; «–», sense prou neu habitual o imatges per comparar.',
+        'zn0': 'Cotes en metres, on més de la meitat del terreny és nevat; «≈», altitud on comença la neu quan no es pot donar una cota del 50 % fiable.', 'tapada': 'tapada',
         'ci': ['Dia', 'Visible', 'km²', '% nevat'], 'nuv': 'A més, {0} amb més núvols, fora de les xifres del mes.', 'nuv1': '1 imatge', 'nuvn': '{0} imatges',
         'altn': '% del terreny nevat, {0}', 'l_tot': 'tot', 'l_n': 'obaga (N)', 'l_s': 'solana (S)',
         'ce': ['Dies', 'Episodi', 'Canvi de superfície', 'Comprovat amb Sentinel-2'], 'nevada': 'nevada', 'fusio': 'fusió ràpida', 'si': 'sí', 'na': 'sense imatges',
         'ep0': 'No s\'hi ha detectat cap gran nevada ni cap fusió ràpida.', 'epn': 'Context: MODIS (500 m) i ERA5-Land. Els km² no es poden comparar directament amb els de Sentinel-2.',
-        'met': ['La neu es detecta a les imatges Sentinel-2 (ESA/Copernicus) amb l\'índex NDSI (llindar general {0}) i la màscara de núvols Cloud Score+; la superfície es calcula a 30 m, per sobre dels 1.000 m, i inclou una estimació de la part tapada. «Habitual» és la mitjana de les altres temporades des del 2017 el mateix dia, interpolada entre imatges clares separades 15 dies com a màxim, i es calcula cada dos dies: per això pot ser d\'un dia abans de l\'última imatge.',
+        'met': ['La neu es detecta a les imatges Sentinel-2 (ESA/Copernicus) amb l\'índex NDSI (llindar general {0}) i la màscara de núvols Cloud Score+; la superfície es calcula a 30 m, per sobre dels 1.000 m, i inclou una estimació de la part tapada. «Habitual» és la mitjana de les altres temporades des del 2017 el mateix dia, interpolada entre imatges clares separades 15 dies com a màxim.',
                 'Límits: a les {1} estacions de la XEMA, Sentinel-2 encerta el {2} % dels dies si hi ha neu o no, però aquestes estacions no representen tot el terreny. Sota el bosc i a cotes baixes en detecta menys de la que hi ha. Superfície nevada no vol dir gruix, i aquest informe no serveix per valorar el perill d\'allaus: consulta el butlletí de l\'ICGC (bpa.icgc.cat).'],
         'cita': 'Com citar-lo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Llicència CC BY 4.0.',
         'fonts': 'Dades: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC. Mètode complet: laneuenxifres.cat/com-funciona.html. Contacte: laneuenxifres.cat/sobre.html#autor',
@@ -107,13 +107,13 @@ T = {
         'mapa': 'Mapa de nieve del {0}. En azul, la nieve detectada. Fondo: Sentinel-2.', 'mapa_no': 'No hay ningún mapa guardado de este mes.',
         'l_ara': 'temporada {0}', 'l_mitj': 'media de las anteriores', 'l_rang': 'entre la que menos y la que más', 'eix': 'Superficie nevada (km²), Sentinel-2. Los puntos son las imágenes despejadas; sombreado, el mes del informe.',
         'c': ['Zona', 'km²', '% nevado', 'Máximo del mes', '% de lo habitual', 'Cota 50 %', 'Umbría (N)', 'Solana (S)'], 'tot': 'Todo el Pirineo de Cataluña',
-        'zn': 'Cotas en metros, donde más de la mitad del terreno está nevado; «≈», altitud donde empieza la nieve cuando ninguna franja llega al 50 %. El % de lo habitual es del {0}; «–», sin suficiente nieve habitual o imágenes para comparar.',
-        'zn0': 'Cotas en metros, donde más de la mitad del terreno está nevado; «≈», altitud donde empieza la nieve cuando ninguna franja llega al 50 %.', 'tapada': 'tapada',
+        'zn': 'Cotas en metros, donde más de la mitad del terreno está nevado; «≈», altitud donde empieza la nieve cuando no se puede dar una cota del 50 % fiable. El % de lo habitual es del {0}; «–», sin suficiente nieve habitual o imágenes para comparar.',
+        'zn0': 'Cotas en metros, donde más de la mitad del terreno está nevado; «≈», altitud donde empieza la nieve cuando no se puede dar una cota del 50 % fiable.', 'tapada': 'tapada',
         'ci': ['Día', 'Visible', 'km²', '% nevado'], 'nuv': 'Además, {0} con más nubes, fuera de las cifras del mes.', 'nuv1': '1 imagen', 'nuvn': '{0} imágenes',
         'altn': '% del terreno nevado, {0}', 'l_tot': 'todo', 'l_n': 'umbría (N)', 'l_s': 'solana (S)',
         'ce': ['Días', 'Episodio', 'Cambio de superficie', 'Comprobado con Sentinel-2'], 'nevada': 'nevada', 'fusio': 'fusión rápida', 'si': 'sí', 'na': 'sin imágenes',
         'ep0': 'No se ha detectado ninguna gran nevada ni ninguna fusión rápida.', 'epn': 'Contexto: MODIS (500 m) y ERA5-Land. Los km² no se pueden comparar directamente con los de Sentinel-2.',
-        'met': ['La nieve se detecta en las imágenes Sentinel-2 (ESA/Copernicus) con el índice NDSI (umbral general {0}) y la máscara de nubes Cloud Score+; la superficie se calcula a 30 m, por encima de 1.000 m, e incluye una estimación de la parte tapada. «Habitual» es la media de las otras temporadas desde 2017 el mismo día, interpolada entre imágenes despejadas separadas 15 días como máximo, y se calcula cada dos días: por eso puede ser de un día antes de la última imagen.',
+        'met': ['La nieve se detecta en las imágenes Sentinel-2 (ESA/Copernicus) con el índice NDSI (umbral general {0}) y la máscara de nubes Cloud Score+; la superficie se calcula a 30 m, por encima de 1.000 m, e incluye una estimación de la parte tapada. «Habitual» es la media de las otras temporadas desde 2017 el mismo día, interpolada entre imágenes despejadas separadas 15 días como máximo.',
                 'Límites: en las {1} estaciones de la XEMA, Sentinel-2 acierta el {2} % de los días si hay nieve o no, pero estas estaciones no representan todo el terreno. Bajo el bosque y en cotas bajas detecta menos de la que hay. Superficie nevada no significa espesor, y este informe no sirve para valorar el peligro de aludes: consulta el boletín del ICGC (bpa.icgc.cat).'],
         'cita': 'Cómo citarlo: Roca Camps, M. ({0}). La neu en xifres: informe mensual, {1}. laneuenxifres.cat. Licencia CC BY 4.0.',
         'fonts': 'Datos: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) e ICGC. Método completo: laneuenxifres.cat/es/com-funciona.html. Contacto: laneuenxifres.cat/es/sobre.html#autor',
@@ -139,13 +139,13 @@ T = {
         'mapa': 'Snow map, {0}. Detected snow in blue. Background: Sentinel-2.', 'mapa_no': 'No map was stored for this month.',
         'l_ara': '{0} season', 'l_mitj': 'mean of earlier seasons', 'l_rang': 'from least to most snowy', 'eix': 'Snow-covered area (km²), Sentinel-2. Dots are clear images; the report month is shaded.',
         'c': ['Zone', 'km²', '% snow', 'Month high', '% of normal', '50 % line', 'North-facing', 'South-facing'], 'tot': 'All Catalan Pyrenees',
-        'zn': 'Snow lines in metres, where more than half the ground is snow-covered; “≈”, elevation where snow begins when no band reaches 50 %. The % of normal is for {0}; “–”, not enough usual snow or images to compare.',
-        'zn0': 'Snow lines in metres, where more than half the ground is snow-covered; “≈”, elevation where snow begins when no band reaches 50 %.', 'tapada': 'cloudy',
+        'zn': 'Snow lines in metres, where more than half the ground is snow-covered; “≈”, elevation where snow begins when no reliable 50 % snow line can be given. The % of normal is for {0}; “–”, not enough usual snow or images to compare.',
+        'zn0': 'Snow lines in metres, where more than half the ground is snow-covered; “≈”, elevation where snow begins when no reliable 50 % snow line can be given.', 'tapada': 'cloudy',
         'ci': ['Day', 'Visible', 'km²', '% snow'], 'nuv': 'Plus {0} with more cloud, not counted in the figures.', 'nuv1': '1 image', 'nuvn': '{0} images',
         'altn': '% of ground snow-covered, {0}', 'l_tot': 'all', 'l_n': 'north-facing', 'l_s': 'south-facing',
         'ce': ['Days', 'Event', 'Change in area', 'Checked with Sentinel-2'], 'nevada': 'snowfall', 'fusio': 'rapid melt', 'si': 'yes', 'na': 'no images',
         'ep0': 'No large snowfall or rapid melt was detected.', 'epn': 'Context: MODIS (500 m) and ERA5-Land. These km² cannot be compared directly with the Sentinel-2 ones.',
-        'met': ['Snow is detected in Sentinel-2 images (ESA/Copernicus) with the NDSI index (general threshold {0}) and the Cloud Score+ cloud mask; the area is computed at 30 m, above 1,000 m, and includes an estimate for the part hidden by cloud. “Normal” is the mean of the other seasons since 2017 on the same day, interpolated between clear images no more than 15 days apart, and is computed every two days: this is why it can refer to the day before the last image.',
+        'met': ['Snow is detected in Sentinel-2 images (ESA/Copernicus) with the NDSI index (general threshold {0}) and the Cloud Score+ cloud mask; the area is computed at 30 m, above 1,000 m, and includes an estimate for the part hidden by cloud. “Normal” is the mean of the other seasons since 2017 on the same day, interpolated between clear images no more than 15 days apart.',
                 'Limits: at the {1} XEMA stations, Sentinel-2 is right about snow or no snow on {2} % of days, but these stations do not represent all the terrain. Under forest and at low elevations it detects less snow than there is. Snow-covered area is not snow depth, and this report cannot be used to assess avalanche danger: see the ICGC bulletin (bpa.icgc.cat).'],
         'cita': 'How to cite: Roca Camps, M. ({0}). La neu en xifres: monthly report, {1}. laneuenxifres.cat. Licence CC BY 4.0.',
         'fonts': 'Data: Copernicus Sentinel-2, NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC. Full method: laneuenxifres.cat/en/com-funciona.html. Contact: laneuenxifres.cat/en/sobre.html#autor',
@@ -218,12 +218,16 @@ def cotes(z, pf):
     fiable = z.get('r2') is None or z['r2'] >= MIN_R2_COTA
     val = lambda c: ['>', COTA_TOP] if c > COTA_TOP else ['', C.js_round(c / 50) * 50]
     out, c50, ci = {}, z.get('cota') if fiable else None, ini(pf.get('total'))
-    per_inici = c50 is None and ci is not None
-    out['tot'] = val(c50) if c50 is not None else ['≈', ci] if ci is not None else None
+    # Neu fins a baix de tot (index.html, neuFinsABaix): la cota queda per sota de 1.000 m
+    sota = lambda v: str((v or {}).get('cota_text') or '').startswith('<')
+    baix = c50 is None and sota(z) and (fiable or bool(pf.get('total')) and all(v is None or v >= 50 for v in pf['total']))
+    per_inici = c50 is None and not baix and ci is not None
+    out['tot'] = val(c50) if c50 is not None else ['<', 1000] if baix else ['≈', ci] if ci is not None else None
     for o in ('N', 'S'):
         c5 = (z.get('orient') or {}).get(o, {}).get('cota') if fiable and not per_inici else None
         c = ini(pf.get(o))
-        out[o] = val(c5) if c5 is not None else ['≈', c] if c is not None else None
+        so = not per_inici and (fiable or baix) and sota((z.get('orient') or {}).get(o))
+        out[o] = val(c5) if c5 is not None else ['<', 1000] if so else ['≈', c] if c is not None else None
     return out
 
 
@@ -311,7 +315,7 @@ def textos(x, l):
     if len(zs) >= 4 and x['km2'] >= 100:
         rz = sorted(zs, key=lambda z: -zs[z]['pct'])
         p = lambda z: C.pct_txt(zs[z]['pct'], l)
-        t = f(K['zones'], C.zona(rz[0], l), p(rz[0]), C.prep(K['de'], C.zona(rz[1], l), l), p(rz[1]), C.zona(rz[2], l), p(rz[2]))
+        t = f(K['zones'], C.a_zona(rz[0], l), p(rz[0]), C.zona(rz[1], l), p(rz[1]), C.zona(rz[2], l), p(rz[2]))
         hz = sorted([z for z in zs if zs[z]['habitual'] is not None], key=lambda z: zs[z]['habitual'])
         if len(hz) >= 4:
             a, b = hz[0], hz[-1]
@@ -329,7 +333,7 @@ def textos(x, l):
         if h['any_abans'] is not None:
             d0 = dt.date.fromisoformat(h['dia'])
             d1 = '%d-%02d-%02d' % (d0.year - 1, d0.month, min(d0.day, 28) if d0.month == 2 else d0.day)
-            t += f(L['fa_any'], dia_any(d1, l), nf(round(h['any_abans'], -1), l))
+            t += f(L['fa_any'], dia_any(d1, l), nf(C.desenes(h['any_abans']), l))
         if x.get('modis'):
             t += f(L['modis'], C.rang(x['modis']['rang'], l), x['modis']['n'])
         pars.append(t)

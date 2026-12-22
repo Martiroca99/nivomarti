@@ -31,7 +31,7 @@
   .fosc .conf.alta { color: #4ade80; } .fosc .conf.mitjana { color: #fbbf24; } .fosc .conf.baixa { color: #f87171; }
   .peu .mes { color: var(--neu); font-weight: 600; white-space: nowrap; }
   /* Mòbil: el titular fa dues línies; tot més compacte perquè el peu (data i «Més dades») càpiga als 150 px */
-  @media (max-width: 420px) {
+  @media (max-width: 480px) {
     a.w { padding: 9px 12px; }
     .gran { font-size: 17px; line-height: 1.2; margin: 4px 0 0; }
     .xifres { margin-top: 5px; gap: 2px 14px; }
@@ -59,7 +59,7 @@
       error: 'Ahora no se pueden cargar los datos', errorS: 'Vuelve a intentarlo dentro de un rato o abre la web.', obre: 'Abre la web →',
       neu: '{0} km² de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
       conf: { alta: 'confianza alta', mitjana: 'confianza media', baixa: 'confianza baja' }, confT: 'Imagen de hace {0} días. Cómo se decide: en la web, Cómo funciona.' },
-    en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of usual', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
+    en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of normal', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
       error: 'The data cannot be loaded right now', errorS: 'Try again in a while or open the website.', obre: 'Open the website →',
       neu: '{0} km² of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
       conf: { alta: 'high confidence', mitjana: 'medium confidence', baixa: 'low confidence' }, confT: 'Image from {0} days ago. How it is decided: on the website, How it works.' }
@@ -70,7 +70,9 @@
   var tema = q.get('tema');
   if (tema === 'fosc' || tema === 'dark' || (!tema && window.matchMedia('(prefers-color-scheme: dark)').matches)) { document.documentElement.className = 'fosc'; }
   document.documentElement.lang = L;
-  function fw(t, v) { return t.replace('{0}', v); }
+  // En català, «de l'1 de des.» i no «del 1 de des.»
+  function fw(t, v) { t = t.replace('{0}', v); return L === 'ca' ? t.replace(/\bdel (11?) (?=d)/g, 'de l\'$1 ') : t; }
+  function nomZona(n) { return n === 'Prepirineu' ? { ca: n, es: 'Prepirineo', en: 'Pre-Pyrenees' }[L] : n; }
   function nf(x, d) { return Number(x).toLocaleString(L === 'en' ? 'en-GB' : 'ca-ES', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   var w = document.getElementById('w');
   w.href = 'https://laneuenxifres.cat/' + T.web + (zona === "Tota l'àrea" ? '' : 'muntanya.html');
@@ -98,7 +100,7 @@
     var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos + '</span></div>' : '') +
       (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + ' %</b><span>' + T.hab + '</span></div>' : '') +
       (z.cota ? '<div><b>≈ ' + nf(Math.round(z.cota / 50) * 50) + ' m</b><span>' + T.cota + '</span></div>' : '');
-    w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : zona) + '</span></div>' +
+    w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : nomZona(zona)) + '</span></div>' +
       '<div class="gran">' + gran + '</div><div class="xifres">' + xifres + '</div>' +
       '<div class="peu"><span>' + (desada ? fw(T.desada, data) : es === 'fora' ? fw(T.fora, data) : fw(T.img, data) + conf(a.data, z.visible)) + '</span><span class="mes">' + T.mes + '</span></div>';
     w.setAttribute('aria-label', T.titol + ': ' + w.textContent);

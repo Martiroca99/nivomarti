@@ -31,7 +31,7 @@ Mètode:
 
 Limitacions (també a com-funciona.html):
   - El satèl·lit no distingeix la neu natural de la fabricada ni de la trepitjada: a les estacions és «neu vista pel
-    satèl·lit a les pistes», mai «neu natural», i no és el que diu el parte de l'estació.
+    satèl·lit a les pistes», mai «neu natural», i no és el que diu el comunicat de neu de l'estació.
   - Píxel de ~72 m: les pistes estretes (camins, enllaços, pistes de bosc) queden barrejades amb el bosc del costat; als
     boscos tancats el satèl·lit sovint no veu la neu de terra.
   - Setmana = l'última observació clara de 14 dies: una nevada o una fusió dels últims dies pot no sortir-hi encara.
@@ -135,6 +135,7 @@ def resum(temporades, llindar, actual):
     res, per_set = {}, {}
     completes = [t for t in sorted(temporades) if t != actual]
     for t, ll in temporades.items():
+        ll = list({setmana(dt.date.fromisoformat(x[0])): x for x in ll}.values())    # el fotograma «ara» cau a la setmana d'un diumenge: compta un cop
         si = [x for x in ll if x[1] is not None and x[1] >= llindar]
         res[t] = {'n': len(si), 'primera': si[0][0] if si else None, 'ultima': si[-1][0] if si else None,
                   'sense_dades': sum(1 for x in ll if x[1] is None), 'setmanes': len(ll)}
@@ -169,6 +170,8 @@ def main():
         if f.endswith('.json'):
             k = f[:-5]
             ls = llegeix('dades', 'pistes', f)
+            if not ls:               # estació sense pistes a OpenStreetMap (scripts/llocs.py, SENSE_PISTES)
+                continue
             ests[k] = {q: pixels_pistes(ls, p, zones) for q, p in projs.items()}
     rts = {}
     for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
@@ -186,6 +189,8 @@ def main():
     out_r = {k: {} for k in rts}
     for t in sorted(temps, key=int):
         for fr in temps[t]:
+            if fr.get('amaga'):      # posterior a l'última imatge clara: la resta del web tampoc no el mostra (timelapse_ara.py)
+                continue
             q = 'hd' if fr.get('hd') and os.path.exists(ruta(fr['hd'])) else 'sd'
             fitxer = fr['hd'] if q == 'hd' else fr['f']
             if not os.path.exists(ruta(fitxer)):

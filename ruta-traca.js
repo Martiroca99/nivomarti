@@ -5,7 +5,7 @@
 // L'estat (només els punts de control, codificats amb l'algoritme de polilínia de Google, precisió 1e-5) es desa a
 // l'adreça (#traca=…) i al localStorage: una ruta dibuixada es comparteix amb l'enllaç.
 //
-//   var t = RutaTraca.activa(mapa, { barra: element, worker: 'ruta-encaminador.js?v=2', base: '',
+//   var t = RutaTraca.activa(mapa, { barra: element, worker: 'ruta-encaminador.js?v=3', base: '',
 //                                    altituds: function (llista [[lat, lon]]) -> Promise<[alt|null]>,
 //                                    analitza: function (punts [{lat, lon}], info) {} });
 //   RutaTraca.desactiva(); RutaTraca.actiu(); RutaTraca.enllac(); RutaTraca.geometria(); RutaTraca.esborra();
@@ -137,7 +137,7 @@
   function obreWorker() {
     if (worker || workerMort) { return worker; }
     try {
-      worker = new Worker(O.worker || 'ruta-encaminador.js?v=2');
+      worker = new Worker(O.worker || 'ruta-encaminador.js?v=3');
       worker.onmessage = function (e) { rep(e.data); };
       worker.onerror = function (e) { if (e && e.preventDefault) { e.preventDefault(); } mortWorker(); };
     } catch (e) { mortWorker(); }
@@ -458,7 +458,9 @@
     if (pendents()) { analitzaQuanAcabi = true; barra(); return; }
     analitzaQuanAcabi = false;
     var g = geometria().map(function (q) { return { lat: q[0], lon: q[1] }; });
-    if (O.analitza) { O.analitza(g, { nom: nomRuta, punts: S.p.map(function (q) { return { lat: q[0], lon: q[1] }; }), activitat: S.a, enllac: enllacComplet() }); }
+    // Trams demanats per camins que han quedat en línia recta (sense camí, massa llargs o sense resposta)
+    var falla = S.m.filter(function (m, i) { var t = m !== 'recte' && cache[clauTram(S.p[i], S.p[i + 1], m, S.a)]; return t && t.falla; }).length;
+    if (O.analitza) { O.analitza(g, { nom: nomRuta, punts: S.p.map(function (q) { return { lat: q[0], lon: q[1] }; }), activitat: S.a, enllac: enllacComplet(), falla: falla }); }
   }
   function enllacComplet() { return location.origin + location.pathname + location.search + textHash(S); }
   function copiaEnllac(b) {

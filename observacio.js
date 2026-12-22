@@ -10,15 +10,15 @@
   var ALT_MIN_XEMA = 1400;   // només estacions d'alta muntanya (les baixes donen soroll de pocs cm)
   var V_GRUIX = '38', V_TEMP = '32', V_VENT = ['30', '48', '46'];   // vent a 10 m, 6 m o 2 m (el primer que hi hagi)
 
-  // Estacions InfoGruixNEU (ICGC) i el codi de l'estació automàtica XEMA equivalent
+  // Estacions InfoGruixNEU (ICGC) i el codi de l'estació automàtica XEMA equivalent (altituds de les metadades del Meteocat)
   var GRUIX = [
-    ['sasseuva', 'Sasseuva', 2228, 'NO', 'Aran - Franja Nord Pallaresa', 'Z6'],
-    ['boi', 'Boí', 2535, 'NO', 'Ribagorçana - Vall Fosca', 'Z2'],
-    ['bonaigua', 'Bonaigua', 2266, 'O', 'Aran - Franja Nord Pallaresa', 'Z1'],
-    ['certascan', 'Certascan', 2400, 'S', 'Aran - Franja Nord Pallaresa', 'Z5'],
-    ['cadi', 'Cadí Nord', 2143, 'N', 'Vessant Nord Cadí-Moixeró', 'Z9'],
-    ['malniu', 'Malniu', 2230, 'SE', 'Perafita-Puigpedrós', 'Z3'],
-    ['nuria', 'Núria', 1970, 'S', 'Ter-Freser', 'DG'],
+    ['sasseuva', 'Sasseuva', 2226, 'NO', 'Aran - Franja Nord Pallaresa', 'Z6'],
+    ['boi', 'Boí', 2537, 'NO', 'Ribagorçana - Vall Fosca', 'Z2'],
+    ['bonaigua', 'Bonaigua', 2262, 'O', 'Aran - Franja Nord Pallaresa', 'Z1'],
+    ['certascan', 'Certascan', 2398, 'S', 'Aran - Franja Nord Pallaresa', 'Z5'],
+    ['cadi', 'Cadí Nord', 2145, 'N', 'Vessant Nord Cadí-Moixeró', 'Z9'],
+    ['malniu', 'Malniu', 2229, 'SE', 'Perafita-Puigpedrós', 'Z3'],
+    ['nuria', 'Núria', 1971, 'S', 'Ter-Freser', 'DG'],
     ['pastuira', 'Pastuïra', 2000, 'S', 'Ter-Freser', null]
   ];
 
@@ -134,7 +134,7 @@
     var img = $('g-img');
     img.addEventListener('error', function () {
       img.hidden = true;
-      $('g-enllac').insertAdjacentHTML('afterend', '<p class="carregant estat-buit" id="g-no">No hi ha gràfic d\'aquesta estació per a la temporada triada.</p>');
+      $('g-enllac').insertAdjacentHTML('afterend', '<p class="carregant estat-buit" id="g-no">No s\'ha pogut carregar el gràfic de l\'ICGC, o no n\'hi ha cap d\'aquesta estació per a la temporada triada.</p>');
     });
     function pinta() {
       var g = GRUIX[selE.value], url = 'https://app.icgc.cat/allauscomact/gruixos/gruixos' + selT.value + '_' + g[0] + '.png';
@@ -238,7 +238,8 @@
     var e = estXema[codi]; if (!e) { return; }
     triadaXema = codi;
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
-    $('x-titol').textContent = e.nom.replace(/\s*\([\d.]+ m\)/, '') + ' (' + nf(e.alt) + ' m) · gruix de neu i temperatura dels últims 15 dies';
+    // La frase, en un node a part: amb el nom i l'altitud davant, idioma.js no la trobava al diccionari
+    $('x-titol').innerHTML = esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + ' (' + nf(e.alt) + ' m) · <span>gruix de neu i temperatura dels últims 15 dies</span>';
     socrata(XEMA_DADES, {
       $select: 'codi_variable, valor_lectura, data_lectura, codi_estat',
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",

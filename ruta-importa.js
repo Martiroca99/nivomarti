@@ -107,7 +107,10 @@
   }
   function gpx(doc) {
     var trossos = [], tipus = 'trk';
-    desc(doc, 'trk').forEach(function (t) {
+    var trks = desc(doc, 'trk');
+    // El «GPX amb la neu» del web (gpx-neu.js) porta la ruta sencera i, a part, els trams de neu i de 30°: només val la primera
+    if (/^La neu en xifres/.test(doc.a.creator || '')) { trks = trks.slice(0, 1); }
+    trks.forEach(function (t) {
       var segs = fills(t, 'trkseg');
       if (!segs.length) { segs = [t]; }                    // GPX mal format: trkpt directament dins de trk
       var nt = textFill(t, 'name');
@@ -180,7 +183,7 @@
       if (cp.length) { tipus = 'wpt'; trossos.push(cp); }
     }
     var curs = desc1(doc, 'course'), act = desc1(doc, 'activity');
-    var nom = textFill(curs, 'name') || textFill(act, 'notes') || (act ? (act.a.sport || '') + ' ' + textFill(act, 'id') : '');
+    var nom = textFill(curs, 'name') || textFill(act, 'notes');   // «Other 2026-01-01T…» no és cap nom: llavors val el del fitxer
     return { nom: nom.trim(), trossos: trossos, tipus: tipus, app: app(text(desc1(doc, 'creator')) + ' ' + text(desc1(doc, 'author'))) || 'Garmin' };
   }
 

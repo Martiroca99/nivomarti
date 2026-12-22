@@ -336,7 +336,8 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 .avanc-clima .fl { grid-column: 3; grid-row: 1 / span 2; font-size: 1.6rem; transition: transform .2s; }
 .avanc-clima:hover .fl { transform: translateX(4px); }
 /* Per sota de l'habitual: ambre (dèficit); per sobre: blau verdós */
-.avanc-clima.deficit { background: linear-gradient(135deg, #5a2f04, #a8590a 55%, #d18a12); box-shadow: 0 8px 22px rgba(176, 100, 10, .28); }
+.avanc-clima.deficit { background: linear-gradient(135deg, #5a2f04, #854508 55%, #9a5608); box-shadow: 0 8px 22px rgba(176, 100, 10, .28); }
+.avanc-clima.deficit :is(span.avanc-r, .mesura .et) { opacity: 1; }   /* text petit: 4,5:1 com a mínim sobre l'ambre */
 .avanc-clima.deficit:hover { box-shadow: 0 12px 28px rgba(176, 100, 10, .38); }
 .avanc-clima.superavit { background: linear-gradient(135deg, #0b3d4f, #0f7c8a 55%, #19a88f); box-shadow: 0 8px 22px rgba(15, 124, 138, .28); }
 .avanc-clima.superavit:hover { box-shadow: 0 12px 28px rgba(15, 124, 138, .38); }
@@ -1099,7 +1100,7 @@ section[hidden] { display: none !important; }
    a les columnes estretes. Especificitat zero (:where): només en queden fora títols, botons, taules, llegendes de
    mapa i etiquetes curtes, que porten el seu text-align.
    No poseu text-align: left (ni hyphens: manual) a cap frase: .github/scripts/prova_justificat.js ho comprova. */
-:where(p, li, dd, figcaption, blockquote, .detall, .avanc-clima .sub, .enllac-pagina > span:not(.fletxa-pagina),
+:where(p, li, dd, figcaption, blockquote, #cr-correccio, .detall, .avanc-clima .sub, .enllac-pagina > span:not(.fletxa-pagina),
        .av-text, .rd-s, .rd-t, .v3d-obre small, .m-comp-fila small, .enllac-pagina small,
        .premsa-informes small, .taula td small, #avanc-t, .n3-data, .formula.cita) {
   text-align: justify;
@@ -1168,6 +1169,7 @@ h2::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 44px;
 :where(a, button, select, input, [tabindex]):focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; border-radius: 6px; }
 nav .pag:focus-visible, .idiomes a:focus-visible { outline-color: #fff; }
 html { scroll-padding-top: 12px; }
+html:not(.app-mobil):has(.salt-fix) { scroll-padding-top: 56px; }   /* la barra «En aquesta pàgina» no tapa el títol on se salta */
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 /* Mapes: fons del color del web mentre carreguen i controls Leaflet integrats */
@@ -1328,6 +1330,12 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .sim-llegenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 .sim-q-sim { background: rgba(31, 111, 235, .84); }
 .sim-mapa.amb-real + .sim-llegenda .sim-q-sim { background: rgba(249, 115, 22, .62); }
+:root[data-tema="fosc"] .sim-q-sim { background: rgba(138, 194, 255, .85); }   /* els colors de simulador.js pinta() en fosc */
+:root[data-tema="fosc"] .sim-mapa.amb-real + .sim-llegenda .sim-q-sim { background: rgba(249, 140, 15, .7); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .sim-q-sim { background: rgba(138, 194, 255, .85); }
+  :root:not([data-tema="clar"]) .sim-mapa.amb-real + .sim-llegenda .sim-q-sim { background: rgba(249, 140, 15, .7); }
+}
 .sim-q-real { background: #1f6feb; }
 .sim-hipso svg { display: block; width: 100%; height: 190px; }
 .m-dia .m-simula { display: inline-block; margin-top: 4px; font-size: .8rem; font-weight: 600; color: var(--neu); text-decoration: none; }
@@ -1427,7 +1435,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .fu-anys { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .8rem; }
 .fu-any { display: flex; flex-direction: column; min-width: 5.6rem; padding: .35rem .6rem; border: 1px solid var(--targeta-vora, #d0d7de); border-radius: 8px; font-size: .88rem; }
 .fu-any b { font-size: .75rem; font-weight: 600; opacity: .7; }
-.fu-any.buit { opacity: .6; font-style: italic; }
+.fu-any.buit { color: var(--suau); font-style: italic; } .fu-any.buit b { opacity: 1; }
 /* Dies seguits amb neu: taula altitud x orientació, amb una barra fina que diu el mateix que el número */
 .fu-dies-taula { width: 100%; max-width: 640px; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; margin: .3rem 0 .6rem; }
 .fu-dies-taula caption { text-align: left; font-size: .82rem; color: var(--suau); padding: 0 0 .3rem 3px; }
@@ -1756,8 +1764,10 @@ details.parametres[open] > summary { margin-bottom: 6px; }
 .lab-semblants li { cursor: default; }
 .lab-taula { margin: 12px 0 6px; max-height: 360px; overflow: auto; }
 .lab-taula th.ordenable { cursor: pointer; -webkit-user-select: none; user-select: none; }
-.lab-taula th.actiu { color: var(--neu); }
-.lab-taula .en-curs { font-size: .72rem; color: #e8590c; font-weight: 600; margin-left: 4px; }
+.lab-taula th.actiu { color: var(--neu-text, var(--neu)); }
+.lab-taula .en-curs { font-size: .72rem; color: #b8440a; font-weight: 600; margin-left: 4px; }
+:root[data-tema="fosc"] .lab-taula .en-curs { color: #ff8a4c; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .lab-taula .en-curs { color: #ff8a4c; } }
 .lab-com { max-width: 1200px; }
 .lab-com ul { margin: 6px 0; padding-left: 1.2em; font-size: .9rem; }
 .lab-com li { margin: 4px 0; }
@@ -1984,6 +1994,8 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
       background: transparent; color: var(--text); font: inherit; font-size: .78rem; line-height: 1.35; cursor: pointer; white-space: nowrap; }
 .ep:hover, .ep:focus-visible { border-color: var(--neu); background: color-mix(in srgb, var(--neu) 7%, transparent); }
 .ep b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: .6875rem; }
+:root[data-tema="fosc"] .ep b { color: #0f172a; }   /* blanc sobre els blaus i taronges clars del mode fosc: 2,5:1 */
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ep b { color: #0f172a; } }
 .ep-km { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ep-era5, .ep-xema { color: var(--suau); }
 .ep-xema::before, .ep-era5::before { content: "· "; }
@@ -2116,7 +2128,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-altres b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 600px) { .ll-barra { grid-template-columns: 7.6em 1fr 3.6em; gap: 8px; font-size: .8rem; } }
 .ll-eix { font-size: 13px; }
-@media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
+@media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(auto-fill, minmax(min(max(8.2rem, 34%), 100%), 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
 #f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
 .ll-altres a { align-items: center; }
 .av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
@@ -3158,7 +3170,7 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 }
 
 /* Abans i ara al mòbil: el rètol fa dues línies en lloc de tallar la data amb «…» */
-@media (max-width: 480px) { .comparador .rotul { white-space: normal; text-overflow: clip; line-height: 1.25; -webkit-hyphens: none; hyphens: none; text-align: left; border-radius: 10px; } .comparador .rotul.dre { text-align: right; } }
+@media (max-width: 480px) { .comparador .rotul { white-space: normal; text-overflow: clip; line-height: 1.25; -webkit-hyphens: none; hyphens: none; text-align: left; border-radius: 10px; text-wrap: balance; } .comparador .rotul.dre { text-align: right; } }
 
 /* Crònica: llista d'avisos buida, com un estat buit (campaneta + text suau) en lloc d'una línia en cursiva */
 .av-darrers li.carregant { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-bottom-style: dashed;
@@ -3230,8 +3242,8 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root[data-tema="fosc"] .estat-error p::before { background: #f0a53a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .estat-error p::before { background: #f0a53a; } }
-/* Mapa de la fitxa: el cercle dels 500 m de la xifra gira a poc a poc (línia de punts que camina); amb «reduir moviment», quiet */
-@media (prefers-reduced-motion: no-preference) { .ll-radi { animation: ll-radi 2.4s linear infinite; } }
+/* Mapa de la fitxa: el cercle dels 500 m de la xifra gira dues voltes i para (abans no parava mai i gastava bateria fins i tot fora de la pantalla); amb «reduir moviment», quiet */
+@media (prefers-reduced-motion: no-preference) { .ll-radi { animation: ll-radi 2.4s linear 2; } }
 @keyframes ll-radi { to { stroke-dashoffset: -16; } }
 
 /* Portada d'entrada: mentre arriba la imatge del dia, un cel de nit (el mateix de la pàgina 404) en lloc d'un blau pla */
@@ -3333,7 +3345,7 @@ html.fa-obert { overflow: hidden; }
 .fa-graella a { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 84px; padding: 12px 6px 10px; border-radius: 16px; text-align: center;
   font-size: .8rem; font-weight: 600; line-height: 1.2; color: var(--text); text-decoration: none; background: var(--targeta-a, #f3f6fa); border: 1px solid var(--vora); }
 .fa-graella a:active { transform: scale(.96); }
-.fa-graella a[aria-current] { border-color: var(--neu); color: var(--neu); }
+.fa-graella a[aria-current] { border-color: var(--neu); color: var(--neu-text, var(--neu)); }
 .fa-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--neu); background: color-mix(in srgb, var(--neu) 12%, transparent); }
 .fa-ic svg { width: 23px; height: 23px; }
 .fa-ajust { margin-top: 18px; border-radius: 16px; border: 1px solid var(--vora); overflow: hidden; background: var(--targeta-a, #f3f6fa); }
@@ -3556,7 +3568,7 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 .barra-app [aria-current="page"] { color: #1a5fd0; }
 .barra-app .ba-ic { width: min(54px, 100%); background: transparent; }
 .barra-app [aria-current="page"] .ba-ic { background: rgba(31, 111, 235, .14); background: color-mix(in srgb, var(--neu) 14%, transparent); }
-.barra-app .ba-t { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+.barra-app .ba-t { font-size: min(1em, 13px); max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
 [data-tema="fosc"] html.app-mobil .barra-app, html[data-tema="fosc"].app-mobil .barra-app { background: rgba(13, 26, 46, .95); }
 [data-tema="fosc"] .barra-app [aria-current="page"] { color: var(--neu); }
 @media (prefers-color-scheme: dark) { html.app-mobil:not([data-tema="clar"]) .barra-app { background: rgba(13, 26, 46, .95); } :root:not([data-tema="clar"]) .barra-app [aria-current="page"] { color: var(--neu); } }
@@ -3575,6 +3587,7 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 }
 /* Alt contrast de Windows (colors forçats) */
 @media (forced-colors: active) {
+  :is([aria-pressed="true"], [aria-selected="true"], .m-filtre.actiu) { outline: 3px solid Highlight; outline-offset: -3px; }   /* sense fons ni ombra, l'opció triada només es veu amb el contorn */
   .cap-mini { background: Canvas; border-bottom: 1px solid CanvasText; }
   .barra-app { border-top: 1px solid CanvasText; }
   .barra-app [aria-current="page"] .ba-ic { background: Highlight; color: HighlightText; }
@@ -4448,22 +4461,25 @@ input:is([type="search"], [type="text"], :not([type])), input::placeholder { tex
   :where(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
     .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
     .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
-    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira) { position: relative; }
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira, .sim-real) { position: relative; }
   :is(.boto-play, .m-comparteix, .rd-boto, .xip, .xip-any, .boto-lab, .plega-boto, .boto-app, .comparteix-peu, .reintenta,
     .m-filtre, .boto-csv, .premsa-copia, .pest-barra button, .ll-altres a, .ep, .boto-comparteix, .lab-treu, .av-int, .cm-cerca,
     .idiomes a, .idiomes button, a.confianca, a.beta, nav .seccions a, .salt-fix .fila a, .plec > summary, .parametres > summary,
-    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira):not(.boto-ajuda)::after {
+    a.tornar, .rd-accions a, .cr-rss a, .leaflet-bar a, .leaflet-bar button, .n3-gira, .comp-gira, .comp-amplia, .sim-real):not(.boto-ajuda)::after {
     content: ''; position: absolute; pointer-events: auto; background: none;
     inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2)); }
   details.com-llegir > summary { position: relative; }
   details.com-llegir > summary::before { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)) 0; }
   select { min-height: 44px; }
+  .sim-control input[type="range"] { min-height: 44px; margin-block: -4px; }
+  .sim-controls { padding-top: 6px; }
 }
 @media (pointer: coarse) {
   .ll-altres a { min-height: 44px; box-sizing: border-box; }
   html.app-mobil .leaflet-touch .leaflet-bar a, html.app-mobil .leaflet-touch .leaflet-bar .mg-boto { width: 44px; height: 44px; line-height: 44px; }
   /* Barres que es desplacen de costat (overflow) retallaven la zona ampliada: un marge invisible la deixa sencera */
   .salt-fix .fila { padding-block: 5px; margin-block: -5px; }
+  .pest-barra.dins { padding-block: 5px; margin-block: 13px 5px; }
 }
 /* «?» i «Comparteix» un al costat de l'altre: la zona ampliada del segon ja no tapa mig «?» */
 .boto-ajuda + .boto-comparteix::after, html.app-mobil .boto-ajuda + .boto-comparteix::after { left: 0; }
@@ -4594,8 +4610,9 @@ html.app-mobil { --polze-h: 0px; }
 html.app-mobil.polze-salt, html.app-mobil.polze-pest { --polze-h: 50px; }
 /* «En aquesta pàgina»: just a sobre de la barra de pestanyes (abans, sota la capçalera plegada) */
 html.app-mobil .salt-fix { top: auto; bottom: calc(var(--ba-h) + env(safe-area-inset-bottom)); padding: 6px 10px; box-shadow: 0 -6px 16px rgba(5, 20, 45, .16);
-  transform: translateY(calc(100% + 8px)); pointer-events: none; }
-html.app-mobil .salt-fix.visible { transform: none; pointer-events: auto; }
+  transform: translateY(calc(100% + 8px)); pointer-events: none; visibility: hidden; transition: transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
+html.app-mobil .salt-fix.visible { transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { html.app-mobil .salt-fix { transition: none; } }
 html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(var(--cm-h) + env(safe-area-inset-top)); }
 html.app-mobil:has(.tria-clima) { scroll-padding-top: calc(var(--cm-h) + 120px + env(safe-area-inset-top)); }
 /* Pestanyes d'eines d'«A la muntanya»: al seu lloc fins que les passes; dins dels panells, a baix */

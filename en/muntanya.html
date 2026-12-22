@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=65c4cf12"></script>
-  <script src="i18n/idioma.js?v=8"></script>
+  <script src="i18n/en.js?v=90c74575"></script>
+  <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Where there is snow in the Pyrenees: peaks, routes and resorts · Snow in Numbers</title>
   <meta name="description" content="Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=465e2439">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -578,16 +578,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <input id="m-cerca" type="search" list="m-llista" placeholder="Search: Pica d'Estats, Baqueira, Colomers hut…" autocomplete="off" aria-label="Search for a place">
     <datalist id="m-llista"></datalist>
     <div class="m-filtres" role="group" aria-label="Type of place">
-      <button type="button" class="m-filtre actiu" data-tipus="">All</button>
-      <button type="button" class="m-filtre" data-tipus="cim">⛰ Summits</button>
-      <button type="button" class="m-filtre" data-tipus="estacio">⛷ Ski resorts</button>
-      <button type="button" class="m-filtre" data-tipus="refugi">⌂ Huts</button>
+      <button type="button" class="m-filtre actiu" aria-pressed="true" data-tipus="">All</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="cim">⛰ Summits</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="estacio">⛷ Ski resorts</button>
+      <button type="button" class="m-filtre" aria-pressed="false" data-tipus="refugi">⌂ Huts</button>
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Snow around each place:</span><span><i class="ln-punt ln-p70"></i><span>70 % or more</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>under 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">On the map:</span><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Snow at each place:</span><span><i class="ln-punt ln-p70"></i><span>70 % or more</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>under 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">On the map:</span><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
   <details class="plec"><summary>How to read it</summary>
-  <p class="peu">The colour of each point is the snow the satellite sees around the place (% of ground snow-covered) in the latest Sentinel-2 image (<span id="m-data-sat">–</span>). Tap anywhere on the map to get the card for that exact point.</p>
+  <p class="peu">The colour of each point is the % of ground snow-covered in the latest Sentinel-2 image (<span id="m-data-sat">–</span>): the average of the snow seen within 500 m of the place and that of its altitude band and aspect across the whole zone. Outside the study area, only the band is used. Tap anywhere on the map to get the card for that exact point.</p>
   </details>
 </section>
 
@@ -632,10 +632,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>The place, seen from the satellite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
-      <p class="peu">In blue, the snow detected on <span id="f-data-mapa">–</span>. The circle marks the 500 m radius we use for the figure.</p>
+      <p class="peu">In blue, the snow detected on <span id="f-data-mapa">–</span>. The circle marks the 500 m radius: the figure for the place is the average of the snow inside this circle and that of its altitude band and aspect in the zone (outside the study area, only the band).</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ See the place in 3D <small>spin the valley and see where the snow lies on each slope</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% snow cover by altitude in the zone</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
-      <p class="peu">The highlighted bar is the place's altitude band.</p></div>
+      <p class="peu">The highlighted bar is the place's altitude band or, if it has no data, the nearest band below that does.</p></div>
     <div class="grafic ample"><h3 id="f-cota-t">This season's snow line vs. the place's altitude</h3><p class="peu f-cota-zona" id="f-cota-z" style="margin:-4px 0 6px"></p><p class="f-cota-frase" id="f-cota-f" style="margin:0 0 8px;font-weight:600;font-size:.92rem" hidden></p><div class="lloc"><canvas id="g-cota"></canvas></div>
       <p class="peu" id="f-cota-peu">When the snow line is below the dashed line, the place is within the snow-covered zone.</p></div>
   </div>
@@ -699,7 +699,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 data-img="pastilla">Ski resorts, peaks and routes</h2>
   <!-- llocs:inici (generat per scripts/llocs.py) -->
   <h3 class="m-h3" id="llocs-estacions">Ski resorts <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
-  <p class="peu">Share of the slopes with snow in the latest satellite image, over the slope layout from OpenStreetMap. Tap one to see snow by altitude and how it compares with normal.</p>
+  <p class="peu">Share of the ski pistes with snow in the latest satellite image, using the piste layout from OpenStreetMap. Tap a resort to see snow by altitude and how it compares with normal.</p>
   <div class="ll-altres ll-munt"><a href="en/estacions/baqueira.html" data-ll="estacions/baqueira"><span>Baqueira Beret</span><b></b></a><a href="en/estacions/boi-taull.html" data-ll="estacions/boi-taull"><span>Boí Taüll</span><b></b></a><a href="en/estacions/espot.html" data-ll="estacions/espot"><span>Espot Esquí</span><b></b></a><a href="en/estacions/la-molina.html" data-ll="estacions/la-molina"><span>La Molina</span><b></b></a><a href="en/estacions/lles.html" data-ll="estacions/lles"><span>Lles de Cerdanya</span><b></b></a><a href="en/estacions/masella.html" data-ll="estacions/masella"><span>Masella</span><b></b></a><a href="en/estacions/port-aine.html" data-ll="estacions/port-aine"><span>Port Ainé</span><b></b></a><a href="en/estacions/port-comte.html" data-ll="estacions/port-comte"><span>Port del Comte</span><b></b></a><a href="en/estacions/sant-joan-erm.html" data-ll="estacions/sant-joan-erm"><span>Sant Joan de l&#x27;Erm</span><b></b></a><a href="en/estacions/tavascan.html" data-ll="estacions/tavascan"><span>Tavascan</span><b></b></a><a href="en/estacions/nuria.html" data-ll="estacions/nuria"><span>Núria valley</span><b></b></a><a href="en/estacions/vallter.html" data-ll="estacions/vallter"><span>Vallter 2000</span><b></b></a></div>
   <h3 class="m-h3" id="llocs-cims">Snow on the peaks</h3>
   <p class="peu">Each peak has its own page with the snow in the latest clear image, the snow line on the face of the usual route and the season compared with other years.</p>
@@ -713,8 +713,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="parcs-taula"><p class="carregant">Loading…</p></div>
   <p class="peu">Snow: Sentinel-2 (Copernicus). Boundaries: ICGC. <a href="en/com-funciona.html#parcs">How it is calculated</a> · <a href="dades/csv/en/neu_parcs_naturals.csv" download>Download the weekly series since 2017 (CSV)</a></p>
   </details>
-  <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu">Places with the most snow today</summary>
-  <p class="intro-clima">The places with the most snow around them (% of ground snow-covered) according to the latest satellite image. Tap one to see its card.</p>
+  <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu" data-img-avui="Els llocs amb més neu avui">Places with the most snow</summary>
+  <p class="intro-clima">The places with the most snow (% of ground snow-covered) according to the latest satellite image. Tap one to see its card.</p>
   <div class="m-ranquing" id="r-llista"><p class="carregant">Loading…</p></div>
   <p class="m-mes"><button type="button" class="m-comparteix" id="r-mes" hidden>Show all</button></p>
   </details>
@@ -778,7 +778,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Keep in mind.</b> These are dates for the whole band: in a shady hollow or a snowdrift, snow lasts longer. The images end in late May, and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
+  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Keep in mind.</b> These are dates for the whole band: in a shady hollow or a snowdrift, snow lasts longer. The images end in May (in some years, early in the month), and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
   <p class="intro-clima">How long will there be snow on your mountain? Pick the zone, aspect and altitude and see when the snow usually disappears, based on every spring the Sentinel-2 satellite has seen.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">As the winter goes on, we will also tell you whether this season is running early or late.</p></details>
   <div class="barra m-tria-atles">
@@ -798,12 +798,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="fu-frase fu-dies-frase" id="fu-dies"></p>
   <div id="fu-dies-taula"></div>
   <details class="plec"><summary>How to read it</summary>
-  <p class="peu">Each cell is the longest run of days in a row with snow in a typical winter, from November to May: half the ground exceeds it and the other half falls short. It comes from weekly Sentinel-2 maps, so figures go in steps of seven. A “+” means that in many years the snow is still there on the last map, in late May. Dense forest is left out. At the XEMA stations, the satellite and the measured depth differ by 41 days on average for a given winter and spot: use it to compare altitudes and slopes, not to know what will happen at an exact place. <a href="en/com-funciona.html#persistencia">How it is calculated</a></p>
+  <p class="peu">Each cell is the longest run of days in a row with snow in a typical winter, from November to May: half the ground exceeds it and the other half falls short. It comes from weekly Sentinel-2 maps, so figures go in steps of seven. A “+” means that in many years the snow is still there on the last map, in late May. Dense forest is left out. At the XEMA stations, the satellite and the measured depth differ by 44 days on average for a given winter and spot: use it to compare altitudes and slopes, not to know what will happen at an exact place. <a href="en/com-funciona.html#persistencia">How it is calculated</a></p>
   </details>
   <h3 class="m-h3">Year by year, in the selected band</h3>
   <div class="fu-anys" id="fu-anys"></div>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">“No snowpack”: that winter the band never had more than half its ground snow-covered. “Still snowy in May”: snow was there in the last image of the season. This season's estimate uses accumulated snow from ERA5-Land (Copernicus) and MODIS snow cover (NASA) since 2000, and is only shown when the relationship between the two is strong enough.</p>
+  <p class="peu">“No snowpack”: that winter the band never had more than half its ground snow-covered. “Still snowy in May”: snow was there in the last image of the season. “No data”: the zone does not have enough terrain of that aspect at that altitude. This season's estimate uses accumulated snow from ERA5-Land (Copernicus) and MODIS snow cover (NASA) since 2000, and is only shown when the relationship between the two is strong enough.</p>
   </details>
 </section>
 
@@ -838,29 +838,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=171"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=16" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=25" defer></script>
+<script src="punt.js?v=26" defer></script>
 <script src="terreny.js?v=2" defer></script>
-<script src="raco.js?v=15" defer></script>
+<script src="raco.js?v=16" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=81" defer></script>
-<script src="muntanya-seccions.js?v=35" defer></script>
-<script src="simulador.js?v=11" defer></script>
+<script src="muntanya.js?v=82" defer></script>
+<script src="muntanya-seccions.js?v=36" defer></script>
+<script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
-<script src="ruta-traca.js?v=5" defer></script>
-<script src="ruta-desti.js?v=8" defer></script>
+<script src="ruta-traca.js?v=6" defer></script>
+<script src="ruta-desti.js?v=9" defer></script>
 <script src="ruta-capes.js?v=2" defer></script>
-<script src="ruta.js?v=30" defer></script>
-<script src="fusio.js?v=10" defer></script>
+<script src="ruta.js?v=31" defer></script>
+<script src="fusio.js?v=11" defer></script>
 <script src="parcs.js?v=1" defer></script>
-<script src="sortida.js?v=18" defer></script>
-<script src="assistent.js?v=12" defer></script>
-<script src="camp.js?v=6" defer></script>
-<script src="targeta.js?v=15" defer></script>
+<script src="sortida.js?v=19" defer></script>
+<script src="assistent.js?v=13" defer></script>
+<script src="camp.js?v=7" defer></script>
+<script src="targeta.js?v=16" defer></script>
 </body>
 </html>

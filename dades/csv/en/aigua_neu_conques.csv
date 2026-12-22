@@ -23,7 +23,7 @@
 #   ref_gruix_cm: mean snow depth at the XEMA reference stations (cm)
 #   n_estacions: reference stations with data
 # Notes: BETA estimate, not validated; see https://laneuenxifres.cat/en/hidrologia.html.
-# Notes: Before the 2021-22 season there are too few stations with clean data: those seasons are less reliable.
+# Notes: DO NOT USE swe, gruix_cm or ref_gruix_cm before 2021-11-15: station snow depth there is in mm and was read as cm. neu_km2, vist and era5 are correct.
 # Empty cell = no data.
 data,temporada,zona_id,zona,area_km2,neu_km2,vist,qualitat,swe_mm,swe_hm3,gruix_cm,era5_swe_mm,era5_swe_hm3,ref_gruix_cm,n_estacions
 2016-10-15,2016,tot,Tota l'àrea,3741.5,141.0,0.453,C,0.4,1.34,9.3,0.1,0.35,9.7,8

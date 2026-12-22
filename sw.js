@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v18';
+var VERSIO = 'v19';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -100,12 +100,17 @@ var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', '
   'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/web/perfils_ara.json',
   'dades/web/resum_ara.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
   'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
-  // la temporada en curs de Clima i Aigua (comença l'octubre)
-  'dades/clima/temporada_' + (function (d) { return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; })(new Date()) + '.json'];
+  'dades/croniques/index.json'].concat((function (d) {
+  // la temporada en curs de Clima i Aigua (comença l'octubre) i l'anterior, que Hidrologia demana juntes
+  var a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
+  return ['dades/clima/temporada_' + a + '.json', 'dades/clima/temporada_' + (a - 1) + '.json'];
+})(new Date()));
 var PASSAT = /^dades\/web\/([a-z]+_passat)\.[0-9a-f]+\.json$/;   // temporades anteriors: nom amb l'empremta del contingut
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
   if (PASSAT.test(cami) || /^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
+  var cr = /^dades\/croniques\/(\d{4}-\d\d-\d\d)\.json$/.exec(cami);   // les cròniques de les últimes setmanes; les velles es retallen
+  if (cr && Date.now() - Date.parse(cr[1]) < 21 * 864e5) { return true; }
   var pag = cami.replace(/^(es|en)\//, '').replace(/index\.html$/, '');
   return ESTAT_PAGINES.indexOf(pag) >= 0;
 }
@@ -125,6 +130,7 @@ function clauPagina(req) {
   var u = new URL(req.url);
   u.search = '';
   u.hash = '';
+  u.pathname = u.pathname.replace(/\/index\.html$/, '/');   // la portada es desa amb «/»
   return u.href;
 }
 
@@ -404,6 +410,12 @@ function desaEstat(llengua) {
           return urls.filter(function (u, i) { return urls.indexOf(u) === i; }).reduce(function (pr, u) { return pr.then(function () { return estatic(u); }); }, Promise.resolve());
         });
       });
+    });
+  });
+  // L'última crònica (la primera de l'índex): sense ella, la pàgina s'obre buida
+  feina.push(function () {
+    return guarda(CAU_DADES, abs('dades/croniques/index.json'), abs('dades/croniques/index.json')).then(function (r) { return r ? r.json() : null; }).then(function (ix) {
+      if (ix && ix[0] && ix[0].data) { var u = abs('dades/croniques/' + ix[0].data + '.json'); return guarda(CAU_DADES, u, u); }
     });
   });
   // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu)

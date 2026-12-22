@@ -107,7 +107,7 @@
     campana(); botoStory();
     if (!r) { return; }
     var nom = a.querySelector('.rr-nom'), v = a.querySelector('.rr-v'), s = a.querySelector('.rr-s');
-    nom.textContent = r.nom;
+    nom.textContent = nomRaco(r);
     a.href = r.t === 'zona' ? '#zona=' + encodeURIComponent(r.id) : 'muntanya.html' + (r.id ? '#' + r.id : r.hash || '');
     a.onclick = r.t === 'zona' ? function (e) { if (window.obreZona && window.obreZona(r.id)) { e.preventDefault(); } } : null;
     actualP().then(function (act) { grafPortada(r, act); return act; }).catch(function () { pintaGraf(a, null); });
@@ -216,6 +216,11 @@
     return ok ? '≈\u00a0' + nf(cota50(z.cota)) + '\u00a0m' : null;
   }
   function arrel() { return new URL(document.querySelector('base') ? document.baseURI : location.href.split('#')[0]).href.split('#')[0]; }
+  // El nom es va desar en l'idioma d'aquell moment: «Tot el Pirineu català» i «Punt 42,65…» es diuen en el de la pàgina
+  function nomRaco(r) {
+    if (r.t === 'zona' && r.id === ZONES_AV[0]) { return T.tota; }
+    return r.nom.replace(/^(?:Punt|Punto|Point)(?= -?\d)/, { ca: 'Punt', es: 'Punto', en: 'Point' }[LANG]);
+  }
   function nomZona(n) { return n === ZONES_AV[0] ? T.tota : n; }
   function urlRaco(r) {
     return arrel().replace(/[^/]*$/, '') + (LANG === 'ca' ? '' : LANG + '/') +
@@ -226,7 +231,7 @@
   function dadesStory(r) {
     return fresca('dades/actual.json', actualP).then(function (act) {
       var zs = act.zones || {};
-      var d = { nom: r.nom, dataImg: act.data, xifres: [] };
+      var d = { nom: nomRaco(r), dataImg: act.data, xifres: [] };
       function ambZona(zn, propi) {
         var z = zs[zn];
         if (!propi) {
@@ -254,7 +259,7 @@
         if (bo) { d.gran = nf(r.pct) + ' %'; d.pct = r.pct; d.granD = T.nevat; }
         if (r.alt) { d.sub = nf(r.alt) + '\u00a0m'; }
         if (r.zona) { ambZona(r.zona, bo); } else if (!bo) { d.gran = '–'; d.granD = ''; }
-        if (lat != null) { d.lloc = { lat: lat, lon: lon, marca: { lat: lat, lon: lon, text: r.nom } }; }
+        if (lat != null) { d.lloc = { lat: lat, lon: lon, marca: { lat: lat, lon: lon, text: nomRaco(r) } }; }
         else { d.zona = r.zona || ZONES_AV[0]; }
         return d;
       };
@@ -287,7 +292,7 @@
     b.onclick = function () {
       var rr = llegeix(); if (!rr || !window.TargetaNeu || !window.TargetaNeu.story) { return; }
       // La finestra s'obre al moment (amb «Preparant la imatge…»); a l'app del mòbil el full de compartir surt sol
-      window.TargetaNeu.story({ nom: rr.nom, url: urlRaco(rr), dades: dadesStory(rr) });
+      window.TargetaNeu.story({ nom: nomRaco(rr), url: urlRaco(rr), dades: dadesStory(rr) });
       if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: 'story-raco', event: true }); }
     };
   }
@@ -300,7 +305,7 @@
   // Com es diu cada zona dins d'una frase (els mateixos noms que els avisos de scripts/avisos.py)
   var FRASE_AV = {
     ca: ['tot el Pirineu', 'l\'Aran', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineu'],
-    es: ['todo el Pirineo', 'el Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
+    es: ['todo el Pirineo', 'Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
     en: ['the whole Pyrenees', 'Aran', 'Ribagorçana', 'Pallaresa', 'Perafita-Puigpedrós', 'Cadí-Moixeró', 'Ter-Freser', 'the Pre-Pyrenees']
   }[LANG];
   function esTemaRaco(t) { return /^neu-en-xifres-z\d-(ca|es|en)$/.test(t); }
@@ -311,14 +316,14 @@
     if (r.zona) { return Promise.resolve(r.zona); }
     var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
     if (!k || !r.id) { return Promise.resolve(null); }
-    return carregaLlocs().then(function (ll) { return (ll[k] && ll[k][r.id] && ll[k][r.id].zona) || null; }).catch(function () { return null; });
+    return carregaLlocs().then(function (ll) { return (ll[k] && ll[k][r.id] && ll[k][r.id].zona) || null; }).catch(function () { return undefined; });   // undefined: no s'ha pogut saber (sense xarxa)
   }
   var awP = null;
   function aw() {
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=6';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=7';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });
@@ -332,6 +337,7 @@
       var temes = cfg ? (cfg.temes || (cfg.tema ? [cfg.tema] : [])) : [], vells = temes.filter(esTemaRaco);
       if (!vells.length) { return; }
       return zonaDe(llegeix()).then(function (z) {
+        if (z === undefined) { return; }   // sense saber la zona no es toca cap subscripció
         var nou = temaDe(z);
         if (vells.length === 1 && vells[0] === nou) { return; }
         return aw().then(function (AW) { return AW.estat().then(function (e) { if (e.on) { return AW.canvia(nou ? [nou] : [], esTemaRaco); } }); });
@@ -349,10 +355,10 @@
         (on ? '' : '<path class="rr-ratlla" d="M4 4l16 16"/>') + '</svg>';
     }
     b.setAttribute('translate', 'no'); t.setAttribute('translate', 'no');
-    if (!r) { b.hidden = true; diu(''); return; }
+    if (!r) { b.hidden = true; diu(''); sincronitza(); return; }   // racó tret: també es donen de baixa els seus avisos
     zonaDe(r).then(function (z) {
       var tema = temaDe(z);
-      if (!tema) { b.hidden = true; diu(''); return; }
+      if (!tema) { b.hidden = true; diu(''); if (z !== undefined) { sincronitza(); } return; }
       var nomZ = FRASE_AV[ZONES_AV.indexOf(z)];
       sincronitza().then(aw).then(function (AW) {
         b.hidden = false;
