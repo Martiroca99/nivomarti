@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=df87c754"></script>
+  <script src="i18n/es.js?v=03672ee8"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -821,14 +821,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
   <h3 id="episodis">Las grandes nevadas y fusiones desde 2000 <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
-  <p>El catálogo de la <a href="es/clima.html#grans-nevades">página de Clima</a> busca, en la serie diaria de MODIS desde 2000, los saltos bruscos de la superficie nevada del Pirineo catalán, y dice si la nieve ha entrado por el oeste (atlántica) o por el este (mediterránea). Desde 2017 cada episodio se comprueba con Sentinel-2.</p>
+  <p>El catálogo de la <a href="es/clima.html#grans-nevades">página de Clima</a> busca, en la serie diaria de MODIS desde 2000, los saltos bruscos de la superficie nevada del Pirineo catalán, y dice si ha blanqueado más el oeste o el este del Pirineo. Mira dónde ha quedado la nieve, no la situación meteorológica que la ha traído. Desde 2017 cada episodio se comprueba con Sentinel-2.</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Superficie:</b> la suma, para las siete zonas, del % nevado MODIS por el área de la zona por encima de los 1.000&nbsp;m. MODIS no ve a través de las nubes: solo se comparan días con al menos el 50&nbsp;% del área despejada, separados como mucho 7 días (el último día despejado de antes con el primero de después).</li>
     <li><b>Nevada:</b> la superficie crece más que el ruido y el modelo ERA5-Land da al menos 0,5&nbsp;mm de nieve caída algún día en alguna zona. El ruido es el percentil 95 de los cambios en 3 días sin nieve caída (49&nbsp;km², 700 pares de días despejados de noviembre a mayo desde 2000; con 1 a 7 días da entre 30 y 53&nbsp;km²).</li>
     <li><b>Fusión rápida:</b> la nieve retrocede más que en el 95&nbsp;% de los periodos sin nevada de la misma duración (−309&nbsp;km² en 3 días, −558&nbsp;km² en 7), con fusión en ERA5-Land o la isoterma de 0&nbsp;°C de la XEMA por encima de los 2.500&nbsp;m.</li>
     <li><b>Episodios solapados:</b> se queda el cambio mayor y la ventana se estrecha mientras conserve el 90&nbsp;% del cambio. Las fechas de la nevada son los días con nieve caída de ERA5-Land dentro de la ventana.</li>
-    <li><b>Firma:</b> ganancia relativa de cada zona (km² ganados / km² de la zona). Índice dipolo = (oeste − este) / (oeste + este), con oeste = Arán y Ribagorçana y este = Ter-Freser y Perafita, de −1 a +1. Atlántica si es ≥ +1/3 (el oeste gana al menos el doble que el este en proporción), mediterránea si es ≤ −1/3, general si no y al menos 6 de las 7 zonas cambian más que su ruido, y local el resto.</li>
+    <li><b>Firma:</b> ganancia relativa de cada zona (km² ganados / km² de la zona). Índice dipolo = (oeste − este) / (oeste + este), con oeste = Arán y Ribagorçana y este = Ter-Freser y Perafita, de −1 a +1. «Por el oeste» si es ≥ +1/3 (el oeste gana al menos el doble que el este en proporción), «por el este» si es ≤ −1/3, general si no y al menos 6 de las 7 zonas cambian más que su ruido, y local el resto.</li>
     <li><b>Sentinel-2:</b> la imagen (≤ 50&nbsp;% sin datos) de antes de la nieve y la de después, a 10 días como mucho. Confirmado si el cambio va en el mismo sentido y supera el ruido entre imágenes (124&nbsp;km²): lo hacen 44 de las 62 nevadas y las 13 fusiones que tienen pareja de imágenes.</li>
     <li><b>Validación con la XEMA</b> (13 estaciones de nieve ≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las 98 nevadas del catálogo traen ≥ 5&nbsp;cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, el 29&nbsp;%. Al revés, el catálogo solo recoge el 53&nbsp;% de las nevadas de ≥ 5&nbsp;cm de las estaciones (el 67&nbsp;% de las de ≥ 20&nbsp;cm): las que caen sobre nieve vieja no hacen crecer la superficie. Por eso es BETA.</li>
     <li><b>Limitaciones:</b> los km² dicen cuánto terreno ha quedado blanco, no cuánta nieve ha caído (por eso se añade la nieve caída de ERA5-Land). MODIS (500&nbsp;m) y ERA5-Land (9&nbsp;km) son contexto; la serie de MODIS ya viene interpolada y suavizada (σ = 2 días), y los saltos pueden quedarse algo cortos. No se ha calculado la relación con la oscilación del Atlántico Norte (NAO). El cálculo está en <code>scripts/episodis.py</code>.</li>
