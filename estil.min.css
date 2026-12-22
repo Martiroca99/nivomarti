@@ -399,6 +399,7 @@ header .primer-pla{fill: var(--terra)}
 .comp-bloc h3{margin: 0 0 2px}
 #comparador-neu{aspect-ratio: var(--ratio,16 / 9);margin-top: 8px}
 #comparador-neu img{object-fit: fill}
+@media (min-width: 701px){#lf-marc{aspect-ratio: 2501 / 1510}}
 .comp-tria{display: flex;flex-wrap: wrap;align-items: center;gap: 4px 8px;margin: 6px 0 0;font-size: .88rem;color: var(--suau)}
 .comp-tria[hidden]{display: none}
 .comp-anys{display: flex;flex-wrap: wrap;align-items: center;gap: 6px 8px;margin: 8px 0 0;font-size: .88rem;color: var(--suau)}
@@ -2208,7 +2209,7 @@ html.app-mobil :is(main:where(:not(.cos-pagina)),section:where(.bloc-main)).amb-
 html.app-mobil :is(main:where(:not(.cos-pagina)),section:where(.bloc-main)).amb-icones .pagines-sobre{display: flex;gap: 12px;overflow-x: auto;overscroll-behavior-x: contain;scroll-snap-type: x mandatory;scroll-padding-inline: 14px;margin: 14px -14px 6px;padding: 4px 14px 12px;scrollbar-width: none}
 html.app-mobil :is(main:where(:not(.cos-pagina)),section:where(.bloc-main)).amb-icones .pagines-sobre::-webkit-scrollbar{display: none}
 @media (max-width: 700px){.cr-film-play,.cr-nav .m-comparteix{min-height: 44px}.cr-film-pista input[type=range]{display: block;height: 34px;margin: -4px 0 -10px;position: relative}.cr-data{text-align: left}}
-html.app-mobil :is(.as-camp select,#comp-tria,#sel-dia,#sel-est){font-size: 16px}
+html.app-mobil :is(.as-camp select,#comp-tria,#lf-a,#lf-b,#sel-dia,#sel-est){font-size: 16px}
 .qa-dos-dits{position: absolute;inset: 0;z-index: 1000;display: grid;place-items: center;padding: 20px;text-align: center;pointer-events: none;font-size: 1.02rem;font-weight: 700;line-height: 1.3;color: #fff;background: rgba(5,14,30,.5);opacity: 0;transition: opacity .25s}
 .qa-dos-dits.si{opacity: 1}
 html:not(.app-mobil) .qa-dos-dits{display: none}
