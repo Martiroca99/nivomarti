@@ -157,7 +157,7 @@ details.plec.obre-ja::details-content, details.mes-context.obre-ja::details-cont
 
 /* Mòbil: el veredicte de Validació i la nota tècnica de Com funciona no es pleguen a 3 línies (comu.js «Llegeix més»):
    són la conclusió i l'enllaç al PDF, i el farciment de la caixa deixava veure mitja quarta línia */
-html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { display: block; -webkit-line-clamp: none; line-clamp: none; max-height: none; overflow: visible; }
 html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.plega-p + .plega-boto { display: none; }
 @supports (-webkit-touch-callout: none) { html.app-mobil .v-veredicte.plega-p:not(.plega-obert), html.app-mobil .nota-tecnica.plega-p:not(.plega-obert) { text-align: justify; } }
 
@@ -206,7 +206,7 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
 .ind-xifra { margin: 6px 0 8px; }
 .ind-xifra .valor { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--xifra); letter-spacing: -.02em; }
 .ind-xifra .detall { display: block; font-size: .85rem; color: var(--suau); margin-top: 3px; }
-.ind-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; text-align: left; }
+.ind-titular { margin: 6px 0 8px; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .ind-titular .sem-font { font-weight: 400; font-size: .8rem; color: var(--suau); }
 .semafor { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 4px 14px; font-size: .84rem; }
 .semafor li { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 2px 0; }
@@ -238,7 +238,7 @@ html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
 /* Unitat de les xifres («km²»): el blau dels textos, no el dels traços (4,4:1 en clar) */
 #context .xifra .unitat { color: var(--neu-text, var(--neu)); }
 /* Semàfor de sequera: punt a l'esquerra del nom i textos alineats, també a l'ordinador */
-.semafor li { flex-direction: column; align-items: flex-start; padding-left: 17px; position: relative; gap: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.semafor li { flex-direction: column; align-items: flex-start; padding-left: 17px; position: relative; gap: 0; }
 .semafor li i { position: absolute; left: 0; top: .42em; }
 #sequera #seq-xips { margin: 14px 0 8px; }
 /* Taules: les capçaleres que ordenen i les temporades són botons (teclat i lector), amb el mateix aspecte */

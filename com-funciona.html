@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=84809be2">
-  <link rel="stylesheet" href="dades.css?v=29">
+  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/com-funciona.html", "name": "Com funciona", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/com-funciona.html#molla"}, "description": "Com es calcula La neu en xifres: índex NDSI amb imatges Sentinel-2 i Google Earth Engine, cota de neu per orientació, núvols, fonts de dades i limitacions.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Com funciona", "item": "https://laneuenxifres.cat/com-funciona.html"}]}]}</script>
@@ -879,14 +879,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Totes les sèries que es veuen al web es poden baixar en CSV (separador coma, decimals amb punt, UTF-8). Cada fitxer porta a dalt unes línies que comencen per <code>#</code> amb la font, la data d'actualització, la versió del mètode, l'àrea de cada zona, la cita i el significat i les unitats de cada columna.</p>
   <details class="plec" id="csv-adreces"><summary>Adreces fixes i marques de qualitat</summary>
   <p>Els fitxers es tornen a generar cada dia i tenen una adreça fixa, que es pot llegir directament amb Python o R (<code>pandas.read_csv(url, comment='#')</code>). Hi ha la mateixa versió en català, castellà i anglès: només canvien les línies de <code>#</code>. La llista completa és a <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
-  <ul class="llista-adreces" style="overflow-wrap:anywhere;text-align:left">
+  <ul class="llista-adreces" style="overflow-wrap:anywhere">
     <li><code data-csv-adreca="neu_sentinel2_zones.csv">https://laneuenxifres.cat/dades/csv/ca/neu_sentinel2_zones.csv</code></li>
     <li><code data-csv-adreca="indicadors_temporada.csv">https://laneuenxifres.cat/dades/csv/ca/indicadors_temporada.csv</code></li>
     <li><code data-csv-adreca="neu_diaria_temporada_2025.csv">https://laneuenxifres.cat/dades/csv/ca/neu_diaria_temporada_2025.csv</code> (una per temporada, des del 2000)</li>
     <li><code data-csv-adreca="aigua_neu_conques.csv">https://laneuenxifres.cat/dades/csv/ca/aigua_neu_conques.csv</code></li>
     <li><code data-csv-adreca="neu_parcs_naturals.csv">https://laneuenxifres.cat/dades/csv/ca/neu_parcs_naturals.csv</code></li>
   </ul>
-  <ul class="llista-camps-csv" style="text-align:left">
+  <ul class="llista-camps-csv">
     <li><code>zona_id</code>: identificador curt de la zona (tot, aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu).</li>
     <li><code>qualitat</code>: quina part de la zona es veia sense núvols. A, el 80 % o més; B, entre el 50 % i el 80 %; C, menys del 50 %, i aleshores la xifra és sobretot una estimació. És una convenció pròpia, no validada.</li>
     <li><code>cota_flag</code>: per què la cota de neu és buida, o si és fiable. ok, fiable; no_arriba_50, cap franja arriba al 50 % nevat (hi ha poca neu); no_fiable, alguna franja hi arriba però no es pot ajustar una cota; sota_1000, la cota és per sota dels 1.000 m (hi ha molta neu); sobre_3200; r2_baix o poca_neu, la cota hi és però el web no la mostra.</li>
@@ -1088,7 +1088,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=169"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

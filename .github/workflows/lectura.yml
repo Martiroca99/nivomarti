@@ -1,9 +1,9 @@
 name: Prova de lectura i accessibilitat
 
-# axe (WCAG 2.2 AA), textos dels gràfics d'11 px o més i panell tècnic llegible al mòbil.
+# axe (WCAG 2.2 AA), textos dels gràfics d'11 px o més, panell tècnic llegible al mòbil i tots els textos justificats.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'scripts/llocs_pagines.py', '.github/scripts/prova_lectura.js', '.github/workflows/lectura.yml']
+    paths: ['**.js', '**.css', '**.html', 'scripts/llocs_pagines.py', '.github/scripts/prova_lectura.js', '.github/scripts/prova_justificat.js', '.github/workflows/lectura.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,3 +24,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1 && npx playwright install --with-deps chromium
       - run: node .github/scripts/prova_lectura.js
+
+  justificat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node .github/scripts/prova_justificat.js
