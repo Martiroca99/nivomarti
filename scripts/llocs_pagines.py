@@ -281,7 +281,7 @@ def plantilla(l):
     s = open(p, encoding='utf-8').read()
     tema = re.search(r'<script>document\.documentElement\.classList.*?</script>', s).group(0)
     cap = s[s.index('<meta name="theme-color"'):s.index('<link rel="stylesheet" href="vendor/leaflet')]
-    estil = re.search(r'<link rel="stylesheet" href="estil\.css\?v=\d+">', s).group(0)
+    estil = re.search(r'<link rel="stylesheet" href="estil\.min\.css\?v=\w+">', s).group(0)
     i18n = ''.join(re.findall(r'<script src="i18n/[^"]+"></script>\s*', s))
     bloc_idi = re.search(r'<style>\.idiomes.*?</style>', s).group(0)
     header = s[s.index('<header>'):s.index('</header>') + len('</header>')]

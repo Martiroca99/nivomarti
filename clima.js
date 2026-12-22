@@ -148,7 +148,7 @@
 
   // ---------- càrrega
   var selZ = document.getElementById('c-zona'), selT = document.getElementById('c-temp');
-  carrega('dades/clima/resum.json').then(function (r) {
+  dadesNeu.resum().then(function (r) {
     resum = r;
     resum.zones.forEach(function (z) { selZ.add(new Option(netejaNom(z), z)); });
     resum.temporades.slice().reverse().forEach(function (a) { selT.add(new Option(nomTemp(a) + (resum.indicadors[a] && !resum.indicadors[a][ZONA_TOTA].complet ? ' (en curs)' : ''), a)); });
@@ -188,7 +188,7 @@
     pintaXipsMetrica();
     pintaXips();
     pinta();
-    carrega('dades/serie.json').then(function (s) { serieS2 = s; pinta(); }).catch(function () {});
+    dadesNeu.serie().then(function (s) { serieS2 = s; pinta(); }).catch(function () {});
     carrega('dades/swe_alta.json').then(function (a) { alta = a && a.temporades ? a : null; pinta(); }).catch(function () {});
   }).catch(function () {
     document.getElementById('c-avis').hidden = false;

@@ -19,6 +19,7 @@ on:
       - 'scripts/llocs_historia.py'
       - 'scripts/llocs_pagines.py'
       - 'scripts/dades_csv.py'
+      - 'scripts/dades_web.py'
       - '.github/workflows/actualitza.yml'
   workflow_dispatch:
     inputs:
@@ -100,6 +101,8 @@ jobs:
             python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
             python scripts/cerca.py || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
             python scripts/dades_csv.py || echo "::warning::No s'han pogut fer els CSV de dades/csv/"
+            # Si falla, s'esborra dades/web/: les pàgines fan servir els fitxers públics sencers, mai dades antigues
+            python scripts/dades_web.py || { echo "::error::No s'han pogut partir les sèries per a les pàgines (dades/web/)"; rm -rf dades/web; }
             git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
             git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
             git add dades/ img/postals/
