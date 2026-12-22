@@ -133,12 +133,12 @@
     .regions-menu a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
     .regions-menu a:hover { background: color-mix(in srgb, var(--neu) 12%, transparent); }
     .regions-menu a[aria-current] { font-weight: 700; }
-    /* Una altra regió al mapa: ha de convidar a entrar-hi. Blau ple (les zones analitzades són taronja i sense omplir; el groc ja vol dir
-       núvol) i un botó amb la xifra de neu, a fora del contorn perquè no tapi res. A la pàgina de la regió, la tornada no s'omple. */
-    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #1f6feb; fill-opacity: .04; transition: fill-opacity .2s, stroke-width .2s; }
-    .regio-contorn.destaca { stroke-width: 2.6; stroke-dasharray: none; stroke-opacity: 1; fill-opacity: .55; }
-    .regio-sobre .regio-contorn, .regio-contorn:hover { fill-opacity: .2; }
-    .regio-sobre .regio-contorn.destaca, .regio-contorn.destaca:hover { fill-opacity: .8; stroke-width: 3.6; }
+    /* Una altra regió al mapa: ha de convidar a entrar-hi. Contorn blanc sense omplir (les zones analitzades el tenen taronja) i un botó
+       amb la xifra de neu, a fora del contorn perquè no tapi res. Tota la forma es pot clicar; en passar-hi, s'aclareix una mica. */
+    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s, stroke-width .2s; }
+    .regio-contorn.destaca { stroke-width: 2.6; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-sobre .regio-contorn, .regio-contorn:hover { fill-opacity: .15; }
+    .regio-sobre .regio-contorn.destaca { stroke-width: 3.6; }
     .regio-nom { width: 0 !important; height: 0 !important; }
     .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
       box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
