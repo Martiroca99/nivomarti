@@ -11,17 +11,13 @@
   var rang = marc.querySelector('input'), dies = {}, gran = null, capa = '';
 
   function data(d) { var p = d.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ del? /g, ' '); }
-  // Límits i noms de les zones: un dibuix damunt de les dues fotos. La ratlla fosca de sota fa que la clara es vegi
-  // tant sobre la neu com sobre el bosc. La lletra té sempre la mateixa mida a la pantalla (mida(), en píxels)
+  // Límits de les zones: un dibuix damunt de les dues fotos. La ratlla fosca de sota fa que la clara es vegi tant sobre
+  // la neu com sobre el bosc. Sense noms a la vista (embrutaven la foto): els diu l'etiqueta per a lectors de pantalla
   function dibuixaZones(m, zones) {
     var camins = zones.map(function (z) { return z.d; }).join('');
-    capa = '<svg class="lf-zones" viewBox="0 0 ' + m[0] + ' ' + m[1] + '" aria-hidden="true"><path class="lf-vora" d="' + camins + '"/><path class="lf-ratlla" d="' + camins + '"/>' +
-      zones.map(function (z) { return '<text x="' + z.x + '" y="' + z.y + '">' + (window.tradueix || String)(z.nom) + '</text>'; }).join('') + '</svg>';
+    var et = (window.tradueix || String)('Límits de les set zones nivoclimàtiques: Aran, Ribagorçana, Pallaresa, Perafita-Puigpedrós, Cadí-Moixeró, Ter-Freser i Prepirineu');
+    capa = '<svg class="lf-zones" viewBox="0 0 ' + m[0] + ' ' + m[1] + '" role="img" aria-label="' + et + '"><path class="lf-vora" d="' + camins + '"/><path class="lf-ratlla" d="' + camins + '"/></svg>';
     img[1].insertAdjacentHTML('afterend', capa);
-    var svg = marc.querySelector('.lf-zones');
-    var mida = function () { var w = marc.clientWidth; if (w) { svg.style.fontSize = (w < 500 ? 11.2 : 14) * m[0] / w + 'px'; } };
-    mida();
-    if ('ResizeObserver' in window) { new ResizeObserver(mida).observe(marc); }
   }
   // Dies entre les dues dates sense comptar l'any: el 27 de març i el 6 de febrer en són 49
   function separacio(a, b) { var n = function (d) { var p = d.split('-').map(Number); return Date.UTC(2001, p[1] - 1, p[2]) / 864e5; }; return Math.abs(n(a) - n(b)); }
@@ -29,7 +25,7 @@
     $('lf-avis').hidden = separacio(sel[0].value, sel[1].value) <= 21;
     sel.forEach(function (s, i) {
       var d = s.value;
-      et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + ' %</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: en dues línies tapava l'Aran
+      et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + ' %</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: ocupava dues línies
       // La mateixa foto als dos costats no compara res
       [].forEach.call(s.options, function (o) { o.disabled = o.value === sel[1 - i].value; });
       if (img[i].getAttribute('data-dia') === d) { return; }
@@ -88,7 +84,7 @@
     }
     if (window.CompGran) { obre(); return; }
     gran = gran || new Promise(function (ok, ko) {
-      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=3'; s.onload = ok;
+      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=4'; s.onload = ok;
       s.onerror = function () { gran = null; ko(); }; document.head.appendChild(s);
     });
     gran.then(obre, function () {});

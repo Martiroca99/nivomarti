@@ -3,7 +3,7 @@
 
 Color natural (vermell, verd i blau), arxiu públic de Google com passades.py, sense Earth Engine. Totes amb la mateixa
 graella (60 m), el mateix ajust de llum i la mateixa òrbita, perquè només canviï el que hi havia a terra.
-fotos.json porta el % nevat de cada dia (surt de passades.csv) i els límits i els noms de les zones, en píxels de la foto:
+fotos.json porta el % nevat de cada dia (surt de passades.csv) i els límits de les zones, en píxels de la foto:
 el web els dibuixa a sobre (landsat-fotos.js).
 
     pip install numpy rasterio shapely pillow
@@ -41,20 +41,8 @@ RES, MARGE = 60, 3000
 BLANC, GAMMA = 0.62, 1.7      # reflectància que es pinta blanca i corba de llum, iguals per a totes
 
 
-# Punt on va el nom de cada zona, en píxels (triats a ull perquè no se solapin al mòbil)
-NOMS = {
-    'Aran - Franja Nord de la Pallaresa': ('Aran', 560, 330),
-    'Ribagorçana - Vall Fosca': ('Ribagorçana', 390, 700),
-    'Pallaresa': ('Pallaresa', 900, 640),
-    'Perafita - Puigpedrós': ('Perafita', 1510, 870),
-    'Vessant Nord del Cadí - Moixeró': ('Cadí-Moixeró', 1620, 1100),
-    'Ter - Freser': ('Ter-Freser', 2190, 1040),
-    'Prepirineu': ('Prepirineu', 1480, 1320),
-}
-
-
 def graella():
-    """((alt, ample), transformació, zones): cada zona amb el nom curt, on va escrit i el contorn com a camí SVG."""
+    """((alt, ample), transformació, zones): cada zona amb el nom i el contorn com a camí SVG."""
     with open(os.path.join(P.ARREL, 'dades', 'zones.geojson'), encoding='utf-8') as f:
         geoms = {z['properties']['nom']: sg.shape(transform_geom('EPSG:4326', P.CRS, z['geometry'])) for z in json.load(f)['features']}
     v = np.array([g.bounds for g in geoms.values()])
@@ -62,8 +50,7 @@ def graella():
     zones = []
     for nom, g in geoms.items():
         punts = [(round((x - x0) / RES), round((y1 - y) / RES)) for x, y in g.simplify(RES).exterior.coords]
-        curt, x, y = NOMS[nom]
-        zones.append({'nom': curt, 'x': x, 'y': y, 'd': 'M' + 'L'.join('%d %d' % p for p in punts[:-1]) + 'Z'})
+        zones.append({'nom': nom, 'd': 'M' + 'L'.join('%d %d' % p for p in punts[:-1]) + 'Z'})
     return (int((y1 - y0) / RES), int((x1 - x0) / RES)), from_origin(x0, y1, RES, RES), zones
 
 

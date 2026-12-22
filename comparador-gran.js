@@ -7,7 +7,7 @@
  * no es redimensiona ni es torna a descodificar cap imatge mentre arrossegues.
  * window.CompGran.obre({a, b, hdA, hdB, etA, etB, p, enTancar(p)}): a/b = imatges que ja es veuen (es mostren de seguida),
  * hdA/hdB = promeses o URL de les versions HD, que les substitueixen quan arriben; p = posició de la cortina (0-1).
- * capa = dibuix SVG opcional damunt de les dues imatges (límits i noms): no s'amplia amb la foto, així la ratlla i la lletra queden nítides.
+ * capa = dibuix SVG opcional damunt de les dues imatges (límits de les zones): no s'amplia amb la foto, així la ratlla queda nítida.
  */
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -75,9 +75,7 @@
       marc.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + s + ')';
       // Moure la cortina no canvia el dibuix: només es refà quan la foto es mou o s'amplia
       if (capa && clauCapa !== (clauCapa = [tx, ty, s, w0].join())) {
-        var svg = capa.firstChild;
         capa.style.cssText = 'left:' + tx + 'px;top:' + ty + 'px;width:' + w0 * s + 'px;height:' + h0 * s + 'px';
-        svg.style.fontSize = (W < 600 ? 11.5 : 15) * svg.viewBox.baseVal.width / (w0 * s) + 'px';
       }
       ib.style.clipPath = 'inset(0 0 0 ' + (p * 100).toFixed(3) + '%)';
       var x = tx + p * w0 * s;
