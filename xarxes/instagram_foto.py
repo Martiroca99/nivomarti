@@ -611,7 +611,7 @@ def quatre_cims(D, k):
 
 def peces_del_dia(D):
     """[(clau, argument)]: el cim del migdia, el carrusel i el reel del vespre. Tot surt del dia, no es guarda cap estat."""
-    k = max(0, (dt.date.fromisoformat(D.dia) - INICI).days)
+    k = (dt.date.fromisoformat(D.dia) - INICI).days
     cims, P = ordre_cims(D), parelles()
     carrusel = ('carrusel_zones', 0) if D.nova else [('carrusel_cims', quatre_cims(D, k // 2)), ('carrusel_hiverns', k // 2)][k % 2]
     vespre = ('hiverns', None) if k % 30 == 0 else ('cortina', P[(k - 1 - k // 30) % len(P)])
@@ -623,9 +623,9 @@ PORTADA_MS = {'cim': 6500, 'hiverns': 3200, 'cortina': 1800}
 
 def fes(D, out, clau, arg, nom=None):
     """Fa una peça. Retorna (fitxers, text del peu amb etiquetes, errors de la revisió)."""
-    k = max(0, (dt.date.fromisoformat(D.dia) - INICI).days)
+    k = (dt.date.fromisoformat(D.dia) - INICI).days
     cami = os.path.join(out, nom or 'reel_%s.mp4' % clau)
-    V.LLAVOR[0] = 1 if clau == 'hiverns' else k * 2 + (clau == 'cortina')      # la 1 va a 80 ppm, com els canvis de foto
+    V.LLAVOR[0] = 1 if clau == 'hiverns' else abs(k) * 2 + (clau == 'cortina')      # la 1 va a 80 ppm, com els canvis de foto
     if clau == 'hiverns':
         errors, text = reel_hiverns(D, cami), text_hiverns()
     elif clau == 'cortina':
