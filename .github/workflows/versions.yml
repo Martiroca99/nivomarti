@@ -20,6 +20,9 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 scripts/comprova_versions.py
+      # Les pàgines baixen estil.min.css: ha de sortir de l'estil.css d'ara
+      - name: Full d'estil compactat al dia
+        run: python3 scripts/css_min.py --comprova
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
       - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
         run: python3 .github/scripts/comprova_sintaxi.py
