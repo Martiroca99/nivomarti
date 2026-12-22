@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7d7255f5"></script>
+  <script src="i18n/en.js?v=428ebfca"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=252a95d4">
+  <link rel="stylesheet" href="estil.min.css?v=903221ee">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=28">
@@ -722,7 +722,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="dades">Data and references</h2>
   <details class="plec"><summary>Sources and details</summary>
   <ul>
-    <li><a href="dades/validacio_parelles.csv" download>All satellite-station pairs (CSV)</a> and <a href="dades/validacio.json">metrics (JSON)</a>. Recomputed automatically on the 1st of each month.</li>
+    <li><a href="dades/validacio_parelles.csv" download>All satellite-station pairs (CSV)</a> and <a href="dades/validacio.json">metrics (JSON)</a>. Recomputed automatically on the 4th of each month.</li>
     <li>Code: <a href="https://github.com/Martiroca99/nivomarti/blob/main/validacio/valida_neu.py" target="_blank" rel="noopener">validacio/valida_neu.py</a> (the whole process is reproducible).</li>
     <li>Snow depth: <a href="https://analisi.transparenciacatalunya.cat/d/nzvn-apee" target="_blank" rel="noopener">XEMA, Catalan Meteorological Service</a> (open data, variable 38).</li>
     <li>Gascoin, S. et al. (2019). Theia Snow collection: high-resolution operational snow cover maps from Sentinel-2 and Landsat-8 data. <i>Earth System Science Data</i>, 11, 493–514. <a href="https://doi.org/10.5194/essd-11-493-2019" target="_blank" rel="noopener">doi:10.5194/essd-11-493-2019</a>. Similar validation method in the Pyrenees and the Alps: 94 % accuracy and kappa of 0.83.</li>
@@ -742,7 +742,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=162"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=163"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="validacio.js?v=29" defer></script>

@@ -94,6 +94,8 @@
     if (!llocsP) { llocsP = fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }); }
     return llocsP;
   }
+  // % nevat d'una zona: si hi ha neu però no arriba al 0,1 %, «< 0,1» (comu.js pctPetit, la mateixa regla que la fitxa de zona)
+  function pctZona(z) { return window.pctPetit && window.pctPetit(z.pct_nevat, z.neu_est_ha, 0.1) || z.pct_nevat.toLocaleString(T.loc); }
   function actualP() {
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     return pre || fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
@@ -113,7 +115,7 @@
       if (r.t === 'zona') {
         var z = (act.zones || {})[r.id];
         if (!z || z.pct_nevat == null) { v.textContent = '–'; s.textContent = ''; return; }
-        v.textContent = z.pct_nevat.toLocaleString(T.loc) + ' %';     // el mateix format que la fitxa de zona
+        v.textContent = pctZona(z) + ' %';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
         s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈ ' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
@@ -228,7 +230,7 @@
       function ambZona(zn, propi) {
         var z = zs[zn];
         if (!propi) {
-          d.gran = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString(T.loc) + ' %' : '–';
+          d.gran = z && z.pct_nevat != null ? pctZona(z) + ' %' : '–';
           d.pct = z ? z.pct_nevat : null;
           d.granD = r.t === 'zona' ? T.nevat : T.stZn;
         }
@@ -236,7 +238,7 @@
         if (ct) { d.xifres.push([T.stEt, ct, r.t === 'zona' ? '' : fw(T.stZ, nomZona(zn))]); }
         if (r.t === 'zona' && z && z.neu_est_ha != null) { d.xifres.push([T.stSup, nf(z.neu_est_ha / 100) + '\u00a0km²', '']); }
         // Un lloc amb xifra pròpia: també el % nevat de la seva zona, amb el mateix format que la fitxa de zona
-        if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, z.pct_nevat.toLocaleString(T.loc) + '\u00a0%', ct ? '' : nomZona(zn)]); }
+        if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, pctZona(z) + '\u00a0%', ct ? '' : nomZona(zn)]); }
       }
       if (r.t === 'zona') {
         d.zona = r.id; d.sub = r.id === ZONES_AV[0] ? '' : T.stZona; ambZona(r.id);
