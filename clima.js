@@ -218,7 +218,10 @@
   // els blocs que en depenen (aigua, isoterma, fusió) no es veuen buits
   function errorTemporada(a) {
     var c = document.getElementById('context'); treuErrorTemporada();
-    var d = avisError('No s\'han pogut carregar les dades de la temporada ' + nomTemp(a) + '.', function () { treuErrorTemporada(); pinta(); });
+    var d = avisError('No s\'han pogut carregar les dades de la temporada ' + nomTemp(a) + '.', function () {
+      delete temporades[a];   // sempre una petició nova: la que hi hagi a mig fer pot acabar en el mateix error
+      treuErrorTemporada(); pinta();
+    });
     d.id = 'c-error-temp'; document.getElementById('contingut').classList.add('sense-temporada'); c.insertBefore(d, c.querySelector('h2').nextSibling);
   }
   function treuErrorTemporada() {
@@ -228,7 +231,9 @@
 
   function temporada(a) {
     // Una càrrega fallida no es desa: si no, tornar-ho a provar donaria sempre el mateix error
-    if (!temporades[a]) { temporades[a] = carrega('dades/clima/temporada_' + a + '.json').catch(function (e) { delete temporades[a]; throw e; }); }
+    if (!temporades[a]) {
+      var p = temporades[a] = carrega('dades/clima/temporada_' + a + '.json').catch(function (e) { if (temporades[a] === p) { delete temporades[a]; } throw e; });
+    }
     return temporades[a];
   }
 
@@ -249,7 +254,8 @@
     var indicadors = function () { if (ind) { pintaInd(); } };
     if (typeof Chart === 'undefined' || !resum) { return; }
     var a = Number(selT.value), zona = selZ.value;
-    temporada(a).then(function (t) {
+    var peticio = temporada(a);
+    peticio.then(function (t) {
       if (Number(selT.value) !== a || selZ.value !== zona) { return; }
       treuErrorTemporada();
       var c = colors(); c.any = a;
@@ -258,6 +264,7 @@
       passosTemp([function () { pintaContext(t, zona, c); }, function () { pintaAigua(t, zona, c); }, function () { pintaIsoterma(t, zona, c); },
         function () { pintaFusio(t, zona, c); }, indicadors]);
     }, function (e) {
+      if (temporades[a] && temporades[a] !== peticio) { return; }   // ja n'hi ha una de més nova: aquest error no compta
       console.warn('clima: temporada', a, e);
       if (Number(selT.value) === a && selZ.value === zona) { errorTemporada(a); passosTemp([indicadors]); }
     }).catch(function (e) { console.error('clima: gràfics', e); });
