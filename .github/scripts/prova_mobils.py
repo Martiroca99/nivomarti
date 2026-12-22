@@ -10,6 +10,7 @@ import atexit
 import functools
 import http.server
 import json
+import os
 import re
 import subprocess
 import sys
@@ -71,7 +72,7 @@ def engega(*a):
 def espera_port(url):
     for _ in range(60):
         try:
-            return urllib.request.urlopen(url, timeout=2)
+            return urllib.request.urlopen(url, timeout=10)
         except OSError:
             time.sleep(1)
     raise SystemExit(f'{url} no respon')
@@ -87,9 +88,12 @@ def iphone(port):
     if mobil['state'] != 'Booted':
         executa('xcrun', 'simctl', 'boot', mobil['udid'])
     executa('xcrun', 'simctl', 'bootstatus', mobil['udid'], '-b')
-    # El primer cop que s'obre, el Safari d'un simulador nou triga més del que espera safaridriver
-    subprocess.run(['xcrun', 'simctl', 'openurl', mobil['udid'], f'http://127.0.0.1:{port}/404.html'], timeout=180)
-    time.sleep(20)
+    # Un iPhone acabat de crear es passa uns minuts indexant i ofega la màquina de GitHub: fins que no afluixa, ni safaridriver respon
+    subprocess.run(['xcrun', 'simctl', 'openurl', mobil['udid'], f'http://127.0.0.1:{port}/404.html'], timeout=300)
+    fi = time.time() + 480
+    while os.getloadavg()[0] > 2 * os.cpu_count() and time.time() < fi:
+        time.sleep(10)
+    print(f'Càrrega de la màquina: {os.getloadavg()[0]:.0f} ({os.cpu_count()} nuclis)', flush=True)
     engega('safaridriver', '-p', '4444')
     espera_port('http://127.0.0.1:4444/status')
     op = webdriver.SafariOptions()
