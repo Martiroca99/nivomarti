@@ -77,6 +77,12 @@ def js_round(x):
     return math.floor(x + 0.5)
 
 
+def km2(ha):
+    """Hectàrees -> km² sencers, amb les meitats cap amunt com el navegador: round() de Python arrodoneix 502,5 a 502 i la
+    portada en diu 503. Tota superfície que s'escrigui sencera ha de passar per aquí (o per js_round, si ja és en km²)."""
+    return js_round(ha / 100)
+
+
 def tercils_pct(v, mitj):
     """Terç central de les altres temporades a la mateixa data, en % de la mitjana."""
     vk = sorted(x for x in v if x is not None)

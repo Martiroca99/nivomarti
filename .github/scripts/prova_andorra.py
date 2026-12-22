@@ -37,7 +37,7 @@ exigeix(all(actual['zones'][n]['neu_est_ha'] == ult['zones'][n]['neu_est_ha'] fo
 perfils, tl, avui = llegeix('perfils.json')['dies'], llegeix('timelapse/index.json'), llegeix('avui.json')
 exigeix(list(perfils) == dates, 'perfils.json i serie.json no tenen els mateixos dies')
 exigeix(actual['mapa']['data'] == ult['data'] == avui['data'], "el mapa, la sèrie i avui.json no són de la mateixa imatge")
-exigeix(avui['zones'][TOTA]['km2'] == round(ult['zones'][TOTA]['neu_est_ha'] / 100), "avui.json no diu la superfície de la sèrie")
+exigeix(avui['zones'][TOTA]['km2'] == serie_s2.km2(ult['zones'][TOTA]['neu_est_ha']), "avui.json no diu la superfície de la sèrie")
 exigeix(actual['mapa']['limits'] == tl['limits'], 'el mapa i el timelapse no tenen els mateixos límits')
 exigeix(len(tl['temporades']) == len({serie_s2.temporada(d) for d in dates}), 'falta alguna temporada al timelapse')
 fitxers = set(re.findall(r'"(dades/[^"]+)"', json.dumps([actual, tl, llegeix('web/serie_ara.json'), llegeix('web/perfils_ara.json')])))

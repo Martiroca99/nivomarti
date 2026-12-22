@@ -271,6 +271,21 @@ def valor_perfil(fila, i):
     return None if k is None else fila[k]
 
 
+TOT_TAPAT = 99.5      # % de l'entorn sota els núvols que la fitxa escriuria com a «100 %» (muntanya.js, TOT_TAPAT)
+
+
+def valor_cim(fila, i, loc):
+    """Com muntanya.js avalua: (% nevat, franja usada o None, valor de la franja, entorn o None, tot tapat?).
+    Si els núvols tapaven tot l'entorn no se'n sap res (no és un 0 %) i només val la franja del cim, no la de sota."""
+    tapat = loc is not None and loc['dubte'] >= TOT_TAPAT
+    if tapat:
+        loc = None
+    k = None if not fila else (i if fila[i] is not None else None) if tapat else franja_perfil(fila, i)
+    pf = None if k is None else fila[k]
+    pct = pf if loc is None else loc['neu'] if pf is None else 0.5 * pf + 0.5 * loc['neu']
+    return pct, k, pf, loc, tapat
+
+
 def temporada(d):
     return d.year if d.month >= 8 else d.year - 1
 
@@ -450,17 +465,17 @@ def calcula():
         perf = actual['zones'].get(z['nom'], {}).get('perfil')
         i = franja(ll['alt'])
         fila = (perf.get(ll['or']) or perf['total']) if perf else None
-        pf = valor_perfil(fila, i) if perf else None
-        loc = gen.local(ll['lat'], ll['lon'], 500) if z['dins'] else None   # com muntanya.js avalua
-        pct = pf if loc is None else loc['neu'] if pf is None else 0.5 * pf + 0.5 * loc['neu']
+        pct, k, pf, loc, tapat = valor_cim(fila, i, gen.local(ll['lat'], ll['lon'], 500) if z['dins'] else None)
         zon = actual['zones'][z['nom']]
         orz = zon.get('orient', {}).get(ll['or'], {})
         serie = hab.serie(z['nom'], [(i, ll['or'], 1)])
         c = {'nom': ll['nom'], 'alt': ll['alt'], 'lat': round(lat, 5), 'lon': round(lon, 5), 'or': ll['or'], 'zona': z['nom'],
-             'pct': None if pct is None else js_round(pct), 'franja': pf, 'franja_de': 1000 + 100 * i if pf is None else 1000 + 100 * franja_perfil(fila, i), 'local': None if loc is None else round(loc['neu']),
+             'pct': None if pct is None else js_round(pct), 'franja': pf, 'franja_de': 1000 + 100 * (i if k is None else k), 'local': None if loc is None else round(loc['neu']),
              'cim': neu.estat(lat, lon), 'ratlla': not z['dins'], 'cota_or': orz.get('cota'), 'cota_or_text': orz.get('cota_text'),
              'cota_zona': zon.get('cota'),
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
+        if tapat:       # només hi és si passa
+            c['tapat'] = True
         res['cims'][ll['id']] = c
 
     osm = llegeix('dades', 'pistes_osm.json')

@@ -29,6 +29,7 @@ T = {
         'fr': ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], 'fr_quasi': 'Gairebé sense neu',
         'fr_est': ['Pistes ben cobertes de neu', 'Neu a bona part de les pistes', 'Poca neu a les pistes', 'Pistes gairebé sense neu'],
         'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)', 'expl_franja': " A l'altitud del cim no hi ha dades d'aquesta cara: és la franja més alta que en té.",
+        'fr_tapat': 'No se sap', 'expl_tapat': " Al voltant del cim (500\u00a0m) no se sap: ho tapaven els núvols.", 'expl_tot_tapat': "Els núvols tapaven el cim i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
         'expl_est': 'Part de les pistes amb neu (píxels de 20\u00a0m que toquen una pista), segons la imatge Sentinel-2 del {0}.',
         'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el {0}.',
         'parte': "comunicat de neu de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
@@ -84,6 +85,7 @@ T = {
         'fr': ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], 'fr_quasi': 'Casi sin nieve',
         'fr_est': ['Pistas bien cubiertas de nieve', 'Nieve en buena parte de las pistas', 'Poca nieve en las pistas', 'Pistas casi sin nieve'],
         'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)', 'expl_franja': ' A la altitud de la cumbre no hay datos de esta cara: es la franja más alta que los tiene.',
+        'fr_tapat': 'No se sabe', 'expl_tapat': ' Alrededor de la cumbre (500\u00a0m) no se sabe: lo tapaban las nubes.', 'expl_tot_tapat': 'Las nubes tapaban la cumbre y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
         'expl_est': 'Parte de las pistas con nieve (píxeles de 20\u00a0m que tocan una pista), según la imagen Sentinel-2 del {0}.',
         'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el {0}.',
         'parte': 'parte de la estación', 'k_of_alpi': 'Kilómetros de pistas', 'k_of_nordic': 'Kilómetros de circuitos',
@@ -139,6 +141,7 @@ T = {
         'fr': ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], 'fr_quasi': 'Almost no snow',
         'fr_est': ['Pistes well covered with snow', 'Snow on a good part of the pistes', 'Little snow on the pistes', 'Hardly any snow on the pistes'],
         'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)', 'expl_franja': ' There are no data for this face at summit altitude: this is the highest band that has any.',
+        'fr_tapat': 'Unknown', 'expl_tapat': ' Around the summit (500\u00a0m) it is unknown: clouds were in the way.', 'expl_tot_tapat': 'Clouds hid the summit and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
         'expl_est': 'Share of the pistes with snow (20\u00a0m pixels touching a piste), from the Sentinel-2 image of {0}.',
         'avis_est': 'The satellite cannot tell natural from artificial snow, nor which pistes are open: before skiing, check the {0}.',
         'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of pistes', 'k_of_nordic': 'Kilometres of trails',
@@ -766,7 +769,17 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
             '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
             '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
         FOTO_CSS, idd, d, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
-        e(f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
+        e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l)) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
+
+
+def explica_cim(r, l, c, cara):
+    """D'on surt la xifra del cim, o que no se sap perquè els núvols ho tapaven tot («tapat», llocs.py valor_cim)."""
+    t, data, tapat = T[l], data_llarga(r['data'], l), c.get('tapat')
+    if tapat and c['pct'] is None:
+        return f(t['expl_tot_tapat'], data)
+    a0 = c['franja_de']
+    return (f(t['expl_cim'], nf(a0, l), nf(a0 + 100, l), cara, '' if c['local'] is None else t['expl_local'], data)
+            + (t['expl_franja'] if a0 < 1000 + 100 * max(0, min(21, int((c['alt'] - 1000) // 100))) else '') + (t['expl_tapat'] if tapat else ''))
 
 
 def pagina_cim(P, r, l, idd, c):
@@ -779,8 +792,8 @@ def pagina_cim(P, r, l, idd, c):
     a1 = a0 + 100
     z = zona_nom(c['zona'], l)
     pct = c['pct']
-    fr = '–' if pct is None else t['fr_quasi'] if 1 <= pct < 15 else t['fr'][classe(pct)]
-    expl = [f(t['expl_cim'], nf(a0, l), nf(a1, l), cara, '' if c['local'] is None else t['expl_local'], data_llarga(data, l)) + (t['expl_franja'] if a0 < 1000 + 100 * i else '')]
+    fr = t['fr_tapat'] if pct is None and c.get('tapat') else '–' if pct is None else t['fr_quasi'] if 1 <= pct < 15 else t['fr'][classe(pct)]
+    expl = [explica_cim(r, l, c, cara)]
     h = c['habitual']
     ks = []
     if c.get('ratlla') and c['cim'] in (None, 'sense'):      # a la ratlla, un píxel transparent pot ser fora de l'àrea

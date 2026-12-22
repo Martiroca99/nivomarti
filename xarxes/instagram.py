@@ -77,7 +77,7 @@ def F(pes, mida):
 
 
 def num(n):
-    return f'{int(round(n)):,}'.replace(',', '.')
+    return f'{math.floor(n + 0.5):,}'.replace(',', '.')
 
 
 def dcurta(d):
@@ -621,8 +621,9 @@ def text_gruix(D, E):
 def text_cim(D, cim, j):
     h = cim.get('habitual') or {}
     g = variant(D, 'Cim del dia: %s.' % cim['nom'], "%s, vist des de l'espai." % cim['nom'], 'Des del satèl·lit: %s.' % cim['nom'])
-    t = [g, "%s (%s m, %s). A la imatge Sentinel-2 del %s, el %d %% del voltant del cim té neu. %s"
-         % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(D.img, False), cim['pct'], j)]
+    t = [g, "%s (%s m, %s). A la imatge Sentinel-2 del %s, %s. %s"
+         % (cim['nom'], num(cim['alt']), CURT.get(cim['zona'], cim['zona']), dllarga(D.img, False),
+            'els núvols tapaven el cim i no se sap quanta neu hi ha' if cim['pct'] is None else 'el %d %% del voltant del cim té neu' % cim['pct'], j)]
     if h.get('mitjana') is not None and h.get('n', 0) >= 4:
         f = 'Per aquestes dates, de mitjana, en té el %d %% (%d hiverns, %d-%d).' % (round(h['mitjana']), h['n'], h['des_de'], h['fins'])
         if h.get('max') and h.get('min'):
@@ -722,7 +723,7 @@ def post_cim(D, out, cid, postal):
     pin(im, round(sx), round(sy), cim['nom'], '%s m' % num(cim['alt']))
     j = JUDICI.get((cim.get('habitual') or {}).get('judici'), '')
     titol_baix(im, 1270, 'CIM DEL DIA · IMATGE SENTINEL-2 DEL %s' % dcurta(D.img).upper(), [cim['nom']],
-               ('%d %% del voltant del cim amb neu. %s' % (cim['pct'], j)).strip())
+               (('' if cim['pct'] is None else '%d %% del voltant del cim amb neu. ' % cim['pct']) + j).strip())
     text = text_cim(D, cim, j)
     return desa(im, out, 'post2_cim_del_dia.jpg'), text, ('cim', LLOC_ZONA.get(cim['zona']))
 
@@ -788,7 +789,7 @@ def story_zona(D, out, zona):
         d.text((x + 24, y + 22), v, font=F('InterDisplay-SemiBold', 58), fill=NAVY)
         d.text((x + 24, y + 98), t, font=F('Inter-Regular', 27), fill=GRIS)
     y += 194
-    cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona], key=lambda v: -v['pct'])[:6]
+    cims = sorted([v for v in D.llocs['cims'].values() if v['zona'] == zona and v['pct'] is not None], key=lambda v: -v['pct'])[:6]
     if cims:
         spaced(d, 76, y, 'ELS SEUS CIMS', F('Inter-SemiBold', 24), GRIS)
         y += 46
@@ -922,7 +923,7 @@ def story_gruix(D, out):
 
 
 def story_cims(D, out):
-    cims = sorted(D.llocs['cims'].values(), key=lambda v: -v['pct'])[:12]
+    cims = sorted((v for v in D.llocs['cims'].values() if v['pct'] is not None), key=lambda v: -v['pct'])[:12]
     c = Image.new('RGB', (1080, 1920), CLAR)
     c.paste(D.retall(cims[0]['lat'], cims[0]['lon'], 1080, 520)[0], (0, 0))
     d, y = panell(c, 440, 'CIMS · SENTINEL-2 · %s' % dcurta(D.img).upper(), 'Els cims més nevats')
