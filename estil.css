@@ -343,9 +343,13 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 @media (min-width: 1000px) { .avanc-clima .mesura { max-width: 620px; } }
 .avanc-clima .mesura .pista { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; z-index: 1; }
 .avanc-clima .mesura .ple { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: #fff; }
+/* Neu que falta fins a l'habitual: buit, ratllat i vorejat, perquè no es llegeixi com a neu */
+.avanc-clima .mesura .falta { position: absolute; top: 0; bottom: 0; border-radius: 0 999px 999px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+  background: repeating-linear-gradient(-45deg, rgba(255,255,255,.38) 0 2px, transparent 2px 5px); }
+.avanc-clima .mesura .falta[hidden] { display: none; }
 .avanc-clima .mesura .franja { position: absolute; top: -5px; bottom: -5px; border-radius: 4px; background: rgba(255,255,255,.2); outline: 1px dashed rgba(255,255,255,.55); z-index: 0; }
 .avanc-clima .mesura .tic { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1px dashed rgba(255,255,255,.6); z-index: 2; }
-.avanc-clima .mesura .tic.cent { border-left: 2px solid #fff; margin-left: -1px; }
+.avanc-clima .mesura .tic.cent { top: -8px; bottom: -8px; border-left: 3px solid #fff; margin-left: -1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }   /* es veu també quan el blanc la passa */
 .avanc-clima .mesura .et { position: absolute; top: 15px; transform: translateX(-50%); font-size: .68rem; opacity: .8; white-space: nowrap; line-height: 1; }
 .avanc-clima .mesura .et:first-of-type { transform: none; }
 .avanc-clima .mesura .et:last-of-type { transform: translateX(-100%); }
@@ -755,11 +759,13 @@ header .primer-pla { fill: var(--terra); }
 .portada.pt-igual .xifra-portada::before { display: none; }
 .portada .xifra-portada { margin: 10px 0 0; font-size: clamp(1.15rem, 4.6vw, 1.6rem); font-weight: 600; letter-spacing: -.01em; }
 .portada .pt-barra { position: relative; width: min(300px, 74vw); height: 6px; margin: 20px 0 0; border-radius: 99px; background: rgba(255, 255, 255, .2); }
-/* La part plena és la diferència respecte a l'habitual (la xifra de sobre): surt de la ratlla del mig, cap a l'esquerra si falta neu i cap a la dreta si en sobra */
-.portada .pt-barra i { position: absolute; inset: 0 50% 0 0; border-radius: inherit; background: #fff; transform-origin: 100% 50%; transform: scaleX(0);
+/* El blanc és la neu que hi ha (la xifra grossa): creix des del 0 a l'esquerra. Escala 0–200 %, l'habitual al mig */
+.portada .pt-barra i { position: absolute; inset: 0; border-radius: inherit; background: #fff; transform-origin: 0 50%; transform: scaleX(0);
   transition: transform 1.1s cubic-bezier(.2, .8, .2, 1) .1s; box-shadow: 0 0 14px rgba(255, 255, 255, .45); }
-.portada.pt-puja .pt-barra i { inset: 0 0 0 50%; transform-origin: 0 50%; }
-.portada .pt-barra b { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 2px; background: rgba(255, 255, 255, .85); }
+/* La neu que falta fins a l'habitual: buida i ratllada (surt quan el blanc ja ha crescut) */
+.portada .pt-barra u { position: absolute; top: 0; bottom: 0; width: 0; border-radius: 0 99px 99px 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7);
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .4) 0 2px, transparent 2px 5px); animation: pt-fon .5s ease 1.1s both; }
+.portada .pt-barra b { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
 .portada .pt-barra b::after { content: 'habitual'; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: .68rem; font-weight: 600; letter-spacing: .06em; opacity: .75; white-space: nowrap; }
 :lang(es) .portada .pt-barra b::after { content: 'habitual'; }
 :lang(en) .portada .pt-barra b::after { content: 'normal'; }
