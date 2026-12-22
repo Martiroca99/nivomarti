@@ -3,6 +3,7 @@
 //   dades/relleu/index.json + r_FILA_COL.webp  relleu Copernicus GLO-30 (~30 m), altitud = R*256 + G
 //   capa de neu del mapa (actual.json -> mapa.capes.neu_parts, 20 m, Web Mercator)
 //   perfil del dia de la zona (actual.json -> zones[zona].perfil: % nevat per franja i orientació)
+//   última vegada que es va veure cada punt (dades/neu_punt/vist.png, scripts/vist.py): només si el punt és sota un núvol
 //   calendari habitual de la neu per píxel (dades/neu_punt/, scripts/neu_punt.py): només en obrir la primera fitxa
 // Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
 (function () {
@@ -173,6 +174,33 @@
       return { pri: C.c.d[k], ult: C.c.d[k + 1], set: C.c.d[k + 2], min: C.r.d[k], max: C.r.d[k + 1], n: C.r.d[k + 2] };
     });
   }
+  // =================== ÚLTIMA VEGADA QUE ES VA VEURE EL PUNT (scripts/vist.py) ===================
+  // Només es baixa si el punt és sota un núvol a la imatge del mapa: dia de temporada = R + 256·G, B = 0 sense neu, 1 neu, 2 clapes
+  var VST = null;
+  function vist(lat, lon) {
+    if (!VST) {
+      VST = un('dades/neu_punt/vist.json').then(function (ix) {
+        if (!ix || !ix.limits) { VST = null; return null; }
+        return carregaImatge('dades/neu_punt/vist.png?v=' + encodeURIComponent(ix.data)).then(function (im) { return { ix: ix, p: pixelsDe(im) }; });
+      }).catch(function () { VST = null; return null; });
+    }
+    return VST.then(function (V) {
+      if (!V) { return null; }
+      var l = V.ix.limits, X = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * V.p.w);
+      var Y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * V.p.h);
+      if (X < 0 || Y < 0 || X >= V.p.w || Y >= V.p.h) { return null; }
+      var k = (Y * V.p.w + X) * 4, c = V.p.d[k + 2];
+      if (c > 2) { return null; }
+      return { data: new Date(Date.UTC(V.ix.temporada, 9, 1 + V.p.d[k] + 256 * V.p.d[k + 1])).toISOString().slice(0, 10), neu: ['sense', 'neu', 'clapes'][c] };
+    });
+  }
+  // Dies entre una data (AAAA-MM-DD) i avui, pel calendari local
+  function faDies(iso) {
+    var p = String(iso).slice(0, 10).split('-'), a = new Date(), n = Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
+    return n <= 0 ? 'avui' : n === 1 ? 'ahir' : 'fa ' + n + ' dies';
+  }
+  var VIST_TXT = { neu: 'amb neu', clapes: 'amb clapes de neu', sense: 'sense neu' };
+
   // Setmana (des de l'1 de novembre) -> «principis / mitjan / finals» del mes, pel dia del mig de la setmana
   var MES_LLARG = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
   function partMes(w) {
@@ -239,6 +267,9 @@
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
       return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
         o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; }
+        if (o.zona && o.neu === 'nuvol') {
+          return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
+        }
         if (!o.zona || (o.neu !== 'sense' && o.neu !== 'clapes')) { return o; }
         return bosc(lat, lon).then(function (b) { o.bosc = b; return o; });
       });
@@ -266,7 +297,9 @@
     if (o.zona) { t += '<div class="punt-zona">' + esc(o.zona) + '</div>'; }
     if (o.neu) {
       var e = EST[o.neu];
-      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small></div>';
+      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
+      // L'edat de l'observació: sota un núvol, l'última vegada que el satèl·lit va veure aquest punt
+      if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
       t += '<div class="punt-neu p-fora"><span>Fora del mapa de neu</span></div>';
