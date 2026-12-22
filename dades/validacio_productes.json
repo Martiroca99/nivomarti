@@ -1,6 +1,10 @@
 {
  "versio": 2,
+<<<<<<< HEAD
  "generat": "2026-12-22T11:05Z",
+=======
+ "generat": "2026-12-22T11:26Z",
+>>>>>>> origin/claude/project-thread-fr5do1
  "estacions": {
   "CU": {
    "nom": "Vielha",
