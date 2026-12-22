@@ -3565,5 +3565,18 @@
  "Hi ha menys neu del que és habitual per a aquesta data: menys de l'1 % de la superfície nevada habitual.": "There is less snow than usual for this date: less than 1 % of the normal snow-covered area.",
  "No s'han pogut carregar les dades del clima.": "The climate data could not be loaded.",
  "No s'han pogut carregar les dades de la temporada 2025-26.": "The data for the 2025-26 season could not be loaded.",
- "No s'han pogut carregar les dades de neu. Potser és la connexió: torna-ho a provar d'aquí a una estona.": "The snow data could not be loaded. It may be your connection: try again in a while."
+ "No s'han pogut carregar les dades de neu. Potser és la connexió: torna-ho a provar d'aquí a una estona.": "The snow data could not be loaded. It may be your connection: try again in a while.",
+ "La mateixa neu, calculada per una altra via": "The same snow, calculated another way",
+ "Cada setmana tornem a calcular una imatge clara fora de Google Earth Engine, amb un altre programa, i publiquem la diferència.": "Every week we recalculate one clear image outside Google Earth Engine, with different software, and publish the difference.",
+ "Diferència per zona i dia": "Difference by zone and day",
+ "Mateixa imatge": "Same image",
+ "Imatge corregida": "Corrected image",
+ "<b>Mateixa imatge</b>: la que fa servir el web (Sentinel-2 L1C), baixada d'un arxiu públic. Comprova el càlcul: hauria de donar gairebé el mateix.": "<b>Same image</b>: the one the website uses (Sentinel-2 L1C), downloaded from a public archive. It checks the calculation: the result should be almost identical.",
+ "<b>Imatge corregida</b>: la versió sense l'efecte de l'atmosfera (Sentinel-2 L2A). Mostra quant depèn la xifra del tipus d'imatge.": "<b>Corrected image</b>: the version with the effect of the atmosphere removed (Sentinel-2 L2A). It shows how much the figure depends on the type of image.",
+ "Totes dues fan servir els mateixos llindars de neu que el web, un altre filtre de núvols i un altre model del terreny. Per això comproven el càlcul, però no si a terra hi havia neu: d'això se n'ocupa la comparació amb les estacions.": "Both use the same snow thresholds as the website, a different cloud filter and a different terrain model. They therefore check the calculation, not whether there was snow on the ground: the comparison with the stations does that.",
+ "Càlcul: <a href=\"https://github.com/Martiroca99/nivomarti/tree/main/qualitat/recalcul\" target=\"_blank\" rel=\"noopener\">qualitat/recalcul</a> · dades: <a href=\"dades/recalcul.json\">recalcul.json</a>.": "Calculation: <a href=\"https://github.com/Martiroca99/nivomarti/tree/main/qualitat/recalcul\" target=\"_blank\" rel=\"noopener\">qualitat/recalcul</a> · data: <a href=\"dades/recalcul.json\">recalcul.json</a>.",
+ "Imatge del 15 des. 2026: 532 km² nevats al web, 531 km² amb la mateixa imatge i 543 km² amb la imatge corregida de l'atmosfera.": "Image of 15 Dec 2026: 532 km² of snow on the website, 531 km² with the same image and 543 km² with the atmospherically corrected image.",
+ "En 12 dies comparats, el percentatge nevat canvia de mitjana 0,3 punts amb la mateixa imatge i 1,9 punts amb la corregida.": "Over 12 days compared, the snow-covered percentage changes by an average of 0.3 points with the same image and 1.9 points with the corrected one.",
+ "El 91 % de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.": "91 % of the difference between the two images is inside forest, where snow is harder to see.",
+ "Superfície nevada. Entre parèntesis, la diferència amb el web en punts de percentatge nevat.": "Snow-covered area. In brackets, the difference from the website in percentage points of snow cover."
 }

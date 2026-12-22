@@ -21,6 +21,7 @@ on:
       - "Observacions de camp"
       - "Pistes d'esquí (OpenStreetMap)"
       - "Qualitat dels productes"
+      - "Recàlcul sense Earth Engine"
       - "Refugis (OpenStreetMap)"
       - "Rutes d'esquí de muntanya (OpenStreetMap)"
       - "Aigua de la neu d'alta resolució"

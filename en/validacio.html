@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=428ebfca"></script>
+  <script src="i18n/en.js?v=7101e041"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -705,6 +705,27 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="nota-grafic">Calculation: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · data: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Recalculated on the 2nd of each month.</p>
   </details>
 
+  <div id="recalcul-bloc" hidden>
+  <h3 id="recalcul">The same snow, calculated another way</h3>
+  <p>Every week we recalculate one clear image outside Google Earth Engine, with different software, and publish the difference.</p>
+  <div><p><span id="rc-dia"></span> <span id="rc-mitjana"></span> <span id="rc-bosc"></span></p></div>
+  <details class="plec"><summary>Difference by zone and day</summary>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
+    <thead><tr><th>Zone</th><th class="n">Web</th><th class="n">Same image</th><th class="n">Corrected image</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul-dies">
+    <thead><tr><th>Whole area</th><th class="n">Web</th><th class="n">Same image</th><th class="n">Corrected image</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="nota-grafic">Snow-covered area. In brackets, the difference from the website in percentage points of snow cover.</p>
+  <p><b>Same image</b>: the one the website uses (Sentinel-2 L1C), downloaded from a public archive. It checks the calculation: the result should be almost identical.</p>
+  <p><b>Corrected image</b>: the version with the effect of the atmosphere removed (Sentinel-2 L2A). It shows how much the figure depends on the type of image.</p>
+  <p>Both use the same snow thresholds as the website, a different cloud filter and a different terrain model. They therefore check the calculation, not whether there was snow on the ground: the comparison with the stations does that.</p>
+  <p class="nota-grafic">Calculation: <a href="https://github.com/Martiroca99/nivomarti/tree/main/qualitat/recalcul" target="_blank" rel="noopener">qualitat/recalcul</a> · data: <a href="dades/recalcul.json">recalcul.json</a>.</p>
+  </details>
+  </div>
+
   <h2 id="limitacions">Limitations</h2>
   <p>Seven things to keep in mind: the station measures a point and the satellite a pixel, the stations are on flat, open ground, the validation is mainly about whether there is snow or not, only clear days count, the sensor also makes mistakes, there are few stations, and the thresholds were chosen before this validation.</p>
   <details class="plec"><summary>More details</summary>
@@ -745,6 +766,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=166"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=29" defer></script>
+<script src="validacio.js?v=30" defer></script>
 </body>
 </html>
