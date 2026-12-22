@@ -1,0 +1,36 @@
+name: Prova en un iPhone simulat
+
+# El Safari de l'iPhone amb el sistema de debò, un cop per setmana i quan es demana (Actions › Run workflow). A cada proposta no pot
+# ser: GitHub deixa pocs Mac a la vegada i les proves es cancel·laven soles fent cua. És informativa. Detalls: docs/publicacio.md
+on:
+  schedule:
+    - cron: '37 10 * * 2'
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/scripts/prova_mobils.py', '.github/workflows/mobils-iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobils-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo safaridriver --enable
+      - run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q selenium==4.35.0
+      - run: '"$RUNNER_TEMP/v/bin/python" .github/scripts/prova_mobils.py iphone'
+        timeout-minutes: 18
+      - if: always()
+        run: cat mobils/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobils-iphone
+          path: mobils/
+          retention-days: 14

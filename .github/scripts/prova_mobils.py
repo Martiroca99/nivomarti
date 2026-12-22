@@ -21,13 +21,14 @@ import zipfile
 from pathlib import Path
 
 from selenium import webdriver
-from selenium.common.exceptions import WebDriverException
+from selenium.common.exceptions import InvalidSessionIdException, WebDriverException
 
 ARREL = Path(__file__).resolve().parents[2]
 SORTIDA = ARREL / 'mobils'
 PAGINES = ['index.html', 'muntanya.html#pica-estats', 'clima.html', 'hidrologia.html', 'laboratori.html', 'cronica.html', 'validacio.html', 'com-funciona.html',
            'postals.html', 'sortida.html', 'panell.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'es/index.html', 'en/muntanya.html']
 IPHONE, IOS = 'iPhone SE (3rd generation)', '18'
+CAPTURA = []          # l'ordre que treu una captura de la pantalla per la sortida: la posa cada sistema
 IGNORA = ('ViewTransition', 'Transition was', 'ResizeObserver loop', 'Script error', 'Failed to fetch', 'Load failed', 'AbortError', 'NetworkError')
 
 # S'afegeix al principi de cada pàgina: el WebDriver no veu els errors que passen mentre es carrega
@@ -87,6 +88,7 @@ def iphone(port):
     print(f'{IPHONE}, iOS {entorn["version"]}', flush=True)
     inici = time.time()
     pas = lambda que: print(f'{time.time() - inici:4.0f} s · càrrega {os.getloadavg()[0]:.0f} de {os.cpu_count()} · {que}', flush=True)
+    CAPTURA[:] = ['xcrun', 'simctl', 'io', udid, 'screenshot', '-']
     executa('xcrun', 'simctl', 'boot', udid)
     executa('xcrun', 'simctl', 'bootstatus', udid, '-b')
     pas('engegat')
@@ -118,6 +120,7 @@ def android(port):
     """Chrome de l'emulador, amb el chromedriver de la seva mateixa versió."""
     versio = re.search(r'versionName=([\d.]+)', executa('adb', 'shell', 'dumpsys', 'package', 'com.android.chrome')).group(1)
     print(f'Android {executa("adb", "shell", "getprop", "ro.build.version.release").strip()}, Chrome {versio}', flush=True)
+    CAPTURA[:] = ['adb', 'exec-out', 'screencap', '-p']
     executa('adb', 'reverse', f'tcp:{port}', f'tcp:{port}')
     with urllib.request.urlopen('https://googlechromelabs.github.io/chrome-for-testing/latest-versions-per-milestone-with-downloads.json', timeout=60) as r:
         baixades = json.load(r)['milestones'][versio.split('.')[0]]['downloads']['chromedriver']
@@ -147,23 +150,36 @@ def main():
     d.set_script_timeout(60)
     problemes, files = 0, []
     for pag in PAGINES:
+        def captura(nom):
+            # La fa el sistema i no pas el navegador: la del navegador el deixava aturat 10 segons o més i tombava la prova
+            try:
+                foto = subprocess.run(CAPTURA, capture_output=True, timeout=40).stdout
+                if foto:
+                    (SORTIDA / nom).write_bytes(foto)
+            except subprocess.TimeoutExpired:
+                print(f'{nom}: sense captura', flush=True)
+
         def obre():
             d.get('about:blank')
             d.get(base + pag)
             time.sleep(3)
             nom = f'{quin}-{re.sub("[^a-z0-9]+", "-", pag.replace(".html", ""))}'
-            d.save_screenshot(str(SORTIDA / f'{nom}.png'))
+            captura(f'{nom}.png')
             alt = d.execute_script('return document.body.scrollHeight')
             for y in range(0, min(alt, 16000), 700):
                 d.execute_script(f'window.scrollTo(0, {y})')
                 time.sleep(.12)
             time.sleep(1)
             r = d.execute_script(MIRA)
-            d.save_screenshot(str(SORTIDA / f'{nom}-baix.png'))
+            captura(f'{nom}-baix.png')
             return [e for e in r['errors'] if not any(i in e for i in IGNORA)] + r['fora']
         for intent in (1, 2):           # un simulador carregat pot fallar un cop: només compta si torna a passar
             try:
                 mals = obre()
+            except InvalidSessionIdException:
+                # No és cap error del web: es diu i s'acaba, perquè les pàgines que falten sortirien totes malament
+                print(f'::error::{quin}: el simulador ha caigut a {pag}. Queden {len(PAGINES) - len(files)} pàgines sense provar: torna a llançar la prova.')
+                return 2
             except WebDriverException as e:
                 mals = ['no carrega: ' + str(e.msg).splitlines()[0][:200]]
             if not mals:
