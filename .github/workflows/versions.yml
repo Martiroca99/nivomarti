@@ -48,6 +48,8 @@ jobs:
       # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
       - name: Enllaços interns
         run: python3 .github/scripts/comprova_enllacos.py
+      - name: Colors que es distingeixen amb daltonisme
+        run: python3 .github/scripts/prova_colors.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
 

@@ -255,6 +255,25 @@
         Chart.layouts.addBox(ch, caixa);
       }
     });
+    // Línies per orientació (ds.orient): la lletra al final de cada una. Amb daltonisme o a ple sol el color sol no n'hi ha prou
+    var lletresOrient = function (ch) {
+      var ca = ch.chartArea, c = ch.ctx, posades = [];
+      ch.data.datasets.forEach(function (ds, i) {
+        if (!ds.orient || (ds.type || ch.config.type) !== 'line' && !ds.showLine || !ch.isDatasetVisible(i)) { return; }
+        var pts = ch.getDatasetMeta(i).data || [], p = null;
+        for (var k = pts.length - 1; k >= 0 && !p; k--) { var q = pts[k]; if (q && !q.skip && isFinite(q.y) && q.x >= ca.left && q.x <= ca.right + 1) { p = q; } }
+        if (p) { posades.push({ t: ds.orient === 'O' && document.documentElement.lang === 'en' ? 'W' : ds.orient, x: p.x + 11 > ca.right - 5 ? p.x - 11 : p.x + 11, y: Math.min(ca.bottom - 8, Math.max(ca.top + 8, p.y)) }); }
+      });
+      if (!posades.length) { return; }
+      posades.sort(function (a, b) { return a.y - b.y; });
+      c.save(); c.font = '700 12px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.lineJoin = 'round';
+      posades.forEach(function (e, n) {
+        for (var v = 0; v < n; v++) { var d = posades[v]; if (Math.abs(d.x - e.x) < 12 && e.y - d.y < 13) { e.y = d.y + 13; } }   // si acaben juntes, l'una sota l'altra
+        c.strokeStyle = fosc() ? '#122036' : '#ffffff'; c.strokeText(e.t, e.x, e.y);
+        c.fillStyle = fosc() ? '#dfe7f2' : '#1d2330'; c.fillText(e.t, e.x, e.y);
+      });
+      c.restore();
+    };
     Chart.register({
       id: 'guiaVertical',
       beforeInit: function (ch) {
@@ -306,6 +325,7 @@
       // L'últim dia amb dada de la temporada en curs («degradat»): un punt amb halo, com un «som aquí»
       afterDatasetsDraw: function (ch) {
         if (ch.$vista) { return; }
+        lletresOrient(ch);
         ch.data.datasets.forEach(function (ds, i) {
           if (!ds.degradat || !ch.isDatasetVisible(i)) { return; }
           var m = ch.getDatasetMeta(i), pts = m.data || [], p = null, ca = ch.chartArea;

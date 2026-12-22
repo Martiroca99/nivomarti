@@ -827,6 +827,71 @@ window.gruixAra = function (s) {
   }).catch(function () {});
 })();
 
+// Salut del web: quins errors i quina lentitud troben els visitants. Només s'envien etiquetes d'una llista tancada (pàgina,
+// iPhone/Android/ordinador, i «be/regular/malament» o el fitxer i la línia de l'error); cap text, cap mesura exacta i cap
+// identificador. El servidor (salut-servidor/) només en suma comptadors per dia. Amb SALUT buit no s'envia res.
+// Per activar-ho: salut-servidor/LLEGEIX-ME.md (inclou el text de privacitat que ha d'entrar en el mateix canvi).
+(function () {
+  var SALUT = '';
+  if (!SALUT || location.hostname !== 'laneuenxifres.cat' || navigator.webdriver || !navigator.sendBeacon) { return; }
+  var parts = location.pathname.replace(/^\/(es|en)\//, '/').split('/').filter(Boolean), ua = navigator.userAgent;
+  var pag = parts.length > 1 ? parts[0] : (parts[0] || 'index').replace(/\.html$/, '');
+  if (['index', 'muntanya', 'clima', 'hidrologia', 'neu3d', 'laboratori', 'validacio', 'cronica', 'com-funciona', 'postals', 'premsa', 'sobre', 'sortida',
+    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
+  var sis = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(ua) ? 'android' : 'ordinador';
+  function envia(o) { o.p = pag; o.s = sis; try { navigator.sendBeacon(SALUT, JSON.stringify(o)); } catch (e) { /* mesurar no ha de fer fallar res */ } }
+
+  // Errors: com a molt 3 de diferents per pàgina vista, i només dels nostres fitxers (no de les extensions del navegador)
+  var vistos = [];
+  function error(nom, url, linia) {
+    var u; try { u = new URL(url); } catch (e) { return; }
+    if (u.origin !== location.origin) { return; }
+    var fitxer = u.pathname.slice(1) || 'index.html', v = /^\?v=[0-9a-z]{1,10}$/.test(u.search) ? u.search : '';
+    var clau = (String(nom).toLowerCase().replace(/[^a-z]/g, '').slice(0, 20) || 'error') + '@' + fitxer.toLowerCase().slice(0, 60) + v + ':' + (linia || 0);
+    if (vistos.length >= 3 || vistos.indexOf(clau) >= 0) { return; }
+    vistos.push(clau); envia({ e: clau });
+  }
+  // Avisos del navegador que no són cap error nostre (els mateixos que ignora .github/scripts/fum.py)
+  var ignora = /ViewTransition|Transition was|ResizeObserver loop|Script error/;
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) {     // un fitxer del web que no es baixa; sense connexió no és cap error
+      if (navigator.onLine !== false && /^(SCRIPT|LINK|IMG)$/.test(t.tagName)) { error('nobaixa', t.src || t.href, 0); }
+    } else if (e.filename && !ignora.test(e.message)) { error(e.error && e.error.name || 'error', e.filename, e.lineno); }
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason, on = r && r.stack && !ignora.test(r.message) && r.name !== 'AbortError' && /(https?:\/\/[^\s()]+?):(\d+):\d+/.exec(r.stack);
+    // Una font externa que falla ja es diu a la pàgina: aquí només compten els errors del codi
+    if (on && !/fetch|network|load failed|cancel/i.test(r.message)) { error(r.name, on[1], on[2]); }
+  });
+
+  // Velocitat, amb els llindars de Google (web.dev/vitals): quan surt el contingut principal, quant triga a respondre un toc i si la pàgina salta
+  var lcp = null, inp = null, cls = 0, tros = 0, t0 = 0, t1 = 0, hiHaCls = false, fet = document.visibilityState === 'hidden';
+  function mira(tipus, fes, mes) {
+    try { new PerformanceObserver(function (l) { l.getEntries().forEach(fes); }).observe(Object.assign({ type: tipus, buffered: true }, mes)); return true; } catch (e) { return false; }
+  }
+  var ini = 0; try { ini = performance.getEntriesByType('navigation')[0].activationStart || 0; } catch (e) { /* Safari antic */ }
+  mira('largest-contentful-paint', function (x) { lcp = Math.max(0, x.startTime - ini); });
+  mira('event', function (x) { if (x.interactionId) { inp = Math.max(inp || 0, x.duration); } }, { durationThreshold: 40 });
+  mira('first-input', function (x) { inp = Math.max(inp || 0, x.duration); });
+  hiHaCls = !!(window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).indexOf('layout-shift') >= 0) && mira('layout-shift', function (x) {
+    if (x.hadRecentInput) { return; }
+    if (x.startTime - t1 < 1000 && x.startTime - t0 < 5000) { tros += x.value; } else { tros = x.value; t0 = x.startTime; }
+    t1 = x.startTime; cls = Math.max(cls, tros);
+  });
+  function nota(v, be, regular) { return v <= be ? 'be' : v <= regular ? 'regular' : 'malament'; }
+  function tanca() {
+    if (fet || document.visibilityState !== 'hidden') { return; }
+    fet = true;
+    var o = {};
+    if (lcp != null) { o.lcp = nota(lcp, 2500, 4000); }
+    if (inp != null) { o.inp = nota(inp, 200, 500); }
+    if (hiHaCls && lcp != null) { o.cls = nota(cls, 0.1, 0.25); }
+    if (o.lcp || o.inp) { envia(o); }
+  }
+  document.addEventListener('visibilitychange', tanca);
+})();
+
 // Mòbil: el menú de pàgines llisca en una fila; posa la pàgina actual a la vista
 (function () {
   var fila = document.querySelector('nav .pagines'), act = fila && fila.querySelector('[aria-current="page"]');

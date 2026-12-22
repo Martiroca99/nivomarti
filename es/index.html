@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=3e316bd9">
+  <link rel="stylesheet" href="estil.min.css?v=ef5fbdf1">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -923,7 +923,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=31" async></script>
+  <script src="resposta.js?v=32" async></script>
   <script src="raco.js?v=15" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
@@ -1210,14 +1210,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=168" defer></script>
+<script src="comu.js?v=169" defer></script>
 <script src="origen.js?v=5" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=1', 'vendor/leaflet/leaflet.js', 'punt.js?v=24', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
-  'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=16'];
+  'vendor/chart.umd.js', 'grafics.js?v=15', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=16'];
 </script>
 <script>
 quanScripts(function () {
@@ -1231,7 +1231,9 @@ quanScripts(function () {
     return b ? Math.round(b.neu_est_ha / b.pct_nevat / 10) * 10 : null;
   }
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
-  var ORIENT = [['N', '#1f6feb', '#7048e8'], ['E', '#2e9d52', '#2f9e44'], ['S', '#e5484d', '#e03131'], ['O', '#f59f00', '#f08c00']];
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var ORIENT = [['N', '#4429e0'], ['E', '#3ea368'], ['S', '#e0292f'], ['O', '#e9850c']];
+  function colorOr(o) { return o[0] === 'N' && fosc() ? '#784de6' : o[1]; }   // el lila fosc no es veu sobre el fons fosc
   var serie, actual, perfils = null, diaTriat = null, clauPerfil = '', diesPerfil = [], grafics = {};
   var perfilsAra = function () {}, diaPendent = null;   // perfilsAra: baixa els perfils (es defineix quan arriba la sèrie)
   var orientActives = {};          // orientacions visibles als gràfics (per defecte, cap: només el total)
@@ -1239,7 +1241,7 @@ quanScripts(function () {
   function pintaXips() {
     document.querySelectorAll('[data-xips]').forEach(function (cont) {
       cont.innerHTML = '<span class="xip total">Total</span>' + ORIENT.map(function (o) {
-        return '<button type="button" class="xip" style="--c:' + o[2] + '" data-o="' + o[0] + '" aria-pressed="' +
+        return '<button type="button" class="xip" style="--c:' + colorOr(o) + '" data-o="' + o[0] + '" aria-pressed="' +
                (orientActives[o[0]] ? 'true' : 'false') + '" title="Mostra o amaga l\'orientació ' + o[0] + '">' + o[0] + '</button>';
       }).join('');
     });
@@ -1790,7 +1792,7 @@ quanScripts(function () {
                   pointBorderColor: colorNeu, pointBorderWidth: 1.5 }];
     ORIENT.forEach(function (o) {
       sets.push({ label: o[0], data: suavitza(ambInici(punts(function (r) { return valorCota(r, (r.orient || {})[o[0]]); }), 3100)),
-        borderColor: o[2] + 'cc', backgroundColor: o[2], borderWidth: 1.2, spanGaps: true, order: 1,
+        borderColor: colorOr(o), backgroundColor: colorOr(o), borderWidth: 1.4, spanGaps: true, order: 1,
         orient: o[0], hidden: !orientActives[o[0]] });
     });
     if (tempB) {
@@ -3535,7 +3537,7 @@ quanScripts(function () {
     var sp = [{ label: 'Total', data: talla(pf.total), backgroundColor: colorFranja, borderRadius: 3, order: 0,
                 barPercentage: 0.9, categoryPercentage: 0.85 }];
     ORIENT.forEach(function (o) {
-      sp.push({ label: o[0], data: talla(pf[o[0]]), backgroundColor: o[2] + 'd9', borderRadius: 2, order: 1,
+      sp.push({ label: o[0], data: talla(pf[o[0]]), backgroundColor: colorOr(o) + 'd9', borderRadius: 2, order: 1,
                 barPercentage: 0.9, categoryPercentage: 0.85, orient: o[0], hidden: !orientActives[o[0]] });
     });
     var etiq = idx.map(function (i) { return pf.franges[i].replace('-', '–'); });

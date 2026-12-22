@@ -1,0 +1,75 @@
+name: Torna a la versió anterior
+
+# El botó per desfer una publicació dolenta: Actions › «Torna a la versió anterior» › Run workflow.
+# No cal omplir res. Què fa i com es torna a la normalitat: docs/publicacio.md
+on:
+  workflow_dispatch:
+    inputs:
+      que:
+        description: "On vols tornar? (si no ho saps, deixa-ho com està)"
+        type: choice
+        default: automatic
+        options: [automatic, anterior, ahir, torna a la normalitat]
+      prova:
+        description: "Només digues-me què faria, sense tocar el web"
+        type: boolean
+        default: false
+  issues:                 # tancar l'avís «Web tornat enrere» també torna a la normalitat
+    types: [closed]
+  pull_request:
+    paths: ['.github/scripts/torna_enrere.py', '.github/scripts/prova_torna_enrere.py', '.github/workflows/torna-enrere.yml', '.github/workflows/publica.yml']
+
+permissions:
+  contents: read
+
+concurrency:              # grup propi: no ha d'esperar cap publicació en marxa
+  group: torna-enrere-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Tot el recorregut amb un repositori i un GitHub de mentida: no toca el web
+  prova:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 .github/scripts/prova_torna_enrere.py
+
+  torna:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+      pages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      QUE: ${{ inputs.que }}
+      PROVA: ${{ inputs.prova }}
+    steps:
+      # Tot l'historial però sense els fitxers: només es mou la branca
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+      - run: python3 .github/scripts/torna_enrere.py "$([ "$QUE" = 'torna a la normalitat' ] && echo repren || echo torna)"
+
+  repren:
+    if: github.event_name == 'issues' && github.event.issue.title == 'Web tornat enrere' && github.event.issue.user.login == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - run: python3 .github/scripts/torna_enrere.py repren
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -11,8 +11,9 @@
   var DIA = 86400000, MAX_CORBES = 6;
   var PAS_COMP = 1, N_COMP = neuS2.N;            // com a la portada: dia a dia de l'1 de novembre a l'1 de juny
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7;   // com a la portada: la cota només es dona si és fiable
-  var PAL_C = ['#1f6feb', '#e8590c', '#2f9e44', '#7048e8', '#c2255c', '#0c8599'];
-  var PAL_F = ['#5aa2ff', '#ff8a65', '#69db7c', '#9775fa', '#f06595', '#3bc9db'];
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var PAL_C = ['#1f6feb', '#e8590c', '#3ea354', '#4731c4', '#c41c5d', '#077a88'];
+  var PAL_F = ['#5aa2ff', '#ff8a65', '#9efaa4', '#865ee8', '#f65184', '#4dcfe6'];
   var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
 
   // ---------- frases amb valors: es tradueixen aquí (els textos fixos els tradueix i18n/idioma.js amb i18n/*.json)
