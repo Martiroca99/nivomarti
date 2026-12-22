@@ -1816,12 +1816,12 @@ document.addEventListener('click', function (e) {
     if (/\b(19|20)\d{2}\b/.test(orig) && !/\d[.,]\d{3}/.test(orig)) { return; }
     if (MES.test(orig)) { return; }
     var fi = Number(ent.split(MIL).join('') + (m[2] ? '.' + m[2].slice(1) : '')); if (!isFinite(fi) || fi === 0) { return; }
-    var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null;
+    var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null, posat = orig;
     (function pas(t) {
-      if (n.nodeValue.indexOf(abans) !== 0 && t0 !== null) { return; }   // algú ha canviat el text mentrestant
+      if (n.nodeValue !== posat) { return; }   // algú ha canviat el text mentrestant
       if (t0 === null) { t0 = t; }
       var k = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - k, 3);
-      n.nodeValue = k < 1 ? abans + format(ini + (fi - ini) * e, grup, dec) + despres : orig;
+      posat = n.nodeValue = k < 1 ? abans + format(ini + (fi - ini) * e, grup, dec) + despres : orig;
       if (k < 1) { requestAnimationFrame(pas); }
     })(performance.now());
   }
