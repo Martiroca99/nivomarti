@@ -17,13 +17,14 @@ L'edat de les dades no atura la publicació (al web ja s'indica); la vigila la r
 
 ## Proves que miren i no aturen
 
-A cada proposta de canvi, a més, hi ha dues proves informatives. El resultat és a la pestanya «Checks» de la proposta:
+A cada proposta de canvi, a més, hi ha dues proves informatives, i una altra cada setmana. El resultat és a la pestanya «Checks» de la proposta:
 
 - **Abans i després** (`compara.yml`): fa la mateixa captura de totes les pàgines, al mòbil i a l'ordinador, amb el web d'abans i
   el d'ara, i ensenya només les zones que han canviat. El mapa 3D i els mapes de fons no hi surten.
   També es pot fer a mà: `python3 .github/scripts/compara_captures.py` (compara la carpeta de treball amb `origin/main`).
-- **iPhone i Android simulats** (`mobils.yml`): el Safari i el Chrome de cada sistema. Troben errors de codi i de disseny propis
-  d'aquells navegadors; no diuen res de la velocitat, la memòria ni la pantalla d'un mòbil físic.
+- **Android simulat** (`mobils.yml`), a cada proposta, i **iPhone simulat** (`mobils-iphone.yml`), cada dimarts i quan es demana:
+  el Chrome i el Safari de cada sistema. Troben errors de codi i de disseny propis d'aquells navegadors; no diuen res de la
+  velocitat, la memòria ni la pantalla d'un mòbil físic.
 
 ## Tornar a la versió anterior
 
