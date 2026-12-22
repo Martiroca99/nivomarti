@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=84809be2">
-  <link rel="stylesheet" href="dades.css?v=29">
+  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/es/com-funciona.html", "name": "Cómo funciona", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/com-funciona.html#molla"}, "description": "Cómo se calcula La nieve en cifras: índice NDSI con imágenes Sentinel-2 y Google Earth Engine, cota de nieve por orientación, nubes, fuentes de datos y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Cómo funciona", "item": "https://laneuenxifres.cat/es/com-funciona.html"}]}]}</script>
@@ -883,14 +883,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Todas las series que se ven en la web se pueden descargar en CSV (separador coma, decimales con punto, UTF-8). Cada archivo lleva arriba unas líneas que empiezan por <code>#</code> con la fuente, la fecha de actualización, la versión del método, el área de cada zona, la cita y el significado y las unidades de cada columna.</p>
   <details class="plec" id="csv-adreces"><summary>Direcciones fijas y marcas de calidad</summary>
   <p>Los archivos se vuelven a generar cada día y tienen una dirección fija, que se puede leer directamente con Python o R (<code>pandas.read_csv(url, comment='#')</code>). Hay la misma versión en catalán, castellano e inglés: solo cambian las líneas de <code>#</code>. La lista completa está en <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
-  <ul class="llista-adreces" style="overflow-wrap:anywhere;text-align:left">
+  <ul class="llista-adreces" style="overflow-wrap:anywhere">
     <li><code data-csv-adreca="neu_sentinel2_zones.csv">https://laneuenxifres.cat/dades/csv/es/neu_sentinel2_zones.csv</code></li>
     <li><code data-csv-adreca="indicadors_temporada.csv">https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv</code></li>
     <li><code data-csv-adreca="neu_diaria_temporada_2025.csv">https://laneuenxifres.cat/dades/csv/es/neu_diaria_temporada_2025.csv</code> (una por temporada, desde 2000)</li>
     <li><code data-csv-adreca="aigua_neu_conques.csv">https://laneuenxifres.cat/dades/csv/es/aigua_neu_conques.csv</code></li>
     <li><code data-csv-adreca="neu_parcs_naturals.csv">https://laneuenxifres.cat/dades/csv/ca/neu_parcs_naturals.csv</code></li>
   </ul>
-  <ul class="llista-camps-csv" style="text-align:left">
+  <ul class="llista-camps-csv">
     <li><code>zona_id</code>: identificador corto de la zona (tot, aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu).</li>
     <li><code>qualitat</code>: qué parte de la zona se veía sin nubes. A, el 80 % o más; B, entre el 50 % y el 80 %; C, menos del 50 %, y entonces la cifra es sobre todo una estimación. Es una convención propia, no validada.</li>
     <li><code>cota_flag</code>: por qué la cota de nieve está vacía, o si es fiable. ok, fiable; no_arriba_50, ninguna franja llega al 50 % nevado (hay poca nieve); no_fiable, alguna franja llega pero no se puede ajustar una cota; sota_1000, la cota está por debajo de 1.000 m (hay mucha nieve); sobre_3200; r2_baix o poca_neu, la cota está pero la web no la muestra.</li>
@@ -1091,7 +1091,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=169"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
