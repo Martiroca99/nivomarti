@@ -496,6 +496,13 @@ def tercils_pct(v, mitj):
     return [round(100 * vk[js_round((len(vk) - 1) / 3)] / mitj), round(100 * vk[js_round(2 * (len(vk) - 1) / 3)] / mitj)]
 
 
+def hab_txt(pct, e, l):
+    """% de l'habitual d'una zona per a una frase: si hi ha neu però no arriba a l'1 %, «menys de l'1» i no «0»."""
+    if pct == 0 and (e.get('km2') or e.get('pct')):
+        return {'ca': "menys de l'1", 'es': 'menos del 1', 'en': 'less than 1'}[l]
+    return str(pct)
+
+
 def js_round(x):
     return int(math.floor(x + 0.5))
 
@@ -541,7 +548,9 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         x['anterior'] = ant['data']
         x['km2_ant'] = round(z0['neu_est_ha'] / 100)
         x['dif_km2'] = round(km - z0['neu_est_ha'] / 100)
-        difs = [(im['zones'][z]['neu_est_ha'] / 100 - ant['zones'][z]['neu_est_ha'] / 100, z) for z in im['zones'] if z != TOT and z in ant['zones']]
+        # Cada zona només es compara entre dies en què se'n veia almenys la meitat (la mateixa regla que la portada, MAX_TAPAT)
+        vista = lambda d, z: (d['zones'][z].get('pct_sense_dades') or 0) <= MAX_TAPAT
+        difs = [(im['zones'][z]['neu_est_ha'] / 100 - ant['zones'][z]['neu_est_ha'] / 100, z) for z in im['zones'] if z != TOT and z in ant['zones'] and vista(im, z) and vista(ant, z)]
         if difs:
             dz = max(difs, key=lambda d: abs(d[0]))
             x['zona_mes'], x['zona_dif'] = dz[1], round(dz[0])
@@ -644,11 +653,12 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             hz = sorted([z for z in zs if 'hab' in zs[z]], key=lambda z: -zs[z]['hab'])
             if len(hz) >= 4 and h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
                 alt, baix = hz[0], hz[-1]
+                hb = lambda z: hab_txt(zs[z]['hab'], zs[z], l)
                 ja, jb = JUDICI_3[zs[alt]['judici']], JUDICI_3[zs[baix]['judici']]
                 if ja == 'menys' or jb == 'mes':
-                    tz += f(L['zones_hab_tot' if ja == 'menys' else 'zones_hab_sobre'], zs[alt]['hab'], prep(L['a'], zona(alt, l), l), zs[baix]['hab'], prep(L['a'], zona(baix, l), l))
+                    tz += f(L['zones_hab_tot' if ja == 'menys' else 'zones_hab_sobre'], hb(alt), prep(L['a'], zona(alt, l), l), hb(baix), prep(L['a'], zona(baix, l), l)).replace('al menos del', 'a menos del')
                 else:
-                    tz += f(L['zones_hab'], zona(alt, l), zs[alt]['hab'], zona(baix, l), zs[baix]['hab'])
+                    tz += f(L['zones_hab'], zona(alt, l), hb(alt), zona(baix, l), hb(baix))
             p.append(tz)
             tipus.append('zones')
         if x['cota_n'] and km >= 100:
