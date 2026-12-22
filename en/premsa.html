@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=d7295035"></script>
+  <script src="i18n/en.js?v=cb390003"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Press: data, images and logos · Snow in Numbers</title>
@@ -60,6 +60,11 @@
   .premsa-galeria figcaption, .premsa-logos figcaption { font-size: .88rem; color: var(--suau); margin-top: 6px; text-align: left; hyphens: manual; }
   .premsa-galeria figcaption a, .premsa-logos figcaption a { white-space: nowrap; margin-left: 4px; }
   .premsa-galeria figcaption > a::before, .premsa-logos figcaption > a:first-of-type::before { content: "↓ "; }
+  .premsa-informes { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--targeta-vora); }
+  .premsa-informes li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px 0; border-bottom: 1px solid var(--targeta-vora); text-align: left; }
+  .premsa-informes strong { flex: 1 1 200px; }
+  .premsa-informes small { display: block; font-weight: 400; color: var(--suau); }
+  .premsa-informes a { display: inline-flex; align-items: center; min-height: 44px; }
   .premsa-logos { display: grid; grid-template-columns: 1fr 1fr 150px; gap: 16px; align-items: start; margin-top: 12px; }
   .premsa-logos figure > a { display: flex; align-items: center; justify-content: center; height: 120px; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid var(--targeta-vora); }
   .premsa-logos .fosc > a { background: linear-gradient(160deg, #08162e, #12345f 60%, #2f6aa8); }
@@ -112,6 +117,7 @@
       <div class="seccions"><span class="et-seccions">On this page:</span>
         <a href="en/premsa.html#resum">Description</a>
         <a href="en/premsa.html#xifres">Key figures</a>
+        <a href="en/premsa.html#informe">Monthly report</a>
         <a href="en/premsa.html#imatges">Images</a>
         <a href="en/premsa.html#logo">Logo</a>
         <a href="en/premsa.html#contacte">Contact</a>
@@ -625,6 +631,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor">3</span><span class="etiqueta">languages: Catalan, Spanish and English</span></div>
   </div>
 
+  <h2 id="informe">Monthly report</h2>
+  <p>Two pages in PDF summing up each month: snow-covered area, comparison with normal, figures by zone, map, method and limits. It is produced automatically around the 10th of the following month, December to June, with the same data as the rest of the site.</p>
+  <ul class="premsa-informes" id="informes" aria-live="polite"></ul>
+
   <h2 id="imatges">High-resolution images</h2>
   <p>Real screenshots of the site. Tap an image to download it at full size.</p>
   <div class="premsa-galeria">
@@ -663,6 +673,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="comu.js?v=162"></script><i id="comu-llest" hidden></i>
-<script src="premsa.js?v=15" defer></script>
+<script src="premsa.js?v=16" defer></script>
 </body>
 </html>
