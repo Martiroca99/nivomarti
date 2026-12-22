@@ -8,11 +8,14 @@
 //   després de les 11 h UTC del dia de la imatge, i només quan la imatge té 1,5 dies o més. Així el número del
 //   punt i el de la rajola són el mateix.
 // - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
+// - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
+//   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
 (function () {
   'use strict';
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
   var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
+  var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
   // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
   var LAT_MIN = 42.0;
@@ -41,12 +44,29 @@
   }
 
   // ---------- Dades ----------
+  // Des de quan es compta «Des de la imatge del…»: les 11 h UTC del dia de la imatge, si té entre 1,5 i 20 dies; si no, null
+  function iniciImatge(dataImatge) {
+    var ini = dataImatge ? new Date(dataImatge + 'T11:00:00Z').getTime() : null, dies = ini ? (Date.now() - ini) / 86400000 : 0;
+    return dies >= 1.5 && dies <= 20 ? ini : null;
+  }
+  // Afegeix a est el canvi en 24 h i des de la imatge. s: sèrie neta; u: l'última lectura; iniImg: iniciImatge()
+  function canvis(est, s, u, iniImg) {
+    // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
+    var ref = null;
+    s.forEach(function (p) { if (Math.abs(p.x - (u.x - 86400000)) <= 2 * 3600000 && (!ref || Math.abs(p.x - (u.x - 86400000)) < Math.abs(ref.x - (u.x - 86400000)))) { ref = p; } });
+    if (ref) { est.d24 = Math.round(u.y - Math.max(0, ref.y)); }
+    // Des de la imatge: mateixa regla que resposta.js desDe
+    if (iniImg) {
+      var desImg = s.filter(function (p) { return p.x >= iniImg; });
+      if (desImg.length >= 4 && desImg[0].x - iniImg <= 12 * 3600000) {
+        var p0 = desImg[0].y, p1 = desImg[desImg.length - 1].y;
+        if (!(p0 < 1 && p1 < 1)) { est.dImg = Math.round(p1 - p0); }
+      }
+    }
+  }
   function carrega(dataImatge) {
-    var ara = Date.now(), ini24 = ara - 96 * 3600000;
-    var iniImg = dataImatge ? new Date(dataImatge + 'T11:00:00Z').getTime() : null;
-    var diesImg = iniImg ? (ara - iniImg) / 86400000 : 0;
-    var ambImatge = diesImg >= 1.5 && diesImg <= 20;
-    var desde = iso(new Date(ambImatge ? Math.min(ini24, iniImg) : ini24));
+    var ara = Date.now(), ini24 = ara - 96 * 3600000, iniImg = iniciImatge(dataImatge);
+    var desde = iso(new Date(iniImg ? Math.min(ini24, iniImg) : ini24));
     return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
       $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'", $order: 'data_lectura', $limit: 50000 }).then(function (r) {
       var per = {};
@@ -79,18 +99,7 @@
           }
           var est = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
             gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000, b: Math.round(u.b || 0), valid: !!u.v };
-          // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
-          var ref = null;
-          s.forEach(function (p) { if (Math.abs(p.x - (u.x - 86400000)) <= 2 * 3600000 && (!ref || Math.abs(p.x - (u.x - 86400000)) < Math.abs(ref.x - (u.x - 86400000)))) { ref = p; } });
-          if (ref) { est.d24 = Math.round(u.y - Math.max(0, ref.y)); }
-          // Des de la imatge: mateixa regla que resposta.js desDe
-          if (ambImatge) {
-            var desImg = s.filter(function (p) { return p.x >= iniImg; });
-            if (desImg.length >= 4 && desImg[0].x - iniImg <= 12 * 3600000) {
-              var p0 = desImg[0].y, p1 = desImg[desImg.length - 1].y;
-              if (!(p0 < 1 && p1 < 1)) { est.dImg = Math.round(p1 - p0); }
-            }
-          }
+          canvis(est, s, u, iniImg);
           var w = ult[e.codi_estacio] || {};
           VENTS.some(function (v) {
             if (!w[v[0]]) { return false; }
@@ -112,6 +121,26 @@
             .catch(function () {});
         })).then(function () { return llista; });
       });
+    });
+  }
+
+  // Estacions d'Andorra (només les que tenen una lectura bona de fa 12 h com a molt)
+  function carregaAndorra(dataImatge) {
+    return fetch(ANDORRA).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
+      var ara = Date.now(), iniImg = iniciImatge(dataImatge);
+      return d.estacions.map(function (e) {
+        var s = netejaGruix(e.gruix.map(function (p) { return { x: p[0] * 1000, y: p[1] }; })), u = gruixAra(s), m = e.meteo;
+        if (!u || ara - u.x > MASSA_VELL_H * 3600000) { return null; }
+        var est = { codi: e.codi, nom: e.nom, alt: e.alt, lat: e.lat, lon: e.lon, andorra: true,
+          gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000 };
+        canvis(est, s, u, iniImg);
+        if (m && ara - m.t * 1000 <= VELL_H * 3600000) {
+          if (m.vent != null) { est.vent = Math.round(m.vent * 3.6); if (m.dir != null) { est.dir = m.dir; } }
+          if (m.ratxa != null) { est.ratxa = Math.round(m.ratxa * 3.6); }
+          if (m.temp != null) { est.temp = m.temp; }
+        }
+        return est;
+      }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });
     });
   }
 
@@ -163,9 +192,9 @@
     }
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
-      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br><span>XEMA, Servei Meteorològic de Catalunya.</span> ' +
+      (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span> ' : '<span>XEMA, Servei Meteorològic de Catalunya.</span> ') +
       (e.valid ? '<span>Lectura validada.</span>' : e.b ? '<span>Lectura en brut, corregida amb les que el Meteocat ja ha validat:</span> ' + signe(-e.b) + ' cm.' : '<span>Dades sense validar.</span>') + '</p>' +
-      '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
+      (e.andorra ? '' : '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>') + '</div>';
     return h;
   }
   // «Mira els últims 15 dies»: obre la pestanya d'estacions de la secció d'observació i hi tria l'estació
@@ -186,17 +215,46 @@
 
   // ---------- Capa ----------
   // XemaMapa.capa(mapa, ctrlCapes, { data: 'AAAA-MM-DD' de la imatge, actiu: true })
-  function capa(mapa, ctrl, op) {
+  function capa(mapa, ctrl, op) { return crea(mapa, ctrl, op, carrega, 'Estacions XEMA ara'); }
+  // Andorra és petita: de lluny només es pinten les estacions que caben sense tapar-se, tapar les catalanes ni tapar el
+  // botó que porta a la seva pàgina (les més altes primer); en apropar el mapa surten totes
+  function capaAndorra(mapa, ctrl, op) {
+    var g = crea(mapa, ctrl, op, carregaAndorra, 'Estacions d\'Andorra ara');
+    function tria() {
+      if (!mapa.hasLayer(g)) { return; }
+      var boto = document.querySelector('.regio-nom a'), cont = mapa.getContainer().getBoundingClientRect(), posats = [], seus = g.getLayers().map(function (m) { return m.getElement(); });
+      var b = boto && mapa.getContainer().contains(boto) ? boto.getBoundingClientRect() : null;
+      mapa.getContainer().querySelectorAll('.xm-marca').forEach(function (el) {   // les de la XEMA ja hi són
+        if (seus.indexOf(el) >= 0) { return; }
+        var r = el.getBoundingClientRect();
+        posats.push({ x: (r.left + r.right) / 2 - cont.left, y: (r.top + r.bottom) / 2 - cont.top });
+      });
+      g.getLayers().sort(function (x, y) { return y.alt - x.alt; }).forEach(function (m) {
+        var p = mapa.latLngToContainerPoint(m.getLatLng()), x = p.x + cont.left, y = p.y + cont.top, el = m.getElement();
+        var tapa = posats.some(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) < 29; }) ||
+          (b && x > b.left - 16 && x < b.right + 16 && y > b.top - 16 && y < b.bottom + 24);
+        if (!tapa) { posats.push(p); }
+        if (el) { el.style.display = tapa ? 'none' : ''; }
+      });
+    }
+    mapa.on('zoomend estacions', function () { setTimeout(tria, 0); });
+    g.on('add', function () { setTimeout(tria, 0); });
+    setTimeout(tria, 1500);   // el botó entra al mapa amb una animació
+    return g;
+  }
+  function crea(mapa, ctrl, op, carrega, nom) {
     op = op || {};
     var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
-    var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>Estacions XEMA ara</span>';
+    var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>' + nom + '</span>';
     function pinta(llista) {
       g.clearLayers();
       llista.forEach(function (e) {
         var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
+        m.alt = e.alt;
         g.addLayer(m);
       });
+      mapa.fire('estacions');
     }
     // En directe (comu.js xemaViu): cada 10 minuts es tornen a demanar les lectures i es redibuixen els punts,
     // si la capa és al mapa i no hi ha cap fitxa d'estació oberta (no se li tanca a qui l'està llegint)
@@ -227,5 +285,5 @@
     return g;
   }
 
-  window.XemaMapa = { capa: capa, carrega: carrega };
+  window.XemaMapa = { capa: capa, capaAndorra: capaAndorra, carrega: carrega };
 })();

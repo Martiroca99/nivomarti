@@ -799,7 +799,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Llegenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreny es veu i no hi ha neu"><i class="m-sense"></i> Sense neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Parròquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span><span id="ll-xema" hidden></span></span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Llegenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreny es veu i no hi ha neu"><i class="m-sense"></i> Sense neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Parròquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació: gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
@@ -923,7 +923,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="clima.html">Clima i tendències</a> · <a href="muntanya.html">A la muntanya</a> · <a href="hidrologia.html">Hidrologia nival</a> · <a href="cronica.html">Crònica setmanal</a> · <a href="com-funciona.html">Com funciona</a> · <a href="com-funciona.html#dades">Dades i crèdits</a> · <a href="sobre.html">Sobre el projecte</a> · <a href="com-funciona.html#descarrega">Descarrega les dades (CSV)</a> ·
   <a href="./">La neu al Pirineu català</a>
-  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; mapes de fons, ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
+  <p class="peu-llicencia">Dades revisades el <time id="dades-act">…</time> · Dades i mapes sota llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a> · Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC · <a href="sobre.html#citar">Com citar-lo</a> · <a href="premsa.html">Premsa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
@@ -934,7 +934,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=18',
   'vendor/chart.umd.js', 'grafics.js?v=16', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2670,9 +2670,10 @@ quanScripts(function () {
     gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
-      var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
-      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
-      gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
+      var llXema = document.getElementById('ll-xema');
+      var gAndorra = window.XemaMapa.capaAndorra(mapaL, ctrlCapes, { data: m.data });   // les d\'Andorra, amb el mateix dibuix
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gAndorra); };
+      [gAndorra].forEach(function (g) { g.on('add remove', function () { setTimeout(pintaLlXema, 0); }); }); pintaLlXema();
     }
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
     // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
