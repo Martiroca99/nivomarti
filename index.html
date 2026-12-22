@@ -1317,6 +1317,7 @@ quanScripts(function () {
     if (z.pct_nevat != null && z.pct_nevat < MIN_PCT_COTA) { return { y: 3100, nota: 'Gairebé sense neu: cota per sobre de 3.100 m' }; }
     if (v.cota != null) { return fiable(z) ? Math.max(1000, Math.min(3100, v.cota)) : null; }
     if (t.indexOf('>') === 0 || t.indexOf('50 %') >= 0) { return { y: 3100, nota: 'Sense cota del 50 %: la neu no cobreix la meitat del terreny a cap altitud (punt buit al sostre)' }; }
+    if (t.indexOf('fiable') >= 0) { return { y: 3100, nota: 'Sense cota fiable: la neu només cobreix la meitat del terreny en algunes franges d\'altitud (punt buit al sostre)' }; }
     if (t.indexOf('<') === 0) { return { y: 1000, nota: 'Neu fins a les cotes més baixes' }; }
     return null;
   }

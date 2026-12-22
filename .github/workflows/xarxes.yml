@@ -36,7 +36,7 @@ jobs:
 
       - name: Instal·la Pillow i la font Inter
         run: |
-          pip install pillow
+          pip install -c requirements.txt pillow
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null || true
 
       - name: Fa la targeta i la desa

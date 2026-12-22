@@ -40,7 +40,7 @@ jobs:
           python-version: '3.12'
 
       - name: Instal·la les biblioteques
-        run: pip install pillow requests requests-oauthlib
+        run: pip install -c requirements.txt pillow requests requests-oauthlib
 
       - name: Publica els tuits que toquin
         env:

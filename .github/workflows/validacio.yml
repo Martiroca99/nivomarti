@@ -6,12 +6,12 @@ name: Validació amb estacions
 # només es recalcula la temporada en curs. Resultats: dades/validacio.json (pàgina validacio.html).
 on:
   schedule:
-    - cron: '13 8 1 * *'        # el dia 1 de cada mes a les 08:13 UTC
+    - cron: '13 8 4 * *'        # el dia 4 de cada mes a les 08:13 UTC (revisio/guardia.py): la quota d'Earth Engine es
+                               # renova el dia 1 i els recàlculs grans, si n'hi ha, van primer
   push:                        # només a main: les branques de prova no gasten quota d'Earth Engine
     branches: [main]            # (per provar en una branca, llança-ho a mà amb workflow_dispatch)
     paths:
-      - 'validacio/**'
-      - '.github/workflows/validacio.yml'
+      - 'validacio/**'         # canviar aquest fitxer no la llança: gastaria quota sense que el càlcul hagi canviat
   workflow_dispatch:
     inputs:
       des_de:
