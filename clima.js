@@ -301,13 +301,13 @@
     dies.forEach(function (d) { var t = tempS2(d.data); if (t !== actualT && anys.indexOf(t) < 0) { anys.push(t); } });
     anys.sort();
     var altres = anys.map(function (t) { return interpS2(dies, zona, t); }).filter(Boolean);
-    var meva = interpS2(dies, zona, actualT) || [], r = null;
+    var meva = interpS2(dies, zona, actualT) || [], r = null, pos = null;
     for (var k = meva.length - 1; k >= 0 && r == null; k--) {
       var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-      if (meva[k] != null && v.length >= 3) { var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length; if (mj) { r = Math.round(100 * meva[k] / mj); } }
+      if (meva[k] != null && v.length >= 3) { var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length; if (mj) { r = Math.round(100 * meva[k] / mj); pos = window.posicioTemporada ? window.posicioTemporada(dies, zona, meva, k, v) : null; } }
     }
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: r, temp: Number(actualT.slice(0, 4)),
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: r, pos: pos, temp: Number(actualT.slice(0, 4)),
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
   // Aigua a la neu: estimació BETA (Sentinel-2 + estacions), la mateixa xifra que Hidrologia
@@ -335,7 +335,10 @@
     if (s2 && s2.temp === t.temporada) {
       // Sentinel-2: la mateixa xifra i el mateix % que la portada
       document.getElementById('k-sup').innerHTML = num(s2.km2) + '<span class="unitat">km²</span>';
-      document.getElementById('k-sup-d').textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + (window.pctPetit(s2.r, s2.km2) ? 'menys de l\'1' : s2.r) + ' % de l\'habitual (' + s2.rang + ')' : '');
+      // Ordre de tot el web: km², posició entre temporades i, després, el % de l'habitual
+      var kd = document.getElementById('k-sup-d'), pT = window.posicioText && window.posicioText(s2.pos);
+      kd.textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + (window.pctPetit(s2.r, s2.km2) ? 'menys de l\'1' : s2.r) + ' % de l\'habitual (' + s2.rang + ')' : '');
+      if (pT) { var sp = document.createElement('span'); sp.className = 'pos-temp'; sp.setAttribute('translate', 'no'); sp.textContent = pT.sencer; kd.insertBefore(sp, kd.firstChild); }
     } else if (enCurs && iu >= 0) {
       var d = dataIdx(t, iu), v = mz.total[iu];
       document.getElementById('k-sup').innerHTML = num(v * area / 100) + '<span class="unitat">km²</span>';

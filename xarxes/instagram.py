@@ -574,6 +574,12 @@ METODE_S2 = ("Com ho mesurem: imatges del satèl·lit Sentinel-2 (programa Coper
              "per això la data de la imatge no sempre és la d'avui.")
 
 
+def pos_frase(D):
+    """«la 8a de 8 temporades, de més a menys neu, per aquestes dates» o '' (dades/avui.json, com la portada)."""
+    p = D.z[TOT].get('posicio')
+    return 'la %da de %d temporades, de més a menys neu, per aquestes dates' % (p['lloc'], p['de']) if p else ''
+
+
 def text_neu(D):
     z, hab = D.z[TOT], D.avui['habitual']
     quan = 'avui' if D.img == D.dia else "a l'última imatge clara (%s)" % dllarga(D.img, False)
@@ -585,8 +591,9 @@ def text_neu(D):
         g = variant(D, 'Un hivern dins la normalitat.', 'Neu com la d\'un any normal.')
     else:
         g = variant(D, 'Hivern generós!', 'Més neu de la que tocaria per aquestes dates.')
-    t = [g, "El satèl·lit veu %s km² de neu al Pirineu de Catalunya %s: el %s %% del terreny i el %d %% del que és habitual "
-         "per aquestes dates (mitjana de les temporades anteriors des del 2017)." % (num(z['km2']), quan, coma(z['pct_nevat']), hab)]
+    p = pos_frase(D)
+    t = [g, "El satèl·lit veu %s km² de neu al Pirineu de Catalunya %s, el %s %% del terreny.%s És el %d %% del que és habitual "
+         "en aquesta data (mitjana de les temporades anteriors des del 2017)." % (num(z['km2']), quan, coma(z['pct_nevat']), ' És ' + p + '.' if p else '', hab)]
     for f in (record_frase(D), zones_frase(D)):
         if f:
             t.append(f)
@@ -604,7 +611,7 @@ def text_gruix(D, E):
         % (dllarga(t.strftime('%Y-%m-%d'), False), t.hour, ll),
         "Compte: el gruix és una mesura d'un sol punt, presa amb un sensor d'ultrasons, i el vent pot acumular o escombrar la neu "
         "al voltant de l'estació. Per això al web el posem al costat de la superfície nevada que veu el satèl·lit Sentinel-2: "
-        "%s km² a la imatge del %s, el %d %% de l'habitual." % (num(z['km2']), dllarga(D.img, False), hab),
+        "%s km² a la imatge del %s, %sel %d %% de l'habitual." % (num(z['km2']), dllarga(D.img, False), pos_frase(D) + ' i ' if pos_frase(D) else '', hab),
         'Totes les estacions, sobre el mapa: enllaç a la bio.'])
 
 
@@ -649,7 +656,9 @@ def post_neu(D, out):
     im = cover(D.rgb(), 1080, 1350, cx=.27)
     im = ombra(ombra(im, 640, 1350, 235), 200, 0, 120)
     signatura(ImageDraw.Draw(im))
-    sub = "El %d %% de l'habitual per aquestes dates." % D.avui['habitual']
+    p = z.get('posicio')
+    sub = ("%da de %d temporades, de més a menys neu, i el %d %% de l'habitual." % (p['lloc'], p['de'], D.avui['habitual'])
+           if p else "El %d %% de l'habitual per aquestes dates." % D.avui['habitual'])
     if z.get('cota'):
         sub += ' Cota de neu cap als %s m.' % num(round(z['cota'] / 50) * 50)
     titol_baix(im, 1270, D.etiqueta(), ['%s km²' % num(z['km2']), 'de neu al Pirineu'], sub)

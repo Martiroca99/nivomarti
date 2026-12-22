@@ -60,6 +60,7 @@ T = {
         'acaba': '{0} acaba amb {1} km² nevats', 'nomes': '{0}: {1} km² nevats el dia {2}',
         'lead': 'El {0}, la superfície nevada era {1} % de l\'habitual per a la data: {2}.',
         'lead_no': 'Encara no es pot comparar amb l\'habitual: per a aquestes dates sol haver-hi molt poca neu o falten imatges clares.',
+        't_pos': '%s de %d', 't_pos_d': 'temporades, de més a menys neu;',
         't_sup': 'de superfície nevada el {0}, {1} % del terreny per sobre dels 1.000 m', 't_hab': 'de l\'habitual el {0}: {1} km²{4}, amb una mitjana de {2} km² en {3} temporades',
         'interp': ' (interpolats)', 't_hab_no': 'de l\'habitual: encara no es pot dir', 't_max': 'màxim del mes, el {0}', 't_cota': 'cota de neu a l\'obaga; a la solana, {0}', 'inici': 'neu a partir de {0}', 'poca': 'poca neu',
         'h_mes': 'Com ha anat el mes', 'h_temp': 'La temporada, comparada amb les anteriors', 'h_zones': 'Per zones, a l\'última imatge clara del mes ({0})',
@@ -91,6 +92,7 @@ T = {
         'acaba': '{0} termina con {1} km² nevados', 'nomes': '{0}: {1} km² nevados el día {2}',
         'lead': 'El {0}, la superficie nevada era el {1} % de lo habitual para la fecha: {2}.',
         'lead_no': 'Aún no se puede comparar con lo habitual: en estas fechas suele haber muy poca nieve o faltan imágenes despejadas.',
+        't_pos': '%s de %d', 't_pos_d': 'temporadas, de más a menos nieve;',
         't_sup': 'de superficie nevada el {0}, el {1} % del terreno por encima de 1.000 m', 't_hab': 'de lo habitual el {0}: {1} km²{4}, con una media de {2} km² en {3} temporadas',
         'interp': ' (interpolados)', 't_hab_no': 'de lo habitual: aún no se puede decir', 't_max': 'máximo del mes, el {0}', 't_cota': 'cota de nieve en umbría; en solana, {0}', 'inici': 'nieve a partir de {0}', 'poca': 'poca nieve',
         'h_mes': 'Cómo ha ido el mes', 'h_temp': 'La temporada, comparada con las anteriores', 'h_zones': 'Por zonas, en la última imagen despejada del mes ({0})',
@@ -122,6 +124,7 @@ T = {
         'acaba': '{0} ends with {1} km² of snow cover', 'nomes': '{0}: {1} km² of snow cover on the {2}',
         'lead': 'On {0}, the snow-covered area was {1} % of normal for the date: {2}.',
         'lead_no': 'It cannot be compared with normal yet: there is usually very little snow at this time of year, or clear images are missing.',
+        't_pos': '%s of %d', 't_pos_d': 'seasons, most to least snow;',
         't_sup': 'snow-covered on {0}, {1} % of the ground above 1,000 m', 't_hab': 'of normal on {0}: {1} km²{4}, against a mean of {2} km² over {3} seasons',
         'interp': ' (interpolated)', 't_hab_no': 'of normal: too early to say', 't_max': 'highest of the month, on {0}', 't_cota': 'snow line on north-facing slopes; south-facing, {0}', 'inici': 'snow from {0} up', 'poca': 'little snow',
         'h_mes': 'How the month went', 'h_temp': 'The season compared with earlier ones', 'h_zones': 'By zone, in the last clear image of the month ({0})',
@@ -282,6 +285,12 @@ def clau_s2(x):
 
 
 # ---------------------------------------------------------------- textos
+# Posició entre temporades: com a mínim cinc altres temporades amb valor aquell dia (comu.js, window.posicioTemporada)
+MIN_POSICIO = 5
+T_ORD = {'ca': lambda n: '%da' % n, 'es': lambda n: '%d.ª' % n,
+         'en': lambda n: '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))}
+
+
 def textos(x, l):
     L, K = T[l], C.T[l]
     im, h, m = x['imatges'], x['habitual'], int(x['mes'][5:7])
@@ -315,6 +324,8 @@ def textos(x, l):
     if h:
         n = h['n'] + 1
         t = f(L['pos1' if h['rang'] == 1 else 'posn' if h['rang'] == n else 'pos'], dia(h['dia'], l), C.rang(h['rang'], l), n)
+        if h['n'] >= MIN_POSICIO:      # primer la posició entre temporades; el % de l'habitual, al paràgraf
+            lead, t = t, lead
         if h['any_abans'] is not None:
             d0 = dt.date.fromisoformat(h['dia'])
             d1 = '%d-%02d-%02d' % (d0.year - 1, d0.month, min(d0.day, 28) if d0.month == 2 else d0.day)
@@ -496,8 +507,9 @@ def pagina(D, perfils, x, l, imatges, val):
     cN, cS = t0['cotes']['N'], t0['cotes']['S']
     sol = L['poca'] if not cS else f(L['inici'], nf(cS[1], l) + NB + 'm') if cS[0] == '≈' else txt_cota(cS, l, True)
     cl = {'menys': 'baix', 'molt_menys': 'baix', 'mes': 'alt', 'molt_mes': 'alt'}.get(h['judici'], '') if h else ''
+    pos = h and h['n'] >= MIN_POSICIO
     caixes = [('', nf(x['km2'], l) + ' km²', f(L['t_sup'], dia(x['imatge'], l), C.el_pc(C.pct_txt(x['pct'], l), l))),
-              (cl, '%d %%' % h['pct'], f(L['t_hab'], dia(h['dia'], l), nf(h['km2'], l), nf(h['mitjana'], l), h['n'], '' if any(i['data'] == h['dia'] for i in x['imatges']) else L['interp'])) if h else ('', '–', L['t_hab_no']),
+              (cl, L['t_pos'] % (T_ORD[l](h['rang']), h['n'] + 1) if pos else '%d %%' % h['pct'], (L['t_pos_d'] + ' %d %% ' % h['pct'] if pos else '') + f(L['t_hab'], dia(h['dia'], l), nf(h['km2'], l), nf(h['mitjana'], l), h['n'], '' if any(i['data'] == h['dia'] for i in x['imatges']) else L['interp'])) if h else ('', '–', L['t_hab_no']),
               ('', nf(mx['km2'], l) + ' km²', f(L['t_max'], dia(mx['data'], l))),
               ('', txt_cota(cN, l, True), f(L['t_cota'], sol))]
     tiles = ''.join('<div><b class="%s">%s</b><span>%s</span></div>' % (c, nets(esc(b)), nets(esc(el_dia(t, l)))) for c, b, t in caixes)

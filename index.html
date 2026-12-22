@@ -9,7 +9,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres</title>
-  <meta name="description" content="Hi ha neu al Pirineu? Imatge del 15 de desembre de 2026: 532 km² de neu al Pirineu català, el 14,2 % del terreny per sobre de 1.000 m i el 31 % de l'habitual. Mapa i cota de neu amb Sentinel-2.">
+  <meta name="description" content="Hi ha neu al Pirineu? Imatge del 15 de desembre de 2026: 532 km² de neu al Pirineu català (14,2 % del terreny per sobre de 1.000 m), 8a de 8 temporades de més a menys neu i el 31 % de l'habitual. Mapa i cota de neu amb Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ca_ES">
@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=903221ee">
+  <link rel="stylesheet" href="estil.min.css?v=1ac4d53c">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -861,9 +861,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <h3 id="fz-nom"></h3>
         <p class="fz-data" id="fz-data"></p>
         <div class="fz-xifres">
-          <div><span class="etiqueta" data-img="data" data-img-sense="Nevat">Nevat ara</span><b id="fz-pct">–</b><span class="detall" id="fz-ha"></span></div>
+          <div><span class="etiqueta" data-img="data" data-img-sense="Nevat">Nevat ara</span><b id="fz-ha">–</b><span class="detall" id="fz-pct"></span></div>
+          <div><span class="etiqueta" id="fz-hab-et">Vs. l'habitual</span><b id="fz-hab">–</b><span class="detall" id="fz-hab-d"></span></div>
           <div><span class="etiqueta" id="fz-cota-et">Cota de neu</span><b id="fz-cota">–</b><span class="detall" id="fz-cota-d"></span></div>
-          <div><span class="etiqueta">Vs. l'habitual</span><b id="fz-hab">–</b><span class="detall" id="fz-hab-d"></span></div>
         </div>
         <div class="fz-orient" id="fz-orient-bloc"><span class="etiqueta" id="fz-orient-et">Cota per orientació (m)</span><div class="orients" id="fz-orient"></div></div>
         <div class="fz-graf">
@@ -883,8 +883,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
     <p class="ra-quan" id="ra-quan" translate="no" hidden></p>
-    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² de neu</span></span><span class="ra-x"><b id="ra-pct">14,2 %</b> <span id="ra-pct-t">del terreny per sobre de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">de l'habitual</span></span></p>
-    <p class="ra-frase" id="ra-frase" translate="no">A l'última imatge clara del satèl·lit Sentinel-2, del 15 de desembre de 2026, hi ha 532 km² de neu al Pirineu català: el 14,2 % del terreny per sobre de 1.000 m i el 31 % de la superfície nevada habitual per aquesta data.</p>
+    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² de neu</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">8a de 8</b> <span id="ra-pos-t">temporades, de més a menys neu</span></span></p>
+    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">14,2 %</b> <span id="ra-pct-t">del terreny per sobre de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">de l'habitual</span></span></p>
+    <p class="ra-frase" id="ra-frase" translate="no">A l'última imatge clara del satèl·lit Sentinel-2, del 15 de desembre de 2026, hi ha 532 km² de neu al Pirineu català: el 14,2 % del terreny per sobre de 1.000 m i el 31 % de la superfície nevada habitual per aquesta data. Per aquesta data, és la menys nevada de 8 temporades.</p>
     <p class="ra-detall" id="ra-detall" translate="no"></p>
   </div>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
@@ -1209,8 +1210,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=166" defer></script>
-<script src="origen.js?v=4" defer></script>
+<script src="comu.js?v=167" defer></script>
+<script src="origen.js?v=5" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2059,11 +2060,12 @@ quanScripts(function () {
                        } } } },
       scales: { x: eixTemps, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }) });
     // Frase resum: com va la temporada respecte a la mitjana
-    var txt = '', rPortada = null, kTxt = -1, terciles = null;
+    var txt = '', rPortada = null, kTxt = -1, terciles = null, posPortada = null;
     for (var k = meva.length - 1; k >= 0; k--) {
       if (meva[k] != null && mitjana[k].y) {
         var r = Math.round(100 * meva[k] / mitjana[k].y);
         rPortada = r; kTxt = k;
+        posPortada = window.posicioTemporada ? window.posicioTemporada(serie.dies, zona, meva, k, altres.map(function (o) { return o.s[k]; })) : null;
         // Franja normal d'aquesta data: terciles de les altres temporades (com els butlletins climàtics), en % de la mitjana
         terciles = tercilsPct(altres.map(function (o) { return o.s[k]; }), mitjana[k].y);
         var jud = judiciHabitual(r, terciles);
@@ -2098,8 +2100,8 @@ quanScripts(function () {
       // La portada d'entrada mostra el mateix % (si encara és oberta)
       if (window.portadaHabitual) { window.portadaHabitual(rPortada, isoLocal(dataDe(kTxt))); }
       // El mateix percentatge (Sentinel-2, el de més detall) al recuadre de sota l'estat actual
-      window.habitualS2 = [rPortada, rang, terciles, actual.data];
-      if (window.targetaHabitual) { window.targetaHabitual(rPortada, rang, terciles, actual.data); }
+      window.habitualS2 = [rPortada, rang, terciles, actual.data, posPortada, meva[kTxt]];
+      if (window.targetaHabitual) { window.targetaHabitual(rPortada, rang, terciles, actual.data, posPortada, meva[kTxt]); }
     }
   }
 
@@ -3215,6 +3217,10 @@ quanScripts(function () {
     document.getElementById('ra-pct-t').textContent = zona === ZONA_TOTA ? 'del terreny per sobre de ' + num(1000) + '\u00a0m' : 'de la zona';
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
     bH.className = '';
+    // Primer els km² i la posició entre temporades; el % del terreny i el % de l'habitual, a la segona fila
+    var pT = window.posicioText && window.posicioText(h.posicio);
+    document.getElementById('ra-pos-x').hidden = !pT;
+    if (pT) { document.getElementById('ra-pos').textContent = pT.curt; document.getElementById('ra-pos-t').textContent = pT.que; }
     if (h.r == null) { bH.textContent = '–'; tH.textContent = 'de l\'habitual (sense prou temporades)'; }
     else if (h.poca) { bH.textContent = num(h.kmMitj); tH.textContent = 'km² de mitjana per aquesta data'; }
     else {
@@ -3377,12 +3383,13 @@ quanScripts(function () {
       minim.push(ok ? Math.min.apply(null, v) : null);
       maxim.push(ok ? Math.max.apply(null, v) : null);
     }
-    var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, nAltres = 0, fora = [];
+    var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, posicio = null, nAltres = 0, fora = [];
     for (var k = meva.length - 1; k >= 0; k--) {
       if (meva[k] != null && mitjana[k]) {
         r = Math.round(100 * meva[k] / mitjana[k]); terc = tercilsPct(altres.map(function (x) { return x[k]; }), mitjana[k]); kmAra = meva[k]; kmMitj = mitjana[k];
         var vk = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
         nAltres = vk.length; menys = vk.filter(function (x) { return x < meva[k]; }).length;   // temporades amb menys neu per aquesta data
+        posicio = window.posicioTemporada ? window.posicioTemporada(serie.dies, zona, meva, k, vk) : null;
         fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[k] == null; });   // sense valor per aquesta data: no compten
         break;
       }
@@ -3390,7 +3397,7 @@ quanScripts(function () {
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
     // d'una imatge a l'altra: es donen els km² en lloc del %
     var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
-    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, nAltres: nAltres, fora: fora,
+    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
   // La línia «El meu racó» (raco.js) hi dibuixa el mateix mini-gràfic de temporada que aquesta fitxa
@@ -3437,8 +3444,8 @@ quanScripts(function () {
       document.getElementById('fz-data').appendChild(document.createTextNode(' '));
       document.getElementById('fz-data').appendChild(fzc.element);
     }
-    document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '–' : pctNevat(z) + '\u00a0%';
-    document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '' : num(z.neu_est_ha / 100) + ' km²';
+    document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '–' : num(z.neu_est_ha / 100) + '\u00a0km²';
+    document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '' : pctNevat(z) + '\u00a0% de la zona';
     // Cota: mateix criteri que la targeta de l'estat actual
     var pf = z.perfil, fr = pf && pf.franges, c50 = cota50(z, z), ci = pf ? iniciNeu(pf.total, fr) : null, perInici = false;
     var et = document.getElementById('fz-cota-et'), val = document.getElementById('fz-cota'), det = document.getElementById('fz-cota-d');
@@ -3459,21 +3466,25 @@ quanScripts(function () {
         return '<div><b>' + t + '</b>' + o[0] + '</div>';
       }).join('');
     }
-    // Temporada respecte a l'habitual
+    // Temporada: primer la posició entre les que es poden comparar i, al detall, el % de l'habitual. Sense posició, el %
     var h = habitualZona(zona), hab = document.getElementById('fz-hab'), habD = document.getElementById('fz-hab-d');
+    var pz = window.posicioText && window.posicioText(h.posicio);
+    document.getElementById('fz-hab-et').textContent = pz ? 'Entre temporades' : 'Vs. l\'habitual';
     hab.classList.remove('deficit', 'superavit');
+    if (pz) { hab.setAttribute('translate', 'no'); } else { hab.removeAttribute('translate'); }
     if (h.r == null) { hab.textContent = '–'; habD.textContent = 'encara sense prou dades'; }
     else if (h.poca) { hab.textContent = num(h.kmAra) + '\u00a0km²'; habD.textContent = 'per aquesta data, de mitjana ' + num(h.kmMitj) + '\u00a0km²'; }
     else {
-      hab.textContent = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%';
+      var pctZ = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%';
+      hab.textContent = pz ? pz.curt : pctZ;
       var jz = judiciHabitual(h.r, h.terc);
       habD.textContent = jz === 'molt_mes' ? 'molt per sobre de l\'habitual' : jz === 'mes' ? 'per sobre de l\'habitual' : jz === 'molt_menys' ? 'molt per sota de l\'habitual' : jz === 'menys' ? 'per sota de l\'habitual' : 'dins del que és habitual';
-      if (jz === 'mes' || jz === 'molt_mes') { hab.classList.add('superavit'); } else if (jz === 'menys' || jz === 'molt_menys') { hab.classList.add('deficit'); }
-      // Extrems: la temporada amb menys (o més) neu de totes les que tenen dades per aquesta data
-      if (h.nAltres >= 5 && (h.menys === 0 || h.menys === h.nAltres)) {
-        habD.appendChild(document.createElement('br'));
-        habD.appendChild(document.createTextNode((h.menys === 0 ? 'la més baixa de ' : 'la més alta de ') + (h.nAltres + 1) + ' temporades'));
+      if (pz) {
+        habD.textContent = pctZ + ' de l\'habitual';
+        habD.insertBefore(document.createElement('br'), habD.firstChild);
+        var qz = document.createElement('span'); qz.setAttribute('translate', 'no'); qz.textContent = pz.ordre; habD.insertBefore(qz, habD.firstChild);
       }
+      if (jz === 'mes' || jz === 'molt_mes') { hab.classList.add('superavit'); } else if (jz === 'menys' || jz === 'molt_menys') { hab.classList.add('deficit'); }
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
@@ -3605,7 +3616,7 @@ quanScripts(function () {
   function num(x, d) { return Number(x).toLocaleString('ca-ES', { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
   // Percentatge respecte a l'habitual (Sentinel-2, tota l'àrea, temporada actual): per sota, en ambre (dèficit); per sobre, en blau verdós.
   // El crida pintaComparacio quan té el valor.
-  window.targetaHabitual = function (pct, rang, terc, dataImg) {
+  window.targetaHabitual = function (pct, rang, terc, dataImg, posicio, km) {
     var a = document.getElementById('avanc-clima'), dif = pct - 100, t;
     // Si l'última imatge clara no és d'avui, el titular diu de quin dia és (comu.js quanImatge, la mateixa regla a tot el web)
     var q = dataImg && window.quanImatge ? window.quanImatge(dataImg) : null, antiga = q && !q.avui;
@@ -3620,7 +3631,10 @@ quanScripts(function () {
     a.classList.remove('deficit', 'superavit');
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
     document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
-    document.getElementById('avanc-t').textContent = t;
+    // El titular diu els km² i la posició entre temporades (text ja en la llengua de la pàgina); el % va a la frase i a la barra
+    var tit = document.getElementById('avanc-t'), pT = window.posicioText && window.posicioText(posicio);
+    if (pT && km != null) { tit.setAttribute('translate', 'no'); tit.textContent = pT.frase(num(km), dataImg); }
+    else { tit.removeAttribute('translate'); tit.textContent = t; }
     document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a les temporades ' +
       rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
@@ -3636,7 +3650,7 @@ quanScripts(function () {
     if (fr && terc) { fr.style.left = (Math.min(terc[0], 200) / 2) + '%'; fr.style.width = ((Math.min(terc[1], 200) - Math.min(terc[0], 200)) / 2) + '%'; fr.hidden = false; }
     document.getElementById('avanc-mesura').hidden = false;
   };
-  if (window.habitualS2) { window.targetaHabitual(window.habitualS2[0], window.habitualS2[1], window.habitualS2[2], window.habitualS2[3]); }
+  if (window.habitualS2) { window.targetaHabitual.apply(null, window.habitualS2); }
   function tendencia(xs, ys) {      // pendent de Sen + test de Mann-Kendall (com a Clima i tendències)
     var n = xs.length; if (n < 5) { return null; }
     var mean = function (v) { return v.reduce(function (p, q) { return p + q; }, 0) / v.length; };
@@ -3710,6 +3724,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=9" defer></script>
-<script src="targeta.js?v=13" defer></script>
+<script src="targeta.js?v=14" defer></script>
 </body>
 </html>

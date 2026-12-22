@@ -24,6 +24,7 @@
     "per sobre de l'habitual": ["por encima de lo habitual", "above usual"],
     'dins del que és habitual': ["dentro de lo habitual", "within the usual range"],
     'Superfície nevada': ["Superficie nevada", "Snow-covered area"],
+    'Posició entre temporades': ["Posición entre temporadas", "Rank among seasons"],
     'Cota de neu': ["Cota de nieve", "Snow line"],
     'gairebé sense neu': ["casi sin nieve", "almost no snow"],
     'no arriba al 50 % nevat': ["no llega al 50 % nevado", "under 50 % snow-covered"],
@@ -965,7 +966,7 @@
       // franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
       var vk = v.slice().sort(function (p, q) { return p - q; });
       var terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / m), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / m)] : [85, 115];
-      return { r: Math.round(100 * meva[k] / m), terc: terc };
+      return { r: Math.round(100 * meva[k] / m), terc: terc, pos: window.posicioTemporada ? window.posicioTemporada(D.serie.dies, z, meva, k, v) : null };
     }
     return null;
   }
@@ -985,10 +986,11 @@
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
       var q = x.q || {}, files = [
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
+        [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %'],
         [F('Cota de neu'), x.cota != null ? '≈ ' + num(Math.round(x.cota / 50) * 50) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
-        [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %']
+        [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
       ];
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.z) + '</b></div>' +
         '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +

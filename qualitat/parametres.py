@@ -147,6 +147,8 @@ def files():
         ('% de l\'habitual', 'Franges dels gràfics', 'Sentinel-2: mediana i franja P25–P75 (amb 5 temporades o més). MODIS: P10–P90 i P25–P75', 'index.html',
          'Amb 9 temporades, el P10 i el P90 són pràcticament el mínim i el màxim; amb les 25 de MODIS sí que tenen sentit', 'conv'),
         ('% de l\'habitual', 'Referència', 'Mitjana de les altres temporades Sentinel-2 (des del 2017) a la mateixa data', 'index.html', '9 temporades: és l\'habitual dels últims anys, no una normal climàtica de 30 anys', 'conv'),
+        ('% de l\'habitual', 'Posició entre temporades', 'Lloc de la temporada, de més a menys neu, entre les que tenen valor el mateix dia: calen %s altres temporades o més, la meitat de la zona visible i una mitjana de la data del 5 %% de la zona o més' % py('xarxes/targeta.py', 'POS_MIN_ALTRES'), 'comu.js',
+         'Amb menys temporades, un lloc diu molt poc. Són les mateixes sèries i la mateixa data que el % de l\'habitual', 'conv'),
         ('% de l\'habitual', '«Dins del que és habitual»', 'Dins el terç central de les altres temporades a la mateixa data (85–115 % si n\'hi ha menys de 5)', 'index.html',
          'Com els butlletins climàtics, que classifiquen per terços o percentils dels anys de referència i no per un % fix' + ((': aquí els terços cauen, de mediana, al %s %% i al %s %%' % (hab.get('tercil_baix_pct'), hab.get('tercil_alt_pct'))) if hab else ''), 'conv'),
         ('% de l\'habitual', '«Molt per sota / molt per sobre» (crònica)', 'Per sota del 50 % o per sobre del 150 %', 'scripts/cronica.py',
