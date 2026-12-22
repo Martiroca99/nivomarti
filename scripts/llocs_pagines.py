@@ -1135,18 +1135,20 @@ def svg_perfil(rt, c, l):
 
 def orient_dret(rt, l):
     """Cap a on miren els pendents de 30° o més del traçat (rutes.json: orientació del píxel més dret a ~60 m de cada mostra):
-    les orientacions més freqüents fins a cobrir el 60 % dels trams, com a molt 3. Les del butlletí d'allaus es llegeixen igual."""
+    les orientacions més freqüents fins a cobrir el 60 % dels trams, com a molt 3. Si l'última empata amb d'altres, hi surten
+    totes: triar-ne una amagaria un vessant igual de freqüent. Les del butlletí d'allaus es llegeixen igual."""
     o = [m[5] for m in rt['mostres'] if m[4] >= 30 and m[5]]
     if len(o) < 8:      # menys de 200 m de terreny dret: no cal
         return ''
-    comp = sorted({x: o.count(x) for x in set(o)}.items(), key=lambda kv: -kv[1])
-    tria, acum = [], 0
+    ordre = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+    comp = sorted(((x, o.count(x)) for x in ordre if x in o), key=lambda kv: -kv[1])
+    tria, acum, ultim = [], 0, None
     for x, n in comp:
+        if (acum >= 0.6 * len(o) or len(tria) >= 3) and n != ultim:
+            break
         tria.append(x)
         acum += n
-        if acum >= 0.6 * len(o) or len(tria) == 3:
-            break
-    ordre = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+        ultim = n
     tria.sort(key=ordre.index)
     if l == 'en':
         tria = [x.replace('O', 'W') for x in tria]
