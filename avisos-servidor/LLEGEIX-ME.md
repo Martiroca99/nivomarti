@@ -12,3 +12,9 @@ Envia els avisos del web als mòbils (Web Push) des d'un Cloudflare Worker propi
 **Tornar enrere.** Posa `"actiu": false`: les altes noves tornen a ntfy.sh. `scripts/avisos.py` envia pels dos camins mentre `NTFY_FINS` no hagi passat.
 
 **No esborris la base de dades** `avisos-neu`: hi ha la clau VAPID, i sense ella totes les subscripcions deixen de funcionar.
+
+**Quan s'activi**, en el mateix canvi que posa `"actiu": true` cal actualitzar el paràgraf de privacitat (`sobre.html` i les traduccions a `i18n/`). Abans no, perquè encara no seria cert:
+
+- ca: <strong>Avisos al mòbil.</strong> Si actives «Avisa'm al mòbil», es guarda l'adreça d'enviament que el navegador dona al teu aparell i els avisos que has triat, sense nom, correu ni ubicació. Ho desa el nostre servidor d'avisos, allotjat a Cloudflare amb les dades a la Unió Europea, i s'esborra quan els desactives. Mentre dura el canvi, una part dels avisos encara passa pel servei ntfy.sh.
+- es: <strong>Avisos en el móvil.</strong> Si activas «Avísame en el móvil», se guarda la dirección de envío que el navegador da a tu dispositivo y los avisos que has elegido, sin nombre, correo ni ubicación. Lo guarda nuestro servidor de avisos, alojado en Cloudflare con los datos en la Unión Europea, y se borra cuando los desactivas. Mientras dura el cambio, una parte de los avisos todavía pasa por el servicio ntfy.sh.
+- en: <strong>Phone alerts.</strong> If you turn on “Alert me on my phone”, we store the delivery address your browser gives your device and the alerts you chose, with no name, email or location. Our alert server keeps them, hosted on Cloudflare with the data in the European Union, and deletes them when you turn alerts off. During the changeover, some alerts still go through the ntfy.sh service.
