@@ -26,6 +26,7 @@ F = %r
 e = json.load(open(F)); a = sys.argv[1:]
 metode, cami = a[a.index('-X') + 1], next(x for x in a if x.startswith('repos/')).split('/', 3)[3]
 if e.get('cau'): sys.exit('HTTP 503')
+if 'cru' in e: print(e['cru']); sys.exit()
 cos = json.load(sys.stdin) if '--input' in a else {}
 out = {}
 if cami == 'pages': out = {'source': {'branch': e['pages']}}
@@ -118,10 +119,13 @@ f = commit('Neu del dia 3', 1, robot=True, **{'dades.json': 'dia 3'})
 for sha, hores in ((a, 49), (b, 29), (d, 4), (f, 0.5)):
     publica(sha, hores)
 
-codi, text = executa('en-pausa'); mira('sense avís no està en pausa', codi == 1, text)
+codi, text = executa('en-pausa'); mira('sense avís no està en pausa', codi == 3, text)
 estat(cau=1); codi, text = executa('en-pausa'); mira('si GitHub no respon, es diu que no se sap', codi == 2, (codi, text)); estat(cau=0)
+for cru in ('<html>', '', '{}', '[{}]'):       # si la consulta peta, no es pot confondre amb «no hi ha pausa»
+    estat(cru=cru); codi, text = executa('en-pausa'); mira(f'una resposta estranya ({cru or "buida"}) atura la publicació', codi not in (0, 3), (codi, text))
+e = estat(); del e['cru']; ESTAT.write_text(json.dumps(e))
 estat(issues=[{'title': 'Web tornat enrere', 'number': 1, 'state': 'open', 'bot': False}])
-codi, text = executa('en-pausa'); mira('un avís obert per un desconegut no atura res', codi == 1, text); estat(issues=[])
+codi, text = executa('en-pausa'); mira('un avís obert per un desconegut no atura res', codi == 3, text); estat(issues=[])
 
 estat(pages='main'); codi, text = executa('torna'); mira('si el web surt de main, ho diu i no fa res', codi == 2 and web('index.html') == 'trencat', text); estat(pages='publicat')
 codi, text = executa('torna', PROVA='true')

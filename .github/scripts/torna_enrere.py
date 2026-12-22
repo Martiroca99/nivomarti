@@ -2,7 +2,7 @@
 
 python3 .github/scripts/torna_enrere.py torna       posa a «publicat» una versió que ja s'havia publicat (vegeu QUE)
 python3 .github/scripts/torna_enrere.py repren      treu la pausa: publica.yml torna a publicar main
-python3 .github/scripts/torna_enrere.py en-pausa    surt amb 0 si el web està en pausa (ho mira publica.yml abans de publicar)
+python3 .github/scripts/torna_enrere.py en-pausa    surt amb 0 si el web està en pausa i amb 3 si no (ho mira publica.yml abans de publicar)
 
 QUE    «automatic»: abans de l'últim canvi fet per una persona, si és de fa menys de dos dies; si no, la publicació anterior
        «anterior»: la publicació d'abans, sigui un canvi del web o només dades
@@ -44,7 +44,10 @@ def api(cami, metode='GET', **camps):
 
 def pauses():
     """Les issues que mantenen el web en pausa. Només compten les del robot: el repositori és públic i qualsevol en pot obrir."""
-    return [i for i in api('issues?state=open&creator=github-actions%5Bbot%5D&per_page=100') if i['title'] == TITOL]
+    obertes = api('issues?state=open&creator=github-actions%5Bbot%5D&per_page=100')
+    if not isinstance(obertes, list):
+        raise RuntimeError('GitHub no ha donat la llista d\'avisos: no se sap si el web està en pausa.')
+    return [i for i in obertes if i['title'] == TITOL]
 
 
 def es_avantpassat(a, b):
@@ -177,7 +180,7 @@ if __name__ == '__main__':
             obertes = pauses()
             if obertes:
                 print(f'::notice::El web està en pausa (issue {obertes[0]["number"]}, «{TITOL}»): no es publica res fins que es tanqui')
-            sys.exit(0 if obertes else 1)
+            sys.exit(0 if obertes else 3)   # no pas 1: és el codi de Python quan peta, i publica.yml es pensaria que no hi ha pausa
         {'torna': torna, 'repren': repren}[ordre]()
     except RuntimeError as e:
         escriu(f'::error::{e}' if not os.environ.get('GITHUB_STEP_SUMMARY') else f'**No s\'ha fet:** {e}')
