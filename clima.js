@@ -436,6 +436,10 @@
   // ---------- 3. Història des del 2000
   var METRIQUES = [
     { k: 'dies_neu', nom: 'Dies de neu', unitat: 'dies', titol: 'Dies de neu per temporada', mes: 'més', desc: 'Nombre mitjà de dies que un punt de la zona ha estat nevat (de l\'1 d\'octubre al 31 de juliol).' },
+    // Landsat sol: té fitxer propi (qualitat/landsat/serie.py) i no s'enganxa mai a Sentinel-2 ni a MODIS (cada satèl·lit
+    // veu una mica més o menys de neu, i la unió faria un salt fals)
+    { k: 'landsat', nom: 'Neu des del 1984', unitat: '%', unitatPendent: 'punts', beta: true, etiqueta: 'Neu mitjana', titol: 'Neu mitjana de l\'hivern amb Landsat', desc: 'Part del terreny per sobre dels 1.000 m que està nevada, de mitjana, de l\'1 de novembre al 31 de maig.',
+      context: 'La sèrie acaba l\'hivern 2020-21, i només es pot comparar amb ella mateixa: cada satèl·lit veu una mica més o menys de neu.' },
     { k: 'sup_max_km2', nom: 'Superfície màxima', unitat: 'km²', titol: 'Superfície nevada màxima', desc: 'La superfície nevada més gran de la temporada (MODIS).' },
     { k: 'swe_max_hm3', nom: 'Aigua màxima', unitat: 'hm³', titol: 'Màxim d\'aigua a la neu', desc: 'El màxim d\'aigua emmagatzemada a la neu de la temporada (ERA5-Land).' },
     { k: 'neu_caiguda_mm', nom: 'Neu caiguda', unitat: 'mm', titol: 'Neu caiguda (mm d\'aigua)', desc: 'Total de neu caiguda a la temporada, en mm d\'aigua (ERA5-Land).' },
@@ -448,14 +452,39 @@
     { k: 'albedo_primavera', nom: 'Albedo de primavera', unitat: '%', dec: 1, titol: 'Albedo mitjà de la neu al març i l\'abril', desc: 'Com més baix, més bruta o envellida és la neu i més de pressa es fon.' }
   ];
   function pintaXipsMetrica() {
-    document.getElementById('h-xips').innerHTML = METRIQUES.map(function (m) {
+    var fila = document.getElementById('h-xips'), x = fila.scrollLeft;      // al mòbil la fila llisca: no ha de tornar al principi
+    fila.innerHTML = METRIQUES.map(function (m) {
       return '<button type="button" class="xip" style="--c: var(--neu)" data-m="' + m.k + '" aria-pressed="' + (m.k === metrica) + '">' + m.nom + '</button>';
     }).join('');
+    fila.scrollLeft = x;
   }
   document.getElementById('h-xips').addEventListener('click', function (e) {
     var b = e.target.closest('.xip'); if (!b) { return; }
     metrica = b.dataset.m; pintaXipsMetrica(); pintaHistoria(selZ.value, Number(selT.value));
   });
+  // Landsat només es baixa quan es tria el seu botó. Una càrrega fallida no es desa: el botó de l'avís la torna a provar
+  var landsat = null;
+  function carregaLandsat() {
+    var refes = function () { if (metrica === 'landsat') { pintaHistoria(selZ.value, Number(selT.value)); } };
+    var avis = document.getElementById('h-error'); if (avis) { avis.remove(); }
+    if (carregaLandsat.va) { return; }
+    carregaLandsat.va = true;
+    carrega('dades/clima/landsat.json').then(function (d) { carregaLandsat.va = false; landsat = d.hiverns; refes(); }, function (e) {
+      carregaLandsat.va = false; console.warn('clima: landsat', e);
+      if (metrica !== 'landsat') { return; }
+      var d = avisError('No s\'ha pogut carregar la sèrie de Landsat.', carregaLandsat); d.id = 'h-error';
+      var th = document.getElementById('t-hist'); th.parentNode.insertBefore(d, th);
+    });
+  }
+  function filesHistoria(m, z) {
+    if (m.k === 'landsat') {
+      return (landsat || []).map(function (h) { var v = h.zones[z] || {}; return { a: h.temporada, v: v.pct == null ? null : v.pct, marge: v.marge, imatges: v.imatges, complet: true }; });
+    }
+    return resum.temporades.map(function (a) {
+      var ind = (resum.indicadors[a] || {})[z] || {};
+      return { a: a, v: valorMetrica(m, ind, a), complet: ind.complet };
+    });
+  }
   // Dates com a dia de l'any comptat des de l'1 de gener de l'any de la fusió
   function valorMetrica(m, ind, a) {
     var v = ind && ind[m.k];
@@ -486,10 +515,20 @@
     var m = METRIQUES.filter(function (x) { return x.k === metrica; })[0], c = colors();
     var z = m.nomesTota ? ZONA_TOTA : zona;
     document.getElementById('h-titol').textContent = m.titol + (m.nomesTota ? ' · tot el Pirineu català' : ' · ' + netejaNom(zona));
-    var files = resum.temporades.map(function (a) {
-      var ind = (resum.indicadors[a] || {})[z] || {};
-      return { a: a, v: valorMetrica(m, ind, a), complet: ind.complet };
-    });
+    // L'etiqueta es posa i es treu: amagada, el text de l'ajuda i de la descripció del gràfic («… BETA») la llegiria igual
+    var beta = document.getElementById('h-beta');
+    if (beta && !m.beta) { beta.remove(); }
+    if (!beta && m.beta) {
+      document.getElementById('h-titol').insertAdjacentHTML('afterend', ' <a class="beta" id="h-beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>');
+    }
+    document.getElementById('h-lab').hidden = m.k === 'landsat';      // el laboratori no té aquesta sèrie
+    var avis = document.getElementById('h-error'); if (avis) { avis.remove(); }
+    var files = filesHistoria(m, z);
+    if (!files.length) {      // Landsat encara no ha arribat
+      if (grafics['g-hist']) { grafics['g-hist'].destroy(); delete grafics['g-hist']; }
+      ['h-franges', 't-hist', 'h-records'].forEach(function (id) { document.getElementById(id).textContent = ''; });
+      carregaLandsat(); return;
+    }
     // Una sèrie que comença més tard (isoterma) es dibuixa des de la primera temporada amb dades: ni buits ni tendència abans
     while (files.length && files[0].v == null) { files.shift(); }
     var completes = files.filter(function (f) { return f.complet && f.v != null; });
@@ -509,13 +548,19 @@
       var vals = completes.map(function (f) { return f.v; });
       if (vals.length) { var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); minY = lo - (hi - lo) * 0.25; }
     }
-    var sets = [{ type: 'bar', label: m.nom, data: files.map(function (f) { return { x: nomTemp(f.a), y: f.v }; }),
+    var sets = [{ type: 'bar', label: m.etiqueta || m.nom, data: files.map(function (f) { return { x: nomTemp(f.a), y: f.v }; }),
                   backgroundColor: files.map(color), borderColor: files.map(function (f) { return f.a === triat ? c.text : 'transparent'; }),
                   borderWidth: files.map(function (f) { return f.a === triat ? 2 : 0; }), borderRadius: 3, order: 2 }];
     if (tr) {
       sets.push({ type: 'line', label: 'Tendència', data: files.map(function (f) { return { x: nomTemp(f.a), y: tr.a + tr.b * f.a }; }),
                   borderColor: c.text, borderDash: [6, 4], borderWidth: 1.6, pointRadius: 0, order: 1 });
     }
+    if (m.k === 'landsat') {      // marge per falta d'imatges: una ratlla fina damunt de cada barra
+      sets.push({ type: 'bar', label: 'Marge', data: files.map(function (f) { return { x: nomTemp(f.a), y: [Math.max(0, f.v - f.marge), f.v + f.marge] }; }),
+                  backgroundColor: c.text + '99', barThickness: 1.5, grouped: false, order: 0, amagaTooltip: true });
+    }
+    // Els hiverns d'abans del 2000 no són al selector de temporades: no es poden triar
+    var triable = function (a) { return resum.temporades.indexOf(a) >= 0; };
     dibuixa('g-hist', { data: { labels: files.map(function (f) { return nomTemp(f.a); }), datasets: sets }, options: opcions({
       interaction: { mode: 'index', intersect: false },
       // Tocar una barra tria aquella temporada per a tota la pàgina. Amb el dit, el primer toc només mostra el valor
@@ -524,13 +569,16 @@
       onClick: function (e, els) {
         if (!els.length) { return; }
         var i = els[0].index, cv = document.getElementById('g-hist');
-        if (cv.$tactil && cv.$abans !== i) { return; }
+        if ((cv.$tactil && cv.$abans !== i) || !triable(files[i].a)) { return; }
         setTimeout(function () { selT.value = files[i].a; pinta(); }, 0);
       },
-      plugins: { legend: { display: false }, tooltip: { footerFont: { weight: '500', size: 11.5 }, footerMarginTop: 6, callbacks: {
-        footer: function (it) { return document.getElementById('g-hist').$tactil && it.length && files[it[0].dataIndex].a !== triat ? 'Toca-la de nou per triar aquesta temporada' : ''; },
+      plugins: { legend: { display: false }, tooltip: { filter: function (it) { return !it.dataset.amagaTooltip; }, footerFont: { weight: '500', size: 11.5 }, footerMarginTop: 6, callbacks: {
+        footer: function (it) { return document.getElementById('g-hist').$tactil && it.length && files[it[0].dataIndex].a !== triat && triable(files[it[0].dataIndex].a) ? 'Toca-la de nou per triar aquesta temporada' : ''; },
         title: function (it) { var f = files[it[0].dataIndex]; return 'Temporada ' + nomTemp(f.a) + (f.complet ? '' : ' (en curs)'); },
-        label: function (it) { return it.dataset.label + ': ' + textMetrica(m, it.parsed.y, files[it.dataIndex].a); } } } },
+        label: function (it) {
+          var f = files[it.dataIndex], tx = it.dataset.label + ': ' + textMetrica(m, it.parsed.y, f.a);
+          return f.marge != null && it.dataset.type === 'bar' ? [tx + ' (±' + num(f.marge) + ')', 'Dies amb imatge clara: ' + f.imatges] : tx;
+        } } } },
       scales: { x: { type: 'category', ticks: { autoSkip: true, maxRotation: 0, autoSkipPadding: 8 } },
                 y: { min: minY == null ? undefined : (m.k === 'isoterma_hivern' ? Math.floor(minY / 100) * 100 : Math.floor(minY)), beginAtZero: minY == null,
                      title: { display: !!m.unitat || m.data, text: m.data ? 'data' : m.unitat },
@@ -544,17 +592,21 @@
       var k = hi2 > lo2 ? (f.v - mitj) / Math.max(hi2 - mitj, mitj - lo2) : 0; if (m.calor) { k = -k; }
       var col = k >= 0 ? 'rgba(31,111,235,' + (0.12 + 0.85 * k) + ')' : 'rgba(232,89,12,' + (0.12 - 0.85 * k) + ')';
       return '<i title="' + nomTemp(f.a) + ': ' + textMetrica(m, f.v, f.a) + '" style="background:' + col + (f.complet ? '' : ';opacity:.45') + '"></i>';
-    }).join('') + '<span>' + (files.length ? nomTemp(files[0].a) : '') + '</span><span>' + nomTemp(resum.temporades[resum.temporades.length - 1]) + '</span>';
+    }).join('') + '<span>' + (files.length ? nomTemp(files[0].a) : '') + '</span><span>' + nomTemp(files[files.length - 1].a) + '</span>';
 
     // Cada frase en un <span> propi perquè el traductor (es/en) les trobi senceres al diccionari
     var frases = [m.desc];
+    if (m.k === 'landsat') {
+      frases.push('La ratlla fina és el marge per falta d\'imatges clares: de mitjana, ±' + num(mitjana(files.map(function (f) { return f.marge; }))) + ' punts.');
+      frases.push('Si les ratlles de dos hiverns se solapen, no es pot dir quin va tenir més neu.');
+    }
     if (tr) {
       var perDecada = tr.b * 10, clar = Math.abs(tr.z) >= 1.96;
       var tx = m.data ? (Math.abs(Math.round(perDecada)) + ' dies ' + (perDecada < 0 ? 'abans' : 'més tard'))
-                      : (num(Math.abs(perDecada), m.dec || (Math.abs(perDecada) < 10 ? 1 : 0)) + ' ' + m.unitat + (perDecada < 0 ? ' menys' : ' més'));
+                      : (num(Math.abs(perDecada), m.dec || (Math.abs(perDecada) < 10 ? 1 : 0)) + ' ' + (m.unitatPendent || m.unitat) + (perDecada < 0 ? ' menys' : ' més'));
       var dec = m.dec || (Math.abs(perDecada) < 10 ? 1 : 0), sg = function (v) { return (v < 0 ? '−' : '+') + num(Math.abs(v), dec); };
       frases.push('Tendència: ' + tx + ' per dècada (' + completes[0].a + '–' + (completes[completes.length - 1].a + 1) + ').');
-      if (tr.lo != null && tr.hi != null) { frases.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + m.unitat) + ' per dècada.'); }
+      if (tr.lo != null && tr.hi != null) { frases.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + (m.unitatPendent || m.unitat)) + ' per dècada.'); }
       frases.push(
                   clar ? m.curt || 'És una tendència clara: estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Les diferències entre anys són més grans que la tendència: encara no és estadísticament clara.',
                   m.context || '',
@@ -571,12 +623,14 @@
     var etM = m.data ? 'La més tardana' : m.calor ? 'La més alta' : 'La que més', etm = m.data ? 'La més primerenca' : m.calor ? 'La més baixa' : 'La que menys';
     var actual = files.filter(function (f) { return f.a === triat; })[0];
     var pos = actual && actual.complet && actual.v != null ? ord.indexOf(actual) + 1 : null;
+    var ambMarge = function (f) { return textMetrica(m, f.v, f.a) + (f.marge != null ? ' ± ' + num(f.marge) : ''); };
     rec.innerHTML = [
-      ['🏔', etM, nomTemp(max.a), textMetrica(m, max.v, max.a)],
-      ['🌱', etm, nomTemp(min.a), textMetrica(m, min.v, min.a)],
+      ['🏔', etM, nomTemp(max.a), ambMarge(max)],
+      ['🌱', etm, nomTemp(min.a), ambMarge(min)],
       ['≈', 'Mitjana ' + completes[0].a + '–' + (completes[completes.length - 1].a + 1), '', textMetrica(m, m.data ? Math.round(mitj) : mitj, 2000)],
-      ['★', 'Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), textMetrica(m, actual && actual.v, triat)]
-    ].map(function (r) { return '<div class="record"><span class="ic">' + r[0] + '</span><span class="et">' + r[1] + '</span><b>' + r[3] + '</b><span class="det">' + r[2] + '</span></div>'; }).join('');
+      // Landsat: sense posició (els marges se solapen) i sense targeta si la temporada triada no és a la sèrie
+      m.k === 'landsat' ? actual && ['★', 'Temporada ' + nomTemp(triat), '', ambMarge(actual)] : ['★', 'Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), textMetrica(m, actual && actual.v, triat)]
+    ].filter(Boolean).map(function (r) { return '<div class="record"><span class="ic">' + r[0] + '</span><span class="et">' + r[1] + '</span><b>' + r[3] + '</b><span class="det">' + r[2] + '</span></div>'; }).join('');
   }
 
   // ---------- 4. Isoterma de 0 °C i temperatura
