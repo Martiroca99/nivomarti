@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2f18049f">
+  <link rel="stylesheet" href="estil.min.css?v=903221ee">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -784,6 +784,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li id="ind-grau"><b>What each degree costs</b> <span class="beta">BETA</span>. For each zone, least-squares regression of the snow days (MODIS) of each complete season against the mean December–February temperature (ERA5-Land). It gives the slope (days per °C), Pearson's r, the t-test p-value (n − 2 degrees of freedom) and the 95 % confidence interval of the slope by bootstrap (2,000 pair resamples, fixed seed). The figure is only shown if p &lt; 0.05. The same method is applied to maximum area and melt date. It is past sensitivity, not a projection: warm winters are often dry too, and the line doesn't separate temperature from precipitation.</li>
     <li id="ind-desembre"><b>December doesn't rule</b>. For each zone and complete season, the mean MODIS % snow-covered of each month from November to May (a month is valid with 20 or more days of data). Spearman rank correlation between every pair of months, with the p-value from the t approximation. Table of thirds: Decembers and Aprils split into thirds (low, middle, high) and counted. The sentence says December foretells April only if the correlation is positive and p &lt; 0.05.</li>
     <li id="ind-solana"><b>South- and north-facing slopes</b> <span class="beta">BETA</span>. For each Sentinel-2 image and zone, the snow line on the south aspect minus that on the north aspect, if both exist and the zone fit has R² ≥ 0.7. The usual value is the median of all images since 2017, with the 10th–90th percentile range (whole Pyrenees: +234 m, from +105 to +371 m, 179 images). The relationship with days since the last snowfall (snowfalls flagged with the same rule as “Snowfalls and melts” on the home page) is measured with Spearman correlation: across the whole Pyrenees it grows the longer it has gone without snowing (0.29, p &lt; 0.001, 170 images), but not in every zone. When south-facing slopes don't reach 50 % snow cover even at 3,200 m, there is no south snow line and the difference isn't given, even though it is the largest. The day's difference from VIIRS (500 m) is saved in the file as a BETA value but not shown.</li>
+  </ul>
+  </details>
   <h3 id="episodis">Major snowfalls and melts since 2000 <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
   <p>The catalogue in the <a href="en/cronica.html#grans-nevades">weekly report</a> looks in the daily MODIS series since 2000 for sudden jumps in the snow-covered area of the Catalan Pyrenees, and tells whether the snow came in from the west (Atlantic) or from the east (Mediterranean). Since 2017 each episode is checked with Sentinel-2.</p>
   <details class="plec"><summary>More details</summary>

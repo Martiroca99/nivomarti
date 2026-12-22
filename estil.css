@@ -351,7 +351,7 @@ nav .et-seccions { opacity: .7; font-size: .82rem; }
 .avanc-clima .mesura .franja { position: absolute; top: -5px; bottom: -5px; border-radius: 4px; background: rgba(255,255,255,.2); outline: 1px dashed rgba(255,255,255,.55); z-index: 0; }
 .avanc-clima .mesura .tic { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 1px dashed rgba(255,255,255,.6); z-index: 2; }
 .avanc-clima .mesura .tic.cent { top: -8px; bottom: -8px; border-left: 3px solid #fff; margin-left: -1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }   /* es veu també quan el blanc la passa */
-.avanc-clima .mesura .et { position: absolute; top: 15px; transform: translateX(-50%); font-size: .68rem; opacity: .8; white-space: nowrap; line-height: 1; }
+.avanc-clima .mesura .et { position: absolute; top: 15px; transform: translateX(-50%); font-size: .6875rem; opacity: .8; white-space: nowrap; line-height: 1; }
 .avanc-clima .mesura .et:first-of-type { transform: none; }
 .avanc-clima .mesura .et:last-of-type { transform: translateX(-100%); }
 .avanc-clima .mesura .et-cent { font-weight: 700; opacity: 1; }
@@ -767,7 +767,7 @@ header .primer-pla { fill: var(--terra); }
 .portada .pt-barra u { position: absolute; top: 0; bottom: 0; width: 0; border-radius: 0 99px 99px 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7);
   background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .4) 0 2px, transparent 2px 5px); animation: pt-fon .5s ease 1.1s both; }
 .portada .pt-barra b { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3); }
-.portada .pt-barra b::after { content: 'habitual'; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: .68rem; font-weight: 600; letter-spacing: .06em; opacity: .75; white-space: nowrap; }
+.portada .pt-barra b::after { content: 'habitual'; position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-size: .6875rem; font-weight: 600; letter-spacing: .06em; opacity: .75; white-space: nowrap; }
 :lang(es) .portada .pt-barra b::after { content: 'habitual'; }
 :lang(en) .portada .pt-barra b::after { content: 'normal'; }
 .portada .pt-font { margin: 34px 0 0; font-size: .84rem; opacity: .85; max-width: 30em; line-height: 1.45; }
@@ -898,7 +898,7 @@ header .primer-pla { fill: var(--terra); }
 .fz-ara { fill: none; stroke: var(--neu); stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .fz-punt { fill: var(--neu); }
 .fz-reixa { stroke: var(--vora); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.fz-mesos { position: relative; height: 1.2em; font-size: .68rem; color: var(--suau); }
+.fz-mesos { position: relative; height: 1.2em; font-size: .6875rem; color: var(--suau); }
 .fz-mesos span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .fz-llegenda { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .7rem; color: var(--suau); }
 .fz-llegenda i { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin-right: 4px; }
@@ -1476,7 +1476,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
   .cr-film-control { flex-direction: column; gap: 4px; }
   .cr-film-play { width: 100%; }
   .cr-film-pista { width: 100%; }
-  .cr-film-eix { font-size: .66rem; }
+  .cr-film-eix { font-size: .6875rem; }
 }
 @media (prefers-reduced-motion: reduce) { .cr-film-capa { transition: none; } }
 .cr-grafic { margin: 1rem 0; }
@@ -1533,7 +1533,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .punt-cal-barra i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: #1d4ed8; }
 [data-tema="fosc"] .punt-cal-barra i { background: #60a5fa; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .punt-cal-barra i { background: #60a5fa; } }
-.punt-cal-mesos { display: grid; grid-template-columns: 30fr 31fr 31fr 28fr 31fr 30fr 36fr; font-size: .68rem; line-height: 1.2; color: var(--suau); }
+.punt-cal-mesos { display: grid; grid-template-columns: 30fr 31fr 31fr 28fr 31fr 30fr 36fr; font-size: .6875rem; line-height: 1.2; color: var(--suau); }
 .punt-cal-mesos span { border-left: 1px solid var(--vora, #d6dde6); padding-left: 2px; white-space: nowrap; overflow: hidden; }
 .punt-extra { border-top: 1px solid var(--vora); padding-top: .3rem; }
 .punt-links { display: flex; flex-direction: column; gap: .2rem; margin-top: .45rem !important; }
@@ -1551,7 +1551,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .sortida-desa { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin: .2rem 0 .8rem; }
 .sortida-llista { font-weight: 600; font-size: .9rem; }
 .sortida-avis { margin: -.3rem 0 .9rem; font-size: .9rem; color: var(--suau); }
-.s-xarxa { display: inline-block; margin: 0 0 .6rem; padding: .2rem .7rem; border-radius: 999px; font-size: .82rem; font-weight: 600; background: rgba(22,163,74,.12); color: #15803d; }
+.s-xarxa { display: inline-block; margin: 0 0 .6rem; padding: .2rem .7rem; border-radius: 999px; font-size: .82rem; font-weight: 600; background: rgba(22,163,74,.12); color: #166534; }
 .s-xarxa.fora { background: rgba(224,184,74,.18); color: #8a6a0a; }
 .s-llista { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; }
 .s-llista li { display: flex; align-items: stretch; gap: .4rem; }
@@ -1642,15 +1642,15 @@ html[data-tema="fosc"] .t-lila { color: #b69cff; }
 /* Rosa nival (muntanya.html · Allaus): % nevat per orientació i altitud */
 .rosa-nival h4 { margin: 4px 0 6px; font-size: .92rem; }
 .rosa-nival .rn-cos { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.rosa-nival svg { width: 210px; height: 210px; flex: none; }
+.rosa-nival svg { width: min(270px, 100%); height: auto; aspect-ratio: 1; flex: none; }   /* 270 px: els números dels anells hi caben a 11 px */
 .rosa-nival .rn-cel { fill: #1d4ed8; stroke: var(--targeta-b); stroke-width: 1.2; }
-.rosa-nival .rn-num { font-size: 8.5px; font-weight: 600; text-anchor: middle; fill: var(--text); pointer-events: none; }
+.rosa-nival .rn-num { font-size: 10px; font-weight: 600; text-anchor: middle; fill: var(--text); pointer-events: none; }
 .rosa-nival .rn-num.rn-clar { fill: #fff; }
 .rosa-nival .rn-buit { fill: transparent; stroke: var(--targeta-vora, #d8dee8); stroke-width: 1; stroke-dasharray: 2 2; }
 .rosa-nival .rn-lletra { font-size: 13px; font-weight: 700; text-anchor: middle; fill: var(--suau, #5b6475); }
 .rosa-nival .rn-info { flex: 1; min-width: 160px; font-size: .86rem; }
 .rosa-nival .rn-info p { margin: 0 0 4px; }
-.rosa-nival .rn-cotes { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 12px; justify-content: start; }
+.rosa-nival .rn-cotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.8em, 1fr)); gap: 2px 12px; }
 .rosa-nival .rn-escala { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .75rem; color: var(--suau); }
 .rosa-nival .rn-escala i { width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(29,78,216,.06), #1d4ed8); }
 [data-tema="fosc"] .rosa-nival .rn-cel { fill: #3b82f6; }
@@ -1781,7 +1781,7 @@ details.lab-detall[open] > summary { margin-bottom: 10px; }
 .lab-zona-s2 select { margin-left: 4px; }
 .lab-lloc-s { height: 360px !important; }
 @media (max-width: 760px) { .lab-detall-graf { grid-template-columns: 1fr; } }
-.xip-nou { display: inline-block; vertical-align: middle; margin-left: 6px; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ffd43b; color: #3b2a00; animation: novetat-xip 1.6s ease-in-out infinite; }
+.xip-nou { display: inline-block; vertical-align: middle; margin-left: 6px; font-size: .6875rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: #ffd43b; color: #3b2a00; animation: novetat-xip 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .xip-nou { animation: none; } }
 nav .pag:has(.xip-nou) { position: relative; }
 nav .pag .xip-nou { position: absolute; top: -9px; right: -6px; margin: 0; font-size: .58rem; padding: 1px 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); pointer-events: none; }
@@ -1801,7 +1801,7 @@ dl.camps-json dd { margin: 2px 0 0 0; color: var(--suau); }
 #dades-obertes + p code { overflow-wrap: anywhere; }
 
 /* Confiança de les xifres d'avui (comu.js, window.confianca; enllaça a com-funciona.html#confianca) */
-.confianca { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; border: 1px solid currentColor; background: rgba(255, 255, 255, .5); }
+.confianca { display: inline-flex; align-items: center; min-height: 24px; box-sizing: border-box; gap: 5px; margin-top: 4px; padding: 1px 8px 1px 6px; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.5; text-decoration: none; white-space: nowrap; border: 1px solid currentColor; background: rgba(255, 255, 255, .5); }
 .confianca::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .confianca:hover { text-decoration: underline; }
 .confianca.alta { color: #15803d; }
@@ -1952,7 +1952,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ep { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 1px solid var(--targeta-vora); border-radius: 999px;
       background: transparent; color: var(--text); font: inherit; font-size: .78rem; line-height: 1.35; cursor: pointer; white-space: nowrap; }
 .ep:hover, .ep:focus-visible { border-color: var(--neu); background: color-mix(in srgb, var(--neu) 7%, transparent); }
-.ep b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: .68rem; }
+.ep b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: .6875rem; }
 .ep-km { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ep-era5, .ep-xema { color: var(--suau); }
 .ep-xema::before, .ep-era5::before { content: "· "; }
@@ -1968,7 +1968,9 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .m-refugi-dades span + span::before { content: "· "; margin-left: -6px; }
 .m-refugi-enllacos { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; font-size: .82rem; font-weight: 600; }
 .m-refugi-enllacos a { color: var(--neu); text-decoration: none; }
-.m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: var(--neu); background: color-mix(in srgb, var(--neu) 10%, transparent); }
+.m-refugi-neu { align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 600; color: #1759c4; background: color-mix(in srgb, var(--neu) 10%, transparent); }
+:root[data-tema="fosc"] .m-refugi-neu { color: var(--neu-text); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .m-refugi-neu { color: var(--neu-text); } }
 .m-refugi-enllacos a:hover { text-decoration: underline; }
 
 /* Laboratori · zona contra zona */
@@ -2043,7 +2045,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 
 /* Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, scripts/llocs.py) */
 .ll-molla { font-size: .82rem; color: var(--suau); margin: 0 0 4px; }
-.ll-molla a { color: var(--neu); text-decoration: none; }
+.ll-molla a { color: var(--neu-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .ll-molla a:hover { text-decoration: underline; }
 .ll-temp { display: block; width: 100%; height: auto; margin-top: 4px; }
 .ll-reixa { stroke: var(--vora); stroke-width: 1; }
@@ -2102,7 +2104,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .terreny-lleg { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; }
 .terreny-lleg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
 .terreny-rampa { display: block; width: 100%; height: 10px; border-radius: 5px; border: 1px solid rgba(0,0,0,.12); }
-.terreny-eix { display: flex; justify-content: space-between; width: 100%; font-size: .68rem; color: var(--suau); }
+.terreny-eix { display: flex; justify-content: space-between; width: 100%; font-size: .6875rem; color: var(--suau); }
 /* Capa «On falta la neu» del mapa de la portada (scripts/neu_punt.py) */
 .anom-caixa { max-width: min(420px, calc(100vw - 40px)); padding: 6px 9px; border-radius: 8px; background: rgba(255, 255, 255, .94); color: #1f2937; font-size: .76rem; line-height: 1.35; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
 .anom-caixa .anom-lleg { display: flex; flex-wrap: wrap; gap: 2px 10px; }
@@ -2603,7 +2605,7 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
   background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); box-sizing: border-box; }
 .xm-punt b { position: relative; z-index: 2; color: #fff; font: 700 11px/1 system-ui, sans-serif; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .xm-seca .xm-punt { border-width: 1.5px; opacity: .85; }
-.xm-seca .xm-zero { font-size: 10px; }
+.xm-seca .xm-zero { font-size: 11px; }
 .xm-vella .xm-punt { opacity: .6; border-style: dashed; }
 .xm-pols { position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #fff; pointer-events: none; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -2677,7 +2679,7 @@ header.nevant .estels { visibility: hidden; }
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina strong, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 2; }
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina .fletxa-pagina { grid-column: 3; align-self: center; }
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina strong { padding-top: 1px; }
-.enllac-pagina .xip-nou { color: #3b2a00; font-size: .68rem; }
+.enllac-pagina .xip-nou { color: #3b2a00; font-size: .6875rem; }
 @media (max-width: 700px) { :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina::before { width: 36px; height: 36px; border-radius: 10px; background-size: 21px 21px; } }
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="neu3d.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z'/%3E%3Cpath d='M12 21.5V12M20.5 7.25L12 12 3.5 7.25'/%3E%3C/svg%3E"); }
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .enllac-pagina[href$="laboratori.html"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6feb' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.3 19.2A1.5 1.5 0 0 0 5.6 21.5h12.8a1.5 1.5 0 0 0 1.3-2.3L14 8.7V2.5'/%3E%3Cpath d='M7.2 15h9.6'/%3E%3C/svg%3E"); }
@@ -2939,11 +2941,12 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   :root:not([data-tema="clar"]) .v3d-obre { color: var(--neu); }
   :root:not([data-tema="clar"]) .as-dia[aria-checked="true"] { background: var(--neu); border-color: var(--neu); color: var(--fons); }
 }
-/* Gràfics SVG de les fitxes al mòbil: el text dels eixos es reduïa a ~6 px en escalar; ara ~9-10 px */
+/* Gràfics SVG de les fitxes al mòbil: el text dels eixos es reduïa a ~6 px en escalar; ara, 11 px o més a qualsevol amplada (el dibuix fa 480 o 520 unitats d'ample) */
 @media (max-width: 600px) {
-  .ll-temp .ll-eix, .rt-perfil .rt-eix { font-size: 18px; }
+  .ll-temp .ll-eix { font-size: 18px; } .rt-perfil .rt-eix { font-size: 20px; }
   svg.ll-temp, svg.rt-perfil { overflow: visible; }
 }
+@media (max-width: 359px) { .ll-temp .ll-eix { font-size: 21px; } .rt-perfil .rt-eix { font-size: 23px; } }
 /* Llegenda del «Dia a dia» al mòbil: els dos elements un sota l'altre i alineats (el segon quedava sagnat) */
 @media (max-width: 600px) { .dd-ll > span { display: block; margin: 4px 0 0; } }
 .dd-cos p.nota-grafic { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
@@ -3153,7 +3156,9 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 /* Rànquing «On hi ha neu avui»: la posició en un cercle; els tres primers, plens */
 #r-llista .m-fila { grid-template-columns: 26px minmax(0, 1fr) minmax(56px, 24%) 3.2em; }
 #r-llista .m-pos { justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; text-align: center;
-  font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--neu-text); background: color-mix(in srgb, var(--neu) 10%, transparent); }
+  font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #1759c4; background: color-mix(in srgb, var(--neu) 10%, transparent); }
+:root[data-tema="fosc"] #r-llista .m-pos { color: var(--neu-text); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-pos { color: var(--neu-text); } }
 #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #fff; background: var(--neu); box-shadow: 0 2px 6px color-mix(in srgb, var(--neu) 35%, transparent); }
 :root[data-tema="fosc"] #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #r-llista .m-fila:nth-child(-n+3) .m-pos { color: #0b1a33; } }
@@ -3240,7 +3245,7 @@ html.app-mobil header { padding-top: calc(18px + env(safe-area-inset-top)); }
   background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px);
   border-top: 1px solid rgba(15, 40, 80, .1); box-shadow: 0 -6px 24px rgba(10, 30, 60, .07); view-transition-name: barra-app; }
 .barra-app a, .barra-app button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px;
-  font: inherit; font-size: .68rem; font-weight: 600; letter-spacing: .01em; color: #5b6b82; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-size: .6875rem; font-weight: 600; letter-spacing: .01em; color: #5b6b82; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer;
   -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .barra-app .ba-ic { display: grid; place-items: center; width: 54px; height: 30px; border-radius: 999px; transition: background .25s, transform .2s cubic-bezier(.2, .9, .3, 1.4); }
 .barra-app svg { width: 23px; height: 23px; }
@@ -4537,12 +4542,12 @@ html.cg-obert, html.cg-obert body { overflow: hidden; }
 .lv-nom::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: max(4px, calc(var(--lv-h) * var(--y) / 100 - 3px)); background: rgba(16, 35, 63, .38); }
 .lv-t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); max-height: calc(var(--lv-banda) - 10px); overflow: hidden; text-overflow: ellipsis; }
 .lv-t b { display: block; font-weight: 600; text-shadow: 0 0 3px rgba(255, 255, 255, .55); }
-.lv-t i { display: block; font-style: normal; font-size: .64rem; opacity: .72; }
+.lv-t i { display: block; font-style: normal; font-size: .6875rem; opacity: .9; }
 .lv-nom.lv-fitxa b { font-weight: 800; color: #0b2a57; }
 .lv-nom.lv-fitxa::after { background: rgba(11, 42, 87, .8); width: 2px; margin-left: -.5px; }
 a.lv-nom:hover b, a.lv-nom:focus-visible b { text-decoration: underline; }
 .lv-rumbs { position: absolute; left: 0; right: 0; bottom: 6px; height: 0; pointer-events: none; }
-.lv-rumb { position: absolute; bottom: 0; transform: translateX(-50%); font-size: .68rem; font-weight: 700; color: #fff; letter-spacing: .04em;
+.lv-rumb { position: absolute; bottom: 0; transform: translateX(-50%); font-size: .6875rem; font-weight: 700; color: #fff; letter-spacing: .04em;
   padding: 2px 6px; border-radius: 999px; background: rgba(16, 35, 63, .45); }
 .lv-rumb.lv-card { font-size: .76rem; background: rgba(16, 35, 63, .62); }
 .lv-barra { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }

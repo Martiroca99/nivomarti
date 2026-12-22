@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=2f18049f">
+  <link rel="stylesheet" href="estil.min.css?v=903221ee">
   <style>/* «Les grans nevades des del 2000» (cronica.js, episodis) */
 .gn { margin: 2rem 0; }
 .gn-titular { font-size: 1.05rem; }
@@ -45,6 +45,7 @@
 .grafic .lloc.gn-lloc { height: 600px; }
 @media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } .gn-zona-l { width: 100%; } .gn-zona-l select { flex: 1; max-width: none; } }
 .gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
+#gn-xips .xip[aria-pressed="true"] { color: var(--ct, #fff); } #gn-xips .xip[aria-pressed="true"]::before { background: var(--ct, #fff); }
 .gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
 .gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
 .gn-fitxa .gn-rang { font-weight: 700; }
@@ -689,6 +690,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="avisos-web.js?v=6" defer></script>
-<script src="cronica.js?v=30" defer></script>
+<script src="cronica.js?v=31" defer></script>
 </body>
 </html>
