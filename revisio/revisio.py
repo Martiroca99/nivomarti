@@ -359,6 +359,23 @@ def revisa_beta():
 
 # ---------------------------------------------------------------- 3. Mapa
 
+def revisa_informe():
+    """L'informe mensual en PDF (scripts/informe_mensual.py) del mes acabat ha de ser-hi a partir del dia 14, de desembre a juny."""
+    mes_passat = AVUI.replace(day=1) - dt.timedelta(days=1)
+    if AVUI.day < 14 or mes_passat.month not in (11, 12, 1, 2, 3, 4, 5):
+        return
+    mes = mes_passat.strftime('%Y-%m')
+    try:
+        fets = [i['mes'] for i in llegeix_json('dades/informes/index.json')]
+    except Exception as e:
+        avis('informe', f'dades/informes/index.json no es pot llegir: {e}')
+        return
+    if mes in fets:
+        ok('informe', f'informe mensual de {mes} publicat')
+    else:
+        avis('informe', f'falta l\'informe mensual de {mes} (workflow informe.yml; si el mes no té cap imatge clara, és normal)')
+
+
 def revisa_mapa(act):
     if not act:
         return
@@ -599,7 +616,7 @@ def main():
 
     def dades():
         act['d'] = revisa_dades()
-    for pas in (revisa_workflows, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_enllacos, revisa_app, revisa_beta, revisa_pagines):
+    for pas in (revisa_workflows, dades, revisa_coherencia, revisa_informe, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_enllacos, revisa_app, revisa_beta, revisa_pagines):
         try:
             pas()
         except Exception as e:

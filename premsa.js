@@ -32,6 +32,27 @@
     if (c.temporades && c.temporades.length) { posa('px-temp', num(c.temporades.length)); }
   }).catch(function () {});
 
+  // Informes mensuals en PDF (scripts/informe_mensual.py): el més nou primer. El ?v= és la data de publicació o de revisió,
+  // perquè un informe revisat no surti de la memòria cau
+  var INF = { ca: { km: '{0} km² nevats el {1}', rev: 'revisat el {0}', no: 'Ara mateix no es pot carregar la llista d\'informes. Torna-ho a provar d\'aquí a una estona.' },
+              es: { km: '{0} km² nevados el {1}', rev: 'revisado el {0}', no: 'Ahora mismo no se puede cargar la lista de informes. Vuelve a probarlo dentro de un rato.' },
+              en: { km: '{0} km² of snow cover on {1}', rev: 'revised on {0}', no: 'The list of reports cannot be loaded right now. Please try again in a while.' } }[lang];
+  var NOMS = { ca: 'Català', es: 'Castellano', en: 'English' };
+  function diaMes(iso) { return new Date(iso + 'T12:00:00').toLocaleDateString(loc, { day: 'numeric', month: 'long' }); }
+  if ($('informes')) {
+    json('dades/informes/index.json').then(function (ix) {
+      if (!ix.length) { throw new Error('buit'); }
+      posa('informes', ix.map(function (i) {
+        var mes = new Date(i.mes + '-15T12:00:00').toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+        var sota = INF.km.replace('{0}', num(i.km2)).replace('{1}', diaMes(i.imatge)) + (i.revisat ? ' · ' + INF.rev.replace('{0}', diaMes(i.revisat)) : '');
+        return '<li translate="no"><strong>' + mes.charAt(0).toUpperCase() + mes.slice(1) + '<small>' + sota + '</small></strong>' +
+          [lang].concat(['ca', 'es', 'en'].filter(function (l) { return l !== lang; })).map(function (l) {
+            return '<a href="informes/neu-pirineu-' + i.mes + '_' + l + '.pdf?v=' + (i.revisat || i.publicat) + '" type="application/pdf" lang="' + l + '">PDF · ' + NOMS[l] + '</a>';
+          }).join('') + '</li>';
+      }).join(''));
+    }).catch(function () { posa('informes', '<li>' + INF.no + '</li>'); });
+  }
+
   // Botons «Copia»
   var fet = { ca: 'Copiat ✓', es: 'Copiado ✓', en: 'Copied ✓' }[lang] || 'Copiat ✓';
   Array.prototype.forEach.call(document.querySelectorAll('.premsa-copia'), function (b) {
