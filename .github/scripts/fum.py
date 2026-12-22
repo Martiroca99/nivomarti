@@ -20,7 +20,7 @@ PAGINES = os.environ.get('FUM_PAGINES', '').split(',') if os.environ.get('FUM_PA
 IDIOMES = {'ca': '', 'es': 'es/', 'en': 'en/'}
 if os.environ.get('FUM_IDIOMA'):
     IDIOMES = {os.environ['FUM_IDIOMA']: IDIOMES[os.environ['FUM_IDIOMA']]}
-NOMES_CA = ['panell.html', 'butlleti.html', 'widget.html']
+NOMES_CA = ['panell.html', 'butlleti.html', 'widget.html', 'andorra/index.html']
 # Avisos del navegador que no depenen del nostre codi
 IGNORA = ('ViewTransition', 'Transition was aborted', 'ResizeObserver loop')
 

@@ -18,6 +18,7 @@ on:
       - "Versions en castellà i anglès"
       - "Informe mensual en PDF"
       - "Neu diària MODIS"
+      - "Neu d'Andorra"
       - "Observacions de camp"
       - "Pistes d'esquí (OpenStreetMap)"
       - "Qualitat dels productes"
