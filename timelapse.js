@@ -41,6 +41,9 @@
     return cau[f];
   }
 
+  // Mateixos llindars que la resta de la portada: 90 % vist per donar un total («Abans i ara») i almenys la meitat per donar una xifra
+  var VIST_TOT = 90;
+  function pocVista(f) { return f.vist != null && f.vist < 0.5; }
   function mostra(i) {
     if (!fotos.length) { return; }
     i = Math.max(0, Math.min(fotos.length - 1, i));
@@ -52,7 +55,10 @@
     var f = fotos[i], torn = ++demanat;
     el('tl-data').textContent = dataText(f.d, true);
     el('tl-ara').hidden = !f.ara;     // darrer fotograma: la darrera imatge (la de la targeta i «Abans i ara»)
-    el('tl-xifra').textContent = f.neu_ha != null ? '· ' + km2(f.neu_ha) + ' km² amb neu' : '';
+    // neu_ha és només la neu vista: amb setmanes tapades no és el total del Pirineu
+    var pv = f.vist != null ? Math.round(f.vist * 100) : 100;
+    el('tl-xifra').textContent = pocVista(f) ? '· massa núvols: només es veia el ' + pv + ' % del terreny'
+      : f.neu_ha == null ? '' : pv < VIST_TOT ? '· almenys ' + km2(f.neu_ha) + ' km² amb neu (es veia el ' + pv + ' % del terreny)' : '· ' + km2(f.neu_ha) + ' km² amb neu';
     var lent = setTimeout(function () { if (torn === demanat) { el('tl-carrega').hidden = false; } }, 250);
     carrega(fitxer(f)).then(function (u) {
       if (torn !== demanat) { return; }
@@ -97,13 +103,13 @@
     }
     c.textContent = '';
     var max = 0;
-    fotos.forEach(function (f) { if (f.neu_ha > max) { max = f.neu_ha; } });
+    fotos.forEach(function (f) { if (f.neu_ha > max && !pocVista(f)) { max = f.neu_ha; } });
     c.hidden = fotos.length < 2 || !max;
     if (c.hidden) { return; }
     fotos.forEach(function (f, i) {
       var b = document.createElement('span');
-      b.style.setProperty('--h', f.neu_ha != null ? Math.max(4, Math.round(f.neu_ha / max * 100)) + '%' : '4%');
-      if (f.neu_ha == null) { b.className = 'buida'; }
+      b.style.setProperty('--h', f.neu_ha != null && !pocVista(f) ? Math.max(4, Math.round(f.neu_ha / max * 100)) + '%' : '4%');
+      if (f.neu_ha == null || pocVista(f)) { b.className = 'buida'; }
       b.addEventListener('click', function () { atura(); mostra(i); });
       c.appendChild(b);
     });

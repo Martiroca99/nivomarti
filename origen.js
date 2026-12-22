@@ -96,7 +96,7 @@
   function parts(id) {
     var e = document.getElementById(id); if (!e) { return ''; }
     var t = [];
-    Array.prototype.forEach.call(e.childNodes, function (n) { var x = n.textContent.replace(/\s+/g, ' ').trim(); if (x) { t.push(x); } });
+    Array.prototype.forEach.call(e.childNodes, function (n) { var x = n.textContent.replace(/\s+/g, ' ').replace(/^[\s·]+|[\s·]+$/g, ''); if (x) { t.push(x); } });
     return t.join(' · ');
   }
   function zonaTriada() { var s = document.getElementById('sel-zona'); return s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : ''; }

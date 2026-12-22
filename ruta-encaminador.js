@@ -566,7 +566,7 @@ function recta(A, B) {
 function encaminaTram(font, A, B, mode, avisos) {
   var idx = font.idx, d = distM([A.lat, A.lon], [B.lat, B.lon]);
   if (d > COST.distMax) {
-    return Promise.reject(new Error('El tram fa ' + (d / 1000).toFixed(1) + ' km en línia recta: massa llarg per traçar-lo automàticament (màxim ' + COST.distMax / 1000 + ' km). Afegeix punts intermedis.'));
+    return Promise.reject(new Error('El tram fa ' + (d / 1000).toFixed(1).replace('.', ',') + ' km en línia recta: massa llarg per traçar-lo automàticament (màxim ' + COST.distMax / 1000 + ' km). Afegeix punts intermedis.'));
   }
   var xa = (A.lon - idx.oest) / idx.pas_lon, ya = (idx.nord - A.lat) / idx.pas_lat, xb = (B.lon - idx.oest) / idx.pas_lon, yb = (idx.nord - B.lat) / idx.pas_lat;
   if (xa < 0 || ya < 0 || xb < 0 || yb < 0 || xa >= idx.ample || xb >= idx.ample || ya >= idx.alt || yb >= idx.alt) {

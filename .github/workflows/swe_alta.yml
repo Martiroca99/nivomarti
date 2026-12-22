@@ -11,7 +11,7 @@ on:
     branches: [main]            # (per provar en una branca, llança-ho a mà amb workflow_dispatch)
     paths:
       - 'hidrologia/**'
-      - '.github/workflows/swe_alta.yml'
+      # canviar aquest fitxer no el llança: gastaria quota sense que el càlcul hagi canviat
   workflow_dispatch:
     inputs:
       des_de:
@@ -73,18 +73,19 @@ jobs:
           desa "Aigua de la neu d'alta resolució: calibració"
           primer=${DES_DE:-2021}
           darrer=$(( 10#$(date -u +%m) >= 10 ? $(date -u +%Y) : $(date -u +%Y) - 1 ))   # inclou la temporada en curs
-          errors=0
+          errors=0; actual=ok
           for any in $(seq "$darrer" -1 "$primer"); do
             echo "::group::Temporada $any-$((any + 1))"
             if ! python hidrologia/swe_alta.py --temporada "$any" --resum; then
               echo "::warning::La temporada $any-$((any + 1)) ha fallat"; errors=$((errors + 1))
+              if [ "$any" = "$darrer" ]; then actual=ko; fi
             fi
             desa "Aigua de la neu d'alta resolució: temporada $any-$((any + 1))"
             echo "::endgroup::"
           done
           python hidrologia/swe_alta.py --resum
           desa "Aigua de la neu d'alta resolució: resum"
-          [ "$errors" -lt 3 ]
+          [ "$errors" -lt 3 ] && [ "$actual" = ok ]   # si falla la temporada en curs (l'única que canvia), vermell
 
       # La crònica de la setmana (i el butlletí, que la llegeix) diu quanta aigua hi ha a la neu: es torna a escriure
       # amb l'estimació nova perquè digui el mateix que hidrologia.html i el panell (sense Earth Engine)

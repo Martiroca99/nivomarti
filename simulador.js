@@ -40,7 +40,7 @@
     var el = $(id), fet = false;
     function go() { if (!fet) { fet = true; fn(); } }
     if (!('IntersectionObserver' in window)) { go(); return; }
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '400px 0px' });
+    var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); go(); } }, { rootMargin: '400px 0px' });
     io.observe(el);
   }
 
@@ -201,13 +201,13 @@
     var o = actual && actual.zones && actual.zones[S.zona];
     if (o && o.neu_obs_ha != null) {
       $('sim-obs').innerHTML = km2(o.neu_obs_ha) + '<span class="unitat"> km²</span>';
-      $('sim-obs-d').textContent = 'nevats el ' + dataCat(actual.data) + (o.cota ? ', cota ' + nf(o.cota) + '\u00a0m' : '') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
+      $('sim-obs-d').textContent = 'nevats el ' + dataCat(actual.data) + (o.cota ? ', cota ≈ ' + nf(window.cota50(o.cota)) + '\u00a0m' : ', sense cota fiable') + (o.pct_sense_dades > 20 ? ' (' + nf(o.pct_sense_dades) + '\u00a0% tapat per núvols)' : '');
     } else {
       $('sim-obs').textContent = '–'; $('sim-obs-d').textContent = '';
     }
     var b = $('sim-avui');
     b.disabled = !(o && o.cota);
-    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit el ' + dataCat(actual.data) : 'Avui la neu no cobreix prou terreny per calcular-ne la cota';
+    b.title = o && o.cota ? 'Posa la cota que va veure el satèl·lit el ' + dataCat(actual.data) : actual ? 'El ' + dataCat(actual.data) + ' la neu no cobria prou terreny per calcular-ne la cota' : '';
     hipso();
   }
 
@@ -255,11 +255,11 @@
     var i = y * w + x, a = alt[i];
     if (a < 0) { L.popup().setLatLng(ll).setContent('Fora de les zones del simulador').openOn(mapa); return; }
     var o = ori[i], c = cotes()[o], z = zones.features[zon[i] - 1];
-    var sim = a >= c ? '❄ Amb aquesta cota, hi hauria neu' : 'Amb aquesta cota, sense neu (cal baixar ' + nf(Math.ceil((c - a) / 10) * 10) + '\u00a0m més)';
-    // Amb punt.js: altitud, pendent i neu real d'avui al punt (relleu de 30 m), més la simulació
-    if (window.Punt) { window.Punt.popup(mapa, ll, { extra: '<span class="punt-sim">' + sim + '</span>' }); return; }
+    var sim = function (h) { return h >= c ? '❄ Amb aquesta cota, hi hauria neu' : 'Amb aquesta cota, sense neu (cal baixar ' + nf(Math.ceil((c - h) / 10) * 10) + '\u00a0m més)'; };
+    // Amb punt.js: altitud, pendent i neu real d'avui al punt (relleu de 30 m), més la simulació amb aquesta mateixa altitud
+    if (window.Punt) { window.Punt.popup(mapa, ll, { extraFn: function (p) { return '<span class="punt-sim">' + sim(p.alt != null ? p.alt : a) + '</span>'; } }); return; }
     var t = '<b>≈ ' + nf(Math.round(a / 10) * 10) + ' m</b>' + (o === 1 ? ' · obaga' : o === 2 ? ' · solana' : '') +
-      (z ? '<br>' + z.properties.nom : '') + '<br>' + sim;
+      (z ? '<br>' + z.properties.nom : '') + '<br>' + sim(a);
     L.popup().setLatLng(ll).setContent(t).openOn(mapa);
   }
 
@@ -270,7 +270,7 @@
     var or = o.orient || {}, n = or.N && or.N.cota, e = or.E && or.E.cota, w2 = or.O && or.O.cota;
     var mig = e && w2 ? (e + w2) / 2 : (e || w2 || o.cota);
     var d = n ? Math.max(0, Math.min(500, Math.round((mig - n) / 10) * 10)) : 0;
-    S.cota = Math.round(o.cota / 10) * 10; S.dif = d;
+    S.cota = window.cota50(o.cota); S.dif = d;
     $('sim-cota').value = S.cota; $('sim-dif').value = S.dif;
     if (!S.real && actual.mapa && window.capaNeu) { S.real = true; $('sim-real').checked = true; capaRealOnOff(); }
     actualitza();

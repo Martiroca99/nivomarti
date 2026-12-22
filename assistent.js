@@ -10,15 +10,15 @@
   var T = {
     ca: { loc: 'ca-ES', avui: 'Avui', dema: 'Demà', quan: 'Quin dia hi vas?', etiq: 'Perill d\'allaus (BPA)', caixa: 'Allaus a la zona', caixaAvui: 'Allaus a la zona, avui',
       graus: { 1: 'Feble', 2: 'Moderat', 3: 'Marcat', 4: 'Fort', 5: 'Molt fort' }, sgrau: 'Sense grau', grauT: 'grau {0}, {1}', zona: 'zona {0}', per: 'butlletí per a {0}',
-      noSurt: 'Encara no ha sortit', noSurtD: 'Surt la vigília. Avui: {0}', noBpa: 'Consulta bpa.icgc.cat',
+      noSurt: 'Encara no ha sortit', noSurtD: 'Surt la vigília. Avui: {0}', noBpa: 'Consulta bpa.icgc.cat', error: 'No s\'ha pogut carregar el butlletí d\'aquest dia. Consulta bpa.icgc.cat',
       g3: 'Grau 3 (marcat) o més: llegeix el butlletí sencer abans de sortir.' },
     es: { loc: 'es-ES', avui: 'Hoy', dema: 'Mañana', quan: '¿Qué día vas?', etiq: 'Peligro de aludes (BPA)', caixa: 'Aludes en la zona', caixaAvui: 'Aludes en la zona, hoy',
       graus: { 1: 'Débil', 2: 'Limitado', 3: 'Notable', 4: 'Fuerte', 5: 'Muy fuerte' }, sgrau: 'Sin grado', grauT: 'grado {0}, {1}', zona: 'zona {0}', per: 'boletín para el {0}',
-      noSurt: 'Aún no ha salido', noSurtD: 'Sale la víspera. Hoy: {0}', noBpa: 'Consulta bpa.icgc.cat',
+      noSurt: 'Aún no ha salido', noSurtD: 'Sale la víspera. Hoy: {0}', noBpa: 'Consulta bpa.icgc.cat', error: 'No se ha podido cargar el boletín de este día. Consulta bpa.icgc.cat',
       g3: 'Grado 3 (notable) o más: lee el boletín completo antes de salir.' },
     en: { loc: 'en-GB', avui: 'Today', dema: 'Tomorrow', quan: 'Which day are you going?', etiq: 'Avalanche danger (BPA)', caixa: 'Avalanches in the zone', caixaAvui: 'Avalanches in the zone, today',
       graus: { 1: 'Low', 2: 'Moderate', 3: 'Considerable', 4: 'High', 5: 'Very high' }, sgrau: 'No level', grauT: 'level {0}, {1}', zona: '{0} zone', per: 'bulletin for {0}',
-      noSurt: 'Not out yet', noSurtD: 'It comes out the day before. Today: {0}', noBpa: 'Check bpa.icgc.cat',
+      noSurt: 'Not out yet', noSurtD: 'It comes out the day before. Today: {0}', noBpa: 'Check bpa.icgc.cat', error: 'The bulletin for this day could not be loaded. Check bpa.icgc.cat',
       g3: 'Level 3 (considerable) or higher: read the full bulletin before going out.' }
   };
   var L = T[LANG] || T.ca;
@@ -41,11 +41,23 @@
 
   var arrel = $('assistent');
   if (!arrel) { return; }
-  var AVUI = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  var AVUI, DIES;
   // Avui, demà i demà passat: el butlletí surt la vigília, i més enllà no n'hi ha mai (i previsió pròpia no en fem)
-  var DIES = [0, 1, 2].map(function (n) { return dMes(AVUI, n); });
+  function posaDies() {
+    AVUI = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    DIES = [0, 1, 2].map(function (n) { return dMes(AVUI, n); });
+  }
+  posaDies();
   var st = { dia: 0 }, CP = null, API = null, cache = {}, avuiHtml = null, torn = 0;
   function memo(clau, fn) { if (!cache[clau]) { cache[clau] = fn().catch(function (e) { delete cache[clau]; throw e; }); } return cache[clau]; }
+
+  // Pàgina oberta des d'ahir: en tornar-hi, «Avui» i «Demà» passen a ser els d'ara i es torna a començar per avui
+  function nouDia() {
+    if (!API || document.hidden || AVUI === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })) { return; }
+    posaDies(); cache = {}; avuiHtml = null; st.dia = 0; pintaDies(); aplica();
+  }
+  document.addEventListener('visibilitychange', nouDia);
+  window.addEventListener('pageshow', nouDia);
 
   function pintaDies() {
     var cont = $('as-dies');
@@ -70,12 +82,13 @@
     var clau = CP.norm(nom).slice(0, 8);
     return (zones || []).filter(function (x) { return CP.norm(x.nom_zona).slice(0, 8) === clau; })[0] || null;
   }
-  // El butlletí vàlid per al dia triat: només si ja diu que hi arriba (publicat abans d'aquell dia i vàlid fins aquell dia)
+  // El butlletí vàlid per al dia triat: només si ja diu que hi arriba (publicat abans d'aquell dia i vàlid fins aquell dia).
+  // null = encara no ha sortit; 'error' = no s'ha pogut consultar (no és el mateix: pot existir i amb un grau més alt)
   function allausDia(nomZona, dia) {
     return bpa(dia).then(function (r) {
       var z = bpaZona(r, nomZona);
       return z && Bpa.vigent(z, dia) && String(z.databutlleti || '').slice(0, 10) < dia ? z : null;
-    }).catch(function () { return null; });
+    }).catch(function () { return 'error'; });
   }
   function grauHtml(z) {
     var g = Bpa.grau(z);
@@ -92,22 +105,30 @@
     if (st.dia === 0) {
       et.textContent = L.etiq;
       if (avuiHtml) { $('k-bpa').innerHTML = avuiHtml[0]; $('k-bpa-d').innerHTML = avuiHtml[1]; }
+      if (API.grauAvui() >= 3) { nota.textContent = L.g3; nota.hidden = false; }
       return;
     }
     var dia = DIES[st.dia], nomZona = ll.av.zona.nom;
     et.textContent = L.etiq + ' · ' + dLlarg(dia);
+    if (API.foraBpa(ll)) {   // cap grau d'una altra zona: el text que hi posa muntanya.js
+      if (avuiHtml) { $('k-bpa').innerHTML = avuiHtml[0]; $('k-bpa-d').innerHTML = avuiHtml[1]; }
+      return;
+    }
     $('k-bpa').textContent = '…'; $('k-bpa-d').textContent = '';
     var avui = bpa(AVUI).then(function (r) { return bpaZona(Bpa.vigents(r, AVUI), nomZona); }).catch(function () { return null; });
     Promise.all([allausDia(nomZona, dia), avui]).then(function (r) {
       if (meu !== torn) { return; }
       var z = r[0], za = r[1];
-      if (z) {
+      if (z === 'error') {
+        $('k-bpa').textContent = '–'; $('k-bpa-d').textContent = L.error;
+      } else if (z) {
         $('k-bpa').innerHTML = grauHtml(z);
         $('k-bpa-d').innerHTML = esc(fw(L.per, dLlarg(dia))) + ' · ' + (Bpa.frase(z) || esc(fw(L.zona, z.nom_zona)));
         if (Bpa.grau(z) >= 3) { nota.textContent = L.g3; nota.hidden = false; }
       } else {
         $('k-bpa').textContent = L.noSurt;
         $('k-bpa-d').textContent = za ? fw(L.noSurtD, grauText(za)) : L.noBpa;
+        if (za && Bpa.grau(za) >= 3) { nota.textContent = L.g3; nota.hidden = false; }
       }
     });
   }
@@ -120,10 +141,11 @@
   $('as-quan').textContent = L.quan;
   // Quan muntanya.js ha pintat el butlletí d'avui per al lloc: el desem (per tornar-hi) i, si hi ha un altre dia triat, el posem
   document.addEventListener('muntanya:bpa', function () {
+    nouDia();
     avuiHtml = [$('k-bpa').innerHTML, $('k-bpa-d').innerHTML];
-    if (st.dia !== 0) { aplica(); }
+    aplica();
   });
-  document.addEventListener('muntanya:lloc', function () { avuiHtml = null; if (st.dia !== 0) { $('k-bpa-et').textContent = L.etiq + ' · ' + dLlarg(DIES[st.dia]); } });
+  document.addEventListener('muntanya:lloc', function () { avuiHtml = null; $('as-nota').hidden = true; if (st.dia !== 0) { $('k-bpa-et').textContent = L.etiq + ' · ' + dLlarg(DIES[st.dia]); } });
   document.addEventListener('muntanya:llest', inicia);
   inicia();
 })();

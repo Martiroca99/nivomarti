@@ -40,7 +40,7 @@ TXT = {
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'laneuenxifres.cat/es'},
     'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
-           'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
+           'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of normal', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
            'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow', 'inici': 'where snow starts', 'nocota_v': 'Little snow',
            'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
            'web': 'laneuenxifres.cat/en'},
@@ -50,6 +50,11 @@ BLANC, SUAU, BLAU_CLAR, NAVY = (255, 255, 255), (219, 231, 247), (156, 196, 255)
 
 def f(pes, mida):
     return font(pes, mida * S)
+
+
+def pct1(n, ll):
+    """El % nevat amb els mateixos decimals que la portada i la targeta (14,2 %)."""
+    return str(n) if ll == 'en' else str(n).replace('.', ',')
 
 
 def dec(n, ll):
@@ -296,7 +301,7 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     km2 = num(z['neu_est_ha'] / 100, ll)
     w = text(dr, (X0 - 6, 360), km2, f('b', 190), BLANC)
     text(dr, (X0 + w + 18, 498), 'km²', f('b', 70), BLANC, 'ls')
-    for k, lin in enumerate(parteix(dr, t['neu'].format(p=dec(z['pct_nevat'], ll)), f('m', 36), X1 - X0)):
+    for k, lin in enumerate(parteix(dr, t['neu'].format(p=pct1(z['pct_nevat'], ll)), f('m', 36), X1 - X0)):
         text(dr, (X0, 590 + k * 48), lin, f('m', 36), SUAU)
 
     # dues fitxes: % de l'habitual i cota (les mateixes regles que la portada)
@@ -352,12 +357,13 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     y = 892
     mw = X1 - X0 - 24
     mh = min(round(mw * mapa.height / mapa.width), 1640 - 26 - alt - 58 - 24 - y)
-    caixa(im, (X0, y, X1, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
-    ret = mapa.height - mapa.width * mh / mw          # si no hi cap sencer, es retalla igual per dalt i per baix
-    m = mapa.crop((0, round(ret / 2), mapa.width, round(mapa.height - ret / 2))).resize((mw * S, mh * S), Image.LANCZOS)
+    mw = round(mh * mapa.width / mapa.height)         # si no hi cap a tota l'amplada, la targeta és més estreta: el mapa sempre sencer
+    mx = round((W - mw) / 2)
+    caixa(im, (mx - 12, y, mx + mw + 12, y + mh + 24 + 58), 34, (255, 255, 255, 255), ombra=26)
+    m = mapa.resize((mw * S, mh * S), Image.LANCZOS)
     mk = Image.new('L', m.size, 0)
     ImageDraw.Draw(mk).rounded_rectangle([0, 0, m.width - 1, m.height - 1], 22 * S, fill=255)
-    im.paste(m, ((X0 + 12) * S, (y + 12) * S), mk)
+    im.paste(m, (mx * S, (y + 12) * S), mk)
     dr = ImageDraw.Draw(im)
     text(dr, (W / 2, y + mh + 24 + 29), t['mapa'], f('m', 25), (70, 90, 120), 'mm')
 

@@ -47,6 +47,8 @@
   function etiq(k) {
     return String(k).replace(/>=\s*/, '≥ ').replace(/(\d+)-(\d+)/, function (x, a, b) { return num(+a) + '–' + num(+b); });
   }
+  // «sense neu» es tradueix sencer abans de partir-lo en dues línies al mòbil
+  function etiqTrad(t) { return !/\d/.test(t) && window.tradueix ? window.tradueix(t) : t; }
   function eixPct(min) {
     return { min: min, max: 100, ticks: { callback: function (v) { return v + '\u00a0%'; } } };
   }
@@ -63,11 +65,11 @@
     var biaix = g.biaix == null ? '' : g.biaix > 1.1 ? 'Té tendència a veure més neu de la que mesuren les estacions.' :
       g.biaix < 0.9 ? 'Té tendència a veure menys neu de la que mesuren les estacions.' : 'En conjunt, no té tendència ni a sobreestimar ni a subestimar la neu; per franges d\'altitud sí (vegeu el gràfic per altitud).';
     var peces = [
-      ['b', 'Sentinel-2 encerta ' + pct(g.exactitud, 0) + ' dels dies'],
+      ['b', 'Sentinel-2 encerta el ' + pct(g.exactitud, 0) + ' dels dies'],
       ['span', '(' + num(g.n) + ' parelles amb ' + num(d.n_estacions) + ' estacions, temporades ' + d.temporades[0] + ' a ' + d.temporades[d.temporades.length - 1] + ').'],
       ['span', 'Kappa ' + num(g.kappa, 2) + ':'], ['span', qualif], ['span', biaix],
-      ['span', d.comuns && d.comuns.n ? 'Els mateixos dies, MODIS (píxels de 500 m) encerta ' + pct(d.comuns.modis.exactitud, 0) + ' i Sentinel-2, ' + pct(d.comuns.s2.exactitud, 0) + '.' :
-        'MODIS, amb píxels de 500 m, encerta ' + pct(m.exactitud, 0) + ' dels dies (kappa ' + num(m.kappa, 2) + ').'],
+      ['span', d.comuns && d.comuns.n ? 'Els mateixos dies, MODIS (píxels de 500 m) encerta el ' + pct(d.comuns.modis.exactitud, 0) + ' i Sentinel-2, el ' + pct(d.comuns.s2.exactitud, 0) + '.' :
+        'MODIS, amb píxels de 500 m, encerta el ' + pct(m.exactitud, 0) + ' dels dies (kappa ' + num(m.kappa, 2) + ').'],
       ['a', 'Per què no diuen el mateix →']
     ];
     var v = $('v-veredicte'); v.textContent = ''; v.classList.remove('espera');
@@ -111,7 +113,7 @@
     dibuixa('g-alt', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: 'Exactitud', data: cl.map(function (k) { return 100 * d.s2.per_altitud[k].exactitud; }), backgroundColor: c.s2, yAxisID: 'y' },
       { label: 'Kappa', data: cl.map(function (k) { return d.s2.per_altitud[k].kappa; }), backgroundColor: c.modis, yAxisID: 'y2' }
-    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: { min: 0, max: 100, title: { display: true, text: 'Exactitud', color: c.suau }, ticks: { stepSize: 10, callback: function (v) { return v + '\u00a0%'; } } }, y2: { position: 'right', min: 0, max: 1, title: { display: true, text: 'Kappa', color: c.suau }, grid: { display: false }, ticks: { color: c.suau, stepSize: 0.1 } } },
+    ] }, options: opcions({ scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = etiqTrad(this.getLabelForValue(v)); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: { min: 0, max: 100, title: { display: true, text: 'Exactitud', color: c.suau }, ticks: { stepSize: 10, callback: function (v) { return v + '\u00a0%'; } } }, y2: { position: 'right', min: 0, max: 1, title: { display: true, text: 'Kappa', color: c.suau }, grid: { display: false }, ticks: { color: c.suau, stepSize: 0.1 } } },
       plugins: { tooltip: { callbacks: { afterBody: function (it) { var k = cl[it[0].dataIndex]; return 'Parelles: ' + num(d.s2.per_altitud[k].n); } } } } }) });
   }
   function grafMes(d) {
@@ -127,7 +129,7 @@
     dibuixa('g-gruix', { type: 'bar', data: { labels: cl.map(etiq), datasets: [
       { label: '% d\'encerts', data: cl.map(function (k) { return 100 * d.s2.per_gruix[k].fraccio; }), backgroundColor: c.s2 }
     ] }, options: opcions({ plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: function (it) { return 'Parelles: ' + num(d.s2.per_gruix[cl[it[0].dataIndex]].n); } } } },
-      scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = this.getLabelForValue(v); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: Object.assign(eixPct(0), { title: { display: true, text: 'Exactitud', color: c.suau } }) } }) });
+      scales: { x: { ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 }, callback: function (v) { var t = etiqTrad(this.getLabelForValue(v)); if (innerWidth >= 440 || t.length < 8) { return t; } var i = t.indexOf('–') > 2 ? t.indexOf('–') + 1 : t.lastIndexOf(' '); return i > 0 ? [t.slice(0, i).trim(), t.slice(i).trim()] : t; } } }, y: Object.assign(eixPct(0), { title: { display: true, text: 'Exactitud', color: c.suau } }) } }) });
   }
   function grafLlindar(d) {
     var c = colors(), s = d.sensibilitat_gruix, l = s.map(function (x) { return num(x.llindar_cm, x.llindar_cm < 1 ? 1 : 0) + ' cm'; });
@@ -188,7 +190,7 @@
     if (!e) { $('v-errors').textContent = '–'; return; }
     var frases = [
       'Sentinel-2 diu que hi ha neu i l\'estació no ho confirma en ' + num(e.fp) + ' parelles (falses alarmes).',
-      'En ' + num(e.fp_veinat_neu) + ' d\'aquestes el satèl·lit veia neu també als píxels del voltant: això fa pensar que sovint el sensor és en un lloc on el vent s\'emporta la neu (o que falla), més que no pas un error del satèl·lit.',
+      'En ' + num(e.fp_veinat_neu) + ' d\'aquestes, els píxels del costat també eren nevats: no és un píxel aïllat. Pot ser que el vent s\'emporti la neu del sensor, o que el satèl·lit s\'equivoqui a tota la clapa.',
       'En ' + num(e.fp_amb_traces) + ' el sensor marcava algun centímetre, per sota del llindar de 2 cm: sovint és una capa fina de neu nova, que el satèl·lit sí que veu.',
       'Al revés, el satèl·lit no veu la neu que mesura l\'estació en ' + num(e.fn) + ' parelles (omissions).',
       'En ' + num(e.fn_menys_10cm) + ' d\'aquestes el gruix era de menys de 10 cm: neu prima, a clapes o fonent-se, que al píxel de 20 m es barreja amb terra, herba o roca.'
@@ -214,7 +216,7 @@
     $('n-millora').textContent = 'La regla nova canvia ' + num(c.n) + ' parelles de les ' + num(m.tot.despres.n) + ' i n\'encerta ' + num(c.encerts) +
       '. Quasi totes són de ' + principal + '. A les estacions fora del bosc el resultat no canvia (kappa ' + num(m.sense_estacions_bosc.abans.kappa, 2) +
       ' abans i ' + num(m.sense_estacions_bosc.despres.kappa, 2) + ' després)' +
-      (c.encerts === c.n ? ': la millora no ha afegit falses alarmes enlloc.' : '.');
+      (c.encerts === c.n ? ': la millora no ha afegit falses alarmes en aquestes estacions.' : '.');
   }
 
   // Barreta fina sota l'exactitud (de 0 a 100 %): la columna es llegeix d'un cop d'ull
@@ -259,9 +261,9 @@
       if (!d.s2 || !d.s2.global || !d.s2.global.n) { throw new Error('buit'); }
       dades = d; tot();
     })
-    .catch(function () {
+    .catch(function (e) {
       var a = $('v-avis');
-      a.textContent = 'Encara no hi ha resultats de la validació: es calculen automàticament i sortiran aquí en acabar.';
+      a.textContent = !e || e.message !== 'buit' ? 'No s\'han pogut carregar els resultats de la validació. Torna-ho a provar d\'aquí a una estona.' : 'Encara no hi ha resultats de la validació: es calculen automàticament i sortiran aquí en acabar.';
       a.hidden = false;
       $('v-veredicte').textContent = '–'; $('v-veredicte').classList.remove('espera');
       $('v-nuvols').textContent = '–';
@@ -277,7 +279,7 @@
     var rp = p.representativitat, fb = rp && rp.franges && rp.franges[0];
     if (rp && fb && $('n-alt-repr')) {
       $('n-alt-r1').textContent = 'Les estacions no representen el terreny per igual: entre ' + num(1000) + ' i ' + num(1800) + '\u00a0m hi ha el ' + num(Math.round(fb.superficie_pct)) +
-        '\u00a0% de la superfície, però només el ' + num(Math.round(fb.parelles_pct)) + '\u00a0% de les parelles, i allà el satèl·lit detecta la neu el ' + num(Math.round(100 * fb.pod)) + '\u00a0% dels dies que n\'hi ha.';
+        '\u00a0% de la superfície, però només el ' + num(Math.round(fb.parelles_pct)) + '\u00a0% de les parelles, i allà el satèl·lit detecta la neu el ' + num(Math.round(100 * fb.pod)) + '\u00a0% dels dies que l\'estació en mesura.';
       $('n-alt-r2').textContent = 'Pesant cada franja per la seva superfície, la detecció és del ' + num(Math.round(100 * rp.pod_ponderada)) + '\u00a0% (en lloc del ' + num(Math.round(100 * rp.pod)) +
         '\u00a0%). Com que els dies d\'una mateixa estació no són independents, l\'interval del 95\u00a0% de l\'exactitud, remostrejant estacions, és del ' + num(Math.round(1000 * rp.ic95_exactitud_estacions[0]) / 10, 1) + ' al ' + num(Math.round(1000 * rp.ic95_exactitud_estacions[1]) / 10, 1) + '\u00a0%.';
       $('n-alt-repr').hidden = false;
@@ -341,7 +343,7 @@
     }
     if (hab) {
       fila('% de l\'habitual: «dins del que és habitual»', num(hab.tercil_baix_pct) + '–' + num(hab.tercil_alt_pct) + ' %',
-        'Terciles de les altres temporades Sentinel-2 a la mateixa data (mediana de la temporada, tota l\'àrea).',
+        'Tercils de les altres temporades Sentinel-2 a la mateixa data (mediana de la temporada, tota l\'àrea).',
         'El web fa servir aquests terços a cada data; els llindars fixos 85 % i 115 % només quan hi ha menys de 5 temporades.');
     }
     $('t-productes').querySelector('tbody').innerHTML = f.join('') || '<tr><td colspan="4">–</td></tr>';

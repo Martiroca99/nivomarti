@@ -2,7 +2,7 @@
 
 Escriu dades/clima/nadal.json: % de la zona nevada el 25-XII per temporada i zona, la mitjana i els extrems.
 No fa servir Earth Engine: només llegeix les sèries que ja calcula actualitza_clima. Les temporades passades no
-canvien; s'ha de tornar a executar un cop l'any (després de Nadal) per afegir-hi la temporada nova.
+canvien. L'executa cada setmana clima.yml: la temporada en curs hi entra quan arriba la dada del 25 de desembre.
 """
 import datetime
 import glob
@@ -36,5 +36,11 @@ for z in zones:
         continue
     res['resum'][z] = {'n': len(v), 'mitjana': round(sum(x for _, x in v) / len(v), 1),
                        'max': max(v, key=lambda x: x[1]), 'min': min(v, key=lambda x: x[1])}
-json.dump(res, open(os.path.join(CLIMA, 'nadal.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+sortida = os.path.join(CLIMA, 'nadal.json')
+if os.path.exists(sortida):      # si només canviaria la data, es deixa igual (cap commit buit cada setmana)
+    vell = json.load(open(sortida, encoding='utf-8'))
+    if json.loads(json.dumps(dict(res, actualitzat=None))) == dict(vell, actualitzat=None):
+        res['actualitzat'] = vell['actualitzat']
+with open(sortida, 'w', encoding='utf-8') as f:
+    json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
 print(res['resum'].get("Tota l'àrea"))

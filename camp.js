@@ -72,14 +72,14 @@
     dades().then(function (d) {
       var url = enllac(d.cfg, {});
       if (url) { $('camp-form').href = url; $('camp-envia').hidden = false; $('camp-aviat').hidden = true; }
-      llista(d.obs);
-      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); creaMapa(d); } }, { rootMargin: '300px 0px' });
+      llista(d);
+      var io = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); creaMapa(d); } }, { rootMargin: '300px 0px' });
       io.observe($('camp-mapa'));
       $('camp-gps').addEventListener('click', function () { desDOnSoc(d.cfg); });
     });
   }
-  function llista(obs) {
-    var el = $('camp-llista');
+  function llista(d) {
+    var el = $('camp-llista'), obs = d.obs;
     if (!obs.length) { el.innerHTML = '<li class="camp-buit">Encara no hi ha cap observació publicada. Sigues la primera persona a enviar-ne una!</li>'; return; }
     el.innerHTML = obs.slice(0, 12).map(function (o) {
       return '<li><button type="button" data-id="' + esc(o.id) + '">' + (o.foto ? '<img src="' + foto(o, true) + '" alt="" loading="lazy">' : '<span class="camp-sense-foto" aria-hidden="true">❄</span>') +
@@ -88,7 +88,8 @@
     el.querySelectorAll('button[data-id]').forEach(function (b) {
       b.addEventListener('click', function () {
         var o = obs.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
-        if (!o || !mapa) { return; }
+        if (!o) { return; }
+        if (!mapa) { creaMapa(d); }   // des de la fitxa del lloc, el mapa encara no s'havia creat
         $('camp-mapa').scrollIntoView({ behavior: 'smooth', block: 'center' });
         mapa.setView([o.lat, o.lon], 13, { animate: false });
         setTimeout(function () { capaObs.eachLayer(function (l) { if (l.obs === o) { l.openPopup(); } }); }, 350);
@@ -96,6 +97,7 @@
     });
   }
   function creaMapa(d) {
+    if (mapa) { return; }
     mapa = L.map('camp-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 16 });
     (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     if (window.velFons) { window.velFons(mapa); }   // fons en color amb un vel gris translúcid, perquè la neu ressalti (comu.js)

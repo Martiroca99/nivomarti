@@ -8,17 +8,17 @@
   var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'ca-ES';
   var T = {
     ca: { pl: '▶ Reprodueix la setmana', at: '⏸ Atura', torna: '↻ Torna-la a veure', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000 m', des: 'km² des del {0}',
-          img: 'Imatge Sentinel-2 · {0}', setm: 'Mapa setmanal · fins al {0}', nova: 'sense imatge nova', dia: 'Dia de la setmana', neu: 'Neu',
-          peu: 'Com ha canviat la neu durant la setmana, dia a dia, amb els mapes de Sentinel-2. Els dies sense imatge clara es manté l\'última. El mapa setmanal (de diumenge) mostra l\'última vista clara de cada punt dels 14 dies anteriors; les xifres són sempre les del mapa que es veu.',
-          setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', peu1: 'Mapa de neu de l\'última imatge clara de Sentinel-2: aquesta setmana el satèl·lit no ha vist el terra prou net per fer-ne un de nou.', rec: 'Destacat d\'avui', com: 'Com es decideix' },
+          img: 'Imatge Sentinel-2 · {0}', nova: 'sense imatge nova', dia: 'Dia de la setmana', neu: 'Neu',
+          peu: 'Com ha canviat la neu durant la setmana, dia a dia, amb els mapes de Sentinel-2. Els dies sense imatge clara es manté l\'última. Les xifres són sempre les del mapa que es veu.',
+          setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', peu1: 'Mapa de neu de l\'última imatge clara de Sentinel-2: aquesta setmana el satèl·lit no ha vist el terra prou net per fer-ne un de nou.', rec: 'Destacat', com: 'Com es decideix' },
     es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', des: 'km² desde el {0}',
-          img: 'Imagen Sentinel-2 · {0}', setm: 'Mapa semanal · hasta el {0}', nova: 'sin imagen nueva', dia: 'Día de la semana', neu: 'Nieve',
-          peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. Los días sin imagen clara se mantiene la última. El mapa semanal (del domingo) muestra la última vista clara de cada punto de los 14 días anteriores; las cifras son siempre las del mapa que se ve.',
-          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen clara de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', rec: 'Destacado de hoy', com: 'Cómo se decide' },
+          img: 'Imagen Sentinel-2 · {0}', nova: 'sin imagen nueva', dia: 'Día de la semana', neu: 'Nieve',
+          peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. En los días sin imagen clara se mantiene la última. Las cifras son siempre las del mapa que se ve.',
+          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen clara de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', rec: 'Destacado', com: 'Cómo se decide' },
     en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the ground above 1,000 m', des: 'km² since {0}',
-          img: 'Sentinel-2 image · {0}', setm: 'Weekly map · up to {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
-          peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The weekly map (Sunday) shows the last clear view of each point over the previous 14 days; the figures are always those of the map on screen.',
-          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', peu1: 'Snow map from the last clear Sentinel-2 image: this week the satellite did not see the ground clearly enough to make a new one.', rec: 'Today\'s highlight', com: 'How it is decided' }
+          img: 'Sentinel-2 image · {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
+          peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The figures are always those of the map on screen.',
+          setmana: 'Week of {0}', imatge: 'Sentinel-2 image', copiat: 'Address copied', error: 'The weekly report could not be loaded.', cap: 'There are no weekly reports yet.', peu1: 'Snow map from the last clear Sentinel-2 image: this week the satellite did not see the ground clearly enough to make a new one.', rec: 'Highlight', com: 'How it is decided' }
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }
@@ -30,10 +30,13 @@
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   function txt(o) { return (o && (o[LANG] || o.ca)) || ''; }
 
-  var index = [], graf = null;
+  var index = [], graf = null, torn = 0;
 
   function obre(dia, desplaca, llest) {
+    var meu = ++torn;      // si mentrestant se n'ha triat una altra, aquesta ja no es pinta
     json('dades/croniques/' + dia + '.json').then(function (c) {
+      if (meu !== torn) { return; }
+      ['cr-data', 'cr-titol', 'cr-pdf'].forEach(function (id) { $(id).hidden = false; });   // errada() els amaga
       $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
       $('cr-titol').textContent = txt(c.titol);
       $('cr-titol').setAttribute('translate', 'no');
@@ -55,7 +58,7 @@
       if (history.replaceState) { history.replaceState(null, '', dia === index[0].data ? location.pathname : '#' + dia); }
       if (desplaca) { $('cronica').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       if (llest) { llest(c); }
-    }).catch(errada);
+    }).catch(function () { if (meu === torn) { errada(); } });
   }
 
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
@@ -122,10 +125,11 @@
     aturaFilm();
     cataleg().then(function (cat) {
       var fi = c.data, ini = isoMes(fi, -7);
-      // Si ja hi ha mapes d'imatges soles per a aquesta setmana, només es fan servir aquests: el mapa setmanal
-      // barreja 14 dies i donaria una xifra diferent de la del text (que és sempre la d'una imatge clara).
-      var nomesImg = cat.fotos.filter(function (f) { return !f.s && f.d <= fi; });
-      var llista = nomesImg.length && nomesImg[nomesImg.length - 1].d >= ini ? nomesImg : cat.fotos;
+      // Només els mapes d'imatges soles d'aquesta temporada: el mapa setmanal barreja 14 dies i donaria una xifra
+      // diferent de la del text (que és sempre la d'una imatge clara). Si no hi ha el de la imatge del text, no surt.
+      var t0 = (fi.slice(5) >= '10-01' ? +fi.slice(0, 4) : fi.slice(0, 4) - 1) + '-10-01';
+      var llista = cat.fotos.filter(function (f) { return !f.s && f.d >= t0 && f.d <= fi; });
+      if (!llista.length || llista[llista.length - 1].d !== (c.xifres || {}).imatge) { fig.hidden = true; return; }
       var dins = llista.filter(function (f) { return f.d > ini && f.d <= fi; });
       var abans = llista.filter(function (f) { return f.d <= ini; }).pop();
       var fotos = (abans ? [abans] : []).concat(dins);
@@ -174,7 +178,7 @@
       FILM.vist = false;
       if (!quiet && 'IntersectionObserver' in window) {
         var ob = new IntersectionObserver(function (en) {
-          if (en[0].isIntersecting && !FILM.vist) { FILM.vist = true; ob.disconnect(); setTimeout(function () { if (!FILM.t && +ll.value === dies.length - 1) { juga(); } }, 500); }
+          if (en.some(function (x) { return x.isIntersecting; }) && !FILM.vist) { FILM.vist = true; ob.disconnect(); setTimeout(function () { if (!FILM.t && +ll.value === dies.length - 1) { juga(); } }, 500); }
         }, { threshold: 0.6 });
         ob.observe(fig.querySelector('.cr-film-marc'));
       }
@@ -189,7 +193,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.cr-film-eix li'), function (li, j) { li.classList.toggle('actiu', j === i); });
     $('cf-dia').innerHTML = esc(diaSet(e.d) + ' ' + data(e.d)) + (e.nova ? '' : ' <small>· ' + esc(L.nova) + '</small>');
     $('cf-dia').classList.toggle('vell', !e.nova);
-    $('cf-font').textContent = (e.f.s ? L.setm : L.img).replace('{0}', data(e.f.d));
+    $('cf-font').textContent = L.img.replace('{0}', data(e.f.d));
     if (FILM.fCap !== e.f.f) {
       FILM.fCap = e.f.f;
       var nova = FILM.capes[1 - FILM.capa], vella = FILM.capes[FILM.capa], src = e.f.f;
@@ -312,6 +316,7 @@
       '.cr-st-bots{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.cr-st-bots button{flex:1 1 auto;min-height:46px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600}' +
       '.cr-st-bots button.pri{background:#5aa2ff;border-color:#5aa2ff;color:#06101f}' +
       '.cr-st-toca{margin-top:auto;text-align:center;font-size:.8rem;color:#8a98ad}' +
+      '@media (max-height:500px){.cr-st-mapa{height:42vh;align-self:center;margin:0 0 8px}.cr-st-tit{font-size:1.3rem;margin:.1rem 0 .3rem}.cr-st-sl.mig .cr-st-toca{margin-top:.2rem}.cr-st-et{margin-bottom:.2rem}}' +
       '@media (prefers-reduced-motion:reduce){.cr-st,.cr-st-sl.entra{animation:none;transition:none}}';
     document.head.appendChild(s);
   }
@@ -505,9 +510,11 @@
                 y: { min: 0, title: { display: true, text: 'km²', color: col }, ticks: { color: col, callback: function (v) { return nf(v); } }, grid: { color: gr } } } };
     // Al mòbil el dit no ha d'encertar el punt: n'hi ha prou de tocar a prop (la data més propera)
     if (window.matchMedia('(max-width: 700px)').matches) { opts.interaction = { mode: 'index', intersect: false }; }
-    if (graf) { graf.data = dades; graf.options = opts; graf.update(); return; }
+    if (graf) { graf.destroy(); }      // de nou, perquè s'hi torni a aplicar l'ajust del mòbil (grafics.js)
     graf = new Chart($('cr-graf'), { type: 'line', data: dades, options: opts });
   }
+
+  document.addEventListener('canvitema', function () { if (ACT) { grafic(ACT); } });
 
   json('dades/croniques/index.json').then(function (ix) {
     index = ix;
@@ -595,7 +602,7 @@
       blocIos: 'Ajustes › Notificaciones › La nieve en cifras › Permitir notificaciones.',
       blocPc: 'haz clic en el icono del candado de la barra de direcciones › Notificaciones › Permitir.',
       error: 'No se ha podido activar. Vuelve a probar dentro de un rato.',
-      racoNo: 'Aún no tienes. Guarda uno con la estrella ☆ de <a href="es/muntanya.html">En la montaña</a> o de la ficha de una zona.',
+      racoNo: 'Aún no tienes ninguno. Guarda uno con la estrella ☆ de <a href="es/muntanya.html">En la montaña</a> o de la ficha de una zona.',
       racoSi: '{0} · nieve nueva vista por Sentinel-2 en {1}', racoFora: '{0} · fuera de las zonas con avisos',
       prova: 'Envíame un aviso de prueba', provant: 'Enviando un aviso de prueba… (puede tardar unos segundos)',
       provaT: 'Aviso de prueba', provaM: 'Si ves este mensaje, los avisos de La nieve en cifras funcionan en este dispositivo.',
@@ -652,10 +659,15 @@
     }
     function refresca(missatge) {
       return AW.estat().then(function (e) {
-        var g = e.on && e.temes.indexOf(temaNatiu) >= 0, r = !!(e.on && racoTema && e.temes.indexOf(racoTema) >= 0);
+        // En qualsevol idioma: si es van activar en un altre, l'aparell els continua rebent i d'aquí s'han de poder apagar.
+        // Sense racó desat però amb un tema de racó encara subscrit, l'interruptor també ha de servir per treure'l.
+        var arrel = racoTema && racoTema.replace(/-(ca|es|en)$/, '');
+        var g = e.on && e.temes.some(esGeneral), r = e.on && e.temes.some(function (t) { return AW.esTemaRaco(t) && (!arrel || t.replace(/-(ca|es|en)$/, '') === arrel); });
         pinta(gen, g); pinta(rac, r);
-        gen.disabled = false; rac.disabled = !racoTema;
-        bProva.hidden = !(g || r);
+        gen.disabled = false; rac.disabled = !racoTema && !r;
+        // La prova només pot funcionar amb el servidor propi: ntfy.sh no accepta enviaments des del web
+        bProva.hidden = true;
+        AW.servidor().then(function (s) { bProva.hidden = !(s.propi && (g || r)); });
         panell.classList.toggle('av-actiu', g || r);
         if (missatge !== undefined) { diu(missatge); } else if (e.permis === 'denied') { diu(bloc()); } else { diu(g || r ? T.fet : ''); }
         return e;
@@ -671,8 +683,8 @@
       return refresca();
     }).then(function () { AW.renova(); }).catch(function () { diu(T.no); });
     function commuta(b, tema, treure) {
-      if (b.disabled || !tema) { return; }
       var on = b.getAttribute('aria-checked') === 'true';
+      if (b.disabled || (!tema && !on)) { return; }
       gen.disabled = rac.disabled = true;
       if (!on) { diu(T.fent); }
       AW.canvia(on ? [] : [tema], treure).then(function () {
@@ -729,9 +741,9 @@
       s2na: 'Sense imatges Sentinel-2 clares prou a prop per comprovar-ho.', s2pre: 'Abans del 2017 no hi ha Sentinel-2: només MODIS.', tanca: 'Tanca la fitxa',
       tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3} km². {4}', ultima: 'L\'última: {0} ({1}).',
       error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
-      val: 'Validació amb les estacions de neu de la XEMA (≥ {0} m, {1}–{2}): el {3} % de les {4} nevades del catàleg porten ≥ {5} cm de neu nova a alguna estació de les zones afectades, quan en 3 dies qualssevol sense episodi passa el {6} %. A l\'inrevés, el catàleg recull el {7} % de les nevades de ≥ {8} cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
+      val: 'Validació amb les estacions de neu de la XEMA (≥ {0} m, {1}–{2}): el {3} % de les {4} nevades del catàleg van deixar ≥ {5} cm de neu nova en alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, això passa el {6} % de les vegades. A l\'inrevés, el catàleg recull el {7} % de les nevades de ≥ {8} cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
       regpeu: 'En conjunt, des del 2000: {0} % dels km² guanyats amb nevades atlàntiques, {1} % mediterrànies, {2} % generals i {3} % locals. MODIS, context.',
-      graf: 'Gran nevada o fusió ràpida', y: 'Temporada', pct: '% dels km² guanyats' },
+      graf: 'Per temporada i data: {0} grans nevades i {1} fusions ràpides (MODIS, km²). Les més grans: {2}.', y: 'Temporada', pct: '% dels km² guanyats' },
     es: { atlantica: 'Atlántica', mediterrania: 'Mediterránea', general: 'General', local: 'Local', fusio: 'Fusión rápida',
       atlantica_l: 'atlántica: ha entrado por el oeste (Arán y Ribagorçana)', mediterrania_l: 'mediterránea: ha entrado por el este (Ter-Freser y Perafita)',
       general_l: 'general: ha nevado en casi todo el Pirineo', local_l: 'local: solo en algunas zonas',
@@ -744,9 +756,9 @@
       s2na: 'Sin imágenes Sentinel-2 despejadas lo bastante cerca para comprobarlo.', s2pre: 'Antes de 2017 no hay Sentinel-2: solo MODIS.', tanca: 'Cierra la ficha',
       tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3} km². {4}', ultima: 'La última: {0} ({1}).',
       error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
-      val: 'Validación con las estaciones de nieve de la XEMA (≥ {0} m, {1}–{2}): el {3} % de las {4} nevadas del catálogo traen ≥ {5} cm de nieve nueva en alguna estación de las zonas afectadas, cuando en 3 días cualesquiera sin episodio pasa el {6} %. Al revés, el catálogo recoge el {7} % de las nevadas de ≥ {8} cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
+      val: 'Validación con las estaciones de nieve de la XEMA (≥ {0} m, {1}–{2}): el {3} % de las {4} nevadas del catálogo dejaron ≥ {5} cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, eso ocurre el {6} % de las veces. Al revés, el catálogo recoge el {7} % de las nevadas de ≥ {8} cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
       regpeu: 'En conjunto, desde 2000: {0} % de los km² ganados con nevadas atlánticas, {1} % mediterráneas, {2} % generales y {3} % locales. MODIS, contexto.',
-      graf: 'Gran nevada o fusión rápida', y: 'Temporada', pct: '% de los km² ganados' },
+      graf: 'Por temporada y fecha: {0} grandes nevadas y {1} fusiones rápidas (MODIS, km²). Las mayores: {2}.', y: 'Temporada', pct: '% de los km² ganados' },
     en: { atlantica: 'Atlantic', mediterrania: 'Mediterranean', general: 'Widespread', local: 'Local', fusio: 'Rapid melt',
       atlantica_l: 'Atlantic: it came in from the west (Aran and Ribagorçana)', mediterrania_l: 'Mediterranean: it came in from the east (Ter-Freser and Perafita)',
       general_l: 'widespread: snow across almost all the Pyrenees', local_l: 'local: only a few zones',
@@ -759,9 +771,9 @@
       s2na: 'No clear Sentinel-2 images close enough to check it.', s2pre: 'Before 2017 there is no Sentinel-2: MODIS only.', tanca: 'Close the card',
       tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3} km². {4}', ultima: 'The latest: {0} ({1}).',
       error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
-      val: 'Validation with the XEMA snow stations (≥ {0} m, {1}–{2}): {3} % of the {4} snowfalls in the catalogue bring ≥ {5} cm of new snow to some station in the affected zones, against {6} % for any 3 days without an episode. The other way round, the catalogue picks up {7} % of the station snowfalls of ≥ {8} cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
+      val: 'Validation with the XEMA snow stations (≥ {0} m, {1}–{2}): {3} % of the {4} snowfalls in the catalogue brought ≥ {5} cm of new snow to at least one station in the affected zones; in random 3-day periods without an episode, this happens {6} % of the time. The other way round, the catalogue picks up {7} % of the station snowfalls of ≥ {8} cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
       regpeu: 'Overall, since 2000: {0} % of the km² gained with Atlantic snowfalls, {1} % Mediterranean, {2} % widespread and {3} % local. MODIS, context.',
-      graf: 'Major snowfall or rapid melt', y: 'Season', pct: '% of km² gained' }
+      graf: 'By season and date: {0} major snowfalls and {1} rapid melts (MODIS, km²). The largest: {2}.', y: 'Season', pct: '% of km² gained' }
   };
   var L = T[LANG] || T.ca;
   var CLASSES = ['atlantica', 'mediterrania', 'general', 'local', 'fusio'];
@@ -842,8 +854,11 @@
     if (!graf) { return; }
     graf.data.datasets = dades();
     graf.update('none');
-    var n = graf.data.datasets.reduce(function (s, d) { return s + d.data.length; }, 0);
-    $('gn-graf').setAttribute('aria-label', L.graf + ': ' + n);
+    // Alternativa en text per al lector de pantalla: quants episodis es veuen (amb els filtres) i els cinc més grans
+    var v = visibles(), nev = v.filter(function (e) { return e.tipus === 'nevada'; }).length;
+    var tops = v.slice().sort(function (a, b) { return b.km2 - a.km2; }).slice(0, 5).map(function (e) { return interval(e.inici, e.fi) + ' (' + (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + ' km²)'; });
+    $('gn-graf').setAttribute('role', 'img');
+    $('gn-graf').setAttribute('aria-label', f(L.graf, nf(nev), nf(v.length - nev), tops.join('; ')));
   }
 
   // Mesos a l'eix: 1 d'octubre = 0 (any no de traspàs)
@@ -985,7 +1000,7 @@
   function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
 
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); engega(); } }, { rootMargin: '600px 0px' });
+    var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '600px 0px' });
     io.observe(sec);
   } else { engega(); }
 })();

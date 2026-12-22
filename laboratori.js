@@ -6,6 +6,7 @@
   var ZONA_TOTA = "Tota l'àrea";
   // Nom que es veu (el mateix a tot el web); les claus de les dades continuen sent «Tota l'àrea»
   function nomVisible(z) { return z === ZONA_TOTA ? 'Tot el Pirineu català' : z; }
+  function nomZ(z) { return tt(nomVisible(z)); }   // en l'idioma de la pàgina, per posar-lo dins d'una frase o d'un fitxer
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
   var DIA = 86400000, MAX_CORBES = 6;
@@ -29,7 +30,13 @@
     'Cota de neu': ["Cota de nieve", "Snow line"],
     'gairebé sense neu': ["casi sin nieve", "almost no snow"],
     'no arriba al 50 % nevat': ["no llega al 50 % nevado", "under 50 % snow-covered"],
-    'no fiable avui': ["no fiable hoy", "not reliable today"],
+    'no fiable en aquesta imatge': ["no fiable en esta imagen", "not reliable in this image"],
+    'neu a clapes, sense cota clara': ["nieve a manchas, sin cota clara", "patchy snow, no clear snow line"],
+    'punts': ["puntos", "points"],
+    'Treu la corba {0}': ["Quita la curva {0}", "Remove the curve {0}"],
+    'No s\'han pogut carregar: {0}. Torna-ho a provar.': ["No se han podido cargar: {0}. Vuelve a intentarlo.", "Could not be loaded: {0}. Please try again."],
+    'Abans del 15 de novembre del 2021 falten els dies amb més de 60 cm: es van descartar en validar les dades i encara s\'han de recuperar.': ["Antes del 15 de noviembre de 2021 faltan los días con más de 60 cm: se descartaron al validar los datos y aún hay que recuperarlos.", "Before 15 November 2021, days with more than 60 cm are missing: they were discarded when the data were validated and still have to be recovered."],
+    'Alguns punts ({0}) són de dies amb més de la meitat de la zona tapada: allà el valor és sobretot estimat.': ["Algunos puntos ({0}) son de días con más de la mitad de la zona tapada: ahí el valor es sobre todo estimado.", "Some points ({0}) are from days with more than half of the zone hidden by cloud: there the value is mostly estimated."],
     'Cota a les obagues (N)': ["Cota en las umbrías (N)", "Snow line on shady slopes (N)"],
     'Cota a les solanes (S)': ["Cota en las solanas (S)", "Snow line on sunny slopes (S)"],
     "Respecte a l'habitual": ["Respecto a lo habitual", "Compared with usual"],
@@ -45,7 +52,7 @@
     '{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}': ["{0} contra {1} · % de la zona nevado (Sentinel-2) · temporada {2}", "{0} vs. {1} · % of zone snow-covered (Sentinel-2) · {2} season"],
     'Terreny nevat per altitud · {0}': ["Terreno nevado por altitud · {0}", "Snow-covered ground by altitude · {0}"],
     "Xifres de l'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.": ["Cifras de la última imagen Sentinel-2, las mismas de la portada. Se compara el % de cada zona, porque no tienen el mismo tamaño.", "Figures from the latest Sentinel-2 image, the same as on the home page. The % of each zone is compared, because zones differ in size."],
-    'La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7).': ["La cota de nieve solo se da cuando es fiable (al menos un 2 % de la zona nevado y R² ≥ 0,7).", "The snow line is only given when reliable (at least 2 % of the zone snow-covered and R² ≥ 0.7)."],
+    'La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7) i alguna altitud arriba al 50 % nevat.': ["La cota de nieve solo se da cuando es fiable (al menos un 2 % de la zona nevado y R² ≥ 0,7) y alguna altitud llega al 50 % nevado.", "The snow line is only given when reliable (at least 2 % of the zone snow-covered and R² ≥ 0.7) and some altitude reaches 50 % snow cover."],
     'Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.': ["Barras: % del terreno de cada franja de 200 m que está nevado; sin barra, la zona no llega a esa altitud.", "Bars: % of the ground in each 200 m band that is snow-covered; no bar means the zone does not reach that altitude."],
     'Sense valor habitual (no es dibuixa en mode diferència): {0}.': ['Sin valor habitual (no se dibuja en modo diferencia): {0}.', 'No usual value (not drawn in difference mode): {0}.'],
     'Sense valor habitual: {0}.': ['Sin valor habitual: {0}.', 'No usual value: {0}.'],
@@ -165,7 +172,8 @@
   // ---------- dades (cada fitxer es baixa una sola vegada)
   var cau = {};
   function carrega(f) {
-    if (!cau[f]) { cau[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.json(); }); }
+    if (!cau[f]) { cau[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.json(); });
+      cau[f].catch(function () { delete cau[f]; }); }   // una baixada fallida no es desa: es torna a demanar
     return cau[f];
   }
   var D = {};          // resum, serie, alta, valid
@@ -229,7 +237,7 @@
       return Promise.resolve(D.serie.dies.filter(function (d) { return tempDe(d.data) === a; }).map(function (d) {
         var q = d.zones[z]; if (!q) { return null; }
         var y = v.k === 's2_km2' ? (q.neu_est_ha == null ? null : q.neu_est_ha / 100) : v.k === 's2_pct' ? q.pct_nevat : cotaS2(q, c.o);
-        return y == null ? null : { x: xRef(d.data), y: y, d: d.data };
+        return y == null ? null : { x: xRef(d.data), y: y, d: d.data, tapat: q.pct_sense_dades > neuS2.MAX_TAPAT };
       }).filter(Boolean));
     }
     if (v.f === 'alta') {
@@ -242,10 +250,14 @@
     }
     if (v.est) {
       return validacio(a).then(function (t) {
-        var pts = (t.modis || []).filter(function (r) { return r[0] === c.e && r[2] != null; })
-          .map(function (r) { return { x: parseData(r[1]).getTime(), y: r[2] }; });
+        // Dies amb passada de MODIS i, els que falten (MODIS arriba més tard), els de Sentinel-2: el gruix és el mateix.
+        // Els fitxers ja porten el gruix en cm (validacio/valida_neu.py passa els mm d'abans del 15-11-2021): aquí no es torna a dividir
+        var dies = {};
+        (t.s2 || []).concat(t.modis || []).forEach(function (r) { if (r[0] === c.e && r[2] != null) { dies[r[1]] = r[2]; } });
+        var pts = Object.keys(dies).sort().map(function (d) { return { x: parseData(d).getTime(), y: dies[d] }; });
         if (window.netejaGruix) { pts = window.netejaGruix(pts, { finestra: 3 * DIA, marge: 15, margeVora: 40 }); }
-        return pts.map(function (p) { var d = iso(new Date(p.x)); return { x: xRef(d), y: p.y, d: d }; });
+        var falten = !!t.gruix_corregit && a < 2021, out = pts.map(function (p) { var d = iso(new Date(p.x)); return { x: xRef(d), y: p.y, d: d }; });
+        out.falten = falten; return out;
       });
     }
     return clima(a).then(function (t) {
@@ -259,6 +271,12 @@
     });
   }
 
+  // Talla la línia (punt buit) als forats de més de 10 dies
+  function ambTalls(pts) {
+    var out = [];
+    pts.forEach(function (p, i) { if (i && p.x - pts[i - 1].x > 10 * DIA) { out.push({ x: pts[i - 1].x + DIA, y: null }); } out.push(p); });
+    return out;
+  }
   // Tram sense dades (p. ex. més de 15 dies sense imatge clara): puntejat
   function FORAT(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
   // ---------- Sentinel-2 interpolat dia a dia des de l'1 de novembre (serie-s2.js, el mateix càlcul que la portada)
@@ -433,7 +451,7 @@
     }
     h += '<label><span class="lab-et">Temporada</span><select data-c="a">' + ts.slice().reverse().map(function (a) {
       return '<option value="' + a + '"' + (a === c.a ? ' selected' : '') + '>' + nomTemp(a) + '</option>'; }).join('') + '</select></label>';
-    h += '<button type="button" class="lab-treu" data-treu title="Treu aquesta corba" aria-label="Treu aquesta corba">×</button>';
+    h += '<button type="button" class="lab-treu" data-treu title="Treu aquesta corba" aria-label="' + esc(F('Treu la corba {0}', etiqueta(c))) + '">×</button>';
     div.innerHTML = h;
     opcioVar(div.querySelector('[data-c="v"]'), c.v);
     return div;
@@ -476,19 +494,24 @@
   $('s-habitual').addEventListener('change', function () { E.h = this.checked; pintaSeries(); });
   $('s-dif').addEventListener('change', function () { E.dif = this.checked; pintaSeries(); });
 
+  // Torn de cada mode: si mentre arriba una resposta s'ha triat una altra cosa, la resposta vella es descarta
+  var torn = { s: 0, p: 0, g: 0, z: 0 };
   var exportS = null;
   function pintaSeries() {
+    var tornS = ++torn.s;
     desaAdreca();
     var c = colors(), corbes = E.corbes.slice(), nota = [], fonts = {};
     $('s-buit').hidden = false; $('s-buit-t').textContent = 'Carregant…';
-    Promise.all(corbes.map(function (cb) { return dadesCorba(cb).catch(function () { return []; }); })).then(function (series) {
-      var unitats = [], ds = [], min = Infinity, max = -Infinity, files = [], beta = false, ctx = false;
+    Promise.all(corbes.map(function (cb) { return dadesCorba(cb).catch(function () { var b = []; b.error = true; return b; }); })).then(function (series) {
+      if (tornS !== torn.s) { return; }
+      var unitats = [], ds = [], min = Infinity, max = -Infinity, files = [], beta = false, ctx = false, nTapats = 0;
       corbes.forEach(function (cb, i) {
-        var v = VAR[cb.v], pts = series[i], hab = habitual(cb), col = c.pal[i % 6];
+        var v = VAR[cb.v], pts = series[i], hab = habitual(cb), col = c.pal[i % 6], error = pts.error;
+        if (pts.falten) { nota.push(F('Abans del 15 de novembre del 2021 falten els dies amb més de 60 cm: es van descartar en validar les dades i encara s\'han de recuperar.')); }
         var u = (E.dif ? 'Δ ' : '') + v.u;
         if (E.dif) {
           if (!hab) { nota.push(F('Sense valor habitual (no es dibuixa en mode diferència): {0}.', tt(v.nom) + ' (' + CURT[v.f] + ')')); return; }
-          pts = pts.map(function (p) { var h = hab.f(p.d); return h == null ? null : { x: p.x, y: p.y - h, d: p.d }; }).filter(Boolean);
+          pts = pts.map(function (p) { var h = hab.f(p.d); return h == null ? null : { x: p.x, y: p.y - h, d: p.d, tapat: p.tapat }; }).filter(Boolean);
         }
         var eix = unitats.indexOf(u);
         if (eix < 0) {
@@ -496,9 +519,11 @@
           unitats.push(u); eix = unitats.length - 1;
         }
         fonts[CURT[v.f]] = 1; if (v.beta) { beta = true; } if (v.f === 'modis' || v.f === 'era5') { ctx = true; }
-        if (!pts.length) { nota.push(F('Sense dades: {0}.', etiqueta(cb))); }
+        if (!pts.length) { nota.push(F(error ? 'No s\'han pogut carregar: {0}. Torna-ho a provar.' : 'Sense dades: {0}.', etiqueta(cb))); }
+        pts.forEach(function (p) { if (p.tapat) { nTapats++; } });
         pts.forEach(function (p) { min = Math.min(min, p.x); max = Math.max(max, p.x); files.push([etiqueta(cb), p.d, p.y, u]); });
-        ds.push({ label: etiquetaCurta(cb, corbes), data: pts, borderColor: col, backgroundColor: col, yAxisID: eix ? 'y1' : 'y', spanGaps: true, segment: { borderDash: FORAT },
+        // Estacions: un forat de més de 10 dies no es dibuixa com si fos neu mesurada
+        ds.push({ label: etiquetaCurta(cb, corbes), data: v.est ? ambTalls(pts) : pts, borderColor: col, backgroundColor: col, yAxisID: eix ? 'y1' : 'y', spanGaps: !v.est, segment: { borderDash: FORAT },
           pointRadius: v.punts ? 2.5 : 0, borderWidth: i === 0 ? 2.2 : 1.7, unitat: v.u, dec: v.dec, order: 1 });
         if (E.h && !E.dif && hab) {
           var clau = cb.v + cb.z + cb.o;
@@ -514,7 +539,7 @@
           }
         } else if (E.h && !E.dif && !hab) { nota.push(F('Sense valor habitual: {0}.', tt(v.nom) + ' (' + CURT[v.f] + ')')); }
       });
-      if (!isFinite(min)) { $('s-buit').hidden = false; $('s-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; if (window.graficProper) { graficProper.cancela($('g-lab-s')); } if (grafics['g-lab-s']) { grafics['g-lab-s'].destroy(); delete grafics['g-lab-s']; } $('s-nota').innerHTML = frases(nota); return; }
+      if (!isFinite(min)) { $('s-buit').hidden = false; $('s-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; if (window.graficProper) { graficProper.cancela($('g-lab-s')); } if (grafics['g-lab-s']) { grafics['g-lab-s'].destroy(); delete grafics['g-lab-s']; } $('s-nota').innerHTML = frases(nota); $('s-titol').textContent = ''; exportS = null; return; }
       $('s-buit').hidden = true;
       var d0 = new Date(min); d0.setDate(1); var d1 = new Date(max); d1.setMonth(d1.getMonth() + 1, 1);
       var o = opcionsBase();
@@ -527,6 +552,7 @@
       dibuixa('g-lab-s', { type: 'line', data: { datasets: ds }, options: o });
       var txt = [];
       if (ctx) { txt.push(F('MODIS i ERA5-Land són context climàtic: la xifra de referència del web és la de Sentinel-2.')); }
+      if (nTapats) { txt.push(F('Alguns punts ({0}) són de dies amb més de la meitat de la zona tapada: allà el valor és sobretot estimat.', nTapats)); }
       txt = txt.concat(nota.filter(function (x, i, a) { return a.indexOf(x) === i; }));
       $('s-nota').innerHTML = frases(txt) + (beta ? ' <span>' + F('Algunes dades són estimacions') + '</span> ' + BETA : '');
       var uniq = function (f) { return corbes.map(f).filter(function (x, i, a) { return a.indexOf(x) === i; }); };
@@ -566,11 +592,14 @@
     sel.innerHTML = (ambAny ? '<option value="any"' + (valor === 'any' ? ' selected' : '') + '>Temporada (any)</option>' : '') + FONTS.map(function (f) {
       var l = INDS.filter(function (x) { return x.f === f[0]; }); if (!l.length) { return ''; }
       return '<optgroup label="' + esc(f[1]) + '">' + l.map(function (x) {
-        return '<option value="' + x.k + '"' + (x.k === valor ? ' selected' : '') + (x.k === altre ? ' disabled' : '') + '>' + esc(tt(x.nom) + (x.beta ? ' (BETA)' : '') + (x.u ? ' · ' + x.u : '')) + '</option>';
+        return '<option value="' + x.k + '"' + (x.k === valor ? ' selected' : '') + (x.k === altre ? ' disabled' : '') + '>' + esc(tt(x.nom) + (x.beta ? ' (BETA)' : '') + (x.u ? ' · ' + tt(x.u) : '')) + '</option>';
       }).join('') + '</optgroup>';
     }).join('');
   }
-  // Valors de cada temporada: {any: {k: valor}} (les dates, en dies des de l'1 d'octubre)
+  // Indicadors de la fusió: amb la temporada en curs encara no se sap quin dia s'ha acabat, i no es donen
+  var DE_FUSIO = ['fusio', 'vel_fusio_km2_dia', 'fi_neu_swe', 'fusio_mm_dia'];
+  // Valors de cada temporada: {any: {k: valor}} (les dates, en dies des de l'1 d'octubre del calendari de referència,
+  // que té 29 de febrer: així la mateixa data cau al mateix lloc cada any; la data de debò es desa a k_d)
   function valorsTemporada(z) {
     var out = {}, act = actualS2();
     D.resum.temporades.forEach(function (a) {
@@ -578,8 +607,9 @@
       INDS.forEach(function (x) {
         if (x.f !== 'modis' && x.f !== 'era5' && x.k !== 'isoterma_hivern') { return; }
         var v = (x.tota ? indT : ind)[x.k];
-        if (v == null) { return; }
-        r[x.k] = x.data ? Math.round((parseData(v) - new Date(a, 9, 1)) / DIA) : v;
+        if (v == null || (!r.complet && DE_FUSIO.indexOf(x.k) >= 0)) { return; }
+        r[x.k] = x.data ? Math.round((xRef(v) - new Date(2003, 9, 1)) / DIA) : v;
+        if (x.data) { r[x.k + '_d'] = v; }
       });
       out[a] = r;
     });
@@ -604,7 +634,7 @@
     if (v == null) { return '–'; }
     if (x.k === 'any') { return nomTemp(v); }
     if (x.data) { return mesDia(new Date(2003, 9, 1 + Math.round(v)).getTime()); }
-    return num(v, x.dec) + (x.u ? ' ' + x.u : '');
+    return num(v, x.dec) + (x.u ? ' ' + tt(x.u) : '');
   }
   function pearson(p) {
     var n = p.length; if (n < 5) { return null; }
@@ -634,7 +664,7 @@
     var X = IND[E.tx], Y = IND[E.ty], z = (X.tota || Y.tota) ? ZONA_TOTA : zones[E.tz], c = colors();
     $('t-zona').disabled = !!(X.tota || Y.tota);
     var vals = valorsTemporada(z), anys = Object.keys(vals).map(Number).sort();
-    var files = anys.map(function (a) { var r = vals[a]; return { a: a, x: X.k === 'any' ? a : r[X.k], y: r[Y.k], enCurs: r.enCurs }; })
+    var files = anys.map(function (a) { var r = vals[a]; return { a: a, x: X.k === 'any' ? a : r[X.k], y: r[Y.k], xd: r[X.k + '_d'], yd: r[Y.k + '_d'], enCurs: r.enCurs }; })
       .filter(function (f) { return f.x != null && f.y != null; });
     if (!files.length) {
       $('t-buit').hidden = false; $('t-buit-t').textContent = 'No hi ha cap temporada amb aquests dos indicadors.';
@@ -650,7 +680,7 @@
       pointBackgroundColor: acabades.map(function (f) { return colorAny(f.a); }), pointBorderColor: acabades.map(function (f) { return colorAny(f.a); }) }];
     if (enCurs.length) { ds.push({ label: 'Temporada en curs (encara no ha acabat)', data: enCurs.map(punt), pointRadius: 6, pointStyle: 'circle', borderColor: '#e8590c', pointBorderColor: '#e8590c', pointBorderWidth: 2, pointBackgroundColor: 'transparent', backgroundColor: 'transparent' }); }
     var eixInd = function (x, pos, eix) {
-      var o = { position: pos, title: { display: true, text: x.k === 'any' ? 'Temporada' : tt(x.nom) + (x.u ? ' (' + x.u + ')' : ''), color: c.suau }, ticks: { color: c.suau }, grid: { color: c.reixa } };
+      var o = { position: pos, title: { display: true, text: x.k === 'any' ? 'Temporada' : tt(x.nom) + (x.u ? ' (' + tt(x.u) + ')' : ''), color: c.suau }, ticks: { color: c.suau }, grid: { color: c.reixa } };
       if (x.data || x.k === 'any') { o.ticks.callback = function (v) { return fmtInd(x, v); }; }
       else if (files.every(function (f) { return f[eix] >= 0; })) { o.beginAtZero = true; }   // quantitats: els dos eixos des de 0
       if (x.k === 'any') { o.ticks.stepSize = 2; o.ticks.callback = function (v) { return v % 1 ? '' : nomTemp(v); }; }
@@ -687,9 +717,9 @@
       return '<tr><td>' + nomTemp(f.a) + (f.enCurs ? ' <span class="en-curs">en curs</span>' : '') + '</td><td>' + fmtInd(Y, f.y) + '</td>' + (X.k === 'any' ? '' : '<td>' + fmtInd(X, f.x) + '</td>') + '</tr>';
     }).join('');
     var fts = {}; [X, Y].forEach(function (x) { if (x.f) { fts[CURT[x.f]] = 1; } });
-    exportT = { titol: X.k === 'any' ? F('{0} per temporada · {1}', tt(Y.nom), z) : F('{0} vs. {1} · {2}', tt(Y.nom), tt(X.nom), z), canvas: $('g-lab-t'), fonts: Object.keys(fts),
+    exportT = { titol: X.k === 'any' ? F('{0} per temporada · {1}', tt(Y.nom), nomZ(z)) : F('{0} vs. {1} · {2}', tt(Y.nom), tt(X.nom), nomZ(z)), canvas: $('g-lab-t'), fonts: Object.keys(fts),
       cap: ['temporada', E.ty + (Y.u ? ' (' + Y.u + ')' : '')].concat(X.k === 'any' ? [] : [E.tx + (X.u ? ' (' + X.u + ')' : '')]).concat(['en_curs']),
-      files: files.map(function (f) { var row = [nomTemp(f.a), Y.data ? sumaDies(f.a + '-10-01', f.y) : f.y]; if (X.k !== 'any') { row.push(X.data ? sumaDies(f.a + '-10-01', f.x) : f.x); } row.push(f.enCurs ? 'sí' : 'no'); return row; }) };
+      files: files.map(function (f) { var row = [nomTemp(f.a), Y.data ? f.yd : f.y]; if (X.k !== 'any') { row.push(X.data ? f.xd : f.x); } row.push(f.enCurs ? 'sí' : 'no'); return row; }) };
   }
 
   // ================= MODE 3: temporades semblants
@@ -713,9 +743,12 @@
     });
   }
   function pintaSemblants() {
+    var tornP = ++torn.p;
     var z = zones[E.pz], c = colors();
     $('p-font').value = E.pf; $('p-zona').value = E.pz;
     seriesSemblants(z).then(function (R) {
+      if (tornP !== torn.p) { return; }
+      var uD = R.u === '%' ? F('punts') : R.u;   // la diferència entre dos % són punts
       var anys = Object.keys(R.s).map(Number).sort();
       $('p-temp').innerHTML = anys.slice().reverse().map(function (a) { return '<option value="' + a + '">' + nomTemp(a) + '</option>'; }).join('');
       if (E.pa == null || anys.indexOf(E.pa) < 0) { E.pa = anys[anys.length - 1]; }
@@ -736,7 +769,7 @@
       var top = rank.slice(0, 3), pal = c.pal;
       var serieDs = function (a) { return R.s[a].map(function (y, k) { return y == null ? null : { x: R.x(a, k), y: y, d: R.d(a, k) }; }).filter(Boolean); };
       var ds = [{ label: nomTemp(E.pa), data: serieDs(E.pa), borderColor: pal[0], backgroundColor: pal[0], borderWidth: 3, order: 0, spanGaps: true, segment: { borderDash: FORAT }, }];
-      top.forEach(function (r, k) { ds.push({ label: F('{0} (diferència {1})', nomTemp(r.a), num(r.d, R.dec) + ' ' + R.u), data: serieDs(r.a), borderColor: pal[k + 1], backgroundColor: pal[k + 1], borderWidth: 1.6, order: 1, spanGaps: true, segment: { borderDash: FORAT }, }); });
+      top.forEach(function (r, k) { ds.push({ label: F('{0} (diferència {1})', nomTemp(r.a), num(r.d, R.dec) + ' ' + uD), data: serieDs(r.a), borderColor: pal[k + 1], backgroundColor: pal[k + 1], borderWidth: 1.6, order: 1, spanGaps: true, segment: { borderDash: FORAT }, }); });
       var o = opcionsBase(), fiX = R.x(E.pa, L);
       o.scales.x = eixCalendari(new Date(2003, E.pf === 's2' ? 10 : 9, 1).getTime(), new Date(2004, E.pf === 's2' ? 5 : 6, E.pf === 's2' ? 1 : 31).getTime());
       o.scales.y = eixY(R.u, false, c); o.scales.y.min = 0;
@@ -749,15 +782,15 @@
       $('p-veredicte').innerHTML = rank.length ? '<span>' + F('Fins al {0}, la temporada {1} s\'assembla més a {2}', esc(dataLlarga(dataFi)), bS(E.pa), bS(rank[0].a)) +
         (rank[1] ? F(', després a {0}', nomTemp(rank[1].a)) + (rank[2] ? F(' i {0}', nomTemp(rank[2].a)) : '') : '') + '.</span>' : '<span>' + F('No hi ha cap altra temporada amb prou dies per comparar.') + '</span>';
       var vT = T.slice(0, L + 1).filter(function (y) { return y != null; }), mT = vT.reduce(function (p, q) { return p + q; }, 0) / vT.length;
-      if (rank.length && mT > 0) { $('p-veredicte').innerHTML += ' <span class="lab-mida">' + F('La diferència mitjana amb {0} és de {1}, un {2} % del valor mitjà de {3} en aquests dies.', nomTemp(rank[0].a), num(rank[0].d, R.dec) + ' ' + R.u, num(100 * rank[0].d / mT), nomTemp(E.pa)) + '</span>'; }
+      if (rank.length && mT > 0) { $('p-veredicte').innerHTML += ' <span class="lab-mida">' + F('La diferència mitjana amb {0} és de {1}, un {2} % del valor mitjà de {3} en aquests dies.', nomTemp(rank[0].a), num(rank[0].d, R.dec) + ' ' + uD, num(100 * rank[0].d / mT), nomTemp(E.pa)) + '</span>'; }
       var mx = rank.length ? rank[rank.length - 1].d : 1;
       $('p-llista').innerHTML = rank.map(function (r, k) {
-        return '<li><span class="pos">' + (k + 1) + '</span><span class="nom-t">' + nomTemp(r.a) + '</span><span class="barra-r"><i style="width:' + Math.max(2, 100 * r.d / mx).toFixed(1) + '%"></i></span><span class="val">' + num(r.d, R.dec) + ' ' + R.u + '</span></li>';
+        return '<li><span class="pos">' + (k + 1) + '</span><span class="nom-t">' + nomTemp(r.a) + '</span><span class="barra-r"><i style="width:' + Math.max(2, 100 * r.d / mx).toFixed(1) + '%"></i></span><span class="val">' + num(r.d, R.dec) + ' ' + uD + '</span></li>';
       }).join('');
       $('p-nota').innerHTML = frases([F(E.pf === 's2' ? 'Diferència mitjana entre les corbes de l\'1 de novembre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.' : 'Diferència mitjana entre les corbes de l\'1 d\'octubre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.', mesDia(fiX)),
         F(E.pf === 'modis' ? 'MODIS és context climàtic (des del 2000, menys detall); la xifra de referència del web és la de Sentinel-2.' : 'Sentinel-2 interpolat dia a dia, com a la portada.')]);
-      exportP = { titol: F('Temporades semblants a {0} · {1}', nomTemp(E.pa), z), canvas: $('g-lab-p'), fonts: [E.pf === 's2' ? 'Sentinel-2' : 'MODIS'],
-        cap: ['temporada', 'diferencia_mitjana (' + R.u + ')', 'dies_comparats_fins'], files: rank.map(function (r) { return [nomTemp(r.a), Math.round(r.d * 10) / 10, dataFi]; }) };
+      exportP = { titol: F('Temporades semblants a {0} · {1}', nomTemp(E.pa), nomZ(z)), canvas: $('g-lab-p'), fonts: [E.pf === 's2' ? 'Sentinel-2' : 'MODIS'],
+        cap: ['temporada', 'diferencia_mitjana (' + uD + ')', 'dies_comparats_fins'], files: rank.map(function (r) { return [nomTemp(r.a), Math.round(r.d * 10) / 10, dataFi]; }) };
     });
   }
 
@@ -785,28 +818,35 @@
   }
   function nomFranja(fr) { return fr[1] > 5000 ? F('Més de {0} m', num(fr[0])) : num(fr[0]) + '–' + num(fr[1]) + ' m'; }
   function socrata(taula, q) { return fetch(SOCRATA + taula + '.json?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&')).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
+  // Només el Pirineu i el Prepirineu: el mateix límit que xema-mapa.js (LAT_MIN), sense el Montseny ni els Ports
+  var LAT_MIN = 42.0;
   function estacionsXema() {
     if (!estXema) {
       estXema = socrata('yqwd-vj5e', { $limit: 1000 }).then(function (es) {
-        var o = {}; es.forEach(function (e) { o[e.codi_estacio] = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud) }; }); return o;
+        var o = {}; es.forEach(function (e) { o[e.codi_estacio] = { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud), lat: Number(e.latitud) }; }); return o;
       });
+      estXema.catch(function () { estXema = null; });
     }
     return estXema;
   }
   // Gruix de cada estació un dia: mitjana de les lectures de 09:00 a 12:59 UTC, després del filtre de lectures errònies
   function gruixDia(d) {
-    return carrega.cauXema && carrega.cauXema[d] ? carrega.cauXema[d] : ((carrega.cauXema = carrega.cauXema || {})[d] = Promise.all([estacionsXema(),
+    var cx = carrega.cauXema = carrega.cauXema || {};
+    if (cx[d]) { return cx[d]; }
+    cx[d] = Promise.all([estacionsXema(),
       socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat', $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + d + "T06:00:00' AND data_lectura < '" + d + "T16:00:00'", $order: 'data_lectura', $limit: 20000 })
     ]).then(function (r) {
       var es = r[0], series = {};
-      r[1].forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
+      r[1].forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: window.gruixCm(l.valor_lectura, l.data_lectura), v: l.codi_estat === 'V' }); });
       return Object.keys(series).map(function (c) {
         var s = window.netejaGruix ? window.netejaGruix(series[c]) : series[c];
         var v = s.filter(function (p) { var h = new Date(p.x).getUTCHours(); return h >= FINESTRA[0] && h <= FINESTRA[1]; }).map(function (p) { return p.y; });
         var e = es[c]; if (!v.length || !e || !isFinite(e.alt)) { return null; }
         return { codi: c, nom: e.nom, alt: e.alt, cm: v.reduce(function (a, b) { return a + b; }, 0) / v.length };
-      }).filter(function (e) { return e && e.alt >= 1000; }).sort(function (a, b) { return b.alt - a.alt; });
-    }));
+      }).filter(function (e) { return e && e.alt >= 1000 && es[e.codi].lat >= LAT_MIN; }).sort(function (a, b) { return b.alt - a.alt; });
+    });
+    cx[d].catch(function () { delete cx[d]; });   // si falla, es torna a demanar el pròxim cop
+    return cx[d];
   }
   function carregaPerfils() {
     return D.perfils ? Promise.resolve() : dadesNeu.perfils().then(function (p) {
@@ -837,6 +877,7 @@
     $(id).addEventListener('change', function () { if (!D.perfils) { return; } E.gd = $('g-dia').value; E.gd2 = $('g-dia2').value || null; E.gz = Number($('g-zona').value); pintaGruix(); });
   });
   function pintaGruix() {
+    var tornG = ++torn.g;
     var dies = Object.keys(D.perfils.dies).sort().reverse();
     if (!E.gd || dies.indexOf(E.gd) < 0) { E.gd = dies[0]; }
     if (E.gd2 && (dies.indexOf(E.gd2) < 0 || E.gd2 === E.gd)) { E.gd2 = null; }   // el mateix dia dues vegades no compara res
@@ -847,6 +888,7 @@
     var estret = window.innerWidth < 600, z = zones[E.gz || 0], c = colors(), dd = [E.gd].concat(E.gd2 ? [E.gd2] : []);
     $('g-buit').hidden = false; $('g-buit-t').textContent = F('Consultant les estacions de la XEMA…');
     Promise.all(dd.map(function (d) { return Promise.all([gruixDia(d).catch(function () { return null; }), estimacio(d)]); })).then(function (r) {
+      if (tornG !== torn.g) { return; }
       var files = {}, nota = [], cols = [c.pal[0], c.pal[1]], hiHa = false, s2s = [], estims = [];
       dd.forEach(function (d, k) {
         var est = r[k][0], nomD = dataLlarga(d);
@@ -876,7 +918,7 @@
       });
       var etiq = FRANGES_G.map(nomFranja);
       var dsb = dd.map(function (d, k) {
-        return { label: F('Mitjana de les estacions XEMA · {0}', dataLlarga(d)), data: mitjanes[k].map(function (m) { return m ? Math.round(m.cm) : null; }), info: mitjanes[k],
+        return { label: F('Mitjana de les estacions XEMA · {0}', dataLlarga(d)), sense: r[k][0] === null ? '–' : F('sense estacions'), data: mitjanes[k].map(function (m) { return m ? Math.round(m.cm) : null; }), info: mitjanes[k],
           backgroundColor: k ? cols[1] + '88' : cols[0], borderColor: cols[k], borderWidth: k ? 1.5 : 0, borderRadius: 4, barPercentage: dd.length > 1 ? 0.9 : 0.6, categoryPercentage: 0.8 };
       });
       var maxB = Math.max.apply(null, [5].concat(dsb.map(function (x) { return Math.max.apply(null, x.data.filter(function (v) { return v != null; }).concat([0])); })));
@@ -884,7 +926,7 @@
         var cx = ch.ctx; cx.save(); cx.font = '600 13px system-ui, sans-serif'; cx.fillStyle = c.text; cx.textBaseline = 'middle';
         ch.data.datasets.forEach(function (x, i) {
           ch.getDatasetMeta(i).data.forEach(function (el, j) {
-            var m = x.info[j]; var t = m ? num(Math.round(m.cm)) + ' cm' : F('sense estacions');
+            var m = x.info[j]; var t = m ? num(Math.round(m.cm)) + ' cm' : x.sense;
             if (m && !estret) { t += ' · ' + F(m.n === 1 ? '{0} estació' : '{0} estacions', m.n); }
             cx.fillText(t, (m ? el.x : ch.scales.x.left) + 6, el.y);
           });
@@ -894,7 +936,7 @@
         indexAxis: 'y', locale: 'ca-ES', responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
         layout: { padding: { right: 8 } },
         plugins: { legend: { display: dd.length > 1, position: 'bottom', labels: { color: c.text, boxWidth: 14 } },
-          tooltip: { callbacks: { label: function (it) { var m = it.dataset.info[it.dataIndex]; return m ? F('{0} cm de mitjana (de {1} a {2} cm): {3}', num(m.cm), num(m.min), num(m.max), m.noms.join(', ')) : F('sense estacions'); } } } },
+          tooltip: { callbacks: { label: function (it) { var m = it.dataset.info[it.dataIndex]; return m ? F('{0} cm de mitjana (de {1} a {2} cm): {3}', num(m.cm), num(m.min), num(m.max), m.noms.join(', ')) : it.dataset.sense; } } } },
         scales: { x: { min: 0, max: Math.ceil(maxB * (estret ? 1.45 : 1.6) / 5) * 5, title: { display: true, text: F('Gruix de neu (cm)'), color: c.suau }, ticks: { color: c.suau }, grid: { color: c.reixa } },
           y: { ticks: { color: c.text, font: { weight: '600' } }, grid: { display: false } } } } });
       var e0 = r[0][0] || [], alts = e0.filter(function (e) { return e.alt >= 2000; });
@@ -940,16 +982,23 @@
     return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
+  function cotaTxt(c) { return '≈ ' + num(window.cota50(c)) + ' m'; }
+  // Sense cota: gairebé sense neu, neu a clapes (ajust bo, però cap altitud no arriba al 50 %) o ajust poc fiable
+  function senseCota(q) {
+    if (q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA) { return F('gairebé sense neu'); }
+    return q.pct_nevat != null && q.cota == null && q.r2 >= MIN_R2_COTA && !/^</.test(q.cota_text || '') ? F('neu a clapes, sense cota clara') : F('no fiable en aquesta imatge');
+  }
   // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)
-  function cotaOr(c, cz) { return c != null ? num(c) + ' m' : cz != null ? F('no arriba al 50 % nevat') : '–'; }
+  function cotaOr(c, cz) { return c != null ? cotaTxt(c) : cz != null ? F('no arriba al 50 % nevat') : '–'; }
   function pintaZones() {
     if (E.za === E.zb) { E.zb = E.za === 1 ? 5 : 1; }
+    var tornZ = ++torn.z;
     $('z-a').value = E.za; $('z-b').value = E.zb;
     desaAdreca();
     var c = colors(), ult = D.serie.dies[D.serie.dies.length - 1], dU = ult.data, estret = window.innerWidth < 600;
     var zz = [E.za, E.zb].map(function (k, i) {
       var z = zones[k], q = ult.zones[z] || null;
-      return { z: z, q: q, col: c.pal[i], hab: pctHabitual(z), cota: cotaS2(q, 't'), cN: cotaS2(q, 'N'), cS: cotaS2(q, 'S') };
+      return { z: z, nom: nomZ(z), q: q, col: c.pal[i], hab: pctHabitual(z), cota: cotaS2(q, 't'), cN: cotaS2(q, 'N'), cS: cotaS2(q, 'S') };
     });
     // fitxes
     $('z-fitxes').innerHTML = zz.map(function (x, i) {
@@ -957,11 +1006,11 @@
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
         [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
         [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %'],
-        [F('Cota de neu'), x.cota != null ? '≈ ' + num(Math.round(x.cota / 50) * 50) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
+        [F('Cota de neu'), x.cota != null ? cotaTxt(x.cota) : senseCota(q)],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
       ];
-      return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.z) + '</b></div>' +
+      return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.nom) + '</b></div>' +
         '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
         '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
         (x.hab != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
@@ -972,15 +1021,15 @@
       // Amb més de la meitat d'una zona sense veure, la xifra és sobretot estimada: no es comparen (la mateixa regla que la portada)
       var tapades = [A, B].filter(function (x) { return x.q.pct_sense_dades > 50; });
       if (tapades.length) {
-        tapades.forEach(function (x) { fr.push(F('{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.', dataLlarga(dU), x.z)); });
+        tapades.forEach(function (x) { fr.push(F('{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.', dataLlarga(dU), x.nom)); });
       } else {
         var pN = function (x) { return window.pctPetit(x.q.pct_nevat, x.q.neu_est_ha, 0.1) || num(x.q.pct_nevat, 1); };
-        fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.z, pN(A), B.z, pN(B)));
+        fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.nom, pN(A), B.nom, pN(B)));
         if (A.hab != null && B.hab != null) {
           var pocs = [A, B].filter(function (x) { return window.pctPetit(x.hab.r, x.q.neu_est_ha); }), altra = pocs[0] === A ? B : A;
           fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1 %.')
-            : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.', altra.z, num(altra.hab.r), pocs[0].z)
-            : F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.z, num(A.hab.r), B.z, num(B.hab.r)));
+            : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.', altra.nom, num(altra.hab.r), pocs[0].nom)
+            : F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.nom, num(A.hab.r), B.nom, num(B.hab.r)));
         }
       }
     }
@@ -989,13 +1038,14 @@
     var corbes = zz.map(function (x, i) { return { v: 's2_pct', z: [E.za, E.zb][i], o: 't', e: null, a: tempDe(dU) }; });
     $('z-buit').hidden = false; $('z-buit-t').textContent = 'Carregant…';
     Promise.all(corbes.map(function (cb) { return dadesCorba(cb).catch(function () { return []; }); })).then(function (series) {
+      if (tornZ !== torn.z) { return; }
       var ds = [], files = [], min = xRef(tempS2(dU) + '-11-01'), max = xRef((tempS2(dU) + 1) + '-06-01');
       zz.forEach(function (x, i) {
         var pts = series[i];
-        pts.forEach(function (p) { min = Math.min(min, p.x); files.push([x.z, p.d, Math.round(p.y * 10) / 10]); });
-        ds.push({ label: x.z, data: pts, borderColor: x.col, backgroundColor: x.col, spanGaps: true, pointRadius: 2.5, borderWidth: 2.2, cubicInterpolationMode: 'default', tension: 0, unitat: '%', dec: 1, order: 1 });
+        pts.forEach(function (p) { min = Math.min(min, p.x); files.push([x.nom, p.d, Math.round(p.y * 10) / 10]); });
+        ds.push({ label: x.nom, data: pts, borderColor: x.col, backgroundColor: x.col, spanGaps: true, pointRadius: 2.5, borderWidth: 2.2, cubicInterpolationMode: 'default', tension: 0, unitat: '%', dec: 1, order: 1 });
         var h = habitual({ v: 's2_pct', z: corbes[i].z, o: 't', e: null, a: actualS2() });
-        if (h) { ds.push({ label: F('Habitual · {0}', x.z), data: h.mitjana, borderColor: x.col + '99', backgroundColor: x.col + '99', borderDash: [6, 4], borderWidth: 1.4, spanGaps: true, unitat: '%', dec: 1, order: 2, pointRadius: 0 }); }
+        if (h) { ds.push({ label: F('Habitual · {0}', x.nom), data: h.mitjana, borderColor: x.col + '99', backgroundColor: x.col + '99', borderDash: [6, 4], borderWidth: 1.4, spanGaps: true, unitat: '%', dec: 1, order: 2, pointRadius: 0 }); }
       });
       if (!files.length) { $('z-buit-t').textContent = 'No hi ha dades per a aquesta combinació.'; return; }
       $('z-buit').hidden = true;
@@ -1008,21 +1058,22 @@
         title: function (it) { var r = it.length && it[0].raw; return r && r.d ? dataLlarga(r.d) : it.length ? mesDia(it[0].parsed.x) : ''; },
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, 1) + ' %'; } } };
       dibuixa('g-lab-z', { type: 'line', data: { datasets: ds }, options: o, plugins: [liniaVertical] });
-      exportZ = { titol: F('{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}', A.z, B.z, nomTemp(tempDe(dU))), canvas: $('g-lab-z'), fonts: ['Sentinel-2'],
+      exportZ = { titol: F('{0} contra {1} · % de la zona nevat (Sentinel-2) · temporada {2}', A.nom, B.nom, nomTemp(tempDe(dU))), canvas: $('g-lab-z'), fonts: ['Sentinel-2'],
         cap: ['zona', 'data', 'pct_nevat'], files: files };
     });
     // gràfic 2: % nevat per franges de 200 m (perfils.json), el mateix dia
     carregaPerfils().then(function () {
+      if (tornZ !== torn.z) { return; }
       var dies = Object.keys(D.perfils.dies).filter(function (d) { return d <= dU; }).sort(), dP = dies[dies.length - 1];
       $('g-lab-zf').parentNode.hidden = !dP; $('z-franges-t').hidden = !dP;
       if (!dP) { return; }
       $('z-franges-t').textContent = F('Terreny nevat per altitud · {0}', dataLlarga(dP));
       var etS = FR200.slice().reverse().map(function (x) { return num(x) + '–' + num(x + 200) + ' m'; });
       var nomC = function (z) { return estret && z.length > 22 ? z.split(' - ')[0] : z; };
-      barresH('g-lab-zf', etS, zz.map(function (x) { return { nom: nomC(x.z), col: x.col, dades: franges200(dP, x.z).slice().reverse().map(function (v) { return v == null ? null : Math.round(v); }) }; }), ' %', 100);
+      barresH('g-lab-zf', etS, zz.map(function (x) { return { nom: nomC(x.nom), col: x.col, dades: franges200(dP, x.z).slice().reverse().map(function (v) { return v == null ? null : Math.round(v); }) }; }), ' %', 100);
     });
     $('z-nota').innerHTML = frases([F('Xifres de l\'última imatge Sentinel-2, les mateixes de la portada. Es compara el % de cada zona, perquè no fan la mateixa mida.'),
-      F('La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7).'),
+      F('La cota de neu només es dona quan és fiable (almenys un 2 % de la zona nevat i R² ≥ 0,7) i alguna altitud arriba al 50 % nevat.'),
       F('Barres: % del terreny de cada franja de 200 m que és nevat; sense barra, la zona no arriba a aquesta altitud.')]);
   }
 

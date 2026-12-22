@@ -28,13 +28,14 @@
   // Escala d'anomalia (% de la mitjana del dia)
   var ESCALA = [[25, '#b45309', '< 25 %'], [50, '#f59e0b', '25–50 %'], [75, '#fcd34d', '50–75 %'], [125, '#e5e7eb', '75–125 %'], [175, '#60a5fa', '125–175 %'], [Infinity, '#1d4ed8', '> 175 %']];
   var EMB_ACA = ['Embassament de la Baells (Cercs)', 'Embassament de la Llosa del Cavall (Navès)', 'Embassament de Sant Ponç (Clariana de Cardener)', 'Embassament de Sau (Vilanova de Sau)', 'Embassament de Susqueda (Osor)'];
-  var CAPACITATS = [['Canelles (Noguera Ribagorçana)', 679], ['Rialb (Segre)', 404], ['Santa Anna (Noguera Ribagorçana)', 237], ['Susqueda (Ter)', 233], ['Talarn (Noguera Pallaresa)', 205], ['Sau (Ter)', 165], ['Camarasa (Segre)', 163], ['Escales (Noguera Ribagorçana)', 152], ['La Baells (Llobregat)', 109], ['Oliana (Segre)', 101], ['La Llosa del Cavall (Cardener)', 80]];
+  // Capacitats (hm³). Susqueda, Sau, la Baells i la Llosa: les que dona l'ACA (volum / % ple, gn9e-3qhr); la resta, de la conca de l'Ebre
+  var CAPACITATS = [['Canelles (Noguera Ribagorçana)', 679], ['Rialb (Segre)', 404], ['Santa Anna (Noguera Ribagorçana)', 237], ['Susqueda (Ter)', 224], ['Talarn (Noguera Pallaresa)', 205], ['Sau (Ter)', 166], ['Camarasa (Noguera Pallaresa)', 163], ['Escales (Noguera Ribagorçana)', 152], ['La Baells (Llobregat)', 109], ['Oliana (Segre)', 101], ['La Llosa del Cavall (Cardener)', 72]];
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
-  function nf(x, d) { d = d || 0; var k = 'ca-ES' + '|' + d, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })); return f.format(Number(x)); }
+  function nf(x, d) { d = d || 0; var k = 'ca-ES' + '|' + d, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })), t = f.format(Number(x)); return /^-/.test(t) ? (/[1-9]/.test(t) ? '−' + t.slice(1) : t.slice(1)) : t; }   // signe menys de debò i mai «-0»
   // Temporades acabades de la climatologia (resum.periode_clima [2000, 2025] = 2000-01 a 2025-26 → «2000–2026», com a clima.js)
   function periode() { var p = E.r && E.r.periode_clima; return p ? p[0] + '–' + (p[1] + 1) : ''; }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
@@ -45,6 +46,8 @@
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', neu: f ? '#5aa2ff' : '#1f6feb' }; }
   function colorAnom(p) { if (p == null) { return '#cfd6e0'; } for (var i = 0; i < ESCALA.length; i++) { if (p < ESCALA[i][0]) { return ESCALA[i][1]; } } return ESCALA[ESCALA.length - 1][1]; }
   function diaTemp(a, iso) { return Math.round((new Date(iso + 'T00:00:00') - new Date(a + '-10-01T00:00:00')) / 86400000); }
+  // Dia i-èsim d'una sèrie diària, a mitjanit local (sumar 86.400.000 ms restava un dia amb el canvi d'hora d'octubre)
+  function diaDe(inici, i) { var p = inici.split('-'); return new Date(+p[0], +p[1] - 1, +p[2] + i); }
   function etDia(md) { var p = md.split('-'); return Number(p[1]) + ' ' + MESOS[Number(p[0]) - 1]; }
   function ultim(s) { for (var i = s.length - 1; i >= 0; i--) { if (s[i] != null) { return i; } } return -1; }
 
@@ -101,7 +104,7 @@
   }
   function metodeAlta() {
     var v = E.alta.validacio, m = v.estacions.loso, e = v.era5.loso, md = v.estacions.mitjana_diaria;
-    function pc(x) { return (x > 0 ? '+' : '') + Math.round(100 * x) + ' %'; }
+    function pc(x) { return (x > 0 ? '+' : '') + nf(100 * x) + ' %'; }
     $('m-alta-v').hidden = false;
     if ($('m-era5-biaix') && e.biaix_rel != null) { $('m-era5-biaix').textContent = Math.round(-100 * e.biaix_rel); }
     $('m-alta-v').innerHTML = '<b>' + esc('Validació amb les estacions') + '.</b> ' + esc('Deixant fora cada estació i predint-la amb les altres') + ' (' + nf(m.n) + ' ' + esc('dies-estació amb neu') + ', ' + E.alta.n_estacions + ' ' + esc('estacions') + '): ' +
@@ -116,8 +119,12 @@
   function area(z) { return E.r.arees_km2[z || E.zona].total; }
   function u(mm, z) { return mm == null ? null : (E.unitat === 'hm3' ? mm * area(z) / 1000 : mm); }
   function uTxt() { return E.unitat === 'hm3' ? 'hm³' : 'mm'; }
-  function fmtU(mm, z) { var v = u(mm, z); return v == null ? '–' : nf(v, E.unitat === 'mm' && v < 10 ? 1 : 0) + ' ' + uTxt(); }
-  function temporada(a) { return E.temps[a] || (E.temps[a] = json('dades/clima/temporada_' + a + '.json')); }
+  // L'aigua del model es desa en mm sencers: només porten decimal els valors que en tenen (mitjanes i sumes)
+  function decU(v) { return E.unitat === 'mm' && v % 1 ? 1 : 0; }
+  function fmtU(mm, z) { var v = u(mm, z); return v == null ? '–' : nf(v, v < 10 ? decU(v) : 0) + ' ' + uTxt(); }
+  function fmtVol(v) { return v > 0 && v < 0.5 ? '< 1' : nf(v); }   // volum d'una zona a partir de mm sencers: sense decimals
+  // Una baixada fallida no es desa: es torna a demanar quan es torna a triar la temporada
+  function temporada(a) { return E.temps[a] || (E.temps[a] = json('dades/clima/temporada_' + a + '.json').catch(function (e) { delete E.temps[a]; throw e; })); }
   // Llegenda com a la resta del web: una línia per a les corbes (discontínua si ho és), un quadrat per a les barres
   // i per a les franges de color (marge, rang)
   function llegenda(cfg) {
@@ -162,12 +169,12 @@
     var e = t.era5[z], i = ultim(e.swe);
     if (i < 0) { return null; }
     // El dia de l'última dada surt de la data real: les temporades de traspàs tenen un dia més (29-02) que dies_clima
-    var dt = new Date(new Date(t.inici + 'T00:00:00').getTime() + i * 86400000);
+    var dt = diaDe(t.inici, i);
     var md = String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'), c = E.r.clima[z].swe;
     var acu = 0, abl = 0;
     for (var k = 0; k <= i; k++) { acu += e.neu[k] || 0; abl += e.fusio[k] || 0; }
     var f7 = e.fusio.slice(Math.max(0, i - 6), i + 1).filter(function (v) { return v != null; });
-    return { i: i, md: md, data: new Date(new Date(t.inici + 'T00:00:00').getTime() + i * 86400000), swe: e.swe[i], mitjana: c.mitjana[i], p10: c.p10[i], p90: c.p90[i], min: c.min[i], max: c.max[i],
+    return { i: i, md: md, data: dt, swe: e.swe[i], mitjana: c.mitjana[i], p10: c.p10[i], p90: c.p90[i], min: c.min[i], max: c.max[i],
       acu: acu, abl: abl, taxa: f7.length ? f7.reduce(function (x, y) { return x + y; }, 0) / f7.length : null };
   }
   function posicio(s) {
@@ -201,8 +208,17 @@
     initEmbassaments();
     document.addEventListener('canvitema', function () { pintaTot(); grafAigua(); });
   }).catch(function () {
-    $('h-avis').hidden = false; $('h-avis').textContent = 'No s\'han pogut carregar les dades d\'ERA5-Land.';
+    avisa('No s\'han pogut carregar les dades d\'ERA5-Land.', function () { location.reload(); });
+    $('h-resposta').classList.remove('espera'); $('r-quant').textContent = '–';
+    ['c-barres', 'w-comp'].forEach(function (id) { var x = $(id).querySelector('.carregant'); if (x) { x.textContent = '–'; } });
   });
+  // Avís de dalt amb el botó per tornar-ho a provar (com a la portada i a Clima)
+  function avisa(text, fn, el) {
+    var a = el || $('h-avis'), sp = document.createElement('span'), b = document.createElement('button');
+    sp.textContent = text; b.type = 'button'; b.className = 'rd-boto'; b.textContent = 'Torna-ho a provar';
+    b.addEventListener('click', fn);
+    a.textContent = ''; a.appendChild(sp); a.appendChild(document.createTextNode(' ')); a.appendChild(b); a.hidden = false;
+  }
 
   function triaZona(z) {
     E.zona = z; $('h-zona').value = z;
@@ -211,14 +227,28 @@
   }
   function pintaTot() { pintaReserva(); pintaAlta(); pintaTemporada(); pintaConques(); pintaHistoric(); }
   function pintaTemporada() {
-    Promise.all([temporada(E.temp), E.temp > E.r.temporades[0] ? temporada(E.temp - 1) : Promise.resolve(null)])
+    var a = E.temp;
+    Promise.all([temporada(a), a > E.r.temporades[0] ? temporada(a - 1) : Promise.resolve(null)])
       .then(function (t) {
+        if (a !== E.temp) { return; }   // mentre es baixava s'ha triat una altra temporada
+        $('h-avis').hidden = true;
         if (window.zoomTemporada) {
           var i = E.temp === E.actual ? ultim(t[0].era5[E.zona].swe) : -1, d = E.r.dies_clima;
           zoomTemporada.boto($('h-zoom'), i >= 0 && zoomTemporada.pot(msDia(0), msDia(d.length - 1), msDia(i)), function () { pintaAlta(); pintaTemporada(); });
         }
         pintaCorba(t[0], t[1]); pintaBalanc(t[0]);
-      }, function () {});
+      }, function () {
+        if (a !== E.temp) { return; }
+        // Cap gràfic ni xifra d'una altra temporada sota el nom d'aquesta
+        ['g-corba', 'g-balanc'].forEach(function (id) {
+          if (window.graficProper) { graficProper.cancela($(id)); }
+          if (E.grafs[id]) { E.grafs[id].destroy(); delete E.grafs[id]; }
+        });
+        ['b-acu', 'b-abl', 'b-emm', 'b-taxa'].forEach(function (id) { $(id).textContent = '–'; $(id + '-d').textContent = ''; });
+        var no = 'No s\'han pogut carregar les dades de la temporada ' + nomTemp(a) + '.';
+        avisa(no, pintaTemporada, $('n-corba')); $('t-balanc').textContent = 'Neu caiguda, fosa i que queda';
+        avisa(no, pintaTemporada);
+      });
   }
   // Principi de temporada: l'eix s'apropa a les setmanes amb dades (comu.js zoomTemporada, com a la portada i a Clima).
   // Torna l'índex final de l'eix, o undefined per veure la temporada sencera. i = índex de l'última dada.
@@ -255,7 +285,7 @@
       } else if (s) {
         hm3 = s.swe * area() / 1000;
         $('k-alta').innerHTML = (hm3 < 0.5 ? '0' : '≈ ' + fmtAprox(hm3)) + '<span class="unitat">hm³</span>';
-        $('k-alta-d').textContent = 'Model ERA5-Land, ' + diaMes(s.data.toISOString().slice(0, 10)) + ', que sol quedar-se curt: encara no hi ha estimació amb satèl·lit';
+        $('k-alta-d').textContent = 'Model ERA5-Land, ' + s.data.getDate() + ' ' + MESOS[s.data.getMonth()] + ', que sol quedar-se curt: encara no hi ha estimació amb satèl·lit';
         q = hm3 < 0.5 ? 'Pràcticament no hi ha aigua guardada a la neu.' : 'Segons el model ERA5-Land, la neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua; probablement n\'hi ha més.';
       } else {
         $('k-alta').innerHTML = '0<span class="unitat">hm³</span>'; $('k-alta-d').textContent = '';
@@ -287,7 +317,7 @@
       // Primer els km² i la posició entre temporades; després, el % de l'habitual
       var pF = s2 && window.posicioText && window.posicioText(s2.pos);
       if (pF && s2.r != null) {
-        $('r-comp').textContent = 'És el ' + (window.pctPetit(s2.r, s2.km2) || s2.r) + ' % de la superfície nevada habitual.';
+        $('r-comp').textContent = (window.pctPetit(s2.r, s2.km2) ? 'És menys de l\'1' : 'És el ' + s2.r) + ' % de la superfície nevada habitual.';
         var fr = document.createElement('span'); fr.setAttribute('translate', 'no'); fr.textContent = pF.frase(nf(s2.km2), s2.data) + '. ';
         $('r-comp').insertBefore(fr, $('r-comp').firstChild);
       }
@@ -315,7 +345,7 @@
     });
     if (anys.indexOf(E.actual) >= 0) {
       ds.push({ label: 'Marge alt', data: serie(E.actual, E.alta.factor_alt), borderWidth: 0, pointRadius: 0, fill: false, spanGaps: true, tension: 0.2 });
-      ds.push({ label: 'Marge orientatiu', data: serie(E.actual, E.alta.factor_baix), borderWidth: 0, pointRadius: 0, fill: '-1', spanGaps: true, tension: 0.2, backgroundColor: fosc() ? 'rgba(167,139,250,.25)' : 'rgba(124,58,237,.15)' });
+      ds.push({ label: 'Marge orientatiu', nomA11y: 'Marge baix', data: serie(E.actual, E.alta.factor_baix), borderWidth: 0, pointRadius: 0, fill: '-1', spanGaps: true, tension: 0.2, backgroundColor: fosc() ? 'rgba(167,139,250,.25)' : 'rgba(124,58,237,.15)' });
       ds.push({ label: nomTemp(E.actual), data: serie(E.actual, 1), borderColor: lila(), backgroundColor: lila(), borderWidth: 2.5, pointRadius: 2.5, spanGaps: true, tension: 0.2 });
     }
     $('t-alta').textContent = 'Millor estimació setmanal (' + uTxt() + ') · ' + nomZona(E.zona);
@@ -328,8 +358,8 @@
         scales: { x: { min: 0, max: fiEix(ultimAlta(E.actual) ? idxDia(ultimAlta(E.actual).d) : -1), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
-    var u = ultimAlta(E.actual);
-    $('n-alta').textContent = u ? 'Última estimació (' + etDia(u.d.slice(5)) + '): de l\'ordre de ' + fmtAprox(u.x.conv(u.mm)) + ' ' + uTxt() + ' (BETA). Les setmanes amb massa núvols no surten.' : 'Encara no hi ha cap estimació aquesta temporada.';
+    var u = ultimAlta(E.actual), vU = u && u.x.conv(u.mm);
+    $('n-alta').textContent = u ? 'Última estimació (' + etDia(u.d.slice(5)) + '): ' + (vU < 0.5 ? 'menys d\'1' : 'de l\'ordre ' + (fmtAprox(vU) === '1' ? 'd\'' : 'de ') + fmtAprox(vU)) + ' ' + uTxt() + ' (BETA). Les setmanes amb massa núvols no surten.' : 'Encara no hi ha cap estimació aquesta temporada.';
   }
 
   // =================== CORBA SWE ===================
@@ -338,9 +368,9 @@
     function m(arr) { return arr.map(function (v) { return u(v); }); }
     var ds = [
       { label: 'Màxim', data: m(c.max), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.07)' : 'rgba(107,114,128,.06)' },
+      { label: 'Rang mínim–màxim', nomA11y: 'Mínim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.07)' : 'rgba(107,114,128,.06)' },
       { label: 'P90', data: m(c.p90), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.16)' : 'rgba(107,114,128,.12)' },
+      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', nomA11y: 'P10', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.16)' : 'rgba(107,114,128,.12)' },
       { label: 'Mitjana ' + periode(), data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
     if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: fosc() ? '#94a3b8' : '#64748b', borderWidth: 1.5, pointRadius: 0 }); }
@@ -351,7 +381,7 @@
       type: 'line', data: { labels: dies.map(etDia), datasets: ds },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { labels: { color: s.c, boxWidth: 12, filter: function (l) { return l.text !== 'Màxim' && l.text !== 'P90'; } } },
-          tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label.replace('Rang mínim–màxim', 'Mínim').replace(/^Rang .* \(8 de cada 10 temporades\)$/, 'P10') + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
+          tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return (x.dataset.nomA11y || x.dataset.label) + ': ' + nf(x.raw, decU(x.raw)) + ' ' + uTxt(); } } } },
         scales: { x: { min: 0, max: fiEix(ultim(t.era5[E.zona].swe)), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, i) { return etiquetaMes(this, dies[i]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
@@ -382,7 +412,9 @@
       $('b-taxa').textContent = st.taxa == null ? '–' : nf(st.taxa, 1) + ' mm/dia';
       $('b-taxa-d').textContent = st.taxa == null ? '' : '≈ ' + nf(st.taxa * area() / 1000, 1) + ' hm³/dia d\'aigua de fusió segons el model ERA5-Land (sol quedar-se curt; no és el cabal dels rius)';
     }
-    $('t-balanc').textContent = 'Neu caiguda, fosa i que queda (' + uTxt() + ') · ' + nomZona(E.zona) + ' · ' + nomTemp(E.temp);
+    // En dos trossos: el nom sencer és al diccionari (es/en) i la resta es tradueix sola
+    var tb = $('t-balanc'); tb.textContent = '';
+    tb.appendChild(document.createTextNode('Neu caiguda, fosa i que queda')); tb.appendChild(document.createTextNode(' (' + uTxt() + ') · ' + nomZona(E.zona) + ' · ' + nomTemp(E.temp)));
     graf('g-balanc', {
       type: 'line', data: { labels: dies.map(etDia), datasets: [
         { label: 'Neu caiguda', data: acu, borderColor: s.neu, backgroundColor: s.neu, borderWidth: 2, pointRadius: 0 },
@@ -390,7 +422,7 @@
         { label: 'Neu que queda', data: emm, borderColor: fosc() ? '#10b981' : '#059669', backgroundColor: 'rgba(16,185,129,.2)', fill: 'origin', borderWidth: 2, pointRadius: 0 }
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { labels: { color: s.c, boxWidth: 12 } }, tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label + ': ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(); } } } },
+        plugins: { legend: { labels: { color: s.c, boxWidth: 12 } }, tooltip: { filter: function (it) { return it.raw != null; }, callbacks: { label: function (x) { return x.dataset.label + ': ' + nf(x.raw, decU(x.raw)) + ' ' + uTxt(); } } } },
         scales: { x: { min: 0, max: fiEix(i), ticks: { color: s.c, autoSkip: false, maxRotation: 0, callback: function (v, j) { return etiquetaMes(this, dies[j]); } }, grid: { color: s.gr } },
                   y: { min: 0, title: { display: true, text: uTxt() + ' acumulats', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
@@ -415,13 +447,13 @@
           // Primer la millor estimació (Sentinel-2 + estacions); després el model ERA5-Land, com a context
           (E.alta ? '<td class="n c-alta">' + (r.alta == null ? '–' : fmtZ(r.alta) + ' hm³') + '</td>' : '') +
           '<td class="n"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:' + colorAnom(r.pc) + '"></i>' + (r.pc == null ? '–' : r.pc + ' %') + '</span></td>' +
-          '<td class="n">' + nf(r.swe, r.swe < 10 ? 1 : 0) + ' mm</td><td class="n">' + nf(r.vol, r.vol < 10 ? 1 : 0) + ' hm³</td><td class="n">' + (r.pic ? nf(r.pic) + ' hm³' : '–') + '</td>' +
+          '<td class="n">' + nf(r.swe) + ' mm</td><td class="n">' + fmtVol(r.vol) + ' hm³</td><td class="n">' + (r.pic ? nf(r.pic) + ' hm³' : '–') + '</td>' +
           '<td class="n">' + nf(area(r.z)) + ' km²</td><td class="ajusta">' + esc(RIUS[r.z] ? RIUS[r.z][0] : '') + (RIUS[r.z] ? '<br><small>' + esc(RIUS[r.z][1]) + '</small>' : '') + '</td></tr>';
       }).join('');
       $('c-taula').querySelectorAll('tbody tr').forEach(function (tr) { tr.addEventListener('click', function () { triaZona(tr.getAttribute('data-z')); }); });
       var ord = f.slice().sort(function (a, b) { return b.vb - a.vb; }), max = ord.length ? Math.max(ord[0].vb, 0.001) : 1;
       $('c-barres').innerHTML = ord.map(function (r) {
-        return '<div class="m-comp-fila' + (r.z === E.zona ? ' m-comp-neu' : '') + '"><span>' + esc(r.z) + '</span><span class="m-barra"><i style="width:' + (100 * r.vb / max) + '%;background:' + colorAnom(r.pc) + '"></i></span><b>' + (r.alta != null ? fmtZ(r.vb) : nf(r.vb, r.vb < 10 ? 1 : 0)) + ' hm³</b>' +
+        return '<div class="m-comp-fila' + (r.z === E.zona ? ' m-comp-neu' : '') + '"><span>' + esc(r.z) + '</span><span class="m-barra"><i style="width:' + (100 * r.vb / max) + '%;background:' + colorAnom(r.pc) + '"></i></span><b>' + (r.alta != null ? fmtZ(r.vb) : fmtVol(r.vb)) + ' hm³</b>' +
           '<small>' + (tot > 0 ? Math.round(100 * r.vb / tot) + ' % del total' : '') + '</small></div>';
       }).join('');
       $('c-escala').innerHTML = ESCALA.map(function (e) { return '<span><i style="background:' + e[1] + '"></i>' + e[2] + '</span>'; }).join('') + '<span><i style="background:#cfd6e0"></i>Sense referència</span>';
@@ -483,7 +515,16 @@
     var r = (E.files || []).filter(function (x) { return x.z === f.properties.nom; })[0];
     return { color: f.properties.nom === E.zona ? '#e11d48' : '#fff', weight: f.properties.nom === E.zona ? 3 : 1.5, fillColor: colorAnom(r ? r.pc : null), fillOpacity: 0.75 };
   }
+  // El mapa (6-7 MB de rajoles) es crea quan s'hi acosta la pantalla
   function mapaConques() {
+    var el = $('c-mapa');
+    if (!('IntersectionObserver' in window)) { creaMapaConques(); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); creaMapaConques(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+  function creaMapaConques() {
     // Amb el dit, arrossegar el mapa amb un sol dit atrapava el scroll de la pàgina (i el mapa se n'anava fora de les zones):
     // a les pantalles tàctils sense ratolí, un dit fa scroll de la pàgina i dos dits fan zoom i mouen el mapa
     var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -496,7 +537,7 @@
         style: estilZona,
         onEachFeature: function (f, l) {
           var x = E.files.filter(function (y) { return y.z === f.properties.nom; })[0];
-          l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (x ? nf(x.vol, x.vol < 10 ? 1 : 0) + ' hm³ · ' + nf(x.swe, 1) + ' mm' + (x.pc != null ? ' · ' + x.pc + ' % del normal' : '') : ''), { sticky: true });
+          l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (x ? fmtVol(x.vol) + ' hm³ · ' + nf(x.swe) + ' mm' + (x.pc != null ? ' · ' + x.pc + ' % del normal' : '') : ''), { sticky: true });
           l.on('click', function () { triaZona(f.properties.nom); });
         }
       }).addTo(mapa);
@@ -518,18 +559,18 @@
       ] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { labels: { color: s.c, boxWidth: 12 } },
-          tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
+          tooltip: { callbacks: { label: function (x) { if (x.dataset.type === 'line') { return 'Mitjana: ' + nf(x.raw) + ' ' + uTxt(); } var d = ind[x.dataIndex]; return 'Pic: ' + nf(x.raw) + ' ' + uTxt() + (d.data_swe_max ? ' el ' + dataCat(d.data_swe_max) : '') + (d.complet ? '' : ' (temporada en curs)'); } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } }, y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     $('n-pic').textContent = 'En gris, la temporada en curs (pic provisional). Mitjana del pic: ' + (mitj == null ? '–' : nf(mitj, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt()) + '.';
     // Període de fusió (barres flotants en dies des de l'1 d'octubre)
-    var fus = anys.map(function (a, i) { var d = ind[i]; return d.data_swe_max && d.fi_neu_swe ? [diaTemp(a, d.data_swe_max), diaTemp(a, d.fi_neu_swe)] : null; });
+    var fus = anys.map(function (a, i) { var d = ind[i]; return d.complet && d.data_swe_max && d.fi_neu_swe ? [diaTemp(a, d.data_swe_max), diaTemp(a, d.fi_neu_swe)] : null; });
     function etDiaTemp(n) { var d = new Date(2001, 9, 1 + n); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
     graf('g-fusio', {
-      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del pic a la fi de la neu', data: fus, backgroundColor: fosc() ? '#f97316' : '#ea580c', borderRadius: 3, borderSkipped: false }] },
+      type: 'bar', data: { labels: anys.map(nomTemp), datasets: [{ label: 'Del pic a la primera baixada del 10 % del màxim', data: fus, backgroundColor: fosc() ? '#f97316' : '#ea580c', borderRadius: 3, borderSkipped: false }] },
       options: { maintainAspectRatio: false, animation: false, interaction: barresTactil(),
         plugins: { legend: { display: false },
-          tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Sense neu: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
+          tooltip: { callbacks: { label: function (x) { var d = ind[x.dataIndex]; return ['Pic: ' + dataCat(d.data_swe_max), 'Primera baixada del 10 % del màxim: ' + dataCat(d.fi_neu_swe), (x.raw[1] - x.raw[0]) + ' dies de fusió' + (d.fusio_mm_dia != null ? ' · ' + nf(d.fusio_mm_dia, 1) + ' mm/dia' : '')]; } } } },
         scales: { x: { ticks: { color: s.c, maxRotation: 0, autoSkip: true, autoSkipPadding: 12 }, grid: { display: false } },
                   y: { min: 30, max: 300, reverse: true, ticks: { color: s.c, callback: function (v) { return etDiaTemp(v); } }, grid: { color: s.gr },
                     // Marques el dia 1 de cada mes (abans cada 30 dies: «30 des.», «29 gen.»...)
@@ -542,8 +583,8 @@
     var ff = v.filter(function (x) { return x.d.fi_neu_swe; }).map(function (x) { return { a: x.a, n: diaTemp(x.a, x.d.fi_neu_swe), d: x.d.fi_neu_swe }; });
     var tard = ff.slice().sort(function (a, b) { return b.n - a.n; })[0], aviat = ff.slice().sort(function (a, b) { return a.n - b.n; })[0];
     function rec(ic, et, val, det) { return '<div class="record"><span class="ic">' + ic + '</span><span class="et">' + et + '</span><b>' + val + '</b><span class="det">' + det + '</span></div>'; }
-    $('h-records').innerHTML = rec('💧', 'Reserva més gran', nf(mx.p, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(), nomTemp(mx.a) + ' · ' + dataCat(mx.d.data_swe_max)) +
-      rec('🏜️', 'Reserva més petita', nf(mn.p, E.unitat === 'mm' ? 1 : 0) + ' ' + uTxt(), nomTemp(mn.a)) +
+    $('h-records').innerHTML = rec('💧', 'Reserva més gran', nf(mx.p) + ' ' + uTxt(), nomTemp(mx.a) + ' · ' + dataCat(mx.d.data_swe_max)) +
+      rec('🏜️', 'Reserva més petita', nf(mn.p) + ' ' + uTxt(), nomTemp(mn.a)) +
       (tard ? rec('🗓️', 'Fusió més tardana', dataCat(tard.d), nomTemp(tard.a)) : '') +
       (aviat ? rec('🌡️', 'Fusió més primerenca', dataCat(aviat.d), nomTemp(aviat.a)) : '');
   }
@@ -554,8 +595,7 @@
     Promise.all([temporada(a - 1), temporada(a)]).then(function (t) {
       var punts = [];
       t.forEach(function (tt) {
-        var d0 = new Date(tt.inici + 'T00:00:00');
-        tt.era5[TOT].swe.forEach(function (v, i) { if (v != null) { punts.push({ x: d0.getTime() + i * 86400000, y: v * ar / 1000 }); } });
+        tt.era5[TOT].swe.forEach(function (v, i) { if (v != null) { punts.push({ x: diaDe(tt.inici, i).getTime(), y: v * ar / 1000 }); } });
       });
       E.neu = punts; E.emb = [];
       // Millor estimació setmanal (Sentinel-2 + estacions) dels mateixos mesos: és la línia principal del gràfic
@@ -583,27 +623,33 @@
       });
       var capTot = EMB_ACA.reduce(function (s, e) { return s + (cap[e] || 0); }, 0);
       E.emb = Object.keys(perDia).sort().filter(function (d) { return Object.keys(perDia[d]).length === EMB_ACA.length; })
-        .map(function (d) { var v = 0; for (var e in perDia[d]) { v += perDia[d][e]; } return { x: new Date(d + 'T00:00:00').getTime(), y: 100 * v / capTot, v: v }; });
+        .map(function (d) { var v = 0; for (var e in perDia[d]) { v += perDia[d][e]; } return { x: new Date(d + 'T00:00:00').getTime(), y: 100 * v / capTot, v: v, d: d }; });
       var ult = E.emb[E.emb.length - 1];
       if (ult) {
         $('k-emb').textContent = nf(ult.y) + ' %';
         // En peces separades perquè el traductor (es/en) reconegui «488 de 594 hm³» (abans en anglès sortia «488 de 594»)
         var ke = $('k-emb-d'); ke.textContent = '';
-        [nf(ult.v) + ' de ' + nf(capTot) + ' hm³', ' · ', dataCat(new Date(ult.x).toISOString()), ' · ACA'].forEach(function (t) { var e = document.createElement('span'); e.textContent = t; ke.appendChild(e); });
+        [nf(ult.v) + ' de ' + nf(capTot) + ' hm³', ' · ', dataCat(ult.d), ' · ACA'].forEach(function (t) { var e = document.createElement('span'); e.textContent = t; ke.appendChild(e); });
       }
       grafAigua();
-    }).catch(function () { $('k-emb').classList.remove('esq'); $('k-emb-d').textContent = 'No s\'han pogut carregar les dades de l\'ACA'; });   // sense l'esquelet de «carregant» (comu.js el treu als 12 s)
+    }).catch(function () {
+      $('k-emb').classList.remove('esq'); $('k-emb-d').textContent = 'No s\'han pogut carregar les dades de l\'ACA';   // sense l'esquelet de «carregant» (comu.js el treu als 12 s)
+      if (E.embKo) { return; }
+      E.embKo = true; grafAigua();   // sense la línia ni l'eix dels embassaments, i dient-ho sota el gràfic
+      var n = document.createElement('p'); n.className = 'nota-grafic'; n.textContent = 'No s\'han pogut carregar les dades de l\'ACA';
+      $('w-graf').parentNode.insertAdjacentElement('afterend', n);
+    });
   }
   function comparacio(hm3, maxAnt) {
     var max = Math.max.apply(null, CAPACITATS.map(function (c) { return c[1]; }).concat([hm3, maxAnt || 0]));
-    function quant(v, cap, qui) { return v >= cap ? qui + ' l\'omple ' + nf(v / cap, 1) + ' cops' : qui + ' n\'ompliria el ' + Math.round(100 * v / cap) + ' %'; }
+    function quant(v, cap, qui) { return v >= cap ? qui + ' l\'ompliria ' + nf(v / cap, 1) + ' cops' : qui + ' n\'ompliria el ' + Math.round(100 * v / cap) + ' %'; }
     // fmtV: la mateixa xifra arrodonida que la targeta de dalt
     $('w-comp').innerHTML = '<div class="m-comp-fila m-comp-neu"><span>❄ Neu d\'ara</span><span class="m-barra"><i style="width:' + (100 * hm3 / max) + '%"></i></span><b>' + fmtV(hm3) + ' hm³</b></div>' +
       (maxAnt ? '<div class="m-comp-fila m-comp-neu2"><span>❄ Pic de la temporada passada</span><span class="m-barra"><i style="width:' + (100 * maxAnt / max) + '%"></i></span><b>' + fmtV(maxAnt) + ' hm³</b></div>' : '') +
       (function () {
         var files = CAPACITATS.map(function (c) {
           return '<div class="m-comp-fila"><span>' + esc(c[0]) + '</span><span class="m-barra"><i style="width:' + (100 * c[1] / max) + '%"></i></span><b>' + nf(c[1]) + ' hm³</b>' +
-            '<small>' + quant(hm3, c[1], 'la neu d\'ara') + (maxAnt ? ' · ' + quant(maxAnt, c[1], 'el pic de l\'any passat') : '') + '</small></div>';
+            '<small>' + quant(hm3, c[1], 'la neu d\'ara') + (maxAnt ? ' · ' + quant(maxAnt, c[1], 'el pic de la temporada passada') : '') + '</small></div>';
         });
         // Els 4 embassaments més grans a la vista; la resta plegada (la llista sencera feia dues pantalles al mòbil)
         return files.length <= 5 ? files.join('') : files.slice(0, 4).join('') +
@@ -620,7 +666,7 @@
         { label: 'Model ERA5-Land (es queda curt)', data: E.neu, yAxisID: 'y', borderColor: s.neu, borderDash: [5, 4], pointRadius: 0, borderWidth: 1.4, tension: 0.2 }
       ] : [
         { label: 'Aigua a la neu, model ERA5-Land (hm³)', data: E.neu, yAxisID: 'y', borderColor: s.neu, backgroundColor: 'rgba(31,111,235,.18)', fill: 'origin', pointRadius: 0, borderWidth: 2, tension: 0.2 }
-      ]).concat([
+      ]).concat(E.embKo ? [] : [
         { label: 'Embassaments de capçalera (% ple)', data: E.emb, yAxisID: 'y2', borderColor: fosc() ? '#10b981' : '#059669', pointRadius: 0, borderWidth: 2, tension: 0.2 }
       ]) },
       options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
@@ -629,7 +675,7 @@
         // Al mòbil, les etiquetes dels mesos rectes (inclinades es menjaven la meitat de l'alçada del gràfic)
         scales: { x: { type: 'time', time: { unit: 'month' }, ticks: { color: s.c, maxRotation: function (c) { return c.chart.width < 520 ? 0 : 50; }, autoSkipPadding: 6, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                   y: { min: 0, position: 'left', title: { display: true, text: 'hm³ a la neu', color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } },
-                  y2: { min: 0, max: 100, position: 'right', title: { display: true, text: '% embassaments', color: s.c }, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { display: false } } } }
+                  y2: { display: !E.embKo, min: 0, max: 100, position: 'right', title: { display: true, text: '% embassaments', color: s.c }, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { display: false } } } }
     });
   }
 })();

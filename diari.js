@@ -189,6 +189,12 @@
       var oN = z.orient && z.orient.N, oS = z.orient && z.orient.S;
       $('dd-cota').textContent = z.cota != null ? '≈ ' + nf(cota50(z.cota)) + ' m' : z.cota_text;
       $('dd-cota-d').textContent = [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).join(' · ');
+      // El mateix dia de l'última imatge, Sentinel-2 pot no donar cap cota (neu a clapes): es diu al costat de la de VIIRS
+      var zS = actual && actual.data === d.data && actual.zones && actual.zones[d.zones[triada] ? triada : TOT];
+      if (z.cota != null && zS && zS.cota == null) {
+        var sp = document.createElement('span'); sp.textContent = 'Sentinel-2, el mateix dia: sense cota del 50 %';
+        $('dd-cota-d').appendChild(document.createTextNode(' · ')); $('dd-cota-d').appendChild(sp);
+      }
       $('dd-pct').textContent = nf(z.pct_nevat) + ' %';
       $('dd-pct-d').textContent = (z.pct_sense_dades || 0) >= 1 ? nf(z.pct_sense_dades) + ' % tapat per núvols' : 'sense núvols';
     }

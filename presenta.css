@@ -193,3 +193,10 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 }
 /* Mòbil: les fletxes baixen a la fila dels punts; la fila (amplada sencera, posada després) les tapava i no responien */
 @media (max-width: 700px) { .pr-fl { z-index: 4; } }
+/* Mòbil: botons de 44 px, textos de les escales d'11 px com a mínim i, en pantalles molt estretes, els dos rètols d'«Abans i ara» un a dalt i l'altre a baix */
+@media (hover: none), (max-width: 700px) {
+  .pr-eines .pr-b, .pr-fl { min-width: 44px; min-height: 44px; }
+  .pr-mesura .et { font-size: max(11px, .7em); }
+  .pr-rec-linia .rv-et { font-size: max(11px, .65em); }
+}
+@media (max-width: 380px) { .pr-c-rot.esq { top: auto; bottom: .6em; } }

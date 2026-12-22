@@ -585,6 +585,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">Com s'ha fet</h2>
   <p>Cada dia sense núvols, el píxel Sentinel-2 de 20 m on hi ha l'estació (amb la mateixa regla de neu que el web) es compara amb el gruix que mesura l'estació: hi ha neu si el gruix és de 2 cm o més.</p>
+  <p class="nota-grafic"><b>Correcció del 22 de desembre de 2026.</b> Fins al 14 de novembre de 2021 la font dona el gruix en mil·límetres, i nosaltres el llegíem en centímetres. Les xifres d'aquesta pàgina ja estan refetes, però de les temporades 2016-17 a 2020-21 encara hi falten 4.772 dies d'estació amb neu (un 32 %), gairebé tots amb més de 60 cm: el filtre els havia descartat com a impossibles i caldrà tornar a mirar-hi les imatges.</p>
   <details class="plec"><summary>La referència, el satèl·lit i les mètriques</summary>
   <div class="targetes targetes-v revela">
     <div class="targeta">
@@ -617,7 +618,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <tbody></tbody>
   </table></div>
   <details class="plec"><summary>Més detalls</summary>
-  <p class="nota-grafic"><b>Biaix</b>: dies que el satèl·lit diu neu dividit pels dies que n'hi ha. Més d'1 vol dir que en sobreestima; menys d'1, que en subestima. Les files «mateixos dies» comparen Sentinel-2 i MODIS només els dies i estacions que tots dos veuen clar, perquè la comparació sigui justa.</p>
+  <p class="nota-grafic"><b>Biaix</b>: dies que el satèl·lit diu neu dividit pels dies que n'hi ha. Més d'1 vol dir que en sobreestima; menys d'1, que en subestima. Les files «mateixos dies» comparen Sentinel-2 i MODIS només els dies i estacions que tots dos veuen clar, perquè la comparació sigui justa. L'interval del 95 % de la taula suposa que tots els dies són independents; com que els d'una mateixa estació no ho són, el realista és més ample (és sota el gràfic per altitud).</p>
   </details>
 
   <h3 id="s2-modis">Per què Sentinel-2 i MODIS no diuen el mateix</h3>
@@ -636,10 +637,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Per altitud de l'estació</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
       <p class="nota-grafic">Exactitud i kappa de Sentinel-2 per franja d'altitud.</p>
-      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span id="n-alt-r2"></span></p></div>
+      <p class="nota-grafic" id="n-alt-repr" hidden><span id="n-alt-r1"></span> <span>La majoria d'aquestes omissions són lectures de pocs centímetres amb el píxel clarament sense neu: pot ser herba sota el sensor o neu que ja s'havia fos al voltant.</span> <span id="n-alt-r2"></span></p></div>
     <div class="grafic"><h3>Per mes</h3>
       <div class="lloc"><canvas id="g-mes"></canvas></div>
-      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. De desembre a febrer són els mesos més difícils: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p></div>
+      <p class="nota-grafic" id="n-mes">Exactitud de Sentinel-2 i MODIS segons el mes. Per a Sentinel-2, els mesos més difícils són de desembre a febrer: el sol és baix, les obagues queden a l'ombra tot el dia i el vent reparteix la neu nova.</p></div>
     <div class="grafic"><h3>Segons el gruix de neu</h3>
       <div class="lloc"><canvas id="g-gruix"></canvas></div>
       <p class="nota-grafic">% d'encerts de Sentinel-2 segons el gruix mesurat a l'estació. Els errors es concentren en la neu de pocs centímetres.</p></div>
@@ -683,11 +684,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Més detalls</summary>
   <p>Les diferències entre estacions són grans, i mirant les parelles una a una s'entén per què:</p>
   <ul>
-    <li><b>Ulldeter, Núria i Salòria</b> acumulen falses alarmes a ple hivern: el sensor marca 0 cm mentre el satèl·lit veu neu brillant al píxel i a tot el voltant. Són llocs on el vent escombra la neu (o el sensor falla), i és molt probable que l'error sigui de la referència, no del satèl·lit.</li>
-    <li><b>Cadí Nord</b> concentra les omissions: és dins el bosc i a l'obaga, i de desembre a gener la neu queda tan a l'ombra que el píxel és molt fosc. L'NDSI hi és molt alt (prop de 0,9), però la regla anterior el descartava. Era l'error de l'algorisme més clar que va sortir, i des de desembre de 2026 està corregit (vegeu <a href="#millora">Millora de l'algorisme</a>).</li>
-    <li><b>Malniu</b> mesura molta neu mentre el satèl·lit veu vegetació: el píxel inclou arbres o l'estació és en una clariana, i les capçades amaguen la neu de sota.</li>
+    <li><b>Ulldeter, Núria i Salòria</b> acumulen falses alarmes (a Ulldeter i Núria, sobretot a ple hivern; a Salòria, més a la primavera): el sensor marca 0 cm mentre el satèl·lit veu neu brillant al píxel i als del costat. Pot ser que el vent s'emporti la neu del sensor, o que el sensor falli. A Ulldeter és probable que l'error sigui de la referència, perquè MODIS també hi sol veure neu; a Núria i Salòria no ho podem assegurar.</li>
+    <li><b>Cadí Nord</b> concentrava les omissions per ombra: és dins el bosc i a l'obaga, i de desembre a gener la neu queda tan a l'ombra que el píxel és molt fosc. L'NDSI hi és molt alt (prop de 0,9), però la regla anterior el descartava. Era l'error de l'algorisme més clar que va sortir, i des de desembre de 2026 està corregit (vegeu <a href="#millora">Millora de l'algorisme</a>).</li>
+    <li><b>Malniu</b> és ara l'estació amb més omissions: mesura neu mentre el satèl·lit veu vegetació: el píxel inclou arbres o l'estació és en una clariana, i les capçades amaguen la neu de sota.</li>
     <li>Les estacions de <b>fons de vall</b> (Das, Molló, Vielha) tenen poca neu i sovint de pocs centímetres; algunes omissions són lectures del sensor de 3-6 cm fora de l'hivern (herba o desajust del zero), no neu.</li>
-    <li>Les estacions amb sensor i entorn representatius (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) tenen kappes entre 0,76 i 0,90.</li>
+    <li>Les estacions amb sensor i entorn representatius (Bonaigua, Certascan, Sasseuva, Port del Comte, Lac Redon) tenen kappes entre 0,78 i 0,90.</li>
   </ul>
   </details>
 
@@ -698,7 +699,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <tbody><tr><td colspan="4" class="carregant">Carregant…</td></tr></tbody>
   </table></div>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="nota-grafic">Càlcul: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · dades: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Es torna a calcular el dia 2 de cada mes.</p>
+  <p class="nota-grafic">Càlcul: <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/valida_productes.py" target="_blank" rel="noopener">qualitat/valida_productes.py</a> · dades: <a href="dades/validacio_productes.json">validacio_productes.json</a>. Es torna a calcular el dia 5 de cada mes.</p>
   </details>
 
   <div id="recalcul-bloc" hidden>
@@ -729,7 +730,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="v-limits">
     <li><b>Un punt contra un píxel.</b> El sensor mesura la neu en uns pocs metres quadrats; Sentinel-2 veu 400 m² i MODIS, 25 hectàrees. Al voltant d'una estació la neu pot ser molt diferent per culpa del vent, el relleu o el sol. Part dels «errors» són diferències reals entre el punt i el píxel.</li>
     <li><b>Les estacions no són a qualsevol lloc.</b> Són en llocs plans i oberts, la majoria entre 2.100 i 2.550 m. Gairebé no n'hi ha dins el bosc, en vessants costeruts ni per sobre dels 2.600 m, i són terrenys on la detecció és més difícil (bosc) o on hi ha més neu (cims). Els resultats no es poden extrapolar directament a aquests terrenys.</li>
-    <li><b>Es valida sobretot la presència de neu.</b> La superfície nevada i la cota de neu del web s'obtenen sumant milions de píxels; aquí es comprova la peça bàsica, si cada píxel està ben classificat (la cota i les dates de fusió es comproven a part, a <a href="#productes">Altres productes</a>). Els errors de píxels aïllats tendeixen a compensar-se en les sumes, però un biaix sistemàtic no.</li>
+    <li><b>Es valida sobretot la presència de neu.</b> La superfície nevada i la cota de neu del web s'obtenen sumant milions de píxels; aquí es comprova la peça bàsica, si cada píxel està ben classificat (la cota i les dates de fusió es comproven a part, a <a href="#productes">Les altres xifres del web</a>). Els errors de píxels aïllats tendeixen a compensar-se en les sumes, però un biaix sistemàtic no.</li>
     <li><b>Només els dies clars.</b> Quan el satèl·lit veu núvols no hi ha comparació possible. Si la màscara de núvols deixa passar algun núvol com si fos neu, o amaga neu com si fos núvol, això només es veu parcialment (vegeu l'apartat de núvols).</li>
     <li><b>El sensor també s'equivoca.</b> El gruix per ultrasons té un soroll d'1-2 cm i a vegades fa lectures errònies (herba alta, neu que cau, gebre). Es descarten valors impossibles i finestres amb salts de més de 40 cm, però les dades de la XEMA que es fan servir són les publicades en obert, no totes revisades.</li>
     <li><b>Poques estacions.</b> Amb menys de 20 estacions, una sola amb problemes pot moure els resultats. Per això es mostren també estació a estació.</li>

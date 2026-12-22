@@ -111,22 +111,32 @@
   if (bpa && L0) {
     var norm = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); };
     var GR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
-    var valor = bpa.querySelector('.valor'), zona = norm(bpa.getAttribute('data-zona')).slice(0, 8);
+    var valor = bpa.querySelector('.valor'), zones = String(bpa.getAttribute('data-zona') || '').split('|').map(function (t) { return norm(t).slice(0, 8); });   // una ruta pot tocar dues zones («A|B»)
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
       var sc = document.createElement('script'); sc.src = 'bpa.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
     }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
-      var z = Bpa.vigents(llista).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zona; })[0];
-      var g = Bpa.grau(z);
+      var hi = Bpa.vigents(llista).filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
+        .sort(function (a, b) { return Bpa.grau(b) - Bpa.grau(a); });
+      var z = hi[0], g = Bpa.grau(z);
       valor.innerHTML = '';
-      if (g) {
+      if (g) {   // amb dues zones, el grau gros és el més alt i a sota hi ha el de cadascuna
         // El grau dins d'un quadrat del color oficial (com a la fitxa d'A la muntanya), i el nom al costat
         var b = document.createElement('i'); b.className = 'rt-grau rt-grau-n g' + g; b.style.background = GR[g]; b.textContent = g; if (g === 5) { b.style.outline = '2px solid #e11d48'; }
         valor.appendChild(b);
         valor.appendChild(document.createTextNode(String(L0.graus[g]).replace(/^\s*\d\s*·\s*/, '')));
         var det = bpa.querySelector('.detall');
-        if (det && Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
+        if (det && zones.length > 1) {
+          var noms = String(bpa.getAttribute('data-zona')).split('|');
+          noms.forEach(function (nom, i) {
+            var q = hi.filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zones[i]; })[0], gq = Bpa.grau(q), l = document.createElement('span');
+            l.className = 'rt-bpa-zona'; l.style.display = 'block';
+            l.textContent = nom.trim() + ': ' + (gq ? String(L0.graus[gq]) : q ? L0.sense_grau : L0.no_bpa);
+            det.appendChild(l);
+            if (q && Bpa.frase(q)) { l.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(q)); }
+          });
+        } else if (det && Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
     }).catch(function (e) {
       var cad = window.Bpa ? Bpa.motiu(e) : '', det = bpa.querySelector('.detall');

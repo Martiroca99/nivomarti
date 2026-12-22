@@ -458,7 +458,9 @@
     if (pendents()) { analitzaQuanAcabi = true; barra(); return; }
     analitzaQuanAcabi = false;
     var g = geometria().map(function (q) { return { lat: q[0], lon: q[1] }; });
-    if (O.analitza) { O.analitza(g, { nom: nomRuta, punts: S.p.map(function (q) { return { lat: q[0], lon: q[1] }; }), activitat: S.a, enllac: enllacComplet() }); }
+    // Trams demanats per camins que han quedat en línia recta (sense camí, massa llargs o sense resposta)
+    var falla = S.m.filter(function (m, i) { var t = m !== 'recte' && cache[clauTram(S.p[i], S.p[i + 1], m, S.a)]; return t && t.falla; }).length;
+    if (O.analitza) { O.analitza(g, { nom: nomRuta, punts: S.p.map(function (q) { return { lat: q[0], lon: q[1] }; }), activitat: S.a, enllac: enllacComplet(), falla: falla }); }
   }
   function enllacComplet() { return location.origin + location.pathname + location.search + textHash(S); }
   function copiaEnllac(b) {

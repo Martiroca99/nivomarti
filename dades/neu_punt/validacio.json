@@ -3,29 +3,29 @@
  "metode": "Setmanes amb neu al píxel de 1000 px de l'estació (forats <= 2 setmanes omplerts) vs setmanes amb gruix XEMA >= 5 cm el dia del fotograma (o a ±1 dia), sobre les mateixes setmanes; temporades amb >= 80 % de setmanes amb dada i vàlides al píxel.",
  "global": {
   "n": 86,
-  "biaix_setmanes": 1.78,
-  "mae_setmanes": 4.5,
-  "r": 0.68,
-  "mitjana_estacio": 17.7,
+  "biaix_setmanes": 2.63,
+  "mae_setmanes": 5.12,
+  "r": 0.616,
+  "mitjana_estacio": 16.8,
   "mitjana_pixel": 19.5
  },
  "estacions_2000m_o_mes": {
   "n": 69,
-  "biaix_setmanes": 1.28,
-  "mae_setmanes": 4.23,
-  "r": 0.508,
-  "mitjana_estacio": 19.9,
+  "biaix_setmanes": 2.07,
+  "mae_setmanes": 4.77,
+  "r": 0.428,
+  "mitjana_estacio": 19.1,
   "mitjana_pixel": 21.2
  },
  "estacions_sota_2000m": {
   "n": 17,
-  "biaix_setmanes": 3.82,
-  "mae_setmanes": 5.59,
-  "r": 0.707,
-  "mitjana_estacio": 8.6,
+  "biaix_setmanes": 4.88,
+  "mae_setmanes": 6.53,
+  "r": 0.604,
+  "mitjana_estacio": 7.6,
   "mitjana_pixel": 12.5
  },
- "r": 0.68,
+ "r": 0.616,
  "estacions": [
   {
    "codi": "Z2",
@@ -90,30 +90,30 @@
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 29,
+     "estacio": 28,
      "pixel": 24,
-     "coincidencia": 0.828
+     "coincidencia": 0.793
     },
     {
      "temporada": 2019,
      "setmanes": 24,
-     "estacio": 21,
+     "estacio": 17,
      "pixel": 23,
-     "coincidencia": 0.833
+     "coincidencia": 0.75
     },
     {
      "temporada": 2020,
      "setmanes": 30,
-     "estacio": 25,
+     "estacio": 16,
      "pixel": 27,
-     "coincidencia": 0.867
+     "coincidencia": 0.567
     },
     {
      "temporada": 2021,
      "setmanes": 30,
-     "estacio": 13,
+     "estacio": 12,
      "pixel": 28,
-     "coincidencia": 0.5
+     "coincidencia": 0.467
     },
     {
      "temporada": 2022,
@@ -144,7 +144,7 @@
      "coincidencia": 0.867
     }
    ],
-   "biaix_setmanes": 5.38
+   "biaix_setmanes": 7.25
   },
   {
    "codi": "ZB",
@@ -160,14 +160,14 @@
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 18,
+     "estacio": 10,
      "pixel": 28,
-     "coincidencia": 0.586
+     "coincidencia": 0.31
     },
     {
      "temporada": 2020,
      "setmanes": 29,
-     "estacio": 18,
+     "estacio": 16,
      "pixel": 24,
      "coincidencia": 0.724
     },
@@ -207,7 +207,7 @@
      "coincidencia": 0.885
     }
    ],
-   "biaix_setmanes": 5.43
+   "biaix_setmanes": 6.86
   },
   {
    "codi": "ZC",
@@ -223,16 +223,16 @@
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 16,
+     "estacio": 10,
      "pixel": 27,
-     "coincidencia": 0.552
+     "coincidencia": 0.414
     },
     {
      "temporada": 2020,
      "setmanes": 30,
-     "estacio": 13,
+     "estacio": 9,
      "pixel": 22,
-     "coincidencia": 0.567
+     "coincidencia": 0.5
     },
     {
      "temporada": 2021,
@@ -270,7 +270,7 @@
      "coincidencia": 0.767
     }
    ],
-   "biaix_setmanes": 9.29
+   "biaix_setmanes": 10.71
   },
   {
    "codi": "Z5",
@@ -335,30 +335,30 @@
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 26,
+     "estacio": 24,
      "pixel": 26,
-     "coincidencia": 0.931
+     "coincidencia": 0.862
     },
     {
      "temporada": 2019,
      "setmanes": 29,
-     "estacio": 23,
+     "estacio": 21,
      "pixel": 24,
-     "coincidencia": 0.966
+     "coincidencia": 0.897
     },
     {
      "temporada": 2020,
      "setmanes": 30,
-     "estacio": 17,
+     "estacio": 10,
      "pixel": 19,
-     "coincidencia": 0.867
+     "coincidencia": 0.633
     },
     {
      "temporada": 2021,
      "setmanes": 30,
-     "estacio": 15,
+     "estacio": 14,
      "pixel": 23,
-     "coincidencia": 0.667
+     "coincidencia": 0.7
     },
     {
      "temporada": 2022,
@@ -368,7 +368,7 @@
      "coincidencia": 0.897
     }
    ],
-   "biaix_setmanes": 2.8
+   "biaix_setmanes": 5.2
   },
   {
    "codi": "ZE",
@@ -468,7 +468,7 @@
     {
      "temporada": 2021,
      "setmanes": 30,
-     "estacio": 27,
+     "estacio": 25,
      "pixel": 25,
      "coincidencia": 0.933
     },
@@ -501,7 +501,7 @@
      "coincidencia": 0.767
     }
    ],
-   "biaix_setmanes": -1.6
+   "biaix_setmanes": -1.2
   },
   {
    "codi": "Z3",
@@ -517,16 +517,16 @@
     {
      "temporada": 2018,
      "setmanes": 27,
-     "estacio": 19,
+     "estacio": 15,
      "pixel": 9,
-     "coincidencia": 0.63
+     "coincidencia": 0.704
     },
     {
      "temporada": 2019,
      "setmanes": 26,
-     "estacio": 18,
+     "estacio": 17,
      "pixel": 10,
-     "coincidencia": 0.692
+     "coincidencia": 0.654
     },
     {
      "temporada": 2020,
@@ -571,7 +571,7 @@
      "coincidencia": 0.9
     }
    ],
-   "biaix_setmanes": -5.0
+   "biaix_setmanes": -4.38
   },
   {
    "codi": "Z6",
@@ -587,9 +587,9 @@
     {
      "temporada": 2021,
      "setmanes": 30,
-     "estacio": 26,
+     "estacio": 25,
      "pixel": 25,
-     "coincidencia": 0.9
+     "coincidencia": 0.867
     },
     {
      "temporada": 2022,
@@ -620,7 +620,7 @@
      "coincidencia": 0.867
     }
    ],
-   "biaix_setmanes": -3.0
+   "biaix_setmanes": -2.8
   },
   {
    "codi": "Z9",
@@ -692,23 +692,23 @@
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 12,
+     "estacio": 7,
      "pixel": 24,
-     "coincidencia": 0.448
+     "coincidencia": 0.345
     },
     {
      "temporada": 2019,
      "setmanes": 30,
-     "estacio": 13,
+     "estacio": 9,
      "pixel": 22,
-     "coincidencia": 0.7
+     "coincidencia": 0.567
     },
     {
      "temporada": 2020,
      "setmanes": 30,
-     "estacio": 13,
+     "estacio": 8,
      "pixel": 20,
-     "coincidencia": 0.7
+     "coincidencia": 0.533
     },
     {
      "temporada": 2021,
@@ -746,7 +746,7 @@
      "coincidencia": 0.933
     }
    ],
-   "biaix_setmanes": 9.38
+   "biaix_setmanes": 11.12
   },
   {
    "codi": "YT",
@@ -832,16 +832,16 @@
     {
      "temporada": 2017,
      "setmanes": 29,
-     "estacio": 8,
+     "estacio": 5,
      "pixel": 8,
-     "coincidencia": 0.793
+     "coincidencia": 0.759
     },
     {
      "temporada": 2018,
      "setmanes": 29,
-     "estacio": 5,
+     "estacio": 4,
      "pixel": 3,
-     "coincidencia": 0.931
+     "coincidencia": 0.897
     },
     {
      "temporada": 2019,
@@ -851,7 +851,7 @@
      "coincidencia": 0.9
     }
    ],
-   "biaix_setmanes": -0.33
+   "biaix_setmanes": 1.0
   }
  ]
 }

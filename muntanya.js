@@ -19,33 +19,39 @@
   // Frases de la fitxa que es munten a trossos: el traductor automàtic no les pot traduir senceres
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var W = {
-    ca: { loc: 'ca-ES', or: ORIENT, vessant: 'vessant {0}', orientacio: 'orientació {0}', pla: 'terreny pla', zona: 'zona {0}', fora: 'fora de l\'àmbit · zona més propera: {0}',
+    ca: { loc: 'ca-ES', or: ORIENT, vessant: 'vessant {0}', orientacio: 'orientació {0}', pla: 'terreny pla', zona: 'zona {0}', ratlla: 'a la ratlla de la zona {0}', fora: 'fora de l\'àmbit · zona més propera: {0}',
+      bpaFora: 'Fora de les zones del BPA de l\'ICGC', bpaForaD: 'Aquest lloc queda fora de les zones del butlletí de l\'ICGC i no en donem cap grau. Consulta el butlletí d\'allaus d\'aquell territori.', bpaObre: 'Obre bpa.icgc.cat',
+      senseAlt: 'No s\'ha pogut obtenir l\'altitud d\'aquest punt, i sense altitud no se\'n pot calcular la neu ni la cota.', reintenta: 'Torna-ho a provar', puntEst: 'Xifra del terreny del voltant del punt de l\'estació, no de les pistes. ',
       franja: 'A la zona, el {0} % del terreny entre {1} i {2} m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500 m del punt el satèl·lit hi veu un {0} % de neu',
       localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' (amb un {0} % tapat per núvols)', imatge: '. Imatge Sentinel-2 del {0}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
       punt: 'Punt {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'no es pot ajustar una cota fiable': 'només passa del 50 % en algunes franges: no es pot calcular una cota fiable', 'dades insuficients': 'dades insuficients' },
       fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'],
-      cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense neu fins als cims', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
-        avui: ['Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'Avui la cota de neu és a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'Avui no hi ha neu contínua fins als cims.', 'Avui la neu arriba per sota de 1.000\u00a0m.'],
-        dia: ['El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'El {3} la cota de neu era a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'El {3} no hi havia neu contínua fins als cims.', 'El {3} la neu arribava per sota de 1.000\u00a0m.'],
-        peu: 'La franja blava marca els dies en què la cota de neu és per sota {0}: hi ha neu fins a aquesta altitud.', peuSense: ' Els triangles de dalt són dies sense cota: la neu no cobria la meitat del terreny, o només en algunes franges d\'altitud.' } },
-    es: { loc: 'es-ES', or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, vessant: 'vertiente {0}', orientacio: 'orientación {0}', pla: 'terreno llano', zona: 'zona {0}', fora: 'fuera del ámbito · zona más cercana: {0}',
+      cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense cota calculable', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
+        avui: ['Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'Avui la cota de neu és a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'Avui la cota de neu és a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'Avui no es pot calcular la cota de neu: la neu no cobreix prou terreny.', 'Avui la neu arriba per sota de 1.000\u00a0m.'],
+        dia: ['El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'El {3} la cota de neu era a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'El {3} no es podia calcular la cota de neu: la neu no cobria prou terreny.', 'El {3} la neu arribava per sota de 1.000\u00a0m.'],
+        peu: 'La franja blava, o un punt per sota de la línia discontínua, marca els dies en què la cota de neu és per sota {0}: a aquesta altitud ja hi ha neu en més de la meitat del terreny.', peuSense: ' Els triangles de dalt són dies sense cota: la neu no cobria la meitat del terreny, o només en algunes franges d\'altitud.' } },
+    es: { loc: 'es-ES', or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, vessant: 'vertiente {0}', orientacio: 'orientación {0}', pla: 'terreno llano', zona: 'zona {0}', ratlla: 'en el límite de la zona {0}', fora: 'fuera del ámbito · zona más cercana: {0}',
+      bpaFora: 'Fuera de las zonas del BPA del ICGC', bpaForaD: 'Este lugar queda fuera de las zonas del boletín del ICGC y no damos ningún grado. Consulta el boletín de aludes de ese territorio.', bpaObre: 'Abre bpa.icgc.cat',
+      senseAlt: 'No se ha podido obtener la altitud de este punto, y sin altitud no se puede calcular su nieve ni la cota.', reintenta: 'Vuelve a intentarlo', puntEst: 'Cifra del terreno alrededor del punto de la estación, no de las pistas. ',
       franja: 'En la zona, el {0} % del terreno entre {1} y {2} m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500 m del punto el satélite ve un {0} % de nieve',
       localI: ', y ', localHi: 'Hay nieve: ', dubte: ' (con un {0} % tapado por nubes)', imatge: '. Imagen Sentinel-2 del {0}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
       punt: 'Punto {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50 %', 'no es pot ajustar una cota fiable': 'solo pasa del 50 % en algunas franjas: no se puede calcular una cota fiable', 'dades insuficients': 'datos insuficientes' },
       fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'],
-      cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin nieve hasta las cimas', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
-        avui: ['Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, prácticamente a la altitud {2}.', 'Hoy no hay nieve continua hasta las cimas.', 'Hoy la nieve llega por debajo de 1.000\u00a0m.'],
-        dia: ['El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, prácticamente a la altitud {2}.', 'El {3} no había nieve continua hasta las cimas.', 'El {3} la nieve llegaba por debajo de 1.000\u00a0m.'],
-        peu: 'La franja azul marca los días en que la cota de nieve está por debajo {0}: hay nieve hasta esa altitud.', peuSense: ' Los triángulos de arriba son días sin cota: la nieve no cubría la mitad del terreno, o solo en algunas franjas de altitud.' } },
-    en: { loc: 'en-GB', or: { N: 'north', E: 'east', S: 'south', O: 'west' }, vessant: '{0}-facing slope', orientacio: '{0}-facing', pla: 'flat ground', zona: 'zone {0}', fora: 'outside the study area · nearest zone: {0}',
+      cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin cota calculable', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
+        avui: ['Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'Hoy la cota de nieve está a {0}\u00a0m, prácticamente a la altitud {2}.', 'Hoy no se puede calcular la cota de nieve: la nieve no cubre suficiente terreno.', 'Hoy la nieve llega por debajo de 1.000\u00a0m.'],
+        dia: ['El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, prácticamente a la altitud {2}.', 'El {3} no se podía calcular la cota de nieve: la nieve no cubría suficiente terreno.', 'El {3} la nieve llegaba por debajo de 1.000\u00a0m.'],
+        peu: 'La franja azul, o un punto por debajo de la línea discontinua, marca los días en que la cota de nieve está por debajo {0}: a esa altitud ya hay nieve en más de la mitad del terreno.', peuSense: ' Los triángulos de arriba son días sin cota: la nieve no cubría la mitad del terreno, o solo en algunas franjas de altitud.' } },
+    en: { loc: 'en-GB', or: { N: 'north', E: 'east', S: 'south', O: 'west' }, vessant: '{0}-facing slope', orientacio: '{0}-facing', pla: 'flat ground', zona: 'zone {0}', ratlla: 'on the edge of zone {0}', fora: 'outside the study area · nearest zone: {0}',
+      bpaFora: 'Outside the ICGC bulletin (BPA) zones', bpaForaD: 'This place is outside the zones of the ICGC bulletin, so no danger level is given. Check the avalanche bulletin for that territory.', bpaObre: 'Open bpa.icgc.cat',
+      senseAlt: 'The altitude of this point could not be obtained, and without it neither its snow nor the snow line can be worked out.', reintenta: 'Try again', puntEst: 'Figure for the ground around the resort\'s point, not for the pistes. ',
       franja: 'In this zone, {0} % of the ground between {1} and {2} m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500 m of the point the satellite sees {0} % snow',
       localI: ', and ', localHi: 'There is snow: ', dubte: ' (with {0} % hidden by clouds)', imatge: '. Sentinel-2 image from {0}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
       punt: 'Point {0}', textos: { 'el % nevat no arriba al 50 %': 'less than 50 % is snow-covered', 'no es pot ajustar una cota fiable': 'only some bands exceed 50 %: no reliable snow line can be computed', 'dades insuficients': 'not enough data' },
       fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'],
-      cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow up to the summits', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
-        avui: ['Today the snow line is at {0}\u00a0m, {1}\u00a0m below {2}.', 'Today the snow line is at {0}\u00a0m, {1}\u00a0m above {2}.', 'Today the snow line is at {0}\u00a0m, practically at the altitude of {2}.', 'Today there is no continuous snow up to the summits.', 'Today snow reaches below 1,000\u00a0m.'],
-        dia: ['On {3} the snow line was at {0}\u00a0m, {1}\u00a0m below {2}.', 'On {3} the snow line was at {0}\u00a0m, {1}\u00a0m above {2}.', 'On {3} the snow line was at {0}\u00a0m, practically at the altitude of {2}.', 'On {3} there was no continuous snow up to the summits.', 'On {3} snow reached below 1,000\u00a0m.'],
-        peu: 'The blue band marks the days when the snow line is below {0}: there is snow up to that altitude.', peuSense: ' The triangles at the top are days with no snow line: snow did not cover half the ground, or only in some altitude bands.' } }
+      cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow line computable', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
+        avui: ['Today the snow line is at {0}\u00a0m, {1}\u00a0m below {2}.', 'Today the snow line is at {0}\u00a0m, {1}\u00a0m above {2}.', 'Today the snow line is at {0}\u00a0m, practically at the altitude of {2}.', 'Today no snow line can be computed: snow does not cover enough ground.', 'Today snow reaches below 1,000\u00a0m.'],
+        dia: ['On {3} the snow line was at {0}\u00a0m, {1}\u00a0m below {2}.', 'On {3} the snow line was at {0}\u00a0m, {1}\u00a0m above {2}.', 'On {3} the snow line was at {0}\u00a0m, practically at the altitude of {2}.', 'On {3} no snow line could be computed: snow did not cover enough ground.', 'On {3} snow reached below 1,000\u00a0m.'],
+        peu: 'The blue band, or a point below the dashed line, marks the days when the snow line is below {0}: at that altitude more than half the ground is snow-covered.', peuSense: ' The triangles at the top are days with no snow line: snow did not cover half the ground, or only in some altitude bands.' } }
   };
   var LW = W[LANG] || W.ca;
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
@@ -57,14 +63,15 @@
   function noTrad() { for (var i = 0; i < arguments.length; i++) { var el = $(arguments[i]); if (el) { el.setAttribute('translate', 'no'); } } }
 
   // [id, nom, tipus, lat, lon, altitud, orientació principal (de la ruta o de les pistes)] · cims: coordenades del cim a OpenStreetMap
-  // (dades/cims.json); estacions: zona de sortida, i orientació on miren més pistes a OSM (dades/llocs.json); refugis: aproximades. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
+  // (dades/cims.json); estacions: tros de les seves pistes d'OSM (dades/pistes) a l'altitud indicada, o la base si OSM no en té (refugi del Gall Fer, de l'Arp i Cap del Rec), i
+  // orientació on miren més pistes; refugis: dades/refugis.json. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
   var LLOCS = [
     ['pica-estats', "Pica d'Estats", 'cim', 42.6670, 1.3979, 3143, 'S'],
     ['montardo', "Montardo d'Aran", 'cim', 42.6333, 0.8753, 2833, 'S'],
     ['besiberri', 'Besiberri Nord', 'cim', 42.6053, 0.8263, 3009, 'E'],
     ['comaloforno', 'Comaloforno', 'cim', 42.5914, 0.8278, 3029, 'E'],
-    ['molieres', 'Tuc de Molières', 'cim', 42.6295, 0.6986, 3010, 'N'],
-    ['mauberme', 'Tuc de Maubèrme', 'cim', 42.7938, 0.9171, 2880, 'N'],
+    ['molieres', 'Tuc de Molières', 'cim', 42.6295, 0.6986, 3010, 'E'],
+    ['mauberme', 'Tuc de Maubèrme', 'cim', 42.7938, 0.9171, 2880, 'O'],
     ['bassiero', 'Bassiero', 'cim', 42.6067, 0.9954, 2903, 'N'],
     ['peguera', 'Peguera', 'cim', 42.5405, 1.0120, 2982, 'N'],
     ['mont-roig', 'Mont-roig', 'cim', 42.7107, 1.1768, 2864, 'S'],
@@ -75,51 +82,51 @@
     ['tossa-alp', "Tosa d'Alp", 'cim', 42.3206, 1.8927, 2536, 'N'],
     ['vulturo', 'Vulturó (Cadí)', 'cim', 42.2858, 1.6364, 2648, 'S'],
     ['pedraforca', 'Pedraforca', 'cim', 42.2399, 1.7029, 2506, 'N'],
-    ['puigmal', 'Puigmal', 'cim', 42.3833, 2.1168, 2910, 'O'],
+    ['puigmal', 'Puigmal', 'cim', 42.3833, 2.1168, 2910, 'E'],
     ['bastiments', 'Bastiments', 'cim', 42.4262, 2.2329, 2881, 'S'],
     ['gra-fajol', 'Gra de Fajol', 'cim', 42.4155, 2.2478, 2714, 'O'],
     ['balandrau', 'Balandrau', 'cim', 42.3701, 2.2196, 2585, 'N'],
     ['taga', 'Taga', 'cim', 42.2808, 2.2099, 2040, 'S'],
-    ['baqueira', 'Baqueira Beret', 'estacio', 42.6980, 0.9420, 2200, 'O'],
-    ['boi-taull', 'Boí Taüll', 'estacio', 42.4790, 0.8650, 2400, 'N'],
-    ['espot', 'Espot Esquí', 'estacio', 42.5560, 1.0670, 2100, 'N'],
-    ['port-aine', 'Port Ainé', 'estacio', 42.4250, 1.1930, 2100, 'N'],
-    ['tavascan', 'Tavascan', 'estacio', 42.6786, 1.2194, 2000, 'N'],
-    ['viros', 'Virós-Vallferrera', 'estacio', 42.5300, 1.3000, 1750, 'N'],
-    ['sant-joan-erm', "Sant Joan de l'Erm", 'estacio', 42.3970, 1.2806, 1800, 'E'],
-    ['port-comte', 'Port del Comte', 'estacio', 42.1800, 1.5600, 2000, 'N'],
-    ['tuixent', 'Tuixent - La Vansa', 'estacio', 42.2360, 1.5810, 1950, 'N'],
-    ['lles', 'Lles de Cerdanya', 'estacio', 42.4207, 1.6279, 2000, 'S'],
-    ['aransa', 'Aransa', 'estacio', 42.4205, 1.6894, 1950, 'N'],
-    ['masella', 'Masella', 'estacio', 42.3400, 1.9030, 2100, 'N'],
-    ['la-molina', 'La Molina', 'estacio', 42.3360, 1.9510, 2000, 'N'],
-    ['nuria', 'Vall de Núria', 'estacio', 42.3980, 2.1530, 2050, 'O'],
-    ['vallter', 'Vallter 2000', 'estacio', 42.4260, 2.2670, 2250, 'E'],
-    ['ref-colomers', 'Refugi de Colomèrs', 'refugi', 42.6267, 0.9300, 2135, 'N'],
-    ['ref-restanca', 'Refugi de la Restanca', 'refugi', 42.6234, 0.8608, 2010, 'N'],
-    ['ref-saboredo', 'Refugi de Saboredo', 'refugi', 42.6156, 0.9861, 2310, 'N'],
-    ['ref-amitges', "Refugi d'Amitges", 'refugi', 42.5933, 0.9867, 2380, 'S'],
-    ['ref-ventosa', 'Refugi Ventosa i Calvell', 'refugi', 42.5650, 0.8517, 2215, 'O'],
-    ['ref-estany-llong', "Refugi d'Estany Llong", 'refugi', 42.5717, 0.9480, 1985, 'N'],
-    ['ref-jm-blanc', 'Refugi Josep Maria Blanc', 'refugi', 42.5410, 1.0103, 2318, 'E'],
-    ['ref-certascan', 'Refugi de Certascan', 'refugi', 42.6967, 1.2933, 2240, 'S'],
-    ['ref-vallferrera', 'Refugi de Vallferrera', 'refugi', 42.6339, 1.3622, 1940, 'O'],
-    ['ref-malniu', 'Refugi de Malniu', 'refugi', 42.4664, 1.7808, 2138, 'S'],
-    ['ref-estasen', 'Refugi Lluís Estasen', 'refugi', 42.2436, 1.7166, 1668, 'N'],
-    ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1406, 1.7522, 1760, 'N'],
-    ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4130, 2.2610, 2220, 'E'],
-    ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3890, 2.2050, 1995, 'S']
+    ['baqueira', 'Baqueira Beret', 'estacio', 42.6957, 0.9605, 2200, 'O'],
+    ['boi-taull', 'Boí Taüll', 'estacio', 42.4627, 0.8739, 2400, 'N'],
+    ['espot', 'Espot Esquí', 'estacio', 42.5461, 1.0763, 2100, 'N'],
+    ['port-aine', 'Port Ainé', 'estacio', 42.4208, 1.2120, 2100, 'N'],
+    ['tavascan', 'Tavascan', 'estacio', 42.6700, 1.2106, 2000, 'N'],
+    ['viros', 'Virós-Vallferrera', 'estacio', 42.5211, 1.3069, 1680, 'N'],
+    ['sant-joan-erm', "Sant Joan de l'Erm", 'estacio', 42.4131, 1.2793, 1800, 'E'],
+    ['port-comte', 'Port del Comte', 'estacio', 42.1638, 1.5535, 2000, 'N'],
+    ['tuixent', 'Tuixent - La Vansa', 'estacio', 42.2126, 1.5228, 1940, 'N'],
+    ['lles', 'Lles de Cerdanya', 'estacio', 42.4313, 1.6683, 1986, 'S'],
+    ['aransa', 'Aransa', 'estacio', 42.4226, 1.6362, 1890, 'S'],
+    ['masella', 'Masella', 'estacio', 42.3316, 1.8915, 2100, 'N'],
+    ['la-molina', 'La Molina', 'estacio', 42.3244, 1.9444, 2000, 'N'],
+    ['nuria', 'Vall de Núria', 'estacio', 42.3961, 2.1570, 2050, 'O'],
+    ['vallter', 'Vallter 2000', 'estacio', 42.4270, 2.2565, 2250, 'E'],
+    ['ref-colomers', 'Refugi de Colomèrs', 'refugi', 42.6243, 0.9206, 2135, 'N'],
+    ['ref-restanca', 'Refugi de la Restanca', 'refugi', 42.6347, 0.8547, 2010, 'N'],
+    ['ref-saboredo', 'Refugi de Saboredo', 'refugi', 42.6211, 0.9634, 2298, 'N'],
+    ['ref-amitges', "Refugi d'Amitges", 'refugi', 42.5967, 0.9846, 2370, 'S'],
+    ['ref-ventosa', 'Refugi Ventosa i Calvell', 'refugi', 42.6053, 0.8774, 2213, 'O'],
+    ['ref-estany-llong', "Refugi d'Estany Llong", 'refugi', 42.5726, 0.9424, 1984, 'N'],
+    ['ref-jm-blanc', 'Refugi Josep Maria Blanc', 'refugi', 42.5457, 1.0441, 2320, 'E'],
+    ['ref-certascan', 'Refugi de Certascan', 'refugi', 42.7039, 1.3065, 2240, 'S'],
+    ['ref-vallferrera', 'Refugi de Vallferrera', 'refugi', 42.6251, 1.3879, 1940, 'O'],
+    ['ref-malniu', 'Refugi de Malniu', 'refugi', 42.4644, 1.7860, 2138, 'S'],
+    ['ref-estasen', 'Refugi Lluís Estasen', 'refugi', 42.2453, 1.7162, 1673, 'N'],
+    ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1367, 1.7628, 1805, 'N'],
+    ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4197, 2.2577, 2236, 'E'],
+    ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S']
   ].map(function (l) { return { id: l[0], nom: l[1], tipus: l[2], lat: l[3], lon: l[4], alt: l[5], or: l[6] }; });
 
   // Webcams del Projecte 4 Estacions amb coordenades aproximades: [id, nom, lat, lon, altitud]
   var WEBCAMS = [
-    ['refugiamitges', "Refugi d'Amitges", 42.5933, 0.9867, 2365], ['peulla', 'La Peülla (Alt Àneu)', 42.6640, 1.0500, 2300],
-    ['boi-taull-mulleres', 'Boí Taüll - Cap de Mulleres', 42.4750, 0.8700, 2280], ['refugicolomers', 'Refugi de Colomèrs', 42.6267, 0.9300, 2135],
-    ['refugimalniu', 'Refugi de Malniu', 42.4664, 1.7808, 2125], ['portdelcomte1', 'Port del Comte - El Querol', 42.1800, 1.5600, 2110],
+    ['refugiamitges', "Refugi d'Amitges", 42.5967, 0.9846, 2365], ['peulla', 'La Peülla (Alt Àneu)', 42.6640, 1.0500, 2300],
+    ['boi-taull-mulleres', 'Boí Taüll - Cap de Mulleres', 42.4680, 0.8710, 2280], ['refugicolomers', 'Refugi de Colomèrs', 42.6243, 0.9206, 2135],
+    ['refugimalniu', 'Refugi de Malniu', 42.4644, 1.7860, 2125], ['portdelcomte1', 'Port del Comte - El Querol', 42.1603, 1.5566, 2110],
     ['bonaigua', 'Port de la Bonaigua', 42.6630, 1.0030, 2070], ['lles-estacio', 'Lles de Cerdanya', 42.4280, 1.6630, 1960],
-    ['tuixentlavansa', 'Tuixent - La Vansa', 42.2360, 1.5810, 1930], ['aransa-estacio', 'Aransa', 42.4205, 1.6894, 1895],
-    ['refugirasos', 'Refugi Rasos de Peguera', 42.1406, 1.7522, 1760], ['santjoan-estacio', "Sant Joan de l'Erm", 42.3880, 1.2870, 1725],
-    ['viros-estacio', 'Virós-Vallferrera', 42.5300, 1.3000, 1680], ['montgarri', 'Montgarri', 42.7630, 0.9930, 1650],
+    ['tuixentlavansa', 'Tuixent - La Vansa', 42.2126, 1.5228, 1930], ['aransa-estacio', 'Aransa', 42.4226, 1.6362, 1895],
+    ['refugirasos', 'Refugi Rasos de Peguera', 42.1367, 1.7628, 1760], ['santjoan-estacio', "Sant Joan de l'Erm", 42.3880, 1.2870, 1725],
+    ['viros-estacio', 'Virós-Vallferrera', 42.5211, 1.3069, 1680], ['montgarri', 'Montgarri', 42.7630, 0.9930, 1650],
     ['vall-isil', 'Sorpe', 42.6250, 1.1100, 1640], ['espitau-vielha', 'Espitau de Vielha', 42.6270, 0.7630, 1620],
     ['taull', 'Taüll', 42.5190, 0.8480, 1550], ['meranges', 'Meranges', 42.4470, 1.7860, 1550],
     ['boi', 'Boí', 42.5220, 0.8340, 1270], ['planoles', 'Planoles', 42.3160, 2.1030, 1265],
@@ -153,6 +160,12 @@
     var r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
     return Math.sqrt(x * x + y * y) * 6371;
   }
+  // Distància (km) del punt al tros de límit entre els vèrtexs a i b ([lon, lat])
+  function kmSegment(lat, lon, a, b) {
+    var k = Math.cos(lat * Math.PI / 180), x = (b[0] - a[0]) * k, y = b[1] - a[1], l = x * x + y * y;
+    var t = l ? Math.max(0, Math.min(1, ((lon - a[0]) * k * x + (lat - a[1]) * y) / l)) : 0;
+    return km(lat, lon, a[1] + t * (b[1] - a[1]), a[0] + t * (b[0] - a[0]));
+  }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function color(p) {   // 0–100 → de gris pedra a blau neu
     if (p == null) { return '#8a94a6'; }
@@ -174,7 +187,7 @@
       pols.forEach(function (p) {
         if (dinsAnell(lon, lat, p[0])) { millor = { nom: f.properties.nom, dins: true }; dmin = -1; }
         if (dmin >= 0) {
-          p[0].forEach(function (c) { var d = km(lat, lon, c[1], c[0]); if (d < dmin) { dmin = d; millor = { nom: f.properties.nom, dins: false, km: d }; } });
+          p[0].forEach(function (c, i, a) { var d = kmSegment(lat, lon, c, a[(i + 1) % a.length]); if (d < dmin) { dmin = d; millor = { nom: f.properties.nom, dins: false, km: d }; } });
         }
       });
     });
@@ -242,12 +255,13 @@
 
   // ---------- % nevat a l'altitud i orientació del lloc (perfil del dia de la zona) ----------
   function perfilZona(zona) { var z = actual.zones[zona] || actual.zones["Tota l'àrea"]; return z && z.perfil; }
+  // Si a la franja del lloc no hi ha dada (cims més alts), la primera de sota que en té: {v: %, de: altitud d'on surt}
   function pctFranja(zona, alt, or) {
     var p = perfilZona(zona); if (!p) { return null; }
     var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - 1000) / 100)));
     var serie = (or && p[or]) || p.total;
-    for (var k = i; k >= 0; k--) { if (serie[k] != null) { return serie[k]; } }
-    return p.total[i];
+    for (var k = i; k >= 0; k--) { if (serie[k] != null) { return { v: serie[k], de: 1000 + 100 * k }; } }
+    return p.total[i] == null ? null : { v: p.total[i], de: 1000 + 100 * i };
   }
   function cotaZona(zona, or) {
     var z = actual.zones[zona] || actual.zones["Tota l'àrea"]; if (!z) { return null; }
@@ -255,16 +269,18 @@
     return { cota: z.cota, text: z.cota_text, or: null };
   }
   function avalua(ll) {
-    var z = zonaDe(ll.lat, ll.lon), pf = pctFranja(z.nom, ll.alt, ll.or), loc = z.dins ? neuLocal(ll.lat, ll.lon, 500) : null;
+    var z = zonaDe(ll.lat, ll.lon);
+    if (ll.sensealt) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
+    var fr = pctFranja(z.nom, ll.alt, ll.or), pf = fr && fr.v, loc = z.dins ? neuLocal(ll.lat, ll.lon, 500) : null;
     var pct = pf == null ? (loc ? loc.neu : null) : loc == null ? pf : 0.5 * pf + 0.5 * loc.neu;
-    return { zona: z, franja: pf, local: loc, pct: pct == null ? null : Math.round(pct) };
+    return { zona: z, franja: pf, franjaDe: fr && fr.de, local: loc, pct: pct == null ? null : Math.round(pct) };
   }
   function frase(p) {
     if (p == null) { return ['Sense dades', 'Aquest punt queda fora de la zona que analitzem.']; }
     if (p >= 70) { return ['Ben nevat', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.']; }
     if (p >= 40) { return ['Neu a clapes', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.']; }
     if (p >= 15) { return ['Poca neu', 'Només clapes als racons obacs i a les canals.']; }
-    return ['Sense neu', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'];
+    return [p >= 1 ? 'Gairebé sense neu' : 'Sense neu', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'];
   }
 
   // ---------- Mapa per triar ----------
@@ -335,7 +351,7 @@
         var or = pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(az / 90) % 4];
         mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: Math.round(z[0]), or: or, pendent: pend, az: az });
       })
-      .catch(function () { if (meu !== tornTria) { return; } mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: 2000, or: null, sensealt: true }); });
+      .catch(function () { if (meu !== tornTria) { return; } mostra({ id: null, nom: 'Punt ' + lat.toFixed(4) + ', ' + lon.toFixed(4), tipus: 'punt', lat: lat, lon: lon, alt: null, or: null, sensealt: true }); });
   }
 
   // ---------- La fitxa ----------
@@ -348,15 +364,15 @@
     document.querySelectorAll('.nav-lloc').forEach(function (a) { a.hidden = false; });
     $('f-tipus').textContent = TIPUS[ll.tipus];
     $('f-nom').textContent = ll.tipus === 'punt' ? fw(LW.punt, ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4)) : ll.nom;
-    var sub = [nf(ll.alt) + '\u00a0m' + (ll.sensealt ? ' (no s\'ha pogut obtenir l\'altitud)' : '')];
-    if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt') { sub.push(LW.pla); }
+    var sub = ll.sensealt ? [] : [(LANG === 'ca' ? nf : nfl)(ll.alt) + '\u00a0m'];
+    if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt' && !ll.sensealt) { sub.push(LW.pla); }
     if (ll.pendent != null) {
       var TP = { ca: ['pendent', 'pendent típic d\'allaus'], es: ['pendiente', 'pendiente típica de aludes'], en: ['slope', 'typical avalanche slope'] }[LANG] || ['pendent', 'pendent típic d\'allaus'];
       sub.push(TP[0] + ' ~' + Math.round(ll.pendent) + '°' + (ll.pendent >= 30 && ll.pendent <= 45 ? ' (' + TP[1] + ')' : ''));
     }
-    sub.push(fw(z.dins ? LW.zona : LW.fora, z.nom));
+    // Els cims de carena a tocar del límit (Pica d'Estats, Molières, Puigpedrós) no són «fora de l'àmbit»
+    sub.push(fw(z.dins ? LW.zona : z.km <= 0.3 ? LW.ratlla : LW.fora, LANG !== 'ca' && window.tradueix ? window.tradueix(z.nom) : z.nom));
     if (LANG !== 'ca') {
-      sub[0] = nfl(ll.alt) + '\u00a0m' + (ll.sensealt ? { es: ' (no se ha podido obtener la altitud)', en: ' (altitude not available)' }[LANG] || '' : '');
       noTrad('f-sub', 'f-explica', 'k-cota-d', 'f-nom');
     }
     $('f-sub').textContent = sub.join(' · ');
@@ -372,10 +388,15 @@
     $('f-arc').setAttribute('stroke', color(av.pct));
     $('f-pct').textContent = av.pct == null ? '–' : av.pct + '\u00a0%';
     $('f-frase').textContent = fr[0];
-    var exp = LW.fr[frIdx(av.pct)] + ' ', fb = Math.floor(ll.alt / 100) * 100;
+    var exp = (ll.tipus === 'estacio' ? LW.puntEst : '') + LW.fr[frIdx(av.pct)] + ' ', fb = av.franjaDe;
     if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
     if (av.local) { exp += (av.franja != null ? LW.localI : LW.localHi) + fw(LW.local, Math.round(av.local.neu)) + (av.local.dubte > 10 ? fw(LW.dubte, Math.round(av.local.dubte)) : ''); }
-    $('f-explica').textContent = exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
+    $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
+    if (ll.sensealt) {
+      var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'm-comparteix'; bt.textContent = LW.reintenta;
+      bt.addEventListener('click', function () { triaPunt(ll.lat, ll.lon); }); $('f-explica').appendChild(bt);
+    }
+    ['g-perfil', 'g-cota'].forEach(function (id) { $(id).closest('.grafic').hidden = !!ll.sensealt; });
     // Confiança de la xifra (comu.js): dies de la imatge i part visible de la zona, la mateixa regla que la portada
     if (window.confianca) {
       var za = (actual.zones || {})[z.dins ? z.nom : "Tota l'àrea"];
@@ -383,13 +404,13 @@
     }
 
     // Cota
-    var c = cotaZona(z.nom, ll.or);
+    var c = ll.sensealt ? null : cotaZona(z.nom, ll.or);
     if (c && c.cota) {
-      var dif = ll.alt - c.cota;
+      var dif = Math.round((ll.alt - cota50(c.cota)) / 10) * 10;
       $('k-cota').textContent = '≈\u00a0' + nf(cota50(c.cota)) + '\u00a0m';
       $('k-cota-d').textContent = (c.or ? fw(LW.vessants, LW.or[c.or]) + ' · ' : '') + fw({ ca: dif >= 0 ? 'el lloc és {0} m per sobre' : 'el lloc és {0} m per sota', es: dif >= 0 ? 'el lugar está {0} m por encima' : 'el lugar está {0} m por debajo', en: dif >= 0 ? 'the place is {0} m above' : 'the place is {0} m below' }[LANG] || '', nfl(Math.abs(dif)));
     } else {
-      $('k-cota').textContent = 'Sense cota';
+      $('k-cota').textContent = ll.sensealt ? '–' : 'Sense cota';
       $('k-cota-d').textContent = !c ? '' : (c.or ? fw(LW.vessants, LW.or[c.or]) + ': ' : '') + cotaText(c.text);
     }
 
@@ -399,13 +420,13 @@
     var resta = function () {
       if (actualLloc !== ll) { return; }   // ja s'ha triat un altre lloc
       mapaDelLloc(ll);
-      grafics(ll);
+      if (!ll.sensealt) { grafics(ll); }
       gruix(ll);
       bpa(ll);
       webcam(ll);
       refugis(ll);
       previsio(ll);
-      if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
+      if (ll.sensealt) { $('f-fusio').hidden = true; } else if (window.fusioFitxa) { window.fusioFitxa(ll.alt, ll.or, z.nom); }
       document.dispatchEvent(new CustomEvent('muntanya:lloc', { detail: ll }));
     };
     if (document.documentElement.classList.contains('app-mobil')) { requestAnimationFrame(function () { setTimeout(resta, 0); }); } else { resta(); }
@@ -460,7 +481,7 @@
     var cfgPerfil = {
       type: 'bar',
       data: { labels: p.franges.map(function (f) { return f.replace('-', '–') + '\u00a0m'; }),
-        datasets: [{ data: p[or].map(function (v) { return v == null ? 0 : v; }), borderRadius: 3,
+        datasets: [{ data: p[or], borderRadius: 3,
           backgroundColor: p.franges.map(function (f, k) { return k === i ? '#f97316' : (fosc() ? 'rgba(90,162,255,.7)' : 'rgba(31,111,235,.65)'); }) }] },
       options: { indexAxis: 'y', maintainAspectRatio: false, animation: { duration: 400 },
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.raw + '\u00a0% nevat'; } } } },
@@ -499,8 +520,8 @@
       var fr = $('f-cota-f');
       if (ultim) {
         var avuiM = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }), llista = ultim.data === avuiM ? C.avui : C.dia;
-        var dif = ultim.v != null ? ll.alt - ultim.v : 0, k = ultim.baix ? 4 : ultim.sense ? 3 : Math.abs(dif) < 30 ? 2 : dif > 0 ? 0 : 1;
-        fr.textContent = fw(llista[k], nfl(ultim.v || 0), nfl(Math.round(Math.abs(dif) / 10) * 10), del, dataLlarga(ultim.data));
+        var dif = ultim.v != null ? ll.alt - cota50(ultim.v) : 0, k = ultim.baix ? 4 : ultim.sense ? 3 : Math.abs(dif) < 30 ? 2 : dif > 0 ? 0 : 1;
+        fr.textContent = fw(llista[k], nfl(cota50(ultim.v || 0)), nfl(Math.round(Math.abs(dif) / 10) * 10), del, dataLlarga(ultim.data));
         fr.hidden = false;
       } else { fr.hidden = true; }
       $('f-cota-peu').textContent = fw(C.peu, del) + (sense.length ? C.peuSense : '');
@@ -518,7 +539,7 @@
           plugins: { legend: { labels: { color: s.c, boxWidth: 14 } },
             tooltip: { filter: function (it) { return it.datasetIndex !== 1; },
               callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()]; },
-                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ' + nfl(c.raw.y) + '\u00a0m'; } } } },
+                label: function (c) { return c.datasetIndex === 2 ? C.sense : c.raw.baix ? C.baix : C.linia + ': ≈\u00a0' + nfl(cota50(c.raw.y)) + '\u00a0m'; } } } },
           scales: { x: { type: 'time', min: ini, max: fi, time: { unit: 'month' }, ticks: { color: s.c, callback: function (v) { return MESOS[new Date(v).getMonth()]; } }, grid: { color: s.gr } },
                     y: { min: TERRA, max: SOSTRE, afterBuildTicks: function (ax) { ax.ticks = [1000, 1500, 2000, 2500, 3000].map(function (v) { return { value: v }; }); }, ticks: { color: s.c, callback: function (v) { return nfl(v) + '\u00a0m'; } }, grid: { color: s.gr } } } }
       };
@@ -529,7 +550,7 @@
   }
 
   // Gruix: estació XEMA amb gruix de neu més propera (pes a la diferència d'altitud)
-  var xema = null;
+  var xema = null, MASSA_VELL_H = 12;   // una lectura de més de 12 h no és el gruix d'ara (com xema-mapa.js)
   function carregaXema() {
     if (xema) { return xema; }
     var desde = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 19);   // 4 dies: per trobar-hi trams validats (netejaGruix)
@@ -537,7 +558,7 @@
       .then(function (r) {
         var series = {}, ult = {};   // sèrie de 4 dies per estació, sense els pics impossibles del sensor; ens quedem l'última (com a meteo.cat)
         r.forEach(function (l) { (series[l.codi_estacio] = series[l.codi_estacio] || []).unshift({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
-        Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
+        Object.keys(series).forEach(function (c) { var s = netejaGruix(series[c]), u = gruixAra(s); if (u && Date.now() - u.x <= MASSA_VELL_H * 3600000) { ult[c] = { val: u.y, t: new Date(u.x) }; } });
         var codis = Object.keys(ult); if (!codis.length) { return []; }
         return socrata(XEMA_ESTACIONS, { $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 }).then(function (es) {
           return es.map(function (e) { return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud), lat: Number(e.latitud), lon: Number(e.longitud), g: ult[e.codi_estacio] }; })
@@ -554,7 +575,7 @@
     carregaXema().then(function (es) {
       if (actualLloc !== ll) { return; }
       var best = null, sc = 1e9;
-      es.forEach(function (e) { var d = km(ll.lat, ll.lon, e.lat, e.lon), s = d + Math.abs(e.alt - ll.alt) / 100; if (s < sc) { sc = s; best = e; best.km = d; } });
+      es.forEach(function (e) { var d = km(ll.lat, ll.lon, e.lat, e.lon), s = d + (ll.alt == null ? 0 : Math.abs(e.alt - ll.alt) / 100); if (s < sc) { sc = s; best = e; best.km = d; } });
       if (!best || best.km > 40) { $('k-gruix').textContent = '–'; $('k-gruix-d').textContent = 'Cap estació amb gruix a prop'; return; }
       var h = Math.round((Date.now() - best.g.t) / 3600000);
       $('k-gruix').innerHTML = nf(best.g.val) + '<span class="unitat">cm</span>';
@@ -568,17 +589,31 @@
   }
 
   // BPA de la zona
-  var bpaP = null;
+  var bpaP = null, bpaDia = null, bpaGrau = 0;
+  // Fora de les zones de l'ICGC (marge d'1,5 km per als cims de la carena, com scripts/llocs.py): no se'n dona cap grau
+  function foraBpa(ll) { var z = ll.av.zona; return !z.dins && z.km > 1.5; }
+  // Pàgina oberta des d'ahir: en tornar-hi es demana el butlletí d'avui
+  function bpaNouDia() { if (!document.hidden && actualLloc && bpaDia && bpaDia !== Bpa.avui()) { bpa(actualLloc); } }
+  document.addEventListener('visibilitychange', bpaNouDia);
+  window.addEventListener('pageshow', bpaNouDia);
   function bpa(ll) {
     var avui = Bpa.avui();
-    bpaP = bpaP || json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); });
+    bpaGrau = 0;
+    if (foraBpa(ll)) {
+      $('k-bpa').textContent = '–'; $('k-bpa-d').innerHTML = '<span translate="no">' + esc(LW.bpaFora) + '</span>';
+      $('f-bpa').innerHTML = '<p class="peu" translate="no">' + esc(LW.bpaForaD) + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + LW.bpaObre + '</a>.</p>';
+      document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));
+      return;
+    }
+    if (bpaDia !== avui) { bpaP = null; bpaDia = avui; }
+    var pet = bpaP = bpaP || json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); });
     $('k-bpa').textContent = '…'; $('k-bpa-d').textContent = '';
-    bpaP.then(function (zones) {
+    pet.then(function (zones) {
       if (actualLloc !== ll) { return; }
       var clau = norm(ll.av.zona.nom).slice(0, 8);
       var z = (zones || []).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === clau; })[0];
       if (!z) { throw new Error('zona'); }
-      var g = Bpa.grau(z);
+      var g = bpaGrau = Bpa.grau(z);
       $('k-bpa').innerHTML = g ? '<span class="m-grau g' + g + '" style="background:' + GRAUS[g][1] + '">' + g + '</span> ' + GRAUS[g][0] : 'Sense grau';
       $('k-bpa-d').innerHTML = g ? (Bpa.frase(z) || esc(z.nom_zona)) : 'Nota informativa: poca neu';
       var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); })
@@ -592,6 +627,7 @@
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
     }).catch(function (e) {
+      if (!(e && e.fins) && bpaP === pet) { bpaP = null; }   // error de xarxa: el lloc següent ho torna a provar
       if (actualLloc !== ll) { return; }
       var caducat = e && e.fins ? Bpa.motiu(e) : '';   // un butlletí caducat no és un error de càrrega: es diu quin dia va caducar
       $('k-bpa').textContent = '–'; $('k-bpa-d').innerHTML = caducat ? '<span translate="no">' + esc(caducat) + '</span>' : 'Consulta bpa.icgc.cat';
@@ -602,7 +638,7 @@
 
   function webcam(ll) {
     var best = null, sc = 1e9;
-    WEBCAMS.forEach(function (c) { var d = km(ll.lat, ll.lon, c[2], c[3]), s = d + Math.abs(c[4] - ll.alt) / 150; if (s < sc) { sc = s; best = c; best.km = d; } });
+    WEBCAMS.forEach(function (c) { var d = km(ll.lat, ll.lon, c[2], c[3]), s = d + (ll.alt == null ? 0 : Math.abs(c[4] - ll.alt) / 150); if (s < sc) { sc = s; best = c; best.km = d; } });
     if (!best || best.km > 35) { $('f-cam').innerHTML = '<p class="carregant">No hi ha cap webcam a prop d\'aquest lloc.</p>'; return; }
     var r = Math.floor(Date.now() / 600000);
     $('f-cam').innerHTML = '<a class="webcam" href="' + CAMS + best[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
@@ -661,8 +697,9 @@
     if (!c) { return; }
     var a = el.querySelector('a');
     a.href = PRE + k + '/' + ll.id + '.html';
-    a.textContent = k === 'cims' ? { ca: 'Pàgina del cim: la temporada comparada amb altres anys →', es: 'Página de la cumbre: la temporada comparada con otros años →', en: 'Peak page: this season compared with other years →' }[LANG]
-      : fw({ ca: 'A les pistes hi ha neu al {0} % · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0} % · página de la estación →', en: 'Snow on {0} % of the slopes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
+    a.textContent = k === 'estacions' && c.pct == null ? { ca: 'Pàgina de l\'estació →', es: 'Página de la estación →', en: 'Resort page →' }[LANG]
+      : k === 'cims' ? { ca: 'Pàgina del cim: la temporada comparada amb altres anys →', es: 'Página de la cumbre: la temporada comparada con otros años →', en: 'Peak page: this season compared with other years →' }[LANG]
+      : fw({ ca: 'A les pistes hi ha neu al {0} % · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0} % · página de la estación →', en: 'Snow on {0} % of the pistes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
     a.setAttribute('translate', 'no');
   }
   json('dades/llocs.json').then(function (d) { LL = d; pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
@@ -716,7 +753,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.m-filtre'), function (b) {
       b.addEventListener('click', function () {
         filtre = b.getAttribute('data-tipus');
-        Array.prototype.forEach.call(document.querySelectorAll('.m-filtre'), function (x) { x.classList.toggle('actiu', x === b); });
+        Array.prototype.forEach.call(document.querySelectorAll('.m-filtre'), function (x) { x.classList.toggle('actiu', x === b); x.setAttribute('aria-pressed', x === b); });
         pintaMarques();
       });
     });
@@ -748,7 +785,7 @@
   }).then(function () {
     LLOCS.forEach(function (x) { x.av = avalua(x); });
     // Per a l'assistent de sortida (assistent.js): els mateixos llocs, xifres i frases que la fitxa
-    window.MuntanyaAPI = { llocs: LLOCS, actual: actual, cotaZona: cotaZona, frase: frase, mostra: mostra, lloc: function () { return actualLloc; } };
+    window.MuntanyaAPI = { llocs: LLOCS, actual: actual, cotaZona: cotaZona, frase: frase, mostra: mostra, lloc: function () { return actualLloc; }, foraBpa: foraBpa, grauAvui: function () { return bpaGrau; } };
     document.dispatchEvent(new CustomEvent('muntanya:llest'));
     initCerca();
     creaMapaTria();

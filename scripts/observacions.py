@@ -3,9 +3,11 @@
 fotos reduïdes a dades/observacions/. Sense Earth Engine.
 
 Moderar = posar l'etiqueta «aprovada» a la issue. Si es treu, la següent execució l'esborra del web.
+Si el text s'edita després de l'etiqueta (l'autor pot canviar la seva issue quan vol), l'observació deixa de sortir
+fins que es torna a revisar: treure i tornar a posar «aprovada».
 Les fotos es redueixen a 1000 i 320 px en WebP i es desen sense dades EXIF (ni ubicació ni mòbil).
 
-Ús:  GITHUB_TOKEN=... python scripts/observacions.py   (el token és opcional; sense, 60 consultes/hora)
+Ús:  GITHUB_TOKEN=... python scripts/observacions.py   (sense token només funciona si no hi ha cap observació aprovada)
 """
 import datetime as dt
 import hashlib
@@ -63,14 +65,35 @@ def api(cami):
         return json.loads(r.read().decode())
 
 
-def nombre(t):
+REVISIO = '''query($p:String!,$r:String!,$n:Int!){repository(owner:$p,name:$r){issue(number:$n){body lastEditedAt
+  timelineItems(itemTypes:LABELED_EVENT,last:100){nodes{... on LabeledEvent{createdAt label{name}}}}}}}'''
+
+
+def text_aprovat(repo, num, etiqueta):
+    """Text de la issue, o None si s'ha editat després de l'última vegada que s'hi va posar l'etiqueta d'aprovació.
+    La data d'edició del text només la dona l'API GraphQL, que necessita token. Si falla, l'script s'atura i no canvia res."""
+    p, r = repo.split('/')
+    cos = json.dumps({'query': REVISIO, 'variables': {'p': p, 'r': r, 'n': num}}).encode()
+    cap = dict(AGENT, Authorization='Bearer ' + os.environ['GITHUB_TOKEN'])
+    with urllib.request.urlopen(urllib.request.Request('https://api.github.com/graphql', data=cos, headers=cap), timeout=40) as f:
+        d = json.loads(f.read().decode())
+    if d.get('errors'):
+        raise RuntimeError('GraphQL: %s' % d['errors'])
+    i = d['data']['repository']['issue']
+    posades = [n['createdAt'] for n in i['timelineItems']['nodes'] if (n.get('label') or {}).get('name', '').lower() == etiqueta.lower()]
+    if not posades or (i['lastEditedAt'] or '') >= max(posades):
+        return None
+    return i['body']
+
+
+def nombre(t, milers=False):
     t = (t or '').strip().replace(' ', '').replace('m', '')
     if not t:
         return None
     if t.count(',') == 1 and t.count('.') == 0:
         t = t.replace(',', '.')
-    elif t.count('.') >= 1 and t.count(',') == 0 and re.fullmatch(r'\d{1,2}\.\d{3}', t):
-        t = t.replace('.', '')       # 2.400 (milers)
+    elif milers and t.count('.') >= 1 and t.count(',') == 0 and re.fullmatch(r'\d{1,2}\.\d{3}', t):
+        t = t.replace('.', '')       # 2.400 (milers): només a la cota; 42.391 és una latitud
     try:
         return float(t)
     except ValueError:
@@ -124,8 +147,12 @@ def main():
     avui = dt.date.today()
     obs = []
     for i in issues:
-        v = llegeix_cos(i.get('body'))
-        lat, lon, cota = nombre(v.get('lat')), nombre(v.get('lon')), nombre(v.get('cota'))
+        cos = text_aprovat(repo, i['number'], etiqueta)
+        if cos is None:
+            print("::warning::#%d editada després d'aprovar-la: no surt fins que es revisi (treu i torna a posar «%s»)" % (i['number'], etiqueta))
+            continue
+        v = llegeix_cos(cos)
+        lat, lon, cota = nombre(v.get('lat')), nombre(v.get('lon')), nombre(v.get('cota'), milers=True)
         data = data_iso(v.get('data')) or i['created_at'][:10]
         if None in (lat, lon, cota):
             print('  #%d descartada (dades incompletes)' % i['number'])

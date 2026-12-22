@@ -14,9 +14,9 @@ MÈTODE
      Graella de 2000 x 1146 px (~72 m). Només temporades completes.
   2. Per a cada píxel i temporada, la TIRADA MÉS LLARGA de setmanes seguides amb neu. Un forat de núvol de 2 setmanes o
      menys entre dues setmanes amb neu compta com a neu; si és més llarg, talla la tirada (la mateixa regla que
-     neu_punt.py). Una sola setmana vista sense neu entre dues amb neu tampoc no la talla: a les estacions XEMA, en 32 de
-     56 casos (57 %) hi havia >= 5 cm de neu i era un error de detecció; amb 2 setmanes seguides o més sense neu, en
-     canvi, l'estació confirma que se n'havia anat en la majoria de casos (45 de 63), i la tirada s'acaba. Dies = setmanes x 7.
+     neu_punt.py). Una sola setmana vista sense neu entre dues amb neu tampoc no la talla: a les estacions XEMA, en 29 de
+     56 casos (52 %) hi havia >= 5 cm de neu i era un error de detecció; amb 2 setmanes seguides o més sense neu, en
+     canvi, l'estació confirma que se n'havia anat en la majoria de casos (47 de 63), i la tirada s'acaba. Dies = setmanes x 7.
      La temporada compta si el píxel es veu en >= 60 % dels mapes.
   3. Cada píxel va a una franja de 200 m i a una orientació (N, E, S, O; quadrants de 90°) segons el relleu Copernicus
      GLO-30 al centre del píxel. El terreny pla (< 4°) només compta a «total».

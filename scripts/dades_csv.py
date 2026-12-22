@@ -415,9 +415,9 @@ def swe(s2_versio):
               'Copernicus Sentinel-2 + XEMA snow depth (Meteocat), compared with Copernicus ERA5-Land')
     notes = [d3('Estimació BETA, no validada; vegeu ' + WEB + 'hidrologia.html.', 'Estimación BETA, no validada; ver ' + WEB + 'es/hidrologia.html.',
                 'BETA estimate, not validated; see ' + WEB + 'en/hidrologia.html.'),
-             d3('Abans de la temporada 2021-22 hi ha massa poques estacions amb dades netes: aquelles temporades són menys fiables.',
-                'Antes de la temporada 2021-22 hay demasiadas pocas estaciones con datos limpios: esas temporadas son menos fiables.',
-                'Before the 2021-22 season there are too few stations with clean data: those seasons are less reliable.')]
+             d3('NO FER SERVIR swe, gruix_cm ni ref_gruix_cm d\'abans del 15-11-2021: el gruix de les estacions hi és en mm i es va llegir en cm. neu_km2, vist i era5 són correctes.',
+                'NO USAR swe, gruix_cm ni ref_gruix_cm anteriores al 15-11-2021: el espesor de las estaciones está en mm y se leyó en cm. neu_km2, vist y era5 son correctos.',
+                'DO NOT USE swe, gruix_cm or ref_gruix_cm before 2021-11-15: station snow depth there is in mm and was read as cm. neu_km2, vist and era5 are correct.')]
     nom = 'aigua_neu_conques.csv'
     calc = ', '.join(str(v) for v in sorted(x for x in versions if x is not None)) or None
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, act, s2_versio, calc, None, col, notes), col, files)}

@@ -21,17 +21,17 @@ T = {
         'or': {'N': 'nord', 'E': 'est', 'S': 'sud', 'O': 'oest'}, 'or_cara': 'cara {0}',
         'cim': 'Cim', 'estacio': "Estació d'esquí", 'muntanya': 'A la muntanya', 'cims': 'Cims', 'estacions': "Estacions d'esquí", 'rutes': "Rutes d'esquí de muntanya",
         'title_cim': 'Neu al {0} ({1}\u00a0m)', 'title_est': 'Neu a les pistes de {0}',
-        'desc_cim': 'Hi ha neu al {0} ({1}\u00a0m)? {P} de terreny nevat a l\'altitud del cim segons el Sentinel-2 el {2}, cota de neu a la {3} i comparació amb l\'habitual.',
+        'desc_cim': 'Hi ha neu al {0} ({1}\u00a0m)? {P} de terreny nevat a l\'altitud del cim segons el Sentinel-2 el {2}, cota de neu a la {3} i comparació amb l\'habitual.', 'desc_treu': ', cota de neu a la {3}',
         'desc_est': 'Hi ha neu a {0}? {P} de les pistes amb neu segons el Sentinel-2 el {1}, neu per altitud i comparació amb l\'habitual.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': "Neu de l'última imatge clara del satèl·lit Sentinel-2 · es revisa cada dia",
         'sub_est_alpi': 'Esquí alpí · pistes entre {0} i {1}\u00a0m · {2}', 'sub_est_nordic': 'Esquí nòrdic · circuits entre {0} i {1}\u00a0m · {2}',
         'q_cim': 'Hi ha neu al {0}?', 'q_est': 'Hi ha neu a {0}?',
-        'fr': ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'],
+        'fr': ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], 'fr_quasi': 'Gairebé sense neu',
         'fr_est': ['Pistes ben cobertes de neu', 'Neu a bona part de les pistes', 'Poca neu a les pistes', 'Pistes gairebé sense neu'],
-        'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)',
+        'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)', 'expl_franja': " A l'altitud del cim no hi ha dades d'aquesta cara: és la franja més alta que en té.",
         'expl_est': 'Part de les pistes amb neu (píxels de 20\u00a0m que toquen una pista), segons la imatge Sentinel-2 del {0}.',
         'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el {0}.',
-        'parte': "parte de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
+        'parte': "comunicat de neu de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
         'k_of_n': '{0} pistes', 'k_of_web': 'web oficial', 'sub_est_sola_alpi': 'Esquí alpí · {0}', 'sub_est_sola_nordic': 'Esquí nòrdic · {0}',
         'com_of': '<b>Les dades de l\'estació.</b> Cotes, quilòmetres i nombre de pistes publicats per les estacions, FGC Turisme o Turespaña (temporada 2025-26). Les franges de «Neu per altitud» només inclouen les pistes dibuixades a OpenStreetMap, que en algunes estacions no hi són totes.',
         'nuvol': ' Un {0}\u00a0% de les pistes quedava tapat per núvols.',
@@ -48,8 +48,8 @@ T = {
         'g_temp': 'La neu aquesta temporada vs. altres anys', 'g_temp_peu': '% del terreny nevat a la zona entre {0} i {1}\u00a0m{2}, a cada imatge Sentinel-2. Ombra fosca: terç central de les {3}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
         'g_temp_peu_est': '% del terreny nevat a la zona, ponderat amb l\'altitud i l\'orientació de cada punt de les pistes, a cada imatge Sentinel-2. Ombra fosca: terç central de les {0}; ombra clara: de la temporada amb menys neu a la que més; línies fines: cada temporada; línia discontínua: la mitjana.',
         'g_aquesta': 'aquesta temporada', 'g_mitjana': 'mitjana', 'g_terc': 'el més habitual', 'g_rang': 'de la que menys a la que més', 'g_any': 'cada temporada',
-        'pos': 'En aquesta data, és la {0} temporada amb més neu de les {1} des del {2}.', 'pos_1': 'En aquesta data, és la temporada amb més neu de les {1} des del {2}.',
-        'pos_n': 'En aquesta data, és la temporada amb menys neu de les {1} des del {2}.', 'pos_ext': ' {5}, {4}\u00a0%; les altres, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
+        'pos': 'En aquesta data, és la {0} temporada amb més neu de les {1} que es poden comparar des del {2}.', 'pos_1': 'En aquesta data, és la temporada amb més neu de les {1} que es poden comparar des del {2}.',
+        'pos_n': 'En aquesta data, és la temporada amb menys neu de les {1} que es poden comparar des del {2}.', 'pos_ext': ' {5}, {4}\u00a0%; les altres, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · altres anys {0}–{1}\u00a0%',
         'g_alt': 'Neu per altitud a les pistes', 'g_alt_peu': 'Part de les pistes amb neu a cada franja de 200\u00a0m (imatge del {0}).', 'g_alt_poques': 'poques dades',
         'g_mapa': 'Vist pel satèl·lit', 'g_mapa_peu_cim': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del cim.',
@@ -63,7 +63,7 @@ T = {
         'com_est': ['<b>La zona de pistes.</b> Les pistes d\'esquí {0} de l\'estació a OpenStreetMap (© col·laboradors d\'OpenStreetMap, ODbL). Cada píxel de 20\u00a0m de la capa de neu que toca una pista compta una vegada.',
                     '<b>La xifra.</b> Neu = 1, clapes = ½, sense neu = 0; els píxels tapats per núvols no compten. Les altituds i orientacions surten del relleu Copernicus GLO-30 (30\u00a0m).',
                     '<b>L\'habitual.</b> No tenim mapes antics de cada pista, així que comparem la neu natural del voltant: el % nevat de la zona a les mateixes franges d\'altitud i orientacions que les pistes, a totes les imatges Sentinel-2 des del 2017, interpolat al mateix dia de la temporada. Per això pot ser més baix que la xifra de les pistes, on hi pot haver neu artificial i trepitjada.'],
-        'alpi': "d'alpí", 'nordic': 'de nòrdic',
+        'alpi': 'alpí', 'nordic': 'nòrdic',
         'altres_cims': 'Altres cims', 'altres_est': "Estacions d'esquí", 'mapa_tot': 'Mapa de tots els llocs →',
         'llegir': 'Com llegir-ho',
         'peu': 'Dades actualitzades cada dia amb l\'última imatge Sentinel-2 sense núvols. Aquesta pàgina no substitueix el {0} ni el {1} de l\'ICGC, ni el teu criteri a la muntanya.', 'peu_bpa': 'butlletí de perill d\'allaus', 'peu_geo': 'Geoíndex d\'allaus',
@@ -76,14 +76,14 @@ T = {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
         'cim': 'Cumbre', 'estacio': 'Estación de esquí', 'muntanya': 'En la montaña', 'cims': 'Cumbres', 'estacions': 'Estaciones de esquí', 'rutes': 'Rutas de esquí de montaña',
         'title_cim': 'Nieve en el {0} ({1}\u00a0m)', 'title_est': 'Nieve en las pistas de {0}',
-        'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}, cota de nieve en la {3} y comparación con lo habitual.',
+        'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}, cota de nieve en la {3} y comparación con lo habitual.', 'desc_treu': ', cota de nieve en la {3}',
         'desc_est': '¿Hay nieve en {0}? {P} de las pistas con nieve según el Sentinel-2 el {1}, nieve por altitud y comparación con lo habitual.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': 'Nieve de la última imagen clara del satélite Sentinel-2 · se revisa cada día',
         'sub_est_alpi': 'Esquí alpino · pistas entre {0} y {1}\u00a0m · {2}', 'sub_est_nordic': 'Esquí nórdico · circuitos entre {0} y {1}\u00a0m · {2}',
         'q_cim': '¿Hay nieve en el {0}?', 'q_est': '¿Hay nieve en {0}?',
-        'fr': ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'],
+        'fr': ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], 'fr_quasi': 'Casi sin nieve',
         'fr_est': ['Pistas bien cubiertas de nieve', 'Nieve en buena parte de las pistas', 'Poca nieve en las pistas', 'Pistas casi sin nieve'],
-        'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)',
+        'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)', 'expl_franja': ' A la altitud de la cumbre no hay datos de esta cara: es la franja más alta que los tiene.',
         'expl_est': 'Parte de las pistas con nieve (píxeles de 20\u00a0m que tocan una pista), según la imagen Sentinel-2 del {0}.',
         'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el {0}.',
         'parte': 'parte de la estación', 'k_of_alpi': 'Kilómetros de pistas', 'k_of_nordic': 'Kilómetros de circuitos',
@@ -103,8 +103,8 @@ T = {
         'g_temp': 'La nieve esta temporada vs. otros años', 'g_temp_peu': '% del terreno nevado en la zona entre {0} y {1}\u00a0m{2}, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {3}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
         'g_temp_peu_est': '% del terreno nevado en la zona, ponderado con la altitud y la orientación de cada punto de las pistas, en cada imagen Sentinel-2. Sombra oscura: tercio central de las {0}; sombra clara: de la temporada con menos nieve a la que más; líneas finas: cada temporada; línea discontinua: la media.',
         'g_aquesta': 'esta temporada', 'g_mitjana': 'media', 'g_terc': 'lo más habitual', 'g_rang': 'de la que menos a la que más', 'g_any': 'cada temporada',
-        'pos': 'En esta fecha, es la {0} temporada con más nieve de las {1} desde {2}.', 'pos_1': 'En esta fecha, es la temporada con más nieve de las {1} desde {2}.',
-        'pos_n': 'En esta fecha, es la temporada con menos nieve de las {1} desde {2}.', 'pos_ext': ' {5}, {4}\u00a0%; las demás, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
+        'pos': 'En esta fecha, es la {0} temporada con más nieve de las {1} que se pueden comparar desde {2}.', 'pos_1': 'En esta fecha, es la temporada con más nieve de las {1} que se pueden comparar desde {2}.',
+        'pos_n': 'En esta fecha, es la temporada con menos nieve de las {1} que se pueden comparar desde {2}.', 'pos_ext': ' {5}, {4}\u00a0%; las demás, del {3}\u00a0% ({2}) al {1}\u00a0% ({0}).',
         'tip_any': 'temporada {0}', 'tip_rang': ' · otros años {0}–{1}\u00a0%',
         'g_alt': 'Nieve por altitud en las pistas', 'g_alt_peu': 'Parte de las pistas con nieve en cada franja de 200\u00a0m (imagen del {0}).', 'g_alt_poques': 'pocos datos',
         'g_mapa': 'Visto por el satélite', 'g_mapa_peu_cim': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor de la cumbre.',
@@ -130,49 +130,49 @@ T = {
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
         'cim': 'Peak', 'estacio': 'Ski resort', 'muntanya': 'In the mountains', 'cims': 'Peaks', 'estacions': 'Ski resorts', 'rutes': 'Ski touring routes',
-        'title_cim': 'Snow on {0} ({1}\u00a0m)', 'title_est': 'Snow on the {0} slopes',
-        'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}, snow line on the {3} and comparison with the usual.',
-        'desc_est': 'Is there snow at {0}? {P} of the slopes with snow on Sentinel-2 on {1}, snow by altitude and comparison with the usual.',
+        'title_cim': 'Snow on {0} ({1}\u00a0m)', 'title_est': 'Snow on the {0} pistes',
+        'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}, snow line on the {3} and comparison with normal.', 'desc_treu': ', snow line on the {3}',
+        'desc_est': 'Is there snow at {0}? {P} of the pistes with snow on Sentinel-2 on {1}, snow by altitude and comparison with normal.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': 'Snow from the latest clear Sentinel-2 satellite image · checked every day',
-        'sub_est_alpi': 'Alpine skiing · slopes between {0} and {1}\u00a0m · {2}', 'sub_est_nordic': 'Cross-country skiing · trails between {0} and {1}\u00a0m · {2}',
+        'sub_est_alpi': 'Alpine skiing · pistes between {0} and {1}\u00a0m · {2}', 'sub_est_nordic': 'Cross-country skiing · trails between {0} and {1}\u00a0m · {2}',
         'q_cim': 'Is there snow on {0}?', 'q_est': 'Is there snow at {0}?',
-        'fr': ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'],
-        'fr_est': ['Slopes well covered with snow', 'Snow on a good part of the slopes', 'Little snow on the slopes', 'Slopes almost without snow'],
-        'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)',
-        'expl_est': 'Share of the slopes with snow (20\u00a0m pixels touching a slope), from the Sentinel-2 image of {0}.',
-        'avis_est': 'The satellite cannot tell natural from artificial snow, nor which slopes are open: before skiing, check the {0}.',
-        'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of slopes', 'k_of_nordic': 'Kilometres of trails',
+        'fr': ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], 'fr_quasi': 'Almost no snow',
+        'fr_est': ['Pistes well covered with snow', 'Snow on a good part of the pistes', 'Little snow on the pistes', 'Hardly any snow on the pistes'],
+        'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)', 'expl_franja': ' There are no data for this face at summit altitude: this is the highest band that has any.',
+        'expl_est': 'Share of the pistes with snow (20\u00a0m pixels touching a piste), from the Sentinel-2 image of {0}.',
+        'avis_est': 'The satellite cannot tell natural from artificial snow, nor which pistes are open: before skiing, check the {0}.',
+        'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of pistes', 'k_of_nordic': 'Kilometres of trails',
         'k_of_n': '{0} runs', 'k_of_web': 'official website', 'sub_est_sola_alpi': 'Alpine skiing · {0}', 'sub_est_sola_nordic': 'Cross-country skiing · {0}',
-        'com_of': '<b>Resort figures.</b> Altitudes, kilometres and number of runs as published by the resorts, FGC Turisme or Turespaña (2025-26 season). The «Snow by altitude» bands only include the slopes mapped in OpenStreetMap, which in some resorts are not all there.',
-        'nuvol': ' {0}\u00a0% of the slopes was hidden by clouds.',
+        'com_of': '<b>Resort figures.</b> Altitudes, kilometres and number of runs as published by the resorts, FGC Turisme or Turespaña (2025-26 season). The «Snow by altitude» bands only include the pistes mapped in OpenStreetMap, which in some resorts are not all there.',
+        'nuvol': ' {0}\u00a0% of the pistes were hidden by clouds.',
         'k_cim': 'On the summit', 'k_cim_d': 'what the satellite sees at the highest point', 'k_ratlla': 'The summit lies on the edge of the area we analyse',
         'estat': {'neu': 'Snow', 'clapes': 'Patches', 'sense': 'No snow', 'nuvol': 'Cloud'},
-        'k_cota': 'Snow line on the {0}', 'k_cota_d': 'zone {0}', 'k_hab': 'Compared with the usual', 'k_hab_d': 'at {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, usual {4}\u00a0% ({5})',
-        'k_hab_est': 'Natural snow around', 'k_hab_est_d': 'ground in the zone at the altitude and aspect of the slopes: {3}, {0}\u00a0%, usual {1}\u00a0% ({2})',
+        'k_cota': 'Snow line on the {0}', 'k_cota_d': '{0} zone', 'k_hab': 'Compared with normal', 'k_hab_d': 'at {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, normal {4}\u00a0% ({5})',
+        'k_hab_est': 'Natural snow around', 'k_hab_est_d': 'ground in the zone at the altitude and aspect of the pistes: {3}, {0}\u00a0%, normal {1}\u00a0% ({2})',
         'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches', 'k_neu_d0': 'and no patchy snow',
-        'k_pistes': 'Where the slopes face', 'k_pistes_d': '{0}\u00a0% of the slopes', 'k_cota_zona': 'Snow line in the zone',
+        'k_pistes': 'Where the pistes face', 'k_pistes_d': '{0}\u00a0% of the pistes', 'k_cota_zona': 'Snow line in the zone',
         'hab': {'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual',
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
         'hab_curt': {'molt_mes': 'Well above', 'mes': 'Above', 'normal': 'Normal', 'menys': 'Below', 'molt_menys': 'Well below', 'poca_base': 'No reference'},
         'anys': 'seasons {0} to {1}',
         'g_temp': 'Snow this season vs. other years', 'g_temp_peu': '% of snow-covered ground in the zone between {0} and {1}\u00a0m{2}, at each Sentinel-2 image. Dark shading: middle third of the {3}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
-        'g_temp_peu_est': '% of snow-covered ground in the zone, weighted by the altitude and aspect of each point of the slopes, at each Sentinel-2 image. Dark shading: middle third of the {0}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
+        'g_temp_peu_est': '% of snow-covered ground in the zone, weighted by the altitude and aspect of each point of the pistes, at each Sentinel-2 image. Dark shading: middle third of the {0}; light shading: from the least to the snowiest season; thin lines: each season; dashed line: the mean.',
         'g_aquesta': 'this season', 'g_mitjana': 'mean', 'g_terc': 'most usual', 'g_rang': 'from least to most snow', 'g_any': 'each season',
-        'pos': 'On this date, it is the {0} snowiest of the {1} seasons since {2}.', 'pos_1': 'On this date, it is the snowiest of the {1} seasons since {2}.',
-        'pos_n': 'On this date, it is the least snowy of the {1} seasons since {2}.', 'pos_ext': ' {5}, {4}\u00a0%; the others range from {3}\u00a0% ({2}) to {1}\u00a0% ({0}).',
+        'pos': 'On this date, it is the {0} snowiest of the {1} seasons since {2} that can be compared.', 'pos_1': 'On this date, it is the snowiest of the {1} seasons since {2} that can be compared.',
+        'pos_n': 'On this date, it is the least snowy of the {1} seasons since {2} that can be compared.', 'pos_ext': ' {5}, {4}\u00a0%; the others range from {3}\u00a0% ({2}) to {1}\u00a0% ({0}).',
         'tip_any': '{0} season', 'tip_rang': ' · other years {0}–{1}\u00a0%',
-        'g_alt': 'Snow by altitude on the slopes', 'g_alt_peu': 'Share of the slopes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
+        'g_alt': 'Snow by altitude on the pistes', 'g_alt_peu': 'Share of the pistes with snow in each 200\u00a0m band (image of {0}).', 'g_alt_poques': 'little data',
         'g_mapa': 'Seen from space', 'g_mapa_peu_cim': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the summit.',
-        'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the slopes (OpenStreetMap).',
+        'g_mapa_peu_est': 'In blue, snow detected on {0}. Red lines are the pistes (OpenStreetMap).',
         'sortir': 'Avalanche danger for your day out and where to check the official forecast', 'b_fitxa': 'Full card', 'b_fitxa_d': 'snow depth at the nearest station, avalanche danger, webcam and Meteocat forecast',
         'b_3d': 'See it in 3D', 'b_3d_d': 'turn the mountain and see where the snow lies on each slope',
         'com': 'How we calculate it', 'beta_t': 'Estimate not yet validated. See the validation status of each figure.',
         'com_cim': ['<b>The figure.</b> The same as the place card in «In the mountains»: the mean of the % of snow-covered ground in the zone at the summit\'s altitude and the aspect of the usual route (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the summit. If the summit lies on the edge of the area we analyse, only the zone profile.',
                     '<b>On the summit.</b> The 3 × 3 pixels of 20\u00a0m around the summit: snow if almost half are snow, patches if there are enough snow and patch pixels, cloud if they are hidden.',
-                    '<b>The usual.</b> The % of snow-covered ground in the same zone, 100\u00a0m band and aspect in every Sentinel-2 image since 2017, interpolated to the same day of the season. «Normal» means within the middle third of the other seasons (the same rule as the home page).'],
-        'com_est': ['<b>The ski area.</b> The resort\'s {0} slopes in OpenStreetMap (© OpenStreetMap contributors, ODbL). Each 20\u00a0m pixel of the snow layer touching a slope counts once.',
+                    '<b>Normal.</b> The % of snow-covered ground in the same zone, 100\u00a0m band and aspect in every Sentinel-2 image since 2017, interpolated to the same day of the season. «Normal» means within the middle third of the other seasons (the same rule as the home page).'],
+        'com_est': ['<b>The ski area.</b> The resort\'s {0} pistes in OpenStreetMap (© OpenStreetMap contributors, ODbL). Each 20\u00a0m pixel of the snow layer touching a piste counts once.',
                     '<b>The figure.</b> Snow = 1, patches = ½, no snow = 0; pixels hidden by clouds do not count. Altitudes and aspects come from the Copernicus GLO-30 elevation model (30\u00a0m).',
-                    '<b>The usual.</b> We have no past maps of each slope, so we compare the natural snow around: the % of snow-covered ground in the zone at the same altitude bands and aspects as the slopes, in every Sentinel-2 image since 2017, interpolated to the same day of the season. That is why it can be lower than the slopes figure, where there may be artificial and groomed snow.'],
+                    '<b>Normal.</b> We have no past maps of each piste, so we compare the natural snow around: the % of snow-covered ground in the zone at the same altitude bands and aspects as the pistes, in every Sentinel-2 image since 2017, interpolated to the same day of the season. That is why it can be lower than the pistes figure, where there may be artificial and groomed snow.'],
         'alpi': 'alpine', 'nordic': 'cross-country',
         'altres_cims': 'Other peaks', 'altres_est': 'Ski resorts', 'mapa_tot': 'Map of all places →',
         'llegir': 'How to read it',
@@ -208,6 +208,23 @@ def fa(t, *a):
     for nom in ('Pica ', 'Tosa '):
         s = s.replace(' al ' + nom, ' a la ' + nom).replace(' el ' + nom, ' la ' + nom)
     return s
+
+
+def de_nom(t, nom, l):
+    """f() amb el nom d'una estació; en català, amb l'article de la Vall de Núria i l'apòstrof (d'Espot, d'Aransa)."""
+    if l == 'ca':
+        if nom.startswith('Vall '):
+            nom = 'la ' + nom
+        elif nom[0] in 'AEIOUÀÈÉÍÒÓÚH':
+            t = t.replace(' de {0}', " d'{0}")
+    return f(t, nom)
+
+
+def en_circuits(x):
+    """Textos en anglès d'una estació de nòrdic: «trails» en lloc de «pistes»."""
+    if isinstance(x, list):
+        return [en_circuits(y) for y in x]
+    return re.sub(r'\b([Pp])iste(s?)\b', lambda m: ('T' if m[1] == 'P' else 't') + 'rail' + m[2], x) if isinstance(x, str) else x
 
 
 def cota50(v):
@@ -380,7 +397,7 @@ def vista_cim(r, l, idd, c):
             continue
         km_ = ('%.1f' % n['km']).replace('.', ',' if l != 'en' else '.') if n['km'] < 10 else str(int(round(n['km'])))
         tit = '%s · %s\u00a0m · %s' % (n['n'], nf(n['a'], l), f(t['km'], km_))
-        nom = n['n'] if len(n['n']) <= 17 else n['n'][:16].rstrip() + '…'
+        nom = n['n'] if len(n['n']) <= 14 else n['n'][:13].rstrip() + '…'      # més llarg, la banda del mòbil (86 px) el tallava
         txt = '<span class="lv-t"><b>%s</b><i>%s</i></span>' % (e(nom), nf(n['a'], l))
         st = 'left:%.3f%%;--y:%.2f' % (n['x'], n['y'])
         if n.get('f') and n['f'] in r['cims']:
@@ -450,7 +467,7 @@ def svg_temporada(corba, l, data, x1, classe_extra=''):
         s.append('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" class="ll-reixa"/><text x="%d" y="%.1f" class="ll-eix" text-anchor="end">%d %%</text>' % (ml, W - mr, Y(v), Y(v), ml - 6, Y(v) + 4.5, v))
     if x1 >= 212:
         for i, d in enumerate([0, 30, 61, 92, 120, 151, 181, 212]):
-            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (X(d), H - 9, 'start' if i == 0 else 'end' if i == 7 else 'middle', MES_CURT[l][i]))
+            s.append('<text x="%.1f" y="%d" class="ll-eix" text-anchor="%s">%s</text>' % (W - 2 if i == 7 else X(d), H - 9, 'end' if i == 7 else 'middle', MES_CURT[l][i]))
     else:     # zoom de principi de temporada: marques els dies 1 i 15 de cada mes
         d, et = ini, []
         while (d - ini).days <= x1:
@@ -623,7 +640,7 @@ def peu_allaus(l):
     """Peu de les fitxes: les fonts oficials d'allaus (BPA i Geoíndex de l'ICGC), enllaçades."""
     t = T[l]
     a = '<a href="%s" target="_blank" rel="noopener">%s</a>'
-    return f(e(t['peu']), a % ('https://bpa.icgc.cat/', e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
+    return f(e(t['peu']), a % ('https://bpa.icgc.cat/?lg=' + l, e(t['peu_bpa'])), a % (GEOINDEX[l], e(t['peu_geo'])))
 
 
 def anys_txt(h, l):
@@ -758,11 +775,12 @@ def pagina_cim(P, r, l, idd, c):
     orr = t['or'][c['or']]
     cara = f(t['or_cara'], orr)
     i = max(0, min(21, int((c['alt'] - 1000) // 100)))
-    a0, a1 = 1000 + 100 * i, 1100 + 100 * i
+    a0 = c.get('franja_de', 1000 + 100 * i)      # la franja d'on surt la xifra: si la del cim no té dades, la de sota (llocs.py)
+    a1 = a0 + 100
     z = zona_nom(c['zona'], l)
     pct = c['pct']
-    fr = t['fr'][classe(pct)] if pct is not None else '–'
-    expl = [f(t['expl_cim'], nf(a0, l), nf(a1, l), cara, '' if c['local'] is None else t['expl_local'], data_llarga(data, l))]
+    fr = '–' if pct is None else t['fr_quasi'] if 1 <= pct < 15 else t['fr'][classe(pct)]
+    expl = [f(t['expl_cim'], nf(a0, l), nf(a1, l), cara, '' if c['local'] is None else t['expl_local'], data_llarga(data, l)) + (t['expl_franja'] if a0 < 1000 + 100 * i else '')]
     h = c['habitual']
     ks = []
     if c.get('ratlla') and c['cim'] in (None, 'sense'):      # a la ratlla, un píxel transparent pot ser fora de l'àrea
@@ -803,7 +821,7 @@ def pagina_cim(P, r, l, idd, c):
          'about': {'@type': 'Mountain', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'cims', c['nom'], url)]}
     html = pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
-                  fa(t['desc_cim'], c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
+                  fa(t['desc_cim'] if c['cota_or'] else t['desc_cim'].replace(t['desc_treu'], ''), c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
                   {'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']})
     heroi = foto_cim(r, l, idd, c, pct, fr, a0, a1, cara)
@@ -824,6 +842,8 @@ OFICIAL = {
     'espot': (1500, 2500, 25, 22, 'https://www.espotesqui.cat/'),
     'port-aine': (1650, 2440, 26.7, 25, 'https://www.portaine.cat/'),
     'tavascan': (None, None, None, None, None),
+    'aransa': (1890, 2335, 31, None, 'https://www.aransaesqui.cat/'),
+    'tuixent': (1830, 2150, 21, None, 'https://www.tuixent-lavansa.com/'),
     'sant-joan-erm': (1690, 2150, 42, None, 'https://santjoandelerm.org/'),
     'port-comte': (1700, 2400, 50, 38, 'https://www.portdelcomte.net/'),
     'lles': (None, None, 25, None, 'https://www.lles.net/'),
@@ -835,11 +855,27 @@ OFICIAL = {
 
 
 # Avisos d'estat de l'estació que el satèl·lit no pot saber. Tavascan: telecadira aturat des del març del 2025 i
-# l'esquí alpí encara sense reobrir a l'agost del 2026 (nevasport.com, 31-8-2026). Revisar cada temporada.
+# l'esquí alpí encara sense data de reobertura (nevasport.com, 31-8-2026; segre.com, 2-12-2026). Revisar cada temporada.
 NOTA_EST = {
-    'tavascan': {'ca': "L'esquí alpí de Tavascan és tancat des del març del 2025 (a l'agost del 2026 encara no se n'havia anunciat la reobertura): el mapa mostra la neu sobre el traçat de les pistes.",
-                 'es': 'El esquí alpino de Tavascan está cerrado desde marzo de 2025 (en agosto de 2026 aún no se había anunciado su reapertura): el mapa muestra la nieve sobre el trazado de las pistas.',
-                 'en': 'Alpine skiing at Tavascan has been closed since March 2025 (as of August 2026 no reopening had been announced): the map shows the snow over the layout of the slopes.'},
+    'tavascan': {'ca': "L'esquí alpí de Tavascan és tancat des del març del 2025 (a principis de desembre del 2026 la revisió del telecadira no s'havia acabat i no hi havia data de reobertura): el mapa mostra la neu sobre el traçat de les pistes.",
+                 'es': 'El esquí alpino de Tavascan está cerrado desde marzo de 2025 (a principios de diciembre de 2026 la revisión del telesilla no había terminado y no había fecha de reapertura): el mapa muestra la nieve sobre el trazado de las pistas.',
+                 'en': 'Alpine skiing at Tavascan has been closed since March 2025 (in early December 2026 the chairlift overhaul was still unfinished and there was no reopening date): the map shows the snow over the layout of the pistes.'},
+    'aransa': {'ca': "OpenStreetMap només té dibuixats uns 2,5 dels 31\u00a0km de circuits d'Aransa: les xifres són només d'aquest tros.",
+               'es': 'OpenStreetMap solo tiene dibujados unos 2,5 de los 31\u00a0km de circuitos de Aransa: las cifras son solo de ese tramo.',
+               'en': 'OpenStreetMap only has about 2.5 of the 31\u00a0km of trails at Aransa: the figures are for that stretch only.'},
+}
+
+# Estació sense cap pista a OpenStreetMap (scripts/llocs.py, SENSE_PISTES): cap %, i es diu per què
+SENSE = {
+    'ca': {'fr': 'Sense xifra: circuits no mapats', 'expl': "OpenStreetMap no té dibuixats els circuits de {0}, i sense el traçat no podem dir quina part té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
+           'avis': 'Per esquiar, mira el {0}.', 'desc': "Hi ha neu a {0}? El mapa de neu del Sentinel-2 al voltant de l'estació ({1}). Els circuits no són a OpenStreetMap i no en donem cap percentatge.",
+           'mapa': 'En blau, la neu detectada el {0}.'},
+    'es': {'fr': 'Sin cifra: circuitos no mapeados', 'expl': 'OpenStreetMap no tiene dibujados los circuitos de {0}, y sin el trazado no podemos decir qué parte tiene nieve. El mapa muestra la nieve de la última imagen Sentinel-2 ({1}) alrededor de la base de la estación.',
+           'avis': 'Para esquiar, mira el {0}.', 'desc': '¿Hay nieve en {0}? El mapa de nieve del Sentinel-2 alrededor de la estación ({1}). Los circuitos no están en OpenStreetMap y no damos ningún porcentaje.',
+           'mapa': 'En azul, la nieve detectada el {0}.'},
+    'en': {'fr': 'No figure: trails not mapped', 'expl': 'OpenStreetMap does not have the trails at {0}, and without their layout we cannot say what share has snow. The map shows the snow in the latest Sentinel-2 image ({1}) around the resort base.',
+           'avis': 'Before skiing, check the {0}.', 'desc': 'Is there snow at {0}? The Sentinel-2 snow map around the resort ({1}). Its trails are not on OpenStreetMap, so we give no percentage.',
+           'mapa': 'In blue, snow detected on {0}.'},
 }
 
 
@@ -852,7 +888,8 @@ def nf1(x, l):
 
 
 def pagina_est(P, r, l, idd, c):
-    t = T[l]
+    t = T[l] if l != 'en' or c['mena'] != 'nordic' else {k: en_circuits(v) for k, v in T[l].items()}
+    sp = None if c['bandes'] else SENSE[l]      # sense pistes a OpenStreetMap: ni % ni gràfics
     data = r['data']
     z = zona_nom(c['zona'], l)
     pct = c['pct']
@@ -860,16 +897,19 @@ def pagina_est(P, r, l, idd, c):
     of_min, of_max, of_km, of_n, of_web = OFICIAL.get(idd, (None, None, None, None, None))
     parte = ('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['parte']))) if of_web else e(t['parte'])
     expl = [f(t['expl_est'], data_llarga(data, l)) + (f(t['nuvol'], c['nuvol']) if c['nuvol'] >= 5 else ''), f(t['avis_est'], parte)]
+    if sp:
+        fr = sp['fr']
+        expl = [e(de_nom(sp['expl'], c['nom'], l).replace('{1}', data_llarga(data, l))), f(sp['avis'], parte)]
     if idd in NOTA_EST:
         expl.insert(0, e(NOTA_EST[idd][l]))   # primer: és el que més importa a qui hi vol anar
     if of_min and of_max:
         sub = f(t['sub_est_' + c['mena']], nf(of_min, l), nf(of_max, l), z)
     elif of_web and not of_min and c['mena'] == 'nordic':
-        sub = f(t['sub_est_sola_' + c['mena']], z)     # Lles: OSM només hi té un tros dels circuits
+        sub = f(t['sub_est_sola_' + c['mena']], z)     # Lles: OSM no hi té cap circuit
     else:
         sub = f(t['sub_est_' + c['mena']], nf(c['alt_min'], l), nf(c['alt_max'], l), z)
     h = c['habitual']
-    ks = [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes']) if c['clapes'] else t['k_neu_d0']))]
+    ks = [] if sp else [xifra(t['k_neu'], '–' if c['neu'] is None else '%d %%' % c['neu'], e(f(t['k_neu_d'], c['clapes']) if c['clapes'] else t['k_neu_d0']))]
     if of_km:
         det = ([e(f(t['k_of_n'], of_n))] if of_n else []) + ['<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(of_web), e(t['k_of_web']))]
         ks.append(xifra(t['k_of_' + c['mena']], nf1(of_km, l) + '\u00a0km', ' · '.join(det)))
@@ -884,27 +924,33 @@ def pagina_est(P, r, l, idd, c):
     for lo, hi, p in c['bandes']:
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
             nf(lo, l), nf(hi, l), p or 0, color(p), '%d %%' % p if p is not None else e(t['g_alt_poques'])))
-    h2 = f(t['q_est'], c['nom'])
+    h2 = de_nom(t['q_est'], c['nom'], l)
+    grafs = '' if sp else (
+        '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
+        '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n') % (
+        e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
+        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))))
+    com = [] if sp else [f(x, t[c['mena']]) if k == 0 else x for k, x in enumerate(t['com_est'])]
+    if of_km:
+        com.append(t['com_of'])
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3><div class="ll-barres">%s</div><p class="peu">%s</p></div>\n'
-           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n%s  %s\n'
+           '%s  </div>\n%s  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
-        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_est'], data_curta(data, l))),
-        e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
-        e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))),
-        bloc_historia(r, l, 'estacio', idd, c['mena']), botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % (f(x, t[c['mena']]) if k == 0 else x) for k, x in enumerate(t['com_est'])) + ('<p>%s</p>' % t['com_of'] if of_km else ''),
+        e(t['g_mapa']), llegenda_neu(l), e(f(sp['mapa'] if sp else t['g_mapa_peu_est'], data_curta(data, l))),
+        grafs,
+        bloc_historia(r, l, 'estacio', idd, c['mena']), botons(l, idd, c['lat'], c['lon']), e(t['com']), ''.join('<p>%s</p>' % x for x in com),
         e(t['altres_est']), links_llista(r, l, 'estacions', idd), e(t['altres_cims']), links_llista(r, l, 'cims', None), peu_allaus(l), pre(l), e(t['mapa_tot']))
     url = URL + cami(l, 'estacions', idd)
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'SkiResort', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']},
          'containedInPlace': {'@type': 'Place', 'name': {'ca': 'Pirineu', 'es': 'Pirineo', 'en': 'Pyrenees'}[l]}},
-        {'@type': 'WebPage', 'name': f(t['title_est'], c['nom']), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
+        {'@type': 'WebPage', 'name': de_nom(t['title_est'], c['nom'], l), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'SkiResort', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
-    return pagina(P, l, 'estacions', idd, f(t['title_est'], c['nom']), f(t['desc_est'], c['nom'], data_llarga(data, l)),
+    return pagina(P, l, 'estacions', idd, de_nom(t['title_est'], c['nom'], l), de_nom(sp['desc'] if sp else t['desc_est'], c['nom'], l).replace('{1}', data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
                   {'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']})
 
@@ -912,55 +958,59 @@ def pagina_est(P, r, l, idd, c):
 # =============================== RUTES D'ESQUÍ DE MUNTANYA ===============================
 TR = {
     'ca': {
-        'rutes': "Rutes d'esquí de muntanya", 'title': 'Neu a la ruta {0}', 'h2': 'Hi ha neu per fer {0}?',
-        'desc': "Hi ha neu per fer {0} amb esquís? {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.",
+        'rutes': "Rutes d'esquí de muntanya", 'title': 'Neu a la ruta {0}', 'h2': 'Hi ha neu a la ruta {0}?',
+        'desc': "Hi ha neu a la ruta {0}? {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.",
         'sub': "Esquí de muntanya · {0} → {1}\u00a0m · {2}", 'tec': "Neu sobre el traçat segons l'última imatge clara del satèl·lit Sentinel-2 · es revisa cada dia",
         'fr': ['Ruta amb neu de cap a peus', 'Neu a bona part de la ruta', 'Poca neu a la ruta', 'Ruta gairebé sense neu'],
         'expl': "Part del recorregut amb neu (neu = 1, clapes = ½; els trams sota núvols no compten), segons la imatge Sentinel-2 del {0}.",
         'calca0': 'Neu continuada des de la sortida.', 'calca': 'Neu continuada a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida: fins allà, probablement amb els esquís a la motxilla.',
+        'calca_talls': 'Primer tram llarg de neu a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
+        'calca0_talls': 'Primer tram llarg de neu des de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
         'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.',
         'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
-        'k_dret': "Terreny de 30° o més", 'k_dret_d': '{0}\u00a0km de la ruta passen per terreny de 30° o més (a ~60\u00a0m); d\'aquest, nevat el {1}\u00a0%', 'k_dret_or': '; sobretot vessants {0}',
-        'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC',
+        'k_dret': "Terreny de 30° o més", 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevat el {1}\u00a0% d\'aquest terreny', 'k_dret_or': '; sobretot vessants {0}',
+        'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC', 'k_bpa_dn': 'zones {0} · butlletí ICGC',
         'g_perfil': 'La neu al llarg de la ruta', 'g_perfil_peu': "Perfil d'altitud del traçat aproximat (relleu Copernicus GLO-30), pintat amb la neu de cada tram de 25\u00a0m el {0}. Les marques vermelles de dalt: trams amb terreny de 30° o més a tocar.",
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'Neu', 'clapes': 'Clapes de neu', 'sense': 'Sense neu', 'nuvol_ll': 'Núvol: no es veu', 'fora': "Fora de l'àmbit", 'dret': 'Pendent de 30° o més',
         'b_gpx': 'GPX amb la neu', 'b_gpx_d': "traçat aproximat amb els trams de neu i de 30° o més marcats, per al mòbil o el GPS", 'b_cim': 'Pàgina del cim', 'b_cim_d': 'la neu al cim i la temporada comparada amb altres anys', 'b_ruta_d': 'ruta d\'esquí de muntanya: neu sobre el traçat a l\'última imatge clara',
         'b_plan': 'Planifica la sortida', 'b_plan_d': "s'hi obre aquesta ruta: trams de neu, de terreny costerut i perill, punt per punt",
-        'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m, pels camins d'OpenStreetMap, entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus. Els trams de 30° o més només diuen el pendent: <b>no són una valoració del perill</b>, i un tram sense marcar no vol dir que sigui segur. Abans de sortir, llegeix el <a href=\"https://bpa.icgc.cat/\" target=\"_blank\" rel=\"noopener\">butlletí de perill d'allaus</a>, mira les zones d'allaus del <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a> i decideix al terreny.",
-        'avis_pas': ', passant per {0}', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
+        'avis': "<b>Traçat aproximat.</b> No és la traça d'una guia: és el camí més planer sobre el relleu de 30\u00a0m, pels camins d'OpenStreetMap, entre la sortida{0} i el cim{1}. Serveix per veure on hi ha neu, no per orientar-se. L'esquí de muntanya té risc d'allaus. Els trams de 30° o més només diuen el pendent: <b>no són una valoració del perill</b>, i un tram sense marcar no vol dir que sigui segur. Abans de sortir, llegeix el <a href=\"https://bpa.icgc.cat/?lg=ca\" target=\"_blank\" rel=\"noopener\">butlletí de perill d'allaus</a>, mira les zones d'allaus del <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a> i decideix al terreny.",
+        'avis_pas': ' (punts de pas: {0})', 'avis_osm': ", seguint els trams d'esquí de muntanya d'OpenStreetMap on n'hi ha",
         'com': [
             "<b>El traçat.</b> Camí de menys cost sobre el relleu Copernicus GLO-30 (30\u00a0m) entre la sortida, els punts de pas i el cim, que evita els pendents forts i va per on hi ha camins d'OpenStreetMap (el camí d'estiu sol marcar per on passa la ruta; els de grimpada no compten); on OpenStreetMap té un traçat d'esquí de muntanya (piste:type=skitour), el segueix. Els punts de pas (refugis, estanys, colls) són els de l'itinerari clàssic, amb les coordenades d'OpenStreetMap. L'orientació del terreny costerut és la del pendent més fort a ~60 m de cada tram, en els mateixos 8 punts cardinals que el butlletí d'allaus. Cims, refugis i sortides: © col·laboradors d'OpenStreetMap (ODbL). És aproximat: no copiem traces de guies.",
             "<b>La neu.</b> Cada 25\u00a0m, els 3 × 3 píxels de 20\u00a0m de la capa de neu Sentinel-2 del dia (la mateixa regla que el planificador de sortides i la resta del web): neu, clapes, sense neu o núvol. La xifra: neu = 1, clapes = ½, sense neu = 0, sense comptar els trams tapats.",
             "<b>On es calcen els esquís.</b> El primer punt amb neu des del qual almenys el 70\u00a0% dels 400\u00a0m següents té neu o clapes.",
-            "<b>Terreny de 30° o més.</b> Trams amb pendents de 30° o més a ~60\u00a0m (2 píxels del relleu). És només el pendent del relleu, no una valoració del perill: les zones d'allaus són al Geoíndex d'allaus de l'ICGC; en diem nevat si el tram té neu o clapes. El perill és el grau del butlletí de l'ICGC per a la zona, el d'avui."],
+            "<b>Terreny de 30° o més.</b> Trams amb pendents de 30° o més a ~60\u00a0m (2 píxels del relleu). És només el pendent del relleu, no una valoració del perill: les zones d'allaus són al Geoíndex d'allaus de l'ICGC; en diem nevat si el tram té neu o clapes. El perill és el grau del butlletí de l'ICGC per a la zona o les zones per on passa la ruta, el d'avui."],
         'altres': "Altres rutes d'esquí de muntanya", 'carrega': 'carregant…', 'sense_grau': 'sense grau', 'no_bpa': 'no disponible',
         'graus': ['', '1 · Feble', '2 · Moderat', '3 · Marcat', '4 · Fort', '5 · Molt fort'],
         'bloc_h': "Rutes clàssiques d'esquí de muntanya", 'bloc_p': "Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.",
     },
     'es': {
-        'rutes': 'Rutas de esquí de montaña', 'title': 'Nieve en la ruta {0}', 'h2': '¿Hay nieve para hacer {0}?',
-        'desc': '¿Hay nieve para hacer {0} con esquís? {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.',
+        'rutes': 'Rutas de esquí de montaña', 'title': 'Nieve en la ruta {0}', 'h2': '¿Hay nieve en la ruta {0}?',
+        'desc': '¿Hay nieve en la ruta {0}? {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.',
         'sub': 'Esquí de montaña · {0} → {1}\u00a0m · {2}', 'tec': 'Nieve sobre el trazado según la última imagen clara del satélite Sentinel-2 · se revisa cada día',
         'fr': ['Ruta con nieve de arriba abajo', 'Nieve en buena parte de la ruta', 'Poca nieve en la ruta', 'Ruta casi sin nieve'],
         'expl': 'Parte del recorrido con nieve (nieve = 1, manchas = ½; los tramos bajo nubes no cuentan), según la imagen Sentinel-2 del {0}.',
         'calca0': 'Nieve continua desde la salida.', 'calca': 'Nieve continua a partir de los {0}\u00a0m, a {1}\u00a0km de la salida: hasta allí, probablemente con los esquís en la mochila.',
+        'calca_talls': 'Primer tramo largo de nieve a partir de los {0}\u00a0m, a {1}\u00a0km de la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
+        'calca0_talls': 'Primer tramo largo de nieve desde la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
         'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.',
         'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
-        'k_dret': 'Terreno de 30° o más', 'k_dret_d': '{0}\u00a0km de la ruta pasan por terreno de 30° o más (a ~60\u00a0m); de este, nevado el {1}\u00a0%', 'k_dret_or': '; sobre todo vertientes {0}',
-        'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC',
+        'k_dret': 'Terreno de 30° o más', 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevado el {1}\u00a0% de este terreno', 'k_dret_or': '; sobre todo vertientes {0}',
+        'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC', 'k_bpa_dn': 'zonas {0} · boletín ICGC',
         'g_perfil': 'La nieve a lo largo de la ruta', 'g_perfil_peu': 'Perfil de altitud del trazado aproximado (relieve Copernicus GLO-30), pintado con la nieve de cada tramo de 25\u00a0m el {0}. Las marcas rojas de arriba: tramos con terreno de 30° o más al lado.',
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
         'neu': 'Nieve', 'clapes': 'Manchas de nieve', 'sense': 'Sin nieve', 'nuvol_ll': 'Nube: no se ve', 'fora': 'Fuera del ámbito', 'dret': 'Pendiente de 30° o más',
         'b_gpx': 'GPX con la nieve', 'b_gpx_d': 'trazado aproximado con los tramos de nieve y de 30° o más marcados, para el móvil o el GPS', 'b_cim': 'Página de la cumbre', 'b_cim_d': 'la nieve en la cumbre y la temporada comparada con otros años', 'b_ruta_d': 'ruta de esquí de montaña: nieve sobre el trazado en la última imagen clara',
         'b_plan': 'Planifica la salida', 'b_plan_d': 'se abre con esta ruta: tramos de nieve, de terreno empinado y peligro, punto por punto',
-        'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m, por los caminos de OpenStreetMap, entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes. Los tramos de 30° o más solo indican la pendiente: <b>no son una valoración del peligro</b>, y un tramo sin marcar no quiere decir que sea seguro. Antes de salir, lee el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a>, mira las zonas de aludes del <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a> y decide en el terreno.',
-        'avis_pas': ', pasando por {0}', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
+        'avis': '<b>Trazado aproximado.</b> No es la traza de una guía: es el camino más llano sobre el relieve de 30\u00a0m, por los caminos de OpenStreetMap, entre la salida{0} y la cumbre{1}. Sirve para ver dónde hay nieve, no para orientarse. El esquí de montaña tiene riesgo de aludes. Los tramos de 30° o más solo indican la pendiente: <b>no son una valoración del peligro</b>, y un tramo sin marcar no quiere decir que sea seguro. Antes de salir, lee el <a href="https://bpa.icgc.cat/?lg=es" target="_blank" rel="noopener">boletín de peligro de aludes</a>, mira las zonas de aludes del <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a> y decide en el terreno.',
+        'avis_pas': ' (puntos de paso: {0})', 'avis_osm': ', siguiendo los tramos de esquí de montaña de OpenStreetMap donde los hay',
         'com': [
             '<b>El trazado.</b> Camino de menor coste sobre el relieve Copernicus GLO-30 (30\u00a0m) entre la salida, los puntos de paso y la cumbre, que evita las pendientes fuertes y va por donde hay caminos de OpenStreetMap (el camino de verano suele marcar por dónde pasa la ruta; los de trepada no cuentan); donde OpenStreetMap tiene un trazado de esquí de montaña (piste:type=skitour), lo sigue. Los puntos de paso (refugios, lagos, collados) son los del itinerario clásico, con las coordenadas de OpenStreetMap. La orientación del terreno empinado es la de la pendiente más fuerte a ~60 m de cada tramo, en los mismos 8 puntos cardinales que el boletín de aludes. Cumbres, refugios y salidas: © colaboradores de OpenStreetMap (ODbL). Es aproximado: no copiamos trazas de guías.',
             '<b>La nieve.</b> Cada 25\u00a0m, los 3 × 3 píxeles de 20\u00a0m de la capa de nieve Sentinel-2 del día (la misma regla que el planificador de salidas y el resto de la web): nieve, manchas, sin nieve o nube. La cifra: nieve = 1, manchas = ½, sin nieve = 0, sin contar los tramos tapados.',
             '<b>Dónde se calzan los esquís.</b> El primer punto con nieve desde el cual al menos el 70\u00a0% de los 400\u00a0m siguientes tiene nieve o manchas.',
-            '<b>Terreno de 30° o más.</b> Tramos con pendientes de 30° o más a ~60\u00a0m (2 píxeles del relieve). Es solo la pendiente del relieve, no una valoración del peligro: las zonas de aludes están en el Geoíndex de aludes del ICGC; lo llamamos nevado si el tramo tiene nieve o manchas. El peligro es el grado del boletín del ICGC para la zona, el de hoy.'],
+            '<b>Terreno de 30° o más.</b> Tramos con pendientes de 30° o más a ~60\u00a0m (2 píxeles del relieve). Es solo la pendiente del relieve, no una valoración del peligro: las zonas de aludes están en el Geoíndex de aludes del ICGC; lo llamamos nevado si el tramo tiene nieve o manchas. El peligro es el grado del boletín del ICGC para la zona o las zonas por donde pasa la ruta, el de hoy.'],
         'altres': 'Otras rutas de esquí de montaña', 'carrega': 'cargando…', 'sense_grau': 'sin grado', 'no_bpa': 'no disponible',
         'graus': ['', '1 · Débil', '2 · Limitado', '3 · Notable', '4 · Fuerte', '5 · Muy fuerte'],
         'bloc_h': 'Rutas clásicas de esquí de montaña', 'bloc_p': 'Veinte itinerarios clásicos del Pirineo catalán con la parte del recorrido que tiene nieve en la última imagen clara, dónde se calzan los esquís y cuánto terreno de 30° o más atraviesan. Trazados aproximados.',
@@ -969,31 +1019,37 @@ TR = {
         'rutes': 'Ski touring routes', 'title': 'Snow on the {0} route', 'h2': 'Is there snow for {0}?',
         'desc': 'Is there snow to ski tour {0}? {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.',
         'sub': 'Ski touring · {0} → {1}\u00a0m · {2}', 'tec': "Snow along the track from the latest clear Sentinel-2 satellite image · checked every day",
-        'fr': ['Snow from bottom to top', 'Snow on a good part of the route', 'Little snow on the route', 'Route almost without snow'],
+        'fr': ['Snow from bottom to top', 'Snow on a good part of the route', 'Little snow on the route', 'Hardly any snow on the route'],
         'expl': 'Share of the route with snow (snow = 1, patches = ½; stretches under clouds do not count), from the Sentinel-2 image of {0}.',
         'calca0': 'Continuous snow from the start.', 'calca': 'Continuous snow from {0}\u00a0m, {1}\u00a0km from the start: until there, probably skis on your back.',
+        'calca_talls': 'First long stretch of snow from {0}\u00a0m, {1}\u00a0km from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
+        'calca0_talls': 'First long stretch of snow from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
         'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.',
         'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
-        'k_dret': 'Terrain of 30° or more', 'k_dret_d': '{0}\u00a0km of the route cross terrain of 30° or more (within ~60\u00a0m); {1}\u00a0% of it has snow', 'k_dret_or': '; mostly {0}-facing slopes',
-        'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': 'zone {0} · ICGC bulletin',
+        'k_dret': 'Terrain of 30° or more', 'k_dret_d': 'out of {2}\u00a0km of route (within ~60\u00a0m); {1}\u00a0% of this terrain has snow', 'k_dret_or': '; slopes mostly facing {0}',
+        'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': '{0} zone · ICGC bulletin', 'k_bpa_dn': '{0} zones · ICGC bulletin',
         'g_perfil': 'Snow along the route', 'g_perfil_peu': 'Altitude profile of the approximate track (Copernicus GLO-30 elevation), coloured with the snow of each 25\u00a0m stretch on {0}. Red marks at the top: stretches next to terrain of 30° or more.',
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
         'neu': 'Snow', 'clapes': 'Patchy snow', 'sense': 'No snow', 'nuvol_ll': 'Cloud: not visible', 'fora': 'Outside the study area', 'dret': 'Slope of 30° or more',
         'b_gpx': 'GPX with the snow', 'b_gpx_d': 'approximate track with the snow and 30°+ stretches marked, for your phone or GPS', 'b_cim': 'Summit page', 'b_cim_d': 'snow on the summit and the season compared with other years', 'b_ruta_d': 'ski touring route: snow along the track in the latest clear image',
         'b_plan': 'Plan the trip', 'b_plan_d': 'opens with this route: snow, steep terrain and danger, point by point',
-        'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model, along OpenStreetMap paths, between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk. Stretches of 30° or more only show the slope: <b>they are not a danger assessment</b>, and an unmarked stretch is not necessarily safe. Before you go, read the <a href=\"https://bpa.icgc.cat/\" target=\"_blank\" rel=\"noopener\">avalanche danger bulletin</a>, check the avalanche zones in the <a href=\"https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches\" target=\"_blank\" rel=\"noopener\">ICGC avalanche Geoindex</a> and decide on the ground.",
-        'avis_pas': ', via {0}', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
+        'avis': "<b>Approximate track.</b> Not a guidebook track: it is the gentlest path over the 30\u00a0m elevation model, along OpenStreetMap paths, between the start{0} and the summit{1}. Use it to see where the snow is, not to navigate. Ski touring carries avalanche risk. Stretches of 30° or more only show the slope: <b>they are not a danger assessment</b>, and an unmarked stretch is not necessarily safe. Before you go, read the <a href=\"https://bpa.icgc.cat/?lg=en\" target=\"_blank\" rel=\"noopener\">avalanche danger bulletin</a>, check the avalanche zones in the <a href=\"https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches\" target=\"_blank\" rel=\"noopener\">ICGC avalanche Geoindex</a> and decide on the ground.",
+        'avis_pas': ' (waypoints: {0})', 'avis_osm': ', following OpenStreetMap ski touring tracks where there are any',
         'com': [
             '<b>The track.</b> Least-cost path over the Copernicus GLO-30 elevation model (30\u00a0m) between the start, the waypoints and the summit, avoiding steep slopes and preferring OpenStreetMap paths (the summer path usually shows where the route goes; scrambling paths do not count); where OpenStreetMap has a ski touring track (piste:type=skitour), it follows it. The waypoints (huts, lakes, cols) are those of the classic itinerary, with OpenStreetMap coordinates. The aspect of steep terrain is that of the steepest slope within ~60 m of each stretch, in the same 8 compass points as the avalanche bulletin. Summits, huts and starts: © OpenStreetMap contributors (ODbL). It is approximate: we do not copy guidebook tracks.',
             "<b>The snow.</b> Every 25\u00a0m, the 3 × 3 pixels of 20\u00a0m of the day's Sentinel-2 snow layer (the same rule as the trip planner and the rest of the site): snow, patches, no snow or cloud. The figure: snow = 1, patches = ½, no snow = 0, not counting hidden stretches.",
             '<b>Where to put skis on.</b> The first snowy point from which at least 70\u00a0% of the next 400\u00a0m has snow or patches.',
-            "<b>Terrain of 30° or more.</b> Stretches with slopes of 30° or more within ~60\u00a0m (2 elevation pixels). It is only the slope of the relief, not a danger assessment: avalanche zones are in the ICGC Avalanche Geoindex; we call it snow-covered if the stretch has snow or patches. The danger is today's ICGC bulletin grade for the zone."],
-        'altres': 'Other ski touring routes', 'carrega': 'loading…', 'sense_grau': 'no grade', 'no_bpa': 'not available',
+            "<b>Terrain of 30° or more.</b> Stretches with slopes of 30° or more within ~60\u00a0m (2 elevation pixels). It is only the slope of the relief, not a danger assessment: avalanche zones are in the ICGC Avalanche Geoindex; we call it snow-covered if the stretch has snow or patches. The danger is today's ICGC bulletin danger level for the zone or zones the route crosses."],
+        'altres': 'Other ski touring routes', 'carrega': 'loading…', 'sense_grau': 'no level', 'no_bpa': 'not available',
         'graus': ['', '1 · Low', '2 · Moderate', '3 · Considerable', '4 · High', '5 · Very high'],
         'bloc_h': 'Classic ski touring routes', 'bloc_p': "Twenty classic routes in the Catalan Pyrenees with the share of the route with snow in the latest clear image, where to put skis on and how much terrain of 30° or more they cross. Approximate tracks.",
     }}
 COLORS_RUTA = {'n': '#1d4ed8', 'c': '#93c5fd', 's': '#b08560', 'v': '#f4d561', 'f': '#8a94a6'}
 NOM_CLASSE = {'n': 'neu', 'c': 'clapes', 's': 'sense', 'v': 'nuvol_ll', 'f': 'fora'}
+
+
+def llista_i(xs, l):
+    return (', '.join(xs[:-1]) + {'ca': ' i ', 'es': ' y ', 'en': ' and '}[l] + xs[-1]) if len(xs) > 1 else ''.join(xs)
 
 
 def nom_ruta(nom, l):
@@ -1090,10 +1146,13 @@ def pagina_ruta(P, r, l, idd, c, rt):
     data = r['data']
     nom = nom_ruta(c['nom'], l)
     z = zona_nom(c['zona'], l) if c['zona'] else '–'
+    zs = c.get('zones') or ([c['zona']] if c['zona'] else [])      # totes les zones del BPA per on passa, com el planificador (ruta.js)
     pct = c['pct']
     fr = t['fr'][classe(pct)] if pct is not None else '–'
     cal = c['calca']
-    calca = t['calca_no'] if not cal else t['calca0'] if cal['d'] <= 100 else f(t['calca'], nf(cal['alt'], l), km_txt(cal['d'], l))
+    # Si més amunt hi torna a faltar neu (15 % o més del que queda, o 250 m seguits), no es diu «continuada»
+    talls = '_talls' if cal and (cal['nu_pct'] >= 15 or cal['tall_m'] >= 250) else ''
+    calca = t['calca_no'] if not cal else f(t[('calca0' if cal['d'] <= 100 else 'calca') + talls], nf(cal['alt'], l), km_txt(cal['d'], l), cal['nu_pct'])
     # Primer on es calcen els esquís (el que vol saber qui hi va); després com es calcula la xifra
     expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '')]
     # El nom del cim, el mateix que a la seva pàgina (l'OSM diu «Puigmal d'Err», «Pic de Maubermé»...)
@@ -1102,16 +1161,15 @@ def pagina_ruta(P, r, l, idd, c, rt):
     ks = [xifra(t['k_sortida'], nf(c['alt_ini'], l) + '\u00a0m', e(rt['sortida'])),
           xifra(t['k_cim'], nf(c['cim_alt'], l) + '\u00a0m', e(cim_nom)),
           xifra(t['k_puja'], '≈ %s m' % nf(round(puja, -1), l), e('%s km · %s' % (km_txt(c['dist'], l), t['k_puja_d']))),
-          xifra(t['k_dret'], ('%d %%' % c['dret_pct']) if c['dret_pct'] is not None else '–',
-                e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–') + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
+          xifra(t['k_dret'], km_txt(c['dret_m'], l) + '\u00a0km' if c['dret_m'] else '0\u00a0km',
+                e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–', km_txt(c['dist'], l)) + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
           '<div class="xifra ll-ample" id="rt-bpa" data-zona="%s"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
-              e(c['zona'] or ''), e(t['k_bpa']), e(f(t['k_bpa_d'], z)))]
+              e('|'.join(zs)), e(t['k_bpa']), e(f(t['k_bpa_dn' if len(zs) > 1 else 'k_bpa_d'], llista_i([zona_nom(x, l) for x in zs], l) or z)))]
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
-    i_ = {'ca': ' i ', 'es': ' y ', 'en': ' and '}[l]
-    pas = (', '.join(rt['pas'][:-1]) + i_ + rt['pas'][-1]) if len(rt['pas']) > 1 else ''.join(rt['pas'])
-    mig = (f(t['avis_pas'], e(pas)) if pas else '') + (t['avis_osm'] if rt.get('part_osm', 0) > 0.05 else '')
-    avis = f(t['avis'], mig + (',' if mig else ''), '')    # una sola coma abans de «i el cim»
+    pas = llista_i(rt['pas'], l)
+    osm_ = t['avis_osm'] + ',' if rt.get('part_osm', 0) > 0.05 else ''      # una sola coma abans de «i el cim»
+    avis = f(t['avis'], (f(t['avis_pas'], e(pas)) if pas else '') + osm_, '')
     gpx = 'dades/rutes/gpx/%s.gpx' % idd
     # Amb JavaScript, llocs.js hi posa la neu d'avui (gpx-neu.js); sense, es baixa el traçat aproximat
     bot = ['<a class="v3d-obre" href="%s" download="%s.gpx" data-gpx-neu="%s-neu-%s.gpx">%s<small>%s</small></a>' % (gpx, idd, idd, data, e(t['b_gpx']), e(t['b_gpx_d'])),
@@ -1163,7 +1221,7 @@ TH = {
            'frase_ruta': 'Les últimes {0} temporades: entre {1} ({2}) i {3} setmanes ({4}) amb almenys el 90\u00a0% de la ruta nevada; mediana {5}.',
            'fin_ruta': 'Finestra típica: {0} a {1} (≥\u00a0{2} de {3} temporades{4}).', 'fin_est': 'Normalment (≥\u00a0{2} de {3} temporades{4}), {0} a {1}.',
            'fin_forats': ', {0} de les {1} setmanes', 'de': 'de ',
-           'fin_no_ruta': 'No hi ha una finestra fixa: la ruta sencera nevada (≥\u00a090\u00a0%) dura poques setmanes i no són les mateixes cada any (com a molt {0} de {1} temporades la mateixa setmana).',
+           'fin_no_ruta': 'No hi ha una finestra fixa: les setmanes amb la ruta sencera nevada (≥\u00a090\u00a0%) canvien molt d\'un any a l\'altre (com a molt {0} de {1} temporades la mateixa setmana).',
            'fin_no_est': 'No hi ha cap setmana del calendari amb mitja estació nevada en almenys {0} de {1} temporades.',
            'per': ['principis {d}', 'mitjan {n}', 'finals {d}'],
            'mes_n': ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'],
@@ -1176,18 +1234,18 @@ TH = {
            'aria_est': 'Setmanes amb almenys la meitat de les pistes nevades, per temporada: {0}.', 'aria_ruta': 'Setmanes amb almenys el 90\u00a0% de la ruta nevada, per temporada: {0}.',
            'nota_ruta': 'És la continuïtat de la neu vista pel satèl·lit, no l\'estat de la neu ni el perill d\'allaus: consulta el {0} i el {1} de l\'ICGC.',
            'bpa': 'BPA', 'geo': 'Geoíndex Allaus',
-           'nordic': 'Circuits de nòrdic sovint dins el bosc: sota els arbres el satèl·lit no veu bé la neu, i aquí poden sortir menys setmanes de les que hi ha hagut neu.',
-           'bosc_ruta': 'Un {0}\u00a0% del traçat és bosc dens: poden sortir menys setmanes de les que hi ha hagut neu.',
+           'nordic': 'Circuits de nòrdic sovint dins el bosc: sota els arbres el satèl·lit no veu bé la neu, i aquí poden sortir menys setmanes amb neu de les que hi ha hagut.',
+           'bosc_ruta': 'Un {0}\u00a0% del traçat és bosc dens: poden sortir menys setmanes amb neu de les que hi ha hagut.',
            'mes': 'Més detalls',
-           'det_est': 'Neu vista pel satèl·lit a les pistes: el Sentinel-2 no distingeix la neu natural de la fabricada ni de la trepitjada, i no és el que diu el parte de l\'estació. Cada setmana és l\'última observació clara de cada píxel dels 14 dies anteriors al diumenge (el mateix fotograma del timelapse), així que dues setmanes seguides comparteixen dies. Els píxels són de ~75\u00a0m: les pistes estretes i les de bosc es barregen amb el terreny del costat. Els trossos tapats per núvols no compten; si ho estava més de la meitat de les pistes, la setmana surt «sense dades» (gris). No diu res de l\'estat de la neu.',
-           'det_ruta': 'La part de les mostres del traçat aproximat (una cada 25\u00a0m) que el satèl·lit veu amb neu, a cada fotograma setmanal del timelapse (l\'última observació clara dels 14 dies anteriors al diumenge; dues setmanes seguides comparteixen dies). Píxels de ~75\u00a0m: un corredor estret o un bosc poden no sortir nevats encara que s\'hi pugui passar amb esquís, i al revés. Els trams tapats per núvols no compten; si ho estava més de la meitat de la ruta, la setmana surt «sense dades» (gris). La «finestra típica» són les setmanes del calendari amb almenys el 90\u00a0% de la ruta nevada en almenys 5 de les 9 temporades completes.',
+           'det_est': 'Neu vista pel satèl·lit a les pistes: el Sentinel-2 no distingeix la neu natural de la fabricada ni de la trepitjada, i no és el que diu el comunicat de neu de l\'estació. Cada setmana és l\'última observació clara de cada píxel dels 14 dies anteriors al diumenge (el mateix fotograma del timelapse), així que dues setmanes seguides comparteixen dies. Els píxels són de ~75\u00a0m: les pistes estretes i les de bosc es barregen amb el terreny del costat. Els trossos tapats per núvols no compten; si ho estava més de la meitat de les pistes, la setmana surt «sense dades» (gris). No diu res de l\'estat de la neu.',
+           'det_ruta': 'La part de les mostres del traçat aproximat (una cada 25\u00a0m) que el satèl·lit veu amb neu, a cada fotograma setmanal del timelapse (l\'última observació clara dels 14 dies anteriors al diumenge; dues setmanes seguides comparteixen dies). Píxels de ~75\u00a0m: un corredor estret o un bosc poden no sortir nevats encara que s\'hi pugui passar amb esquís, i al revés. Els trams tapats per núvols no compten; si ho estava més de la meitat de la ruta, la setmana surt «sense dades» (gris). La «finestra típica» són les setmanes del calendari amb almenys el 90\u00a0% de la ruta nevada en almenys 5 de les 9 temporades completes; només es dona si són 4 o més i gairebé seguides (almenys el 60\u00a0% del període).',
            'metode': 'Com es calcula'},
     'es': {'h_est': 'Semanas con nieve en las pistas (vista por el satélite)', 'h_ruta': 'Cuándo suele estar nevada toda la ruta',
            'frase_est': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos la mitad de las pistas nevadas; mediana {5}.',
            'frase_ruta': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos el 90\u00a0% de la ruta nevada; mediana {5}.',
            'fin_ruta': 'Ventana típica: {0} a {1} (≥\u00a0{2} de {3} temporadas{4}).', 'fin_est': 'Normalmente (≥\u00a0{2} de {3} temporadas{4}), {0} a {1}.',
            'fin_forats': ', {0} de las {1} semanas', 'de': 'de ',
-           'fin_no_ruta': 'No hay una ventana fija: la ruta entera nevada (≥\u00a090\u00a0%) dura pocas semanas y no son las mismas cada año (como mucho {0} de {1} temporadas la misma semana).',
+           'fin_no_ruta': 'No hay una ventana fija: las semanas con la ruta entera nevada (≥\u00a090\u00a0%) cambian mucho de un año a otro (como mucho {0} de {1} temporadas la misma semana).',
            'fin_no_est': 'No hay ninguna semana del calendario con la mitad de las pistas nevadas en al menos {0} de {1} temporadas.',
            'per': ['principios {d}', 'mediados {d}', 'finales {d}'],
            'mes_n': ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -1204,14 +1262,14 @@ TH = {
            'bosc_ruta': 'Un {0}\u00a0% del trazado es bosque denso: pueden salir menos semanas de las que ha habido nieve.',
            'mes': 'Más detalles',
            'det_est': 'Nieve vista por el satélite en las pistas: el Sentinel-2 no distingue la nieve natural de la fabricada ni de la pisada, y no es lo que dice el parte de la estación. Cada semana es la última observación clara de cada píxel de los 14 días anteriores al domingo (el mismo fotograma del timelapse), así que dos semanas seguidas comparten días. Los píxeles son de ~75\u00a0m: las pistas estrechas y las de bosque se mezclan con el terreno de al lado. Los trozos tapados por nubes no cuentan; si lo estaba más de la mitad de las pistas, la semana sale «sin datos» (gris). No dice nada del estado de la nieve.',
-           'det_ruta': 'La parte de las muestras del trazado aproximado (una cada 25\u00a0m) que el satélite ve con nieve, en cada fotograma semanal del timelapse (la última observación clara de los 14 días anteriores al domingo; dos semanas seguidas comparten días). Píxeles de ~75\u00a0m: un corredor estrecho o un bosque pueden no salir nevados aunque se pueda pasar con esquís, y al revés. Los tramos tapados por nubes no cuentan; si lo estaba más de la mitad de la ruta, la semana sale «sin datos» (gris). La «ventana típica» son las semanas del calendario con al menos el 90\u00a0% de la ruta nevada en al menos 5 de las 9 temporadas completas.',
+           'det_ruta': 'La parte de las muestras del trazado aproximado (una cada 25\u00a0m) que el satélite ve con nieve, en cada fotograma semanal del timelapse (la última observación clara de los 14 días anteriores al domingo; dos semanas seguidas comparten días). Píxeles de ~75\u00a0m: un corredor estrecho o un bosque pueden no salir nevados aunque se pueda pasar con esquís, y al revés. Los tramos tapados por nubes no cuentan; si lo estaba más de la mitad de la ruta, la semana sale «sin datos» (gris). La «ventana típica» son las semanas del calendario con al menos el 90\u00a0% de la ruta nevada en al menos 5 de las 9 temporadas completas; solo se da si son 4 o más y casi seguidas (al menos el 60\u00a0% del periodo).',
            'metode': 'Cómo se calcula'},
     'en': {'h_est': 'Weeks with snow on the pistes (seen by satellite)', 'h_ruta': 'When the whole route is usually snow-covered',
            'frase_est': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least half the pistes snow-covered; median {5}.',
            'frase_ruta': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least 90\u00a0% of the route snow-covered; median {5}.',
            'fin_ruta': 'Typical window: {0} to {1} (≥\u00a0{2} of {3} seasons{4}).', 'fin_est': 'Usually (≥\u00a0{2} of {3} seasons{4}), {0} to {1}.',
            'fin_forats': ', {0} of the {1} weeks', 'de': '',
-           'fin_no_ruta': 'There is no fixed window: the whole route snow-covered (≥\u00a090\u00a0%) lasts only a few weeks, and not the same ones every year (at most {0} of {1} seasons in the same week).',
+           'fin_no_ruta': 'There is no fixed window: the weeks with the whole route snow-covered (≥\u00a090\u00a0%) change a lot from year to year (at most {0} of {1} seasons in the same week).',
            'fin_no_est': 'No calendar week has half the pistes snow-covered in at least {0} of {1} seasons.',
            'per': ['early {n}', 'mid-{n}', 'late {n}'],
            'mes_n': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -1225,10 +1283,10 @@ TH = {
            'nota_ruta': 'This is how continuous the snow looks from the satellite, not the snow conditions or the avalanche danger: check the ICGC {0} and {1}.',
            'bpa': 'BPA', 'geo': 'Avalanche Geoindex',
            'nordic': 'Cross-country trails are often in the forest: the satellite does not see the snow well under the trees, so fewer weeks may show here than actually had snow.',
-           'bosc_ruta': '{0}% of the track is dense forest: fewer weeks may show here than actually had snow.',
+           'bosc_ruta': '{0}\u00a0% of the track is dense forest: fewer weeks may show here than actually had snow.',
            'mes': 'More details',
            'det_est': 'Snow seen by satellite on the pistes: Sentinel-2 cannot tell natural snow from machine-made or groomed snow, and this is not the resort\'s snow report. Each week is the latest clear observation of each pixel in the 14 days before the Sunday (the same timelapse frame), so two consecutive weeks share days. Pixels are ~75\u00a0m: narrow and forest pistes are mixed with the ground next to them. Parts hidden by clouds do not count; if more than half the pistes were hidden, the week shows as “no data” (grey). It says nothing about snow conditions.',
-           'det_ruta': 'The share of the samples of the approximate track (one every 25\u00a0m) that the satellite sees with snow, in each weekly timelapse frame (the latest clear observation in the 14 days before the Sunday; two consecutive weeks share days). Pixels are ~75\u00a0m: a narrow gully or a forest may not show snow even if you can get through on skis, and vice versa. Stretches hidden by clouds do not count; if more than half the route was hidden, the week shows as “no data” (grey). The “typical window” is the calendar weeks with at least 90\u00a0% of the route snow-covered in at least 5 of the 9 complete seasons.',
+           'det_ruta': 'The share of the samples of the approximate track (one every 25\u00a0m) that the satellite sees with snow, in each weekly timelapse frame (the latest clear observation in the 14 days before the Sunday; two consecutive weeks share days). Pixels are ~75\u00a0m: a narrow gully or a forest may not show snow even if you can get through on skis, and vice versa. Stretches hidden by clouds do not count; if more than half the route was hidden, the week shows as “no data” (grey). The “typical window” is the calendar weeks with at least 90\u00a0% of the route snow-covered in at least 5 of the 9 complete seasons; it is only given if there are 4 or more and they are nearly consecutive (at least 60\u00a0% of the period).',
            'metode': 'How it is calculated'},
 }
 HIST_COLORS = ['#1d4ed8', '#3b82f6', '#93c5fd', '#c9a27a', '#8a94a6']
@@ -1280,8 +1338,8 @@ def bloc_historia(r, l, tipus, idd, mena=None):
     H = (r.get('_historia') or {}).get('estacions' if tipus == 'estacio' else 'rutes', {}).get(idd)
     if not H or not H.get('calendari'):
         return ''
-    t = TH[l]
     es_est = tipus == 'estacio'
+    t = TH[l] if l != 'en' or mena != 'nordic' else {k: en_circuits(v) for k, v in TH[l].items()}
     llindar = 50 if es_est else 90
     act = r['_historia']['actual']
     cal = H['calendari']
@@ -1318,7 +1376,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
                 tip = f(t['tip_nd'], dl)
             else:
                 tip = f(t['tip_est' if es_est else 'tip_ruta'], dl, p)
-                if not es_est and len(x) > 2 and x[2] is not None and p > 0:
+                if not es_est and len(x) > 2 and x[2] is not None and p > 0 and H.get('cim_alt', 9999) - x[2] >= 50:      # més amunt, la neu ja es talla sota mateix del cim
                     tip += f(t['tip_cota'], nf(x[2], l))
             c = hist_classe(p)
             cel.append('<i class="lh-c k%d" style="--c:%s" data-t="%s"></i>' % (c, HIST_COLORS[c], e(tip)))
@@ -1349,7 +1407,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
     nota = ''
     if not es_est:
         a_ = '<a href="%s" target="_blank" rel="noopener">%s</a>'
-        nota = '<p class="peu lh-nota">%s</p>' % f(e(t['nota_ruta']), a_ % ('https://bpa.icgc.cat/', e(t['bpa'])), a_ % (GEOINDEX[l], e(t['geo'])))
+        nota = '<p class="peu lh-nota">%s</p>' % f(e(t['nota_ruta']), a_ % ('https://bpa.icgc.cat/?lg=' + l, e(t['bpa'])), a_ % (GEOINDEX[l], e(t['geo'])))
     nordic = '<p class="peu">%s</p>' % e(t['nordic']) if es_est and mena == 'nordic' else ''
     if not es_est and (r.get('_bosc') or {}).get(idd, 0) >= 10:   # la finestra demana el 90 % de la ruta nevada
         nordic = '<p class="peu">%s</p>' % e(f(t['bosc_ruta'], r['_bosc'][idd]))

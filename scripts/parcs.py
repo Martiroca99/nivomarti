@@ -139,7 +139,7 @@ def main():
     setmanes = []
     for t in sorted(int(x) for x in idx['temporades']):
         for f in idx['temporades'][str(t)]:
-            if f.get('ara'):
+            if f.get('ara') or f.get('amaga'):      # «amaga»: posterior a l'última imatge clara (timelapse_ara.py)
                 continue
             clau = [f['d'], f.get('neu_ha')]
             if t < t_ara and f['d'] in vella and vella[f['d']][1] == clau[1]:

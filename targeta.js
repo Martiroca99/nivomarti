@@ -18,6 +18,7 @@
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
       nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
       raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
+      gCim: 'amb neu al voltant del cim', gLloc: 'amb neu al voltant del lloc', gPistes: 'de les pistes amb neu',
       sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
     },
     es: {
@@ -28,6 +29,7 @@
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
       nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
       raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
+      gCim: 'con nieve alrededor de la cima', gLloc: 'con nieve alrededor del lugar', gPistes: 'de las pistas con nieve',
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
     en: {
@@ -38,6 +40,7 @@
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
       nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
       raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
+      gCim: 'snow-covered around the peak', gLloc: 'snow-covered around the place', gPistes: 'of the pistes with snow',
       sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
     }
   }[lang] || null;
@@ -329,7 +332,8 @@
       x.fillText(d.sub, M, 132 + 30 + mNom + 52);
     }
 
-    pintaPanorama(x, d, pan, 370, 860);
+    var base = 860;
+    pintaPanorama(x, d, pan, 370, base);
 
     // Plafó de xifres
     var py = base;
@@ -348,7 +352,7 @@
     x.fillStyle = '#fff'; x.textAlign = 'center';
     var mg = encaixa(x, d.gran, 76, '800', 2 * R - 96);
     x.font = '800 ' + mg + 'px ' + FONT; x.fillText(d.gran, cx, cy - 4);
-    x.fillStyle = 'rgba(214,230,250,.9)'; x.font = '500 24px ' + FONT;
+    x.fillStyle = 'rgba(214,230,250,.9)'; encaixa(x, d.granD || '', 24, '500', 2 * R + 30);
     x.fillText(d.granD || '', cx, cy + 34);
     if (d.frase) {
       x.fillStyle = '#fff'; encaixa(x, d.frase, 36, '700', 2 * R + 60);
@@ -365,8 +369,8 @@
       ry += mv + 8 + 22;
       if (f[2]) {
         x.fillStyle = 'rgba(214,230,250,.78)'; x.font = '400 22px ' + FONT;
-        var ll = linies(x, f[2], rw).slice(0, 2);
-        ll.forEach(function (t, n) { x.fillText(t + (n === 1 && ll.length === 2 && linies(x, f[2], rw).length > 2 ? '…' : ''), rx, ry + 6 + n * 28); });
+        var tl = linies(x, f[2], rw), ll = tl.slice(0, 3);
+        ll.forEach(function (t, n) { x.fillText(t + (n === 2 && tl.length > 3 ? '…' : ''), rx, ry + 6 + n * 28); });
         ry += 6 + ll.length * 28;
       }
       ry += 34;
@@ -374,7 +378,7 @@
     // peu: adreça i fonts
     x.fillStyle = 'rgba(214,230,250,.62)'; x.font = '400 19px ' + FONT;
     linies(x, T.relleu, W - 2 * M).slice(0, 2).forEach(function (t, n) { x.fillText(t, M, H - 112 + n * 25); });
-    var url = decodeURIComponent(d.url).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
+    var url = decodeURIComponent(d.url.split('#zona=')[0]).replace(/^https?:\/\//, '').replace(/\.html$/, '').replace(/\/$/, '');
     x.font = '700 28px ' + FONT;
     var uw = Math.min(W - 2 * M, x.measureText(url).width + 44);
     x.fillStyle = 'rgba(255,255,255,.12)'; arrodonit(x, M, H - 64 - 12, uw, 50, 25); x.fill();
@@ -845,11 +849,11 @@
     var pct = parseFloat(String(gran).replace(',', '.'));
     var xifres = [].slice.call(sec.querySelectorAll('.estat .xifra')).map(function (el) {
       return [txt(el.querySelector('.etiqueta')), txt(el.querySelector('.valor')).replace(/(\d)(?=[a-zA-Z%°])/, '$1\u00a0'), txt(el.querySelector('.detall'))];
-    }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.\s]*m$/.test(f[1]); });
+    }).filter(function (f) { return f[1] && f[1] !== '–' && !/^\d[\d.,\s]*m$/.test(f[1]); });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
       nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
-      granD: '', frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
+      granD: L.tipus === 'cim' ? T.gCim : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
     };
     if (L.tipus === 'cim') {
       d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };
@@ -884,12 +888,19 @@
     ['k-cota', 'k-gruix'].forEach(function (id) {
       var v = document.getElementById(id); if (!v) { return; }
       var f = v.parentNode, val = txt(v).replace(/(\d)(?=[a-zA-Z%°])/, '$1\u00a0');   // «49cm» (la unitat va en un span amb marge) -> «49 cm»
-      if (val && val !== '–') { xf.push([txt(f.querySelector('.etiqueta')), val, txt(document.getElementById(id + '-d'))]); }
+      var det = txt(document.getElementById(id + '-d'));
+      // A la imatge, «fa 3 h» deixa de ser cert de seguida: hi va el dia de la lectura
+      if (id === 'k-gruix') {
+        det = det.replace(/(?:fa|hace)\s+(?:menys d'|menos de )?(\d+)\s*h$|(?:less than )?(\d+)\s*h(?:ours?)? ago$/i, function (t, a, b) {
+          return new Date(Date.now() - Number(a || b) * 3600000).toLocaleDateString(T.loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
+        });
+      }
+      if (val && val !== '–') { xf.push([txt(f.querySelector('.etiqueta')), val, det]); }
     });
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.getElementById('f-nom'));
     var url = canonica().split('#')[0] + (L.id ? '#' + L.id : location.hash);
     var d = {
-      nom: nom, sub: txt(document.getElementById('f-sub')), gran: pctT, pct: isNaN(pct) ? null : pct, granD: '',
+      nom: nom, sub: txt(document.getElementById('f-sub')), gran: pctT, pct: isNaN(pct) ? null : pct, granD: L.tipus === 'cim' ? T.gCim : T.gLloc,
       frase: txt(document.getElementById('f-frase')), xifres: xf, url: url,
       caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km },
       mig: L.lat, gruix: 1.2 * km, prop: 7 * km

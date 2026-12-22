@@ -22,7 +22,7 @@
       nevat: '% de terreno nevado en la última imagen clara (Sentinel-2)', titol: 'Buscador', resultats: '{0} resultados', resultat: '1 resultado',
       t: { cim: 'Cima', estacio: 'Estación de esquí', ruta: 'Ruta de esquí de montaña', refugi: 'Refugio', zona: 'Zona nivoclimática', pagina: 'Página', seccio: 'Sección', glossari: 'Glosario' },
       g: { cim: 'Cimas', estacio: 'Estaciones de esquí', ruta: 'Rutas de esquí de montaña', refugi: 'Refugios', zona: 'Zonas', pagina: 'Páginas', seccio: 'Secciones', glossari: 'Glosario' } },
-    en: { ph: 'Search a peak, ski resort, hut, route…', tanca: 'Close', cancel: 'Cancel', buit: 'No results for “{0}”.', buit2: 'Try another word or just the start of the name.',
+    en: { ph: 'Search for a peak, ski resort, hut, route…', tanca: 'Close', cancel: 'Cancel', buit: 'No results for “{0}”.', buit2: 'Try another word or just the start of the name.',
       recents: 'Recent searches', populars: 'To get started', esborra: 'Clear', ajuda: '↑↓ to move · Enter to open · Esc to close', error: 'The search could not be loaded. Please try again.',
       nevat: '% of ground snow-covered in the latest clear image (Sentinel-2)', titol: 'Search', resultats: '{0} results', resultat: '1 result',
       t: { cim: 'Peak', estacio: 'Ski resort', ruta: 'Ski touring route', refugi: 'Mountain hut', zona: 'Snow-climate zone', pagina: 'Page', seccio: 'Section', glossari: 'Glossary' },
@@ -111,7 +111,7 @@
         items.push({ t: l[0], n: n, m: mapa(n), alt: l[2], z: l[3] != null ? zn[l[3]] : null, u: l[4], id: l[5], osm: l[0] === 'refugi' && /#punt=/.test(l[4]) });
       });
       ((d.pagines && d.pagines[lang]) || []).forEach(function (p) {
-        items.push({ t: p[0], n: p[1], m: mapa(p[1]), u: p[2], pag: p[3] });
+        items.push({ t: p[0], n: p[1], m: mapa(p[1]), u: p[2], pag: p[3], kp: paraules(norm(p[4] || '')) });   // p[4]: paraules clau (scripts/cerca.py)
       });
       items.forEach(function (it) { it.p = paraules(it.m.t); it.zp = paraules(norm((it.z || '') + ' ' + T.t[it.t] + ' ' + T.g[it.t])); it.href = ARREL + PRE + it.u; });
       return items;
@@ -133,6 +133,7 @@
           var i = t.indexOf(tk);
           if (i >= 0 && tk.length >= 3) { marques.push([i, tk.length]); s = Math.max(s, 2); trobat = true; }
         }
+        if (!trobat && tk.length >= 3 && it.kp && it.kp.some(function (p) { return p[1].indexOf(tk) === 0; })) { s = Math.max(s, 2.5); trobat = true; }
         if (!trobat && tk.length >= 3 && it.zp.some(function (p) { return p[1].indexOf(tk) === 0; })) { s = Math.max(s, 3); trobat = true; }
         if (!trobat && tk.length >= 4) {
           for (w = 0; w < it.p.length; w++) { if (semblant(tk, it.p[w][1])) { marques.push([it.p[w][0], Math.min(tk.length, it.p[w][1].length)]); s = Math.max(s, 4); trobat = true; break; } }
@@ -149,12 +150,26 @@
     if (!qn) { return []; }
     var toks = qn.split(SEP).filter(Boolean);
     if (!toks.length) { return []; }
-    var r = [];
+    var r = tria(qn, toks);
+    // Una pregunta sencera («hi ha neu a la Molina?»): sense resultats, es repeteix només amb les paraules que diuen el lloc
+    if (!r.length) {
+      var nets = toks.filter(function (tk) { return tk.length > 1 && BUIDES.indexOf(' ' + tk + ' ') < 0; });
+      if (nets.length && nets.length < toks.length) { r = tria(nets.join(' '), nets); }
+    }
+    return r.slice(0, 40);
+  }
+  var BUIDES = ' hi ha hay is there are neu nieve snow el la els les los las lo the al als del dels de en to on at in com como how quant quanta cuanta cuanto much per por para for avui hoy today ara ahora now dema manana tomorrow aquest este this dissabte sabado saturday diumenge domingo sunday cap setmana fin semana weekend ';
+  // El que s'ha escrit és el nom d'un tipus sencer («cim», «estacions», «ski resort»)?
+  function tipusDe(qn) {
+    return Object.keys(T.t).filter(function (k) { return [T.t[k], T.g[k]].some(function (n) { n = norm(n); return n.indexOf(qn) === 0 && !/[a-z]/.test(n.charAt(qn.length)); }); });
+  }
+  function tria(qn, toks) {
+    var r = [], tp = tipusDe(qn);
     items.forEach(function (it) { var p = puntua(it, qn, toks); if (p) { r.push(p); } });
     // Si hi ha coincidències pel nom, les de només la zona o amb una lletra equivocada sobren (fan soroll)
-    if (r.some(function (x) { return x.s < 3; })) { r = r.filter(function (x) { return x.s < 3; }); }
+    if (r.some(function (x) { return x.s < 3; })) { r = r.filter(function (x) { return x.s < 3 || tp.indexOf(x.it.t) >= 0; }); }
     r.sort(function (a, b) { return a.s - b.s || ORDRE[a.it.t] - ORDRE[b.it.t] || (b.it.alt || 0) - (a.it.alt || 0) || a.it.n.length - b.it.n.length; });
-    return r.slice(0, 40);
+    return r;
   }
 
   // ---------- Recents ----------
@@ -344,10 +359,16 @@
   function tanca() {
     if (history.state && history.state.cerca) { history.back(); } else { tancaJa(); }
   }
+  // Si el destí era dins d'un bloc plegat (glossari), el navegador l'obre però no hi arriba: s'hi va ara que ja té alçada
+  function arriba() {
+    var el = location.hash && doc.getElementById(location.hash.slice(1)), r = el && el.getBoundingClientRect();
+    if (r && (r.height || r.width) && (r.top > window.innerHeight || r.bottom < 0)) { el.scrollIntoView(); }
+  }
   window.addEventListener('popstate', function () {
     if (!ui || !ui.obert) { return; }
     tancaJa();
-    if (anarA) { var h = anarA; anarA = null; location.href = h; }
+    // El navegador recupera el desplaçament d'abans després del popstate: si el destí és d'aquesta mateixa pàgina, cal esperar
+    if (anarA) { var h = anarA; anarA = null; setTimeout(function () { location.href = h; setTimeout(arriba, 400); }, 60); }
   });
   // Tornar a la pàgina amb «enrere» des de la memòria del navegador: cap finestra oberta
   window.addEventListener('pageshow', function (e) { if (e.persisted && ui && ui.obert) { tancaJa(); } });

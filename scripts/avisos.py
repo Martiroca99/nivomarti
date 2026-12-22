@@ -20,8 +20,10 @@ L'estat (què s'ha avisat) es desa a dades/avisos.json; així no es repeteix cap
   python scripts/avisos.py --prova    # comprova i ensenya què enviaria, sense enviar ni desar res
 """
 import datetime as dt
+import http.client
 import json
 import os
+import re
 import sys
 import time
 import unicodedata
@@ -49,7 +51,7 @@ HORA_DE, HORA_FINS = 7, 22   # hora de Catalunya: de nit no s'envia cap avís (e
 S2_DIES = 10          # només s'avisa d'imatges dels últims 10 dies
 # Punt de muntanya representatiu de cada zona (els mateixos que la web)
 ZONES = [
-    ('Aran - Franja Nord de la Pallaresa', 42.70, 0.95, ("l'Aran", 'el Arán', 'Aran'), ('Aran', 'Arán', 'Aran')),
+    ('Aran - Franja Nord de la Pallaresa', 42.70, 0.95, ("l'Aran", 'Arán', 'Aran'), ('Aran', 'Arán', 'Aran')),
     ('Ribagorçana - Vall Fosca', 42.55, 0.90, ('la Ribagorçana', 'la Ribagorçana', 'Ribagorçana'), ('Ribagorçana',) * 3),
     ('Pallaresa', 42.60, 1.20, ('la Pallaresa', 'la Pallaresa', 'Pallaresa'), ('Pallaresa',) * 3),
     ('Perafita - Puigpedrós', 42.45, 1.72, ('Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'), ('Perafita-Puigpedrós',) * 3),
@@ -59,7 +61,7 @@ ZONES = [
 ]
 TOTA = ("Tota l'àrea", None, None, ('tot el Pirineu', 'todo el Pirineo', 'the whole Pyrenees'), ('Pirineu', 'Pirineo', 'Pyrenees'))
 ZONES_RACO = [TOTA] + ZONES        # z0..z7: el mateix ordre que ZONES_AV de raco.js
-GRAUS = {'ca': ['', 'feble', 'moderat', 'marcat', 'fort', 'molt fort'], 'es': ['', 'débil', 'moderado', 'notable', 'fuerte', 'muy fuerte'],
+GRAUS = {'ca': ['', 'feble', 'moderat', 'marcat', 'fort', 'molt fort'], 'es': ['', 'débil', 'limitado', 'notable', 'fuerte', 'muy fuerte'],
          'en': ['', 'low', 'moderate', 'considerable', 'high', 'very high']}
 T = {
     'ca': {'nev_t': 'Nevada a la vista {0}: fins a {1} cm', 'mes_t': 'La nevada creix {0}: fins a {1} cm',
@@ -318,6 +320,11 @@ def data_curta(iso, l):
     return ('%s %d' % (T[l]['mesos'][d.month - 1], d.day)) if l == 'en' else ('%d %s' % (d.day, T[l]['mesos'][d.month - 1]))
 
 
+def apostrofa(t, l):
+    """En català, «l'1 des.» i «de l'11 des.», no «el 1» ni «del 11»."""
+    return re.sub(r'\bdel (11?) ', r"de l'\1 ", re.sub(r'\bel (11?) ', r"l'\1 ", t)) if l == 'ca' else t
+
+
 def llegeix_json(*cami):
     with open(os.path.join(ARREL, *cami), encoding='utf-8') as fh:
         return json.load(fh)
@@ -397,7 +404,7 @@ def racons(estat, n):
             continue
         nous.append({'clau': clau, 'zona': k, 'tags': 'satellite',
                      'titol': {l: f(T[l]['rs_t'], z[3][i_(l)], nf(dv, l)) for l in IDI},
-                     'text': {l: f(T[l]['rs'], nf(dv, l), data_curta(da, l), data_curta(db, l), nf1(pct, l)) for l in IDI},
+                     'text': {l: apostrofa(f(T[l]['rs'], nf(dv, l), data_curta(da, l), data_curta(db, l), nf1(pct, l)), l) for l in IDI},
                      'click': {l: URL + PAG[l] + '#zona=' + urllib.parse.quote(z[0]) for l in IDI}})
     return nous
 
@@ -435,34 +442,39 @@ def envia_propi(m):
 
 
 def pendents(estat, nous=()):
-    """Envia els missatges que toquen. Els que fallen es desen a l'estat i es tornen a provar a la propera execució,
-    fins a 12 hores: més tard, un avís d'allaus ja no seria d'avui."""
+    """Envia els missatges que toquen, cadascun per la seva via (ntfy o el servidor propi). Els que fallen es desen a
+    l'estat i es tornen a provar a la propera execució, fins a m['hores'] (12 per defecte: més tard, un avís d'allaus ja
+    no seria d'avui). Així un error no fa perdre cap avís ni fa repetir els que ja han sortit."""
     ara = time.time()
-    tots = [m for m in estat.get('pendents', []) if ara - m['quan'] < 12 * 3600] + [dict(m, quan=ara) for m in nous]
+    tots = [m for m in estat.get('pendents', []) if ara - m['quan'] < m.get('hores', 12) * 3600] + [dict(m, quan=ara) for m in nous]
     queden = []
     for m in tots:
+        ntfy = m.get('via') == 'ntfy'
         try:
-            print('Servidor propi, %s: %d aparells' % (m['tema'], envia_propi(m)))
-        except (OSError, ValueError, KeyError) as e:
-            print('::warning::El servidor d\'avisos no respon (%s): %s queda pendent' % (e, m['tema']))
+            if ntfy:
+                envia_ntfy(m)
+            else:
+                print('Servidor propi, %s: %d aparells' % (m['tema'], envia_propi(m)))
+        except (OSError, ValueError, KeyError, http.client.HTTPException) as e:
+            print('::warning::%s no respon (%s): %s queda pendent' % ('ntfy' if ntfy else 'El servidor d\'avisos', e, m['tema']))
             queden.append(m)
     estat['pendents'] = queden
 
 
-def envia_ntfy(a):
+def envia_ntfy(m):
     if dt.date.today().isoformat() > NTFY_FINS:
         return
-    for m in cua(a):
-        cos = dict(m['missatge'], topic=m['tema'], tags=[a['tags']], icon=URL + 'img/app/icona-192.png')
-        req = urllib.request.Request(NTFY, data=json.dumps(cos).encode('utf-8'), method='POST',
-                                     headers={'Content-Type': 'application/json', 'User-Agent': 'neu-en-xifres-avisos'})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            r.read()
+    cos = dict(m['missatge'], topic=m['tema'], tags=[m['tags']], icon=URL + 'img/app/icona-192.png')
+    req = urllib.request.Request(NTFY, data=json.dumps(cos).encode('utf-8'), method='POST',
+                                 headers={'Content-Type': 'application/json', 'User-Agent': 'neu-en-xifres-avisos'})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        r.read()
 
 
 def envia(a, estat):
-    envia_ntfy(a)                  # si falla, l'avís no es dona per fet i es torna a provar tot sencer
-    pendents(estat, cua(a))
+    hores = 12 if a.get('tipus') == 'allaus' else 48      # la crònica i la neu nova del racó encara valen l'endemà
+    ms = [dict(m, hores=hores) for m in cua(a)]
+    pendents(estat, [dict(m, via='ntfy', tags=a['tags']) for m in ms] + ms)
 
 
 def main():
@@ -497,18 +509,15 @@ def main():
         if a.get('ep'):
             estat['nevades'][a['ep'][0]] = a['ep'][1]
         estat['darrers'].insert(0, {'data': ara, 'tipus': a['tipus'], 'titol': a['titol'], 'text': a['text'], 'click': a['click']})
-    # Avisos del racó: no surten a la llista general; si ntfy en refusa un (límit de peticions), es torna a provar a la propera
+    # Avisos del racó: no surten a la llista general
     for a in racs:
         print('[racó z%d] %s · %s' % (a['zona'], a['titol']['ca'], a['text']['ca']))
         if prova:
             continue
-        try:
-            envia(a, estat)
-            estat['enviats'][a['clau']] = ara
-            if a.get('ep'):
-                estat['nevades'][a['ep'][0]] = a['ep'][1]
-        except Exception as e:
-            print('Avís del racó no enviat (%s)' % e)
+        envia(a, estat)
+        estat['enviats'][a['clau']] = ara
+        if a.get('ep'):
+            estat['nevades'][a['ep'][0]] = a['ep'][1]
     if prova:
         print('(prova: no s\'ha enviat ni desat res)')
         return
