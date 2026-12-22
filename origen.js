@@ -169,8 +169,8 @@
   }
 
   var dlg = null, darrer = null;
-  function obre(clau, cont) {
-    darrer = cont;
+  function obre(clau, cont, boto) {
+    darrer = boto || (cont.querySelector && cont.querySelector('.or-b-dins')) || cont;
     // Si el número encara compta (animació d'entrada, comu.js), s'espera que s'aturi: el full diu el valor final
     var estable = new Promise(function (fet) {
       var abans = valor(clau, cont), t0 = Date.now();
@@ -209,25 +209,28 @@
       return;
     }
     cont.classList.add('te-origen');
-    cont.setAttribute('role', 'button'); cont.setAttribute('tabindex', '0'); cont.setAttribute('aria-haspopup', 'dialog');
     cont.title = T.boto;
-    var i = el('span', 'or-b'); i.innerHTML = SVG_I; i.setAttribute('aria-hidden', 'true');
+    // El botó de debò és la «i»: la targeta sencera no ho pot ser, perquè a dins hi ha altres enllaços (la confiança)
+    // i un lector de pantalla no els trobaria. Tocar la targeta en qualsevol lloc també obre el full, com sempre.
+    var i = el('button', 'or-b or-b-dins'), etq = cont.querySelector('.etiqueta'); i.type = 'button'; i.innerHTML = SVG_I;
+    i.setAttribute('aria-label', T.boto); i.setAttribute('aria-haspopup', 'dialog');
+    if (etq) { if (!etq.id) { etq.id = 'or-et-' + clau; } i.setAttribute('aria-describedby', etq.id); }
+    i.addEventListener('click', function (e) { e.stopPropagation(); obre(clau, cont, i); });
     cont.appendChild(i);
     cont.addEventListener('click', function (e) {
       if (e.target.closest('a, button, select, input')) { return; }   // la píndola de confiança i altres enllaços continuen anant on van
       obre(clau, cont);
     });
-    cont.addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target === cont) { e.preventDefault(); obre(clau, cont); }
-    });
   }
   var CSS = [
     '.te-origen{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s}',
     '.te-origen:hover{border-color:color-mix(in srgb,var(--neu) 45%,var(--targeta-vora))}',
-    '.te-origen:focus-visible{outline:2px solid var(--neu);outline-offset:2px}',
+    '.te-origen:has(.or-b-dins:focus-visible){outline:2px solid var(--neu);outline-offset:2px}',
     '.te-origen:active{transform:scale(.99)}',
     '.or-b{position:absolute;top:8px;right:8px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;color:var(--suau);opacity:.75;pointer-events:none}',
     '.or-b svg{width:18px;height:18px}',
+    'button.or-b-dins{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto}',
+    'button.or-b-dins::after{content:"";position:absolute;inset:-8px -8px -12px -12px}',
     '.te-origen:hover .or-b{color:var(--neu);opacity:1}',
     '.estat .te-origen .etiqueta{padding-right:22px}',
     '.avanc-emb{position:relative}',

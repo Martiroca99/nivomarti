@@ -71,7 +71,44 @@
     .full { margin: 0; box-shadow: none; width: auto; height: 195mm; padding: 0; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
-  @media screen and (max-width: 1150px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px auto; } }
+  @media screen and (min-width: 901px) and (max-width: 1150px) { #fulls { overflow-x: auto; padding-bottom: 8px; } .full { margin: 12px auto; } }
+  /* Mòbil i tauleta vertical: una columna que es pot llegir, amb una fitxa per zona. Només a la pantalla (@media screen):
+     el full imprès i el PDF són sempre l'A4 apaïsat de dalt. El tall de 900 px és el mateix que AMPLE_FULL (script del final). */
+  @media screen and (max-width: 900px) {
+    body { background: #fff; font-size: 15px; line-height: 1.45; }
+    .eines { gap: 4px 12px; padding: 6px max(10px, env(safe-area-inset-left)); font-size: 15px; }
+    .eines button, .eines > a { min-height: 44px; } .eines > a, .eines .idiomes a { display: inline-flex; align-items: center; justify-content: center; }
+    .eines .idiomes a { min-width: 40px; min-height: 44px; margin: 0; }
+    .full { width: auto; height: auto; margin: 0 auto; max-width: 760px; padding: 14px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left)); box-shadow: none; overflow: visible; gap: 18px; }
+    .cap { flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 10px; }
+    .cap .marca { font-size: 23px; } .cap .marca small { display: block; margin: 3px 0 0; font-size: 15px; }
+    .edat { padding: 9px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+    .cap .dates { text-align: left; font-size: 13px; } .cap .dates b { font-size: 15px; }
+    h2 { font-size: 15px; margin: 0 0 8px; }
+    .xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .xifra { padding: 9px 11px; border-radius: 10px; } .xifra .et { font-size: 12px; } .xifra b { font-size: 21px; } .xifra .d { font-size: 13px; }
+    .conf { font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 10px; } .beta { font-size: 11px; line-height: 15px; }
+    .grau { min-width: 24px; height: 24px; line-height: 23px; font-size: 14px; }
+    .peu, .notes, .peu-full { font-size: 13px; line-height: 1.5; } .peu { margin-top: 6px; } .notes p { margin-bottom: 9px; }
+    /* Taula de zones: cada fila, una fitxa de 4 columnes; el nom de cada dada surt de data-et */
+    .zones, .zones tbody { display: block; } .zones thead { display: none; }
+    .zones tbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+    .zones tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 8px; align-content: start; padding: 11px 12px 12px; border: 1px solid var(--vora); border-radius: 12px; }
+    .zones tr.tot { background: var(--fons); border-color: #a9c4e4; } .zones tr.tot td { background: none; }
+    .zones td, .zones td.sep { display: block; padding: 0; border: 0; text-align: left; white-space: normal; font-size: 16px; font-weight: 600; line-height: 1.3; }
+    .zones td:first-child { grid-column: 1 / -1; font-size: 17px; font-weight: 700; color: var(--fosc); }
+    .zones td[data-et]::before { content: attr(data-et); display: block; margin-bottom: 2px; font-size: 12px; font-weight: 400; line-height: 1.25; color: var(--suau); }
+    .zones td.doble { grid-column: span 2; } .zones td small { font-size: 13px; }
+    /* Ordre de lectura: mapa, estacions, rosa i, al final, totes les notes juntes */
+    .baix-sota { display: flex; flex-direction: column; gap: 0; } .baix-sota > div { display: contents; }
+    .baix-sota h2 { margin: 18px 0 8px !important; } .baix-sota > div:first-child > h2:first-child { margin-top: 0 !important; }
+    .h-notes, .baix-sota .notes { order: 1; } .baix-sota .notes { margin: 0 !important; }
+    .mapa-neu { border-radius: 10px; } .mapa-neu svg text { font-size: 42px; stroke-width: 9px; }
+    .rosa { display: block; width: min(100%, 320px); height: auto; } .rosa text { font-size: 9.2px; }
+    .estacions td, .estacions th { padding: 8px 3px; font-size: 13px; } .estacions th { font-size: 12px; } .estacions td:first-child { white-space: normal; }
+    .peu-full { flex-direction: column; gap: 4px; padding-top: 10px; overflow-wrap: anywhere; }
+  }
+  @media screen and (min-width: 600px) and (max-width: 900px) { .xifres { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media print { .full { zoom: 1 !important; } }
 </style>
 </head>
@@ -97,7 +134,7 @@
       nevat: '{0} % del terreny nevat', rang: 'Sentinel-2, mitjana {0}', obaga: 'obaga (N) {0} · solana (S) {1}', poca: 'poca neu', fins: 'grau màxim, a {0}', senseGrau: 'sense grau', noBpa: 'BPA no disponible',
       prevD: 'a 2.000 m, màx. a {0}', prevNo: 'sense nevades importants', aiguaD: 'rang 80 %: {0}–{1} hm³ · setmana del {2}', xemaD: '{0} · {1} m', estD: '{0} estacions ≥ 1.400 m',
       g: { zona: 'Zona', s2: 'Sentinel-2 · imatge del {0}', hab: 'Habitual', cota: 'Cota de neu 50 % (m)', allaus: 'BPA', prev: 'Previsió 72 h', xema: 'XEMA ara', aigua: 'Aigua' },
-      c: { km2: 'Neu km²', pct: '% nevat', vis: '% visible', conf: 'Confiança', hab: '% de l\'habitual', tot: 'Total', allaus: 'Grau', cm: 'Neu nova a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Gruix màx. (cm)', hm3: 'hm³' },
+      c: { km2: 'Neu km²', pct: '% nevat', vis: '% visible', conf: 'Confiança', hab: '% de l\'habitual', tot: 'Total', allaus: 'Grau', cm: 'Neu nova a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Gruix màx. (cm)', hm3: 'hm³' }, cotaOr: 'Cota', estX: 'Estacions XEMA',
       or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'mitjana', baixa: 'baixa' }, tot: 'Tot el Pirineu de Catalunya',
       graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, jud: { molt_menys: 'molt per sota', menys: 'per sota', normal: 'normal', mes: 'per sobre', molt_mes: 'molt per sobre' },
       mapa: 'Mapa de neu', mapaPeu: 'Neu a l\'última imatge (blau) i les 7 zones nivoclimàtiques. Mapa a 20 m; xifres sobre una graella de 30 m.',
@@ -119,7 +156,7 @@
       nevat: '{0} % del terreno nevado', rang: 'Sentinel-2, media {0}', obaga: 'umbría (N) {0} · solana (S) {1}', poca: 'poca nieve', fins: 'grado máximo, en {0}', senseGrau: 'sin grado', noBpa: 'BPA no disponible',
       prevD: 'a 2.000 m, máx. en {0}', prevNo: 'sin nevadas importantes', aiguaD: 'rango 80 %: {0}–{1} hm³ · semana del {2}', xemaD: '{0} · {1} m', estD: '{0} estaciones ≥ 1.400 m',
       g: { zona: 'Zona', s2: 'Sentinel-2 · imagen del {0}', hab: 'Habitual', cota: 'Cota de nieve 50 % (m)', allaus: 'BPA', prev: 'Previsión 72 h', xema: 'XEMA ahora', aigua: 'Agua' },
-      c: { km2: 'Nieve km²', pct: '% nevado', vis: '% visible', conf: 'Confianza', hab: '% de lo habitual', tot: 'Total', allaus: 'Grado', cm: 'Nieve nueva a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Espesor máx. (cm)', hm3: 'hm³' },
+      c: { km2: 'Nieve km²', pct: '% nevado', vis: '% visible', conf: 'Confianza', hab: '% de lo habitual', tot: 'Total', allaus: 'Grado', cm: 'Nieve nueva a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Espesor máx. (cm)', hm3: 'hm³' }, cotaOr: 'Cota', estX: 'Estaciones XEMA',
       or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'media', baixa: 'baja' }, tot: 'Todo el Pirineo de Cataluña',
       graus: { 1: 'débil', 2: 'moderado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, jud: { molt_menys: 'muy por debajo', menys: 'por debajo', normal: 'normal', mes: 'por encima', molt_mes: 'muy por encima' },
       mapa: 'Mapa de nieve', mapaPeu: 'Nieve en la última imagen (azul) y las 7 zonas nivoclimáticas. Mapa a 20 m; cifras sobre una cuadrícula de 30 m.',
@@ -141,7 +178,7 @@
       nevat: '{0} % of ground snow-covered', rang: 'Sentinel-2, {0} mean', obaga: 'north (N) {0} · south (S) {1}', poca: 'little snow', fins: 'highest level, in {0}', senseGrau: 'no level', noBpa: 'BPA unavailable',
       prevD: 'at 2,000 m, max in {0}', prevNo: 'no significant snowfall', aiguaD: '80 % range: {0}–{1} hm³ · week of {2}', xemaD: '{0} · {1} m', estD: '{0} stations ≥ 1,400 m',
       g: { zona: 'Zone', s2: 'Sentinel-2 · image from {0}', hab: 'Usual', cota: 'Snow line 50 % (m)', allaus: 'BPA', prev: 'Forecast 72 h', xema: 'XEMA now', aigua: 'Water' },
-      c: { km2: 'Snow km²', pct: '% snow', vis: '% visible', conf: 'Confidence', hab: '% of usual', tot: 'All', allaus: 'Level', cm: 'New snow at 2,000 m (cm)', cotaP: 'Lowest snow line (m)', est: 'Stns', gmax: 'Max depth (cm)', hm3: 'hm³' },
+      c: { km2: 'Snow km²', pct: '% snow', vis: '% visible', conf: 'Confidence', hab: '% of usual', tot: 'All', allaus: 'Level', cm: 'New snow at 2,000 m (cm)', cotaP: 'Lowest snow line (m)', est: 'Stns', gmax: 'Max depth (cm)', hm3: 'hm³' }, cotaOr: 'Line', estX: 'XEMA stations',
       or: { N: 'N', E: 'E', S: 'S', O: 'W' }, conf: { alta: 'high', mitjana: 'medium', baixa: 'low' }, tot: 'All Catalan Pyrenees',
       graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, jud: { molt_menys: 'well below', menys: 'below', normal: 'normal', mes: 'above', molt_mes: 'well above' },
       mapa: 'Snow map', mapaPeu: 'Snow in the latest image (blue) and the 7 snow-climate zones. Map at 20 m; figures on a 30 m grid.',
@@ -442,18 +479,20 @@
 
     var fila = function (n, k) {
       var z = act.zones[n] || {}, c = cotes(z), cf = conf[n], id = k == null ? 't' : k;
-      return '<tr' + (k == null ? ' class="tot"' : '') + '><td>' + (k == null ? T.tot : (k + 1) + '. ' + curt(k)) + '</td>' +
-        '<td class="sep">' + (z.neu_est_ha != null ? nf(z.neu_est_ha / 100) : '–') + '</td><td>' + (z.pct_nevat != null ? pctNevat(z) : '–') + '</td>' +
-        '<td>' + (cf.vis != null ? nf(cf.vis) : '–') + '</td><td><span class="conf ' + cf.nivell + '">' + T.conf[cf.nivell] + '</span></td>' +
-        '<td class="sep">' + habTxt(hab[n]) + '</td>' +
-        '<td class="sep">' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td>' + c.or[o] + '</td>'; }).join('') +
-        '<td class="sep al al-' + id + '"><span class="pendent">…</span></td>' +
-        '<td class="sep xema xn-' + id + '"><span class="pendent">…</span></td><td class="xema xg-' + id + '"></td>' +
-        '<td class="sep">' + aiguaTxt(aig[n]) + '</td></tr>';
+      // data-et: el nom de la dada, que al mòbil surt a sobre de cada xifra (a l'A4 no es veu: hi ha la capçalera de la taula)
+      var et = function (t) { return ' data-et="' + t.replace(/"/g, '&quot;') + '"'; };
+      return '<tr' + (k == null ? ' class="tot"' : '') + ' role="row"><td role="rowheader">' + (k == null ? T.tot : (k + 1) + '. ' + curt(k)) + '</td>' +
+        '<td role="cell" class="sep"' + et(T.c.km2) + '>' + (z.neu_est_ha != null ? nf(z.neu_est_ha / 100) : '–') + '</td><td role="cell"' + et(T.c.pct) + '>' + (z.pct_nevat != null ? pctNevat(z) : '–') + '</td>' +
+        '<td role="cell"' + et(T.c.vis) + '>' + (cf.vis != null ? nf(cf.vis) : '–') + '</td><td role="cell"' + et(T.c.conf) + '><span class="conf ' + cf.nivell + '">' + T.conf[cf.nivell] + '</span></td>' +
+        '<td role="cell" class="sep doble"' + et(T.c.hab) + '>' + habTxt(hab[n]) + '</td>' +
+        '<td role="cell" class="sep doble"' + et(T.g.cota) + '>' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td role="cell"' + et(T.cotaOr + ' ' + T.or[o]) + '>' + c.or[o] + '</td>'; }).join('') +
+        '<td role="cell" class="sep al al-' + id + '"' + et(T.g.allaus + ' · ' + T.c.allaus) + '><span class="pendent">…</span></td>' +
+        '<td role="cell" class="sep xema xn-' + id + '"' + et(T.estX) + '><span class="pendent">…</span></td><td role="cell" class="xema xg-' + id + '"' + et(T.c.gmax) + '></td>' +
+        '<td role="cell" class="sep"' + et(T.g.aigua + ' ' + T.c.hm3 + ' BETA') + '>' + aiguaTxt(aig[n]) + '</td></tr>';
     };
-    var taula = '<table class="zones"><thead><tr class="grup"><td></td><th class="sep" colspan="4">' + fw(T.g.s2, dt(im)) + '</th><th class="sep">' + T.g.hab + '</th><th class="sep" colspan="5">' + T.g.cota + '</th><th class="sep">' + T.g.allaus + '</th><th class="sep" colspan="2">' + T.g.xema + '</th><th class="sep">' + T.g.aigua + ' <span class="beta">BETA</span></th></tr>' +
+    var taula = '<table class="zones" role="table"><thead><tr class="grup"><td></td><th class="sep" colspan="4">' + fw(T.g.s2, dt(im)) + '</th><th class="sep">' + T.g.hab + '</th><th class="sep" colspan="5">' + T.g.cota + '</th><th class="sep">' + T.g.allaus + '</th><th class="sep" colspan="2">' + T.g.xema + '</th><th class="sep">' + T.g.aigua + ' <span class="beta">BETA</span></th></tr>' +
       '<tr><th>' + T.g.zona + '</th><th class="sep">' + T.c.km2 + '</th><th>' + T.c.pct + '</th><th>' + T.c.vis + '</th><th>' + T.c.conf + '</th><th class="sep">' + T.c.hab + '</th><th class="sep">' + T.c.tot + '</th>' +
-      ['N', 'E', 'S', 'O'].map(function (o) { return '<th>' + T.or[o] + '</th>'; }).join('') + '<th class="sep">' + T.c.allaus + '</th><th class="sep">' + T.c.est + '</th><th>' + T.c.gmax + '</th><th class="sep">' + T.c.hm3 + '</th></tr></thead><tbody>' +
+      ['N', 'E', 'S', 'O'].map(function (o) { return '<th>' + T.or[o] + '</th>'; }).join('') + '<th class="sep">' + T.c.allaus + '</th><th class="sep">' + T.c.est + '</th><th>' + T.c.gmax + '</th><th class="sep">' + T.c.hm3 + '</th></tr></thead><tbody role="rowgroup">' +
       fila(TOT, null) + ZONES.map(function (z, k) { return fila(z[0], k); }).join('') + '</tbody></table>';
 
     var mapa = act.mapa && act.mapa.capes && act.mapa.data === im ? '<div class="mapa-neu"><img src="' + act.mapa.capes.neu + '?v=' + encodeURIComponent(im) + '" alt="">' + zonesSvg(geo, act.mapa.limits) + '</div>' : '';
@@ -463,7 +502,7 @@
     $('fulls').innerHTML = '<section class="full">' +
       '<div class="cap"><h1 class="marca">' + T.marca + '<small>' + T.sub + '</small></h1><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' + edat(im, cT.dies) +
       '<div class="xifres">' + xifres + '</div>' + taula +
-      '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
+      '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 class="h-notes" style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
         '<div><h2>' + T.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + T.estPeu + '</p>' + '<div class="notes" style="margin-top:4px">' + T.notesTxt.slice(2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + '</div>' +
         '<div><h2>' + T.rosa + '</h2>' + (zt.perfil ? rosa(zt.perfil) : '') + '<p class="peu">' + T.rosaPeu + '</p></div></div>' +
       '<div class="peu-full"><span>' + T.cita + '</span><span>' + WEB + 'panell.html' + (L === 'ca' ? '' : '?idioma=' + L) + '</span></div></section>';
@@ -542,9 +581,11 @@ window.gruixAra = function (s) {
 </script>
 <script>
   // Pantalles estretes (mòbil): el full A4 s'encongeix fins a cabre sencer a la pantalla, en lloc de quedar tallat
+  var AMPLE_FULL = 900;
   function ajustaFull() {
     var f = document.querySelector('.full'); if (!f) { return; }
     f.style.zoom = '';
+    if (document.documentElement.clientWidth <= AMPLE_FULL) { return; }   // una columna: el text surt a mida real
     var disp = document.documentElement.clientWidth - 16, w = f.offsetWidth;
     f.style.zoom = w > disp ? (disp / w).toFixed(3) : '';
   }

@@ -769,6 +769,8 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function col(c) { return COL[c][fosc() ? 1 : 0]; }
+  // Text del botó encès: blanc només sobre el blau i el lila del tema clar; sobre els altres colors no es llegia (menys de 4,5:1)
+  function colText(c) { return !fosc() && (c === 'atlantica' || c === 'general') ? '#fff' : '#0b1a33'; }
   function nf(x, d) { return Number(x).toLocaleString(LOC, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
   function dt(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
   function dia(iso, any) { return dt(iso).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
@@ -798,7 +800,7 @@
     var el = $('gn-xips');
     el.setAttribute('aria-label', L.tipus);
     el.innerHTML = CLASSES.map(function (c) {
-      return '<button type="button" class="xip" data-c="' + c + '" aria-pressed="true" style="--c:' + col(c) + '">' + esc(L[c]) + '</button>';
+      return '<button type="button" class="xip" data-c="' + c + '" aria-pressed="true" style="--c:' + col(c) + ';--ct:' + colText(c) + '">' + esc(L[c]) + '</button>';
     }).join('');
     el.setAttribute('translate', 'no');
     el.addEventListener('click', function (ev) {
@@ -866,7 +868,7 @@
                afterBuildTicks: function (ax) { var w = ax.chart.width || 400; ax.ticks = MES_X.filter(function (v, i) { return w > 520 || i % 2 === 0; }).map(function (v) { return { value: v }; }); } },
           y: { type: 'linear', min: a0 - 0.6, max: a1 + 0.6, reverse: true, grid: { color: gr },
                title: { display: false, text: L.y },
-               ticks: { color: tc, autoSkip: false, font: { size: 10 }, callback: function (v) { return Number.isInteger(v) && v >= a0 && v <= a1 ? nomTemp(v) : ''; } },
+               ticks: { color: tc, autoSkip: false, font: { size: 11 }, callback: function (v) { return Number.isInteger(v) && v >= a0 && v <= a1 ? nomTemp(v) : ''; } },
                afterBuildTicks: function (ax) { var t = []; for (var a = a0; a <= a1; a++) { t.push({ value: a }); } ax.ticks = t; } }
         }
       }
@@ -890,7 +892,9 @@
         maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: true, position: 'bottom', labels: { color: tc, boxWidth: 12, boxHeight: 12 } },
           tooltip: { callbacks: { label: function (it) { return it.dataset.label + ': ' + nf(it.raw) + ' %'; } } } },
-        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, font: { size: 10 }, maxRotation: 90, minRotation: 60, autoSkip: false } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, font: { size: 11 }, maxRotation: 90, minRotation: 60, autoSkip: false,
+                    // al mòbil, 27 temporades d'11 px se sobreposarien: una sí i una no, comptant des de l'última
+                    callback: function (v, i, t) { return estret && (t.length - 1 - i) % 2 ? '' : this.getLabelForValue(v); } } },
                   y: { stacked: true, min: 0, max: 100, grid: { color: gr }, title: { display: !estret, text: L.pct, color: tc }, ticks: { color: tc, callback: function (v) { return v + ' %'; } } } }
       }
     });
@@ -975,7 +979,7 @@
       if (window.avisError) { window.avisError(el, L.error); } else { el.textContent = L.error; }
     });
   }
-  function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { b.style.setProperty('--c', col(b.getAttribute('data-c'))); }); }
+  function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
 
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); engega(); } }, { rootMargin: '600px 0px' });

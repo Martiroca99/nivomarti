@@ -465,7 +465,7 @@
       options: { indexAxis: 'y', maintainAspectRatio: false, animation: { duration: 400 },
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return c.raw + '\u00a0% nevat'; } } } },
         scales: { x: { min: 0, max: 100, ticks: { color: s.c, callback: function (v) { return v + '\u00a0%'; } }, grid: { color: s.gr } },
-                  y: { reverse: true, ticks: { color: s.c, autoSkip: true, font: { size: 10 } }, grid: { display: false } } } }
+                  y: { reverse: true, ticks: { color: s.c, autoSkip: true, font: { size: 11 } }, grid: { display: false } } } }
     };
     var creaPerfil = function () { if (grafPerfil) { grafPerfil.destroy(); } grafPerfil = new Chart($('g-perfil'), cfgPerfil); };
     if (window.graficProper) { graficProper($('g-perfil'), creaPerfil); } else { creaPerfil(); }
