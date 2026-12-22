@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=63515b9f"></script>
+  <script src="i18n/en.js?v=e8b0d3ae"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow climate and trends since 2000 · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=4d681f69">
+  <link rel="stylesheet" href="estil.min.css?v=523954cb">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script type="application/ld+json">
@@ -592,9 +592,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <div class="records" id="h-records"></div>
   <div class="grafics">
-    <div class="grafic ample" id="fotos"><div class="cap-grafic"><h3>The Pyrenees in early February, from 1985 to 2020 (Landsat) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
+    <div class="grafic ample" id="fotos"><div class="cap-grafic"><h3>The snowy Pyrenees, winter by winter, from 1985 to 2021 (Landsat) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
       <p class="nota-grafic">Each photo is a single day: it shows the snow there was on that day, not how the winter went or any trend.</p>
       <div class="comp-tria"><span class="comp-tria-camp"><label for="lf-a">Left:</label> <select id="lf-a" disabled></select></span><button type="button" class="comp-gira" id="lf-gira" aria-label="Swap the two dates" title="Swap the two dates"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="comp-tria-camp"><label for="lf-b">Right:</label> <select id="lf-b" disabled></select></span></div>
+      <p class="lf-avis" id="lf-avis" role="status" hidden>Note: these two photos were taken at different points of the winter. Part of the difference may come from the time of year, not the year itself.</p>
       <div class="comparador" id="lf-marc">
         <img class="abans" id="lf-img-a" alt="" decoding="async" sizes="(max-width: 1200px) 95vw, 1100px">
         <img class="despres" id="lf-img-b" alt="" decoding="async" sizes="(max-width: 1200px) 95vw, 1100px">
@@ -604,7 +605,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         <input type="range" min="0" max="100" step="0.1" value="50" aria-label="Comparison slider position">
         <button type="button" class="comp-amplia" id="lf-amplia" aria-label="Open the photos full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
       </div>
-      <details class="plec"><summary>More details</summary><p class="nota-grafic">These are the eight days between 2 and 9 February when Landsat had a clear view of almost the whole area, in natural colour and with the same light adjustment. The yellow line is the area covered by this site, and the % snow cover is for that day above 1,000 m. The smooth white patches in the valleys and plains are fog or low cloud. Images: Landsat 5 and 8 (USGS / NASA).</p></details>
+      <details class="plec"><summary>More details</summary><p class="nota-grafic">There is one photo per winter, the closest to early February with almost the whole area clear, in natural colour and with the same light adjustment. Nine winters are missing because there is no photo clear enough between mid-January and late March: 1986, 1999, 2004, 2006, 2008, 2011, 2012, 2013 and 2016. The yellow lines are the boundaries of the seven snow-climate zones (ICGC), and the % snow cover is for that day above 1,000 m. The smooth white patches in the valleys and plains are fog or low cloud. Images: Landsat 5, 7 and 8 (USGS / NASA).</p></details>
     </div>
   </div>
   <div class="grafics ind-clima" id="ind-hist">
@@ -763,7 +764,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=1" defer></script>
 <script src="clima.js?v=57" defer></script>
-<script src="landsat-fotos.js?v=1" defer></script>
+<script src="landsat-fotos.js?v=4" defer></script>
 <script src="atles.js?v=9" defer></script>
 </body>
 </html>

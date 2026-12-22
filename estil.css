@@ -822,8 +822,19 @@ header .primer-pla { fill: var(--terra); }
 .comp-bloc h3 { margin: 0 0 2px; }
 #comparador-neu { aspect-ratio: var(--ratio, 16 / 9); margin-top: 8px; }
 #comparador-neu img { object-fit: fill; }
-/* Clima: fotos Landsat (landsat-fotos.js); a l'ordinador, la foto sencera */
-@media (min-width: 701px) { #lf-marc { aspect-ratio: 2501 / 1510; } }
+/* Clima: fotos Landsat (landsat-fotos.js), sempre senceres, amb els límits i els noms de les zones a sobre */
+.lf-avis { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #d97706; background: rgba(217, 119, 6, .1); border-radius: 0 6px 6px 0; font-size: .85rem; color: var(--text, inherit); }
+#lf-marc { aspect-ratio: 2501 / 1510; }
+.lf-zones { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lf-zones path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.lf-zones .lf-vora { stroke: rgba(5, 11, 22, .8); stroke-width: 4.5px; }
+.lf-zones .lf-ratlla { stroke: #ffd43b; stroke-width: 2px; }
+.lf-zones text { fill: #fff; font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: rgba(5, 11, 22, .88); stroke-width: .28em; stroke-linejoin: round; }
+@media (max-width: 600px) { .lf-zones .lf-vora { stroke-width: 3px; } .lf-zones .lf-ratlla { stroke-width: 1.3px; } }
+@media (max-width: 480px) { #lf-marc .rotul { font-size: .7rem; padding: 2px 8px; top: 6px; } .lf-nevat { display: none; } }
+@media (max-width: 360px) { #lf-marc .rotul { padding: 2px 6px; max-width: calc(50% - 6px); white-space: nowrap; } #lf-marc .rotul.esq { left: 4px; } #lf-marc .rotul.dre { right: 4px; } }
+.cg-capa { position: absolute; pointer-events: none; }
+.cg-capa.fora { visibility: hidden; }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
 .comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
