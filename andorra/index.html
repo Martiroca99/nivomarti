@@ -2791,13 +2791,13 @@ quanScripts(function () {
         // Només si se'n veu el nom: amb el mapa molt apropat, un clic a tocar del límit no ha de canviar de pàgina
         capa.on('click', function (e) { if (mapaL.getBounds().contains(r.punt)) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
         var a = document.createElement('a');
-        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase; a.setAttribute('aria-label', r.frase);
+        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
         // La superfície nevada de la regió, la mateixa xifra que la seva pàgina; si no arriba, queda el nom
         if (r.avui) { carrega(r.avui).then(function (x) {
           var km = x && x.zones && x.zones["Tota l'àrea"] && x.zones["Tota l'àrea"].km2;
-          if (typeof km === 'number' && isFinite(km)) { a.insertAdjacentHTML('beforeend', '<small><span translate="no">' + num(km) + '</span> <span>km² de neu</span></small>'); }
+          if (typeof km === 'number' && isFinite(km)) { a.insertAdjacentHTML('beforeend', ' <small><span translate="no">' + num(km) + '</span> <span>km² de neu</span></small>'); }
         }).catch(function () {}); }
         L.DomEvent.disableClickPropagation(a);
         L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
