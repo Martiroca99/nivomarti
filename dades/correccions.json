@@ -12,6 +12,14 @@
   },
   {
    "data": "2026-12-22", "tipus": "error",
+   "titol": {"ca": "Fitxes d'«A la muntanya»: estacions i refugis mal situats al mapa", "es": "Fichas de «En la montaña»: estaciones y refugios mal situados en el mapa", "en": "Mountain page: ski resorts and huts misplaced on the map"},
+   "abans": {"ca": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugi Ventosa i Calvell 12 % (imatge del 15 de desembre)", "es": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, refugio Ventosa i Calvell 12 % (imagen del 15 de diciembre)", "en": "Baqueira 48 %, Boí Taüll 66 %, La Molina 10 %, Ventosa i Calvell hut 12 % (15 December image)"},
+   "ara": {"ca": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugi Ventosa i Calvell 33 %", "es": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, refugio Ventosa i Calvell 33 %", "en": "Baqueira 87 %, Boí Taüll 88 %, La Molina 35 %, Ventosa i Calvell hut 33 %"},
+   "motiu": {"ca": "El punt de cada estació era massa avall i el d'alguns refugis, fins a 5 km fora de lloc.", "es": "El punto de cada estación estaba demasiado abajo y el de algunos refugios, hasta 5 km fuera de sitio.", "en": "Each resort's point was too low, and some huts were up to 5 km off."},
+   "abast": {"ca": "El % de neu de les estacions i dels refugis moguts. Lles ja no dona % de pistes: les que comptàvem eren d'Aransa. Les rutes no canvien.", "es": "El % de nieve de las estaciones y de los refugios movidos. Lles ya no da % de pistas: las que contábamos eran de Aransa. Las rutas no cambian.", "en": "The snow % of the resorts and huts that moved. Lles no longer shows a piste %: the ones we counted belong to Aransa. Routes do not change."}
+  },
+  {
+   "data": "2026-12-22", "tipus": "error",
    "titol": {"ca": "% de l'habitual: el valor era d'un dia abans", "es": "% de lo habitual: el valor era de un día antes", "en": "% of normal: the value was from the day before"},
    "abans": {"ca": "30 de novembre: 84 % al web i 92 % a la crònica", "es": "30 de noviembre: 84 % en la web y 92 % en la crónica", "en": "30 November: 84 % on the website and 92 % in the weekly report"},
    "ara": {"ca": "66 %", "es": "66 %", "en": "66 %"},

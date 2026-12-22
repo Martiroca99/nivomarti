@@ -1100,7 +1100,7 @@ section[hidden] { display: none !important; }
    a les columnes estretes. Especificitat zero (:where): només en queden fora títols, botons, taules, llegendes de
    mapa i etiquetes curtes, que porten el seu text-align.
    No poseu text-align: left (ni hyphens: manual) a cap frase: .github/scripts/prova_justificat.js ho comprova. */
-:where(p, li, dd, figcaption, blockquote, .detall, .avanc-clima .sub, .enllac-pagina > span:not(.fletxa-pagina),
+:where(p, li, dd, figcaption, blockquote, #cr-correccio, .detall, .avanc-clima .sub, .enllac-pagina > span:not(.fletxa-pagina),
        .av-text, .rd-s, .rd-t, .v3d-obre small, .m-comp-fila small, .enllac-pagina small,
        .premsa-informes small, .taula td small, #avanc-t, .n3-data, .formula.cita) {
   text-align: justify;

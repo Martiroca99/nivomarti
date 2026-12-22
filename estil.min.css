@@ -623,7 +623,7 @@ section[hidden]{display: none !important}
 .tl-nota{display: flex;flex-wrap: wrap;gap: 2px 14px}
 .tl-nota .llegenda-mapa .tl-neu{background: #85e7f6;margin-left: 0;box-shadow: 0 0 0 1px rgba(15,23,42,.25)}
 @media (max-width: 600px){.tl-rotul{font-size: .78rem;left: 6px;top: 6px}}
-:where(p,li,dd,figcaption,blockquote,.detall,.avanc-clima .sub,.enllac-pagina > span:not(.fletxa-pagina),.av-text,.rd-s,.rd-t,.v3d-obre small,.m-comp-fila small,.enllac-pagina small,.premsa-informes small,.taula td small,#avanc-t,.n3-data,.formula.cita){text-align: justify;-webkit-hyphens: auto;hyphens: auto;hyphenate-limit-chars: 6 3 2}
+:where(p,li,dd,figcaption,blockquote,#cr-correccio,.detall,.avanc-clima .sub,.enllac-pagina > span:not(.fletxa-pagina),.av-text,.rd-s,.rd-t,.v3d-obre small,.m-comp-fila small,.enllac-pagina small,.premsa-informes small,.taula td small,#avanc-t,.n3-data,.formula.cita){text-align: justify;-webkit-hyphens: auto;hyphens: auto;hyphenate-limit-chars: 6 3 2}
 :where(header,nav,.leaflet-container,.portada,.pas,.avis-directe,.m-dia,.orients,.v3d,.v3d-carrega) :where(p,li,dd,figcaption,blockquote){text-align: inherit;-webkit-hyphens: manual;hyphens: manual}
 :where(header .tecnic,.leaflet-popup-content p,.portada .pt-font){text-align: justify;-webkit-hyphens: auto;hyphens: auto}
 :where(.visor-facana p,.sense-dades span,.imatge-blanca p,.portada .pt-font,.estat-buit){text-align: justify;text-align-last: center}
