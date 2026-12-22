@@ -167,6 +167,25 @@ def errors(br, B, ok):
     t = pg.text('#k-sup', conte='km²')
     ok('km²' in t and not pg.text('#c-error-temp', espera=False), 'Clima: «Torna-ho a provar» carrega la temporada', t)
     pg.ctx.close()
+    # El botó es prem mentre una altra petició que fallarà encara és a mig fer: n'ha de fer una de nova i no fer cas de l'error vell
+    pg = Pagina(br, B, 'clima.html', FA3, falla=r'clima/temporada_')
+    pg.text('#c-error-temp', conte='No s\'han pogut')
+    pg.p.wait_for_load_state('networkidle')
+    retinguda = []
+    pg.ctx.route('**/clima/temporada_*', lambda r: retinguda.append(r) if not retinguda else r.continue_())
+    pg.p.evaluate("document.dispatchEvent(new Event('canvitema'))")     # un repintat qualsevol la demana
+    for _ in range(50):
+        if retinguda:
+            break
+        pg.p.wait_for_timeout(100)
+    pg.p.evaluate("document.querySelector('#c-error-temp button').click()")
+    pg.p.wait_for_timeout(500)
+    if retinguda:
+        retinguda[0].fulfill(status=500, body='x')
+    pg.p.wait_for_timeout(500)
+    t = pg.text('#k-sup', conte='km²')
+    ok(bool(retinguda) and 'km²' in t and not pg.text('#c-error-temp', espera=False), 'Clima: «Torna-ho a provar» amb una altra petició a mig fer', t)
+    pg.ctx.close()
     pg = Pagina(br, B, 'muntanya.html', FA3, falla=r'dades/actual\.json')
     t = pg.text('#m-mapa .carregant.error', conte='No s\'han pogut')
     ok('No s\'han pogut' in t and '500' not in t and 'dades/' not in t, 'A la muntanya: error sense codis', t)
