@@ -2786,14 +2786,14 @@ quanScripts(function () {
     // zoom no compta com a clic, i el clic no arriba al mapa: no obre la fitxa del punt. El botó «Altres regions» hi porta igual.
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
-      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.punt ? '' : ' destaca') }; }, onEachFeature: function (f, capa) {
+      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
         var r = f.properties;
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió
-        var entra = function () { return mapaL.getBounds().contains(r.punt || capa.getBounds()); };
+        var entra = function () { return mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
         capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
-        if (!r.punt) {   // sense botó: amb ratolí, una etiqueta diu on porta
+        if (r.retol === false) {   // sense botó: amb ratolí, una etiqueta diu on porta
           if (window.matchMedia('(hover: hover)').matches) {
             capa.bindTooltip('<b>' + r.frase + '</b>', { sticky: true, className: 'tt-zona-caixa' });
             capa.on('tooltipopen', function () { if (!entra()) { capa.closeTooltip(); } });
