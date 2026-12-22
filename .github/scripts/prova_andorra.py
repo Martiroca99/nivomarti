@@ -50,6 +50,16 @@ exigeix(regions.xifra_portada.textos(avui, 'ca')['km'] + ' km² de neu' in nova,
 # Allaus: al globus d'un punt hi ha d'anar el butlletí d'Andorra, mai les fonts de l'ICGC (només cobreixen Catalunya)
 exigeix('window.regioAllaus = "<a href=\\"https://www.meteo.ad/estatneu' in nova, "andorra/index.html no porta l'enllaç al butlletí d'allaus d'Andorra")
 exigeix('window.regioAllaus ||' in (A.parent / 'punt.js').read_text(encoding='utf-8'), "punt.js no fa servir l'enllaç d'allaus de la regió")
+# El perfil per altituds del dia, a cada zona d'actual.json: sense ell, la portada diu «Neu dispersa» encara que n'hi hagi molta
+act, pfs = (json.loads((A / 'dades' / f).read_text(encoding='utf-8')) for f in ('actual.json', 'perfils.json'))
+for n, z in act['zones'].items():
+    pf, dia = z.get('perfil') or {}, pfs['dies'].get(act['data'], {}).get(n)
+    exigeix(pf.get('franges') == pfs['franges'], 'actual.json: %s no porta el perfil per franges' % n)
+    for k, nom in enumerate(pfs['ordre']):
+        a, b = pf.get(nom) or [], (dia or [[]] * 5)[k]
+        exigeix(len(a) == len(b) and all((x is None) == (y is None) and (x is None or abs(x - y) <= 0.56) for x, y in zip(a, b)),
+                'actual.json: el perfil de %s (%s) no quadra amb perfils.json' % (n, nom))
+
 # El contorn per passar d'una regió a l'altra des del mapa (scripts/contorns_regions.py)
 for f, href in ((A.parent / 'dades/regions.geojson', 'andorra/'), (A / 'dades/regions.geojson', './')):
     r = json.loads(f.read_text(encoding='utf-8'))['features'] if f.exists() else []

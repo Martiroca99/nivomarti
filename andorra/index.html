@@ -1870,8 +1870,8 @@ quanScripts(function () {
       if (encertCota) { det.appendChild(document.createTextNode(' · les estacions XEMA hi coincideixen el ' + num(encertCota) + '\u00a0% dels dies')); }
     } else if (mode === 'baix') {
       et.textContent = 'Cota de neu (50 %)';
-      val.textContent = '< ' + m(1000) + ' m';
-      det.textContent = 'La neu cobreix més de la meitat del terreny des de l\'altitud més baixa que s\'analitza, ' + m(1000) + ' m';
+      val.textContent = '< ' + m(800) + ' m';
+      det.textContent = 'La neu cobreix més de la meitat del terreny des de l\'altitud més baixa que s\'analitza, ' + m(800) + ' m';
     } else if (mode === 'inici') {
       // Dues mesures diferents amb noms diferents a tot el web: «Cota de neu» (50 % del terreny nevat) i «On comença la neu» (20 %)
       et.textContent = 'On comença la neu';
@@ -1914,7 +1914,7 @@ quanScripts(function () {
         t = c == null ? '–' : m(c);
       } else {
         var vo = (z.orient || {})[o[0]], c5 = cota50(z, vo);
-        if (c5 == null && vo && /^</.test(vo.cota_text || '') && (fiable(z) || mode === 'baix')) { t = '< ' + m(1000); }
+        if (c5 == null && vo && /^</.test(vo.cota_text || '') && (fiable(z) || mode === 'baix')) { t = '< ' + m(800); }
         else if (c5 == null && pf) { var ci = iniciNeu(pf[o[0]], fr); t = ci == null ? '–' : '≈' + m(ci); }
         else { t = c5 == null ? '–' : (c5 > COTA_TOP ? '> ' + m(COTA_TOP) : mc(c5)); }
       }
@@ -3200,7 +3200,7 @@ quanScripts(function () {
     et.textContent = 'Cota de neu';
     if (z.pct_nevat == null || z.pct_nevat < MIN_PCT_COTA) { val.textContent = '–'; det.textContent = 'gairebé sense neu'; }
     else if (c50 != null) { val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : mc(c50) + ' m'; det.textContent = 'on el 50 % és nevat'; }
-    else if (baix) { val.textContent = '< ' + m(1000) + ' m'; det.textContent = 'on el 50 % és nevat'; }
+    else if (baix) { val.textContent = '< ' + m(800) + ' m'; det.textContent = 'on el 50 % és nevat'; }
     else if (ci != null) { perInici = true; et.textContent = 'On comença la neu'; val.textContent = '≈ ' + m(ci) + ' m'; det.textContent = 'primera franja amb un 20 % nevat'; }
     else { val.textContent = '–'; det.textContent = 'neu dispersa'; }
     // Orientacions
@@ -3210,7 +3210,7 @@ quanScripts(function () {
       document.getElementById('fz-orient-et').textContent = perInici ? 'On comença la neu, per orientació (m)' : 'Cota per orientació (m)';
       document.getElementById('fz-orient').innerHTML = ORIENT.map(function (o) {
         var t, vo = (z.orient || {})[o[0]], c5 = perInici ? null : cota50(z, vo);
-        if (!perInici && c5 == null && vo && /^</.test(vo.cota_text || '') && (fiable(z) || baix)) { t = '< ' + m(1000); }
+        if (!perInici && c5 == null && vo && /^</.test(vo.cota_text || '') && (fiable(z) || baix)) { t = '< ' + m(800); }
         else if (c5 != null) { t = c5 > COTA_TOP ? '> ' + m(COTA_TOP) : mc(c5); }
         else { var c = pf ? iniciNeu(pf[o[0]], fr) : null; t = c == null ? '–' : (perInici ? '' : '≈') + m(c); }
         return '<div><b>' + t + '</b>' + o[0] + '</div>';
