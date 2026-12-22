@@ -188,8 +188,8 @@
     pintaXipsMetrica();
     pintaXips();
     pinta();
-    dadesNeu.serie().then(function (s) { serieS2 = s; pinta(); }).catch(function () {});
-    carrega('dades/swe_alta.json').then(function (a) { alta = a && a.temporades ? a : null; pinta(); }).catch(function () {});
+    dadesNeu.serie().then(function (s) { serieS2 = s; pintaTemporada(); }).catch(function () {});
+    carrega('dades/swe_alta.json').then(function (a) { alta = a && a.temporades ? a : null; pintaTemporada(); }).catch(function () {});
   }).catch(function (e) {
     console.warn('clima: resum', e);
     if (!resum) { errorPagina(); }
@@ -232,7 +232,21 @@
     return temporades[a];
   }
 
+  // Cada bloc es pinta en una tasca pròpia, després que es vegi la resposta al toc (comu.js perPassos)
+  var passosTemp = perPassos(), passosAnys = perPassos();
   function pinta() {
+    if (typeof Chart === 'undefined' || !resum) { return; }
+    var a = Number(selT.value), zona = selZ.value;
+    pintaTemporada();
+    // En obrir la pàgina, la història surt a la vegada que els seus botons (si no, el bloc saltava)
+    var historia = function () { pintaHistoria(zona, a); };
+    if (!pinta.fet) { pinta.fet = true; historia(); historia = function () {}; }
+    passosAnys([historia, function () { pintaRanquing(zona, a); }]);
+  }
+  // Només els blocs de la temporada triada: són els que canvien quan arriben Sentinel-2 i l'aigua a la neu
+  function pintaTemporada() {
+    // Els indicadors també: el seu eix depèn de l'última dada de la temporada (ultimaDada), que no se sap fins que es baixa
+    var indicadors = function () { if (ind) { pintaInd(); } };
     if (typeof Chart === 'undefined' || !resum) { return; }
     var a = Number(selT.value), zona = selZ.value;
     temporada(a).then(function (t) {
@@ -241,17 +255,12 @@
       var c = colors(); c.any = a;
       ultimaDada = !t.complet && t.actualitzat ? parseData(t.actualitzat.slice(0, 10)).getTime() : null;
       if (window.zoomTemporada) { zoomTemporada.boto(document.getElementById('c-zoom'), zoomTemporada.pot(new Date(a, 10, 1).getTime(), new Date(a + 1, 5, 1).getTime(), ultimaDada), pinta); }
-      pintaContext(t, zona, c);
-      pintaAigua(t, zona, c);
-      pintaIsoterma(t, zona, c);
-      pintaFusio(t, zona, c);
+      passosTemp([function () { pintaContext(t, zona, c); }, function () { pintaAigua(t, zona, c); }, function () { pintaIsoterma(t, zona, c); },
+        function () { pintaFusio(t, zona, c); }, indicadors]);
     }, function (e) {
       console.warn('clima: temporada', a, e);
-      if (Number(selT.value) === a && selZ.value === zona) { errorTemporada(a); }
+      if (Number(selT.value) === a && selZ.value === zona) { errorTemporada(a); passosTemp([indicadors]); }
     }).catch(function (e) { console.error('clima: gràfics', e); });
-    pintaHistoria(zona, a);
-    pintaRanquing(zona, a);
-    if (ind) { pintaInd(); }
   }
 
   // ---------- Sentinel-2 per davant: les xifres d'ara són les mateixes que a la portada i a Hidrologia
