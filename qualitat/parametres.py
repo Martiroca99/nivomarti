@@ -72,7 +72,8 @@ def dades(f):
 
 BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>'
 ESTATS = {'ok': '<span class="estat-ok">Validat</span>', 'propi': '<span class="estat-ok">Validació pròpia</span>',
-          'pub': 'Publicat', 'oficial': 'Font oficial', 'conv': 'Convenció', 'triat': 'Valor triat, sense prova pròpia', 'glob': 'Dins la validació global', 'beta': BETA}
+          'pub': 'Publicat', 'oficial': 'Font oficial', 'conv': 'Convenció', 'triat': 'Valor triat, sense prova pròpia', 'glob': 'Dins la validació global', 'beta': BETA,
+          'contrast': '<span class="estat-ok">Contrast propi</span>'}   # comparat amb les nostres pròpies imatges, no amb mesures independents
 
 
 def files():
@@ -81,6 +82,7 @@ def files():
     resc, ombra, prof = py(A, 'RESCAT_NEU'), py(A, 'NEU_OMBRA'), py(A, 'NEU_OMBRA_PROFUNDA')
     barr, clap = py(A, 'NEU_BARREJA'), py(A, 'CLAPES')
     val = dades('validacio.json')
+    bosc = dades('bosc/index.json')['validacio']
     s2 = (val.get('s2') or {}).get('global') or {}
     vp = dades('validacio_productes.json')
     ce = (vp.get('cota_estacions') or {})
@@ -118,6 +120,9 @@ def files():
         ('Detecció de neu (Sentinel-2)', 'Neu que el filtre de núvols marca com a núvol', 'NDSI ≥ %s, B3 > %s, B11 < %s' % (n(resc['ndsi']), n(resc['verd']), n(resc['swir_max'])), A, 'Els núvols són brillants a l\'infraroig d\'ona curta i la neu no (Dozier 1989). Valors sense prova separada. ' + glob, 'glob'),
         ('Detecció de neu (Sentinel-2)', 'Núvols', 'Cloud Score+ < ' + n(par['nuvols']), A, 'Pasquarella et al. (2023); Google recomana de 0,50 a 0,65', 'pub'),
         ('Detecció de neu (Sentinel-2)', 'Bosc', 'ESA WorldCover 2021, classe 10', A, 'Zanaga et al. (2022)', 'oficial'),
+        ('Detecció de neu (Sentinel-2)', 'Bosc dens (només un avís, no canvia cap xifra)', 'Recobriment arbori ≥ %s %%' % n(py('scripts/bosc.py', 'LLINDAR')), 'scripts/bosc.py',
+         'Mapes de variables biofísiques de l\'arbrat 2016–2017 (ICGC i CREAF). On el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació hi surt el %s %% de les vegades; '
+         'amb un recobriment del 20 al 40 %%, el %s %%' % (n(bosc['bosc_dens']), n([t['pct_nevat'] for t in bosc['trams'] if t['de'] == 20][0])), 'contrast'),
         ('Detecció de neu (Sentinel-2)', 'Clapes de neu (només al mapa, no compten)', 'NDSI ≥ %s, B3 ≥ %s, B4 > %s' % (n(clap['ndsi']), n(clap['verd']), n(clap['vermell'])), A, 'A les estacions, 41 % d\'aquests píxels tenen neu, davant d\'un 10 % a la resta', 'propi'),
         ('Detecció de neu (Sentinel-2)', 'Dia vàlid', '≥ %s %% de l\'àrea visible' % n(round(100 * py(A, 'MIN_VISIBLE'))), A,
          ('Amb menys de la meitat visible, el %% nevat d\'una zona s\'allunya %s punts (mediana, %s casos) de la interpolació entre dies clars, '

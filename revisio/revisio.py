@@ -11,6 +11,11 @@ Comprova tot el que pot fallar i deixa un informe a revisio.json i al resum del 
   5. Pàgines publicades: es carreguen sense errors de JavaScript (ordinador i mòbil) i els gràfics es dibuixen.
 
 Cada problema és un «error» (cal arreglar-ho) o un «avís» (cal vigilar-ho). Surt amb codi 1 si hi ha errors.
+
+    python3 revisio/revisio.py                            # tot, contra el web publicat
+    python3 revisio/revisio.py --local [--contra REF]     # només els fitxers d'aquí: és la prova que decideix si es publica
+                                                          # (publica.yml). Amb --contra, també que no s'hagin perdut dades
+                                                          # respecte d'aquella versió (p. ex. origin/publicat)
 """
 import datetime as dt
 import json
@@ -18,6 +23,7 @@ import time
 import math
 import re
 import os
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -146,10 +152,10 @@ def revisa_dades():
         error('dades', 'dades/actual.json encara és de mostra ("exemple": true)')
     d_act = dies_des_de(act['actualitzat'])
     if d_act > 8:
-        error('dades', f'dades/actual.json fa {d_act:.0f} dies que no s\'actualitza ({act["actualitzat"]})')
+        error('antiguitat', f'dades/actual.json fa {d_act:.0f} dies que no s\'actualitza ({act["actualitzat"]})')
     d_obs = dies_des_de(act['data'])
     if d_obs > 21:
-        error('dades', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies)')
+        error('antiguitat', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies)')
     elif d_obs > 12:
         avis('dades', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies; pot ser per núvols)')
     for nom, z in act.get('zones', {}).items():
@@ -224,7 +230,7 @@ def revisa_dades():
         if resum.get('exemple'):
             error('clima', 'dades/clima/resum.json encara és de mostra')
         if dies_des_de(resum['actualitzat']) > 9:
-            error('clima', f'dades/clima/resum.json fa més de 9 dies que no s\'actualitza ({resum["actualitzat"]})')
+            error('antiguitat', f'dades/clima/resum.json fa més de 9 dies que no s\'actualitza ({resum["actualitzat"]})')
         falten = [a for a in range(2000, t + 1) if not (ARREL / f'dades/clima/temporada_{a}.json').exists()]
         if falten:
             avis('clima', f'falten temporades: {falten}')
@@ -611,7 +617,68 @@ def revisa_enllacos():
         ok('enllaços', f'{len(pags)} pàgines sense enllaços trencats; {n} adreces externes responen')
 
 
+# ---------------------------------------------------------------- Prova abans de publicar
+
+def revisa_json():
+    """Tots els JSON del web es poden llegir al navegador (cap de tallat, cap NaN)."""
+    fitxers = sorted([*(ARREL / 'dades').rglob('*.json'), *(ARREL / 'i18n').glob('*.json'), *ARREL.glob('*.webmanifest'), *ARREL.glob('e[sn]/*.webmanifest')])
+    for f in fitxers:
+        try:
+            llegeix_json(f.relative_to(ARREL))
+        except ValueError as e:
+            error('dades', f'{f.relative_to(ARREL)} no es pot llegir: {e}')
+    ok('dades', f'{len(fitxers)} fitxers JSON llegits')
+
+
+# Sèries que només poden créixer: (fitxer, com se'n treuen les claus)
+CREIXEN = [('dades/serie.json', lambda d: {x['data'] for x in d['dies']}),
+           ('dades/perfils.json', lambda d: set(d['dies'])),
+           ('dades/llocs.json', lambda d: {f'{g}/{k}' for g in ('cims', 'estacions', 'rutes') for k in d[g]})]
+MAX_PERDUDES = 3     # un recàlcul pot descartar algun dia (núvols); més d'aquests és una pèrdua de dades
+
+
+def revisa_perdues(ref):
+    """Respecte de l'última versió publicada, no s'han esborrat fitxers de dades/clima ni dies o llocs de les sèries."""
+    def git(*a):
+        return subprocess.run(['git', *a], cwd=ARREL, capture_output=True, check=True).stdout
+    for fitxer, claus in CREIXEN:
+        abans = claus(json.loads(git('show', f'{ref}:{fitxer}')))
+        perdudes = sorted(abans - claus(llegeix_json(fitxer)))
+        if len(perdudes) > MAX_PERDUDES:
+            error('pèrdues', f'{fitxer}: falten {len(perdudes)} entrades de {len(abans)} que hi havia a la versió publicada ({", ".join(perdudes[:5])}…)')
+        else:
+            ok('pèrdues', f'{fitxer}: conserva les entrades publicades ({len(perdudes)} de menys)')
+    for f in git('ls-tree', '--name-only', ref, 'dades/clima/').decode().split():
+        if re.search(r'temporada_\d{4}\.json$', f) and not (ARREL / f).exists():
+            error('pèrdues', f'{f} era publicat i ara no hi és')
+
+
+def prova_local(args):
+    act = {}
+
+    def dades():
+        act['d'] = revisa_dades()
+    passos = [revisa_json, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d'))]
+    if '--contra' in args:
+        passos.append(lambda: revisa_perdues(args[args.index('--contra') + 1]))
+    for pas in passos:
+        try:
+            pas()
+        except Exception as e:
+            error('revisió', f'la comprovació ha petat: {type(e).__name__}: {e}')
+    # Unes dades velles es vigilen a la revisió diària; aturar la publicació no les faria més noves
+    atura = [e for e in informe['errors'] if not e.startswith('[antiguitat]')]
+    for e in dict.fromkeys(atura):
+        print(f'::error::{e}')
+    for e in informe['ok']:
+        print('ok    ' + e)
+    print(f'{len(atura)} errors a les dades')
+    sys.exit(1 if atura else 0)
+
+
 def main():
+    if '--local' in sys.argv:
+        prova_local(sys.argv)
     act = {}
 
     def dades():

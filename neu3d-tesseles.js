@@ -259,15 +259,24 @@ async function tesselaNeu(url) {
 }
 
 // ---------- Relleu ----------
-function pecaRel(k) {
-  if (pecesRel[k] !== undefined) { return pecesRel[k]; }
-  if (!idxRel || idxRel.peces.indexOf(k) < 0) { return (pecesRel[k] = Promise.resolve(null)); }
-  return (pecesRel[k] = bitmap('dades/relleu/r_' + k + '.webp').then((im) => {
+// De lluny, versions reduïdes del relleu (scripts/relleu_nivells.py): amb les peces de 30 m, una sola tessel·la de zoom
+// 8-10 les feia baixar gairebé totes (69 fitxers, 7,6 MB) en obrir la pàgina. El factor és el que deixa el relleu amb
+// un pas semblant al de la tessel·la (z 12: 28 m · z 11: 56 m · z 10: 113 m · z 8: 453 m).
+function factorRel(z) {
+  const f = z >= 12 ? 1 : z === 11 ? 2 : z >= 9 ? 4 : 16;
+  return f > 1 && idxRel.nivells && idxRel.nivells[f] ? f : 1;
+}
+// Peça k (fila_columna) del relleu original (f = 1) o reduït f vegades
+function pecaRel(k, f = 1) {
+  const nom = (f > 1 ? 'n' + f : 'r') + '_' + k, fitxer = 'dades/relleu/' + nom + '.webp';
+  if (pecesRel[nom] !== undefined) { return pecesRel[nom]; }
+  if (!idxRel || (f > 1 ? idxRel.nivells[f] : idxRel.peces).indexOf(k) < 0) { return (pecesRel[nom] = Promise.resolve(null)); }
+  return (pecesRel[nom] = bitmap(fitxer).then((im) => {
     const c = new OffscreenCanvas(im.width, im.height), cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0);
     const d = cx.getImageData(0, 0, c.width, c.height).data, alt = new Int16Array(c.width * c.height);
     for (let i = 0; i < alt.length; i++) { alt[i] = d[i * 4] * 256 + d[i * 4 + 1]; }
-    delete imatges['dades/relleu/r_' + k + '.webp'];
+    delete imatges[fitxer];
     return { w: c.width, alt };
   }, () => null));
 }
@@ -282,13 +291,13 @@ async function pixelsRelleu(z, x, y) {
   const T = T_DEM, n = Math.pow(2, z), out = new Float32Array(T * T).fill(NaN);
   let falten = T * T;
   if (idxRel) {
-    const P = idxRel.peca, lon = (i) => (x + i / T) / n * 360 - 180;
+    const P = idxRel.peca, F = factorRel(z), lon = (i) => (x + i / T) / n * 360 - 180;
     const lat = (j) => { const my = Math.PI * (1 - 2 * (y + j / T) / n); return (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180 / Math.PI; };
-    const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat;
+    const gx = (lo) => (lo - idxRel.oest) / idxRel.pas_lon / F, gy = (la) => (idxRel.nord - la) / idxRel.pas_lat / F;
     const x0 = Math.floor(gx(lon(0)) / P), x1 = Math.floor(gx(lon(T)) / P), y0 = Math.floor(gy(lat(0)) / P), y1 = Math.floor(gy(lat(T)) / P);
     const pc = {}, ks = [];
     for (let b = y0; b <= y1; b++) { for (let a = x0; a <= x1; a++) { if (a >= 0 && b >= 0) { ks.push(b + '_' + a); } } }
-    const ps = await Promise.all(ks.map(pecaRel));
+    const ps = await Promise.all(ks.map((k) => pecaRel(k, F)));
     ks.forEach((k, i) => { pc[k] = ps[i]; });
     if (ps.some(Boolean)) {
       const px = (X, Y) => { const p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)]; if (!p) { return NaN; } const v = p.alt[(Y % P) * p.w + (X % P)]; return v > 0 ? v : NaN; };
@@ -371,7 +380,7 @@ async function perfil(punts, clau) {
   if (idxRel) {
     const ks = new Set();
     punts.forEach((p) => { const X = gx(p.lon), Y = gy(p.lat); for (const dy of [-4, 4]) { for (const dx of [-4, 4]) { ks.add(Math.floor((Y + dy) / P) + '_' + Math.floor((X + dx) / P)); } } });
-    const ll = [...ks]; const ps = await Promise.all(ll.map(pecaRel)); ll.forEach((k, i) => { pc[k] = ps[i]; });
+    const ll = [...ks]; const ps = await Promise.all(ll.map((k) => pecaRel(k))); ll.forEach((k, i) => { pc[k] = ps[i]; });
   }
   const alt = (X, Y) => { if (X < 0 || Y < 0) { return null; } const p = pc[Math.floor(Y / P) + '_' + Math.floor(X / P)]; if (!p) { return null; } const v = p.alt[(Y % P) * p.w + (X % P)]; return v > 0 ? v : null; };
   const pend = (X, Y, lat) => {
