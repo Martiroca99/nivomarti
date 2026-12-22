@@ -384,7 +384,7 @@ window.diesDes = function (dataISO) {
 //    Els textos van en català: i18n/idioma.js els tradueix (i el mes de la data) a les pàgines es/ i en/.
 window.MESOS_CURTS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
 // Càlcul de reserva (qualitat/recalcul/publica.py): si Earth Engine falla, la imatge de dades/actual.json es pot haver calculat
-// amb un altre programa (origen: 'reserva'). Es diu a tot arreu on surt la data, i no es compara amb altres temporades.
+// amb un altre programa (origen: 'reserva'). Es diu amb una etiqueta curta al costat de la data, sense cap avís, i no es compara amb altres temporades.
 // Qui llegeix actual.json crida marcaReserva(a) abans de pintar res.
 window.marcaReserva = function (a) { window.imatgeReserva = a && a.origen === 'reserva' ? a.data : null; return !!window.imatgeReserva; };
 window.quanImatge = function (dataISO) {
@@ -412,32 +412,28 @@ var AVIS_DADA = {
   ca: { mesos: ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'],
     data: function (d, m, a) { return d + ' ' + m + ' de ' + a; }, del: function (d, t) { return (d === 1 || d === 11 ? 'de l\'' : 'del ') + t; },
     vella: ['Dada {del}, de fa {n} dies.', 'És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.'],
-    fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'],
-    reserva: ['Càlcul de reserva.', 'El sistema de càlcul habitual (Google Earth Engine) no està disponible. La neu de la imatge {del} s\'ha calculat amb un altre programa i pot diferir una mica del càlcul habitual, que la substituirà quan torni. No entra a rècords, rànquings ni mitjanes.'] },
+    fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'] },
   es: { mesos: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
     data: function (d, m, a) { return d + ' de ' + m + ' de ' + a; }, del: function (d, t) { return 'del ' + t; },
     vella: ['Dato {del}, de hace {n} días.', 'Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.'],
-    fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'],
-    reserva: ['Cálculo de reserva.', 'El sistema de cálculo habitual (Google Earth Engine) no está disponible. La nieve de la imagen {del} se ha calculado con otro programa y puede diferir un poco del cálculo habitual, que la sustituirá cuando vuelva. No entra en récords, rankings ni medias.'] },
+    fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'] },
   en: { mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     data: function (d, m, a) { return d + ' ' + m + ' ' + a; }, del: function (d, t) { return 'from ' + t; },
     vella: ['Data {del}, {n} days ago.', 'This is the latest clear image we have. The snow may have changed a lot since then.'],
-    fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'],
-    reserva: ['Backup calculation.', 'The usual processing system (Google Earth Engine) is unavailable. Snow in the image {del} was calculated with a different program and may differ slightly from the usual calculation, which will replace it once it is back. It is left out of records, rankings and averages.'] }
+    fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'] }
 };
 window.avisDada = function (el, dataISO) {
   var e = window.estatDada(dataISO);
   if (!el || !e) { return; }
-  var clau = window.imatgeReserva === dataISO ? 'reserva' : e.estat;     // la data de la imatge ja hi surt: un sol avís
-  el.hidden = clau === 'recent';
+  el.hidden = e.estat === 'recent';
   if (el.hidden) { el.textContent = ''; return; }
   var L = AVIS_DADA[(document.documentElement.lang || 'ca').slice(0, 2)] || AVIS_DADA.ca, p = dataISO.split('-');
   var del = L.del(Number(p[2]), L.data(Number(p[2]), L.mesos[Number(p[1]) - 1], p[0]));
   var omple = function (t) { return t.replace('{del}', del).replace('{n}', e.dies); };
-  el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', clau);
+  el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', e.estat);
   el.textContent = '';
-  var b = document.createElement('b'); b.textContent = omple(L[clau][0]);
-  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(L[clau][1])));
+  var b = document.createElement('b'); b.textContent = omple(L[e.estat][0]);
+  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(L[e.estat][1])));
 };
 // Percentatges molt petits: si hi ha neu, mai «0 %». q és la quantitat (km² o ha) i pas, el graó de l'arrodoniment (1 o 0,1).
 window.pctPetit = function (pct, q, pas) {
@@ -495,7 +491,6 @@ window.marcaImatge = function (dataISO, arrel) {
     // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
     var cap = document.querySelector('.ll-pag > .ll-cap');
     if (cap && window.LLOC && window.LLOC.data) {
-      if (window.LLOC.reserva) { window.imatgeReserva = window.LLOC.data; }
       var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
       window.avisDada(av, window.LLOC.data);
       if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }

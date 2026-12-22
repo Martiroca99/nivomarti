@@ -339,7 +339,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=26" defer></script>\n%s\n</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
-        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dict(dades_js, **marca_reserva()), ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
+        capcalera(P, l, carpeta, idd, h1, sub, tec + marca_reserva(l)), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
 
 
 # =============================== VISTA DES DEL CIM ===============================
@@ -564,10 +564,11 @@ def grafic_temporada(corba, l, data, h=None):
     return ''.join(s)
 
 
-def marca_reserva():
-    """{'reserva': True} si la imatge d'ara és un càlcul de reserva: comu.js ho diu a dalt de la fitxa."""
+def marca_reserva(l):
+    """« · càlcul de reserva» si la imatge d'ara s'ha calculat sense Earth Engine (qualitat/recalcul/publica.py). Si no, res."""
     with open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8') as f:
-        return {'reserva': True} if json.load(f).get('origen') == 'reserva' else {}
+        reserva = json.load(f).get('origen') == 'reserva'
+    return ' · ' + {'ca': 'càlcul de reserva', 'es': 'cálculo de reserva', 'en': 'backup calculation'}[l] if reserva else ''
 
 
 def postal_de_avui(r):

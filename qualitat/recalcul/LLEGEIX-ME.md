@@ -56,7 +56,7 @@ marges de la neu, perquè Earth Engine hi calcula la neu amb la imatge ja reduï
 Només amb el sí d'en Martí per a aquell dia concret. Cap robot ho fa tot sol.
 
 1. Calcular-lo sense publicar-lo: `recalcul.yml` amb «reserva». Ensenyar-li les xifres i els mapes.
-2. Si diu que sí: `reserva.yml` amb el dia. El web el mostra amb l'etiqueta «Càlcul de reserva» i un avís.
+2. Si diu que sí: `reserva.yml` amb el dia. El web el mostra amb l'etiqueta «Càlcul de reserva» al costat de la data, sense cap avís.
 3. Per treure'l abans d'hora: `reserva.yml` amb el dia buit.
 
 El dia només es desa a `dades/actual.json` (`origen: "reserva"`) i als mapes, mai a `serie.json` ni a `perfils.json`: per això
