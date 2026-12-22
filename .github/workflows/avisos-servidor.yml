@@ -1,0 +1,65 @@
+name: Servidor d'avisos (Cloudflare)
+# Prova el servidor a cada canvi i, a la branca principal, el publica. Explicació: avisos-servidor/LLEGEIX-ME.md
+on:
+  push:
+    branches: [main]
+    paths: ['avisos-servidor/servidor.mjs', 'scripts/avisos_servidor.py', '.github/workflows/avisos-servidor.yml']
+  pull_request:
+    paths: ['avisos-servidor/**', 'scripts/avisos.py', 'scripts/avisos_servidor.py', 'avisos-web.js', 'sw.js', '.github/scripts/prova_avisos*', '.github/workflows/avisos-servidor.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avisos-servidor-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm install --prefix "$RUNNER_TEMP/n" --no-audit --no-fund miniflare@4.20260730.0 http_ece@1.2.3
+      - name: Servidor
+        run: cd "$RUNNER_TEMP/n" && node "$GITHUB_WORKSPACE/.github/scripts/prova_avisos_servidor.mjs"
+      - name: Publicació i enviament
+        run: python .github/scripts/prova_avisos_enviament.py
+  publica:
+    needs: prova
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Publica
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python scripts/avisos_servidor.py
+      - name: Desa l'adreça
+        run: |
+          if [ ! -f dades/avisos-servidor.json ]; then exit 0; fi
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp dades/avisos-servidor.json "$RUNNER_TEMP/servidor.json"
+          for intent in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp "$RUNNER_TEMP/servidor.json" dades/avisos-servidor.json
+            git add dades/avisos-servidor.json
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            git commit -q -m "Adreça del servidor d'avisos"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
