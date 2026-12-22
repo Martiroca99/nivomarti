@@ -6,6 +6,7 @@ Obre cada pàgina, la recorre i falla si hi ha un error de JavaScript, si la pà
 gràfic o un mapa que es veu és buit. Desa captures a mobils/. Les fonts externes funcionen com per a qualsevol visitant; si
 una no respon no compta. No és un mòbil físic: la velocitat, la memòria i la pantalla sota el sol no es proven aquí.
 """
+import atexit
 import functools
 import http.server
 import json
@@ -60,6 +61,12 @@ def executa(*a):
     return subprocess.run(a, capture_output=True, text=True, check=True).stdout
 
 
+def engega(*a):
+    # Sense heretar la sortida: si el controlador quedés viu amb ella oberta, el pas de GitHub no s'acabaria mai
+    p = subprocess.Popen(a, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    atexit.register(p.kill)
+
+
 def espera_port(url):
     for _ in range(60):
         try:
@@ -79,7 +86,7 @@ def iphone(port):
     if mobil['state'] != 'Booted':
         executa('xcrun', 'simctl', 'boot', mobil['udid'])
     executa('xcrun', 'simctl', 'bootstatus', mobil['udid'], '-b')
-    subprocess.Popen(['safaridriver', '-p', '4444'])
+    engega('safaridriver', '-p', '4444')
     espera_port('http://127.0.0.1:4444/status')
     op = webdriver.SafariOptions()
     op.set_capability('platformName', 'iOS')
@@ -102,10 +109,12 @@ def android(port):
     zip_.unlink()
     prog = next(Path('/tmp/chromedriver').rglob('chromedriver'))
     prog.chmod(0o755)
-    subprocess.Popen([str(prog), '--port=9515'])
+    engega(str(prog), '--port=9515')
     espera_port('http://127.0.0.1:9515/status')
     op = webdriver.ChromeOptions()
     op.add_experimental_option('androidPackage', 'com.android.chrome')
+    op.add_argument('--disable-fre')
+    op.add_argument('--no-first-run')
     return webdriver.Remote('http://127.0.0.1:9515', options=op), f'http://127.0.0.1:{port}/'
 
 
