@@ -33,9 +33,14 @@ def valors(zones, noms):
             'sense': [x and x['pct_sense_dades'] for x in z], 'cota': [x and x['cota'] for x in z]}
 
 
-def calcula_dia(data, font, c):
-    """(registre com els de dades/serie.json, perfils com els de dades/perfils.json, km² nevats dins del bosc i fora)."""
-    files, vist, _ = motor.calcula(motor.imatge(data, font, c), c)
+def calcula_dia(data, font, c, mapes_a=None):
+    """(registre com els de dades/serie.json, perfils com els de dades/perfils.json, km² nevats dins del bosc i fora).
+    mapes_a: carpeta on es fan també els mapes, amb els mateixos píxels que la xifra."""
+    im = motor.imatge(data, font, c, extres=('B02',) if mapes_a else ())
+    files, vist, neu = motor.calcula(im, c)
+    if mapes_a:
+        import mapes
+        web.desa(os.path.join(mapes_a, 'mapa.json'), mapes.fes_mapes(data, im, vist, neu, c, mapes_a))
     dia = web.resultat_dia(files, c['noms'], data, float(vist[c['zona'] > 0].mean()))
     bosc = [round(web.resum(web.perfil(files, lambda f, b=b: f['bosc'] == b))['est'] / 100, 1) for b in (1, 0)]
     return dia, web.perfils_dia(files, c['noms']), bosc
@@ -77,7 +82,7 @@ def reserva(dies, surt, c, serie):
     os.makedirs(surt, exist_ok=True)
     ara = {d['data']: d for d in serie}
     for data in dies:
-        dia, perfils, _ = calcula_dia(data, 'l1c', c)
+        dia, perfils, _ = calcula_dia(data, 'l1c', c, mapes_a=os.path.join(surt, data))
         dia['origen'] = 'reserva'
         web.desa(os.path.join(surt, 'reserva_%s.json' % data), {'dia': dia, 'perfils': perfils})
         z, w = dia['zones'][TOTA], ara.get(data)
