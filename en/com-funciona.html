@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ef4c7c29"></script>
+  <script src="i18n/en.js?v=72df6d2e"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -649,7 +649,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Series since 2000 (MODIS)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">NASA MOD10A1 product</td><td class="ajusta">Same stations: 86.6 % accuracy, kappa 0.73</td></tr>
       <tr><td class="ajusta">Snow line (50 %)</td><td><span class="estat-ok">Validated</span></td><td class="ajusta">Regional snow line elevation (Krajčí et al. 2014), with a logistic fit</td><td class="ajusta">Matches Krajčí's method (29 m mean difference over 195 days). Against XEMA stations, 86 % correct; when it fails, the station is about 165 m from the line (median). It marks where half of the terrain is snow-covered: at the stations there is often snow some 250 m lower</td></tr>
       <tr><td class="ajusta">Snow water, snowfall and melt (ERA5-Land)</td><td>External source</td><td class="ajusta">ECMWF reanalysis (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Underestimates in the mountains: only for comparing years</td></tr>
-      <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature lapse rate, XEMA stations</td><td class="ajusta">Not yet compared with radiosondes</td></tr>
+      <tr><td class="ajusta">0 °C isotherm</td><td>Standard method</td><td class="ajusta">Temperature gradient with altitude, 10 fixed XEMA stations since 2002-03</td><td class="ajusta">Winter by winter, correlation of 0.96 with the isotherm of the ERA5 reanalysis. Not yet compared with radiosondes</td></tr>
       <tr><td class="ajusta">Avalanche danger and station snow depth</td><td>Official source</td><td class="ajusta">ICGC and Meteocat</td><td class="ajusta">That of each agency</td></tr>
       <tr><td class="ajusta">Trip planner slopes</td><td>Standard method</td><td class="ajusta">Copernicus 30 m terrain model; 30° as the avalanche-terrain threshold (McClung and Schaerer, <i>The Avalanche Handbook</i>)</td><td class="ajusta">A 30 m elevation model smooths slopes: the real slope can be steeper. It only gives the slope, not the danger: always follow the BPA and the ICGC <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoíndex</a></td></tr>
       <tr><td class="ajusta">Daily VIIRS snow line (home page, “Day by day”)</td><td><span class="beta">BETA</span></td><td class="ajusta">NASA VIIRS NDSI Snow Cover product (NDSI ≥ 0.4) and the same snow line fit as Sentinel-2 (Krajčí et al. 2014); the map paints the 30 m terrain above the line</td><td class="ajusta">Against the same-day Sentinel-2 snow line, 2021-22 to 2026-27 seasons: 66 m mean difference, within 200 m 96 % of the time (83 days). Not yet compared directly with XEMA stations</td></tr>
@@ -709,7 +709,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">MODIS snow</td><td class="ajusta">NDSI_Snow_Cover ≥ 40</td><td class="ajusta">Hall et al. (2002). Validation with the stations: 86.6 % correct, kappa 0.73</td><td><span class="estat-ok">Validated</span></td></tr>
       <tr><td class="ajusta">Valid MODIS day</td><td class="ajusta">≥ 50 % cloud-free</td><td class="ajusta">Days that meet it agree better with Sentinel-2 (RMSE from 8.6 to 7.1 points)</td><td>Chosen value, not tested by us</td></tr>
       <tr><td class="ajusta">Snow albedo</td><td class="ajusta">Only pixels with NDSI ≥ 0.7</td><td class="ajusta">Our own filter to remove forest and patches, not tested separately</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
-      <tr><td class="ajusta">0 °C isotherm</td><td class="ajusta">Temperature–altitude line, XEMA stations ≥ 900 m</td><td class="ajusta">Linear lapse rate, standard method. Not compared with radiosondes</td><td>Published</td></tr>
+      <tr><td class="ajusta">0 °C isotherm</td><td class="ajusta">Temperature–altitude line, 10 fixed XEMA stations ≥ 900 m, since 2002-03</td><td class="ajusta">Linear gradient, standard method. Always the same stations, so that network changes do not alter the series. Correlation of 0.96 with the ERA5 winter isotherm (Hersbach et al., 2020). Not compared with radiosondes</td><td>Published</td></tr>
       <tr><td class="ajusta">Snow water, snowfall and melt</td><td class="ajusta">ERA5-Land, 9 km cells</td><td class="ajusta">Muñoz-Sabater et al. (2021). It falls short in the mountains: only for comparing years</td><td>Official source</td></tr>
       <tr class="grup"><th colspan="4">When the snow will melt</th></tr>
       <tr><td class="ajusta">Melt date of a band</td><td class="ajusta">When it drops below 50 % snow cover in spring</td><td class="ajusta">At the XEMA stations snow lasts longer: 19 days median (67 cases). Cross-validation: mean error of 20 days; only 45 % of the dates fall within the band shown</td><td><a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></td></tr>
@@ -953,7 +953,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-albedo">Albedo</dt>
     <dd>The fraction of sunlight a surface reflects, from 0 to 100 %. Fresh snow reflects more than 80 %; as it ages, gets dirty or starts to melt, its albedo drops, it absorbs more energy and melts faster.</dd>
     <dt id="glossari-isoterma">0 °C isotherm</dt>
-    <dd>Elevation where the daily mean temperature is 0 °C. It is computed every day from the Pyrenean <a href="en/com-funciona.html#glossari-xema">XEMA</a> stations above 900 m, by fitting a straight line between temperature and elevation. Above it, it freezes on average; it indicates the elevation where snow can last.</dd>
+    <dd>Elevation where the daily mean temperature is 0 °C. It is computed every day from 10 Pyrenean <a href="en/com-funciona.html#glossari-xema">XEMA</a> stations above 900 m, always the same ones, by fitting a straight line between temperature and elevation. Above it, it freezes on average; it indicates the elevation where snow can last.</dd>
     <dt id="glossari-habitual">% of normal</dt>
     <dd>Today's snow-covered area divided by the average for the same date in previous seasons. 100 % means normal snow cover; 80 %, 20 % below normal. The reference is the seasons since 2017 seen by Sentinel-2, and the figure is the same across the whole site.</dd>
     <dt id="glossari-record">Record</dt>

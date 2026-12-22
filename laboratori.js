@@ -308,7 +308,8 @@
     var cz = perZona(D.resum.clima, z), cl = cz && cz[v.hab];
     if (!cl || !cl.mitjana) { return null; }
     var idx = {}; D.resum.dies_clima.forEach(function (md, i) { idx[md] = i; });
-    var p = D.resum.periode_clima, per = p ? p[0] + '–' + (p[1] + 1) : '';
+    var p = D.resum.periode_clima, des = v.k === 'iso' && D.resum.parametres && D.resum.parametres.xema_des_de;   // la isoterma comença el 2002-03
+    var per = p ? Math.max(p[0], des || p[0]) + '–' + (p[1] + 1) : '';
     function serieClima(arr) { return arr ? D.resum.dies_clima.map(function (md, i) { return { x: xRef((Number(md.slice(0, 2)) >= 8 ? '2003-' : '2004-') + md), y: arr[i] }; }) : null; }
     return { nom: 'Habitual ' + CURT[v.f] + ' ' + per, curt: CURT[v.f], mitjana: serieClima(cl.mitjana), p10: serieClima(cl.p10), p90: serieClima(cl.p90),
       f: function (d) { var i = idx[d.slice(5)]; return i == null ? null : cl.mitjana[i]; } };
@@ -558,7 +559,7 @@
     { k: 's2_mitjana', f: 's2', nom: 'Superfície nevada mitjana', u: 'km²', desc: 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny (Sentinel-2, com al rànquing de la portada).' },
     { k: 's2_max', f: 's2', nom: 'Superfície nevada màxima', u: 'km²', desc: 'La superfície nevada més gran vista en una imatge Sentinel-2 de la temporada.' },
     { k: 'alta_max', f: 'alta', nom: "Màxim d'aigua a la neu", u: 'mm', dec: 1, beta: true, desc: "El màxim setmanal d'aigua a la neu de la millor estimació (Sentinel-2 + XEMA), des del 2021." },
-    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0 °C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de l\'isoterma de 0 °C de desembre a març (estacions XEMA). Només per a tota l\'àrea.' },
+    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0 °C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de la isoterma de 0 °C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.' },
     { k: 'dies_neu', f: 'modis', nom: 'Dies de neu', u: 'dies', desc: 'Nombre mitjà de dies que un punt de la zona ha estat nevat (de l\'1 d\'octubre al 31 de juliol).' },
     { k: 'dies_50', f: 'modis', nom: 'Dies amb més de mitja zona nevada', u: 'dies', desc: 'Dies en què més de la meitat de la zona era nevada.' },
     { k: 'sup_max_km2', f: 'modis', nom: 'Superfície màxima', u: 'km²', desc: 'La superfície nevada més gran de la temporada (MODIS).' },

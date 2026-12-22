@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-21T18:13Z",
+ "generat": "2026-12-22T07:20Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -814,48 +814,48 @@
  },
  "regla_isoterma": {
   "n": 146,
-  "biaix": -121.3,
-  "mediana": -91.5,
-  "eam": 359.9,
-  "eqm": 472.9,
-  "p10": -747.0,
-  "p25": -384.3,
-  "p75": 153.6,
-  "p90": 436.0,
+  "biaix": -88.1,
+  "mediana": -48.3,
+  "eam": 349.2,
+  "eqm": 458.6,
+  "p10": -693.3,
+  "p25": -331.9,
+  "p75": 206.3,
+  "p90": 459.0,
   "regla_m": 300,
   "per_dies": {
    "1": {
     "n": 94,
-    "biaix": -86.7,
-    "mediana": -56.1,
-    "eam": 358.4,
-    "eqm": 475.8,
-    "p10": -747.0,
-    "p25": -372.4,
-    "p75": 187.8,
-    "p90": 466.4
+    "biaix": -59.5,
+    "mediana": -8.4,
+    "eam": 347.2,
+    "eqm": 459.4,
+    "p10": -693.3,
+    "p25": -325.5,
+    "p75": 213.2,
+    "p90": 474.6
    },
    "2": {
     "n": 33,
-    "biaix": -148.8,
-    "mediana": -126.4,
-    "eam": 346.1,
-    "eqm": 434.4,
-    "p10": -649.0,
-    "p25": -376.3,
-    "p75": 131.4,
-    "p90": 402.3
+    "biaix": -120.3,
+    "mediana": -83.0,
+    "eam": 342.8,
+    "eqm": 431.1,
+    "p10": -615.0,
+    "p25": -350.0,
+    "p75": 137.0,
+    "p90": 446.6
    },
    "3": {
     "n": 19,
-    "biaix": -244.3,
-    "mediana": -189.0,
-    "eam": 391.2,
-    "eqm": 520.4,
-    "p10": -1030.0,
-    "p25": -493.0,
-    "p75": 186.0,
-    "p90": 283.0
+    "biaix": -173.4,
+    "mediana": -50.0,
+    "eam": 369.7,
+    "eqm": 498.9,
+    "p10": -956.0,
+    "p25": -441.0,
+    "p75": 320.0,
+    "p90": 335.0
    }
   },
   "casos": [
@@ -863,7 +863,7 @@
     "data": "2018-01-01",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1325,
-    "isoterma": 1511,
+    "isoterma": 1650,
     "dies": 3,
     "dies_neu": [
      3
@@ -873,7 +873,7 @@
     "data": "2018-01-01",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1700,
-    "isoterma": 1511,
+    "isoterma": 1650,
     "dies": 3,
     "dies_neu": [
      3
@@ -883,7 +883,7 @@
     "data": "2018-01-11",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1575,
-    "isoterma": 1218,
+    "isoterma": 1328,
     "dies": 1,
     "dies_neu": [
      1
@@ -893,7 +893,7 @@
     "data": "2018-01-11",
     "zona": "Pallaresa",
     "cota": 1330,
-    "isoterma": 1218,
+    "isoterma": 1328,
     "dies": 1,
     "dies_neu": [
      1
@@ -903,7 +903,7 @@
     "data": "2018-03-02",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1185,
-    "isoterma": 1090,
+    "isoterma": 966,
     "dies": 1,
     "dies_neu": [
      1,
@@ -914,7 +914,7 @@
     "data": "2018-03-02",
     "zona": "Pallaresa",
     "cota": 1545,
-    "isoterma": 1052,
+    "isoterma": 922,
     "dies": 1,
     "dies_neu": [
      1,
@@ -925,7 +925,7 @@
     "data": "2018-03-02",
     "zona": "Perafita - Puigpedrós",
     "cota": 1585,
-    "isoterma": 941,
+    "isoterma": 792,
     "dies": 1,
     "dies_neu": [
      1,
@@ -936,7 +936,7 @@
     "data": "2018-03-02",
     "zona": "Prepirineu",
     "cota": 1525,
-    "isoterma": 744,
+    "isoterma": 589,
     "dies": 2,
     "dies_neu": [
      2,
@@ -947,7 +947,7 @@
     "data": "2018-03-07",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1565,
-    "isoterma": 1629,
+    "isoterma": 1627,
     "dies": 2,
     "dies_neu": [
      2
@@ -957,7 +957,7 @@
     "data": "2018-03-22",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1190,
-    "isoterma": 1188,
+    "isoterma": 1280,
     "dies": 1,
     "dies_neu": [
      1,
@@ -969,7 +969,7 @@
     "data": "2018-11-27",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1470,
-    "isoterma": 1619,
+    "isoterma": 1676,
     "dies": 1,
     "dies_neu": [
      1,
@@ -980,7 +980,7 @@
     "data": "2018-11-27",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1895,
-    "isoterma": 1620,
+    "isoterma": 1679,
     "dies": 1,
     "dies_neu": [
      1,
@@ -991,7 +991,7 @@
     "data": "2018-11-27",
     "zona": "Pallaresa",
     "cota": 2005,
-    "isoterma": 1617,
+    "isoterma": 1673,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1002,7 +1002,7 @@
     "data": "2018-12-17",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1435,
-    "isoterma": 1916,
+    "isoterma": 1927,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1013,7 +1013,7 @@
     "data": "2018-12-17",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1935,
-    "isoterma": 1959,
+    "isoterma": 1969,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1024,7 +1024,7 @@
     "data": "2018-12-17",
     "zona": "Pallaresa",
     "cota": 1945,
-    "isoterma": 1957,
+    "isoterma": 1967,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1035,7 +1035,7 @@
     "data": "2018-12-17",
     "zona": "Perafita - Puigpedrós",
     "cota": 2085,
-    "isoterma": 1978,
+    "isoterma": 1987,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1046,7 +1046,7 @@
     "data": "2019-01-11",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1360,
-    "isoterma": 1302,
+    "isoterma": 1363,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1057,7 +1057,7 @@
     "data": "2019-01-11",
     "zona": "Pallaresa",
     "cota": 2050,
-    "isoterma": 1295,
+    "isoterma": 1357,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1068,7 +1068,7 @@
     "data": "2019-01-26",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1355,
-    "isoterma": 826,
+    "isoterma": 866,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1080,7 +1080,7 @@
     "data": "2019-01-26",
     "zona": "Pallaresa",
     "cota": 1070,
-    "isoterma": 847,
+    "isoterma": 889,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1092,7 +1092,7 @@
     "data": "2019-01-26",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1950,
-    "isoterma": 731,
+    "isoterma": 767,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1103,7 +1103,7 @@
     "data": "2019-01-26",
     "zona": "Ter - Freser",
     "cota": 1959,
-    "isoterma": 723,
+    "isoterma": 751,
     "dies": 3,
     "dies_neu": [
      3
@@ -1113,7 +1113,7 @@
     "data": "2019-01-31",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1275,
-    "isoterma": 1056,
+    "isoterma": 1117,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1124,7 +1124,7 @@
     "data": "2019-01-31",
     "zona": "Ter - Freser",
     "cota": 1407,
-    "isoterma": 1058,
+    "isoterma": 1121,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1135,7 +1135,7 @@
     "data": "2019-01-31",
     "zona": "Prepirineu",
     "cota": 1690,
-    "isoterma": 1055,
+    "isoterma": 1115,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1146,7 +1146,7 @@
     "data": "2019-03-07",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1890,
-    "isoterma": 2235,
+    "isoterma": 2273,
     "dies": 1,
     "dies_neu": [
      1
@@ -1156,7 +1156,7 @@
     "data": "2019-11-17",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1000,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1166,7 +1166,7 @@
     "data": "2019-11-17",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1030,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1176,7 +1176,7 @@
     "data": "2019-11-17",
     "zona": "Pallaresa",
     "cota": 1395,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1186,7 +1186,7 @@
     "data": "2019-11-17",
     "zona": "Perafita - Puigpedrós",
     "cota": 1650,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1196,7 +1196,7 @@
     "data": "2019-11-17",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1585,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1206,7 +1206,7 @@
     "data": "2019-11-17",
     "zona": "Ter - Freser",
     "cota": 1708,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1216,7 +1216,7 @@
     "data": "2019-11-17",
     "zona": "Prepirineu",
     "cota": 1806,
-    "isoterma": 1313,
+    "isoterma": 1365,
     "dies": 3,
     "dies_neu": [
      3
@@ -1226,7 +1226,7 @@
     "data": "2019-12-07",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1785,
-    "isoterma": 2151,
+    "isoterma": 2245,
     "dies": 3,
     "dies_neu": [
      3
@@ -1236,7 +1236,7 @@
     "data": "2019-12-07",
     "zona": "Ter - Freser",
     "cota": 1925,
-    "isoterma": 2151,
+    "isoterma": 2245,
     "dies": 3,
     "dies_neu": [
      3
@@ -1246,7 +1246,7 @@
     "data": "2019-12-22",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1545,
-    "isoterma": 2295,
+    "isoterma": 2296,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1257,7 +1257,7 @@
     "data": "2019-12-22",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1700,
-    "isoterma": 2300,
+    "isoterma": 2321,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1269,7 +1269,7 @@
     "data": "2019-12-22",
     "zona": "Pallaresa",
     "cota": 1720,
-    "isoterma": 2295,
+    "isoterma": 2297,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1290,7 +1290,7 @@
     "data": "2020-01-11",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1515,
-    "isoterma": 1668,
+    "isoterma": 1693,
     "dies": 1,
     "dies_neu": [
      1
@@ -1300,7 +1300,7 @@
     "data": "2020-03-11",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1695,
-    "isoterma": 1827,
+    "isoterma": 1832,
     "dies": 2,
     "dies_neu": [
      2
@@ -1310,7 +1310,7 @@
     "data": "2020-03-11",
     "zona": "Pallaresa",
     "cota": 2009,
-    "isoterma": 1827,
+    "isoterma": 1832,
     "dies": 2,
     "dies_neu": [
      2
@@ -1320,7 +1320,7 @@
     "data": "2020-12-26",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1000,
-    "isoterma": 1154,
+    "isoterma": 1189,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1331,7 +1331,7 @@
     "data": "2020-12-26",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1710,
-    "isoterma": 1014,
+    "isoterma": 1066,
     "dies": 1,
     "dies_neu": [
      1
@@ -1341,7 +1341,7 @@
     "data": "2020-12-26",
     "zona": "Pallaresa",
     "cota": 1580,
-    "isoterma": 1014,
+    "isoterma": 1066,
     "dies": 1,
     "dies_neu": [
      1
@@ -1351,7 +1351,7 @@
     "data": "2020-12-26",
     "zona": "Perafita - Puigpedrós",
     "cota": 1776,
-    "isoterma": 1014,
+    "isoterma": 1066,
     "dies": 1,
     "dies_neu": [
      1
@@ -1361,7 +1361,7 @@
     "data": "2020-12-31",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1440,
-    "isoterma": 1208,
+    "isoterma": 1318,
     "dies": 3,
     "dies_neu": [
      3
@@ -1371,7 +1371,7 @@
     "data": "2020-12-31",
     "zona": "Pallaresa",
     "cota": 1335,
-    "isoterma": 1208,
+    "isoterma": 1318,
     "dies": 3,
     "dies_neu": [
      3
@@ -1381,7 +1381,7 @@
     "data": "2021-03-21",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1435,
-    "isoterma": 1309,
+    "isoterma": 1360,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1392,7 +1392,7 @@
     "data": "2021-11-26",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1626,
-    "isoterma": 1725,
+    "isoterma": 1771,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1404,7 +1404,7 @@
     "data": "2021-12-06",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1190,
-    "isoterma": 1224,
+    "isoterma": 1313,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1415,7 +1415,7 @@
     "data": "2021-12-06",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1150,
-    "isoterma": 1104,
+    "isoterma": 1198,
     "dies": 1,
     "dies_neu": [
      1
@@ -1425,7 +1425,7 @@
     "data": "2021-12-11",
     "zona": "Ter - Freser",
     "cota": 1355,
-    "isoterma": 1464,
+    "isoterma": 1572,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1436,7 +1436,7 @@
     "data": "2022-04-05",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1570,
-    "isoterma": 1000,
+    "isoterma": 1074,
     "dies": 3,
     "dies_neu": [
      3
@@ -1446,7 +1446,7 @@
     "data": "2022-04-05",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2065,
-    "isoterma": 1000,
+    "isoterma": 1074,
     "dies": 3,
     "dies_neu": [
      3
@@ -1456,7 +1456,7 @@
     "data": "2022-04-05",
     "zona": "Pallaresa",
     "cota": 2030,
-    "isoterma": 1000,
+    "isoterma": 1074,
     "dies": 3,
     "dies_neu": [
      3
@@ -1466,7 +1466,7 @@
     "data": "2022-04-25",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1979,
-    "isoterma": 1925,
+    "isoterma": 1927,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1477,7 +1477,7 @@
     "data": "2022-11-06",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1842,
-    "isoterma": 1895,
+    "isoterma": 1917,
     "dies": 2,
     "dies_neu": [
      2
@@ -1487,7 +1487,7 @@
     "data": "2022-11-26",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2105,
-    "isoterma": 2017,
+    "isoterma": 2023,
     "dies": 1,
     "dies_neu": [
      1
@@ -1497,7 +1497,7 @@
     "data": "2022-12-01",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1500,
-    "isoterma": 1735,
+    "isoterma": 1763,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1508,7 +1508,7 @@
     "data": "2022-12-01",
     "zona": "Perafita - Puigpedrós",
     "cota": 2133,
-    "isoterma": 1757,
+    "isoterma": 1783,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1519,7 +1519,7 @@
     "data": "2023-01-10",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1675,
-    "isoterma": 2017,
+    "isoterma": 2046,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1530,7 +1530,7 @@
     "data": "2023-01-10",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1935,
-    "isoterma": 2123,
+    "isoterma": 2148,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1541,7 +1541,7 @@
     "data": "2023-01-10",
     "zona": "Pallaresa",
     "cota": 2070,
-    "isoterma": 2080,
+    "isoterma": 2107,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1552,7 +1552,7 @@
     "data": "2023-01-10",
     "zona": "Perafita - Puigpedrós",
     "cota": 2211,
-    "isoterma": 1696,
+    "isoterma": 1737,
     "dies": 1,
     "dies_neu": [
      1
@@ -1562,7 +1562,7 @@
     "data": "2023-01-20",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1290,
-    "isoterma": 1119,
+    "isoterma": 1194,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1574,7 +1574,7 @@
     "data": "2023-01-20",
     "zona": "Pallaresa",
     "cota": 1190,
-    "isoterma": 1115,
+    "isoterma": 1190,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1586,7 +1586,7 @@
     "data": "2023-01-20",
     "zona": "Perafita - Puigpedrós",
     "cota": 1070,
-    "isoterma": 1135,
+    "isoterma": 1207,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1597,7 +1597,7 @@
     "data": "2023-01-20",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1345,
-    "isoterma": 1164,
+    "isoterma": 1242,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1608,7 +1608,7 @@
     "data": "2023-01-20",
     "zona": "Ter - Freser",
     "cota": 1525,
-    "isoterma": 1129,
+    "isoterma": 1200,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1619,7 +1619,7 @@
     "data": "2023-01-20",
     "zona": "Prepirineu",
     "cota": 1645,
-    "isoterma": 1170,
+    "isoterma": 1249,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1630,7 +1630,7 @@
     "data": "2023-02-09",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1050,
-    "isoterma": 1079,
+    "isoterma": 1035,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1641,7 +1641,7 @@
     "data": "2023-02-09",
     "zona": "Pallaresa",
     "cota": 1885,
-    "isoterma": 1082,
+    "isoterma": 1046,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1652,7 +1652,7 @@
     "data": "2023-02-09",
     "zona": "Perafita - Puigpedrós",
     "cota": 1550,
-    "isoterma": 1084,
+    "isoterma": 1054,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1663,7 +1663,7 @@
     "data": "2023-02-09",
     "zona": "Ter - Freser",
     "cota": 1070,
-    "isoterma": 1088,
+    "isoterma": 1073,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1674,7 +1674,7 @@
     "data": "2023-02-24",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1045,
-    "isoterma": 1929,
+    "isoterma": 1926,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1685,7 +1685,7 @@
     "data": "2023-02-24",
     "zona": "Pallaresa",
     "cota": 1390,
-    "isoterma": 1940,
+    "isoterma": 1937,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1696,7 +1696,7 @@
     "data": "2023-02-24",
     "zona": "Perafita - Puigpedrós",
     "cota": 1470,
-    "isoterma": 1893,
+    "isoterma": 1890,
     "dies": 1,
     "dies_neu": [
      1
@@ -1706,7 +1706,7 @@
     "data": "2023-04-05",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1808,
-    "isoterma": 1890,
+    "isoterma": 1911,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1717,7 +1717,7 @@
     "data": "2023-12-06",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2275,
-    "isoterma": 1748,
+    "isoterma": 1826,
     "dies": 2,
     "dies_neu": [
      2
@@ -1727,7 +1727,7 @@
     "data": "2023-12-16",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1430,
-    "isoterma": 1866,
+    "isoterma": 1905,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1739,7 +1739,7 @@
     "data": "2023-12-16",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2200,
-    "isoterma": 1893,
+    "isoterma": 1929,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1751,7 +1751,7 @@
     "data": "2023-12-16",
     "zona": "Pallaresa",
     "cota": 2099,
-    "isoterma": 1886,
+    "isoterma": 1922,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1763,7 +1763,7 @@
     "data": "2023-12-16",
     "zona": "Perafita - Puigpedrós",
     "cota": 2429,
-    "isoterma": 1793,
+    "isoterma": 1838,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1774,7 +1774,7 @@
     "data": "2024-01-20",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1640,
-    "isoterma": 1620,
+    "isoterma": 1670,
     "dies": 1,
     "dies_neu": [
      1
@@ -1784,7 +1784,7 @@
     "data": "2024-01-20",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1800,
-    "isoterma": 1620,
+    "isoterma": 1670,
     "dies": 1,
     "dies_neu": [
      1
@@ -1794,7 +1794,7 @@
     "data": "2024-01-20",
     "zona": "Pallaresa",
     "cota": 1980,
-    "isoterma": 1620,
+    "isoterma": 1670,
     "dies": 1,
     "dies_neu": [
      1
@@ -1804,7 +1804,7 @@
     "data": "2024-01-20",
     "zona": "Perafita - Puigpedrós",
     "cota": 1811,
-    "isoterma": 1620,
+    "isoterma": 1670,
     "dies": 1,
     "dies_neu": [
      1
@@ -1814,7 +1814,7 @@
     "data": "2024-01-20",
     "zona": "Ter - Freser",
     "cota": 2250,
-    "isoterma": 1620,
+    "isoterma": 1670,
     "dies": 1,
     "dies_neu": [
      1
@@ -1824,7 +1824,7 @@
     "data": "2024-02-29",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1195,
-    "isoterma": 1661,
+    "isoterma": 1699,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1836,7 +1836,7 @@
     "data": "2024-02-29",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2042,
-    "isoterma": 1687,
+    "isoterma": 1716,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1848,7 +1848,7 @@
     "data": "2024-02-29",
     "zona": "Pallaresa",
     "cota": 1996,
-    "isoterma": 1680,
+    "isoterma": 1712,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1860,7 +1860,7 @@
     "data": "2024-02-29",
     "zona": "Perafita - Puigpedrós",
     "cota": 2061,
-    "isoterma": 1677,
+    "isoterma": 1709,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1872,7 +1872,7 @@
     "data": "2024-02-29",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 2091,
-    "isoterma": 1587,
+    "isoterma": 1651,
     "dies": 2,
     "dies_neu": [
      2
@@ -1882,7 +1882,7 @@
     "data": "2024-03-05",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1461,
-    "isoterma": 1592,
+    "isoterma": 1629,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1893,7 +1893,7 @@
     "data": "2024-03-05",
     "zona": "Pallaresa",
     "cota": 1672,
-    "isoterma": 1563,
+    "isoterma": 1602,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1904,7 +1904,7 @@
     "data": "2024-03-05",
     "zona": "Perafita - Puigpedrós",
     "cota": 1872,
-    "isoterma": 1533,
+    "isoterma": 1573,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1915,7 +1915,7 @@
     "data": "2024-03-05",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1783,
-    "isoterma": 1568,
+    "isoterma": 1606,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1926,7 +1926,7 @@
     "data": "2024-03-05",
     "zona": "Prepirineu",
     "cota": 1805,
-    "isoterma": 1577,
+    "isoterma": 1615,
     "dies": 2,
     "dies_neu": [
      2,
@@ -1937,7 +1937,7 @@
     "data": "2024-04-09",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1498,
-    "isoterma": 3079,
+    "isoterma": 3012,
     "dies": 1,
     "dies_neu": [
      1
@@ -1947,7 +1947,7 @@
     "data": "2024-04-24",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1683,
-    "isoterma": 1416,
+    "isoterma": 1439,
     "dies": 1,
     "dies_neu": [
      1
@@ -1957,7 +1957,7 @@
     "data": "2024-05-09",
     "zona": "Perafita - Puigpedrós",
     "cota": 2473,
-    "isoterma": 2228,
+    "isoterma": 2209,
     "dies": 2,
     "dies_neu": [
      2
@@ -1967,7 +1967,7 @@
     "data": "2024-12-05",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 2087,
-    "isoterma": 2066,
+    "isoterma": 2004,
     "dies": 2,
     "dies_neu": [
      2
@@ -1977,7 +1977,7 @@
     "data": "2024-12-10",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1565,
-    "isoterma": 1484,
+    "isoterma": 1526,
     "dies": 1,
     "dies_neu": [
      1,
@@ -1989,7 +1989,7 @@
     "data": "2024-12-10",
     "zona": "Pallaresa",
     "cota": 1237,
-    "isoterma": 1501,
+    "isoterma": 1542,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2001,7 +2001,7 @@
     "data": "2025-02-03",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1515,
-    "isoterma": 1419,
+    "isoterma": 1468,
     "dies": 2,
     "dies_neu": [
      2,
@@ -2012,7 +2012,7 @@
     "data": "2025-02-03",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1950,
-    "isoterma": 1301,
+    "isoterma": 1335,
     "dies": 2,
     "dies_neu": [
      2
@@ -2022,7 +2022,7 @@
     "data": "2025-02-03",
     "zona": "Pallaresa",
     "cota": 2010,
-    "isoterma": 1301,
+    "isoterma": 1335,
     "dies": 2,
     "dies_neu": [
      2
@@ -2032,7 +2032,7 @@
     "data": "2025-02-08",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1155,
-    "isoterma": 1563,
+    "isoterma": 1488,
     "dies": 1,
     "dies_neu": [
      1
@@ -2042,7 +2042,7 @@
     "data": "2025-02-08",
     "zona": "Pallaresa",
     "cota": 1120,
-    "isoterma": 1563,
+    "isoterma": 1488,
     "dies": 1,
     "dies_neu": [
      1
@@ -2052,7 +2052,7 @@
     "data": "2025-02-08",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1230,
-    "isoterma": 1563,
+    "isoterma": 1488,
     "dies": 1,
     "dies_neu": [
      1
@@ -2062,7 +2062,7 @@
     "data": "2025-02-08",
     "zona": "Ter - Freser",
     "cota": 1025,
-    "isoterma": 1563,
+    "isoterma": 1488,
     "dies": 1,
     "dies_neu": [
      1
@@ -2072,7 +2072,7 @@
     "data": "2025-02-08",
     "zona": "Prepirineu",
     "cota": 1320,
-    "isoterma": 1563,
+    "isoterma": 1488,
     "dies": 1,
     "dies_neu": [
      1
@@ -2082,7 +2082,7 @@
     "data": "2025-02-23",
     "zona": "Perafita - Puigpedrós",
     "cota": 2058,
-    "isoterma": 2038,
+    "isoterma": 2018,
     "dies": 1,
     "dies_neu": [
      1
@@ -2092,7 +2092,7 @@
     "data": "2025-03-15",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1410,
-    "isoterma": 1501,
+    "isoterma": 1514,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2104,7 +2104,7 @@
     "data": "2025-03-15",
     "zona": "Pallaresa",
     "cota": 1430,
-    "isoterma": 1481,
+    "isoterma": 1496,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2116,7 +2116,7 @@
     "data": "2025-03-15",
     "zona": "Perafita - Puigpedrós",
     "cota": 1210,
-    "isoterma": 1434,
+    "isoterma": 1454,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2128,7 +2128,7 @@
     "data": "2025-03-15",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1095,
-    "isoterma": 1327,
+    "isoterma": 1357,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2139,7 +2139,7 @@
     "data": "2025-03-15",
     "zona": "Ter - Freser",
     "cota": 1270,
-    "isoterma": 1342,
+    "isoterma": 1369,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2150,7 +2150,7 @@
     "data": "2025-03-15",
     "zona": "Prepirineu",
     "cota": 1205,
-    "isoterma": 1326,
+    "isoterma": 1356,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2161,7 +2161,7 @@
     "data": "2025-11-22",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1260,
-    "isoterma": 869,
+    "isoterma": 917,
     "dies": 1,
     "dies_neu": [
      1
@@ -2171,7 +2171,7 @@
     "data": "2025-11-22",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1980,
-    "isoterma": 869,
+    "isoterma": 917,
     "dies": 1,
     "dies_neu": [
      1
@@ -2181,7 +2181,7 @@
     "data": "2025-11-22",
     "zona": "Pallaresa",
     "cota": 1760,
-    "isoterma": 869,
+    "isoterma": 917,
     "dies": 1,
     "dies_neu": [
      1
@@ -2191,7 +2191,7 @@
     "data": "2025-11-22",
     "zona": "Ter - Freser",
     "cota": 1926,
-    "isoterma": 869,
+    "isoterma": 917,
     "dies": 1,
     "dies_neu": [
      1
@@ -2201,7 +2201,7 @@
     "data": "2025-12-05",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 2185,
-    "isoterma": 1218,
+    "isoterma": 1295,
     "dies": 1,
     "dies_neu": [
      1
@@ -2211,7 +2211,7 @@
     "data": "2025-12-05",
     "zona": "Pallaresa",
     "cota": 1965,
-    "isoterma": 1218,
+    "isoterma": 1295,
     "dies": 1,
     "dies_neu": [
      1
@@ -2221,7 +2221,7 @@
     "data": "2025-12-05",
     "zona": "Perafita - Puigpedrós",
     "cota": 2150,
-    "isoterma": 1218,
+    "isoterma": 1295,
     "dies": 1,
     "dies_neu": [
      1
@@ -2231,7 +2231,7 @@
     "data": "2025-12-05",
     "zona": "Ter - Freser",
     "cota": 2515,
-    "isoterma": 1218,
+    "isoterma": 1295,
     "dies": 1,
     "dies_neu": [
      1
@@ -2241,7 +2241,7 @@
     "data": "2025-12-30",
     "zona": "Pallaresa",
     "cota": 1855,
-    "isoterma": 1846,
+    "isoterma": 1870,
     "dies": 3,
     "dies_neu": [
      3
@@ -2251,7 +2251,7 @@
     "data": "2025-12-30",
     "zona": "Perafita - Puigpedrós",
     "cota": 1825,
-    "isoterma": 1846,
+    "isoterma": 1870,
     "dies": 3,
     "dies_neu": [
      3
@@ -2261,7 +2261,7 @@
     "data": "2026-01-11",
     "zona": "Pallaresa",
     "cota": 1370,
-    "isoterma": 1366,
+    "isoterma": 1437,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2272,7 +2272,7 @@
     "data": "2026-01-11",
     "zona": "Perafita - Puigpedrós",
     "cota": 1416,
-    "isoterma": 1368,
+    "isoterma": 1440,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2283,7 +2283,7 @@
     "data": "2026-01-11",
     "zona": "Ter - Freser",
     "cota": 1450,
-    "isoterma": 1459,
+    "isoterma": 1545,
     "dies": 2,
     "dies_neu": [
      2
@@ -2293,7 +2293,7 @@
     "data": "2026-01-29",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1235,
-    "isoterma": 1760,
+    "isoterma": 1810,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2305,7 +2305,7 @@
     "data": "2026-01-29",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1455,
-    "isoterma": 1822,
+    "isoterma": 1867,
     "dies": 2,
     "dies_neu": [
      2,
@@ -2316,7 +2316,7 @@
     "data": "2026-01-29",
     "zona": "Pallaresa",
     "cota": 1430,
-    "isoterma": 1742,
+    "isoterma": 1792,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2328,7 +2328,7 @@
     "data": "2026-01-29",
     "zona": "Perafita - Puigpedrós",
     "cota": 1450,
-    "isoterma": 1852,
+    "isoterma": 1897,
     "dies": 2,
     "dies_neu": [
      2,
@@ -2339,7 +2339,7 @@
     "data": "2026-01-29",
     "zona": "Vessant Nord del Cadí - Moixeró",
     "cota": 1570,
-    "isoterma": 2008,
+    "isoterma": 2051,
     "dies": 2,
     "dies_neu": [
      2
@@ -2349,7 +2349,7 @@
     "data": "2026-01-29",
     "zona": "Ter - Freser",
     "cota": 1560,
-    "isoterma": 2008,
+    "isoterma": 2051,
     "dies": 2,
     "dies_neu": [
      2
@@ -2359,7 +2359,7 @@
     "data": "2026-01-29",
     "zona": "Prepirineu",
     "cota": 1670,
-    "isoterma": 2008,
+    "isoterma": 2051,
     "dies": 2,
     "dies_neu": [
      2
@@ -2369,7 +2369,7 @@
     "data": "2026-03-15",
     "zona": "Aran - Franja Nord de la Pallaresa",
     "cota": 1170,
-    "isoterma": 1606,
+    "isoterma": 1629,
     "dies": 1,
     "dies_neu": [
      1
@@ -2379,7 +2379,7 @@
     "data": "2026-03-15",
     "zona": "Pallaresa",
     "cota": 1735,
-    "isoterma": 1606,
+    "isoterma": 1629,
     "dies": 1,
     "dies_neu": [
      1
@@ -2389,7 +2389,7 @@
     "data": "2026-03-15",
     "zona": "Perafita - Puigpedrós",
     "cota": 1775,
-    "isoterma": 1606,
+    "isoterma": 1629,
     "dies": 1,
     "dies_neu": [
      1
@@ -2399,7 +2399,7 @@
     "data": "2026-03-30",
     "zona": "Pallaresa",
     "cota": 1860,
-    "isoterma": 1488,
+    "isoterma": 1529,
     "dies": 1,
     "dies_neu": [
      1,
@@ -2410,7 +2410,7 @@
     "data": "2026-11-27",
     "zona": "Ribagorçana - Vall Fosca",
     "cota": 1794,
-    "isoterma": 1645,
+    "isoterma": 1684,
     "dies": 1,
     "dies_neu": [
      1,
