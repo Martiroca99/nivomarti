@@ -1,6 +1,6 @@
 ﻿# Snow indicators by season and zone, since 2000
 # Source: NASA MODIS (MOD10A1/MYD10A1), Copernicus ERA5-Land, Meteocat XEMA
-# Data updated: 2026-12-22T07:19Z
+# Data updated: 2026-12-22T08:49Z
 # Method version (metode_versio): 2.0
 # Area of each zone (km², terrain above 1,000 m): tot 3,716.3 · aran 857.3 · ribagorcana 483.7 · pallaresa 1,044.6 · perafita 266.2 · cadi 129.3 · ter 431.4 · prepirineu 503.8
 # Citation: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v2.0) [website and dataset]. https://laneuenxifres.cat/
@@ -239,11 +239,11 @@ temporada,zona_id,zona,completa,dies_neu,dies_50,sup_max_km2,data_sup_max,inici,
 2025,cadi,Vessant Nord del Cadí - Moixeró,1,89,67,120,2026-01-25,2025-11-22,2026-02-28,1.1,41.1,59,2026-01-31,8,2026-03-02,1.8,178,0.73,
 2025,ter,Ter - Freser,1,67,50,353,2026-01-26,2025-12-21,2026-03-10,2.9,57.2,93,2026-01-31,40,2026-03-22,1.7,206,0.76,
 2025,prepirineu,Prepirineu,1,51,36,311,2025-12-26,2025-12-20,2026-03-11,3.3,42.2,31,2026-01-25,16,2026-02-28,0.8,122,1.02,
-2026,tot,Tota l'àrea,0,14,0,1840,2026-12-10,2026-11-19,,,,5,2026-11-26,19,,,19,,
-2026,aran,Aran - Franja Nord de la Pallaresa,0,23,27,749,2026-11-26,2026-11-19,,,,8,2026-11-27,7,,,22,,
+2026,tot,Tota l'àrea,0,15,0,1840,2026-12-10,2026-11-19,,,,5,2026-11-26,19,,,19,,
+2026,aran,Aran - Franja Nord de la Pallaresa,0,24,28,749,2026-11-26,2026-11-19,,,,8,2026-11-27,7,,,22,,
 2026,ribagorcana,Ribagorçana - Vall Fosca,0,14,4,275,2026-11-28,2026-11-21,2026-12-14,,,7,2026-11-27,3,,,24,,
 2026,pallaresa,Pallaresa,0,14,2,540,2026-11-26,2026-11-22,2026-12-16,,,7,2026-11-27,7,,,28,,
 2026,perafita,Perafita - Puigpedrós,0,7,0,63,2026-12-08,2026-11-04,2026-12-13,,,5,2026-11-26,1,,,22,,
-2026,cadi,Vessant Nord del Cadí - Moixeró,0,30,28,122,2026-12-15,2026-11-04,,,,2,2026-11-04,0,,,6,,
+2026,cadi,Vessant Nord del Cadí - Moixeró,0,31,29,122,2026-12-15,2026-11-04,,,,2,2026-11-04,0,,,6,,
 2026,ter,Ter - Freser,0,8,0,135,2026-12-03,2026-11-25,,,,3,2026-11-04,1,,,7,,
-2026,prepirineu,Prepirineu,0,13,0,189,2026-12-09,2026-11-02,2026-12-16,,,2,2026-11-04,1,,,4,,
+2026,prepirineu,Prepirineu,0,13,0,189,2026-12-09,2026-11-02,2026-12-15,,,2,2026-11-04,1,,,4,,
