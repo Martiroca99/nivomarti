@@ -31,8 +31,10 @@ T = {
         'hab_t': "de l'habitual", 'hab_no': "de l'habitual (sense prou temporades)",
         'frase': "A l'última imatge clara del satèl·lit Sentinel-2, {data}, hi ha {km}" + NB + "km² de neu al Pirineu català: {pct}" + NB + "% del terreny per sobre de 1.000" + NB + "m{hab}.",
         'frase_hab': ' i {hab}' + NB + '% de la superfície nevada habitual per aquesta data',
-        'desc': "Hi ha neu al Pirineu? Imatge {data}: {km} km² de neu al Pirineu català, {pct} % del terreny per sobre de 1.000 m{hab}. Mapa i cota de neu amb Sentinel-2.",
-        'desc_hab': " i {hab} % de l'habitual",
+        'frase_pos': ' Per aquesta data, és la {lloc} més nevada de {de} temporades.', 'frase_posn': ' Per aquesta data, és la menys nevada de {de} temporades.', 'frase_pos1': ' Per aquesta data, és la més nevada de {de} temporades.',
+        'desc': "Hi ha neu al Pirineu? Imatge {data}: {km} km² de neu al Pirineu català ({pct0} % del terreny per sobre de 1.000 m){pos}{hab}. Mapa i cota de neu amb Sentinel-2.",
+        'desc_pos': ', {lloc} de {de} temporades de més a menys neu', 'desc_hab': " i {hab} % de l'habitual",
+        'pos': '{lloc} de {de}', 'pos_t': 'temporades, de més a menys neu', 'ord': '%da',
     },
     'es': {
         'mesos': ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -41,7 +43,9 @@ T = {
         'hab_t': 'de lo habitual', 'hab_no': 'de lo habitual (sin suficientes temporadas)',
         'frase': 'En la última imagen despejada del satélite Sentinel-2, del {data}, hay {km}' + NB + 'km² de nieve en el Pirineo catalán: el {pct}' + NB + '% del terreno por encima de 1.000' + NB + 'm{hab}.',
         'frase_hab': ' y el {hab}' + NB + '% de la superficie nevada habitual para esta fecha',
-        'desc': '¿Hay nieve en el Pirineo? Imagen del {data}: {km} km² de nieve en el Pirineo catalán, el {pct} % del terreno por encima de 1.000 m{hab}. Mapa y cota de nieve con Sentinel-2.',
+        'frase_pos': ' Para esta fecha, es la {lloc} más nevada de {de} temporadas.', 'frase_posn': ' Para esta fecha, es la menos nevada de {de} temporadas.', 'frase_pos1': ' Para esta fecha, es la más nevada de {de} temporadas.',
+        'desc': '¿Hay nieve en el Pirineo? Imagen del {data}: {km} km² de nieve en el Pirineo catalán ({pct0} % del terreno por encima de 1.000 m){pos}{hab}. Mapa y cota de nieve con Sentinel-2.',
+        'desc_pos': ', {lloc} de {de} temporadas de más a menos nieve', 'pos': '{lloc} de {de}', 'pos_t': 'temporadas, de más a menos nieve', 'ord': '%d.ª',
         'desc_hab': ' y el {hab} % de lo habitual',
     },
     'en': {
@@ -51,7 +55,9 @@ T = {
         'hab_t': 'of normal', 'hab_no': 'of normal (not enough seasons)',
         'frase': 'In the latest clear Sentinel-2 satellite image, from {data}, there are {km}' + NB + 'km² of snow in the Catalan Pyrenees: {pct}' + NB + '% of the terrain above 1,000' + NB + 'm{hab}.',
         'frase_hab': ' and {hab}' + NB + '% of the normal snow-covered area for this date',
-        'desc': 'Is there snow in the Pyrenees? Image from {data}: {km} km² of snow in the Catalan Pyrenees, {pct} % of the terrain above 1,000 m{hab}. Snow map and snow line from Sentinel-2.',
+        'frase_pos': ' For this date, it is the {lloc} snowiest of {de} seasons.', 'frase_posn': ' For this date, it is the least snowy of {de} seasons.', 'frase_pos1': ' For this date, it is the snowiest of {de} seasons.',
+        'desc': 'Is there snow in the Pyrenees? Image from {data}: {km} km² of snow in the Catalan Pyrenees ({pct0} % of the terrain above 1,000 m){pos}{hab}. Snow map and snow line from Sentinel-2.',
+        'desc_pos': ', {lloc} of {de} seasons from most to least snow', 'pos': '{lloc} of {de}', 'pos_t': 'seasons, most to least snow', 'ord': 'en',
         'desc_hab': ' and {hab} % of normal',
     },
 }
@@ -59,7 +65,7 @@ T = {
 # El text de la pàgina quan no hi ha xifra. La descripció en català és clau de i18n/es.json i i18n/en.json.
 DESC_CA = ("Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge "
            "del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.")
-BUIT = {'km': '–', 'pct': '–', 'pct_t': 'del terreny', 'hab': '–', 'hab_t': "de l'habitual", 'frase': '', 'desc': DESC_CA}
+BUIT = {'km': '–', 'pos': '–', 'pos_t': 'temporades, de més a menys neu', 'pct': '–', 'pct_t': 'del terreny', 'hab': '–', 'hab_t': "de l'habitual", 'frase': '', 'desc': DESC_CA}
 
 
 def llegeix_avui():
@@ -80,6 +86,12 @@ def art(s, l):
     return ("l'" if re.match(r'(1|11)(\D|$)', s) and not re.match(r'1\.\d', s) else 'el ') + s
 
 
+def ordinal(n, l):
+    if l == 'en':
+        return '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))
+    return T[l]['ord'] % n
+
+
 def textos(avui, l):
     """Els textos de la portada en l'idioma l, o None si no hi ha xifra (llavors no es toca res)."""
     z = (avui.get('zones') or {}).get(ZONA) or {}
@@ -96,9 +108,16 @@ def textos(avui, l):
     amb_hab = hab is not None and en_temporada
     h, ht = ('–', t['hab_no']) if hab is None else (num(hab, l) + NB + '%', t['hab_t'])
 
+    # Posició entre les temporades que es poden comparar aquell dia (targeta.py): va davant del % de l'habitual
+    p = z.get('posicio')
+    pd = {'lloc': ordinal(p['lloc'], l), 'de': p['de']} if p else {}
+
     def omple(k):
-        return t[k].format(data=quan, km=km, pct=art(pct, l), hab=t[k + '_hab'].format(hab=art(num(hab, l), l)) if amb_hab else '')
-    return {'km': km, 'pct': pct + NB + '%', 'pct_t': t['pct_t'], 'hab': h, 'hab_t': ht, 'frase': omple('frase'), 'desc': omple('desc')}
+        return t[k].format(data=quan, km=km, pct=art(pct, l), pct0=pct, pos=t[k + '_pos'].format(**pd) if p and en_temporada and k == 'desc' else '', hab=t[k + '_hab'].format(hab=art(num(hab, l), l)) if amb_hab else '')
+    frase = omple('frase')
+    if p and en_temporada:
+        frase += t['frase_pos1' if p['lloc'] == 1 else 'frase_posn' if p['lloc'] == p['de'] else 'frase_pos'].format(**pd)
+    return {'km': km, 'pos': t['pos'].format(**pd) if p else '–', 'pos_t': t['pos_t'], 'pct': pct + NB + '%', 'pct_t': t['pct_t'], 'hab': h, 'hab_t': ht, 'frase': frase, 'desc': omple('desc')}
 
 
 def _posa(html, x):
@@ -108,9 +127,9 @@ def _posa(html, x):
             raise ValueError("no trobo a la portada: " + patro)
         return html
     html = canvia(r'(<meta name="description" content=")[^"]*(")', x['desc'].replace('&', '&amp;').replace('"', '&quot;'), html)
-    for ident, clau in (('ra-km', 'km'), ('ra-pct', 'pct'), ('ra-hab', 'hab')):
+    for ident, clau in (('ra-km', 'km'), ('ra-pos', 'pos'), ('ra-pct', 'pct'), ('ra-hab', 'hab')):
         html = canvia(r'(<b id="%s">)[^<]*(</b>)' % ident, x[clau], html)
-    for ident, clau in (('ra-pct-t', 'pct_t'), ('ra-hab-t', 'hab_t')):
+    for ident, clau in (('ra-pos-t', 'pos_t'), ('ra-pct-t', 'pct_t'), ('ra-hab-t', 'hab_t')):
         html = canvia(r'(<span id="%s">)[^<]*(</span>)' % ident, x[clau], html)
     return canvia(r'(<p class="ra-frase" id="ra-frase" translate="no")(?: hidden)?>[^<]*(</p>)',
                   ('>' if x['frase'] else ' hidden>') + x['frase'], html)

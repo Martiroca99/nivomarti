@@ -942,12 +942,13 @@
     return geoZona(nom).then(function (gz) {
       var fsZona = gz.fsZona;
       var data = txt(document.getElementById('fz-data'));
-      var pctT = txt(document.getElementById('fz-pct')), pct = parseFloat(pctT.replace(',', '.'));
+      var pctT = txt(document.getElementById('fz-pct')).replace(/%.*$/, '%'), pct = parseFloat(pctT.replace(',', '.'));
       var xf = [];
+      // El mateix ordre que la fitxa: la posició entre temporades (amb el % de l'habitual al detall) i la cota
+      var hab = txt(document.getElementById('fz-hab')), habD = [].map.call(document.getElementById('fz-hab-d').childNodes, txt).filter(Boolean).join(' · ');
+      if (hab && hab !== '–') { xf.push([txt(document.getElementById('fz-hab').previousElementSibling), hab, habD]); }
       var cota = txt(document.getElementById('fz-cota'));
       if (cota && cota !== '–') { xf.push([txt(document.getElementById('fz-cota-et')), cota, txt(document.getElementById('fz-cota-d'))]); }
-      var hab = txt(document.getElementById('fz-hab'));
-      if (hab && hab !== '–') { xf.push([txt(document.getElementById('fz-hab').previousElementSibling), hab, txt(document.getElementById('fz-hab-d'))]); }
       var ha = txt(document.getElementById('fz-ha'));
       return {
         nom: fsZona ? nomNet : T.tot, sub: (fsZona ? T.zona + (ha ? ' · ' : '') : '') + (ha ? ha + ' ' + T.km : ''), gran: pctT, pct: isNaN(pct) ? null : pct,

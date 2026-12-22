@@ -19,7 +19,7 @@ const fs = require('fs'); global.window = global; require(process.argv[1]);
 const { casos } = JSON.parse(fs.readFileSync(0, 'utf8'));
 console.log(JSON.stringify(casos.map((c) => c.talls.map((n) => {
   const dies = c.dies.slice(0, n), t = neuS2.temporadaDe(dies[n - 1].data);
-  return c.zones.map((z) => { const h = neuS2.habitual(dies, z, t); return { serie: neuS2.interpola(dies, z, t), h: h && [h.k, h.valor, h.mitjana, h.r, h.terc, h.vals.length] }; });
+  return c.zones.map((z) => { const h = neuS2.habitual(dies, z, t); return { serie: neuS2.interpola(dies, z, t), h: h && [h.k, h.valor, h.mitjana, h.r, h.terc, h.vals.length], pos: h && h.posicio && [h.posicio.lloc, h.posicio.de] }; });
 }))));
 """
 
@@ -41,7 +41,8 @@ def en_python(cas):
         for z in cas['zones']:
             h = serie_s2.habitual(dies, data, z, 100)
             fila.append({'serie': serie_s2.interpola(dies, serie_s2.temporada(data), z, 100),
-                         'h': h and [h['k'], h['valor'], h['mitjana'], h['pct'], h['terc'], len(h['altres'])]})
+                         'h': h and [h['k'], h['valor'], h['mitjana'], h['pct'], h['terc'], len(h['altres'])],
+                         'pos': (lambda p: p and [p['lloc'], p['de']])(serie_s2.posicio(dies, data, z))})
         out.append(fila)
     return out
 
@@ -83,8 +84,8 @@ def main():
         for tall, a, b in zip(cas['talls'], en_python(cas), js):
             for z, x, y in zip(cas['zones'], a, b):
                 n += 1
-                if not igual(x['serie'], y['serie']) or not igual(x['h'], y['h']):
-                    errors.append('%s, %s: Python %s, navegador %s' % (cas['dies'][tall - 1]['data'], z, x['h'], y['h']))
+                if not igual(x['serie'], y['serie']) or not igual(x['h'], y['h']) or not igual(x['pos'], y['pos']):
+                    errors.append('%s, %s: Python %s %s, navegador %s %s' % (cas['dies'][tall - 1]['data'], z, x['h'], x['pos'], y['h'], y['pos']))
     for nom in ('netejaGruix', 'gruixAra'):
         a, b = funcio('comu.js', nom), funcio('panell.html', nom)
         if not a or a != b:
@@ -92,7 +93,7 @@ def main():
     for e in errors[:20]:
         print('::error::' + e)
     if not errors:
-        print("%% de l'habitual: navegador i Python iguals en %d casos (cada data i cada zona)" % n)
+        print("%% de l'habitual i posició: navegador i Python iguals en %d casos (cada data i cada zona)" % n)
     return 1 if errors else 0
 
 

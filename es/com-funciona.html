@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=96c4eae7"></script>
+  <script src="i18n/es.js?v=1201cbab"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=5a8a5c0c">
+  <link rel="stylesheet" href="estil.min.css?v=3e316bd9">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -76,6 +76,8 @@
         <a href="es/com-funciona.html#resum">En 5 pasos</a>
         <a href="es/com-funciona.html#metodologia">El método</a>
         <a href="es/com-funciona.html#estat-validacio">Estado de validación</a>
+        <a href="es/com-funciona.html#estat-dades">Estado de los datos</a>
+        <a href="es/com-funciona.html#correccions">Correcciones</a>
         <a href="es/com-funciona.html#limitacions">Limitaciones</a>
         <a href="es/com-funciona.html#us">Cómo se usa</a>
         <a href="es/com-funciona.html#descarrega">Datos abiertos</a>
@@ -645,7 +647,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <thead><tr><th>Dato</th><th>Estado</th><th>Base</th><th>Validación</th></tr></thead>
     <tbody>
       <tr><td class="ajusta">Mapa y superficie nevada (Sentinel-2)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Índice NDSI (Dozier 1989; Hall et al. 1995, 2002) y reglas basadas en Theia (Gascoin et al. 2019), con umbral general 0,5 en lugar de 0,4 (ver <a href="es/com-funciona.html#parametres">los parámetros</a>)</td><td class="ajusta">18 estaciones XEMA, 2016–2026: 87 % de acierto, kappa 0,74 (<a href="es/validacio.html">validación</a>)</td></tr>
-      <tr><td class="ajusta">% de lo habitual, % por altitud y orientación</td><td>Derivado</td><td class="ajusta">Cálculo directo sobre el mapa de nieve; «habitual» = media de las temporadas Sentinel-2 desde 2017</td><td class="ajusta">Hereda la validación del mapa</td></tr>
+      <tr><td class="ajusta">Posición entre temporadas, % de lo habitual, % por altitud y orientación</td><td>Derivado</td><td class="ajusta">Cálculo directo sobre el mapa de nieve; «habitual» = media de las temporadas Sentinel-2 desde 2017</td><td class="ajusta">Hereda la validación del mapa</td></tr>
       <tr><td class="ajusta">Series desde 2000 (MODIS)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Producto MOD10A1 de la NASA</td><td class="ajusta">Mismas estaciones: 86,6 % de acierto, kappa 0,73</td></tr>
       <tr><td class="ajusta">Cota de nieve (50 %)</td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Cota regional de nieve (Krajčí et al. 2014), con un ajuste logístico</td><td class="ajusta">Coincide con el método de Krajčí (29 m de diferencia media en 195 días). Con las estaciones XEMA, 86 % de acierto; cuando falla, la estación está a unos 165 m de la cota (mediana). Marca donde la mitad del terreno está nevado: en las estaciones a menudo hay nieve unos 250 m más abajo</td></tr>
       <tr><td class="ajusta">Agua en la nieve, nieve caída y fundida (ERA5-Land)</td><td>Fuente externa</td><td class="ajusta">Reanálisis del ECMWF (Muñoz-Sabater et al. 2021)</td><td class="ajusta">Se queda corto en la montaña: solo sirve para comparar años</td></tr>
@@ -702,6 +704,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Días entre imágenes despejadas</td><td class="ajusta">Recta día a día entre dos imágenes despejadas separadas 15 días o menos; más allá, la fecha queda sin valor. Sin cero forzado el 1 de noviembre</td><td class="ajusta">15 días son unas tres pasadas de Sentinel-2. Antes (hasta el 21-XII-2026) se interpolaba hasta 35 días y se ponía 0 km² el 1 de noviembre: el % de lo habitual del 15-XII-2026 pasa del 33 % al 31 %</td><td>Convención</td></tr>
       <tr><td class="ajusta">Franjas de los gráficos</td><td class="ajusta">Sentinel-2: mediana y franja P25–P75 (con 5 temporadas o más). MODIS: P10–P90 y P25–P75</td><td class="ajusta">Con 9 temporadas, el P10 y el P90 son prácticamente el mínimo y el máximo; con las 25 de MODIS sí tienen sentido</td><td>Convención</td></tr>
       <tr><td class="ajusta">Referencia</td><td class="ajusta">Media de las otras temporadas Sentinel-2 (desde 2017) en la misma fecha</td><td class="ajusta">9 temporadas: es lo habitual de los últimos años, no una normal climática de 30 años</td><td>Convención</td></tr>
+      <tr><td class="ajusta">Posición entre temporadas</td><td class="ajusta">Lugar de la temporada, de más a menos nieve, entre las que tienen valor el mismo día: hacen falta 5 temporadas más o más, la mitad de la zona visible y una media de la fecha del 5 % de la zona o más</td><td class="ajusta">Con menos temporadas, un lugar dice muy poco. Son las mismas series y la misma fecha que el % de lo habitual</td><td>Convención</td></tr>
       <tr><td class="ajusta">«Dentro de lo habitual»</td><td class="ajusta">Dentro del tercio central de las demás temporadas en la misma fecha (85–115 % si hay menos de 5)</td><td class="ajusta">Como los boletines climáticos, que clasifican por terciles o percentiles de los años de referencia y no por un % fijo: aquí los terciles caen, de mediana, en el 81 % y el 110 %</td><td>Convención</td></tr>
       <tr><td class="ajusta">«Muy por debajo / muy por encima» (crónica)</td><td class="ajusta">Por debajo del 50 % o por encima del 150 %</td><td class="ajusta">La temporada más pobre y la más rica en la misma fecha quedan, de mediana, en el 51 % y el 167 %</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr class="grup"><th colspan="4">Crónica semanal</th></tr>
@@ -830,6 +833,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
 
+  <h2 id="estat-dades">Estado de los datos</h2>
+  <p>Qué se ha actualizado y qué no. Se comprueba cada vez que abres la página. Si hay nubes, la última imagen puede ser de hace días aunque todo funcione.</p>
+  <p class="ed-frase" id="ed-frase" translate="no" aria-live="polite">…</p>
+  <div class="taula-wrap" id="ed-taula" translate="no"></div>
+
+  <h2 id="correccions">Cifras corregidas</h2>
+  <p>Cuando encontramos una cifra publicada equivocada, la corregimos en toda la web y lo dejamos escrito aquí, con la fecha y el motivo. También aparecen los cambios de método que mueven alguna cifra. El registro empieza el 20 de diciembre de 2026.</p>
+  <div id="co-llista" translate="no"><p class="carregant">…</p></div>
+  <p class="peu">En JSON: <a href="dades/correccions.json"><code>correccions.json</code></a>. Si crees que hay otra cifra equivocada, escríbenos desde <a href="es/sobre.html">Sobre el proyecto</a>.</p>
+
   <h2 id="limitacions">Limitaciones</h2>
   <p>No hay método perfecto. Aquí tienes dónde puede fallar, y en la página de <a href="es/validacio.html">validación</a>, cuántas veces acierta comparado con el espesor medido en las estaciones.</p>
   <details class="plec"><summary>Más detalles</summary>
@@ -898,7 +911,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fichero</th><th>Estado</th><th>Qué contiene</th><th>Se actualiza</th></tr></thead>
     <tbody>
-      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Las cifras de hoy de cada zona (km² de nieve, % nevado, cota de nieve) y el % de lo habitual. Son exactamente las de la portada. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
+      <tr><td class="ajusta"><a href="dades/avui.json"><code>avui.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Las cifras de hoy de cada zona (km² de nieve, % nevado, posición entre temporadas, cota de nieve) y el % de lo habitual. Son exactamente las de la portada. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/actual.json"><code>actual.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">La última imagen con todo el detalle: nieve vista y estimada, parte sin datos, cota por orientación y % nevado por franjas de 100 m. Sentinel-2.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/serie.json"><code>serie.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Todas las imágenes Sentinel-2 válidas desde 2017, con los mismos campos por zona que <code>actual.json</code> (sin las franjas), y los parámetros del método.</td><td class="ajusta">Cada día, hacia las 7 h</td></tr>
       <tr><td class="ajusta"><a href="dades/clima/resum.json"><code>clima/resum.json</code></a></td><td><span class="estat-ok">Validado</span></td><td class="ajusta">Indicadores de cada temporada desde 2000 y curva habitual de cada día (temporadas completas desde 2000). MODIS; ERA5-Land solo para comparar años.</td><td class="ajusta">Cada lunes</td></tr>
@@ -911,7 +924,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta"><a href="dades/parcs.json"><code>parcs.json</code></a><br><a href="dades/parcs.geojson"><code>parcs.geojson</code></a></td><td>Derivado</td><td class="ajusta">Superficie nevada de cada parque natural en la última imagen, por altitud y comparada con las otras temporadas, y la serie semanal desde 2017. En el GeoJSON, los límites (ICGC).</td><td class="ajusta">Cada día (cambia cuando hay imagen nueva)</td></tr>
       <tr><td class="ajusta"><a href="dades/llocs_historia.json"><code>llocs_historia.json</code></a></td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Para cada estación de esquí y ruta de esquí de montaña, semana a semana desde 2017-18: % de las pistas o de la ruta con nieve vista por el satélite (y, en las rutas, la cota hasta donde la nieve es continua desde la cima), semanas que pasan el umbral y ventana típica.</td><td class="ajusta">Cada día</td></tr>
       <tr><td class="ajusta"><a href="dades/episodis.json"><code>episodis.json</code></a></td><td><a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></td><td class="ajusta">Las grandes nevadas y fusiones rápidas desde 2000 (MODIS, contexto): fechas, km², zonas, índice dipolo oeste/este y clase, nieve caída ERA5-Land, isoterma, confirmación Sentinel-2, ranking; resumen por temporada, umbrales y validación con la XEMA.</td><td class="ajusta">Cada día</td></tr>
-      <tr><td class="ajusta"><a href="dades/validacio.json"><code>validacio.json</code></a></td><td>Validación</td><td class="ajusta">Las métricas de la <a href="es/validacio.html">validación</a> de Sentinel-2 y MODIS con las estaciones XEMA (acierto, kappa, detección, falsas alarmas), por altitud, mes y temporada.</td><td class="ajusta">Cada mes (el día 1)</td></tr>
+      <tr><td class="ajusta"><a href="dades/validacio.json"><code>validacio.json</code></a></td><td>Validación</td><td class="ajusta">Las métricas de la <a href="es/validacio.html">validación</a> de Sentinel-2 y MODIS con las estaciones XEMA (acierto, kappa, detección, falsas alarmas), por altitud, mes y temporada.</td><td class="ajusta">Cada mes (el día 4)</td></tr>
       <tr><td class="ajusta"><a href="dades/records.json"><code>records.json</code></a></td><td>Datos propios</td><td class="ajusta">Los <a href="es/com-funciona.html#glossari-record">récords</a> de hoy, si los hay: frase en ca/es/en, satélite, fecha y valor. La lista suele estar vacía.</td><td class="ajusta">Cada día</td></tr>
       <tr><td class="ajusta"><a href="dades/zones.geojson"><code>zones.geojson</code></a></td><td>ICGC</td><td class="ajusta">Los límites de las siete zonas nivoclimáticas, en GeoJSON.</td><td class="ajusta">No cambia</td></tr>
     </tbody></table></div>
@@ -927,6 +940,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>cota</code>, <code>cota_text</code>, <code>r2</code></dt><dd>Cota de nieve en metros: la altitud donde la mitad del terreno está nevado. Vale <code>null</code> cuando no se puede dar, y <code>cota_text</code> dice por qué. <code>r2</code> es la calidad del ajuste (0–1): la web solo muestra la cota con un 2 % nevado o más y <code>r2</code> ≥ 0,7.</dd>
     <dt><code>orient</code></dt><dd>La cota de nieve de las caras norte (<code>N</code>), este (<code>E</code>), sur (<code>S</code>) y oeste (<code>O</code>).</dd>
     <dt><code>perfil</code></dt><dd><code>franges</code> son las franjas de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> y <code>O</code> dan el % nevado de cada franja.</dd>
+    <dt><code>posicio</code></dt><dd>Lugar de la temporada entre las que se pueden comparar el mismo día: <code>lloc</code> (1, la que tiene más nieve) y <code>de</code> (cuántas hay). Vale <code>null</code> si no se puede decir.</dd>
     <dt><code>habitual</code></dt><dd>Superficie nevada de toda el área como % de la media de las otras temporadas Sentinel-2 (desde 2017) el mismo día.</dd>
     <dt><code>m</code>, <code>versio</code></dt><dd>Versión del cálculo. Cuando cambia, se recalcula toda la serie.</dd>
     <dt><code>swe_mm</code>, <code>hm3</code>, <code>gruix_cm</code></dt><dd>Agua en la nieve en mm (litros por m²), el volumen de agua en hm³ y el espesor medio estimado donde hay nieve, en cm. <code>era5_mm</code> y <code>era5_hm3</code> son lo mismo según ERA5-Land, para comparar. <code>vist</code> es la fracción de la cuenca vista (0–1), y <code>ref_cm</code> el espesor medio en las estaciones XEMA de referencia.</dd>
@@ -954,17 +968,17 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La nieve en cifras"></iframe>
 
   <h3 id="story">La story del día, para redes</h3>
-  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, el % de lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
+  <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, la posición entre temporadas, el % de lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
   <details class="plec"><summary>Más detalles</summary><p>Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p></details>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En catalán</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 En inglés</a></p>
 
   <h3 id="panell">Todas las cifras de hoy en una hoja</h3>
-  <p>Para técnicos y servicios de montaña: el <a href="panell.html" target="_blank" rel="noopener">panel técnico</a> reúne en una sola página A4 apaisada, para imprimir o guardar en PDF, todas las cifras de hoy por zona: superficie nevada y % de lo habitual (Sentinel-2), cota de nieve por orientación, confianza, peligro de aludes del BPA, espesor en las estaciones XEMA y agua en la nieve (BETA).</p>
+  <p>Para técnicos y servicios de montaña: el <a href="panell.html" target="_blank" rel="noopener">panel técnico</a> reúne en una sola página A4 apaisada, para imprimir o guardar en PDF, todas las cifras de hoy por zona: superficie nevada, posición entre temporadas y % de lo habitual (Sentinel-2), cota de nieve por orientación, confianza, peligro de aludes del BPA, espesor en las estaciones XEMA y agua en la nieve (BETA).</p>
 
   <h2 id="glossari">Glosario</h2>
   <p>Los términos técnicos que aparecen en la web, explicados en pocas palabras. Cada término tiene su enlace, por ejemplo <code>com-funciona.html#glossari-ndsi</code>.</p>
   <p class="glossari-index" role="navigation" aria-label="Índice del glosario">
-    <a href="es/com-funciona.html#glossari-albedo">Albedo</a> <a href="es/com-funciona.html#glossari-bandes">Bandas</a> <a href="es/com-funciona.html#glossari-biaix">Sesgo</a> <a href="es/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="es/com-funciona.html#glossari-cota-de-neu">Cota de nieve</a> <a href="es/com-funciona.html#glossari-detecciofa">Detección y falsa alarma</a> <a href="es/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="es/com-funciona.html#glossari-exactitud">Exactitud global</a> <a href="es/com-funciona.html#glossari-f1">F1</a> <a href="es/com-funciona.html#glossari-franja">Franja de altitud</a> <a href="es/com-funciona.html#glossari-fusio">Fusión</a> <a href="es/com-funciona.html#glossari-gruix">Espesor de nieve</a> <a href="es/com-funciona.html#glossari-habitual">% de lo habitual</a> <a href="es/com-funciona.html#glossari-hm3">hm³</a> <a href="es/com-funciona.html#glossari-isoterma">Isoterma de 0 °C</a> <a href="es/com-funciona.html#glossari-kappa">Kappa</a> <a href="es/com-funciona.html#glossari-loso">Validación cruzada (LOSO)</a> <a href="es/com-funciona.html#glossari-mde">MDE</a> <a href="es/com-funciona.html#glossari-modis">MODIS</a> <a href="es/com-funciona.html#glossari-ndsi">NDSI</a> <a href="es/com-funciona.html#glossari-orientacio">Orientación</a> <a href="es/com-funciona.html#glossari-percentil">Percentil</a> <a href="es/com-funciona.html#glossari-r2">R²</a> <a href="es/com-funciona.html#glossari-record">Récord</a> <a href="es/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="es/com-funciona.html#glossari-superficie">Superficie nevada</a> <a href="es/com-funciona.html#glossari-swe">SWE</a> <a href="es/com-funciona.html#glossari-temporada">Temporada</a> <a href="es/com-funciona.html#glossari-tendencia">Tendencia</a> <a href="es/com-funciona.html#glossari-xema">XEMA</a> <a href="es/com-funciona.html#glossari-zona">Zona nivoclimática</a>
+    <a href="es/com-funciona.html#glossari-albedo">Albedo</a> <a href="es/com-funciona.html#glossari-bandes">Bandas</a> <a href="es/com-funciona.html#glossari-biaix">Sesgo</a> <a href="es/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="es/com-funciona.html#glossari-cota-de-neu">Cota de nieve</a> <a href="es/com-funciona.html#glossari-detecciofa">Detección y falsa alarma</a> <a href="es/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="es/com-funciona.html#glossari-exactitud">Exactitud global</a> <a href="es/com-funciona.html#glossari-f1">F1</a> <a href="es/com-funciona.html#glossari-franja">Franja de altitud</a> <a href="es/com-funciona.html#glossari-fusio">Fusión</a> <a href="es/com-funciona.html#glossari-gruix">Espesor de nieve</a> <a href="es/com-funciona.html#glossari-habitual">% de lo habitual</a> <a href="es/com-funciona.html#glossari-hm3">hm³</a> <a href="es/com-funciona.html#glossari-isoterma">Isoterma de 0 °C</a> <a href="es/com-funciona.html#glossari-kappa">Kappa</a> <a href="es/com-funciona.html#glossari-loso">Validación cruzada (LOSO)</a> <a href="es/com-funciona.html#glossari-mde">MDE</a> <a href="es/com-funciona.html#glossari-modis">MODIS</a> <a href="es/com-funciona.html#glossari-ndsi">NDSI</a> <a href="es/com-funciona.html#glossari-orientacio">Orientación</a> <a href="es/com-funciona.html#glossari-percentil">Percentil</a> <a href="es/com-funciona.html#glossari-posicio">Posición entre temporadas</a> <a href="es/com-funciona.html#glossari-r2">R²</a> <a href="es/com-funciona.html#glossari-record">Récord</a> <a href="es/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="es/com-funciona.html#glossari-superficie">Superficie nevada</a> <a href="es/com-funciona.html#glossari-swe">SWE</a> <a href="es/com-funciona.html#glossari-temporada">Temporada</a> <a href="es/com-funciona.html#glossari-tendencia">Tendencia</a> <a href="es/com-funciona.html#glossari-xema">XEMA</a> <a href="es/com-funciona.html#glossari-zona">Zona nivoclimática</a>
   </p>
 
   <details class="plec"><summary>Todos los términos</summary>
@@ -994,6 +1008,8 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dd>Altitud donde la temperatura media del día es de 0 °C. Se calcula cada día con 10 estaciones de la <a href="es/com-funciona.html#glossari-xema">XEMA</a> del Pirineo por encima de los 900 m, siempre las mismas, ajustando una recta entre temperatura y altitud. Por encima, hiela de media; es un indicador de la cota donde la nieve se puede mantener.</dd>
     <dt id="glossari-habitual">% de lo habitual</dt>
     <dd>Superficie nevada de hoy dividida por la media de la misma fecha en las temporadas anteriores. 100 % quiere decir la nieve habitual; 80 %, un 20 % por debajo. La referencia son las temporadas desde 2017 vistas por Sentinel-2, y la cifra es la misma en toda la web.</dd>
+    <dt id="glossari-posicio">Posición entre temporadas</dt>
+    <dd>Lugar de la temporada actual entre las que tienen valor el mismo día, de más a menos nieve: la 1.ª es la que tiene más. Son temporadas de Sentinel-2, desde 2017. Solo se da si se pueden comparar al menos seis, si se ve al menos la mitad de la zona y si en esa fecha suele haber nieve.</dd>
     <dt id="glossari-record">Récord</dt>
     <dd>Frase que aparece en la portada, en la crónica y en la story solo cuando la nieve actual es realmente excepcional. Se calcula sola cada día con reglas fijas y conservadoras. <b>Sentinel-2</b> (desde 2017): la superficie nevada de la última imagen tiene que ser la mayor o la menor de todas las temporadas para esa época, con más de un 10 % de margen sobre la siguiente y al menos 6 temporadas con una imagen a menos de 8 días para comparar. Como la serie es corta, la portada no lo llama «récord» sino «mínimo (o máximo) de N temporadas». <b>MODIS</b> (desde 2000, contexto climático): el % nevado de ese día del calendario tiene que ser el más alto o el más bajo de la serie, o no haberse visto desde hace 10 temporadas o más; también se dice cuando la nieve cubre el 25 % o el 50 % del Pirineo antes o más tarde que en 10 temporadas o más. En otoño, cuando normalmente casi no hay nieve, no se dice nada. Cada frase dice de qué satélite es, y nunca se mezclan cifras de los dos (véase <a href="es/validacio.html">Validación</a>). Los datos están en <a href="dades/records.json"><code>records.json</code></a>.</dd>
     <dt id="glossari-temporada">Temporada</dt>
@@ -1072,7 +1088,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=166"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=168"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
@@ -1082,5 +1098,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>
+<script src="bpa.js?v=1" defer></script>
+<script src="transparencia.js?v=1" defer></script>
 </body>
 </html>

@@ -74,7 +74,7 @@
     if (!ult) { return null; }
     var h = neuS2.habitual(dies, zona, neuS2.temporadaDe(dies[dies.length - 1].data));
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, rang: h ? h.rang : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, pos: h ? h.posicio : null, rang: h ? h.rang : '' };
   }
   function alta(a, z) {
     var t = E.alta && E.alta.temporades[String(a)], s = t && t.zones[z || E.zona];
@@ -266,6 +266,15 @@
         var rT = window.pctPetit(s2.r, s2.km2), rF = rT ? 'menys de l\'1' : s2.r;   // mai «0 %» si hi ha neu
         $('k-anom').textContent = (rT || s2.r) + ' %';
         $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + ' · superfície habitual de Sentinel-2, ' + s2.rang;
+        // Amb posició entre temporades: primer els km² i la posició, i el % de l'habitual al detall (l'ordre de tot el web)
+        var pT = window.posicioText && window.posicioText(s2.pos);
+        $('k-anom-et').textContent = pT ? 'Superfície nevada' : 'Neu comparada amb l\'habitual per a aquesta data';
+        if (pT) {
+          $('k-anom').innerHTML = nf(s2.km2) + '<span class="unitat">km²</span>';
+          $('k-anom-d').textContent = (rT || s2.r) + ' % de l\'habitual · Sentinel-2, ' + diaMes(s2.data);
+          var sp = document.createElement('span'); sp.className = 'pos-temp'; sp.setAttribute('translate', 'no'); sp.textContent = pT.sencer;
+          $('k-anom-d').insertBefore(sp, $('k-anom-d').firstChild);
+        }
         var lo = s2.terc ? s2.terc[0] : 85, hi = s2.terc ? s2.terc[1] : 115;   // mateixa regla que la portada (judiciHabitual)
         c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + rF + ' % de la superfície nevada habitual.'
           : s2.r > hi ? 'Hi ha més neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
@@ -275,6 +284,13 @@
         $('k-anom-d').textContent = s2 ? 'Encara no hi ha prou imatges per comparar' : '';
       }
       $('r-quant').textContent = q; $('r-comp').textContent = c;
+      // Primer els km² i la posició entre temporades; després, el % de l'habitual
+      var pF = s2 && window.posicioText && window.posicioText(s2.pos);
+      if (pF && s2.r != null) {
+        $('r-comp').textContent = 'És el ' + (window.pctPetit(s2.r, s2.km2) || s2.r) + ' % de la superfície nevada habitual.';
+        var fr = document.createElement('span'); fr.setAttribute('translate', 'no'); fr.textContent = pF.frase(nf(s2.km2), s2.data) + '. ';
+        $('r-comp').insertBefore(fr, $('r-comp').firstChild);
+      }
       $('h-resposta').classList.remove('espera');
       // 3. Dates: cada xifra porta la seva
       $('r-data').textContent = [a ? 'Aigua: setmana del ' + diaMes(a.d) : '', s2 ? 'Neu: Sentinel-2, ' + diaMes(s2.data) : ''].filter(Boolean).join(' · ');
