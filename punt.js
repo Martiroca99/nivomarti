@@ -127,6 +127,26 @@
     });
   }
 
+  // =================== BOSC DENS (scripts/bosc.py) ===================
+  // Sota els arbres hi pot haver neu que el satèl·lit no veu: només es mira on el mapa no hi veu neu (o n'hi veu a clapes)
+  var BP = {};
+  function bosc(lat, lon) {
+    return un('dades/bosc/index.json').then(function (ix) {
+      var q = ix && ix.peces.filter(function (p) { var l = p.limits; return lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]; })[0];
+      if (!q) { return false; }
+      var l = q.limits, u = q.fitxer + '?v=' + ix.versio;
+      return (BP[u] || (BP[u] = carregaImatge(u).catch(function (e) { delete BP[u]; throw e; }))).then(function (im) {
+        // Només el píxel tocat: no cal descodificar tota la peça
+        var c = document.createElement('canvas'); c.width = c.height = 1;
+        var cx = c.getContext('2d'), W = im.naturalWidth, H = im.naturalHeight;
+        var x = Math.min(W - 1, Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * W));
+        var y = Math.min(H - 1, Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * H));
+        cx.drawImage(im, x, y, 1, 1, 0, 0, 1, 1);
+        return cx.getImageData(0, 0, 1, 1).data[3] > 127;
+      });
+    }).catch(function () { return false; });
+  }
+
   // =================== CALENDARI HABITUAL DE LA NEU (scripts/neu_punt.py) ===================
   // dades/neu_punt/calendari.png (R = setmana mediana de la primera neu, G = de l'última, B = setmanes amb neu;
   // 254 = poques dades, 255 = mai neu o fora) i calendari_rang.png (R = mínim, G = màxim, B = temporades vàlides).
@@ -217,7 +237,11 @@
       }
       if (o.zona && o.alt != null) { o.pct = pctFranja(actual, o.zona, o.alt, o.or4); }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
-      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; } return o; });
+      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
+        o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; }
+        if (!o.zona || (o.neu !== 'sense' && o.neu !== 'clapes')) { return o; }
+        return bosc(lat, lon).then(function (b) { o.bosc = b; return o; });
+      });
     });
   }
 
@@ -243,6 +267,7 @@
     if (o.neu) {
       var e = EST[o.neu];
       t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small></div>';
+      if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
       t += '<div class="punt-neu p-fora"><span>Fora del mapa de neu</span></div>';
     }

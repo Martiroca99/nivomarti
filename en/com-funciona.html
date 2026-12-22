@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=08207741"></script>
+  <script src="i18n/en.js?v=da1d5904"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ea2ff884">
+  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -684,6 +684,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Snow that the cloud filter flags as cloud</td><td class="ajusta">NDSI ≥ 0.6, B3 &gt; 0.15, B11 &lt; 0.15</td><td class="ajusta">Clouds are bright in the shortwave infrared and snow is not (Dozier 1989). Values without a separate test. Included in the overall validation (87.2 % correct, kappa 0.74)</td><td>Within the overall validation</td></tr>
       <tr><td class="ajusta">Cloudy</td><td class="ajusta">Cloud Score+ &lt; 0.6</td><td class="ajusta">Pasquarella et al. (2023); Google recommends 0.50 to 0.65</td><td>Published</td></tr>
       <tr><td class="ajusta">Forest</td><td class="ajusta">ESA WorldCover 2021, class 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Official source</td></tr>
+      <tr><td class="ajusta">Dense forest (only a notice, no figure changes)</td><td class="ajusta">Tree cover ≥ 60%</td><td class="ajusta">Forest biophysical variable maps 2016–2017 (ICGC and CREAF). Where open ground shows as snow-covered, dense forest in the same zone, elevation and aspect does so 61% of the time; with 20–40% tree cover, 93%</td><td><span class="estat-ok">Our own check</span></td></tr>
       <tr><td class="ajusta">Snow patches (map only, not counted)</td><td class="ajusta">NDSI ≥ 0.1, B3 ≥ 0.2, B4 &gt; 0.2</td><td class="ajusta">At the stations, 41 % of these pixels have snow, against 10 % for the rest</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr><td class="ajusta">Valid day</td><td class="ajusta">≥ 50 % of the area visible</td><td class="ajusta">With less than half visible, a zone's % snow-covered is 9.1 points (median, 25 cases) away from the interpolation between clear days, compared with 2.7 to 4.3 points with 50–90 % visible and 3.4 on clear days</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr><td class="ajusta">Area under clouds</td><td class="ajusta">The hidden part of each band behaves like the visible part, if at least half of the zone is seen</td><td class="ajusta">With 50–90 % of the zone visible, the % snow-covered is 2.7 to 4.3 points (median, 98 cases) away from the interpolation between clear days, like clear days (3.4): the assumption holds. With less than half visible, the estimate tends to come out high (audit of 21-XII-2026: +14 points on average with 50–90 % hidden), because under clouds only very bright snow can be seen: those days of a zone are left out of means, the % of usual and the rankings. The figure shows it separately (km² seen and estimated)</td><td><span class="estat-ok">Own validation</span></td></tr>
@@ -803,6 +804,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>More details</summary>
   <ul>
     <li>Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted.</li>
+    <li id="bosc-dens">When you tap a point in <b>dense forest</b> where no snow is seen, its card says so. Dense forest means tree cover of 60% or more (ICGC and CREAF, 2016–2017): 23% of the terrain above 1,000 m. There, “no snow” is less certain. We checked this with the weekly maps of 10 seasons: when almost all the open ground shows as snow-covered, dense forest in the same zone, elevation and aspect does so only 61% of the time (between 55% and 83% depending on the season). This is not a ground measurement: part of the difference may be snow that stays on the canopy or melts earlier. Some snow can be missed outside dense forest too: with 40–60% tree cover, 84% shows as snow-covered.</li>
     <li>Strong terrain shadows (north-facing slopes in winter) can reduce detection.</li>
     <li>The area estimated under cloud assumes the hidden part behaves like the visible part of the same band.</li>
     <li>Sentinel-2 passes every 5 days (2-3 days over the Pyrenees, where orbits overlap), but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>
@@ -1012,6 +1014,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Sentinel-2</strong> (harmonised L1C and L2A): contains modified Copernicus Sentinel data, ESA.</li>
     <li><strong>Cloud Score+</strong> for Sentinel-2: Google.</li>
     <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
+    <li><strong>Tree cover 2016–2017</strong> (Forest biophysical variable maps of Catalonia): ICGC and CREAF, CC BY 4.0.</li>
     <li><strong>5 m digital elevation model</strong>, study area and snow-climate zones: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
     <li>Processing and viewer: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Snow depth (InfoGruixNEU) and Avalanche Danger Bulletin</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
