@@ -77,6 +77,7 @@
 <body>
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
+<script src="bpa.js?v=1"></script>
 <script src="dades-web.js?v=1"></script>
 <script>
 (function () {
@@ -107,7 +108,7 @@
         '<b>Cota 50 %</b>: altitud per sobre de la qual més de la meitat del terreny és nevat. «≈» = on comença la neu, quan cap franja arriba al 50 %.',
         '<b>Habitual</b>: superfície nevada a la mateixa data, mitjana de les altres temporades Sentinel-2 (des del 2017). Per sota / per sobre = fora del terç central d\'aquelles temporades.',
         '<b>Confiança</b>: alta, imatge de 5 dies o menys i almenys la meitat de la zona visible; mitjana, 6–10 dies; baixa, més de 10 dies o menys de la meitat visible.',
-        '<b>Allaus</b>: grau principal del BPA de l\'ICGC (bpa.icgc.cat), que mana sempre; zones d\'allaus al Geoíndex de l\'ICGC. <b>Previsió</b>: la del Meteocat (meteomuntanya.cat); aquí no en fem.',
+        '<b>Allaus</b>: el grau més alt de cada zona al BPA vigent de l\'ICGC (bpa.icgc.cat), que mana sempre; zones d\'allaus al Geoíndex de l\'ICGC. <b>Previsió</b>: la del Meteocat (meteomuntanya.cat); aquí no en fem.',
         '<b>Aigua</b> <span class="beta">BETA</span>: Sentinel-2 + gruix XEMA, estimació setmanal no validada en volum; només l\'ordre de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Dades CC BY 4.0.', error: 'No s\'han pogut carregar les dades del panell.' },
     es: { marca: 'La nieve en cifras', sub: 'Panel técnico · Pirineo de Cataluña', imatge: 'Imagen Sentinel-2 del {0}', fet: 'Generado el {0}, {1} h (hora peninsular)', desa: 'Guardar en PDF', torna: '← La nieve en cifras',
@@ -127,7 +128,7 @@
         '<b>Cota 50 %</b>: altitud por encima de la cual más de la mitad del terreno está nevado. «≈» = donde empieza la nieve, cuando ninguna franja llega al 50 %.',
         '<b>Habitual</b>: superficie nevada en la misma fecha, media de las otras temporadas Sentinel-2 (desde 2017). Por debajo / por encima = fuera del tercio central de esas temporadas.',
         '<b>Confianza</b>: alta, imagen de 5 días o menos y al menos la mitad de la zona visible; media, 6–10 días; baja, más de 10 días o menos de la mitad visible.',
-        '<b>Aludes</b>: grado principal del BPA del ICGC (bpa.icgc.cat), que manda siempre; zonas de aludes en el Geoíndex del ICGC. <b>Previsión</b>: la del Meteocat (meteomuntanya.cat); aquí no la hacemos.',
+        '<b>Aludes</b>: el grado más alto de cada zona en el BPA vigente del ICGC (bpa.icgc.cat), que manda siempre; zonas de aludes en el Geoíndex del ICGC. <b>Previsión</b>: la del Meteocat (meteomuntanya.cat); aquí no la hacemos.',
         '<b>Agua</b> <span class="beta">BETA</span>: Sentinel-2 + espesor XEMA, estimación semanal no validada en volumen; solo el orden de magnitud.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Datos CC BY 4.0.', error: 'No se han podido cargar los datos del panel.' },
     en: { marca: 'Snow in Numbers', sub: 'Technical panel · Catalan Pyrenees', imatge: 'Sentinel-2 image from {0}', fet: 'Generated on {0}, {1} (Catalan time)', desa: 'Save as PDF', torna: '← Snow in Numbers',
@@ -147,7 +148,7 @@
         '<b>50 % snow line</b>: elevation above which more than half of the ground is snow-covered. "≈" = where snow begins, when no band reaches 50 %.',
         '<b>Usual</b>: snow-covered area on the same date, mean of the other Sentinel-2 seasons (since 2017). Below / above = outside the middle third of those seasons.',
         '<b>Confidence</b>: high, image 5 days old or less and at least half the zone visible; medium, 6–10 days; low, over 10 days or less than half visible.',
-        '<b>Avalanches</b>: main level from the ICGC bulletin (bpa.icgc.cat), which always prevails; avalanche zones in the ICGC Geoindex. <b>Forecast</b>: use Meteocat\'s (meteomuntanya.cat); we do not make one.',
+        '<b>Avalanches</b>: the highest level for each zone in the current ICGC bulletin (bpa.icgc.cat), which always prevails; avalanche zones in the ICGC Geoindex. <b>Forecast</b>: use Meteocat\'s (meteomuntanya.cat); we do not make one.',
         '<b>Water</b> <span class="beta">BETA</span>: Sentinel-2 + XEMA depth, weekly estimate not validated in volume; order of magnitude only.'],
       cita: 'Roca Camps, M. (2026). La neu en xifres. Data CC BY 4.0.', error: 'The panel data could not be loaded.' }
   }[L];
@@ -332,17 +333,20 @@
   function allaus() {
     var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
     return json(BPA_API + avui + ';1').then(function (b) {
-      if (!b || !b.length) { throw new Error('buit'); }
+      b = Bpa.vigents(b);
       var g = ZONES.map(function (z) {
         var x = b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0];
-        return x ? Number(x.grau_perill_primari) || 0 : 0;
+        return Bpa.grau(x);
       });
       g.forEach(function (v, k) { omple('al-' + k, bola(v)); });
       var mx = Math.max.apply(null, g), on = ZONES.map(function (z, k) { return g[k] === mx ? curt(k) : null; }).filter(Boolean);
       omple('al-t', bola(mx));
       omple('k-allaus', mx ? bola(mx) + ' ' + T.graus[mx] : T.senseGrau);
       omple('k-allaus-d', mx ? fw(T.fins, on.length === 7 ? T.tot : on.join(', ')) : 'BPA, ICGC');
-    }).catch(function () { omple('al', '<span class="pendent">–</span>'); omple('k-allaus', '–'); omple('k-allaus-d', T.noBpa); });
+    }).catch(function (e) {
+      for (var k = 0; k < ZONES.length; k++) { omple('al-' + k, '<span class="pendent">–</span>'); }
+      omple('al-t', '<span class="pendent">–</span>'); omple('k-allaus', '–'); omple('k-allaus-d', Bpa.motiu(e) || T.noBpa);
+    });
   }
   function socrata(t, p) { return json(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&')); }
   function xema(dataIm, geo) {

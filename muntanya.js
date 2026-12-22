@@ -573,17 +573,17 @@
   // BPA de la zona
   var bpaP = null;
   function bpa(ll) {
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    bpaP = bpaP || json(BPA_API + avui + ';1');
+    var avui = Bpa.avui();
+    bpaP = bpaP || json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); });
     $('k-bpa').textContent = '…'; $('k-bpa-d').textContent = '';
     bpaP.then(function (zones) {
       if (actualLloc !== ll) { return; }
       var clau = norm(ll.av.zona.nom).slice(0, 8);
       var z = (zones || []).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === clau; })[0];
       if (!z) { throw new Error('zona'); }
-      var g = Number(z.grau_perill_primari) || 0, g2 = Number(z.grau_perill_secundari) || 0;
+      var g = Bpa.grau(z);
       $('k-bpa').innerHTML = g ? '<span class="m-grau g' + g + '" style="background:' + GRAUS[g][1] + '">' + g + '</span> ' + GRAUS[g][0] : 'Sense grau';
-      $('k-bpa-d').textContent = g ? (g2 && g2 !== g ? 'Grau secundari ' + g2 + ' · ' : '') + esc(z.nom_zona) : 'Nota informativa: poca neu';
+      $('k-bpa-d').innerHTML = g ? (Bpa.frase(z) || esc(z.nom_zona)) : 'Nota informativa: poca neu';
       var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); })
         .map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
       var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
@@ -594,10 +594,11 @@
         (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
-    }).catch(function () {
+    }).catch(function (e) {
       if (actualLloc !== ll) { return; }
-      $('k-bpa').textContent = '–'; $('k-bpa-d').textContent = 'Consulta bpa.icgc.cat';
-      $('f-bpa').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
+      var caducat = e && e.fins ? Bpa.motiu(e) : '';   // un butlletí caducat no és un error de càrrega: es diu quin dia va caducar
+      $('k-bpa').textContent = '–'; $('k-bpa-d').innerHTML = caducat ? '<span translate="no">' + esc(caducat) + '</span>' : 'Consulta bpa.icgc.cat';
+      $('f-bpa').innerHTML = caducat ? '<p class="peu" translate="no">' + esc(caducat).replace('bpa.icgc.cat', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>') + '</p>' : '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));
     });
   }

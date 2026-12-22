@@ -112,18 +112,27 @@
     var norm = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); };
     var GR = { 1: '#ccff66', 2: '#ffff00', 3: '#ff9900', 4: '#ff0000', 5: '#000000' };
     var valor = bpa.querySelector('.valor'), zona = norm(bpa.getAttribute('data-zona')).slice(0, 8);
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + avui + ';1').then(function (r) { return r.json(); }).then(function (llista) {
-      var z = (llista || []).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zona; })[0];
-      var g = z ? Number(z.grau_perill_primari) || 0 : 0;
+    // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
+    new Promise(function (ok, ko) {
+      if (window.Bpa) { ok(); return; }
+      var sc = document.createElement('script'); sc.src = 'bpa.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
+      var z = Bpa.vigents(llista).filter(function (x) { return norm(x.nom_zona).slice(0, 8) === zona; })[0];
+      var g = Bpa.grau(z);
       valor.innerHTML = '';
       if (g) {
         // El grau dins d'un quadrat del color oficial (com a la fitxa d'A la muntanya), i el nom al costat
         var b = document.createElement('i'); b.className = 'rt-grau rt-grau-n g' + g; b.style.background = GR[g]; b.textContent = g; if (g === 5) { b.style.outline = '2px solid #e11d48'; }
         valor.appendChild(b);
         valor.appendChild(document.createTextNode(String(L0.graus[g]).replace(/^\s*\d\s*·\s*/, '')));
+        var det = bpa.querySelector('.detall');
+        if (det && Bpa.frase(z)) { det.insertAdjacentHTML('beforeend', '<br>' + Bpa.frase(z)); }
       } else { valor.textContent = z ? L0.sense_grau : L0.no_bpa; }
-    }).catch(function () { valor.textContent = L0.no_bpa; });
+    }).catch(function (e) {
+      var cad = window.Bpa ? Bpa.motiu(e) : '', det = bpa.querySelector('.detall');
+      valor.textContent = cad && det ? '–' : L0.no_bpa;
+      if (cad && det) { det.textContent = cad; }
+    });
   }
 
   // ---------- Vista des del cim (scripts/panorama.py): dues imatges fixes del relleu (sense neu i nevat) i la màscara de la
