@@ -139,7 +139,20 @@ with sync_playwright() as pw:
     mira('portada: grau 4 a partir de migdia', obre('index.html', PER_HORA, '2026-01-18', *PORTADA), te('4', 'fort'))
     mira('fitxa: 3 per sobre de 2.400 m, amb la frase oficial', obre('muntanya.html#pica-estats', PER_ALTITUD, '2026-02-08', *FITXA),
          te('3', 'Marcat', 'per damunt dels 2.000 m'))
-    mira('fitxa: butlletí caducat, sense grau', obre('muntanya.html#pica-estats', PER_DIA, '2026-12-23', *FITXA), lambda v: v.endswith('bpa.icgc.cat') and 'Marcat' not in v and 'Moderat' not in v)
+    mira('fitxa: butlletí caducat, sense grau', obre('muntanya.html#pica-estats', PER_DIA, '2026-12-23', *FITXA), lambda v: 'va caducar el 21 de desembre' in v and 'Marcat' not in v and 'Moderat' not in v)
+    mira('fitxa en castellà: caducat', obre('es/muntanya.html#pica-estats', PER_DIA, '2026-12-23', *FITXA), te('caducó el 21 de diciembre'))
+
+    # El grau no pot comptar de 0 a 3 en aparèixer (comu.js anima les altres xifres): s'apunta tot el que s'hi arriba a llegir
+    def compta(ctx, p):
+        p.evaluate("""() => { window.vist = []; window.scrollTo(0, 5); window.dispatchEvent(new Event('scroll'));
+          setInterval(() => { const e = document.querySelector('#k-bpa .m-grau'); if (e && !vist.includes(e.textContent)) { vist.push(e.textContent); } }, 5); }""")
+        p.wait_for_timeout(200)
+        p.evaluate("() => { location.hash = '#pica-estats'; }")
+        p.wait_for_selector('#k-bpa .m-grau', timeout=15000)
+        p.evaluate("() => document.getElementById('k-bpa').scrollIntoView({ block: 'center' })")
+        p.wait_for_timeout(1500)
+        return ' '.join(p.evaluate('() => vist'))
+    mira('fitxa: el grau surt directament, sense comptar', obre('muntanya.html', PER_DIA, '2026-12-21', '() => window.Bpa', 'body', fes=compta), '3')
     mira('ruta: segon dia, grau 3 i la frase oficial', obre('rutes/mauberme-bagergue.html', PER_DIA, '2026-12-21', *RUTA), te('3', 'Marcat', 'per dilluns'))
     mira('ruta: butlletí caducat', obre('rutes/mauberme-bagergue.html', PER_DIA, '2026-12-23', *RUTA), te('va caducar el 21 de desembre'))
     mira('panell: segon dia, grau 3', obre('panell.html', PER_DIA, '2026-12-21', *PANELL), te('3', 'arcat'))

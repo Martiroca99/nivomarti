@@ -594,10 +594,11 @@
         (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + (txt ? '<details class="plec"><summary>Llegeix el butlletí</summary>' + txt + '</details>' : '') +
         '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));   // el dia de la sortida (assistent.js) hi posa el d'un altre dia
-    }).catch(function () {
+    }).catch(function (e) {
       if (actualLloc !== ll) { return; }
-      $('k-bpa').textContent = '–'; $('k-bpa-d').textContent = 'Consulta bpa.icgc.cat';
-      $('f-bpa').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
+      var caducat = e && e.fins ? Bpa.motiu(e) : '';   // un butlletí caducat no és un error de càrrega: es diu quin dia va caducar
+      $('k-bpa').textContent = '–'; $('k-bpa-d').innerHTML = caducat ? '<span translate="no">' + esc(caducat) + '</span>' : 'Consulta bpa.icgc.cat';
+      $('f-bpa').innerHTML = caducat ? '<p class="peu" translate="no">' + esc(caducat).replace('bpa.icgc.cat', '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bpa.icgc.cat</a>') + '</p>' : '<p class="carregant error">No s\'ha pogut carregar el butlletí d\'aquesta zona. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));
     });
   }
