@@ -9,6 +9,7 @@ on:
     paths:
       - '*.html'
       - 'sitemap.xml'
+      - 'estil.css'
       - 'i18n/*.json'
       - 'i18n/idioma.js'
       - 'scripts/idiomes.py'
@@ -35,6 +36,7 @@ jobs:
 
       - name: Genera les pàgines es/ i en/
         run: |
+          python scripts/css_min.py   # per si algú ha tocat estil.css sense refer estil.min.css
           python scripts/idiomes.py --falten | tee -a "$GITHUB_STEP_SUMMARY"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
@@ -51,7 +53,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A es en i18n sitemap.xml *.html
+          git add -A es en i18n sitemap.xml *.html cims estacions rutes estil.min.css
           if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
           git commit -q -m "Versions es/en regenerades"
           for i in 1 2 3 4; do

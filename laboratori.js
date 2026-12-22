@@ -824,7 +824,7 @@
     }));
   }
   function carregaPerfils() {
-    return D.perfils ? Promise.resolve() : carrega('dades/perfils.json').then(function (p) {
+    return D.perfils ? Promise.resolve() : dadesNeu.perfils().then(function (p) {
       Object.keys(p.dies).forEach(function (d) { var n = {}; Object.keys(p.dies[d]).forEach(function (k) { n[netejaNom(k)] = p.dies[d][k]; }); p.dies[d] = n; });
       D.perfils = p;
     });
@@ -1114,7 +1114,7 @@
     if (location.hash.replace('#', '') !== adreca() && llegeixAdreca()) { posaMode(E.m); }
   });
 
-  Promise.all([carrega('dades/clima/resum.json'), carrega('dades/serie.json'),
+  Promise.all([dadesNeu.resum(), dadesNeu.serie(),
     carrega('dades/swe_alta.json').catch(function () { return null; }), carrega('dades/validacio.json').catch(function () { return null; })]).then(function (r) {
     D.resum = r[0]; D.serie = r[1]; D.alta = r[2] && r[2].temporades && Object.keys(r[2].temporades).length ? r[2] : null; D.valid = r[3];
     zones = (D.serie.zones || D.resum.zones).map(netejaNom);
