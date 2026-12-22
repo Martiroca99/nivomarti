@@ -17,7 +17,7 @@
       antiga: 'La xifra és de la imatge del {a}; el mapa, de la del {b}.',
       l: { glossari: 'Més al glossari', valida: 'Com s\'ha validat', params: 'Tots els paràmetres', estat: 'Estat de validació' },
       k: {
-        data: ['Última imatge clara', 'Cada 2-3 dies passa un Sentinel-2. Es fa servir l\'última imatge en què la zona es veia prou sense núvols; la fiabilitat depèn de quants dies fa i de quina part de la zona es veia.'],
+        data: ['Última imatge clara', 'Sentinel-2 passa cada 5 dies (més sovint a la meitat est, on se solapen dues òrbites). Es fa servir l\'última imatge en què la zona es veia prou sense núvols; la fiabilitat depèn de quants dies fa i de quina part de la zona es veia.'],
         sup: ['Superfície nevada estimada', 'Es compten els píxels de la zona que el satèl·lit classifica com a neu (índex de neu NDSI). La part tapada per núvols s\'estima franja a franja d\'altitud: s\'hi suposa el mateix % de neu que a la part vista de la franja.'],
         cota: ['Cota de neu (50\u00a0%)', 'Amb el model del terreny de l\'ICGC es calcula el % de terreny nevat a cada franja de 100\u00a0m d\'altitud i s\'hi ajusta una corba. La cota és l\'altitud on la corba passa del 50\u00a0% (Krajčí et al., 2014). Només surt si la corba s\'ajusta bé (R² ≥ 0,7). Si la neu és a clapes i cap franja arriba al 50\u00a0%, es dona on comença la neu: la primera franja amb un 20\u00a0% de terreny nevat (≈).'],
         orient: ['Cota de neu per orientació', 'El mateix càlcul que la cota de neu, però separant el terreny que mira al nord, a l\'est, al sud i a l\'oest (orientació del model del terreny de l\'ICGC). Quan cap orientació arriba al 50\u00a0% nevat, es dona on comença la neu (primera franja amb un 20\u00a0% de terreny nevat).'],

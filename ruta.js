@@ -436,7 +436,7 @@
       $('ruta-res').hidden = true; capaRuta.clearLayers();
       if (capaPend) { mapa.capes.removeLayer(capaPend); mapa.removeLayer(capaPend); capaPend = null; }
       window.RutaTraca.activa(mapa, {
-        barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=2', base: '',
+        barra: $('ruta-dibuix-barra'), worker: 'ruta-encaminador.js?v=3', base: '',
         altituds: altitudsDe,
         analitza: function (punts, info) {
           processa(info.nom || 'Ruta dibuixada', punts, info.activitat, info.falla ? [info.falla === 1 ? AV_RECTE1 : info.falla + ' trams van en línia recta perquè no s\'hi ha trobat camí: això no és un itinerari.'] : null, info.falla);
@@ -481,7 +481,7 @@
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=2'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=3'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
@@ -567,7 +567,7 @@
     if (RA) {
       var tm = RA.temps(m, { mode: r.activitat, desn: RA.desnivell(m.map(function (p) { return p.alt; }), { metode: 'mitjana5' }) });
       $('ruta-temps').textContent = incomplet ? NOSAP : RA.formataHores(tm.total);
-      $('ruta-temps-d').innerHTML = incomplet ? sp('relleu incomplet') : sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + (tm.baixa >= 50 ? ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '') + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
+      $('ruta-temps-d').innerHTML = incomplet ? sp('relleu incomplet') : sp(r.activitat === 'peu' ? 'A peu' : 'Amb esquís') + ': ' + sp('pujada') + ' ' + RA.formataHores(tm.pujada) + (tm.baixa >= 50 ? ' · ' + sp('baixada') + ' ' + RA.formataHores(tm.baixada) : '') + (dist(m[0], m[m.length - 1]) > 500 ? ' · ' + sp('només l\'anada') : '') + ' · ' + sp('sense pauses') + ' (' + sp(tm.metode) + ')';
     }
     var capDada = mesurat < 1, SENSE = 'Sense dades de neu per a aquesta ruta';
     $('ruta-neu').textContent = capDada ? NOSAP : km(neuKm) + NBKM;
@@ -698,7 +698,7 @@
   // Traces de Strava, Wikiloc, Komoot, Garmin…: GPX, KML/KMZ, TCX, FIT, GeoJSON (ruta-importa.js, es baixa quan cal)
   function importa() {
     if (window.RutaImporta) { return Promise.resolve(window.RutaImporta); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=3i'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=4i'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
   }
   function llegeixFitxer(f) {
     if (!f) { return; }

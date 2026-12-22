@@ -22,7 +22,7 @@
 #   swe_max_mm: màxim d'aigua a la neu (mm, ERA5-Land)
 #   data_swe_max: data del màxim d'aigua
 #   swe_max_hm3: màxim d'aigua a la neu (hm³, ERA5-Land)
-#   fi_neu_swe: data en què l'aigua de la neu arriba a 0
+#   fi_neu_swe: primer dia que l'aigua de la neu baixa del 10 % del màxim de la temporada
 #   fusio_mm_dia: fusió mitjana (mm/dia, ERA5-Land)
 #   neu_caiguda_mm: neu caiguda a la temporada (mm d'aigua, ERA5-Land)
 #   t_hivern_c: temperatura mitjana desembre-febrer per sobre dels 1.000 m (°C, ERA5-Land)

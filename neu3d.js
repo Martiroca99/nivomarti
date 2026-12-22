@@ -586,7 +586,9 @@ function llegeixGpx(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.getElementsByTagName('parsererror').length) { throw new Error(t('El fitxer no és un GPX vàlid.')); }
   const n = doc.querySelector('trk > name, rte > name, metadata > name');
-  let pts = [...doc.querySelectorAll('trkpt')]; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
+  // Un GPX pot dur la mateixa ruta més d'un cop (el «GPX amb la neu» d'aquest web hi afegeix els trams nevats): només la primera traça
+  const trk = doc.querySelector('trk');
+  let pts = trk ? [...trk.querySelectorAll('trkpt')] : []; if (!pts.length) { pts = [...doc.querySelectorAll('rtept')]; }
   let l = pts.map((p) => ({ lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')) })).filter((p) => isFinite(p.lat) && isFinite(p.lon));
   if (!l.length) {   // KML: <coordinates>lon,lat,alt …</coordinates>
     [...doc.getElementsByTagName('coordinates')].forEach((e) => e.textContent.trim().split(/\s+/).forEach((t) => { const v = t.split(',').map(Number); if (v.length >= 2 && isFinite(v[0]) && isFinite(v[1])) { l.push({ lat: v[1], lon: v[0] }); } }));

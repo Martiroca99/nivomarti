@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
+  <link rel="stylesheet" href="estil.min.css?v=07d22f27">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -938,8 +938,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (window.presenta) { window.presenta(); return; }
         if (demanat) { return; }
         demanat = true;
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=4'; document.head.appendChild(l);
-        var s = document.createElement('script'); s.src = 'presenta.js?v=5';
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=5'; document.head.appendChild(l);
+        var s = document.createElement('script'); s.src = 'presenta.js?v=6';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
       }
@@ -948,8 +948,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=32" async></script>
-  <script src="raco.js?v=15" async></script>
+  <script src="resposta.js?v=33" async></script>
+  <script src="raco.js?v=16" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Última imatge clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
     <div class="xifra" data-origen="sup"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -970,7 +970,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="mes-context dia-a-dia" id="dia-a-dia">
     <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Com puja i baixa la cota cada dia, amb un satèl·lit menys detallat (VIIRS, 500 m)</span></summary>
     <div class="dd-cos">
-      <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
+      <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (més sovint a la meitat est, on se solapen dues òrbites) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
       <div class="dd-dies xips" id="dd-dies" aria-label="Dia"></div>
       <div class="dd-xifres">
         <div class="xifra" data-origen="viirs"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
@@ -1236,14 +1236,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=170" defer></script>
-<script src="origen.js?v=6" defer></script>
+<script src="comu.js?v=171" defer></script>
+<script src="origen.js?v=7" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=24', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
-  'vendor/chart.umd.js', 'grafics.js?v=16', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=16'];
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=25', 'terreny.js?v=2', 'camp.js?v=7', 'xema-mapa.js?v=17',
+  'vendor/chart.umd.js', 'grafics.js?v=16', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=17'];
 </script>
 <script>
 quanScripts(function () {
@@ -1525,7 +1525,7 @@ quanScripts(function () {
       };
       if (window.CompGran) { obre(); return; }
       if (!compGranJs) {
-        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=4'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=5'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
       }
       compGranJs.then(obre, function () {});
     });
@@ -3768,8 +3768,8 @@ quanScripts(function () {
   } else { resumAra(); }
 });
 </script>
-<script src="timelapse.js?v=8" defer></script>
-<script src="diari.js?v=9" defer></script>
-<script src="targeta.js?v=15" defer></script>
+<script src="timelapse.js?v=9" defer></script>
+<script src="diari.js?v=10" defer></script>
+<script src="targeta.js?v=16" defer></script>
 </body>
 </html>

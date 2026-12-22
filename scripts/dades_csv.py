@@ -292,7 +292,7 @@ def indicadors(r):
         ('swe_max_mm', d3('màxim d\'aigua a la neu (mm, ERA5-Land)', 'máximo de agua en la nieve (mm, ERA5-Land)', 'maximum snow water equivalent (mm, ERA5-Land)')),
         ('data_swe_max', d3('data del màxim d\'aigua', 'fecha del máximo de agua', 'date of the maximum SWE')),
         ('swe_max_hm3', d3('màxim d\'aigua a la neu (hm³, ERA5-Land)', 'máximo de agua en la nieve (hm³, ERA5-Land)', 'maximum snow water equivalent (hm³, ERA5-Land)')),
-        ('fi_neu_swe', d3('data en què l\'aigua de la neu arriba a 0', 'fecha en que el agua de la nieve llega a 0', 'date when snow water reaches 0')),
+        ('fi_neu_swe', d3('primer dia que l\'aigua de la neu baixa del 10 % del màxim de la temporada', 'primer día en que el agua de la nieve baja del 10 % del máximo de la temporada', 'first day snow water falls below 10 % of the season maximum')),
         ('fusio_mm_dia', d3('fusió mitjana (mm/dia, ERA5-Land)', 'fusión media (mm/día, ERA5-Land)', 'mean melt (mm/day, ERA5-Land)')),
         ('neu_caiguda_mm', d3('neu caiguda a la temporada (mm d\'aigua, ERA5-Land)', 'nieve caída en la temporada (mm de agua, ERA5-Land)', 'snowfall in the season (mm water equivalent, ERA5-Land)')),
         ('t_hivern_c', d3('temperatura mitjana desembre-febrer per sobre dels 1.000 m (°C, ERA5-Land)', 'temperatura media diciembre-febrero por encima de 1.000 m (°C, ERA5-Land)', 'mean December-February temperature above 1,000 m (°C, ERA5-Land)')),

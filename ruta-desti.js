@@ -309,7 +309,7 @@
       camp('inici', 'Punt de sortida', 'Aparcament, poble, refugi, coll…', 'punt') +
       camp('desti', 'Cim o destí', 'Puigmal, Pica d\'Estats, Montardo…', 'cim') +
       '</div>' +
-      '<button type="button" class="rd-gps" id="rd' + n + '-gps">' + svg('gps') + '<span>Comença on sóc</span></button>' +
+      '<button type="button" class="rd-gps" id="rd' + n + '-gps">' + svg('gps') + '<span>Comença on soc</span></button>' +
       '<div class="rd-propostes" id="rd' + n + '-prop" hidden></div>' +
       '<p class="rd-resum" id="rd' + n + '-resum" hidden></p>' +
       '<p class="rd-avis" id="rd' + n + '-avis" role="alert" hidden></p>' +
@@ -507,12 +507,12 @@
         var l = llistaProp(r);
         // un plec: obert mentre es tria la sortida; un cop hi ha ruta es plega perquè el resultat no quedi lluny
         var h = '<details class="plec rd-prop-plec"' + (sel.inici ? '' : ' open') + '><summary><span>Punts de sortida proposats</span></summary>';
-        if (!l.length) { h += '<p class="rd-prop-buit">No hi ha cap punt de sortida conegut a prop. Escriu-ne un o fes servir «Comença on sóc».</p>'; }
+        if (!l.length) { h += '<p class="rd-prop-buit">No hi ha cap punt de sortida conegut a prop. Escriu-ne un o fes servir «Comença on soc».</p>'; }
         h += '<ul class="rd-prop-llista">' + l.map(function (x, i) {
           var ic = x.ruta ? 'ruta' : (x.p.tipus === 'inici' ? 'ruta' : x.p.tipus);
           return '<li><button type="button" class="rd-prop' + (x.ruta ? ' rd-op-classica' : '') + '" data-i="' + i + '" aria-pressed="false">' + svg(ic) +
             '<span class="rd-op-text"><span class="rd-nom">' + esc(x.p.nom) + '</span><span class="rd-meta">' + meta(x) + '</span></span></button></li>';
-        }).join('') + '<li><button type="button" class="rd-prop rd-prop-gps" data-gps="1">' + svg('gps') + '<span class="rd-op-text"><span class="rd-nom">Comença on sóc</span><span class="rd-meta"><span>Fa servir la ubicació del mòbil</span></span></span></button></li></ul>';
+        }).join('') + '<li><button type="button" class="rd-prop rd-prop-gps" data-gps="1">' + svg('gps') + '<span class="rd-op-text"><span class="rd-nom">Comença on soc</span><span class="rd-meta"><span>Fa servir la ubicació del mòbil</span></span></span></button></li></ul>';
         if (r.auto.length) {
           h += '<p class="rd-prop-peu"><a class="beta" href="com-funciona.html#estat-validacio">BETA</a> <span>Propostes automàtiques: punts de sortida coneguts a menys de 12 km, ordenats pel temps de pujada estimat (DIN 33466); els refugis, després dels llocs amb accés per carretera. Distància aproximada. No comprova si la carretera és oberta ni l\'estat de la neu.</span></p>';
         }
@@ -535,7 +535,7 @@
       });
     }
 
-    // «Comença on sóc»
+    // «Comença on soc»
     var gpsBt = el('gps');
     function gps() {
       if (!navigator.geolocation) { mostraAvis('Aquest navegador no pot saber on ets. Escriu el punt de sortida.'); return; }
@@ -543,7 +543,7 @@
       anuncia('Buscant la teva posició…');
       navigator.geolocation.getCurrentPosition(function (pos) {
         gpsBt.disabled = false; gpsBt.classList.remove('rd-cercant');
-        var c = pos.coords, p = { nom: 'On sóc', lat: c.latitude, lon: c.longitude, alt: c.altitude != null && c.altitudeAccuracy != null && c.altitudeAccuracy < 50 ? Math.round(c.altitude) : null, tipus: 'gps', precisio: Math.round(c.accuracy || 0) };
+        var c = pos.coords, p = { nom: 'On soc', lat: c.latitude, lon: c.longitude, alt: c.altitude != null && c.altitudeAccuracy != null && c.altitudeAccuracy < 50 ? Math.round(c.altitude) : null, tipus: 'gps', precisio: Math.round(c.accuracy || 0) };
         if (!dinsAmbit(p)) { mostraAvis('La teva posició queda fora del Pirineu català que cobreix el web. Escriu el punt de sortida.'); return; }
         var fes = function () { item(p); tria(camps.inici, { p: p }, true); };
         if (p.alt == null) { altRelleu(p.lat, p.lon).then(function (a) { p.alt = a; fes(); }); } else { fes(); }

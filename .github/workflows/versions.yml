@@ -37,6 +37,9 @@ jobs:
       # El % de l'habitual es calcula al navegador i en Python: a cada data i a cada zona ha de donar el mateix
       - name: Sèrie de Sentinel-2 igual a tot arreu
         run: python3 .github/scripts/prova_serie_s2.py
+      # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
+      - name: Unitats del gruix de neu de la XEMA
+        run: python3 .github/scripts/prova_gruix_xema.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

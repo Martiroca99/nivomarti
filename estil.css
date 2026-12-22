@@ -1435,7 +1435,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .fu-anys { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 .8rem; }
 .fu-any { display: flex; flex-direction: column; min-width: 5.6rem; padding: .35rem .6rem; border: 1px solid var(--targeta-vora, #d0d7de); border-radius: 8px; font-size: .88rem; }
 .fu-any b { font-size: .75rem; font-weight: 600; opacity: .7; }
-.fu-any.buit { opacity: .6; font-style: italic; }
+.fu-any.buit { color: var(--suau); font-style: italic; } .fu-any.buit b { opacity: 1; }
 /* Dies seguits amb neu: taula altitud x orientació, amb una barra fina que diu el mateix que el número */
 .fu-dies-taula { width: 100%; max-width: 640px; border-collapse: separate; border-spacing: 3px; font-variant-numeric: tabular-nums; margin: .3rem 0 .6rem; }
 .fu-dies-taula caption { text-align: left; font-size: .82rem; color: var(--suau); padding: 0 0 .3rem 3px; }
@@ -1764,8 +1764,10 @@ details.parametres[open] > summary { margin-bottom: 6px; }
 .lab-semblants li { cursor: default; }
 .lab-taula { margin: 12px 0 6px; max-height: 360px; overflow: auto; }
 .lab-taula th.ordenable { cursor: pointer; -webkit-user-select: none; user-select: none; }
-.lab-taula th.actiu { color: var(--neu); }
-.lab-taula .en-curs { font-size: .72rem; color: #e8590c; font-weight: 600; margin-left: 4px; }
+.lab-taula th.actiu { color: var(--neu-text, var(--neu)); }
+.lab-taula .en-curs { font-size: .72rem; color: #b8440a; font-weight: 600; margin-left: 4px; }
+:root[data-tema="fosc"] .lab-taula .en-curs { color: #ff8a4c; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .lab-taula .en-curs { color: #ff8a4c; } }
 .lab-com { max-width: 1200px; }
 .lab-com ul { margin: 6px 0; padding-left: 1.2em; font-size: .9rem; }
 .lab-com li { margin: 4px 0; }
@@ -2126,7 +2128,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-altres b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 600px) { .ll-barra { grid-template-columns: 7.6em 1fr 3.6em; gap: 8px; font-size: .8rem; } }
 .ll-eix { font-size: 13px; }
-@media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
+@media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(auto-fill, minmax(min(max(8.2rem, 34%), 100%), 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
 #f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
 .ll-altres a { align-items: center; }
 .av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
@@ -3343,7 +3345,7 @@ html.fa-obert { overflow: hidden; }
 .fa-graella a { display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 84px; padding: 12px 6px 10px; border-radius: 16px; text-align: center;
   font-size: .8rem; font-weight: 600; line-height: 1.2; color: var(--text); text-decoration: none; background: var(--targeta-a, #f3f6fa); border: 1px solid var(--vora); }
 .fa-graella a:active { transform: scale(.96); }
-.fa-graella a[aria-current] { border-color: var(--neu); color: var(--neu); }
+.fa-graella a[aria-current] { border-color: var(--neu); color: var(--neu-text, var(--neu)); }
 .fa-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--neu); background: color-mix(in srgb, var(--neu) 12%, transparent); }
 .fa-ic svg { width: 23px; height: 23px; }
 .fa-ajust { margin-top: 18px; border-radius: 16px; border: 1px solid var(--vora); overflow: hidden; background: var(--targeta-a, #f3f6fa); }
@@ -3585,6 +3587,7 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 }
 /* Alt contrast de Windows (colors forçats) */
 @media (forced-colors: active) {
+  :is([aria-pressed="true"], [aria-selected="true"], .m-filtre.actiu) { outline: 3px solid Highlight; outline-offset: -3px; }   /* sense fons ni ombra, l'opció triada només es veu amb el contorn */
   .cap-mini { background: Canvas; border-bottom: 1px solid CanvasText; }
   .barra-app { border-top: 1px solid CanvasText; }
   .barra-app [aria-current="page"] .ba-ic { background: Highlight; color: HighlightText; }

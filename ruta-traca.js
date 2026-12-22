@@ -5,7 +5,7 @@
 // L'estat (només els punts de control, codificats amb l'algoritme de polilínia de Google, precisió 1e-5) es desa a
 // l'adreça (#traca=…) i al localStorage: una ruta dibuixada es comparteix amb l'enllaç.
 //
-//   var t = RutaTraca.activa(mapa, { barra: element, worker: 'ruta-encaminador.js?v=2', base: '',
+//   var t = RutaTraca.activa(mapa, { barra: element, worker: 'ruta-encaminador.js?v=3', base: '',
 //                                    altituds: function (llista [[lat, lon]]) -> Promise<[alt|null]>,
 //                                    analitza: function (punts [{lat, lon}], info) {} });
 //   RutaTraca.desactiva(); RutaTraca.actiu(); RutaTraca.enllac(); RutaTraca.geometria(); RutaTraca.esborra();
@@ -137,7 +137,7 @@
   function obreWorker() {
     if (worker || workerMort) { return worker; }
     try {
-      worker = new Worker(O.worker || 'ruta-encaminador.js?v=2');
+      worker = new Worker(O.worker || 'ruta-encaminador.js?v=3');
       worker.onmessage = function (e) { rep(e.data); };
       worker.onerror = function (e) { if (e && e.preventDefault) { e.preventDefault(); } mortWorker(); };
     } catch (e) { mortWorker(); }

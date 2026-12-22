@@ -40,6 +40,8 @@ DOMINIS = {
 RADI_KM = 4.0
 # Estacions amb pàgina encara que OpenStreetMap no en tingui cap pista: surten sense % (Lles: els circuits d'OSM són els d'Aransa)
 SENSE_PISTES = ('lles',)
+# Estacions amb pistes a OpenStreetMap que encara no tenen pàgina (només fitxa a muntanya.html): Aransa, 2,5 dels 31 km dibuixats; Tuixent, per decidir
+SENSE_PAGINA = ('aransa', 'tuixent')
 
 
 def ruta(*c):
@@ -465,6 +467,8 @@ def calcula():
     ests = [x for x in L if x['tipus'] == 'estacio']
     assig = assigna_pistes(ests, osm, zones)
     for e in ests:
+        if e['id'] in SENSE_PAGINA:
+            continue
         ps, mena = assig[e['id']]
         mostres = mostres_pistes(ps, neu, rel, zones)
         if len(mostres) < 30 and e['id'] in SENSE_PISTES:

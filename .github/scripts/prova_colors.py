@@ -106,7 +106,7 @@ for nom, tema, colors in paletes + mapes:
 
 # El grau de perill d'allaus, sempre amb el número: l'1 i el 2 no es distingeixen només pel color
 franja = re.search(r'rd-franja.*?</span>', (ARREL / 'resposta.js').read_text(encoding='utf-8'), re.S).group(0)
-if "(z.g || '–')" not in franja:
+if not re.search(r"'>' \+ \(z\.g \|\| ", franja):
     errors += 1
     print('::error::resposta.js: els quadrets del perill per zones han perdut el número')
 print(f'{errors} errors')

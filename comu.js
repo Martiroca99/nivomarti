@@ -232,9 +232,9 @@ if (!window.requestIdleCallback) {
   if (etCims.length && window.fetch) {
     var lgC = (document.documentElement.lang || 'ca').slice(0, 2);
     var TC = {
-      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
-      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
-      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
+      ca: { fr: ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], quasi: 'Gairebé sense neu', img: 'Sentinel-2, ', fitxa: 'Fitxa del cim →', neu: 'de neu', mes: ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'], mil: '.' },
+      es: { fr: ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], quasi: 'Casi sin nieve', img: 'Sentinel-2, ', fitxa: 'Ficha de la cumbre →', neu: 'de nieve', mes: ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'], mil: '.' },
+      en: { fr: ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], quasi: 'Almost no snow', img: 'Sentinel-2, ', fitxa: 'Peak page →', neu: 'snow', mes: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mil: ',' }
     }[lgC] || null;
     var dadesLlocs = null, tip = null, tipDe = null, tancaT = null, toc = false;
     var llocs = function () {
@@ -270,7 +270,7 @@ if (!window.requestIdleCallback) {
         var quan = dt ? dt.getDate() + ' ' + TC.mes[dt.getMonth()] : '';
         tip.innerHTML = '<b>' + esc(L ? L.nom : et.textContent) + (alt ? ' <span style="font-weight:400;opacity:.75">' + alt + '</span>' : '') + '</b>' +
           (p != null ? '<span class="ct-pct"><strong>' + p + ' %</strong> ' + TC.neu + '</span><span class="ct-barra"><i style="width:' + Math.max(2, Math.min(100, p)) + '%"></i></span>' +
-            '<span>' + TC.fr[k] + '</span>' : '') +
+            '<span>' + (k === 3 && p > 0 ? TC.quasi : TC.fr[k]) + '</span>' : '') +
           (quan ? '<small>' + TC.img + quan + '</small>' : '') +
           '<a href="' + url(id) + '">' + TC.fitxa + '</a>';
         tip.hidden = false;
@@ -1718,7 +1718,7 @@ document.addEventListener('click', function (e) {
     var inicialFet = false;
     if (marca && window.ResizeObserver) { new ResizeObserver(function () { if (!inicialFet || marca.style.opacity === '0') { inicialFet = true; centra(false); } }).observe(barraP); }
     function panellDe(el) { for (var i = 0; i < panells.length; i++) { if (panells[i] && panells[i].contains(el)) { return panells[i].id; } } return null; }
-    function perHash(h) { var el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
+    function perHash(h) { var el = null; try { el = h && h.length > 1 && document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) {} var p = el && panellDe(el); return p && activa(p, false) ? el : null; }
     botons.forEach(function (b, i) {
       b.setAttribute('aria-controls', b.getAttribute('data-pest'));
       b.addEventListener('click', function () {
@@ -2271,7 +2271,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=3', src).href : 'cerca.js?v=3';
+  var url = src ? new URL('cerca.js?v=4', src).href : 'cerca.js?v=4';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2338,7 +2338,7 @@ window.avisError = function (cont, text) {
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
       gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Pictures of the day', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search a peak, ski resort, hut…' }
+      gMes: 'More', postals: 'Pictures of the day', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search for a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };

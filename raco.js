@@ -305,7 +305,7 @@
   // Com es diu cada zona dins d'una frase (els mateixos noms que els avisos de scripts/avisos.py)
   var FRASE_AV = {
     ca: ['tot el Pirineu', 'l\'Aran', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineu'],
-    es: ['todo el Pirineo', 'el Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
+    es: ['todo el Pirineo', 'Arán', 'la Ribagorçana', 'la Pallaresa', 'Perafita-Puigpedrós', 'el Cadí-Moixeró', 'el Ter-Freser', 'el Prepirineo'],
     en: ['the whole Pyrenees', 'Aran', 'Ribagorçana', 'Pallaresa', 'Perafita-Puigpedrós', 'Cadí-Moixeró', 'Ter-Freser', 'the Pre-Pyrenees']
   }[LANG];
   function esTemaRaco(t) { return /^neu-en-xifres-z\d-(ca|es|en)$/.test(t); }
@@ -323,7 +323,7 @@
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=6';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=7';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });

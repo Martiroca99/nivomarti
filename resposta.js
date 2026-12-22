@@ -349,7 +349,7 @@
         ' <a href="com-funciona.html#glossari-record">' + L.record + '</a>');
       // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
       var s = document.createElement('script');
-      s.src = 'records.js?v=3'; s.async = true;
+      s.src = 'records.js?v=4'; s.async = true;
       s.onload = function () { if (window.recordsViu) { window.recordsViu($('rd-record'), v.slice(0, 2)); } };
       document.head.appendChild(s);
     }).catch(function () {});
