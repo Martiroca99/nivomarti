@@ -31,6 +31,14 @@ jobs:
         run: |
           python3 scripts/dades_web.py
           node .github/scripts/prova_dades_web.js
+      # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
+      - name: Feina a trossos i gràfics d'un en un
+        run: node .github/scripts/prova_passos.js
+      # El mapa 3D fa servir versions reduïdes del relleu: han de sortir de les peces originals
+      - name: Relleu reduït al dia
+        run: |
+          pip install -q numpy Pillow
+          python3 scripts/relleu_nivells.py --comprova
       # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
       - name: Enllaços interns
         run: python3 .github/scripts/comprova_enllacos.py

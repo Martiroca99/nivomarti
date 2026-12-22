@@ -1190,7 +1190,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=162" defer></script>
+<script src="comu.js?v=163" defer></script>
 <script src="origen.js?v=3" defer></script>
 
 <script>
@@ -1417,6 +1417,7 @@ quanScripts(function () {
     document.addEventListener('canvitema', pinta);
     document.getElementById('play-temp').addEventListener('click', reprodueix);
     document.getElementById('zoom-temp').addEventListener('click', function () {
+      acabaPassos();
       totaTemporada = !totaTemporada;
       var gs = [grafics['g-sup'], grafics['g-cota']];
       if (!posaZoom || !gs[0] || !gs[1]) { pinta(); return; }
@@ -1599,11 +1600,12 @@ quanScripts(function () {
       if (grafics[id]) { grafics[id].destroy(); }
       grafics[id] = new Chart(document.getElementById(id), cfg);
       document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
+      if (id === 'g-sup') { posaEpisodis(); }
       preparaDestapa(id);
     };
     // Els gràfics de més avall es creen quan t'hi acostes (comu.js graficProper): canviar de zona o de tema no els
-    // refà tots de cop. Els dos de dalt (superfície i cota) es fan de seguida: el zoom i els episodis els fan servir.
-    if (window.graficProper && !/^g-(sup|cota)$/.test(id)) { graficProper(document.getElementById(id), crea); } else { crea(); }
+    // refà tots de cop. Tampoc els dos de dalt (superfície i cota): al mòbil són força més avall de la primera pantalla.
+    if (window.graficProper) { graficProper(document.getElementById(id), crea); } else { crea(); }
   }
   // Els gràfics de la temporada es dibuixen d'esquerra a dreta la primera vegada que apareixen a la pantalla.
   // Fa servir el mateix retall que ▶ Reprodueix (connector tallTemps): fins que no es veuen, les línies no es pinten.
@@ -1641,6 +1643,9 @@ quanScripts(function () {
     })(performance.now());
   }
 
+  // Els textos i el mapa canvien de seguida; els gràfics i les taules, just després i d'un en un (comu.js perPassos)
+  var passos = null;   // es crea a pinta(): comu.js pot arribar més tard que aquest codi
+  function acabaPassos() { if (passos) { passos.acaba(); } }
   function pinta() {
     aturaAnimacio(false);
     var zona = document.getElementById('sel-zona').value;
@@ -1670,6 +1675,7 @@ quanScripts(function () {
     pintaResum(zona, z);
 
     if (typeof Chart === 'undefined') { return; }
+    var llista = [];   // un pas per gràfic o taula
 
     // --- Sèrie de la temporada
     var dies = serie.dies.filter(function (d) { return temporadaDe(d.data) === temp && d.zones[zona]; });
@@ -1739,6 +1745,7 @@ quanScripts(function () {
       return pts;
     }
 
+    llista.push(function () {
     var setsSup = [{ label: tempB ? temp : 'Superfície nevada (km²)', data: ambInici(punts(function (r) { return r.neu_est_ha == null ? null : r.neu_est_ha / 100; }), 0),
         borderColor: colorNeu, backgroundColor: colorNeu + '33', fill: true, borderWidth: 2, spanGaps: true, order: 1, pointRadius: puntImatge, pointBackgroundColor: colorNeu,
         batec: typeof actual !== 'undefined' && !!actual && temporadaDe(actual.data) === temp }];
@@ -1753,8 +1760,10 @@ quanScripts(function () {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' km²' + etiquetaB(it); } } } },
         scales: { x: eixZoom, y: { beginAtZero: true, title: { display: true, text: 'km²' } } } }), titolData)
     });
+    });
 
     // Total: línia gruixuda al davant; orientacions: línies fines. Línies contínues, sense buits.
+    llista.push(function () {
     var sets = [{ label: tempB ? temp : 'Total', data: suavitza(ambInici(punts(function (r) { return valorCota(r, r); }), 3100)),
                   borderColor: colorNeu, backgroundColor: colorNeu, borderWidth: 2.6, spanGaps: true, order: 0, pointRadius: puntImatge,
                   // Dies sense cota mesurable (posats al sostre o al terra del gràfic): punt buit, no és una cota observada
@@ -1780,19 +1789,24 @@ quanScripts(function () {
         label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y) + ' m' + etiquetaB(it) + (it.raw.real != null && Math.abs(it.raw.real - it.parsed.y) >= 50 ? ' (mesurat: ' + num(it.raw.real) + ' m)' : ''); } } } },
       scales: { x: eixZoom, y: { min: cotaMin, max: 3200, ticks: { stepSize: 200 }, title: { display: true, text: 'Altitud (m)' } } } }), titolData) });
 
-    episodisPinta();
+    });
+    llista.push(episodisPinta);
 
     // --- Comparació amb les altres temporades (mateix eix 1 nov. - 1 juny)
-    pintaComparacio(zona, temp, anyIni, iniMs, eixTemps, colorNeu, colorText, tempB, colorB);
-    pintaRanking(zona, temp);
-    pintaEstacio(zona, temp, eixTemps, colorNeu, colorText);
-
-    ultimPinta = { zona: zona, temp: temp, dies: dies, args: [zona, temp, eixTemps, colorNeu, colorText] };
-    pintaDiesPerfil(zona, temp, dies);
+    llista.push(function () { pintaComparacio(zona, temp, anyIni, iniMs, eixTemps, colorNeu, colorText, tempB, colorB); });
+    llista.push(function () { pintaRanking(zona, temp); });
+    llista.push(function () { pintaEstacio(zona, temp, eixTemps, colorNeu, colorText); });
+    llista.push(function () {
+      ultimPinta = { zona: zona, temp: temp, dies: dies, args: [zona, temp, eixTemps, colorNeu, colorText] };
+      pintaDiesPerfil(zona, temp, dies);
+    });
+    if (!passos && window.perPassos) { passos = window.perPassos(); }
+    if (passos) { passos(llista); } else { llista.forEach(function (f) { f(); }); }
   }
   // Quan arriben els perfils dels altres dies: el selector de dia, el perfil i l'estació (% per franja)
   var ultimPinta = null;
   function refaPerfils() {
+    acabaPassos();
     var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
     if (!ultimPinta || ultimPinta.zona !== zona || ultimPinta.temp !== temp || typeof Chart === 'undefined') { pinta(); return; }
     pintaEstacio.apply(null, ultimPinta.args);
@@ -2318,6 +2332,21 @@ quanScripts(function () {
     }
     return g[ep.b] == null ? null : Math.round(g[ep.b] - a);
   }
+  // Els episodis de la zona i temporada triades, al gràfic de superfície: en arribar les dades o en crear-se el gràfic (el que passi més tard)
+  function posaEpisodis() {
+    var g = grafics['g-sup'], eps = episodisActuals && episodisActuals.clau === episodisPinta.clau ? episodisActuals.llista : null;
+    if (!g || !eps) { return; }
+    // Al quadre d'informació de la imatge que tanca l'episodi
+    g.data.datasets[0].data.forEach(function (p) {
+      if (p.notaEp) { p.nota = p.notaOrig; delete p.notaEp; }
+      var ep = eps.filter(function (x) { return x.b === p.x; })[0];
+      if (ep) {
+        p.notaOrig = p.nota; p.notaEp = true;
+        p.nota = (ep.tipus === 'neu' ? 'Pujada amb nevada des del ' : 'Baixada amb fusió des del ') + dataCurtaEp(ep.a) + ': ' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²';
+      }
+    });
+    g.$episodis = eps;
+  }
   function episodisPinta() {
     var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
     var cont = document.getElementById('sup-ep'), clau = zona + '|' + temp;
@@ -2327,19 +2356,7 @@ quanScripts(function () {
       if (episodisPinta.clau !== clau) { return; }
       var eps = clima ? calculaEpisodis(zona, temp, clima) : [];
       episodisActuals = { clau: clau, llista: eps };
-      var g = grafics['g-sup'];
-      if (g) {
-        // Al quadre d'informació de la imatge que tanca l'episodi
-        g.data.datasets[0].data.forEach(function (p) {
-          if (p.notaEp) { p.nota = p.notaOrig; delete p.notaEp; }
-          var ep = eps.filter(function (x) { return x.b === p.x; })[0];
-          if (ep) {
-            p.notaOrig = p.nota; p.notaEp = true;
-            p.nota = (ep.tipus === 'neu' ? 'Pujada amb nevada des del ' : 'Baixada amb fusió des del ') + dataCurtaEp(ep.a) + ': ' + (ep.dv > 0 ? '+' : '−') + num(Math.abs(ep.dv)) + ' km²';
-          }
-        });
-        g.$episodis = eps; g.update('none');
-      }
+      posaEpisodis(); if (grafics['g-sup']) { grafics['g-sup'].update('none'); }
       cont.hidden = !eps.some(function (x) { return x.principal; });
       if (cont.hidden) { cont.innerHTML = ''; return; }
       var c = colorsEp();
@@ -2721,6 +2738,7 @@ quanScripts(function () {
   }
   function reprodueix() {
     if (animacio) { aturaAnimacio(true); return; }
+    acabaPassos();
     var ids = ['g-sup', 'g-cota', 'g-comp', 'g-est'], charts = [], ini = Infinity, fi = -Infinity;
     ids.forEach(function (id) {
       var ch = grafics[id]; if (!ch) { return; }
@@ -3486,6 +3504,7 @@ quanScripts(function () {
   }
 
   function triaDia(ms) {
+    acabaPassos();
     if ((!perfils || !perfilsDe(document.getElementById('sel-temporada').value)) && ms != null && !isNaN(ms)) { diaPendent = ms; perfilsAra(); }   // encara no s'han baixat: es torna a triar quan arribin
     if (!diesPerfil.length || ms == null || isNaN(ms)) { return; }
     var millor = diesPerfil[0];
