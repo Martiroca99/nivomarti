@@ -151,7 +151,7 @@
     @media (prefers-reduced-motion: no-preference) { .regio-nom a { animation: regio-entra .5s .3s cubic-bezier(.2, 1.4, .4, 1) backwards; } }   /* un sol cop, en sortir el mapa */
     @keyframes regio-entra { from { opacity: 0; transform: translateX(calc(-1 * var(--punta))) scale(.6); } }
     @media (max-width: 700px) { .regio-nom a { --punta: 28%; font-size: 13px; padding: 4px 9px; column-gap: 7px; border-radius: 12px; } .regio-nom small { font-size: 11px; } }
-    @media (max-width: 360px) { .regio-nom a { --punta: 32%; } .regio-nom a::after { display: none; } }   /* que no arribi al botó 3D */
+    @media (max-width: 360px) { .regio-nom a { --punta: 37%; } .regio-nom a::after { display: none; } }   /* que no arribi al botó 3D */
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
   </style>
