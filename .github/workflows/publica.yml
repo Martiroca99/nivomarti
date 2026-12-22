@@ -5,7 +5,7 @@ name: Publica el web
 # Si alguna falla, «publicat» no es mou i el web continua ensenyant l'última versió bona. Vegeu docs/publicacio.md.
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-0oafvq]
   workflow_run:           # els commits dels robots no disparen «push»: es mira quan acaben (llista comprovada per prova_robots.py)
     workflows:
       - "Actualitza el mantell nival"
@@ -30,7 +30,7 @@ on:
       - "Tuits a X"
       - "Targeta per a xarxes"
     types: [completed]
-    branches: [main]
+    branches: [main, claude/project-thread-0oafvq]
   schedule:
     - cron: '37 * * * *'  # xarxa de seguretat
   workflow_dispatch:
@@ -61,7 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - name: Què hi ha per publicar
         id: que
         run: |
@@ -128,7 +128,7 @@ jobs:
       - name: Mou «publicat» al commit provat
         run: |
           for i in 1 2 3; do
-            git push origin "$SHA:refs/heads/publicat" && exit 0
+            git push --dry-run origin "$SHA:refs/heads/publicat" && exit 0
             sleep 15
           done
           exit 1
