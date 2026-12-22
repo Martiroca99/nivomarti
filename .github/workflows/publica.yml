@@ -83,7 +83,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CONTRA: ${{ inputs.accepta_perdues && ' ' || '--contra origin/publicat' }}
         run: |
-          pip install -q pillow
+          pip install -q -c requirements.txt pillow
           if python3 revisio/revisio.py --local $CONTRA; then echo "estat=ok" >> "$GITHUB_OUTPUT"; exit 0; fi
           # Una actualització es desa en dos o tres passos (la neu, i un minut després la targeta amb les xifres del dia).
           # Entremig les dades no quadren: no es publica i, en acabar l'altre robot, es torna a provar
