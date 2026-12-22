@@ -248,6 +248,11 @@ class Dades:
         # Passades del satèl·lit amb el % visible (també les ennuvolades que no han arribat a la sèrie)
         self.passades = dict(s.get('passades') or {})
         self.passades.update({d['data']: round(float(d.get('visible') or 0)) for d in s['dies']})
+        # Dies en què només hi ha passat l'òrbita que veu la part est (scripts/passades.py): no es donen per ennuvolats
+        try:
+            self.parcials = set(llegeix('dades', 'actual.json').get('parcials') or [])
+        except (OSError, ValueError):
+            self.parcials = set()
         self.serie_tota = s['dies']          # totes les imatges, com la portada (per al % respecte a l'habitual)
         try:
             self.alta = llegeix('dades', 'swe_alta.json')
@@ -356,6 +361,7 @@ T = {
         'ara': 'El {0}, el satèl·lit Sentinel-2 veia {1} km² nevats al Pirineu català, {2} % del terreny per sobre dels 1.000 m.',
         'compara': ' A la imatge clara anterior, del {0}, n\'hi havia {1} km²: la superfície nevada ha variat {2} km².',
         'repe': ' No hi ha cap imatge clara més nova: és la mateixa que la setmana passada.',
+        'parcials': ' Sentinel-2 també hi va passar {0}, però la passada només cobria la part est, menys de la meitat de l\'àrea.', 'dia': 'el {0}',
         'passades': ' Des de llavors el satèl·lit hi ha passat {0}, però amb massa núvols per comptar la neu (cal veure almenys el {1} % del terreny).', 'pas': 'el {0} ({1} % visible)', 'i': ' i ',
         'zona_mes': ' On més ha canviat és {0} ({1} km²).',
         'zona_mes2': ' On més ha canviat és {0} ({1} km²) i {2} ({3} km²).',
@@ -389,6 +395,7 @@ T = {
         'ara': 'El {0}, el satélite Sentinel-2 veía {1} km² nevados en el Pirineo catalán, el {2} % del terreno por encima de 1.000 m.',
         'compara': ' En la imagen clara anterior, del {0}, había {1} km²: la superficie nevada ha variado {2} km².',
         'repe': ' No hay ninguna imagen clara más reciente: es la misma que la semana pasada.',
+        'parcials': ' Sentinel-2 también pasó {0}, pero el paso solo cubría la parte este, menos de la mitad del área.', 'dia': 'el {0}',
         'passades': ' Desde entonces el satélite ha pasado {0}, pero con demasiadas nubes para contar la nieve (hay que ver al menos el {1} % del terreno).', 'pas': 'el {0} ({1} % visible)', 'i': ' y ',
         'zona_mes': ' Donde más ha cambiado es en {0} ({1} km²).',
         'zona_mes2': ' Donde más ha cambiado es en {0} ({1} km²) y en {2} ({3} km²).',
@@ -422,6 +429,7 @@ T = {
         'ara': 'On {0}, the Sentinel-2 satellite saw {1} km² of snow in the Catalan Pyrenees, {2} % of the ground above 1,000 m.',
         'compara': ' In the previous clear image, from {0}, there were {1} km²: the snow-covered area changed by {2} km².',
         'repe': ' There is no newer clear image: it is the same one as last week.',
+        'parcials': ' Sentinel-2 also flew over on {0}, but the pass covered only the eastern part, less than half of the area.', 'dia': '{0}',
         'passades': ' Since then the satellite has flown over on {0}, but with too much cloud to measure the snow (at least {1} % of the ground must be visible).', 'pas': '{0} ({1} % visible)', 'i': ' and ',
         'zona_mes': ' The biggest change was in {0} ({1} km²).',
         'zona_mes2': ' The biggest changes were in {0} ({1} km²) and {2} ({3} km²).',
@@ -591,9 +599,15 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         if repe:
             t1 += L['repe']
             pas = [(d, v) for d, v in sorted(D.passades.items()) if im['data'] < d <= dilluns.isoformat() and v < VISIBLE_MIN]
+            mig = [d for d, v in pas if d in D.parcials]
+            pas = [(d, v) for d, v in pas if d not in D.parcials]
             if pas:
                 llista = [f(L['pas'], data_txt(d, l), v) for d, v in pas]
                 t1 += f(L['passades'], (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0], VISIBLE_MIN)
+            if mig:
+                llista = [f(L['dia'], data_txt(d, l)) for d in mig]
+                llista = (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0]
+                t1 += f(L['parcials'], llista)
         elif ant:
             t1 += f(L['compara'], data_txt(ant['data'], l), nf(x['km2_ant'], l), nf_sig(x['dif_km2'], l))
             if x.get('pic'):

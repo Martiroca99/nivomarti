@@ -8,8 +8,8 @@ aquí no compta.
 Cada satèl·lit repeteix exactament la mateixa òrbita cada 10 dies (ESA, SentiWiki, «S2 Mission»). Per això no hi ha cap
 calendari escrit a mà: es miren les passades reals dels últims 10 dies a l'arxiu públic (bucket sentinel-cogs) i s'hi sumen
 10 i 20 dies. Si l'ESA canvia les òrbites o retira un satèl·lit, les dates s'hi adapten soles en 10 dies.
-També desa «parcials»: els dies, des de l'última imatge clara, en què només hi ha passat la R008. El web hi diu que el
-satèl·lit només va veure la part est, i no que ho tapaven els núvols.
+També desa «parcials»: els dies de les últimes setmanes en què només hi ha passat la R008. El web i la crònica setmanal hi
+diuen que el satèl·lit només va veure la part est, i no que ho tapaven els núvols.
 És una previsió: l'ESA pot anul·lar una adquisició, i els núvols poden tapar la imatge. No fa servir Earth Engine.
 """
 import datetime as dt
@@ -25,7 +25,7 @@ BUCKET = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com'
 QUADRAT = 'CH'                   # rajola 31TCH: les dues òrbites hi passen
 ORBITA = 'R051'                  # l'única òrbita que cobreix tota l'àrea
 CICLE = 10                       # dies que triga cada satèl·lit a repetir l'òrbita
-MAX_DIES = 60                    # com a molt, es mira aquest temps enrere si fa molt que no hi ha cap imatge clara
+DIES_PARCIALS = 60               # fins on es miren els dies parcials (la crònica pot partir d'una imatge més antiga que la portada)
 
 
 def baixa(url):
@@ -58,15 +58,15 @@ def main():
     avui = dt.datetime.now(dt.timezone.utc).date()
     with open(F_ACTUAL, encoding='utf-8') as f:
         actual = json.load(f)
-    imatge, cicle = dt.date.fromisoformat(actual['data']), avui - dt.timedelta(days=CICLE)
-    vistes = orbites(max(min(imatge, cicle), avui - dt.timedelta(days=MAX_DIES)), avui)
+    cicle = avui - dt.timedelta(days=CICLE)
+    vistes = orbites(avui - dt.timedelta(days=DIES_PARCIALS), avui)
     dates = properes({d for d, o in vistes.items() if ORBITA in o and cicle <= d < avui})
-    actual['parcials'] = sorted(d.isoformat() for d, o in vistes.items() if ORBITA not in o and d > imatge)
+    actual['parcials'] = sorted(d.isoformat() for d, o in vistes.items() if ORBITA not in o)
     actual['properes'] = dates        # buit si no se'n troba cap: el web no diu res
     with open(F_ACTUAL, 'w', encoding='utf-8') as f:
         json.dump(actual, f, ensure_ascii=False, separators=(',', ':'))
     print('Properes passades completes: %s' % (', '.join(dates) or 'cap'))
-    print('Passades parcials des de la imatge: %s' % (', '.join(actual['parcials']) or 'cap'))
+    print('Passades parcials recents: %s' % (', '.join(actual['parcials']) or 'cap'))
 
 
 if __name__ == '__main__':
