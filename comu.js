@@ -644,9 +644,11 @@ window.fonsHD = function (url, op) {
 };
 // Fons de mapa nítid a qualsevol pantalla d'alta densitat (mòbil inclòs): primer les rajoles normals i, quan ja es veuen,
 // les HD a sobre (fonsHD). Amb «estalvi de dades» o connexió lenta, només les normals.
+// El topogràfic de l'ICGC ja ve en rajoles de 512 px (el doble de les que demana el mapa): és nítid tal com arriba. Demanar-ne
+// a més les d'un nivell més eren uns 7 MB de més per mapa al mòbil, amb els noms a la meitat de mida.
 window.fonsNitid = function (url, op) {
   var c = navigator.connection || {};
-  var hd = (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
+  var hd = !/\/topografic/.test(url) && (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
   return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
 };
 window.capaNeu = function (m, op) {
@@ -1814,12 +1816,12 @@ document.addEventListener('click', function (e) {
     if (/\b(19|20)\d{2}\b/.test(orig) && !/\d[.,]\d{3}/.test(orig)) { return; }
     if (MES.test(orig)) { return; }
     var fi = Number(ent.split(MIL).join('') + (m[2] ? '.' + m[2].slice(1) : '')); if (!isFinite(fi) || fi === 0) { return; }
-    var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null;
+    var grup = ent.indexOf(MIL) >= 0, ini = fi >= 1000 ? fi * 0.82 : 0, abans = orig.slice(0, m.index), despres = orig.slice(m.index + m[0].length), t0 = null, posat = orig;
     (function pas(t) {
-      if (n.nodeValue.indexOf(abans) !== 0 && t0 !== null) { return; }   // algú ha canviat el text mentrestant
+      if (n.nodeValue !== posat) { return; }   // algú ha canviat el text mentrestant
       if (t0 === null) { t0 = t; }
       var k = Math.min((t - t0) / 900, 1), e = 1 - Math.pow(1 - k, 3);
-      n.nodeValue = k < 1 ? abans + format(ini + (fi - ini) * e, grup, dec) + despres : orig;
+      posat = n.nodeValue = k < 1 ? abans + format(ini + (fi - ini) * e, grup, dec) + despres : orig;
       if (k < 1) { requestAnimationFrame(pas); }
     })(performance.now());
   }

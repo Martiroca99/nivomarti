@@ -420,6 +420,9 @@
     beforeDraw: function (ch) {
       var a = ch.$vista, ca = ch.chartArea, cv = ch.canvas;
       if (!a || !ca || ch.$fentFoto || !cv || !cv.width) { ch.$cau = null; return; }
+      // Encara no ha començat a destapar-se (sovint, creat fora de la pantalla): sense dades, dibuix normal i prou.
+      // Les dues imatges es fan quan comença; abans es feien en crear-lo i a cada canvi, i les primeres no servien.
+      if (!a.k) { ch.$cau = null; return; }
       // Mentre el gràfic encara s'anima (Chart.js, en crear-lo o canviar les dades), dibuix normal
       if (Chart.animator && Chart.animator.running(ch)) { ch.$cau = null; return; }
       var c = ch.$cau;

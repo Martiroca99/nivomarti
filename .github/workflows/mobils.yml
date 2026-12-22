@@ -26,14 +26,26 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # L'emulador de GitHub es tanca sol de tant en tant (desapareix el procés, sempre en una pàgina diferent). Si passa, se
+      # n'engega un de nou i es continua per la pàgina on s'havia quedat. Un error del web, en canvi, falla de seguida.
       - uses: reactivecircus/android-emulator-runner@v2
-        with:
+        id: primer
+        continue-on-error: true
+        with: &emulador
           api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: false
           script: python3 .github/scripts/prova_mobils.py android
+      - id: mira
+        if: steps.primer.outcome == 'failure'
+        run: |
+          if [ ! -f mobils/caigut ]; then echo "::error::La prova ha trobat errors: mira el pas anterior"; exit 1; fi
+          free -h; sudo dmesg | tail -20
+      - uses: reactivecircus/android-emulator-runner@v2
+        if: steps.primer.outcome == 'failure' && steps.mira.outcome == 'success'
+        with: *emulador
       - if: always()
         run: cat mobils/*.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4

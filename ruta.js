@@ -367,6 +367,7 @@
     }
     cx.putImageData(d, 0, 0);
   }
+  // Una sola capa: les rajoles del topogràfic ja són de 512 px i no en calen d'un nivell més (vegeu fonsNitid a comu.js)
   var TopoNet = L.TileLayer.extend({
     createTile: function (coords, fet) {
       if (this._getZoomForUrl() > VERD_FINS || !window.HTMLCanvasElement) { return L.TileLayer.prototype.createTile.call(this, coords, fet); }
@@ -387,21 +388,9 @@
       return c;
     }
   });
-  // El mateix que fonsNitid (comu.js), però amb rajoles TopoNet: primer les normals i, a les pantalles HD, les d'un nivell més a sobre
-  function fonsTopoNet(url, op) {
-    var cn = navigator.connection || {};
-    var hd = (window.devicePixelRatio || 1) > 1.2 && !cn.saveData && !/(^|-)2g|3g/.test(cn.effectiveType || '');
-    var base = new TopoNet(url, op);
-    if (!hd) { return base; }
-    var alta = new TopoNet(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
-    var grup = L.layerGroup([base]);
-    var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
-    base.on('load', function () { grup.fire('load'); if (grup._map && !grup.hasLayer(alta)) { espera(function () { if (grup._map && !grup.hasLayer(alta)) { grup.addLayer(alta); } }); } });
-    return grup;
-  }
   function creaMapa() {
     mapa = L.map('ruta-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
-    var topo = fonsTopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
+    var topo = new TopoNet(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     var orto = (window.fonsNitid || L.tileLayer)(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC });
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa, zones || undefined); }   // fora de les zones, el mateix vel gris que a la portada (comu.js)
     // S'obre amb tot l'àmbit a la vista: les 7 zones senceres i una mica de marge (abans un zoom fix que tallava l'Aran i el Ripollès)

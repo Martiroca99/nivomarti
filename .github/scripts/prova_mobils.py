@@ -143,13 +143,17 @@ def android(port):
 def main():
     quin = sys.argv[1]
     SORTIDA.mkdir(exist_ok=True)
+    # Si el simulador va caure a mitges, es continua per la pàgina on s'havia quedat (mobils.yml en torna a engegar un)
+    caigut = SORTIDA / 'caigut'
+    abans = json.loads(caigut.read_text(encoding='utf-8')) if caigut.exists() else {'files': [], 'problemes': 0}
+    caigut.unlink(missing_ok=True)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Web, directory=str(ARREL)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     d, base = {'iphone': iphone, 'android': android}[quin](srv.server_port)
     d.set_page_load_timeout(90)
     d.set_script_timeout(60)
-    problemes, files = 0, []
-    for pag in PAGINES:
+    problemes, files = abans['problemes'], abans['files']
+    for pag in PAGINES[len(files):]:
         def captura(nom):
             # La fa el sistema i no pas el navegador: la del navegador el deixava aturat 10 segons o més i tombava la prova
             try:
@@ -178,7 +182,8 @@ def main():
                 mals = obre()
             except InvalidSessionIdException:
                 # No és cap error del web: es diu i s'acaba, perquè les pàgines que falten sortirien totes malament
-                print(f'::error::{quin}: el simulador ha caigut a {pag}. Queden {len(PAGINES) - len(files)} pàgines sense provar: torna a llançar la prova.')
+                print(f'::warning::{quin}: el simulador ha caigut a {pag}. Queden {len(PAGINES) - len(files)} pàgines sense provar.')
+                caigut.write_text(json.dumps({'files': files, 'problemes': problemes}), encoding='utf-8')
                 return 2
             except WebDriverException as e:
                 mals = ['no carrega: ' + str(e.msg).splitlines()[0][:200]]
