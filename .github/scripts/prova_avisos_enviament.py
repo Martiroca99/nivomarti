@@ -95,6 +95,9 @@ A.ESPERA = 0
 os.environ.pop('CLOUDFLARE_API_TOKEN', None)
 SRV.main()
 mira('sense secret no fa res i no falla', not E['crides'] and not os.path.exists(SRV.FITXER))
+real = json.load(open(os.path.join(ARREL, 'dades', 'avisos-servidor.json')))      # el web el demana sempre: si falta, dona un 404
+mira('el fitxer del web existeix i, si és actiu, porta adreça i clau', isinstance(real.get('actiu'), bool) and (not real['actiu'] or (real.get('url') and real.get('clau'))), real)
+json.dump({'actiu': False}, open(SRV.FITXER, 'w'))      # el web abans de publicar el servidor
 os.environ['CLOUDFLARE_API_TOKEN'] = TOKEN
 mira('adreça workers.dev: si el nom és d\'algú altre, prova el següent', SRV.subdomini(TOKEN, 'C1') == 'la-neu-en-xifres', E['sub'])
 os.environ['AVISOS_URL'] = BASE
@@ -146,6 +149,10 @@ E['env'].clear()
 estat = {}
 A.envia(av, estat)
 mira('sense servidor publicat, els avisos continuen com ara', not E['env'] and estat['pendents'] == [], estat)
+
+json.dump({'actiu': False}, open(SRV.FITXER, 'w'))
+A.envia(av, estat)
+mira('fitxer sense adreça (servidor encara no publicat): no hi envia res ni falla', not E['env'] and estat['pendents'] == [], estat)
 
 print('%d errors' % len(errors))
 sys.exit(1 if errors else 0)
