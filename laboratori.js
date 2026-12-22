@@ -34,6 +34,9 @@
     'de la zona nevada · {0}': ["de la zona nevada · {0}", "of zone snow-covered · {0}"],
     '{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.': ["{0}: {1} tiene un {2} % del terreno nevado y {3}, un {4} %.", "{0}: {1} has {2} % of its ground snow-covered and {3}, {4} %."],
     'Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.': ["Respecto a lo habitual para esta fecha, {0} está al {1} % y {2}, al {3} %.", "Compared with what is usual for this date, {0} is at {1} % and {2} at {3} %."],
+    'Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.': ["Respecto a lo habitual para esta fecha, {0} está al {1} % y {2} no llega al 1 %.", "Compared with what is usual for this date, {0} is at {1} % and {2} is below 1 %."],
+    'Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1 %.': ["Respecto a lo habitual para esta fecha, ninguna de las dos llega al 1 %.", "Compared with what is usual for this date, both are below 1 %."],
+    '{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.': ["{0}: en esta imagen no se veía más de la mitad de la zona {1}. Por eso no comparamos las dos cifras.", "{0}: more than half of the {1} zone could not be seen in this image, so the two figures are not compared."],
     'Habitual · {0}': ["Habitual · {0}", "Usual · {0}"],
     '% de la zona nevat': ["% de la zona nevado", "% of zone snow-covered"],
     'Última imatge': ["Última imagen", "Latest image"],
@@ -985,18 +988,30 @@
         [F('Cota de neu'), x.cota != null ? '≈ ' + num(Math.round(x.cota / 50) * 50) + ' m' : q.pct_nevat != null && q.pct_nevat < MIN_PCT_COTA ? F('gairebé sense neu') : F('no fiable avui')],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : num(x.hab.r) + ' %']
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %']
       ];
       return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b>' + esc(x.z) + '</b></div>' +
-        '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : num(q.pct_nevat, 1)) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
+        '<div class="lab-zona-gran">' + (q.pct_nevat == null ? '–' : esc(window.pctPetit(q.pct_nevat, q.neu_est_ha, 0.1) || num(q.pct_nevat, 1))) + '<small> %</small></div><div class="lab-zona-sub">' + esc(F('de la zona nevada · {0}', dataLlarga(dU))) + '</div>' +
         '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
         (x.hab != null ? '<div class="lab-zona-hab">' + esc(judici(x.hab)) + '</div>' : '') + '</div>';
     }).join('');
     // veredicte en una frase
     var A = zz[0], B = zz[1], fr = [];
     if (A.q && B.q && A.q.pct_nevat != null && B.q.pct_nevat != null) {
-      fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.z, num(A.q.pct_nevat, 1), B.z, num(B.q.pct_nevat, 1)));
-      if (A.hab != null && B.hab != null) { fr.push(F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.z, num(A.hab.r), B.z, num(B.hab.r))); }
+      // Amb més de la meitat d'una zona sense veure, la xifra és sobretot estimada: no es comparen (la mateixa regla que la portada)
+      var tapades = [A, B].filter(function (x) { return x.q.pct_sense_dades > 50; });
+      if (tapades.length) {
+        tapades.forEach(function (x) { fr.push(F('{0}: en aquesta imatge no es veia més de la meitat de la zona {1}. Per això no comparem les dues xifres.', dataLlarga(dU), x.z)); });
+      } else {
+        var pN = function (x) { return window.pctPetit(x.q.pct_nevat, x.q.neu_est_ha, 0.1) || num(x.q.pct_nevat, 1); };
+        fr.push(F('{0}: {1} té un {2} % del terreny nevat i {3}, un {4} %.', dataLlarga(dU), A.z, pN(A), B.z, pN(B)));
+        if (A.hab != null && B.hab != null) {
+          var pocs = [A, B].filter(function (x) { return window.pctPetit(x.hab.r, x.q.neu_est_ha); }), altra = pocs[0] === A ? B : A;
+          fr.push(pocs.length === 2 ? F('Respecte al que és habitual per aquesta data, cap de les dues no arriba a l\'1 %.')
+            : pocs.length ? F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2} no arriba a l\'1 %.', altra.z, num(altra.hab.r), pocs[0].z)
+            : F('Respecte al que és habitual per aquesta data, {0} és al {1} % i {2}, al {3} %.', A.z, num(A.hab.r), B.z, num(B.hab.r)));
+        }
+      }
     }
     $('z-veredicte').innerHTML = frases(fr);
     // gràfic 1: % nevat de la temporada a cada zona + l'habitual de cada una

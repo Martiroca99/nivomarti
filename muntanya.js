@@ -766,7 +766,8 @@
       }
     }
   }).catch(function (e) {
-    $('m-mapa').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de neu (' + esc(e.message) + ').</p>';
+    console.warn('dades de neu', e);
+    $('m-mapa').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de neu. Potser és la connexió: torna-ho a provar d\'aquí a una estona.</p>';
   });
   // Les xifres de la fitxa porten al seu detall (cota → gràfic, allaus → butlletí, neu nova → previsió)
   Array.prototype.forEach.call(document.querySelectorAll('#fitxa [data-salta]'), function (el) {

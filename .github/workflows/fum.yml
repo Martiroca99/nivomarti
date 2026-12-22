@@ -30,4 +30,6 @@ jobs:
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Perill d'allaus i avisos (graus dobles, butlletí caducat, enllaços)
         run: python3 .github/scripts/prova_bpa.py
+      - name: Dades velles, errors de càrrega i pantalla d'entrada
+        run: python3 .github/scripts/prova_estats.py
       - run: python3 .github/scripts/fum.py

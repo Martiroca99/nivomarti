@@ -304,10 +304,11 @@
       }
       // 2. Molta o poca neu: superfície nevada de Sentinel-2 vs. les altres temporades (la mateixa xifra que la portada)
       if (s2 && s2.r != null) {
-        $('k-anom').textContent = s2.r + ' %';
+        var rT = window.pctPetit(s2.r, s2.km2), rF = rT ? 'menys de l\'1' : s2.r;   // mai «0 %» si hi ha neu
+        $('k-anom').textContent = (rT || s2.r) + ' %';
         $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + ' · superfície habitual de Sentinel-2, ' + s2.rang;
         var lo = s2.terc ? s2.terc[0] : 85, hi = s2.terc ? s2.terc[1] : 115;   // mateixa regla que la portada (judiciHabitual)
-        c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
+        c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + rF + ' % de la superfície nevada habitual.'
           : s2.r > hi ? 'Hi ha més neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
           : 'Hi ha una superfície nevada a prop de l\'habitual per a aquesta data (' + s2.r + ' %).';
       } else {

@@ -307,10 +307,10 @@ def textos(x, l):
         if len(hz) >= 4:
             a, b = hz[0], hz[-1]
             llocs = lambda n: C.enumera([C.prep(K['a'], C.zona(z, l), l) for z in hz if zs[z]['habitual'] == n], l)
-            na, nb = str(zs[a]['habitual']), str(zs[b]['habitual'])
+            na, nb = C.hab_txt(zs[a]['habitual'], zs[a], l), C.hab_txt(zs[b]['habitual'], zs[b], l)
             if l == 'ca':
-                na, nb = ("de l'" if na in ('1', '11') else 'del ') + na, ("a l'" if nb in ('1', '11') else 'al ') + nb
-            t += f(L['z_hab'], na, llocs(zs[a]['habitual']), nb, llocs(zs[b]['habitual']))
+                na, nb = ("de l'" if na in ('1', '11') else 'de ' if na.startswith('menys') else 'del ') + na, ("a l'" if nb in ('1', '11') else 'al ') + nb
+            t += f(L['z_hab'], na, llocs(zs[a]['habitual']), nb, llocs(zs[b]['habitual'])).replace('del menos del', 'de menos del')
         pars.append(t)
     if h:
         n = h['n'] + 1
@@ -517,7 +517,7 @@ def pagina(D, perfils, x, l, imatges, val):
             nom = nom.replace('Prepirineu', 'Pre-Pyrenees').replace('Vessant Nord del Cadí', 'North side of Cadí').replace('Franja Nord de la Pallaresa', 'Northern Pallaresa')
         if not v:
             return '<tr><td>%s</td><td>%s</td>%s</tr>' % (esc(nom), L['tapada'], '<td>–</td>' * 6)
-        cel = [nf(v['km2'], l), pc(v['pct'], l), '%s · %s' % (nf(v['max'][0], l), dia_curt(v['max'][1], l)), '–' if v['habitual'] is None else '%d%s%%' % (v['habitual'], NB),
+        cel = [nf(v['km2'], l), pc(v['pct'], l), '%s · %s' % (nf(v['max'][0], l), dia_curt(v['max'][1], l)), '–' if v['habitual'] is None else '%s%s%%' % ('&lt;%s1' % NB if v['habitual'] == 0 and (v['km2'] or v['pct']) else v['habitual'], NB),
                txt_cota(v['cotes']['tot'], l), txt_cota(v['cotes']['N'], l), txt_cota(v['cotes']['S'], l)]
         return '<tr%s><td>%s</td>%s</tr>' % (' class="tot"' if z == TOT else '', esc(nom), ''.join('<td>%s</td>' % c for c in cel))
     taula = '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (''.join('<th scope="col">%s</th>' % c for c in L['c']), ''.join(fila(z) for z in [TOT] + ZONES))
