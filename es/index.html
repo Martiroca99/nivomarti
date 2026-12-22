@@ -1492,7 +1492,7 @@ quanScripts(function () {
       };
       if (window.CompGran) { obre(); return; }
       if (!compGranJs) {
-        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=2'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
+        compGranJs = new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'comparador-gran.js?v=3'; sc.onload = ok; sc.onerror = function () { compGranJs = null; ko(); }; document.head.appendChild(sc); });
       }
       compGranJs.then(obre, function () {});
     });

@@ -85,7 +85,7 @@
     }
     if (window.CompGran) { obre(); return; }
     gran = gran || new Promise(function (ok, ko) {
-      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=2'; s.onload = ok;
+      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=3'; s.onload = ok;
       s.onerror = function () { gran = null; ko(); }; document.head.appendChild(s);
     });
     gran.then(obre, function () {});
