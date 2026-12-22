@@ -3,9 +3,10 @@
 
 Color natural (vermell, verd i blau), arxiu públic de Google com passades.py, sense Earth Engine. Totes amb la mateixa
 graella (60 m), el mateix ajust de llum i la mateixa òrbita, perquè només canviï el que hi havia a terra.
-La línia groga és el límit de les set zones. El % nevat surt de passades.csv.
+fotos.json porta el % nevat de cada dia (surt de passades.csv) i els límits i els noms de les zones, en píxels de la foto:
+el web els dibuixa a sobre (landsat-fotos.js).
 
-    pip install numpy rasterio shapely pillow scipy
+    pip install numpy rasterio shapely pillow
     python qualitat/landsat/fotos.py
 """
 import collections
@@ -22,11 +23,9 @@ import rasterio
 import shapely.geometry as sg
 from PIL import Image
 from rasterio.enums import Resampling
-from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_geom
-from scipy.ndimage import binary_dilation
 
 SORTIDA = os.path.join(P.ARREL, 'img', 'landsat')
 # Tots els dies entre el 2 i el 9 de febrer amb tot l'àmbit a la vista (95 % o més), un per hivern
@@ -36,19 +35,35 @@ RES, MARGE = 60, 3000
 BLANC, GAMMA = 0.62, 1.7      # reflectància que es pinta blanca i corba de llum, iguals per a totes
 
 
+# Punt on va el nom de cada zona, en píxels (triats a ull perquè no se solapin al mòbil)
+NOMS = {
+    'Aran - Franja Nord de la Pallaresa': ('Aran', 560, 330),
+    'Ribagorçana - Vall Fosca': ('Ribagorçana', 390, 700),
+    'Pallaresa': ('Pallaresa', 900, 640),
+    'Perafita - Puigpedrós': ('Perafita', 1510, 870),
+    'Vessant Nord del Cadí - Moixeró': ('Cadí-Moixeró', 1620, 1100),
+    'Ter - Freser': ('Ter-Freser', 2190, 1040),
+    'Prepirineu': ('Prepirineu', 1480, 1320),
+}
+
+
 def graella():
+    """((alt, ample), transformació, zones): cada zona amb el nom curt, on va escrit i el contorn com a camí SVG."""
     with open(os.path.join(P.ARREL, 'dades', 'zones.geojson'), encoding='utf-8') as f:
-        geoms = [transform_geom('EPSG:4326', P.CRS, z['geometry']) for z in json.load(f)['features']]
-    v = np.array([sg.shape(g).bounds for g in geoms])
+        geoms = {z['properties']['nom']: sg.shape(transform_geom('EPSG:4326', P.CRS, z['geometry'])) for z in json.load(f)['features']}
+    v = np.array([g.bounds for g in geoms.values()])
     x0, y0, x1, y1 = v[:, 0].min() - MARGE, v[:, 1].min() - MARGE, v[:, 2].max() + MARGE, v[:, 3].max() + MARGE
-    forma, T = (int((y1 - y0) / RES), int((x1 - x0) / RES)), from_origin(x0, y1, RES, RES)
-    dins = rasterize([(g, 1) for g in geoms], out_shape=forma, transform=T, dtype='uint8') > 0
-    return forma, T, binary_dilation(dins, iterations=2) & ~dins
+    zones = []
+    for nom, g in geoms.items():
+        punts = [(round((x - x0) / RES), round((y1 - y) / RES)) for x, y in g.simplify(RES).exterior.coords]
+        curt, x, y = NOMS[nom]
+        zones.append({'nom': curt, 'x': x, 'y': y, 'd': 'M' + 'L'.join('%d %d' % p for p in punts[:-1]) + 'Z'})
+    return (int((y1 - y0) / RES), int((x1 - x0) / RES)), from_origin(x0, y1, RES, RES), zones
 
 
 def foto(arg):
     clau, camins = arg
-    (alt, ample), T, vora = GRAELLA
+    (alt, ample), T, _ = GRAELLA
     a = np.zeros((3, alt, ample), 'float32')
     for c in camins:
         n = c.split('/')[-2]
@@ -68,7 +83,6 @@ def foto(arg):
     # La llum que afegeix l'aire (sobretot al blau): es resta el valor dels punts més foscos de cada banda
     fosc = np.percentile(a.reshape(3, -1), 1, axis=1)[:, None, None]
     im = (np.clip((a - fosc) / (BLANC - fosc), 0, 1) ** (1 / GAMMA) * 255).astype('uint8').transpose(1, 2, 0)
-    im[vora] = (255, 212, 59)
     dia = '-'.join((clau[-8:-4], clau[-4:-2], clau[-2:]))
     im = Image.fromarray(im)
     im.save(os.path.join(SORTIDA, dia + '.webp'), quality=80, method=6)
@@ -91,7 +105,7 @@ def main():
             neu[r['data']][r['zona']] = float(r['pct_nevat'])
     fotos = [{'data': d, 'pct': round(sum(v * area[z] for z, v in neu[d].items()) / sum(area[z] for z in neu[d]))} for d in dies]
     with open(os.path.join(SORTIDA, 'fotos.json'), 'w', encoding='utf-8') as f:
-        json.dump(fotos, f)
+        json.dump({'mida': GRAELLA[0][::-1], 'zones': GRAELLA[2], 'fotos': fotos}, f, ensure_ascii=False)
         f.write('\n')
     print(fotos)
 

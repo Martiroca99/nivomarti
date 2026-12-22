@@ -8,13 +8,25 @@
   var bloc = $('fotos'), sel = [$('lf-a'), $('lf-b')];
   if (!bloc) { return; }
   var DIR = 'img/landsat/', marc = $('lf-marc'), img = [$('lf-img-a'), $('lf-img-b')], et = [$('lf-et-a'), $('lf-et-b')];
-  var rang = marc.querySelector('input'), dies = {}, gran = null;
+  var rang = marc.querySelector('input'), dies = {}, gran = null, capa = '';
 
   function data(d) { var p = d.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ del? /g, ' '); }
+  // Límits i noms de les zones: un dibuix damunt de les dues fotos. La ratlla fosca de sota fa que la clara es vegi
+  // tant sobre la neu com sobre el bosc. La lletra té sempre la mateixa mida a la pantalla (mida(), en píxels)
+  function dibuixaZones(m, zones) {
+    var camins = zones.map(function (z) { return z.d; }).join('');
+    capa = '<svg class="lf-zones" viewBox="0 0 ' + m[0] + ' ' + m[1] + '" aria-hidden="true"><path class="lf-vora" d="' + camins + '"/><path class="lf-ratlla" d="' + camins + '"/>' +
+      zones.map(function (z) { return '<text x="' + z.x + '" y="' + z.y + '">' + (window.tradueix || String)(z.nom) + '</text>'; }).join('') + '</svg>';
+    img[1].insertAdjacentHTML('afterend', capa);
+    var svg = marc.querySelector('.lf-zones');
+    var mida = function () { var w = marc.clientWidth; if (w) { svg.style.fontSize = (w < 500 ? 10.5 : 14) * m[0] / w + 'px'; } };
+    mida();
+    if ('ResizeObserver' in window) { new ResizeObserver(mida).observe(marc); }
+  }
   function pinta() {
     sel.forEach(function (s, i) {
       var d = s.value;
-      et[i].textContent = data(d) + ' · ' + dies[d] + ' % nevat';
+      et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + ' %</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: en dues línies tapava l'Aran
       // La mateixa foto als dos costats no compara res
       [].forEach.call(s.options, function (o) { o.disabled = o.value === sel[1 - i].value; });
       if (img[i].getAttribute('data-dia') === d) { return; }
@@ -38,8 +50,9 @@
   }
   function carrega() {
     if (sel[0].options.length) { pinta(); return; }
-    fetch(DIR + 'fotos.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (fotos) {
-      fotos.forEach(function (f) {
+    fetch(DIR + 'fotos.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (r) {
+      dibuixaZones(r.mida, r.zones);
+      r.fotos.forEach(function (f) {
         dies[f.data] = f.pct;
         sel.forEach(function (s) { s.add(new Option(data(f.data), f.data)); });
       });
@@ -66,13 +79,13 @@
     function obre() {
       window.CompGran.obre({
         a: img[0].currentSrc, b: img[1].currentSrc, hdA: DIR + sel[0].value + '.webp', hdB: DIR + sel[1].value + '.webp',
-        etA: et[0].textContent, etB: et[1].textContent, ratio: img[0].naturalWidth / img[0].naturalHeight, p: Number(rang.value) / 100,
+        etA: et[0].textContent, etB: et[1].textContent, ratio: img[0].naturalWidth / img[0].naturalHeight, p: Number(rang.value) / 100, capa: capa,
         enTancar: function (p) { rang.value = (p * 100).toFixed(1); rang.dispatchEvent(new Event('input')); }
       });
     }
     if (window.CompGran) { obre(); return; }
     gran = gran || new Promise(function (ok, ko) {
-      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=1'; s.onload = ok;
+      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=2'; s.onload = ok;
       s.onerror = function () { gran = null; ko(); }; document.head.appendChild(s);
     });
     gran.then(obre, function () {});
