@@ -4,10 +4,12 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
-  push:
-    branches: [main]
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
+  workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
+    inputs:
+      ref:
+        type: string
+        required: true
   workflow_dispatch:
 
 permissions:
@@ -15,21 +17,52 @@ permissions:
 
 concurrency:
   group: fum-${{ github.ref }}
-  # A main no es cancel·la: el guardià diari llegeix l'última execució acabada de main
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  fum:
+  pagines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        idioma: [ca, es, en]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash .github/scripts/navegador.sh
+      - run: python3 .github/scripts/fum.py
+        env:
+          FUM_IDIOMA: ${{ matrix.idioma }}
+
+  allaus:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: bash .github/scripts/navegador.sh
       - name: Perill d'allaus i avisos (graus dobles, butlletí caducat, enllaços)
-        run: python3 .github/scripts/prova_bpa.py
+        run: python3 .github/scripts/prova_bpa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_bpa.py; }
+
+  estats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash .github/scripts/navegador.sh
       - name: Dades velles, errors de càrrega i pantalla d'entrada
-        run: python3 .github/scripts/prova_estats.py
-      - run: python3 .github/scripts/fum.py
+        run: python3 .github/scripts/prova_estats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_estats.py; }

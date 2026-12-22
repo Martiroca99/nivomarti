@@ -124,6 +124,25 @@ def workflows_fallats():
     return errors
 
 
+def publicacio(prova):
+    """El web surt de la branca «publicat» (publica.yml): si main hi va per davant, llança la publicació i mira que hi arribi.
+    Torna (correcte, text)."""
+    def pendents():
+        c = gh(f'repos/{REPO}/compare/publicat...main')
+        return c['ahead_by'], c['merge_base_commit']['commit']['committer']['date']
+    n, des = pendents()
+    if n and not prova:
+        abans = dt.datetime.now(UTC) - dt.timedelta(seconds=5)
+        gh('-X', 'POST', f'repos/{REPO}/actions/workflows/publica.yml/dispatches', '-f', 'ref=main')
+        r = espera('publica.yml', abans)
+        n, des = pendents()
+        if r is not None and r['conclusion'] != 'success':
+            return False, f"[publicació] aturada: {n} canvis de main sense publicar; el web és el del {des}. Prova fallada: {r['html_url']}"
+    if n and dt.datetime.now(UTC) - data(des) > dt.timedelta(hours=2):
+        return False, f'[publicació] {n} canvis de main sense publicar; el web és el del {des}'
+    return True, f'publicació al dia ({n} canvis en camí)' if n else 'publicació al dia'
+
+
 def avisos_captures():
     """Avisos de l'última execució del job «captures» (revisio.yml a main). Llista de textos."""
     runs = gh(f'repos/{REPO}/actions/workflows/revisio.yml/runs?branch=main&status=completed&per_page=10').get('workflow_runs', [])
@@ -200,6 +219,11 @@ def main():
             informe['errors'].append(
                 f"{fitxer}: no s'havia executat; llançat a mà i ha acabat en «{r['conclusion']}» {r['html_url']}")
 
+    try:
+        be, text = publicacio(prova)
+        informe['ok' if be else 'errors'].append(text)
+    except RuntimeError as e:
+        informe['errors'].append(f'[publicació] no puc comparar main amb el que hi ha publicat ({e})')
     try:
         informe['errors'] += workflows_fallats()
     except RuntimeError as e:
