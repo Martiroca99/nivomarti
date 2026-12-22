@@ -28,7 +28,7 @@
   }).catch(function () {});
 
   // Temporades de la sèrie MODIS (dades/clima/resum.json)
-  json('dades/clima/resum.json').then(function (c) {
+  dadesNeu.resumAra().then(function (c) {
     if (c.temporades && c.temporades.length) { posa('px-temp', num(c.temporades.length)); }
   }).catch(function () {});
 

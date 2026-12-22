@@ -205,6 +205,19 @@ def revisa_dades():
     except Exception as e:
         error('dades', f'dades/perfils.json no es pot llegir: {e}')
 
+    # Les pàgines llegeixen dades/web/ (scripts/dades_web.py): ha de quadrar amb els fitxers públics
+    try:
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        import dades_web
+        dolents = [f for f, cos in dades_web.fitxers().items()
+                   if not (ARREL / f).exists() or (ARREL / f).read_text(encoding='utf-8') != cos]
+        if dolents:
+            error('dades', f'dades/web no quadra amb serie.json, perfils.json i resum.json ({", ".join(dolents)}): cal llançar el workflow «Dades per a les pàgines»')
+        else:
+            ok('dades', 'dades/web (el que llegeixen les pàgines) quadra amb els fitxers públics')
+    except Exception as e:
+        error('dades', f'no s\'ha pogut comprovar dades/web: {e}')
+
     # Clima
     try:
         resum = llegeix_json('dades/clima/resum.json')

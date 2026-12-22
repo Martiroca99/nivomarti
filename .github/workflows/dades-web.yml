@@ -1,0 +1,36 @@
+name: Dades per a les pàgines
+
+# Refà dades/web/ (scripts/dades_web.py: les sèries partides que llegeixen les pàgines) quan un altre workflow ha canviat
+# serie.json, perfils.json o clima/resum.json. L'actualització diària ja ho fa ella mateixa. No fa servir Earth Engine.
+on:
+  workflow_run:
+    workflows: ['Clima i tendències', 'Calcula temporades anteriors']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dades-web
+
+jobs:
+  parteix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - run: |
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for intent in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 scripts/dades_web.py
+            git add dades/web
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            git commit -q -m "Sèries per a les pàgines actualitzades"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

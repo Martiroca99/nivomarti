@@ -26,6 +26,9 @@
  *   comprovat totes, 'al-dia'. Després d'un 'fresc' (la recàrrega), 20 s com abans: primer la xarxa, perquè tot
  *   sigui de la mateixa publicació. A l'ordinador no canvia res.
  *
+ * - Temporades anteriors (dades/web/*_passat.<empremta>.json, dades-web.js): el nom canvia si canvia el contingut, així que
+ *   la còpia desada és bona per sempre i no es torna a demanar. En desar-ne una de nova s'esborra l'antiga.
+ *
  * Pàgines i dades es demanen amb cache: 'no-cache': el navegador pregunta sempre al servidor si
  * han canviat (resposta 304 si no), en lloc de fer servir la còpia HTTP de fins a 10 minuts de
  * GitHub Pages. Així una publicació nova arriba al mòbil (app instal·lada inclosa) a la primera.
@@ -33,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v15';
+var VERSIO = 'v16';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -93,15 +96,16 @@ self.addEventListener('activate', function (e) {
 var FIXES = BASIQUES.map(function (u) { return new URL(u, self.location).href; });
 // Últim estat sencer: pàgines (per idioma) i dades que es desen juntes i no es retallen
 var ESTAT_PAGINES = ['', 'muntanya.html', 'cronica.html', 'sortida.html', 'clima.html', 'hidrologia.html'];
-var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', 'dades/serie.json', 'dades/zones.geojson',
-  'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/perfils.json',
-  'dades/clima/resum.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
+var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', 'dades/web/serie_ara.json', 'dades/zones.geojson',
+  'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/web/perfils_ara.json',
+  'dades/web/resum_ara.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
   'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
   // la temporada en curs de Clima i Aigua (comença l'octubre)
   'dades/clima/temporada_' + (function (d) { return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; })(new Date()) + '.json'];
+var PASSAT = /^dades\/web\/([a-z]+_passat)\.[0-9a-f]+\.json$/;   // temporades anteriors: nom amb l'empremta del contingut
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
-  if (/^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
+  if (PASSAT.test(cami) || /^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
   var pag = cami.replace(/^(es|en)\//, '').replace(/index\.html$/, '');
   return ESTAT_PAGINES.indexOf(pag) >= 0;
 }
@@ -134,6 +138,31 @@ function revalida(req) {
     });
   }
   return fetch(new Request(req, { cache: 'no-cache' }));
+}
+
+// Temporades anteriors: la còpia desada, sense preguntar al servidor. Si no hi és i no hi ha xarxa, la d'abans (encara val).
+function germanes(c, url) {
+  var nom = PASSAT.exec(new URL(url).pathname.slice(ARREL.length))[1];
+  return c.keys().then(function (ks) {
+    return ks.filter(function (k) { var m = PASSAT.exec(new URL(k.url).pathname.slice(ARREL.length)); return m && m[1] === nom && k.url !== url; });
+  });
+}
+function desaPassat(c, url, r) {
+  return c.put(url, r).then(function () { return germanes(c, url); }).then(function (ks) { return Promise.all(ks.map(function (k) { return c.delete(k); })); });
+}
+function passat(req, e) {
+  return caches.open(CAU_DADES).then(function (c) {
+    return c.match(req.url).then(function (desat) {
+      if (desat) { return desat; }
+      return fetch(req).then(function (r) {
+        if (r && r.ok && r.type === 'basic') { e.waitUntil(desaPassat(c, req.url, r.clone()).catch(function () {})); }
+        return r;
+      }, function (err) {
+        return deSortides(req.url).then(function (r) { return r || germanes(c, req.url).then(function (ks) { return ks.length ? c.match(ks[0]) : null; }); })
+          .then(function (r) { if (r) { return r; } throw err; });
+      });
+    });
+  });
 }
 
 function xarxaPrimer(req, cau, max, clau, e) {
@@ -311,6 +340,8 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate' || /\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
+  } else if (PASSAT.test(cami)) {
+    e.respondWith(passat(req, e));
   } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
     // cache: 'reload' (les xifres d'una story o d'una targeta): sempre la xarxa, mai la còpia desada de l'arrencada
@@ -376,7 +407,19 @@ function desaEstat(llengua) {
     });
   });
   // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu)
-  ESTAT_DADES.forEach(function (d) { var u = abs(d); feina.push(function () { return guarda(CAU_DADES, u, u); }); });
+  // (dels *_ara.json, també el fitxer de temporades anteriors que diuen, si encara no hi és)
+  ESTAT_DADES.forEach(function (d) {
+    var u = abs(d);
+    feina.push(function () {
+      return guarda(CAU_DADES, u, u).then(function (r) { return r && /_ara\.json$/.test(d) ? r.json() : null; }).then(function (a) {
+        if (!a || !a.passat) { return; }
+        var p = abs(a.passat);
+        return caches.open(CAU_DADES).then(function (c) {
+          return c.match(p).then(function (ja) { return ja ? null : fetch(p).then(function (r) { if (r && r.ok && r.type === 'basic') { return desaPassat(c, p, r); } }); });
+        });
+      });
+    });
+  });
   feina.push(function () {
     return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
       var m = a && a.mapa; if (!m || !m.capes) { return; }

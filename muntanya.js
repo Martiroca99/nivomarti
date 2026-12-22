@@ -740,7 +740,7 @@
 
   // ---------- Arrencada ----------
   var serieP = null;
-  function carregaSerie() { serieP = serieP || json('dades/serie.json').then(function (d) { D.serie = d; return d; }); return serieP; }
+  function carregaSerie() { serieP = serieP || dadesNeu.serie().then(function (d) { D.serie = d; return d; }); return serieP; }
   Promise.all([json('dades/actual.json'), json('dades/zones.geojson')]).then(function (r) {
     actual = r[0]; D.zones = r[1];
     // Si la imatge no té cap núvol a l'àmbit, la llegenda no l'anuncia (com a la portada)

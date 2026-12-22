@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ef4c7c29"></script>
+  <script src="i18n/en.js?v=25a9ef13"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pyrenees snow data lab · Snow in Numbers</title>
@@ -702,7 +702,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </main>
 
 
-<footer data-dades="dades/serie.json" data-camp="actualitzat">
+<footer data-dades="dades/web/serie_ara.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: Copernicus Sentinel-2, Meteocat (XEMA), NASA MODIS, Copernicus ERA5-Land
   <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
@@ -712,6 +712,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="laboratori.js?v=39" defer></script>
+<script src="dades-web.js?v=1" defer></script>
+<script src="laboratori.js?v=40" defer></script>
 </body>
 </html>

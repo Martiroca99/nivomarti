@@ -222,7 +222,7 @@
   }
 
   // =================== INICI ===================
-  json('dades/clima/resum.json').then(function (r) {
+  dadesNeu.resum().then(function (r) {
     E.r = r; E.actual = r.temporades[r.temporades.length - 1]; E.temp = E.actual;
     r.zones.forEach(function (z) { $('h-zona').add(new Option(nomZona(z), z)); });
     r.temporades.slice().reverse().forEach(function (a) { $('h-temp').add(new Option(nomTemp(a) + (a === E.actual ? ' (actual)' : ''), a)); });
@@ -234,7 +234,7 @@
     $('c-th-max').textContent = 'Màxim ' + nomTemp(E.actual - 1) + ' (model)';
     return Promise.all([temporada(E.actual), temporada(E.actual - 1),
       json('dades/swe_alta.json').then(function (a) { E.alta = a && a.temporades && Object.keys(a.temporades).length ? a : null; }, function () {}),
-      json('dades/serie.json').then(function (x) { E.s2 = x; }, function () {})]);
+      dadesNeu.serie().then(function (x) { E.s2 = x; }, function () {})]);
   }).then(function () {
     if (E.alta) { $('m-alta-p').hidden = false; document.querySelectorAll('.c-alta').forEach(function (x) { x.hidden = false; }); metodeAlta(); }
     pintaTot();

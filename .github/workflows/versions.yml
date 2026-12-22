@@ -23,6 +23,11 @@ jobs:
       # Un error de sintaxi trenca tot el fitxer (p. ex. un comentari // que s'empassa el final d'una línia)
       - name: Sintaxi del JavaScript (.js i <script> de les pàgines)
         run: python3 .github/scripts/comprova_sintaxi.py
+      # Les pàgines llegeixen les sèries partides (dades/web/): tornades a ajuntar han de ser idèntiques als fitxers públics
+      - name: Sèries partides iguals que les públiques
+        run: |
+          python3 scripts/dades_web.py
+          node .github/scripts/prova_dades_web.js
       # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
       - name: Enllaços interns
         run: python3 .github/scripts/comprova_enllacos.py

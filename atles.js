@@ -18,7 +18,7 @@
   }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
   var resumP = null;
-  function resum() { return resumP || (resumP = json('dades/clima/resum.json')); }
+  function resum() { return resumP || (resumP = dadesNeu.resum()); }
   function temporada(a) { return json('dades/clima/temporada_' + a + '.json'); }
 
   // =================== ATLES ===================
