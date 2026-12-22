@@ -13,7 +13,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Is there snow in the Pyrenees? Snow today, snow line and map · Snow in Numbers</title>
-  <meta name="description" content="Is there snow in the Pyrenees? See where it is and from what altitude: snow map of the Catalan Pyrenees from every Sentinel-2 satellite image, snow line by aspect and % of normal.">
+  <meta name="description" content="Is there snow in the Pyrenees? Image from 15 December 2026: 532 km² of snow in the Catalan Pyrenees, 14.2 % of the terrain above 1,000 m and 31 % of normal. Snow map and snow line from Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -861,8 +861,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
-    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² of snow</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">of terrain</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">of normal</span></span></p>
-    <p class="ra-frase" id="ra-frase" translate="no" hidden></p>
+    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² of snow</span></span><span class="ra-x"><b id="ra-pct">14.2 %</b> <span id="ra-pct-t">of terrain above 1,000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">of normal</span></span></p>
+    <p class="ra-frase" id="ra-frase" translate="no">In the latest clear Sentinel-2 satellite image, from 15 December 2026, there are 532 km² of snow in the Catalan Pyrenees: 14.2 % of the terrain above 1,000 m and 31 % of the normal snow-covered area for this date.</p>
     <p class="ra-detall" id="ra-detall" translate="no"></p>
   </div>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>
