@@ -1,7 +1,7 @@
 // «Les grans nevades des del 2000»: catàleg de nevades i fusions ràpides (dades/episodis.json, scripts/episodis.py).
 // MODIS com a context des del 2000; Sentinel-2 com a confirmació a 20 m des del 2017. Es carrega tard, quan el bloc
 // és a prop de la pantalla. Els textos són en ca/es/en aquí mateix i van amb translate="no".
-// El fan servir dues pàgines: Clima i tendències (segueix la zona triada a dalt) i la Crònica (té el seu selector). Estils: grans-nevades.css.
+// És a Clima i tendències (abans, a la Crònica) i segueix la zona triada a dalt de la pàgina. Estils: grans-nevades.css.
 (function () {
   'use strict';
   var sec = document.getElementById('grans-nevades');
@@ -117,16 +117,11 @@
       Array.prototype.forEach.call(el.querySelectorAll('[data-c]'), function (x) { x.setAttribute('aria-pressed', actiu[x.getAttribute('data-c')] ? 'true' : 'false'); });
       pinta();
     });
-    var s = $('gn-zona');
-    s.options[0].textContent = L.tots;
-    ZN.forEach(function (z, i) { var o = document.createElement('option'); o.value = z; o.textContent = ZC[LANG][i] || ZC.ca[i]; s.appendChild(o); });
-    s.setAttribute('translate', 'no');
-    s.addEventListener('change', function () { zona = s.value; pinta(); });
-    // A Clima i tendències la zona es tria a dalt de tot, per a tota la pàgina: el bloc la segueix, com l'atles
+    // La zona es tria a dalt de tot, per a tota la pàgina: el bloc la segueix, com l'atles
     var global = $('c-zona');
     if (global) {
-      var segueix = function () { zona = ZN.indexOf(global.value) >= 0 ? global.value : ''; s.value = zona; };
-      s.parentNode.hidden = true; segueix();
+      var segueix = function () { zona = ZN.indexOf(global.value) >= 0 ? global.value : ''; };
+      segueix();
       global.addEventListener('change', function () { segueix(); pinta(); });
     }
   }

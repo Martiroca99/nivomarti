@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a7d8faa7"></script>
+  <script src="i18n/en.js?v=ae968c9e"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -589,30 +589,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="arxiu">All reports</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Loading…</li></ul>
 
-  <link rel="stylesheet" href="grans-nevades.css?v=1">
-  <section id="grans-nevades" class="gn">
-  <h2>Major snowfalls since 2000 <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2>
-  <p class="gn-titular" id="gn-titular">Every major snowfall and every rapid melt the satellite has seen in the Catalan Pyrenees since 2000, with its signature: whether the snow came in from the west (Atlantic) or from the east (Mediterranean).</p>
-  <div class="gn-filtres">
-    <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Type of episode"></div>
-    <label class="gn-zona-l">Zone <select id="gn-zona"><option value="">Whole Catalan Pyrenees</option></select></label>
-  </div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Every snowfall and every rapid melt, season by season (MODIS, context since 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>What it shows.</b> Each dot is a major snowfall (above each season's line) or a rapid melt (below, in orange), seen by the MODIS satellite since 2000.</p><p><b>How to read it.</b> The bigger the dot, the more km² of ground turned white (or lost its snow). The colour tells where the snowfall came in: blue, from the west (Atlantic, mostly Aran and Ribagorçana); green, from the east (Mediterranean, mostly Ter-Freser and Perafita); purple, widespread across almost all the Pyrenees; grey, local. Tap a dot to see its card.</p><p><b>Caution.</b> The km² say how much area turned white, not how much snow fell: a very deep snowfall on old snow gains few km². MODIS has 500 m pixels and cannot see through clouds: the last clear day before is compared with the first one after.</p><p class="ajuda-mes"><a href="en/com-funciona.html#episodis">How it is calculated →</a></p></div></div>
-    <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
-    <p class="peu">MODIS (500 m) as context since 2000. Since 2017, each episode is checked with Sentinel-2 (20 m) when there are clear images nearby.</p>
-  </div>
-  <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Where the snow came in each season (% of km² gained)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>What it shows.</b> Of all the area whitened by a season's major snowfalls, which part came from an Atlantic, Mediterranean, widespread or local snowfall.</p><p><b>How to read it.</b> A very blue bar is a winter of westerly snowfalls; a very green one, of easterly storms coming in from the east.</p><p><b>Caution.</b> It counts km² gained, not depth. The current season is not complete yet.</p></div></div>
-    <div class="lloc"><canvas id="gn-reg"></canvas></div>
-    <p class="peu" id="gn-reg-peu">MODIS, context since 2000.</p>
-  </div>
-  <details class="plec"><summary>More details</summary>
-  <p>A snowfall enters the catalogue when the snow-covered area of the whole Catalan Pyrenees grows more than the normal MODIS noise (the 95th percentile of 3-day changes without snowfall, about 50&nbsp;km²) between two clear days at most 7 days apart, and the ERA5-Land model gives snowfall. A melt is rapid when the snow retreats more than in 95&nbsp;% of the periods without snowfall of the same length, with melt in ERA5-Land or the 0&nbsp;°C level above 2,500&nbsp;m. The signature compares the relative gain of the west (Aran and Ribagorçana) with that of the east (Ter-Freser and Perafita).</p>
-  <p id="gn-validacio">Validation with the XEMA snow stations: loading…</p>
-  <p>Since 2024-25 MODIS has passed with a lower sun in winter and makes more mistakes. For the Pyrenees as a whole we have seen no clear change in this catalogue, because it compares days close together: Sentinel-2 confirms a similar share of the snowfalls before and after. Check on each episode's card whether it is confirmed.</p>
-  <p>It is not a forecast and says nothing about avalanche danger: for the mountains, check the ICGC <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin</a> and <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Avalanche Geoindex</a>. Open data: <a href="dades/episodis.json"><code>episodis.json</code></a> · <a href="en/com-funciona.html#episodis">method</a>.</p>
-  </details>
-  </section>
+  <p class="cr-mes" id="grans-nevades">Want to see the snowfalls of every season? See <a href="en/clima.html#grans-nevades">the major snowfalls since 2000</a>, in Climate and trends.</p>
 
   <h2 id="subscriu">Get it every Monday</h2>
   <p>The report writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
@@ -671,6 +648,5 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="grafics.js?v=16" defer></script>
 <script src="avisos-web.js?v=7" defer></script>
 <script src="cronica.js?v=36" defer></script>
-<script src="grans-nevades.js?v=1" defer></script>
 </body>
 </html>
