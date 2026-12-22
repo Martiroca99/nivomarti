@@ -31,29 +31,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La neu en xifres · Crònica setmanal" href="cronica.xml">
   <link rel="stylesheet" href="estil.min.css?v=465e2439">
-  <style>/* «Les grans nevades des del 2000» (cronica.js, episodis) */
-.gn { margin: 2rem 0; }
-.gn-titular { font-size: 1.05rem; }
-.gn-filtres { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: .6rem 0 .8rem; }
-.gn-zona-l { font-size: .88rem; color: var(--suau); display: inline-flex; gap: 6px; align-items: center; }
-.gn-zona-l select { font: inherit; color: var(--text); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 15em; }
-.gn-grafic { margin: 0 0 12px; }
-.grafic .lloc.gn-lloc { height: 600px; }
-@media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } .gn-zona-l { width: 100%; } .gn-zona-l select { flex: 1; max-width: none; } }
-.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
-#gn-xips .xip[aria-pressed="true"] { color: var(--ct, #fff); } #gn-xips .xip[aria-pressed="true"]::before { background: var(--ct, #fff); }
-.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
-.gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
-.gn-fitxa .gn-rang { font-weight: 700; }
-.gn-fitxa .gn-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--suau); font-size: 1.2rem; cursor: pointer; }
-.gn-fitxa .gn-x:hover, .gn-fitxa .gn-x:focus-visible { background: rgba(127, 127, 127, .14); color: var(--text); }
-.gn-zb { display: grid; grid-template-columns: max-content 1fr 4.2em; gap: 3px 8px; align-items: center; font-size: .8rem; margin: 6px 0 8px; max-width: 30rem; }
-.gn-zb span { color: var(--suau); }
-.gn-zb i { display: block; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .14); overflow: hidden; }
-.gn-zb b { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--neu)); }
-.gn-zb em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
-.gn-fitxa .gn-s2 { font-size: .84rem; color: var(--suau); }
-</style>
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -608,6 +585,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2 id="arxiu">Totes les cròniques</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Carregant…</li></ul>
 
+  <link rel="stylesheet" href="grans-nevades.css?v=1">
   <section id="grans-nevades" class="gn">
   <h2>Les grans nevades des del 2000 <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2>
   <p class="gn-titular" id="gn-titular">Cada gran nevada i cada fusió ràpida que el satèl·lit ha vist al Pirineu català des del 2000, amb la seva signatura: si la neu ha entrat per l'oest (atlàntica) o per l'est (mediterrània).</p>
@@ -627,6 +605,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Més detalls</summary>
   <p>Una nevada entra al catàleg quan la superfície nevada de tot el Pirineu català creix més que el soroll normal de MODIS (el percentil 95 dels canvis en 3 dies sense neu caiguda, uns 50&nbsp;km²) entre dos dies clars separats com a molt 7 dies, i el model ERA5-Land hi dona neu caiguda. Una fusió és ràpida quan la neu recula més que en el 95&nbsp;% dels períodes sense nevada de la mateixa durada, amb fusió a ERA5-Land o la isoterma de 0&nbsp;°C per sobre dels 2.500&nbsp;m. La signatura compara el guany relatiu de l'oest (Aran i Ribagorçana) amb el de l'est (Ter-Freser i Perafita).</p>
   <p id="gn-validacio">Validació amb les estacions de neu de la XEMA: carregant…</p>
+  <p>Des del 2024-25 MODIS passa amb el sol més baix a l'hivern i s'equivoca més. En aquest catàleg, per al conjunt del Pirineu, no hi hem vist cap canvi clar, perquè compara dies molt propers: Sentinel-2 confirma una part semblant de les nevades abans i després. Mira a la fitxa de cada episodi si està confirmat.</p>
   <p>No és cap previsió ni diu res del perill d'allaus: per a la muntanya, mira el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus</a> de l'ICGC. Dades obertes: <a href="dades/episodis.json"><code>episodis.json</code></a> · <a href="com-funciona.html#episodis">mètode</a>.</p>
   </details>
   </section>
@@ -687,6 +666,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=16" defer></script>
 <script src="avisos-web.js?v=7" defer></script>
-<script src="cronica.js?v=35" defer></script>
+<script src="cronica.js?v=36" defer></script>
+<script src="grans-nevades.js?v=1" defer></script>
 </body>
 </html>

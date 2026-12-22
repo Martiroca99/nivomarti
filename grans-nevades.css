@@ -1,0 +1,23 @@
+/* «Les grans nevades des del 2000» (grans-nevades.js): a Clima i tendències i a la Crònica */
+.gn:not(.dades) { margin: 2rem 0; }
+.gn-zona-l[hidden] { display: none; }
+.gn-titular { font-size: 1.05rem; }
+.gn-filtres { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: .6rem 0 .8rem; }
+.gn-zona-l { font-size: .88rem; color: var(--suau); display: inline-flex; gap: 6px; align-items: center; }
+.gn-zona-l select { font: inherit; color: var(--text); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--targeta-vora); background: var(--targeta-b); max-width: 15em; }
+.gn-grafic { margin: 0 0 12px; }
+.grafic .lloc.gn-lloc { height: 600px; }
+@media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } .gn-zona-l { width: 100%; } .gn-zona-l select { flex: 1; max-width: none; } }
+.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
+#gn-xips .xip[aria-pressed="true"] { color: var(--ct, #fff); } #gn-xips .xip[aria-pressed="true"]::before { background: var(--ct, #fff); }
+.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
+.gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
+.gn-fitxa .gn-rang { font-weight: 700; }
+.gn-fitxa .gn-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--suau); font-size: 1.2rem; cursor: pointer; }
+.gn-fitxa .gn-x:hover, .gn-fitxa .gn-x:focus-visible { background: rgba(127, 127, 127, .14); color: var(--text); }
+.gn-zb { display: grid; grid-template-columns: max-content 1fr 4.2em; gap: 3px 8px; align-items: center; font-size: .8rem; margin: 6px 0 8px; max-width: 30rem; }
+.gn-zb span { color: var(--suau); }
+.gn-zb i { display: block; height: 9px; border-radius: 5px; background: rgba(127, 127, 127, .14); overflow: hidden; }
+.gn-zb b { display: block; height: 100%; border-radius: 5px; background: var(--c, var(--neu)); }
+.gn-zb em { font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
+.gn-fitxa .gn-s2 { font-size: .84rem; color: var(--suau); }
