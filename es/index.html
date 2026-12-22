@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=3ae8977b"></script>
+  <script src="i18n/es.js?v=aa5959e7"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=352">
+  <link rel="stylesheet" href="estil.css?v=353">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -857,6 +857,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimática</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación XEMA: espesor ahora (cm)</span></span></details>
+      <p class="avis-bosc" id="avis-bosc"><span>En el bosque denso puede haber nieve que el satélite no ve.</span> <button type="button" id="bosc-boto" aria-pressed="false" hidden><i class="m-bosc" aria-hidden="true"></i><span id="bosc-boto-t">Márcalo en el mapa</span></button></p>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y usa + / − para acercarte. Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
@@ -1192,7 +1193,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=22', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=23', 'terreny.js?v=2', 'bosc.js?v=1', 'camp.js?v=6', 'xema-mapa.js?v=17',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -2881,6 +2882,24 @@ quanScripts(function () {
       }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });
     });
     gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
+    // Bosc dens (bosc.js): apagat per defecte, perquè el mapa quedi net; s'encén des de l'avís de sota el mapa o del botó de capes.
+    // Va per sota de la neu: on el satèl·lit en veu, es continua veient la neu.
+    if (window.Bosc) {
+      mapaL.createPane('bosc').style.zIndex = 390;
+      mapaL.getPane('bosc').style.pointerEvents = 'none';
+      var gBosc = window.Bosc.capa({ pane: 'bosc', clar: function () { return mapaL.hasLayer(orto) || mapaL.hasLayer(rgb); } });
+      ctrlCapes.addOverlay(gBosc, 'Bosc dens');
+      var btBosc = document.getElementById('bosc-boto');
+      btBosc.hidden = false;
+      btBosc.addEventListener('click', function () { if (mapaL.hasLayer(gBosc)) { mapaL.removeLayer(gBosc); } else { mapaL.addLayer(gBosc); } });
+      gBosc.on('add remove', function () {
+        var si = mapaL.hasLayer(gBosc);
+        btBosc.setAttribute('aria-pressed', si ? 'true' : 'false');
+        document.getElementById('bosc-boto-t').textContent = si ? 'Treu-lo del mapa' : 'Marca\'l al mapa';
+      });
+      // El ratllat és clar sobre les imatges i fosc sobre els mapes topogràfics
+      mapaL.on('baselayerchange overlayadd overlayremove', function (e) { if (e.layer !== gBosc && mapaL.hasLayer(gBosc)) { gBosc.redraw(); } });
+    }
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
