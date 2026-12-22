@@ -16,7 +16,7 @@
     return { s2: f ? '#5aa2ff' : '#1f6feb', modis: f ? '#ffa94d' : '#e8590c', text: f ? '#dfe7f2' : '#1d2330',
              suau: f ? '#9aabc2' : '#5b6475', reixa: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', marca: f ? '#ff6b6b' : '#c92a2a' };
   }
-  var EIX_PCT = { 'g-alt': 1, 'g-mes': 1, 'g-gruix': 1 };   // gràfics amb l'eix principal en %
+  var EIX_PCT = { 'g-cop': 1, 'g-alt': 1, 'g-mes': 1, 'g-gruix': 1 };   // gràfics amb l'eix principal en %
   function opcions(extra) {
     var c = colors();
     var o = {
@@ -229,6 +229,7 @@
   }
 
   function tot() {
+    if (cop) { grafCop(cop); }
     if (!dades) { return; }
     resum(dades);
     s2ModisDies(dades);
@@ -243,11 +244,11 @@
   }
 
   // Enllaç amb #secció (validacio.html#estacions): el navegador hi desplaça la pàgina quan encara no hi ha les taules
-  // ni els gràfics, i en arribar les dades la secció queda molt més avall. Quan les dues càrregues acaben, es torna
+  // ni els gràfics, i en arribar les dades la secció queda molt més avall. Quan les tres càrregues acaben, es torna
   // a posar la secció a dalt (si mentrestant no s'ha tocat ni desplaçat la pàgina a mà).
   var tocada = false;
   ['touchstart', 'wheel', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { tocada = true; }, { passive: true, once: true }); });
-  var pendents = 2;
+  var pendents = 3;
   function carregat() {
     if (--pendents > 0 || tocada) { return; }
     var id = location.hash.slice(1), el = id && document.getElementById(decodeURIComponent(id));
@@ -266,6 +267,75 @@
       $('v-veredicte').textContent = '–'; $('v-veredicte').classList.remove('espera');
       $('v-nuvols').textContent = '–';
       $('v-errors').textContent = '–';
+    })
+    .then(carregat);
+
+  // ---------- el producte oficial de Copernicus (dades/validacio_copernicus.json, qualitat/copernicus/compara.py)
+  var cop = null;
+  function frases(id, f) {   // una frase per element: el traductor del navegador només fa servir textos curts
+    var p = $(id); p.textContent = ''; p.classList.remove('espera');
+    f.forEach(function (t, i) { if (i) { p.appendChild(document.createTextNode(' ')); } var e = document.createElement(id === 'cp-resum' && !i ? 'b' : 'span'); e.textContent = t; p.appendChild(e); });
+  }
+  function punts(x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + num(Math.abs(x), 1); }
+  function copernicus(d) {
+    var x = d.xifres, m = x.mitjana_pct, b = x.fsc0.biaix_pp, e = d.estacions, r = d.regla_web, ic = e.dif_exactitud_pp_ic95;
+    frases('cp-resum', ['En ' + num(x.n_dies) + ' dies clars, el web dona de mitjana un ' + num(m.web, 1) + ' % del terreny nevat i Copernicus, un ' + num(m.cop, 1) + ' %.',
+      Math.abs(b) < 0.05 ? 'En conjunt no hi ha diferència.' : b < 0 ? 'El web en dona una mica menys.' : 'El web en dona una mica més.',
+      'El dia que més es separen, la diferència és de ' + num(x.fsc0.max_pp, 1) + ' punts.',
+      'A les estacions, tots dos mapes diuen el mateix el ' + pct(e.acord.exactitud, 0) + ' dels dies.']);
+    // Diferència mitjana per sobre de 2.300 m, pesada per la superfície de cada franja
+    var alt = x.franges.filter(function (f) { return f[0] >= 2300; }), km = 0, dif = 0;
+    alt.forEach(function (f) { km += f[4]; dif += f[4] * (f[2] - f[1]); });
+    dif = dif / km;
+    var cl = [];
+    cl.push('Per sobre de ' + num(2300) + ' m, Copernicus dona ' + num(Math.abs(dif), 1) + (dif >= 0 ? ' punts més de terreny nevat que el web.' : ' punts menys de terreny nevat que el web.'));
+    cl.push('Accepta píxels amb poca neu, a partir d\'una cinquena part coberta; el web demana un NDSI de ' + num(r.ndsi, 1) + ' (' + num(r.ndsiBosc, 1) + ' al bosc), que vol dir força més neu dins el píxel.');
+    var dies = Object.keys(d.mapes).filter(function (k) { return d.mapes[k].comparable >= d.criteris.cobert_min; }).sort(), k = dies[dies.length - 1];
+    if (k) {
+      var mp = d.mapes[k], t = mp.tot.fsc0;
+      cl.push('Píxel a píxel, en el mapa del', dataCurta(k), 'tots dos coincideixen en el ' + pct(t.exactitud, 0) + ' del terreny (kappa ' + num(t.kappa, 2) + ').');
+      cl.push('Dels píxels que només Copernicus marca com a neu, el ' + pct(mp.nomes_cop_clapes / t.fn, 0) + ' surten al nostre mapa com a clapes: es veuen, però no sumen superfície.');
+    }
+    frases('cp-clapes', cl);
+    var z = x.zones['Vessant Nord del Cadí - Moixeró'], z9 = e.estacions.filter(function (q) { return q.codi === 'Z9'; })[0], ca = [];
+    if (z) { ca.push('Al vessant nord del Cadí-Moixeró el web dona un ' + num(z.web, 1) + ' % de terreny nevat i Copernicus, un ' + num(z.cop, 1) + ' %.'); }
+    ca.push('Hi compta que el web té regles pròpies per a la neu a l\'ombra i dins el bosc.');
+    if (z9) {
+      ca.push('A l\'estació de Cadí Nord, el web encerta el ' + pct(z9.web.exactitud, 0) + ' dels dies i Copernicus, el ' + pct(z9.cop.exactitud, 0) + '.');
+      ca.push('És una sola estació, i les regles del web es van ajustar en part amb ella: no prova qui té raó a la resta del vessant.');
+    }
+    frases('cp-cadi', ca);
+    var clar = ic[0] > 0 || ic[1] < 0;
+    frases('cp-est', ['Els mateixos dies, el web encerta el ' + pct(e.web.exactitud) + ' i Copernicus, el ' + pct(e.cop.exactitud) + '.',
+      clar ? 'La diferència és estadísticament significativa.' : 'La diferència és massa petita per dir que un és millor que l\'altre.',
+      'L\'interval del 95 % va de ' + punts(ic[0]) + ' a ' + punts(ic[1]) + ' punts, remostrejant estacions.',
+      'Sense Cadí Nord, són el ' + pct(e.sense_cadi_nord.web.exactitud) + ' i el ' + pct(e.sense_cadi_nord.cop.exactitud) + '.']);
+    frases('cp-metode', ['Dels ' + num(x.n_dies + x.exclosos.length) + ' dies que el web veu gairebé sencers, ' + num(x.exclosos.length) + ' queden fora perquè Copernicus hi marca núvols o no té imatge de tot el territori.']);
+    function fila(nom, q) {
+      return '<tr><td>' + nom + '</td><td class="n">' + num(q.n) + '</td><td class="n">' + pct(q.exactitud) + '</td><td class="n">' + num(q.kappa, 2) + '</td><td class="n">' + pct(q.pod) + '</td><td class="n">' + pct(q.far) + '</td></tr>';
+    }
+    $('t-cop-est').querySelector('tbody').innerHTML = fila('<b>La neu en xifres</b>', e.web) + fila('Copernicus, qualsevol neu', e.cop) + fila('Copernicus, mig píxel o més', e.cop50);
+    $('t-cop-zones').querySelector('tbody').innerHTML = Object.keys(x.zones).map(function (n) {
+      var q = x.zones[n];
+      return '<tr><td>' + esc(n) + '</td><td class="n">' + num(q.n) + '</td><td class="n">' + num(q.web, 1) + ' %</td><td class="n">' + num(q.cop, 1) + ' %</td><td class="n">' + punts(q.web - q.cop) + '</td></tr>';
+    }).join('');
+    grafCop(d);
+  }
+  function dataCurta(k) { return new Date(k + 'T12:00:00Z').toLocaleDateString('ca-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+  function grafCop(d) {
+    var c = colors(), f = d.xifres.franges;
+    function linia(nom, i, color, trac) { return { label: nom, data: f.map(function (q) { return q[i]; }), borderColor: color, backgroundColor: color, borderDash: trac || [], tension: .25, pointRadius: 0, borderWidth: 2.5 }; }
+    dibuixa('g-cop', { type: 'line', data: { labels: f.map(function (q) { return num(q[0]) + ' m'; }), datasets: [
+      linia('La neu en xifres', 1, c.s2), linia('Copernicus, qualsevol neu', 2, c.modis), linia('Copernicus, mig píxel o més', 3, c.suau, [5, 4])
+    ] }, options: opcions({ scales: { x: { ticks: { maxTicksLimit: innerWidth < 600 ? 5 : 11 } }, y: Object.assign(eixPct(0), { title: { display: true, text: 'Terreny nevat', color: c.suau } }) } }) });
+  }
+  fetch('dades/validacio_copernicus.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error('validacio_copernicus.json'); } return r.json(); })
+    .then(function (d) { copernicus(d); cop = d; })
+    .catch(function () {
+      frases('cp-resum', ['Ara mateix no es pot carregar aquesta comparació.']);
+      ['cp-clapes', 'cp-cadi', 'cp-est'].forEach(function (id) { $(id).textContent = '–'; });
+      $('cp-grafic').hidden = true;
+      ['t-cop-est', 't-cop-zones'].forEach(function (id) { $(id).closest('.taula-wrap').hidden = true; });
     })
     .then(carregat);
 

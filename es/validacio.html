@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=3ae8977b"></script>
+  <script src="i18n/es.js?v=66251150"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -636,6 +636,32 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
 
+  <h3 id="copernicus">Nuestro mapa y el de Copernicus</h3>
+  <p>Copernicus, el programa europeo de observación de la Tierra, publica su propio mapa oficial de nieve, también con píxeles de 20 m. Hemos comparado las cifras de la web con las suyas, los mismos días y en el mismo terreno.</p>
+  <!-- cada paràgraf dins del seu div: si no, el plegat del mòbil (comu.js «Llegeix més») amagaria el resultat i l'avís -->
+  <div><p class="v-veredicte espera" id="cp-resum">Calculando…</p></div>
+  <div><p class="nota-grafic" style="margin-top:10px"><b>No es una validación independiente.</b> Los dos mapas salen de las mismas imágenes de Sentinel-2 y del mismo índice de nieve (NDSI): esto comprueba cómo se procesan las imágenes, no el satélite. La única referencia independiente son las estaciones.</p></div>
+  <div class="grafic" id="cp-grafic" style="margin-top:14px"><h3>Terreno nevado según la altitud</h3>
+    <div class="lloc"><canvas id="g-cop"></canvas></div>
+    <p class="nota-grafic" id="cp-nota">Media de los días comparados, por franjas de 100 m. «Cualquier nieve» es el criterio que recomienda Copernicus; «medio píxel o más» solo cuenta los píxeles con el 50 % o más cubierto.</p></div>
+  <details class="plec"><summary>Dónde no coinciden y cómo se ha hecho</summary>
+  <ul class="v-limits" id="cp-llista">
+    <li><b>Nieve a manchas, en la alta montaña.</b> <span id="cp-clapes">Calculando…</span></li>
+    <li><b>Umbrías y bosque del Cadí-Moixeró.</b> <span id="cp-cadi">Calculando…</span></li>
+    <li><b>¿Quién acierta más en las estaciones?</b> <span id="cp-est">Calculando…</span></li>
+  </ul>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-est">
+    <thead><tr><th>Frente a las estaciones</th><th class="n">Parejas</th><th class="n">Exactitud</th><th class="n">Kappa</th><th class="n">Detección</th><th class="n">Falsa alarma</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-zones">
+    <thead><tr><th>Terreno nevado por zona</th><th class="n">Días</th><th class="n">Web</th><th class="n">Copernicus</th><th class="n">Diferencia (puntos)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="nota-grafic" style="font-size:.88rem"><span id="cp-metode"></span> <span>Los píxeles de Copernicus cuentan como nieve cuando la fracción nevada es superior a cero, como recomienda su manual.</span></p>
+  <p class="nota-grafic" style="font-size:.88rem"><span>Fuente: Fractional Snow Cover, Copernicus Land Monitoring Service, con financiación de la Unión Europea; datos modificados.</span> <a href="https://land.copernicus.eu/en/products/snow" target="_blank" rel="noopener">Producto y manual</a> · <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/copernicus/compara.py" target="_blank" rel="noopener">Cálculo</a> · <a href="dades/validacio_copernicus.json">Datos (JSON)</a></p>
+  </details>
+
   <div class="grafics duo">
     <div class="grafic"><h3>Por altitud de la estación</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
@@ -745,6 +771,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=161"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=29" defer></script>
+<script src="validacio.js?v=30" defer></script>
 </body>
 </html>
