@@ -105,6 +105,7 @@
 <main id="fulls"></main>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
+<script src="bpa.js?v=1"></script>
 <script>
   // Icones de línia (les mateixes del web, comu.js), nítides en pantalla i en paper; abans eren emojis de color
   var ICD = {
@@ -426,27 +427,27 @@
   // La mateixa regla que l'assistent de sortida: per a un altre dia, només el butlletí que ja diu que hi arriba
   function bpaDia(nom) {
     var dia = DIES[DIA];
-    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nom); });
+    var avui = bpa(AVUI).then(function (r) { return bpaZona(Bpa.vigents(r, AVUI), nom); });
     if (DIA === 0) { return avui.then(function (z) { return { z: z, propi: true }; }); }
     return bpa(dia).then(function (r) {
-      var z = bpaZona(r, nom), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);
-      if (z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
+      var z = bpaZona(r, nom);
+      if (z && Bpa.vigent(z, dia) && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
       throw new Error('no publicat');
     }).catch(function () { return avui.then(function (z) { return { z: z, propi: false }; }); });
   }
   function allaus() {
     var el = $('bpa'), dia = DIA, zones = R.zones || [];
     if (!zones.length) { el.innerHTML = '<p class="pendent">–</p>'; return; }
-    Promise.all(zones.map(function (n) { return bpaDia(n).catch(function () { return null; }); })).then(function (rs) {
+    Promise.all(zones.map(function (n) { return bpaDia(n).catch(function (e) { return { motiu: Bpa.motiu(e) }; }); })).then(function (rs) {
       if (dia !== DIA) { return; }
       var gMax = 0;
       el.innerHTML = zones.map(function (nom, i) {
-        var r = rs[i], z = r && r.z, g = z ? Number(z.grau_perill_primari) || 0 : 0;
+        var r = rs[i], z = r && r.z, g = Bpa.grau(z);
         gMax = Math.max(gMax, g);
         var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).filter(Boolean).join(', ') : '';
-        var txt = !r ? T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
+        var txt = !r || r.motiu !== undefined ? (r && r.motiu) || T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
         return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
-          (r && !r.propi ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small></span></div>';
+          (r && r.propi === false ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small>' + (Bpa.frase(z) ? '<small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
       }).join('') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
       ajustaMapa();
     });

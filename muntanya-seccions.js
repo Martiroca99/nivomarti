@@ -36,22 +36,22 @@
 
   // =================== ALLAUS ===================
   function initAllaus() {
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    var avui = Bpa.avui(), falla = '';
     var mapa = L.map('al-mapa', { scrollWheelZoom: false, zoomSnap: 0.25 });
     var topo = (window.fonsNitid || L.tileLayer)(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', { maxZoom: 18, attribution: ATR_ICGC }).addTo(mapa);
     if (window.mascaraAmbit) { window.mascaraAmbit(mapa); }   // fora de les zones, vel gris (comu.js)
     if (window.opcioOrto) { window.opcioOrto(mapa, topo); }   // topogràfic o ortofoto (comu.js)
-    Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').catch(function () { return []; })]).then(function (r) {
+    Promise.all([json('dades/zones.geojson'), json(BPA_API + avui + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { falla = Bpa.motiu(e); return []; })]).then(function (r) {
       var bpa = r[1] || [], perClau = {};
       bpa.forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
       if (bpa.length) { $('al-dates').textContent = 'Butlletí emès el ' + dataCat(bpa[0].databutlleti) + (bpa[0].datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(bpa[0].datavalidesabutlleti) : '') + '.'; }
       var capa = L.geoJSON(r[0], {
         style: function (f) {
-          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = z ? Number(z.grau_perill_primari) || 0 : 0;
+          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
           return { color: '#fff', weight: 1.5, fillColor: g ? GRAUS[g][1] : '#cfd6e0', fillOpacity: 0.75 };
         },
         onEachFeature: function (f, l) {
-          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = z ? Number(z.grau_perill_primari) || 0 : 0;
+          var z = perClau[norm(f.properties.nom).slice(0, 8)], g = Bpa.grau(z);
           l.bindTooltip('<b>' + esc(f.properties.nom) + '</b><br>' + (g ? g + ' · ' + GRAUS[g][0] : 'Sense grau'), { sticky: true });
           l.on('click', function () { var fes = function () { zonaBpa(f.properties.nom, z); }; if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(fes); } else { fes(); } });
         }
@@ -60,10 +60,10 @@
       // A l'ordinador el mapa s'estira fins a l'alçada de la targeta del costat: el tornem a centrar quan canvia de mida
       if (window.ResizeObserver) { new ResizeObserver(function () { mapa.invalidateSize(); mapa.fitBounds(capa.getBounds()); }).observe($('al-mapa')); }
       // Per defecte, la zona amb més perill
-      var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: z ? Number(z.grau_perill_primari) || 0 : 0 }; })
+      var pitjor = r[0].features.map(function (f) { var z = perClau[norm(f.properties.nom).slice(0, 8)]; return { nom: f.properties.nom, z: z, g: Bpa.grau(z) }; })
         .sort(function (a, b) { return b.g - a.g; })[0];
       if (pitjor) { zonaBpa(pitjor.nom, pitjor.z); }
-      if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant error">No s\'ha pogut carregar el butlletí. <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
+      if (!bpa.length) { $('al-zona').innerHTML = '<p class="carregant error">' + (falla ? '<span translate="no">' + esc(falla) + '</span>' : 'No s\'ha pogut carregar el butlletí.') + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Obre bpa.icgc.cat</a>.</p>'; }
     });
     gruixXema();
     if (window.xemaViu) { xemaViu(gruixXema); }   // el gràfic de gruix de les estacions, en directe (cada 10 min)
@@ -71,12 +71,12 @@
   function zonaBpa(nom, z) {
     $('al-zona-t').textContent = nom;
     if (!z) { $('al-zona').innerHTML = '<p class="carregant">Sense dades del butlletí per a aquesta zona.</p><div class="rosa-nival" data-zona="' + esc(nom) + '"></div>'; rosaNival(nom); return; }
-    var g = Number(z.grau_perill_primari) || 0, g2 = Number(z.grau_perill_secundari) || 0;
+    var g = Bpa.grau(z);
     var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); }).map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
     var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
       .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
     $('al-zona').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
-      '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? (g2 && g2 !== g ? 'Grau secundari: ' + g2 + ' (' + GRAUS[g2][0].toLowerCase() + ')' : '') : 'Nota informativa (poca neu)') + '</span></div></div>' +
+      '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? Bpa.frase(z) : 'Nota informativa (poca neu)') + '</span></div></div>' +
       (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text">' + txt + '</div>' : '') +
       '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
     rosaNival(nom);

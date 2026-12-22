@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v16';
+var VERSIO = 'v17';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -469,13 +469,20 @@ function renovaAvisos() {
         var j = sub.toJSON();
         return fetch(cfg.servidor + '/v1/webpush', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
           body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: cfg.temes || [cfg.tema] }) })
-          .then(function () {
+          .then(function (r) {
+            if (!r.ok) { return; }   // no s'ha renovat: es deixa la data vella perquè la pàgina ho torni a provar
             cfg.quan = Date.now();
             return caches.open('avisos').then(function (c) { return c.put('config', new Response(JSON.stringify(cfg))); });
           });
       });
     });
   }).catch(function () {});
+}
+
+// Els temes de ntfy són públics: un avís només pot obrir pàgines d'aquest web i dur la nostra icona
+function propi(u, perDefecte) {
+  try { var x = new URL(u, self.location.href); if (x.origin === self.location.origin) { return x.href; } } catch (err) { /* adreça no vàlida */ }
+  return perDefecte;
 }
 
 self.addEventListener('push', function (e) {
@@ -485,7 +492,7 @@ self.addEventListener('push', function (e) {
   var m = d.message || {};
   if (d.event && d.event !== 'message') { return; }
   var icona = new URL('img/app/icona-192.png', self.location).href;
-  var url = m.click || new URL('cronica.html#avisos', self.location).href;
+  var url = propi(m.click, new URL('cronica.html#avisos', self.location).href);
   var quan = m.time ? m.time * 1000 : Date.now();
   // Un sol avís per tema i dia: si l'aparell rep el mateix avís pel tema general i pel del racó (o la previsió
   // creix), el nou substitueix l'anterior en lloc d'apilar-ne dos. Només torna a sonar si l'anterior té més de 15 min.
@@ -494,7 +501,7 @@ self.addEventListener('push', function (e) {
     var recent = v.some(function (n) { return n.data && Date.now() - (n.data.t || 0) < 15 * 60e3; });
     return self.registration.showNotification(m.title || 'La neu en xifres', {
       body: m.message || '',
-      icon: m.icon || icona,
+      icon: propi(m.icon, icona),
       badge: new URL('img/app/insignia-96.png', self.location).href,   // monocrom: a Android la icona de color sortia com un quadrat blanc
       tag: tag,
       renotify: v.length > 0 && !recent,
@@ -512,7 +519,7 @@ self.addEventListener('push', function (e) {
 
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || new URL('./', self.location).href;
+  var url = propi(e.notification.data && e.notification.data.url, new URL('./', self.location).href);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (llista) {
     for (var i = 0; i < llista.length; i++) {
       if (llista[i].url === url && 'focus' in llista[i]) { return llista[i].focus(); }

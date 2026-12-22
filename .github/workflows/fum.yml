@@ -4,10 +4,10 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
   push:
     branches: [main]
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_dispatch:
 
 permissions:
@@ -28,4 +28,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Perill d'allaus i avisos (graus dobles, butlletí caducat, enllaços)
+        run: python3 .github/scripts/prova_bpa.py
       - run: python3 .github/scripts/fum.py
