@@ -1683,6 +1683,8 @@ document.addEventListener('click', function (e) {
   }, { threshold: 0.6 });
   function vigila(el) {
     if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
+    // El grau de perill d'allaus no compta mai: mentre puja de 0 a 3 s'hi llegiria un grau fals
+    if (el.querySelector('.rd-grau, .m-grau, .rt-grau')) { return; }
     fets.add(el);
     // Ja es veu en carregar: sense animació. Ho diu el primer avís de l'IntersectionObserver (mesurar-ho aquí forçava
     // un càlcul de tota la pàgina cada vegada que arribava una dada)

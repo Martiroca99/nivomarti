@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=5d9eaca8"></script>
+  <script src="i18n/es.js?v=af5cbb31"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ea2ff884">
+  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -684,6 +684,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Nieve que el filtro de nubes marca como nube</td><td class="ajusta">NDSI ≥ 0,6, B3 &gt; 0,15, B11 &lt; 0,15</td><td class="ajusta">Las nubes son brillantes en el infrarrojo de onda corta y la nieve no (Dozier 1989). Valores sin prueba separada. Incluido en la validación global (87,2 % de acierto, kappa 0,74)</td><td>Dentro de la validación global</td></tr>
       <tr><td class="ajusta">Nubes</td><td class="ajusta">Cloud Score+ &lt; 0,6</td><td class="ajusta">Pasquarella et al. (2023); Google recomienda de 0,50 a 0,65</td><td>Publicado</td></tr>
       <tr><td class="ajusta">Bosque</td><td class="ajusta">ESA WorldCover 2021, clase 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Fuente oficial</td></tr>
+      <tr><td class="ajusta">Bosque denso (solo un aviso, no cambia ninguna cifra)</td><td class="ajusta">Cobertura arbórea ≥ 60 %</td><td class="ajusta">Mapas de variables biofísicas del arbolado 2016–2017 (ICGC y CREAF). Donde el terreno abierto sale nevado, el bosque denso de la misma zona, altitud y orientación sale nevado el 61 % de las veces; con una cobertura del 20 al 40 %, el 93 %</td><td><span class="estat-ok">Contraste propio</span></td></tr>
       <tr><td class="ajusta">Manchas de nieve (solo en el mapa, no cuentan)</td><td class="ajusta">NDSI ≥ 0,1, B3 ≥ 0,2, B4 &gt; 0,2</td><td class="ajusta">En las estaciones, el 41 % de estos píxeles tienen nieve, frente a un 10 % en el resto</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Día válido</td><td class="ajusta">≥ 50 % del área visible</td><td class="ajusta">Con menos de la mitad visible, el % nevado de una zona se aleja 9,1 puntos (mediana, 25 casos) de la interpolación entre días despejados, frente a 2,7 a 4,3 puntos con un 50–90 % visible y 3,4 con días despejados</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Superficie bajo nubes</td><td class="ajusta">La parte tapada de cada franja se comporta como la parte vista, si se ve al menos la mitad de la zona</td><td class="ajusta">Con un 50–90 % de la zona visible, el % nevado se aleja 2,7 a 4,3 puntos (mediana, 98 casos) de la interpolación entre días despejados, como los días despejados (3,4): la hipótesis se sostiene. Con menos de la mitad visible, la estimación tiende a salir alta (auditoría del 21-XII-2026: +14 puntos de media con el 50–90 % tapado), porque bajo las nubes solo se puede ver la nieve muy brillante: esos días de una zona no entran en las medias, en el % de lo habitual ni en los rankings. La cifra la lleva separada (km² vistos y estimados)</td><td><span class="estat-ok">Validación propia</span></td></tr>
@@ -803,6 +804,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li>Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar.</li>
+    <li id="bosc-dens">Al tocar un punto de <b>bosque denso</b> donde no se ve nieve, la ficha lo avisa. Es bosque denso el que tiene una cobertura arbórea del 60 % o más (ICGC y CREAF, 2016–2017): el 23 % del terreno por encima de 1.000 m. Allí «sin nieve» es menos seguro. Lo hemos contrastado con los mapas semanales de 10 temporadas: cuando casi todo el terreno abierto sale nevado, el bosque denso de la misma zona, altitud y orientación solo sale nevado el 61 % de las veces (entre el 55 y el 83 % según la temporada). No es una medida en el suelo: una parte de la diferencia puede ser nieve que se queda en las copas o que se funde antes. Fuera del bosque denso también se puede perder: con una cobertura del 40 al 60 %, sale nevado el 84 %.</li>
     <li>Las sombras topográficas fuertes (vertientes umbrías en invierno) pueden reducir la detección.</li>
     <li>La superficie estimada bajo nubes supone que la parte tapada se comporta como la parte visible de la misma franja.</li>
     <li>Sentinel-2 pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>
@@ -1012,6 +1014,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Sentinel-2</strong> (L1C y L2A armonizados): contiene datos modificados de Copernicus Sentinel, ESA.</li>
     <li><strong>Cloud Score+</strong> para Sentinel-2: Google.</li>
     <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
+    <li><strong>Cobertura arbórea 2016–2017</strong> (Mapas de variables biofísicas del arbolado de Cataluña): ICGC y CREAF, CC BY 4.0.</li>
     <li><strong>Modelo digital de elevaciones de 5 m</strong>, área de estudio y zonas nivoclimáticas: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
     <li>Procesamiento y visor: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Espesor de nieve (InfoGruixNEU) y Boletín de Peligro de Aludes</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
@@ -1033,7 +1036,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=161"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=162"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

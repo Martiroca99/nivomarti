@@ -602,14 +602,14 @@
   function pintaBpa(r) {
     var el = $('ruta-bpa');
     if (!r.zones.length) { el.innerHTML = ''; return; }
-    (bpa || (bpa = json(BPA_API + new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) + ';1').catch(function () { return []; }))).then(function (b) {
+    (bpa || (bpa = json(BPA_API + Bpa.avui() + ';1').then(function (b) { return Bpa.vigents(b); }).catch(function (e) { var r = []; r.motiu = Bpa.motiu(e); return r; }))).then(function (b) {
       var perClau = {};
       (b || []).forEach(function (z) { perClau[norm(z.nom_zona).slice(0, 8)] = z; });
       el.innerHTML = r.zones.map(function (nom) {
-        var z = perClau[norm(nom).slice(0, 8)], g = z ? Number(z.grau_perill_primari) || 0 : 0;
+        var z = perClau[norm(nom).slice(0, 8)], g = Bpa.grau(z);
         var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).join(', ') : '';
         return '<div class="ruta-bpa-z"><span class="num" style="background:' + (g ? GRAUS[g][1] : '#cfd6e0') + ';color:' + (g === 5 ? '#fff' : '#111') + '">' + (g || '–') + '</span>' +
-          '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : (b && b.length ? 'Sense grau' : 'No s\'ha pogut carregar el butlletí')) + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + '</span></div>';
+          '<span><b>' + esc(nom) + '</b><br><span>' + (g ? 'Perill ' + GRAUS[g][0].toLowerCase() : (b && b.length ? 'Sense grau' : b && b.motiu ? '<span translate="no">' + esc(b.motiu) + '</span>' : 'No s\'ha pogut carregar el butlletí')) + '</span>' + (probs ? ' · <span>' + probs + '</span>' : '') + (Bpa.frase(z) ? '<br><small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
       }).join('') + '<p class="peu">Perill d\'allaus d\'avui a les zones per on passa la ruta, segons el butlletí de l\'ICGC.</p><p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
     });
   }

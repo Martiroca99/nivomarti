@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=ea2ff884">
+  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -680,6 +680,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Neu que el filtre de núvols marca com a núvol</td><td class="ajusta">NDSI ≥ 0,6, B3 &gt; 0,15, B11 &lt; 0,15</td><td class="ajusta">Els núvols són brillants a l'infraroig d'ona curta i la neu no (Dozier 1989). Valors sense prova separada. Inclòs a la validació global (87,2 % d'encert, kappa 0,74)</td><td>Dins la validació global</td></tr>
       <tr><td class="ajusta">Núvols</td><td class="ajusta">Cloud Score+ &lt; 0,6</td><td class="ajusta">Pasquarella et al. (2023); Google recomana de 0,50 a 0,65</td><td>Publicat</td></tr>
       <tr><td class="ajusta">Bosc</td><td class="ajusta">ESA WorldCover 2021, classe 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Font oficial</td></tr>
+      <tr><td class="ajusta">Bosc dens (només un avís, no canvia cap xifra)</td><td class="ajusta">Recobriment arbori ≥ 60 %</td><td class="ajusta">Mapes de variables biofísiques de l'arbrat 2016–2017 (ICGC i CREAF). On el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació hi surt el 61 % de les vegades; amb un recobriment del 20 al 40 %, el 93 %</td><td><span class="estat-ok">Contrast propi</span></td></tr>
       <tr><td class="ajusta">Clapes de neu (només al mapa, no compten)</td><td class="ajusta">NDSI ≥ 0,1, B3 ≥ 0,2, B4 &gt; 0,2</td><td class="ajusta">A les estacions, 41 % d'aquests píxels tenen neu, davant d'un 10 % a la resta</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr><td class="ajusta">Dia vàlid</td><td class="ajusta">≥ 50 % de l'àrea visible</td><td class="ajusta">Amb menys de la meitat visible, el % nevat d'una zona s'allunya 9,1 punts (mediana, 25 casos) de la interpolació entre dies clars, davant de 2,7 a 4,3 punts amb un 50–90 % visible i 3,4 amb dies clars</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
       <tr><td class="ajusta">Superfície sota núvols</td><td class="ajusta">La part tapada de cada franja es comporta com la part vista, si es veu almenys la meitat de la zona</td><td class="ajusta">Amb un 50–90 % de la zona visible, el % nevat s'allunya 2,7 a 4,3 punts (mediana, 98 casos) de la interpolació entre dies clars, com els dies clars (3,4): la hipòtesi aguanta. Amb menys de la meitat visible, l'estimació tendeix a sortir alta (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50–90 % tapat), perquè sota els núvols només es pot veure la neu molt brillant: aquells dies d'una zona no entren a les mitjanes, al % de l'habitual ni als rànquings. La xifra la porta separada (km² vistos i estimats)</td><td><span class="estat-ok">Validació pròpia</span></td></tr>
@@ -799,6 +800,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li>Sota la capçada del bosc la neu queda parcialment amagada; per això el llindar NDSI del bosc es pot ajustar.</li>
+    <li id="bosc-dens">En tocar un punt de <b>bosc dens</b> on no es veu neu, la fitxa ho avisa. És bosc dens el que té un recobriment arbori del 60 % o més (ICGC i CREAF, 2016–2017): el 23 % del terreny per sobre de 1.000 m. Allà «sense neu» és menys segur. Ho hem contrastat amb els mapes setmanals de 10 temporades: quan gairebé tot el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació només hi surt el 61 % de les vegades (entre el 55 i el 83 % segons la temporada). No és una mesura a terra: una part de la diferència pot ser neu que es queda a les capçades o que es fon abans. Fora del bosc dens també se'n pot perdre: amb un recobriment del 40 al 60 %, surt nevat el 84 %.</li>
     <li>Les ombres topogràfiques fortes (les obagues a l'hivern) poden reduir la detecció.</li>
     <li>La superfície estimada sota núvols suposa que la part tapada es comporta com la part visible de la mateixa franja.</li>
     <li>Sentinel-2 passa cada 5 dies (2-3 dies al Pirineu, on les òrbites se solapen), però molts dies estan coberts de núvols: només es fan servir els dies amb almenys la meitat de l'àrea visible, i entre dues imatges les gràfiques uneixen els punts.</li>
@@ -1008,6 +1010,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Sentinel-2</strong> (L1C i L2A harmonitzats): conté dades modificades de Copernicus Sentinel, ESA.</li>
     <li><strong>Cloud Score+</strong> per a Sentinel-2: Google.</li>
     <li><strong>ESA WorldCover 2021</strong> (v200): © ESA WorldCover project, CC BY 4.0.</li>
+    <li><strong>Recobriment arbori 2016–2017</strong> (Mapes de variables biofísiques de l'arbrat de Catalunya): ICGC i CREAF, CC BY 4.0.</li>
     <li><strong>Model digital d'elevacions de 5 m</strong>, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
     <li>Processament i visor: <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>.</li>
     <li><strong>Gruix de neu (InfoGruixNEU) i Butlletí de Perill d'Allaus</strong>: Institut Cartogràfic i Geològic de Catalunya (ICGC).</li>
@@ -1030,7 +1033,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=161"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=162"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
