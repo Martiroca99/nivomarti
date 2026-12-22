@@ -967,4 +967,3 @@
     return window.matchMedia && window.matchMedia('(max-width: 560px)').matches ? t.slice(0, 3) : t;
   }
 })();
-window.nofunciona.res = 1;
