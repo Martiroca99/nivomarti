@@ -50,7 +50,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'scripts'))
 sys.path.insert(0, os.path.join(ARREL, 'validacio'))
 
-VERSIO = 5                      # puja-la si canvia el càlcul: es recalcularan totes les temporades
+VERSIO = 6                      # puja-la si canvia el càlcul: es recalcularan totes les temporades
 DIR = os.path.join(ARREL, 'dades', 'swe_alta')
 F_CALIB = os.path.join(DIR, 'calibracio.json')
 F_RESUM = os.path.join(ARREL, 'dades', 'swe_alta.json')
@@ -60,6 +60,8 @@ ZONA_TOTA = "Tota l'àrea"
 ERA5 = 'ECMWF/ERA5_LAND/DAILY_AGGR'
 PRIMERA_TEMPORADA = 2021        # al web, des de 2021-22. Les temporades anteriors es van descartar perquè el gruix hi
                                 # semblava poc fiable; era la unitat: mil·límetres fins al 14-11-2021 (gruix_cm)
+CALIBRA_DES_DE = '2021-11-15'   # la calibració només fa servir dies amb el gruix ja en centímetres: als fitxers de validació
+                                # d'abans hi falten els dies de més de 60 cm, i la mitjana de l'alta muntanya hi surt baixa
 INICI = (10, 1)                 # com la resta de la pàgina d'hidrologia: 1 d'octubre…
 FI = (7, 31)                    # …31 de juliol
 PAS_DIES = 7                    # una estimació per setmana
@@ -222,7 +224,7 @@ def carrega_validacio():
         ix = {k: i for i, k in enumerate(camps)}
         est.update(t.get('estacions') or {})
         for x in t.get('s2') or []:
-            if x[ix['gruix_cm']] > MAX_GRUIX:
+            if x[ix['gruix_cm']] > MAX_GRUIX or x[ix['data']] < CALIBRA_DES_DE:
                 continue
             per_dia.setdefault(x[ix['data']], {})[x[ix['codi']]] = x[ix['gruix_cm']]
             if x[ix['clar']]:

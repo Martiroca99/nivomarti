@@ -1,6 +1,6 @@
 {
  "versio": 2,
- "generat": "2026-12-22T18:04Z",
+ "generat": "2026-12-22T18:20Z",
  "estacions": {
   "CU": {
    "nom": "Vielha",
@@ -2423,20 +2423,20 @@
   "n": 101,
   "area_nostra_km2": 2666,
   "area_che_km2": 4455,
-  "mediana_ratio_per_km2": 0.9,
-  "mediana_ratio": 0.54,
+  "mediana_ratio_per_km2": 0.87,
+  "mediana_ratio": 0.52,
   "ratio_per_mes": {
-   "01": 0.43,
-   "02": 0.56,
-   "03": 0.64,
-   "04": 0.87,
-   "05": 0.65,
+   "01": 0.39,
+   "02": 0.52,
+   "03": 0.59,
+   "04": 0.83,
+   "05": 0.63,
    "06": 0.02,
    "11": 0.1,
-   "12": 0.37
+   "12": 0.35
   },
-  "p25_ratio": 0.36,
-  "p75_ratio": 0.78,
+  "p25_ratio": 0.34,
+  "p75_ratio": 0.73,
   "r": 0.93,
   "nostres_zones": [
    "Aran - Franja Nord de la Pallaresa",
@@ -2454,122 +2454,122 @@
   "setmanes": [
    {
     "data": "2022-12-13",
-    "nostre_hm3": 67.0,
+    "nostre_hm3": 62.0,
     "che_hm3": 178.8
    },
    {
     "data": "2022-12-20",
-    "nostre_hm3": 73.8,
+    "nostre_hm3": 69.2,
     "che_hm3": 194.9
    },
    {
     "data": "2022-12-26",
-    "nostre_hm3": 56.9,
+    "nostre_hm3": 54.8,
     "che_hm3": 181.7
    },
    {
     "data": "2022-12-27",
-    "nostre_hm3": 56.5,
+    "nostre_hm3": 54.4,
     "che_hm3": 181.7
    },
    {
     "data": "2023-01-03",
-    "nostre_hm3": 52.7,
+    "nostre_hm3": 51.2,
     "che_hm3": 180.1
    },
    {
     "data": "2023-01-10",
-    "nostre_hm3": 62.2,
+    "nostre_hm3": 59.5,
     "che_hm3": 203.7
    },
    {
     "data": "2023-01-17",
-    "nostre_hm3": 127.5,
+    "nostre_hm3": 112.1,
     "che_hm3": 248.5
    },
    {
     "data": "2023-01-24",
-    "nostre_hm3": 175.7,
+    "nostre_hm3": 150.6,
     "che_hm3": 326.8
    },
    {
     "data": "2023-01-31",
-    "nostre_hm3": 136.9,
+    "nostre_hm3": 122.6,
     "che_hm3": 326.0
    },
    {
     "data": "2023-02-07",
-    "nostre_hm3": 115.7,
+    "nostre_hm3": 106.4,
     "che_hm3": 297.4
    },
    {
     "data": "2023-02-14",
-    "nostre_hm3": 108.3,
+    "nostre_hm3": 99.9,
     "che_hm3": 313.9
    },
    {
     "data": "2023-02-21",
-    "nostre_hm3": 175.7,
+    "nostre_hm3": 154.8,
     "che_hm3": 286.5
    },
    {
     "data": "2023-02-28",
-    "nostre_hm3": 246.2,
+    "nostre_hm3": 215.5,
     "che_hm3": 362.9
    },
    {
     "data": "2023-03-06",
-    "nostre_hm3": 179.2,
+    "nostre_hm3": 164.9,
     "che_hm3": 359.4
    },
    {
     "data": "2023-03-07",
-    "nostre_hm3": 167.8,
+    "nostre_hm3": 155.0,
     "che_hm3": 359.4
    },
    {
     "data": "2023-03-13",
-    "nostre_hm3": 102.3,
+    "nostre_hm3": 97.3,
     "che_hm3": 267.6
    },
    {
     "data": "2023-03-14",
-    "nostre_hm3": 92.5,
+    "nostre_hm3": 88.2,
     "che_hm3": 267.6
    },
    {
     "data": "2023-03-20",
-    "nostre_hm3": 46.2,
+    "nostre_hm3": 45.2,
     "che_hm3": 226.4
    },
    {
     "data": "2023-03-21",
-    "nostre_hm3": 42.7,
+    "nostre_hm3": 41.8,
     "che_hm3": 226.4
    },
    {
     "data": "2023-03-28",
-    "nostre_hm3": 22.5,
+    "nostre_hm3": 22.2,
     "che_hm3": 165.8
    },
    {
     "data": "2023-04-04",
-    "nostre_hm3": 17.7,
+    "nostre_hm3": 17.1,
     "che_hm3": 129.1
    },
    {
     "data": "2023-04-11",
-    "nostre_hm3": 18.0,
+    "nostre_hm3": 17.3,
     "che_hm3": 99.7
    },
    {
     "data": "2023-04-18",
-    "nostre_hm3": 10.4,
+    "nostre_hm3": 10.1,
     "che_hm3": 92.8
    },
    {
     "data": "2023-05-16",
-    "nostre_hm3": 14.4,
+    "nostre_hm3": 14.0,
     "che_hm3": 15.5
    },
    {
@@ -2579,132 +2579,132 @@
    },
    {
     "data": "2023-11-20",
-    "nostre_hm3": 3.5,
+    "nostre_hm3": 3.3,
     "che_hm3": 34.6
    },
    {
     "data": "2023-11-27",
-    "nostre_hm3": 22.8,
+    "nostre_hm3": 21.3,
     "che_hm3": 71.4
    },
    {
     "data": "2024-01-16",
-    "nostre_hm3": 75.5,
+    "nostre_hm3": 67.0,
     "che_hm3": 209.9
    },
    {
     "data": "2024-01-23",
-    "nostre_hm3": 64.7,
+    "nostre_hm3": 59.9,
     "che_hm3": 221.6
    },
    {
     "data": "2024-01-30",
-    "nostre_hm3": 38.3,
+    "nostre_hm3": 37.0,
     "che_hm3": 184.3
    },
    {
     "data": "2024-02-04",
-    "nostre_hm3": 34.0,
+    "nostre_hm3": 33.1,
     "che_hm3": 166.4
    },
    {
     "data": "2024-02-11",
-    "nostre_hm3": 45.3,
+    "nostre_hm3": 43.1,
     "che_hm3": 195.7
    },
    {
     "data": "2024-02-20",
-    "nostre_hm3": 66.4,
+    "nostre_hm3": 63.0,
     "che_hm3": 186.2
    },
    {
     "data": "2024-02-27",
-    "nostre_hm3": 114.9,
+    "nostre_hm3": 105.6,
     "che_hm3": 207.6
    },
    {
     "data": "2024-03-05",
-    "nostre_hm3": 243.7,
+    "nostre_hm3": 218.4,
     "che_hm3": 331.7
    },
    {
     "data": "2024-03-12",
-    "nostre_hm3": 336.7,
+    "nostre_hm3": 297.1,
     "che_hm3": 471.0
    },
    {
     "data": "2024-03-19",
-    "nostre_hm3": 191.3,
+    "nostre_hm3": 177.4,
     "che_hm3": 312.1
    },
    {
     "data": "2024-03-26",
-    "nostre_hm3": 173.5,
+    "nostre_hm3": 160.0,
     "che_hm3": 217.7
    },
    {
     "data": "2024-04-01",
-    "nostre_hm3": 314.1,
+    "nostre_hm3": 281.4,
     "che_hm3": 328.5
    },
    {
     "data": "2024-04-02",
-    "nostre_hm3": 299.9,
+    "nostre_hm3": 271.2,
     "che_hm3": 328.5
    },
    {
     "data": "2024-04-08",
-    "nostre_hm3": 204.1,
+    "nostre_hm3": 196.9,
     "che_hm3": 205.4
    },
    {
     "data": "2024-04-09",
-    "nostre_hm3": 179.5,
+    "nostre_hm3": 173.4,
     "che_hm3": 205.4
    },
    {
     "data": "2024-04-16",
-    "nostre_hm3": 54.5,
+    "nostre_hm3": 53.8,
     "che_hm3": 136.2
    },
    {
     "data": "2024-04-22",
-    "nostre_hm3": 53.2,
+    "nostre_hm3": 52.0,
     "che_hm3": 129.0
    },
    {
     "data": "2024-04-23",
-    "nostre_hm3": 56.7,
+    "nostre_hm3": 55.0,
     "che_hm3": 129.0
    },
    {
     "data": "2024-04-30",
-    "nostre_hm3": 94.7,
+    "nostre_hm3": 90.1,
     "che_hm3": 248.5
    },
    {
     "data": "2024-05-07",
-    "nostre_hm3": 127.5,
+    "nostre_hm3": 122.0,
     "che_hm3": 223.0
    },
    {
     "data": "2024-05-14",
-    "nostre_hm3": 106.8,
+    "nostre_hm3": 101.4,
     "che_hm3": 137.8
    },
    {
     "data": "2024-05-21",
-    "nostre_hm3": 142.6,
+    "nostre_hm3": 129.5,
     "che_hm3": 141.5
    },
    {
     "data": "2024-05-26",
-    "nostre_hm3": 60.8,
+    "nostre_hm3": 57.9,
     "che_hm3": 120.4
    },
    {
     "data": "2024-05-28",
-    "nostre_hm3": 44.1,
+    "nostre_hm3": 42.1,
     "che_hm3": 120.4
    },
    {
@@ -2719,137 +2719,137 @@
    },
    {
     "data": "2024-12-09",
-    "nostre_hm3": 57.1,
+    "nostre_hm3": 49.9,
     "che_hm3": 83.3
    },
    {
     "data": "2024-12-22",
-    "nostre_hm3": 67.1,
+    "nostre_hm3": 60.3,
     "che_hm3": 99.7
    },
    {
     "data": "2025-01-14",
-    "nostre_hm3": 56.6,
+    "nostre_hm3": 53.2,
     "che_hm3": 129.8
    },
    {
     "data": "2025-01-21",
-    "nostre_hm3": 66.4,
+    "nostre_hm3": 62.6,
     "che_hm3": 130.2
    },
    {
     "data": "2025-01-28",
-    "nostre_hm3": 62.6,
+    "nostre_hm3": 59.6,
     "che_hm3": 166.0
    },
    {
     "data": "2025-02-03",
-    "nostre_hm3": 98.2,
+    "nostre_hm3": 91.5,
     "che_hm3": 195.5
    },
    {
     "data": "2025-02-04",
-    "nostre_hm3": 104.1,
+    "nostre_hm3": 96.8,
     "che_hm3": 196.0
    },
    {
     "data": "2025-02-10",
-    "nostre_hm3": 176.4,
+    "nostre_hm3": 150.1,
     "che_hm3": 246.5
    },
    {
     "data": "2025-02-11",
-    "nostre_hm3": 188.4,
+    "nostre_hm3": 158.9,
     "che_hm3": 246.5
    },
    {
     "data": "2025-02-18",
-    "nostre_hm3": 115.1,
+    "nostre_hm3": 110.2,
     "che_hm3": 230.2
    },
    {
     "data": "2025-02-25",
-    "nostre_hm3": 130.7,
+    "nostre_hm3": 125.3,
     "che_hm3": 228.8
    },
    {
     "data": "2025-03-03",
-    "nostre_hm3": 127.9,
+    "nostre_hm3": 123.3,
     "che_hm3": 236.9
    },
    {
     "data": "2025-03-04",
-    "nostre_hm3": 127.4,
+    "nostre_hm3": 122.9,
     "che_hm3": 236.9
    },
    {
     "data": "2025-03-11",
-    "nostre_hm3": 255.6,
+    "nostre_hm3": 243.8,
     "che_hm3": 324.9
    },
    {
     "data": "2025-03-18",
-    "nostre_hm3": 497.0,
+    "nostre_hm3": 427.3,
     "che_hm3": 399.3
    },
    {
     "data": "2025-03-25",
-    "nostre_hm3": 586.1,
+    "nostre_hm3": 526.2,
     "che_hm3": 467.1
    },
    {
     "data": "2025-04-01",
-    "nostre_hm3": 470.9,
+    "nostre_hm3": 435.8,
     "che_hm3": 469.6
    },
    {
     "data": "2025-04-07",
-    "nostre_hm3": 354.6,
+    "nostre_hm3": 339.9,
     "che_hm3": 389.3
    },
    {
     "data": "2025-04-08",
-    "nostre_hm3": 335.3,
+    "nostre_hm3": 324.0,
     "che_hm3": 389.3
    },
    {
     "data": "2025-04-15",
-    "nostre_hm3": 241.9,
+    "nostre_hm3": 235.2,
     "che_hm3": 279.3
    },
    {
     "data": "2025-04-22",
-    "nostre_hm3": 411.4,
+    "nostre_hm3": 371.3,
     "che_hm3": 341.7
    },
    {
     "data": "2025-04-29",
-    "nostre_hm3": 204.6,
+    "nostre_hm3": 200.9,
     "che_hm3": 285.3
    },
    {
     "data": "2025-05-05",
-    "nostre_hm3": 117.2,
+    "nostre_hm3": 116.1,
     "che_hm3": 177.8
    },
    {
     "data": "2025-05-06",
-    "nostre_hm3": 102.6,
+    "nostre_hm3": 101.9,
     "che_hm3": 177.8
    },
    {
     "data": "2025-05-13",
-    "nostre_hm3": 107.4,
+    "nostre_hm3": 106.0,
     "che_hm3": 183.7
    },
    {
     "data": "2025-05-19",
-    "nostre_hm3": 100.4,
+    "nostre_hm3": 100.1,
     "che_hm3": 122.8
    },
    {
     "data": "2025-05-20",
-    "nostre_hm3": 99.3,
+    "nostre_hm3": 99.1,
     "che_hm3": 122.8
    },
    {
@@ -2869,92 +2869,92 @@
    },
    {
     "data": "2026-01-06",
-    "nostre_hm3": 149.5,
+    "nostre_hm3": 139.0,
     "che_hm3": 276.2
    },
    {
     "data": "2026-01-13",
-    "nostre_hm3": 178.4,
+    "nostre_hm3": 160.8,
     "che_hm3": 350.9
    },
    {
     "data": "2026-01-27",
-    "nostre_hm3": 638.8,
+    "nostre_hm3": 531.9,
     "che_hm3": 696.4
    },
    {
     "data": "2026-02-03",
-    "nostre_hm3": 598.8,
+    "nostre_hm3": 515.5,
     "che_hm3": 748.4
    },
    {
     "data": "2026-02-10",
-    "nostre_hm3": 597.7,
+    "nostre_hm3": 521.1,
     "che_hm3": 806.2
    },
    {
     "data": "2026-02-17",
-    "nostre_hm3": 616.8,
+    "nostre_hm3": 547.4,
     "che_hm3": 918.1
    },
    {
     "data": "2026-02-24",
-    "nostre_hm3": 562.2,
+    "nostre_hm3": 513.2,
     "che_hm3": 876.0
    },
    {
     "data": "2026-03-03",
-    "nostre_hm3": 504.7,
+    "nostre_hm3": 464.9,
     "che_hm3": 793.3
    },
    {
     "data": "2026-03-10",
-    "nostre_hm3": 552.0,
+    "nostre_hm3": 516.7,
     "che_hm3": 784.5
    },
    {
     "data": "2026-03-17",
-    "nostre_hm3": 592.3,
+    "nostre_hm3": 540.8,
     "che_hm3": 786.8
    },
    {
     "data": "2026-03-24",
-    "nostre_hm3": 496.0,
+    "nostre_hm3": 469.5,
     "che_hm3": 636.0
    },
    {
     "data": "2026-03-31",
-    "nostre_hm3": 612.6,
+    "nostre_hm3": 557.1,
     "che_hm3": 657.0
    },
    {
     "data": "2026-04-07",
-    "nostre_hm3": 520.8,
+    "nostre_hm3": 482.5,
     "che_hm3": 624.0
    },
    {
     "data": "2026-04-14",
-    "nostre_hm3": 446.3,
+    "nostre_hm3": 425.3,
     "che_hm3": 463.0
    },
    {
     "data": "2026-04-21",
-    "nostre_hm3": 282.7,
+    "nostre_hm3": 272.2,
     "che_hm3": 323.0
    },
    {
     "data": "2026-04-28",
-    "nostre_hm3": 192.9,
+    "nostre_hm3": 188.0,
     "che_hm3": 178.9
    },
    {
     "data": "2026-05-05",
-    "nostre_hm3": 168.1,
+    "nostre_hm3": 152.7,
     "che_hm3": 142.8
    },
    {
     "data": "2026-05-12",
-    "nostre_hm3": 84.5,
+    "nostre_hm3": 81.5,
     "che_hm3": 133.1
    }
   ],

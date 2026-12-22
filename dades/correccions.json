@@ -3,12 +3,41 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-22",
+   "tipus": "error",
+   "titol": {
+    "ca": "Aigua a la neu: el volum sortia massa alt",
+    "es": "Agua en la nieve: el volumen salía demasiado alto",
+    "en": "Snow water: the volume came out too high"
+   },
+   "abans": {
+    "ca": "Màxim de cada hivern, del 2021-22 al 2025-26: 496, 353, 450, 660 i 841 hm³",
+    "es": "Máximo de cada invierno, de 2021-22 a 2025-26: 496, 353, 450, 660 y 841 hm³",
+    "en": "Peak of each winter, 2021-22 to 2025-26: 496, 353, 450, 660 and 841 hm³"
+   },
+   "ara": {
+    "ca": "453, 295, 387, 545 i 682 hm³",
+    "es": "453, 295, 387, 545 y 682 hm³",
+    "en": "453, 295, 387, 545 and 682 hm³"
+   },
+   "motiu": {
+    "ca": "El gruix que es posa a les cotes baixes s'havia calibrat amb lectures d'abans del 15 de novembre de 2021, llegides deu vegades massa grans.",
+    "es": "El espesor que se asigna a las cotas bajas se había calibrado con lecturas anteriores al 15 de noviembre de 2021, leídas diez veces demasiado grandes.",
+    "en": "The depth assigned to low elevations had been calibrated with readings from before 15 November 2021, read ten times too large."
+   },
+   "abast": {
+    "ca": "Tota l'aigua a la neu de la millor estimació, i les setmanes de 2016 a 2021 de les dades per descarregar. No canvia cap superfície ni cap cota.",
+    "es": "Toda el agua en la nieve de la mejor estimación, y las semanas de 2016 a 2021 de los datos para descargar. No cambia ninguna superficie ni ninguna cota.",
+    "en": "All snow water in the best estimate, and the 2016 to 2021 weeks in the downloadable data. No snow area or snow line changes."
+   }
+  },
+  {
    "data": "2026-12-22", "tipus": "error",
    "titol": {"ca": "Validació: el gruix de les estacions d'abans del 15 de novembre de 2021 era deu vegades massa gran", "es": "Validación: el espesor de las estaciones anterior al 15 de noviembre de 2021 era diez veces demasiado grande", "en": "Validation: station snow depth before 15 November 2021 was ten times too large"},
    "abans": {"ca": "Sentinel-2: 87,2 % d'encert, kappa 0,74, detecció 88,7 %, falsa alarma 10,7 %", "es": "Sentinel-2: 87,2 % de acierto, kappa 0,74, detección 88,7 %, falsa alarma 10,7 %", "en": "Sentinel-2: 87.2 % accuracy, kappa 0.74, detection 88.7 %, false alarm 10.7 %"},
    "ara": {"ca": "87,1 % d'encert, kappa 0,74, detecció 89,9 %, falsa alarma 12,2 %", "es": "87,1 % de acierto, kappa 0,74, detección 89,9 %, falsa alarma 12,2 %", "en": "87.1 % accuracy, kappa 0.74, detection 89.9 %, false alarm 12.2 %"},
    "motiu": {"ca": "Fins al 14 de novembre de 2021 la font dona el gruix en mil·límetres, i el llegíem en centímetres.", "es": "Hasta el 14 de noviembre de 2021 la fuente da el espesor en milímetros, y lo leíamos en centímetros.", "en": "Until 14 November 2021 the source gives depth in millimetres, and we read it as centimetres."},
-   "abast": {"ca": "Validació amb les estacions i proves que en depenen. Hi falten 4.772 dies d'estació amb neu, gairebé tots amb més de 60 cm, que el filtre havia descartat. No canvia cap superfície ni cap cota. L'aigua a la neu encara no s'ha refet.", "es": "Validación con las estaciones y pruebas que dependen de ella. Faltan 4.772 días de estación con nieve, casi todos con más de 60 cm, que el filtro había descartado. No cambia ninguna superficie ni cota. El agua en la nieve todavía no se ha rehecho.", "en": "Validation against the stations and the tests that depend on it. Still missing are 4,772 station-days with snow, nearly all deeper than 60 cm, which the filter had discarded. No snow-covered area or snow line changes. Snow water has not been redone yet."}
+   "abast": {"ca": "Validació amb les estacions i proves que en depenen. Hi falten 4.772 dies d'estació amb neu, gairebé tots amb més de 60 cm, que el filtre havia descartat. No canvia cap superfície ni cap cota.", "es": "Validación con las estaciones y pruebas que dependen de ella. Faltan 4.772 días de estación con nieve, casi todos con más de 60 cm, que el filtro había descartado. No cambia ninguna superficie ni cota.", "en": "Validation against the stations and the tests that depend on it. Still missing are 4,772 station-days with snow, nearly all deeper than 60 cm, which the filter had discarded. No snow-covered area or snow line changes."}
   },
   {
    "data": "2026-12-22", "tipus": "error",
