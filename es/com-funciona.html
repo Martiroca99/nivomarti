@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0a2b8239"></script>
+  <script src="i18n/es.js?v=945096bc"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -834,8 +834,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>No hay método perfecto. Aquí tienes dónde puede fallar, y en la página de <a href="es/validacio.html">validación</a>, cuántas veces acierta comparado con el espesor medido en las estaciones.</p>
   <details class="plec"><summary>Más detalles</summary>
   <ul>
-    <li>Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar.</li>
+    <li id="limit-bosc">Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar. <b>La superficie publicada es la nieve visible:</b> bajo los árboles se puede escapar, de media, hasta un 10 % del total, y hasta una cuarta parte por debajo de 2.000 m. Es un techo, no una medida: compara el bosque con el terreno abierto de la misma zona, altitud y orientación durante 190 semanas de 10 temporadas, y bajo los árboles suele haber menos nieve. Por eso no se suma a ninguna cifra. Además, ninguna estación de la validación dentro del ámbito está en bosque denso para comprobarlo en el suelo.</li>
     <li id="bosc-dens">Al tocar un punto de <b>bosque denso</b> donde no se ve nieve, la ficha lo avisa. Es bosque denso el que tiene una cobertura arbórea del 60 % o más (ICGC y CREAF, 2016–2017): el 23 % del terreno por encima de 1.000 m. Allí «sin nieve» es menos seguro. Lo hemos contrastado con los mapas semanales de 10 temporadas: cuando casi todo el terreno abierto sale nevado, el bosque denso de la misma zona, altitud y orientación solo sale nevado el 61 % de las veces (entre el 55 y el 83 % según la temporada). No es una medida en el suelo: una parte de la diferencia puede ser nieve que se queda en las copas o que se funde antes. Fuera del bosque denso también se puede perder: con una cobertura del 40 al 60 %, sale nevado el 84 %.</li>
+    <li>Cuánto bosque hay depende del mapa. Nuestra regla usa ESA WorldCover 2021, que da un 52 % del terreno entre 1.000 y 3.200 m; con la cobertura arbórea del ICGC y el CREAF (2016–2017), el terreno con un 20 % de árboles o más es el 42 %. No se debe a dónde ponemos el corte: con un 10 % de árboles sería el 45 %. La mayor parte de la diferencia, 9 puntos, es terreno que WorldCover clasifica como bosque y donde el otro mapa no ve casi ningún árbol. Son fuentes, años y tamaños de píxel distintos, y no sabemos cuál acierta más en cada lugar. WorldCover solo decide dónde se aplica el umbral de bosque (NDSI ≥ 0,4); el del ICGC, dónde avisamos de que el bosque es denso.</li>
     <li>Las sombras topográficas fuertes (vertientes umbrías en invierno) pueden reducir la detección.</li>
     <li>La superficie estimada bajo nubes supone que la parte tapada se comporta como la parte visible de la misma franja.</li>
     <li>Sentinel-2 pasa cada 5 días (2-3 días en el Pirineo, donde las órbitas se solapan), pero muchos días están cubiertos de nubes: solo se usan los días con al menos la mitad del área visible, y entre dos imágenes los gráficos unen los puntos.</li>

@@ -364,7 +364,7 @@ def grafic_temporada(D, mes, l):
                     out.append(t)
                 t = []
             else:
-                t.append((i * C.PAS_S2, v))
+                t.append((i, v))
         return out + ([t] if t else [])
     for t in trams(est):
         if len(t) > 1:

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=109814fb"></script>
+  <script src="i18n/en.js?v=9efddab8"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -1215,7 +1215,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['dades-web.js?v=1', 'vendor/leaflet/leaflet.js', 'punt.js?v=24', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
+window.scriptsDiferits = ['serie-s2.js?v=1', 'dades-web.js?v=1', 'vendor/leaflet/leaflet.js', 'punt.js?v=24', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=16'];
 </script>
 <script>
@@ -1293,15 +1293,8 @@ quanScripts(function () {
     }
     return d;
   }
-  // Temporada: de l'1 de novembre a l'1 de juny
-  function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
-  // Es crida desenes de milers de vegades per canvi de zona o temporada (bucles de temporades × dies): es recorda el resultat
-  var cauTemporada = Object.create(null);
-  function temporadaDe(d) {
-    var t = cauTemporada[d];
-    if (t === undefined) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); t = cauTemporada[d] = m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
-    return t;
-  }
+  // Temporada: de l'1 de novembre a l'1 de juny. Temporades, sèrie dia a dia i % de l'habitual: serie-s2.js, el mateix càlcul per a totes les pàgines
+  var dinsTemporada = neuS2.dinsTemporada, temporadaDe = neuS2.temporadaDe;
 
   // La cota només és fiable si hi ha prou neu i l'ajust és bo
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7;
@@ -1865,17 +1858,10 @@ quanScripts(function () {
     pintaPerfil();
   }
 
-  // Sèrie interpolada dia a dia (des de l'1 de novembre) de la superfície nevada d'una temporada. El pas és d'un dia perquè
-  // el dia de l'última imatge sempre hi sigui: amb un punt cada 2 dies, la meitat de les imatges donaven el % del dia abans.
-  var PAS_COMP = 1, N_COMP = 212;   // 212 dies (1 nov. - 1 juny)
-  // Dia útil per a les sèries d'una zona: amb un 50 % o menys de la zona sense dades. Més tapat, l'estimació sota núvols
-  // s'infla (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50-90 % tapat). L'última imatge sempre compta,
-  // perquè és la xifra d'avui de tot el web (allà ja surt «Confiança baixa»).
-  var MAX_TAPAT = 50;
-  function diaUtil(d, zona) {
-    var z = d.zones && d.zones[zona];
-    return !!z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= MAX_TAPAT || d.data === serie.dies[serie.dies.length - 1].data);
-  }
+  // Sèrie interpolada dia a dia (des de l'1 de novembre) de la superfície nevada d'una temporada: serie-s2.js
+  var PAS_COMP = 1, N_COMP = neuS2.N;   // 212 dies (1 nov. - 1 juny)
+  var MAX_TAPAT = neuS2.MAX_TAPAT;
+  function diaUtil(d, zona) { return neuS2.diaUtil(d, zona, serie.dies[serie.dies.length - 1].data); }
   // Les mateixes dades donen sempre la mateixa corba: es calcula un cop per zona i temporada (abans, cada canvi de zona
   // recorria tots els dies de la sèrie per a cada temporada, i el cost creixia amb el quadrat de l'historial).
   // Es torna una còpia perquè ningú pugui tocar la desada.
@@ -1889,30 +1875,9 @@ quanScripts(function () {
   }
   function serieInterpolada(zona, t) {
     var dies = diesDeTemporada(t), clau = zona + '|' + t;
-    if (!(clau in cauInterp.fet)) { cauInterp.fet[clau] = calculaInterpolada(zona, t, dies); }
+    if (!(clau in cauInterp.fet)) { cauInterp.fet[clau] = neuS2.interpola(dies, zona, t, null, serie.dies[serie.dies.length - 1].data); }
     var r = cauInterp.fet[clau];
     return r && r.slice();
-  }
-  function calculaInterpolada(zona, t, dies) {
-    var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    var pts = dies.filter(function (d) { return diaUtil(d, zona); })
-      .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });   // en km²
-    if (pts.length < 3) { return null; }
-    // Entre dues imatges clares es fa una recta, però només si són a 15 dies o menys (tres passades de Sentinel-2):
-    // més enllà, el valor d'aquells dies és desconegut i es deixa buit. Abans de la primera imatge clara no es posa
-    // cap zero (decisió del 21-XII-2026: abans s'interpolava fins a 35 dies i es forçava 0 km² l'1 de novembre).
-    var MAX_FORAT = 15, out = [], j = 0;
-    for (var i = 0; i <= N_COMP; i++) {
-      var x = i * PAS_COMP;
-      while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
-      var a = pts[j], b = pts[j + 1];
-      if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
-      if (x === a[0]) { out.push(a[1]); continue; }
-      if (x === b[0]) { out.push(b[1]); continue; }
-      if (b[0] - a[0] > MAX_FORAT) { out.push(null); continue; }
-      out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
-    }
-    return out;
   }
 
   // Rànquing de temporades per superfície nevada mitjana (1 nov. - 1 juny) o màxima
@@ -3193,14 +3158,8 @@ quanScripts(function () {
   // Com és la neu respecte a l'habitual (la mateixa regla a tot el web): molt per sota < 50 %, molt per sobre > 150 %;
   // per sota / per sobre = fora del terç central de les altres temporades a la mateixa data (terc, en % de la mitjana).
   // Si encara no hi ha prou temporades per als terços, 85 % i 115 %.
-  function judiciHabitual(r, terc) {
-    var lo = terc ? terc[0] : 85, hi = terc ? terc[1] : 115;
-    return r <= 50 ? 'molt_menys' : r >= 150 ? 'molt_mes' : r < lo ? 'menys' : r > hi ? 'mes' : 'normal';
-  }
-  function tercilsPct(vals, mitj) {      // terç central (com la franja «Normal per aquesta data» de la portada)
-    var vk = vals.filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
-    return vk.length >= 5 && mitj ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / mitj), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / mitj)] : null;
-  }
+  var judiciHabitual = neuS2.judici;
+  var tercilsPct = neuS2.tercilsPct;      // terç central (com la franja «Normal per aquesta data» de la portada)
   // Resum de dalt del mapa: les xifres d'avui en una línia, amb els canvis i la posició dins les temporades anteriors.
   // Tot surt de serie.json / actual.json (les mateixes xifres que la resta de la portada).
   function pintaResum(zona, z) {
@@ -3365,9 +3324,7 @@ quanScripts(function () {
   })();
   function dataCurtaIso(d) { var p = String(d).split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function habitualZona(zona) {
-    var actualT = temporadaDe(actual.data), anys = [];
-    serie.dies.forEach(function (d) { var t = temporadaDe(d.data); if (t !== actualT && anys.indexOf(t) < 0) { anys.push(t); } });
-    anys.sort();
+    var actualT = temporadaDe(actual.data), anys = neuS2.altresTemporades(serie.dies, actualT);
     var altres = anys.map(function (t) { return serieInterpolada(zona, t); }).filter(function (x) { return x; });
     var meva = serieInterpolada(zona, actualT) || [], mitjana = [], minim = [], maxim = [];
     for (var i = 0; i <= N_COMP; i++) {
@@ -3378,14 +3335,11 @@ quanScripts(function () {
       maxim.push(ok ? Math.max.apply(null, v) : null);
     }
     var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, nAltres = 0, fora = [];
-    for (var k = meva.length - 1; k >= 0; k--) {
-      if (meva[k] != null && mitjana[k]) {
-        r = Math.round(100 * meva[k] / mitjana[k]); terc = tercilsPct(altres.map(function (x) { return x[k]; }), mitjana[k]); kmAra = meva[k]; kmMitj = mitjana[k];
-        var vk = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-        nAltres = vk.length; menys = vk.filter(function (x) { return x < meva[k]; }).length;   // temporades amb menys neu per aquesta data
-        fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[k] == null; });   // sense valor per aquesta data: no compten
-        break;
-      }
+    var ara = neuS2.compara(meva, altres);
+    if (ara) {
+      r = ara.r; terc = ara.terc; kmAra = ara.valor; kmMitj = ara.mitjana;
+      nAltres = ara.vals.length; menys = ara.vals.filter(function (x) { return x < kmAra; }).length;   // temporades amb menys neu per aquesta data
+      fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[ara.k] == null; });   // sense valor per aquesta data: no compten
     }
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
     // d'una imatge a l'altra: es donen els km² en lloc del %
