@@ -66,6 +66,7 @@ mateix dia i proposa la solució. No l'aplica.
 ## Com s'atura
 
 - **Tot l'equip**: escriure «Atura l'equip» al xat del projecte. Es desactiven les tasques programades.
+  Sense el guardià, la neu del dia surt unes hores més tard, quan arriba l'horari de GitHub.
 - **Només els canvis**: obrir una *issue* amb el títol «Equip aturat». L'equip continua mirant, però no fusiona res fins
   que es tanca. Només compta si l'ha obert el propietari del repositori.
 - **Sol**: no fusiona res mentre hi hagi obert l'avís «Web tornat enrere» o «Publicació del web aturada».
