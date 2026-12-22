@@ -9,7 +9,7 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
   var DIA = 86400000, MAX_CORBES = 6;
-  var PAS_COMP = 1, N_COMP = 212;            // com a la portada: dia a dia de l'1 de novembre a l'1 de juny
+  var PAS_COMP = 1, N_COMP = neuS2.N;            // com a la portada: dia a dia de l'1 de novembre a l'1 de juny
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7;   // com a la portada: la cota només es dona si és fiable
   // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
   var PAL_C = ['#1f6feb', '#e8590c', '#3ea354', '#4731c4', '#c41c5d', '#077a88'];
@@ -260,29 +260,9 @@
 
   // Tram sense dades (p. ex. més de 15 dies sense imatge clara): puntejat
   function FORAT(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
-  // ---------- Sentinel-2 interpolat dia a dia des de l'1 de novembre (el mateix càlcul que la portada)
-  function valS2(q, camp) { return q == null ? null : camp === 'km2' ? (q.neu_est_ha == null ? null : q.neu_est_ha / 100) : q.pct_nevat; }
-  function interpS2(zona, a, camp) {
-    var ini = Date.UTC(a, 10, 1);
-    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    var dd = D.serie.dies, darrera = dd.length ? dd[dd.length - 1].data : null;
-    var pts = dd.filter(function (d) { var q = d.zones[zona]; return tempS2(d.data) === a && valS2(q, camp) != null && (q.pct_sense_dades == null || q.pct_sense_dades <= 50 || d.data === darrera); })
-      .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / DIA, valS2(d.zones[zona], camp)]; });
-    if (pts.length < 3) { return null; }
-    // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    var out = [], j = 0;
-    for (var i = 0; i <= N_COMP; i++) {
-      var x = i * PAS_COMP;
-      while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
-      var p = pts[j], q = pts[j + 1];
-      if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
-      if (x === p[0]) { out.push(p[1]); continue; }
-      if (x === q[0]) { out.push(q[1]); continue; }
-      if (q[0] - p[0] > 15) { out.push(null); continue; }
-      out.push(q[0] === p[0] ? p[1] : p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]));
-    }
-    return out;
-  }
+  // ---------- Sentinel-2 interpolat dia a dia des de l'1 de novembre (serie-s2.js, el mateix càlcul que la portada)
+  function tempTxt(a) { return a + '-' + (a + 1); }
+  function interpS2(zona, a, camp) { return neuS2.interpola(D.serie.dies, zona, tempTxt(a), camp === 'km2' ? null : function (q) { return q.pct_nevat; }); }
   function tempsS2() { var t = []; D.serie.dies.forEach(function (d) { var a = tempS2(d.data); if (t.indexOf(a) < 0) { t.push(a); } }); return t.sort(); }
   function actualS2() { return tempS2(D.serie.dies[D.serie.dies.length - 1].data); }
   function dataGrid(a, i) { return sumaDies(a + '-11-01', i * PAS_COMP); }
@@ -296,8 +276,7 @@
       var altres = tempsS2().filter(function (t) { return t !== c.a && t !== act; }).map(function (t) { return interpS2(z, t, camp); }).filter(Boolean);
       var mj = [];
       for (var i = 0; i <= N_COMP; i++) {
-        var vals = altres.map(function (s) { return s[i]; }).filter(function (x) { return x != null; });
-        mj.push(vals.length >= 3 ? vals.reduce(function (p, q) { return p + q; }, 0) / vals.length : null);
+        mj.push(neuS2.mitjana(altres, i));
       }
       if (!mj.some(function (x) { return x != null; })) { return null; }
       return { nom: 'Habitual Sentinel-2 (mitjana d\'altres temporades)', curt: 'S2',
@@ -955,20 +934,9 @@
   });
   // % de l'habitual per a l'última data (el mateix càlcul que la portada: km² interpolats vs. mitjana de les altres temporades)
   function pctHabitual(z) {
-    var act = actualS2(), meva = interpS2(z, act, 'km2') || [];
-    var altres = tempsS2().filter(function (t) { return t !== act; }).map(function (t) { return interpS2(z, t, 'km2'); }).filter(Boolean);
-    for (var k = meva.length - 1; k >= 0; k--) {
-      if (meva[k] == null) { continue; }
-      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-      if (v.length < 3) { return null; }
-      var m = v.reduce(function (p, q) { return p + q; }, 0) / v.length;
-      if (!m) { return null; }
-      // franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
-      var vk = v.slice().sort(function (p, q) { return p - q; });
-      var terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / m), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / m)] : [85, 115];
-      return { r: Math.round(100 * meva[k] / m), terc: terc };
-    }
-    return null;
+    // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
+    var h = neuS2.habitual(D.serie.dies, z, tempTxt(actualS2()));
+    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115] } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
   // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)

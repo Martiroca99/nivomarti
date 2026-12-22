@@ -29,8 +29,12 @@ from PIL import Image, ImageDraw, ImageFont
 from silueta import fons as fons_silueta
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(ARREL, 'scripts'))
+import serie_s2  # noqa: E402
+from serie_s2 import dia_temporada as dies_des_1nov, temporada  # noqa: E402
+
 ZONA = "Tota l'àrea"
-PAS, N = 1, 212                       # com a index.html: un punt per dia de l'1 de nov. a l'1 de juny
+PAS, N = 1, serie_s2.N_DIES           # un punt per dia de l'1 de nov. a l'1 de juny
 MIN_PCT_COTA = 2
 MIN_R2_COTA = 0.7          # com la portada (index.html): amb un ajust pitjor la cota no es mostra
 # Les targetes es dibuixen en un llenç de 1200 × 630 punts però es desen al doble (2400 × 1260 px): nítides a les
@@ -111,58 +115,15 @@ def font(pes, mida):
     return ImageFont.load_default(mida)
 
 
-def temporada(d):
-    a, m = int(d[:4]), int(d[5:7])
-    return a if m >= 11 else a - 1          # any d'inici
-
-
-def dies_des_1nov(d, a0):
-    return (date.fromisoformat(d) - date(a0, 11, 1)).days
-
-
 def interpolada(serie, a0):
-    # Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    darrera = serie['dies'][-1]['data'] if serie['dies'] else None
-    pts = [(dies_des_1nov(d['data'], a0), d['zones'][ZONA]['neu_est_ha']) for d in serie['dies']
-           if temporada(d['data']) == a0 and ZONA in d['zones'] and d['zones'][ZONA].get('neu_est_ha') is not None
-           and ((d['zones'][ZONA].get('pct_sense_dades') or 0) <= 50 or d['data'] == darrera)]
-    if len(pts) < 3:
-        return None
-    # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    out, j = [], 0
-    for i in range(N + 1):
-        x = i * PAS
-        while j < len(pts) - 2 and pts[j + 1][0] < x:
-            j += 1
-        a, b = pts[j], pts[j + 1]
-        if x < pts[0][0] or x > pts[-1][0]:
-            out.append(None)
-            continue
-        if x == a[0] or x == b[0]:
-            out.append(a[1] if x == a[0] else b[1])
-            continue
-        if b[0] - a[0] > 15:
-            out.append(None)
-            continue
-        out.append(a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
-    return out
+    """Superfície nevada (ha) de tota l'àrea cada dia de la temporada a0 (scripts/serie_s2.py)."""
+    return serie_s2.interpola(serie['dies'], a0, ZONA)
 
 
 def respecte_habitual(serie, data):
-    """El mateix % que la portada: última data de la temporada en curs vs. mitjana de les anteriors."""
-    actual = temporada(data)
-    anys = sorted({temporada(d['data']) for d in serie['dies']} - {actual})
-    altres = [s for s in (interpolada(serie, a) for a in anys) if s]
-    meva = interpolada(serie, actual) or []
-    for k in range(len(meva) - 1, -1, -1):
-        v = [s[k] for s in altres if s[k] is not None]
-        if meva[k] is not None and len(v) >= 3 and sum(v):
-            mitj = sum(v) / len(v)
-            vk = sorted(v)       # terç central de les altres temporades (index.html, tercilsPct)
-            terc = ([round(100 * vk[int((len(vk) - 1) / 3 + 0.5)] / mitj), round(100 * vk[int(2 * (len(vk) - 1) / 3 + 0.5)] / mitj)]
-                    if len(vk) >= 5 else None)
-            return round(100 * meva[k] / mitj), terc
-    return None, None
+    """El mateix % que la portada: última data de la temporada en curs vs. mitjana de les altres."""
+    h = serie_s2.habitual(serie['dies'], data, ZONA)
+    return (h['pct'], h['terc']) if h else (None, None)
 
 
 def mostra_cota(z):

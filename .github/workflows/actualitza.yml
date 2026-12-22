@@ -14,6 +14,7 @@ on:
       - 'scripts/fusio.py'
       - 'scripts/episodis.py'
       - 'scripts/cronica.py'
+      - 'scripts/serie_s2.py'
       - 'scripts/neu_punt.py'
       - 'scripts/llocs.py'
       - 'scripts/llocs_historia.py'
