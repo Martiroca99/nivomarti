@@ -231,7 +231,7 @@ def text_mateix_dia(D, ep):
     ara = D.z[T]['km2']
     g = I.variant(D, "El mateix dia, cada hivern.", "Què hi havia al Pirineu a %s dels altres anys?" % ep,
                   "A %s, cada hivern ha estat diferent." % ep)
-    t = [g, "Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la data d'avui, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:"]
+    t = [g, "Cada mapa del vídeo és la setmana amb imatge clara de Sentinel-2 més propera a la de l'última imatge, des que hi ha imatges (2017). Els hiverns que no surten a la llista no tenen cap imatge clara aquella setmana:"]
     t.append('\n'.join(['· %s: %s km²' % (a, I.num(k)) for a, k in H] + ['· Aquest hivern (%s): %s km²' % (I.dllarga(D.img, False), I.num(ara))]))
     rang = I.rang_hiverns(D, ara)
     if rang:
@@ -437,7 +437,7 @@ def reel_mateix_dia(D, cami):
         if w and w.get('neu_ha') is not None:
             P.append((I.temporada(w['d']), w['neu_ha'] / 100, mapa(D, w['hd'])))
     P.append(('Aquest hivern', D.z[T]['km2'], mapa(D, 'dades/mapa_neu_capa_blanc.png')))
-    ep = I.epoca(D.dia)
+    ep = I.epoca(D.img)
     ep = ep[0].lower() + ep[1:]
     base = fons_fosc()
     d = ImageDraw.Draw(base)

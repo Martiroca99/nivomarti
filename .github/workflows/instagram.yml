@@ -1,12 +1,12 @@
 name: Paquet diari per a Instagram
 
-# Fa les peces d'Instagram d'avui i dels dos dies següents (2 posts, 2 reels i 8 stories al dia) i el text de cada post i reel (xarxes/instagram.py).
+# Fa les peces d'Instagram d'avui i dels dos dies següents (1 post, 3 reels, 1 carrusel i 8 stories al dia) i el text de cada post i reel (xarxes/instagram.py).
 # Es refà cada cop que s'actualitzen les dades de neu. Com que es prepara amb antelació, la peça de cada hora sempre hi és
 # encara que GitHub executi tard les tasques programades.
 # No fa servir Earth Engine: llegeix dades/ i img/ del web i el gruix de neu de les estacions XEMA (dades obertes).
 # El paquet queda a la branca «instagram-diari» (sense historial) i com a artefacte de l'execució: a l'arrel hi ha el d'avui,
 # a dies/<dia>/ el de cada dia i a ara/<dia>_<hora>.txt la peça que toca publicar a cada hora.
-# Aquí no es publica res: un escenari de Make llegeix cada hora el fitxer d'ara/ i publica el post o el reel.
+# Aquí no es publica res: un escenari de Make llegeix cada hora el fitxer d'ara/ i publica el post, el reel o el carrusel.
 on:
   schedule:
     - cron: '30 7 * * *'   # 8.30 h d'hivern, després de l'actualització diària de la neu
