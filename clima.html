@@ -682,16 +682,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <link rel="stylesheet" href="grans-nevades.css?v=1">
 <section class="dades revela gn" id="grans-nevades">
   <h2>Les grans nevades des del 2000 <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h2>
-  <p class="gn-titular" id="gn-titular">Cada gran nevada i cada fusió ràpida que el satèl·lit ha vist al Pirineu català des del 2000, amb la seva signatura: si la neu ha entrat per l'oest (atlàntica) o per l'est (mediterrània).</p>
+  <p class="gn-titular" id="gn-titular">Cada gran nevada i cada fusió ràpida que el satèl·lit ha vist al Pirineu català des del 2000, amb la seva signatura: si ha emblanquinat més l'oest o l'est.</p>
   <div class="gn-filtres">
     <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Tipus d'episodi"></div>
   </div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada i cada fusió ràpida, temporada a temporada (MODIS, context des del 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>Què mostra.</b> Cada punt és una gran nevada (a sobre de la línia de cada temporada) o una fusió ràpida (a sota, en taronja), vistes pel satèl·lit MODIS des del 2000.</p><p><b>Com llegir-lo.</b> Com més gran és el punt, més km² de terreny ha quedat blanc (o s'ha quedat sense neu). El color diu per on ha entrat la nevada: blau, per l'oest (atlàntica, sobretot Aran i Ribagorçana); verd, per l'est (mediterrània, sobretot Ter-Freser i Perafita); lila, general a gairebé tot el Pirineu; gris, local. Toca un punt per veure'n la fitxa.</p><p><b>Compte.</b> Els km² diuen quanta superfície ha quedat blanca, no quanta neu ha caigut: una nevada molt gruixuda a sobre de neu vella guanya pocs km². MODIS té píxels de 500 m i no veu a través dels núvols: es compara l'últim dia clar d'abans amb el primer de després.</p><p class="ajuda-mes"><a href="com-funciona.html#episodis">Com es calcula →</a></p></div></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada i cada fusió ràpida, temporada a temporada (MODIS, context des del 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>Què mostra.</b> Cada punt és una gran nevada (a sobre de la línia de cada temporada) o una fusió ràpida (a sota, en taronja), vistes pel satèl·lit MODIS des del 2000.</p><p><b>Com llegir-lo.</b> Com més gran és el punt, més km² de terreny ha quedat blanc (o s'ha quedat sense neu). El color diu on ha quedat la neu, no la situació meteorològica que l'ha portada: blau, per l'oest (sobretot Aran i Ribagorçana); verd, per l'est (sobretot Ter-Freser i Perafita); lila, general a gairebé tot el Pirineu; gris, local. Toca un punt per veure'n la fitxa.</p><p><b>Compte.</b> Els km² diuen quanta superfície ha quedat blanca, no quanta neu ha caigut: una nevada molt gruixuda a sobre de neu vella guanya pocs km². MODIS té píxels de 500 m i no veu a través dels núvols: es compara l'últim dia clar d'abans amb el primer de després.</p><p class="ajuda-mes"><a href="com-funciona.html#episodis">Com es calcula →</a></p></div></div>
     <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
     <p class="peu">MODIS (500 m) com a context des del 2000. Des del 2017, cada episodi es comprova amb Sentinel-2 (20 m) quan hi ha imatges clares a prop.</p>
   </div>
   <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
-  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Per on ha entrat la neu cada temporada (% dels km² guanyats)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Què mostra.</b> De tota la superfície que han emblanquinat les grans nevades d'una temporada, quina part ho ha fet amb una nevada atlàntica, mediterrània, general o local.</p><p><b>Com llegir-lo.</b> Una barra molt blava és un hivern de nevades d'oest; una de molt verda, d'entrades de llevant per l'est.</p><p><b>Compte.</b> Compta km² guanyats, no gruix. La temporada en curs encara no és completa.</p></div></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>On ha quedat la neu cada temporada (% dels km² guanyats)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Què mostra.</b> De tota la superfície que han emblanquinat les grans nevades d'una temporada, quina part ho ha fet amb nevades per l'oest, per l'est, generals o locals.</p><p><b>Com llegir-lo.</b> Una barra molt blava és un hivern en què les nevades han deixat la neu sobretot a l'oest; una de molt verda, sobretot a l'est.</p><p><b>Compte.</b> Compta km² guanyats, no gruix. La temporada en curs encara no és completa.</p></div></div>
     <div class="lloc"><canvas id="gn-reg"></canvas></div>
     <p class="peu" id="gn-reg-peu">MODIS, context des del 2000.</p>
   </div>
@@ -799,6 +799,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="clima.js?v=58" defer></script>
 <script src="landsat-fotos.js?v=6" defer></script>
 <script src="atles.js?v=11" defer></script>
-<script src="grans-nevades.js?v=1" defer></script>
+<script src="grans-nevades.js?v=2" defer></script>
 </body>
 </html>
