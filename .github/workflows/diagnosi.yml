@@ -37,23 +37,8 @@ jobs:
           EE_SERVICE_ACCOUNT_KEY: ${{ secrets.EE_SERVICE_ACCOUNT_KEY }}
           EE_PROJECT: ${{ secrets.EE_PROJECT }}
         run: |
-          cat > /tmp/mesura.py <<'PY'
-          import io, re, sys, time
-          sys.path.insert(0, 'scripts')
-          import ee, actualitza_neu as A
-          A.inicia_ee()
-          geom = ee.FeatureCollection(A.AOI).geometry()
-          def mesura(nom, fn):
-              b = io.StringIO(); t = time.time()
-              try:
-                  with ee.profilePrinting(destination=b):
-                      r = fn()
-              except Exception as e:
-                  r = 'ERROR %s' % e
-              print('=====', nom, r, '%.1f s' % (time.time() - t)); print(b.getvalue()[:1500])
-          mesura('peces', lambda: A.peces_per_dia(geom, '2026-12-05', '2026-12-23'))
-          mesura('visible 15', lambda: A.fraccio_visible(geom, '2026-12-15'))
-          mesura('visible 14', lambda: A.fraccio_visible(geom, '2026-12-14'))
-          PY
-          python /tmp/mesura.py
-          python scripts/actualitza_neu.py --prova
+          if [ -n "${{ github.event.inputs.regio }}" ]; then
+            python scripts/diagnosi_regio.py "${{ github.event.inputs.data }}" "${{ github.event.inputs.regio }}"
+          else
+            python scripts/diagnosi_neu.py "${{ github.event.inputs.data || '2026-12-07' }}"
+          fi
