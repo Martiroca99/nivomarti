@@ -78,6 +78,7 @@
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
 <script src="bpa.js?v=1"></script>
+<script src="dades-web.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -394,7 +395,7 @@
   }
 
   // ---------- Panell ----------
-  Promise.all([json('dades/actual.json', 1), json('dades/serie.json', 1), json('dades/swe_alta.json', 1), json('dades/avui.json', 1).catch(function () { return null; }), json('dades/zones.geojson').catch(function () { return null; })]).then(function (r) {
+  Promise.all([json('dades/actual.json', 1), dadesNeu.serie(), json('dades/swe_alta.json', 1), json('dades/avui.json', 1).catch(function () { return null; }), json('dades/zones.geojson').catch(function () { return null; })]).then(function (r) {
     var act = r[0], serie = r[1].dies.filter(function (d) { return dinsTemporada(d.data); }), sa = r[2], avui = r[3], geo = r[4];
     var im = act.data, zt = act.zones[TOT];
     var nomZ = [TOT].concat(ZONES.map(function (z) { return z[0]; }));

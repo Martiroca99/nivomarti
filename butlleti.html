@@ -64,6 +64,7 @@
 <body>
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><a id="torna" href="cronica.html">← Crònica</a><a id="panell" href="panell.html">Panell tècnic</a></header>
 <main id="fulls"><p class="error">…</p></main>
+<script src="dades-web.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -191,7 +192,7 @@
     var dia = q.get('dia');
     if (!ix.some(function (e) { return e.data === dia; })) { dia = ix[0].data; }
     torna.href = (L === 'ca' ? '' : L + '/') + 'cronica.html#' + dia;
-    return Promise.all([json('dades/croniques/' + dia + '.json'), json('dades/serie.json'), json('dades/perfils.json'), json('dades/actual.json'), json('dades/zones.geojson').catch(function () { return null; })]);
+    return Promise.all([json('dades/croniques/' + dia + '.json'), dadesNeu.serie(), dadesNeu.perfils(), json('dades/actual.json'), json('dades/zones.geojson').catch(function () { return null; })]);
   }).then(function (r) {
     var c = r[0], serie = r[1], perfils = r[2], act = r[3], geo = r[4], x = c.xifres || {};
     var im = x.imatge || c.data;
