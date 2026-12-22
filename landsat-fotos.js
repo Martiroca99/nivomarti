@@ -1,0 +1,83 @@
+/*
+ * Clima: comparador de fotos Landsat de la mateixa setmana de febrer (img/landsat/, qualitat/landsat/fotos.py).
+ * Les dues fotos triades es baixen quan el bloc és a prop de la pantalla. La cortina és la mateixa que «Abans i ara»
+ * (estil.css .comparador) i la pantalla completa també (comparador-gran.js, es baixa en tocar el botó).
+ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var bloc = $('fotos'), sel = [$('lf-a'), $('lf-b')];
+  if (!bloc) { return; }
+  var DIR = 'img/landsat/', marc = $('lf-marc'), img = [$('lf-img-a'), $('lf-img-b')], et = [$('lf-et-a'), $('lf-et-b')];
+  var rang = marc.querySelector('input'), dies = {}, gran = null;
+
+  function data(d) { var p = d.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace(/ del? /g, ' '); }
+  function pinta() {
+    sel.forEach(function (s, i) {
+      var d = s.value;
+      et[i].textContent = data(d) + ' · ' + dies[d] + ' % nevat';
+      // La mateixa foto als dos costats no compara res
+      [].forEach.call(s.options, function (o) { o.disabled = o.value === sel[1 - i].value; });
+      if (img[i].getAttribute('data-dia') === d) { return; }
+      img[i].setAttribute('data-dia', d);
+      img[i].alt = (window.tradueix || String)('Imatge Landsat del Pirineu · ' + data(d));
+      img[i].srcset = DIR + d + '_1250.webp 1250w, ' + DIR + d + '.webp 2501w';
+      img[i].src = DIR + d + '_1250.webp';
+    });
+  }
+  function error() {
+    if ($('lf-error')) { return; }
+    // L'avís comú (comu.js) torna a carregar la pàgina; aquí n'hi ha prou de tornar a demanar les fotos
+    var caixa = document.createElement('div'); caixa.id = 'lf-error';
+    marc.parentNode.insertBefore(caixa, marc); avisError(caixa, 'No s\'han pogut carregar les fotos.');
+    caixa.addEventListener('click', function (e) {
+      if (!e.target.closest('button')) { return; }
+      e.stopPropagation(); caixa.remove();
+      img.forEach(function (im) { im.removeAttribute('data-dia'); im.removeAttribute('srcset'); im.removeAttribute('src'); });
+      carrega();
+    }, true);
+  }
+  function carrega() {
+    if (sel[0].options.length) { pinta(); return; }
+    fetch(DIR + 'fotos.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (fotos) {
+      fotos.forEach(function (f) {
+        dies[f.data] = f.pct;
+        sel.forEach(function (s) { s.add(new Option(data(f.data), f.data)); });
+      });
+      sel[0].value = '1991-02-06'; sel[1].value = '2007-02-02';
+      sel.forEach(function (s) { s.disabled = false; });
+      pinta();
+    }).catch(function (e) { console.warn('landsat-fotos', e); error(); });
+  }
+  img.forEach(function (im) { im.addEventListener('error', error); });
+  sel.forEach(function (s) { s.addEventListener('change', pinta); });
+  $('lf-gira').addEventListener('click', function () {
+    if (!sel[0].value) { return; }
+    var a = sel[0].value, b = sel[1].value;
+    sel.forEach(function (s) { [].forEach.call(s.options, function (o) { o.disabled = false; }); });
+    sel[0].value = b; sel[1].value = a; pinta();
+  });
+  rang.addEventListener('input', function () {
+    var v = Number(rang.value);
+    marc.style.setProperty('--tall', v + '%');
+    marc.classList.toggle('nomes-ara', v < 12); marc.classList.toggle('nomes-abans', v > 88);
+  });
+  $('lf-amplia').addEventListener('click', function () {
+    if (!img[0].naturalWidth || !img[1].naturalWidth) { return; }
+    function obre() {
+      window.CompGran.obre({
+        a: img[0].currentSrc, b: img[1].currentSrc, hdA: DIR + sel[0].value + '.webp', hdB: DIR + sel[1].value + '.webp',
+        etA: et[0].textContent, etB: et[1].textContent, ratio: img[0].naturalWidth / img[0].naturalHeight, p: Number(rang.value) / 100,
+        enTancar: function (p) { rang.value = (p * 100).toFixed(1); rang.dispatchEvent(new Event('input')); }
+      });
+    }
+    if (window.CompGran) { obre(); return; }
+    gran = gran || new Promise(function (ok, ko) {
+      var s = document.createElement('script'); s.src = 'comparador-gran.js?v=1'; s.onload = ok;
+      s.onerror = function () { gran = null; ko(); }; document.head.appendChild(s);
+    });
+    gran.then(obre, function () {});
+  });
+  if (!('IntersectionObserver' in window)) { carrega(); return; }
+  var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); carrega(); } }, { rootMargin: '200px 0px' });
+  io.observe(bloc);
+})();

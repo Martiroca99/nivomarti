@@ -822,6 +822,8 @@ header .primer-pla { fill: var(--terra); }
 .comp-bloc h3 { margin: 0 0 2px; }
 #comparador-neu { aspect-ratio: var(--ratio, 16 / 9); margin-top: 8px; }
 #comparador-neu img { object-fit: fill; }
+/* Clima: fotos Landsat (landsat-fotos.js); a l'ordinador, la foto sencera */
+@media (min-width: 701px) { #lf-marc { aspect-ratio: 2501 / 1510; } }
 .comp-tria { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; font-size: .88rem; color: var(--suau); }
 .comp-tria[hidden] { display: none; }
 .comp-anys { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; font-size: .88rem; color: var(--suau); }
@@ -3455,7 +3457,7 @@ html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb
 }
 /* QA mòbil: codi */
 /* iOS Safari amplia la pàgina en tocar un desplegable amb lletra de menys de 16 px (i no la torna a reduir) */
-html.app-mobil :is(.as-camp select, #comp-tria, #sel-dia, #sel-est) { font-size: 16px; }
+html.app-mobil :is(.as-camp select, #comp-tria, #lf-a, #lf-b, #sel-dia, #sel-est) { font-size: 16px; }
 
 /* ===== QA mòbil: muntanya ===== */
 /* Avís «Fes servir dos dits per moure el mapa» (comu.js) sobre els mapes de la pàgina al mòbil */
