@@ -628,7 +628,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>El lloc, vist pel satèl·lit</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Neu</span></span><span><i class="ln-clapes"></i><span>Clapes de neu</span></span><span><i class="ln-nuvol"></i><span>Núvol: no es veu</span></span></p>
-      <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m: la xifra del lloc és la mitjana entre la neu d'aquest cercle i la de la seva franja d'altitud i orientació a la zona (fora de l'àmbit, només la de la franja).</p>
+      <p class="peu">En blau, la neu detectada el <span id="f-data-mapa">–</span>. El cercle marca el radi de 500 m: la xifra del lloc és la mitjana entre la neu d'aquest cercle i la de la seva franja d'altitud i orientació a la zona (fora de l'àmbit, només la de la franja). El que tapen els núvols no compta; si en tapen més de la meitat, només val la franja.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Mira el lloc en 3D <small>gira la vall i mira on queda la neu a cada vessant</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevat per altitud a la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">La barra ressaltada és la franja d'altitud del lloc o, si no hi ha dades, la més propera per sota que en té.</p></div>
@@ -844,7 +844,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=16" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=83" defer></script>
+<script src="muntanya.js?v=84" defer></script>
 <script src="muntanya-seccions.js?v=36" defer></script>
 <script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>

@@ -239,28 +239,55 @@ def nuvols(br, B, ok):
         p = a['zones'][cim['zona']]['perfil']
         for k in ('total', 'N', 'E', 'S', 'O'):
             p[k] = [0.0] * 10 + [40.0 if vista else None] * (len(p[k]) - 10)     # a baix, sense neu
-        for idi, no_sap, entorn in (('', 'No se sap', 'no se sap: ho tapaven els núvols'), ('es/', 'No se sabe', 'no se sabe: lo tapaban las nubes'), ('en/', 'Unknown', 'it is unknown: clouds were in the way')):
+        for idi, no_sap, entorn in (('', 'No se sap', 'no se sap: els núvols en tapaven el 100 %'), ('es/', 'No se sabe', 'no se sabe: las nubes tapaban el 100 %'), ('en/', 'Unknown', 'it is unknown: clouds hid 100 %')):
             pg = Pagina(br, B, idi + 'muntanya.html#mauberme', FA3, dades={'dades/actual.json': json.dumps(a), **capes})
             pct = pg.cru('#f-pct', '40' if vista else '–').replace('\u00a0', ' ')
-            expl, frase = pg.text('#f-explica', conte='Sentinel-2' if vista else ''), pg.text('#f-frase', conte='' if vista else no_sap)
+            expl, frase = pg.text('#f-explica', conte='Sentinel-2' if vista else '').replace('\u00a0', ' '), pg.text('#f-frase', conte='' if vista else no_sap)
             nom = 'fitxa %s sota els núvols, %s' % (idi or 'ca', 'franja vista' if vista else 'franja tapada')
             if vista:
                 ok(pct == '40 %' and entorn in expl, nom, pct + ' ' + expl)
             else:
-                ok(pct == '–' and frase == no_sap and '0 %' not in expl.replace('500', '') and len(expl) > 60 and not pg.text('#f-confianca', espera=False), nom, ' '.join((pct, frase, expl)))
+                ok(pct == '–' and frase == no_sap and ' 0 %' not in expl and len(expl) > 60 and not pg.text('#f-confianca', espera=False), nom, ' '.join((pct, frase, expl)))
             if not idi:
                 t = pg.p.evaluate(PUNT, [cim['lat'], cim['lon']]).replace('\u00a0', ' ')
                 ok(('40 % del terreny' in t) if vista else ('no se sap quanta neu hi ha' in t and 'neu al 0 %' not in t), 'finestreta del mapa: ' + nom, t)
             pg.ctx.close()
         # Les pàgines fixes dels cims (scripts/llocs.py) han de dir el mateix que la fitxa
         pct, k, pf, loc, tapat = llocs.valor_cim(p['N'], i, {'neu': 0.0, 'dubte': 100.0})
-        ok(tapat and loc is None and pct == (40.0 if vista else None), 'llocs.py: entorn tapat', repr((pct, k, pf, loc, tapat)))
-        c = dict(cim, pct=pct and round(pct), franja=pf, local=None, tapat=True, franja_de=1000 + 100 * i)
+        ok(tapat == 100 and loc is None and pct == (40.0 if vista else None), 'llocs.py: entorn tapat', repr((pct, k, pf, loc, tapat)))
+        c = dict(cim, pct=pct and round(pct), franja=pf, local=None, tapat=100, franja_de=1000 + 100 * i)
         r = {'data': ACTUAL['data'], 'generat': ACTUAL['data'], 'cims': {'mauberme': c}, 'estacions': {}, 'rutes': {}}
         h = llocs_pagines.veredicte(c['pct'], 'x', []) + llocs_pagines.explica_cim(r, 'ca', c, 'cara nord')
-        ok(('no se sap: ho tapaven' in h) if vista else ('no es pot dir si hi ha neu' in h and '0 %' not in h.replace('aria-label="– %"', '')), 'pàgina del cim: entorn tapat', h[-300:])
-    # Amb l'entorn vist, res no canvia: la franja de sota encara val per als cims més alts
-    ok(llocs.valor_cim([10.0, None], 1, {'neu': 50.0, 'dubte': 40.0})[:2] == (30.0, 0), 'llocs.py: entorn vist en part, com sempre')
+        h = h.replace('\u00a0', ' ')
+        ok(('no se sap: els núvols en tapaven el 100 %' in h) if vista else ('no es pot dir si hi ha neu' in h and ' 0 %' not in h), 'pàgina del cim: entorn tapat', h[-300:])
+    # Mig tapat: compta només el que es veu (tot neu), i si se'n veu menys de la meitat, només la franja (40 %)
+    a = json.loads(json.dumps(ACTUAL))
+    p = a['zones'][cim['zona']]['perfil']
+    for k in ('total', 'N', 'E', 'S', 'O'):
+        p[k] = [40.0] * len(p[k])
+    W, H = 3000, 1720
+    for n_nuvol, xifra in ((2, 70), (3, 40)):       # columnes de núvol de cada 5; la resta, neu
+        im = Image.new('RGBA', (W, H), (29, 78, 216, 255))
+        for x in range(W):
+            if x % 5 < n_nuvol:
+                im.paste((250, 204, 21, 255), (x, 0, x + 1, H))
+        b = io.BytesIO()
+        im.save(b, 'PNG', compress_level=1)
+        gen = object.__new__(llocs.NeuGeneral)
+        gen.w, gen.h, gen.px, gen.lim = W, H, im.load(), a['mapa']['limits']
+        loc = gen.local(cim['lat'], cim['lon'], 500)
+        pct, _, _, usat, tapat = llocs.valor_cim(p['N'], i, loc)
+        ok(pct == xifra and loc['neu'] == 100 and (usat is None) == bool(tapat) == (n_nuvol == 3), 'llocs.py: entorn mig tapat, %d de 5' % n_nuvol, repr((pct, loc, tapat)))
+        for idi, tros in (('', 'els núvols en tapaven el'), ('es/', 'las nubes tapaban el'), ('en/', 'clouds hid')):
+            pg = Pagina(br, B, idi + 'muntanya.html#mauberme', FA3, dades={'dades/actual.json': json.dumps(a), 'mapa_neu_capa.png': b.getvalue()})
+            pct = pg.cru('#f-pct', str(xifra)).replace('\u00a0', ' ')
+            expl = pg.text('#f-explica', conte='Sentinel-2').replace('\u00a0', ' ')
+            ok(pct == '%d %%' % xifra and '%s %d %%' % (tros, round(loc['dubte'])) in expl and (' 100 %' in expl) == (n_nuvol == 2), 'fitxa %s mig tapada, %d de 5' % (idi or 'ca', n_nuvol), pct + ' ' + expl)
+            if n_nuvol == 2 or not idi:
+                print('       ' + expl)
+            pg.ctx.close()
+    # Amb l'entorn vist, la franja de sota encara val per als cims més alts
+    ok(llocs.valor_cim([10.0, None], 1, {'neu': 50.0, 'dubte': 50.0})[:2] == (30.0, 0), 'llocs.py: entorn vist prou, la franja de sota val')
 
 
 def entrada(br, B, ok):

@@ -22,9 +22,9 @@
     ca: { loc: 'ca-ES', or: ORIENT, vessant: 'vessant {0}', orientacio: 'orientació {0}', pla: 'terreny pla', zona: 'zona {0}', ratlla: 'a la ratlla de la zona {0}', fora: 'fora de l\'àmbit · zona més propera: {0}',
       bpaFora: 'Fora de les zones del BPA de l\'ICGC', bpaForaD: 'Aquest lloc queda fora de les zones del butlletí de l\'ICGC i no en donem cap grau. Consulta el butlletí d\'allaus d\'aquell territori.', bpaObre: 'Obre bpa.icgc.cat',
       senseAlt: 'No s\'ha pogut obtenir l\'altitud d\'aquest punt, i sense altitud no se\'n pot calcular la neu ni la cota.', reintenta: 'Torna-ho a provar', puntEst: 'Xifra del terreny del voltant del punt de l\'estació, no de les pistes. ',
-      franja: 'A la zona, el {0} % del terreny entre {1} i {2} m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500 m del punt el satèl·lit hi veu un {0} % de neu', localTapat: 'en un radi de 500 m del punt no se sap: ho tapaven els núvols',
-      totTapat: 'Els núvols tapaven aquest lloc i el terreny de la mateixa altitud i orientació de la zona: no es pot dir si hi ha neu',
-      localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' (amb un {0} % tapat per núvols)', imatge: '. Imatge Sentinel-2 del {0}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
+      franja: 'A la zona, el {0} % del terreny entre {1} i {2} m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500 m del punt el satèl·lit hi veu un {0} % de neu', localTapat: 'en un radi de 500 m del punt no se sap: els núvols en tapaven el {0} %',
+      totTapat: 'Els núvols tapaven el {0} % de l\'entorn d\'aquest lloc i el terreny de la mateixa altitud i orientació de la zona: no es pot dir si hi ha neu',
+      localI: ', i ', localHi: 'Hi ha neu: ', dubte: ' a la part visible (els núvols en tapaven el {0} %)', imatge: '. Imatge Sentinel-2 del {0}', vessants: 'Vessants {0}', vessantsMin: 'vessants {0}',
       punt: 'Punt {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevat no arriba al 50 %', 'no es pot ajustar una cota fiable': 'només passa del 50 % en algunes franges: no es pot calcular una cota fiable', 'dades insuficients': 'dades insuficients' },
       fr: ['Aquest punt queda fora de la zona que analitzem.', 'La majoria del terreny d\'aquesta altitud i orientació està nevat.', 'Hi ha neu, però no és contínua: compta amb trams de roca o herba.', 'Només clapes als racons obacs i a les canals.', 'A aquesta altitud i orientació el terreny és pràcticament pelat.'],
       cota: { titol: 'Cota de neu i {0} ({1}\u00a0m)', linia: 'Cota de neu', sense: 'Sense cota calculable', baix: 'Neu per sota de 1.000\u00a0m', del: { cim: 'del cim', lloc: 'del lloc' },
@@ -34,9 +34,9 @@
     es: { loc: 'es-ES', or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, vessant: 'vertiente {0}', orientacio: 'orientación {0}', pla: 'terreno llano', zona: 'zona {0}', ratlla: 'en el límite de la zona {0}', fora: 'fuera del ámbito · zona más cercana: {0}',
       bpaFora: 'Fuera de las zonas del BPA del ICGC', bpaForaD: 'Este lugar queda fuera de las zonas del boletín del ICGC y no damos ningún grado. Consulta el boletín de aludes de ese territorio.', bpaObre: 'Abre bpa.icgc.cat',
       senseAlt: 'No se ha podido obtener la altitud de este punto, y sin altitud no se puede calcular su nieve ni la cota.', reintenta: 'Vuelve a intentarlo', puntEst: 'Cifra del terreno alrededor del punto de la estación, no de las pistas. ',
-      franja: 'En la zona, el {0} % del terreno entre {1} y {2} m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500 m del punto el satélite ve un {0} % de nieve', localTapat: 'en un radio de 500 m del punto no se sabe: lo tapaban las nubes',
-      totTapat: 'Las nubes tapaban este lugar y el terreno de la misma altitud y orientación de la zona: no se puede decir si hay nieve',
-      localI: ', y ', localHi: 'Hay nieve: ', dubte: ' (con un {0} % tapado por nubes)', imatge: '. Imagen Sentinel-2 del {0}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
+      franja: 'En la zona, el {0} % del terreno entre {1} y {2} m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500 m del punto el satélite ve un {0} % de nieve', localTapat: 'en un radio de 500 m del punto no se sabe: las nubes tapaban el {0} %',
+      totTapat: 'Las nubes tapaban el {0} % del entorno de este lugar y el terreno de la misma altitud y orientación de la zona: no se puede decir si hay nieve',
+      localI: ', y ', localHi: 'Hay nieve: ', dubte: ' en la parte visible (las nubes tapaban el {0} %)', imatge: '. Imagen Sentinel-2 del {0}', vessants: 'Vertientes {0}', vessantsMin: 'vertientes {0}',
       punt: 'Punto {0}', textos: { 'el % nevat no arriba al 50 %': 'el % nevado no llega al 50 %', 'no es pot ajustar una cota fiable': 'solo pasa del 50 % en algunas franjas: no se puede calcular una cota fiable', 'dades insuficients': 'datos insuficientes' },
       fr: ['Este punto queda fuera de la zona que analizamos.', 'La mayor parte del terreno de esta altitud y orientación está nevado.', 'Hay nieve, pero no es continua: cuenta con tramos de roca o hierba.', 'Solo manchas en los rincones umbríos y en las canales.', 'A esta altitud y orientación el terreno está prácticamente pelado.'],
       cota: { titol: 'Cota de nieve y {0} ({1}\u00a0m)', linia: 'Cota de nieve', sense: 'Sin cota calculable', baix: 'Nieve por debajo de 1.000\u00a0m', del: { cim: 'de la cima', lloc: 'del lugar' },
@@ -46,9 +46,9 @@
     en: { loc: 'en-GB', or: { N: 'north', E: 'east', S: 'south', O: 'west' }, vessant: '{0}-facing slope', orientacio: '{0}-facing', pla: 'flat ground', zona: 'zone {0}', ratlla: 'on the edge of zone {0}', fora: 'outside the study area · nearest zone: {0}',
       bpaFora: 'Outside the ICGC bulletin (BPA) zones', bpaForaD: 'This place is outside the zones of the ICGC bulletin, so no danger level is given. Check the avalanche bulletin for that territory.', bpaObre: 'Open bpa.icgc.cat',
       senseAlt: 'The altitude of this point could not be obtained, and without it neither its snow nor the snow line can be worked out.', reintenta: 'Try again', puntEst: 'Figure for the ground around the resort\'s point, not for the pistes. ',
-      franja: 'In this zone, {0} % of the ground between {1} and {2} m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500 m of the point the satellite sees {0} % snow', localTapat: 'within 500 m of the point it is unknown: clouds were in the way',
-      totTapat: 'Clouds hid this place and the ground at the same altitude and aspect in the zone, so we cannot tell whether there is snow',
-      localI: ', and ', localHi: 'There is snow: ', dubte: ' (with {0} % hidden by clouds)', imatge: '. Sentinel-2 image from {0}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
+      franja: 'In this zone, {0} % of the ground between {1} and {2} m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500 m of the point the satellite sees {0} % snow', localTapat: 'within 500 m of the point it is unknown: clouds hid {0} % of it',
+      totTapat: 'Clouds hid {0} % of the surroundings of this place and the ground at the same altitude and aspect in the zone, so we cannot tell whether there is snow',
+      localI: ', and ', localHi: 'There is snow: ', dubte: ' in the visible part (clouds hid {0} %)', imatge: '. Sentinel-2 image from {0}', vessants: 'Slopes facing {0}', vessantsMin: '{0}-facing slopes',
       punt: 'Point {0}', textos: { 'el % nevat no arriba al 50 %': 'less than 50 % is snow-covered', 'no es pot ajustar una cota fiable': 'only some bands exceed 50 %: no reliable snow line can be computed', 'dades insuficients': 'not enough data' },
       fr: ['This point is outside the area we analyse.', 'Most of the ground at this altitude and aspect is snow-covered.', 'There is snow, but it is patchy: expect stretches of rock or grass.', 'Only patches in shady corners and gullies.', 'At this altitude and aspect the ground is practically bare.'],
       cota: { titol: 'Snow line and {0} ({1}\u00a0m)', linia: 'Snow line', sense: 'No snow line computable', baix: 'Snow below 1,000\u00a0m', del: { cim: 'the summit', lloc: 'this place' },
@@ -253,13 +253,14 @@
         if (a > 40) { if (b > r + 40) { neu += r < 100 ? 1 : 0.5; } else if (r > 150 && g > 120 && b < 110) { dubte++; } else { neu += 0.5; } }
       }
     }
-    return tot ? { neu: 100 * neu / tot, dubte: 100 * dubte / tot } : null;
+    // El % de neu és de la part vista: el que tapen els núvols no és terra sense neu
+    return tot ? { neu: tot > dubte ? 100 * neu / (tot - dubte) : 0, dubte: 100 * dubte / tot } : null;
   }
 
   // ---------- % nevat a l'altitud i orientació del lloc (perfil del dia de la zona) ----------
   function perfilZona(zona) { var z = actual.zones[zona] || actual.zones["Tota l'àrea"]; return z && z.perfil; }
   // Si a la franja del lloc no hi ha dada (cims més alts), la primera de sota que en té: {v: %, de: altitud d'on surt}
-  // tapat: no se'n veia res al voltant. Llavors només val la franja del lloc: si també era tapada, null (no se sap)
+  // tapat: no se'n veia prou al voltant. Llavors només val la franja del lloc: si també era tapada, null (no se sap)
   function pctFranja(zona, alt, or, tapat) {
     var p = perfilZona(zona); if (!p) { return null; }
     var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - 1000) / 100)));
@@ -273,13 +274,13 @@
     if (or && z.orient && z.orient[or]) { return { cota: z.orient[or].cota, text: z.orient[or].cota_text, or: or }; }
     return { cota: z.cota, text: z.cota_text, or: null };
   }
-  var TOT_TAPAT = 99.5;   // % de l'entorn sota els núvols que la fitxa escriuria com a «100 %»
+  var MAX_TAPAT = 50;     // si els núvols tapen més d'aquest % de l'entorn, el que se'n veu no el representa
   function avalua(ll) {
     var z = zonaDe(ll.lat, ll.lon);
     if (ll.sensealt) { return { zona: z, franja: null, local: null, pct: null }; }   // sense altitud no s'inventa cap xifra
     var loc = z.dins ? neuLocal(ll.lat, ll.lon, 500) : null;
-    // Tot l'entorn sota els núvols: no se'n sap res, i un 0 % seria fals (scripts/llocs.py, la mateixa regla)
-    var tapat = !!loc && loc.dubte >= TOT_TAPAT; if (tapat) { loc = null; }
+    // Més de la meitat de l'entorn sota els núvols: no compta, i només val la franja (scripts/llocs.py, la mateixa regla)
+    var tapat = loc && loc.dubte > MAX_TAPAT ? loc.dubte : 0; if (tapat) { loc = null; }
     var fr = pctFranja(z.nom, ll.alt, ll.or, tapat), pf = fr && fr.v;
     var pct = pf == null ? (loc ? loc.neu : null) : loc == null ? pf : 0.5 * pf + 0.5 * loc.neu;
     return { zona: z, franja: pf, franjaDe: fr && fr.de, local: loc, tapat: tapat, pct: pct == null ? null : Math.round(pct) };
@@ -400,7 +401,7 @@
     var exp = (ll.tipus === 'estacio' ? LW.puntEst : '') + LW.fr[frIdx(av.pct)] + ' ', fb = av.franjaDe;
     if (av.franja != null) { exp += fw(LW.franja, Math.round(av.franja), nfl(fb), nfl(fb + 100), ll.or ? fw(LW.orientat, LW.or[ll.or]) : ''); }
     if (av.local) { exp += (av.franja != null ? LW.localI : LW.localHi) + fw(LW.local, Math.round(av.local.neu)) + (av.local.dubte > 10 ? fw(LW.dubte, Math.round(av.local.dubte)) : ''); }
-    if (av.tapat) { exp = av.franja != null ? exp + LW.localI + LW.localTapat : LW.totTapat; }
+    if (av.tapat) { exp = av.franja != null ? exp + LW.localI + fw(LW.localTapat, Math.round(av.tapat)) : fw(LW.totTapat, Math.round(av.tapat)); }
     $('f-explica').textContent = ll.sensealt ? LW.senseAlt + ' ' : exp + fw(LW.imatge, LANG === 'ca' ? dataCat(actual.data) : dataL(actual.data));
     if (ll.sensealt) {
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'm-comparteix'; bt.textContent = LW.reintenta;
