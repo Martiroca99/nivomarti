@@ -40,6 +40,7 @@
   "neu_diaria_temporada_2024.csv",
   "neu_diaria_temporada_2025.csv",
   "neu_diaria_temporada_2026.csv",
+  "neu_parcs_naturals.csv",
   "neu_sentinel2_zones.csv"
  ],
  "url": "https://laneuenxifres.cat/dades/csv/{idioma}/{fitxer}"

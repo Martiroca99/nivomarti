@@ -15,6 +15,9 @@ on:
       - 'scripts/episodis.py'
       - 'scripts/cronica.py'
       - 'scripts/neu_punt.py'
+      - 'scripts/persistencia.py'
+      - 'scripts/parcs.py'
+      - 'scripts/vist.py'
       - 'scripts/llocs.py'
       - 'scripts/llocs_historia.py'
       - 'scripts/llocs_pagines.py'
@@ -101,6 +104,9 @@ jobs:
             pas episodis || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
             pas cronica || echo "::warning::No s'ha pogut escriure la crònica setmanal"
             pas neu_punt || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
+            pas persistencia || echo "::warning::No s'han pogut calcular els dies seguits amb neu (dades/persistencia.json)"
+            pas parcs || echo "::warning::No s'ha pogut calcular la neu dels parcs naturals (dades/parcs.json)"
+            pas vist || echo "::warning::No s'ha pogut desar l'última vegada que es va veure cada punt (dades/neu_punt/vist.png)"
             pas indicadors_neu || echo "::warning::No s'han pogut calcular els indicadors climàtics (dades/clima/indicadors.json)"
             pas llocs_historia || echo "::warning::No s'ha pogut calcular la història de neu de les estacions i rutes (dades/llocs_historia.json)"
             pas panorama || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
