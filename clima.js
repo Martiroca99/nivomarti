@@ -103,6 +103,8 @@
   function ultimIdx(v) { if (!v) { return -1; } for (var i = v.length - 1; i >= 0; i--) { if (v[i] != null) { return i; } } return -1; }
   function dataIdx(t, i) { var d0 = parseData(t.inici); return iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)); }
   function periode() { var p = resum.periode_clima; return p ? p[0] + '–' + (p[1] + 1) : ''; }
+  // La isoterma comença més tard que la resta de sèries (xarxa fixa d'estacions des del 2002-03)
+  function periodeIso() { var p = resum.periode_clima, q = resum.parametres || {}; return p ? Math.max(p[0], q.xema_des_de || p[0]) + '–' + (p[1] + 1) : ''; }
   // Franja P25–P75 desactivada (21-XII): enfosquia els gràfics i tapava la mitjana discontínua. Les dades continuen a resum.json.
   var FRANJA_CENTRAL = false;
   function rangSets(c, cl, f, nomBanda) {   // banda p10-p90 + mitjana
@@ -218,7 +220,7 @@
 
   // ---------- Sentinel-2 per davant: les xifres d'ara són les mateixes que a la portada i a Hidrologia
   // % respecte a l'habitual: el MATEIX càlcul que index.html (serieInterpolada + pintaComparacio / habitualZona)
-  var PAS_S2 = 2, N_S2 = 106;
+  var PAS_S2 = 1, N_S2 = 212;
   function dinsTempS2(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
   function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
   function interpS2(dies, zona, t) {
@@ -415,7 +417,10 @@
     { k: 'neu_caiguda_mm', nom: 'Neu caiguda', unitat: 'mm', titol: 'Neu caiguda (mm d\'aigua)', desc: 'Total de neu caiguda a la temporada, en mm d\'aigua (ERA5-Land).' },
     { k: 'fusio', nom: 'Data de fusió', unitat: '', data: true, titol: 'Data en què es fon la meitat de la neu', desc: 'Primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim. Com més amunt, més tard es fon.' },
     { k: 't_hivern', nom: 'Temperatura d\'hivern', unitat: '°C', dec: 1, calor: true, titol: 'Temperatura mitjana de desembre a febrer', desc: 'Temperatura mitjana a 2 m per sobre dels 1.000 m, de desembre a febrer (ERA5-Land).' },
-    { k: 'isoterma_hivern', nom: 'Isoterma d\'hivern', unitat: 'm', calor: true, nomesTota: true, titol: 'Isoterma de 0 °C mitjana de desembre a març', desc: 'Altitud mitjana de l\'isoterma de 0 °C de desembre a març (estacions XEMA). Només per a tota l\'àrea.' },
+    { k: 'isoterma_hivern', nom: 'Isoterma d\'hivern', unitat: 'm', calor: true, nomesTota: true, titol: 'Isoterma de 0 °C mitjana de desembre a març', desc: 'Altitud mitjana de la isoterma de 0 °C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.',
+      // Sèrie curta: no es presenta com a «tendència clara». ERA5: qualitat/proves/isoterma_era5.py (hiverns 1959-60 a 2025-26)
+      curt: 'La prova de Mann-Kendall la dona per significativa (95 %), però el període és curt i el resultat depèn molt de l\'any on comença.',
+      context: 'A llarg termini la pujada és més lenta: 53 m per dècada entre els hiverns de 1959-60 i 2025-26 (interval del 95 %: de +26 a +79), segons la reanàlisi ERA5.' },
     { k: 'albedo_primavera', nom: 'Albedo de primavera', unitat: '%', dec: 1, titol: 'Albedo mitjà de la neu al març i l\'abril', desc: 'Com més baix, més bruta o envellida és la neu i més de pressa es fon.' }
   ];
   function pintaXipsMetrica() {
@@ -461,6 +466,8 @@
       var ind = (resum.indicadors[a] || {})[z] || {};
       return { a: a, v: valorMetrica(m, ind, a), complet: ind.complet };
     });
+    // Una sèrie que comença més tard (isoterma) es dibuixa des de la primera temporada amb dades: ni buits ni tendència abans
+    while (files.length && files[0].v == null) { files.shift(); }
     var completes = files.filter(function (f) { return f.complet && f.v != null; });
     var mitj = mitjana(completes.map(function (f) { return f.v; }));
     var tr = tendencia(completes.map(function (f) { return f.a; }), completes.map(function (f) { return f.v; }));
@@ -513,7 +520,7 @@
       var k = hi2 > lo2 ? (f.v - mitj) / Math.max(hi2 - mitj, mitj - lo2) : 0; if (m.calor) { k = -k; }
       var col = k >= 0 ? 'rgba(31,111,235,' + (0.12 + 0.85 * k) + ')' : 'rgba(232,89,12,' + (0.12 - 0.85 * k) + ')';
       return '<i title="' + nomTemp(f.a) + ': ' + textMetrica(m, f.v, f.a) + '" style="background:' + col + (f.complet ? '' : ';opacity:.45') + '"></i>';
-    }).join('') + '<span>' + nomTemp(resum.temporades[0]) + '</span><span>' + nomTemp(resum.temporades[resum.temporades.length - 1]) + '</span>';
+    }).join('') + '<span>' + (files.length ? nomTemp(files[0].a) : '') + '</span><span>' + nomTemp(resum.temporades[resum.temporades.length - 1]) + '</span>';
 
     // Cada frase en un <span> propi perquè el traductor (es/en) les trobi senceres al diccionari
     var frases = [m.desc];
@@ -525,13 +532,14 @@
       frases.push('Tendència: ' + tx + ' per dècada (' + completes[0].a + '–' + (completes[completes.length - 1].a + 1) + ').');
       if (tr.lo != null && tr.hi != null) { frases.push('Interval del 95\u00a0% del pendent: de ' + sg(tr.lo * 10) + ' a ' + sg(tr.hi * 10) + (m.data ? ' dies' : ' ' + m.unitat) + ' per dècada.'); }
       frases.push(
-                  clar ? 'És una tendència clara: estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Les diferències entre anys són més grans que la tendència: encara no és estadísticament clara.',
+                  clar ? m.curt || 'És una tendència clara: estadísticament significativa (prova de Mann-Kendall, 95 %).' : 'Les diferències entre anys són més grans que la tendència: encara no és estadísticament clara.',
+                  m.context || '',
                   m.calor ? 'Barres: en blau, per sota de la línia de tendència (més fred); en taronja, per sobre.' : 'Barres: en blau, per sobre de la línia de tendència; en taronja, per sota.',
                   'La franja de colors de sota compara cada temporada amb la mitjana.');
     }
     var th = document.getElementById('t-hist');
     th.textContent = '';
-    frases.forEach(function (f, i) { if (i) { th.appendChild(document.createTextNode(' ')); } var sp = document.createElement('span'); sp.textContent = f; th.appendChild(sp); });
+    frases.filter(Boolean).forEach(function (f, i) { if (i) { th.appendChild(document.createTextNode(' ')); } var sp = document.createElement('span'); sp.textContent = f; th.appendChild(sp); });
     var ord = completes.slice().sort(function (p, q) { return q.v - p.v; });
     var rec = document.getElementById('h-records');
     if (!ord.length) { rec.innerHTML = ''; return; }
@@ -575,7 +583,7 @@
       sets.push({ label: 'Isoterma 0 °C', data: suau(pIso, 3), borderColor: c.calid, backgroundColor: c.calid, borderWidth: 2.4, order: 1, spanGaps: true });
       var clI = (resum.clima[ZONA_TOTA] || {}).isoterma;
       if (clI) {
-        sets.push({ label: 'Isoterma mitjana ' + periode(), data: suau(puntsClima(t.temporada, clI.mitjana), 5), borderColor: c.gris, borderDash: [6, 4], borderWidth: 1.4, order: 2, spanGaps: true });
+        sets.push({ label: 'Isoterma mitjana ' + periodeIso(), data: suau(puntsClima(t.temporada, clI.mitjana), 5), borderColor: c.gris, borderDash: [6, 4], borderWidth: 1.4, order: 2, spanGaps: true });
       }
     }
     // Cota de neu de la pàgina principal (Sentinel-2)

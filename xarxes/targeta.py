@@ -30,7 +30,7 @@ from silueta import fons as fons_silueta
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZONA = "Tota l'àrea"
-PAS, N = 2, 106                       # com a index.html: un punt cada 2 dies de l'1 de nov. a l'1 de juny
+PAS, N = 1, 212                       # com a index.html: un punt per dia de l'1 de nov. a l'1 de juny
 MIN_PCT_COTA = 2
 MIN_R2_COTA = 0.7          # com la portada (index.html): amb un ajust pitjor la cota no es mostra
 # Les targetes es dibuixen en un llenç de 1200 × 630 punts però es desen al doble (2400 × 1260 px): nítides a les

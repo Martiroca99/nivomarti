@@ -37,6 +37,8 @@
       $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
       $('cr-titol').textContent = txt(c.titol);
       $('cr-titol').setAttribute('translate', 'no');
+      // Nota de correcció (scripts/cronica.py, CORRECCIONS): fora del text plegable, perquè al mòbil es vegi sencera
+      $('cr-correccio').textContent = txt(c.correccio); $('cr-correccio').hidden = !c.correccio;
       $('cr-cos').innerHTML = (c.paragrafs[LANG] || c.paragrafs.ca).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       $('cr-cos').setAttribute('translate', 'no');
       grafic(c);
@@ -58,7 +60,7 @@
 
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada() {
-    $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true;
+    $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
   }

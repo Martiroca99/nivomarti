@@ -9,7 +9,7 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
   var DIA = 86400000, MAX_CORBES = 6;
-  var PAS_COMP = 2, N_COMP = 106;            // com a la portada: cada 2 dies de l'1 de novembre a l'1 de juny
+  var PAS_COMP = 1, N_COMP = 212;            // com a la portada: dia a dia de l'1 de novembre a l'1 de juny
   var MIN_PCT_COTA = 2, MIN_R2_COTA = 0.7;   // com a la portada: la cota només es dona si és fiable
   var PAL_C = ['#1f6feb', '#e8590c', '#2f9e44', '#7048e8', '#c2255c', '#0c8599'];
   var PAL_F = ['#5aa2ff', '#ff8a65', '#69db7c', '#9775fa', '#f06595', '#3bc9db'];
@@ -72,7 +72,7 @@
     'La diferència mitjana amb {0} és de {1}, un {2} % del valor mitjà de {3} en aquests dies.': ['La diferencia media con {0} es de {1}, un {2} % del valor medio de {3} en estos días.', 'The mean difference with {0} is {1}, {2} % of the mean value of {3} over these days.'],
     'Diferència mitjana entre les corbes de l\'1 de novembre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.': ['Diferencia media entre las curvas del 1 de noviembre al {0}: cuanto más pequeña, más parecidas. La barra más corta es la temporada más parecida. Es una comparación, no una previsión.', 'Mean difference between the curves from 1 November to {0}: the smaller, the more alike. The shortest bar is the most similar season. It is a comparison, not a forecast.'],
     'Diferència mitjana entre les corbes de l\'1 d\'octubre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.': ['Diferencia media entre las curvas del 1 de octubre al {0}: cuanto más pequeña, más parecidas. La barra más corta es la temporada más parecida. Es una comparación, no una previsión.', 'Mean difference between the curves from 1 October to {0}: the smaller, the more alike. The shortest bar is the most similar season. It is a comparison, not a forecast.'],
-    'Sentinel-2 interpolat cada 2 dies, com a la portada.': ['Sentinel-2 interpolado cada 2 días, como en la portada.', 'Sentinel-2 interpolated every 2 days, as on the home page.'],
+    'Sentinel-2 interpolat dia a dia, com a la portada.': ['Sentinel-2 interpolado día a día, como en la portada.', 'Sentinel-2 interpolated day by day, as on the home page.'],
     'MODIS és context climàtic (des del 2000, menys detall); la xifra de referència del web és la de Sentinel-2.': ['MODIS es contexto climático (desde 2000, menos detalle); la cifra de referencia de la web es la de Sentinel-2.', 'MODIS is climate context (since 2000, less detail); the reference figure on this site is the Sentinel-2 one.'],
     'cap': ['ninguno', 'none'],
     'Consultant les estacions de la XEMA…': ['Consultando las estaciones de la XEMA…', 'Querying XEMA stations…'],
@@ -140,7 +140,7 @@
   function $(id) { return document.getElementById(id); }
   // Temporada d'una data: de l'1 d'agost al 31 de juliol (sèries) …
   function tempDe(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 8 ? a : a - 1; }
-  // … i la de la portada per als càlculs Sentinel-2 cada 2 dies (rànquing, habitual): de novembre a octubre
+  // … i la de la portada per als càlculs Sentinel-2 dia a dia (rànquing, habitual): de novembre a octubre
   function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a : a - 1; }
   // Totes les temporades es dibuixen sobre un calendari de referència (oct. 2003 – jul. 2004, amb 29 de febrer)
   function xRef(d) { var m = Number(d.slice(5, 7)); return new Date(m >= 8 ? 2003 : 2004, m - 1, Number(d.slice(8, 10))).getTime(); }
@@ -256,7 +256,7 @@
 
   // Tram sense dades (p. ex. més de 15 dies sense imatge clara): puntejat
   function FORAT(c) { return c.p0.skip || c.p1.skip ? [2, 5] : undefined; }
-  // ---------- Sentinel-2 interpolat cada 2 dies des de l'1 de novembre (el mateix càlcul que la portada)
+  // ---------- Sentinel-2 interpolat dia a dia des de l'1 de novembre (el mateix càlcul que la portada)
   function valS2(q, camp) { return q == null ? null : camp === 'km2' ? (q.neu_est_ha == null ? null : q.neu_est_ha / 100) : q.pct_nevat; }
   function interpS2(zona, a, camp) {
     var ini = Date.UTC(a, 10, 1);
@@ -308,7 +308,8 @@
     var cz = perZona(D.resum.clima, z), cl = cz && cz[v.hab];
     if (!cl || !cl.mitjana) { return null; }
     var idx = {}; D.resum.dies_clima.forEach(function (md, i) { idx[md] = i; });
-    var p = D.resum.periode_clima, per = p ? p[0] + '–' + (p[1] + 1) : '';
+    var p = D.resum.periode_clima, des = v.k === 'iso' && D.resum.parametres && D.resum.parametres.xema_des_de;   // la isoterma comença el 2002-03
+    var per = p ? Math.max(p[0], des || p[0]) + '–' + (p[1] + 1) : '';
     function serieClima(arr) { return arr ? D.resum.dies_clima.map(function (md, i) { return { x: xRef((Number(md.slice(0, 2)) >= 8 ? '2003-' : '2004-') + md), y: arr[i] }; }) : null; }
     return { nom: 'Habitual ' + CURT[v.f] + ' ' + per, curt: CURT[v.f], mitjana: serieClima(cl.mitjana), p10: serieClima(cl.p10), p90: serieClima(cl.p90),
       f: function (d) { var i = idx[d.slice(5)]; return i == null ? null : cl.mitjana[i]; } };
@@ -558,7 +559,7 @@
     { k: 's2_mitjana', f: 's2', nom: 'Superfície nevada mitjana', u: 'km²', desc: 'Superfície nevada mitjana entre l\'1 de novembre i l\'1 de juny (Sentinel-2, com al rànquing de la portada).' },
     { k: 's2_max', f: 's2', nom: 'Superfície nevada màxima', u: 'km²', desc: 'La superfície nevada més gran vista en una imatge Sentinel-2 de la temporada.' },
     { k: 'alta_max', f: 'alta', nom: "Màxim d'aigua a la neu", u: 'mm', dec: 1, beta: true, desc: "El màxim setmanal d'aigua a la neu de la millor estimació (Sentinel-2 + XEMA), des del 2021." },
-    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0 °C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de l\'isoterma de 0 °C de desembre a març (estacions XEMA). Només per a tota l\'àrea.' },
+    { k: 'isoterma_hivern', f: 'xema', nom: "Isoterma de 0 °C d'hivern", u: 'm', tota: true, desc: 'Altitud mitjana de la isoterma de 0 °C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.' },
     { k: 'dies_neu', f: 'modis', nom: 'Dies de neu', u: 'dies', desc: 'Nombre mitjà de dies que un punt de la zona ha estat nevat (de l\'1 d\'octubre al 31 de juliol).' },
     { k: 'dies_50', f: 'modis', nom: 'Dies amb més de mitja zona nevada', u: 'dies', desc: 'Dies en què més de la meitat de la zona era nevada.' },
     { k: 'sup_max_km2', f: 'modis', nom: 'Superfície màxima', u: 'km²', desc: 'La superfície nevada més gran de la temporada (MODIS).' },
@@ -718,7 +719,7 @@
   function seriesSemblants(z) {
     if (E.pf === 's2') {
       var out = {}; tempsS2().forEach(function (a) { var s = interpS2(z, a, 'km2'); if (s) { out[a] = s; } });
-      return Promise.resolve({ s: out, u: 'km²', dec: 0, x: function (a, i) { return xRef(dataGrid(a, i)); }, d: function (a, i) { return dataGrid(a, i); }, min: 10 });
+      return Promise.resolve({ s: out, u: 'km²', dec: 0, x: function (a, i) { return xRef(dataGrid(a, i)); }, d: function (a, i) { return dataGrid(a, i); }, min: 20 });
     }
     $('p-buit').hidden = false; $('p-buit-t').textContent = F('Carregant {0} temporades MODIS…', D.resum.temporades.length);
     return Promise.all(D.resum.temporades.map(function (a) { return clima(a).catch(function () { return null; }); })).then(function (ts) {
@@ -770,7 +771,7 @@
         return '<li><span class="pos">' + (k + 1) + '</span><span class="nom-t">' + nomTemp(r.a) + '</span><span class="barra-r"><i style="width:' + Math.max(2, 100 * r.d / mx).toFixed(1) + '%"></i></span><span class="val">' + num(r.d, R.dec) + ' ' + R.u + '</span></li>';
       }).join('');
       $('p-nota').innerHTML = frases([F(E.pf === 's2' ? 'Diferència mitjana entre les corbes de l\'1 de novembre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.' : 'Diferència mitjana entre les corbes de l\'1 d\'octubre al {0}: com més petita, més semblants. La barra més curta és la temporada més semblant. És una comparació, no una previsió.', mesDia(fiX)),
-        F(E.pf === 'modis' ? 'MODIS és context climàtic (des del 2000, menys detall); la xifra de referència del web és la de Sentinel-2.' : 'Sentinel-2 interpolat cada 2 dies, com a la portada.')]);
+        F(E.pf === 'modis' ? 'MODIS és context climàtic (des del 2000, menys detall); la xifra de referència del web és la de Sentinel-2.' : 'Sentinel-2 interpolat dia a dia, com a la portada.')]);
       exportP = { titol: F('Temporades semblants a {0} · {1}', nomTemp(E.pa), z), canvas: $('g-lab-p'), fonts: [E.pf === 's2' ? 'Sentinel-2' : 'MODIS'],
         cap: ['temporada', 'diferencia_mitjana (' + R.u + ')', 'dies_comparats_fins'], files: rank.map(function (r) { return [nomTemp(r.a), Math.round(r.d * 10) / 10, dataFi]; }) };
     });

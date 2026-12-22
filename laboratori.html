@@ -689,7 +689,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>Estacions XEMA</b>: gruix de neu mesurat cada dia, amb el mateix filtre de lectures errònies que la resta del web. A «Gruix per cota» es consulten en directe (dades obertes del Meteocat) i es fa la mitjana de les lectures de 09:00 a 12:59 UTC, la mateixa finestra de la validació.</li>
       <li><b>Aigua a la neu, millor estimació</b> (Sentinel-2 + XEMA, des del 2021) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a>: el mateix càlcul setmanal de la pàgina d'hidrologia. El gruix per franja que en surt és el gruix de les estacions de més de 2.100 m multiplicat per un factor de cota (0,41 per sota de 1.900 m, que puja fins a 1 a 2.200 m).</li>
       <li><b>MODIS</b> (des del 2000) i <b>ERA5-Land</b> (model) són context climàtic: serveixen per comparar amb el passat, però tenen menys detall.</li>
-      <li><b>L'habitual</b> de Sentinel-2 és la mitjana de les altres temporades Sentinel-2, interpolades cada 2 dies entre imatges clares separades 15 dies o menys, el mateix càlcul que el «% de l'habitual» de la portada. El de MODIS, ERA5-Land i la isoterma és la climatologia de les temporades des del 2000 (la mateixa de la pàgina Clima): la mitjana i el rang de 8 de cada 10 temporades.</li>
+      <li><b>L'habitual</b> de Sentinel-2 és la mitjana de les altres temporades Sentinel-2, interpolades dia a dia entre imatges clares separades 15 dies o menys, el mateix càlcul que el «% de l'habitual» de la portada. El de MODIS, ERA5-Land i la isoterma és la climatologia de les temporades des del 2000 (la mateixa de la pàgina Clima): la mitjana i el rang de 8 de cada 10 temporades.</li>
       <li><b>La r de Pearson</b> mesura la relació lineal entre dos indicadors, només amb les temporades acabades.</li>
       <li><b>La semblança</b> entre temporades és la diferència absoluta mitjana entre les dues corbes durant els mateixos dies (cal que coincideixin almenys 8 de cada 10 dies).</li>
     </ul>
@@ -710,6 +710,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="dades-web.js?v=1" defer></script>
-<script src="laboratori.js?v=40" defer></script>
+<script src="laboratori.js?v=42" defer></script>
 </body>
 </html>

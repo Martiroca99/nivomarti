@@ -63,7 +63,15 @@
  "bpa": {
   "data": "2026-12-22",
   "grau": 3,
-  "abans": 3
+  "zones": {
+   "Aran - Franja Nord de la Pallaresa": 3,
+   "Ribagorçana - Vall Fosca": 2,
+   "Pallaresa": 2,
+   "Perafita - Puigpedrós": 1,
+   "Vessant Nord del Cadí - Moixeró": 1,
+   "Ter - Freser": 1,
+   "Prepirineu": 1
+  }
  },
  "raco_s2": {
   "Tota l'àrea": "2026-12-15",
