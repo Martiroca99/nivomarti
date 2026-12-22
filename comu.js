@@ -3297,7 +3297,11 @@ document.addEventListener('click', function (e) {
   function treuPill() { if (pill && !pill.classList.contains('boto')) { pill.classList.remove('veu'); } }
   function refresca() {
     if (fet) { return; } fet = true;
-    try { sessionStorage.setItem('app-fresc', String(Date.now())); } catch (e) {}
+    try {
+      sessionStorage.setItem('app-fresc', String(Date.now()));
+      // Si la portada d'entrada encara és oberta, després de recarregar torna a sortir (amb la xifra nova) i no es talla
+      if (window.portadaOberta && window.portadaOberta()) { sessionStorage.setItem('portada-torna', '1'); }
+    } catch (e) {}
     var c = sw.controller, anar = function () { location.reload(); };
     if (!c || !window.MessageChannel) { return anar(); }
     // El service worker ha de saber-ho abans que arribi la recàrrega (primer la xarxa durant 20 s)

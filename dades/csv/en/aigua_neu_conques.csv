@@ -1,6 +1,6 @@
 ﻿# Snow water equivalent (SWE) by basin, high resolution, weekly since 2016 (BETA)
 # Source: Copernicus Sentinel-2 + XEMA snow depth (Meteocat), compared with Copernicus ERA5-Land
-# Data updated: 2026-12-15T05:40Z
+# Data updated: 2026-12-21T18:12Z
 # Method version (metode_versio): 2.0-ndsi0.5
 # Processing version (changes when the series is recomputed): 5
 # Citation: Roca Camps, M. (2026). La neu en xifres: superfície nevada del Pirineu de Catalunya [Snow in Numbers: snow cover of the Catalan Pyrenees] (method v2.0) [website and dataset]. https://laneuenxifres.cat/
@@ -1986,11 +1986,19 @@ data,temporada,zona_id,zona,area_km2,neu_km2,vist,qualitat,swe_mm,swe_hm3,gruix_
 2026-12-03,2026,cadi,Vessant Nord del Cadí - Moixeró,133.0,5.8,1.0,A,0.4,0.05,5.0,0.3,0.04,6.8,5
 2026-12-03,2026,ter,Ter - Freser,434.0,0.8,1.0,A,0.0,0.01,5.6,0.2,0.08,6.8,5
 2026-12-03,2026,prepirineu,Prepirineu,508.7,1.6,1.0,A,0.0,0.01,4.2,0.1,0.07,6.8,5
-2026-12-10,2026,tot,Tota l'àrea,3741.5,627.8,1.0,A,3.1,11.47,9.3,,,10.7,6
-2026-12-10,2026,aran,Aran - Franja Nord de la Pallaresa,864.6,268.5,1.0,A,5.7,4.94,9.3,,,10.7,6
-2026-12-10,2026,ribagorcana,Ribagorçana - Vall Fosca,486.4,154.7,1.0,A,6.2,3.03,9.9,,,10.7,6
-2026-12-10,2026,pallaresa,Pallaresa,1045.4,108.7,1.0,A,1.8,1.92,8.9,,,10.7,6
-2026-12-10,2026,perafita,Perafita - Puigpedrós,269.4,26.9,1.0,A,2.0,0.55,10.3,,,10.7,6
-2026-12-10,2026,cadi,Vessant Nord del Cadí - Moixeró,133.0,31.3,1.0,A,3.5,0.46,7.5,,,10.7,6
-2026-12-10,2026,ter,Ter - Freser,434.0,2.4,1.0,A,0.1,0.04,8.2,,,10.7,6
-2026-12-10,2026,prepirineu,Prepirineu,508.7,35.2,1.0,A,1.0,0.52,7.5,,,10.7,6
+2026-12-10,2026,tot,Tota l'àrea,3741.5,627.8,1.0,A,3.1,11.54,9.3,1.6,5.94,10.7,6
+2026-12-10,2026,aran,Aran - Franja Nord de la Pallaresa,864.6,268.5,1.0,A,5.8,4.98,9.4,2.1,1.86,10.7,6
+2026-12-10,2026,ribagorcana,Ribagorçana - Vall Fosca,486.4,154.7,1.0,A,6.3,3.05,10.0,2.2,1.06,10.7,6
+2026-12-10,2026,pallaresa,Pallaresa,1045.4,108.7,1.0,A,1.8,1.93,9.0,2.4,2.47,10.7,6
+2026-12-10,2026,perafita,Perafita - Puigpedrós,269.4,26.9,1.0,A,2.0,0.55,10.3,1.6,0.43,10.7,6
+2026-12-10,2026,cadi,Vessant Nord del Cadí - Moixeró,133.0,31.3,1.0,A,3.5,0.47,7.6,0.2,0.03,10.7,6
+2026-12-10,2026,ter,Ter - Freser,434.0,2.4,1.0,A,0.1,0.04,8.2,0.2,0.07,10.7,6
+2026-12-10,2026,prepirineu,Prepirineu,508.7,35.2,1.0,A,1.0,0.53,7.6,0.1,0.03,10.7,6
+2026-12-17,2026,tot,Tota l'àrea,3741.5,548.3,1.0,A,3.0,11.06,9.7,,,10.7,6
+2026-12-17,2026,aran,Aran - Franja Nord de la Pallaresa,864.6,365.8,1.0,A,8.4,7.26,9.5,,,10.7,6
+2026-12-17,2026,ribagorcana,Ribagorçana - Vall Fosca,486.4,94.5,1.0,A,4.1,2.01,10.2,,,10.7,6
+2026-12-17,2026,pallaresa,Pallaresa,1045.4,60.8,1.0,A,1.2,1.26,10.0,,,10.7,6
+2026-12-17,2026,perafita,Perafita - Puigpedrós,269.4,7.7,1.0,A,0.6,0.17,10.6,,,10.7,6
+2026-12-17,2026,cadi,Vessant Nord del Cadí - Moixeró,133.0,7.8,1.0,A,1.1,0.15,9.0,,,10.7,6
+2026-12-17,2026,ter,Ter - Freser,434.0,0.5,1.0,A,0.0,0.01,10.2,,,10.7,6
+2026-12-17,2026,prepirineu,Prepirineu,508.7,11.2,1.0,A,0.4,0.2,8.4,,,10.7,6

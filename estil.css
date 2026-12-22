@@ -4675,3 +4675,8 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 .portada .estels-reals { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .portada .estels-reals circle { fill: #f4f6ff; }
 .portada .estels-reals circle.viu { filter: drop-shadow(0 0 3px rgba(220, 232, 255, .8)); }
+/* Portada: el mapa va primer i les xifres a sota (Martí, 21-XII); la llegenda, plegada */
+#estat .barra + .avis + .mapa-neu, #estat .barra + .mapa-neu { margin-top: var(--esp-2); }
+.mapa-neu + .resum-ara { margin-top: var(--esp-3); padding-top: 0; }
+.mapa-neu figcaption details.plec-llegenda .llegenda-mapa { display: block; padding-top: 4px; line-height: 1.9; }
+.mapa-neu figcaption details.plec-llegenda .llegenda-mapa > i:first-child { margin-left: 0; }
