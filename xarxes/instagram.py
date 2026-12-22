@@ -336,14 +336,14 @@ class Dades:
         return im
 
     def setmana_passada(self, any_t):
-        """La setmana d'aquell hivern més propera al dia d'avui (±4 dies, amb el 90 % visible o més)."""
-        avui = dt.date.fromisoformat(self.dia)
+        """La setmana d'aquell hivern més propera a la data de l'última imatge (±4 dies, amb el 90 % visible o més).
+        La referència és la imatge, no el dia: es compara amb la neu d'ara, i si fa setmanes que no hi ha cap imatge clara no seria la mateixa època."""
+        ref = dt.date.fromisoformat(self.img)
         millor = None
         for w in self.tl['temporades'].get(str(any_t), []):
             d = dt.date.fromisoformat(w['d'])
-            dif = abs((d.replace(year=avui.year if d.month == avui.month or abs(d.month - avui.month) < 6 else d.year) - avui).days) \
-                if (d.month, d.day) != (2, 29) else 99
-            dif = min(dif, abs(((d.month - avui.month) * 30 + d.day - avui.day)))
+            # la mateixa data l'any abans, el mateix any i l'any després: així el 29 de desembre i el 2 de gener són a 4 dies
+            dif = min(abs((d.replace(year=y, day=28 if (d.month, d.day) == (2, 29) else d.day) - ref).days) for y in (ref.year - 1, ref.year, ref.year + 1))
             if dif <= 4 and w.get('hd') and w.get('vist', 0) >= .9 and (not millor or dif < millor[0]):
                 millor = (dif, w)
         return millor[1] if millor else None
@@ -406,9 +406,11 @@ def curiositats(D):
                          'només un %d %%. La mitjana de tots aquests anys és del %d %%, i %d dels %d Nadals van quedar per sota.\n\n'
                          'Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina '
                          "per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.\n\n"
-                         'Encara falta per saber com serà aquest Nadal. Tu què hi apostes?'
+                         '%s'
                          % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana']),
-                            sum(1 for _, v in an if v < r['mitjana']), len(an))),
+                            sum(1 for _, v in an if v < r['mitjana']), len(an),
+                            'Encara falta per saber com serà aquest Nadal. Tu què hi apostes?' if avui.month == 12 and avui.day < 25
+                            else 'I tu, quin Nadal recordes amb més neu?')),
                 'etiquetes': ('sabies', '#nadal')})
     # 2. Fins quan dura la neu a cada altitud (Sentinel-2, dades/fusio.json)
     fu = J('dades/fusio.json')
@@ -519,7 +521,7 @@ def temporada(d):
 
 
 def hiverns(D):
-    """(temporada, km²) de cada hivern a la setmana més propera a avui (sèrie Sentinel-2 del timelapse)."""
+    """(temporada, km²) de cada hivern a la setmana més propera a la de l'última imatge (sèrie Sentinel-2 del timelapse)."""
     out = []
     for a in sorted(D.tl['temporades']):
         if a == max(D.tl['temporades']):
@@ -540,11 +542,11 @@ def rang_hiverns(D, km_ara):
     mx, mn = max(H, key=lambda x: x[1]), min(H, key=lambda x: x[1])
     n = len(tots)
     if pos == n:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
     elif pos == 1:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té més en aquest punt de l\'hivern.' % n
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té més en aquest punt de l\'hivern.' % n
     else:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
     return cap + ' La més nevada va ser la %s, amb %s km²; la que menys, la %s, amb %s km².' % (mx[0], num(mx[1]), mn[0], num(mn[1]))
 
 
@@ -993,11 +995,12 @@ def publicables(arrel, dies):
         for p in pla['peces']:
             ext = p['fitxer'].rsplit('.', 1)[-1].lower()
             text = p.get('text', '').strip()
-            if p['tipus'] not in ('post', 'reel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
+            if p['tipus'] not in ('post', 'reel', 'carrusel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
                     or len(text) > 2200 or len(re.findall(r'#\w+', text)) > 5:
                 continue
             with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
-                fo.write('%s\n%sdies/%s/%s\n%d\n%s\n' % (p['tipus'], BASE, dia, p['fitxer'], p.get('portada_ms', 3000), text))
+                adreces = '|'.join('%sdies/%s/%s' % (BASE, dia, f) for f in p.get('fitxers') or [p['fitxer']])     # un carrusel en té sis
+                fo.write('%s\n%s\n%d\n%s\n' % (p['tipus'], adreces, p.get('portada_ms', 3000), text))
 
 
 def paquet(dia, out, xema=None):
@@ -1020,22 +1023,33 @@ def paquet(dia, out, xema=None):
         pla['peces'].append({'hora': hora, 'tipus': 'story', 'fitxer': f})
 
     amb_xema = bool(estacions_xema(D, 3))
-    # Posts: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, el gruix de les estacions (dada del dia)
-    post('09:00', post_neu(D, out) if D.nova or not amb_xema else post_gruix(D, out))
-    post('21:00', post_sabies(D, out, t['curiositat']))
-    # Reels (xarxes/instagram_reels.py): dos vídeos al dia, al migdia i a la tarda, al lloc dels posts del cim i de «tal dia com avui»
+    # Post: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, per torn, el gruix de les estacions (dada
+    # del dia) i una curiositat
+    post('09:00', post_neu(D, out) if D.nova else post_gruix(D, out) if amb_xema and D.n % 2 else post_sabies(D, out, t['curiositat']))
+    # Reels i carrusel a pantalla completa (xarxes/instagram_foto.py): cim al migdia, carrusel a la tarda i Landsat al vespre.
+    # A les 18 h, el vídeo ja fet que toqui (xarxes/reels-marti) o el reel de l'estat actual (xarxes/instagram_reels.py).
+    import instagram_foto as FF
     import instagram_reels as RR
-    RR.I.AVUI_IMG[0], RR.I.NOMS[0] = AVUI_IMG[0], NOMS[0]
-    DR = RR.I.Dades(dia, xema)
-    propi = video_propi(dia, out)
-    for hora, (quin, arg) in zip(('13:00', '18:00'), RR.reels_del_dia(DR)):
-        if propi and hora == propi['hora']:
-            pla['peces'].append(propi)   # vídeo ja fet (xarxes/reels-marti): ocupa el lloc del segon reel
-            continue
-        f, text, errors = RR.fes(DR, out, quin, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 2, quin))
+    M = RR.I        # el mòdul «instagram» que importen els altres: té el seu propi estat quan aquest fitxer és el principal
+    M.AVUI_IMG[0], M.NOMS[0] = AVUI_IMG[0], NOMS[0]
+    DR = M.Dades(dia, xema)
+
+    def peca(hora, tipus, fitxers, text, errors, portada_ms=3000):
         if errors:
-            ERRORS.setdefault(f, []).extend(errors)
-        pla['peces'].append({'hora': hora, 'tipus': 'reel', 'fitxer': f, 'text': text})
+            ERRORS.setdefault(fitxers[0], []).extend(errors)
+        pla['peces'].append({'hora': hora, 'tipus': tipus, 'fitxer': fitxers[0], 'fitxers': fitxers, 'text': text, 'portada_ms': portada_ms})
+
+    for hora, (clau, arg) in zip(('13:00', '16:00', '21:00'), FF.peces_del_dia(DR)):
+        f, text, errors = FF.fes(DR, out, clau, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 3, clau))
+        peca(hora, 'carrusel' if clau.startswith('carrusel') else 'reel', f, text, errors, FF.PORTADA_MS.get(clau, 0))
+        R._REG.clear()
+    propi = video_propi(dia, out)
+    if propi:
+        pla['peces'].append(propi)
+    else:
+        quin, arg = RR.reels_del_dia(DR)[1]
+        f, text, errors = RR.fes(DR, out, quin, arg, 'reel2_%s.mp4' % quin)
+        peca('18:00', 'reel', [f], text, errors)
     R._REG.clear()   # els textos dels vídeos ja estan revisats: que no es barregin amb els de les stories
     # Stories
     import story as ST

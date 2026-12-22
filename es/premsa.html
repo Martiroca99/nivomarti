@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=b60b36fd"></script>
+  <script src="i18n/es.js?v=9483182b"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Prensa: datos, imágenes y logotipos · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=84809be2">
+  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
   <style>
   .premsa-intro { font-size: 1.05rem; }
   .premsa-text { position: relative; background: var(--fons); border-left: 4px solid var(--neu); border-radius: 0 8px 8px 0; padding: 10px 14px 12px; margin: 6px 0 14px; }
@@ -52,13 +52,13 @@
     .premsa-galeria { gap: 22px; }
     .premsa-galeria img { height: auto; }
     .premsa-galeria .premsa-mobil img { width: auto; max-width: 60%; height: auto; max-height: 480px; margin: 0 auto; border-radius: 18px; }
-    .premsa-galeria .premsa-mobil figcaption { text-align: center; }
+    .premsa-galeria .premsa-mobil figcaption { text-align-last: center; }
   }
   .premsa-xifres { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 600px) { .premsa-xifres { grid-template-columns: 1fr 1fr; } .premsa-xifres .xifra:last-child { grid-column: auto; } }
   .premsa-galeria a:hover img, .premsa-galeria a:focus-visible img { transform: translateY(-2px); }
-  .premsa-galeria figcaption, .premsa-logos figcaption { font-size: .88rem; color: var(--suau); margin-top: 6px; text-align: left; hyphens: manual; }
-  .premsa-galeria figcaption a, .premsa-logos figcaption a { white-space: nowrap; margin-left: 4px; }
+  .premsa-galeria figcaption, .premsa-logos figcaption { font-size: .88rem; color: var(--suau); margin-top: 6px; }
+  .premsa-galeria figcaption a, .premsa-logos figcaption a { margin-left: 4px; }
   .premsa-galeria figcaption > a::before, .premsa-logos figcaption > a:first-of-type::before { content: "↓ "; }
   .premsa-informes { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--targeta-vora); }
   .premsa-informes li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 6px 0; border-bottom: 1px solid var(--targeta-vora); text-align: left; }
@@ -673,7 +673,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=169"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=170"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=2" defer></script>
 <script src="premsa.js?v=18" defer></script>
 </body>

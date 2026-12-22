@@ -1435,7 +1435,6 @@ window.gruixAra = function (s) {
     'footer .boto-app:hover,footer .boto-app:focus-visible{background:rgba(143,193,255,.24);border-color:#fff}' +
     '.guia-app-fons{position:fixed;inset:0;z-index:2001;background:rgba(8,22,46,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:guia-fons .2s ease-out}' +
     '@media(min-width:700px){.guia-app-fons{align-items:center}}' +
-    '.guia-app ol,.guia-app li,.guia-app .nota{text-align:left;hyphens:manual}' +   /* justificat deixava forats grans al costat de les icones */
     '.guia-app{position:relative;max-width:420px;width:100%;box-sizing:border-box;padding:18px 20px 16px;border-radius:18px;background:var(--targeta-b,#fff);color:var(--text,#1d2330);' +
     'border:1px solid var(--targeta-vora,#d4e2f1);box-shadow:0 14px 40px rgba(8,22,46,.35);font-size:.95rem;line-height:1.45;animation:avis-app .3s ease-out;margin-bottom:env(safe-area-inset-bottom)}' +
     '.guia-app .cap{display:flex;align-items:center;gap:12px;margin-bottom:10px}.guia-app .cap img{width:48px;height:48px;border-radius:12px}' +

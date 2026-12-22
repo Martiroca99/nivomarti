@@ -940,7 +940,7 @@ header .primer-pla { fill: var(--terra); }
   font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--targeta-vora);
   background: var(--targeta-b); color: var(--text); max-width: 62vw;
 }
-.intro-clima { margin: 2px 0 6px; color: var(--suau); max-width: 70em; }
+.intro-clima { margin: 2px 0 6px; color: var(--suau); }
 .franges { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; height: 20px; margin: 8px 0 18px; position: relative; }
 .franges i { display: block; border-radius: 3px; }
 .franges span { position: absolute; top: 22px; font-size: .72rem; color: var(--suau); }
@@ -1015,7 +1015,7 @@ section[hidden] { display: none !important; }
 .m-aviat-c { border: 1px dashed var(--targeta-vora); border-radius: 12px; padding: 14px 16px; background: var(--targeta-a); }
 .m-aviat-c h3 { margin: 4px 0 6px; }
 .m-aviat-c p { margin: 0; color: var(--suau); font-size: .92rem; }
-.m-credits { max-width: 70em; margin: 0 auto; }
+.m-credits { margin: 0; }
 .m-tria-atles { justify-content: flex-start; margin: 6px 0 10px; }
 .m-atles-cont { position: relative; }
 .m-atles { display: block; width: 100%; cursor: crosshair; }
@@ -1095,28 +1095,29 @@ section[hidden] { display: none !important; }
 .tl-nota .llegenda-mapa .tl-neu { background: #85e7f6; margin-left: 0; box-shadow: 0 0 0 1px rgba(15,23,42,.25); }
 @media (max-width: 600px) { .tl-rotul { font-size: .78rem; left: 6px; top: 6px; } }
 
-/* Text justificat a tot el web (des. 2026): paràgrafs, llistes, definicions i peus.
-   La partició de mots (hyphens) segueix l'idioma de cada pàgina (lang="ca|es|en")
-   i evita els forats entre paraules a les columnes estretes del mòbil.
-   Especificitat zero (:where): qualsevol regla amb text-align propi (taules, xifres,
-   botons, rànquings) continua manant. Els blocs centrats i la interfície queden igual. */
-:where(p, li, dd, figcaption, blockquote) {
+/* Text justificat a tot el web: paràgrafs, llistes, definicions, peus i les frases de sota de cada xifra o enllaç.
+   La partició de mots (hyphens) segueix l'idioma de cada pàgina (lang="ca|es|en") i evita els forats entre paraules
+   a les columnes estretes. Especificitat zero (:where): només en queden fora títols, botons, taules, llegendes de
+   mapa i etiquetes curtes, que porten el seu text-align.
+   No poseu text-align: left (ni hyphens: manual) a cap frase: .github/scripts/prova_justificat.js ho comprova. */
+:where(p, li, dd, figcaption, blockquote, .detall, .avanc-clima .sub, .enllac-pagina > span:not(.fletxa-pagina),
+       .av-text, .rd-s, .rd-t, .v3d-obre small, .m-comp-fila small, .enllac-pagina small,
+       .premsa-informes small, .taula td small, #avanc-t, .n3-data, .formula.cita) {
   text-align: justify;
   -webkit-hyphens: auto;
   hyphens: auto;
-  hyphenate-limit-chars: 7 3 3;
+  hyphenate-limit-chars: 6 3 2;
 }
-:where(header, footer, nav, .leaflet-container, .portada, .visor-facana, .visor-mobil, .xifra, .pas,
-       .sense-dades, .avis-directe, .imatge-blanca, .m-dia, .orients, .v3d, .v3d-carrega,
-       .ranking, .cr-arxiu, .s-llista, .camp-llista, .fitxa-zona, .rd-graella, .punt-pop, .estat-buit)
+/* Interfície amb text curt: menús, bafarades de Leaflet, passos i dies de la setmana */
+:where(header, nav, .leaflet-container, .portada, .pas, .avis-directe, .m-dia, .orients, .v3d, .v3d-carrega)
   :where(p, li, dd, figcaption, blockquote) {
   text-align: inherit;
   -webkit-hyphens: manual;
   hyphens: manual;
 }
-/* Línies de fonts (Font: Sentinel-2 · mètode · validació…): curtes i plenes de punts volats; justificades
-   feien forats grans entre paraules al mòbil, sobretot en castellà */
-:where(p.procedencia) { text-align: left; }
+:where(header .tecnic, .leaflet-popup-content p, .portada .pt-font) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+/* Blocs centrats: les línies plenes, justificades, i l'última, centrada */
+:where(.visor-facana p, .sense-dades span, .imatge-blanca p, .portada .pt-font, .estat-buit) { text-align: justify; text-align-last: center; }
 
 /* ===================================================================
    Polit del disseny (des. 2026): mateixa identitat, colors i estructura;
@@ -1134,7 +1135,6 @@ section[hidden] { display: none !important; }
 /* Tipografia */
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 h1, h2, h3 { text-wrap: balance; }
-p, li, figcaption { text-wrap: pretty; }
 h2 { letter-spacing: -.012em; font-weight: 700; }
 header h1 { font-weight: 800; letter-spacing: -.025em; }
 .valor, .orients b, .xifra b, .m-val { font-variant-numeric: tabular-nums; }
@@ -1239,7 +1239,7 @@ footer a { white-space: nowrap; }
 [hidden] { display: none !important; }
 
 /* Peu: data de les dades, llicència i fonts */
-footer .peu-llicencia { margin: 8px auto 0; max-width: 900px; font-size: .8rem; line-height: 1.7; opacity: .85; }
+footer .peu-llicencia { text-wrap: wrap; margin: 8px auto 0; max-width: 900px; font-size: .8rem; line-height: 1.7; opacity: .85; text-align: justify; text-align-last: center; }
 footer .peu-llicencia time { color: #fff; font-weight: 600; }
 /* Com citar-lo (Sobre el projecte) */
 .cita { position: relative; padding-right: 92px; overflow-wrap: anywhere; }
@@ -1288,7 +1288,7 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .cap-grafic .boto-ajuda + .boto-comparteix { margin: 0 auto 0 -8px; }
 .ajuda { position: absolute; z-index: 2000; padding: 12px 34px 6px 14px; border-radius: 10px; border: 1px solid var(--targeta-vora);
   background: var(--targeta-b); color: var(--text); box-shadow: 0 10px 30px rgba(8, 24, 49, .25);
-  font-size: .86rem; line-height: 1.5; text-align: left; }
+  font-size: .86rem; line-height: 1.5; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .ajuda:focus { outline: none; }
 .ajuda:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
 .ajuda p { margin: 0 0 8px; }
@@ -1357,7 +1357,7 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .resposta-dia h3 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: -.01em; }
 .rd-l { display: flex; gap: 10px; align-items: baseline; margin: 6px 0; font-size: 1.02rem; line-height: 1.45; }
 .rd-ic { flex: none; width: 1.4em; text-align: center; }
-.rd-t a { color: var(--neu); font-weight: 600; white-space: nowrap; }
+.rd-t a { color: var(--neu); font-weight: 600; }
 .rd-d { color: var(--suau); font-size: .9rem; }
 .rd-grau { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 6px; font-style: normal; font-weight: 700; font-size: .85em; color: #111; vertical-align: .05em; }
 .rd-accions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -1451,7 +1451,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .pq-b { display: inline-block; white-space: nowrap; margin-right: .9em; font-variant-numeric: tabular-nums; }
 .punt-vist { color: var(--suau); }
 .punt-neu .punt-edat::before { content: "· "; }
-.m-fusio a { margin-left: .3rem; white-space: nowrap; color: var(--neu); }
+.m-fusio a { margin-left: .3rem; color: var(--neu); }
 @media (max-width: 600px) { .fu-lloc { height: 320px; } .fu-any { min-width: 4.8rem; } }
 
 /* ---------- Crònica setmanal (cronica.html) ---------- */
@@ -1464,7 +1464,7 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 @media (max-width: 600px) { .cr-cos:empty { min-height: 100vh; } }
 .cr-cos p { font-size: 1.05rem; line-height: 1.6; margin: 0 0 .8rem; }
 .cr-records { margin: 0 0 1rem; padding: .55rem .8rem; border-left: 3px solid var(--neu); background: var(--targeta-a); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
-.cr-records a { color: var(--neu); font-weight: 600; white-space: nowrap; }
+.cr-records a { color: var(--neu); font-weight: 600; }
 /* Mentre arriba la crònica: el títol i els rècords ja ocupen el seu lloc, i la pel·lícula de sota no salta (CLS 0,13 → ~0) */
 .cr-titol:empty { min-height: 1.6em; }
 .cr-records.reserva:empty { min-height: calc(3 * 1.5em + 1.1rem); visibility: hidden; }
@@ -2053,7 +2053,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .n3-ruta-xifres span { font-size: .78rem; color: var(--suau); }
 .n3-ruta-xifres b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .n3-ruta-perfil { display: block; width: 100%; height: 170px; margin-top: .8rem; touch-action: pan-y; cursor: crosshair; }
-.n3-ruta-punt { min-height: 1.2em; margin: .2rem 0 0; font-size: .84rem; color: var(--suau); text-align: left; font-variant-numeric: tabular-nums; }
+.n3-ruta-punt { min-height: 1.2em; margin: .2rem 0 0; font-size: .84rem; color: var(--suau); font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .n3-ruta { padding: .8rem .75rem; } .n3-ruta-perfil { height: 150px; } }
 .n3-ruta-xifres b small { display: block; font-size: .78rem; font-weight: 500; color: var(--suau); }
 .n3-ruta .ruta-llegenda i.fr { height: 4px; background: #e11d48; }
@@ -2098,7 +2098,7 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-any:hover { stroke-opacity: .9; stroke-width: 2; }
 .ll-q-rang { background: rgba(31, 111, 235, .09); }
 .ll-q-any { border-top: 1px solid var(--suau); opacity: .6; height: 0 !important; vertical-align: 3px !important; }
-.ll-posicio { margin: 2px 0 6px; font-size: .92rem; color: var(--text); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.ll-posicio { margin: 2px 0 6px; font-size: .92rem; color: var(--text); }
 :root[data-tema="fosc"] .ll-rang { fill: rgba(120, 170, 255, .09); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ll-rang { fill: rgba(120, 170, 255, .09); } }
 .ll-mitjana { fill: none; stroke: var(--suau); stroke-width: 1.5; stroke-dasharray: 5 4; }
@@ -2126,18 +2126,17 @@ html.v3d-obert, html.v3d-obert body { overflow: hidden; }
 .ll-altres b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 600px) { .ll-barra { grid-template-columns: 7.6em 1fr 3.6em; gap: 8px; font-size: .8rem; } }
 .ll-eix { font-size: 13px; }
-.ll-pag .m-frase, .ll-pag .m-explica, .ll-pag .xifra .detall { text-align: left; hyphens: manual; }
 @media (max-width: 600px) { .ll-altres { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ll-altres a { font-size: .84rem; padding: 6px 8px; } }
 #f-pagina a { color: var(--neu); font-weight: 600; text-decoration: none; } #f-pagina a:hover { text-decoration: underline; }
 .ll-altres a { align-items: center; }
 .av-natiu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .6rem 0 1.1rem; }
 .av-boto { font-size: .95rem; padding: 7px 14px; }
-.av-estat { color: var(--suau); font-size: .9rem; text-align: left; }
+.av-estat { color: var(--suau); font-size: .9rem; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 /* Capes de relleu dels mapes (terreny.js): terreny d'allaus nevat i hores de sol a l'hivern */
 .terreny-caixa { max-width: 250px; padding: 8px 10px 7px; border-radius: 10px; background: color-mix(in srgb, var(--targeta-b) 94%, transparent);
   color: var(--text); box-shadow: var(--ombra-hover); font-size: .74rem; line-height: 1.35; text-align: left; hyphens: none; }
 .terreny-caixa b { font-size: .8rem; }
-.terreny-caixa p { margin: 4px 0 2px; color: var(--suau); text-align: left; }
+.terreny-caixa p { margin: 4px 0 2px; color: var(--suau); }
 .terreny-caixa .terreny-apropa { color: var(--text); font-weight: 600; }
 .terreny-caixa .terreny-mes { color: var(--neu); font-size: .72rem; }
 .terreny-caixa b + .beta, .terreny-caixa b + a.beta { margin-left: 2px; }
@@ -2247,8 +2246,7 @@ details.com-llegir > summary::after { content: ''; width: 7px; height: 7px; bord
 details.com-llegir[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
 details.com-llegir[open] > summary { margin-bottom: 6px; }
 @media print { details.plec > summary { display: none; } }
-:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > .m-credits, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec > .m-credits { font-size: .82rem; color: var(--suau); text-align: center; margin: 4px 0; }
-:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec:has(> .m-credits) { text-align: center; } :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec:has(> .m-credits)[open] > .m-credits { text-align: left; }
+:is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > .m-credits, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > details.plec > .m-credits { font-size: .82rem; color: var(--suau); margin: 4px 0; }
 /* El meu racó (raco.js): una línia a dalt d'«Avui al Pirineu» amb la xifra del teu lloc o zona; estrella a les fitxes */
 .rd-raco-fila { display: flex; align-items: stretch; gap: 8px; margin: 2px 0 8px; }
 .rd-raco { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 8px 12px; border-radius: 11px; border: 1px solid var(--targeta-vora); background: color-mix(in srgb, var(--neu) 7%, transparent); color: inherit; text-decoration: none; min-height: 3rem; transition: border-color .15s, transform .15s; }
@@ -2299,7 +2297,7 @@ details.com-llegir[open] > summary { margin-bottom: 6px; }
 [data-tema="fosc"] .rr-avis.actiu { color: #f5c542; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .rr-avis.actiu { color: #f5c542; } }
 .rr-avis:disabled { cursor: progress; }
-.rr-avis-t { margin: -2px 0 8px; font-size: .8rem; color: var(--suau); text-align: left; hyphens: none; }
+.rr-avis-t { margin: -2px 0 8px; font-size: .8rem; color: var(--suau); text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .rr-avis-t[hidden] { display: none; }
 
 /* Portada: «Dia a dia entre imatges Sentinel-2» (MODIS diari, diari.js) */
@@ -2354,7 +2352,7 @@ details.dia-a-dia > summary span { color: #2b5c9e; }
 .rd-k.esq-k::after { display: none; }
 /* «Carregant…» també brilla; quan no hi ha dades, un missatge net amb icona (no un text en cursiva solt) */
 p.carregant.viu, td.carregant.viu { background: linear-gradient(90deg, transparent 20%, color-mix(in srgb, var(--targeta-vora) 60%, transparent) 50%, transparent 80%) 0 0 / 200% 100%; animation: esq-brilla 1.6s linear infinite; border-radius: 8px; }
-.estat-buit { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-radius: 12px; font-style: normal; text-align: center; color: var(--suau); font-size: .9rem; }
+.estat-buit { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; padding: 14px 16px; border: 1px dashed var(--targeta-vora); border-radius: 12px; font-style: normal; text-align: justify; text-align-last: center; color: var(--suau); font-size: .9rem; }
 .estat-buit::before { content: 'ⓘ'; font-size: 1.05rem; color: var(--neu); flex: none; }
 td.estat-buit { display: table-cell; }
 @media (prefers-reduced-motion: reduce) { .esq, .rd-k.esq-k .rd-v, .rd-k.esq-k .rd-s, p.carregant.viu, td.carregant.viu { animation: none; } }
@@ -2624,7 +2622,7 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 .as-caixa { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--targeta-vora); }
 .as-titol { margin: 0 0 6px; font-weight: 700; font-size: 1.02rem; color: var(--text); text-align: left; }
 .as-resposta { display: flex; flex-direction: column; gap: 6px; }
-.as-linia { margin: 0; display: grid; grid-template-columns: 1.6em 1fr; gap: 4px; align-items: baseline; font-size: .93rem; line-height: 1.45; text-align: left; hyphens: manual; }
+.as-linia { margin: 0; display: grid; grid-template-columns: 1.6em 1fr; gap: 4px; align-items: baseline; font-size: .93rem; line-height: 1.45; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .as-linia .as-et { font-weight: 700; margin-right: 2px; }
 .as-linia .as-et::after { content: ':'; }
 .as-linia .fd-bpa { display: inline-block; vertical-align: 1px; }
@@ -2632,7 +2630,7 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou { animation: ll-postal-apropa
 .as-notes { display: flex; flex-direction: column; gap: 4px; }
 .as-notes:empty { display: none; }
 .as-enllacos { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; text-align: left; }
-.as-avis { margin: 10px 0 0; font-size: .78rem; color: var(--suau); text-align: left; }
+.as-avis { margin: 10px 0 0; font-size: .78rem; color: var(--suau); }
 @media (max-width: 600px) {
   .assistent { padding: 12px 12px 10px; }
   .as-camp, .as-camp select { width: 100%; max-width: none; }
@@ -2689,7 +2687,7 @@ header.nevant .astre { opacity: .18; }
 header.nevant .estels { visibility: hidden; }
 /* Full de sortida A4 (full-sortida.html) */
 .ruta-full { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; margin: .2rem 0 1rem; }
-.ruta-full span { font-size: .85rem; color: var(--suau); text-align: left; }
+.ruta-full span { font-size: .85rem; color: var(--suau); text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 
 /* Ajuda del mapa plegada sota la llegenda */
 .mapa-neu figcaption details.plec-mapa { flex-basis: 100%; margin: 2px 0 0; }
@@ -2866,14 +2864,12 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   .m-filtre.actiu, .boto-lab:hover, .n3-opcions input:checked + span, #ruta-dibuixa[aria-pressed="true"], .ruta-primari:not(:disabled), .visor-mobil > a) { color: #0b1a33; }
   :root:not([data-tema="clar"]) :is(.xip[aria-pressed="true"]:not([style*="--c:#"]), .xip.total)::before { background: #0b1a33; }
 }
-/* Trams de la ruta i llistes de dades curtes: sense justificar (els «·» quedaven molt separats) */
-.ruta-trams li, .s-llista, .s-gps { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 /* Fitxes: la llegenda just sota el gràfic de temporada; el botó d'apropar, a sota */
 .ll-temp-caixa .ll-llegenda { margin: 6px 0 2px; }
 .ll-temp-caixa .ll-boto-zoom { margin-top: 10px; }
 /* Les meves sortides: llista buida com a targeta amable, no com a text perdut */
 .s-buit#s-buit:not([hidden]) { display: block; position: relative; margin: .4rem 0 1.4rem; padding: 18px 18px 18px 66px; border: 1.5px dashed var(--targeta-vora);
-  border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: left; -webkit-hyphens: manual; hyphens: manual; line-height: 1.55; }
+  border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: justify; -webkit-hyphens: auto; hyphens: auto; line-height: 1.55; }
 .s-buit#s-buit::before { content: ''; position: absolute; left: 16px; top: 16px; width: 36px; height: 36px; border-radius: 10px;
   background: var(--neu) center / 22px 22px no-repeat; opacity: .9;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4.5V3.8A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7'/%3E%3Cpath d='M5.5 10a5 5 0 0 1 5-5.5h3a5 5 0 0 1 5 5.5v9.5a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z'/%3E%3Cpath d='M8.5 21.5v-5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v5M8.5 10.5h7'/%3E%3C/svg%3E") center / 30px 30px no-repeat;
@@ -2916,7 +2912,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* «Més context de la temporada»: icona de línia com la del «Dia a dia» (mateix component, mateix aspecte) */
 #mes-context > summary b::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 7px; vertical-align: -.15em; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20V10M10 20V4M16 20v-7M22 20H2'/%3E%3C/svg%3E") center / contain no-repeat; }
 /* Quan una font externa no respon: un avís clar (no el mateix gris en cursiva que «Carregant…») */
-.carregant.error { display: block; font-style: normal; color: var(--text); font-size: .9rem; line-height: 1.45; text-align: left; -webkit-hyphens: manual; hyphens: manual;
+.carregant.error { display: block; font-style: normal; color: var(--text); font-size: .9rem; line-height: 1.45; text-align: justify; -webkit-hyphens: auto; hyphens: auto;
   background: rgba(224, 184, 74, .12); border-left: 3px solid #e0b84a; border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 6px 0; }
 .carregant.error a { color: var(--neu-text); }
 .carregant.error::before { content: '⚠︎'; margin-right: 7px; color: #b7791f; font-weight: 700; }
@@ -2955,7 +2951,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .pagines-sobre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin: 14px 0 6px; }
 .pagines-sobre .enllac-pagina { margin: 0; }
 /* Sortida desada: la xifra a sobre i el text a tota amplada al mòbil (no una columna estreta amb forats) */
-.s-veredicte .m-explica, .s-veredicte .m-frase { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 @media (max-width: 600px) { .s-veredicte { flex-direction: column; align-items: flex-start; gap: .2rem; } .s-veredicte > b { font-size: 2.3rem; min-width: 0; } }
 @media (min-width: 601px) { #s-xifres .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pantalla d'entrada: «Toca per entrar» al mòbil, «Fes clic per entrar» amb ratolí */
@@ -2965,7 +2960,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 #simulador .m-tria-atles, #fusio .m-tria-atles, #cota-prev .m-tria-atles { justify-content: flex-start; gap: 10px 18px; }
 .sim-control output { min-width: 4.8em; }
 /* Observacions: llista buida com a targeta amable */
-.camp-buit { list-style: none; padding: 14px 16px 14px 56px; position: relative; border: 1.5px dashed var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: left; }
+.camp-buit { list-style: none; padding: 14px 16px 14px 56px; position: relative; border: 1.5px dashed var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); color: var(--text); text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .camp-buit::before { content: '📷'; position: absolute; left: 16px; top: 12px; font-size: 1.5rem; line-height: 1; }
 @media (max-width: 600px) {
   #simulador .m-tria-atles > label:not(.sim-real), #fusio .m-tria-atles > label, #cota-prev .m-tria-atles > label { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: center; width: 100%; }
@@ -2990,7 +2985,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 @media (max-width: 359px) { .ll-temp .ll-eix { font-size: 21px; } .rt-perfil .rt-eix { font-size: 23px; } }
 /* Llegenda del «Dia a dia» al mòbil: els dos elements un sota l'altre i alineats (el segon quedava sagnat) */
 @media (max-width: 600px) { .dd-ll > span { display: block; margin: 4px 0 0; } }
-.dd-cos p.nota-grafic { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 /* Veredicte de les fitxes al mòbil: l'indicador centrat i el titular a sota, centrat (abans l'arc quedava arraconat a l'esquerra) */
 @media (max-width: 600px) {
   .m-veredicte { justify-content: center; }
@@ -3025,8 +3019,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   :root:not([data-tema="clar"]) .ll-q-banda { background: rgba(120, 170, 255, .30); }
 }
 
-/* Titulars curts i enllaços dins targetes: alineats a l'esquerra (justificats feien forats al mòbil) */
-#f-pagina { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 
 /* Impressió: tot el que s'anima en aparèixer surt ja dibuixat (si no, els blocs no vistos sortien en blanc) */
 @media print {
@@ -3054,7 +3046,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 /* Les meves sortides: el detall s'obre sense quedar tapat per la barra enganxada de seccions */
 #s-detall { scroll-margin-top: 56px; }
 /* Fitxes de cims i estacions: drecera a la previsió i les allaus (fitxa d'A la muntanya), sota la resposta */
-.ll-sortir { margin: 14px 0 6px; text-align: left; }
+.ll-sortir { margin: 14px 0 6px; }
 .ll-sortir a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--neu); color: var(--neu); font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration: none; transition: background .15s, color .15s; }
 .ll-sortir a:hover, .ll-sortir a:focus-visible { background: var(--neu); color: var(--fons); }
 
@@ -3098,8 +3090,6 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   #fitxa .m-cap-botons > [hidden] { display: none; }
   #fitxa .m-cap-botons .sortida-llista { grid-column: 1 / -1; justify-self: start; }
 }
-/* Fitxa d'A la muntanya: el text del veredicte alineat a l'esquerra com a les fitxes de cims (justificat feia forats al mòbil) */
-#fitxa .m-frase, #fitxa .m-explica, #fitxa .xifra .detall { text-align: left; hyphens: manual; }
 
 /* Icones de línia en lloc dels emojis de color (comu.js) */
 .ico { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; background: var(--ico-c, var(--neu));
@@ -3147,16 +3137,16 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 .n3-escena-caixa > .v3d-carrega > * { position: relative; z-index: 1; }
 @keyframes n3-deriva { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 @media (prefers-reduced-motion: reduce) { .n3-escena-caixa > .v3d-carrega::before { animation: none; } }
-/* Les meves sortides: «Com funciona» com a passos numerats units per una línia (abans, una llista justificada amb forats) */
+/* Les meves sortides: «Com funciona» com a passos numerats units per una línia */
 .s-passos { list-style: none; counter-reset: pas; padding: 0; margin: 12px 0 16px; line-height: 1.55; }
-.s-passos li { counter-increment: pas; position: relative; padding: 2px 0 18px 46px; text-align: left; hyphens: manual; }
+.s-passos li { counter-increment: pas; position: relative; padding: 2px 0 18px 46px; }
 .s-passos li::before { content: counter(pas); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center; font-weight: 700; font-size: .92rem; color: #fff; background: var(--neu); box-shadow: 0 0 0 4px color-mix(in srgb, var(--neu) 16%, transparent); }
 .s-passos li:not(:last-child)::after { content: ''; position: absolute; left: 14px; top: 36px; bottom: 4px; width: 2px; border-radius: 2px;
   background: linear-gradient(var(--neu), color-mix(in srgb, var(--neu) 15%, transparent)); }
 :root[data-tema="fosc"] .s-passos li::before { color: #0b1a30; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .s-passos li::before { color: #0b1a30; } }
-.s-buit { text-align: left; hyphens: manual; }
+.s-buit { }
 /* Sortida desada: l'indicador de neu com a la fitxa; la previsió en dues columnes al mòbil (una sola columna era molt llarga) */
 .s-indicador { width: 150px; flex: none; }
 @media (max-width: 600px) {
@@ -3244,7 +3234,7 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 #contingut.amb-error > .tria-clima, #contingut.amb-error > .dades:not(#c-error) { display: none; }
 #contingut.sense-temporada > :is(#aigua, #isoterma, #fusio), .sense-temporada > #context > :not(h2):not(.estat-error):not(#sequera) { display: none; }
 .estat-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 16px 18px; border: 1px dashed var(--targeta-vora); border-radius: 12px; }
-.estat-error p { flex: 1 1 240px; margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.estat-error p { flex: 1 1 240px; margin: 0; }
 .estat-error p::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 7px; vertical-align: -.2em; background: #c2410c;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.3 1.8A3.6 3.6 0 0 0 6.5 19z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -3346,7 +3336,7 @@ html.app-mobil.cap-plegada body:has(.salt-fix.visible) .tria-clima { top: calc(v
 html.fa-obert { overflow: hidden; }
 @media (min-width: 701px) { .fa-full { left: 50%; right: auto; width: 480px; margin-left: -240px; } }
 /* Full «Més» */
-.fa-mes { text-align: left; hyphens: manual; }
+.fa-mes { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .fa-titol { margin: 2px 44px 6px 2px; font-size: 1.15rem; font-weight: 700; }
 .fa-grup { margin: 16px 2px 8px; font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suau, #5b6b82); }
 .fa-graella { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -3405,7 +3395,7 @@ html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amp
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina::before { grid-column: 1; grid-row: 1; }
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina strong, html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
-html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina > span:not(.fletxa-pagina) { font-size: .88rem; }
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample.amb-icones .enllac-pagina:active { transform: scale(.97); }
 /* Botons dels fulls de mapa: aspecte de botó d'app */
 .fa-pop .punt-links { display: grid; gap: 8px; margin-top: 14px; }
@@ -3561,8 +3551,6 @@ html:has(.maplibregl-pseudo-fullscreen), html:has(.maplibregl-pseudo-fullscreen)
 /* Ajuda «?» dels gràfics: dins d'un full inferior (comu.js) en lloc de la finestreta que sortia de la pantalla */
 .fa-full-ajuda .ajuda.ajuda-full { position: static; z-index: auto; padding: 0 40px 4px 2px; border: 0; border-radius: 0; box-shadow: none; background: none; font-size: .95rem; }
 .fa-full-ajuda .ajuda.ajuda-full .ajuda-tanca { display: none; }
-/* La xifra gran de «La neu des del 2000» quedava justificada amb forats enormes */
-@media (max-width: 700px) { .tendencia-portada .tend-xifra { text-align: left; } }
 /* Pestanyes «Abans i ara / setmana a setmana» (dins la secció, no enganxades): no baixen 52 px amb la capçalera plegada
    (tapaven el text i el botó Reprodueix) ni passen per sobre de la capçalera plegada */
 html.app-mobil.cap-plegada .pest-barra.dins, html.app-mobil .pest-barra.dins { top: auto; z-index: 999; }
@@ -3585,7 +3573,6 @@ html.app-mobil .barra-app { gap: 0; margin: 0; grid-template-columns: repeat(5, 
 /* Full «Més» amb text gran: la graella no se surt; títols sense justificar */
 .fa-graella { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fa-graella a { overflow-wrap: anywhere; }
-.fa-full p { text-align: left; }
 /* Reserva per a Safari antic (sense color-mix) */
 .fa-mansa i { background: rgba(120, 130, 150, .45); background: color-mix(in srgb, var(--text) 25%, transparent); }
 .fa-ic { background: rgba(31, 111, 235, .12); background: color-mix(in srgb, var(--neu) 12%, transparent); }
@@ -3669,7 +3656,7 @@ html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina::before { grid-column: 1; grid-row: 1; }
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina strong, html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { grid-column: 1 / -1; }
 html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina .fletxa-pagina { grid-column: 2; grid-row: 1; align-self: start; }
-html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { hyphens: manual; text-align: left; font-size: .88rem; }
+html.app-mobil :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).amb-icones .pagines-sobre .enllac-pagina > span:not(.fletxa-pagina) { font-size: .88rem; }
 .comparador .rotul.esq, .pr-c-rot.esq { color: #fff !important; animation: none; min-width: 0; }
 @media (max-width: 480px) { .comparador .rotul.esq { left: 8px; } }
 #r-taula th:first-child, #r-taula td:first-child { min-width: 0; max-width: none; width: 2.8em; text-align: center; }
@@ -3758,13 +3745,20 @@ header .idiomes { right: min(0px, calc((1200px - 100vw) / 2 + 24px)); }
 :root[data-tema="fosc"] .fora-linia { background: #3a2f12; color: #f3dc9b; border-color: #6b5520; }
 @media print { .fora-linia { display: none !important; } }
 /* Safari de l'iPhone (només iOS: -webkit-touch-callout).
-   1) Els paràgrafs retallats a 2-3 línies amb «…» (mòbil): amb text justificat, WebKit estira l'última línia visible i
-      dibuixa els punts suspensius a sobre de les lletres («si h.»). Mentre el paràgraf és retallat, alineat a l'esquerra;
-      quan s'obre torna a ser justificat.
+   1) Els paràgrafs retallats a 2-3 línies (mòbil): amb line-clamp i text justificat, WebKit estira l'última línia visible i
+      dibuixa els punts suspensius a sobre de les lletres («si h.»). Es retallen per alçada (1lh = una línia), sense punts
+      suspensius, i així també surten justificats. Els iPhones sense «lh» (iOS 16.3 o anterior) els alineen a l'esquerra.
    2) Comparador «Abans i ara» i mapes: mantenir el dit a sobre no ha d'obrir el menú de desar la imatge ni seleccionar text. */
 @supports (-webkit-touch-callout: none) {
-  html.app-mobil .pl-tallat, html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s, .rr-nom { text-align: start; }
+  .rr-nom { text-align: start; }
   .comparador, .comparador img, .leaflet-container img, .maplibregl-canvas { -webkit-touch-callout: none; }
+}
+@supports (-webkit-touch-callout: none) and (height: 1lh) {
+  html.app-mobil .pl-tallat { display: block; max-height: 2lh; }
+  html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s { display: block; max-height: 3lh; }
+}
+@supports (-webkit-touch-callout: none) and (not (height: 1lh)) {
+  html.app-mobil .pl-tallat, html.app-mobil .plega-p:not(.plega-obert), html.app-mobil #avanc-s { text-align: start; }
 }
 /* Premsa al mòbil: «Llegeix més» i «Copia» van a la mateixa línia i es tocaven */
 html.app-mobil .premsa-text .plega-boto { margin-right: 14px; }
@@ -4045,7 +4039,7 @@ a.beta, a.beta:visited { color: #a14c07; }
 .av-panell { margin: .7rem 0 1.2rem; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); overflow: hidden; }
 .av-panell[hidden], .av-ios[hidden] { display: none; }
 .av-fila { display: flex; align-items: center; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--targeta-vora); }
-.av-fila-t { flex: 1; min-width: 0; text-align: left; hyphens: none; }
+.av-fila-t { flex: 1; min-width: 0; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .av-fila-t b { display: block; font-size: 1rem; }
 .av-fila-t small { display: block; margin-top: 2px; font-size: .84rem; line-height: 1.4; color: var(--suau); }
 .av-fila-t small a { color: var(--neu-text, var(--neu)); }
@@ -4061,9 +4055,8 @@ a.beta, a.beta:visited { color: #a14c07; }
 .av-peu .av-estat:empty { display: none; }
 .av-panell.av-off .av-fila { display: none; }
 .av-ios { margin: .7rem 0 1.2rem; padding: 14px 16px; border: 1px solid var(--targeta-vora); border-radius: 14px; background: var(--targeta-a); }
-.av-ios p { margin: 0 0 .4rem; text-align: left; }
+.av-ios p { margin: 0 0 .4rem; }
 .av-ios .av-passos { margin: 0 0 .7rem; }
-.av-ios .av-passos li { text-align: left; hyphens: manual; }
 .av-darrers .av-text { display: block; margin-top: 2px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
 @media (prefers-reduced-motion: reduce) { .av-int, .av-int span { transition: none; } }
 
@@ -4108,7 +4101,7 @@ html.ms-obert .barra-app { display: none; }
   padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   overflow-y: auto; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
 .ms[hidden] { display: none; }
-.ms, .ms p, .ms small { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.ms { text-align: left; }
 .ms-cap { display: flex; align-items: flex-start; gap: 10px; }
 .ms-cap > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ms-cap b { font-size: 1.15rem; line-height: 1.25; }
@@ -4134,7 +4127,7 @@ html.ms-obert .barra-app { display: none; }
 .ms-mapa .s-mapa { height: 100%; min-height: 0; border: 0; border-radius: 0; }
 .ms-mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.78) contrast(.92); }
 .ms-mapa .leaflet-container { background: #000; }
-.ms-peu { margin: 0; font-size: .76rem; color: #7f93ac; text-align: left; }
+.ms-peu { margin: 0; font-size: .76rem; color: #7f93ac; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 @media (orientation: landscape) and (max-height: 500px) {
   .ms { flex-direction: row; flex-wrap: wrap; }
   .ms-cap { flex: 1 0 100%; }
@@ -4229,7 +4222,7 @@ footer .peu-llicencia { font-size: var(--t-s); line-height: var(--lh-nota); }
 .fitxa-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 16px 0 6px; }
 .fitxa-dia > .as-et { font-size: .75rem; font-weight: 600; color: var(--suau); text-transform: uppercase; letter-spacing: .04em; }
 .fitxa-dia .as-dies { display: flex; flex-wrap: nowrap; gap: 6px; }
-.fitxa-dia .fd-nota { flex-basis: 100%; text-align: left; hyphens: manual; }
+.fitxa-dia .fd-nota { flex-basis: 100%; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .eines-tit { max-width: 1200px; margin: 2.2em auto 0; padding: 0 2px 8px; }
 @media (max-width: 600px) {
   .fitxa-dia { gap: 6px 10px; }
@@ -4410,7 +4403,7 @@ details.rd-prop-plec[open] > :not(summary) { border-left: 0; padding-left: 0; ma
 .rd-prop:hover { border-color: var(--neu); }
 .rd-prop[aria-pressed="true"] { border-color: var(--neu); box-shadow: inset 0 0 0 1px var(--neu); }
 .rd-prop.rd-op-classica { border-color: color-mix(in srgb, var(--neu) 45%, var(--targeta-vora)); }
-.rd-prop-peu, .rd-prop-buit { text-align: left; hyphens: none; margin: 8px 0 2px; font-size: .78rem; color: var(--suau); }
+.rd-prop-peu, .rd-prop-buit { text-align: justify; -webkit-hyphens: auto; hyphens: auto; margin: 8px 0 2px; font-size: .78rem; color: var(--suau); }
 .rd-prop-peu .beta { margin: 0 4px 0 0; }
 
 .rd-resum { margin: 10px 0 0; font-size: .95rem; }
@@ -4652,7 +4645,7 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 
 /* Resum d'avui a dalt del mapa de la portada (lot 3 de l'auditoria) */
 .resum-ara { margin: 0 0 var(--esp-3); padding: var(--esp-2) 0 var(--esp-3); border-bottom: 1px solid var(--vora); }
-.resum-ara p { margin: 0; text-align: left; hyphens: manual; }
+.resum-ara p { margin: 0; }
 .resum-ara p.ra-frase, .resum-ara p.ra-detall { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 2; }
 .resum-ara .ra-quan { font-weight: 700; margin-bottom: var(--esp-1); }
 .ra-xifres { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5); align-items: baseline; }
@@ -4666,8 +4659,8 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 :root[data-tema="fosc"] .ra-x b.deficit { color: #f0a53a; }
 :root[data-tema="fosc"] .ra-x b.superavit { color: #3cc8b4; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .ra-x b.deficit { color: #f0a53a; } :root:not([data-tema="clar"]) .ra-x b.superavit { color: #3cc8b4; } }
-.ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); text-wrap: pretty; }
-.ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); text-wrap: pretty; }
+.ra-frase { font-size: var(--t-titol); line-height: 1.45; margin-top: var(--esp-2) !important; color: var(--text); }
+.ra-detall { font-size: var(--t-s); line-height: 1.5; margin-top: var(--esp-2) !important; color: var(--suau); }
 .ra-plec { margin: var(--esp-2) 0 0; } .ra-plec .ra-detall { margin-top: var(--esp-1) !important; }
 @media (max-width: 480px) { .ra-x b { font-size: 1.35rem; } .ra-segona .ra-x b { font-size: 1.05rem; } .ra-xifres { gap: 2px var(--esp-4); } .ra-frase { font-size: .95rem; } }
 /* Mentre arriben les dades, la franja ja ocupa el lloc i el mapa no salta avall (CLS 0,15 → ~0) */
@@ -4703,7 +4696,7 @@ header .cel-info svg .pt { fill: currentColor; stroke: none; }
 .cel-real { position: absolute; right: 14px; bottom: 54px; z-index: 4; width: min(380px, calc(100% - 28px));
   padding: 14px 40px 12px 16px; border-radius: 14px; background: rgba(8, 20, 44, .94); color: #e9f0fb;
   border: 1px solid rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
-  font-size: .82rem; line-height: 1.45; text-align: left; max-height: calc(100% - 66px); overflow-y: auto; overscroll-behavior: contain; }
+  font-size: .82rem; line-height: 1.45; text-align: justify; -webkit-hyphens: auto; hyphens: auto; max-height: calc(100% - 66px); overflow-y: auto; overscroll-behavior: contain; }
 .cel-real p { margin: 0 0 7px; color: inherit; text-shadow: none; text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
 .cel-real p.cr-tit { text-align: left; }
 .cel-real p:last-of-type { margin-bottom: 0; }
@@ -4762,7 +4755,7 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 .correccions { list-style: none; margin: 0; padding: 0; }
 .correccions li { padding: var(--esp-3) 0; border-top: 1px solid var(--vora); }
 .correccions h3 { margin: 2px 0 var(--esp-2); font-size: var(--t-titol); text-align: left; }
-.correccions .co-cap { margin: 0; font-size: var(--t-sm); color: var(--suau); text-align: left; }
+.correccions .co-cap { margin: 0; font-size: var(--t-sm); color: var(--suau); }
 .correccions dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px var(--esp-3); margin: 0; }
 .correccions dt { color: var(--suau); font-size: var(--t-sm); }
-.correccions dd { margin: 0; text-align: left; hyphens: manual; }
+.correccions dd { margin: 0; }

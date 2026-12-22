@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=741a5463"></script>
+  <script src="i18n/en.js?v=38021251"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,12 +52,11 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=84809be2">
+  <link rel="stylesheet" href="estil.min.css?v=2d9e4150">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
        «Google Earth Engine» quedava sol a la segona línia). */
-    .rd-l .rd-t { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
     footer { text-wrap: balance; }
     /* Comparar dues dates amb dos dits o arrossegant (dues-dates.js) */
     .dd-caixa { position: absolute; z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 1px;
@@ -65,14 +64,14 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, .14); text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.25; }
     .dd-caixa .dd-dates, .dd-caixa .dd-det { font-size: var(--t-s, .8rem); color: var(--suau); }
     .dd-caixa .dd-dif { font-size: 1rem; color: var(--text); }
-    .dd-pista { margin: 4px 0 0; font-size: var(--t-s, .8rem); color: var(--suau); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .dd-pista { margin: 4px 0 0; font-size: var(--t-s, .8rem); color: var(--suau); }
     #g-sup, #g-cota { touch-action: pan-y; }
     #g-sup.dd-arrossega, #g-cota.dd-arrossega { cursor: ew-resize; }
     /* Lliscador de temporades sota «Superfície nevada vs. altres temporades» (llisca-temporades.js) */
     .llisca-temp { --comp: #c2255c; margin: 8px 0 0; }
     @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .llisca-temp { --comp: #f06595; } }
     :root[data-tema="fosc"] .llisca-temp { --comp: #f06595; }
-    .llisca-ajuda { margin: 0 0 5px; font-size: var(--t-s, .8rem); color: var(--suau); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .llisca-ajuda { margin: 0 0 5px; font-size: var(--t-s, .8rem); color: var(--suau); }
     .llisca-pista { display: flex; position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent; cursor: ew-resize; border: 1px solid var(--vora); border-radius: 999px;
       background: var(--targeta-a); padding: 3px; }
@@ -85,7 +84,7 @@
     :root[data-tema="fosc"] .llisca-t.triada { color: #0b1a33; }
     @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .llisca-t.triada { color: #0b1a33; } }
     .llisca-en-curs .llisca-t.triada { transform: scale(1.12); }
-    .llisca-xifra { margin: 6px 0 0; min-height: 1.3em; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--comp); text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+    .llisca-xifra { margin: 6px 0 0; min-height: 1.3em; font-size: var(--t-s, .8rem); font-weight: 600; color: var(--comp); }
     .llisca-xifra:empty { display: none; }
     .llisca-t b, .llisca-t i { font: inherit; } .llisca-t s { text-decoration: none; }
     @media (max-width: 560px) {
@@ -913,7 +912,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
         if (window.presenta) { window.presenta(); return; }
         if (demanat) { return; }
         demanat = true;
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=3'; document.head.appendChild(l);
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'presenta.css?v=4'; document.head.appendChild(l);
         var s = document.createElement('script'); s.src = 'presenta.js?v=5';
         s.onload = function () { var go = function () { window.presenta(); }; if (l.sheet) { go(); } else { l.onload = go; l.onerror = go; } };
         document.head.appendChild(s);
@@ -1210,8 +1209,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=169" defer></script>
-<script src="origen.js?v=5" defer></script>
+<script src="comu.js?v=170" defer></script>
+<script src="origen.js?v=6" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -2112,7 +2111,7 @@ quanScripts(function () {
     var mx = pf ? maximPerfil(pf.total, fr) : null;
     // Entre parèntesis i en un node a part: idioma.js tradueix la plantilla amb números sola (la frase fixa, la seva clau)
     var onMax = mx ? '(com a màxim, ' + Math.round(mx.pct) + '\u00a0% a ' + mx.franja.split('-').map(function (x) { return m(+x); }).join('–') + '\u00a0m)' : '';
-    var afegeixMax = function () { if (onMax) { det.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.style.whiteSpace = 'nowrap'; sp.textContent = onMax; det.appendChild(sp); } };
+    var afegeixMax = function () { if (onMax) { det.appendChild(document.createTextNode(' ')); var sp = document.createElement('span'); sp.textContent = onMax; det.appendChild(sp); } };
     if (mode === '50') {
       et.textContent = 'Cota de neu (50 %)';
       val.textContent = c50 > COTA_TOP ? '> ' + m(COTA_TOP) + ' m' : mc(c50) + ' m';
@@ -3679,6 +3678,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=9" defer></script>
-<script src="targeta.js?v=14" defer></script>
+<script src="targeta.js?v=15" defer></script>
 </body>
 </html>

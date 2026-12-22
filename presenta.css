@@ -5,7 +5,8 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-dalt { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: .5em .9em; font-size: .78em; color: var(--suau); transition: color .4s; }
 .pr h2 { border: 0; padding: 0; background: none; }
 .pr h2::after, .pr h2::before { content: none; display: none; }
-.pr p { text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.pr p { -webkit-hyphens: manual; hyphens: manual; }
+.pr :is(.pr-sub, .pr-nota) { text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 .pr[data-fosc] .pr-dalt, .pr[data-fosc] .pr-marca-p { color: rgba(255, 255, 255, .88); }
 .pr[data-fosc] .pr-b { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .3); color: #fff; }
 .pr[data-fosc] .pr-b:hover, .pr[data-fosc] .pr-b:focus-visible { background: rgba(255, 255, 255, .3); }
@@ -50,8 +51,8 @@ html.pr-obert, html.pr-obert body { overflow: hidden !important; }
 .pr-cos { max-width: 1400px; width: 100%; margin: 0 auto; text-align: left; }
 .pr-et { margin: 0; font-size: 1em; color: var(--suau); font-weight: 600; }
 .pr-gran { margin: 0; font-size: clamp(3.2em, 12vmin, 7em); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; color: var(--xifra); font-variant-numeric: tabular-nums; }
-.pr-sub { margin: .35em 0 0; font-size: 1.15em; line-height: 1.4; max-width: 46em; text-align: left; }
-.pr-nota { margin: .6em 0 0; font-size: .8em; color: var(--suau); line-height: 1.45; max-width: 60em; text-align: left; }
+.pr-sub { margin: .35em 0 0; font-size: 1.15em; line-height: 1.4; max-width: 46em; }
+.pr-nota { margin: .6em 0 0; font-size: .8em; color: var(--suau); line-height: 1.45; max-width: 60em; }
 .pr-quan { margin: 1em 0 0; font-size: 1em; }
 .pr-quan-et { color: var(--suau); }
 .pr-conf { display: block; margin-top: .3em; font-size: .85em; color: var(--suau); }
