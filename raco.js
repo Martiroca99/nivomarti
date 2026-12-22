@@ -289,8 +289,8 @@
     };
   }
 
-  // ---------- Avisos del racó al mòbil (Web Push via ntfy.sh, avisos-web.js) ----------
-  // Un tema de ntfy per zona i idioma: neu-en-xifres-z<i>-<idioma>, i en el mateix ordre que scripts/avisos.py (ZONES_RACO).
+  // ---------- Avisos del racó al mòbil (Web Push, avisos-web.js) ----------
+  // Un tema per zona i idioma: neu-en-xifres-z<i>-<idioma>, i en el mateix ordre que scripts/avisos.py (ZONES_RACO).
   // Un cim, estació, refugi o punt rep els avisos de la seva zona. Quan canvies de racó, els avisos el segueixen.
   var ZONES_AV = ['Tota l\'àrea', 'Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Perafita - Puigpedrós',
     'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu'];
@@ -315,7 +315,7 @@
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=5';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=6';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });

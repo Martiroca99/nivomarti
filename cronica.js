@@ -527,7 +527,7 @@
   });
 })();
 
-// Avisa'm al mòbil (ntfy): un tema per idioma i la llista dels últims avisos (dades/avisos.json)
+// Avisa'm al mòbil: un tema per idioma i la llista dels últims avisos (dades/avisos.json)
 (function () {
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -562,8 +562,7 @@
     llista.setAttribute('translate', 'no');
   }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; natiu(tema); });
 
-  // Avisos natius (Web Push): el navegador es subscriu als temes de ntfy, sense app ni servidor propi.
-  // ntfy.sh guarda la subscripció i envia cada avís al servei de notificacions del mòbil (Google, Apple, Mozilla).
+  // Avisos natius (Web Push), sense instal·lar cap app: avisos-web.js
   // Dos interruptors (els avisos generals i els del teu racó) i un avís de prova de cap a cap.
   var T = {
     ca: { fet: '✓ Avisos activats en aquest aparell.', fent: 'Activant…', baixa: 'Avisos desactivats en aquest aparell.',
@@ -581,7 +580,8 @@
       provaT: 'Avís de prova', provaM: 'Si veus aquest missatge, els avisos de La neu en xifres funcionen en aquest aparell.',
       provaOk: '✓ Ha arribat: els avisos funcionen en aquest aparell.',
       provaTemps: 'No ha arribat en 45 segons. Mira que les notificacions no estiguin silenciades (mode No molestar o estalvi de bateria) i torna-ho a provar.',
-      provaXarxa: 'No s\'ha pogut enviar la prova: el servei d\'avisos no accepta enviaments des del web. Pot ser que els avisos sí que arribin.' },
+      provaXarxa: 'No s\'ha pogut enviar la prova: el servei d\'avisos no accepta enviaments des del web. Pot ser que els avisos sí que arribin.',
+      provaServ: 'No s\'ha pogut enviar la prova. Torna-ho a provar d\'aquí a una estona.' },
     es: { fet: '✓ Avisos activados en este dispositivo.', fent: 'Activando…', baixa: 'Avisos desactivados en este dispositivo.',
       no: 'Este navegador no puede recibir avisos. Usa la app ntfy (abajo).',
       iosVell: 'Este iPhone tiene una versión de iOS anterior a la 16.4, que aún no permite avisos web. Usa la app ntfy (abajo) o actualiza el iPhone.',
@@ -597,7 +597,8 @@
       provaT: 'Aviso de prueba', provaM: 'Si ves este mensaje, los avisos de La nieve en cifras funcionan en este dispositivo.',
       provaOk: '✓ Ha llegado: los avisos funcionan en este dispositivo.',
       provaTemps: 'No ha llegado en 45 segundos. Mira que las notificaciones no estén silenciadas (modo No molestar o ahorro de batería) y vuelve a probar.',
-      provaXarxa: 'No se ha podido enviar la prueba: el servicio de avisos no acepta envíos desde la web. Puede que los avisos sí lleguen.' },
+      provaXarxa: 'No se ha podido enviar la prueba: el servicio de avisos no acepta envíos desde la web. Puede que los avisos sí lleguen.',
+      provaServ: 'No se ha podido enviar la prueba. Vuelve a probar dentro de un rato.' },
     en: { fet: '✓ Alerts are on for this device.', fent: 'Turning on…', baixa: 'Alerts are off for this device.',
       no: 'This browser can\'t receive alerts. Use the ntfy app (below).',
       iosVell: 'This iPhone runs an iOS version older than 16.4, which doesn\'t support web alerts yet. Use the ntfy app (below) or update the iPhone.',
@@ -613,7 +614,8 @@
       provaT: 'Test alert', provaM: 'If you can see this, Snow in Numbers alerts work on this device.',
       provaOk: '✓ It arrived: alerts work on this device.',
       provaTemps: 'It didn\'t arrive within 45 seconds. Check that notifications aren\'t muted (Do Not Disturb or battery saver) and try again.',
-      provaXarxa: 'Couldn\'t send the test: the alert service doesn\'t accept messages from the website. Alerts themselves may still arrive.' }
+      provaXarxa: 'Couldn\'t send the test: the alert service doesn\'t accept messages from the website. Alerts themselves may still arrive.',
+      provaServ: 'Couldn\'t send the test. Please try again later.' }
   }[LANG];
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   var fetNatiu = false;
@@ -684,7 +686,7 @@
       diu(T.provant);
       AW.prova(T.provaT, T.provaM).then(function () { diu(T.provaOk); }, function (er) {
         var m = er && er.message;
-        diu(m === 'temps' ? T.provaTemps : m === 'xarxa' ? T.provaXarxa : m === 'bloc' ? bloc() : T.error);
+        diu(m === 'temps' ? T.provaTemps : m === 'xarxa' ? T.provaXarxa : m === 'servidor' ? T.provaServ : m === 'bloc' ? bloc() : T.error);
       }).then(function () { bProva.disabled = false; });
     });
   }
