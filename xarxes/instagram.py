@@ -336,14 +336,14 @@ class Dades:
         return im
 
     def setmana_passada(self, any_t):
-        """La setmana d'aquell hivern més propera al dia d'avui (±4 dies, amb el 90 % visible o més)."""
-        avui = dt.date.fromisoformat(self.dia)
+        """La setmana d'aquell hivern més propera a la data de l'última imatge (±4 dies, amb el 90 % visible o més).
+        La referència és la imatge, no el dia: es compara amb la neu d'ara, i si fa setmanes que no hi ha cap imatge clara no seria la mateixa època."""
+        ref = dt.date.fromisoformat(self.img)
         millor = None
         for w in self.tl['temporades'].get(str(any_t), []):
             d = dt.date.fromisoformat(w['d'])
-            dif = abs((d.replace(year=avui.year if d.month == avui.month or abs(d.month - avui.month) < 6 else d.year) - avui).days) \
-                if (d.month, d.day) != (2, 29) else 99
-            dif = min(dif, abs(((d.month - avui.month) * 30 + d.day - avui.day)))
+            # la mateixa data l'any abans, el mateix any i l'any després: així el 29 de desembre i el 2 de gener són a 4 dies
+            dif = min(abs((d.replace(year=y, day=28 if (d.month, d.day) == (2, 29) else d.day) - ref).days) for y in (ref.year - 1, ref.year, ref.year + 1))
             if dif <= 4 and w.get('hd') and w.get('vist', 0) >= .9 and (not millor or dif < millor[0]):
                 millor = (dif, w)
         return millor[1] if millor else None
@@ -406,9 +406,11 @@ def curiositats(D):
                          'només un %d %%. La mitjana de tots aquests anys és del %d %%, i %d dels %d Nadals van quedar per sota.\n\n'
                          'Les dades són del satèl·lit MODIS de la NASA, que passa cada dia però a 500 m de resolució: és una eina '
                          "per comparar molts anys, no per mirar un vessant concret. Les xifres del dia al web són de Sentinel-2, a 10 m.\n\n"
-                         'Encara falta per saber com serà aquest Nadal. Tu què hi apostes?'
+                         '%s'
                          % (on, an[0][0], r['max'][0], round(r['max'][1]), r['min'][0], round(r['min'][1]), round(r['mitjana']),
-                            sum(1 for _, v in an if v < r['mitjana']), len(an))),
+                            sum(1 for _, v in an if v < r['mitjana']), len(an),
+                            'Encara falta per saber com serà aquest Nadal. Tu què hi apostes?' if avui.month == 12 and avui.day < 25
+                            else 'I tu, quin Nadal recordes amb més neu?')),
                 'etiquetes': ('sabies', '#nadal')})
     # 2. Fins quan dura la neu a cada altitud (Sentinel-2, dades/fusio.json)
     fu = J('dades/fusio.json')
@@ -519,7 +521,7 @@ def temporada(d):
 
 
 def hiverns(D):
-    """(temporada, km²) de cada hivern a la setmana més propera a avui (sèrie Sentinel-2 del timelapse)."""
+    """(temporada, km²) de cada hivern a la setmana més propera a la de l'última imatge (sèrie Sentinel-2 del timelapse)."""
     out = []
     for a in sorted(D.tl['temporades']):
         if a == max(D.tl['temporades']):
@@ -540,11 +542,11 @@ def rang_hiverns(D, km_ara):
     mx, mn = max(H, key=lambda x: x[1]), min(H, key=lambda x: x[1])
     n = len(tots)
     if pos == n:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té menys en aquest punt de l\'hivern.' % n
     elif pos == 1:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la que en té més en aquest punt de l\'hivern.' % n
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la que en té més en aquest punt de l\'hivern.' % n
     else:
-        cap = 'De les %d temporades amb una imatge Sentinel-2 clara d\'aquesta setmana, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
+        cap = 'De les %d temporades amb una imatge Sentinel-2 clara de la mateixa setmana de l\'any, aquesta és la %da en neu en aquest punt de l\'hivern.' % (n, pos)
     return cap + ' La més nevada va ser la %s, amb %s km²; la que menys, la %s, amb %s km².' % (mx[0], num(mx[1]), mn[0], num(mn[1]))
 
 
