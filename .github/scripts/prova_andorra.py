@@ -50,6 +50,11 @@ exigeix(regions.xifra_portada.textos(avui, 'ca')['km'] + ' km² de neu' in nova,
 # Allaus: al globus d'un punt hi ha d'anar el butlletí d'Andorra, mai les fonts de l'ICGC (només cobreixen Catalunya)
 exigeix('window.regioAllaus = "<a href=\\"https://www.meteo.ad/estatneu' in nova, "andorra/index.html no porta l'enllaç al butlletí d'allaus d'Andorra")
 exigeix('window.regioAllaus ||' in (A.parent / 'punt.js').read_text(encoding='utf-8'), "punt.js no fa servir l'enllaç d'allaus de la regió")
+# El contorn per passar d'una regió a l'altra des del mapa (scripts/contorns_regions.py)
+for f, href in ((A.parent / 'dades/regions.geojson', 'andorra/'), (A / 'dades/regions.geojson', './')):
+    r = json.loads(f.read_text(encoding='utf-8'))['features'] if f.exists() else []
+    exigeix(r and r[0]['properties']['href'] == href and r[0]['geometry']['coordinates'], '%s: falta el contorn o no porta a %s' % (f.name, href))
+exigeix("carrega('dades/regions.geojson')" in nova, 'la portada ja no dibuixa les altres regions al mapa')
 if '--pagina' in sys.argv:
     exigeix((A / 'index.html').read_text(encoding='utf-8') == nova, 'andorra/index.html no està al dia: python scripts/regions.py')
 for x in mal[:20]:
