@@ -43,6 +43,7 @@ TASQUES = [
     ('revisio.yml', 'diari', (5, 41)),
     ('observacions.yml', 'diari', (5, 23)),
     ('avisos.yml', 'diari', (6, 17)),
+    ('salut.yml', 'diari', (7, 23)),
     ('clima.yml', 'dilluns', (7, 37)),
     ('swe_alta.yml', 'dilluns', (8, 43)),
     ('timelapse.yml', 'dilluns', (9, 47)),
@@ -131,6 +132,10 @@ def publicacio(prova):
     def pendents():
         c = gh(f'repos/{REPO}/compare/publicat...main')
         return c['ahead_by'], c['merge_base_commit']['commit']['committer']['date']
+    pausa = [i for i in gh(f'repos/{REPO}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100') if i['title'] == 'Web tornat enrere']
+    if pausa:
+        return False, (f"[publicació] el web es va tornar enrere i està en pausa des del {pausa[0]['created_at']}: no surt res de nou, "
+                       f"tampoc la neu del dia. Un cop arreglat l'error, tanca {pausa[0]['html_url']}")
     n, des = pendents()
     if n and not prova:
         abans = dt.datetime.now(UTC) - dt.timedelta(seconds=5)
@@ -144,23 +149,35 @@ def publicacio(prova):
     return True, f'publicació al dia ({n} canvis en camí)' if n else 'publicació al dia'
 
 
-def avisos_captures():
-    """Avisos de l'última execució del job «captures» (revisio.yml a main). Llista de textos."""
-    runs = gh(f'repos/{REPO}/actions/workflows/revisio.yml/runs?branch=main&status=completed&per_page=10').get('workflow_runs', [])
+def bloc_del_registre(fitxer, feina, marca):
+    """(dades, enllaç) del bloc JSON =====MARCA_JSON===== que va deixar al registre l'última execució bona d'un job a main."""
+    runs = gh(f'repos/{REPO}/actions/workflows/{fitxer}/runs?branch=main&status=completed&per_page=10').get('workflow_runs', [])
     for run in runs:
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs").get('jobs', [])
-        job = next((j for j in jobs if j['name'] == 'captures' and j['conclusion'] == 'success'), None)
+        job = next((j for j in jobs if j['name'] == feina and j['conclusion'] == 'success'), None)
         if not job:
             continue
         r = subprocess.run(['gh', 'api', f"repos/{REPO}/actions/jobs/{job['id']}/logs"], capture_output=True, text=True)
         # cada línia del registre comença amb l'hora: la traiem
         text = '\n'.join(l.split(' ', 1)[1] if l[:4].isdigit() and ' ' in l else l for l in r.stdout.splitlines())
-        ini, fi = text.rfind('=====CAPTURES_JSON====='), text.rfind('=====FI_CAPTURES_JSON=====')
+        obre = f'====={marca}_JSON====='
+        ini, fi = text.rfind(obre), text.rfind(f'=====FI_{marca}_JSON=====')
         if ini < 0 or fi < ini:
             continue
-        dades = json.loads(text[ini + len('=====CAPTURES_JSON====='):fi])
-        return [f'[captures] {pag}: {x}' for pag, xs in dades.get('avisos', {}).items() for x in xs], run['html_url']
-    return [], None
+        return json.loads(text[ini + len(obre):fi]), run['html_url']
+    return {}, None
+
+
+def avisos_captures():
+    """Avisos de l'última execució del job «captures» (revisio.yml). Llista de textos i enllaç."""
+    dades, url = bloc_del_registre('revisio.yml', 'captures', 'CAPTURES')
+    return [f'[captures] {pag}: {x}' for pag, xs in dades.get('avisos', {}).items() for x in xs], url
+
+
+def avisos_visitants():
+    """Errors i lentitud que han trobat els visitants (salut.yml, salut-servidor/LLEGEIX-ME.md)."""
+    dades, url = bloc_del_registre('salut.yml', 'informe', 'SALUT')
+    return [f'[visitants] {x}' for x in dades.get('avisos', [])], url
 
 
 def main():
@@ -236,6 +253,14 @@ def main():
             informe['ok'].append(f'captures llegides de {url}')
     except (RuntimeError, ValueError) as e:
         informe['errors'].append(f'[captures] no puc llegir l\'informe ({e})')
+
+    try:
+        avisos, url = avisos_visitants()
+        informe['errors'] += avisos
+        if url:
+            informe['ok'].append(f'errors i lentitud dels visitants llegits de {url}')
+    except (RuntimeError, ValueError) as e:
+        informe['errors'].append(f"[visitants] no puc llegir l'informe ({e})")
 
     print('=====GUARDIA_JSON=====')
     print(json.dumps(informe, ensure_ascii=False, indent=1))

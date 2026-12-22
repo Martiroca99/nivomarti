@@ -15,6 +15,36 @@ El web (laneuenxifres.cat) surt de la branca **`publicat`**. Ningú no hi escriu
 
 L'edat de les dades no atura la publicació (al web ja s'indica); la vigila la revisió diària.
 
+## Proves que miren i no aturen
+
+A cada proposta de canvi, a més, hi ha dues proves informatives. El resultat és a la pestanya «Checks» de la proposta:
+
+- **Abans i després** (`compara.yml`): fa la mateixa captura de totes les pàgines, al mòbil i a l'ordinador, amb el web d'abans i
+  el d'ara, i ensenya només les zones que han canviat. El mapa 3D i els mapes de fons no hi surten.
+  També es pot fer a mà: `python3 .github/scripts/compara_captures.py` (compara la carpeta de treball amb `origin/main`).
+- **iPhone i Android simulats** (`mobils.yml`): el Safari i el Chrome de cada sistema. Troben errors de codi i de disseny propis
+  d'aquells navegadors; no diuen res de la velocitat, la memòria ni la pantalla d'un mòbil físic.
+
+## Tornar a la versió anterior
+
+Si s'ha publicat una cosa que no està bé:
+
+1. Obre [«Torna a la versió anterior»](https://github.com/martiroca99/nivomarti/actions/workflows/torna-enrere.yml),
+   prem **Run workflow** i, al requadre que surt, el botó verd **Run workflow**. No cal omplir res.
+2. En un parell de minuts el web torna a ser el d'abans de l'últim canvi. Queda **en pausa**: no surt res de nou, tampoc
+   la neu de cada dia, i s'obre l'avís «Web tornat enrere».
+3. Quan l'error estigui arreglat, **tanca aquell avís**. El web passa les proves i es torna a posar al dia sol.
+
+Si encara no n'hi ha prou, torna-ho a prémer: cada cop va una versió més enrere. Al desplegable també es pot triar:
+
+- **automatic**: abans de l'últim canvi fet per una persona, si és de fa menys de dos dies; si no, la publicació anterior;
+- **anterior**: la publicació d'abans, encara que només canviés les dades;
+- **ahir**: el web tal com es veia fa 24 hores;
+- **torna a la normalitat**: el mateix que tancar l'avís.
+
+La casella «Només digues-me què faria» ho explica sense tocar res. No s'esborra res: les versions noves continuen a `main`.
+Ho fa `.github/scripts/torna_enrere.py`; la prova és `prova_torna_enrere.py`, amb un repositori i un GitHub de mentida.
+
 ## Casos especials
 
 - **Un workflow nou que escriu a `main`** s'ha d'afegir a la llista de `publica.yml` (ho comprova `prova_robots.py`).

@@ -9,7 +9,8 @@
   'use strict';
   var TOT = "Tota l'àrea";
   var ORDRE = ['N', 'E', 'S', 'O'];
-  var COL = { N: '#7048e8', E: '#2f9e44', S: '#e03131', O: '#f08c00', total: '#1f6feb' };
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var COL = { N: ['#4429e0', '#784de6'], E: ['#3ea368', '#3ea368'], S: ['#e0292f', '#e0292f'], O: ['#e9850c', '#e9850c'], total: ['#1f6feb', '#5aa2ff'] };
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   // Les frases es munten aquí en cada idioma (el traductor automàtic no pot amb frases fetes a trossos)
   var T = {
@@ -53,6 +54,7 @@
   function nf2(x) { var k = L.loc, f = (nf2.c || (nf2.c = {}))[k] || (nf2.c[k] = new Intl.NumberFormat(L.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })); return f.format(Number(x)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function color(o) { return COL[o][fosc() ? 1 : 0]; }
   function estil() { var fo = fosc(); return { c: fo ? '#9aabc2' : '#5b6475', gr: fo ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
   // dia comptat des de l'1 d'octubre -> «12 de maig» (any no de traspàs)
   function data(d, curt) {
@@ -201,11 +203,11 @@
       var d = [];
       mid.forEach(function (m, i) { var v = z[o].tipica[i]; if (typeof v === 'number') { d.push({ x: v, y: m }); } });
       var es = o === S.or;
-      sets.push({ label: L.orCurt[o], data: d, showLine: true, borderColor: COL[o], backgroundColor: COL[o], borderWidth: es ? 3 : 1.5, borderDash: o === 'total' && !es ? [5, 4] : [],
+      sets.push({ label: L.orCurt[o], data: d, showLine: true, borderColor: color(o), backgroundColor: color(o), borderWidth: es ? 3 : 1.5, borderDash: o === 'total' && !es ? [5, 4] : [],
         pointRadius: es ? 1.5 : 0, tension: 0.25, order: es ? 0 : 1 });
     });
     var v = sel.tipica[S.fr];
-    if (typeof v === 'number') { sets.push({ label: '_' + L.fran, data: [{ x: v, y: mid[S.fr] }], pointRadius: 7, pointBorderWidth: 2, borderColor: '#fff', backgroundColor: COL[S.or], showLine: false, order: -1 }); }
+    if (typeof v === 'number') { sets.push({ label: '_' + L.fran, data: [{ x: v, y: mid[S.fr] }], pointRadius: 7, pointBorderWidth: 2, borderColor: '#fff', backgroundColor: color(S.or), showLine: false, order: -1 }); }
     var xmin = 250;
     sets.forEach(function (d) { d.data.forEach(function (q) { xmin = Math.min(xmin, q.x); }); });
     ombra.forEach(function (q) { xmin = Math.min(xmin, q[0]); });
@@ -217,7 +219,7 @@
       scales: { x: { type: 'linear', min: xmin, max: 250, title: { display: true, text: L.graf, color: s.c }, afterBuildTicks: function (ax) { ax.ticks = MESOS1.filter(function (v) { return v >= ax.min; }).map(function (v) { return { value: v }; }); },
                     ticks: { color: s.c, maxRotation: 0, autoSkip: false, callback: function (x) { return mes(x); } }, grid: { color: s.gr } },
                 y: { type: 'linear', min: 1000, max: 3200, title: { display: true, text: L.alt, color: s.c }, ticks: { color: s.c, stepSize: 200, callback: function (y) { return nf(y) + '\u00a0m'; } }, grid: { color: s.gr } } } };
-    opts.plugins.ombra = { punts: ombra, color: COL[S.or] + '26' };
+    opts.plugins.ombra = { punts: ombra, color: color(S.or) + '26' };
     if (graf) { graf.data.datasets = sets; graf.options = opts; graf.update(); return; }
     graf = new Chart($('fu-graf'), { type: 'scatter', data: { datasets: sets }, options: opts, plugins: [OMBRA] });
   }

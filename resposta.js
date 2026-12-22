@@ -248,9 +248,9 @@
         return { nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: Bpa.grau(x), partit: Bpa.partit(x) };
       });
       var igual = zs.every(function (z) { return z.g === zs[0].g; });
-      // Franja de 7 quadrets (d'oest a est), un per zona, amb el color del grau: només si les zones no tenen totes el mateix grau
+      // Franja de 7 quadrets (d'oest a est), un per zona, amb el color i el número del grau (el verd de l'1 i el groc del 2 es confonen amb daltonisme): només si les zones no tenen totes el mateix grau
       var fila = igual ? '' : '<span class="rd-franja" aria-hidden="true">' + zs.map(function (z) {
-        return '<i title="' + z.curt + ': ' + (z.g ? z.g + ' · ' + L.graus[z.g] : L.senseGrau) + '" style="background:' + (z.g ? COLORS[z.g] : '') + '"' + (z.g ? '' : ' class="rd-g0"') + '></i>';
+        return '<i title="' + z.curt + ': ' + (z.g ? z.g + ' · ' + L.graus[z.g] : L.senseGrau) + '" style="background:' + (z.g ? COLORS[z.g] : '') + '"' + (z.g ? ' data-g="' + z.g + '"' : ' class="rd-g0"') + '>' + (z.g || '–') + '</i>';
       }).join('') + '</span>';
       var K = L.k, max = Math.max.apply(null, zs.map(function (z) { return z.g; })), v, sub;
       if (!max) { v = K.noGrauV; sub = K.noGrau; }
