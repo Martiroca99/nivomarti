@@ -26,6 +26,7 @@ def diferencies(story, avui, act):
         ("data de la imatge (avui.json)", story.get('data'), avui.get('data')),
         ('km² nevats', story.get('km2'), z.get('km2')),
         ('% nevat', story.get('pct_nevat'), z.get('pct_nevat')),
+        ('posició entre temporades', story.get('posicio'), z.get('posicio')),
         ("% de l'habitual", story.get('habitual'), avui.get('habitual')),
     ]
     return [f'{nom}: la story diu {a!r} i la portada {b!r}' for nom, a, b in parells if a != b]

@@ -6,10 +6,9 @@
     <string name="giny_nom">La neu d\'avui</string>
     <string name="giny_descripcio">La neu d\'avui al teu racó del Pirineu, amb la mateixa xifra Sentinel-2 que la web.</string>
     <string name="giny_pirineu">Neu al Pirineu</string>
-    <string name="giny_per_sota">per sota de l\'habitual</string>
-    <string name="giny_per_sobre">per sobre de l\'habitual</string>
-    <string name="giny_igual">la neu habitual per aquesta data</string>
-    <string name="giny_km_neu">%1$s km² amb neu</string>
+    <string name="giny_de_neu">de neu</string>
+    <string name="giny_posicio">%1$s temporada de %2$s en neu</string>
+    <string name="giny_habitual">%1$s de l\'habitual</string>
     <string name="giny_nevat">del terreny nevat</string>
     <string name="giny_nevat_cim">nevat</string>
     <string name="giny_pistes">a les pistes</string>
@@ -29,13 +28,13 @@
     <string name="giny_sec_zones">Zones</string>
     <string name="giny_sec_cims">Cims</string>
     <string name="giny_sec_estacions">Estacions d\'esquí</string>
-    <string name="giny_tot_sub" formatted="false">El % de la neu habitual per aquesta data</string>
+    <string name="giny_tot_sub" formatted="false">Els km² de neu i la posició entre temporades</string>
     <string name="giny_zona_sub" formatted="false">% del terreny nevat i cota de neu</string>
     <string name="giny_cim_sub" formatted="false">% nevat al voltant del cim</string>
     <string name="giny_est_sub" formatted="false">% nevat a les pistes</string>
-    <string name="giny_mostra_valor" formatted="false">67 %</string>
-    <string name="giny_mostra_sub">per sota de l\'habitual</string>
+    <string name="giny_mostra_valor" formatted="false">532 km²</string>
+    <string name="giny_mostra_sub">8a temporada de 8 en neu</string>
     <string name="giny_mostra_linia">Sentinel-2 · imatge del 15 des.</string>
     <string-array name="giny_mesos"><item>gen.</item><item>febr.</item><item>març</item><item>abr.</item><item>maig</item><item>juny</item><item>jul.</item><item>ag.</item><item>set.</item><item>oct.</item><item>nov.</item><item>des.</item></string-array>
-    <string name="giny_mostra_km">532 km² amb neu</string>
+    <string name="giny_mostra_km">31 % de l\'habitual</string>
 </resources>

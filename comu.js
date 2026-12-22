@@ -436,6 +436,25 @@ window.pctPetit = function (pct, q, pas) {
   if (pct == null || !(q > 0) || pct >= pas / 2) { return null; }
   return '<\u00a0' + pas.toLocaleString('ca-ES');
 };
+// Textos de la posició en la llengua de la pàgina: l'element que els mostra porta translate="no".
+//   curt: «8a de 8» · que: «temporades, de més a menys neu» · sencer: tot junt
+//   frase(km, data): «532 km² de neu: la menys nevada de 8 temporades per aquesta data» (amb data, si la imatge no és d'avui)
+window.posicioText = function (p) {
+  if (!p) { return null; }
+  var l = (document.documentElement.lang || 'ca').slice(0, 2), en = l === 'en', es = l === 'es', n = p.lloc, u = n % 10;
+  var ord = n + (en ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') : es ? '.ª' : 'a');
+  var curt = (ord + (en ? ' of ' : ' de ') + p.de).replace(/ /g, '\u00a0');
+  var que = en ? 'seasons, most to least snow' : es ? 'temporadas, de más a menos nieve' : 'temporades, de més a menys neu';
+  var ordre = en ? 'most to least snow' : es ? 'de más a menos nieve' : 'de més a menys neu';   // on l'etiqueta ja diu «Entre temporades»
+  return { curt: curt, que: que, ordre: ordre, sencer: curt + ' ' + que,
+    frase: function (km, dataISO) {
+      var primera = n === 1, darrera = n === p.de, q = dataISO && window.diesDes(dataISO) > 0 ? String(dataISO).split('-') : null, dia = q && Number(q[2]);
+      var mes = q && AVIS_DADA[en ? 'en' : es ? 'es' : 'ca'].mesos[Number(q[1]) - 1];
+      if (en) { return km + ' km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
+      if (es) { return km + ' km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
+      return km + ' km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
+    } };
+};
 // Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
 //   data-img-sense: el text sense «avui» (si la imatge no és d'avui substitueix el primer tros de text)
 //   data-img="pastilla": hi afegeix la pastilla «Última imatge clara · 7 des.»; data-img="data": hi afegeix « · 7 des.»;
@@ -838,6 +857,12 @@ window.gruixAra = function (s) {
     el.textContent = dt.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
     el.setAttribute('datetime', dt.toISOString());
     el.title = dt.toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' });
+    // La data porta a l'estat de totes les dades (què s'ha actualitzat i què no), amb el prefix d'idioma
+    if (!el.closest('a')) {
+      var l2 = lang.slice(0, 2), a = document.createElement('a');
+      a.href = (l2 === 'es' || l2 === 'en' ? l2 + '/' : '') + 'com-funciona.html#estat-dades';
+      el.parentNode.insertBefore(a, el); a.appendChild(el);
+    }
   }).catch(function () { el.parentNode && (el.textContent = '–'); }); });
 })();
 
@@ -1737,6 +1762,8 @@ document.addEventListener('click', function (e) {
   }, { threshold: 0.6 });
   function vigila(el) {
     if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
+    // Una posició («8a de 8») tampoc: no és una quantitat i, pujant de 0 a 8, diria posicions falses
+    if (/^\s*\d+(?:a|\.ª|st|nd|rd|th)[\s\u00a0]/.test(el.textContent)) { return; }
     // El grau de perill d'allaus no compta mai: mentre puja de 0 a 3 s'hi llegiria un grau fals
     if (el.querySelector('.rd-grau, .m-grau, .rt-grau')) { return; }
     fets.add(el);
@@ -3648,7 +3675,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=4'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=5'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
