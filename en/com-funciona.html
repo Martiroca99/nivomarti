@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7d7255f5"></script>
+  <script src="i18n/en.js?v=428ebfca"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
+  <link rel="stylesheet" href="estil.min.css?v=2f18049f">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -845,7 +845,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="llista-camps-csv" style="text-align:left">
     <li><code>zona_id</code>: short identifier of the zone (tot, aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu).</li>
     <li><code>qualitat</code>: how much of the zone was seen cloud-free. A, 80 % or more; B, between 50 % and 80 %; C, less than 50 %, in which case the figure is mostly an estimate. It is our own convention, not validated.</li>
-    <li><code>cota_flag</code>: why the snow line is empty, or whether it is reliable. ok, reliable; no_arriba_50, no band reaches 50 % snow cover (little snow); sota_1000, the snow line is below 1,000 m (a lot of snow); sobre_3200; r2_baix or poca_neu, there is a snow line but the website does not show it.</li>
+    <li><code>cota_flag</code>: why the snow line is empty, or whether it is reliable. ok, reliable; no_arriba_50, no band reaches 50 % snow cover (little snow); no_fiable, some band does but no snow line can be fitted; sota_1000, the snow line is below 1,000 m (a lot of snow); sobre_3200; r2_baix or poca_neu, there is a snow line but the website does not show it.</li>
   </ul>
   </details>
   <ul class="llista-csv">
@@ -888,6 +888,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Snow seen without clouds and snow estimated over the whole zone, in hectares. For the estimate, the hidden part of each 100 m band is given the same % as the visible part. With no clouds, both are equal.</dd>
     <dt><code>pct_nevat</code></dt><dd>% of the zone covered by snow.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% of the zone that cannot be seen (clouds or outside the image) and % of the whole area visible that day.</dd>
+    <dt><code>cobertura</code></dt><dd>Only present if part of the area fell outside the satellite image: % of the area it covered.</dd>
     <dt><code>cota</code>, <code>cota_text</code>, <code>r2</code></dt><dd>Snow line in metres: the altitude where half the terrain is snow-covered. It is <code>null</code> when it cannot be given, and <code>cota_text</code> says why. <code>r2</code> is the quality of the fit (0–1): the site only shows the snow line with 2 % or more snow cover and <code>r2</code> ≥ 0.7.</dd>
     <dt><code>orient</code></dt><dd>The snow line on north- (<code>N</code>), east- (<code>E</code>), south- (<code>S</code>) and west-facing (<code>O</code>) slopes.</dd>
     <dt><code>perfil</code></dt><dd><code>franges</code> are the 100 m bands; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> and <code>O</code> give the % snow-covered in each band.</dd>
@@ -1036,7 +1037,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=163"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=165"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

@@ -773,12 +773,11 @@ def pagina_cim(P, r, l, idd, c):
     cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
     if c['cota_or']:
         cota_d = e(f(t['k_cota_d'], z))
-    elif (c.get('franja') or 0) >= 50:
-        # La franja del cim sí que passa del 50 %, però la cota de la zona només es calcula amb franges amb prou terreny
-        # observat (scripts/actualitza_neu.py, MIN_HA_AJUST): dir «no arriba al 50 %» al costat del % del cim es contradiria
-        cota_d = e({'ca': 'a la zona {0} només passa del 50\u00a0% a les franges més altes, amb massa poc terreny per calcular-ne la cota',
-                    'es': 'en la zona {0} solo pasa del 50\u00a0% en las franjas más altas, con demasiado poco terreno para calcular la cota',
-                    'en': 'in the {0} zone it only exceeds 50\u00a0% in the highest bands, too little terrain to compute a snow line'}[l].format(z))
+    elif 'fiable' in (cota or '') or (c.get('franja') or 0) >= 50:
+        # Alguna franja sí que passa del 50 %, però la corba no (scripts/actualitza_neu.py, cota_buida)
+        cota_d = e({'ca': 'a la zona {0} només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable',
+                    'es': 'en la zona {0} solo pasa del 50\u00a0% en algunas franjas: no se puede calcular una cota fiable',
+                    'en': 'in the {0} zone only some bands exceed 50\u00a0%: no reliable snow line can be computed'}[l].format(z))
     else:
         cota_d = e({'ca': 'el % nevat no arriba al 50\u00a0%', 'es': 'el % nevado no llega al 50\u00a0%', 'en': 'less than 50\u00a0% is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
     ks.append(xifra(f(t['k_cota'], cara), cota_v, cota_d))

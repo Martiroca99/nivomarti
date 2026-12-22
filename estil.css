@@ -3194,6 +3194,9 @@ a .ico, button .ico, .boto .ico, summary .ico, [role="tab"] .ico, .pestanya .ico
 
 /* Portada: si les dades d'avui no arriben, un avís amb «Torna-ho a provar» en lloc de la secció buida */
 #estat.amb-error > :not(.barra):not(.estat-error), #estat.amb-error > .barra ~ .barra, #estat.amb-error .barra label { display: none; }
+/* Clima: el mateix avís. Sense les dades de la pàgina només queden l'avís i el text de les fonts; si falla una temporada, el seu bloc */
+#contingut.amb-error > .tria-clima, #contingut.amb-error > .dades:not(#c-error) { display: none; }
+#contingut.sense-temporada > :is(#aigua, #isoterma, #fusio), .sense-temporada > #context > :not(h2):not(.estat-error):not(#sequera) { display: none; }
 .estat-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0 4px; padding: 16px 18px; border: 1px dashed var(--targeta-vora); border-radius: 12px; }
 .estat-error p { flex: 1 1 240px; margin: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
 .estat-error p::before { content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-right: 7px; vertical-align: -.2em; background: #c2410c;
@@ -4601,6 +4604,7 @@ html.app-mobil .cg-pista { max-width: calc(100% - 136px); }
 .resum-ara { margin: 0 0 var(--esp-3); padding: var(--esp-2) 0 var(--esp-3); border-bottom: 1px solid var(--vora); }
 .resum-ara p { margin: 0; text-align: left; hyphens: manual; }
 .resum-ara p.ra-frase, .resum-ara p.ra-detall { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 2; }
+.resum-ara .ra-quan { font-weight: 700; margin-bottom: var(--esp-1); }
 .ra-xifres { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5); align-items: baseline; }
 .ra-x b { font-size: 1.6rem; font-weight: 700; color: var(--xifra); font-variant-numeric: tabular-nums; }
 .ra-x span { font-size: var(--t-sm); color: var(--suau); }

@@ -190,13 +190,45 @@
     pinta();
     dadesNeu.serie().then(function (s) { serieS2 = s; pintaTemporada(); }).catch(function () {});
     carrega('dades/swe_alta.json').then(function (a) { alta = a && a.temporades ? a : null; pintaTemporada(); }).catch(function () {});
-  }).catch(function () {
-    document.getElementById('c-avis').hidden = false;
-    document.getElementById('c-avis').textContent = 'Encara no hi ha dades d\'aquesta pàgina: s\'estan calculant.';
+  }).catch(function (e) {
+    console.warn('clima: resum', e);
+    if (!resum) { errorPagina(); }
   });
 
+  // Error de càrrega: el mateix avís amb botó que la portada (estil.css .estat-error)
+  function avisError(titol, prova) {
+    var d = document.createElement('div'); d.className = 'estat-error'; d.setAttribute('role', 'alert');
+    var t = document.createElement('p'), n = document.createElement('b'); n.textContent = titol;
+    t.appendChild(n); t.appendChild(document.createTextNode(' ')); t.appendChild(document.createTextNode('Potser és la connexió: torna-ho a provar d\'aquí a una estona.'));
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rd-boto'; b.textContent = 'Torna-ho a provar';
+    b.addEventListener('click', prova);
+    d.appendChild(t); d.appendChild(b);
+    return d;
+  }
+  // Sense resum.json no es pot pintar res: l'avís surt a dalt de tot, en lloc dels selectors i els gràfics buits
+  function errorPagina() {
+    var m = document.getElementById('contingut');
+    if (m.classList.contains('amb-error')) { return; }
+    m.classList.add('amb-error');
+    var s = document.createElement('section'); s.className = 'dades'; s.id = 'c-error';
+    s.appendChild(avisError('No s\'han pogut carregar les dades del clima.', function () { location.reload(); }));
+    m.insertBefore(s, m.firstChild);
+  }
+  // Si només falla el fitxer d'una temporada, la resta de la pàgina continua: l'avís surt a «La temporada en context» i
+  // els blocs que en depenen (aigua, isoterma, fusió) no es veuen buits
+  function errorTemporada(a) {
+    var c = document.getElementById('context'); treuErrorTemporada();
+    var d = avisError('No s\'han pogut carregar les dades de la temporada ' + nomTemp(a) + '.', function () { treuErrorTemporada(); pinta(); });
+    d.id = 'c-error-temp'; document.getElementById('contingut').classList.add('sense-temporada'); c.insertBefore(d, c.querySelector('h2').nextSibling);
+  }
+  function treuErrorTemporada() {
+    var d = document.getElementById('c-error-temp'); if (d) { d.remove(); }
+    document.getElementById('contingut').classList.remove('sense-temporada');
+  }
+
   function temporada(a) {
-    if (!temporades[a]) { temporades[a] = carrega('dades/clima/temporada_' + a + '.json'); }
+    // Una càrrega fallida no es desa: si no, tornar-ho a provar donaria sempre el mateix error
+    if (!temporades[a]) { temporades[a] = carrega('dades/clima/temporada_' + a + '.json').catch(function (e) { delete temporades[a]; throw e; }); }
     return temporades[a];
   }
 
@@ -217,12 +249,16 @@
     var a = Number(selT.value), zona = selZ.value;
     temporada(a).then(function (t) {
       if (Number(selT.value) !== a || selZ.value !== zona) { return; }
+      treuErrorTemporada();
       var c = colors(); c.any = a;
       ultimaDada = !t.complet && t.actualitzat ? parseData(t.actualitzat.slice(0, 10)).getTime() : null;
       if (window.zoomTemporada) { zoomTemporada.boto(document.getElementById('c-zoom'), zoomTemporada.pot(new Date(a, 10, 1).getTime(), new Date(a + 1, 5, 1).getTime(), ultimaDada), pinta); }
       passosTemp([function () { pintaContext(t, zona, c); }, function () { pintaAigua(t, zona, c); }, function () { pintaIsoterma(t, zona, c); },
         function () { pintaFusio(t, zona, c); }]);
-    }).catch(function () {});
+    }, function (e) {
+      console.warn('clima: temporada', a, e);
+      if (Number(selT.value) === a && selZ.value === zona) { errorTemporada(a); }
+    }).catch(function (e) { console.error('clima: gràfics', e); });
   }
 
   // ---------- Sentinel-2 per davant: les xifres d'ara són les mateixes que a la portada i a Hidrologia
@@ -297,7 +333,7 @@
     if (s2 && s2.temp === t.temporada) {
       // Sentinel-2: la mateixa xifra i el mateix % que la portada
       document.getElementById('k-sup').innerHTML = num(s2.km2) + '<span class="unitat">km²</span>';
-      document.getElementById('k-sup-d').textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + s2.r + ' % de l\'habitual (' + s2.rang + ')' : '');
+      document.getElementById('k-sup-d').textContent = 'Sentinel-2, ' + dataCurta(s2.data) + (s2.r != null ? ' · ' + (window.pctPetit(s2.r, s2.km2) ? 'menys de l\'1' : s2.r) + ' % de l\'habitual (' + s2.rang + ')' : '');
     } else if (enCurs && iu >= 0) {
       var d = dataIdx(t, iu), v = mz.total[iu];
       document.getElementById('k-sup').innerHTML = num(v * area / 100) + '<span class="unitat">km²</span>';

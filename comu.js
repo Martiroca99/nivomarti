@@ -390,6 +390,52 @@ window.quanImatge = function (dataISO) {
     etiqueta: dies === 0 ? 'Imatge d\'avui' : 'Última imatge clara · ' + curta,
     fa: dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies' };
 };
+// 4a-bis. Edat de la dada: tres estats visibles, amb una sola regla a tot el web (widget.html, panell.html i la pantalla d'entrada
+//    de la portada en tenen una còpia, perquè no carreguen aquest fitxer o surten abans).
+//      'recent': 10 dies o menys (CONFIANCA.diesMitjana); 'vella': més de 10 dies; 'fora': més de 10 dies i som fora de la
+//      temporada de seguiment (de l'1 de novembre a l'1 de juny), quan no s'espera cap imatge nova.
+window.estatDada = function (dataISO) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dataISO))) { return null; }
+  var dies = window.diesDes(dataISO);
+  if (dies <= window.CONFIANCA.diesMitjana) { return { estat: 'recent', dies: dies }; }
+  var md = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(5);
+  return { estat: md > '06-01' && md < '11-01' ? 'fora' : 'vella', dies: dies };
+};
+// Avís que surt sol a cada [data-avis-dada] (i a dalt de les fitxes de cims, estacions i rutes) quan la dada no és recent.
+// Frases senceres en els tres idiomes: per això l'element porta translate="no".
+var AVIS_DADA = {
+  ca: { mesos: ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'],
+    data: function (d, m, a) { return d + ' ' + m + ' de ' + a; }, del: function (d, t) { return (d === 1 || d === 11 ? 'de l\'' : 'del ') + t; },
+    vella: ['Dada {del}, de fa {n} dies.', 'És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.'],
+    fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'] },
+  es: { mesos: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    data: function (d, m, a) { return d + ' de ' + m + ' de ' + a; }, del: function (d, t) { return 'del ' + t; },
+    vella: ['Dato {del}, de hace {n} días.', 'Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.'],
+    fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'] },
+  en: { mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    data: function (d, m, a) { return d + ' ' + m + ' ' + a; }, del: function (d, t) { return 'from ' + t; },
+    vella: ['Data {del}, {n} days ago.', 'This is the latest clear image we have. The snow may have changed a lot since then.'],
+    fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'] }
+};
+window.avisDada = function (el, dataISO) {
+  var e = window.estatDada(dataISO);
+  if (!el || !e) { return; }
+  el.hidden = e.estat === 'recent';
+  if (el.hidden) { el.textContent = ''; return; }
+  var L = AVIS_DADA[(document.documentElement.lang || 'ca').slice(0, 2)] || AVIS_DADA.ca, p = dataISO.split('-');
+  var del = L.del(Number(p[2]), L.data(Number(p[2]), L.mesos[Number(p[1]) - 1], p[0]));
+  var omple = function (t) { return t.replace('{del}', del).replace('{n}', e.dies); };
+  el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', e.estat);
+  el.textContent = '';
+  var b = document.createElement('b'); b.textContent = omple(L[e.estat][0]);
+  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(L[e.estat][1])));
+};
+// Percentatges molt petits: si hi ha neu, mai «0 %». q és la quantitat (km² o ha) i pas, el graó de l'arrodoniment (1 o 0,1).
+window.pctPetit = function (pct, q, pas) {
+  pas = pas || 1;
+  if (pct == null || !(q > 0) || pct >= pas / 2) { return null; }
+  return '<\u00a0' + pas.toLocaleString('ca-ES');
+};
 // Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
 //   data-img-sense: el text sense «avui» (si la imatge no és d'avui substitueix el primer tros de text)
 //   data-img="pastilla": hi afegeix la pastilla «Última imatge clara · 7 des.»; data-img="data": hi afegeix « · 7 des.»;
@@ -418,10 +464,18 @@ window.marcaImatge = function (dataISO, arrel) {
 };
 (function () {
   var marca = function () {
-    if (!document.querySelector('[data-img]')) { return; }
+    // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
+    var cap = document.querySelector('.ll-pag > .ll-cap');
+    if (cap && window.LLOC && window.LLOC.data) {
+      var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
+      window.avisDada(av, window.LLOC.data);
+      if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
+    }
+    var avisos = document.querySelectorAll('[data-avis-dada]');
+    if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); }
+      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); [].forEach.call(avisos, function (el) { window.avisDada(el, a.data); }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }

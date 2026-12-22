@@ -97,6 +97,9 @@ FLAGS = {
     'no_arriba_50': {'ca': 'cap franja d\'altitud arriba al 50 % nevat: hi ha poca neu (cota buida)',
                      'es': 'ninguna franja de altitud llega al 50 % nevado: hay poca nieve (cota vacía)',
                      'en': 'no elevation band reaches 50 % snow cover: little snow (empty snow line)'},
+    'no_fiable': {'ca': 'alguna franja d\'altitud passa del 50 % nevat, però no es pot ajustar una cota fiable (cota buida)',
+                  'es': 'alguna franja de altitud supera el 50 % nevado, pero no se puede ajustar una cota fiable (cota vacía)',
+                  'en': 'some elevation band exceeds 50 % snow cover, but no reliable snow line can be fitted (empty snow line)'},
     'sota_1000': {'ca': 'la cota és per sota dels 1.000 m, el límit inferior del càlcul: hi ha MOLTA neu (cota buida)',
                   'es': 'la cota está por debajo de 1.000 m, el límite inferior del cálculo: hay MUCHA nieve (cota vacía)',
                   'en': 'the snow line is below 1,000 m, the lower limit of the analysis: LOTS of snow (empty snow line)'},
@@ -139,6 +142,8 @@ def flag_cota(cota, text, r2=None, pct=None):
         return 'sobre_3200'
     if '50' in t:
         return 'no_arriba_50'
+    if 'fiable' in t:
+        return 'no_fiable'
     return 'sense_dades'
 
 

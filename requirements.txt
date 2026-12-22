@@ -1,4 +1,39 @@
-earthengine-api>=1.0
-pillow>=10
-numpy>=1.26
-rasterio>=1.3
+# Versions fixades: una versió nova d'una llibreria no pot canviar les xifres sense que ningú ho decideixi.
+# Són les de l'actualització del 22-XII-2026 (Python 3.12). Per pujar-les: pip install -U earthengine-api numpy pillow rasterio
+# en un entorn net, pip freeze, i comprovar que un dia ja calculat dona el mateix.
+# Els altres workflows les fan servir amb «pip install -c requirements.txt …».
+earthengine-api==1.7.57
+numpy==2.5.5
+pillow==13.0.0
+rasterio==1.5.2
+
+# Dependències d'aquestes quatre
+affine==3.0.1
+attrs==26.1.0
+certifi==2026.11.20
+cffi==2.1.1
+charset_normalizer==3.5.3
+click==8.5.1
+cryptography==51.0.1
+google-api-core==2.46.2
+google-api-python-client==2.204.1
+google-auth==2.63.7
+google-auth-httplib2==0.4.4
+google-cloud-core==2.9.2
+google-cloud-storage==3.18.2
+google-crc32c==1.9.1
+google-resumable-media==2.11.1
+googleapis-common-protos==1.76.0
+httplib2==0.32.1
+idna==3.22
+opentelemetry-api==1.46.2
+proto-plus==1.29.0
+protobuf==7.37.1
+pyasn1==0.6.5
+pyasn1-modules==0.4.2
+pycparser==3.12
+pyparsing==3.3.4
+requests==2.34.2
+typing-extensions==4.16.0
+uritemplate==4.2.0
+urllib3==2.8.1
