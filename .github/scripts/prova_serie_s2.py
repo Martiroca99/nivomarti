@@ -1,0 +1,100 @@
+"""El % respecte a l'habitual ha de ser el mateix a les pàgines (serie-s2.js) i a la crònica, la targeta i els tuits
+(scripts/serie_s2.py). Refà el càlcul amb la sèrie tallada a cada data que hi ha hagut, per a cada zona, i compara.
+També comprova les regles amb casos petits i que la còpia de netejaGruix i gruixAra del panell sigui igual que comu.js.
+
+Ús: python3 .github/scripts/prova_serie_s2.py   (cal node)
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+import serie_s2  # noqa: E402
+
+JS = r"""
+const fs = require('fs'); global.window = global; require(process.argv[1]);
+const { casos } = JSON.parse(fs.readFileSync(0, 'utf8'));
+console.log(JSON.stringify(casos.map((c) => c.talls.map((n) => {
+  const dies = c.dies.slice(0, n), t = neuS2.temporadaDe(dies[n - 1].data);
+  return c.zones.map((z) => { const h = neuS2.habitual(dies, z, t); return { serie: neuS2.interpola(dies, z, t), h: h && [h.k, h.valor, h.mitjana, h.r, h.terc, h.vals.length] }; });
+}))));
+"""
+
+
+def igual(a, b):
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(igual(x, y) for x, y in zip(a, b))
+    if a is None or b is None:
+        return a is b
+    return abs(a - b) <= 1e-9 * max(1, abs(a))
+
+
+def en_python(cas):
+    out = []
+    for n in cas['talls']:
+        dies = cas['dies'][:n]
+        data = dies[-1]['data']
+        fila = []
+        for z in cas['zones']:
+            h = serie_s2.habitual(dies, data, z, 100)
+            fila.append({'serie': serie_s2.interpola(dies, serie_s2.temporada(data), z, 100),
+                         'h': h and [h['k'], h['valor'], h['mitjana'], h['pct'], h['terc'], len(h['altres'])]})
+        out.append(fila)
+    return out
+
+
+def dia(data, ha, tapat=0):
+    return {'data': data, 'zones': {'Z': {'neu_est_ha': ha, 'pct_sense_dades': tapat}}}
+
+
+def regles():
+    """Casos petits amb el resultat conegut."""
+    dies = [dia('2025-11-01', 0), dia('2025-11-11', 1000), dia('2025-11-13', 9000, 51), dia('2025-11-26', 2500), dia('2025-12-12', 4000),
+            dia('2025-12-20', 8000, 90)]
+    s = serie_s2.interpola(dies, 2025, 'Z', 100)
+    return [('recta entre imatges', s[5], 5), ('dia massa tapat fora', s[12], 12), ('forat de 15 dies', s[20] is not None, True),
+            ('forat de 16 dies', s[30], None), ("l'última imatge sempre compta", s[49], 80), ('després de l\'última', s[50], None),
+            ('menys de 3 imatges', serie_s2.interpola(dies[:2], 2025, 'Z'), None)], dies
+
+
+def funcio(fitxer, nom):
+    s = open(os.path.join(ARREL, fitxer), encoding='utf-8').read()
+    m = re.search(r'^window\.%s = function .*?^};' % nom, s, re.S | re.M)
+    return m and m.group(0)
+
+
+def main():
+    errors = []
+    sr = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
+    dies = [d for d in sr['dies'] if serie_s2.dins_temporada(d['data'])]
+    esperats, petit = regles()
+    errors += ['regla «%s»: surt %s i ha de ser %s' % (n, v, b) for n, v, b in esperats if not igual(v, b)]
+    casos = [{'dies': dies, 'talls': list(range(1, len(dies) + 1)), 'zones': list(dies[-1]['zones'])},
+             {'dies': petit, 'talls': list(range(1, len(petit) + 1)), 'zones': ['Z']}]
+    r = subprocess.run(['node', '-e', JS, os.path.join(ARREL, 'serie-s2.js')], input=json.dumps({'casos': casos}), capture_output=True, text=True)
+    if r.returncode:
+        print('::error::serie-s2.js no funciona: ' + r.stderr[-600:])
+        return 1
+    n = 0
+    for cas, js in zip(casos, json.loads(r.stdout)):
+        for tall, a, b in zip(cas['talls'], en_python(cas), js):
+            for z, x, y in zip(cas['zones'], a, b):
+                n += 1
+                if not igual(x['serie'], y['serie']) or not igual(x['h'], y['h']):
+                    errors.append('%s, %s: Python %s, navegador %s' % (cas['dies'][tall - 1]['data'], z, x['h'], y['h']))
+    for nom in ('netejaGruix', 'gruixAra'):
+        a, b = funcio('comu.js', nom), funcio('panell.html', nom)
+        if not a or a != b:
+            errors.append('%s de panell.html no és igual que la de comu.js: copia-hi la de comu.js' % nom)
+    for e in errors[:20]:
+        print('::error::' + e)
+    if not errors:
+        print("%% de l'habitual: navegador i Python iguals en %d casos (cada data i cada zona)" % n)
+    return 1 if errors else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

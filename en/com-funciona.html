@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=cf8f538c"></script>
+  <script src="i18n/en.js?v=db285e04"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -805,8 +805,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>No method is perfect. Here is where it can go wrong, and the <a href="en/validacio.html">validation</a> page shows how often it is right compared with the snow depth measured at weather stations.</p>
   <details class="plec"><summary>More details</summary>
   <ul>
-    <li>Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted.</li>
+    <li id="limit-bosc">Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted. <b>The published area is visible snow:</b> on average, up to 10% of the total may go unseen under the trees, and up to a quarter below 2,000 m. This is an upper limit, not a measurement: it compares forest with open ground in the same zone, elevation and aspect over 190 weeks of 10 seasons, and there is usually less snow under trees. That is why it is not added to any figure. Also, no validation station in the study area stands in dense forest, so it cannot be checked on the ground.</li>
     <li id="bosc-dens">When you tap a point in <b>dense forest</b> where no snow is seen, its card says so. Dense forest means tree cover of 60% or more (ICGC and CREAF, 2016–2017): 23% of the terrain above 1,000 m. There, “no snow” is less certain. We checked this with the weekly maps of 10 seasons: when almost all the open ground shows as snow-covered, dense forest in the same zone, elevation and aspect does so only 61% of the time (between 55% and 83% depending on the season). This is not a ground measurement: part of the difference may be snow that stays on the canopy or melts earlier. Some snow can be missed outside dense forest too: with 40–60% tree cover, 84% shows as snow-covered.</li>
+    <li>How much forest there is depends on the map. Our rule uses ESA WorldCover 2021, which gives 52% of the terrain between 1,000 and 3,200 m; with the ICGC and CREAF tree cover map (2016–2017), terrain with 20% tree cover or more is 42%. The cut-off is not the reason: at 10% tree cover it would be 45%. Most of the difference, 9 points, is terrain that WorldCover classes as forest and where the other map sees almost no trees. The sources, years and pixel sizes differ, and we do not know which one is right in each place. WorldCover only decides where the forest threshold applies (NDSI ≥ 0.4); the ICGC map, where we warn that the forest is dense.</li>
     <li>Strong terrain shadows (north-facing slopes in winter) can reduce detection.</li>
     <li>The area estimated under cloud assumes the hidden part behaves like the visible part of the same band.</li>
     <li>Sentinel-2 passes every 5 days (2-3 days over the Pyrenees, where orbits overlap), but many days are cloudy: only days with at least half of the area visible are used, and between two images the charts join the points.</li>

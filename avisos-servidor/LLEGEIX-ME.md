@@ -7,7 +7,7 @@ Envia els avisos del web als mòbils (Web Push) des d'un Cloudflare Worker propi
 - `../.github/workflows/avisos-servidor.yml`: ho executa. Necessita el secret `CLOUDFLARE_API_TOKEN` amb els permisos Workers Scripts (edit), D1 (edit) i Account Settings (read).
 - `../.github/scripts/prova_avisos_servidor.mjs`: la prova, sense Cloudflare.
 
-**Qui el fa servir.** `avisos-web.js` llegeix `dades/avisos-servidor.json`. Amb `"actiu": false`, el web continua amb ntfy.sh; només el fan servir els aparells que han obert `cronica.html?avisos=nou`. Amb `"actiu": true`, tothom hi passa: les altes noves de seguida i les antigues quan la persona obre el web.
+**Qui el fa servir.** `avisos-web.js` llegeix `dades/avisos-servidor.json`. El fitxer ha d'existir sempre, encara que només digui `"actiu": false`: si falta, la crònica dona un 404. Amb `"actiu": false`, el web continua amb ntfy.sh; només el fan servir els aparells que han obert `cronica.html?avisos=nou`. Amb `"actiu": true`, tothom hi passa: les altes noves de seguida i les antigues quan la persona obre el web.
 
 **Tornar enrere.** Posa `"actiu": false`: les altes noves tornen a ntfy.sh. `scripts/avisos.py` envia pels dos camins mentre `NTFY_FINS` no hagi passat.
 
