@@ -226,8 +226,8 @@
     var vis = visible == null ? null : Math.round(visible);
     return { dies: dies, vis: vis, nivell: (vis != null && vis < CONF.minVisible) || dies > CONF.diesMitjana ? 'baixa' : dies > CONF.diesAlta ? 'mitjana' : 'alta' };
   }
-  // % de l'habitual: sèrie interpolada cada 2 dies des de l'1 de novembre i mitjana de les altres temporades (index.html habitualZona)
-  var PAS_COMP = 2, N_COMP = 106;
+  // % de l'habitual: sèrie interpolada dia a dia des de l'1 de novembre i mitjana de les altres temporades (index.html habitualZona)
+  var PAS_COMP = 1, N_COMP = 212;
   function habitualZona(serie, zona, dataAct) {
     function interp(t) {
       var ini = Date.UTC(Number(t.slice(0, 4)), 10, 1);

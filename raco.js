@@ -175,14 +175,15 @@
     return { meva: k.meva, banda: k.banda.map(function (p) { return [p[0], p[2], p[3]]; }), mitj: k.banda.map(function (p) { return [p[0], p[1]]; }),
       x1: zoomX1(k.meva[k.meva.length - 1][0], data), top: 100, titol: fw(T.gL, rang) };
   }
+  // Les sèries de racoHabZona porten un valor per dia des de l'1 de novembre (index.html, PAS_COMP = 1)
   function grafZona(h, data) {
     if (!h || !h.meva) { return null; }
-    var pts = function (l) { var o = []; l.forEach(function (v, i) { if (v != null) { o.push([i * 2, v]); } }); return o; };
+    var pts = function (l) { var o = []; l.forEach(function (v, i) { if (v != null) { o.push([i, v]); } }); return o; };
     var meva = pts(h.meva);
     if (!meva.length) { return null; }
     var x1 = zoomX1(meva[meva.length - 1][0], data), top = 0;
     var banda = [];
-    h.maxim.forEach(function (v, i) { if (v != null && h.minim[i] != null) { banda.push([i * 2, h.minim[i], v]); } });
+    h.maxim.forEach(function (v, i) { if (v != null && h.minim[i] != null) { banda.push([i, h.minim[i], v]); } });
     meva.concat(banda.map(function (p) { return [p[0], p[2]]; })).forEach(function (p) { if (p[0] <= x1 && p[1] > top) { top = p[1]; } });
     return { meva: meva, banda: banda, mitj: pts(h.mitjana), x1: x1, top: top * 1.08 || 1, titol: fw(T.gZ, h.rang) };
   }

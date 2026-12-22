@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=b2e4486d"></script>
+  <script src="i18n/en.js?v=08207741"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -904,7 +904,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </script>
   </div>
   <script src="resposta.js?v=30" async></script>
-  <script src="raco.js?v=12" async></script>
+  <script src="raco.js?v=13" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Latest clear image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
     <div class="xifra" data-origen="sup"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
@@ -1191,7 +1191,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <script src="comu.js?v=161" defer></script>
-<script src="origen.js?v=2" defer></script>
+<script src="origen.js?v=3" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
@@ -1826,8 +1826,9 @@ quanScripts(function () {
     pintaPerfil();
   }
 
-  // Sèrie diària interpolada (cada 2 dies des de l'1 de novembre) de la superfície nevada d'una temporada
-  var PAS_COMP = 2, N_COMP = 106;   // 212 dies (1 nov. - 1 juny)
+  // Sèrie interpolada dia a dia (des de l'1 de novembre) de la superfície nevada d'una temporada. El pas és d'un dia perquè
+  // el dia de l'última imatge sempre hi sigui: amb un punt cada 2 dies, la meitat de les imatges donaven el % del dia abans.
+  var PAS_COMP = 1, N_COMP = 212;   // 212 dies (1 nov. - 1 juny)
   // Dia útil per a les sèries d'una zona: amb un 50 % o menys de la zona sense dades. Més tapat, l'estimació sota núvols
   // s'infla (auditoria del 21-XII-2026: +14 punts de mitjana amb el 50-90 % tapat). L'última imatge sempre compta,
   // perquè és la xifra d'avui de tot el web (allà ja surt «Confiança baixa»).
