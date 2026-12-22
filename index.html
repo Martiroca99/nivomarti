@@ -1597,6 +1597,8 @@ quanScripts(function () {
   function tempCurta(t) { return String(t).replace(/^(\d{4})-\d{2}(\d{2})$/, '$1-$2'); }
   function dibuixa(id, cfg) {
     var crea = function () {
+      // El botó «Tota la temporada» pot haver canviat entre que es demana el gràfic i que es crea
+      if (posaZoom && /^g-(sup|cota)$/.test(id)) { cfg.options.scales.x.max = posaZoom(); }
       if (grafics[id]) { grafics[id].destroy(); }
       grafics[id] = new Chart(document.getElementById(id), cfg);
       document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
