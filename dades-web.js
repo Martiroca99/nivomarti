@@ -9,6 +9,7 @@
  *   dadesNeu.perfils()      perfils.json
  *   dadesNeu.perfilsAra()   perfils.json només amb la temporada en curs (camp «des»: primer dia que hi pot haver)
  *   dadesNeu.resum()        clima/resum.json
+ *   dadesNeu.atles()        de clima/temporada_*.json, només el total nevat de cada zona i les temporades acabades
  *   dadesNeu.resumAra()     clima/resum.json sense «clima» (les corbes habituals, que són el gruix del fitxer)
  *
  * Cada crida retorna un objecte propi: algunes pàgines el modifiquen.
@@ -71,6 +72,8 @@
     }),
     perfilsAra: function () { return ara('perfils').then(function (a) { return treu(a); }).catch(function () { return baixa('dades/perfils.json', { cache: 'no-cache' }); }); },
     resum: sencer('resum', 'dades/clima/resum.json', function (a, p) { var r = treu(a); r.clima = p.clima; return r; }),
+    // Atles: { any: { inici, complet, modis: { zones: { zona: { total } } } } } de les temporades acabades (de clima/temporada_*.json)
+    atles: function () { return ara('atles').then(passat); },
     resumAra: function () { return ara('resum').then(function (a) { return treu(a); }).catch(function () { return baixa('dades/clima/resum.json', { cache: 'no-cache' }); }); }
   };
 })();

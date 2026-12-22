@@ -140,7 +140,9 @@
         var items = indexOrig.call(this, ch, e, opt, final), sx = ch.scales && ch.scales.x;
         ch.$x0 = null;
         if (!items.length || !sx || !/^(time|timeseries|linear)$/.test(sx.type)) { return items; }
-        var m0 = ch.getDatasetMeta(items[0].datasetIndex), p0 = m0 && m0._parsed && m0._parsed[items[0].index];
+        // La sèrie de referència és la que té el punt més a prop del cursor (la primera pot ser una de pocs dies)
+        var px = Chart.helpers.getRelativePosition(e, ch).x, ref = items.reduce(function (a, b) { return Math.abs(b.element.x - px) < Math.abs(a.element.x - px) ? b : a; });
+        var m0 = ch.getDatasetMeta(ref.datasetIndex), p0 = m0 && m0._parsed && m0._parsed[ref.index];
         if (!p0 || !isFinite(p0.x)) { return items; }
         var x0 = p0.x, exactes = [], propers = [];
         ch.getSortedVisibleDatasetMetas().forEach(function (m) {

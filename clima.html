@@ -30,8 +30,15 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=523954cb">
-  <link rel="stylesheet" href="dades.css?v=28">
+  <link rel="stylesheet" href="dades.css?v=29">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+  <script>(function () {
+    var pre = {};
+    function demana(f, cau) { return pre[f] = fetch(f, { cache: cau, priority: 'low' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); }); }
+    if (!window.fetch) { return; }
+    window.dadesPrecarregades = function (f) { var p = pre[f]; delete pre[f]; return p ? p.then(JSON.parse) : null; };
+    demana('dades/web/resum_ara.json', 'no-cache').then(function (t) { return demana(JSON.parse(t).passat, 'force-cache'); }).catch(function () {});
+  })();</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La neu en xifres: clima de la neu al Pirineu de Catalunya des del 2000", "description": "Superfície nevada diària per zona i orientació des del 2000 (MODIS), aigua a la neu, neu caiguda i fusió (ERA5-Land), isoterma de 0 °C (XEMA) i indicadors de cada temporada al Pirineu de Catalunya.", "url": "https://laneuenxifres.cat/clima.html", "inLanguage": "ca", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["neu", "Pirineu", "Catalunya", "clima", "MODIS", "ERA5-Land", "tendència"], "spatialCoverage": {"@type": "Place", "name": "Pirineu de Catalunya", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetecció MODIS (índex NDSI)", "Reanàlisi ERA5-Land", "Estacions XEMA"], "variableMeasured": ["Superfície nevada", "Aigua a la neu", "Neu caiguda", "Isoterma de 0 °C", "Albedo de la neu"], "creator": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-22", "distribution": [{"@type": "DataDownload", "name": "Indicadors per temporada des del 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadors per temporada des del 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/ca/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Llista de fitxers CSV, amb la sèrie diària de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/clima.html#pagina", "url": "https://laneuenxifres.cat/clima.html", "name": "Clima i tendències", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/clima.html#molla"}, "description": "25 anys de neu al Pirineu de Catalunya: superfície nevada des del 2000 (MODIS), aigua acumulada a la neu (ERA5-Land), isoterma de 0 °C (XEMA), fusió, albedo i rànquing de temporades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Clima i tendències", "item": "https://laneuenxifres.cat/clima.html"}]}]}</script>
@@ -567,6 +574,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </header>
 <main class="cos-pagina" id="contingut">
 
+<div class="nomes-lector" id="c-viu" role="status"></div>
 <div class="tria-clima" id="tria">
   <label>Zona: <select id="c-zona"></select></label>
   <label>Temporada: <select id="c-temp"></select></label>
@@ -575,11 +583,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela visible" id="historia" data-xifres>
   <h2>Des del 2000: la tendència</h2>
-  <p class="intro-clima">Cada barra és una temporada. La línia discontínua és la tendència (pendent de Sen): si baixa, cada any n'hi ha menys.</p>
-  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Les barres blaves són temporades millors que la tendència (més neu o més fred) i les taronges, pitjors.</p></details>
+  <p class="intro-clima">Cada barra és una temporada. La línia discontínua és la tendència: cap on va la mitjana al llarg dels anys. D'un any a l'altre el valor pot pujar o baixar molt.</p>
+  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">La tendència es calcula amb el pendent de Sen: la mediana dels pendents entre cada parell d'anys, poc sensible als anys extrems.</p></details>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="h-titol">Dies de neu per temporada</span></h3><div class="ajuda" id="aj-hist" hidden><p><b>Què mostra.</b> Un indicador per temporada des del 2000 (dies de neu, superfície màxima, aigua a la neu, temperatura…). Tria'l amb els botons.</p><p><b>Com llegir-lo.</b> Cada barra és una temporada. La línia discontínua és la tendència (pendent de Sen). Les barres blaves són temporades millors que la tendència (més neu o més fred) i les taronges, pitjors.</p><p><b>Compte.</b> La diferència entre anys és molt gran: la tendència diu cap on va la mitjana, no com serà l'any que ve. La temporada en curs (en gris) no compta per a la tendència.</p><p><b>Neu des del 1984.</b> Surt d'un altre satèl·lit, Landsat, que passa cada 8 o 16 dies: dona la mitjana de l'hivern, no el dia a dia.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-tendencia">Més al glossari →</a></p></div>
       <div class="xips" id="h-xips"></div><a class="boto-lab" id="h-lab" href="laboratori.html#m=t&amp;x=t_hivern&amp;y=dies_neu&amp;z=0" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
+      <p class="ind-titular" id="h-frase"></p>
       <div class="lloc lloc-alt"><canvas id="g-hist"></canvas></div>
       <div class="franges" id="h-franges" aria-hidden="true"></div>
       <p class="nota-grafic" id="t-hist"></p></div>
@@ -622,9 +631,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2>La temporada en context</h2>
   <div class="avis" data-avis-dada hidden></div>
   <div class="avis" id="c-avis" hidden></div>
-  <p class="intro-clima">Les xifres de la superfície nevada i l'aigua són les d'ara, de Sentinel-2: les mateixes que a la portada. El gràfic és context de llarg termini: els satèl·lits MODIS situen la temporada entre les 25 des del 2000.</p>
+  <p class="intro-clima">A dalt, les xifres de la temporada triada; al gràfic, els satèl·lits MODIS la comparen amb totes les temporades des del 2000. En la temporada en curs, la superfície nevada és la de Sentinel-2, la mateixa que a la portada.</p>
   <details class="plec"><summary>Fonts i detalls</summary>
-  <p class="nota-grafic"><b>Dues fonts, dos papers.</b> Les xifres d'ara (superfície nevada, % de l'habitual i aigua a la neu) són de Sentinel-2, les mateixes que a la <a href="./">portada</a> i a <a href="hidrologia.html">Hidrologia</a>: píxels de 20 m, el detall més gran. MODIS (píxels de 500 m, cada dia des del 2000) no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies (aquesta temporada, força més: ho estem revisant), però té 25 temporades de referència: aquí només serveix per situar la temporada entre les altres, no per donar xifres d'avui. Per això el «% de l'habitual» de Sentinel-2 i la posició de la temporada segons MODIS poden no coincidir: comparen amb períodes diferents (temporades des del 2017 i des del 2000) i MODIS veu menys la neu a clapes (<a href="validacio.html#s2-modis">per què</a>).</p>
+  <p class="nota-grafic"><b>Dues fonts, dos papers.</b> Les xifres d'ara (superfície nevada, % de l'habitual i aigua a la neu) són de Sentinel-2, les mateixes que a la <a href="./">portada</a> i a <a href="hidrologia.html">Hidrologia</a>: píxels de 20 m, el detall més gran. MODIS (píxels de 500 m, cada dia des del 2000) no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies (aquesta temporada, força més: ho estem revisant), però té totes les temporades des del 2000 com a referència: aquí només serveix per situar la temporada entre les altres, no per donar xifres d'avui. Per això el «% de l'habitual» de Sentinel-2 i la posició de la temporada segons MODIS poden no coincidir: comparen amb períodes diferents (temporades des del 2017 i des del 2000) i MODIS veu menys la neu a clapes (<a href="validacio.html#s2-modis">per què</a>).</p>
   </details>
   <div class="estat">
     <div class="xifra"><span class="etiqueta">Superfície nevada</span><span class="valor" id="k-sup">–</span><span class="detall" id="k-sup-d"></span></div>
@@ -639,9 +648,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p class="nota-grafic nota-context"><b>Això és context, no la xifra d'avui.</b> La xifra de referència és la de Sentinel-2 (a dalt, «% de l'habitual»): compara amb les temporades des del 2017 i veu millor les clapes, per això les dues poden no coincidir. <a href="validacio.html#s2-modis">Per què →</a></p></div>
   </div>
   <div class="grafics ind-clima" id="sequera">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequera de neu (MODIS, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>Què mostra.</b> Si cada zona té menys superfície nevada que l'habitual per a la data, comparada amb les temporades completes des del 2000 (MODIS, el mateix valor del gràfic de context). Cada fila és una zona i cada columna un dia.</p><p><b>Com llegir-lo.</b> Gris: normal o més neu que l'habitual. Groc: una mica sec (entre les 3 de cada 10 temporades amb menys neu). Taronja i vermell: sequera moderada, severa i extrema (entre les 2, 1 o mitja de cada 10). Granat: la més baixa des del 2000 per a aquell dia.</p><p><b>Compte.</b> És superfície nevada, no aigua: una zona pot tenir poca neu però gruixuda, o molta però prima. Al principi i al final de la temporada (quan l'habitual és tenir menys d'un 10 % nevat) no es classifica. No diu res de l'estat del mantell ni del perill d'allaus: per a això, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA de l'ICGC</a>.</p><p class="ajuda-mes"><a href="com-funciona.html#ind-sequera">Mètode →</a></p></div><div class="xips" id="seq-xips"></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Monitor de sequera de neu (MODIS, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-seq" hidden><p><b>Què mostra.</b> Si cada zona té menys superfície nevada que l'habitual per a la data, comparada amb les temporades completes des del 2000 (MODIS, el mateix valor del gràfic de context). Cada fila és una zona i cada columna un dia.</p><p><b>Com llegir-lo.</b> Gris: normal o més neu que l'habitual. Groc: una mica sec (entre les 3 de cada 10 temporades amb menys neu). Taronja i vermell: sequera moderada, severa i extrema (entre les 2, 1 o mitja de cada 10). Granat: la més baixa des del 2000 per a aquell dia.</p><p><b>Compte.</b> És superfície nevada, no aigua: una zona pot tenir poca neu però gruixuda, o molta però prima. Al principi i al final de la temporada (quan l'habitual és tenir menys d'un 10 % nevat) no es classifica. No diu res de l'estat del mantell ni del perill d'allaus: per a això, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">BPA de l'ICGC</a>.</p><p class="ajuda-mes"><a href="com-funciona.html#ind-sequera">Mètode →</a></p></div></div>
       <p class="ind-titular" id="seq-titular"></p>
       <ul class="semafor" id="seq-semafor"></ul>
+      <div class="xips" id="seq-xips"></div>
       <div class="lloc lloc-seq"><canvas id="g-seq" aria-label="Franja de sequera de neu: una fila per zona i un color per dia"></canvas></div>
       <div class="seq-llegenda" id="seq-llegenda" aria-hidden="true"></div>
       <p class="nota-grafic" id="t-seq"></p>
@@ -651,9 +661,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="atles">
-  <h2>Atles de la neu</h2><div class="ajuda" id="aj-atles" hidden><p><b>Què mostra.</b> Totes les temporades des del 2000 d'un cop d'ull: cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol.</p><p><b>Com llegir-lo.</b> Com més blau, més superfície nevada. En vertical, veus si una data sol tenir neu; en horitzontal, com va anar una temporada.</p><p><b>Compte.</b> Són dades MODIS (píxels de 500 m) per sobre de 1.000 m: les zones petites o molt boscoses surten amb menys neu de la que hi ha.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-modis">Més al glossari →</a></p></div>
-  <p class="intro-clima">Cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol: com més blau, més superfície nevada (satèl·lits MODIS, des del 2000).</p>
-  <details class="plec"><summary>Més detalls</summary><p class="intro-clima">A sota, el calendari típic: la probabilitat que, en cada setmana de l'any, la zona tingui més d'un quart del terreny nevat.</p></details>
+  <h2>Atles de la neu</h2><div class="ajuda" id="aj-atles" hidden><p><b>Què mostra.</b> Totes les temporades des del 2000 d'un cop d'ull: cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol.</p><p><b>Com llegir-lo.</b> Com més intens el color, més superfície nevada (mira la llegenda). En vertical, veus si una data sol tenir neu; en horitzontal, com va anar una temporada.</p><p><b>Compte.</b> Són dades MODIS (píxels de 500 m) per sobre de 1.000 m: les zones petites o molt boscoses surten amb menys neu de la que hi ha.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-modis">Més al glossari →</a></p></div>
+  <p class="intro-clima">Cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol: com més intens el color, més superfície nevada (satèl·lits MODIS, des del 2000).</p>
   <div class="barra m-tria-atles">
     <label>Zona: <select id="a-zona"></select></label>
     <label>Orientació: <select id="a-or"><option value="total">Totes</option><option value="N">Nord</option><option value="E">Est</option><option value="S">Sud</option><option value="O">Oest</option></select></label>
@@ -661,7 +670,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="m-atles-cont"><canvas id="a-mapa" class="m-atles" height="300" role="img" aria-label="Superfície nevada per dia i temporada des del 2000"></canvas><div class="m-atles-tip" id="a-tip" hidden></div></div>
   <div class="m-atles-llegenda"><span>Superfície nevada:</span><span>0 %</span><i class="m-atles-grad" id="a-grad"></i><span>80 % o més</span><span class="m-atles-nd"><i></i>Sense dades</span></div>
   <p class="m-atles-info">Passa per sobre del gràfic (o toca'l) per veure el valor de cada dia. La marca taronja indica fins on arriben les dades de la temporada en curs.</p>
-  <h3 class="m-h3">Calendari típic: probabilitat de trobar-hi neu (temporades des del 2000)</h3>
+  <h3 class="m-h3">Calendari típic: probabilitat de tenir més d'un quart de la zona nevat</h3>
+  <p class="m-atles-info">Cada barra és una setmana: com més alta, més temporades des del 2000 tenien més d'un quart de la zona nevat. El contorn taronja és la setmana d'ara.</p>
   <div class="m-setmanes" id="a-setmanes"><p class="carregant">Carregant…</p></div>
   <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Probabilitat = % de temporades en què, aquella setmana, més d'un quart de la zona estava nevat. Dades: MODIS MOD10A1/MYD10A1 (500 m), per sobre de 1.000 m.</p>
@@ -686,55 +696,58 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">La isoterma de 0 °C és l'altitud on la temperatura mitjana del dia és de 0 °C.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">Es calcula cada dia amb les estacions automàtiques del Meteocat del Pirineu per sobre dels 900 m. Es compara amb la cota de neu mesurada amb Sentinel-2 a la pàgina principal.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C i cota de neu (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>Què mostra.</b> L'altitud on la temperatura mitjana del dia és de 0 °C (estacions del Meteocat) i la cota de neu vista per Sentinel-2.</p><p><b>Com llegir-lo.</b> Quan la isoterma baixa, la neu que cau pot arribar més avall. La cota de neu sol quedar per sota de la isoterma: la neu caiguda en dies freds triga a fondre's.</p><p><b>Compte.</b> La isoterma s'estima amb 10 estacions repartides pel Pirineu. Les inversions tèrmiques dels dies d'anticicló la poden desajustar.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-isoterma">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Isoterma de 0 °C i cota de neu (m)</h3><div class="ajuda" id="aj-iso" hidden><p><b>Què mostra.</b> L'altitud on la temperatura mitjana del dia és de 0 °C (estacions del Meteocat) i la cota de neu vista per Sentinel-2.</p><p><b>Com llegir-lo.</b> Quan la isoterma baixa, la neu que cau pot arribar més avall. De febrer a maig, la cota de neu sol quedar per sota de la isoterma: la neu acumulada triga a fondre's. De novembre a gener pot quedar per sobre o per sota.</p><p><b>Compte.</b> La isoterma s'estima amb 10 estacions repartides pel Pirineu. Les inversions tèrmiques dels dies d'anticicló la poden desajustar.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-isoterma">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.t.a~iso.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-iso"></canvas><div class="sense-dades" id="iso-buit" hidden><span id="iso-buit-t">Encara no hi ha dades de les estacions per a aquesta temporada.</span></div></div>
       <p class="nota-grafic" id="t-iso"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Temperatura mitjana diària de la zona (°C)</h3><a class="boto-lab" href="laboratori.html#m=s&amp;c=era5_t.0.t.a~era5_t.0.t.a1&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc"><canvas id="g-temp"></canvas></div><p class="nota-grafic clau-grafic" id="k-temp" hidden></p>
-      <p class="nota-grafic">Temperatura a 2 m d'ERA5-Land per sobre dels 1.000 m, comparada amb la mitjana de totes les temporades.</p></div>
+      <p class="nota-grafic">Temperatura a 2 m d'ERA5-Land per sobre dels 1.000 m, comparada amb la mitjana de totes les temporades. <span>La línia està suavitzada; si la toques, surt el valor real del dia.</span></p></div>
   </div>
 </section>
 
 <section class="dades revela" id="fusio">
   <h2>Fusió i albedo</h2>
-  <p class="intro-clima">Quan arriba la neu, quan comença a fondre's i a quina velocitat, a cada zona.</p>
+  <p class="intro-clima">Quan hi ha més neu, quan comença a fondre's i a quina velocitat, a cada zona.</p>
   <details class="plec"><summary>Més detalls</summary><p class="intro-clima">L'albedo és la part de la llum que la neu reflecteix: la neu nova reflecteix més del 80 %; quan envelleix i s'embruta baixa, absorbeix més energia i es fon més de pressa.</p></details>
+  <p class="nota-grafic" id="f-temp"></p>
   <div class="taula-wrap"><table class="taula taula-targetes" id="f-taula">
-    <thead><tr><th>Zona</th><th class="n">Màxim de neu</th><th class="n">Inici de la fusió</th><th class="n">Meitat fosa</th><th class="n">Velocitat</th><th class="n">Fusió de l'aigua</th><th class="n">Sense neu</th></tr></thead>
+    <thead><tr><th>Zona</th><th class="n">Màxim de neu</th><th class="n">Inici de la fusió</th><th class="n">Meitat fosa</th><th class="n">Velocitat</th><th class="n">Fusió de l'aigua</th><th class="n">Aigua fosa (90&nbsp;%)</th></tr></thead>
     <tbody id="f-files"></tbody>
   </table></div>
+  <p class="r-mes"><button type="button" class="boto-play" id="f-mes" aria-controls="f-files" aria-expanded="false" hidden>Mostra totes les zones</button></p>
   <details class="plec"><summary>Com es calcula</summary>
-  <p class="nota-grafic"><b>Màxim de neu</b>: dia amb més superfície nevada (MODIS). <b>Inici de la fusió</b>: dia amb més aigua a la neu (ERA5-Land); a partir d'aquí se'n perd més que no en cau. <b>Meitat fosa</b>: primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim. <b>Velocitat</b>: km² de neu que es perden cada dia en plena fusió. <b>Fusió de l'aigua</b>: mm d'aigua que es fonen cada dia, de mitjana, del màxim fins que en queda menys del 10 %. Toca una fila per veure-la als gràfics.</p>
+  <p class="nota-grafic"><b>Màxim de neu</b>: dia amb més superfície nevada (MODIS). <b>Inici de la fusió</b>: dia amb més aigua a la neu de tota la temporada (ERA5-Land). Si cau a l'hivern, després encara hi pot haver nevades. <b>Meitat fosa</b>: primer dia en què la superfície nevada baixa definitivament per sota de la meitat del màxim. <b>Velocitat</b>: km² de neu que es perden cada dia mentre la superfície baixa del 80 % al 20 % del màxim. <b>Fusió de l'aigua</b>: mm d'aigua que perd la neu cada dia, de mitjana i descomptant el que hi neva, des d'aquell dia fins que en queda menys del 10 %. <b>Aigua fosa (90 %)</b>: primer dia que en queda menys del 10 %; encara hi pot haver neu a les cotes altes. Toca una fila per veure-la als gràfics.</p>
   </details>
   <p class="nota-grafic" id="f-prov" hidden>* Temporada en curs: dates provisionals. Fins que la neu no es fongui de debò a la primavera, el màxim i l'inici de la fusió poden canviar.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3>Albedo de la neu (%) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3></div>
-      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo mitjà dels píxels nevats (MODIS), comparat amb la mitjana de totes les temporades.</p></div>
+      <div class="lloc"><canvas id="g-alb"></canvas></div><p class="nota-grafic clau-grafic" id="k-alb" hidden></p><p class="nota-grafic" id="t-alb">Albedo mitjà dels píxels ben coberts de neu (MODIS), comparat amb la mitjana de totes les temporades.</p></div>
   </div>
 </section>
 
 <section class="dades revela" id="ranquing">
   <h2>Rànquing de temporades</h2>
-  <p class="intro-clima">Totes les temporades des del 2000, de la més nevada a la menys nevada. Toca una columna per ordenar i una fila per veure aquella temporada a tota la pàgina.</p>
+  <p class="intro-clima">Totes les temporades des del 2000. D'entrada surten de més a menys dies de neu. Toca el títol d'una columna per canviar l'ordre i una fila per veure aquella temporada a tota la pàgina.</p>
   <div class="taula-wrap"><table class="taula taula-rank" id="r-taula">
     <thead><tr id="r-cap"></tr></thead>
     <tbody id="r-files"></tbody>
   </table></div>
   <p class="r-mes"><button type="button" class="boto-play" id="r-mes" aria-controls="r-files" aria-expanded="false" hidden>Mostra totes les temporades</button></p>
   <p class="nota-grafic">La temporada en curs surt en cursiva i no compta per a les posicions fins que s'acaba.</p>
+  <p class="nota-grafic">Dies de neu, superfície i meitat fosa: satèl·lit MODIS. Aigua, neu caiguda (en mm d'aigua) i temperatura de desembre a febrer: model ERA5-Land. El rànquing de la portada es fa amb Sentinel-2, més detallat però només des del 2017: per això les xifres i les posicions no coincideixen.</p>
 </section>
 
 <section class="bloc-main">
   <h2 id="metode">D'on surten les dades</h2>
   <details class="plec"><summary>Fonts i detalls</summary>
   <ul class="fonts-clima">
-    <li><strong>Superfície nevada i albedo</strong>: MODIS (satèl·lits Terra i Aqua de la NASA), producte MOD10A1/MYD10A1 versió 6.1, 500 m, una imatge diària des del febrer del 2000. Un píxel es compta com a nevat si l'índex NDSI és ≥ 0,4. Els dies amb més de la meitat de la zona tapada per núvols no es fan servir i s'interpolen entre els dies clars. Només es compta el terreny per sobre dels 1.000 m.</li>
+    <li><strong>Superfície nevada i albedo</strong>: MODIS (satèl·lits Terra i Aqua de la NASA), producte MOD10A1/MYD10A1 versió 6.1, 500 m, una imatge diària des del febrer del 2000. Un píxel es compta com a nevat si l'índex NDSI és ≥ 0,4. Els dies amb més de la meitat de la zona tapada per núvols no es fan servir i s'interpolen entre els dies clars (si encara no n'hi ha cap de posterior, es repeteix l'últim), i la sèrie se suavitza uns dies. Només es compta el terreny per sobre dels 1.000 m.</li>
     <li><strong>Terra i Aqua</strong>: cada dia es combinen les dues passades (Terra al matí i Aqua a la tarda), perquè així hi ha més dies sense núvols. Aqua comença el 4 de juliol del 2002 (<a href="https://nsidc.org/data/myd10a1" target="_blank" rel="noopener">NSIDC</a>): les temporades 2000-01 i 2001-02 només tenen Terra i menys dies clars (33 % i 49 %, davant del 47–66 % de les altres). Des del 2020 l'òrbita de Terra passa cada any una mica més d'hora, amb ombres més llargues a la muntanya (<a href="https://terra.nasa.gov/about/terra-orbital-drift-information" target="_blank" rel="noopener">NASA</a>); a Groenlàndia s'ha vist que això altera lleugerament l'albedo de MODIS (<a href="https://doaj.org/article/014a27004f6b4fa189315b2cc799f00c" target="_blank" rel="noopener">Feng et al., 2024</a>). Prova pròpia (desembre del 2026): sense les dues temporades només de Terra, cap tendència de tota l'àrea canvia de signe ni de significació, i des del 2020 la proporció de dies clars (54–66 %) és dins del rang d'abans. L'efecte de la deriva sobre la superfície nevada no s'ha mesurat per separat; la validació amb les estacions fa servir només Terra.</li>
     <li><strong>Aigua a la neu, neu caiguda, fusió i temperatura</strong>: ERA5-Land (ECMWF / Copernicus Climate Change Service), reanàlisi diària a ~9 km. És un model ajustat amb observacions: dona bé l'evolució i les diferències entre anys, però suavitza els valors dels cims. El volum (hm³) és l'aigua mitjana per la superfície de la zona per sobre dels 1.000 m.</li>
     <li><strong>Isoterma de 0 °C</strong>: temperatura mitjana diària de 10 estacions de la XEMA (Servei Meteorològic de Catalunya, dades obertes de la Generalitat) del Pirineu i el Prepirineu per sobre dels 900 m, sempre les mateixes perquè els canvis de la xarxa no alterin la sèrie. Comença la temporada 2002-03, la primera amb prou dades a totes. Cada dia s'ajusta una recta temperatura–altitud i es busca on dona 0 °C. Els dies amb inversió tèrmica no es calculen. Hivern a hivern coincideix amb la isoterma de la reanàlisi ERA5 (correlació de 0,96).</li>
     <li><strong>Neu des del 1984 (BETA)</strong>: satèl·lits Landsat 4, 5, 7 i 8 (<a href="https://www.usgs.gov/landsat-missions" target="_blank" rel="noopener">USGS / NASA</a>), 30 m, hiverns de 1984-85 a 2020-21. La regla de neu és la de Sentinel-2, una mica més exigent a l'ombra. A cada zona hi ha entre 2 i 29 dies clars per hivern: s'interpola quant s'aparta cada imatge del que és habitual aquell dia. En quatre hiverns comuns dona uns 2 punts més de neu que Sentinel-2, i per això no s'uneixen les dues sèries. Abans del 2009 no hi ha estacions per comprovar-la.</li>
     <li><strong>Cota de neu</strong>: la mateixa de la pàgina principal (Sentinel-2, 10–20 m, des del 2017).</li>
-    <li>Tret de Landsat, tot es calcula amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> i s'actualitza sol cada dilluns. Una temporada va de l'1 de novembre a l'1 de juny als gràfics; els càlculs de fusió arriben fins al 31 de juliol.</li>
+    <li>Les sèries de MODIS i ERA5-Land es calculen amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a> i s'actualitzen cada dilluns, com la isoterma; Sentinel-2, cada dia. Els gràfics de línies van de l'1 de novembre a l'1 de juny. Els dies de neu, els màxims, la neu caiguda, la fusió i l'atles compten de l'1 d'octubre al 31 de juliol.</li>
   </ul>
   </details>
   <a class="enllac-pagina revela" href="com-funciona.html">
@@ -754,12 +767,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <script src="comu.js?v=169"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=15" defer></script>
+<script src="grafics.js?v=16" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
-<script src="dades-web.js?v=1" defer></script>
-<script src="clima.js?v=57" defer></script>
+<script src="dades-web.js?v=2" defer></script>
+<script src="clima.js?v=58" defer></script>
 <script src="landsat-fotos.js?v=4" defer></script>
-<script src="atles.js?v=9" defer></script>
+<script src="atles.js?v=10" defer></script>
 </body>
 </html>

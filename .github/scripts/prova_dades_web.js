@@ -27,5 +27,8 @@ const publics = { serie: 'dades/serie.json', perfils: 'dades/perfils.json', resu
   const ara = await dadesNeu.perfilsAra(), tots = llegeix(publics.perfils), r = await dadesNeu.resumAra(), rt = llegeix(publics.resum);
   assert.deepStrictEqual(ara.dies, Object.fromEntries(Object.entries(tots.dies).filter(([d]) => d >= ara.des)));
   delete rt.clima; assert.deepStrictEqual(r, rt);
+  const at = await dadesNeu.atles(), tt = fs.readdirSync('dades/clima').filter((f) => /^temporada_/.test(f)).map((f) => llegeix('dades/clima/' + f)).filter((t) => t.complet);
+  assert.strictEqual(Object.keys(at).length, tt.length);
+  tt.forEach((t) => Object.keys(t.modis.zones).forEach((z) => assert.deepStrictEqual(at[t.temporada].modis.zones[z].total, t.modis.zones[z].total, 'atles ' + t.temporada + ' ' + z)));
   console.log('dades-web.js: serie, perfils i resum idèntics als públics (també quan falta un fitxer)');
 })().catch((e) => { console.error('::error::' + e.message); process.exit(1); });

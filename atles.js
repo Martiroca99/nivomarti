@@ -19,10 +19,14 @@
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
   var resumP = null;
   function resum() { return resumP || (resumP = dadesNeu.resum()); }
-  function temporada(a) { return json('dades/clima/temporada_' + a + '.json'); }
+  function temporada(a) {   // un segon intent abans de deixar la fila buida
+    var u = 'dades/clima/temporada_' + a + '.json', baixa = function () { return json(u).then(function (t) { if (!t || !t.modis || !t.modis.zones) { throw new Error(u); } return t; }); };
+    return baixa().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(baixa); });
+  }
 
   // =================== ATLES ===================
   var atles = { dades: {}, zona: "Tota l'àrea", or: 'total' };
+  function baixa(anys) { return Promise.all(anys.map(function (a) { return temporada(a).then(function (t) { atles.dades[a] = senseBixest(a, t); }, function () {}); })); }
   function initAtles() {
     resum().then(function (r) {
       atles.r = r;
@@ -33,11 +37,19 @@
       if (global) {
         $('a-zona').parentNode.hidden = true;
         if (global.value) { atles.zona = global.value; }
-        global.addEventListener('change', function () { atles.zona = this.value; $('a-zona').value = this.value; if (atles.geo) { pintaAtles(); } });
+        global.addEventListener('change', function () { atles.zona = this.value; $('a-zona').value = this.value; if (atles.or !== 'total') { triaOr(); } else if (atles.geo) { graficProper($('a-mapa'), pintaAtles); } });
       }
-      $('a-or').addEventListener('change', function () { atles.or = this.value; pintaAtles(); });
-      return Promise.all(r.temporades.map(function (a) { return temporada(a).then(function (t) { atles.dades[a] = t; }, function () {}); }));
+      // Les orientacions només es baixen si es trien
+      var triaOr = function () {
+        if (atles.or === 'total') { pintaAtles(); return; }
+        baixa(r.temporades.filter(function (a) { return !atles.dades[a] || !atles.dades[a].modis.zones[atles.zona][atles.or]; })).then(pintaAtles);
+      };
+      $('a-or').addEventListener('change', function () { atles.or = this.value; triaOr(); });
+      // El total de les temporades acabades va en un sol fitxer (dades-web.js); la resta, de temporada_*.json
+      return dadesNeu.atles().then(function (d) { Object.keys(d).forEach(function (a) { atles.dades[a] = senseBixest(Number(a), d[a]); }); }, function () {})
+        .then(function () { return baixa(r.temporades.filter(function (a) { return !atles.dades[a]; })); });
     }).then(function () {
+      if (!Object.keys(atles.dades).length) { throw new Error('atles'); }
       pintaAtles();
       // Només si canvia l'amplada: al mòbil, la barra d'adreces que apareix i desapareix en fer scroll també dispara «resize»
       var ampleAtles = window.innerWidth;
@@ -46,6 +58,7 @@
         ampleAtles = window.innerWidth; clearTimeout(atles.t); atles.t = setTimeout(pintaAtles, 200);
       });
       new MutationObserver(pintaAtles).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintaAtles);
       var cv = $('a-mapa');
       cv.addEventListener('mousemove', infoAtles);
       cv.addEventListener('click', infoAtles);
@@ -64,31 +77,55 @@
       cal.addEventListener('click', function (e) {
         var sm = e.target.closest('.m-setm');
         if (!calTactil || !sm) { return; }
-        var era = sm.classList.contains('tria'); tancaCal(); if (era) { return; }
+        var era = sm.classList.contains('tria'); tancaCal(); if (!era) { obreCal(sm); }
+      });
+      function obreCal(sm) {
         sm.classList.add('tria');
         calTip = document.createElement('div'); calTip.className = 'm-atles-tip m-setm-tip'; calTip.textContent = sm.getAttribute('title') || '';
         cal.appendChild(calTip);
         var r = cal.getBoundingClientRect(), rs = sm.getBoundingClientRect(), tw = calTip.offsetWidth;
         calTip.style.left = Math.max(0, Math.min(r.width - tw, rs.left - r.left + rs.width / 2 - tw / 2)) + 'px';
         calTip.style.top = '-6px';
+      }
+      cal.tabIndex = 0; cal.setAttribute('role', 'group'); cal.setAttribute('aria-label', document.querySelector('#atles .m-h3').textContent);
+      cal.addEventListener('keydown', function (e) {
+        var pas = { ArrowLeft: -1, ArrowRight: 1 }[e.key], b = [].slice.call(cal.querySelectorAll('.m-setm'));
+        if (e.key === 'Escape') { tancaCal(); return; }
+        if (!pas) { return; }
+        e.preventDefault();
+        var k = b.indexOf(cal.querySelector('.m-setm.tria')), ini = Math.max(0, b.indexOf(cal.querySelector('.m-setm.avui')));
+        k = k < 0 ? ini : Math.max(0, Math.min(b.length - 1, k + pas));
+        tancaCal(); obreCal(b[k]); calTip.setAttribute('role', 'status');
       });
+      cal.addEventListener('blur', tancaCal);
       document.addEventListener('pointerdown', function (e) { if (calTip && !cal.contains(e.target)) { tancaCal(); } }, { passive: true });
-    }).catch(function () { $('a-setmanes').innerHTML = '<p class="carregant">No s\'han pogut carregar les dades de l\'atles.</p>'; });
+    }).catch(function () { $('a-setmanes').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de l\'atles.</p>'; });
   }
   // Rampa seqüencial: sense neu (terra clar) → blau cel → blau fosc. Satura al 80 % de superfície nevada.
   var RAMPA = [[0, [241, 235, 225]], [0.06, [221, 232, 242]], [0.2, [160, 200, 232]], [0.4, [86, 152, 214]], [0.65, [30, 94, 186]], [1, [10, 45, 120]]];
   var RAMPA_F = [[0, [32, 44, 62]], [0.06, [38, 62, 96]], [0.2, [42, 92, 150]], [0.4, [62, 134, 210]], [0.65, [128, 190, 250]], [1, [226, 242, 255]]];
   var SAT = 80;
-  function colorNeu(v) {
+  function colorNeu(v, f) {   // f: mode fosc (es passa un cop per dibuix: preguntar-ho a cada casella era lent)
     if (v == null) { return null; }
-    var t = Math.min(1, Math.max(0, v / SAT)), R = fosc() ? RAMPA_F : RAMPA, k = 1;
+    if (f == null) { f = fosc(); }
+    var t = Math.min(1, Math.max(0, v / SAT)), R = f ? RAMPA_F : RAMPA, k = 1;
     while (k < R.length - 1 && t > R[k][0]) { k++; }
-    var a = R[k - 1], b = R[k], f = (t - a[0]) / (b[0] - a[0] || 1);
-    return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * f); }).join(',') + ')';
+    var a = R[k - 1], b = R[k], q = (t - a[0]) / (b[0] - a[0] || 1);
+    return 'rgb(' + [0, 1, 2].map(function (j) { return Math.round(a[1][j] + (b[1][j] - a[1][j]) * q); }).join(',') + ')';
   }
   function gradientCss() {
     var R = fosc() ? RAMPA_F : RAMPA;
     return 'linear-gradient(to right,' + R.map(function (s) { return 'rgb(' + s[1].join(',') + ') ' + Math.round(s[0] * 100) + '%'; }).join(',') + ')';
+  }
+  // Sense el 29 de febrer, com «dies_clima» i scripts/indicadors_neu.py: si no, de març a juliol tot sortia corregut un dia
+  function senseBixest(a, t) {
+    var y = a + 1, k = 151;   // de l'1 d'octubre al 29 de febrer hi ha 151 dies
+    if (new Date(y, 1, 29).getMonth() !== 1) { return t; }
+    Object.keys(t.modis.zones).forEach(function (z) {
+      var o = t.modis.zones[z];
+      Object.keys(o).forEach(function (c) { if (Array.isArray(o[c]) && o[c].length > k) { o[c] = o[c].slice(0, k).concat(o[c].slice(k + 1)); } });
+    });
+    return t;
   }
   function serieAtles(a) {
     var t = atles.dades[a]; if (!t) { return null; }
@@ -113,7 +150,7 @@
       cx.fillStyle = buit; cx.fillRect(et, y, w - et, fila - 1);
       var n = s ? s.length : 0;
       for (var d = 0; d < Math.min(n, dies); d++) {
-        var c = colorNeu(s[d]); if (!c) { continue; }
+        var c = colorNeu(s[d], f); if (!c) { continue; }
         cx.fillStyle = c; cx.fillRect(et + d * cw, y, Math.ceil(cw), fila - 1);
       }
       if (actual && n > 0 && n < dies) {   // marca on arriben les dades de la temporada en curs
@@ -156,10 +193,18 @@
     var avui = new Date(), o1 = new Date(avui.getMonth() >= 9 ? avui.getFullYear() : avui.getFullYear() - 1, 9, 1), kAvui = Math.floor((avui - o1) / (7 * 864e5));
     $('a-setmanes').innerHTML = setm.map(function (s, k) {
       var p = s.p == null ? 0 : s.p;
-      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + ' % de les temporades') + '">' +
-        '<i style="height:' + Math.max(2, p) + '%;background:' + colorNeu(Math.max(6, p) * 0.55) + '"></i>' +
-        (s.d.getDate() <= 7 ? '<span>' + MESOS[s.d.getMonth()] + '</span>' : '') + '</div>';
+      return '<div class="m-setm' + (k === kAvui ? ' avui' : '') + '" title="Setmana del ' + s.d.getDate() + ' ' + MESOS[s.d.getMonth()] + ': ' + (s.p == null ? 'sense dades' : s.p + ' % de les temporades') + '" role="img">' +
+        '<i style="height:' + Math.max(2, p) + '%;background:' + colorNeu(Math.max(6, p) * 0.55, f) + '"></i>' +
+        etiquetaMes(s.d) + '</div>';
     }).join('');
+  }
+  // El nom del mes, al punt exacte on cau el dia 1 (com a l'atles), no a la primera setmana que hi comença
+  function etiquetaMes(d) {
+    for (var j = 0; j < 7; j++) {
+      var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + j);
+      if (x.getDate() === 1 && x.getMonth() !== 7) { return '<span style="left:' + Math.round(100 * j / 7) + '%">' + MESOS[x.getMonth()] + '</span>'; }
+    }
+    return '';
   }
   function dibuixaAtles() {
     var g = atles.geo, cv = $('a-mapa'); if (!g) { return; }
