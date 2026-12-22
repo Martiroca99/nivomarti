@@ -392,7 +392,7 @@ def vista_cim(r, l, idd, c):
     v = r['data']
     return ('<figure class="ll-vista" id="vista" data-pano="dades/panorama/%s" data-v="%s" data-inici="%s">'
             '<h3>%s</h3>'
-            '<div class="lv-marc" tabindex="0" role="img" aria-label="%s"><div class="lv-tira" style="width:calc(var(--lv-h) * %d / %d)">'
+            '<div class="lv-marc" tabindex="0" role="group" aria-label="%s"><div class="lv-tira" style="width:calc(var(--lv-h) * %d / %d)">'
             '<img class="lv-terra" alt="" width="%d" height="%d" decoding="async"><img class="lv-blanc" alt="" width="%d" height="%d" decoding="async">'
             '<i class="lv-nuvol"></i>%s<div class="lv-rumbs">%s</div></div></div>'
             '<div class="lv-barra"><button type="button" class="lv-gira" data-d="-1" aria-label="%s">‹</button>'
@@ -1249,7 +1249,8 @@ HIST_CSS = ('<style>'
             '.lh-ll{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:.8rem;color:var(--suau)}'
             '.lh-ll span{display:inline-flex;align-items:center;gap:5px}.lh-ll i{width:12px;height:12px;border-radius:2px;display:inline-block}'
             '.lh-nota{font-size:.85rem}'
-            '@media (max-width:600px){.lh-g{grid-template-columns:4.6em repeat(30,minmax(0,1fr)) 1.7em;column-gap:1px;font-size:.72rem}.lh-c{height:14px;border-radius:1px}.lh-g .lh-m{font-size:.62rem}}'
+            '@media (max-width:600px){.lh-g{grid-template-columns:4.6em repeat(30,minmax(0,1fr)) 1.7em;column-gap:1px;font-size:.72rem}.lh-c{height:14px;border-radius:1px}.lh-g .lh-m{font-size:.6875rem}}'
+            '@media (max-width:400px){.lh-g .lh-m:nth-of-type(even){font-size:0}}'
             '</style>')
 
 

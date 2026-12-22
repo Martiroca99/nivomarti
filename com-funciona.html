@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
+  <link rel="stylesheet" href="estil.min.css?v=252a95d4">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -780,6 +780,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li id="ind-grau"><b>Quant costa cada grau</b> <span class="beta">BETA</span>. Per a cada zona, regressió de mínims quadrats dels dies de neu (MODIS) de cada temporada completa contra la temperatura mitjana de desembre a febrer (ERA5-Land). Es dona el pendent (dies per °C), la r de Pearson, el p-valor del test t (n − 2 graus de llibertat) i l'interval de confiança del 95 % del pendent per bootstrap (2.000 rèpliques de parelles, llavor fixa). Només es mostra la xifra si p &lt; 0,05. Amb el mateix mètode es miren la superfície màxima i la data de fusió. És la sensibilitat del passat, no una projecció: els hiverns càlids sovint són també secs, i la recta no separa la temperatura de la precipitació.</li>
     <li id="ind-desembre"><b>El desembre no mana</b>. Per a cada zona i temporada completa, la mitjana del % nevat MODIS de cada mes de novembre a maig (mes vàlid amb 20 dies amb dada o més). Correlació de rangs de Spearman entre cada parella de mesos, amb el p-valor de l'aproximació t. Taula de tercils: desembres i abrils repartits en terços (baix, mig, alt) i comptats. La frase diu que el desembre anuncia l'abril només si la correlació és positiva i p &lt; 0,05.</li>
     <li id="ind-solana"><b>Solana i obaga</b> <span class="beta">BETA</span>. Per a cada imatge Sentinel-2 i zona, la cota de neu de la cara sud menys la de la cara nord, si totes dues existeixen i l'ajust de la zona té R² ≥ 0,7. L'habitual és la mediana de totes les imatges des del 2017, amb la franja dels percentils 10 a 90 (tot el Pirineu: +234 m, de +105 a +371 m, 179 imatges). La relació amb els dies sense nevar (nevades marcades amb la mateixa regla que «Nevades i fusions» de la portada) es mesura amb la correlació de Spearman: a tot el Pirineu creix com més dies fa que no neva (0,29, p &lt; 0,001, 170 imatges), però no a totes les zones. Quan la solana no arriba al 50 % nevat ni a 3.200 m, no hi ha cota sud i la diferència no es dona, encara que sigui la més gran. La diferència del dia amb VIIRS (500 m) es desa al fitxer com a valor BETA, però no es mostra.</li>
+  </ul>
+  </details>
   <h3 id="episodis">Les grans nevades i fusions des del 2000 <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
   <p>El catàleg de la <a href="cronica.html#grans-nevades">crònica</a> busca, a la sèrie diària de MODIS des del 2000, els salts bruscos de la superfície nevada del Pirineu català, i diu si la neu ha entrat per l'oest (atlàntica) o per l'est (mediterrània). Des del 2017 cada episodi es comprova amb Sentinel-2.</p>
   <details class="plec"><summary>Més detalls</summary>

@@ -930,7 +930,7 @@
     }
     var textCaselles = { id: 'textCaselles', afterDatasetsDraw: function (ch) {
       var x = ch.ctx; x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = (ch.width < 420 ? '10.5' : '12') + 'px ' + (Chart.defaults.font.family || 'sans-serif');
+      x.font = (ch.width < 420 ? '11' : '12') + 'px ' + (Chart.defaults.font.family || 'sans-serif');
       ch.data.datasets.forEach(function (ds, k) {
         ch.getDatasetMeta(k).data.forEach(function (el, j) {
           var r = ds.data[j]; if (!r || r.i === r.j) { return; }
