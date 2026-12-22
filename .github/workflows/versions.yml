@@ -4,9 +4,11 @@ name: Versions ?v= al dia
 # canvi (el service worker el té desat per sempre). Aquesta comprovació ho atura abans de publicar.
 on:
   pull_request:
-  push:
-    branches: [main]
-    paths: ['**.js', '**.css', '**.html', '.github/workflows/versions.yml', '.github/scripts/**']
+  workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
+    inputs:
+      ref:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -19,6 +21,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          ref: ${{ inputs.ref }}
       - run: python3 scripts/comprova_versions.py
       # Les pàgines baixen estil.min.css: ha de sortir de l'estil.css d'ara
       - name: Full d'estil compactat al dia
@@ -34,3 +37,19 @@ jobs:
       # Cap enllaç intern trencat: fitxers que no existeixen o #àncores que no hi són (ca, es, en, cims, estacions, rutes)
       - name: Enllaços interns
         run: python3 .github/scripts/comprova_enllacos.py
+      - name: Els robots que escriuen a main fan publicar
+        run: python3 .github/scripts/prova_robots.py
+
+  # Les xifres: fitxers sencers, dins de rang i iguals a tot arreu. Aquí per a les propostes de canvi;
+  # publica.yml ho torna a mirar abans de cada publicació, amb les dades del moment
+  dades:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow
+      - run: python3 revisio/revisio.py --local

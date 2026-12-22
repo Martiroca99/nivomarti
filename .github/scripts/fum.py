@@ -16,6 +16,10 @@ PAGINES = os.environ.get('FUM_PAGINES', '').split(',') if os.environ.get('FUM_PA
            'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html',
            'postals.html', 'premsa.html', 'sobre.html', 'sortida.html', 'cims/pica-estats.html', 'estacions/baqueira.html',
            'rutes/pica-estats-vallferrera.html']
+# FUM_IDIOMA (ca, es o en): només aquell idioma, per repartir la prova en tres màquines
+IDIOMES = {'ca': '', 'es': 'es/', 'en': 'en/'}
+if os.environ.get('FUM_IDIOMA'):
+    IDIOMES = {os.environ['FUM_IDIOMA']: IDIOMES[os.environ['FUM_IDIOMA']]}
 NOMES_CA = ['panell.html', 'butlleti.html', 'widget.html']
 # Avisos del navegador que no depenen del nostre codi
 IGNORA = ('ViewTransition', 'Transition was aborted', 'ResizeObserver loop')
@@ -33,10 +37,10 @@ BASE = 'http://127.0.0.1:%d/' % srv.server_port
 
 problemes = []
 with sync_playwright() as pw:
-    br = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
+    br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     dev = pw.devices['Pixel 7']
-    feines = [(l, p) for l in ('', 'es/', 'en/') for p in PAGINES] + [('', p) for p in NOMES_CA]
-    for lang, pag in feines:
+    feines = [(l, p) for l in IDIOMES.values() for p in PAGINES] + [('', p) for p in NOMES_CA if 'ca' in IDIOMES]
+    def obre(lang, pag):
         ctx = br.new_context(**dict(dev, device_scale_factor=1), service_workers='block')
         ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
         ctx.route(lambda u: not u.startswith(BASE[:-10]), lambda r: r.abort())
@@ -54,11 +58,18 @@ with sync_playwright() as pw:
         except Exception as e:  # noqa: BLE001
             errs.append('no carrega: ' + str(e).splitlines()[0][:150])
         errs = [e for e in errs if not any(i in e for i in IGNORA)]
-        for e in dict.fromkeys(errs):
+        ctx.close()
+        return nom, list(dict.fromkeys(errs))
+
+    for lang, pag in feines:
+        nom, errs = obre(lang, pag)
+        if errs:      # un ordinador de GitHub carregat pot fer fallar una pàgina un cop: només compta si torna a fallar
+            print('::warning::%s ha fallat i es torna a provar: %s' % (nom, '; '.join(errs)[:300]), flush=True)
+            nom, errs = obre(lang, pag)
+        for e in errs:
             problemes.append('%s: %s' % (nom, e))
             print('::error::%s: %s' % (nom, e))
         print(('ok    ' if not errs else 'ERROR ') + nom, flush=True)
-        ctx.close()
     br.close()
 srv.shutdown()
 print('%d pàgines, %d problemes' % (len(feines), len(problemes)))

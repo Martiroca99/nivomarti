@@ -1,0 +1,156 @@
+name: Publica el web
+
+# El web surt de la branca «publicat», i només aquest workflow hi escriu. Cada canvi de main (d'una persona o d'un robot)
+# passa abans les proves: les xifres, el codi, totes les pàgines al mòbil en tres idiomes i el perill d'allaus.
+# Si alguna falla, «publicat» no es mou i el web continua ensenyant l'última versió bona. Vegeu docs/publicacio.md.
+on:
+  push:
+    branches: [main]
+  workflow_run:           # els commits dels robots no disparen «push»: es mira quan acaben (llista comprovada per prova_robots.py)
+    workflows:
+      - "Actualitza el mantell nival"
+      - "Servidor d'avisos (Cloudflare)"
+      - "Avisos al mòbil (ntfy)"
+      - "Camins per al planificador de sortides (OpenStreetMap)"
+      - "Noms dels cims (OpenStreetMap)"
+      - "Clima i tendències"
+      - "Dades per a les pàgines"
+      - "Versions en castellà i anglès"
+      - "Informe mensual en PDF"
+      - "Neu diària MODIS"
+      - "Observacions de camp"
+      - "Pistes d'esquí (OpenStreetMap)"
+      - "Qualitat dels productes"
+      - "Refugis (OpenStreetMap)"
+      - "Rutes d'esquí de muntanya (OpenStreetMap)"
+      - "Aigua de la neu d'alta resolució"
+      - "Calcula temporades anteriors"
+      - "Timelapse de la temporada"
+      - "Validació amb estacions"
+      - "Tuits a X"
+      - "Targeta per a xarxes"
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '37 * * * *'  # xarxa de seguretat
+  workflow_dispatch:
+    inputs:
+      accepta_perdues:
+        description: "Accepta que hi hagi menys dies o llocs que a la versió publicada (només si és volgut)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# D'una en una. Si mentrestant arriben més canvis, en queda una d'esperant que els publica tots junts
+concurrency:
+  group: publica-web
+  cancel-in-progress: false
+
+jobs:
+  dades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.que.outputs.sha }}
+      estat: ${{ steps.prova.outputs.estat }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Què hi ha per publicar
+        id: que
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # El primer cop la branca encara no hi és: es compara amb main mateix i es crea en publicar
+          if ! git ls-remote --exit-code -q origin refs/heads/publicat > /dev/null; then
+            git update-ref refs/remotes/origin/publicat HEAD; echo "cal=si" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git fetch -q --depth=1 origin +publicat:refs/remotes/origin/publicat
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/publicat)" ]; then echo "Tot és publicat."; else echo "cal=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v6
+        if: steps.que.outputs.cal
+        with:
+          python-version: '3.12'
+      - name: Prova de les dades
+        id: prova
+        if: steps.que.outputs.cal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTRA: ${{ inputs.accepta_perdues && ' ' || '--contra origin/publicat' }}
+        run: |
+          pip install -q pillow
+          if python3 revisio/revisio.py --local $CONTRA; then echo "estat=ok" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Una actualització es desa en dos o tres passos (la neu, i un minut després la targeta amb les xifres del dia).
+          # Entremig les dades no quadren: no es publica i, en acabar l'altre robot, es torna a provar
+          if python3 .github/scripts/robots_actius.py "$(git rev-parse HEAD)"; then
+            echo "::notice::Un robot encara escriu: es tornarà a provar quan acabi"
+            echo "estat=espera" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          exit 1
+
+  codi:
+    needs: dades
+    if: needs.dades.outputs.estat == 'ok'
+    uses: ./.github/workflows/versions.yml
+    with:
+      ref: ${{ needs.dades.outputs.sha }}
+
+  pagines:
+    needs: dades
+    if: needs.dades.outputs.estat == 'ok'
+    uses: ./.github/workflows/fum.yml
+    with:
+      ref: ${{ needs.dades.outputs.sha }}
+
+  publica:
+    needs: [dades, codi, pagines]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.dades.outputs.sha }}
+    steps:
+      # Tot l'historial però sense els fitxers: només es mou la branca
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.dades.outputs.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+      - name: Mou «publicat» al commit provat
+        run: |
+          for i in 1 2 3; do
+            git push origin "$SHA:refs/heads/publicat" && exit 0
+            sleep 15
+          done
+          exit 1
+      - name: Tanca l'avís de publicació aturada, si n'hi havia
+        run: python3 .github/scripts/avis_publicacio.py tanca
+
+  avisa:
+    needs: [dades, codi, pagines, publica]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github
+      - name: Obre un avís (un de sol fins que es torni a publicar)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.dades.outputs.sha }}
+        run: python3 .github/scripts/avis_publicacio.py obre
