@@ -14,10 +14,11 @@ from shapely.geometry import mapping, shape
 from shapely.ops import unary_union
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# origen dels límits, destí, nom, enllaç, frase i lloc de l'etiqueta (lat, lon)
+# origen dels límits, destí, nom, enllaç, frase, lloc on apunta el botó (lat, lon) i resum del dia (amb resum, la regió es pinta
+# destacada i el botó en porta la xifra de neu)
 REGIONS = [
-    ('andorra/dades/zones.geojson', 'dades/regions.geojson', 'Andorra', 'andorra/', "Mira la neu a Andorra", (42.668, 1.60)),
-    ('dades/zones.geojson', 'andorra/dades/regions.geojson', 'Pirineu català', './', 'Torna al Pirineu català', (42.60, 1.29)),
+    ('andorra/dades/zones.geojson', 'dades/regions.geojson', 'Andorra', 'andorra/', "Mira la neu a Andorra", (42.652, 1.575), 'andorra/dades/avui.json'),
+    ('dades/zones.geojson', 'andorra/dades/regions.geojson', 'Pirineu català', './', 'Torna al Pirineu català', (42.60, 1.29), None),
 ]
 
 
@@ -30,9 +31,9 @@ def contorn(cami):
     return [[[round(x, 4), round(y, 4)] for x, y in mapping(p)['coordinates'][0]] for p in pols if p.area > 1e-4]
 
 
-for origen, desti, nom, href, frase, punt in REGIONS:
+for origen, desti, nom, href, frase, punt, avui in REGIONS:
     gj = {'type': 'FeatureCollection', 'features': [{
-        'type': 'Feature', 'properties': {'nom': nom, 'href': href, 'frase': frase, 'punt': punt},
+        'type': 'Feature', 'properties': {'nom': nom, 'href': href, 'frase': frase, 'punt': punt, 'avui': avui},
         'geometry': {'type': 'MultiPolygon', 'coordinates': [[a] for a in contorn(origen)]}}]}
     with open(os.path.join(ARREL, desti), 'w', encoding='utf-8') as f:
         json.dump(gj, f, ensure_ascii=False, separators=(',', ':'))

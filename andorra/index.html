@@ -145,16 +145,25 @@
     .regions-menu a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
     .regions-menu a:hover { background: color-mix(in srgb, var(--neu) 12%, transparent); }
     .regions-menu a[aria-current] { font-weight: 700; }
-    /* Una altra regió al mapa: contorn clar i discontinu (les zones analitzades el tenen taronja i continu) i un nom que és un enllaç */
-    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #fff; fill-opacity: .06; transition: fill-opacity .2s, stroke-opacity .2s; }
-    .regio-sobre .regio-contorn, .regio-contorn:hover { fill-opacity: .22; stroke-opacity: 1; }
+    /* Una altra regió al mapa: ha de convidar a entrar-hi. Blau ple (les zones analitzades són taronja i sense omplir; el groc ja vol dir
+       núvol) i un botó amb la xifra de neu, a fora del contorn perquè no tapi res. A la pàgina de la regió, la tornada no s'omple. */
+    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #1f6feb; fill-opacity: .04; transition: fill-opacity .2s, stroke-width .2s; }
+    .regio-contorn.destaca { stroke-width: 2.6; stroke-dasharray: none; stroke-opacity: 1; fill-opacity: .55; }
+    .regio-sobre .regio-contorn, .regio-contorn:hover { fill-opacity: .2; }
+    .regio-sobre .regio-contorn.destaca, .regio-contorn.destaca:hover { fill-opacity: .8; stroke-width: 3.6; }
     .regio-nom { width: 0 !important; height: 0 !important; }
-    .regio-nom a { position: absolute; pointer-events: auto; transform: translate(-50%, -100%); display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 12px; white-space: nowrap;
-      background: rgba(15, 23, 42, .72); color: #fff; font: 600 12px/1 inherit; font-family: inherit; text-decoration: none; }
-    .regio-nom a::before { content: ""; position: absolute; inset: -10px -4px; }   /* zona de toc de 44 px */
-    .regio-nom a::after { content: ""; width: 5px; height: 5px; margin-left: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-    .regio-nom a:hover { background: rgba(15, 23, 42, .92); }
-    .regio-nom a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
+      box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
+      color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); transition: transform .18s; }
+    .regio-nom small { grid-row: 2; font-size: 12px; font-weight: 600; }
+    .regio-nom a::before { content: ""; position: absolute; left: var(--punta); bottom: -9px; margin-left: -7px; border: solid transparent; border-width: 9px 7px 0; border-top-color: #fff; }   /* punta cap a la regió */
+    .regio-nom a::after { content: ""; grid-column: 2; grid-row: 1 / span 2; width: 8px; height: 8px; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+    .regio-nom a:hover, .regio-sobre .regio-nom a { transform: translateX(calc(-1 * var(--punta))) scale(1.07); }
+    .regio-nom a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    @media (prefers-reduced-motion: no-preference) { .regio-nom a { animation: regio-entra .5s .3s cubic-bezier(.2, 1.4, .4, 1) backwards; } }   /* un sol cop, en sortir el mapa */
+    @keyframes regio-entra { from { opacity: 0; transform: translateX(calc(-1 * var(--punta))) scale(.6); } }
+    @media (max-width: 700px) { .regio-nom a { --punta: 28%; font-size: 13px; padding: 4px 9px; column-gap: 7px; border-radius: 12px; } .regio-nom small { font-size: 11px; } }
+    @media (max-width: 360px) { .regio-nom a { --punta: 32%; } .regio-nom a::after { display: none; } }   /* que no arribi al botó 3D */
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
     @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }
@@ -2777,13 +2786,19 @@ quanScripts(function () {
     // zoom no compta com a clic, i el clic no arriba al mapa: no obre la fitxa del punt. El botó «Altres regions» hi porta igual.
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer(), sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si); }; };
-      L.geoJSON(gj, { className: 'regio-contorn', onEachFeature: function (f, capa) {
+      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.avui ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
         var r = f.properties;
         // Només si se'n veu el nom: amb el mapa molt apropat, un clic a tocar del límit no ha de canviar de pàgina
         capa.on('click', function (e) { if (mapaL.getBounds().contains(r.punt)) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
         var a = document.createElement('a');
-        a.href = r.href; a.textContent = r.nom; a.title = r.frase; a.setAttribute('aria-label', r.frase);
+        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase; a.setAttribute('aria-label', r.frase);
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
+        capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
+        // La superfície nevada de la regió, la mateixa xifra que la seva pàgina; si no arriba, queda el nom
+        if (r.avui) { carrega(r.avui).then(function (x) {
+          var km = x && x.zones && x.zones["Tota l'àrea"] && x.zones["Tota l'àrea"].km2;
+          if (typeof km === 'number' && isFinite(km)) { a.insertAdjacentHTML('beforeend', '<small><span translate="no">' + num(km) + '</span> <span>km² de neu</span></small>'); }
+        }).catch(function () {}); }
         L.DomEvent.disableClickPropagation(a);
         L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
       } }).addTo(mapaL).bringToBack();
