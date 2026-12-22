@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ef4c7c29"></script>
+  <script src="i18n/en.js?v=971f0e17"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -636,6 +636,32 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
 
+  <h3 id="copernicus">Our map and the Copernicus map</h3>
+  <p>Copernicus, the European Earth observation programme, publishes its own official snow map, also with 20 m pixels. We compared the site's figures with theirs, on the same days and over the same ground.</p>
+  <!-- cada paràgraf dins del seu div: si no, el plegat del mòbil (comu.js «Llegeix més») amagaria el resultat i l'avís -->
+  <div><p class="v-veredicte espera" id="cp-resum">Calculating…</p></div>
+  <div><p class="nota-grafic" style="margin-top:10px"><b>This is not an independent validation.</b> Both maps come from the same Sentinel-2 images and the same snow index (NDSI): this checks how the images are processed, not the satellite. The stations are the only independent reference.</p></div>
+  <div class="grafic" id="cp-grafic" style="margin-top:14px"><h3>Snow-covered ground by elevation</h3>
+    <div class="lloc"><canvas id="g-cop"></canvas></div>
+    <p class="nota-grafic" id="cp-nota">Mean of the compared days, in 100 m bands. “Any snow” is the criterion Copernicus recommends; “half a pixel or more” only counts pixels that are at least 50 % covered.</p></div>
+  <details class="plec"><summary>Where they differ and how it was done</summary>
+  <ul class="v-limits" id="cp-llista">
+    <li><b>Patchy snow in the high mountains.</b> <span id="cp-clapes">Calculating…</span></li>
+    <li><b>Shaded slopes and forest in Cadí-Moixeró.</b> <span id="cp-cadi">Calculating…</span></li>
+    <li><b>Which one is right more often at the stations?</b> <span id="cp-est">Calculating…</span></li>
+  </ul>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-est">
+    <thead><tr><th>Against the stations</th><th class="n">Pairs</th><th class="n">Accuracy</th><th class="n">Kappa</th><th class="n">Detection</th><th class="n">False alarm</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-zones">
+    <thead><tr><th>Snow-covered ground by zone</th><th class="n">Days</th><th class="n">Site</th><th class="n">Copernicus</th><th class="n">Difference (points)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="nota-grafic" style="font-size:.88rem"><span id="cp-metode"></span> <span>Copernicus pixels count as snow when the snow fraction is above zero, as its manual recommends.</span></p>
+  <p class="nota-grafic" style="font-size:.88rem"><span>Source: Fractional Snow Cover, Copernicus Land Monitoring Service, with funding by the European Union; modified data.</span> <a href="https://land.copernicus.eu/en/products/snow" target="_blank" rel="noopener">Product and manual</a> · <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/copernicus/compara.py" target="_blank" rel="noopener">Code</a> · <a href="dades/validacio_copernicus.json">Data (JSON)</a></p>
+  </details>
+
   <div class="grafics duo">
     <div class="grafic"><h3>By station elevation</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
@@ -745,6 +771,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=161"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=29" defer></script>
+<script src="validacio.js?v=30" defer></script>
 </body>
 </html>

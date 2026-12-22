@@ -632,6 +632,32 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
 
+  <h3 id="copernicus">El nostre mapa i el de Copernicus</h3>
+  <p>Copernicus, el programa europeu d'observació de la Terra, publica el seu propi mapa oficial de neu, també amb píxels de 20 m. Hem comparat les xifres del web amb les seves, els mateixos dies i al mateix terreny.</p>
+  <!-- cada paràgraf dins del seu div: si no, el plegat del mòbil (comu.js «Llegeix més») amagaria el resultat i l'avís -->
+  <div><p class="v-veredicte espera" id="cp-resum">Calculant…</p></div>
+  <div><p class="nota-grafic" style="margin-top:10px"><b>No és una validació independent.</b> Tots dos mapes surten de les mateixes imatges de Sentinel-2 i del mateix índex de neu (NDSI): això comprova com es processen les imatges, no el satèl·lit. L'única referència independent són les estacions.</p></div>
+  <div class="grafic" id="cp-grafic" style="margin-top:14px"><h3>Terreny nevat segons l'altitud</h3>
+    <div class="lloc"><canvas id="g-cop"></canvas></div>
+    <p class="nota-grafic" id="cp-nota">Mitjana dels dies comparats, per franges de 100 m. «Qualsevol neu» és el criteri que recomana Copernicus; «mig píxel o més» només compta els píxels amb el 50 % o més cobert.</p></div>
+  <details class="plec"><summary>On no coincideixen i com s'ha fet</summary>
+  <ul class="v-limits" id="cp-llista">
+    <li><b>Neu a clapes, a l'alta muntanya.</b> <span id="cp-clapes">Calculant…</span></li>
+    <li><b>Obagues i bosc del Cadí-Moixeró.</b> <span id="cp-cadi">Calculant…</span></li>
+    <li><b>Qui encerta més a les estacions?</b> <span id="cp-est">Calculant…</span></li>
+  </ul>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-est">
+    <thead><tr><th>Contra les estacions</th><th class="n">Parelles</th><th class="n">Exactitud</th><th class="n">Kappa</th><th class="n">Detecció</th><th class="n">Falsa alarma</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="taula-wrap" style="margin:14px 0"><table class="taula v-taula taula-targetes" id="t-cop-zones">
+    <thead><tr><th>Terreny nevat per zona</th><th class="n">Dies</th><th class="n">Web</th><th class="n">Copernicus</th><th class="n">Diferència (punts)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="nota-grafic" style="font-size:.88rem"><span id="cp-metode"></span> <span>Els píxels de Copernicus compten com a neu quan la fracció nevada és superior a zero, com recomana el seu manual.</span></p>
+  <p class="nota-grafic" style="font-size:.88rem"><span>Font: Fractional Snow Cover, Copernicus Land Monitoring Service, amb finançament de la Unió Europea; dades modificades.</span> <a href="https://land.copernicus.eu/en/products/snow" target="_blank" rel="noopener">Producte i manual</a> · <a href="https://github.com/Martiroca99/nivomarti/blob/main/qualitat/copernicus/compara.py" target="_blank" rel="noopener">Càlcul</a> · <a href="dades/validacio_copernicus.json">Dades (JSON)</a></p>
+  </details>
+
   <div class="grafics duo">
     <div class="grafic"><h3>Per altitud de l'estació</h3>
       <div class="lloc"><canvas id="g-alt"></canvas></div>
@@ -741,6 +767,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=161"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
-<script src="validacio.js?v=29" defer></script>
+<script src="validacio.js?v=30" defer></script>
 </body>
 </html>
