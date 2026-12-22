@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=351">
+  <link rel="stylesheet" href="estil.css?v=352">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -173,7 +173,7 @@
       <p class="pt-eti">Snow in the Pyrenees compared with normal</p>
       <p class="pt-xifra"><span id="pt-num">0</span><span class="pt-pc">%</span></p>
       <p class="xifra-portada" id="portada-xifra">of normal snow for this date</p>
-      <div class="pt-barra" aria-hidden="true"><i id="pt-ple"></i><b></b></div>
+      <div class="pt-barra" aria-hidden="true"><i id="pt-ple"></i><u id="pt-falta"></u><b></b></div>
       <p class="pt-font"><span class="pt-km" hidden><span id="pt-km">–</span> km² <span>with snow</span></span><span class="pt-im"><span>Image from</span> <span id="pt-data">–</span> · Sentinel-2</span></p>
     </div>
   </div>
@@ -216,8 +216,11 @@
     // un «67 %» gros sota «Neu al Pirineu» es llegia com a superfície nevada. La diferència va a la línia de sota.
     document.getElementById('portada-xifra').textContent = Math.abs(dif) < 1 ? 'la neu habitual per aquesta data' : (dif < 0 ? 'un ' + (-dif) + '\u00a0% menys que la mitjana d\'aquesta data' : 'un ' + dif + '\u00a0% més que la mitjana d\'aquesta data');
     p.classList.toggle('pt-igual', Math.abs(dif) < 1); p.classList.toggle('pt-puja', dif >= 1);
-    // La barra dibuixa el mateix que la xifra: la diferència, des de la ratlla de l'habitual cap a l'esquerra (per sota) o cap a la dreta (per sobre)
-    document.getElementById('pt-ple').style.transform = 'scaleX(' + (Math.min(Math.abs(dif), 100) / 100) + ')';
+    // La barra dibuixa el mateix que la xifra grossa: el blanc és la neu que hi ha, del 0 al valor (escala 0–200 %, l'habitual al mig).
+    // Si falta neu, el tros fins a l'habitual queda buit i ratllat (#pt-falta); si n'hi ha més, el blanc passa la ratlla.
+    var ara = Math.min(Math.max(Math.round(r), 0), 200) / 200;
+    document.getElementById('pt-ple').style.transform = 'scaleX(' + ara + ')';
+    var fa = document.getElementById('pt-falta'); fa.style.left = (ara * 100) + '%'; fa.style.width = Math.max(50 - ara * 100, 0) + '%';
     if (data) { var d = String(data).split('-'); document.getElementById('pt-data').textContent = Number(d[2]) + ' ' + MESOS[Number(d[1]) - 1] + ' ' + d[0]; }
     // La superfície només si és de la mateixa imatge que la xifra (una sola veritat)
     var dIso = data ? String(data).replace(/-(\d)(?!\d)/g, '-0$1') : null;
@@ -911,7 +914,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <b id="avanc-t">How has snow changed since 2000?</b>
     <span class="sub" id="avanc-s">Trend, record seasons, water in the snow and the 0 °C isotherm · on the Climate and trends page</span>
     <span class="sub avanc-r" id="avanc-r" hidden></span>
-    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">normal</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
+    <span class="mesura omple" id="avanc-mesura" hidden aria-hidden="true"><i class="franja" id="avanc-franja" hidden></i><i class="pista"><i class="ple" id="avanc-ple"></i><i class="falta" id="avanc-falta" hidden></i></i><i class="tic" style="left:0%"></i><i class="tic" style="left:25%"></i><i class="tic cent" style="left:50%"></i><i class="tic" style="left:75%"></i><i class="tic" style="left:100%"></i><span class="et" style="left:0%">0 %</span><span class="et" style="left:25%">50 %</span><span class="et et-cent" style="left:50%">normal</span><span class="et" style="left:75%">150 %</span><span class="et" style="left:100%">200 %</span></span>
     <span class="fl" aria-hidden="true">→</span>
   </a></div>
   <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
@@ -3522,9 +3525,11 @@ quanScripts(function () {
     var r = document.getElementById('avanc-r');
     if (r && terc) { r.textContent = 'Normal per aquesta data: entre el ' + terc[0] + '\u00a0% i el ' + terc[1] + '\u00a0% (el terç central dels anys ' + rang + ')'; r.hidden = false; }
     // Barra: 0–200 %, l'habitual (100 %) just al mig, ratlles cada 50 % i la franja normal (terç central) ombrejada.
-    // La part plena és la diferència del titular (com a la portada d'entrada): va de la ratlla de l'habitual fins al valor d'ara
-    var ple = document.getElementById('avanc-ple'), ara = Math.min(pct, 200) / 2;
-    ple.style.left = ara < 50 ? 'auto' : '50%'; ple.style.right = ara < 50 ? '50%' : 'auto'; ple.style.width = Math.abs(ara - 50) + '%';   // creix des de la ratlla
+    // El blanc és la neu que hi ha: va del 0 fins al valor d'ara (com la xifra «31 %»). Si és per sota, el tros que falta
+    // fins a l'habitual queda buit i ratllat; si és per sobre, el blanc passa la ratlla de l'habitual.
+    var ple = document.getElementById('avanc-ple'), falta = document.getElementById('avanc-falta'), ara = Math.min(pct, 200) / 2;
+    ple.style.left = '0'; ple.style.right = 'auto'; ple.style.width = ara + '%';
+    if (falta) { falta.style.left = ara + '%'; falta.style.width = Math.max(50 - ara, 0) + '%'; falta.hidden = ara >= 50; }
     var fr = document.getElementById('avanc-franja');
     if (fr && terc) { fr.style.left = (Math.min(terc[0], 200) / 2) + '%'; fr.style.width = ((Math.min(terc[1], 200) - Math.min(terc[0], 200)) / 2) + '%'; fr.hidden = false; }
     document.getElementById('avanc-mesura').hidden = false;
