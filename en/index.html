@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=957b3113"></script>
+  <script src="i18n/en.js?v=1ebbcb36"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -857,7 +857,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: depth now (cm)</span></span></details>
-      <p class="avis-bosc" id="avis-bosc"><span>In dense forest there may be snow the satellite cannot see.</span> <button type="button" id="bosc-boto" aria-pressed="false" hidden><i class="m-bosc" aria-hidden="true"></i><span id="bosc-boto-t">Show it on the map</span></button></p>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
@@ -1193,7 +1192,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=23', 'terreny.js?v=2', 'bosc.js?v=1', 'camp.js?v=6', 'xema-mapa.js?v=17',
+window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=23', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -2882,24 +2881,6 @@ quanScripts(function () {
       }).catch(function () { /* encara no hi ha dades: la capa queda buida */ });
     });
     gAnom.on('remove', function () { if (anomLleg) { anomLleg.remove(); } if (anomFora) { anomFora.hidden = true; } });
-    // Bosc dens (bosc.js): apagat per defecte, perquè el mapa quedi net; s'encén des de l'avís de sota el mapa o del botó de capes.
-    // Va per sota de la neu: on el satèl·lit en veu, es continua veient la neu.
-    if (window.Bosc) {
-      mapaL.createPane('bosc').style.zIndex = 390;
-      mapaL.getPane('bosc').style.pointerEvents = 'none';
-      var gBosc = window.Bosc.capa({ pane: 'bosc', clar: function () { return mapaL.hasLayer(orto) || mapaL.hasLayer(rgb); } });
-      ctrlCapes.addOverlay(gBosc, 'Bosc dens');
-      var btBosc = document.getElementById('bosc-boto');
-      btBosc.hidden = false;
-      btBosc.addEventListener('click', function () { if (mapaL.hasLayer(gBosc)) { mapaL.removeLayer(gBosc); } else { mapaL.addLayer(gBosc); } });
-      gBosc.on('add remove', function () {
-        var si = mapaL.hasLayer(gBosc);
-        btBosc.setAttribute('aria-pressed', si ? 'true' : 'false');
-        document.getElementById('bosc-boto-t').textContent = si ? 'Treu-lo del mapa' : 'Marca\'l al mapa';
-      });
-      // El ratllat és clar sobre les imatges i fosc sobre els mapes topogràfics
-      mapaL.on('baselayerchange overlayadd overlayremove', function (e) { if (e.layer !== gBosc && mapaL.hasLayer(gBosc)) { gBosc.redraw(); } });
-    }
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
