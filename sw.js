@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v17';
+var VERSIO = 'v18';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -459,11 +459,25 @@ self.addEventListener('message', function (e) {
   }));
 });
 
-// ---- Avisos natius (Web Push via ntfy.sh) ----
+// ---- Avisos natius (Web Push: servidor propi o, mentre dura el canvi, ntfy.sh; avisos-web.js) ----
+// El navegador ha canviat la subscripció pel seu compte: es refà amb la mateixa clau i es torna a donar d'alta
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil(caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) { return r ? r.json() : null; }).then(function (cfg) {
+    if (!cfg || !cfg.propi || !cfg.clau) { return; }
+    var b = atob(cfg.clau.replace(/-/g, '+').replace(/_/g, '/')), k = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) { k[i] = b.charCodeAt(i); }
+    return self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }).then(function (sub) {
+      var j = sub.toJSON();
+      return fetch(cfg.servidor + '/alta', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, temes: cfg.temes }) });
+    });
+  }).catch(function () {}));
+});
 function renovaAvisos() {
   return caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) {
     if (!r) { return; }
     return r.json().then(function (cfg) {
+      if (cfg.propi) { return; }   // només ntfy.sh fa caducar les subscripcions
       return self.registration.pushManager.getSubscription().then(function (sub) {
         if (!sub) { return; }
         var j = sub.toJSON();
@@ -479,7 +493,7 @@ function renovaAvisos() {
   }).catch(function () {});
 }
 
-// Els temes de ntfy són públics: un avís només pot obrir pàgines d'aquest web i dur la nostra icona
+// Un avís només pot obrir pàgines d'aquest web i dur la nostra icona
 function propi(u, perDefecte) {
   try { var x = new URL(u, self.location.href); if (x.origin === self.location.origin) { return x.href; } } catch (err) { /* adreça no vàlida */ }
   return perDefecte;

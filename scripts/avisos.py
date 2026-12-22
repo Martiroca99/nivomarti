@@ -1,7 +1,8 @@
-"""Avisos «Avisa'm» al mòbil amb ntfy (https://ntfy.sh), sense Earth Engine ni cap clau.
+"""Avisos «Avisa'm» al mòbil, sense Earth Engine. Surten pel servidor propi (avisos-servidor/) i, mentre dura el canvi,
+també per ntfy (https://ntfy.sh).
 
-Cada execució mira dues coses i, si n'hi ha alguna de nova, publica un avís als canals de ntfy
-(un per idioma: TEMA-ca, TEMA-es, TEMA-en). Qui vulgui els avisos s'hi subscriu amb l'app ntfy.
+Cada execució mira dues coses i, si n'hi ha alguna de nova, envia un avís als temes generals
+(un per idioma: TEMA-ca, TEMA-es, TEMA-en).
 No fem avisos de previsió pròpia (desembre 2026): la previsió és la del Meteocat (Meteomuntanya).
   2. Puja el perill d'allaus: alguna zona del BPA (ICGC) vigent arriba a 3 (marcat) o més i és més alta que l'última
      vegada que es va mirar aquella zona. Un butlletí caducat no compta.
@@ -22,15 +23,20 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+import avisos_servidor
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 TEMA = os.environ.get('NTFY_TEMA', 'neu-en-xifres')
 NTFY = os.environ.get('NTFY_SERVIDOR', 'https://ntfy.sh')
+NTFY_FINS = '9999-12-31'     # últim dia que també s'envia per ntfy.sh: es posa quan tothom ja és al servidor propi
+ESPERA = 5                    # segons entre reintents
 ESTAT = os.path.join(ARREL, 'dades', 'avisos.json')
 IDI = ['ca', 'es', 'en']
 NEU_MIN = 15          # cm a 2.000 m en 72 h
@@ -396,14 +402,65 @@ def racons(estat, n):
     return nous
 
 
-def envia(a):
-    for l in IDI:
-        cos = {'topic': ('%s-z%d-%s' % (TEMA, a['zona'], l)) if 'zona' in a else ('%s-%s' % (TEMA, l)), 'title': a['titol'][l], 'message': a['text'][l], 'tags': [a['tags']],
-               'click': a['click'][l], 'icon': URL + 'img/app/icona-192.png', 'priority': a.get('prioritat', 3)}
+def cua(a):
+    """Els tres missatges (un per idioma) d'un avís, amb el seu tema."""
+    return [{'tema': ('%s-z%d-%s' % (TEMA, a['zona'], l)) if 'zona' in a else ('%s-%s' % (TEMA, l)),
+             'missatge': {'title': a['titol'][l], 'message': a['text'][l], 'click': a['click'][l], 'priority': a.get('prioritat', 3)}} for l in IDI]
+
+
+def envia_propi(m):
+    """Envia un missatge pel servidor propi (avisos-servidor/), tanda a tanda. Si falla, m['despres'] diu on s'ha quedat."""
+    token = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
+    if not token or not os.path.exists(avisos_servidor.FITXER):      # encara no s'ha publicat el servidor
+        return 0
+    srv = llegeix_json('dades', 'avisos-servidor.json')
+    n = 0
+    while True:
+        for intent in range(3):
+            try:
+                r = avisos_servidor.servidor(srv['url'], '/envia', avisos_servidor.clau_envia(token), m)
+                break
+            except (OSError, ValueError):
+                if intent == 2:
+                    raise
+                time.sleep(ESPERA * (intent + 1))
+        n += r['enviats']
+        if r['errors']:
+            print('%s: %d enviaments amb error' % (m['tema'], r['errors']))
+        if not r['seguent']:
+            return n
+        m['despres'] = r['seguent']
+
+
+def pendents(estat, nous=()):
+    """Envia els missatges que toquen. Els que fallen es desen a l'estat i es tornen a provar a la propera execució,
+    fins a 12 hores: més tard, un avís d'allaus ja no seria d'avui."""
+    ara = time.time()
+    tots = [m for m in estat.get('pendents', []) if ara - m['quan'] < 12 * 3600] + [dict(m, quan=ara) for m in nous]
+    queden = []
+    for m in tots:
+        try:
+            print('Servidor propi, %s: %d aparells' % (m['tema'], envia_propi(m)))
+        except (OSError, ValueError, KeyError) as e:
+            print('::warning::El servidor d\'avisos no respon (%s): %s queda pendent' % (e, m['tema']))
+            queden.append(m)
+    estat['pendents'] = queden
+
+
+def envia_ntfy(a):
+    if dt.date.today().isoformat() > NTFY_FINS:
+        return
+    for m in cua(a):
+        cos = dict(m['missatge'], topic=m['tema'], tags=[a['tags']], icon=URL + 'img/app/icona-192.png')
         req = urllib.request.Request(NTFY, data=json.dumps(cos).encode('utf-8'), method='POST',
                                      headers={'Content-Type': 'application/json', 'User-Agent': 'neu-en-xifres-avisos'})
         with urllib.request.urlopen(req, timeout=30) as r:
             r.read()
+
+
+def envia(a, estat):
+    envia_ntfy(a)                  # si falla, l'avís no es dona per fet i es torna a provar tot sencer
+    pendents(estat, cua(a))
 
 
 def main():
@@ -420,6 +477,8 @@ def main():
         estat = {}
     estat.setdefault('enviats', {})
     estat.setdefault('darrers', [])
+    if not prova:
+        pendents(estat)
     try:
         prev = nevada(dies_s2(estat))
     except Exception as e:                         # una font caiguda no ha d'aturar les altres
@@ -431,7 +490,7 @@ def main():
         print('%s · %s' % (a['titol']['ca'], a['text']['ca']))
         if prova:
             continue
-        envia(a)
+        envia(a, estat)
         estat['enviats'][a['clau']] = ara
         if a.get('ep'):
             estat['nevades'][a['ep'][0]] = a['ep'][1]
@@ -442,7 +501,7 @@ def main():
         if prova:
             continue
         try:
-            envia(a)
+            envia(a, estat)
             estat['enviats'][a['clau']] = ara
             if a.get('ep'):
                 estat['nevades'][a['ep'][0]] = a['ep'][1]
