@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=8077a5b8"></script>
+  <script src="i18n/en.js?v=1aababf1"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -945,7 +945,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> XEMA station: depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and use + / − to zoom. Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
   </figure>
@@ -3020,8 +3020,9 @@ quanScripts(function () {
     if (window.ObsCamp) { window.ObsCamp.capa(mapaL, ctrlCapes); }   // observacions de camp recents (camp.js)
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
-      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema); };
-      gXema.on('add remove', function () { setTimeout(pintaLlXema, 0); }); pintaLlXema();
+      var gAndorra = window.XemaMapa.capaAndorra(mapaL, ctrlCapes, { data: m.data });   // les d'Andorra, amb el mateix dibuix
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra); };
+      [gXema, gAndorra].forEach(function (g) { g.on('add remove', function () { setTimeout(pintaLlXema, 0); }); }); pintaLlXema();
     }
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
     // només surt al planificador de rutes, amb l'avís que no és una valoració del perill (Geoíndex Allaus i BPA de l'ICGC).
