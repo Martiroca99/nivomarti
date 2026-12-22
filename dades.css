@@ -228,3 +228,47 @@ html.app-mobil .v-veredicte.plega-p + .plega-boto, html.app-mobil .nota-tecnica.
 .semafor .sem-classe { white-space: nowrap; }
 .semafor li { margin: 0; line-height: 1.3; }
 @media (max-width: 600px) { .semafor { grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: .8rem; } .semafor li { flex-direction: column; align-items: flex-start; padding-left: 17px; position: relative; gap: 0; } .semafor li i { position: absolute; left: 0; top: 3px; } .semafor .sem-classe { white-space: normal; } }
+
+/* Clima (desembre del 2026) */
+/* Mentre es baixa una altra temporada, els blocs que encara ensenyen l'anterior s'esvaeixen */
+#contingut.espera-temporada :is(#context .estat, #context .lloc-alt, #aigua .lloc, #isoterma .lloc, #fusio .lloc) { opacity: .4; transition: opacity .2s; }
+/* Les barres enganxades (seccions + tria de zona) no han de tapar el títol del bloc on saltes ni el botó amb el focus */
+html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 100px; }
+@media (max-width: 839px) { html:not(.app-mobil):has(.tria-clima) { scroll-padding-top: 140px; } }
+/* Unitat de les xifres («km²»): el blau dels textos, no el dels traços (4,4:1 en clar) */
+#context .xifra .unitat { color: var(--neu-text, var(--neu)); }
+/* Semàfor de sequera: punt a l'esquerra del nom i textos alineats, també a l'ordinador */
+.semafor li { flex-direction: column; align-items: flex-start; padding-left: 17px; position: relative; gap: 0; text-align: left; -webkit-hyphens: manual; hyphens: manual; }
+.semafor li i { position: absolute; left: 0; top: .42em; }
+#sequera #seq-xips { margin: 14px 0 8px; }
+/* Taules: les capçaleres que ordenen i les temporades són botons (teclat i lector), amb el mateix aspecte */
+#r-taula button { all: unset; cursor: pointer; }
+#r-taula button:focus-visible { outline: 2px solid var(--neu); outline-offset: 3px; border-radius: 3px; }
+.xips > .xip.total { display: inline-flex; align-items: center; }
+.taula.taula-targetes tr[hidden] { display: none; }
+@media (max-width: 700px) {
+  /* «Compara», botó rodó a la línia del títol; els botons del gràfic, a sota */
+  body:has(#g-sca) .cap-grafic > .cap-titol:has(~ .boto-lab) { flex: 1 1 0; }
+  body:has(#g-sca) .cap-grafic > .boto-lab { flex: none; width: 38px; height: 38px; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+  body:has(#g-sca) .cap-grafic > .boto-lab::before { font-size: 1rem; }
+  body:has(#g-sca) .cap-grafic:has(> .boto-lab) > .xips { order: 5; flex: 1 0 100%; min-width: 0; max-width: 100%; }
+  #context .estat .xifra:nth-child(n+3) { grid-column: auto; }
+  /* Rànquing: en lliscar de costat es queda la temporada, no la posició */
+  #r-taula th:first-child, #r-taula td:first-child { position: static; min-width: 0; box-shadow: none; }
+  #r-taula tr.triada td:first-child { box-shadow: inset 3px 0 0 var(--neu); }
+  #r-taula th:nth-child(2), #r-taula td:nth-child(2) { position: sticky; left: 0; z-index: 1; white-space: normal; background: var(--targeta-b); box-shadow: 1px 0 0 var(--vora); }
+  #r-taula th:nth-child(2), #r-taula tr.triada td:nth-child(2) { background: var(--targeta-a); }
+}
+@media (min-width: 701px) { .cap-grafic:has(> #h-xips) > #h-xips { order: 5; flex: 1 0 100%; } }
+@media (min-width: 701px) and (max-width: 860px) { .tria-clima #c-zona { max-width: 200px; } }
+@media (min-width: 701px) and (max-width: 920px) {
+  #context .estat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #h-records { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  #h-records .record { padding: 10px; gap: 0 6px; }
+}
+/* «Quant costa cada grau» i el desembre, de costat quan hi caben */
+@media (min-width: 1200px) {
+  #ind-hist > .grafic.ample { grid-column: auto; }
+  #ind-hist .ind-titular { min-height: 60px; }
+  #ind-hist .lloc:not(.lloc-des) { height: 300px; }
+}

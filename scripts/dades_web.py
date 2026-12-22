@@ -140,6 +140,13 @@ def parteix():
 
     # Les corbes habituals són de temporades acabades: només canvien quan se'n recalcula alguna
     fora['resum'] = ({k: v for k, v in resum.items() if k != 'clima'}, {'clima': resum['clima']})
+    # Atles de la neu: només el total de cada zona, de les temporades acabades (un fitxer en lloc d'un per temporada)
+    atles = {}
+    for p in sorted(glob.glob(os.path.join(ARREL, 'dades/clima/temporada_*.json'))):
+        d = llegeix(os.path.relpath(p, ARREL))
+        if d['complet']:
+            atles[str(d['temporada'])] = {'inici': d['inici'], 'complet': True, 'modis': {'zones': {z: {'total': v['total']} for z, v in d['modis']['zones'].items()}}}
+    fora['atles'] = ({}, atles)
     return fora
 
 
