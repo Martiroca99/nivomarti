@@ -25,7 +25,7 @@ import sys
 from xml.sax.saxutils import escape
 
 import serie_s2
-from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, temporada as temporada_s2
+from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, km2 as km2_sencers, temporada as temporada_s2
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -325,7 +325,7 @@ class Dades:
     def serie_temporada(self, dia_m):
         t = temporada(dia_m)
         ini = dt.date(t, 10, 1).isoformat()
-        return [[d['data'], round(d['zones'][TOT]['neu_est_ha'] / 100)] for d in self.s2 if ini <= d['data'] <= dia_m.isoformat()]
+        return [[d['data'], km2_sencers(d['zones'][TOT]['neu_est_ha'])] for d in self.s2 if ini <= d['data'] <= dia_m.isoformat()]
 
 
 # Correccions de cròniques ja publicades: surten com a nota visible a cronica.html, al butlletí i a l'RSS.
@@ -519,14 +519,14 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     repe = (dilluns - dt.date.fromisoformat(im['data'])).days >= 7
     z1 = im['zones'][TOT]
     km = z1['neu_est_ha'] / 100
-    x = {'imatge': im['data'], 'km2': round(km), 'pct': z1['pct_nevat'],
+    x = {'imatge': im['data'], 'km2': js_round(km), 'pct': z1['pct_nevat'],
          'cota_n': z1['orient'].get('N', {}).get('cota'), 'cota_s': z1['orient'].get('S', {}).get('cota')}
     # Per què no hi ha cota a la solana: només es diu que la neu no cobreix la meitat del terreny si és el motiu de debò
     sense_s = 'cota_s_no' if re.match(r'el % nevat|>', z1['orient'].get('S', {}).get('cota_text') or '') else 'cota_s_nf'
     if ant:
         z0 = ant['zones'][TOT]
         x['anterior'] = ant['data']
-        x['km2_ant'] = round(z0['neu_est_ha'] / 100)
+        x['km2_ant'] = km2_sencers(z0['neu_est_ha'])
         x['dif_km2'] = round(km - z0['neu_est_ha'] / 100)
         # Cada zona només es compara entre dies en què se'n veia almenys la meitat (la mateixa regla que la portada, MAX_TAPAT)
         vista = lambda d, z: (d['zones'][z].get('pct_sense_dades') or 0) <= MAX_TAPAT
@@ -540,7 +540,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             pic = max(mig, key=lambda d: d['zones'][TOT]['neu_est_ha'])
             kp = pic['zones'][TOT]['neu_est_ha'] / 100
             if kp >= max(km, x['km2_ant']) + CANVI:
-                x['pic'], x['km2_pic'] = pic['data'], round(kp)
+                x['pic'], x['km2_pic'] = pic['data'], js_round(kp)
         cn0 = z0['orient'].get('N', {}).get('cota')
         if cn0 and x['cota_n']:
             x['cota_n_dif'] = x['cota_n'] - cn0
@@ -564,7 +564,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             continue
         if (v.get('pct_sense_dades') or 0) > MAX_TAPAT:      # massa tapada: no entra al rànquing (com a la portada)
             continue
-        e = {'pct': v['pct_nevat'], 'km2': round(v['neu_est_ha'] / 100)}
+        e = {'pct': v['pct_nevat'], 'km2': km2_sencers(v['neu_est_ha'])}
         hz = D.habitual(dilluns, z)
         area_z = v['neu_est_ha'] / v['pct_nevat'] if v['pct_nevat'] else None     # km² de la zona
         if hz and area_z and 100 * hz['mitjana'] / area_z >= MIN_NORMAL and hz['dia'] == (h or {}).get('dia'):

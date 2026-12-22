@@ -31,6 +31,7 @@ from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from targeta import ZONA, PAS, N, temporada, dies_des_1nov, interpolada, MESOS  # noqa: E402
+from serie_s2 import js_round, km2  # noqa: E402
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S2_FINESTRA, S2_MIN_TEMP, S2_MIN_KM2, S2_MARGE = 8, 6, 100, 0.10
@@ -102,7 +103,7 @@ def dia_mes(d, ll):
 
 
 def num(n, ll):
-    s = f'{round(n):,}'
+    s = f'{js_round(n):,}'
     return s if ll == 'en' else s.replace(',', '.')
 
 
@@ -144,8 +145,8 @@ def record_s2(serie, data):
         return None
     # Rècord anterior (la temporada que s'hi acostava més), per a la barra animada de la portada
     a_ant = (max if clau == 's2_max' else min)(altres, key=altres.get)
-    return {'id': clau, 'font': 'Sentinel-2', 'data': data, 'valor_km2': round(v), 'temporades': n,
-            'compara': {'ara': round(v), 'abans': round(altres[a_ant] / 100), 'abans_temp': f'{a_ant}-{str(a_ant + 1)[2:]}',
+    return {'id': clau, 'font': 'Sentinel-2', 'data': data, 'valor_km2': js_round(v), 'temporades': n,
+            'compara': {'ara': js_round(v), 'abans': km2(altres[a_ant]), 'abans_temp': f'{a_ant}-{str(a_ant + 1)[2:]}',
                         'unitat': 'km²', 'tipus': 'record'},
             'text': totes(clau, n=n, v=lambda ll: num(v, ll))}
 

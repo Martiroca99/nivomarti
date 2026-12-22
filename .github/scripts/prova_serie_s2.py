@@ -61,6 +61,20 @@ def regles():
             ('menys de 3 imatges', serie_s2.interpola(dies[:2], 2025, 'Z'), None)], dies
 
 
+def km2_sencers():
+    """Els km² sencers, iguals als de la portada (toLocaleString i Math.round): 502,5 són 503, no 502 com amb round() de Python."""
+    ha = [0, 49, 50, 149, 150, 250, 1650, 50249, 50250, 50350, 53170, 123450]
+    js = 'const h = %s; console.log(JSON.stringify(h.map((x) => [Math.round(x / 100), Number((x / 100).toLocaleString("en-GB", { maximumFractionDigits: 0 }).replace(/,/g, ""))])))' % ha
+    nav = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+    err = ['%d ha: Python %d km², navegador %s' % (h, serie_s2.km2(h), n) for h, n in zip(ha, nav) if n != [serie_s2.km2(h)] * 2]
+    # Cap script que escriu superfícies no ha de tornar a fer servir round() per passar d'hectàrees a km²
+    for f in ('scripts/andorra.py', 'scripts/cronica.py', 'scripts/informe_mensual.py', 'xarxes/targeta.py', 'xarxes/story.py', 'xarxes/records.py', 'xarxes/tuit.py', 'revisio/revisio.py'):
+        for n, linia in enumerate(open(os.path.join(ARREL, f), encoding='utf-8'), 1):
+            if re.search(r"(?<!js_)\bround\((?:km\(|[\w\[\]']*\['neu_est_ha'\] / 100\))", linia):
+                err.append('%s:%d: round() per a km²; fes servir serie_s2.km2 o js_round' % (f, n))
+    return err
+
+
 def funcio(fitxer, nom):
     s = open(os.path.join(ARREL, fitxer), encoding='utf-8').read()
     m = re.search(r'^window\.%s = function .*?^};' % nom, s, re.S | re.M)
@@ -73,6 +87,7 @@ def main():
     dies = [d for d in sr['dies'] if serie_s2.dins_temporada(d['data'])]
     esperats, petit = regles()
     errors += ['regla «%s»: surt %s i ha de ser %s' % (n, v, b) for n, v, b in esperats if not igual(v, b)]
+    errors += km2_sencers()
     casos = [{'dies': dies, 'talls': list(range(1, len(dies) + 1)), 'zones': list(dies[-1]['zones'])},
              {'dies': petit, 'talls': list(range(1, len(petit) + 1)), 'zones': ['Z']}]
     r = subprocess.run(['node', '-e', JS, os.path.join(ARREL, 'serie-s2.js')], input=json.dumps({'casos': casos}), capture_output=True, text=True)

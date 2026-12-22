@@ -149,7 +149,7 @@ def mostra_cota(z):
 
 
 def num(n, llengua):
-    s = f'{round(n):,}'
+    s = f'{serie_s2.js_round(n):,}'     # les meitats, com al web
     return s.replace(',', '.') if llengua != 'en' else s
 
 
@@ -430,7 +430,7 @@ def main():
     errors = totes(act, hab, terc, val, fons_del_dia(act), os.path.join(ARREL, 'img'))
     avui = {'data': act['data'], 'actualitzat': act.get('actualitzat'), 'habitual': hab, 'zones': {}}
     for nom, z in act['zones'].items():
-        avui['zones'][nom] = {'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
+        avui['zones'][nom] = {'km2': serie_s2.km2(z['neu_est_ha']) if z.get('neu_est_ha') is not None else None,
                               'pct_nevat': z.get('pct_nevat'),
                               'cota': z.get('cota') if mostra_cota(z) else None,
                               # part visible de la zona (per a l'indicador de confiança, com a la portada)

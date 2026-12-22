@@ -7,14 +7,16 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - Clima i el giny diuen clarament que no han pogut carregar les dades (i el giny ensenya l'última desada, amb la data);
   - una zona amb més de la meitat tapada no es compara amb altres dies ni surt com la més nevada;
   - no surt mai «0 %» on hi ha neu, ni codis d'error, ni «la més seca»;
+  - si els núvols tapaven tot l'entorn d'un lloc, la fitxa i la finestreta del mapa diuen que no se sap, i no «0 % de neu»;
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona.
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
-Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright && playwright install chromium)
+Ús:  python .github/scripts/prova_estats.py      (cal: pip install playwright pillow && playwright install chromium)
 """
-import datetime as dt, functools, http.server, json, os, re, sys, threading
+import datetime as dt, functools, http.server, io, json, os, re, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -84,7 +86,7 @@ class Pagina:
         u = r.request.url
         for k, v in self.dades.items():
             if k in u:
-                return r.fulfill(status=200, content_type='application/json', body=v)
+                return r.fulfill(status=200, content_type='image/png' if isinstance(v, bytes) else 'application/json', body=v)
         if self.falla and re.search(self.falla, u):
             return r.fulfill(status=500, body='x')
         return r.continue_() if u.startswith(self.base) else r.abort()
@@ -223,6 +225,44 @@ def giny_i_panell(br, B, ok):
     pg.ctx.close()
 
 
+def nuvols(br, B, ok):
+    """Un cim amb tot l'entorn sota els núvols, primer amb la seva franja vista a la resta de la zona i després sense."""
+    sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+    import llocs, llocs_pagines
+    cim = json.loads(json.dumps(llegeix('dades/llocs.json')['cims']['mauberme']))
+    i, b = llocs.franja(cim['alt']), io.BytesIO()
+    Image.new('RGBA', (64, 64), (250, 204, 21, 255)).save(b, 'PNG')      # el groc dels núvols (COLOR_DUBTE)
+    capes = {'mapa_neu_capa.png': b.getvalue(), 'dades/neu/neu_': b.getvalue()}
+    PUNT = "([a, o]) => Punt.info(a, o).then((x) => { return Punt.html(x).replace(/<[^>]*>/g, ''); })"
+    for vista in (True, False):
+        a = json.loads(json.dumps(ACTUAL))
+        p = a['zones'][cim['zona']]['perfil']
+        for k in ('total', 'N', 'E', 'S', 'O'):
+            p[k] = [0.0] * 10 + [40.0 if vista else None] * (len(p[k]) - 10)     # a baix, sense neu
+        for idi, no_sap, entorn in (('', 'No se sap', 'no se sap: ho tapaven els núvols'), ('es/', 'No se sabe', 'no se sabe: lo tapaban las nubes'), ('en/', 'Unknown', 'it is unknown: clouds were in the way')):
+            pg = Pagina(br, B, idi + 'muntanya.html#mauberme', FA3, dades={'dades/actual.json': json.dumps(a), **capes})
+            pct = pg.cru('#f-pct', '40' if vista else '–').replace('\u00a0', ' ')
+            expl, frase = pg.text('#f-explica', conte='Sentinel-2' if vista else ''), pg.text('#f-frase', conte='' if vista else no_sap)
+            nom = 'fitxa %s sota els núvols, %s' % (idi or 'ca', 'franja vista' if vista else 'franja tapada')
+            if vista:
+                ok(pct == '40 %' and entorn in expl, nom, pct + ' ' + expl)
+            else:
+                ok(pct == '–' and frase == no_sap and '0 %' not in expl.replace('500', '') and len(expl) > 60 and not pg.text('#f-confianca', espera=False), nom, ' '.join((pct, frase, expl)))
+            if not idi:
+                t = pg.p.evaluate(PUNT, [cim['lat'], cim['lon']]).replace('\u00a0', ' ')
+                ok(('40 % del terreny' in t) if vista else ('no se sap quanta neu hi ha' in t and 'neu al 0 %' not in t), 'finestreta del mapa: ' + nom, t)
+            pg.ctx.close()
+        # Les pàgines fixes dels cims (scripts/llocs.py) han de dir el mateix que la fitxa
+        pct, k, pf, loc, tapat = llocs.valor_cim(p['N'], i, {'neu': 0.0, 'dubte': 100.0})
+        ok(tapat and loc is None and pct == (40.0 if vista else None), 'llocs.py: entorn tapat', repr((pct, k, pf, loc, tapat)))
+        c = dict(cim, pct=pct and round(pct), franja=pf, local=None, tapat=True, franja_de=1000 + 100 * i)
+        r = {'data': ACTUAL['data'], 'generat': ACTUAL['data'], 'cims': {'mauberme': c}, 'estacions': {}, 'rutes': {}}
+        h = llocs_pagines.veredicte(c['pct'], 'x', []) + llocs_pagines.explica_cim(r, 'ca', c, 'cara nord')
+        ok(('no se sap: ho tapaven' in h) if vista else ('no es pot dir si hi ha neu' in h and '0 %' not in h.replace('aria-label="– %"', '')), 'pàgina del cim: entorn tapat', h[-300:])
+    # Amb l'entorn vist, res no canvia: la franja de sota encara val per als cims més alts
+    ok(llocs.valor_cim([10.0, None], 1, {'neu': 50.0, 'dubte': 40.0})[:2] == (30.0, 0), 'llocs.py: entorn vist en part, com sempre')
+
+
 def entrada(br, B, ok):
     oberta = "() => !document.getElementById('portada').hidden"
     pg = Pagina(br, B, 'index.html', FA3, entrada=True)
@@ -260,7 +300,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, entrada)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, entrada)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 

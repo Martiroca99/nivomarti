@@ -242,10 +242,13 @@
     }
     return null;
   }
-  function pctFranja(actual, zona, alt, or4) {
+  // tapat: el punt era sota un núvol. Llavors només val la franja del punt: si tampoc no s'hi veia res, null (no se sap),
+  // i no pas la xifra d'una franja de més avall, que sovint és 0 % (la mateixa regla que muntanya.js i scripts/llocs.py)
+  function pctFranja(actual, zona, alt, or4, tapat) {
     var z = actual && actual.zones && actual.zones[zona], p = z && z.perfil; if (!p || alt == null) { return null; }
     var i = Math.max(0, Math.min(p.franges.length - 1, Math.floor((alt - 1000) / 100)));
     var s = (or4 && p[or4]) || p.total;
+    if (tapat) { return s[i]; }
     for (var k = i; k >= 0; k--) { if (s[k] != null) { return s[k]; } }
     return p.total[i];
   }
@@ -263,11 +266,14 @@
           o.or4 = rel.pend < 4 ? null : ['N', 'E', 'S', 'O'][Math.round(rel.az / 90) % 4];
         }
       }
-      if (o.zona && o.alt != null) { o.pct = pctFranja(actual, o.zona, o.alt, o.or4); }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
       return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
         // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
         o.neu = !o.zona && q[0] === 'sense' ? null : q[0]; if (q[1]) { o.sol = q[1].sol; }
+        if (o.zona && o.alt != null) {
+          o.pct = pctFranja(actual, o.zona, o.alt, o.or4, o.neu === 'nuvol');
+          o.pctTapat = o.pct == null && o.neu === 'nuvol';
+        }
         if (o.zona && o.neu === 'nuvol') {
           return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
         }
@@ -309,6 +315,9 @@
     if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + ' % del terreny</span></div>';
+    }
+    if (o.pctTapat) {
+      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ho tapaven els núvols</span></div>';
     }
     var ex = op.extraFn ? op.extraFn(o) : op.extra;
     if (ex) { t += '<div class="punt-extra">' + ex + '</div>'; }

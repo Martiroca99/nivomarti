@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from targeta import ZONA, font, num, data_llarga, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
+from serie_s2 import km2  # noqa: E402
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, S = 1080, 1920, 2           # mida final i factor de supermostreig
@@ -419,7 +420,7 @@ def xifres_story(act, hab):
     """Les xifres que la story dibuixa (dades/story.json): xarxes/comprova_story.py i la revisió diària les comparen
     amb dades/avui.json, i el botó «Story» de la portada en fa servir la data i la versió."""
     z = act['zones'][ZONA]
-    return {'data': act['data'], 'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
+    return {'data': act['data'], 'km2': km2(z['neu_est_ha']) if z.get('neu_est_ha') is not None else None,
             'pct_nevat': z.get('pct_nevat'), 'posicio': (act.get('posicions') or {}).get(ZONA), 'habitual': hab}
 
 
