@@ -63,7 +63,7 @@
   }
 
   // =================== SENTINEL-2 (el MATEIX càlcul que index.html i clima.js: araS2) ===================
-  var PAS_S2 = 2, N_S2 = 106;
+  var PAS_S2 = 1, N_S2 = 212;
   function dinsTempS2(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
   function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
   function interpS2(dies, zona, t) {

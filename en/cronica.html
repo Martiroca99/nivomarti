@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a4c3910f"></script>
+  <script src="i18n/en.js?v=7d7255f5"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -595,6 +595,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2 class="cr-titol" id="cr-titol"></h2>
     <p class="cr-records reserva" id="cr-records"></p>
     <figure class="cr-film espera" id="cr-film"><div class="cr-film-marc"></div><div class="cr-film-reserva"></div></figure>
+    <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
+    <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
     <div class="cr-cos" id="cr-cos"></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>Snow-covered area this season (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
       <p class="peu">Each dot is a cloud-free Sentinel-2 image. The highlighted dot is this report's image.</p></div>
@@ -687,6 +689,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=28" defer></script>
+<script src="cronica.js?v=29" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=0ae4c916"></script>
+  <script src="i18n/es.js?v=06723729"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -697,7 +697,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Cota donde empieza la nieve (cuando no hay cota del 50 %)</td><td class="ajusta">Primera franja con ≥ 20 % nevado</td><td class="ajusta">403 parejas: 81,1 % de acierto en las estaciones</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Orientaciones</td><td class="ajusta">N, E, S, O de 90°; llano si la pendiente &lt; 5°</td><td class="ajusta">Convención habitual</td><td>Convención</td></tr>
       <tr class="grup"><th colspan="4">% de lo habitual</th></tr>
-      <tr><td class="ajusta">Días entre imágenes despejadas</td><td class="ajusta">Recta cada 2 días entre dos imágenes despejadas separadas 15 días o menos; más allá, la fecha queda sin valor. Sin cero forzado el 1 de noviembre</td><td class="ajusta">15 días son unas tres pasadas de Sentinel-2. Antes (hasta el 21-XII-2026) se interpolaba hasta 35 días y se ponía 0 km² el 1 de noviembre: el % de lo habitual del 15-XII-2026 pasa del 33 % al 31 %</td><td>Convención</td></tr>
+      <tr><td class="ajusta">Días entre imágenes despejadas</td><td class="ajusta">Recta día a día entre dos imágenes despejadas separadas 15 días o menos; más allá, la fecha queda sin valor. Sin cero forzado el 1 de noviembre</td><td class="ajusta">15 días son unas tres pasadas de Sentinel-2. Antes (hasta el 21-XII-2026) se interpolaba hasta 35 días y se ponía 0 km² el 1 de noviembre: el % de lo habitual del 15-XII-2026 pasa del 33 % al 31 %</td><td>Convención</td></tr>
       <tr><td class="ajusta">Franjas de los gráficos</td><td class="ajusta">Sentinel-2: mediana y franja P25–P75 (con 5 temporadas o más). MODIS: P10–P90 y P25–P75</td><td class="ajusta">Con 9 temporadas, el P10 y el P90 son prácticamente el mínimo y el máximo; con las 25 de MODIS sí tienen sentido</td><td>Convención</td></tr>
       <tr><td class="ajusta">Referencia</td><td class="ajusta">Media de las otras temporadas Sentinel-2 (desde 2017) en la misma fecha</td><td class="ajusta">9 temporadas: es lo habitual de los últimos años, no una normal climática de 30 años</td><td>Convención</td></tr>
       <tr><td class="ajusta">«Dentro de lo habitual»</td><td class="ajusta">Dentro del tercio central de las demás temporadas en la misma fecha (85–115 % si hay menos de 5)</td><td class="ajusta">Como los boletines climáticos, que clasifican por terciles o percentiles de los años de referencia y no por un % fijo: aquí los terciles caen, de mediana, en el 81 % y el 110 %</td><td>Convención</td></tr>
