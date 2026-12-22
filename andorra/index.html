@@ -10,6 +10,7 @@
     var R = 'andorra/', baixa = window.fetch, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
     function cami(u) { return typeof u === 'string' && /^dades\/(?!relleu\/)/.test(u) ? R + u : u; }
     window.regio = 'andorra';
+    window.regioAllaus = "<a href=\"https://www.meteo.ad/estatneu\" target=\"_blank\" rel=\"noopener\">Butlletí d'allaus d\'Andorra (meteo.ad)</a>";
     window.fetch = function (u, op) {
       var v = cami(u);
       if (v === u) { return baixa.apply(this, arguments); }
@@ -887,7 +888,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=24', 'terreny.js?v=2', 
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=25', 'terreny.js?v=2', 
   'vendor/chart.umd.js', 'grafics.js?v=16', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>

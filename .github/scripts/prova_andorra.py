@@ -47,6 +47,9 @@ for f in sorted(fitxers):
 # La pàgina: el generador ha de trobar a index.html tot el que canvia (si no, s'atura i diu què falta)
 nova = regions.genera_andorra((A.parent / 'index.html').read_text(encoding='utf-8'))
 exigeix(regions.xifra_portada.textos(avui, 'ca')['km'] + ' km² de neu' in nova, "la xifra d'andorra/index.html no és la de les dades")
+# Allaus: al globus d'un punt hi ha d'anar el butlletí d'Andorra, mai les fonts de l'ICGC (només cobreixen Catalunya)
+exigeix('window.regioAllaus = "<a href=\\"https://www.meteo.ad/estatneu' in nova, "andorra/index.html no porta l'enllaç al butlletí d'allaus d'Andorra")
+exigeix('window.regioAllaus ||' in (A.parent / 'punt.js').read_text(encoding='utf-8'), "punt.js no fa servir l'enllaç d'allaus de la regió")
 if '--pagina' in sys.argv:
     exigeix((A / 'index.html').read_text(encoding='utf-8') == nova, 'andorra/index.html no està al dia: python scripts/regions.py')
 for x in mal[:20]:

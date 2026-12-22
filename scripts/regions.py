@@ -35,6 +35,8 @@ ANDORRA = {
       <a class="rd-k" id="rd-allaus" href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener"><span class="rd-et" data-ic="⚠️">Perill d'allaus</span><span class="rd-v">Butlletí oficial</span><span class="rd-s">Servei Meteorològic d'Andorra, zones nord, centre i sud</span></a>
       <a class="rd-k" id="rd-previsio" href="https://www.meteo.ad/" target="_blank" rel="noopener"><span class="rd-et" data-ic="🌨">Previsió</span><span class="rd-v">meteo.ad</span><span class="rd-s">Predicció oficial del Servei Meteorològic d'Andorra</span></a>
     </div>''',
+    # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
+    'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
     'procedencia': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
                    'però amb una altra màscara de núvols · encara no contrastat amb estacions d\'Andorra · límits de les parròquies: '
                    '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>',
@@ -46,6 +48,7 @@ SCRIPT = '''<script>/* Regió: les peticions de «dades/…» van a %(carpeta)s/
     var R = '%(carpeta)s/', baixa = window.fetch, src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
     function cami(u) { return typeof u === 'string' && /^dades\\/(?!relleu\\/)/.test(u) ? R + u : u; }
     window.regio = '%(carpeta)s';
+    window.regioAllaus = %(allaus)s;
     window.fetch = function (u, op) {
       var v = cami(u);
       if (v === u) { return baixa.apply(this, arguments); }
@@ -107,7 +110,7 @@ def genera_andorra(html):
 
     # ---- capçalera del document
     p.canvia('<html lang="ca">', '<html lang="ca" data-regio="%s">\n%s' % (r['carpeta'], AVIS))
-    p.canvia('  <meta charset="utf-8">\n', '  <meta charset="utf-8">\n  <base href="../">\n' + SCRIPT % r)
+    p.canvia('  <meta charset="utf-8">\n', '  <meta charset="utf-8">\n  <base href="../">\n' + SCRIPT % dict(r, allaus=json.dumps(r['allaus'], ensure_ascii=False)))
     p.patro(r'<title>.*?</title>', '<title>%s</title>' % r['titol'])
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*', lambda m: m[1] + r['descripcio'], 2)
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m[1] + 'La neu a Andorra en xifres', 2)
