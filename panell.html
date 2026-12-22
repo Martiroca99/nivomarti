@@ -116,6 +116,7 @@
 <header class="eines"><button type="button" id="desa">Desa en PDF</button><span class="idiomes" id="idiomes"></span><a id="torna" href="./">← La neu en xifres</a></header>
 <main id="fulls"><p class="error">…</p></main>
 <script src="bpa.js?v=1"></script>
+<script src="serie-s2.js?v=2"></script>
 <script src="dades-web.js?v=1"></script>
 <script>
 (function () {
@@ -237,8 +238,6 @@
   function omple(cls, html) { [].forEach.call(document.querySelectorAll('.' + cls), function (el) { el.innerHTML = html; }); }
 
   // ---------- Regles de la portada ----------
-  function dinsTemporada(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
-  function temporadaDe(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
   function fiable(z) { return z && z.pct_nevat != null && z.pct_nevat >= MIN_PCT_COTA && (z.r2 == null || z.r2 >= MIN_R2_COTA); }
   function iniciNeu(llista, franges) {
     if (!llista) { return null; }
@@ -271,47 +270,10 @@
     var vis = visible == null ? null : Math.round(visible);
     return { dies: dies, vis: vis, nivell: (vis != null && vis < CONF.minVisible) || dies > CONF.diesMitjana ? 'baixa' : dies > CONF.diesAlta ? 'mitjana' : 'alta' };
   }
-  // % de l'habitual: sèrie interpolada dia a dia des de l'1 de novembre i mitjana de les altres temporades (index.html habitualZona)
-  var PAS_COMP = 1, N_COMP = 212;
+  // % de l'habitual: serie-s2.js, el mateix càlcul que la portada
   function habitualZona(serie, zona, dataAct) {
-    function interp(t) {
-      var ini = Date.UTC(Number(t.slice(0, 4)), 10, 1);
-      // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-      var darrera = serie.length ? serie[serie.length - 1].data : null;
-      var pts = serie.filter(function (d) { var z = d.zones[zona]; return temporadaDe(d.data) === t && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= 50 || d.data === darrera); })
-        .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
-      if (pts.length < 3) { return null; }
-      // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-      var out = [], j = 0;
-      for (var i = 0; i <= N_COMP; i++) {
-        var x = i * PAS_COMP;
-        while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
-        var a = pts[j], b = pts[j + 1];
-        if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
-        if (x === a[0]) { out.push(a[1]); continue; }
-        if (x === b[0]) { out.push(b[1]); continue; }
-        if (b[0] - a[0] > 15) { out.push(null); continue; }
-        out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
-      }
-      return out;
-    }
-    var actT = temporadaDe(dataAct), anys = [];
-    serie.forEach(function (d) { var t = temporadaDe(d.data); if (t !== actT && anys.indexOf(t) < 0) { anys.push(t); } });
-    anys.sort();
-    var altres = anys.map(interp).filter(Boolean), meva = interp(actT) || [];
-    for (var k = meva.length - 1; k >= 0; k--) {
-      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-      if (meva[k] != null && v.length >= 3) {
-        var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
-        if (!mj) { continue; }
-        var vk = v.slice().sort(function (a, b) { return a - b; });
-        var terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / mj), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / mj)] : null;
-        var r = Math.round(100 * meva[k] / mj), lo = terc ? terc[0] : 85, hi = terc ? terc[1] : 115;
-        return { r: r, km: meva[k], jud: r <= 50 ? 'molt_menys' : r >= 150 ? 'molt_mes' : r < lo ? 'menys' : r > hi ? 'mes' : 'normal',
-                 rang: anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) };
-      }
-    }
-    return null;
+    var h = neuS2.habitual(serie, zona, neuS2.temporadaDe(dataAct));
+    return h && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang };
   }
   // Dada de més de 10 dies: la mateixa regla i els mateixos textos que comu.js (window.estatDada i avisDada). Si canvia allà, canvia aquí.
   function edat(im, dies) {
@@ -452,7 +414,7 @@
 
   // ---------- Panell ----------
   Promise.all([json('dades/actual.json', 1), dadesNeu.serie(), json('dades/swe_alta.json', 1), json('dades/avui.json', 1).catch(function () { return null; }), json('dades/zones.geojson').catch(function () { return null; })]).then(function (r) {
-    var act = r[0], serie = r[1].dies.filter(function (d) { return dinsTemporada(d.data); }), sa = r[2], avui = r[3], geo = r[4];
+    var act = r[0], serie = r[1].dies.filter(function (d) { return neuS2.dinsTemporada(d.data); }), sa = r[2], avui = r[3], geo = r[4];
     var im = act.data, zt = act.zones[TOT];
     var nomZ = [TOT].concat(ZONES.map(function (z) { return z[0]; }));
     var hab = {}, conf = {}, aig = {}, pos = {};

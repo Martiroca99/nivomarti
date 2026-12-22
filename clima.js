@@ -264,51 +264,18 @@
   }
 
   // ---------- Sentinel-2 per davant: les xifres d'ara són les mateixes que a la portada i a Hidrologia
-  // % respecte a l'habitual: el MATEIX càlcul que index.html (serieInterpolada + pintaComparacio / habitualZona)
-  var PAS_S2 = 1, N_S2 = 212;
-  function dinsTempS2(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
-  function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
-  function interpS2(dies, zona, t) {
-    var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    var darrera = dies.length ? dies[dies.length - 1].data : null;
-    var pts = dies.filter(function (d) { var z = d.zones[zona]; return tempS2(d.data) === t && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= 50 || d.data === darrera); })
-      .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
-    if (pts.length < 3) { return null; }
-    // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    var out = [], j = 0;
-    for (var i = 0; i <= N_S2; i++) {
-      var x = i * PAS_S2;
-      while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
-      var a = pts[j], b = pts[j + 1];
-      if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
-      if (x === a[0]) { out.push(a[1]); continue; }
-      if (x === b[0]) { out.push(b[1]); continue; }
-      if (b[0] - a[0] > 15) { out.push(null); continue; }
-      out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
-    }
-    return out;
-  }
+  // % respecte a l'habitual: serie-s2.js, el mateix càlcul per a totes les pàgines
   // Estat d'ara segons Sentinel-2 per a una zona: última imatge i % respecte a l'habitual (null si no hi ha sèrie)
   function araS2(zona) {
     if (!serieS2 || !serieS2.dies || !serieS2.dies.length) { return null; }
-    var dies = serieS2.dies.filter(function (d) { return dinsTempS2(d.data); });
+    var dies = serieS2.dies.filter(function (d) { return neuS2.dinsTemporada(d.data); });
     if (!dies.length) { return null; }
     var ult = null;
     for (var i = dies.length - 1; i >= 0 && !ult; i--) { if (dies[i].zones[zona] && dies[i].zones[zona].neu_est_ha != null) { ult = dies[i]; } }
     if (!ult) { return null; }
-    var actualT = tempS2(dies[dies.length - 1].data), anys = [];
-    dies.forEach(function (d) { var t = tempS2(d.data); if (t !== actualT && anys.indexOf(t) < 0) { anys.push(t); } });
-    anys.sort();
-    var altres = anys.map(function (t) { return interpS2(dies, zona, t); }).filter(Boolean);
-    var meva = interpS2(dies, zona, actualT) || [], r = null, pos = null;
-    for (var k = meva.length - 1; k >= 0 && r == null; k--) {
-      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-      if (meva[k] != null && v.length >= 3) { var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length; if (mj) { r = Math.round(100 * meva[k] / mj); pos = window.posicioTemporada ? window.posicioTemporada(dies, zona, meva, k, v) : null; } }
-    }
+    var actualT = neuS2.temporadaDe(dies[dies.length - 1].data), h = neuS2.habitual(dies, zona, actualT);
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: r, pos: pos, temp: Number(actualT.slice(0, 4)),
-             rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, pos: h ? h.posicio : null, temp: Number(actualT.slice(0, 4)), rang: h ? h.rang : '' };
   }
   // Aigua a la neu: estimació BETA (Sentinel-2 + estacions), la mateixa xifra que Hidrologia
   // Volum experimental: només l'ordre de magnitud (una xifra significativa), la mateixa regla que hidrologia.js (fmtAprox)

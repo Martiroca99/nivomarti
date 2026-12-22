@@ -436,26 +436,6 @@ window.pctPetit = function (pct, q, pas) {
   if (pct == null || !(q > 0) || pct >= pas / 2) { return null; }
   return '<\u00a0' + pas.toLocaleString('ca-ES');
 };
-// 4a-ter. Posició de la temporada en curs entre les que es poden comparar el mateix dia: 1a = la que té més neu. Va sempre
-//    darrere dels km² i davant del % de l'habitual. Surt de les mateixes sèries interpolades que el % (cada pàgina hi passa
-//    les seves). null (i es mostra només el %) si hi ha menys de 5 temporades amb valor aquell dia, si a l'última imatge no
-//    es veia més de la meitat de la zona o si la mitjana d'aquella data no arriba al 5 % de la zona.
-//    La mateixa regla, en Python: xarxes/targeta.py (posicio), que l'escriu a dades/avui.json. Prova: .github/scripts/prova_posicio.py
-//      dies: serie.json dies; meva: km² de cada dia d'aquesta temporada; k: el dia que es compara; altres: km² d'aquell dia a les
-//      altres temporades. Si k no és l'últim dia de meva (el % recula quan no hi ha prou temporades), no es dona cap posició
-window.posicioTemporada = function (dies, zona, meva, k, altres) {
-  if (meva.some(function (x, i) { return i > k && x != null; })) { return null; }
-  var valor = meva[k], v = (altres || []).filter(function (x) { return x != null; }), ult = null, max = null;
-  if (valor == null || v.length < 5) { return null; }
-  dies.forEach(function (d) {
-    var z = d.zones && d.zones[zona]; if (!z || z.neu_est_ha == null) { return; }
-    ult = z; if (z.pct_nevat >= 20 && (!max || z.pct_nevat > max.pct_nevat)) { max = z; }
-  });
-  if (!ult || ult.pct_sense_dades > 50) { return null; }
-  var mitjana = v.reduce(function (a, b) { return a + b; }, 0) / v.length, area = max ? max.neu_est_ha / max.pct_nevat : null;   // km²
-  if (area && mitjana < 0.05 * area) { return null; }
-  return { lloc: 1 + v.filter(function (x) { return x > valor; }).length, de: v.length + 1 };
-};
 // Textos de la posició en la llengua de la pàgina: l'element que els mostra porta translate="no".
 //   curt: «8a de 8» · que: «temporades, de més a menys neu» · sencer: tot junt
 //   frase(km, data): «532 km² de neu: la menys nevada de 8 temporades per aquesta data» (amb data, si la imatge no és d'avui)

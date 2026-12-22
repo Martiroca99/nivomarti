@@ -285,7 +285,7 @@ def clau_s2(x):
 
 
 # ---------------------------------------------------------------- textos
-# Posició entre temporades: com a mínim cinc altres temporades amb valor aquell dia (comu.js, window.posicioTemporada)
+# Posició entre temporades: com a mínim cinc altres temporades amb valor aquell dia (serie_s2.py, MIN_POSICIO)
 MIN_POSICIO = 5
 T_ORD = {'ca': lambda n: '%da' % n, 'es': lambda n: '%d.ª' % n,
          'en': lambda n: '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))}
@@ -375,7 +375,7 @@ def grafic_temporada(D, mes, l):
                     out.append(t)
                 t = []
             else:
-                t.append((i * C.PAS_S2, v))
+                t.append((i, v))
         return out + ([t] if t else [])
     for t in trams(est):
         if len(t) > 1:

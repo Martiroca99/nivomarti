@@ -24,6 +24,9 @@ import os
 import sys
 from xml.sax.saxutils import escape
 
+import serie_s2
+from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, temporada as temporada_s2
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 TOT = "Tota l'àrea"
@@ -172,51 +175,9 @@ def temporada(d):
     return d.year if d.month >= 10 else d.year - 1
 
 
-# Sèrie Sentinel-2 interpolada dia a dia entre imatges clares a 15 dies o menys (igual que index.html i xarxes/targeta.py)
-PAS_S2, N_S2 = 1, 212
-
-
-def temporada_s2(d):
-    a, m = int(d[:4]), int(d[5:7])
-    return a if m >= 11 else a - 1
-
-
-def dins_temporada_s2(d):
-    m, dia = int(d[5:7]), int(d[8:10])
-    return m >= 11 or m <= 5 or (m == 6 and dia == 1)
-
-
-MAX_FORAT_S2 = 15   # dies: més enllà, entre dues imatges clares no s'interpola
-MAX_TAPAT = 50      # % de la zona sense dades: més tapat, el dia no compta per a la sèrie (auditoria del 21-XII-2026)
-
-
 def interpolada_s2(dies, a0, zona_s2=TOT):
-    ini = dt.date(a0, 11, 1)
-    # Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    darrera = dies[-1]['data'] if dies else None
-    pts = [((dt.date.fromisoformat(d['data']) - ini).days, d['zones'][zona_s2]['neu_est_ha'] / 100) for d in dies
-           if temporada_s2(d['data']) == a0 and d['zones'].get(zona_s2) and d['zones'][zona_s2].get('neu_est_ha') is not None
-           and ((d['zones'][zona_s2].get('pct_sense_dades') or 0) <= MAX_TAPAT or d['data'] == darrera)]
-    if len(pts) < 3:
-        return None
-    # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    out, j = [], 0
-    for i in range(N_S2 + 1):
-        x = i * PAS_S2
-        while j < len(pts) - 2 and pts[j + 1][0] < x:
-            j += 1
-        a, b = pts[j], pts[j + 1]
-        if x < pts[0][0] or x > pts[-1][0]:
-            out.append(None)
-            continue
-        if x == a[0] or x == b[0]:
-            out.append(a[1] if x == a[0] else b[1])
-            continue
-        if b[0] - a[0] > MAX_FORAT_S2:
-            out.append(None)
-            continue
-        out.append(a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
-    return out
+    """Sèrie Sentinel-2 dia a dia d'una zona, en km² (scripts/serie_s2.py)."""
+    return serie_s2.interpola(dies, a0, zona_s2, 100)
 
 
 def fmt_aprox(v, l):
@@ -314,22 +275,14 @@ class Dades:
 
     def habitual(self, dia_m, zona_s2=TOT):
         """% de superfície nevada (Sentinel-2) respecte a la mitjana de les altres temporades: el MATEIX càlcul que la portada
-        (index.html, pintaComparacio / habitualZona + serieInterpolada) i xarxes/targeta.py, amb les imatges fins al dilluns.
+        (scripts/serie_s2.py i serie-s2.js), amb les imatges fins al dilluns.
         'altres' = superfície de cada una de les altres temporades el mateix dia (per a «fa un any» i els extrems)."""
         fins = dia_m.isoformat()
         dies = [d for d in self.serie_tota if d['data'] <= fins and dins_temporada_s2(d['data'])]
-        actual = temporada_s2(fins)
-        anys = sorted({temporada_s2(d['data']) for d in dies} - {actual})
-        altres = [(a, x) for a, x in ((a, interpolada_s2(dies, a, zona_s2)) for a in anys) if x]
-        meva = interpolada_s2(dies, actual, zona_s2) or []
-        for k in range(len(meva) - 1, -1, -1):
-            v = [x[k] for a, x in altres if x[k] is not None]
-            if meva[k] is not None and len(v) >= 3 and sum(v):
-                mitj = sum(v) / len(v)
-                return {'dia': (dt.date(actual, 11, 1) + dt.timedelta(days=k * PAS_S2)).isoformat(), 'km2': meva[k], 'mitjana': mitj,
-                        'pct': round(100 * meva[k] / mitj), 'terc': tercils_pct(v, mitj), 'des_de': min(anys), 'fins_a': max(anys) + 1,
-                        'altres': {a: round(x[k]) for a, x in altres if x[k] is not None}, 'altres_km2': v}
-        return None
+        h = serie_s2.habitual(dies, fins, zona_s2, 100)
+        return h and {'dia': h['dia'], 'km2': h['valor'], 'mitjana': h['mitjana'], 'pct': h['pct'], 'terc': h['terc'],
+                      'des_de': min(h['anys']), 'fins_a': max(h['anys']) + 1, 'altres': {a: round(v) for a, v in h['altres'].items()},
+                      'altres_km2': list(h['altres'].values())}
 
     def aigua(self, dia_m):
         """Millor estimació de l'aigua a la neu (Sentinel-2 + estacions), la mateixa que hidrologia.html:
@@ -491,23 +444,11 @@ def rang(n, l):
     return f(T[l]['rang_n'], n)
 
 
-def tercils_pct(v, mitj):
-    """Terç central de les altres temporades a la mateixa data, en % de la mitjana (index.html, tercilsPct)."""
-    vk = sorted(x for x in v if x is not None)
-    if len(vk) < 5 or not mitj:
-        return None
-    return [round(100 * vk[js_round((len(vk) - 1) / 3)] / mitj), round(100 * vk[js_round(2 * (len(vk) - 1) / 3)] / mitj)]
-
-
 def hab_txt(pct, e, l):
     """% de l'habitual d'una zona per a una frase: si hi ha neu però no arriba a l'1 %, «menys de l'1» i no «0»."""
     if pct == 0 and (e.get('km2') or e.get('pct')):
         return {'ca': "menys de l'1", 'es': 'menos del 1', 'en': 'less than 1'}[l]
     return str(pct)
-
-
-def js_round(x):
-    return int(math.floor(x + 0.5))
 
 
 def judici(pc, terc=None):
