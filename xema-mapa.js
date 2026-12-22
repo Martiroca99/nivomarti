@@ -16,6 +16,7 @@
   var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
   var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
+  var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
   // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
   var LAT_MIN = 42.0;
@@ -217,7 +218,7 @@
   // XemaMapa.capa(mapa, ctrlCapes, { data: 'AAAA-MM-DD' de la imatge, actiu: true })
   function capa(mapa, ctrl, op) { return crea(mapa, ctrl, op, carrega, 'Estacions XEMA ara'); }
   // Andorra és petita: de lluny només es pinten les estacions que caben sense tapar-se, tapar les catalanes ni tapar el
-  // botó que porta a la seva pàgina (les més altes primer); en apropar el mapa surten totes
+  // botó de tornada de la pàgina d'Andorra; en apropar el mapa surten totes
   function capaAndorra(mapa, ctrl, op) {
     var g = crea(mapa, ctrl, op, carregaAndorra, 'Estacions d\'Andorra ara');
     function tria() {
@@ -229,12 +230,22 @@
         var r = el.getBoundingClientRect();
         posats.push({ x: (r.left + r.right) / 2 - cont.left, y: (r.top + r.bottom) / 2 - cont.top });
       });
-      g.getLayers().sort(function (x, y) { return y.alt - x.alt; }).forEach(function (m) {
-        var p = mapa.latLngToContainerPoint(m.getLatLng()), x = p.x + cont.left, y = p.y + cont.top, el = m.getElement();
-        var tapa = posats.some(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) < 29; }) ||
-          (b && x > b.left - 16 && x < b.right + 16 && y > b.top - 16 && y < b.bottom + 24);
-        if (!tapa) { posats.push(p); }
-        if (el) { el.style.display = tapa ? 'none' : ''; }
+      var xoca = function (p, q) { return Math.hypot(q.x - p.x, q.y - p.y) < 29; };
+      var caben = g.getLayers().map(function (m) { return { m: m, p: mapa.latLngToContainerPoint(m.getLatLng()) }; }).filter(function (o) {
+        var x = o.p.x + cont.left, y = o.p.y + cont.top;
+        return !posats.some(function (q) { return xoca(q, o.p); }) && !(b && x > b.left - 16 && x < b.right + 16 && y > b.top - 16 && y < b.bottom + 24);
+      });
+      // El grup amb més estacions que no es tapen entre elles; a igualtat, el de més altitud i sense els sensors irregulars (són 13: es proven totes les combinacions)
+      var millor = [], nota = -1;
+      (function prova(k, tria, suma) {
+        if (k === caben.length) { var n = tria.length * 1e5 + suma; if (n > nota) { nota = n; millor = tria; } return; }
+        var o = caben[k];
+        if (!tria.some(function (q) { return xoca(q.p, o.p); })) { prova(k + 1, tria.concat(o), suma + (IRREGULARS.indexOf(o.m.codi) < 0 ? o.m.alt : 0)); }
+        prova(k + 1, tria, suma);
+      })(0, [], 0);
+      g.getLayers().forEach(function (m) {
+        var el = m.getElement();
+        if (el) { el.style.display = millor.some(function (o) { return o.m === m; }) ? '' : 'none'; }
       });
     }
     mapa.on('zoomend estacions', function () { setTimeout(tria, 0); });
@@ -251,7 +262,7 @@
       llista.forEach(function (e) {
         var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
-        m.alt = e.alt;
+        m.alt = e.alt; m.codi = e.codi;
         g.addLayer(m);
       });
       mapa.fire('estacions');
