@@ -388,7 +388,7 @@ T = {
         'fusio_ok': ' Amb la neu acumulada fins ara, el model de fusió (MODIS i ERA5-Land, des del 2000) apunta a {0}.', 'fusio_hora': '{0} dies abans del normal', 'fusio_tard': '{0} dies més tard del normal', 'fusio_normal': 'dates normals',
         'rang': ['1a', '2a', '3a', '4a', '5a', '6a', '7a', '8a', '9a', '10a'], 'rang_n': '{0}a',
         'ep_nevada': ' La nevada {0}, {1}, ha emblanquinat {2} km² i {3} (MODIS).', 'ep_fusio': ' La fusió ràpida {0} s\'ha endut {2} km² de neu i {3} (MODIS).',
-        'ep_atlantica': "d'entrada atlàntica", 'ep_mediterrania': "d'entrada mediterrània", 'ep_general': 'general a tot el Pirineu', 'ep_local': 'local',
+        'ep_atlantica': "sobretot a l'oest", 'ep_mediterrania': "sobretot a l'est", 'ep_general': 'general a tot el Pirineu', 'ep_local': 'local',
         'ep_1': 'és la més gran des del 2000', 'ep_n': 'és la {0} més gran des del 2000', 'ep_t1': 'és la més gran de la temporada', 'ep_tn': 'és la {0} més gran de la temporada',
     },
     'es': {
@@ -423,7 +423,7 @@ T = {
         'fusio_ok': ' Con la nieve acumulada hasta ahora, el modelo de fusión (MODIS y ERA5-Land, desde 2000) apunta a {0}.', 'fusio_hora': '{0} días antes de lo normal', 'fusio_tard': '{0} días más tarde de lo normal', 'fusio_normal': 'fechas normales',
         'rang': ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª', '10.ª'], 'rang_n': '{0}.ª',
         'ep_nevada': ' La nevada {0}, {1}, ha cubierto de blanco {2} km² y {3} (MODIS).', 'ep_fusio': ' La fusión rápida {0} se ha llevado {2} km² de nieve y {3} (MODIS).',
-        'ep_atlantica': 'de entrada atlántica', 'ep_mediterrania': 'de entrada mediterránea', 'ep_general': 'generalizada en todo el Pirineo', 'ep_local': 'local',
+        'ep_atlantica': 'sobre todo en el oeste', 'ep_mediterrania': 'sobre todo en el este', 'ep_general': 'generalizada en todo el Pirineo', 'ep_local': 'local',
         'ep_1': 'es la mayor desde 2000', 'ep_n': 'es la {0} mayor desde 2000', 'ep_t1': 'es la mayor de la temporada', 'ep_tn': 'es la {0} mayor de la temporada',
     },
     'en': {
@@ -458,7 +458,7 @@ T = {
         'fusio_ok': ' With the snow accumulated so far, the melt model (MODIS and ERA5-Land, since 2000) points to {0}.', 'fusio_hora': '{0} days earlier than normal', 'fusio_tard': '{0} days later than normal', 'fusio_normal': 'normal dates',
         'rang': ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], 'rang_n': '{0}th',
         'ep_nevada': ' The snowfall {0}, {1}, whitened {2} km² and {3} (MODIS).', 'ep_fusio': ' The rapid melt {0} took away {2} km² of snow and {3} (MODIS).',
-        'ep_atlantica': 'coming in from the Atlantic', 'ep_mediterrania': 'coming in from the Mediterranean', 'ep_general': 'widespread across the Pyrenees', 'ep_local': 'local',
+        'ep_atlantica': 'mostly in the west', 'ep_mediterrania': 'mostly in the east', 'ep_general': 'widespread across the Pyrenees', 'ep_local': 'local',
         'ep_1': 'is the largest since 2000', 'ep_n': 'is the {0} largest since 2000', 'ep_t1': 'is the largest of the season', 'ep_tn': 'is the {0} largest of the season',
     },
 }

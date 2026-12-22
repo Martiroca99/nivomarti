@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=07bea9e4"></script>
+  <script src="i18n/en.js?v=03c0a13e"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -821,14 +821,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </ul>
   </details>
   <h3 id="episodis">Major snowfalls and melts since 2000 <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
-  <p>The catalogue in the <a href="en/clima.html#grans-nevades">Climate page</a> looks in the daily MODIS series since 2000 for sudden jumps in the snow-covered area of the Catalan Pyrenees, and tells whether the snow came in from the west (Atlantic) or from the east (Mediterranean). Since 2017 each episode is checked with Sentinel-2.</p>
+  <p>The catalogue in the <a href="en/clima.html#grans-nevades">Climate page</a> looks in the daily MODIS series since 2000 for sudden jumps in the snow-covered area of the Catalan Pyrenees, and tells whether the west or the east of the Pyrenees turned whiter. It looks at where the snow lay, not at the weather pattern that brought it. Since 2017 each episode is checked with Sentinel-2.</p>
   <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Area:</b> the sum, over the seven zones, of the MODIS % snow cover times the zone area above 1,000&nbsp;m. MODIS cannot see through clouds: only days with at least 50&nbsp;% of the area clear are compared, at most 7 days apart (the last clear day before with the first one after).</li>
     <li><b>Snowfall:</b> the area grows more than the noise and the ERA5-Land model gives at least 0.5&nbsp;mm of snowfall on some day in some zone. The noise is the 95th percentile of 3-day changes without snowfall (49&nbsp;km², 700 pairs of clear days from November to May since 2000; with 1 to 7 days it gives between 30 and 53&nbsp;km²).</li>
     <li><b>Rapid melt:</b> the snow retreats more than in 95&nbsp;% of the periods without snowfall of the same length (−309&nbsp;km² in 3 days, −558&nbsp;km² in 7), with melt in ERA5-Land or the XEMA 0&nbsp;°C level above 2,500&nbsp;m.</li>
     <li><b>Overlapping episodes:</b> the largest change is kept and the window is narrowed while it keeps 90&nbsp;% of the change. The snowfall dates are the days with ERA5-Land snowfall within the window.</li>
-    <li><b>Signature:</b> relative gain of each zone (km² gained / km² of the zone). Dipole index = (west − east) / (west + east), with west = Aran and Ribagorçana and east = Ter-Freser and Perafita, from −1 to +1. Atlantic if ≥ +1/3 (the west gains at least twice as much as the east, in proportion), Mediterranean if ≤ −1/3, widespread otherwise if at least 6 of the 7 zones change more than their noise, and local the rest.</li>
+    <li><b>Signature:</b> relative gain of each zone (km² gained / km² of the zone). Dipole index = (west − east) / (west + east), with west = Aran and Ribagorçana and east = Ter-Freser and Perafita, from −1 to +1. “In the west” if ≥ +1/3 (the west gains at least twice as much as the east, in proportion), “in the east” if ≤ −1/3, widespread otherwise if at least 6 of the 7 zones change more than their noise, and local the rest.</li>
     <li><b>Sentinel-2:</b> the image (≤ 50&nbsp;% without data) before the snow and the one after, at most 10 days away. Confirmed if the change goes the same way and exceeds the noise between images (124&nbsp;km²): 44 of the 62 snowfalls and the 13 melts that have a pair of images do.</li>
     <li><b>Validation with the XEMA</b> (13 snow stations ≥ 1,900&nbsp;m, 2016–2026): 86&nbsp;% of the 98 snowfalls in the catalogue bring ≥ 5&nbsp;cm of new snow to some station in the affected zones; for any 3 days without an episode, 29&nbsp;%. The other way round, the catalogue only picks up 53&nbsp;% of the station snowfalls of ≥ 5&nbsp;cm (67&nbsp;% of those of ≥ 20&nbsp;cm): those falling on old snow do not make the area grow. That is why it is BETA.</li>
     <li><b>Limitations:</b> the km² say how much ground turned white, not how much snow fell (that is why ERA5-Land snowfall is added). MODIS (500&nbsp;m) and ERA5-Land (9&nbsp;km) are context; the MODIS series is already interpolated and smoothed (σ = 2 days), so the jumps may come out somewhat short. The relationship with the North Atlantic Oscillation (NAO) has not been calculated. The calculation is in <code>scripts/episodis.py</code>.</li>
