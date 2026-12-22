@@ -27,6 +27,7 @@ ARREL = Path(__file__).resolve().parents[2]
 SORTIDA = ARREL / 'mobils'
 PAGINES = ['index.html', 'muntanya.html#pica-estats', 'clima.html', 'hidrologia.html', 'laboratori.html', 'cronica.html', 'validacio.html', 'com-funciona.html',
            'postals.html', 'sortida.html', 'panell.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'es/index.html', 'en/muntanya.html']
+IPHONE, IOS = 'iPhone SE (3rd generation)', '18'
 IGNORA = ('ViewTransition', 'Transition was', 'ResizeObserver loop', 'Script error', 'Failed to fetch', 'Load failed', 'AbortError', 'NetworkError')
 
 # S'afegeix al principi de cada pàgina: el WebDriver no veu els errors que passen mentre es carrega
@@ -79,27 +80,28 @@ def espera_port(url):
 
 
 def iphone(port):
-    """Safari del simulador més nou que tingui la màquina."""
-    llista = json.loads(executa('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))['devices']
-    versio = lambda r: [int(x) for x in re.findall(r'\d+', r.split('iOS-')[1])]
-    entorn = max((r for r in llista if 'iOS-' in r and any('iPhone' in d['name'] for d in llista[r])), key=versio)
-    mobil = next(d for d in llista[entorn] if 'iPhone' in d['name'])
-    print(f'{mobil["name"]}, iOS {".".join(map(str, versio(entorn)))}', flush=True)
-    if mobil['state'] != 'Booted':
-        executa('xcrun', 'simctl', 'boot', mobil['udid'])
-    executa('xcrun', 'simctl', 'bootstatus', mobil['udid'], '-b')
+    """Safari d'un iPhone petit i amb un iOS que la màquina gratuïta de GitHub pot moure (amb el 17 Pro i l'iOS 26 s'ofegava)."""
+    entorns = [r for r in json.loads(executa('xcrun', 'simctl', 'list', 'runtimes', '-j'))['runtimes'] if r['isAvailable'] and r['platform'] == 'iOS']
+    entorn = max((r for r in entorns if r['version'].startswith(IOS + '.')), key=lambda r: [int(x) for x in r['version'].split('.')])
+    udid = executa('xcrun', 'simctl', 'create', 'prova', IPHONE, entorn['identifier']).strip()
+    print(f'{IPHONE}, iOS {entorn["version"]}', flush=True)
+    inici = time.time()
+    pas = lambda que: print(f'{time.time() - inici:4.0f} s · càrrega {os.getloadavg()[0]:.0f} de {os.cpu_count()} · {que}', flush=True)
+    executa('xcrun', 'simctl', 'boot', udid)
+    executa('xcrun', 'simctl', 'bootstatus', udid, '-b')
+    pas('engegat')
     # Un iPhone acabat de crear es passa uns minuts indexant i ofega la màquina de GitHub: fins que no afluixa, ni safaridriver respon
-    subprocess.run(['xcrun', 'simctl', 'openurl', mobil['udid'], f'http://127.0.0.1:{port}/404.html'], timeout=300)
-    fi = time.time() + 480
-    while os.getloadavg()[0] > 2 * os.cpu_count() and time.time() < fi:
+    subprocess.run(['xcrun', 'simctl', 'openurl', udid, f'http://127.0.0.1:{port}/404.html'], timeout=300)
+    pas('Safari obert')
+    while os.getloadavg()[0] > 2 * os.cpu_count() and time.time() < inici + 420:
         time.sleep(10)
-    print(f'Càrrega de la màquina: {os.getloadavg()[0]:.0f} ({os.cpu_count()} nuclis)', flush=True)
+    pas('a punt')
     engega('safaridriver', '-p', '4444')
     espera_port('http://127.0.0.1:4444/status')
     op = webdriver.SafariOptions()
     op.set_capability('platformName', 'iOS')
     op.set_capability('safari:useSimulator', True)
-    op.set_capability('safari:deviceUDID', mobil['udid'])
+    op.set_capability('safari:deviceUDID', udid)
     for intent in range(4):
         try:
             d = webdriver.Remote('http://127.0.0.1:4444', options=op)

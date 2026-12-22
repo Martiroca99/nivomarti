@@ -16,13 +16,14 @@ concurrency:
 
 jobs:
   iphone:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - run: sudo safaridriver --enable
       - run: python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q selenium==4.35.0
       - run: '"$RUNNER_TEMP/v/bin/python" .github/scripts/prova_mobils.py iphone'
+        timeout-minutes: 18
       - if: always()
         run: cat mobils/*.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
