@@ -1624,7 +1624,8 @@ quanScripts(function () {
       if (grafics[id]) { grafics[id].destroy(); }
       grafics[id] = new Chart(document.getElementById(id), cfg);
       document.getElementById(id).parentNode.classList.add('dibuixat');   // treu l'esquelet de càrrega (estil.css)
-      if (id === 'g-sup') { posaEpisodis(); }
+      // Es torna a dibuixar: sense animacions («reduir moviment»), el gràfic ja s'ha pintat en crear-se, sense les franges
+      if (id === 'g-sup') { posaEpisodis(); if (grafics[id].$episodis) { grafics[id].draw(); } }
       preparaDestapa(id);
     };
     // Els gràfics de més avall es creen quan t'hi acostes (comu.js graficProper): canviar de zona o de tema no els
