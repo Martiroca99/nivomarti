@@ -3199,7 +3199,11 @@ quanScripts(function () {
     var det = [L.imatge(L.data(actual.data)) + (canvis.length ? ' ' + L.canvis(canvis) : '')];
     // Passades de Sentinel-2 posteriors a la imatge, descartades perquè la major part de l'àrea quedava tapada
     var pas = serie.passades || {}, desc = Object.keys(pas).filter(function (d) { return d > actual.data; }).sort();
+    // Els dies que només hi passa l'òrbita que veu la part est (actual.parcials, scripts/passades.py) no es donen per ennuvolats
+    var parc = Array.isArray(actual.parcials) ? actual.parcials : [], mig = desc.filter(function (d) { return parc.indexOf(d) >= 0; });
+    desc = desc.filter(function (d) { return parc.indexOf(d) < 0; });
     if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
+    if (mig.length) { det.push(L.parcials(mig)); }
     if (prop) { det.push(L.properaLlarga(prop.quan === 'data' ? L.elDia(L.data(prop.data)) : L[prop.quan])); }
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
     // gràfics en mostren més
@@ -3247,6 +3251,7 @@ quanScripts(function () {
           return 'Hi ha ' + llista(c.map(function (x) { return (x.v === 0 ? 'gairebé la mateixa neu' : x.km + (x.v < 0 ? ' menys' : ' més')) + ' que el ' + x.data; }), 'i') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar el ' + llista(d, 'i el') + ', però els núvols només deixaven veure el ' + llista(p, 'i el') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
+        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'i el') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + ": no tenen imatges clares prou seguides al voltant d'aquesta data."; }
       },
       es: {
@@ -3264,6 +3269,7 @@ quanScripts(function () {
           return 'Hay ' + llista(c.map(function (x) { return (x.v === 0 ? 'casi la misma nieve' : x.km + (x.v < 0 ? ' menos' : ' más')) + ' que el ' + x.data; }), 'y') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 ha vuelto a pasar el ' + llista(d, 'y el') + ', pero las nubes solo dejaban ver el ' + llista(p, 'y el') + ' del área: demasiado poco para dar una cifra nueva.'; },
+        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'y el') + ' el paso solo cubría la parte este, menos de la mitad del área: no basta para dar una cifra nueva.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + ': no tienen imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
       },
       en: {
@@ -3281,6 +3287,7 @@ quanScripts(function () {
           return 'That is ' + llista(c.map(function (x) { return (x.v === 0 ? 'about the same snow as on' : x.km + (x.v < 0 ? ' less than on' : ' more than on')) + ' ' + x.data; }), 'and') + '.';
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 passed over again on ' + llista(d, 'and') + ', but clouds left only ' + llista(p, 'and') + ' of the area visible: too little for a new figure.'; },
+        parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'On ' + llista(d, 'and') + ' the pass covered only the eastern part, less than half of the area: not enough for a new figure.'; },
         fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'The ' + t[0] + ' season is' : 'The ' + llista(t, 'and') + ' seasons are') + ' left out of the comparison: they lack clear images close enough together around this date.'; }
       }
     };
