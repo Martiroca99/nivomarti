@@ -148,22 +148,28 @@ def llista_gcs(**p):
     return r.get('prefixes', []), [i['name'] for i in r.get('items', [])]
 
 
+def primera_versio(carpetes):
+    """De les carpetes SAFE d'una tessel·la i un dia, les de la primera versió de cada passada: és la que té Earth Engine.
+    N'hi pot haver més d'una de la mateixa passada i versió: l'ESA de vegades la reparteix en dos trossos (dues estacions de
+    recepció) i cada carpeta només porta una part de la imatge. Per ordre de generació, perquè el resultat sigui sempre igual."""
+    out = {}
+    for safe in carpetes:
+        _, _, passada, versio, _, _, generada = safe.split('/')[-2].split('.')[0].split('_')
+        out.setdefault((passada, int(versio[1:])), []).append((generada, safe))
+    primera = {p: min(v for q, v in out if q == p) for p, _ in out}
+    return [(safe, v) for (p, v), trossos in out.items() if v == primera[p] for _, safe in sorted(trossos)]
+
+
 def escenes_l1c(data, tessela):
-    """Satèl·lit, bandes de cada escena i el valor que cal restar als números (1000 des de la versió 04.00)."""
-    dia, out = data.replace('-', ''), {}
+    """Satèl·lit, bandes de cada escena i el valor que cal restar als números (1000 des de la versió 04.00).
+    Un satèl·lit hi surt més d'una vegada si la seva passada està repartida en trossos: qui ho llegeix els ha d'ajuntar."""
+    dia, r = data.replace('-', ''), []
     for sat in 'ABCD':
         p = 'tiles/31/T/%s/S2%s_MSIL1C_%sT' % (tessela, sat, dia)
-        for safe in llista_gcs(prefix=p, delimiter='/')[0]:
-            nom = safe.split('/')[-2]
-            versio, passada = int(nom.split('_')[3][1:]), nom.split('_')[2]
-            # Si hi ha la mateixa passada processada dues vegades, la primera versió: és la que té Earth Engine
-            if passada not in out or versio < out[passada][1]:
-                out[passada] = (safe, versio)
-    r = []
-    for safe, versio in out.values():
-        for g in llista_gcs(prefix=safe + 'GRANULE/', delimiter='/')[0]:
-            noms = llista_gcs(prefix=g + 'IMG_DATA/', fields='items(name)')[1]
-            r.append((safe.split('/')[-2][2], {n[-7:-4]: GCS + n for n in noms if n.endswith('.jp2')}, 1000 if versio >= 400 else 0))
+        for safe, versio in primera_versio(llista_gcs(prefix=p, delimiter='/')[0]):
+            for g in llista_gcs(prefix=safe + 'GRANULE/', delimiter='/')[0]:
+                noms = llista_gcs(prefix=g + 'IMG_DATA/', fields='items(name)')[1]
+                r.append((sat, {n[-7:-4]: GCS + n for n in noms if n.endswith('.jp2')}, 1000 if versio >= 400 else 0))
     return r
 
 

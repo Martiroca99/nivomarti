@@ -56,5 +56,8 @@ marges de la neu, perquè Earth Engine hi calcula la neu amb la imatge ja reduï
 - Els contorns de zona dels mapes estàtics surten de `dades/zones.geojson`, una mica més simplificats que els d'Earth Engine.
 - No fa la postal del dia. Les versions en blanc i el fons de la portada els fan els scripts de sempre a partir de les capes.
 - Les imatges arriben als arxius públics unes 3 hores després del pas del satèl·lit (vist a cinc passades del desembre de 2026).
+- L'ESA de vegades reparteix una passada en dues carpetes SAFE de la mateixa versió i cadascuna només té un tros de la imatge.
+  `motor.primera_versio` les agafa totes. Fins al 22-XII-2026 només se'n llegia una: a Andorra afectava una xifra (5-IV-2023,
+  132 km² en lloc de 111) i havia fet descartar deu dies.
 - Falten alguns dies antics a l'arxiu L2A (p. ex. el 22-III-2018): aquells no es poden comparar.
 - Si canvia un llindar del web, el recàlcul el fa servir tot sol i els dies ja comparats es van refent (tres per setmana).

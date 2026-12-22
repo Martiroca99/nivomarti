@@ -99,6 +99,42 @@ with tempfile.TemporaryDirectory() as d:
     mitjanes = a.reshape(20, 2, 20, 2).mean((1, 3))
     prova('retall de la tessel·la i mitjana de 2 x 2', on == (0, 18, 0, 18) and np.abs(b - mitjanes[2:, 2:]).max() <= .5)
 
+# ---- passada repartida en dos trossos de la mateixa versió: s'han de llegir tots dos (el 5-IV-2023 se'n perdia un)
+def safe(versio, generada, sat='A'):
+    return 'tiles/31/T/CH/S2%s_MSIL1C_20230405T105621_N%s_R094_T31TCH_%s.SAFE/' % (sat, versio, generada)
+
+
+t1, t2, tard = safe('0509', '20230405T125500'), safe('0509', '20230405T143000'), safe('0510', '20240801T000000')
+prova('passada en trossos: tots els de la primera versió', motor.primera_versio([tard, t2, t1]) == [(t1, 509), (t2, 509)])
+prova('passada reprocessada: només la primera versió', motor.primera_versio([tard, t1]) == [(t1, 509)])
+
+with tempfile.TemporaryDirectory() as d:
+    def fitxer(nom, dades):
+        with rasterio.open(os.path.join(d, nom), 'w', driver='GTiff', width=10, height=10, count=1, dtype='uint16', crs=motor.CRS,
+                           transform=from_origin(1000, 2000, 20, 20)) as s:
+            s.write(dades, 1)
+
+    esq, dre = np.full((10, 10), 3000, 'uint16'), np.full((10, 10), 5000, 'uint16')
+    esq[:, 6:], dre[:, :4] = 0, 0           # se superposen a les columnes 4 i 5: hi mana el primer tros
+    fitxer('esq.tif', esq); fitxer('dre.tif', dre); fitxer('SCL.tif', np.full((10, 10), 4, 'uint16'))
+    trossos = {t1: 'esq.tif', t2: 'dre.tif'}
+
+    def llista(prefix, **_):
+        if prefix.endswith('GRANULE/'):
+            return [prefix + 'g/'], []
+        if prefix.endswith('IMG_DATA/'):
+            f = trossos[prefix.split('GRANULE/')[0]]
+            return [], [f + '/T31TCH_20230405T105621_%s.jp2' % b for b in ('B03', 'B04', 'B08', 'B11')]
+        return ([t2, t1], []) if '/S2A_' in prefix else ([], [])
+
+    real = motor.llista_gcs, motor.escenes_l2a, motor.baixa, motor.TESSELES
+    motor.llista_gcs, motor.escenes_l2a, motor.TESSELES = llista, lambda data, t: [('A', '')], ('CH',)
+    motor.baixa = lambda url: open(os.path.join(d, url.replace(motor.GCS, '').split('/')[0]), 'rb').read()
+    im2 = motor.imatge('2023-04-05', 'l1c', {'T': from_origin(1000, 2000, 20, 20), 'forma': (10, 10)})['A']
+    motor.llista_gcs, motor.escenes_l2a, motor.baixa, motor.TESSELES = real
+    prova('passada en trossos: la imatge surt sencera', all(
+        (im2[b][:, :6] == 2000).all() and (im2[b][:, 6:] == 4000).all() for b in ('B03', 'B04', 'B08', 'B11')))
+
 # ---- quins dies es recalculen
 def dia(data, visible, pct, m=5):
     z = {'neu_est_ha': 100 * pct, 'pct_nevat': pct, 'pct_sense_dades': 0.0, 'cota': None}

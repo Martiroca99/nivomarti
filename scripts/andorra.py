@@ -158,11 +158,12 @@ def bandes_10m(data, c):
     T, forma, out = c['T'] * Affine.scale(.5), (c['forma'][0] * 2, c['forma'][1] * 2), {}
     caixa = rasterio.transform.array_bounds(*forma, T)
     for sat, urls, menys in motor.escenes_l1c(data, 'CH'):
-        im = out[sat] = {}
+        im = out.setdefault(sat, {b: np.zeros(forma, 'uint16') for b in ('B04', 'B03', 'B02')})
         for b in ('B04', 'B03', 'B02'):
             with rasterio.MemoryFile(motor.baixa(urls[b])) as f, f.open() as s:
                 a = s.read(1, window=rasterio.windows.from_bounds(*caixa, s.transform), out_shape=forma, boundless=True, fill_value=0)
-            im[b] = np.where(a > 0, np.maximum(a.astype('int32') - menys, 1), 0).astype('uint16')
+            m = (im[b] == 0) & (a > 0)          # si la passada ve en dos trossos, cadascun omple el que falta
+            im[b][m] = np.maximum(a[m].astype('int32') - menys, 1)
     return out
 
 
@@ -208,8 +209,10 @@ def classes_dia(data, mida):
     return neu_punt.classes_png(os.path.join(D_DIES, data + '.png'), mida)
 
 
-def fotogrames(any_, avui, zona, area, idx):
-    """Un fotograma per diumenge (com scripts/timelapse_neu.py): l'última observació clara de cada píxel en 14 dies."""
+def fotogrames(any_, avui, zona, area, idx, serie):
+    """Un fotograma per diumenge (com scripts/timelapse_neu.py): l'última observació clara de cada píxel en 14 dies.
+    serie: tots els dies calculats. D_DIES només guarda els recents: si a una setmana ja feta li falta algun dia, no es refà,
+    perquè sortiria amb menys observacions que abans."""
     dies = sorted(f[:-4] for f in os.listdir(D_DIES))
     d = dt.date(any_, 11, 7)
     d += dt.timedelta((6 - d.weekday()) % 7)
@@ -219,7 +222,7 @@ def fotogrames(any_, avui, zona, area, idx):
         dia, inici = d.isoformat(), (d - dt.timedelta(FINESTRA - 1)).isoformat()
         d += dt.timedelta(7)
         finestra = [x for x in dies if inici <= x <= dia]
-        if not finestra and dia in fets:
+        if dia in fets and (not finestra or any(inici <= x <= dia and x not in dies for x in serie)):
             continue
         cl = np.where(zona > 0, neu_punt.NV, 0).astype('int8')
         for x in finestra:
@@ -239,7 +242,7 @@ def fotogrames(any_, avui, zona, area, idx):
         idx['temporades'][str(any_)] = [fets[k] for k in sorted(fets)]
 
 
-def timelapse(anys, avui):
+def timelapse(anys, avui, serie):
     m = marc_timelapse()
     alt, ample = m.forma
     w, s, e, n = limits()
@@ -250,7 +253,7 @@ def timelapse(anys, avui):
     zona, _ = neu_punt.rasteritza_zones(web.llegeix(F_ZONES, None), lim, (ample, alt))
     area = neu_punt.area_fila_km2(lim, (ample, alt))[:, None]
     for a in anys:
-        fotogrames(a, avui, zona, area, idx)
+        fotogrames(a, avui, zona, area, idx, serie)
     web.desa(F_TL, idx)
 
 
@@ -308,7 +311,7 @@ def acaba(fets, perfils, fins, c, avui, anys, refes_mapes):
     if refes_mapes or not mapa or mapa['data'] != data or mapa['mm'] != web.VERSIO_MASCARA or mapa['m'] != web.VERSIO_MAPA:
         mapa = tots_els_mapes(data, visibles, c)
     web.desa(F_ACTUAL, dict(actual, mapa=mapa))
-    timelapse(anys, dt.date.fromisoformat(avui))
+    timelapse(anys, dt.date.fromisoformat(avui), sorted(fets))
     scripts_del_web('neu_blanca.py', 'timelapse_ara.py', 'neu_punt.py', 'vist.py', 'dades_web.py')
     desa_avui(actual, [fets[d] for d in sorted(fets)])
     limit = (dt.date.fromisoformat(avui) - dt.timedelta(DIES_CLASSES)).isoformat()
