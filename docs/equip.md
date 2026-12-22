@@ -14,7 +14,7 @@ decideixi el responsable del web.
 ## Dues maneres de treballar
 
 - **Propostes** (la de sortida): l'equip deixa cada arreglament en una *pull request* i no la fusiona.
-- **Arreglaments petits**: a més, fusiona sol els errors petits. Només val si, en aquell moment, es compleix tot això:
+- **Publicació pròpia**: a més, fusiona sol els errors petits i les millores invisibles. Només val si, en aquell moment, es compleix tot això:
   1. el web surt de la branca `publicat` (l'últim desplegament de `github-pages` té `ref: publicat`), i per tant res
      no es publica sense passar les proves ([publicacio.md](publicacio.md));
   2. el botó «Torna a la versió anterior» (`torna-enrere.yml`) és a `main` i ja ha funcionat una vegada de debò;
@@ -32,7 +32,7 @@ Ha de complir **tots** els punts. Si n'hi ha un de dubtós, es pregunta.
 - Cap xifra, data, unitat, mapa ni escala de colors publicats no canvia. Es comprova comparant les pàgines d'abans i
   de després.
 - Només toca pàgines, estils, codi de pantalla o traduccions. No toca `dades/`, els càlculs (`scripts/`, `qualitat/`,
-  `validacio/`, `hidrologia/`), les proves (`revisio/`, `.github/`), l'app d'Android, els servidors ni aquest document.
+  `validacio/`, `hidrologia/`), les proves (`revisio/`, `.github/`), `sw.js`, l'app d'Android, els servidors ni aquest document.
   Les còpies que es generen soles (`es/`, `en/`, `estil.min.css`) no compten.
 - Són com a màxim 60 línies escrites a mà, d'un sol problema, i es desfà revertint un sol canvi.
 - S'ha vist arreglat al mòbil i a l'ordinador, en català, castellà i anglès, i totes les proves de la *pull request*
@@ -40,12 +40,26 @@ Ha de complir **tots** els punts. Si n'hi ha un de dubtós, es pregunta.
 
 Límit: dos arreglaments al dia entre tots. A partir d'aquí, propostes.
 
+## Què és una millora invisible
+
+Fa el web més ràpid o més accessible sense que canviï res del que es llegeix o es veu. Ha de complir **tots** els punts:
+
+- Els textos, les xifres i les captures d'abans i de després són iguals, al mòbil i a l'ordinador, en els tres idiomes,
+  en clar i en fosc. Les etiquetes per a lectors de pantalla sí que poden canviar, si diuen el mateix que es veu.
+- El guany està mesurat, amb la mateixa prova abans i després, i surt a la *pull request*. Si no es nota, no es fa.
+- Toca només els mateixos fitxers que un error petit, no afegeix cap dependència i no treu cap funció.
+- Són com a màxim 120 línies escrites a mà i es desfà revertint un sol canvi.
+- Totes les proves han passat, sense tocar-ne cap.
+
+Límit: una per setmana.
+
 ## Què pot fer sol
 
 - Tornar a engegar un procés que no ha corregut o que ha fallat per una causa passatgera, una sola vegada. No engega
   càlculs d'Earth Engine fora dels que ja llança `revisio/guardia.py`.
 - Obrir *pull requests* i preparar propostes.
-- En mode «arreglaments petits», fusionar-los i mirar després que el web publicat estigui bé.
+- En mode «publicació pròpia», fusionar errors petits i millores invisibles, i mirar després que el web publicat estigui bé.
+- Assajar una vegada el botó «Torna a la versió anterior» quan el web surti de `publicat`, i tornar a la normalitat.
 - Si un arreglament seu ha espatllat el web, revertir-lo o prémer «Torna a la versió anterior», i avisar de seguida.
 
 ## Què pregunta sempre
@@ -62,6 +76,12 @@ Límit: dos arreglaments al dia entre tots. A partir d'aquí, propostes.
 
 Si troba una d'aquestes coses malament i és greu (una xifra falsa o un perill d'allaus equivocat a la vista), avisa el
 mateix dia i proposa la solució. No l'aplica.
+
+## Quan pregunta
+
+- **El mateix dia**, només si és urgent: el web no funciona, les dades no s'actualitzen i no ho pot resoldre, una xifra
+  publicada és falsa, o hi ha un error amb el perill d'allaus.
+- **Dilluns**, tota la resta, en un sol resum. Mentrestant, la proposta es queda preparada.
 
 ## Com s'atura
 
