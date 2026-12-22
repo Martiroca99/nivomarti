@@ -78,31 +78,39 @@ jobs:
         run: |
           git config user.name "actualitzacio-neu[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Cada script desa tots els seus fitxers o cap: si falla a mig fer, es torna a l'estat d'abans d'executar-lo
+          pas() {
+            git add -A
+            if python "scripts/$1.py"; then return 0; fi
+            git checkout -q -- . && git clean -fdq
+            return 1
+          }
           for intent in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             if [ "$EE" = "no" ]; then
-              python scripts/portada.py || echo "::warning::No s'ha pogut refer el fons de la portada"
+              pas portada || echo "::warning::No s'ha pogut refer el fons de la portada"
             elif [ -n "$DES" ]; then
               python scripts/actualitza_neu.py --des "$DES"
             else
               python scripts/actualitza_neu.py
             fi
-            python scripts/passades.py || echo "::warning::No s'han pogut calcular les properes passades del satèl·lit"
-            python scripts/neu_blanca.py || echo "::warning::No s'han pogut fer les capes de neu blanques"
-            python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
-            python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"
-            python scripts/episodis.py || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
-            python scripts/cronica.py || echo "::warning::No s'ha pogut escriure la crònica setmanal"
-            python scripts/neu_punt.py || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
-            python scripts/indicadors_neu.py || echo "::warning::No s'han pogut calcular els indicadors climàtics (dades/clima/indicadors.json)"
-            python scripts/llocs_historia.py || echo "::warning::No s'ha pogut calcular la història de neu de les estacions i rutes (dades/llocs_historia.json)"
-            python scripts/panorama.py || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
-            python scripts/foto_cims.py || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
-            python scripts/llocs.py || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
-            python scripts/cerca.py || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
-            python scripts/dades_csv.py || echo "::warning::No s'han pogut fer els CSV de dades/csv/"
+            pas passades || echo "::warning::No s'han pogut calcular les properes passades del satèl·lit"
+            pas neu_blanca || echo "::warning::No s'han pogut fer les capes de neu blanques"
+            pas timelapse_ara || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
+            pas fusio || echo "::warning::No s'ha pogut calcular dades/fusio.json"
+            pas episodis || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
+            pas cronica || echo "::warning::No s'ha pogut escriure la crònica setmanal"
+            pas neu_punt || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
+            pas indicadors_neu || echo "::warning::No s'han pogut calcular els indicadors climàtics (dades/clima/indicadors.json)"
+            pas llocs_historia || echo "::warning::No s'ha pogut calcular la història de neu de les estacions i rutes (dades/llocs_historia.json)"
+            pas panorama || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
+            pas foto_cims || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
+            pas llocs || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
+            pas cerca || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
+            pas dades_csv || echo "::warning::No s'han pogut fer els CSV de dades/csv/"
             # Si falla, s'esborra dades/web/: les pàgines fan servir els fitxers públics sencers, mai dades antigues
-            python scripts/dades_web.py || { echo "::error::No s'han pogut partir les sèries per a les pàgines (dades/web/)"; rm -rf dades/web; }
+            pas dades_web || { echo "::error::No s'han pogut partir les sèries per a les pàgines (dades/web/)"; rm -rf dades/web; }
+            git reset -q                      # es publica només el que hi ha a la llista de sota
             git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
             git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
             git add dades/ img/postals/

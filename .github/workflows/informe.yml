@@ -51,7 +51,7 @@ jobs:
       - name: Instal·la el navegador, Pillow i la font Inter
         if: steps.mira.outputs.cal != ''
         run: |
-          pip install -q pillow playwright
+          pip install -q -c requirements.txt pillow playwright
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null
           python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; }
 
