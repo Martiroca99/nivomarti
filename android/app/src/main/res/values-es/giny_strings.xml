@@ -6,10 +6,9 @@
     <string name="giny_nom">La nieve de hoy</string>
     <string name="giny_descripcio">La nieve de hoy en tu rincón del Pirineo, con la misma cifra Sentinel-2 que la web.</string>
     <string name="giny_pirineu">Nieve en el Pirineo</string>
-    <string name="giny_per_sota">por debajo de lo habitual</string>
-    <string name="giny_per_sobre">por encima de lo habitual</string>
-    <string name="giny_igual">la nieve habitual para esta fecha</string>
-    <string name="giny_km_neu">%1$s km² con nieve</string>
+    <string name="giny_de_neu">de nieve</string>
+    <string name="giny_posicio">%1$s temporada de %2$s en nieve</string>
+    <string name="giny_habitual">%1$s de lo habitual</string>
     <string name="giny_nevat">del terreno nevado</string>
     <string name="giny_nevat_cim">nevado</string>
     <string name="giny_pistes">en las pistas</string>
@@ -29,13 +28,13 @@
     <string name="giny_sec_zones">Zonas</string>
     <string name="giny_sec_cims">Cimas</string>
     <string name="giny_sec_estacions">Estaciones de esquí</string>
-    <string name="giny_tot_sub" formatted="false">El % de la nieve habitual para esta fecha</string>
+    <string name="giny_tot_sub" formatted="false">Los km² de nieve y la posición entre temporadas</string>
     <string name="giny_zona_sub" formatted="false">% del terreno nevado y cota de nieve</string>
     <string name="giny_cim_sub" formatted="false">% nevado alrededor de la cima</string>
     <string name="giny_est_sub" formatted="false">% nevado en las pistas</string>
-    <string name="giny_mostra_valor" formatted="false">67 %</string>
-    <string name="giny_mostra_sub">por debajo de lo habitual</string>
+    <string name="giny_mostra_valor" formatted="false">532 km²</string>
+    <string name="giny_mostra_sub">8.ª temporada de 8 en nieve</string>
     <string name="giny_mostra_linia">Sentinel-2 · imagen del 15 dic.</string>
     <string-array name="giny_mesos"><item>ene.</item><item>feb.</item><item>mar.</item><item>abr.</item><item>may.</item><item>jun.</item><item>jul.</item><item>ago.</item><item>sept.</item><item>oct.</item><item>nov.</item><item>dic.</item></string-array>
-    <string name="giny_mostra_km">532 km² con nieve</string>
+    <string name="giny_mostra_km">31 % de lo habitual</string>
 </resources>

@@ -281,7 +281,8 @@ class Dades:
         dies = [d for d in self.serie_tota if d['data'] <= fins and dins_temporada_s2(d['data'])]
         h = serie_s2.habitual(dies, fins, zona_s2, 100)
         return h and {'dia': h['dia'], 'km2': h['valor'], 'mitjana': h['mitjana'], 'pct': h['pct'], 'terc': h['terc'],
-                      'des_de': min(h['anys']), 'fins_a': max(h['anys']) + 1, 'altres': {a: round(v) for a, v in h['altres'].items()}}
+                      'des_de': min(h['anys']), 'fins_a': max(h['anys']) + 1, 'altres': {a: round(v) for a, v in h['altres'].items()},
+                      'altres_km2': list(h['altres'].values())}
 
     def aigua(self, dia_m):
         """Millor estimació de l'aigua a la neu (Sentinel-2 + estacions), la mateixa que hidrologia.html:
@@ -336,13 +337,14 @@ T = {
         'zones_hab_tot': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sota: de {0} % {1} a {2} % {3}.',
         'zones_hab_sobre': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sobre: de {0} % {1} a {2} % {3}.',
         'hab_set': ' La setmana passada era {0} %.',
-        'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors des del 2017, la que tenia més neu en aquesta data era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).', 'ext_sota': ' Ara n\'hi ha menys que en totes elles.', 'ext_sobre': ' Ara n\'hi ha més que en totes elles.',
+        'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors des del 2017, la que tenia més neu en aquesta data era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).',
         'cims': 'Dels {0} cims amb fitxa al web, els més blancs són {1} ({2} %) i {3} ({4} %), i els que tenen menys neu, {5} ({6} %) i {7} ({8} %): és la part del terreny nevat a l\'altitud de cada cim i al seu voltant.',
         'cims_hab': ' Comparats amb l\'habitual per aquestes dates (estimació BETA), {0}.', 'cims_n': {'menys': '{0} en tenen menys que de costum', 'normal': '{0} una quantitat normal', 'mes': '{0} més que de costum'},
         'de': 'de', 'a': 'a',
         'pic': ' Entremig, el {0}, havia arribat a {1} km².',
         'cota': 'La cota de neu (on més de la meitat del terreny és nevat) és cap als {0} m a les obagues', 'cota_s': ' i cap als {0} m a les solanes', 'cota_s_no': ', i a les solanes la neu encara no cobreix la meitat del terreny',
         'cota_dif': ' ({0} m respecte a la imatge anterior)', 'punt': '.',
+        'pos': 'Per a la data del {0}, aquesta és la {1} temporada amb més neu de les {2} que es poden comparar. ', 'pos1': 'Per a la data del {0}, aquesta és la temporada amb més neu de les {2} que es poden comparar. ', 'posn': 'Per a la data del {0}, aquesta és la temporada amb menys neu de les {2} que es poden comparar. ',
         'hab': 'Comparat amb la mitjana de les temporades {0} vistes per Sentinel-2, la superfície nevada del {1} és {2} % de l\'habitual: {3}.',
         'modis': ' Amb la perspectiva més llarga dels hiverns des del 2000 (satèl·lit MODIS, de menys detall), és la {0} temporada amb més neu en aquesta data, de {1}.',
         'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum', 'molt_menys': 'molta menys neu que de costum',
@@ -370,13 +372,14 @@ T = {
         'zones_hab_tot': ' Respecto a lo habitual en estas fechas, todas las zonas están por debajo: del {0} % {1} al {2} % {3}.',
         'zones_hab_sobre': ' Respecto a lo habitual en estas fechas, todas las zonas están por encima: del {0} % {1} al {2} % {3}.',
         'hab_set': ' La semana pasada era el {0} %.',
-        'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores desde 2017, la que tenía más nieve en esta fecha era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).', 'ext_sota': ' Ahora hay menos que en todas ellas.', 'ext_sobre': ' Ahora hay más que en todas ellas.',
+        'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores desde 2017, la que tenía más nieve en esta fecha era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).',
         'cims': 'De las {0} cimas con ficha en la web, las más blancas son {1} ({2} %) y {3} ({4} %), y las que tienen menos nieve, {5} ({6} %) y {7} ({8} %): es la parte del terreno nevado a la altitud de cada cima y a su alrededor.',
         'cims_hab': ' Comparadas con lo habitual en estas fechas (estimación BETA), {0}.', 'cims_n': {'menys': '{0} tienen menos nieve de lo habitual', 'normal': '{0} una cantidad normal', 'mes': '{0} más de lo habitual'},
         'de': 'de', 'a': 'en',
         'pic': ' Entre medias, el {0}, había llegado a {1} km².',
         'cota': 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los {0} m en las umbrías', 'cota_s': ' y hacia los {0} m en las solanas', 'cota_s_no': ', y en las solanas la nieve aún no cubre la mitad del terreno',
         'cota_dif': ' ({0} m respecto a la imagen anterior)', 'punt': '.',
+        'pos': 'Para la fecha del {0}, esta es la {1} temporada con más nieve de las {2} que se pueden comparar. ', 'pos1': 'Para la fecha del {0}, esta es la temporada con más nieve de las {2} que se pueden comparar. ', 'posn': 'Para la fecha del {0}, esta es la temporada con menos nieve de las {2} que se pueden comparar. ',
         'hab': 'Comparada con la media de las temporadas {0} vistas por Sentinel-2, la superficie nevada del {1} es el {2} % de lo habitual: {3}.',
         'modis': ' Con la perspectiva más larga de los inviernos desde 2000 (satélite MODIS, de menos detalle), es la {0} temporada con más nieve en esta fecha, de {1}.',
         'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual', 'molt_menys': 'mucha menos nieve de lo habitual',
@@ -404,13 +407,14 @@ T = {
         'zones_hab_tot': ' Compared with what is normal for the date, every zone is below: from {0} % {1} to {2} % {3}.',
         'zones_hab_sobre': ' Compared with what is normal for the date, every zone is above: from {0} % {1} to {2} % {3}.',
         'hab_set': ' Last week it was {0} %.',
-        'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons since 2017, the snowiest on this date was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).', 'ext_sota': ' There is less now than in any of them.', 'ext_sobre': ' There is more now than in any of them.',
+        'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons since 2017, the snowiest on this date was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).',
         'cims': 'Of the {0} peaks with their own page on the site, the whitest are {1} ({2} %) and {3} ({4} %), and those with the least snow, {5} ({6} %) and {7} ({8} %): this is the share of snow-covered ground at each peak\'s altitude and around it.',
         'cims_hab': ' Compared with what is normal for the date (BETA estimate), {0}.', 'cims_n': {'menys': '{0} have less snow than usual', 'normal': '{0} about the usual amount', 'mes': '{0} more than usual'},
         'de': 'by', 'a': 'in',
         'pic': ' In between, on {0}, it had reached {1} km².',
         'cota': 'The snow line (where more than half the ground is snow-covered) is at around {0} m on north-facing slopes', 'cota_s': ' and around {0} m on south-facing slopes', 'cota_s_no': ', while on south-facing slopes snow still covers less than half the ground',
         'cota_dif': ' ({0} m compared with the previous image)', 'punt': '.',
+        'pos': 'For {0}, this is the {1} snowiest of the {2} seasons that can be compared. ', 'pos1': 'For {0}, this is the snowiest of the {2} seasons that can be compared. ', 'posn': 'For {0}, this is the least snowy of the {2} seasons that can be compared. ',
         'hab': 'Compared with the average of the {0} seasons seen by Sentinel-2, the snow-covered area on {1} is {2} % of normal: {3}.',
         'modis': ' Over the longer view of the winters since 2000 (MODIS satellite, less detailed), it is the {0} snowiest season on this date, out of {1}.',
         'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual', 'molt_menys': 'much less snow than usual',
@@ -510,6 +514,9 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     h = D.habitual(dilluns)
     if h:
         x['habitual'] = h
+        if len(h['altres']) >= 5:      # posició entre les temporades que es poden comparar (1a = més neu), com la portada
+            h['lloc'], h['de'] = 1 + sum(1 for v in h['altres_km2'] if v > h['km2']), len(h['altres']) + 1
+        del h['altres_km2']
     h_ant = D.habitual(dilluns - dt.timedelta(days=7))
     if h and h_ant and h_ant['dia'] < h['dia']:
         x['habitual_ant'] = {'dia': h_ant['dia'], 'pct': h_ant['pct']}
@@ -610,7 +617,8 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             tipus.append('cota')
         # 3. Respecte a l'habitual: Sentinel-2 (la xifra de la portada); MODIS només per situar-ho entre els 25 hiverns
         if h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
-            t3 = f(L['hab'], '%d–%d' % (h['des_de'], h['fins_a']), data_txt(h['dia'], l), el_pc(str(h['pct']), l), L[judici(h['pct'], h.get('terc'))])
+            t3 = f(L['pos1' if h['lloc'] == 1 else 'posn' if h['lloc'] == h['de'] else 'pos'], data_txt(h['dia'], l), rang(h['lloc'], l), h['de']) if h.get('lloc') else ''
+            t3 += f(L['hab'], '%d–%d' % (h['des_de'], h['fins_a']), data_txt(h['dia'], l), el_pc(str(h['pct']), l), L[judici(h['pct'], h.get('terc'))])
             if x.get('habitual_ant'):
                 t3 += f(L['hab_set'], el_pc(str(x['habitual_ant']['pct']), l) if l == 'ca' else x['habitual_ant']['pct'])
             al = h.get('altres') or {}
@@ -621,10 +629,8 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             if len(al) >= 5:
                 amax, amin = max(al, key=al.get), min(al, key=al.get)
                 t3 += f(L['extrems'], nom_temporada(amax), nf(round(al[amax], -1), l), nom_temporada(amin), nf(round(al[amin], -1), l))
-                if h['km2'] < al[amin]:
-                    t3, extrem = t3 + L['ext_sota'], True
-                elif h['km2'] > al[amax]:
-                    t3, extrem = t3 + L['ext_sobre'], True
+                if h['km2'] < al[amin] or h['km2'] > al[amax]:
+                    extrem = True      # ja ho diu la posició, a la primera frase del paràgraf
             # Si Sentinel-2 ja la situa per sota o per sobre de totes les temporades, no s'hi afegeix el rànquing MODIS, que pot dir
             # el contrari (menys detall; el mateix criteri que xarxes/records.py: si es contradiuen, mana Sentinel-2)
             if m and m['normal'] >= MIN_NORMAL and not extrem:

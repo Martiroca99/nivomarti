@@ -21,7 +21,7 @@ import java.util.TimeZone;
 /**
  * Les dades del giny: els mateixos fitxers diaris que la web (dades/avui.json i dades/llocs.json, sense Earth Engine)
  * i les mateixes regles, perquè la xifra del giny sigui sempre la mateixa que la de la web (una sola veritat):
- *  - Tot el Pirineu: el % de l'habitual d'avui.json, com la portada d'entrada (diferència amb el 100 %).
+ *  - Tot el Pirineu: els km² de neu, la posició entre temporades i el % de l'habitual d'avui.json, en aquest ordre, com el resum de la portada.
  *  - Zona: el % del terreny nevat i la cota (només si hi ha almenys un 2 % de neu i avui.json la dóna), com el racó.
  *  - Cim o estació: el pct de llocs.json, com la seva fitxa i el racó.
  *  - Confiança: la regla de comu.js (window.confianca) i widget.html.
@@ -105,17 +105,18 @@ final class GinyDades {
             if (TOT.equals(lloc)) {
                 v.nom = r.getString(R.string.giny_pirineu);
                 data = avui.getString("data");
-                double h = avui.getDouble("habitual");
-                long dif = Math.round(h) - 100;
-                boolean igual = Math.abs(dif) < 1;
-                v.valor = nf(c, igual ? 100 : Math.abs(dif), 0) + "\u00a0%";
-                v.sub = r.getString(igual ? R.string.giny_igual : dif < 0 ? R.string.giny_per_sota : R.string.giny_per_sobre);
-                v.colorSub = igual ? 0xFFDFE7F2 : dif < 0 ? 0xFFFBBF24 : 0xFF34D399;     // els colors del widget web en fosc
-                JSONObject z = zones.optJSONObject("Tota l'àrea");
-                if (z != null) {
-                    if (!z.isNull("km2")) { v.linia = r.getString(R.string.giny_km_neu, nf(c, Math.round(z.getDouble("km2")), 0)); }
-                    visible = z.optInt("visible", -1);
+                JSONObject z = zones.getJSONObject("Tota l'àrea");
+                double km2 = z.getDouble("km2");
+                v.valor = nf(c, Math.round(km2), 0) + "\u00a0km²";
+                JSONObject p = z.optJSONObject("posicio");      // null si aquell dia no hi ha prou temporades per comparar
+                v.sub = p == null ? r.getString(R.string.giny_de_neu)
+                        : r.getString(R.string.giny_posicio, ordinal(c, p.getInt("lloc")), String.valueOf(p.getInt("de")));
+                if (!avui.isNull("habitual")) {
+                    long h = Math.round(avui.getDouble("habitual"));
+                    v.colorSub = h == 100 ? 0xFFDFE7F2 : h < 100 ? 0xFFFBBF24 : 0xFF34D399;     // els colors del widget web en fosc
+                    v.linia = r.getString(R.string.giny_habitual, (h == 0 && km2 > 0 ? "<\u00a01" : nf(c, h, 0)) + "\u00a0%");
                 }
+                visible = z.optInt("visible", -1);
             } else if (lloc.startsWith("zona:")) {
                 String nom = lloc.substring(5);
                 JSONObject z = zones.getJSONObject(nom);
@@ -183,6 +184,15 @@ final class GinyDades {
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    /** «8a», «8.ª», «8th» (comu.js posicioText). */
+    static String ordinal(Context c, int n) {
+        String idioma = c.getString(R.string.giny_idioma);
+        if ("es".equals(idioma)) { return n + ".ª"; }
+        if (!"en".equals(idioma)) { return n + "a"; }
+        int u = n % 10, d = n % 100;
+        return n + (d >= 10 && d <= 20 ? "th" : u == 1 ? "st" : u == 2 ? "nd" : u == 3 ? "rd" : "th");
     }
 
     /** Xifres com toLocaleString a la web: ca «2.050» i «14,2»; es «2050» i «14,2»; en «2,050» i «14.2». */

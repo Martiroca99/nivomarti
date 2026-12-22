@@ -19,7 +19,7 @@ import sys
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from targeta import ZONA, font, num, data_llarga, respecte_habitual, mostra_cota  # noqa: E402
+from targeta import ZONA, font, num, data_llarga, respecte_habitual, posicio, text_posicio, mostra_cota  # noqa: E402
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H, S = 1080, 1920, 2           # mida final i factor de supermostreig
@@ -30,17 +30,17 @@ ZONES_CURT = {
 }
 TXT = {
     'ca': {'marca': 'La neu en xifres', 'ull': 'La neu al Pirineu', 'img': 'Imatge Sentinel-2 del {d}',
-           'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'cota': 'cota de neu',
+           'neu': 'de neu · el {p} % del terreny per sobre dels 1.000 m', 'hab': "de l'habitual", 'temp': 'temporades, de més a menys neu', 'cota': 'cota de neu',
            'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'nocota': 'poca neu per calcular-la', 'inici': 'on comença la neu', 'nocota_v': 'Poca neu',
            'mapa': 'Neu vista pel satèl·lit · zones nivològiques', 'zones': 'On n\'hi ha més', 'record': 'Destacat',
            'web': 'laneuenxifres.cat'},
     'es': {'marca': 'La nieve en cifras', 'ull': 'La nieve en el Pirineo', 'img': 'Imagen Sentinel-2 del {d}',
-           'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
+           'neu': 'de nieve · el {p} % del terreno por encima de 1.000 m', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
            'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'nocota': 'poca nieve para calcularla', 'inici': 'dónde empieza la nieve', 'nocota_v': 'Poca nieve',
            'mapa': 'Nieve vista por el satélite · zonas nivológicas', 'zones': 'Dónde hay más', 'record': 'Destacado',
            'web': 'laneuenxifres.cat/es'},
     'en': {'marca': 'Snow in Numbers', 'ull': 'Snow in the Pyrenees', 'img': 'Sentinel-2 image from {d}',
-           'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'cota': 'snow line',
+           'neu': 'of snow · {p} % of the terrain above 1,000 m', 'hab': 'of usual', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
            'sobre': 'above', 'sota': 'below', 'dins': 'within the usual range', 'nocota': 'too little snow', 'inici': 'where snow starts', 'nocota_v': 'Little snow',
            'mapa': 'Snow seen by the satellite · snow zones', 'zones': 'Where there is most', 'record': 'Highlight',
            'web': 'laneuenxifres.cat/en'},
@@ -302,7 +302,10 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
     # dues fitxes: % de l'habitual i cota (les mateixes regles que la portada)
     y = 672
     fitxes = []
-    if hab is not None:
+    p = (act.get('posicions') or {}).get(ZONA)
+    if p:      # la posició entre temporades va davant; el % de l'habitual, a la segona línia
+        fitxes.append((text_posicio(p, ll), t['temp'], f"{hab} % {t['hab']}" if hab is not None else ''))
+    elif hab is not None:
         lo, hi = terc if terc else (85, 115)
         estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
         fitxes.append((f'{hab} %', t['hab'], estat))
@@ -319,11 +322,14 @@ def pinta(ll, act, hab, terc, mapa, recs, base):
         caixa(im, (x, y, x + amp, y + 184), 30, (255, 255, 255, 26), (255, 255, 255, 60))
         dr = ImageDraw.Draw(im)
         text(dr, (x + 34, y + 30), v, f('b', 76), BLANC)
+        mida = 27
+        while mida > 20 and max(dr.textlength(q, font=f('m', mida)) for q in (e, e2)) / S > amp - 60:     # que no surti de la fitxa
+            mida -= 1
         if e2:   # dues línies: no hi cap en una (regla de la revisió automàtica)
-            text(dr, (x + 36, y + 112), e, f('m', 27), BLAU_CLAR)
-            text(dr, (x + 36, y + 146), e2, f('m', 27), BLAU_CLAR)
+            text(dr, (x + 36, y + 112), e, f('m', mida), BLAU_CLAR)
+            text(dr, (x + 36, y + 146), e2, f('m', mida), BLAU_CLAR)
         else:
-            text(dr, (x + 36, y + 124), e, f('m', 27), BLAU_CLAR)
+            text(dr, (x + 36, y + 124), e, f('m', mida), BLAU_CLAR)
 
     # destacat: el primer rècord (Sentinel-2 primer) o, si no n'hi ha, les zones amb més neu
     if recs:
@@ -388,6 +394,7 @@ def dades_story():
     serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
     hab, terc = respecte_habitual(serie, act['data'])
+    act['posicions'] = {ZONA: posicio(serie, act['data'])}
     try:
         rec = json.load(open(os.path.join(ARREL, 'dades', 'records.json'), encoding='utf-8'))
         recs = rec['records'] if rec.get('imatge') == act['data'] else []
@@ -407,7 +414,7 @@ def xifres_story(act, hab):
     amb dades/avui.json, i el botó «Story» de la portada en fa servir la data i la versió."""
     z = act['zones'][ZONA]
     return {'data': act['data'], 'km2': round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None,
-            'pct_nevat': z.get('pct_nevat'), 'habitual': hab}
+            'pct_nevat': z.get('pct_nevat'), 'posicio': (act.get('posicions') or {}).get(ZONA), 'habitual': hab}
 
 
 def main():
