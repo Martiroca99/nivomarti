@@ -993,11 +993,12 @@ def publicables(arrel, dies):
         for p in pla['peces']:
             ext = p['fitxer'].rsplit('.', 1)[-1].lower()
             text = p.get('text', '').strip()
-            if p['tipus'] not in ('post', 'reel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
+            if p['tipus'] not in ('post', 'reel', 'carrusel') or ext != ('mp4' if p['tipus'] == 'reel' else 'jpg') or not text \
                     or len(text) > 2200 or len(re.findall(r'#\w+', text)) > 5:
                 continue
             with open(os.path.join(d, '%s_%s.txt' % (dia, p['hora'][:2])), 'w', encoding='utf-8') as fo:
-                fo.write('%s\n%sdies/%s/%s\n%d\n%s\n' % (p['tipus'], BASE, dia, p['fitxer'], p.get('portada_ms', 3000), text))
+                adreces = '|'.join('%sdies/%s/%s' % (BASE, dia, f) for f in p.get('fitxers') or [p['fitxer']])     # un carrusel en té sis
+                fo.write('%s\n%s\n%d\n%s\n' % (p['tipus'], adreces, p.get('portada_ms', 3000), text))
 
 
 def paquet(dia, out, xema=None):
@@ -1020,22 +1021,33 @@ def paquet(dia, out, xema=None):
         pla['peces'].append({'hora': hora, 'tipus': 'story', 'fitxer': f})
 
     amb_xema = bool(estacions_xema(D, 3))
-    # Posts: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, el gruix de les estacions (dada del dia)
-    post('09:00', post_neu(D, out) if D.nova or not amb_xema else post_gruix(D, out))
-    post('21:00', post_sabies(D, out, t['curiositat']))
-    # Reels (xarxes/instagram_reels.py): dos vídeos al dia, al migdia i a la tarda, al lloc dels posts del cim i de «tal dia com avui»
+    # Post: la neu d'avui només el dia que arriba una imatge nova; la resta de dies, per torn, el gruix de les estacions (dada
+    # del dia) i una curiositat
+    post('09:00', post_neu(D, out) if D.nova else post_gruix(D, out) if amb_xema and D.n % 2 else post_sabies(D, out, t['curiositat']))
+    # Reels i carrusel a pantalla completa (xarxes/instagram_foto.py): cim al migdia, carrusel a la tarda i Landsat al vespre.
+    # A les 18 h, el vídeo ja fet que toqui (xarxes/reels-marti) o el reel de l'estat actual (xarxes/instagram_reels.py).
+    import instagram_foto as FF
     import instagram_reels as RR
-    RR.I.AVUI_IMG[0], RR.I.NOMS[0] = AVUI_IMG[0], NOMS[0]
-    DR = RR.I.Dades(dia, xema)
-    propi = video_propi(dia, out)
-    for hora, (quin, arg) in zip(('13:00', '18:00'), RR.reels_del_dia(DR)):
-        if propi and hora == propi['hora']:
-            pla['peces'].append(propi)   # vídeo ja fet (xarxes/reels-marti): ocupa el lloc del segon reel
-            continue
-        f, text, errors = RR.fes(DR, out, quin, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 2, quin))
+    M = RR.I        # el mòdul «instagram» que importen els altres: té el seu propi estat quan aquest fitxer és el principal
+    M.AVUI_IMG[0], M.NOMS[0] = AVUI_IMG[0], NOMS[0]
+    DR = M.Dades(dia, xema)
+
+    def peca(hora, tipus, fitxers, text, errors, portada_ms=3000):
         if errors:
-            ERRORS.setdefault(f, []).extend(errors)
-        pla['peces'].append({'hora': hora, 'tipus': 'reel', 'fitxer': f, 'text': text})
+            ERRORS.setdefault(fitxers[0], []).extend(errors)
+        pla['peces'].append({'hora': hora, 'tipus': tipus, 'fitxer': fitxers[0], 'fitxers': fitxers, 'text': text, 'portada_ms': portada_ms})
+
+    for hora, (clau, arg) in zip(('13:00', '16:00', '21:00'), FF.peces_del_dia(DR)):
+        f, text, errors = FF.fes(DR, out, clau, arg, 'reel%d_%s.mp4' % (1 if hora == '13:00' else 3, clau))
+        peca(hora, 'carrusel' if clau.startswith('carrusel') else 'reel', f, text, errors, FF.PORTADA_MS.get(clau, 0))
+        R._REG.clear()
+    propi = video_propi(dia, out)
+    if propi:
+        pla['peces'].append(propi)
+    else:
+        quin, arg = RR.reels_del_dia(DR)[1]
+        f, text, errors = RR.fes(DR, out, quin, arg, 'reel2_%s.mp4' % quin)
+        peca('18:00', 'reel', [f], text, errors)
     R._REG.clear()   # els textos dels vídeos ja estan revisats: que no es barregin amb els de les stories
     # Stories
     import story as ST
