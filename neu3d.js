@@ -123,7 +123,7 @@ const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avui
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=5', import.meta.url));
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=6', import.meta.url));
 const pendents = new Map();
 let idTessela = 0;
 treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };

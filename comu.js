@@ -1876,27 +1876,66 @@ window.zoomTemporada = (function () {
   };
 })();
 
+// Feina llarga feta a trossos: var passos = window.perPassos(); passos([f1, f2, f3]) fa cada pas en una tasca pròpia,
+// després que el navegador hagi pintat la resposta al toc; entre pas i pas pot atendre un altre toc o el desplaçament.
+// Una crida nova descarta els passos que quedaven de l'anterior (així no es barregen dues zones o dues temporades).
+// passos.acaba() fa ara mateix els que falten (imprimir, ▶ Reprodueix…).
+window.perPassos = (function () {
+  var totes = [];
+  window.addEventListener('beforeprint', function () { totes.forEach(function (p) { p.acaba(); }); });
+  return function () {
+    var cua = [], torn = 0;
+    function seguent(meu) {
+      if (meu !== torn || !cua.length) { return; }
+      var f = cua.shift();
+      try { f(); } finally { if (meu === torn && cua.length) { setTimeout(seguent, 0, meu); } }
+    }
+    var p = function (llista) {
+      cua = llista.slice();
+      var meu = ++torn;
+      // Amb la pestanya amagada no hi ha fotogrames: no s'espera cap pintada
+      if (document.hidden) { setTimeout(seguent, 0, meu); } else { requestAnimationFrame(function () { setTimeout(seguent, 0, meu); }); }
+    };
+    p.acaba = function () { torn++; while (cua.length) { cua.shift()(); } };
+    totes.push(p);
+    return p;
+  };
+})();
+
 // Gràfics que es tornen a crear (canvi de zona, de temporada, de tema…): window.graficProper(canvas, crea) crea el
 // gràfic nou quan el canvas és a la pantalla o a menys d'una pantalla, en el fotograma següent; els de més avall
 // es creen quan t'hi acostes. Fins llavors s'hi veu el gràfic anterior (sense parpelleig). Als mòbils lents, tornar
 // a crear tots els gràfics de la pàgina en cada toc la deixava aturada més d'un segon. En imprimir es creen tots.
+// Si n'hi ha uns quants a la vegada, un per tasca (primer els que es veuen): junts aturaven la pàgina 0,3-0,4 s.
 window.graficProper = (function () {
-  var pend = new Map();
+  var pend = new Map(), aPunt = [], posat = false;
+  function treu(c) { aPunt = aPunt.filter(function (x) { return x !== c; }); }
+  function fes(c) { var f = pend.get(c); pend.delete(c); if (f) { f(); } }
+  function seguent() {
+    posat = false;
+    if (!aPunt.length) { return; }
+    try { fes(aPunt.shift()); } finally { programa(); }
+  }
+  function programa() { if (!posat && aPunt.length) { posat = true; setTimeout(seguent, 0); } }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    var veu = [], prop = [];
     es.forEach(function (e) {
       if (!e.isIntersecting) { return; }
-      var f = pend.get(e.target); io.unobserve(e.target); pend.delete(e.target);
-      if (f) { f(); }
+      io.unobserve(e.target);
+      if (!pend.has(e.target)) { return; }
+      var r = e.boundingClientRect;
+      (r.bottom > 0 && r.top < innerHeight ? veu : prop).push(e.target);
     });
+    aPunt = veu.concat(aPunt, prop); programa();
   }, { rootMargin: '100% 0px' }) : null;
-  window.addEventListener('beforeprint', function () { pend.forEach(function (f, c) { io.unobserve(c); f(); }); pend.clear(); });
+  window.addEventListener('beforeprint', function () { aPunt = []; Array.from(pend.keys()).forEach(function (c) { io.unobserve(c); fes(c); }); });
   var f = function (canvas, crea) {
     if (!io || !canvas) { crea(); return; }
-    if (pend.has(canvas)) { io.unobserve(canvas); }
+    if (pend.has(canvas)) { io.unobserve(canvas); treu(canvas); }
     pend.set(canvas, crea); io.observe(canvas);
   };
   // Si el gràfic s'esborra abans que s'hagi creat, no s'ha de crear
-  f.cancela = function (canvas) { if (canvas && pend.has(canvas)) { io.unobserve(canvas); pend.delete(canvas); } };
+  f.cancela = function (canvas) { if (canvas && pend.has(canvas)) { io.unobserve(canvas); treu(canvas); pend.delete(canvas); } };
   return f;
 })();
 
