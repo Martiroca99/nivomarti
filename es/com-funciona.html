@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=ccdd52fc"></script>
+  <script src="i18n/es.js?v=ba2ce808"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -685,7 +685,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Reflectancia mínima en el infrarrojo cercano</td><td class="ajusta">B8 &gt; 0,11</td><td class="ajusta">Hall et al. (2002): banda 2 de MODIS ≥ 11 %</td><td>Publicado</td></tr>
       <tr><td class="ajusta">Nieve mezclada con roca</td><td class="ajusta">NDSI ≥ 0,4 y B4 &gt; 0,2</td><td class="ajusta">Pasada 1 de Theia (Gascoin et al. 2019). Temporadas de prueba: kappa 0,743 → 0,748</td><td>Publicado</td></tr>
       <tr><td class="ajusta">Nieve en sombra</td><td class="ajusta">NDSI ≥ 0,6, B8 &gt; 0,04, B3 &gt; 0,03</td><td class="ajusta">Temporadas de prueba: sin la regla, la kappa baja de 0,748 a 0,734</td><td><span class="estat-ok">Validación propia</span></td></tr>
-      <tr><td class="ajusta">Nieve en sombra profunda</td><td class="ajusta">NDSI ≥ 0,88, B11 ≤ 0,006, B3 ≥ 0,04</td><td class="ajusta">Elegido con 2016–21, comprobado con 2021–27: kappa 0,72 → 0,75, ninguna falsa alarma nueva</td><td><span class="estat-ok">Validación propia</span></td></tr>
+      <tr><td class="ajusta">Nieve en sombra profunda</td><td class="ajusta">NDSI ≥ 0,88, B11 ≤ 0,006, B3 ≥ 0,05</td><td class="ajusta">Elegido con 2016–21, comprobado con 2021–27: kappa 0,72 → 0,75, ninguna falsa alarma nueva</td><td><span class="estat-ok">Validación propia</span></td></tr>
       <tr><td class="ajusta">Nieve que el filtro de nubes marca como nube</td><td class="ajusta">NDSI ≥ 0,6, B3 &gt; 0,15, B11 &lt; 0,15</td><td class="ajusta">Las nubes son brillantes en el infrarrojo de onda corta y la nieve no (Dozier 1989). Valores sin prueba separada. Incluido en la validación global (87,2 % de acierto, kappa 0,74)</td><td>Dentro de la validación global</td></tr>
       <tr><td class="ajusta">Nubes</td><td class="ajusta">Cloud Score+ &lt; 0,6</td><td class="ajusta">Pasquarella et al. (2023); Google recomienda de 0,50 a 0,65</td><td>Publicado</td></tr>
       <tr><td class="ajusta">Bosque</td><td class="ajusta">ESA WorldCover 2021, clase 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Fuente oficial</td></tr>
@@ -936,7 +936,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>data</code>, <code>actualitzat</code></dt><dd>Día de la imagen (AAAA-MM-DD) y hora en que se generó el fichero (UTC).</dd>
     <dt><code>zones</code></dt><dd>Una entrada por zona, con el nombre tal como sale en la web, más <code>Tota l'àrea</code> (las siete zonas juntas). Todas las cifras cuentan solo el terreno por encima de los 1.000 m.</dd>
     <dt><code>km2</code></dt><dd>Superficie nevada, en km² (<code>avui.json</code>).</dd>
-    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m se cuenta con el mismo % que la parte vista. Si no hay nubes, son iguales.</dd>
+    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m, separando bosque y terreno abierto, se cuenta con el % nevado de la parte que Cloud Score+ ve sin nubes. El total del área es la suma de las zonas. Si no hay nubes, son iguales.</dd>
+    <dt><code>bosc</code>, <code>obert</code>, <code>ndsi_alt</code></dt><dd>% nevado de la parte vista del bosque y del terreno abierto (<code>pct_vist</code>) y su % del área (<code>pct_area</code>). <code>ndsi_alt</code> es la nieve estimada, en hectáreas, con otros umbrales de NDSI del terreno abierto.</dd>
     <dt><code>pct_nevat</code></dt><dd>% de la zona cubierto de nieve.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% de la zona que no se ve (nubes o fuera de la imagen) y % de toda el área visible ese día.</dd>
     <dt><code>cobertura</code></dt><dd>Solo aparece si una parte del área quedó fuera de la imagen del satélite: % del área que salía en ella.</dd>

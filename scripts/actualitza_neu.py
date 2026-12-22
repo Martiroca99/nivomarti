@@ -64,7 +64,8 @@ NEU_OMBRA = {'ndsi': 0.6, 'nir': 0.04, 'verd': 0.03}
 # el NIR queda per sota de 0,04 i l'NDSI s'infla també en terreny sense neu (0,7-0,85). La neu, però,
 # absorbeix gairebé tot el SWIR: B11 < 0,006 i NDSI >= 0,88. Validació amb estacions XEMA (des. 2026):
 # triat amb 2016-17 a 2020-21 i comprovat amb 2021-22 a 2026-27 (cap falsa alarma nova).
-NEU_OMBRA_PROFUNDA = {'ndsi': 0.88, 'swir_max': 0.006, 'verd': 0.04}
+# verd 0,05 (abans 0,04) des de VERSIO_MASCARA 6: menys neu falsa a l'ombra (comparació amb Copernicus, des. 2026)
+NEU_OMBRA_PROFUNDA = {'ndsi': 0.88, 'swir_max': 0.006, 'verd': 0.05}
 # Neu barrejada amb roca (diagnosi 7 des. 2026: píxels blancs i clars amb NDSI 0,2-0,5 i SWIR 0,2-0,3).
 NEU_BARREJA = {'ndsi': 0.4, 'vermell': 0.2}
 # Clapes de neu (només al mapa, no compten a les xifres): píxels brillants amb NDSI >= 0,1 que no arriben a neu.
@@ -72,7 +73,11 @@ NEU_BARREJA = {'ndsi': 0.4, 'vermell': 0.2}
 # segons les estacions XEMA (validació des. 2026), davant d'1 de cada 10 a la resta de píxels sense neu.
 CLAPES = {'ndsi': 0.1, 'verd': 0.2, 'vermell': 0.2}
 COLOR_CLAPES = '93c5fd'
-VERSIO_MASCARA = 5          # 5: neu a l'ombra profunda i llindar de bosc 0,4 (des. 2026)
+VERSIO_MASCARA = 6          # 6: estimació sota núvols neutra, estrats amb bosc, total = suma de zones (auditoria 21-XII-2026)
+# Llindars d'NDSI del terreny obert que es calculen a més del de PAR, en la mateixa consulta (no gasta més quota):
+# si un dia es canvia el llindar, la sèrie ja hi és i no cal recalcular cap temporada.
+NDSI_ALTERNATIUS = (0.4, 0.45, 0.5)
+MIN_HA_ESTRAT = 5           # ha vistes per Cloud Score+ perquè un estrat (zona, bosc, franja) tingui fracció pròpia
 MAPA_PX = 2400              # mapes estàtics i «Abans i ara»: nítids a pantalles retina d'ordinador (abans 1600)
 MAPA_PX_MOBIL = 1200        # còpia local *_m.jpg per al mòbil (sense Earth Engine)
 VERSIO_MAPA = 7             # 7: clapes més àmplies i el mapa es refà quan canvia VERSIO_MASCARA
@@ -320,11 +325,17 @@ def cal_calcular_dia(p, desat, avui, dia):
     return 'calcula' if p['visible'] >= MIN_VISIBLE else 'descarta'
 
 
-def es_neu(image, c):
+def llindars_alternatius():
+    return [x for x in NDSI_ALTERNATIUS if abs(x - PAR['ndsi']) > 1e-9]
+
+
+def es_neu(image, c, ndsi_obert=None):
     """Classificació de neu (bandes B3, B4, B8, B11 en reflectància): regla general, neu barrejada amb roca
-    (NDSI >= 0,4 i vermell > 0,2, com la passada 1 de Theia/LIS), neu a l'ombra i neu a l'ombra profunda."""
+    (NDSI >= 0,4 i vermell > 0,2, com la passada 1 de Theia/LIS), neu a l'ombra i neu a l'ombra profunda.
+    ndsi_obert: llindar del terreny obert (per defecte PAR['ndsi']); el del bosc mai no és més alt que aquest."""
+    obert = PAR['ndsi'] if ndsi_obert is None else ndsi_obert
     ndsi = image.normalizedDifference(['B3', 'B11'])
-    llindar = ee.Image.constant(PAR['ndsi']).where(c['bosc'], PAR['ndsiBosc'])
+    llindar = ee.Image.constant(obert).where(c['bosc'], min(PAR['ndsiBosc'], obert))
     general = ndsi.gte(llindar).And(image.select('B8').gt(LLINDAR_NIR))
     ombra = (ndsi.gte(NEU_OMBRA['ndsi']).And(image.select('B8').gt(NEU_OMBRA['nir']))
              .And(image.select('B3').gt(NEU_OMBRA['verd'])).And(c['aigua'].Not()))
@@ -342,23 +353,35 @@ def clapes_neu(image, c):
 
 
 def estadistiques(c, data):
+    """Sumes per estrat (zona, bosc, orientació, franja): neu i àrea vistes (amb el rescat de RESCAT_NEU), àrea total,
+    àrea vista per Cloud Score+ sense rescat i neu dins d'aquesta, i aquests dos últims per als llindars alternatius."""
     d0 = ee.Date(data)
     col = col_s2(c['geom'], d0, d0.advance(1, 'day'))
     bandes = ['B2', 'B3', 'B4', 'B8', 'B11']
     image = col.map(lambda img: img.select(bandes).divide(10000)
                     .updateMask(clar_de(img))).mosaic()
+    # Vist per Cloud Score+ sol: la part tapada s'estima només amb aquesta mostra, perquè el rescat només fa
+    # «visibles» els píxels que ja semblen neu i inflaria la fracció sota els núvols (auditoria 21-XII-2026)
+    cs = col.map(lambda img: cs_de(img).gte(PAR['nuvols']).unmask(0)
+                 .updateMask(img.select('B2').mask()).toByte().rename('cs')).max().unmask(0)
     ndsi = image.normalizedDifference(['B3', 'B11'])
-    observat = ndsi.mask().gt(0)
-    neu = es_neu(image, c)
-
-    pila = ee.Image.cat([
-        neu.unmask(0).multiply(c['area_ha']).rename('neu_ha'),
-        observat.unmask(0).multiply(c['area_ha']).rename('obs_ha'),
-        c['area_ha'].rename('total_ha'),
-        c['clau']
-    ]).updateMask(c['dins_rang'])
+    observat = ndsi.mask().gt(0).unmask(0)
+    vist_cs = observat.And(cs.eq(1))
+    neu = es_neu(image, c).unmask(0)
+    capes = [neu.multiply(c['area_ha']).rename('neu_ha'),
+             observat.multiply(c['area_ha']).rename('obs_ha'),
+             c['area_ha'].rename('total_ha'),
+             vist_cs.multiply(c['area_ha']).rename('vist_cs_ha'),
+             neu.And(vist_cs).multiply(c['area_ha']).rename('neu_cs_ha')]
+    for x in llindars_alternatius():
+        na = es_neu(image, c, x).unmask(0)
+        sufix = '%02d' % round(100 * x)
+        capes += [na.multiply(c['area_ha']).rename('neu%s_ha' % sufix),
+                  na.And(vist_cs).multiply(c['area_ha']).rename('neu_cs%s_ha' % sufix)]
+    n = len(capes)
+    pila = ee.Image.cat(capes + [c['clau']]).updateMask(c['dins_rang'])
     res = pila.reduceRegion(
-        reducer=ee.Reducer.sum().repeat(3).group(groupField=3, groupName='clau'),
+        reducer=ee.Reducer.sum().repeat(n).group(groupField=n, groupName='clau'),
         geometry=c['geom'], scale=ESCALA, crs=CRS, maxPixels=1e13, tileScale=8)
     return ee.List(res.get('groups')).getInfo()
 
@@ -742,9 +765,15 @@ def decodifica(grups):
     files = []
     for g in grups:
         cl = int(round(g['clau']))
-        files.append({'zona': cl // 10000, 'bosc': (cl % 10000) // 1000,
-                      'orient': (cl % 1000) // 100, 'franja': cl % 100,
-                      'neu': g['sum'][0], 'obs': g['sum'][1], 'tot': g['sum'][2]})
+        v = g['sum']
+        f = {'zona': cl // 10000, 'bosc': (cl % 10000) // 1000,
+             'orient': (cl % 1000) // 100, 'franja': cl % 100,
+             'neu': v[0], 'obs': v[1], 'tot': v[2]}
+        if len(v) >= 5:                 # des de VERSIO_MASCARA 6
+            f['vcs'], f['ncs'] = v[3], v[4]
+            f['alt'] = {x: (v[5 + 2 * k], v[6 + 2 * k])
+                        for k, x in enumerate(llindars_alternatius()) if 6 + 2 * k < len(v)}
+        files.append(f)
     return files
 
 
@@ -859,11 +888,40 @@ def r1(x, d=1):
     return None if x is None else round(x, d)
 
 
+def estima(files, filtre, alt=None):
+    """Superfície nevada estimada (ha), per estrats (zona, bosc, franja). En cada estrat:
+    neu vista (amb el rescat) + àrea no vista x fracció nevada de la part que Cloud Score+ veu sense rescat.
+    Si l'estrat té menys de MIN_HA_ESTRAT ha vistes per Cloud Score+, fa servir la fracció de la mateixa zona i franja
+    (bosc i obert junts); si tampoc n'hi ha, la regla antiga de la franja (neu vista / àrea vista).
+    Els estrats porten la zona: el total de l'àrea és exactament la suma de les zones (abans no, auditoria 21-XII-2026)."""
+    estr, franja = {}, {}
+    for f in files:
+        if not filtre(f):
+            continue
+        n, ncs = f['alt'][alt] if alt is not None else (f['neu'], f.get('ncs') or 0)
+        for dic, k in ((estr, (f['zona'], f['bosc'], f['franja'])), (franja, (f['zona'], f['franja']))):
+            e = dic.setdefault(k, [0.0, 0.0, 0.0, 0.0, 0.0])
+            e[0] += n; e[1] += f['obs']; e[2] += f['tot']; e[3] += f.get('vcs') or 0; e[4] += ncs
+    total = 0.0
+    for (z, b, fr), (neu, obs, area, vcs, ncs) in estr.items():
+        if vcs >= MIN_HA_ESTRAT:
+            frac = ncs / vcs
+        else:
+            ef = franja[(z, fr)]
+            frac = ef[4] / ef[3] if ef[3] >= MIN_HA_ESTRAT else (ef[0] / ef[1] if ef[1] > 0 else 0.0)
+        total += neu + max(area - obs, 0.0) * frac
+    return total
+
+
 def resum_zona(files, filtre_zona, amb_perfil=False):
     p = perfil(files, filtre_zona)
     r = resum(p)
     if r['tot'] == 0:
         return None
+    nou = any('vcs' in f for f in files)
+    if nou:
+        r['est'] = estima(files, filtre_zona)
+        r['pct_est'] = 100 * r['est'] / r['tot']
     aj = ajusta_cota(p)
     sortida = {
         'neu_obs_ha': round(r['neu']), 'neu_est_ha': round(r['est']),
@@ -872,6 +930,16 @@ def resum_zona(files, filtre_zona, amb_perfil=False):
         'r2': r1(aj['r2'], 2) if aj and aj['r2'] is not None else None,
         'orient': {}
     }
+    if nou:
+        # Bosc i terreny obert per separat (% nevat de la part vista i % de l'àrea): sota la capçada la neu es veu menys
+        for clau_b, b in (('bosc', 1), ('obert', 0)):
+            fs = [f for f in files if filtre_zona(f) and f['bosc'] == b]
+            obs = sum(f['obs'] for f in fs)
+            sortida[clau_b] = {'pct_vist': r1(100 * sum(f['neu'] for f in fs) / obs) if obs > 0 else None,
+                               'pct_area': r1(100 * sum(f['tot'] for f in fs) / r['tot'])}
+        # La mateixa estimació amb els altres llindars d'NDSI del terreny obert (ha)
+        sortida['ndsi_alt'] = {('%.2f' % x).rstrip('0'): round(estima(files, filtre_zona, x))
+                               for x in llindars_alternatius() if all(x in f.get('alt', {}) for f in files)}
     for o in range(1, 5):
         pO = perfil(files, lambda f, o=o: filtre_zona(f) and f['orient'] == o)
         ajO = ajusta_cota(pO)

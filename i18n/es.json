@@ -3663,5 +3663,8 @@
  "No s'han pogut carregar les fotos.": "No se han podido cargar las fotos.",
  "6 febr. 1991 · 59 % nevat": "6 feb. 1991 · 59 % nevado",
  "Imatge Landsat del Pirineu": "Imagen Landsat del Pirineo",
- "nevat": "nevado"
+ "nevat": "nevado",
+ "Neu vista sense núvols i neu estimada a tota la zona, en hectàrees. A l'estimada, la part tapada de cada franja de 100 m, separant bosc i terreny obert, es compta amb el % nevat de la part que Cloud Score+ veu sense núvols. El total de l'àrea és la suma de les zones. Si no hi ha núvols, són iguals.": "Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m, separando bosque y terreno abierto, se cuenta con el % nevado de la parte que Cloud Score+ ve sin nubes. El total del área es la suma de las zonas. Si no hay nubes, son iguales.",
+ "% nevat de la part vista del bosc i del terreny obert (<code>pct_vist</code>) i el seu % de l'àrea (<code>pct_area</code>). <code>ndsi_alt</code> és la neu estimada, en hectàrees, amb altres llindars d'NDSI del terreny obert.": "% nevado de la parte vista del bosque y del terreno abierto (<code>pct_vist</code>) y su % del área (<code>pct_area</code>). <code>ndsi_alt</code> es la nieve estimada, en hectáreas, con otros umbrales de NDSI del terreno abierto.",
+ "NDSI ≥ 0,88, B11 ≤ 0,006, B3 ≥ 0,05": "NDSI ≥ 0,88, B11 ≤ 0,006, B3 ≥ 0,05"
 }

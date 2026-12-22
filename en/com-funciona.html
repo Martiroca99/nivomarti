@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e8b0d3ae"></script>
+  <script src="i18n/en.js?v=83f19b0d"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -685,7 +685,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Minimum near-infrared reflectance</td><td class="ajusta">B8 &gt; 0.11</td><td class="ajusta">Hall et al. (2002): MODIS band 2 ≥ 11 %</td><td>Published</td></tr>
       <tr><td class="ajusta">Snow mixed with rock</td><td class="ajusta">NDSI ≥ 0.4 and B4 &gt; 0.2</td><td class="ajusta">Theia pass 1 (Gascoin et al. 2019). Test seasons: kappa 0.743 → 0.748</td><td>Published</td></tr>
       <tr><td class="ajusta">Snow in shadow</td><td class="ajusta">NDSI ≥ 0.6, B8 &gt; 0.04, B3 &gt; 0.03</td><td class="ajusta">Test seasons: without the rule, kappa drops from 0.748 to 0.734</td><td><span class="estat-ok">Own validation</span></td></tr>
-      <tr><td class="ajusta">Snow in deep shadow</td><td class="ajusta">NDSI ≥ 0.88, B11 ≤ 0.006, B3 ≥ 0.04</td><td class="ajusta">Chosen with 2016–21, checked with 2021–27: kappa 0.72 → 0.75, no new false alarms</td><td><span class="estat-ok">Own validation</span></td></tr>
+      <tr><td class="ajusta">Snow in deep shadow</td><td class="ajusta">NDSI ≥ 0.88, B11 ≤ 0.006, B3 ≥ 0.05</td><td class="ajusta">Chosen with 2016–21, checked with 2021–27: kappa 0.72 → 0.75, no new false alarms</td><td><span class="estat-ok">Own validation</span></td></tr>
       <tr><td class="ajusta">Snow that the cloud filter flags as cloud</td><td class="ajusta">NDSI ≥ 0.6, B3 &gt; 0.15, B11 &lt; 0.15</td><td class="ajusta">Clouds are bright in the shortwave infrared and snow is not (Dozier 1989). Values without a separate test. Included in the overall validation (87.2 % correct, kappa 0.74)</td><td>Within the overall validation</td></tr>
       <tr><td class="ajusta">Cloudy</td><td class="ajusta">Cloud Score+ &lt; 0.6</td><td class="ajusta">Pasquarella et al. (2023); Google recommends 0.50 to 0.65</td><td>Published</td></tr>
       <tr><td class="ajusta">Forest</td><td class="ajusta">ESA WorldCover 2021, class 10</td><td class="ajusta">Zanaga et al. (2022)</td><td>Official source</td></tr>
@@ -936,7 +936,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>data</code>, <code>actualitzat</code></dt><dd>Image date (YYYY-MM-DD) and time the file was generated (UTC).</dd>
     <dt><code>zones</code></dt><dd>One entry per zone, named as on the site, plus <code>Tota l'àrea</code> (all seven zones together). All figures count only terrain above 1,000 m.</dd>
     <dt><code>km2</code></dt><dd>Snow-covered area, in km² (<code>avui.json</code>).</dd>
-    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Snow seen without clouds and snow estimated over the whole zone, in hectares. For the estimate, the hidden part of each 100 m band is given the same % as the visible part. With no clouds, both are equal.</dd>
+    <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Snow seen without clouds and snow estimated over the whole zone, in hectares. In the estimate, the hidden part of each 100 m band, with forest and open ground kept apart, is counted with the % snow-covered of the part Cloud Score+ sees without clouds. The total area is the sum of the zones. Without clouds, both are equal.</dd>
+    <dt><code>bosc</code>, <code>obert</code>, <code>ndsi_alt</code></dt><dd>% snow-covered of the visible part of forest and of open ground (<code>pct_vist</code>) and their % of the area (<code>pct_area</code>). <code>ndsi_alt</code> is the estimated snow, in hectares, with other NDSI thresholds for open ground.</dd>
     <dt><code>pct_nevat</code></dt><dd>% of the zone covered by snow.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% of the zone that cannot be seen (clouds or outside the image) and % of the whole area visible that day.</dd>
     <dt><code>cobertura</code></dt><dd>Only present if part of the area fell outside the satellite image: % of the area it covered.</dd>
