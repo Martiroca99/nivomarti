@@ -186,15 +186,25 @@
   // Només quan s'entra de nou al web: no si es ve d'una altra pàgina del web ni si ja s'ha vist en aquesta pestanya
   var intern = false;
   try { intern = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-  var vista = false;
-  try { vista = sessionStorage.getItem('portada-vista') === '1'; sessionStorage.setItem('portada-vista', '1'); } catch (e) {}
-  if (intern || vista) { return; }
+  var vista = false, torna = false;
+  try {
+    vista = sessionStorage.getItem('portada-vista') === '1'; sessionStorage.setItem('portada-vista', '1');
+    // L'app s'ha recarregat sola amb dades noves mentre la portada era oberta (comu.js, «Arrencada a l'instant»): torna a sortir
+    torna = sessionStorage.getItem('portada-torna') === '1'; sessionStorage.removeItem('portada-torna');
+  } catch (e) {}
+  if ((intern || vista) && !torna) { return; }
+  if (torna) {   // ja s'havia vist: torna quieta, sense tornar a pujar ni a comptar
+    p.classList.add('pt-torna');
+    var st = document.createElement('style'); st.textContent = '.portada.pt-torna *,.portada.pt-torna *::before{animation:none!important;transition:none!important}';
+    document.head.appendChild(st);
+  }
   // En tornar enrere amb el navegador (pàgina restaurada de la memòria cau) no ha de tornar a sortir
   window.addEventListener('pageshow', function (e) { if (e.persisted) { p.hidden = true; } });
   // Sense imatge de fons: el cel de l'hora i la silueta real del Pirineu de la capçalera (es copien quan s'ha llegit,
   // window.portadaSerra), amb la xifra del dia a sobre. Res gros per baixar: entra de seguida i no frena la pàgina.
   var tancada = false, meta = document.querySelector('meta[name="theme-color"]'), color0 = meta && meta.content;
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  var tLectura = 0, tSenseDada = 0;
   var mostrat = null, kmAvui = null, reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // La xifra: el % de l'habitual (Sentinel-2) de dades/avui.json, el mateix fitxer que el giny i la premsa;
   // quan la pàgina el calcula de la sèrie (window.portadaHabitual) es posa aquell, que és el de la targeta de sota.
@@ -217,7 +227,10 @@
     var fi = Math.abs(dif) < 1 ? 100 : Math.round(r), ini = mostrat == null ? 0 : mostrat;
     mostrat = fi;
     p.classList.add('amb-dada');
-    if (reduit || ini === fi) { n.textContent = fi; return; }
+    // Temps per llegir-la: es tanca sola uns 4 s després que la xifra hagi acabat de comptar (no des que s'obre la pàgina,
+    // que al mòbil amb l'app desada la xifra arribava tard i gairebé no es veia)
+    if (!tLectura) { clearTimeout(tSenseDada); tLectura = setTimeout(tanca, (reduit || torna ? 0 : 1100) + 4000); }
+    if (reduit || torna || ini === fi) { n.textContent = fi; return; }
     var t0 = null;
     (function pas(t) {
       if (t0 === null) { t0 = t; }
@@ -266,17 +279,26 @@
     if (meta) { var c0 = getComputedStyle(p).getPropertyValue('--cel0').trim(); if (c0) { meta.content = c0; } }
   };
   p.hidden = false;
-  var tanca = function () {
+  // L'app (comu.js) la consulta abans de recarregar-se sola amb dades noves
+  window.portadaOberta = function () { return !tancada && !p.hidden; };
+  function tanca() {
     if (tancada) { return; }
-    tancada = true;
+    tancada = true; clearTimeout(tLectura); clearTimeout(tSenseDada);
     if (meta && color0) { meta.content = color0; }
     p.classList.add('fora'); setTimeout(function () { p.hidden = true; }, 800);
-  };
+  }
   p.addEventListener('click', tanca);
-  // Al mòbil, lliscar el dit per la portada també hi entra (i no fa córrer d'amagat la pàgina de sota)
-  p.addEventListener('touchmove', function (e) { if (e.cancelable) { e.preventDefault(); } tanca(); }, { passive: false });
+  // Al mòbil, lliscar el dit per la portada també hi entra (i no fa córrer d'amagat la pàgina de sota). Cal un lliscament
+  // de debò (≥ 24 px): un dit que només aguanta el mòbil i es mou una mica no la tanca abans d'hora
+  var y0 = null;
+  p.addEventListener('touchstart', function (e) { var t = e.touches[0]; y0 = t ? [t.clientX, t.clientY] : null; }, { passive: true });
+  p.addEventListener('touchmove', function (e) {
+    if (e.cancelable) { e.preventDefault(); }
+    var t = e.touches[0];
+    if (!y0 || !t || Math.abs(t.clientY - y0[1]) + Math.abs(t.clientX - y0[0]) >= 24) { tanca(); }
+  }, { passive: false });
   p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === 'Escape') { tanca(); } });
-  setTimeout(tanca, 4200);   // es tanca sola als 4 s
+  tSenseDada = setTimeout(tanca, 6000);   // si la xifra no arriba, es tanca sola als 6 s
 })();
 </script>
 
@@ -1161,7 +1183,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=160" defer></script>
+<script src="comu.js?v=161" defer></script>
 <script src="origen.js?v=2" defer></script>
 
 <script>
