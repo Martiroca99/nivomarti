@@ -33,10 +33,11 @@ RECULL = b'''<script>window.__errors=[];try{sessionStorage.setItem('portada-vist
 addEventListener('error',function(e){if(e.filename&&e.filename.indexOf(location.origin)===0)__errors.push(e.message+' ('+e.filename.split('/').pop()+':'+e.lineno+')');
 else if(e.target&&(e.target.src||e.target.href)&&String(e.target.src||e.target.href).indexOf(location.origin)===0)__errors.push('no es baixa '+(e.target.src||e.target.href));},true);
 addEventListener('unhandledrejection',function(e){var r=e.reason;__errors.push(String(r&&r.stack||r).slice(0,300));});</script>'''
+# checkVisibility i no offsetParent: el que hi ha dins d'un plec tancat no es veu, i un gràfic allà no té mida fins que s'obre
 MIRA = '''var fora = [], vw = document.documentElement.clientWidth;
 if (document.documentElement.scrollWidth > vw + 1) { fora.push('la pàgina fa ' + document.documentElement.scrollWidth + ' px i la pantalla ' + vw); }
-document.querySelectorAll('.leaflet-container, .maplibregl-map').forEach(function (m) { if (m.offsetParent && (m.clientHeight < 100 || m.clientWidth < 100)) { fora.push('mapa sense mida: #' + m.id); } });
-if (window.Chart && Chart.getChart) { document.querySelectorAll('canvas').forEach(function (c) { var g = Chart.getChart(c); if (g && c.offsetParent && (!c.width || !c.height)) { fora.push('gràfic sense mida: #' + c.id); } }); }
+document.querySelectorAll('.leaflet-container, .maplibregl-map').forEach(function (m) { if (m.checkVisibility() && (m.clientHeight < 100 || m.clientWidth < 100)) { fora.push('mapa sense mida: #' + m.id); } });
+if (window.Chart && Chart.getChart) { document.querySelectorAll('canvas').forEach(function (c) { var g = Chart.getChart(c); if (g && c.checkVisibility() && (!c.width || !c.height)) { fora.push('gràfic sense mida: #' + c.id); } }); }
 return { errors: window.__errors || ['no s\\'ha pogut escoltar els errors'], fora: fora, alt: document.body.scrollHeight, agent: navigator.userAgent };'''
 
 
