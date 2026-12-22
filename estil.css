@@ -823,6 +823,7 @@ header .primer-pla { fill: var(--terra); }
 #comparador-neu { aspect-ratio: var(--ratio, 16 / 9); margin-top: 8px; }
 #comparador-neu img { object-fit: fill; }
 /* Clima: fotos Landsat (landsat-fotos.js), sempre senceres, amb els límits i els noms de les zones a sobre */
+.lf-avis { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid #d97706; background: rgba(217, 119, 6, .1); border-radius: 0 6px 6px 0; font-size: .85rem; color: var(--text, inherit); }
 #lf-marc { aspect-ratio: 2501 / 1510; }
 .lf-zones { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .lf-zones path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }

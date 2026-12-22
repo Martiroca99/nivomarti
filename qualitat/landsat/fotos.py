@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fotos Landsat del Pirineu, totes de la mateixa setmana de l'any, per al comparador de Clima -> img/landsat/
+"""Fotos Landsat del Pirineu, una per hivern, per al comparador de Clima -> img/landsat/
 
 Color natural (vermell, verd i blau), arxiu públic de Google com passades.py, sense Earth Engine. Totes amb la mateixa
 graella (60 m), el mateix ajust de llum i la mateixa òrbita, perquè només canviï el que hi havia a terra.
@@ -28,9 +28,15 @@ from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_geom
 
 SORTIDA = os.path.join(P.ARREL, 'img', 'landsat')
-# Tots els dies entre el 2 i el 9 de febrer amb tot l'àmbit a la vista (95 % o més), un per hivern
-DIES = ('LT05_198_19850205', 'LT05_198_19910206', 'LT05_198_19920209', 'LT05_198_19970206', 'LT05_198_19980209',
-        'LT05_198_20070202', 'LC08_198_20150208', 'LC08_198_20200206')
+# Una foto per hivern, entre l'11 de gener i el 27 de març: la més propera al 5 de febrer amb un 93 % o més de l'àmbit a
+# la vista, mirada a ull per descartar núvols sobre les zones. Falten 1986, 1999, 2004, 2006, 2008, 2011-2013 i 2016.
+# De Landsat 7 (LE07), només fins al maig del 2003: després les imatges tenen franges buides.
+DIES = ('LT05_198_19850205', 'LT05_198_19870315', 'LT05_198_19880214', 'LT05_198_19890131', 'LT05_198_19900219',
+        'LT05_198_19910206', 'LT05_198_19920209', 'LT05_198_19930126', 'LT05_198_19940129', 'LT05_198_19950201',
+        'LT05_198_19960119', 'LT05_198_19970206', 'LT05_198_19980209', 'LE07_198_20000122', 'LT05_198_20010217',
+        'LE07_198_20020212', 'LE07_198_20030114', 'LT05_198_20050111', 'LT05_198_20070202', 'LT05_198_20090327',
+        'LT05_198_20100314', 'LC08_198_20140309', 'LC08_198_20150208', 'LC08_198_20170317', 'LC08_198_20180131',
+        'LC08_198_20190219', 'LC08_198_20200206', 'LC08_198_20210224')
 RES, MARGE = 60, 3000
 BLANC, GAMMA = 0.62, 1.7      # reflectància que es pinta blanca i corba de llum, iguals per a totes
 
@@ -65,6 +71,7 @@ def foto(arg):
     clau, camins = arg
     (alt, ample), T, _ = GRAELLA
     a = np.zeros((3, alt, ample), 'float32')
+    cremat = np.zeros(a.shape, bool)
     for c in camins:
         n = c.split('/')[-2]
         with urllib.request.urlopen(P.G + c + n + '_MTL.txt', timeout=60) as r:
@@ -79,7 +86,12 @@ def foto(arg):
                               resampling=Resampling.average) as v:
                 d = v.read(1)
             q = (d * valor('REFLECTANCE_MULT_BAND_%d' % b) + valor('REFLECTANCE_ADD_BAND_%d' % b)) / sol
-            a[j] = np.where((a[j] == 0) & (d > 0), q, a[j])
+            nou = (a[j] == 0) & (d > 0)
+            a[j] = np.where(nou, q, a[j])
+            cremat[j] |= nou & (d >= 250) & (not clau.startswith('LC08'))
+    # Landsat 5 i 7 no distingeixen res més clar que 255: al març la neu hi queda curta de blau i surt groga.
+    # On una banda ha arribat al màxim, pren el valor de la banda més clara
+    a = np.where(cremat, a.max(axis=0), a)
     # La llum que afegeix l'aire (sobretot al blau): es resta el valor dels punts més foscos de cada banda
     fosc = np.percentile(a.reshape(3, -1), 1, axis=1)[:, None, None]
     im = (np.clip((a - fosc) / (BLANC - fosc), 0, 1) ** (1 / GAMMA) * 255).astype('uint8').transpose(1, 2, 0)
@@ -95,7 +107,7 @@ def main():
     GRAELLA = graella()
     os.makedirs(SORTIDA, exist_ok=True)
     totes = P.escenes()
-    with Pool(4) as p:
+    with Pool(6) as p:
         dies = sorted(p.map(foto, [(k, totes[k]) for k in DIES]))
     with open(os.path.join(P.ARREL, 'dades', 'clima', 'resum.json'), encoding='utf-8') as f:
         area = {z: v['total'] for z, v in json.load(f)['arees_km2'].items()}

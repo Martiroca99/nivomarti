@@ -1,5 +1,5 @@
 /*
- * Clima: comparador de fotos Landsat de la mateixa setmana de febrer (img/landsat/, qualitat/landsat/fotos.py).
+ * Clima: comparador de fotos Landsat, una per hivern (img/landsat/, qualitat/landsat/fotos.py).
  * Les dues fotos triades es baixen quan el bloc és a prop de la pantalla. La cortina és la mateixa que «Abans i ara»
  * (estil.css .comparador) i la pantalla completa també (comparador-gran.js, es baixa en tocar el botó).
  */
@@ -23,7 +23,10 @@
     mida();
     if ('ResizeObserver' in window) { new ResizeObserver(mida).observe(marc); }
   }
+  // Dies entre les dues dates sense comptar l'any: el 27 de març i el 6 de febrer en són 49
+  function separacio(a, b) { var n = function (d) { var p = d.split('-').map(Number); return Date.UTC(2001, p[1] - 1, p[2]) / 864e5; }; return Math.abs(n(a) - n(b)); }
   function pinta() {
+    $('lf-avis').hidden = separacio(sel[0].value, sel[1].value) <= 21;
     sel.forEach(function (s, i) {
       var d = s.value;
       et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + ' %</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: en dues línies tapava l'Aran
