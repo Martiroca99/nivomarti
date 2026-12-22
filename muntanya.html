@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=903221ee">
+  <link rel="stylesheet" href="estil.min.css?v=5a8a5c0c">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/muntanya.html#pagina", "url": "https://laneuenxifres.cat/muntanya.html", "name": "A la muntanya", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/muntanya.html#molla"}, "description": "Tria un cim, una estació d'esquí o un refugi del Pirineu i mira si hi ha neu: satèl·lit Sentinel-2, cota de neu per orientació, gruix més proper, perill d'allaus i webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "A la muntanya", "item": "https://laneuenxifres.cat/muntanya.html"}]}]}</script>
@@ -704,6 +704,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="peu">Vint itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.</p>
   <div class="ll-altres ll-munt ll-rutes"><a href="rutes/bassiero-amitges.html" data-ll="rutes/bassiero-amitges"><span>Bassiero per Amitges</span><b></b></a><a href="rutes/bastiments-vallter.html" data-ll="rutes/bastiments-vallter"><span>Bastiments des de Vallter</span><b></b></a><a href="rutes/certascan-graus.html" data-ll="rutes/certascan-graus"><span>Certascan des de Graus</span><b></b></a><a href="rutes/comaloforno-cavallers.html" data-ll="rutes/comaloforno-cavallers"><span>Comaloforno des de Cavallers</span><b></b></a><a href="rutes/gra-fajol-vallter.html" data-ll="rutes/gra-fajol-vallter"><span>Gra de Fajol des de Vallter</span><b></b></a><a href="rutes/gran-tuc-colomers.html" data-ll="rutes/gran-tuc-colomers"><span>Gran Tuc de Colomèrs des dels Banhs de Tredòs</span><b></b></a><a href="rutes/mauberme-bagergue.html" data-ll="rutes/mauberme-bagergue"><span>Maubèrme des de Bagergue</span><b></b></a><a href="rutes/montardo-restanca.html" data-ll="rutes/montardo-restanca"><span>Montardo per la Restanca</span><b></b></a><a href="rutes/monteixo-pla-selva.html" data-ll="rutes/monteixo-pla-selva"><span>Monteixo des del Pla de la Selva</span><b></b></a><a href="rutes/peguera-sant-maurici.html" data-ll="rutes/peguera-sant-maurici"><span>Peguera des de Sant Maurici</span><b></b></a><a href="rutes/finestrelles-nuria.html" data-ll="rutes/finestrelles-nuria"><span>Pic de Finestrelles des de Núria</span><b></b></a><a href="rutes/pica-estats-vallferrera.html" data-ll="rutes/pica-estats-vallferrera"><span>Pica d'Estats des de la Vallferrera</span><b></b></a><a href="rutes/puigllancada-coll-pal.html" data-ll="rutes/puigllancada-coll-pal"><span>Puigllançada des del Coll de Pal</span><b></b></a><a href="rutes/puigmal-fontalba.html" data-ll="rutes/puigmal-fontalba"><span>Puigmal des de Fontalba</span><b></b></a><a href="rutes/puigmal-nuria.html" data-ll="rutes/puigmal-nuria"><span>Puigmal des de Núria</span><b></b></a><a href="rutes/puigpedros-malniu.html" data-ll="rutes/puigpedros-malniu"><span>Puigpedrós des de Malniu</span><b></b></a><a href="rutes/tossa-plana-lles.html" data-ll="rutes/tossa-plana-lles"><span>Tossa Plana de Lles des del Cap del Rec</span><b></b></a><a href="rutes/molieres-hospital.html" data-ll="rutes/molieres-hospital"><span>Tuc de Molières des de l'Hospital de Vielha</span><b></b></a><a href="rutes/vaciver-beret.html" data-ll="rutes/vaciver-beret"><span>Tuc de Vacivèr des del Pla de Beret</span><b></b></a><a href="rutes/vulturo-prat-aguilo.html" data-ll="rutes/vulturo-prat-aguilo"><span>Vulturó des del Prat d'Aguiló</span><b></b></a></div>
   <!-- llocs:fi -->
+  <details class="plec" id="parcs"><summary>La neu als parcs naturals</summary>
+  <p class="intro-clima">Quanta neu hi ha a cada parc a l'última imatge clara i com va respecte a les altres temporades a la mateixa data.</p>
+  <div id="parcs-taula"><p class="carregant">Carregant…</p></div>
+  <p class="peu">Neu: Sentinel-2 (Copernicus). Límits: ICGC. <a href="com-funciona.html#parcs">Com es calcula</a> · <a href="dades/csv/ca/neu_parcs_naturals.csv" download>Baixa la sèrie setmanal des del 2017 (CSV)</a></p>
+  </details>
   <details class="plec m-ranquing-plec"><summary data-img="data" data-img-sense="Els llocs amb més neu">Els llocs amb més neu avui</summary>
   <p class="intro-clima">Els llocs amb més neu al voltant (% de terreny nevat) segons l'última imatge del satèl·lit. Toca'n un per veure'n la fitxa.</p>
   <div class="m-ranquing" id="r-llista"><p class="carregant">Carregant…</p></div>
@@ -785,6 +790,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="peu">Cada línia és una orientació: com més amunt, més tard es fon la neu, i a les obagues (nord) aguanta més que a les solanes (sud). L'ombra és l'interval habitual de l'orientació triada, i el punt gros és la franja triada.</p>
   </details></div>
   </div>
+  <h3 class="m-h3" id="fu-dies-t">Quants dies seguits dura la neu</h3>
+  <p class="fu-frase fu-dies-frase" id="fu-dies"></p>
+  <div id="fu-dies-taula"></div>
+  <details class="plec"><summary>Com llegir-ho</summary>
+  <p class="peu">Cada casella és la tirada més llarga de dies seguits amb neu d'un hivern típic, de novembre a maig: la meitat del terreny passa d'aquests dies i l'altra meitat no hi arriba. Surt dels mapes setmanals de Sentinel-2, i per això les xifres van de set en set. Un «+» vol dir que molts anys la neu encara hi és a l'últim mapa, a finals de maig. El bosc dens no hi compta. A les estacions de la XEMA, el satèl·lit i el gruix mesurat difereixen de 41 dies de mitjana en un hivern i un punt concrets: serveix per comparar altituds i vessants, no per saber què passarà en un lloc exacte. <a href="com-funciona.html#persistencia">Com es calcula</a></p>
+  </details>
   <h3 class="m-h3">Any a any, a la franja triada</h3>
   <div class="fu-anys" id="fu-anys"></div>
   <details class="plec"><summary>Fonts i detalls</summary>
@@ -828,7 +839,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=23" defer></script>
+<script src="punt.js?v=24" defer></script>
 <script src="terreny.js?v=2" defer></script>
 <script src="raco.js?v=15" defer></script>
 <script src="dades-web.js?v=1" defer></script>
@@ -841,7 +852,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="ruta-desti.js?v=8" defer></script>
 <script src="ruta-capes.js?v=2" defer></script>
 <script src="ruta.js?v=30" defer></script>
-<script src="fusio.js?v=7" defer></script>
+<script src="fusio.js?v=8" defer></script>
+<script src="parcs.js?v=1" defer></script>
 <script src="sortida.js?v=18" defer></script>
 <script src="assistent.js?v=12" defer></script>
 <script src="camp.js?v=6" defer></script>
