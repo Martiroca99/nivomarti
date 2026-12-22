@@ -92,13 +92,13 @@ MESOS = {
 }
 TXT = {
     'ca': {'sub': 'Pirineu de Catalunya · Sentinel-2', 'img': 'Imatge del {d}',
-           'neu': 'superfície nevada', 'hab': "de l'habitual", 'cota': 'cota de neu',
+           'neu': 'superfície nevada', 'hab': "de l'habitual", 'temp': 'temporades, de més a menys neu', 'cota': 'cota de neu',
            'sobre': 'per sobre', 'sota': 'per sota', 'dins': 'dins la mitjana', 'web': 'laneuenxifres.cat'},
     'es': {'sub': 'Pirineo de Cataluña · Sentinel-2', 'img': 'Imagen del {d}',
-           'neu': 'superficie nevada', 'hab': 'de lo habitual', 'cota': 'cota de nieve',
+           'neu': 'superficie nevada', 'hab': 'de lo habitual', 'temp': 'temporadas, de más a menos nieve', 'cota': 'cota de nieve',
            'sobre': 'por encima', 'sota': 'por debajo', 'dins': 'dentro de la media', 'web': 'laneuenxifres.cat/es/'},
     'en': {'sub': 'Catalan Pyrenees · Sentinel-2', 'img': 'Image from {d}',
-           'neu': 'snow-covered area', 'hab': 'of usual', 'cota': 'snow line',
+           'neu': 'snow-covered area', 'hab': 'of usual', 'temp': 'seasons, most to least snow', 'cota': 'snow line',
            'sobre': 'above usual', 'sota': 'below usual', 'dins': 'about usual', 'web': 'laneuenxifres.cat/en/'},
 }
 TITOL = {'ca': 'La neu en xifres', 'es': 'La nieve en cifras', 'en': 'Snow in Numbers'}
@@ -124,6 +124,23 @@ def respecte_habitual(serie, data):
     """El mateix % que la portada: última data de la temporada en curs vs. mitjana de les altres."""
     h = serie_s2.habitual(serie['dies'], data, ZONA)
     return (h['pct'], h['terc']) if h else (None, None)
+
+
+def posicio(serie, data, zona=ZONA):
+    """{'lloc': 8, 'de': 8} o None si no es pot dir (scripts/serie_s2.py)."""
+    return serie_s2.posicio(serie['dies'], data, zona)
+
+
+def ordinal(n, llengua):
+    """En femení (la temporada): «8a», «8.ª», «8th»."""
+    if llengua == 'en':
+        return '%d%s' % (n, 'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th'))
+    return '%d%s' % (n, '.ª' if llengua == 'es' else 'a')
+
+
+def text_posicio(p, llengua):
+    """«8a de 8» (com comu.js, window.posicioText)."""
+    return {'ca': '%s de %d', 'es': '%s de %d', 'en': '%s of %d'}[llengua] % (ordinal(p['lloc'], llengua), p['de'])
 
 
 def mostra_cota(z):
@@ -166,7 +183,12 @@ def pinta(llengua, act, hab, terc, fons):
     escriu(dr, reg, (e(MARGE + 2), e(140)), sub, encongeix(dr, sub, 'm', 25, ample - e(2)), suau)
 
     caixes = [(num(z['neu_est_ha'] / 100, llengua) + ' km²', t['neu'] + (f" · {str(z['pct_nevat']).replace('.', ',') if llengua != 'en' else z['pct_nevat']} %" if z.get('pct_nevat') is not None else ''))]
-    if hab is not None:
+    p = (act.get('posicions') or {}).get(ZONA)
+    if p:      # primer els km² i la posició entre temporades; el % de l'habitual, després
+        caixes.append((text_posicio(p, llengua), t['temp']))
+        if hab is not None:
+            caixes.append((f'{hab} %', t['hab']))
+    elif hab is not None:
         lo, hi = terc if terc else (85, 115)     # la mateixa regla que la portada (judiciHabitual)
         estat = t['sobre'] if hab > hi else t['sota'] if hab < lo else t['dins']
         caixes.append((f'{hab} %', f"{t['hab']} · {estat}"))
@@ -237,11 +259,11 @@ PAGINES = {
                 'en': ('Pictures of the day', 'The snowy Pyrenees from space: one true-colour Sentinel-2 image for every clear day.')},
 }
 FRANJA = {
-    'ca': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevats', 'hab': "{v} % de l'habitual",
+    'ca': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevats', 'pos': '{p} temporades', 'hab': "{v} % de l'habitual",
            'val': 'Sentinel-2 encerta el {p} % dels dies', 'val2': '{n} comparacions amb {e} estacions XEMA'},
-    'es': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevados', 'hab': '{v} % de lo habitual',
+    'es': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² nevados', 'pos': '{p} temporadas', 'hab': '{v} % de lo habitual',
            'val': 'Sentinel-2 acierta el {p} % de los días', 'val2': '{n} comparaciones con {e} estaciones XEMA'},
-    'en': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² of snow', 'hab': '{v} % of usual',
+    'en': {'img': 'Sentinel-2, {d}', 'neu': '{v} km² of snow', 'pos': '{p} seasons', 'hab': '{v} % of usual',
            'val': 'Sentinel-2 is right on {p} % of days', 'val2': '{n} comparisons with {e} XEMA stations'},
 }
 
@@ -299,6 +321,9 @@ def pinta_pagina(llengua, pag, act, hab, val, fons, pagines=None):
         trossos = [fr['val'].format(p=round(100 * val['exactitud'])), fr['val2'].format(n=num(val['n'], llengua), e=val['estacions'])]
     else:
         trossos = [fr['img'].format(d=data_curta(act['data'], llengua)), fr['neu'].format(v=num(z['neu_est_ha'] / 100, llengua))]
+        p = (act.get('posicions') or {}).get(ZONA)
+        if p:
+            trossos.append(fr['pos'].format(p=text_posicio(p, llengua)))
         if hab is not None:
             trossos.append(fr['hab'].format(v=hab))
     text = '  ·  '.join(trossos)
@@ -332,6 +357,7 @@ def llegeix():
     # Com la portada (dinsTemporada): només 1 de novembre – 1 de juny, perquè el % sigui exactament el mateix
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']
     hab, terc = respecte_habitual(serie, act['data'])
+    act['posicions'] = {nom: posicio(serie, act['data'], nom) for nom in act['zones']}
     val = None
     try:
         v = json.load(open(os.path.join(ARREL, 'dades', 'validacio.json'), encoding='utf-8'))
@@ -387,7 +413,9 @@ def prova(carpeta):
         'cota-alta': (cas(cota=None, cota_text='> 3100 m', pct_nevat=3.0), 8, terc),
         'cota-baixa': (cas(cota=None, cota_text='< 1000 m', pct_nevat=97.5), 1250, None),
         'maxims': (dict(cas(cota=3100, cota_text='3100 m', pct_nevat=100.0, neu_est_ha=1234567, r2=0.99), data='2027-09-30'), 1250, terc),
-        'sense-habitual': (cas(cota=2125, cota_text='2125 m'), None, None),
+        'sense-habitual': (dict(cas(cota=2125, cota_text='2125 m'), posicions={}), None, None),
+        'sense-posicio': (dict(cas(cota=2125, cota_text='2125 m'), posicions={}), 39, terc),
+        'posicio-llarga': (dict(cas(cota=2125, cota_text='2125 m'), posicions={ZONA: {'lloc': 28, 'de': 30}}), 1250, terc),
         'sense-neu': (cas(cota=None, cota_text='dades insuficients', pct_nevat=0.0, neu_est_ha=0), 0, terc),
     }
     errors = []
@@ -407,7 +435,9 @@ def main():
                               'cota': z.get('cota') if mostra_cota(z) else None,
                               # part visible de la zona (per a l'indicador de confiança, com a la portada)
                               'visible': act.get('visible') if nom == "Tota l'àrea" or z.get('pct_sense_dades') is None
-                              else round(100 - z['pct_sense_dades'])}
+                              else round(100 - z['pct_sense_dades']),
+                              # posició entre les temporades que es poden comparar aquell dia (1a = la que té més neu)
+                              'posicio': act['posicions'][nom]}
     with open(os.path.join(ARREL, 'dades', 'avui.json'), 'w', encoding='utf-8') as fh:
         json.dump(avui, fh, ensure_ascii=False, separators=(',', ':'))
     print('Targeta feta:', act['data'], 'habitual', hab)

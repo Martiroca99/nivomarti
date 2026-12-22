@@ -13,6 +13,8 @@
   json('dades/avui.json').then(function (a) {
     var z = a.zones && a.zones["Tota l'àrea"];
     if (z && z.km2 != null) { posa('px-km2', num(z.km2)); }
+    var p = window.posicioText && window.posicioText(z && z.posicio);   // la posició entre temporades va davant del % de l'habitual
+    if (p) { posa('px-pos', p.curt); posa('px-pos-t', p.que); $('px-pos-x').hidden = false; }
     if (a.habitual != null) { posa('px-hab', num(a.habitual) + '<span class="unitat">%</span>'); }
     if (a.data) {
       var d = new Date(a.data + 'T12:00:00');

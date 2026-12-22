@@ -9,6 +9,8 @@ Regles:
 - Un dia compta per a una zona si se'n veia almenys la meitat. L'última imatge sempre compta: és la xifra d'avui.
 - Entre dues imatges clares es fa una recta, només si són a 15 dies o menys. Fora d'això el valor és desconegut
   (None), mai zero. Calen 3 imatges per tenir sèrie.
+- Posició entre temporades: 1 + les altres amb més neu aquell mateix dia. Cal que sigui el dia de la imatge, 5 temporades
+  més per comparar, la zona vista almenys a mitges i una mitjana del 5 % de la zona o més.
 - L'habitual és la mitjana de les altres temporades el mateix dia (3 o més). «Normal» és el seu terç central (5 o més).
 """
 import datetime as dt
@@ -20,6 +22,7 @@ MAX_TAPAT = 50      # % de la zona sense dades: més tapat, el dia no compta (au
 MIN_IMATGES = 3
 MIN_TEMPORADES = 3
 MIN_TERC = 5
+MIN_POSICIO = 5     # altres temporades per donar la posició
 
 
 def temporada(d):
@@ -97,3 +100,24 @@ def habitual(dies, data, zona, unitats_ha=1):
         return {'k': k, 'dia': (dt.date(actual, 11, 1) + dt.timedelta(days=k)).isoformat(), 'valor': meva[k], 'mitjana': mitj,
                 'pct': round(100 * meva[k] / mitj), 'terc': tercils_pct(v.values(), mitj), 'altres': v, 'anys': anys}
     return None
+
+
+def area_ha(dies, zona):
+    """Superfície de la zona, deduïda del dia més nevat (index.html, areaDe)."""
+    b = None
+    for d in dies:
+        z = d['zones'].get(zona)
+        if z and (z.get('pct_nevat') or 0) >= 20 and z.get('neu_est_ha') is not None and (b is None or z['pct_nevat'] > b['pct_nevat']):
+            b = z
+    return 100 * b['neu_est_ha'] / b['pct_nevat'] if b else None
+
+
+def posicio(dies, data, zona):
+    """Lloc de la temporada entre les que es poden comparar el dia de la imatge «data» (1 = la que té més neu): {lloc, de} o None."""
+    ara = next((d['zones'].get(zona) for d in dies if d['data'] == data), None)
+    if not ara or (ara.get('pct_sense_dades') or 0) > MAX_TAPAT:
+        return None
+    h, area = habitual(dies, data, zona), area_ha(dies, zona)
+    if not h or h['dia'] != data or len(h['altres']) < MIN_POSICIO or (area and h['mitjana'] < 0.05 * area):
+        return None
+    return {'lloc': 1 + sum(1 for x in h['altres'].values() if x > h['valor']), 'de': len(h['altres']) + 1}

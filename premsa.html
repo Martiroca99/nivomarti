@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=5a8a5c0c">
+  <link rel="stylesheet" href="estil.min.css?v=3e316bd9">
   <style>
   .premsa-intro { font-size: 1.05rem; }
   .premsa-text { position: relative; background: var(--fons); border-left: 4px solid var(--neu); border-radius: 0 8px 8px 0; padding: 10px 14px 12px; margin: 6px 0 14px; }
@@ -620,6 +620,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>S'actualitzen soles amb les mateixes dades que la resta del web.</p>
   <div class="xifres premsa-xifres" data-xifres>
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de neu a l'última imatge Sentinel-2 (<span id="px-data">–</span>)</span></div>
+    <div class="xifra" id="px-pos-x" hidden translate="no"><span class="valor" id="px-pos">–</span><span class="etiqueta" id="px-pos-t"></span></div>
     <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superfície nevada habitual per a aquesta data</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">dels dies, Sentinel-2 encerta si hi ha neu al punt d'una estació XEMA (validació amb <span id="px-est">–</span> estacions)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">mida del píxel del mapa de neu (Sentinel-2)</span></div>
@@ -669,8 +670,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=166"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=168"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=1" defer></script>
-<script src="premsa.js?v=17" defer></script>
+<script src="premsa.js?v=18" defer></script>
 </body>
 </html>

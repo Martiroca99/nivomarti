@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=945096bc"></script>
+  <script src="i18n/es.js?v=1201cbab"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Prensa: datos, imágenes y logotipos · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=5a8a5c0c">
+  <link rel="stylesheet" href="estil.min.css?v=3e316bd9">
   <style>
   .premsa-intro { font-size: 1.05rem; }
   .premsa-text { position: relative; background: var(--fons); border-left: 4px solid var(--neu); border-radius: 0 8px 8px 0; padding: 10px 14px 12px; margin: 6px 0 14px; }
@@ -624,6 +624,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>Se actualizan solas con los mismos datos que el resto de la web.</p>
   <div class="xifres premsa-xifres" data-xifres>
     <div class="xifra"><span class="valor" id="px-km2">–</span><span class="etiqueta">km² de nieve en la última imagen Sentinel-2 (<span id="px-data">–</span>)</span></div>
+    <div class="xifra" id="px-pos-x" hidden translate="no"><span class="valor" id="px-pos">–</span><span class="etiqueta" id="px-pos-t"></span></div>
     <div class="xifra"><span class="valor" id="px-hab">–</span><span class="etiqueta">de la superficie nevada habitual para esta fecha</span></div>
     <div class="xifra"><span class="valor" id="px-val">–</span><span class="etiqueta">de los días, Sentinel-2 acierta si hay nieve en el punto de una estación XEMA (validación con <span id="px-est">–</span> estaciones)</span></div>
     <div class="xifra"><span class="valor">20<span class="unitat">m</span></span><span class="etiqueta">tamaño del píxel del mapa de nieve (Sentinel-2)</span></div>
@@ -672,8 +673,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=166"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=168"></script><i id="comu-llest" hidden></i>
 <script src="dades-web.js?v=1" defer></script>
-<script src="premsa.js?v=17" defer></script>
+<script src="premsa.js?v=18" defer></script>
 </body>
 </html>
