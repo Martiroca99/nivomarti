@@ -22,6 +22,7 @@ on:
       - "Pistes d'esquí (OpenStreetMap)"
       - "Qualitat dels productes"
       - "Recàlcul sense Earth Engine"
+      - "Publica un càlcul de reserva"
       - "Refugis (OpenStreetMap)"
       - "Rutes d'esquí de muntanya (OpenStreetMap)"
       - "Aigua de la neu d'alta resolució"

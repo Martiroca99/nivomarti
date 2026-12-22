@@ -56,6 +56,9 @@ def main():
     if not (act and idx and zones and act.get('mapa')):
         print('Falten dades: res a fer.')
         return 0
+    if act.get('origen') == 'reserva':
+        print('Càlcul de reserva: no es desa com a observació.')
+        return 0
     limits, mida = idx['limits'], tuple(idx['mida_hd'])
     if any(abs(a - b) > 1e-6 for p, q in zip(limits, act['mapa']['limits']) for a, b in zip(p, q)):
         raise SystemExit("Els límits del mapa i els del timelapse no coincideixen: no es desa res.")

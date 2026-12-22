@@ -3665,5 +3665,10 @@
  "Dies amb imatge clara: 7": "Days with a clear image: 7",
  "Tendència: 1,3 punts menys per dècada (1984–2021).": "Trend: 1.3 points less per decade (1984–2021).",
  "Tendència: 1,3 punts més per dècada (1984–2021).": "Trend: 1.3 points more per decade (1984–2021).",
- "Interval del 95 % del pendent: de −14,2 a −2,3 punts per dècada.": "95 % interval of the slope: −14.2 to −2.3 points per decade."
+ "Interval del 95 % del pendent: de −14,2 a −2,3 punts per dècada.": "95 % interval of the slope: −14.2 to −2.3 points per decade.",
+ "Càlcul de reserva": "Backup calculation",
+ "Càlcul de reserva · 7 des.": "Backup calculation · 7 Dec",
+ "· Càlcul de reserva · 7 des.": "· Backup calculation · 7 Dec",
+ "de l'habitual (no es compara: càlcul de reserva)": "of usual (not compared: backup calculation)",
+ "no es compara: càlcul de reserva": "not compared: backup calculation"
 }

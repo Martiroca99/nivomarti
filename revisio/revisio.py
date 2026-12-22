@@ -190,7 +190,11 @@ def revisa_dades():
             comprova_zona('serie.json', d['data'], nom, z)
         if not (0 <= d.get('visible', -1) <= 100):
             error('dades', f'serie.json {d["data"]}: visible fora de rang ({d.get("visible")})')
-    if dates and dates[-1] < act['data']:
+    if act.get('origen') == 'reserva':
+        avis('dades', f'el web ensenya un càlcul de reserva del {act["data"]} (fet sense Earth Engine)')
+        if act['data'] in dates:
+            error('dades', f'el {act["data"]} és un càlcul de reserva i no pot ser a serie.json')
+    elif dates and dates[-1] < act['data']:
         error('dades', f'serie.json acaba el {dates[-1]} però actual.json és del {act["data"]}')
     # Forats dins la temporada actual (de novembre a maig)
     t = temporada_actual()
@@ -268,7 +272,12 @@ def revisa_coherencia():
     ultim = serie['dies'][-1]['data'] if serie.get('dies') else None
     if avui.get('data') != act.get('data'):
         probl.append(f'avui.json (widget i targeta) és del {avui.get("data")} però actual.json és del {act.get("data")}')
-    if ultim and ultim != act.get('data'):
+    if avui.get('origen') != act.get('origen'):
+        probl.append('avui.json i actual.json no diuen el mateix sobre si és un càlcul de reserva')
+    if act.get('origen') == 'reserva':
+        if avui.get('habitual') is not None or any(z.get('posicio') for z in (avui.get('zones') or {}).values()):
+            probl.append('avui.json compara un càlcul de reserva amb altres temporades')
+    elif ultim and ultim != act.get('data'):
         probl.append(f'l\'última imatge de serie.json ({ultim}) no és la d\'actual.json ({act.get("data")})')
     for nom, z in act.get('zones', {}).items():
         a = (avui.get('zones') or {}).get(nom)

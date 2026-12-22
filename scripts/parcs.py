@@ -176,7 +176,7 @@ def main():
                 te = float(tot[s].sum())
                 r['bandes'].append({'de': a, 'a': b if b < 9999 else None, 'km2': round(te, 1), 'pct_nevat': round(float(e[s].sum()) / te * 100, 1) if te >= 0.5 else None})
             hist = {str(t): v[1][2][i] for t, v in sorted(triats.items()) if v[1][2][i] is not None}
-            if len(hist) >= np_.TEMP_MIN:
+            if len(hist) >= np_.TEMP_MIN and act.get('origen') != 'reserva':     # un càlcul de reserva no es compara
                 r['altres'] = hist
                 r['mitjana_altres'] = round(sum(hist.values()) / len(hist), 1)
                 tol = max(SEMBLANT_KM2, SEMBLANT * r['mitjana_altres'])
