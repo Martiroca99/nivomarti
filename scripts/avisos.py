@@ -411,9 +411,11 @@ def cua(a):
 def envia_propi(m):
     """Envia un missatge pel servidor propi (avisos-servidor/), tanda a tanda. Si falla, m['despres'] diu on s'ha quedat."""
     token = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
-    if not token or not os.path.exists(avisos_servidor.FITXER):      # encara no s'ha publicat el servidor
+    if not token or not os.path.exists(avisos_servidor.FITXER):
         return 0
     srv = llegeix_json('dades', 'avisos-servidor.json')
+    if not srv.get('url'):      # encara no s'ha publicat el servidor: el fitxer només diu «actiu»: false
+        return 0
     n = 0
     while True:
         for intent in range(3):
