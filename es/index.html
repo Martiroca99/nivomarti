@@ -13,7 +13,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>¿Hay nieve en el Pirineo? Nieve hoy, cota y mapa · La nieve en cifras</title>
-  <meta name="description" content="¿Hay nieve en el Pirineo? Mira dónde hay y a partir de qué cota: mapa de la nieve en el Pirineo de Cataluña con cada imagen del satélite Sentinel-2, cota de nieve por orientación y % de lo habitual.">
+  <meta name="description" content="¿Hay nieve en el Pirineo? Imagen del 15 de diciembre de 2026: 532 km² de nieve en el Pirineo catalán, el 14,2 % del terreno por encima de 1.000 m y el 31 % de lo habitual. Mapa y cota de nieve con Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -865,8 +865,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
-    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² de nieve</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">del terreno</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de lo habitual</span></span></p>
-    <p class="ra-frase" id="ra-frase" translate="no" hidden></p>
+    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² de nieve</span></span><span class="ra-x"><b id="ra-pct">14,2 %</b> <span id="ra-pct-t">del terreno por encima de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">de lo habitual</span></span></p>
+    <p class="ra-frase" id="ra-frase" translate="no">En la última imagen despejada del satélite Sentinel-2, del 15 de diciembre de 2026, hay 532 km² de nieve en el Pirineo catalán: el 14,2 % del terreno por encima de 1.000 m y el 31 % de la superficie nevada habitual para esta fecha.</p>
     <p class="ra-detall" id="ra-detall" translate="no"></p>
   </div>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>

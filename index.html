@@ -9,7 +9,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres</title>
-  <meta name="description" content="Hi ha neu al Pirineu? Mira on n'hi ha i a partir de quina cota: mapa de la neu al Pirineu de Catalunya amb cada imatge del satèl·lit Sentinel-2, cota de neu per orientació i % de l'habitual.">
+  <meta name="description" content="Hi ha neu al Pirineu? Imatge del 15 de desembre de 2026: 532 km² de neu al Pirineu català, el 14,2 % del terreny per sobre de 1.000 m i el 31 % de l'habitual. Mapa i cota de neu amb Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ca_ES">
@@ -864,8 +864,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
-    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">–</b> <span>km² de neu</span></span><span class="ra-x"><b id="ra-pct">–</b> <span id="ra-pct-t">del terreny</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de l'habitual</span></span></p>
-    <p class="ra-frase" id="ra-frase" translate="no" hidden></p>
+    <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² de neu</span></span><span class="ra-x"><b id="ra-pct">14,2 %</b> <span id="ra-pct-t">del terreny per sobre de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">de l'habitual</span></span></p>
+    <p class="ra-frase" id="ra-frase" translate="no">A l'última imatge clara del satèl·lit Sentinel-2, del 15 de desembre de 2026, hi ha 532 km² de neu al Pirineu català: el 14,2 % del terreny per sobre de 1.000 m i el 31 % de la superfície nevada habitual per aquesta data.</p>
     <p class="ra-detall" id="ra-detall" translate="no"></p>
   </div>
   <div class="resposta-dia espera" id="resposta-dia" data-xifres>

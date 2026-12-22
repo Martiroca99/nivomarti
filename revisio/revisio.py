@@ -288,6 +288,14 @@ def revisa_coherencia():
         probl += ['story: ' + d for d in diferencies(llegeix_json('dades/story.json'), avui, act)]
     except Exception as e:
         probl.append(f'no es poden comparar les xifres de la story amb les de la portada: {e}')
+    # La xifra escrita a l'HTML i a la metadescripció de la portada (scripts/xifra_portada.py)
+    try:
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        from xifra_portada import diferencies as dif_xifra
+        if os.environ.get('REVISIO_PROVA') != 'true':      # en una branca, les dades són de main i l'HTML no
+            probl += [f'{pag}: la xifra escrita a l\'HTML no és la d\'avui.json' for pag in dif_xifra(avui)]
+    except Exception as e:
+        probl.append(f'no es pot comprovar la xifra escrita a la portada: {e}')
     # Les dades derivades han d'anar amb l'última imatge
     try:
         fusio = llegeix_json('dades/fusio.json')
