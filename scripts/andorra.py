@@ -114,7 +114,8 @@ def marc_timelapse(ample=2 * MIDA_TL):
 
 
 def calcula_dia(data, c):
-    """(registre, perfils) d'un dia, i les seves classes. (None, None) si aquell dia no es veu prou terreny."""
+    """(registre, perfils) d'un dia, i les seves classes. (None, None) si aquell dia no es veu prou terreny.
+    El registre porta el perfil per franges de cada zona, amb decimals: només es desa a actual.json (vegeu actualitza)."""
     if fraccio_sense_nuvol(data, c) < MIN_SENSE_NUVOL:
         return None, None
     files, vist, neu = motor.calcula(motor.imatge(data, 'l1c', c), c)
@@ -122,7 +123,7 @@ def calcula_dia(data, c):
     if visible < web.MIN_VISIBLE:
         return None, None
     desa_classes(data, vist, neu & vist, c)
-    return web.resultat_dia(files, c['noms'], data, visible), web.perfils_dia(files, c['noms'])
+    return web.resultat_dia(files, c['noms'], data, visible, amb_perfil=True), web.perfils_dia(files, c['noms'])
 
 
 # ---------------------------------------------------------------- sèries
@@ -130,12 +131,16 @@ def ara():
     return dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
 
 
+def franges():
+    return ['%d-%d' % (web.COTA_MIN + i * web.PAS, web.COTA_MIN + (i + 1) * web.PAS) for i in range(web.N_FRANGES)]
+
+
 def desa_series(fets, perfils, fora, noms):
     web.desa(F_SERIE, {'actualitzat': ara(),
                        'parametres': dict(web.PAR, escala_m=motor.RES, min_visible=web.MIN_VISIBLE,
                                           cota_min=web.COTA_MIN, cota_max=web.COTA_MAX, pas=web.PAS),
                        'zones': [TOTA] + noms, 'dies': [fets[d] for d in sorted(fets)]})
-    web.desa(F_PERFILS, {'franges': ['%d-%d' % (web.COTA_MIN + i * web.PAS, web.COTA_MIN + (i + 1) * web.PAS) for i in range(web.N_FRANGES)],
+    web.desa(F_PERFILS, {'franges': franges(),
                          'ordre': ['total', 'N', 'E', 'S', 'O'], 'dies': {d: perfils[d] for d in sorted(perfils)}})
     web.desa(F_DESCARTATS, sorted(fora)[-DIES_FORA:])
 
@@ -285,11 +290,20 @@ def desa_avui(actual, dies):
             'posicio': serie_s2.posicio(dies, actual['data'], n)} for n, z in actual['zones'].items()}})
 
 
-def acaba(fets, perfils, c, avui, anys, refes_mapes):
+def amb_perfil(dia, perfils, fi, vell):
+    """El dia amb el perfil per franges de cada zona, com dades/actual.json: sense ell la portada no pot dir on comença la neu i
+    escriu «Neu dispersa». Per ordre: el d'ara mateix, el que ja hi havia desat del mateix dia o, si no, el de perfils.json (enters)."""
+    if not fi and vell.get('data') == dia['data'] and vell.get('m') == dia['m']:
+        fi = {n: z['perfil'] for n, z in vell['zones'].items() if z.get('perfil')}
+    fi = fi or {n: dict(zip(['franges', 'total', 'N', 'E', 'S', 'O'], [franges()] + p)) for n, p in perfils.items()}
+    return dict(dia, zones={n: dict(z, perfil=fi[n]) for n, z in dia['zones'].items()})
+
+
+def acaba(fets, perfils, fins, c, avui, anys, refes_mapes):
     data = max(fets)
     visibles = {d: r['visible'] for d, r in fets.items()}
     vell = web.llegeix(F_ACTUAL, {})
-    actual = dict(fets[data], actualitzat=ara(), properes=properes_passades(avui), parcials=[])
+    actual = dict(amb_perfil(fets[data], perfils[data], fins.get(data), vell), actualitzat=ara(), properes=properes_passades(avui), parcials=[])
     mapa = vell.get('mapa')
     if refes_mapes or not mapa or mapa['data'] != data or mapa['mm'] != web.VERSIO_MASCARA or mapa['m'] != web.VERSIO_MAPA:
         mapa = tots_els_mapes(data, visibles, c)
@@ -307,7 +321,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
     """Calcula els dies que falten i, si hi ha res de nou, refà els fitxers que en depenen."""
     serie, perfils = web.llegeix(F_SERIE, {'dies': []}), web.llegeix(F_PERFILS, {'dies': {}})['dies']
     fets, fora = {d['data']: d for d in serie['dies']}, set(web.llegeix(F_DESCARTATS, []))
-    nous = []
+    nous, fins = [], {}
     for data in dies:
         if not refes and (data in fora or fets.get(data, {}).get('m') == web.VERSIO_MASCARA):
             continue
@@ -321,6 +335,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
             fora.add(data)
             print('%s: massa núvols' % data, flush=True)
         else:
+            fins[data] = {n: z.pop('perfil') for n, z in dia['zones'].items()}
             fets[data], perfils[data] = dia, perfil
             fora.discard(data)
             nous.append(data)
@@ -329,7 +344,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
                 data, z['neu_est_ha'] / 100, z['pct_nevat'], z['cota'], dia['visible'], time.time() - t), flush=True)
         desa_series(fets, perfils, fora, c['noms'])
     anys = sorted({serie_s2.temporada(d) for d in nous} | {serie_s2.temporada(avui)})
-    acaba(fets, perfils, c, avui, anys, refes_mapes or max(fets) in nous)
+    acaba(fets, perfils, fins, c, avui, anys, refes_mapes or max(fets) in nous)
 
 
 def main():

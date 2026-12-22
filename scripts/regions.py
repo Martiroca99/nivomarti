@@ -190,6 +190,7 @@ def genera_andorra(html):
     p.canvia("(per sobre de ' + num(1000) + '\\u00a0m) ", "' + '", 2)
     p.patro(r'\b3100\b', str(c1), html.count('3100'))
     p.canvia('3.100', '3.000', None)
+    p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
     p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)
     # Sense estacions ni sèrie MODIS, els seus gràfics no es pinten
     p.patro(r'function pintaEstacio\([^)]*\) \{', lambda m: m[0] + ' return;')
