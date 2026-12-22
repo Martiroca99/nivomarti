@@ -9,6 +9,7 @@ import rasterio
 from rasterio.transform import from_origin
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapes  # noqa: E402
 import motor  # noqa: E402
 import recalcula  # noqa: E402
 
@@ -52,6 +53,39 @@ prova('hectàrees: neu, vistes i totals', np.allclose([sum(f[k] for f in files) 
 nuvol = {k: np.full_like(a, {'SCL': 9, 'B11': 4500}.get(k, 6000)) for k, a in im.items()}
 _, vist2, neu2 = motor.calcula({'A': im, 'B': nuvol}, c)
 prova('una segona passada ennuvolada no tapa la primera', (neu2 == neu).all() and (vist2 == vist).all())
+
+# ---- el llindar es llegeix del càlcul del web: si baixa a 0,4, la reserva el segueix sense tocar res aquí
+vell = motor.web.PAR
+motor.web.PAR = dict(vell, ndsi=0.4)
+obert = list(casos).index('el mateix píxel fora del bosc')
+_, _, neu04 = motor.calcula({'A': im}, c)
+motor.web.PAR = vell
+prova('segueix el llindar d\'NDSI del web (0,4)', neu04[0, obert] and (np.delete(neu04, obert) == np.delete(neu, obert)).all())
+
+# ---- mapes: les mateixes classes que la xifra, i el mateix tall en peces que els fitxers publicats
+clapa = {k: a.copy() for k, a in im.items()}
+for k, x in zip(('B03', 'B04', 'B08', 'B11', 'SCL'), (3000, 2800, 3000, 2200, 5)):
+    clapa[k][0, 1] = x                      # NDSI 0,15 i brillant: neu en clapes
+_, vist3, neu3 = motor.calcula({'A': clapa}, c)
+cl = mapes.classes({'A': clapa}, vist3, neu3, c)[0]
+prova('mapa: neu on la xifra compta neu', ((cl == mapes.NEU) == neu3[0]).all())
+prova('mapa: clapes, núvol i sense imatge', (cl[1], cl[list(casos).index('núvol')], cl[-1]) == (mapes.CLAPES, mapes.DUBTE, 0))
+mapa = motor.web.llegeix(motor.web.F_ACTUAL, {})['mapa']
+(s_, w_), (n_, e_) = mapa['limits']
+peces = mapes.peces(w_, e_, s_, n_)
+prova('mapa: les peces són les publicades', len(peces) == len(mapa['capes']['neu_parts']) and all(
+    p[0] == q['fitxer'] and np.allclose(p[1], q['limits'], atol=1e-7)
+    and mapes.Image.open(os.path.join(motor.ARREL, p[0])).size == p[2:] for p, q in zip(peces, mapa['capes']['neu_parts'])))
+
+# Un quadrat de 2 km amb el centre a 1,5° E 42,5° N ha de caure al centre del marc, en graus i en Web Mercator
+(x,), (y,) = mapes.motor.rasterio.warp.transform('EPSG:4326', motor.CRS, [1.5], [42.5])
+quadrat = np.zeros((500, 500), 'uint8')
+quadrat[200:300, 200:300] = mapes.NEU
+g = {'T': from_origin(x - 5000, y + 5000, 20, 20), 'forma': (500, 500)}
+for merc in (False, True):
+    m = mapes.Marc(1.46, 42.47, 1.54, 42.53, 800, mercator=merc)
+    f, k = np.nonzero(m.mostra(quadrat, g, mapes.Resampling.nearest))
+    prova('mapa: posició %s' % m.crs, abs(f.mean() - m.forma[0] / 2) < 2 and abs(k.mean() - 400) < 2)
 
 # ---- retall i reducció de 10 m a 20 m
 with tempfile.TemporaryDirectory() as d:

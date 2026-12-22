@@ -33,6 +33,7 @@ sys.modules['ee'] = types.ModuleType('ee')
 import actualitza_neu as web  # noqa: E402
 
 CRS, RES = 'EPSG:32631', 20
+MARGE = 4000                # m que la graella s'estén al voltant de les zones
 TESSELES = ('CH', 'DH', 'CG', 'DG')                 # tessel·les 31T que cobreixen totes les zones
 AWS = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
@@ -80,9 +81,9 @@ def graella():
                 recorre(x)
     for g in geoms:
         recorre(g['coordinates'])
-    # Alineada amb els píxels de 20 m de Sentinel-2
-    x0, y1 = np.floor(min(xs) / RES) * RES, np.ceil(max(ys) / RES) * RES
-    forma = int(np.ceil((y1 - min(ys)) / RES)), int(np.ceil((max(xs) - x0) / RES))
+    # Alineada amb els píxels de 20 m de Sentinel-2. El marge és per als mapes, que ensenyen també el voltant de l'àrea
+    x0, y1 = np.floor(min(xs) / RES) * RES - MARGE, np.ceil(max(ys) / RES) * RES + MARGE
+    forma = int(np.ceil((y1 - min(ys) + MARGE) / RES)), int(np.ceil((max(xs) + MARGE - x0) / RES))
     return geoms, [f['properties']['nom'] for f in z['features']], from_origin(x0, y1, RES, RES), forma
 
 
@@ -245,7 +246,7 @@ def es_neu(im, ndsi, c):
     v, r, n, s = (im[b] for b in ('B03', 'B04', 'B08', 'B11'))
     terra = ~c['aigua']
     O, P, B = web.NEU_OMBRA, web.NEU_OMBRA_PROFUNDA, web.NEU_BARREJA
-    llindar = np.where(c['bosc'], np.float32(web.PAR['ndsiBosc']), np.float32(web.PAR['ndsi']))
+    llindar = np.where(c['bosc'], np.float32(min(web.PAR['ndsiBosc'], web.PAR['ndsi'])), np.float32(web.PAR['ndsi']))
     return (((ndsi >= llindar) & (n > web.LLINDAR_NIR * 1e4))
             | ((ndsi >= B['ndsi']) & (r > B['vermell'] * 1e4))
             | ((ndsi >= O['ndsi']) & (n > O['nir'] * 1e4) & (v > O['verd'] * 1e4) & terra)
