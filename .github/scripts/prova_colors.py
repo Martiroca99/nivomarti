@@ -79,7 +79,7 @@ for f in ('index.html', 'clima.js'):
     clar = llegeix(f, r'var ORIENT = ')
     nord = llegeix(f, r'function colorOr\(o\)')[0]
     paletes += [(f'{f}: orientacions', 'clar', clar + NEU[:1]), (f'{f}: orientacions', 'fosc', [nord] + clar[1:] + NEU[1:])]
-for f, patro in (('fusio.js', r'var COL = '), ('cronica.js', r'var COL = ')):
+for f, patro in (('fusio.js', r'var COL = '), ('grans-nevades.js', r'var COL = ')):
     c = llegeix(f, patro)
     paletes += [(f, 'clar', c[::2]), (f, 'fosc', c[1::2])]
 paletes += [('laboratori.js', 'clar', llegeix('laboratori.js', r'var PAL_C = ')), ('laboratori.js', 'fosc', llegeix('laboratori.js', r'var PAL_F = '))]
