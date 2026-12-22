@@ -19,7 +19,7 @@
       zones.map(function (z) { return '<text x="' + z.x + '" y="' + z.y + '">' + (window.tradueix || String)(z.nom) + '</text>'; }).join('') + '</svg>';
     img[1].insertAdjacentHTML('afterend', capa);
     var svg = marc.querySelector('.lf-zones');
-    var mida = function () { var w = marc.clientWidth; if (w) { svg.style.fontSize = (w < 500 ? 10.5 : 14) * m[0] / w + 'px'; } };
+    var mida = function () { var w = marc.clientWidth; if (w) { svg.style.fontSize = (w < 500 ? 11.2 : 14) * m[0] / w + 'px'; } };
     mida();
     if ('ResizeObserver' in window) { new ResizeObserver(mida).observe(marc); }
   }

@@ -77,7 +77,7 @@
       if (capa && clauCapa !== (clauCapa = [tx, ty, s, w0].join())) {
         var svg = capa.firstChild;
         capa.style.cssText = 'left:' + tx + 'px;top:' + ty + 'px;width:' + w0 * s + 'px;height:' + h0 * s + 'px';
-        svg.style.fontSize = (W < 600 ? 11 : 15) * svg.viewBox.baseVal.width / (w0 * s) + 'px';
+        svg.style.fontSize = (W < 600 ? 11.5 : 15) * svg.viewBox.baseVal.width / (w0 * s) + 'px';
       }
       ib.style.clipPath = 'inset(0 0 0 ' + (p * 100).toFixed(3) + '%)';
       var x = tx + p * w0 * s;
