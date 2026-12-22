@@ -13,7 +13,7 @@ Escriu a andorra/dades/:
   serie.json       un registre per dia amb imatge, amb els camps que llegeix serie-s2.js
   actual.json      l'última imatge: detall per altitud i orientació de cada parròquia
   neu/<dia>.png    la neu de cada dia, per al mapa i per comparar hiverns
-  foto.jpg         color real de l'última imatge, a 10 m
+  foto.webp        color real de l'última imatge, a 10 m
 i, dins d'andorra/index.html, la frase del dia i la carena (blocs marcats), perquè es llegeixin sense JavaScript.
 """
 import argparse
@@ -23,6 +23,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 
 import numpy as np
@@ -70,7 +71,12 @@ def fraccio_sense_nuvol(data, c):
     """Fracció d'Andorra amb imatge i sense núvol segons SCL: decideix si cal baixar les bandes."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
     for _, u in motor.escenes_l2a(data, 'CH'):
-        scl, (r0, r1, q0, q1) = motor.llegeix_banda(u + 'SCL.tif', c['T'], c['forma'])
+        try:
+            scl, (r0, r1, q0, q1) = motor.llegeix_banda(u + 'SCL.tif', c['T'], c['forma'])
+        except urllib.error.HTTPError as e:     # a l'arxiu públic, algun dia li falta el mapa de núvols: sense, no es pot jutjar
+            if e.code != 404:
+                raise
+            raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
         if scl is not None:
             vist[r0:r1, q0:q1] |= (scl > 0) & ~np.isin(scl, motor.SCL_NUVOL)
     return float(vist[dins].mean())
@@ -113,8 +119,9 @@ def desa_foto(data, c):
         fosc = int(np.percentile(out[k][out[k] > 0], .3) * .6)
         out[k] = np.where(out[k] > 0, np.maximum(out[k].astype('int32') - fosc, 1), 0)
     rgb = m.mostra(taula[out], {'T': T10, 'forma': forma}, Resampling.cubic)
-    mapes._jpg(rgb, os.path.join(DADES, 'foto.jpg'))
-    web.versio_petita(os.path.join(DADES, 'foto.jpg'), os.path.join(DADES, 'foto_m.jpg'), AMPLE_FOTO // 2)
+    foto = Image.fromarray(rgb.transpose(1, 2, 0))                 # WebP: pesa la meitat; la petita és JPG perquè també és la imatge per compartir
+    foto.save(os.path.join(DADES, 'foto.webp'), quality=72, method=6)
+    foto.resize((AMPLE_FOTO // 2, round(foto.height / 2)), Image.LANCZOS).save(os.path.join(DADES, 'foto_m.jpg'), quality=80, optimize=True, progressive=True)
 
 
 def calcula_dia(data, c):

@@ -49,7 +49,7 @@
     var dades = [
       ['Terreny nevat', pct(z.pct_nevat), km2(z.neu_est_ha) + (z.pct_sense_dades >= 10 ? ', amb un ' + pct(z.pct_sense_dades) + ' tapat' : '')],
       cotaNord ? ['Cota de neu a la cara nord', metres(cotaNord), 'en conjunt no n\'hi ha una de clara']
-        : ['Cota de neu', metres(z.cota), z.cota == null ? 'no n\'hi ha una de clara' : 'per sobre, més de la meitat és nevat'],
+        : ['Cota de neu', metres(z.cota), z.cota == null ? (z.pct_nevat > 85 ? 'hi ha neu gairebé a tot arreu' : 'no n\'hi ha una de clara') : 'per sobre, més de la meitat és nevat'],
       ["Respecte de l'habitual", bo ? pct(h.r) : '–', bo ? 'de la mitjana d\'altres hiverns, ' + km2(h.mitjana * 100) : 'no hi ha prou hiverns per comparar'],
       ['Posició', bo && h.posicio ? h.posicio.lloc + 'è de ' + h.posicio.de : '–', bo && h.posicio ? 'hiverns, de més neu a menys, aquest dia' : 'no hi ha prou hiverns per comparar']
     ];
@@ -133,7 +133,7 @@
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     mapa.createPane('neu').style.zIndex = 350;
     mapa.getPane('neu').style.pointerEvents = 'none';
-    var foto = matchMedia('(max-width: 760px)').matches ? 'dades/foto_m.jpg' : 'dades/foto.jpg', ops = { maxZoom: 18, attribution: '© <a href="https://www.icgc.cat">ICGC</a>' };
+    var foto = matchMedia('(max-width: 760px)').matches ? 'dades/foto_m.jpg' : 'dades/foto.webp', ops = { maxZoom: 18, attribution: '© <a href="https://www.icgc.cat">ICGC</a>' };
     capes.foto = L.imageOverlay(foto + '?d=' + A.data, A.limits_foto, { pane: 'tilePane', attribution: 'Copernicus Sentinel' });
     capes.orto = L.tileLayer(ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', ops);
     capes.topo = L.tileLayer(ICGC + 'topografic/MON3857NW/{z}/{x}/{y}.png', ops);
