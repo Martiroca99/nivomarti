@@ -235,13 +235,17 @@
     });
     return t + '.';
   }
+  // bpa.js (grau i vigència del butlletí, compartit amb tot el web): aquest fitxer és async, així que el demana ell mateix
+  function ambBpa() {
+    if (window.Bpa) { return Promise.resolve(); }
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+  }
   function allaus() {
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    json(BPA_API + avui + ';1').then(function (b) {
-      if (!b || !b.length) { throw new Error('buit'); }
+    ambBpa().then(function () { return json(BPA_API + Bpa.avui() + ';1'); }).then(function (b) {
+      b = Bpa.vigents(b);
       var zs = ZONES.map(function (z) {
         var x = b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0];
-        return { nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: x ? Number(x.grau_perill_primari) || 0 : 0 };
+        return { nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: Bpa.grau(x), partit: Bpa.partit(x) };
       });
       var igual = zs.every(function (z) { return z.g === zs[0].g; });
       // Franja de 7 quadrets (d'oest a est), un per zona, amb el color del grau: només si les zones no tenen totes el mateix grau
@@ -255,10 +259,11 @@
         v = bola(max) + ' ' + L.graus[max];
         sub = igual ? K.tot : (aMax.length <= 2 ? aMax.map(function (z) { return z.curt; }).join(', ') : f(K.zonesN, aMax.length)) + ' · ' + (altres.length ? K.restaMenys : K.resta);
       }
-      tessel('rd-allaus', v, sub + fila, frasePerill(zs));
-    }).catch(function () {
+      tessel('rd-allaus', v, sub + fila, frasePerill(zs) + (zs.some(function (z) { return z.partit; }) ? ' ' + Bpa.varia() : ''));
+    }).catch(function (e) {
       var el = $('rd-allaus'); if (el) { el.href = 'https://bpa.icgc.cat/'; el.target = '_blank'; el.rel = 'noopener'; }
-      tessel('rd-allaus', 'ICGC', L.bpa.replace(/<[^>]+>/g, ''), L.bpa);
+      var cad = window.Bpa ? Bpa.motiu(e) : '';
+      tessel('rd-allaus', 'ICGC', cad || L.bpa.replace(/<[^>]+>/g, ''), cad || L.bpa);
     });
   }
 

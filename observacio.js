@@ -278,28 +278,27 @@
   // ---------- 3. BPA ----------
   function initBpa() {
     var cont = $('b-zones');
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    json(BPA_API + avui + ';1').then(function (zones) {
-      if (!zones || !zones.length) { throw new Error('buit'); }
+    json(BPA_API + Bpa.avui() + ';1').then(function (zones) {
+      zones = Bpa.vigents(zones);
       var z0 = zones[0];
       $('b-dates').textContent = 'Butlletí emès el ' + dataCat(z0.databutlleti) + (z0.datavalidesabutlleti ? ' · vàlid fins al ' + dataCat(z0.datavalidesabutlleti) : '') + '.';
       cont.innerHTML = zones.map(function (z) {
-        var g = Number(z.grau_perill_primari) || 0, g2 = Number(z.grau_perill_secundari) || 0, info = GRAUS[g];
+        var g = Bpa.grau(z), info = GRAUS[g];
         var caixa = g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + info[1] : '') + '">' + g + '</div>'
                       : '<div class="num g0">–</div>';
         var nom = g ? info[0] : 'Sense grau';
-        var sub = g ? (g2 && g2 !== g ? 'Grau secundari: ' + g2 + ' (' + GRAUS[g2][0].toLowerCase() + ')' : '') : 'Nota informativa (poca neu)';
+        var sub = g ? Bpa.frase(z) : 'Nota informativa (poca neu)';
         var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); })
           .map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
         var textos = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
           .filter(function (t) { return t[1] && t[1].trim(); })
           .map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(t[1].trim()) + '</span></p>'; }).join(''); if (textos) { textos += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
         return '<div class="bpa-zona"><h3>' + esc(z.nom_zona) + '</h3>' +
-          '<div class="bpa-grau">' + caixa + '<div class="nom">' + nom + '<span class="sub">' + esc(sub) + '</span></div></div>' +
+          '<div class="bpa-grau">' + caixa + '<div class="nom">' + nom + '<span class="sub">' + sub + '</span></div></div>' +
           (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') +
           (textos ? '<details><summary>Llegeix el text</summary>' + textos + '</details>' : '') + '</div>';
       }).join('');
-    }).catch(function () { error(cont, 'No s\'ha pogut carregar el butlletí. Consulta\'l directament a bpa.icgc.cat.'); });
+    }).catch(function (e) { error(cont, Bpa.motiu(e) || 'No s\'ha pogut carregar el butlletí. Consulta\'l directament a bpa.icgc.cat.'); });
   }
 
   // ---------- 4. Webcams ----------
