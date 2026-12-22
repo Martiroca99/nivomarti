@@ -38,6 +38,8 @@ jobs:
           for i in 1 2 3 4 5 6; do
             git fetch -q --depth=1 origin main
             git checkout FETCH_HEAD -- dades
+            # La portada porta escrita la xifra d'avui.json (mateix commit): a main es revisa també la publicada
+            if [ "$GITHUB_REF_NAME" = main ]; then git checkout FETCH_HEAD -- index.html es/index.html en/index.html; fi
             python3 -c "import json,sys; d=lambda f: json.load(open('dades/'+f, encoding='utf-8')).get('data'); sys.exit(d('avui.json') != d('actual.json'))" && break
             if [ $i -lt 6 ]; then echo "avui.json encara no és de l'última imatge: espero 60 s"; sleep 60; fi
           done

@@ -1,7 +1,7 @@
 name: Targeta per a xarxes
 
 # Refà la imatge que surt en compartir el web (img/og*.jpg i la de cada pàgina, img/og/), dades/avui.json (widget), els rècords (dades/records.json)
-# i la story diària per a Instagram (img/story*.jpg) amb les xifres de l'última imatge.
+# i la story diària per a Instagram (img/story*.jpg) amb les xifres de l'última imatge, i escriu la xifra del dia a la portada.
 # Només llegeix dades/actual.json, dades/serie.json, dades/mapa_neu.jpg i dades/clima/: no fa servir Earth Engine.
 on:
   workflow_run:
@@ -54,6 +54,10 @@ jobs:
             python xarxes/story.py
             # La story ha de dir el mateix que la portada (data, km², % nevat, % de l'habitual): si no, la feina acaba en vermell
             python xarxes/comprova_story.py || malament=1
+            # La xifra i la data de la imatge, escrites a l'HTML i a la metadescripció de la portada (ca, es, en) per als cercadors.
+            # Es fa aquí i no a actualitza.yml perquè surt d'avui.json i no ha de poder engegar mai Earth Engine
+            python scripts/xifra_portada.py || malament=1
+            git add index.html es/index.html en/index.html
             git add img/og.jpg img/og_es.jpg img/og_en.jpg img/og/ dades/avui.json dades/records.json img/story.jpg img/story_es.jpg img/story_en.jpg dades/story.json
             if git diff --cached --quiet; then echo "Cap canvi."; exit $malament; fi
             git commit -q -m "Targeta per a xarxes actualitzada ($(date -u +%Y-%m-%d))"
