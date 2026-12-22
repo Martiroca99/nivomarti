@@ -704,17 +704,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="recalcul-bloc" hidden>
   <h3 id="recalcul">La mateixa neu, calculada per una altra via</h3>
   <p>Cada setmana tornem a calcular una imatge clara fora de Google Earth Engine, amb un altre programa, i publiquem la diferència.</p>
-  <div><p><span id="rc-dia"></span> <span id="rc-mitjana"></span> <span id="rc-bosc"></span></p></div>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
   <details class="plec"><summary>Diferència per zona i dia</summary>
+  <p class="nota-grafic">Superfície nevada, en km². Entre parèntesis, la diferència amb el web en punts de percentatge nevat.</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
     <thead><tr><th>Zona</th><th class="n">Web</th><th class="n">Mateixa imatge</th><th class="n">Imatge corregida</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <p class="nota-grafic" style="margin:16px 0 6px">Els últims dies comparats:</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul-dies">
     <thead><tr><th>Tota l'àrea</th><th class="n">Web</th><th class="n">Mateixa imatge</th><th class="n">Imatge corregida</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="nota-grafic">Superfície nevada. Entre parèntesis, la diferència amb el web en punts de percentatge nevat.</p>
   <p><b>Mateixa imatge</b>: la que fa servir el web (Sentinel-2 L1C), baixada d'un arxiu públic. Comprova el càlcul: hauria de donar gairebé el mateix.</p>
   <p><b>Imatge corregida</b>: la versió sense l'efecte de l'atmosfera (Sentinel-2 L2A). Mostra quant depèn la xifra del tipus d'imatge.</p>
   <p>Totes dues fan servir els mateixos llindars de neu que el web, un altre filtre de núvols i un altre model del terreny. Per això comproven el càlcul, però no si a terra hi havia neu: d'això se n'ocupa la comparació amb les estacions.</p>

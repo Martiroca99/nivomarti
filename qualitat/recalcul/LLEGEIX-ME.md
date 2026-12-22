@@ -41,6 +41,8 @@ Punts de % nevat de diferència amb la xifra publicada, a tota l'àrea:
 (Zones amb menys del 50 % tapat.) Altres filtres provats: només les classes 8 i 9, 9 i 10, o 9; i s2cloudless (en un sol dia).
 Cap no millora de manera clara tots els dies, i s'ha deixat el conjunt habitual en lloc d'ajustar-lo a aquests onze dies.
 
+Prova a GitHub Actions el mateix dia: dos dies recalculats en 3,5 minuts, amb les mateixes xifres que en un altre ordinador.
+
 ## Límits
 
 - No fa els mapes, només les xifres, els perfils i la cota.

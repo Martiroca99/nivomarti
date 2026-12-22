@@ -9,7 +9,6 @@ name: Recàlcul sense Earth Engine
 on:
   schedule:
     - cron: '23 10 * * 1'       # cada dilluns a les 10:23 UTC, després de les altres actualitzacions setmanals
-  push: {branches: [claude/project-thread-f1wq1d]}   # TEMPORAL
   workflow_dispatch:
     inputs:
       dies:
@@ -57,7 +56,7 @@ jobs:
       - name: Recàlcul i comparació
         if: ${{ !inputs.reserva }}
         env:
-          DIES: ${{ inputs.dies || '2026-12-15 2025-11-22' }}
+          DIES: ${{ inputs.dies }}
         run: |
           set -o pipefail; read -ra d <<< "$DIES"
           python qualitat/recalcul/recalcula.py --cau ~/recalcul-cau ${d:+--dies "${d[@]}"} | tee -a "$GITHUB_STEP_SUMMARY"
@@ -66,7 +65,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --stat dades/recalcul.json; git diff dades/recalcul.json | head -c 3000; exit 0   # TEMPORAL
           git add dades/recalcul.json
           git diff --cached --quiet && exit 0
           git commit -m "Recàlcul sense Earth Engine ($(date -u +%F))"

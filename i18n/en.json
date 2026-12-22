@@ -3578,5 +3578,6 @@
  "Imatge del 15 des. 2026: 532 km² nevats al web, 531 km² amb la mateixa imatge i 543 km² amb la imatge corregida de l'atmosfera.": "Image of 15 Dec 2026: 532 km² of snow on the website, 531 km² with the same image and 543 km² with the atmospherically corrected image.",
  "En 12 dies comparats, el percentatge nevat canvia de mitjana 0,3 punts amb la mateixa imatge i 1,9 punts amb la corregida.": "Over 12 days compared, the snow-covered percentage changes by an average of 0.3 points with the same image and 1.9 points with the corrected one.",
  "El 91 % de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.": "91 % of the difference between the two images is inside forest, where snow is harder to see.",
- "Superfície nevada. Entre parèntesis, la diferència amb el web en punts de percentatge nevat.": "Snow-covered area. In brackets, the difference from the website in percentage points of snow cover."
+ "Superfície nevada, en km². Entre parèntesis, la diferència amb el web en punts de percentatge nevat.": "Snow-covered area, in km². In brackets, the difference from the website in percentage points of snow cover.",
+ "Els últims dies comparats:": "The latest days compared:"
 }

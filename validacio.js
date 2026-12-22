@@ -362,7 +362,7 @@
     function mitjana(k) { return dies.reduce(function (s, x) { return s + Math.abs(dif(x, k, 0)); }, 0) / dies.length; }
     function cel(x, k, i, et) {
       var v = dif(x, k, i);
-      return '<td class="n" data-et="' + et + '"><span>' + km(x[k].km2[i]) + ' km²</span>' + (k === 'web' || v == null ? '' : ' <small>(' + signe(v) + ')</small>') + '</td>';
+      return '<td class="n" data-et="' + et + '"><span>' + km(x[k].km2[i]) + '</span>' + (k === 'web' || v == null ? ' <small>&nbsp;</small>' : ' <small>(' + signe(v) + ')</small>') + '</td>';
     }
     function fila(x, i, nom) { return '<tr><td><b>' + esc(nom) + '</b></td>' + cel(x, 'web', i, 'Web') + cel(x, 'l1c', i, 'Mateixa imatge') + cel(x, 'l2a', i, 'Imatge corregida') + '</tr>'; }
     $('rc-dia').textContent = 'Imatge del ' + dia(u.data) + ': ' + km(u.web.km2[0]) + ' km² nevats al web, ' + km(u.l1c.km2[0]) + ' km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + ' km² amb la imatge corregida de l\'atmosfera.';
@@ -370,9 +370,10 @@
     // Quina part de la diferència entre les dues imatges és dins del bosc (sumant els dies)
     var b = [0, 1].map(function (i) { return dies.reduce(function (s, x) { return s + Math.abs(x.l2a.bosc_obert_km2[i] - x.l1c.bosc_obert_km2[i]); }, 0); });
     var part = b[0] / (b[0] + b[1]);
+    $('rc-bosc').hidden = !(dies.length >= 3 && part > 0.6); $('rc-mitjana').hidden = dies.length < 3;
     $('rc-bosc').textContent = dies.length >= 3 && part > 0.6 ? 'El ' + num(100 * part) + ' % de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.' : '';
     $('t-recalcul').querySelector('tbody').innerHTML = d.zones.map(function (z, i) { return u.web.km2[i] == null ? '' : fila(u, i, z); }).join('');
-    $('t-recalcul-dies').querySelector('tbody').innerHTML = dies.slice().reverse().map(function (x) { return fila(x, 0, dia(x.data)); }).join('');
+    $('t-recalcul-dies').querySelector('tbody').innerHTML = dies.slice(-10).reverse().map(function (x) { return fila(x, 0, dia(x.data)); }).join('');
     $('recalcul-bloc').hidden = false;
   }
   fetch('dades/recalcul.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })

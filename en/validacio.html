@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7101e041"></script>
+  <script src="i18n/en.js?v=cf8f538c"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -708,17 +708,18 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div id="recalcul-bloc" hidden>
   <h3 id="recalcul">The same snow, calculated another way</h3>
   <p>Every week we recalculate one clear image outside Google Earth Engine, with different software, and publish the difference.</p>
-  <div><p><span id="rc-dia"></span> <span id="rc-mitjana"></span> <span id="rc-bosc"></span></p></div>
+  <ul class="v-limits"><li id="rc-dia"></li><li id="rc-mitjana"></li><li id="rc-bosc"></li></ul>
   <details class="plec"><summary>Difference by zone and day</summary>
+  <p class="nota-grafic">Snow-covered area, in km². In brackets, the difference from the website in percentage points of snow cover.</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul">
     <thead><tr><th>Zone</th><th class="n">Web</th><th class="n">Same image</th><th class="n">Corrected image</th></tr></thead>
     <tbody></tbody>
   </table></div>
+  <p class="nota-grafic" style="margin:16px 0 6px">The latest days compared:</p>
   <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-recalcul-dies">
     <thead><tr><th>Whole area</th><th class="n">Web</th><th class="n">Same image</th><th class="n">Corrected image</th></tr></thead>
     <tbody></tbody>
   </table></div>
-  <p class="nota-grafic">Snow-covered area. In brackets, the difference from the website in percentage points of snow cover.</p>
   <p><b>Same image</b>: the one the website uses (Sentinel-2 L1C), downloaded from a public archive. It checks the calculation: the result should be almost identical.</p>
   <p><b>Corrected image</b>: the version with the effect of the atmosphere removed (Sentinel-2 L2A). It shows how much the figure depends on the type of image.</p>
   <p>Both use the same snow thresholds as the website, a different cloud filter and a different terrain model. They therefore check the calculation, not whether there was snow on the ground: the comparison with the stations does that.</p>
