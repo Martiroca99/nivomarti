@@ -1,0 +1,42 @@
+name: Estacions d'Andorra
+
+# Gruix de neu de les estacions d'Andorra (dades obertes de meteo.ad) per al mapa de la portada. El resultat no va a main
+# ni passa per la publicació del web: és un sol fitxer a la branca «andorra-ara», sempre amb un sol commit, i el mapa el
+# llegeix d'allà. Si falla, s'hi queda l'última lectura; el mapa n'ensenya l'hora i deixa de pintar-la passades 12 hores.
+on:
+  schedule:
+    - cron: '4,24,44 * * * *'   # GitHub se'n salta moltes: per això també corre darrere d'altres robots
+  workflow_run:
+    workflows: ["Publica el web"]
+    types: [completed]
+  workflow_dispatch:
+  pull_request:                 # prova: llegeix les estacions però no desa res
+    paths: ['scripts/estacions_andorra.py', '.github/scripts/prova_estacions_andorra.py', '.github/workflows/estacions-andorra.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: estacions-andorra-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  estacions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 .github/scripts/prova_estacions_andorra.py
+      - run: python3 scripts/estacions_andorra.py "$RUNNER_TEMP/estacions.json"
+      - name: Desa a la branca andorra-ara
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q --orphan andorra-ara
+          cp "$RUNNER_TEMP/estacions.json" estacions.json
+          git add estacions.json
+          git commit -qm "Estacions d'Andorra ($(date -u +'%F %H:%M') UTC)"
+          git push -qf origin andorra-ara
