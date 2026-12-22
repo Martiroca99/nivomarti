@@ -3541,5 +3541,19 @@
  "Contrast propi": "Our own check",
  "<strong>Recobriment arbori 2016–2017</strong> (Mapes de variables biofísiques de l'arbrat de Catalunya): ICGC i CREAF, CC BY 4.0.": "<strong>Tree cover 2016–2017</strong> (Forest biophysical variable maps of Catalonia): ICGC and CREAF, CC BY 4.0.",
  "En tocar un punt de <b>bosc dens</b> on no es veu neu, la fitxa ho avisa. És bosc dens el que té un recobriment arbori del 60 % o més (ICGC i CREAF, 2016–2017): el 23 % del terreny per sobre de 1.000 m. Allà «sense neu» és menys segur. Ho hem contrastat amb els mapes setmanals de 10 temporades: quan gairebé tot el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació només hi surt el 61 % de les vegades (entre el 55 i el 83 % segons la temporada). No és una mesura a terra: una part de la diferència pot ser neu que es queda a les capçades o que es fon abans. Fora del bosc dens també se'n pot perdre: amb un recobriment del 40 al 60 %, surt nevat el 84 %.": "When you tap a point in <b>dense forest</b> where no snow is seen, its card says so. Dense forest means tree cover of 60% or more (ICGC and CREAF, 2016–2017): 23% of the terrain above 1,000 m. There, “no snow” is less certain. We checked this with the weekly maps of 10 seasons: when almost all the open ground shows as snow-covered, dense forest in the same zone, elevation and aspect does so only 61% of the time (between 55% and 83% depending on the season). This is not a ground measurement: part of the difference may be snow that stays on the canopy or melts earlier. Some snow can be missed outside dense forest too: with 40–60% tree cover, 84% shows as snow-covered.",
- "Bosc dens (només un avís, no canvia cap xifra)": "Dense forest (only a notice, no figure changes)"
+ "Bosc dens (només un avís, no canvia cap xifra)": "Dense forest (only a notice, no figure changes)",
+ "Tendència: 8,1 m més per dècada (2000–2026).": "Trend: 8.1 m more per decade (2000–2026).",
+ "Tendència: 8,1 m menys per dècada (2000–2026).": "Trend: 8.1 m less per decade (2000–2026).",
+ "Tendència: 8,1 mm més per dècada (2000–2026).": "Trend: 8.1 mm more per decade (2000–2026).",
+ "Tendència: 8,1 mm menys per dècada (2000–2026).": "Trend: 8.1 mm less per decade (2000–2026).",
+ "Tendència: 8,1 km² més per dècada (2000–2026).": "Trend: 8.1 km² more per decade (2000–2026).",
+ "Tendència: 8,1 km² menys per dècada (2000–2026).": "Trend: 8.1 km² less per decade (2000–2026).",
+ "Tendència: 8,1 hm³ més per dècada (2000–2026).": "Trend: 8.1 hm³ more per decade (2000–2026).",
+ "Tendència: 8,1 hm³ menys per dècada (2000–2026).": "Trend: 8.1 hm³ less per decade (2000–2026).",
+ "Tendència: 8,1 °C més per dècada (2000–2026).": "Trend: 8.1 °C more per decade (2000–2026).",
+ "Tendència: 8,1 °C menys per dècada (2000–2026).": "Trend: 8.1 °C less per decade (2000–2026).",
+ "Tendència: 8,1 % més per dècada (2000–2026).": "Trend: 8.1 % more per decade (2000–2026).",
+ "Tendència: 8,1 % menys per dècada (2000–2026).": "Trend: 8.1 % less per decade (2000–2026).",
+ "Tendència: 7 dies abans per dècada (2000–2026).": "Trend: 7 days earlier per decade (2000–2026).",
+ "Tendència: 7 dies més tard per dècada (2000–2026).": "Trend: 7 days later per decade (2000–2026)."
 }
