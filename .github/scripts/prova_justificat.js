@@ -16,7 +16,7 @@ const PAGINES = process.env.JUST_PAGINES ? process.env.JUST_PAGINES.split(',') :
   'panell.html', 'butlleti.html', 'full-sortida.html'];
 const IDIOMES = (process.env.JUST_IDIOMES || 'ca,es,en').split(',');
 const FORA = 'button, nav, h1, h2, h3, h4, h5, h6, th, td, dt, label, summary, pre, .formula:not(.cita), .subtitol, .etiqueta, .et, .valor, ' +
-  '.m-frase, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
+  '.m-frase, .mapa-neu figcaption > b, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
 const CENTRADES = '#d, .buit';   // 404, sense connexió i full buit: una columna estreta al mig, a posta
 
 const TIPUS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
