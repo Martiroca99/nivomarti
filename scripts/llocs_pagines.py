@@ -1178,6 +1178,7 @@ TH = {
            'nota_ruta': 'És la continuïtat de la neu vista pel satèl·lit, no l\'estat de la neu ni el perill d\'allaus: consulta el {0} i el {1} de l\'ICGC.',
            'bpa': 'BPA', 'geo': 'Geoíndex Allaus',
            'nordic': 'Circuits de nòrdic sovint dins el bosc: sota els arbres el satèl·lit no veu bé la neu, i aquí poden sortir menys setmanes de les que hi ha hagut neu.',
+           'bosc_ruta': 'Un {0}\u00a0% del traçat és bosc dens: poden sortir menys setmanes de les que hi ha hagut neu.',
            'mes': 'Més detalls',
            'det_est': 'Neu vista pel satèl·lit a les pistes: el Sentinel-2 no distingeix la neu natural de la fabricada ni de la trepitjada, i no és el que diu el parte de l\'estació. Cada setmana és l\'última observació clara de cada píxel dels 14 dies anteriors al diumenge (el mateix fotograma del timelapse), així que dues setmanes seguides comparteixen dies. Els píxels són de ~75\u00a0m: les pistes estretes i les de bosc es barregen amb el terreny del costat. Els trossos tapats per núvols no compten; si ho estava més de la meitat de les pistes, la setmana surt «sense dades» (gris). No diu res de l\'estat de la neu.',
            'det_ruta': 'La part de les mostres del traçat aproximat (una cada 25\u00a0m) que el satèl·lit veu amb neu, a cada fotograma setmanal del timelapse (l\'última observació clara dels 14 dies anteriors al diumenge; dues setmanes seguides comparteixen dies). Píxels de ~75\u00a0m: un corredor estret o un bosc poden no sortir nevats encara que s\'hi pugui passar amb esquís, i al revés. Els trams tapats per núvols no compten; si ho estava més de la meitat de la ruta, la setmana surt «sense dades» (gris). La «finestra típica» són les setmanes del calendari amb almenys el 90\u00a0% de la ruta nevada en almenys 5 de les 9 temporades completes.',
@@ -1201,6 +1202,7 @@ TH = {
            'nota_ruta': 'Es la continuidad de la nieve vista por el satélite, no el estado de la nieve ni el peligro de aludes: consulta el {0} y el {1} del ICGC.',
            'bpa': 'BPA', 'geo': 'Geoíndex Aludes',
            'nordic': 'Circuitos de nórdico a menudo dentro del bosque: bajo los árboles el satélite no ve bien la nieve, y aquí pueden salir menos semanas de las que ha habido nieve.',
+           'bosc_ruta': 'Un {0}\u00a0% del trazado es bosque denso: pueden salir menos semanas de las que ha habido nieve.',
            'mes': 'Más detalles',
            'det_est': 'Nieve vista por el satélite en las pistas: el Sentinel-2 no distingue la nieve natural de la fabricada ni de la pisada, y no es lo que dice el parte de la estación. Cada semana es la última observación clara de cada píxel de los 14 días anteriores al domingo (el mismo fotograma del timelapse), así que dos semanas seguidas comparten días. Los píxeles son de ~75\u00a0m: las pistas estrechas y las de bosque se mezclan con el terreno de al lado. Los trozos tapados por nubes no cuentan; si lo estaba más de la mitad de las pistas, la semana sale «sin datos» (gris). No dice nada del estado de la nieve.',
            'det_ruta': 'La parte de las muestras del trazado aproximado (una cada 25\u00a0m) que el satélite ve con nieve, en cada fotograma semanal del timelapse (la última observación clara de los 14 días anteriores al domingo; dos semanas seguidas comparten días). Píxeles de ~75\u00a0m: un corredor estrecho o un bosque pueden no salir nevados aunque se pueda pasar con esquís, y al revés. Los tramos tapados por nubes no cuentan; si lo estaba más de la mitad de la ruta, la semana sale «sin datos» (gris). La «ventana típica» son las semanas del calendario con al menos el 90\u00a0% de la ruta nevada en al menos 5 de las 9 temporadas completas.',
@@ -1224,6 +1226,7 @@ TH = {
            'nota_ruta': 'This is how continuous the snow looks from the satellite, not the snow conditions or the avalanche danger: check the ICGC {0} and {1}.',
            'bpa': 'BPA', 'geo': 'Avalanche Geoindex',
            'nordic': 'Cross-country trails are often in the forest: the satellite does not see the snow well under the trees, so fewer weeks may show here than actually had snow.',
+           'bosc_ruta': '{0}% of the track is dense forest: fewer weeks may show here than actually had snow.',
            'mes': 'More details',
            'det_est': 'Snow seen by satellite on the pistes: Sentinel-2 cannot tell natural snow from machine-made or groomed snow, and this is not the resort\'s snow report. Each week is the latest clear observation of each pixel in the 14 days before the Sunday (the same timelapse frame), so two consecutive weeks share days. Pixels are ~75\u00a0m: narrow and forest pistes are mixed with the ground next to them. Parts hidden by clouds do not count; if more than half the pistes were hidden, the week shows as “no data” (grey). It says nothing about snow conditions.',
            'det_ruta': 'The share of the samples of the approximate track (one every 25\u00a0m) that the satellite sees with snow, in each weekly timelapse frame (the latest clear observation in the 14 days before the Sunday; two consecutive weeks share days). Pixels are ~75\u00a0m: a narrow gully or a forest may not show snow even if you can get through on skis, and vice versa. Stretches hidden by clouds do not count; if more than half the route was hidden, the week shows as “no data” (grey). The “typical window” is the calendar weeks with at least 90\u00a0% of the route snow-covered in at least 5 of the 9 complete seasons.',
@@ -1348,6 +1351,8 @@ def bloc_historia(r, l, tipus, idd, mena=None):
         a_ = '<a href="%s" target="_blank" rel="noopener">%s</a>'
         nota = '<p class="peu lh-nota">%s</p>' % f(e(t['nota_ruta']), a_ % ('https://bpa.icgc.cat/', e(t['bpa'])), a_ % (GEOINDEX[l], e(t['geo'])))
     nordic = '<p class="peu">%s</p>' % e(t['nordic']) if es_est and mena == 'nordic' else ''
+    if not es_est and (r.get('_bosc') or {}).get(idd, 0) >= 10:   # la finestra demana el 90 % de la ruta nevada
+        nordic = '<p class="peu">%s</p>' % e(f(t['bosc_ruta'], r['_bosc'][idd]))
     metode = '%scom-funciona.html#historia-llocs' % pre(l)
     return ('  <div class="grafic lh-bloc%s" id="historia">%s<h3>%s %s</h3><p class="lh-frase">%s</p><p class="lh-fin">%s</p>%s'
             '<div class="ll-llegenda lh-ll">%s</div>%s<p class="peu">%s</p>%s'
@@ -1367,6 +1372,10 @@ def escriu(r, pistes=None):
     if r.get('rutes'):
         traces = {x['id']: x for x in json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']}
     r['_rutes_cim'] = {}
+    try:   # scripts/bosc.py: % del traçat de cada ruta dins del bosc dens (la neu sota els arbres sovint no es veu)
+        r['_bosc'] = json.load(open(os.path.join(ARREL, 'dades', 'bosc', 'index.json'), encoding='utf-8'))['rutes']
+    except (OSError, ValueError, KeyError):
+        r['_bosc'] = {}
     try:   # scripts/llocs_historia.py (setmanes amb neu de cada temporada); sense el fitxer, les pàgines no porten el bloc
         r['_historia'] = json.load(open(os.path.join(ARREL, 'dades', 'llocs_historia.json'), encoding='utf-8'))
     except (OSError, ValueError):
