@@ -44,7 +44,7 @@ jobs:
 
       - name: Instal·la Pillow, la font Inter, el diccionari català i ffmpeg
         run: |
-          pip install pillow numpy
+          pip install -c requirements.txt pillow numpy
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca ffmpeg > /dev/null
           echo "neu satèl·lit" | hunspell -i utf-8 -d ca -l   # ha de sortir buit: el diccionari funciona
 

@@ -46,7 +46,7 @@ TASQUES = [
     ('clima.yml', 'dilluns', (7, 37)),
     ('swe_alta.yml', 'dilluns', (8, 43)),
     ('timelapse.yml', 'dilluns', (9, 47)),
-    ('validacio.yml', 'mensual', (8, 13)),
+    ('validacio.yml', 'mensual-4', (8, 13)),
 ]
 # En aquests, una execució per «push» és una prova d'un canvi, no la feina del dia.
 NOMES_PROGRAMADES = {'revisio.yml'}
@@ -74,8 +74,9 @@ def inici_finestra(freq, hm, ara):
         inici = avui
     elif freq == 'dilluns':
         inici = avui - dt.timedelta(days=ara.weekday())
-    else:  # mensual, dia 1
-        inici = avui.replace(day=1)
+    else:  # 'mensual-N': el dia N de cada mes
+        dia = int(freq.split('-')[1])
+        inici = avui.replace(day=dia)
     if ara < inici + MARGE:
         # encara no toca en aquest període: mirem el període anterior
         if freq == 'diari':
@@ -83,7 +84,7 @@ def inici_finestra(freq, hm, ara):
         elif freq == 'dilluns':
             inici -= dt.timedelta(days=7)
         else:
-            inici = (inici - dt.timedelta(days=1)).replace(day=1)
+            inici = (inici.replace(day=1) - dt.timedelta(days=1)).replace(day=dia)
     # comptem també les execucions una mica abans de l'hora (push a main, llançaments a mà)
     return inici - dt.timedelta(hours=2)
 

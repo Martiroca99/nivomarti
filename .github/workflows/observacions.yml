@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install -q "pillow>=10"
+      - run: pip install -q -c requirements.txt pillow
       - name: Llegeix les observacions aprovades i publica-les
         if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'observacio')
         env:
