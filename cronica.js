@@ -764,14 +764,14 @@
   var L = T[LANG] || T.ca;
   var CLASSES = ['atlantica', 'mediterrania', 'general', 'local', 'fusio'];
   // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
-  var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6c71da'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
+  var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6468d6'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
   function $(id) { return document.getElementById(id); }
   function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return t; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function col(c) { return COL[c][fosc() ? 1 : 0]; }
-  // Text del botó encès: blanc només sobre el blau i el lila del tema clar; sobre els altres colors no es llegia (menys de 4,5:1)
-  function colText(c) { return !fosc() && (c === 'atlantica' || c === 'general') ? '#fff' : '#0b1a33'; }
+  // Text del botó encès: blanc sobre el blau del tema clar i sobre el lila; sobre els altres colors no es llegia (menys de 4,5:1)
+  function colText(c) { return c === 'general' || (c === 'atlantica' && !fosc()) ? '#fff' : '#0b1a33'; }
   function nf(x, d) { return Number(x).toLocaleString(LOC, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
   function dt(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
   function dia(iso, any) { return dt(iso).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }

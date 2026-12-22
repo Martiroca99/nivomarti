@@ -117,6 +117,11 @@ def zones(fa, fb, tmp):
     return a, b, fora
 
 
+def difereix(fa, fb, tmp):
+    """Alçada que ha canviat, en píxels (0: són iguals, o la pàgina no hi és en alguna de les dues versions)."""
+    return sum(max(a1 - a0, b1 - b0, 1) for a0, a1, b0, b1 in zones(fa, fb, tmp)[2]) if fa and fb else 0
+
+
 def retall(m, y0, y1, desti):
     y0, y1 = max(0, y0 - 40), min(m.shape[0], max(y1, y0 + 1) + 40)
     Image.fromarray(m[y0:min(y1, y0 + 2600)]).save(desti)
@@ -152,6 +157,21 @@ def main():
                 claus.append((nom, pant))
         with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
             fetes = dict(zip(claus, ex.map(captura, feines)))
+            difs = {(pag, pant): difereix(fetes['abans', pant][pag], fetes['ara', pant][pag], tmp) for pag in pagines for pant in PANTALLES}
+            # Una pàgina pot quedar diferent només perquè un gràfic ha arribat tard. Les que han canviat es tornen a capturar, i de
+            # les quatre parelles d'abans i després compta la que s'assembla més: un canvi de debò hi és a totes
+            dubtoses = [p for p in pagines if any(difs[p, q] for q in PANTALLES)]
+            if dubtoses:
+                segones = [(c, on + '-2', dubtoses, ara, m) for c, on, _, _, m in feines]
+                for f in segones:
+                    os.makedirs(f[1])
+                noves = dict(zip(claus, ex.map(captura, segones)))
+                for pag in dubtoses:
+                    for pant in PANTALLES:
+                        if difs[pag, pant]:
+                            parelles = [(x[pag], y[pag]) for x in (fetes['abans', pant], noves['abans', pant]) for y in (fetes['ara', pant], noves['ara', pant])]
+                            difs[pag, pant], millor = min(((difereix(*p, tmp), p) for p in parelles), key=lambda d: d[0])
+                            fetes['abans', pant][pag], fetes['ara', pant][pag] = millor
     finally:
         for nom, ref in (('abans', o.abans), ('ara', o.ara)):
             if ref:
