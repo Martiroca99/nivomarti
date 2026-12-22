@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2f18049f">
+  <link rel="stylesheet" href="estil.min.css?v=903221ee">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -784,6 +784,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li id="ind-grau"><b>Cuánto cuesta cada grado</b> <span class="beta">BETA</span>. Para cada zona, regresión de mínimos cuadrados de los días de nieve (MODIS) de cada temporada completa frente a la temperatura media de diciembre a febrero (ERA5-Land). Se da la pendiente (días por °C), la r de Pearson, el p-valor del test t (n − 2 grados de libertad) y el intervalo de confianza del 95 % de la pendiente por bootstrap (2.000 réplicas de parejas, semilla fija). Solo se muestra la cifra si p &lt; 0,05. Con el mismo método se miran la superficie máxima y la fecha de fusión. Es la sensibilidad del pasado, no una proyección: los inviernos cálidos a menudo son también secos, y la recta no separa la temperatura de la precipitación.</li>
     <li id="ind-desembre"><b>Diciembre no manda</b>. Para cada zona y temporada completa, la media del % nevado MODIS de cada mes de noviembre a mayo (mes válido con 20 días con dato o más). Correlación de rangos de Spearman entre cada pareja de meses, con el p-valor de la aproximación t. Tabla de tercios: diciembres y abriles repartidos en tercios (bajo, medio, alto) y contados. La frase dice que diciembre anuncia abril solo si la correlación es positiva y p &lt; 0,05.</li>
     <li id="ind-solana"><b>Solana y umbría</b> <span class="beta">BETA</span>. Para cada imagen Sentinel-2 y zona, la cota de nieve de la cara sur menos la de la cara norte, si existen las dos y el ajuste de la zona tiene R² ≥ 0,7. Lo habitual es la mediana de todas las imágenes desde el 2017, con la franja de los percentiles 10 a 90 (todo el Pirineo: +234 m, de +105 a +371 m, 179 imágenes). La relación con los días sin nevar (nevadas marcadas con la misma regla que «Nevadas y fusiones» de la portada) se mide con la correlación de Spearman: en todo el Pirineo crece cuantos más días hace que no nieva (0,29, p &lt; 0,001, 170 imágenes), pero no en todas las zonas. Cuando la solana no llega al 50 % nevado ni a 3.200 m, no hay cota sur y la diferencia no se da, aunque sea la más grande. La diferencia del día con VIIRS (500 m) se guarda en el archivo como valor BETA, pero no se muestra.</li>
+  </ul>
+  </details>
   <h3 id="episodis">Las grandes nevadas y fusiones desde 2000 <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
   <p>El catálogo de la <a href="es/cronica.html#grans-nevades">crónica</a> busca, en la serie diaria de MODIS desde 2000, los saltos bruscos de la superficie nevada del Pirineo catalán, y dice si la nieve ha entrado por el oeste (atlántica) o por el este (mediterránea). Desde 2017 cada episodio se comprueba con Sentinel-2.</p>
   <details class="plec"><summary>Más detalles</summary>
