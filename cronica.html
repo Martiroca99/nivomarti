@@ -591,6 +591,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <h2 class="cr-titol" id="cr-titol"></h2>
     <p class="cr-records reserva" id="cr-records"></p>
     <figure class="cr-film espera" id="cr-film"><div class="cr-film-marc"></div><div class="cr-film-reserva"></div></figure>
+    <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
+    <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
     <div class="cr-cos" id="cr-cos"></div>
     <div class="grafic cr-grafic" id="cr-grafic" hidden><h3>La superfície nevada aquesta temporada (Sentinel-2)</h3><div class="lloc cr-lloc"><canvas id="cr-graf"></canvas></div>
       <p class="peu">Cada punt és una imatge Sentinel-2 sense núvols. El punt ressaltat és la imatge d'aquesta crònica.</p></div>
@@ -683,6 +685,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="avisos-web.js?v=5" defer></script>
-<script src="cronica.js?v=28" defer></script>
+<script src="cronica.js?v=29" defer></script>
 </body>
 </html>

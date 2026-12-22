@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=fcdd0783"></script>
+  <script src="i18n/en.js?v=623b6da6"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pyrenees snow data lab · Snow in Numbers</title>
@@ -693,7 +693,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <li><b>XEMA stations</b>: snow depth measured every day, with the same filter for faulty readings as the rest of the site. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
       <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (0.41 below 1,900 m, rising to 1 at 2,200 m).</li>
       <li><b>MODIS</b> (since 2000) and <b>ERA5-Land</b> (model) are climate context: useful for comparing with the past, but with less detail.</li>
-      <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated every 2 days between clear images no more than 15 days apart, the same calculation as the home page's “% of normal snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
+      <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated day by day between clear images no more than 15 days apart, the same calculation as the home page's “% of normal snow”. For MODIS, ERA5-Land and the freezing level it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
       <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only.</li>
       <li><b>Similarity</b> between seasons is the mean absolute difference between the two curves over the same days (at least 8 out of 10 days must overlap).</li>
     </ul>
@@ -713,6 +713,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="dades-web.js?v=1" defer></script>
-<script src="laboratori.js?v=41" defer></script>
+<script src="laboratori.js?v=42" defer></script>
 </body>
 </html>

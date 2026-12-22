@@ -172,8 +172,8 @@ def temporada(d):
     return d.year if d.month >= 10 else d.year - 1
 
 
-# Sèrie Sentinel-2 interpolada cada 2 dies entre imatges clares a 15 dies o menys (igual que index.html i xarxes/targeta.py)
-PAS_S2, N_S2 = 2, 106
+# Sèrie Sentinel-2 interpolada dia a dia entre imatges clares a 15 dies o menys (igual que index.html i xarxes/targeta.py)
+PAS_S2, N_S2 = 1, 212
 
 
 def temporada_s2(d):
@@ -351,6 +351,20 @@ class Dades:
         t = temporada(dia_m)
         ini = dt.date(t, 10, 1).isoformat()
         return [[d['data'], round(d['zones'][TOT]['neu_est_ha'] / 100)] for d in self.s2 if ini <= d['data'] <= dia_m.isoformat()]
+
+
+# Correccions de cròniques ja publicades: surten com a nota visible a cronica.html, al butlletí i a l'RSS.
+# Després d'afegir-ne una: python scripts/cronica.py --refes AAAA-MM-DD (torna a escriure només aquell dilluns).
+CORRECCIONS = {
+    '2026-11-30': {
+        'ca': 'Corregida el 22 de desembre de 2026. La superfície nevada era el 66 % de l\'habitual, menys neu que de costum, i no el 92 % que deia aquesta crònica. El càlcul anterior agafava el dia abans de la imatge i omplia massa dies sense observació. També canvien les comparacions per zones i amb altres temporades. Els km² nevats són els mateixos.',
+        'es': 'Corregida el 22 de diciembre de 2026. La superficie nevada era el 66 % de lo habitual, menos nieve que de costumbre, y no el 92 % que decía esta crónica. El cálculo anterior tomaba el día previo a la imagen y rellenaba demasiados días sin observación. También cambian las comparaciones por zonas y con otras temporadas. Los km² nevados son los mismos.',
+        'en': 'Corrected on 22 December 2026. The snow-covered area was 66 % of normal, less snow than usual, not the 92 % this report gave. The earlier calculation used the day before the image and filled in too many days without observations. The comparisons by zone and with other seasons also change. The snow-covered km² are the same.'},
+    '2026-12-07': {
+        'ca': 'Corregida el 22 de desembre de 2026. La setmana anterior la neu era el 66 % de l\'habitual, no el 92 %, i el Cadí-Moixeró és ara al 97 %, no al 103 %. La resta de xifres són les mateixes.',
+        'es': 'Corregida el 22 de diciembre de 2026. La semana anterior la nieve era el 66 % de lo habitual, no el 92 %, y el Cadí-Moixeró está ahora en el 97 %, no en el 103 %. Las demás cifras son las mismas.',
+        'en': 'Corrected on 22 December 2026. The week before, snow was 66 % of normal, not 92 %, and Cadí-Moixeró is now at 97 %, not 103 %. All other figures are the same.'},
+}
 
 
 # ---------------------------------------------------------------- textos
@@ -706,7 +720,10 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             tipus.append('aigua')
         out['titol'][l] = tit
         out['tipus'] = tipus
-        out['paragrafs'][l] = [re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm')) for q in p]
+        nbsp = lambda q: re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm'))
+        out['paragrafs'][l] = [nbsp(q) for q in p]
+        if out['data'] in CORRECCIONS:
+            out.setdefault('correccio', {})[l] = nbsp(CORRECCIONS[out['data']][l])
     return out
 
 
@@ -714,7 +731,7 @@ def rss(index, cron):
     items = []
     for e in index[:20]:
         c = cron[e['data']]
-        cos = ''.join('<p>%s</p>' % escape(p) for p in c['paragrafs']['ca'])
+        cos = ''.join('<p>%s</p>' % escape(p) for p in ([c['correccio']['ca']] if c.get('correccio') else []) + c['paragrafs']['ca'])
         d = dt.datetime.combine(dt.date.fromisoformat(e['data']), dt.time(8, 0), dt.timezone.utc)
         items.append('<item><title>%s</title><link>%scronica.html#%s</link><guid isPermaLink="false">cronica-%s</guid><pubDate>%s</pubDate><description>%s</description></item>'
                      % (escape(c['titol']['ca']), URL, e['data'], e['data'], d.strftime('%a, %d %b %Y %H:%M:%S +0000'), escape(cos)))
@@ -727,6 +744,7 @@ def rss(index, cron):
 
 def main():
     totes = '--totes' in sys.argv
+    refes = sys.argv[sys.argv.index('--refes') + 1:] if '--refes' in sys.argv else []
     D = Dades()
     avui = dt.date.today()
     dilluns = avui - dt.timedelta(days=avui.weekday())
@@ -739,9 +757,11 @@ def main():
         dies.append(d)
         d += dt.timedelta(days=7)
     for d in dies:
+        if refes and d.isoformat() not in refes:
+            continue
         cami = os.path.join(dir_c, d.isoformat() + '.json')
         darrera = d == dilluns
-        if os.path.exists(cami) and not totes and not darrera and (dilluns - d).days > 7:
+        if os.path.exists(cami) and not totes and not refes and not darrera and (dilluns - d).days > 7:
             continue                      # les antigues no es toquen (la de la setmana passada sí, per si han arribat dades)
         previ = None
         if os.path.exists(cami):
