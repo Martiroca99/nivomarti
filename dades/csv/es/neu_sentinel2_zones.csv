@@ -33,6 +33,7 @@
 #   r2_baix: cota calculada pero el ajuste es flojo (r2 < 0,7); la web no la muestra
 #   poca_neu: cota calculada con menos del 2 % de la zona nevado; la web no la muestra
 #   no_arriba_50: ninguna franja de altitud llega al 50 % nevado: hay poca nieve (cota vacía)
+#   no_fiable: alguna franja de altitud supera el 50 % nevado, pero no se puede ajustar una cota fiable (cota vacía)
 #   sota_1000: la cota está por debajo de 1.000 m, el límite inferior del cálculo: hay MUCHA nieve (cota vacía)
 #   sobre_3200: la cota está por encima de 3.200 m, el límite superior del cálculo (cota vacía)
 #   sense_dades: no hay suficiente terreno visto para calcularla (cota vacía)

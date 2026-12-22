@@ -33,6 +33,7 @@
 #   r2_baix: snow line computed but the fit is weak (r2 < 0.7); the website does not show it
 #   poca_neu: snow line computed with less than 2 % of the zone snow-covered; the website does not show it
 #   no_arriba_50: no elevation band reaches 50 % snow cover: little snow (empty snow line)
+#   no_fiable: some elevation band exceeds 50 % snow cover, but no reliable snow line can be fitted (empty snow line)
 #   sota_1000: the snow line is below 1,000 m, the lower limit of the analysis: LOTS of snow (empty snow line)
 #   sobre_3200: the snow line is above 3,200 m, the upper limit of the analysis (empty snow line)
 #   sense_dades: not enough visible terrain to compute it (empty snow line)

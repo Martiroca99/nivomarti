@@ -33,6 +33,7 @@
 #   r2_baix: cota calculada però l'ajust és fluix (r2 < 0,7); el web no la mostra
 #   poca_neu: cota calculada amb menys del 2 % de la zona nevat; el web no la mostra
 #   no_arriba_50: cap franja d'altitud arriba al 50 % nevat: hi ha poca neu (cota buida)
+#   no_fiable: alguna franja d'altitud passa del 50 % nevat, però no es pot ajustar una cota fiable (cota buida)
 #   sota_1000: la cota és per sota dels 1.000 m, el límit inferior del càlcul: hi ha MOLTA neu (cota buida)
 #   sobre_3200: la cota és per sobre dels 3.200 m, el límit superior del càlcul (cota buida)
 #   sense_dades: no hi ha prou terreny vist per calcular-la (cota buida)
