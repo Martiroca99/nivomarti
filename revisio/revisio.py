@@ -284,12 +284,12 @@ def revisa_coherencia():
             probl.append(f'«{nom}»: {km2} km² fora de rang (0–{AREA_KM2:.0f})')
         if z.get('cota') is not None and not (1000 <= z['cota'] <= 3200):
             probl.append(f'«{nom}»: cota {z["cota"]} m fora de rang (1.000–3.200 m)')
-    # Posició entre temporades (targeta.py): la de l'arxiu ha de sortir de la sèrie d'ara
+    # Posició entre temporades (serie_s2.py): la de l'arxiu ha de sortir de la sèrie d'ara
     try:
-        sys.path.insert(0, str(ARREL / 'xarxes'))
-        from targeta import posicio
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        from serie_s2 import posicio
         for nom, a in (avui.get('zones') or {}).items():
-            if 'posicio' in a and avui.get('data') == ultim and a['posicio'] != posicio(serie, ultim, nom):
+            if 'posicio' in a and avui.get('data') == ultim and a['posicio'] != posicio(serie['dies'], ultim, nom):
                 probl.append(f'«{nom}»: la posició entre temporades d\'avui.json ({a["posicio"]}) no surt de serie.json')
     except Exception as e:
         probl.append(f'no es pot comprovar la posició entre temporades: {e}')

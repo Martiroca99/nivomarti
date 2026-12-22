@@ -2,7 +2,7 @@
 """Posició entre temporades («8a de 8 temporades, de més a menys neu»): la mateixa a tot arreu i ben calculada.
 
 1. Refà la posició amb un càlcul escrit a part (busca, per a cada temporada, les dues imatges que envolten la data) i la compara
-   amb xarxes/targeta.py per a totes les imatges i zones de la sèrie, i amb dades/avui.json.
+   amb scripts/serie_s2.py per a totes les imatges i zones de la sèrie, i amb dades/avui.json.
 2. Obre les pàgines i comprova que ensenyen aquesta posició, i que va darrere dels km² i davant del % de l'habitual, en ca, es i en.
 
 Ús:  python .github/scripts/prova_posicio.py            (cal playwright)
@@ -12,8 +12,8 @@ import datetime as dt, functools, http.server, json, os, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 
 ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path[:0] = [os.path.join(ARREL, 'xarxes'), os.path.dirname(os.path.abspath(__file__))]
-from targeta import posicio
+sys.path[:0] = [os.path.join(ARREL, 'scripts'), os.path.dirname(os.path.abspath(__file__))]
+from serie_s2 import posicio  # noqa: E402
 
 TOT = "Tota l'àrea"
 
@@ -70,7 +70,7 @@ def calcul(ok):
                     punts.setdefault(temporada(d['d']), []).append((d['d'], v['neu_est_ha']))
             area = 100 * millor['neu_est_ha'] / millor['pct_nevat'] if millor else None
             vol = None if (z.get('pct_sense_dades') or 0) > 50 else a_part(punts, area, t0, x['d'])
-            te = posicio({'dies': ss}, x['data'], zona)
+            te = posicio(ss, x['data'], zona)
             n += 1
             amb += vol is not None
             if te != vol:
