@@ -5,9 +5,11 @@ Actualització automàtica del mantell nival (Sentinel-2 · NDSI · Cloud Score+
 Fa el mateix càlcul que el visor de Google Earth Engine i desa els resultats a
   dades/serie.json   -> un registre per dia amb imatge (sèrie de la temporada)
   dades/actual.json  -> l'últim dia vàlid, amb el perfil per franges
+  dades/passades_s2.json -> què se sap de cada passada recent (peces, cobertura, % visible), per no tornar-la a calcular
 
 Ús:
-  python scripts/actualitza_neu.py                 # només els dies nous des de l'última data
+  python scripts/actualitza_neu.py                 # els dies nous i els dels últims DIES_REVISIO dies que hagin canviat
+  python scripts/actualitza_neu.py --prova         # només diu què faria: no calcula la neu ni desa res
   python scripts/actualitza_neu.py --des 2026-10-01  # recalcula a partir d'una data
 
 Autenticació (GitHub Actions): variables d'entorn
@@ -17,6 +19,8 @@ En local, si no hi ha clau, fa servir `earthengine authenticate`.
 """
 import argparse
 import datetime as dt
+import functools
+import hashlib
 import json
 import math
 import os
@@ -60,7 +64,8 @@ NEU_OMBRA = {'ndsi': 0.6, 'nir': 0.04, 'verd': 0.03}
 # el NIR queda per sota de 0,04 i l'NDSI s'infla també en terreny sense neu (0,7-0,85). La neu, però,
 # absorbeix gairebé tot el SWIR: B11 < 0,006 i NDSI >= 0,88. Validació amb estacions XEMA (des. 2026):
 # triat amb 2016-17 a 2020-21 i comprovat amb 2021-22 a 2026-27 (cap falsa alarma nova).
-NEU_OMBRA_PROFUNDA = {'ndsi': 0.88, 'swir_max': 0.006, 'verd': 0.04}
+# verd 0,05 (abans 0,04) des de VERSIO_MASCARA 6: menys neu falsa a l'ombra (comparació amb Copernicus, des. 2026)
+NEU_OMBRA_PROFUNDA = {'ndsi': 0.88, 'swir_max': 0.006, 'verd': 0.05}
 # Neu barrejada amb roca (diagnosi 7 des. 2026: píxels blancs i clars amb NDSI 0,2-0,5 i SWIR 0,2-0,3).
 NEU_BARREJA = {'ndsi': 0.4, 'vermell': 0.2}
 # Clapes de neu (només al mapa, no compten a les xifres): píxels brillants amb NDSI >= 0,1 que no arriben a neu.
@@ -87,6 +92,14 @@ CORREGEIX_NOMS = {'Ribagor\ufffdana': 'Ribagorçana', 'Puigpedr\ufffds': 'Puigpe
                   'Cad\ufffd': 'Cadí', 'Moixer\ufffd': 'Moixeró'}
 MIN_HA_GRAFIC = 1
 MIN_VISIBLE = 0.5               # fracció mínima de l'àrea visible perquè un dia es desi
+# Les peces (rajoles) d'una passada i la seva màscara de núvols arriben a Earth Engine amb hores de diferència. Cada execució
+# torna a mirar quines peces tenen els últims DIES_REVISIO dies (només metadades) i recalcula els dies que hagin canviat.
+# Un dia incomplet no es desa fins que arriba tot o fins que fa DIES_ESPERA dies (llavors ja no arribarà res més).
+DIES_REVISIO = 5
+DIES_ESPERA = 3
+COBERTURA_SENCERA = 0.98        # fracció de l'àrea dins de la imatge perquè una passada compti com a sencera
+ORBITA_SENCERA = 51             # òrbita relativa que cobreix tota l'àrea; la R008 només en veu la part est (scripts/passades.py)
+DIES_REGISTRE = 60              # dies que es guarden a dades/passades_s2.json
 INICI_TEMPORADA = (11, 1)        # la temporada va de l'1 de novembre…
 FI_TEMPORADA = (6, 1)            # …a l'1 de juny (inclòs)
 
@@ -104,6 +117,7 @@ F_SERIE = os.path.join(ARREL, 'dades', 'serie.json')
 F_ACTUAL = os.path.join(ARREL, 'dades', 'actual.json')
 F_MAPA = os.path.join(ARREL, 'dades', 'mapa_neu.jpg')
 F_PERFILS = os.path.join(ARREL, 'dades', 'perfils.json')
+F_PASSADES = os.path.join(ARREL, 'dades', 'passades_s2.json')
 
 
 # =====================================================================
@@ -136,6 +150,7 @@ def inicia_ee():
 # =====================================================================
 # 2. CAPES (servidor)
 # =====================================================================
+@functools.lru_cache(maxsize=None)
 def capes():
     aoi = ee.FeatureCollection(AOI)
     zones = ee.FeatureCollection(ZONES)
@@ -249,24 +264,65 @@ def amb_reintents(fn, descripcio, intents=6):
             espera = min(espera * 2, 240)
 
 
-def fraccions_visibles(c, inici, fi):
-    """Llista [[data, fracció visible], ...]. Es calcula dia a dia per no saturar Earth Engine."""
-    col = col_s2(c['geom'], inici, fi)
-    dies = amb_reintents(lambda: ee.List(col.aggregate_array('system:time_start'))
-                         .map(lambda t: ee.Date(t).format('YYYY-MM-dd')).distinct().sort().getInfo(),
-                         'llista de dies')
-    sortida = []
-    for d in dies:
-        d0 = ee.Date(d)
-        clar = col.filterDate(d0, d0.advance(1, 'day')).map(
-            lambda img: clar_de(img).updateMask(img.select('B2').mask()).rename('clar').toFloat()).mosaic()
-        consulta = clar.unmask(0).rename('clar').reduceRegion(
-            reducer=ee.Reducer.mean(), geometry=c['geom'], scale=200, crs=CRS,
-            maxPixels=1e10, tileScale=4).get('clar')
-        f = amb_reintents(consulta.getInfo, d)
-        print('  %s · visible %s %%' % (d, '–' if f is None else round(f * 100)))
-        sortida.append([d, f])
-    return sortida
+def peces_per_dia(geom, inici, fi):
+    """{dia: {'peces', 'cs', 'clau', 'orbites'}} de les imatges que hi ha entre inici i fi (fi no inclòs).
+    Només llegeix metadades: no processa cap píxel. «clau» canvia si arriba una peça, o la seva màscara de núvols."""
+    s2 = (ee.ImageCollection('COPERNICUS/S2_HARMONIZED').filterBounds(geom).filterDate(inici, fi)
+          .reduceColumns(ee.Reducer.toList(3), ['system:index', 'system:time_start', 'SENSING_ORBIT_NUMBER']).get('list'))
+    cs = (ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED').filterBounds(geom).filterDate(inici, fi)
+          .aggregate_array('system:index'))
+    r = amb_reintents(lambda: ee.Dictionary({'s2': s2, 'cs': cs}).getInfo(), 'llista de peces')
+    amb_cs = set(r['cs'])
+    dies = {}
+    for idx, t, orbita in r['s2']:
+        d = dt.datetime.fromtimestamp(t / 1000, dt.timezone.utc).date().isoformat()
+        dies.setdefault(d, []).append((idx, idx in amb_cs, int(orbita)))
+    return {d: {'peces': len(v), 'cs': sum(1 for x in v if x[1]), 'orbites': sorted({x[2] for x in v}),
+                'clau': hashlib.sha256(repr(sorted(v)).encode()).hexdigest()[:12]}
+            for d, v in sorted(dies.items())}
+
+
+def fraccio_visible(geom, d):
+    """(fracció de l'àrea que es veu, fracció que queda dins de la imatge) d'un dia."""
+    d0 = ee.Date(d)
+    col = col_s2(geom, d0, d0.advance(1, 'day'))
+    clar = col.map(lambda img: clar_de(img).updateMask(img.select('B2').mask()).rename('clar').toFloat()).mosaic()
+    dins = col.map(lambda img: img.select('B2').mask().rename('dins').toFloat()).max()
+    consulta = clar.unmask(0).addBands(dins.unmask(0)).reduceRegion(
+        reducer=ee.Reducer.mean(), geometry=geom, scale=200, crs=CRS, maxPixels=1e10, tileScale=4)
+    r = amb_reintents(consulta.getInfo, d)
+    return r.get('clar') or 0, r.get('dins') or 0
+
+
+def sencera(p):
+    """La passada ha arribat tota: totes les peces tenen màscara de núvols i, si és l'òrbita que veu tota l'àrea, la cobreix."""
+    return p['cs'] >= p['peces'] and (ORBITA_SENCERA not in p['orbites'] or p['cobertura'] >= COBERTURA_SENCERA)
+
+
+def dies_a_mirar(registres, passades, avui):
+    """Primer dia que cal mirar: l'endemà de l'última imatge desada, com a mínim els últims DIES_REVISIO dies,
+    i també els que van quedar pendents (un error, o peces que faltaven)."""
+    inici = avui - dt.timedelta(days=DIES_REVISIO)
+    if registres:
+        inici = min(inici, dt.date.fromisoformat(max(registres)) + dt.timedelta(days=1))
+    pendents = [dt.date.fromisoformat(d) for d, p in passades.items() if p.get('pendent')]
+    return min([inici] + pendents)
+
+
+def temporada_entre(inici, fi):
+    """Retalla [inici, fi] a la temporada (1 nov. - 1 juny), o None si queda tot fora: a l'estiu no es demana res."""
+    dies = [inici + dt.timedelta(days=i) for i in range((fi - inici).days + 1)]
+    dies = [d for d in dies if dins_temporada(d.isoformat())]
+    return (dies[0], dies[-1]) if dies else None
+
+
+def cal_calcular_dia(p, desat, avui, dia):
+    """Decideix què es fa amb una passada: 'calcula', 'espera' (encara hi falten peces), 'fet' o 'descarta' (poc visible)."""
+    if p.get('calculada') == p['clau'] and desat:
+        return 'fet'
+    if not sencera(p) and (avui - dt.date.fromisoformat(dia)).days < DIES_ESPERA:
+        return 'espera'
+    return 'calcula' if p['visible'] >= MIN_VISIBLE else 'descarta'
 
 
 def llindars_alternatius():
@@ -620,7 +676,7 @@ def fes_mapes_dia(c, data, prefix):
     return nova
 
 
-def completa_abans_ara(c, mapa, visibles):
+def completa_abans_ara(mapa, visibles):
     """Si el comparador no té una parella de dies clars (o els mapes són d'una versió antiga), la refà:
     l'«abans» és el dia clar més recent d'entre 5 i 21 dies abans de l'«ara» (o, si no n'hi ha, de menys de 5).
     Només crida l'Earth Engine quan cal (uns quants mapes petits)."""
@@ -631,7 +687,7 @@ def completa_abans_ara(c, mapa, visibles):
         ara = mapa
     elif clara and es_clara(clara.get('data'), visibles):
         if not versio(clara):
-            clara = mapa['clara'] = fes_mapes_dia(c, clara['data'], 'mapa_clara')
+            clara = mapa['clara'] = fes_mapes_dia(capes(), clara['data'], 'mapa_clara')
         ara = clara
     else:
         mapa.pop('clara', None)
@@ -639,7 +695,7 @@ def completa_abans_ara(c, mapa, visibles):
     ant = mapa.get('anterior')
     if ant and es_clara(ant.get('data'), visibles) and 0 < _dies(ant['data'], ara['data']) <= ABANS_MAX_DIES:
         if not versio(ant):
-            mapa['anterior'] = fes_mapes_dia(c, ant['data'], 'mapa_anterior')
+            mapa['anterior'] = fes_mapes_dia(capes(), ant['data'], 'mapa_anterior')
         return mapa
     cands = [d for d in visibles if es_clara(d, visibles) and 0 < _dies(d, ara['data']) <= ABANS_MAX_DIES]
     if not cands:
@@ -648,7 +704,7 @@ def completa_abans_ara(c, mapa, visibles):
     lluny = [d for d in cands if _dies(d, ara['data']) >= ABANS_MIN_DIES]
     dia = max(lluny or cands)
     print('Comparador «Abans i ara»: es fa el mapa del %s (%d %% visible).' % (dia, visibles[dia]))
-    mapa['anterior'] = fes_mapes_dia(c, dia, 'mapa_anterior')
+    mapa['anterior'] = fes_mapes_dia(capes(), dia, 'mapa_anterior')
     return mapa
 
 
@@ -667,7 +723,7 @@ def fes_postal(c, mapa):
 
 
 def mapes_neu(c, data, mapa_vell, visibles=None):
-    """Mapa de tota l'àrea i un d'ampliat per a cada zona. Si un falla, es conserva l'anterior."""
+    """Mapa de tota l'àrea, capes del mapa interactiu i un mapa ampliat per a cada zona."""
     vell = mapa_vell if mapa_vell and mapa_vell.get('data') == data else {}
     mapa = {'fitxer': 'dades/mapa_neu.jpg', 'data': data, 'm': VERSIO_MAPA, 'mm': VERSIO_MASCARA, 'px': MAPA_PX,
             'zones': dict(vell.get('zones') or {})}
@@ -679,32 +735,26 @@ def mapes_neu(c, data, mapa_vell, visibles=None):
             print('No s\'ha pogut guardar la imatge anterior: %s' % e)
     elif mapa_vell:
         mapa.update({k: mapa_vell[k] for k in ('anterior', 'clara') if mapa_vell.get(k)})
-    try:
-        amb_reintents(lambda: mapa_neu(c, data, mapa['fitxer']), 'mapa de neu', intents=3)
-        versio_petita(mapa['fitxer'], 'dades/mapa_neu_petit.jpg')
-    except Exception as e:      # el mapa és opcional
-        print('No s\'ha pogut fer el mapa de neu: %s' % e)
-        return mapa_vell
-    try:
-        mapa['limits'], parts = amb_reintents(lambda: capes_mapa(c, data), 'capes del mapa interactiu', intents=3)
-        mapa['capes'] = {'rgb': 'dades/mapa_rgb.jpg', 'neu': 'dades/mapa_neu_capa.png', 'neu_parts': parts}
-        if os.path.exists(os.path.join(ARREL, 'dades', 'zones.geojson')):
-            fes_portada(mapa['limits'])      # fons nítid de la portada, en local a partir de les capes
-    except Exception as e:
-        print('No s\'han pogut fer les capes del mapa interactiu: %s' % e)
-    fes_postal(c, mapa)
-    try:
-        if not os.path.exists(os.path.join(ARREL, 'dades', 'zones.geojson')) or mapa_vell is None or not mapa_vell.get('capes'):
-            amb_reintents(lambda: zones_geojson(c), 'contorns de les zones', intents=3)
-    except Exception as e:
-        print('No s\'han pogut desar els contorns de les zones: %s' % e)
+    # Tots els mapes o cap: si un falla després dels reintents, l'error atura el programa abans de desar cap xifra, no es
+    # publica res i la pròxima execució torna a provar-ho. Així la xifra i tots els mapes són sempre de la mateixa imatge.
+    amb_reintents(lambda: mapa_neu(c, data, mapa['fitxer']), 'mapa de neu', intents=3)
+    versio_petita(mapa['fitxer'], 'dades/mapa_neu_petit.jpg')
+    mapa['limits'], parts = amb_reintents(lambda: capes_mapa(c, data), 'capes del mapa interactiu', intents=3)
+    mapa['capes'] = {'rgb': 'dades/mapa_rgb.jpg', 'neu': 'dades/mapa_neu_capa.png', 'neu_parts': parts}
     for i, nom in enumerate(c['noms_zones'], start=1):
         fitxer = 'dades/mapa_neu_z%d.jpg' % i
-        try:
-            amb_reintents(lambda: mapa_neu(c, data, fitxer, zona=i), 'mapa de %s' % nom, intents=3)
-            mapa['zones'][nom] = fitxer
-        except Exception as e:
-            print('No s\'ha pogut fer el mapa de %s: %s' % (nom, e))
+        amb_reintents(lambda: mapa_neu(c, data, fitxer, zona=i), 'mapa de %s' % nom, intents=3)
+        mapa['zones'][nom] = fitxer
+    # Els contorns, el fons de la portada i la postal són opcionals
+    f_zones = os.path.join(ARREL, 'dades', 'zones.geojson')
+    try:
+        if not os.path.exists(f_zones) or mapa_vell is None or not mapa_vell.get('capes'):
+            amb_reintents(lambda: zones_geojson(c), 'contorns de les zones', intents=3)
+        if os.path.exists(f_zones):
+            fes_portada(mapa['limits'])      # fons nítid de la portada, en local a partir de les capes
+    except Exception as e:
+        print('No s\'han pogut fer els contorns de les zones o el fons de la portada: %s' % e)
+    fes_postal(c, mapa)
     return mapa
 
 
@@ -807,16 +857,31 @@ def cota_num(aj):
     return round(aj['z50']) if COTA_MIN <= aj['z50'] <= COTA_MAX else None
 
 
-def cota_text(aj):
+COTA_NO_ARRIBA = 'el % nevat no arriba al 50 %'
+COTA_NO_FIABLE = 'no es pot ajustar una cota fiable'
+
+
+def cota_buida(pcts):
+    """Per què no hi ha cota, segons el % nevat (enter) de cada franja: o cap franja no arriba al 50 %, o alguna sí
+    però la corba no (franges amb poc terreny o que no pugen de manera contínua)."""
+    return COTA_NO_FIABLE if any(x is not None and x >= 50 for x in pcts) else COTA_NO_ARRIBA
+
+
+def cota_text(aj, p):
     if not aj:
         return 'dades insuficients'
     if aj['z50'] is None:
-        return 'el % nevat no arriba al 50 %'
+        return cota_buida(pcts_franges(p))
     if aj['z50'] < COTA_MIN:
         return '< %d m' % COTA_MIN
     if aj['z50'] > COTA_MAX:
         return '> %d m' % COTA_MAX
     return '%d m' % round(aj['z50'])
+
+
+def pcts_franges(p):
+    """% nevat enter de cada franja, com a dades/perfils.json."""
+    return [round(100 * b['neu'] / b['obs']) if b['obs'] >= MIN_HA_GRAFIC else None for b in p]
 
 
 def r1(x, d=1):
@@ -861,7 +926,7 @@ def resum_zona(files, filtre_zona, amb_perfil=False):
     sortida = {
         'neu_obs_ha': round(r['neu']), 'neu_est_ha': round(r['est']),
         'pct_nevat': r1(r['pct_est']), 'pct_sense_dades': r1(r['pct_sense_dades']),
-        'cota': cota_num(aj), 'cota_text': cota_text(aj),
+        'cota': cota_num(aj), 'cota_text': cota_text(aj, p),
         'r2': r1(aj['r2'], 2) if aj and aj['r2'] is not None else None,
         'orient': {}
     }
@@ -878,7 +943,7 @@ def resum_zona(files, filtre_zona, amb_perfil=False):
     for o in range(1, 5):
         pO = perfil(files, lambda f, o=o: filtre_zona(f) and f['orient'] == o)
         ajO = ajusta_cota(pO)
-        sortida['orient'][NOMS_ORIENT[o]] = {'cota': cota_num(ajO), 'cota_text': cota_text(ajO)}
+        sortida['orient'][NOMS_ORIENT[o]] = {'cota': cota_num(ajO), 'cota_text': cota_text(ajO, pO)}
     if amb_perfil:
         def pct(b):
             return r1(100 * b['neu'] / b['obs']) if b['obs'] >= MIN_HA_GRAFIC else None
@@ -894,19 +959,28 @@ def resum_zona(files, filtre_zona, amb_perfil=False):
 
 def perfils_dia(files, noms_zones):
     """Perfil compacte (% nevat enter per franja: total, N, E, S, O) de cada zona, per a dades/perfils.json."""
-    def llista(p):
-        return [round(100 * b['neu'] / b['obs']) if b['obs'] >= MIN_HA_GRAFIC else None for b in p]
-
     def zona(filtre):
         p = perfil(files, filtre)
         if sum(b['tot'] for b in p) == 0:
             return None
-        return [llista(p)] + [llista(perfil(files, lambda f, o=o: filtre(f) and f['orient'] == o))
+        return [pcts_franges(p)] + [pcts_franges(perfil(files, lambda f, o=o: filtre(f) and f['orient'] == o))
                               for o in range(1, 5)]
     sortida = {'Tota l\'àrea': zona(lambda f: True)}
     for i, nom in enumerate(noms_zones, start=1):
         sortida[nom] = zona(lambda f, i=i: f['zona'] == i)
     return {k: v for k, v in sortida.items() if v}
+
+
+def corregeix_cota_text(zones, perfils):
+    """Torna a escriure el motiu de les cotes buides ja desades a partir del seu perfil (sense Earth Engine). Fins al
+    22-XII-2026 deien sempre «no arriba al 50 %», també quan alguna franja hi arribava."""
+    for nom, z in zones.items():
+        p = perfils.get(nom)
+        if not p:
+            continue
+        for v, pcts in [(z, p[0])] + [(z['orient'][NOMS_ORIENT[o]], p[o]) for o in range(1, 5)]:
+            if v['cota_text'] in (COTA_NO_ARRIBA, COTA_NO_FIABLE):
+                v['cota_text'] = cota_buida(pcts)
 
 
 def resultat_dia(files, noms_zones, data, vis, amb_perfil=False):
@@ -930,9 +1004,13 @@ def llegeix(fitxer, defecte):
 
 
 def desa(fitxer, contingut):
+    """Desa el JSON sencer o no el toca: s'escriu a part i es canvia de cop. Un NaN (JSON no vàlid) és un error."""
     os.makedirs(os.path.dirname(fitxer), exist_ok=True)
-    with open(fitxer, 'w', encoding='utf-8') as f:
-        json.dump(contingut, f, ensure_ascii=False, separators=(',', ':'))
+    text = json.dumps(contingut, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    tmp = fitxer + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(text)
+    os.replace(tmp, fitxer)
 
 
 def main():
@@ -941,6 +1019,7 @@ def main():
     ap.add_argument('--temporada', type=int,
                     help='any d\'inici d\'una temporada sencera (p. ex. 2019 = 1 nov. 2019 - 1 juny 2020); '
                          'no fa res si ja està calculada')
+    ap.add_argument('--prova', action='store_true', help='diu què faria amb cada passada; no calcula la neu ni desa res')
     args = ap.parse_args()
 
     serie = llegeix(F_SERIE, {})
@@ -949,8 +1028,10 @@ def main():
     registres = {r['data']: r for r in serie.get('dies', [])}
     perfils = llegeix(F_PERFILS, {}).get('dies', {})
 
-    avui = dt.date.today()
+    passades_s2 = llegeix(F_PASSADES, {})
+    avui = dt.datetime.now(dt.timezone.utc).date()
     fi = avui
+    tot = bool(args.temporada or args.des)      # recalcula-ho tot, encara que les peces no hagin canviat
     if args.temporada:
         inici = dt.date(args.temporada, *INICI_TEMPORADA)
         fi = min(avui, dt.date(args.temporada + 1, *FI_TEMPORADA))
@@ -961,33 +1042,64 @@ def main():
     elif args.des:
         inici = dt.date.fromisoformat(args.des)
     elif registres:
-        inici = dt.date.fromisoformat(max(registres)) + dt.timedelta(days=1)
+        inici = dies_a_mirar(registres, passades_s2, avui)
     else:                               # sense dades reals: tota la temporada (des de l'1 de novembre)
         inici = dt.date(avui.year if avui.month >= 11 else avui.year - 1, *INICI_TEMPORADA)
-    print('Cercant imatges entre %s i %s…' % (inici, fi))
-    fi = fi + dt.timedelta(days=1)
 
     inicia_ee()
-    c = capes()
-    dies = fraccions_visibles(c, inici.isoformat(), fi.isoformat())
-    candidats = [(d, f or 0) for d, f in dies
-                 if (f or 0) >= MIN_VISIBLE and dins_temporada(d)]
-    print('%d dies amb imatge, %d amb prou superfície visible.' % (len(dies), len(candidats)))
-    # Totes les passades del satèl·lit, també les ennuvolades (% visible): la crònica diu quins dies hi ha passat
-    # quan no hi ha cap imatge prou clara. No costa res més: les fraccions ja s'han calculat
-    passades = dict(serie.get('passades') or {})
-    passades.update({d: round((f or 0) * 100) for d, f in dies if dins_temporada(d)})
+    # Es retalla a la temporada abans de demanar res: de juny a octubre no es calcula cap passada
+    tram = temporada_entre(inici, fi)
+    geom, vistes = ee.FeatureCollection(AOI).geometry(), {}
+    if tram:
+        print('Cercant imatges entre %s i %s…' % tram)
+        vistes = peces_per_dia(geom, tram[0].isoformat(), (tram[1] + dt.timedelta(days=1)).isoformat())
+    else:
+        print('Fora de temporada (%s - %s): no es demana cap imatge.' % (inici, fi))
+    candidats, passades = [], dict(serie.get('passades') or {})
+    for d, p in vistes.items():
+        if not dins_temporada(d):
+            continue
+        abans = passades_s2.get(d) or {}
+        if not tot and abans.get('clau') == p['clau']:
+            p.update({k: abans[k] for k in ('visible', 'cobertura', 'calculada') if k in abans})    # ja se sap: no es torna a calcular
+            font = 'desat'
+        else:
+            p['visible'], p['cobertura'] = (round(x, 4) for x in fraccio_visible(geom, d))
+            font = 'calculat ara'
+        que = cal_calcular_dia(p, d in registres and not tot, avui, d)
+        p['pendent'] = que in ('espera', 'calcula')
+        print('  %s · visible %d %% (%s) · dins de la imatge %d %% · peces %d, amb màscara de núvols %d · òrbita %s · %s' % (
+            d, round(p['visible'] * 100), font, round(p['cobertura'] * 100), p['peces'], p['cs'], p['orbites'], que))
+        passades_s2[d] = p
+        if que == 'calcula':
+            candidats.append((d, p['visible']))
+        # Totes les passades del satèl·lit, també les ennuvolades (% visible): la crònica diu quins dies hi ha passat quan
+        # no hi ha cap imatge prou clara. Les que no han arribat senceres no hi surten: semblarien ennuvolades
+        if sencera(p):
+            passades[d] = round(p['visible'] * 100)
+        else:
+            passades.pop(d, None)
+    print('%d dies amb imatge, %d per calcular.' % (len(vistes), len(candidats)))
+    if args.prova:
+        return 0
 
     nous = 0
     ultim = None
+    refets = set()
     for data, vis in candidats:
+        c = capes()
         try:
             files = decodifica(amb_reintents(lambda: estadistiques(c, data), data))
         except ee.EEException as e:
-            print('  %s: no s\'ha pogut calcular (%s), s\'omet.' % (data, e))
+            print('  %s: no s\'ha pogut calcular (%s), s\'omet i es tornarà a provar.' % (data, e))
             continue
+        if data in registres:
+            refets.add(data)
         registres[data] = resultat_dia(files, c['noms_zones'], data, vis)
+        if passades_s2[data]['cobertura'] < COBERTURA_SENCERA:      # part de l'àrea va quedar fora de la imatge
+            registres[data]['cobertura'] = round(passades_s2[data]['cobertura'] * 100)
         perfils[data] = perfils_dia(files, c['noms_zones'])
+        passades_s2[data].update(calculada=passades_s2[data]['clau'], pendent=False)
         ultim = (files, data, vis)
         nous += 1
         print('  %s · visible %d %% · cota %s' % (data, round(vis * 100),
@@ -998,8 +1110,9 @@ def main():
     for k in [k for k in perfils if k not in registres]:
         del perfils[k]
 
-    zones_noves = ['Tota l\'àrea'] + c['noms_zones']
     zones_velles = serie.get('zones') or []
+    # Els noms de les zones només es demanen a Earth Engine si s'ha calculat algun dia
+    zones_noves = ['Tota l\'àrea'] + capes()['noms_zones'] if nous or not zones_velles else zones_velles
     if zones_velles and zones_velles != zones_noves and len(zones_velles) == len(zones_noves):
         canvi = dict(zip(zones_velles, zones_noves))
         for r in registres.values():
@@ -1007,8 +1120,46 @@ def main():
         for k in perfils:
             perfils[k] = {canvi.get(z, z): v for z, v in perfils[k].items()}
 
-    ultim_amb_perfil = resultat_dia(ultim[0], c['noms_zones'], ultim[1], ultim[2], amb_perfil=True) if ultim else None
+    for k, x in registres.items():
+        corregeix_cota_text(x['zones'], perfils.get(k) or {})
+    ultim_amb_perfil = resultat_dia(ultim[0], capes()['noms_zones'], ultim[1], ultim[2], amb_perfil=True) if ultim else None
+    if ultim_amb_perfil and 'cobertura' in registres[ultim[1]]:
+        ultim_amb_perfil['cobertura'] = registres[ultim[1]]['cobertura']
     ara = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    actual = llegeix(F_ACTUAL, None)
+    if actual and actual.get('exemple'):
+        actual = None
+    mapa_vell = (actual or {}).get('mapa')
+    if ultim_amb_perfil and (not actual or ultim_amb_perfil['data'] >= actual['data']):
+        actual = ultim_amb_perfil
+    elif actual and zones_velles != zones_noves and len(zones_velles) == len(zones_noves):
+        canvi = dict(zip(zones_velles, zones_noves))
+        actual['zones'] = {canvi.get(k, k): v for k, v in actual['zones'].items()}
+    if actual:
+        corregeix_cota_text(actual['zones'], perfils.get(actual['data']) or {})
+        for m in [mapa_vell] + [(mapa_vell or {}).get(k) for k in ('anterior', 'clara')]:
+            if m and m.get('data') in refets:
+                m['m'] = None               # el dia s'ha recalculat amb més peces: els seus mapes també es refan
+        actual['mapa'] = mapa_vell
+        visibles = {k: r.get('visible', 0) for k, r in registres.items()}
+        if (not mapa_vell or mapa_vell.get('data') != actual['data'] or not mapa_vell.get('zones')
+                or not mapa_vell.get('capes') or mapa_vell.get('m') != VERSIO_MAPA
+                or mapa_vell.get('mm') != VERSIO_MASCARA            # la regla de neu ha canviat: el mapa també
+                or not os.path.exists(F_MAPA)):
+            actual['mapa'] = mapes_neu(capes(), actual['data'], mapa_vell, visibles)
+        m = actual.get('mapa')
+        if m and m.get('data') == actual['data'] and m.get('postal_provada') != [actual['data'], postal.VERSIO]:
+            fes_postal(capes(), m)      # una sola vegada per imatge (i per versió de la postal)
+        if actual.get('mapa'):
+            try:
+                actual['mapa'] = completa_abans_ara(actual['mapa'], visibles)
+            except Exception as e:      # el comparador és opcional
+                print('No s\'ha pogut completar el comparador «Abans i ara»: %s' % e)
+        if not actual.get('mapa'):
+            actual.pop('mapa', None)
+        actual['actualitzat'] = ara
+
+    # Es desa tot al final i de cop: si res ha fallat abans, els fitxers queden com estaven
     desa(F_SERIE, {
         'actualitzat': ara,
         'parametres': dict(PAR, escala_m=ESCALA, min_visible=MIN_VISIBLE,
@@ -1022,34 +1173,9 @@ def main():
         'ordre': ['total', 'N', 'E', 'S', 'O'],
         'dies': {k: perfils[k] for k in sorted(perfils)},
     })
-    actual = llegeix(F_ACTUAL, None)
-    if actual and actual.get('exemple'):
-        actual = None
-    mapa_vell = (actual or {}).get('mapa')
-    if ultim_amb_perfil and (not actual or ultim_amb_perfil['data'] >= actual['data']):
-        actual = ultim_amb_perfil
-    elif actual and zones_velles != zones_noves and len(zones_velles) == len(zones_noves):
-        canvi = dict(zip(zones_velles, zones_noves))
-        actual['zones'] = {canvi.get(k, k): v for k, v in actual['zones'].items()}
+    limit = (avui - dt.timedelta(days=DIES_REGISTRE)).isoformat()
+    desa(F_PASSADES, {k: passades_s2[k] for k in sorted(passades_s2) if k >= limit})
     if actual:
-        actual['mapa'] = mapa_vell
-        visibles = {k: r.get('visible', 0) for k, r in registres.items()}
-        if (not mapa_vell or mapa_vell.get('data') != actual['data'] or not mapa_vell.get('zones')
-                or not mapa_vell.get('capes') or mapa_vell.get('m') != VERSIO_MAPA
-                or mapa_vell.get('mm') != VERSIO_MASCARA            # la regla de neu ha canviat: el mapa també
-                or not os.path.exists(F_MAPA)):
-            actual['mapa'] = mapes_neu(c, actual['data'], mapa_vell, visibles)
-        m = actual.get('mapa')
-        if m and m.get('data') == actual['data'] and m.get('postal_provada') != [actual['data'], postal.VERSIO]:
-            fes_postal(c, m)            # una sola vegada per imatge (i per versió de la postal)
-        if actual.get('mapa'):
-            try:
-                actual['mapa'] = completa_abans_ara(c, actual['mapa'], visibles)
-            except Exception as e:      # el comparador és opcional
-                print('No s\'ha pogut completar el comparador «Abans i ara»: %s' % e)
-        if not actual.get('mapa'):
-            actual.pop('mapa', None)
-        actual['actualitzat'] = ara
         desa(F_ACTUAL, actual)
     print('Fet: %d dies nous. Total a la sèrie: %d.' % (nous, len(registres)))
 

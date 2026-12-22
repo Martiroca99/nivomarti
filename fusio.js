@@ -4,11 +4,13 @@
 //   comptat des de l'1 d'octubre; 'despres' = encara nevada a l'última imatge de la temporada (maig);
 //   baixa/alta = percentils 20 i 80; anys[temporada][franja] = valor de cada any.
 //   estimacio[zona] = desplaçament previst d'aquesta temporada (MODIS + ERA5-Land), només si r >= 0,4.
+// «Quants dies seguits dura la neu»: dades/persistencia.json (scripts/persistencia.py), per zona, orientació i franja de 200 m.
 (function () {
   'use strict';
   var TOT = "Tota l'àrea";
   var ORDRE = ['N', 'E', 'S', 'O'];
-  var COL = { N: '#7048e8', E: '#2f9e44', S: '#e03131', O: '#f08c00', total: '#1f6feb' };
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var COL = { N: ['#4429e0', '#784de6'], E: ['#3ea368', '#3ea368'], S: ['#e0292f', '#e0292f'], O: ['#e9850c', '#e9850c'], total: ['#1f6feb', '#5aa2ff'] };
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   // Les frases es munten aquí en cada idioma (el traductor automàtic no pot amb frases fetes a trossos)
   var T = {
@@ -21,7 +23,7 @@
       estOk: '<b>Aquesta temporada</b>, amb la neu acumulada fins al {0} (ERA5-Land), la fusió a la zona apunta a <b>{1}</b> (± {2} dies, r = {3}).',
       hora: '{0} dies abans del normal', tard: '{0} dies més tard del normal', normal: 'les dates normals', estNo: 'Encara no hi ha prou dades d\'aquesta temporada per fer cap estimació.',
       fitxa: 'Quan es fon? A la seva altitud i orientació, la neu sol desaparèixer cap al <b>{0}</b> (entre el {1} i el {2}).', fitxaDesp: 'Quan es fon? A la seva altitud i orientació la neu sol aguantar més enllà de finals de maig.',
-      fitxaCap: 'Quan es fon? A la seva altitud la neu no sol fer un mantell continu: va i ve amb cada nevada.', fitxaMes: 'Més detall →', graf: 'Fi de la neu (data típica)', alt: 'Altitud', any: 'Temporada', mai: 'sense mantell', viu: 'encara nevat al maig', fran: 'Franja triada', beta: 'Estimació encara no validada. Mira l\'estat de validació de cada dada.' },
+      fitxaCap: 'Quan es fon? A la seva altitud la neu no sol fer un mantell continu: va i ve amb cada nevada.', fitxaMes: 'Més detall →', graf: 'Fi de la neu (data típica)', alt: 'Altitud', any: 'Temporada', mai: 'sense mantell', viu: 'encara nevat al maig', fran: 'Franja triada', dies: 'A {0}, {1}, a {2}, la neu hi sol aguantar uns <b>{3} dies seguits</b>{4} (entre {5} l\'hivern més curt i {6} el més llarg).', diesPocs: 'A {0}, {1}, a {2}, la neu <b>va i ve</b>: en un hivern típic no hi aguanta més de dues setmanes seguides (fins a {6} dies l\'hivern més llarg).', diesMes: ' o més', diesNo: 'A aquesta altitud no hi ha prou terreny obert per calcular quants dies seguits dura la neu.', diesCap: 'Dies seguits amb neu en un hivern típic', altMes: 'més de {0} m', beta: 'Estimació encara no validada. Mira l\'estat de validació de cada dada.' },
     es: { loc: 'es-ES', or: { total: 'todas las orientaciones', N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, orCurt: { total: 'Todas', N: 'Norte', E: 'Este', S: 'Sur', O: 'Oeste' },
       zonaTot: 'todo el Pirineo catalán', a: 'A {0} m, {1}, en {2}:', vessants: 'en las vertientes {0}', totes: 'en todas las orientaciones',
       sol: 'la nieve suele desaparecer hacia el <b>{0}</b>', entre: ' (la mayoría de años, entre el {0} y el {1})', anys: 'Calculado con {0} temporadas de Sentinel-2 (de la {1} a la {2}).',
@@ -31,7 +33,7 @@
       estOk: '<b>Esta temporada</b>, con la nieve acumulada hasta el {0} (ERA5-Land), la fusión en la zona apunta a <b>{1}</b> (± {2} días, r = {3}).',
       hora: '{0} días antes de lo normal', tard: '{0} días más tarde de lo normal', normal: 'las fechas normales', estNo: 'Aún no hay suficientes datos de esta temporada para hacer una estimación.',
       fitxa: '¿Cuándo se funde? A su altitud y orientación, la nieve suele desaparecer hacia el <b>{0}</b> (entre el {1} y el {2}).', fitxaDesp: '¿Cuándo se funde? A su altitud y orientación la nieve suele aguantar más allá de finales de mayo.',
-      fitxaCap: '¿Cuándo se funde? A su altitud la nieve no suele formar un manto continuo: va y viene con cada nevada.', fitxaMes: 'Más detalle →', graf: 'Fin de la nieve (fecha típica)', alt: 'Altitud', any: 'Temporada', mai: 'sin manto', viu: 'aún nevado en mayo', fran: 'Franja elegida', beta: 'Estimación aún no validada. Mira el estado de validación de cada dato.' },
+      fitxaCap: '¿Cuándo se funde? A su altitud la nieve no suele formar un manto continuo: va y viene con cada nevada.', fitxaMes: 'Más detalle →', graf: 'Fin de la nieve (fecha típica)', alt: 'Altitud', any: 'Temporada', mai: 'sin manto', viu: 'aún nevado en mayo', fran: 'Franja elegida', dies: 'A {0}, {1}, en {2}, la nieve suele aguantar unos <b>{3} días seguidos</b>{4} (entre {5} el invierno más corto y {6} el más largo).', diesPocs: 'A {0}, {1}, en {2}, la nieve <b>va y viene</b>: en un invierno típico no aguanta más de dos semanas seguidas (hasta {6} días el invierno más largo).', diesMes: ' o más', diesNo: 'A esta altitud no hay suficiente terreno abierto para calcular cuántos días seguidos dura la nieve.', diesCap: 'Días seguidos con nieve en un invierno típico', altMes: 'más de {0} m', beta: 'Estimación aún no validada. Mira el estado de validación de cada dato.' },
     en: { loc: 'en-GB', or: { total: 'all aspects', N: 'north', E: 'east', S: 'south', O: 'west' }, orCurt: { total: 'All', N: 'North', E: 'East', S: 'South', O: 'West' },
       zonaTot: 'the whole Catalan Pyrenees', a: 'At {0} m, {1}, in {2}:', vessants: 'on {0}-facing slopes', totes: 'on all aspects',
       sol: 'snow usually disappears around <b>{0}</b>', entre: ' (in most years, between {0} and {1})', anys: 'Based on {0} Sentinel-2 seasons ({1} to {2}).',
@@ -41,7 +43,7 @@
       estOk: '<b>This season</b>, with the snow accumulated up to {0} (ERA5-Land), melt in this zone points to <b>{1}</b> (± {2} days, r = {3}).',
       hora: '{0} days earlier than normal', tard: '{0} days later than normal', normal: 'normal dates', estNo: 'There is not enough data from this season yet to make an estimate.',
       fitxa: 'When does it melt? At its altitude and aspect, snow usually disappears around <b>{0}</b> (between {1} and {2}).', fitxaDesp: 'When does it melt? At its altitude and aspect snow usually lasts beyond late May.',
-      fitxaCap: 'When does it melt? At its altitude snow does not usually form a continuous snowpack: it comes and goes with each snowfall.', fitxaMes: 'More details →', graf: 'End of snow (typical date)', alt: 'Altitude', any: 'Season', mai: 'no snowpack', viu: 'still snowy in May', fran: 'Selected band', beta: 'Estimate not yet validated. See the validation status of each figure.' }
+      fitxaCap: 'When does it melt? At its altitude snow does not usually form a continuous snowpack: it comes and goes with each snowfall.', fitxaMes: 'More details →', graf: 'End of snow (typical date)', alt: 'Altitude', any: 'Season', mai: 'no snowpack', viu: 'still snowy in May', fran: 'Selected band', dies: 'At {0}, {1}, in {2}, snow usually lasts about <b>{3} days in a row</b>{4} (from {5} in the shortest winter to {6} in the longest).', diesPocs: 'At {0}, {1}, in {2}, snow <b>comes and goes</b>: in a typical winter it lasts no more than two weeks in a row (up to {6} days in the longest winter).', diesMes: ' or more', diesNo: 'There is not enough open ground at this altitude to work out how many days in a row snow lasts.', diesCap: 'Days in a row with snow in a typical winter', altMes: 'above {0} m', beta: 'Estimate not yet validated. See the validation status of each figure.' }
   };
   var L = T[LANG] || T.ca;
   function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
@@ -52,6 +54,7 @@
   function nf2(x) { var k = L.loc, f = (nf2.c || (nf2.c = {}))[k] || (nf2.c[k] = new Intl.NumberFormat(L.loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })); return f.format(Number(x)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function color(o) { return COL[o][fosc() ? 1 : 0]; }
   function estil() { var fo = fosc(); return { c: fo ? '#9aabc2' : '#5b6475', gr: fo ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
   // dia comptat des de l'1 d'octubre -> «12 de maig» (any no de traspàs)
   function data(d, curt) {
@@ -153,6 +156,40 @@
     }).join('');
     $('fu-anys').setAttribute('translate', 'no');
     grafic(z);
+    dies();
+  }
+
+  // ---------- Dies seguits amb neu, per franja de 200 m i orientació ----------
+  var PD = null, promDies = null;
+  function dies() {
+    if (!$('fu-dies')) { return; }
+    if (!promDies) {
+      promDies = fetch('dades/persistencia.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) { PD = d; });
+    }
+    promDies.then(pintaDies).catch(function () {
+      promDies = null;
+      ['fu-dies-t', 'fu-dies', 'fu-dies-taula'].forEach(function (id) { $(id).hidden = true; });
+      var c = $('fu-dies-taula').nextElementSibling; if (c) { c.hidden = true; }
+    });
+  }
+  // «o més»: en la meitat de les temporades o més, la neu encara hi era a l'últim mapa (finals de maig)
+  function mesDies(r) { return r.obert * 2 >= r.anys.filter(function (a) { return a != null; }).length; }
+  function nomFranja(k) { var p = PD.franges[k].split('-'); return p.length > 1 ? nf(+p[0]) + '–' + nf(+p[1]) + '\u00a0m' : f(L.altMes, nf(parseInt(p[0], 10))); }
+  function pintaDies() {
+    var z = PD.zones[S.zona], k = Math.min(PD.franges.length - 1, Math.floor(+D.franges[S.fr].split('-')[0] / 200) - 5), r = z[S.or][k];
+    var ves = S.or === 'total' ? L.totes : f(L.vessants, L.or[S.or]);
+    $('fu-dies').innerHTML = '<span translate="no">' + (r ? f(r.tipic <= 14 ? L.diesPocs : L.dies, nomFranja(k), ves, nomZona(S.zona), nf(r.tipic), mesDies(r) ? L.diesMes : '', nf(r.min), nf(r.max)) : L.diesNo) + '</span>';
+    var cap = '<tr><th scope="col">' + L.alt + '</th>' + ORDRE.map(function (o) { return '<th scope="col">' + L.orCurt[o] + '</th>'; }).join('') + '</tr>', cos = '';
+    for (var i = PD.franges.length - 1; i >= 0; i--) {
+      var fila = ORDRE.map(function (o) { return z[o][i]; });
+      if (!fila.some(function (q) { return q && q.tipic > 14; })) { continue; }
+      cos += '<tr><th scope="row">' + nomFranja(i) + '</th>' + fila.map(function (q, j) {
+        var sel = i === k && (S.or === 'total' || ORDRE[j] === S.or) ? ' class="sel"' : '';
+        if (!q) { return '<td' + sel + '>–</td>'; }
+        return '<td' + sel + ' style="--d:' + Math.min(100, Math.round(q.tipic / 210 * 100)) + '%">' + (q.tipic <= 14 ? '≤\u00a014' : nf(q.tipic) + (mesDies(q) ? '+' : '')) + '</td>';
+      }).join('') + '</tr>';
+    }
+    $('fu-dies-taula').innerHTML = cos ? '<table class="fu-dies-taula" translate="no"><caption>' + L.diesCap + '</caption><thead>' + cap + '</thead><tbody>' + cos + '</tbody></table>' : '';
   }
 
   function grafic(z) {
@@ -166,11 +203,11 @@
       var d = [];
       mid.forEach(function (m, i) { var v = z[o].tipica[i]; if (typeof v === 'number') { d.push({ x: v, y: m }); } });
       var es = o === S.or;
-      sets.push({ label: L.orCurt[o], data: d, showLine: true, borderColor: COL[o], backgroundColor: COL[o], borderWidth: es ? 3 : 1.5, borderDash: o === 'total' && !es ? [5, 4] : [],
+      sets.push({ label: L.orCurt[o], data: d, showLine: true, borderColor: color(o), backgroundColor: color(o), borderWidth: es ? 3 : 1.5, borderDash: o === 'total' && !es ? [5, 4] : [],
         pointRadius: es ? 1.5 : 0, tension: 0.25, order: es ? 0 : 1 });
     });
     var v = sel.tipica[S.fr];
-    if (typeof v === 'number') { sets.push({ label: '_' + L.fran, data: [{ x: v, y: mid[S.fr] }], pointRadius: 7, pointBorderWidth: 2, borderColor: '#fff', backgroundColor: COL[S.or], showLine: false, order: -1 }); }
+    if (typeof v === 'number') { sets.push({ label: '_' + L.fran, data: [{ x: v, y: mid[S.fr] }], pointRadius: 7, pointBorderWidth: 2, borderColor: '#fff', backgroundColor: color(S.or), showLine: false, order: -1 }); }
     var xmin = 250;
     sets.forEach(function (d) { d.data.forEach(function (q) { xmin = Math.min(xmin, q.x); }); });
     ombra.forEach(function (q) { xmin = Math.min(xmin, q[0]); });
@@ -182,7 +219,7 @@
       scales: { x: { type: 'linear', min: xmin, max: 250, title: { display: true, text: L.graf, color: s.c }, afterBuildTicks: function (ax) { ax.ticks = MESOS1.filter(function (v) { return v >= ax.min; }).map(function (v) { return { value: v }; }); },
                     ticks: { color: s.c, maxRotation: 0, autoSkip: false, callback: function (x) { return mes(x); } }, grid: { color: s.gr } },
                 y: { type: 'linear', min: 1000, max: 3200, title: { display: true, text: L.alt, color: s.c }, ticks: { color: s.c, stepSize: 200, callback: function (y) { return nf(y) + '\u00a0m'; } }, grid: { color: s.gr } } } };
-    opts.plugins.ombra = { punts: ombra, color: COL[S.or] + '26' };
+    opts.plugins.ombra = { punts: ombra, color: color(S.or) + '26' };
     if (graf) { graf.data.datasets = sets; graf.options = opts; graf.update(); return; }
     graf = new Chart($('fu-graf'), { type: 'scatter', data: { datasets: sets }, options: opts, plugins: [OMBRA] });
   }

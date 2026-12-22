@@ -3,6 +3,8 @@
 //   dades/relleu/index.json + r_FILA_COL.webp  relleu Copernicus GLO-30 (~30 m), altitud = R*256 + G
 //   capa de neu del mapa (actual.json -> mapa.capes.neu_parts, 20 m, Web Mercator)
 //   perfil del dia de la zona (actual.json -> zones[zona].perfil: % nevat per franja i orientació)
+//   última vegada que es va veure cada punt (dades/neu_punt/vist.png, scripts/vist.py): només si el punt és sota un núvol
+//   calendari habitual de la neu per píxel (dades/neu_punt/, scripts/neu_punt.py): només en obrir la primera fitxa
 // Ús: Punt.activa(mapa, { extraFn: function (o) { return html; } })  ·  Punt.popup(mapa, latlng, opcions)  ·  Punt.info(lat, lon) -> Promise
 (function () {
   'use strict';
@@ -126,6 +128,104 @@
     });
   }
 
+  // =================== BOSC DENS (scripts/bosc.py) ===================
+  // Sota els arbres hi pot haver neu que el satèl·lit no veu: només es mira on el mapa no hi veu neu (o n'hi veu a clapes)
+  var BP = {};
+  function bosc(lat, lon) {
+    return un('dades/bosc/index.json').then(function (ix) {
+      var q = ix && ix.peces.filter(function (p) { var l = p.limits; return lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]; })[0];
+      if (!q) { return false; }
+      var l = q.limits, u = q.fitxer + '?v=' + ix.versio;
+      return (BP[u] || (BP[u] = carregaImatge(u).catch(function (e) { delete BP[u]; throw e; }))).then(function (im) {
+        // Només el píxel tocat: no cal descodificar tota la peça
+        var c = document.createElement('canvas'); c.width = c.height = 1;
+        var cx = c.getContext('2d'), W = im.naturalWidth, H = im.naturalHeight;
+        var x = Math.min(W - 1, Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * W));
+        var y = Math.min(H - 1, Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * H));
+        cx.drawImage(im, x, y, 1, 1, 0, 0, 1, 1);
+        return cx.getImageData(0, 0, 1, 1).data[3] > 127;
+      });
+    }).catch(function () { return false; });
+  }
+
+  // =================== CALENDARI HABITUAL DE LA NEU (scripts/neu_punt.py) ===================
+  // dades/neu_punt/calendari.png (R = setmana mediana de la primera neu, G = de l'última, B = setmanes amb neu;
+  // 254 = poques dades, 255 = mai neu o fora) i calendari_rang.png (R = mínim, G = màxim, B = temporades vàlides).
+  // Mateixa graella Web Mercator que el timelapse. Només es baixen en obrir la primera fitxa.
+  var CAL = null;
+  function calendari(lat, lon) {
+    if (!CAL) {
+      CAL = un('dades/neu_punt/index.json').then(function (idx) {
+        if (!idx || !idx.limits) { return null; }
+        var v = '?v=' + encodeURIComponent(idx.signatura || idx.versio);
+        return Promise.all([carregaImatge('dades/neu_punt/calendari.png' + v), carregaImatge('dades/neu_punt/calendari_rang.png' + v)]).then(function (ims) {
+          return { idx: idx, c: pixelsDe(ims[0]), r: pixelsDe(ims[1]) };
+        });
+      }).catch(function () { CAL = null; return null; });
+    }
+    return CAL.then(function (C) {
+      if (!C) { return null; }
+      var l = C.idx.limits;
+      if (lat < l[0][0] || lat > l[1][0] || lon < l[0][1] || lon > l[1][1]) { return null; }
+      var X = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * C.c.w);
+      var Y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * C.c.h);
+      if (X < 0 || Y < 0 || X >= C.c.w || Y >= C.c.h) { return null; }
+      var k = (Y * C.c.w + X) * 4;
+      return { pri: C.c.d[k], ult: C.c.d[k + 1], set: C.c.d[k + 2], min: C.r.d[k], max: C.r.d[k + 1], n: C.r.d[k + 2] };
+    });
+  }
+  // =================== ÚLTIMA VEGADA QUE ES VA VEURE EL PUNT (scripts/vist.py) ===================
+  // Només es baixa si el punt és sota un núvol a la imatge del mapa: dia de temporada = R + 256·G, B = 0 sense neu, 1 neu, 2 clapes
+  var VST = null;
+  function vist(lat, lon) {
+    if (!VST) {
+      VST = un('dades/neu_punt/vist.json').then(function (ix) {
+        if (!ix || !ix.limits) { VST = null; return null; }
+        return carregaImatge('dades/neu_punt/vist.png?v=' + encodeURIComponent(ix.data)).then(function (im) { return { ix: ix, p: pixelsDe(im) }; });
+      }).catch(function () { VST = null; return null; });
+    }
+    return VST.then(function (V) {
+      if (!V) { return null; }
+      var l = V.ix.limits, X = Math.floor((lon - l[0][1]) / (l[1][1] - l[0][1]) * V.p.w);
+      var Y = Math.floor((mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * V.p.h);
+      if (X < 0 || Y < 0 || X >= V.p.w || Y >= V.p.h) { return null; }
+      var k = (Y * V.p.w + X) * 4, c = V.p.d[k + 2];
+      if (c > 2) { return null; }
+      return { data: new Date(Date.UTC(V.ix.temporada, 9, 1 + V.p.d[k] + 256 * V.p.d[k + 1])).toISOString().slice(0, 10), neu: ['sense', 'neu', 'clapes'][c] };
+    });
+  }
+  // Dies entre una data (AAAA-MM-DD) i avui, pel calendari local
+  function faDies(iso) {
+    var p = String(iso).slice(0, 10).split('-'), a = new Date(), n = Math.round((Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 864e5);
+    return n <= 0 ? 'avui' : n === 1 ? 'ahir' : 'fa ' + n + ' dies';
+  }
+  var VIST_TXT = { neu: 'amb neu', clapes: 'amb clapes de neu', sense: 'sense neu' };
+
+  // Setmana (des de l'1 de novembre) -> «principis / mitjan / finals» del mes, pel dia del mig de la setmana
+  var MES_LLARG = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  function partMes(w) {
+    var d = new Date(Date.UTC(2025, 10, 1 + w * 7 + 3)), dia = d.getUTCDate(), m = MES_LLARG[d.getUTCMonth()];
+    var vocal = /^[aeiouàèéíòóú]/.test(m);
+    return dia <= 10 ? 'principis ' + (vocal ? 'd\'' : 'de ') + m : dia <= 20 ? 'mitjan ' + m : 'finals ' + (vocal ? 'd\'' : 'de ') + m;
+  }
+  var BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l\'estat de validació de cada dada.">BETA</a>';
+  function htmlCal(c) {
+    if (!c || c.set === 255) { return ''; }
+    var t = '<div class="punt-cal"><span class="punt-ic" aria-hidden="true">🗓</span> <span>Neu habitual aquí:</span> ';
+    if (c.set === 254) { return t + '<span>poques dades</span> ' + BETA + '</div>'; }
+    if (c.set === 0) {
+      return t + '<span>no n\'hi sol haver</span> <span>(algunes temporades, fins a ' + nf(c.max) + ' setmanes)</span> ' + BETA + '</div>';
+    }
+    var de = c.pri <= 1 ? 'de principis de novembre' : 'de ' + partMes(c.pri);
+    var a = c.ult >= 29 ? 'a finals de maig o més tard' : 'a ' + partMes(c.ult);
+    t += '<span>' + de + '</span> <span>' + a + '</span> <span>(unes ' + nf(c.set) + ' setmanes; entre ' + nf(c.min) + ' i ' + nf(c.max) + ' segons l\'any)</span> ' + BETA;
+    // Mini barra de l'1 de novembre a principis de juny (31 setmanes): la franja habitual
+    var esq = c.pri * 7 / 217 * 100, ample = Math.max(2, (Math.min(c.ult, 30) - c.pri + 1) * 7 / 217 * 100);
+    t += '<div class="punt-cal-barra" aria-hidden="true"><i style="left:' + esq.toFixed(1) + '%;width:' + Math.min(100 - esq, ample).toFixed(1) + '%"></i></div>' +
+      '<div class="punt-cal-mesos" aria-hidden="true"><span>nov.</span><span>des.</span><span>gen.</span><span>febr.</span><span>març</span><span>abr.</span><span>maig</span></div>';
+    return t + '</div>';
+  }
+
   // =================== ZONES ===================
   function dinsAnell(x, y, a) {
     var dins = false;
@@ -165,7 +265,14 @@
       }
       if (o.zona && o.alt != null) { o.pct = pctFranja(actual, o.zona, o.alt, o.or4); }
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
-      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; } return o; });
+      return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
+        o.neu = q[0]; if (q[1]) { o.sol = q[1].sol; }
+        if (o.zona && o.neu === 'nuvol') {
+          return vist(lat, lon).catch(function () { return null; }).then(function (v) { if (v && v.data < o.data) { o.vist = v; } return o; });
+        }
+        if (!o.zona || (o.neu !== 'sense' && o.neu !== 'clapes')) { return o; }
+        return bosc(lat, lon).then(function (b) { o.bosc = b; return o; });
+      });
     });
   }
 
@@ -176,7 +283,8 @@
       t += '<div class="punt-alt"><b>' + nf(o.alt) + ' m</b></div>';
       if (o.pend != null) {
         t += '<div class="punt-rel">' + (o.or ? '<span>Pendent ' + nf(o.pend) + '°</span> · <span>Orientació</span> <span>' + o.or + '</span>' : '<span>Pla (pendent ' + nf(o.pend) + '°)</span>') + '</div>';
-        if (o.pmax >= 30) { t += '<div class="punt-pend">⚠ <span>Terreny de ' + nf(o.pmax) + '° a tocar: pot fer allaus</span></div>' +
+        // Només el pendent (dada del relleu), sense cap judici d'allaus propi: el perill el donen el BPA i el Geoíndex
+        if (o.pmax >= 30) { t += '<div class="punt-pend-info"><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més). Per al perill d\'allaus:</span></div>' +
           // Qualsevol cosa sobre allaus remet a les fonts oficials (ICGC): el butlletí de perill i el Geoíndex d'allaus
           '<div class="punt-pend-ref"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a></div>'; }
       }
@@ -189,10 +297,14 @@
     if (o.zona) { t += '<div class="punt-zona">' + esc(o.zona) + '</div>'; }
     if (o.neu) {
       var e = EST[o.neu];
-      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small></div>';
+      t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
+      // L'edat de l'observació: sota un núvol, l'última vegada que el satèl·lit va veure aquest punt
+      if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
+      if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
       t += '<div class="punt-neu p-fora"><span>Fora del mapa de neu</span></div>';
     }
+    if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + ' % del terreny</span></div>';
     }
@@ -212,7 +324,9 @@
     op = op || {};
     var p = L.popup({ className: 'punt-popup', maxWidth: 270, autoPanPadding: [16, 16] }).setLatLng(ll)
       .setContent('<div class="punt-pop"><span class="punt-carrega">Calculant…</span></div>').openOn(mapa);
-    info(ll.lat, ll.lng).then(function (o) {
+    // El calendari habitual de la neu només es baixa en obrir la primera fitxa (no a Punt.info, que fan servir altres pàgines)
+    Promise.all([info(ll.lat, ll.lng), calendari(ll.lat, ll.lng).catch(function () { return null; })]).then(function (r) {
+      var o = r[0]; o.cal = r[1];
       if (!mapa.hasLayer(p)) { return; }
       p.setContent(html(o, op));
       var b = p.getElement() && p.getElement().querySelector('.punt-zbtn');
@@ -254,5 +368,5 @@
     mapa.on('dblclick zoomstart movestart', function () { clearTimeout(espera); espera = null; });
   }
 
-  window.Punt = { info: info, relleu: relleu, popup: popup, html: html, activa: activa, obre3d: obre3d };
+  window.Punt = { calendari: calendari, info: info, relleu: relleu, popup: popup, html: html, activa: activa, obre3d: obre3d };
 })();

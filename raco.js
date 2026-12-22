@@ -94,6 +94,8 @@
     if (!llocsP) { llocsP = fetch('dades/llocs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(); } return r.json(); }); }
     return llocsP;
   }
+  // % nevat d'una zona: si hi ha neu però no arriba al 0,1 %, «< 0,1» (comu.js pctPetit, la mateixa regla que la fitxa de zona)
+  function pctZona(z) { return window.pctPetit && window.pctPetit(z.pct_nevat, z.neu_est_ha, 0.1) || z.pct_nevat.toLocaleString(T.loc); }
   function actualP() {
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     return pre || fetch('dades/actual.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
@@ -113,7 +115,7 @@
       if (r.t === 'zona') {
         var z = (act.zones || {})[r.id];
         if (!z || z.pct_nevat == null) { v.textContent = '–'; s.textContent = ''; return; }
-        v.textContent = z.pct_nevat.toLocaleString(T.loc) + ' %';     // el mateix format que la fitxa de zona
+        v.textContent = pctZona(z) + ' %';     // el mateix format que la fitxa de zona
         // Cota: la mateixa regla que la fitxa de zona (prou neu i ajust fiable)
         var ok = z.pct_nevat >= 2 && (z.r2 == null || z.r2 >= 0.7) && z.cota != null;
         s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈ ' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
@@ -175,14 +177,15 @@
     return { meva: k.meva, banda: k.banda.map(function (p) { return [p[0], p[2], p[3]]; }), mitj: k.banda.map(function (p) { return [p[0], p[1]]; }),
       x1: zoomX1(k.meva[k.meva.length - 1][0], data), top: 100, titol: fw(T.gL, rang) };
   }
+  // Les sèries de racoHabZona porten un valor per dia des de l'1 de novembre (index.html, PAS_COMP = 1)
   function grafZona(h, data) {
     if (!h || !h.meva) { return null; }
-    var pts = function (l) { var o = []; l.forEach(function (v, i) { if (v != null) { o.push([i * 2, v]); } }); return o; };
+    var pts = function (l) { var o = []; l.forEach(function (v, i) { if (v != null) { o.push([i, v]); } }); return o; };
     var meva = pts(h.meva);
     if (!meva.length) { return null; }
     var x1 = zoomX1(meva[meva.length - 1][0], data), top = 0;
     var banda = [];
-    h.maxim.forEach(function (v, i) { if (v != null && h.minim[i] != null) { banda.push([i * 2, h.minim[i], v]); } });
+    h.maxim.forEach(function (v, i) { if (v != null && h.minim[i] != null) { banda.push([i, h.minim[i], v]); } });
     meva.concat(banda.map(function (p) { return [p[0], p[2]]; })).forEach(function (p) { if (p[0] <= x1 && p[1] > top) { top = p[1]; } });
     return { meva: meva, banda: banda, mitj: pts(h.mitjana), x1: x1, top: top * 1.08 || 1, titol: fw(T.gZ, h.rang) };
   }
@@ -218,14 +221,16 @@
     return arrel().replace(/[^/]*$/, '') + (LANG === 'ca' ? '' : LANG + '/') +
       (r.t === 'zona' ? 'index.html#zona=' + encodeURIComponent(r.id) : 'muntanya.html' + (r.id ? '#' + r.id : r.hash || ''));
   }
+  // La story fa servir sempre les dades del servidor (targeta.js dadesFresques), no les que la pàgina va llegir en obrir-se
+  function fresca(u, siNo) { return window.dadesFresques ? window.dadesFresques(u) : siNo(); }
   function dadesStory(r) {
-    return actualP().then(function (act) {
+    return fresca('dades/actual.json', actualP).then(function (act) {
       var zs = act.zones || {};
       var d = { nom: r.nom, dataImg: act.data, xifres: [] };
       function ambZona(zn, propi) {
         var z = zs[zn];
         if (!propi) {
-          d.gran = z && z.pct_nevat != null ? z.pct_nevat.toLocaleString(T.loc) + ' %' : '–';
+          d.gran = z && z.pct_nevat != null ? pctZona(z) + ' %' : '–';
           d.pct = z ? z.pct_nevat : null;
           d.granD = r.t === 'zona' ? T.nevat : T.stZn;
         }
@@ -233,7 +238,7 @@
         if (ct) { d.xifres.push([T.stEt, ct, r.t === 'zona' ? '' : fw(T.stZ, nomZona(zn))]); }
         if (r.t === 'zona' && z && z.neu_est_ha != null) { d.xifres.push([T.stSup, nf(z.neu_est_ha / 100) + '\u00a0km²', '']); }
         // Un lloc amb xifra pròpia: també el % nevat de la seva zona, amb el mateix format que la fitxa de zona
-        if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, z.pct_nevat.toLocaleString(T.loc) + '\u00a0%', ct ? '' : nomZona(zn)]); }
+        if (r.t !== 'zona' && propi && z && z.pct_nevat != null) { d.xifres.push([T.stZn, pctZona(z) + '\u00a0%', ct ? '' : nomZona(zn)]); }
       }
       if (r.t === 'zona') {
         d.zona = r.id; d.sub = r.id === ZONES_AV[0] ? '' : T.stZona; ambZona(r.id);
@@ -254,7 +259,7 @@
         return d;
       };
       if (!k || !r.id) { return propi(); }
-      return carregaLlocs().then(function (ll) {
+      return fresca('dades/llocs.json', carregaLlocs).then(function (ll) {
         var c = ll[k] && ll[k][r.id];
         if (!c || c.pct == null) { return propi(); }
         d.gran = nf(c.pct) + ' %'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
@@ -287,8 +292,8 @@
     };
   }
 
-  // ---------- Avisos del racó al mòbil (Web Push via ntfy.sh, avisos-web.js) ----------
-  // Un tema de ntfy per zona i idioma: neu-en-xifres-z<i>-<idioma>, i en el mateix ordre que scripts/avisos.py (ZONES_RACO).
+  // ---------- Avisos del racó al mòbil (Web Push, avisos-web.js) ----------
+  // Un tema per zona i idioma: neu-en-xifres-z<i>-<idioma>, i en el mateix ordre que scripts/avisos.py (ZONES_RACO).
   // Un cim, estació, refugi o punt rep els avisos de la seva zona. Quan canvies de racó, els avisos el segueixen.
   var ZONES_AV = ['Tota l\'àrea', 'Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Perafita - Puigpedrós',
     'Vessant Nord del Cadí - Moixeró', 'Ter - Freser', 'Prepirineu'];
@@ -313,7 +318,7 @@
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=5';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=6';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });

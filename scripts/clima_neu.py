@@ -8,8 +8,9 @@ calcula, per zona nivoclimàtica i per a tota l'àrea (per sobre dels 1.000 m):
   * MODIS (Terra + Aqua, MOD10A1/MYD10A1 v6.1, 500 m, des del 2000): % de superfície nevada cada dia,
     total i per orientació (N, E, S, O), i albedo de la neu.
   * ERA5-Land (ECMWF, ~9 km, diari): equivalent en aigua de la neu (SWE), neu caiguda, fusió i temperatura a 2 m.
-  * XEMA (Servei Meteorològic de Catalunya, dades obertes): isoterma de 0 °C diària, a partir de la
-    temperatura mitjana de les estacions del Pirineu per sobre dels 900 m.
+  * XEMA (Servei Meteorològic de Catalunya, dades obertes): isoterma de 0 °C diària des de la
+    temporada 2002-03, a partir de la temperatura mitjana diària de 10 estacions fixes del Pirineu per sobre dels 900 m
+    (sempre les mateixes, perquè els canvis de la xarxa no facin canviar la sèrie).
 
 Desa:
   dades/clima/temporada_AAAA.json  -> sèries diàries d'una temporada (AAAA = any d'inici)
@@ -18,6 +19,7 @@ Desa:
 Ús:
   python scripts/clima_neu.py --temporada 2024     # calcula (o recalcula) una temporada
   python scripts/clima_neu.py --resum              # només refà resum.json a partir dels fitxers de temporada
+  python scripts/clima_neu.py --xema               # només refà la isoterma de totes les temporades (sense Earth Engine)
 Una temporada acabada ja calculada no es torna a calcular (si no és que es passa --forca).
 """
 import argparse
@@ -56,8 +58,14 @@ ERA5 = 'ECMWF/ERA5_LAND/DAILY_AGGR'
 XEMA = 'https://analisi.transparenciacatalunya.cat/resource/'
 XEMA_DADES = XEMA + 'nzvn-apee.json'
 XEMA_EST = XEMA + 'yqwd-vj5e.json'
-XEMA_TEMP = '32'
+XEMA_DIARI = XEMA + '7bvh-jvq2.json'     # dades diàries validades pel Meteocat (arriben amb un o dos dies de retard)
+XEMA_TEMP = '32'                        # temperatura (lectures semihoràries)
+XEMA_TEMP_DIA = '1000'                  # temperatura mitjana diària
 XEMA_ALT_MIN = 900
+# Xarxa fixa de la isoterma: les estacions del Pirineu i el Prepirineu (lat ≥ 42,1°, ≥ 900 m) amb dades com a mínim el
+# 85 % dels dies de desembre a març de TOTS els hiverns des del 2002-03. Abans del 2002-03 n'hi ha massa poques.
+XEMA_FIXES = ('CG', 'DG', 'DP', 'UI', 'WM', 'Z1', 'Z2', 'Z3', 'Z5', 'Z6')
+XEMA_DES_DE = 2002
 
 
 # =====================================================================
@@ -286,46 +294,50 @@ def socrata(url, params):
 
 
 def estacions_xema():
+    """Les estacions de la xarxa fixa, amb el nom i l'altitud del catàleg oficial."""
     est = {}
     for e in socrata(XEMA_EST, {'$limit': 2000}):
-        try:
-            alt = float(e.get('altitud'))
-        except (TypeError, ValueError):
-            continue
-        lat = e.get('latitud'); lon = e.get('longitud')
-        try:
-            lat = float(lat); lon = float(lon)
-        except (TypeError, ValueError):
-            lat = lon = None
-        if alt < XEMA_ALT_MIN:
-            continue
-        if lat is not None and (lat < 42.1 or lon < 0.6 or lon > 3.2):     # només el Pirineu i el Prepirineu
-            continue
-        est[e['codi_estacio']] = {'nom': e.get('nom_estacio', ''), 'alt': alt}
+        if e.get('codi_estacio') in XEMA_FIXES:
+            est[e['codi_estacio']] = {'nom': e.get('nom_estacio', ''), 'alt': float(e['altitud'])}
+    falten = set(XEMA_FIXES) - set(est)
+    if falten:
+        raise RuntimeError('falten estacions al catàleg de la XEMA: %s' % ', '.join(sorted(falten)))
     return est
 
 
-def isoterma(any_ini, dies):
-    est = estacions_xema()
-    if len(est) < 5:
-        raise RuntimeError('poques estacions XEMA (%d)' % len(est))
+def temperatures_xema(est, dies):
+    """{dia: {estació: temperatura mitjana}}: dades diàries validades i, on encara no n'hi ha, la mitjana de les lectures."""
     llista = '(' + ','.join("'%s'" % k for k in sorted(est)) + ')'
     temps = {}
-    for tram in trams(dies, 160):    # dos trams per temporada (cada consulta tarda ~1 min)
-        ini = tram[0] + 'T00:00:00'
-        fi = (dt.date.fromisoformat(tram[-1]) + dt.timedelta(days=1)).isoformat() + 'T00:00:00'
-        files = socrata(XEMA_DADES, {
-            '$select': 'codi_estacio, date_trunc_ymd(data_lectura) as dia, avg(valor_lectura) as t, count(valor_lectura) as n',
-            '$where': "codi_variable='%s' AND codi_estacio in %s AND data_lectura >= '%s' AND data_lectura < '%s'"
-                      % (XEMA_TEMP, llista, ini, fi),
-            '$group': 'codi_estacio, dia', '$limit': 50000})
-        for f in files:
-            if int(float(f.get('n') or 0)) < 24:          # dia incomplet (menys de mig dia de lectures)
-                continue
-            temps.setdefault(f['dia'][:10], []).append((est[f['codi_estacio']]['alt'], float(f['t'])))
+    for f in socrata(XEMA_DIARI, {
+            '$select': 'codi_estacio, data_lectura, valor, estat',
+            '$where': "codi_variable='%s' AND codi_estacio in %s AND data_lectura >= '%sT00:00:00' AND data_lectura <= '%sT00:00:00'"
+                      % (XEMA_TEMP_DIA, llista, dies[0], dies[-1]), '$limit': 50000}):
+        if f.get('valor') is not None and f.get('estat') != 'No representatiu':
+            temps.setdefault(f['data_lectura'][:10], {})[f['codi_estacio']] = float(f['valor'])
+    recents = [d for d in dies[-15:] if d not in temps]          # els últims dies encara no són al conjunt validat
+    if recents and dt.date.fromisoformat(recents[-1]) > dt.date.today() - dt.timedelta(days=30):
+        fi = (dt.date.fromisoformat(recents[-1]) + dt.timedelta(days=1)).isoformat()
+        for f in socrata(XEMA_DADES, {
+                '$select': 'codi_estacio, date_trunc_ymd(data_lectura) as dia, avg(valor_lectura) as t, count(valor_lectura) as n',
+                '$where': "codi_variable='%s' AND codi_estacio in %s AND data_lectura >= '%sT00:00:00' AND data_lectura < '%sT00:00:00'"
+                          % (XEMA_TEMP, llista, recents[0], fi),
+                '$group': 'codi_estacio, dia', '$limit': 50000}):
+            if f['dia'][:10] in recents and int(float(f.get('n') or 0)) >= 24:     # com a mínim mig dia de lectures
+                temps.setdefault(f['dia'][:10], {})[f['codi_estacio']] = float(f['t'])
+    return temps
+
+
+def isoterma(any_ini, dies):
+    if any_ini < XEMA_DES_DE:
+        return {'isoterma': [None] * len(dies), 'n': [0] * len(dies), 'estacions': []}
+    est = estacions_xema()
+    temps = temperatures_xema(est, dies)
+    if not temps:
+        raise RuntimeError('cap dada de temperatura de la XEMA')
     iso, n = [], []
     for d in dies:
-        p = temps.get(d) or []
+        p = [(est[k]['alt'], t) for k, t in sorted((temps.get(d) or {}).items())]
         n.append(len(p))
         if len(p) < 5 or max(a for a, _ in p) - min(a for a, _ in p) < 800:
             iso.append(None); continue
@@ -336,9 +348,20 @@ def isoterma(any_ini, dies):
             iso.append(None); continue
         z0 = ma - mt / b
         iso.append(round(z0) if 0 <= z0 <= 4800 else None)
-    usades = sorted({k for k in est}, key=lambda k: est[k]['alt'])
+    usades = sorted(est, key=lambda k: est[k]['alt'])
     return {'isoterma': iso, 'n': n,
             'estacions': [[k, est[k]['nom'], round(est[k]['alt'])] for k in usades]}
+
+
+def refes_isotermes():
+    """Torna a calcular només la isoterma dels fitxers de temporada que ja hi ha (la resta no es toca)."""
+    for f in sorted(glob.glob(os.path.join(DIR, 'temporada_*.json'))):
+        t = llegeix(f, None)
+        n = len(t['modis']['clar'])
+        ini = dt.date.fromisoformat(t['inici'])
+        t['xema'] = isoterma(t['temporada'], [(ini + dt.timedelta(days=i)).isoformat() for i in range(n)])
+        desa(f, t)
+        print('  %d: %d dies amb isoterma' % (t['temporada'], sum(x is not None for x in t['xema']['isoterma'])))
 
 
 # =====================================================================
@@ -520,7 +543,7 @@ def fes_resum():
         'temporades': sorted(temporades), 'periode_clima': [min(completes), max(completes)] if completes else None,
         'dies_clima': dies_tipus, 'clima': clima, 'indicadors': ind,
         'parametres': {'ndsi_modis': NDSI_MODIS, 'min_clar': MIN_CLAR, 'cota_base': COTA_BASE,
-                       'xema_alt_min': XEMA_ALT_MIN},
+                       'xema_alt_min': XEMA_ALT_MIN, 'xema_fixes': list(XEMA_FIXES), 'xema_des_de': XEMA_DES_DE},
     })
     print('Desat dades/clima/resum.json (%d temporades).' % len(temporades))
 
@@ -530,8 +553,13 @@ def main():
     ap.add_argument('--temporada', type=int, action='append', help="any d'inici (es pot repetir)")
     ap.add_argument('--resum', action='store_true', help='només refà resum.json')
     ap.add_argument('--forca', action='store_true', help='recalcula encara que ja estigui feta')
+    ap.add_argument('--xema', action='store_true', help="només refà la isoterma de totes les temporades (sense Earth Engine)")
     args = ap.parse_args()
     os.makedirs(DIR, exist_ok=True)
+    if args.xema:
+        refes_isotermes()
+        fes_resum()
+        return 0
     if args.resum or not args.temporada:
         fes_resum()
         return 0

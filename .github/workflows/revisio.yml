@@ -26,21 +26,29 @@ concurrency:
 jobs:
   revisio:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      # Les dades es revisen sempre tal com són a main (el que es publica)
-      - name: Agafa les dades publicades (main)
-        # Quan arriba una imatge nova, la targeta de xarxes (que escriu dades/avui.json) corre alhora que
-        # aquesta revisió: si avui.json encara és de la imatge anterior, s'espera (fins a 5 min) que s'actualitzi
+      # Es revisen les dades del web publicat (branca «publicat»). Quan arriba una imatge nova, la targeta de xarxes
+      # (que escriu dades/avui.json) i les proves de publica.yml triguen uns minuts: s'espera (fins a 25) que es publiqui.
+      # Si la publicació s'ha aturat, es revisa el que hi ha publicat, i l'error el dona publica.yml
+      - name: Agafa les dades publicades
         run: |
-          for i in 1 2 3 4 5 6; do
-            git fetch -q --depth=1 origin main
-            git checkout FETCH_HEAD -- dades
-            python3 -c "import json,sys; d=lambda f: json.load(open('dades/'+f, encoding='utf-8')).get('data'); sys.exit(d('avui.json') != d('actual.json'))" && break
-            if [ $i -lt 6 ]; then echo "avui.json encara no és de l'última imatge: espero 60 s"; sleep 60; fi
+          for i in $(seq 1 26); do
+            git fetch -q --depth=1 origin +main:refs/remotes/origin/main
+            # Si la branca no hi és, el web surt de main
+            git fetch -q --depth=1 origin +publicat:refs/remotes/origin/publicat || git update-ref refs/remotes/origin/publicat origin/main
+            if [ "$(git rev-parse origin/main:dades/actual.json origin/main:dades/avui.json)" = "$(git rev-parse origin/publicat:dades/actual.json origin/publicat:dades/avui.json)" ]; then
+              git show origin/publicat:dades/avui.json > /tmp/avui.json; git show origin/publicat:dades/actual.json > /tmp/actual.json
+              python3 -c "import json,sys; d=lambda f: json.load(open('/tmp/'+f, encoding='utf-8')).get('data'); sys.exit(d('avui.json') != d('actual.json'))" && break
+            fi
+            if [ "$GITHUB_REF_NAME" != main ]; then break; fi
+            if [ $i -lt 26 ]; then echo "L'última imatge encara no és publicada: espero 60 s"; sleep 60; fi
           done
+          git checkout origin/publicat -- dades
+          # La portada porta escrita la xifra d'avui.json (mateix commit): a main es revisa també la publicada
+          if [ "$GITHUB_REF_NAME" = main ]; then git checkout origin/publicat -- index.html es/index.html en/index.html; fi
 
       - uses: actions/setup-python@v6
         with:

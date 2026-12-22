@@ -12,37 +12,38 @@ if (!window.requestIdleCallback) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 1. Neu que cau a la capçalera
+  // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, cap floc i cap bucle de
+  // dibuix (si a la capçalera hi cau neu, és que ara neva de debò; i sense nevada la pàgina no repinta 60 cops per segon);
+  // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent.
+  // Quan neva, el dibuix es fa en un fil a part (OffscreenCanvas dins d'un Worker) on el navegador ho permet: cada
+  // fotograma de neu ja no obliga el fil principal a refer la pàgina sencera (a dalt de Clima, amb neu, el mòbil hi
+  // dedicava ~3/4 del temps). El Worker només es crea el primer cop que neva; sense nevada no hi ha ni Worker ni missatges.
   var cv = document.getElementById('neu-cau');
   if (cv && !reduit) {
     // Al mòbil els flocs (punts borrosos) es veuen igual a 1x: 4-7 vegades menys píxels per fotograma
-    var cx = cv.getContext('2d'), flocs = [], w, h, dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2);
-    function mida() {
-      w = cv.clientWidth; h = cv.clientHeight;
-      cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
-      while (flocs.length < n) { flocs.push(nouFloc(true)); }
-      flocs.length = n;
-    }
-    // Intensitat segons si ara neva al Pirineu (vegeu «Neva ara?» més avall): 0 = no neva, cap floc i cap bucle de
-    // dibuix (si a la capçalera hi cau neu, és que ara neva de debò; i sense nevada la pàgina no repinta 60 cops per segon);
-    // 1-3 = nevada feble, moderada, forta: més flocs, més grossos, més ràpids i amb una mica de vent
-    var NEVADA = [{ n: 0, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
-                  { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
-    var nivell = 0;
-    function nouFloc(onsevol) {
-      var N = NEVADA[nivell];
-      return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
-               r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
-               a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
-    }
-    window.nevaCapcalera = function (nv) { if (nv !== nivell) { nivell = nv; mida(); engega(); } };
-    var actiu = true, corre = false, portada = document.getElementById('portada');
-    function engega() { if (actiu && nivell && !corre) { corre = true; requestAnimationFrame(pas); } }
-    function pas() {
-      // Fora de la pantalla el bucle s'atura del tot (sense rAF, el navegador no repinta cada fotograma); l'IO el torna a engegar
-      if (!actiu || !nivell) { corre = false; if (!nivell && w) { cx.clearRect(0, 0, w, h); } return; }
-      // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
-      if (actiu && (!portada || portada.hidden || portada.classList.contains('fora'))) {
+    var portada = document.getElementById('portada');
+    // Mentre la pantalla d'entrada tapa la pàgina no cal dibuixar-la (estalvia feina al mòbil mentre carrega)
+    var tapada = function () { return !!portada && !portada.hidden && !portada.classList.contains('fora'); };
+    // Codi del dibuix, compartit pel Worker i pel camí de sempre (si el navegador no té OffscreenCanvas)
+    var motorNeu = function (cv, raf) {
+      var NEVADA = [{ n: 0, v: 1, r: 1, vent: 0 }, { n: 1.5, v: 1.25, r: 1.15, vent: 0.25 },
+                    { n: 2.3, v: 1.5, r: 1.3, vent: 0.45 }, { n: 3.2, v: 1.85, r: 1.45, vent: 0.7 }];
+      var cx = cv.getContext('2d'), flocs = [], w = 0, h = 0, dpr = 1, nivell = 0, actiu = true, tap = false, corre = false;
+      function nouFloc(onsevol) {
+        var N = NEVADA[nivell];
+        return { x: Math.random() * w, y: onsevol ? Math.random() * h : -5,
+                 r: (0.8 + Math.random() * 2.2) * N.r, v: (0.25 + Math.random() * 0.7) * N.v,
+                 a: Math.random() * 6.28, o: 0.35 + Math.random() * 0.55 };
+      }
+      function mida() {
+        cv.width = w * dpr; cv.height = h * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.round(w * h / 9000 * NEVADA[nivell].n);
+        while (flocs.length < n) { flocs.push(nouFloc(true)); }
+        flocs.length = n;
+      }
+      function pas() {
+        // Fora de la pantalla, tapada per l'entrada o sense nevada, el bucle s'atura del tot; es torna a engegar quan cal
+        if (!actiu || tap || !nivell) { corre = false; if (!nivell && w) { cx.clearRect(0, 0, w, h); } return; }
         cx.clearRect(0, 0, w, h);
         for (var i = 0; i < flocs.length; i++) {
           var f = flocs[i];
@@ -52,15 +53,52 @@ if (!window.requestIdleCallback) {
           cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283);
           cx.fillStyle = 'rgba(255,255,255,' + f.o + ')'; cx.fill();
         }
+        raf(pas);
       }
-      requestAnimationFrame(pas);
+      return function (m) {
+        var nou = 'nivell' in m && m.nivell !== nivell;
+        if ('nivell' in m) { nivell = m.nivell; }
+        if ('actiu' in m) { actiu = m.actiu; }
+        if ('tap' in m) { tap = m.tap; }
+        if ('w' in m) { w = m.w; h = m.h; dpr = m.dpr; }
+        if (('w' in m || nou) && w) { mida(); }
+        if (!nivell && w) { cx.clearRect(0, 0, w, h); }
+        if (actiu && !tap && nivell && w && !corre) { corre = true; raf(pas); }
+      };
+    };
+    var estat = { w: 0, h: 0, dpr: Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 700px)').matches ? 1 : 2),
+      actiu: true, tap: tapada(), nivell: 0 }, envia = null;
+    var arrenca = function () {
+      if (cv.transferControlToOffscreen && window.Worker && window.Blob && window.URL && URL.createObjectURL) {
+        try {
+          var fora = cv.transferControlToOffscreen();
+          var src = 'var motorNeu = ' + motorNeu.toString() + ';\nvar rebre = null;\n' +
+            'var raf = self.requestAnimationFrame ? function (f) { self.requestAnimationFrame(f); } : function (f) { setTimeout(f, 16); };\n' +
+            'self.onmessage = function (e) { if (e.data.cv) { rebre = motorNeu(e.data.cv, raf); } else if (rebre) { rebre(e.data); } };';
+          var u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+          var wk = new Worker(u); URL.revokeObjectURL(u);
+          wk.postMessage({ cv: fora }, [fora]);
+          envia = function (m) { wk.postMessage(m); };
+        } catch (e) { envia = null; }
+      }
+      // Navegadors sense OffscreenCanvas en un Worker: el mateix dibuix al fil principal, com abans
+      if (!envia) { try { envia = motorNeu(cv, function (f) { requestAnimationFrame(f); }); } catch (e) { envia = function () {}; } }
+      envia(estat);
+    };
+    var posa = function (m) {
+      for (var k in m) { estat[k] = m[k]; }
+      if (envia) { envia(m); } else if (estat.nivell && estat.w) { arrenca(); }
+    };
+    window.nevaCapcalera = function (nv) { if (nv !== estat.nivell) { posa({ nivell: nv }); } };
+    if (portada) {
+      new MutationObserver(function () { var t = tapada(); if (t !== estat.tap) { posa({ tap: t }); } }).observe(portada, { attributes: true, attributeFilter: ['hidden', 'class'] });
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (e) { actiu = e[0].isIntersecting; engega(); }).observe(cv);
+      new IntersectionObserver(function (e) { posa({ actiu: e[0].isIntersecting }); }).observe(cv);
     }
     // La mida es llegeix quan el navegador ja ha fet el càlcul de la pàgina (ResizeObserver), no a mitja càrrega
-    if (window.ResizeObserver) { new ResizeObserver(function () { mida(); }).observe(cv); } else { window.addEventListener('resize', mida); mida(); }
-    engega();
+    var llegeix = function () { posa({ w: cv.clientWidth, h: cv.clientHeight, dpr: estat.dpr }); };
+    if (window.ResizeObserver) { new ResizeObserver(llegeix).observe(cv); } else { window.addEventListener('resize', llegeix); llegeix(); }
   }
 
   // 1b. Neva ara al Pirineu? Model d'Open-Meteo (temps actual, a 2.000 m) a les 7 zones del web.
@@ -71,6 +109,8 @@ if (!window.requestIdleCallback) {
       [42.60, 1.20, 'la Pallaresa', 'Pallaresa', 'Pallaresa'], [42.45, 1.72, 'Perafita-Puigpedrós', 'Perafita-Puigpedrós', 'Perafita-Puigpedrós'],
       [42.31, 1.72, 'el Cadí-Moixeró', 'Cadí-Moixeró', 'Cadí-Moixeró'], [42.38, 2.15, 'el Ter-Freser', 'Ter-Freser', 'Ter-Freser'],
       [42.22, 1.75, 'el Prepirineu', 'Prepirineo', 'Pre-Pyrenees']];
+    // Dos punts més, només per a la boira: la plana de Lleida (180 m) i la Seu d'Urgell (690 m), on es fan les inversions
+    var BOIRA_PT = [[41.62, 0.63, 180], [42.36, 1.46, 690]];
     var idi = (document.documentElement.lang || 'ca').slice(0, 2), ci = idi === 'es' ? 3 : idi === 'en' ? 4 : 2;
     var CLAU = 'neva-ara-v2', MAXT = 20 * 60000;
     var nivellCodi = function (c, sf) {   // codis WMO: 71/77/85 feble, 73 moderada, 75/86 forta
@@ -118,9 +158,22 @@ if (!window.requestIdleCallback) {
       u = n ? u / n : 0; c = nc ? c / nc : 50;
       return { vel: Math.max(0.6, Math.min(1.8, (Math.abs(u) + 10) / 25)), est: u < -2, dens: c < 15 ? 0.75 : 0.8 + 0.35 * c / 100, ras: c < 15 };
     };
+    // Boira (0-1): boira (codis WMO 45/48) a la plana, a la vall o a les zones, o bé núvol baix a la plana (>= 80 %)
+    // amb el Pirineu més aviat clar (<= 50 %): mar de núvols. Sense dades, sense boira.
+    var boiraDe = function (pl, zones, cobZ) {
+      var fog = function (c) { return c === 45 || c === 48; }, b = 0;
+      if (pl.some(function (z) { return fog((z.current || {}).weather_code); }) || zones.some(function (z) { return fog((z.current || {}).weather_code); })) { b = 1; }
+      var cz = cobZ.filter(function (v) { return v != null; }), mz = cz.length ? cz.reduce(function (a, v) { return a + v; }, 0) / cz.length : 100;
+      var baix = pl[0] && pl[0].current ? pl[0].current.cloud_cover_low : null;
+      if (!b && baix != null && baix >= 80 && mz <= 50) { b = 0.8; }
+      return b;
+    };
     var prova = /[?&]neva=(\d)/.exec(location.search);   // per provar: ?neva=0..3
     var provaCel = /[?&]vent=(\d+),(\d+),(\d+)/.exec(location.search);   // per provar: ?vent=direcció,km/h,% núvols (p. ex. 90,40,80)
-    if (provaCel) {
+    var provaBoira = /[?&]boira=([01])/.exec(location.search);   // per provar: ?boira=1 / ?boira=0
+    if (provaBoira) {
+      aplica({ nivell: 0, zones: [], cel: { boira: +provaBoira[1] } });
+    } else if (provaCel) {
       aplica({ nivell: 0, zones: [], cel: celDe([+provaCel[1]], [+provaCel[2]], [+provaCel[3]]) });
     } else if (prova) {
       aplica({ nivell: +prova[1], zones: +prova[1] ? [0, 2, 3] : [] });
@@ -128,18 +181,20 @@ if (!window.requestIdleCallback) {
       aplica(desat);
     } else {
       var consulta = function () {
-        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).join(',') +
-          '&longitude=' + ZN.map(function (z) { return z[1]; }).join(',') +
-          '&elevation=' + ZN.map(function () { return 2000; }).join(',') + '&current=snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m';
+        var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ZN.map(function (z) { return z[0]; }).concat(BOIRA_PT.map(function (z) { return z[0]; })).join(',') +
+          '&longitude=' + ZN.map(function (z) { return z[1]; }).concat(BOIRA_PT.map(function (z) { return z[1]; })).join(',') +
+          '&elevation=' + ZN.map(function () { return 2000; }).concat(BOIRA_PT.map(function (z) { return z[2]; })).join(',') +
+          '&current=snowfall,weather_code,cloud_cover,cloud_cover_low,wind_speed_10m,wind_direction_10m';
         fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
           if (!r) { return; }
-          var a = Array.isArray(r) ? r : [r], d = { t: Date.now(), nivell: 0, zones: [] }, dir = [], vv = [], cob = [];
+          var tots = Array.isArray(r) ? r : [r], a = tots.slice(0, ZN.length), pl = tots.slice(ZN.length), d = { t: Date.now(), nivell: 0, zones: [] }, dir = [], vv = [], cob = [];
           a.forEach(function (z, k) {
             var c = z.current || {}, nv = nivellCodi(c.weather_code, c.snowfall || 0);
             if (nv) { d.zones.push(k); d.nivell = Math.max(d.nivell, nv); }
             dir.push(c.wind_direction_10m); vv.push(c.wind_speed_10m); cob.push(c.cloud_cover);
           });
-          d.cel = celDe(dir, vv, cob);
+          d.cel = celDe(dir, vv, cob) || {};
+          d.cel.boira = boiraDe(pl, a, cob);
           try { localStorage.setItem(CLAU, JSON.stringify(d)); } catch (e) { /* sense espai: no passa res */ }
           aplica(d);
         }).catch(function () { /* sense xarxa: sense flocs (no sabem si neva) */ });
@@ -335,6 +390,71 @@ window.quanImatge = function (dataISO) {
     etiqueta: dies === 0 ? 'Imatge d\'avui' : 'Última imatge clara · ' + curta,
     fa: dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies' };
 };
+// 4a-bis. Edat de la dada: tres estats visibles, amb una sola regla a tot el web (widget.html, panell.html i la pantalla d'entrada
+//    de la portada en tenen una còpia, perquè no carreguen aquest fitxer o surten abans).
+//      'recent': 10 dies o menys (CONFIANCA.diesMitjana); 'vella': més de 10 dies; 'fora': més de 10 dies i som fora de la
+//      temporada de seguiment (de l'1 de novembre a l'1 de juny), quan no s'espera cap imatge nova.
+window.estatDada = function (dataISO) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dataISO))) { return null; }
+  var dies = window.diesDes(dataISO);
+  if (dies <= window.CONFIANCA.diesMitjana) { return { estat: 'recent', dies: dies }; }
+  var md = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(5);
+  return { estat: md > '06-01' && md < '11-01' ? 'fora' : 'vella', dies: dies };
+};
+// Avís que surt sol a cada [data-avis-dada] (i a dalt de les fitxes de cims, estacions i rutes) quan la dada no és recent.
+// Frases senceres en els tres idiomes: per això l'element porta translate="no".
+var AVIS_DADA = {
+  ca: { mesos: ['de gener', 'de febrer', 'de març', 'd\'abril', 'de maig', 'de juny', 'de juliol', 'd\'agost', 'de setembre', 'd\'octubre', 'de novembre', 'de desembre'],
+    data: function (d, m, a) { return d + ' ' + m + ' de ' + a; }, del: function (d, t) { return (d === 1 || d === 11 ? 'de l\'' : 'del ') + t; },
+    vella: ['Dada {del}, de fa {n} dies.', 'És l\'última imatge clara que tenim. Des d\'aleshores la neu pot haver canviat molt.'],
+    fora: ['Fora de temporada.', 'El seguiment diari va de l\'1 de novembre a l\'1 de juny. Les xifres del satèl·lit són {del}, no d\'avui.'] },
+  es: { mesos: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    data: function (d, m, a) { return d + ' de ' + m + ' de ' + a; }, del: function (d, t) { return 'del ' + t; },
+    vella: ['Dato {del}, de hace {n} días.', 'Es la última imagen despejada que tenemos. Desde entonces la nieve puede haber cambiado mucho.'],
+    fora: ['Fuera de temporada.', 'El seguimiento diario va del 1 de noviembre al 1 de junio. Las cifras del satélite son {del}, no de hoy.'] },
+  en: { mesos: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    data: function (d, m, a) { return d + ' ' + m + ' ' + a; }, del: function (d, t) { return 'from ' + t; },
+    vella: ['Data {del}, {n} days ago.', 'This is the latest clear image we have. The snow may have changed a lot since then.'],
+    fora: ['Out of season.', 'Daily monitoring runs from 1 November to 1 June. The satellite figures are {del}, not from today.'] }
+};
+window.avisDada = function (el, dataISO) {
+  var e = window.estatDada(dataISO);
+  if (!el || !e) { return; }
+  el.hidden = e.estat === 'recent';
+  if (el.hidden) { el.textContent = ''; return; }
+  var L = AVIS_DADA[(document.documentElement.lang || 'ca').slice(0, 2)] || AVIS_DADA.ca, p = dataISO.split('-');
+  var del = L.del(Number(p[2]), L.data(Number(p[2]), L.mesos[Number(p[1]) - 1], p[0]));
+  var omple = function (t) { return t.replace('{del}', del).replace('{n}', e.dies); };
+  el.setAttribute('translate', 'no'); el.setAttribute('role', 'status'); el.setAttribute('data-estat', e.estat);
+  el.textContent = '';
+  var b = document.createElement('b'); b.textContent = omple(L[e.estat][0]);
+  el.appendChild(b); el.appendChild(document.createTextNode(' ' + omple(L[e.estat][1])));
+};
+// Percentatges molt petits: si hi ha neu, mai «0 %». q és la quantitat (km² o ha) i pas, el graó de l'arrodoniment (1 o 0,1).
+window.pctPetit = function (pct, q, pas) {
+  pas = pas || 1;
+  if (pct == null || !(q > 0) || pct >= pas / 2) { return null; }
+  return '<\u00a0' + pas.toLocaleString('ca-ES');
+};
+// Textos de la posició en la llengua de la pàgina: l'element que els mostra porta translate="no".
+//   curt: «8a de 8» · que: «temporades, de més a menys neu» · sencer: tot junt
+//   frase(km, data): «532 km² de neu: la menys nevada de 8 temporades per aquesta data» (amb data, si la imatge no és d'avui)
+window.posicioText = function (p) {
+  if (!p) { return null; }
+  var l = (document.documentElement.lang || 'ca').slice(0, 2), en = l === 'en', es = l === 'es', n = p.lloc, u = n % 10;
+  var ord = n + (en ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') : es ? '.ª' : 'a');
+  var curt = (ord + (en ? ' of ' : ' de ') + p.de).replace(/ /g, '\u00a0');
+  var que = en ? 'seasons, most to least snow' : es ? 'temporadas, de más a menos nieve' : 'temporades, de més a menys neu';
+  var ordre = en ? 'most to least snow' : es ? 'de más a menos nieve' : 'de més a menys neu';   // on l'etiqueta ja diu «Entre temporades»
+  return { curt: curt, que: que, ordre: ordre, sencer: curt + ' ' + que,
+    frase: function (km, dataISO) {
+      var primera = n === 1, darrera = n === p.de, q = dataISO && window.diesDes(dataISO) > 0 ? String(dataISO).split('-') : null, dia = q && Number(q[2]);
+      var mes = q && AVIS_DADA[en ? 'en' : es ? 'es' : 'ca'].mesos[Number(q[1]) - 1];
+      if (en) { return km + ' km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
+      if (es) { return km + ' km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
+      return km + ' km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
+    } };
+};
 // Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
 //   data-img-sense: el text sense «avui» (si la imatge no és d'avui substitueix el primer tros de text)
 //   data-img="pastilla": hi afegeix la pastilla «Última imatge clara · 7 des.»; data-img="data": hi afegeix « · 7 des.»;
@@ -363,10 +483,18 @@ window.marcaImatge = function (dataISO, arrel) {
 };
 (function () {
   var marca = function () {
-    if (!document.querySelector('[data-img]')) { return; }
+    // Fitxes de cims, estacions i rutes: la data de la dada ja és a la pàgina (window.LLOC)
+    var cap = document.querySelector('.ll-pag > .ll-cap');
+    if (cap && window.LLOC && window.LLOC.data) {
+      var av = document.createElement('div'); av.className = 'avis'; av.hidden = true;
+      window.avisDada(av, window.LLOC.data);
+      if (!av.hidden) { cap.parentNode.insertBefore(av, cap.nextSibling); }
+    }
+    var avisos = document.querySelectorAll('[data-avis-dada]');
+    if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); }
+      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); [].forEach.call(avisos, function (el) { window.avisDada(el, a.data); }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }
@@ -699,6 +827,71 @@ window.gruixAra = function (s) {
   }).catch(function () {});
 })();
 
+// Salut del web: quins errors i quina lentitud troben els visitants. Només s'envien etiquetes d'una llista tancada (pàgina,
+// iPhone/Android/ordinador, i «be/regular/malament» o el fitxer i la línia de l'error); cap text, cap mesura exacta i cap
+// identificador. El servidor (salut-servidor/) només en suma comptadors per dia. Amb SALUT buit no s'envia res.
+// Per activar-ho: salut-servidor/LLEGEIX-ME.md (inclou el text de privacitat que ha d'entrar en el mateix canvi).
+(function () {
+  var SALUT = '';
+  if (!SALUT || location.hostname !== 'laneuenxifres.cat' || navigator.webdriver || !navigator.sendBeacon) { return; }
+  var parts = location.pathname.replace(/^\/(es|en)\//, '/').split('/').filter(Boolean), ua = navigator.userAgent;
+  var pag = parts.length > 1 ? parts[0] : (parts[0] || 'index').replace(/\.html$/, '');
+  if (['index', 'muntanya', 'clima', 'hidrologia', 'neu3d', 'laboratori', 'validacio', 'cronica', 'com-funciona', 'postals', 'premsa', 'sobre', 'sortida',
+    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
+  var sis = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(ua) ? 'android' : 'ordinador';
+  function envia(o) { o.p = pag; o.s = sis; try { navigator.sendBeacon(SALUT, JSON.stringify(o)); } catch (e) { /* mesurar no ha de fer fallar res */ } }
+
+  // Errors: com a molt 3 de diferents per pàgina vista, i només dels nostres fitxers (no de les extensions del navegador)
+  var vistos = [];
+  function error(nom, url, linia) {
+    var u; try { u = new URL(url); } catch (e) { return; }
+    if (u.origin !== location.origin) { return; }
+    var fitxer = u.pathname.slice(1) || 'index.html', v = /^\?v=[0-9a-z]{1,10}$/.test(u.search) ? u.search : '';
+    var clau = (String(nom).toLowerCase().replace(/[^a-z]/g, '').slice(0, 20) || 'error') + '@' + fitxer.toLowerCase().slice(0, 60) + v + ':' + (linia || 0);
+    if (vistos.length >= 3 || vistos.indexOf(clau) >= 0) { return; }
+    vistos.push(clau); envia({ e: clau });
+  }
+  // Avisos del navegador que no són cap error nostre (els mateixos que ignora .github/scripts/fum.py)
+  var ignora = /ViewTransition|Transition was|ResizeObserver loop|Script error/;
+  window.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== window && (t.src || t.href)) {     // un fitxer del web que no es baixa; sense connexió no és cap error
+      if (navigator.onLine !== false && /^(SCRIPT|LINK|IMG)$/.test(t.tagName)) { error('nobaixa', t.src || t.href, 0); }
+    } else if (e.filename && !ignora.test(e.message)) { error(e.error && e.error.name || 'error', e.filename, e.lineno); }
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason, on = r && r.stack && !ignora.test(r.message) && r.name !== 'AbortError' && /(https?:\/\/[^\s()]+?):(\d+):\d+/.exec(r.stack);
+    // Una font externa que falla ja es diu a la pàgina: aquí només compten els errors del codi
+    if (on && !/fetch|network|load failed|cancel/i.test(r.message)) { error(r.name, on[1], on[2]); }
+  });
+
+  // Velocitat, amb els llindars de Google (web.dev/vitals): quan surt el contingut principal, quant triga a respondre un toc i si la pàgina salta
+  var lcp = null, inp = null, cls = 0, tros = 0, t0 = 0, t1 = 0, hiHaCls = false, fet = document.visibilityState === 'hidden';
+  function mira(tipus, fes, mes) {
+    try { new PerformanceObserver(function (l) { l.getEntries().forEach(fes); }).observe(Object.assign({ type: tipus, buffered: true }, mes)); return true; } catch (e) { return false; }
+  }
+  var ini = 0; try { ini = performance.getEntriesByType('navigation')[0].activationStart || 0; } catch (e) { /* Safari antic */ }
+  mira('largest-contentful-paint', function (x) { lcp = Math.max(0, x.startTime - ini); });
+  mira('event', function (x) { if (x.interactionId) { inp = Math.max(inp || 0, x.duration); } }, { durationThreshold: 40 });
+  mira('first-input', function (x) { inp = Math.max(inp || 0, x.duration); });
+  hiHaCls = !!(window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).indexOf('layout-shift') >= 0) && mira('layout-shift', function (x) {
+    if (x.hadRecentInput) { return; }
+    if (x.startTime - t1 < 1000 && x.startTime - t0 < 5000) { tros += x.value; } else { tros = x.value; t0 = x.startTime; }
+    t1 = x.startTime; cls = Math.max(cls, tros);
+  });
+  function nota(v, be, regular) { return v <= be ? 'be' : v <= regular ? 'regular' : 'malament'; }
+  function tanca() {
+    if (fet || document.visibilityState !== 'hidden') { return; }
+    fet = true;
+    var o = {};
+    if (lcp != null) { o.lcp = nota(lcp, 2500, 4000); }
+    if (inp != null) { o.inp = nota(inp, 200, 500); }
+    if (hiHaCls && lcp != null) { o.cls = nota(cls, 0.1, 0.25); }
+    if (o.lcp || o.inp) { envia(o); }
+  }
+  document.addEventListener('visibilitychange', tanca);
+})();
+
 // Mòbil: el menú de pàgines llisca en una fila; posa la pàgina actual a la vista
 (function () {
   var fila = document.querySelector('nav .pagines'), act = fila && fila.querySelector('[aria-current="page"]');
@@ -729,6 +922,12 @@ window.gruixAra = function (s) {
     el.textContent = dt.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
     el.setAttribute('datetime', dt.toISOString());
     el.title = dt.toLocaleString(lang, { dateStyle: 'long', timeStyle: 'short' });
+    // La data porta a l'estat de totes les dades (què s'ha actualitzat i què no), amb el prefix d'idioma
+    if (!el.closest('a')) {
+      var l2 = lang.slice(0, 2), a = document.createElement('a');
+      a.href = (l2 === 'es' || l2 === 'en' ? l2 + '/' : '') + 'com-funciona.html#estat-dades';
+      el.parentNode.insertBefore(a, el); a.appendChild(el);
+    }
   }).catch(function () { el.parentNode && (el.textContent = '–'); }); });
 })();
 
@@ -755,9 +954,9 @@ window.gruixAra = function (s) {
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { comp: 'Comparteix', pag: 'Comparteix aquesta pàgina', graf: 'Comparteix aquest gràfic', copia: "Copia l'enllaç", copiat: 'Enllaç copiat', baixa: 'Baixa la imatge (PNG)', web: 'La neu en xifres', csv: 'Baixa les dades (CSV)', gran: 'Pantalla completa', sistema: 'Comparteix…', tancaGran: 'Tanca la pantalla completa', font: 'Font: La neu en xifres (laneuenxifres.cat), CC BY-NC 4.0' },
-    es: { comp: 'Comparte', pag: 'Comparte esta página', graf: 'Comparte este gráfico', copia: 'Copia el enlace', copiat: 'Enlace copiado', baixa: 'Descarga la imagen (PNG)', web: 'La nieve en cifras', csv: 'Descarga los datos (CSV)', gran: 'Pantalla completa', sistema: 'Compartir…', tancaGran: 'Cierra la pantalla completa', font: 'Fuente: La nieve en cifras (laneuenxifres.cat), CC BY-NC 4.0' },
-    en: { comp: 'Share', pag: 'Share this page', graf: 'Share this chart', copia: 'Copy link', copiat: 'Link copied', baixa: 'Download image (PNG)', web: 'Snow in Numbers', csv: 'Download data (CSV)', gran: 'Full screen', sistema: 'Share…', tancaGran: 'Close full screen', font: 'Source: Snow in Numbers (laneuenxifres.cat), CC BY-NC 4.0' }
+    ca: { comp: 'Comparteix', pag: 'Comparteix aquesta pàgina', graf: 'Comparteix aquest gràfic', copia: "Copia l'enllaç", copiat: 'Enllaç copiat', baixa: 'Baixa la imatge (PNG)', web: 'La neu en xifres', csv: 'Baixa les dades (CSV)', gran: 'Pantalla completa', sistema: 'Comparteix…', tancaGran: 'Tanca la pantalla completa', font: 'Font: La neu en xifres (laneuenxifres.cat), CC BY 4.0' },
+    es: { comp: 'Comparte', pag: 'Comparte esta página', graf: 'Comparte este gráfico', copia: 'Copia el enlace', copiat: 'Enlace copiado', baixa: 'Descarga la imagen (PNG)', web: 'La nieve en cifras', csv: 'Descarga los datos (CSV)', gran: 'Pantalla completa', sistema: 'Compartir…', tancaGran: 'Cierra la pantalla completa', font: 'Fuente: La nieve en cifras (laneuenxifres.cat), CC BY 4.0' },
+    en: { comp: 'Share', pag: 'Share this page', graf: 'Share this chart', copia: 'Copy link', copiat: 'Link copied', baixa: 'Download image (PNG)', web: 'Snow in Numbers', csv: 'Download data (CSV)', gran: 'Full screen', sistema: 'Share…', tancaGran: 'Close full screen', font: 'Source: Snow in Numbers (laneuenxifres.cat), CC BY 4.0' }
   }[lang] || null;
   if (!T) { return; }
   var ICONA = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -1360,6 +1559,8 @@ document.addEventListener('click', function (e) {
   if (!T || new Date() > FI || /laboratori\.html$/.test(location.pathname) || document.body.classList.contains('sense-novetat')) { return; }
   try { if (localStorage.getItem(CLAU) === 'vist') { return; } } catch (e) { return; }
   if (window.matchMedia('(display-mode: standalone)').matches && !document.querySelector('footer')) { return; }
+  // Qui arriba de fora (Instagram, Google, un enllaç) primer ha de veure les xifres: l'avís només surt navegant dins el web
+  try { if (!document.referrer || new URL(document.referrer).origin !== location.origin) { return; } } catch (e) { return; }
   setTimeout(function () {
     if (document.querySelector('.avis-app, .guia-app')) { return; }   // no se superposa a l'avís d'instal·lar l'app
     var a = document.createElement('a');
@@ -1377,7 +1578,7 @@ document.addEventListener('click', function (e) {
     // Només surt una vegada i marxa sol: no ha de tapar el contingut mentre es llegeix
     marca();
     // Mai a sobre d'un mapa: si n'hi ha un a la part de baix de la pantalla, l'avís s'amaga fins que el mapa no hi és
-    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador';
+    var MAPES = '.leaflet-container, .mapa-neu, .maplibregl-map, .mapa-int, .comparador, #resum-ara, .estat[data-xifres]';   // ni sobre les xifres del dia
     var tapaMapa = function () {
       var r = a.getBoundingClientRect(), dalt = Math.min(r.top || window.innerHeight - 100, window.innerHeight - 100);
       return [].some.call(document.querySelectorAll(MAPES), function (m) { var q = m.getBoundingClientRect(); return q.width && q.bottom > dalt && q.top < window.innerHeight; });
@@ -1537,7 +1738,7 @@ document.addEventListener('click', function (e) {
 // Esquelets de càrrega: les xifres que encara diuen «–» brillen fins que arriba la dada (o fins a 12 s: llavors
 // es queda el «–», que vol dir «sense dada»). Els «Carregant…» també brillen. No canvia cap text ni cap número.
 (function () {
-  var SEL = '.xifra .valor, .orients b, .gruix-cap .valor';
+  var SEL = '.xifra .valor, .orients b, .gruix-cap .valor, .ra-x b';
   function marca(arrel) {
     [].forEach.call(arrel.querySelectorAll(SEL), function (el) {
       if (el.textContent.trim() === '–' && !el.children.length) { el.classList.add('esq'); }
@@ -1558,7 +1759,15 @@ document.addEventListener('click', function (e) {
       });
     });
     [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu'), function (el) { mo.observe(el, { childList: true, characterData: true, subtree: true }); });
+    // Els esquelets que són fora de la pantalla no brillen (la brillantor es repinta a cada fotograma al fil principal:
+    // a la portada i a Clima eren uns 2 s de feina del mòbil durant els primers 12 s). En entrar a la pantalla brillen igual.
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('esq-quiet', !e.isIntersecting); }); });
+      [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot), .carregant.viu, .grafics .lloc:not(.dibuixat)'), function (el) { io.observe(el); });
+    }
     setTimeout(function () {
+      if (io) { io.disconnect(); }   // .esq-quiet es queda: als 12 s l'esquelet ja s'ha fos i no ha de tornar a brillar d'amagat
       [].forEach.call(document.querySelectorAll('.esq:not(.rotul):not(.pr-c-rot)'), function (el) { el.classList.remove('esq'); });   // .rotul.esq = costat esquerre del comparador, no és un esquelet
       [].forEach.call(document.querySelectorAll('.carregant.viu'), function (el) { el.classList.remove('viu'); });
       mo.disconnect();
@@ -1618,6 +1827,10 @@ document.addEventListener('click', function (e) {
   }, { threshold: 0.6 });
   function vigila(el) {
     if (fets.has(el) || !nodeNum(el) || el.closest('.esq-k') || el.classList.contains('esq')) { return; }
+    // Una posició («8a de 8») tampoc: no és una quantitat i, pujant de 0 a 8, diria posicions falses
+    if (/^\s*\d+(?:a|\.ª|st|nd|rd|th)[\s\u00a0]/.test(el.textContent)) { return; }
+    // El grau de perill d'allaus no compta mai: mentre puja de 0 a 3 s'hi llegiria un grau fals
+    if (el.querySelector('.rd-grau, .m-grau, .rt-grau')) { return; }
     fets.add(el);
     // Ja es veu en carregar: sense animació. Ho diu el primer avís de l'IntersectionObserver (mesurar-ho aquí forçava
     // un càlcul de tota la pàgina cada vegada que arribava una dada)
@@ -1809,27 +2022,66 @@ window.zoomTemporada = (function () {
   };
 })();
 
+// Feina llarga feta a trossos: var passos = window.perPassos(); passos([f1, f2, f3]) fa cada pas en una tasca pròpia,
+// després que el navegador hagi pintat la resposta al toc; entre pas i pas pot atendre un altre toc o el desplaçament.
+// Una crida nova descarta els passos que quedaven de l'anterior (així no es barregen dues zones o dues temporades).
+// passos.acaba() fa ara mateix els que falten (imprimir, ▶ Reprodueix…).
+window.perPassos = (function () {
+  var totes = [];
+  window.addEventListener('beforeprint', function () { totes.forEach(function (p) { p.acaba(); }); });
+  return function () {
+    var cua = [], torn = 0;
+    function seguent(meu) {
+      if (meu !== torn || !cua.length) { return; }
+      var f = cua.shift();
+      try { f(); } finally { if (meu === torn && cua.length) { setTimeout(seguent, 0, meu); } }
+    }
+    var p = function (llista) {
+      cua = llista.slice();
+      var meu = ++torn;
+      // Amb la pestanya amagada no hi ha fotogrames: no s'espera cap pintada
+      if (document.hidden) { setTimeout(seguent, 0, meu); } else { requestAnimationFrame(function () { setTimeout(seguent, 0, meu); }); }
+    };
+    p.acaba = function () { torn++; while (cua.length) { cua.shift()(); } };
+    totes.push(p);
+    return p;
+  };
+})();
+
 // Gràfics que es tornen a crear (canvi de zona, de temporada, de tema…): window.graficProper(canvas, crea) crea el
 // gràfic nou quan el canvas és a la pantalla o a menys d'una pantalla, en el fotograma següent; els de més avall
 // es creen quan t'hi acostes. Fins llavors s'hi veu el gràfic anterior (sense parpelleig). Als mòbils lents, tornar
 // a crear tots els gràfics de la pàgina en cada toc la deixava aturada més d'un segon. En imprimir es creen tots.
+// Si n'hi ha uns quants a la vegada, un per tasca (primer els que es veuen): junts aturaven la pàgina 0,3-0,4 s.
 window.graficProper = (function () {
-  var pend = new Map();
+  var pend = new Map(), aPunt = [], posat = false;
+  function treu(c) { aPunt = aPunt.filter(function (x) { return x !== c; }); }
+  function fes(c) { var f = pend.get(c); pend.delete(c); if (f) { f(); } }
+  function seguent() {
+    posat = false;
+    if (!aPunt.length) { return; }
+    try { fes(aPunt.shift()); } finally { programa(); }
+  }
+  function programa() { if (!posat && aPunt.length) { posat = true; setTimeout(seguent, 0); } }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    var veu = [], prop = [];
     es.forEach(function (e) {
       if (!e.isIntersecting) { return; }
-      var f = pend.get(e.target); io.unobserve(e.target); pend.delete(e.target);
-      if (f) { f(); }
+      io.unobserve(e.target);
+      if (!pend.has(e.target)) { return; }
+      var r = e.boundingClientRect;
+      (r.bottom > 0 && r.top < innerHeight ? veu : prop).push(e.target);
     });
+    aPunt = veu.concat(aPunt, prop); programa();
   }, { rootMargin: '100% 0px' }) : null;
-  window.addEventListener('beforeprint', function () { pend.forEach(function (f, c) { io.unobserve(c); f(); }); pend.clear(); });
+  window.addEventListener('beforeprint', function () { aPunt = []; Array.from(pend.keys()).forEach(function (c) { io.unobserve(c); fes(c); }); });
   var f = function (canvas, crea) {
     if (!io || !canvas) { crea(); return; }
-    if (pend.has(canvas)) { io.unobserve(canvas); }
+    if (pend.has(canvas)) { io.unobserve(canvas); treu(canvas); }
     pend.set(canvas, crea); io.observe(canvas);
   };
   // Si el gràfic s'esborra abans que s'hagi creat, no s'ha de crear
-  f.cancela = function (canvas) { if (canvas && pend.has(canvas)) { io.unobserve(canvas); pend.delete(canvas); } };
+  f.cancela = function (canvas) { if (canvas && pend.has(canvas)) { io.unobserve(canvas); treu(canvas); pend.delete(canvas); } };
   return f;
 })();
 
@@ -3232,7 +3484,11 @@ document.addEventListener('click', function (e) {
   function treuPill() { if (pill && !pill.classList.contains('boto')) { pill.classList.remove('veu'); } }
   function refresca() {
     if (fet) { return; } fet = true;
-    try { sessionStorage.setItem('app-fresc', String(Date.now())); } catch (e) {}
+    try {
+      sessionStorage.setItem('app-fresc', String(Date.now()));
+      // Si la portada d'entrada encara és oberta, després de recarregar torna a sortir (amb la xifra nova) i no es talla
+      if (window.portadaOberta && window.portadaOberta()) { sessionStorage.setItem('portada-torna', '1'); }
+    } catch (e) {}
     var c = sw.controller, anar = function () { location.reload(); };
     if (!c || !window.MessageChannel) { return anar(); }
     // El service worker ha de saber-ho abans que arribi la recàrrega (primer la xarxa durant 20 s)
@@ -3484,7 +3740,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=4'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=5'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

@@ -7,6 +7,7 @@
  * no es redimensiona ni es torna a descodificar cap imatge mentre arrossegues.
  * window.CompGran.obre({a, b, hdA, hdB, etA, etB, p, enTancar(p)}): a/b = imatges que ja es veuen (es mostren de seguida),
  * hdA/hdB = promeses o URL de les versions HD, que les substitueixen quan arriben; p = posició de la cortina (0-1).
+ * capa = dibuix SVG opcional damunt de les dues imatges (límits i noms): no s'amplia amb la foto, així la ratlla i la lletra queden nítides.
  */
 (function () {
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -35,6 +36,7 @@
     el.innerHTML =
       '<div class="cg-escena">' +
         '<div class="cg-marc"><img class="cg-a" alt="" draggable="false"><img class="cg-b" alt="" draggable="false"></div>' +
+        (op.capa ? '<div class="cg-capa">' + op.capa + '</div>' : '') +
         '<div class="cg-linia" aria-hidden="true"><span class="cg-maneta"></span></div>' +
         '<span class="cg-rot cg-e"></span><span class="cg-rot cg-d"></span>' +
       '</div>' +
@@ -45,7 +47,7 @@
       '<p class="cg-carrega" hidden>' + T.hd + '</p>' +
       '<input class="cg-rang" type="range" min="0" max="100" step="0.5" aria-label="' + T.cortina + '">';
     var escena = el.querySelector('.cg-escena'), marc = el.querySelector('.cg-marc');
-    var ia = el.querySelector('.cg-a'), ib = el.querySelector('.cg-b'), linia = el.querySelector('.cg-linia');
+    var ia = el.querySelector('.cg-a'), ib = el.querySelector('.cg-b'), capa = el.querySelector('.cg-capa'), clauCapa = '', linia = el.querySelector('.cg-linia');
     var rotA = el.querySelector('.cg-e'), rotB = el.querySelector('.cg-d');
     var rang = el.querySelector('.cg-rang'), bMida = el.querySelector('.cg-mida'), gira = el.querySelector('.cg-gira'), carrega = el.querySelector('.cg-carrega');
     // Sense les fletxes ◀ ▶ (a pantalla completa ja és clar quin costat és cada una; així caben en una línia)
@@ -71,6 +73,12 @@
     function pinta() {
       pendent = false;
       marc.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + s + ')';
+      // Moure la cortina no canvia el dibuix: només es refà quan la foto es mou o s'amplia
+      if (capa && clauCapa !== (clauCapa = [tx, ty, s, w0].join())) {
+        var svg = capa.firstChild;
+        capa.style.cssText = 'left:' + tx + 'px;top:' + ty + 'px;width:' + w0 * s + 'px;height:' + h0 * s + 'px';
+        svg.style.fontSize = (W < 600 ? 11.5 : 15) * svg.viewBox.baseVal.width / (w0 * s) + 'px';
+      }
       ib.style.clipPath = 'inset(0 0 0 ' + (p * 100).toFixed(3) + '%)';
       var x = tx + p * w0 * s;
       linia.style.transform = 'translate3d(' + x + 'px,0,0)';
@@ -99,8 +107,8 @@
       tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s = s2;
       limita();
       if (suau && !reduit) {
-        marc.classList.add('suau'); linia.classList.add('suau');
-        setTimeout(function () { marc.classList.remove('suau'); linia.classList.remove('suau'); }, 260);
+        marc.classList.add('suau'); linia.classList.add('suau'); if (capa) { capa.classList.add('fora'); }
+        setTimeout(function () { marc.classList.remove('suau'); linia.classList.remove('suau'); if (capa) { capa.classList.remove('fora'); } }, 260);
       }
       demana();
     }

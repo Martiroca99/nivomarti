@@ -61,9 +61,17 @@
  "cronica": "2026-12-21",
  "tema": "neu-en-xifres",
  "bpa": {
-  "data": "2026-12-21",
+  "data": "2026-12-22",
   "grau": 3,
-  "abans": 2
+  "zones": {
+   "Aran - Franja Nord de la Pallaresa": 3,
+   "Ribagorçana - Vall Fosca": 2,
+   "Pallaresa": 2,
+   "Perafita - Puigpedrós": 2,
+   "Vessant Nord del Cadí - Moixeró": 2,
+   "Ter - Freser": 1,
+   "Prepirineu": 2
+  }
  },
  "raco_s2": {
   "Tota l'àrea": "2026-12-15",
@@ -74,5 +82,6 @@
   "Vessant Nord del Cadí - Moixeró": "2026-12-15",
   "Ter - Freser": "2026-12-15",
   "Prepirineu": "2026-12-15"
- }
+ },
+ "pendents": []
 }

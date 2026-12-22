@@ -1,0 +1,73 @@
+name: Informe mensual en PDF
+
+# Dues pàgines A4 per a premsa i tècnics (premsa.html, «Informe mensual»), en ca, es i en: scripts/informe_mensual.py.
+# Es mira cada dia, després de l'actualització de la neu, però només es fa quan toca: entre el dia 3 i el 12, quan hi ha totes les dades del mes acabat, o si
+# les xifres Sentinel-2 d'un informe de la temporada en curs han canviat (recàlcul). No fa servir Earth Engine.
+on:
+  workflow_run:
+    workflows: ['Actualitza el mantell nival']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: 'Torna a fer aquest mes (AAAA-MM). Buit = els que toquin'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: informe-mensual
+  cancel-in-progress: false
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Mira si toca fer algun informe
+        id: mira
+        env:
+          MES: ${{ github.event.inputs.mes }}
+        run: |
+          if [ -n "$MES" ]; then
+            [[ "$MES" =~ ^20[0-9]{2}-(0[1-5]|1[12])$ ]] || { echo "::error::El mes ha de ser AAAA-MM, de novembre a maig"; exit 1; }
+            echo "cal=$MES" | tee -a "$GITHUB_OUTPUT"
+          else
+            python scripts/informe_mensual.py --cal | tee /tmp/cal
+            grep '^cal=' /tmp/cal >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instal·la el navegador, Pillow i la font Inter
+        if: steps.mira.outputs.cal != ''
+        run: |
+          pip install -q -c requirements.txt pillow playwright
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null
+          python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; }
+
+      - name: Fa els informes i els desa
+        if: steps.mira.outputs.cal != ''
+        env:
+          CAL: ${{ steps.mira.outputs.cal }}
+        run: |
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for intent in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            for mes in $CAL; do python scripts/informe_mensual.py --mes "$mes"; done
+            git add informes dades/informes
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            git commit -q -m "Informe mensual en PDF ($CAL)"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

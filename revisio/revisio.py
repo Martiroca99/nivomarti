@@ -11,6 +11,11 @@ Comprova tot el que pot fallar i deixa un informe a revisio.json i al resum del 
   5. Pàgines publicades: es carreguen sense errors de JavaScript (ordinador i mòbil) i els gràfics es dibuixen.
 
 Cada problema és un «error» (cal arreglar-ho) o un «avís» (cal vigilar-ho). Surt amb codi 1 si hi ha errors.
+
+    python3 revisio/revisio.py                            # tot, contra el web publicat
+    python3 revisio/revisio.py --local [--contra REF]     # només els fitxers d'aquí: és la prova que decideix si es publica
+                                                          # (publica.yml). Amb --contra, també que no s'hagin perdut dades
+                                                          # respecte d'aquella versió (p. ex. origin/publicat)
 """
 import datetime as dt
 import json
@@ -18,6 +23,7 @@ import time
 import math
 import re
 import os
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -146,10 +152,10 @@ def revisa_dades():
         error('dades', 'dades/actual.json encara és de mostra ("exemple": true)')
     d_act = dies_des_de(act['actualitzat'])
     if d_act > 8:
-        error('dades', f'dades/actual.json fa {d_act:.0f} dies que no s\'actualitza ({act["actualitzat"]})')
+        error('antiguitat', f'dades/actual.json fa {d_act:.0f} dies que no s\'actualitza ({act["actualitzat"]})')
     d_obs = dies_des_de(act['data'])
     if d_obs > 21:
-        error('dades', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies)')
+        error('antiguitat', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies)')
     elif d_obs > 12:
         avis('dades', f'l\'última imatge útil és del {act["data"]} (fa {d_obs:.0f} dies; pot ser per núvols)')
     for nom, z in act.get('zones', {}).items():
@@ -205,13 +211,26 @@ def revisa_dades():
     except Exception as e:
         error('dades', f'dades/perfils.json no es pot llegir: {e}')
 
+    # Les pàgines llegeixen dades/web/ (scripts/dades_web.py): ha de quadrar amb els fitxers públics
+    try:
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        import dades_web
+        dolents = [f for f, cos in dades_web.fitxers().items()
+                   if not (ARREL / f).exists() or (ARREL / f).read_text(encoding='utf-8') != cos]
+        if dolents:
+            error('dades', f'dades/web no quadra amb serie.json, perfils.json i resum.json ({", ".join(dolents)}): cal llançar el workflow «Dades per a les pàgines»')
+        else:
+            ok('dades', 'dades/web (el que llegeixen les pàgines) quadra amb els fitxers públics')
+    except Exception as e:
+        error('dades', f'no s\'ha pogut comprovar dades/web: {e}')
+
     # Clima
     try:
         resum = llegeix_json('dades/clima/resum.json')
         if resum.get('exemple'):
             error('clima', 'dades/clima/resum.json encara és de mostra')
         if dies_des_de(resum['actualitzat']) > 9:
-            error('clima', f'dades/clima/resum.json fa més de 9 dies que no s\'actualitza ({resum["actualitzat"]})')
+            error('antiguitat', f'dades/clima/resum.json fa més de 9 dies que no s\'actualitza ({resum["actualitzat"]})')
         falten = [a for a in range(2000, t + 1) if not (ARREL / f'dades/clima/temporada_{a}.json').exists()]
         if falten:
             avis('clima', f'falten temporades: {falten}')
@@ -265,9 +284,41 @@ def revisa_coherencia():
             probl.append(f'«{nom}»: {km2} km² fora de rang (0–{AREA_KM2:.0f})')
         if z.get('cota') is not None and not (1000 <= z['cota'] <= 3200):
             probl.append(f'«{nom}»: cota {z["cota"]} m fora de rang (1.000–3.200 m)')
+    # Posició entre temporades (serie_s2.py): la de l'arxiu ha de sortir de la sèrie d'ara
+    try:
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        from serie_s2 import posicio
+        for nom, a in (avui.get('zones') or {}).items():
+            if 'posicio' in a and avui.get('data') == ultim and a['posicio'] != posicio(serie['dies'], ultim, nom):
+                probl.append(f'«{nom}»: la posició entre temporades d\'avui.json ({a["posicio"]}) no surt de serie.json')
+    except Exception as e:
+        probl.append(f'no es pot comprovar la posició entre temporades: {e}')
     h = avui.get('habitual')
     if h is not None and not (0 <= h <= 500):
         probl.append(f'% de l\'habitual fora de rang: {h}')
+    # La story del dia (img/story*.jpg) ha de dir el mateix que la portada (xarxes/comprova_story.py)
+    try:
+        sys.path.insert(0, str(ARREL / 'xarxes'))
+        from comprova_story import diferencies
+        probl += ['story: ' + d for d in diferencies(llegeix_json('dades/story.json'), avui, act)]
+    except Exception as e:
+        probl.append(f'no es poden comparar les xifres de la story amb les de la portada: {e}')
+    # La xifra escrita a l'HTML i a la metadescripció de la portada (scripts/xifra_portada.py)
+    try:
+        sys.path.insert(0, str(ARREL / 'scripts'))
+        from xifra_portada import diferencies as dif_xifra
+        if os.environ.get('REVISIO_PROVA') != 'true':      # en una branca, les dades són de main i l'HTML no
+            probl += [f'{pag}: la xifra escrita a l\'HTML no és la d\'avui.json' for pag in dif_xifra(avui)]
+    except Exception as e:
+        probl.append(f'no es pot comprovar la xifra escrita a la portada: {e}')
+    # Neu dels parcs (scripts/parcs.py) i última vegada que es va veure cada punt (scripts/vist.py)
+    for f in ('dades/parcs.json', 'dades/neu_punt/vist.json'):
+        try:
+            d = llegeix_json(f)
+            if d.get('data') != act.get('data'):
+                avis('coherència', f'{f} és del {d.get("data")} i l\'última imatge és del {act.get("data")}')
+        except Exception as e:
+            avis('coherència', f'{f} no es pot llegir: {e}')
     # Les dades derivades han d'anar amb l'última imatge
     try:
         fusio = llegeix_json('dades/fusio.json')
@@ -330,6 +381,23 @@ def revisa_beta():
 
 
 # ---------------------------------------------------------------- 3. Mapa
+
+def revisa_informe():
+    """L'informe mensual en PDF (scripts/informe_mensual.py) del mes acabat ha de ser-hi a partir del dia 14, de desembre a juny."""
+    mes_passat = AVUI.replace(day=1) - dt.timedelta(days=1)
+    if AVUI.day < 14 or mes_passat.month not in (11, 12, 1, 2, 3, 4, 5):
+        return
+    mes = mes_passat.strftime('%Y-%m')
+    try:
+        fets = [i['mes'] for i in llegeix_json('dades/informes/index.json')]
+    except Exception as e:
+        avis('informe', f'dades/informes/index.json no es pot llegir: {e}')
+        return
+    if mes in fets:
+        ok('informe', f'informe mensual de {mes} publicat')
+    else:
+        avis('informe', f'falta l\'informe mensual de {mes} (workflow informe.yml; si el mes no té cap imatge clara, és normal)')
+
 
 def revisa_mapa(act):
     if not act:
@@ -566,12 +634,73 @@ def revisa_enllacos():
         ok('enllaços', f'{len(pags)} pàgines sense enllaços trencats; {n} adreces externes responen')
 
 
-def main():
+# ---------------------------------------------------------------- Prova abans de publicar
+
+def revisa_json():
+    """Tots els JSON del web es poden llegir al navegador (cap de tallat, cap NaN)."""
+    fitxers = sorted([*(ARREL / 'dades').rglob('*.json'), *(ARREL / 'i18n').glob('*.json'), *ARREL.glob('*.webmanifest'), *ARREL.glob('e[sn]/*.webmanifest')])
+    for f in fitxers:
+        try:
+            llegeix_json(f.relative_to(ARREL))
+        except ValueError as e:
+            error('dades', f'{f.relative_to(ARREL)} no es pot llegir: {e}')
+    ok('dades', f'{len(fitxers)} fitxers JSON llegits')
+
+
+# Sèries que només poden créixer: (fitxer, com se'n treuen les claus)
+CREIXEN = [('dades/serie.json', lambda d: {x['data'] for x in d['dies']}),
+           ('dades/perfils.json', lambda d: set(d['dies'])),
+           ('dades/llocs.json', lambda d: {f'{g}/{k}' for g in ('cims', 'estacions', 'rutes') for k in d[g]})]
+MAX_PERDUDES = 3     # un recàlcul pot descartar algun dia (núvols); més d'aquests és una pèrdua de dades
+
+
+def revisa_perdues(ref):
+    """Respecte de l'última versió publicada, no s'han esborrat fitxers de dades/clima ni dies o llocs de les sèries."""
+    def git(*a):
+        return subprocess.run(['git', *a], cwd=ARREL, capture_output=True, check=True).stdout
+    for fitxer, claus in CREIXEN:
+        abans = claus(json.loads(git('show', f'{ref}:{fitxer}')))
+        perdudes = sorted(abans - claus(llegeix_json(fitxer)))
+        if len(perdudes) > MAX_PERDUDES:
+            error('pèrdues', f'{fitxer}: falten {len(perdudes)} entrades de {len(abans)} que hi havia a la versió publicada ({", ".join(perdudes[:5])}…)')
+        else:
+            ok('pèrdues', f'{fitxer}: conserva les entrades publicades ({len(perdudes)} de menys)')
+    for f in git('ls-tree', '--name-only', ref, 'dades/clima/').decode().split():
+        if re.search(r'temporada_\d{4}\.json$', f) and not (ARREL / f).exists():
+            error('pèrdues', f'{f} era publicat i ara no hi és')
+
+
+def prova_local(args):
     act = {}
 
     def dades():
         act['d'] = revisa_dades()
-    for pas in (revisa_workflows, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_enllacos, revisa_app, revisa_beta, revisa_pagines):
+    passos = [revisa_json, dades, revisa_coherencia, lambda: revisa_mapa(act.get('d'))]
+    if '--contra' in args:
+        passos.append(lambda: revisa_perdues(args[args.index('--contra') + 1]))
+    for pas in passos:
+        try:
+            pas()
+        except Exception as e:
+            error('revisió', f'la comprovació ha petat: {type(e).__name__}: {e}')
+    # Unes dades velles es vigilen a la revisió diària; aturar la publicació no les faria més noves
+    atura = [e for e in informe['errors'] if not e.startswith('[antiguitat]')]
+    for e in dict.fromkeys(atura):
+        print(f'::error::{e}')
+    for e in informe['ok']:
+        print('ok    ' + e)
+    print(f'{len(atura)} errors a les dades')
+    sys.exit(1 if atura else 0)
+
+
+def main():
+    if '--local' in sys.argv:
+        prova_local(sys.argv)
+    act = {}
+
+    def dades():
+        act['d'] = revisa_dades()
+    for pas in (revisa_workflows, dades, revisa_coherencia, revisa_informe, lambda: revisa_mapa(act.get('d')), revisa_fonts, revisa_enllacos, revisa_app, revisa_beta, revisa_pagines):
         try:
             pas()
         except Exception as e:

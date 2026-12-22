@@ -205,7 +205,8 @@ def text_zones(D, zones):
                   "La neu no es reparteix igual: mira-ho zona a zona.")
     f = "El satèl·lit Sentinel-2 veu %s km² de neu al Pirineu de Catalunya %s: el %s %% del terreny" % (I.num(z['km2']), quan, I.coma(z['pct_nevat']))
     if hab is not None:
-        f += " i el %d %% del que és habitual per aquestes dates" % hab
+        p = I.pos_frase(D)
+        f += (', ' + p + ',' if p else '') + " i el %d %% del que és habitual en aquesta data" % hab
     t = [g, f + ". Però la mitjana amaga diferències molt grans:"]
     t.append('\n'.join('· %s: %s km² (el %s %% del seu terreny)%s' % (
         I.CURT[x], I.num(D.z[x]['km2']), I.coma(D.z[x]['pct_nevat']),

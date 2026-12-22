@@ -105,6 +105,7 @@
 <main id="fulls"></main>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/chart.umd.js"></script>
+<script src="bpa.js?v=1"></script>
 <script>
   // Icones de línia (les mateixes del web, comu.js), nítides en pantalla i en paper; abans eren emojis de color
   var ICD = {
@@ -146,7 +147,7 @@
       sos: 'Emergències', sosTel: 'Qualsevol emergència a la muntanya', sosInici: 'Inici', sosCim: 'Punt més alt', sosPeu: 'Coordenades en graus decimals (WGS84). Si truques, digues on ets, què ha passat i quantes persones sou.',
       compte: 'Ajuda per preparar la sortida: diu on hi havia neu a l\'última imatge del satèl·lit, no si és segur anar-hi. No substitueix el butlletí d\'allaus ni el teu criteri a la muntanya.',
       font: 'Relleu: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 i © Airbus Defence and Space GmbH 2014-2018, Copernicus). Neu: Sentinel-2 (Copernicus). Mapa: © ICGC.',
-      cita: 'La neu en xifres · Dades CC BY-NC 4.0', buit: 'No hi ha cap ruta per imprimir. Ves a <a href="muntanya.html#ruta">A la muntanya › Planifica la sortida</a>, puja un GPX o dibuixa la ruta i toca «🖨 Full de sortida A4».',
+      cita: 'La neu en xifres · Dades CC BY 4.0', buit: 'No hi ha cap ruta per imprimir. Ves a <a href="muntanya.html#ruta">A la muntanya › Planifica la sortida</a>, puja un GPX o dibuixa la ruta i toca «🖨 Full de sortida A4».',
       or: {} },
     es: { marca: 'La nieve en cifras · Hoja de salida', desa: 'Imprimir o guardar en PDF', carregant: 'Cargando el mapa…', torna: '← Planifica la salida',
       dia: 'Salida', dies: ['Hoy', 'Mañana'], ruta: 'Tu ruta', imatge: 'Nieve: Sentinel-2, imagen del {0}', fa: 'hace {0}', fa1: '1 día', faN: '{0} días', fet: 'Hecho el {0}, {1} h',
@@ -166,7 +167,7 @@
       sos: 'Emergencias', sosTel: 'Cualquier emergencia en la montaña', sosInici: 'Inicio', sosCim: 'Punto más alto', sosPeu: 'Coordenadas en grados decimales (WGS84). Si llamas, di dónde estás, qué ha pasado y cuántas personas sois.',
       compte: 'Ayuda para preparar la salida: dice dónde había nieve en la última imagen del satélite, no si es seguro ir. No sustituye el boletín de aludes ni tu criterio en la montaña.',
       font: 'Relieve: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus). Nieve: Sentinel-2 (Copernicus). Mapa: © ICGC.',
-      cita: 'La nieve en cifras · Datos CC BY-NC 4.0', buit: 'No hay ninguna ruta para imprimir. Ve a <a href="es/muntanya.html#ruta">En la montaña › Planifica la salida</a>, sube un GPX o dibuja la ruta y toca «🖨 Hoja de salida A4».',
+      cita: 'La nieve en cifras · Datos CC BY 4.0', buit: 'No hay ninguna ruta para imprimir. Ve a <a href="es/muntanya.html#ruta">En la montaña › Planifica la salida</a>, sube un GPX o dibuja la ruta y toca «🖨 Hoja de salida A4».',
       or: {} },
     en: { marca: 'Snow in Numbers · Trip sheet', desa: 'Print or save as PDF', carregant: 'Loading the map…', torna: '← Plan your outing',
       dia: 'Trip', dies: ['Today', 'Tomorrow'], ruta: 'Your route', imatge: 'Snow: Sentinel-2, image from {0}', fa: '{0} ago', fa1: '1 day', faN: '{0} days', fet: 'Made on {0}, {1}',
@@ -186,7 +187,7 @@
       sos: 'Emergencies', sosTel: 'Any emergency in the mountains', sosInici: 'Start', sosCim: 'Highest point', sosPeu: 'Coordinates in decimal degrees (WGS84). When you call, say where you are, what happened and how many of you there are.',
       compte: 'An aid to plan your trip: it shows where there was snow in the latest satellite image, not whether it is safe to go. It does not replace the avalanche bulletin or your own judgement in the mountains.',
       font: 'Terrain: Copernicus DEM GLO-30 (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, Copernicus). Snow: Sentinel-2 (Copernicus). Map: © ICGC.',
-      cita: 'Snow in Numbers · Data CC BY-NC 4.0', buit: 'There is no route to print. Go to <a href="en/muntanya.html#ruta">In the mountains › Plan your outing</a>, upload a GPX or draw the route and tap “🖨 A4 trip sheet”.',
+      cita: 'Snow in Numbers · Data CC BY 4.0', buit: 'There is no route to print. Go to <a href="en/muntanya.html#ruta">In the mountains › Plan your outing</a>, upload a GPX or draw the route and tap “🖨 A4 trip sheet”.',
       or: { O: 'W', SO: 'SW', NO: 'NW' } }
   }[LG];
   var ICGC = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/topografic/MON3857NW/{z}/{x}/{y}.png';
@@ -426,27 +427,27 @@
   // La mateixa regla que l'assistent de sortida: per a un altre dia, només el butlletí que ja diu que hi arriba
   function bpaDia(nom) {
     var dia = DIES[DIA];
-    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nom); });
+    var avui = bpa(AVUI).then(function (r) { return bpaZona(Bpa.vigents(r, AVUI), nom); });
     if (DIA === 0) { return avui.then(function (z) { return { z: z, propi: true }; }); }
     return bpa(dia).then(function (r) {
-      var z = bpaZona(r, nom), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);
-      if (z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
+      var z = bpaZona(r, nom);
+      if (z && Bpa.vigent(z, dia) && String(z.databutlleti || '').slice(0, 10) < dia) { return { z: z, propi: true }; }
       throw new Error('no publicat');
     }).catch(function () { return avui.then(function (z) { return { z: z, propi: false }; }); });
   }
   function allaus() {
     var el = $('bpa'), dia = DIA, zones = R.zones || [];
     if (!zones.length) { el.innerHTML = '<p class="pendent">–</p>'; return; }
-    Promise.all(zones.map(function (n) { return bpaDia(n).catch(function () { return null; }); })).then(function (rs) {
+    Promise.all(zones.map(function (n) { return bpaDia(n).catch(function (e) { return { motiu: Bpa.motiu(e) }; }); })).then(function (rs) {
       if (dia !== DIA) { return; }
       var gMax = 0;
       el.innerHTML = zones.map(function (nom, i) {
-        var r = rs[i], z = r && r.z, g = z ? Number(z.grau_perill_primari) || 0 : 0;
+        var r = rs[i], z = r && r.z, g = Bpa.grau(z);
         gMax = Math.max(gMax, g);
         var probs = z ? (z.problems || []).map(function (p) { return esc(p.tipus_situacio); }).filter(Boolean).join(', ') : '';
-        var txt = !r ? T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
+        var txt = !r || r.motiu !== undefined ? (r && r.motiu) || T.noBpa : g ? fw(T.grau, g, T.graus[g]) : (z ? T.senseGrau : T.noBpa);
         return '<div class="bpa-z"><span class="grau" style="background:' + (g ? GRAU_COLOR[g] : '#fff') + ';color:' + (g === 5 ? '#fff' : '#1d2330') + '">' + (g || '–') + '</span><span><b>' + esc(nom) + '</b>' +
-          (r && !r.propi ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small></span></div>';
+          (r && r.propi === false ? '<small>' + esc(fw(T.noSurt, dLlarg(DIES[dia]))) + '</small>' : '') + '<small>' + esc(txt) + (probs ? ' · ' + probs : '') + '</small>' + (Bpa.frase(z) ? '<small>' + Bpa.frase(z) + '</small>' : '') + '</span></div>';
       }).join('') + (gMax >= 3 ? '<p class="avis-g3">' + esc(T.g3) + '</p>' : '');
       ajustaMapa();
     });

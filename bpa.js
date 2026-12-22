@@ -1,0 +1,62 @@
+// Butlletí de Perill d'Allaus (BPA) de l'ICGC: l'única lectura del grau i de la vigència per a tot el web.
+// La fan servir la portada (resposta.js, observacio.js), A la muntanya (muntanya.js, muntanya-seccions.js, assistent.js,
+// ruta.js), les rutes (llocs.js), el panell i el full de sortida. La versió en Python és a scripts/avisos.py (bpa_grau,
+// bpa_vigent); .github/scripts/prova_bpa.py comprova que totes dues diuen el mateix amb butlletins reals.
+//
+// - Grau: l'API en dona dos (grau_perill_primari i grau_perill_secundari) quan el perill canvia dins de la zona o del
+//   període: per altitud («2 per sota de 2.400 m, 3 per sobre»), per hora («3 a partir de migdia») o per dia («3 per a
+//   dilluns»). El primari NO és sempre el més alt: a la temporada 2025-26 el secundari el superava en un de cada sis
+//   graus publicats. Quan n'hi ha dos es mostra sempre el més alt, amb la frase oficial (perill_text) al costat.
+// - Vigència: per a un dia sense butlletí nou, l'API torna l'últim que hi ha. Passat datavalidesabutlleti no es mostra cap grau.
+(function () {
+  'use strict';
+  if (window.Bpa) { return; }
+  var T = {
+    ca: { loc: 'ca-ES', cad: 'L\'últim butlletí va caducar el {0}. Consulta bpa.icgc.cat.', ofi: '',
+      varia: 'On el grau canvia amb l\'altitud, l\'hora o el dia, es mostra el més alt.' },
+    es: { loc: 'es-ES', cad: 'El último boletín caducó el {0}. Consulta bpa.icgc.cat.', ofi: 'Texto oficial: ',
+      varia: 'Donde el grado cambia con la altitud, la hora o el día, se muestra el más alto.' },
+    en: { loc: 'en-GB', cad: 'The latest bulletin expired on {0}. Check bpa.icgc.cat.', ofi: 'Official text (in Catalan): ',
+      varia: 'Where the level changes with elevation, time or day, the highest one is shown.' }
+  };
+  // L'idioma es mira cada cop: el panell i el full de sortida el posen després de carregar aquest fitxer
+  function t() { return T[(document.documentElement.lang || 'ca').slice(0, 2)] || T.ca; }
+
+  function num(v) { var n = Number(v); return n >= 1 && n <= 5 ? Math.floor(n) : 0; }
+  function dia(v) { var m = /^\d{4}-\d{2}-\d{2}/.exec(String(v || '')); return m ? m[0] : ''; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  function avui() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); }
+  // El grau que es mostra d'una zona: el més alt dels dos (0 = sense grau)
+  function grau(z) { return z ? Math.max(num(z.grau_perill_primari), num(z.grau_perill_secundari)) : 0; }
+  function partit(z) { var a = z ? num(z.grau_perill_primari) : 0, b = z ? num(z.grau_perill_secundari) : 0; return !!(a && b && a !== b); }
+  // Sense data de validesa només es dona per bo el dia que surt
+  function vigent(z, d) {
+    if (!z) { return false; }
+    d = d || avui();
+    var fins = dia(z.datavalidesabutlleti) || dia(z.databutlleti);
+    return !!fins && fins >= d;
+  }
+  // Les zones amb butlletí vigent el dia d. Si no n'hi ha cap: Error 'buit' (l'API no torna res) o 'caducat' (amb .fins)
+  function vigents(llista, d) {
+    if (!llista || !llista.length) { throw new Error('buit'); }
+    var r = llista.filter(function (z) { return vigent(z, d); });
+    if (!r.length) {
+      var e = new Error('caducat');
+      e.fins = llista.map(function (z) { return dia(z.datavalidesabutlleti) || dia(z.databutlleti); }).sort().pop();
+      throw e;
+    }
+    return r;
+  }
+  // Text per a la pantalla quan el butlletí ha caducat ('' si l'error és un altre)
+  function motiu(e) {
+    if (!e || e.message !== 'caducat' || !e.fins) { return ''; }
+    return t().cad.replace('{0}', new Date(e.fins + 'T12:00:00Z').toLocaleDateString(t().loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }));
+  }
+  // La frase oficial del grau (HTML segur), només quan n'hi ha dos
+  function frase(z) {
+    var ofi = z && String(z.perill_text || '').replace(/\s+/g, ' ').trim();
+    return partit(z) && ofi ? '<span class="bpa-ofi" translate="no">' + t().ofi + '<span lang="ca">' + esc(ofi) + '</span></span>' : '';
+  }
+  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, frase: frase, varia: function () { return t().varia; } };
+})();

@@ -37,6 +37,8 @@
       $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
       $('cr-titol').textContent = txt(c.titol);
       $('cr-titol').setAttribute('translate', 'no');
+      // Nota de correcció (scripts/cronica.py, CORRECCIONS): fora del text plegable, perquè al mòbil es vegi sencera
+      $('cr-correccio').textContent = txt(c.correccio); $('cr-correccio').hidden = !c.correccio;
       $('cr-cos').innerHTML = (c.paragrafs[LANG] || c.paragrafs.ca).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
       $('cr-cos').setAttribute('translate', 'no');
       grafic(c);
@@ -58,7 +60,7 @@
 
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada() {
-    $('cr-film').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true;
+    $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
   }
@@ -74,17 +76,19 @@
   // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
   function records(mostra) {
     var el = $('cr-records');
-    el.hidden = true;
-    if (!mostra) { return; }
+    // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així la pel·lícula de sota no salta
+    var amaga = function () { el.hidden = true; el.classList.remove('reserva'); };
+    if (!el.classList.contains('reserva')) { el.hidden = true; }
+    if (!mostra) { amaga(); return; }
     json('dades/records.json').then(function (r) {
       var v = (r && r.records) || [];
-      if (!v.length) { return; }
+      if (!v.length) { amaga(); return; }
       el.innerHTML = '<b>' + esc(L.rec) + ':</b> ' + v.slice(0, 3).map(function (x) {
         return esc(x.text[LANG] || x.text.ca).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
       }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
       el.setAttribute('translate', 'no');
-      el.hidden = false;
-    }).catch(function () {});
+      el.classList.remove('reserva'); el.hidden = false;
+    }).catch(amaga);
   }
 
   // «Com ha anat la setmana» animat: els mapes de neu de la setmana, dia a dia, amb les xifres al costat.
@@ -359,7 +363,9 @@
         vis = '<div class="cr-st-zb">' + zs.map(function (z) { return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.min(100, z.p).toFixed(1) + '%"></b></i><em>' + esc(pctTxt(z.p)) + '\u00a0%</em>'; }).join('') + '</div>';
       } else if (t === 'habitual' && x.habitual && x.habitual.pct != null) {
         var h = x.habitual.pct;
-        vis = '<div class="cr-st-gran">' + esc(String(h)) + '\u00a0%</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>' +
+        var pT = window.posicioText && x.habitual.lloc ? window.posicioText({ lloc: x.habitual.lloc, de: x.habitual.de }) : null, hT = esc(String(h)) + '\u00a0%';
+        vis = (pT ? '<div class="cr-st-gran">' + esc(pT.curt) + '</div><div class="cr-st-sub">' + esc(pT.que) + '</div><div class="cr-st-sub">' + hT + ' ' + esc(ST.hab) + '</div>'
+          : '<div class="cr-st-gran">' + hT + '</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>') +
           '<div class="cr-st-hb"><b style="width:' + Math.min(100, h / 2).toFixed(1) + '%"></b><i></i></div><small><span>0\u00a0%</span><span>100\u00a0% · ' + esc(ST.normal) + '</span><span>200\u00a0%</span></small>';
       } else if (t === 'cota') { et = ST.cota; vis = SVG.cota; }
       else if (t === 'cims') { et = ST.cims; vis = SVG.cims; }
@@ -525,7 +531,7 @@
   });
 })();
 
-// Avisa'm al mòbil (ntfy): un tema per idioma i la llista dels últims avisos (dades/avisos.json)
+// Avisa'm al mòbil: un tema per idioma i la llista dels últims avisos (dades/avisos.json)
 (function () {
   'use strict';
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
@@ -560,8 +566,7 @@
     llista.setAttribute('translate', 'no');
   }).catch(function () { llista.innerHTML = '<li class="carregant">' + M.cap + '</li>'; natiu(tema); });
 
-  // Avisos natius (Web Push): el navegador es subscriu als temes de ntfy, sense app ni servidor propi.
-  // ntfy.sh guarda la subscripció i envia cada avís al servei de notificacions del mòbil (Google, Apple, Mozilla).
+  // Avisos natius (Web Push), sense instal·lar cap app: avisos-web.js
   // Dos interruptors (els avisos generals i els del teu racó) i un avís de prova de cap a cap.
   var T = {
     ca: { fet: '✓ Avisos activats en aquest aparell.', fent: 'Activant…', baixa: 'Avisos desactivats en aquest aparell.',
@@ -579,7 +584,8 @@
       provaT: 'Avís de prova', provaM: 'Si veus aquest missatge, els avisos de La neu en xifres funcionen en aquest aparell.',
       provaOk: '✓ Ha arribat: els avisos funcionen en aquest aparell.',
       provaTemps: 'No ha arribat en 45 segons. Mira que les notificacions no estiguin silenciades (mode No molestar o estalvi de bateria) i torna-ho a provar.',
-      provaXarxa: 'No s\'ha pogut enviar la prova: el servei d\'avisos no respon. Torna-ho a provar d\'aquí a una estona.' },
+      provaXarxa: 'No s\'ha pogut enviar la prova: el servei d\'avisos no accepta enviaments des del web. Pot ser que els avisos sí que arribin.',
+      provaServ: 'No s\'ha pogut enviar la prova. Torna-ho a provar d\'aquí a una estona.' },
     es: { fet: '✓ Avisos activados en este dispositivo.', fent: 'Activando…', baixa: 'Avisos desactivados en este dispositivo.',
       no: 'Este navegador no puede recibir avisos. Usa la app ntfy (abajo).',
       iosVell: 'Este iPhone tiene una versión de iOS anterior a la 16.4, que aún no permite avisos web. Usa la app ntfy (abajo) o actualiza el iPhone.',
@@ -595,7 +601,8 @@
       provaT: 'Aviso de prueba', provaM: 'Si ves este mensaje, los avisos de La nieve en cifras funcionan en este dispositivo.',
       provaOk: '✓ Ha llegado: los avisos funcionan en este dispositivo.',
       provaTemps: 'No ha llegado en 45 segundos. Mira que las notificaciones no estén silenciadas (modo No molestar o ahorro de batería) y vuelve a probar.',
-      provaXarxa: 'No se ha podido enviar la prueba: el servicio de avisos no responde. Vuelve a probar dentro de un rato.' },
+      provaXarxa: 'No se ha podido enviar la prueba: el servicio de avisos no acepta envíos desde la web. Puede que los avisos sí lleguen.',
+      provaServ: 'No se ha podido enviar la prueba. Vuelve a probar dentro de un rato.' },
     en: { fet: '✓ Alerts are on for this device.', fent: 'Turning on…', baixa: 'Alerts are off for this device.',
       no: 'This browser can\'t receive alerts. Use the ntfy app (below).',
       iosVell: 'This iPhone runs an iOS version older than 16.4, which doesn\'t support web alerts yet. Use the ntfy app (below) or update the iPhone.',
@@ -611,7 +618,8 @@
       provaT: 'Test alert', provaM: 'If you can see this, Snow in Numbers alerts work on this device.',
       provaOk: '✓ It arrived: alerts work on this device.',
       provaTemps: 'It didn\'t arrive within 45 seconds. Check that notifications aren\'t muted (Do Not Disturb or battery saver) and try again.',
-      provaXarxa: 'Couldn\'t send the test: the alert service isn\'t answering. Please try again later.' }
+      provaXarxa: 'Couldn\'t send the test: the alert service doesn\'t accept messages from the website. Alerts themselves may still arrive.',
+      provaServ: 'Couldn\'t send the test. Please try again later.' }
   }[LANG];
   function fw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[Number(k) + 1]; }); }
   var fetNatiu = false;
@@ -682,8 +690,302 @@
       diu(T.provant);
       AW.prova(T.provaT, T.provaM).then(function () { diu(T.provaOk); }, function (er) {
         var m = er && er.message;
-        diu(m === 'temps' ? T.provaTemps : m === 'xarxa' ? T.provaXarxa : m === 'bloc' ? bloc() : T.error);
+        diu(m === 'temps' ? T.provaTemps : m === 'xarxa' ? T.provaXarxa : m === 'servidor' ? T.provaServ : m === 'bloc' ? bloc() : T.error);
       }).then(function () { bProva.disabled = false; });
     });
   }
+})();
+
+// «Les grans nevades des del 2000»: catàleg de nevades i fusions ràpides (dades/episodis.json, scripts/episodis.py).
+// MODIS com a context des del 2000; Sentinel-2 com a confirmació a 20 m des del 2017. Es carrega tard, quan el bloc
+// és a prop de la pantalla. Els textos són en ca/es/en aquí mateix (com la resta de la crònica) i van amb translate="no".
+(function () {
+  'use strict';
+  var sec = document.getElementById('grans-nevades');
+  if (!sec) { return; }
+  var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
+  var LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[LANG] || 'ca-ES';
+  var ZN = ['Aran - Franja Nord de la Pallaresa', 'Ribagorçana - Vall Fosca', 'Pallaresa', 'Prepirineu', 'Perafita - Puigpedrós', 'Vessant Nord del Cadí - Moixeró', 'Ter - Freser'];   // d'oest a est
+  var ZC = {
+    ca: ['Aran', 'Ribagorçana', 'Pallaresa', 'Prepirineu', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser'],
+    es: ['Arán', 'Ribagorçana', 'Pallaresa', 'Prepirineo', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser'],
+    en: ['Aran', 'Ribagorçana', 'Pallaresa', 'Pre-Pyrenees', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser']
+  };
+  var MES = {
+    ca: ['oct.', 'nov.', 'des.', 'gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.'],
+    es: ['oct.', 'nov.', 'dic.', 'ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.'],
+    en: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']
+  };
+  var T = {
+    ca: { atlantica: 'Atlàntica', mediterrania: 'Mediterrània', general: 'General', local: 'Local', fusio: 'Fusió ràpida',
+      atlantica_l: 'atlàntica: ha entrat per l\'oest (Aran i Ribagorçana)', mediterrania_l: 'mediterrània: ha entrat per l\'est (Ter-Freser i Perafita)',
+      general_l: 'general: ha nevat a gairebé tot el Pirineu', local_l: 'local: només unes quantes zones',
+      nevada: 'Nevada', fus: 'Fusió ràpida', guany: '+{0} km² de terreny nevat (de {1} a {2} km²)', perdua: '−{0} km² de neu (de {1} a {2} km²)',
+      rang1n: 'La nevada més gran des del 2000', rangn: 'La {0} nevada més gran des del 2000', rang1f: 'La fusió ràpida més gran des del 2000', rangf: 'La {0} fusió ràpida més gran des del 2000',
+      de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la més gran de la temporada {0}', entrada: 'Entrada {0}.', zones: 'Zones on ha canviat més que el soroll: {0}.',
+      zb: '% de cada zona que ha quedat blanc, d\'oest a est', zbf: '% de cada zona que s\'ha quedat sense neu, d\'oest a est',
+      era: 'Neu caiguda segons ERA5-Land: {0} mm d\'aigua de mitjana a tota l\'àrea', fusmm: 'Fusió segons ERA5-Land: {0} mm d\'aigua', iso: 'isoterma de 0 °C (XEMA) cap als {0} m', isomax: 'isoterma de 0 °C (XEMA) fins als {0} m',
+      obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20 m: {0} km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0} km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
+      s2na: 'Sense imatges Sentinel-2 clares prou a prop per comprovar-ho.', s2pre: 'Abans del 2017 no hi ha Sentinel-2: només MODIS.', tanca: 'Tanca la fitxa',
+      tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3} km². {4}', ultima: 'L\'última: {0} ({1}).',
+      error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
+      val: 'Validació amb les estacions de neu de la XEMA (≥ {0} m, {1}–{2}): el {3} % de les {4} nevades del catàleg porten ≥ {5} cm de neu nova a alguna estació de les zones afectades, quan en 3 dies qualssevol sense episodi passa el {6} %. A l\'inrevés, el catàleg recull el {7} % de les nevades de ≥ {8} cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
+      regpeu: 'En conjunt, des del 2000: {0} % dels km² guanyats amb nevades atlàntiques, {1} % mediterrànies, {2} % generals i {3} % locals. MODIS, context.',
+      graf: 'Gran nevada o fusió ràpida', y: 'Temporada', pct: '% dels km² guanyats' },
+    es: { atlantica: 'Atlántica', mediterrania: 'Mediterránea', general: 'General', local: 'Local', fusio: 'Fusión rápida',
+      atlantica_l: 'atlántica: ha entrado por el oeste (Arán y Ribagorçana)', mediterrania_l: 'mediterránea: ha entrado por el este (Ter-Freser y Perafita)',
+      general_l: 'general: ha nevado en casi todo el Pirineo', local_l: 'local: solo en algunas zonas',
+      nevada: 'Nevada', fus: 'Fusión rápida', guany: '+{0} km² de terreno nevado (de {1} a {2} km²)', perdua: '−{0} km² de nieve (de {1} a {2} km²)',
+      rang1n: 'La mayor nevada desde 2000', rangn: 'La {0} mayor nevada desde 2000', rang1f: 'La mayor fusión rápida desde 2000', rangf: 'La {0} mayor fusión rápida desde 2000',
+      de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la mayor de la temporada {0}', entrada: 'Entrada {0}.', zones: 'Zonas donde ha cambiado más que el ruido: {0}.',
+      zb: '% de cada zona que ha quedado blanco, de oeste a este', zbf: '% de cada zona que se ha quedado sin nieve, de oeste a este',
+      era: 'Nieve caída según ERA5-Land: {0} mm de agua de media en toda el área', fusmm: 'Fusión según ERA5-Land: {0} mm de agua', iso: 'isoterma de 0 °C (XEMA) hacia los {0} m', isomax: 'isoterma de 0 °C (XEMA) hasta los {0} m',
+      obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20 m: {0} km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0} km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
+      s2na: 'Sin imágenes Sentinel-2 despejadas lo bastante cerca para comprobarlo.', s2pre: 'Antes de 2017 no hay Sentinel-2: solo MODIS.', tanca: 'Cierra la ficha',
+      tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3} km². {4}', ultima: 'La última: {0} ({1}).',
+      error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
+      val: 'Validación con las estaciones de nieve de la XEMA (≥ {0} m, {1}–{2}): el {3} % de las {4} nevadas del catálogo traen ≥ {5} cm de nieve nueva en alguna estación de las zonas afectadas, cuando en 3 días cualesquiera sin episodio pasa el {6} %. Al revés, el catálogo recoge el {7} % de las nevadas de ≥ {8} cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
+      regpeu: 'En conjunto, desde 2000: {0} % de los km² ganados con nevadas atlánticas, {1} % mediterráneas, {2} % generales y {3} % locales. MODIS, contexto.',
+      graf: 'Gran nevada o fusión rápida', y: 'Temporada', pct: '% de los km² ganados' },
+    en: { atlantica: 'Atlantic', mediterrania: 'Mediterranean', general: 'Widespread', local: 'Local', fusio: 'Rapid melt',
+      atlantica_l: 'Atlantic: it came in from the west (Aran and Ribagorçana)', mediterrania_l: 'Mediterranean: it came in from the east (Ter-Freser and Perafita)',
+      general_l: 'widespread: snow across almost all the Pyrenees', local_l: 'local: only a few zones',
+      nevada: 'Snowfall', fus: 'Rapid melt', guany: '+{0} km² of snow-covered ground (from {1} to {2} km²)', perdua: '−{0} km² of snow (from {1} to {2} km²)',
+      rang1n: 'The largest snowfall since 2000', rangn: 'The {0} largest snowfall since 2000', rang1f: 'The largest rapid melt since 2000', rangf: 'The {0} largest rapid melt since 2000',
+      de: 'of {0}', temp: '{0} of the {1} season', temp1: 'the largest of the {0} season', entrada: 'Pattern: {0}.', zones: 'Zones that changed more than the noise: {0}.',
+      zb: '% of each zone that turned white, west to east', zbf: '% of each zone that lost its snow, west to east',
+      era: 'Snowfall according to ERA5-Land: {0} mm of water on average over the whole area', fusmm: 'Melt according to ERA5-Land: {0} mm of water', iso: '0 °C level (XEMA) around {0} m', isomax: '0 °C level (XEMA) up to {0} m',
+      obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20 m: {0} km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0} km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
+      s2na: 'No clear Sentinel-2 images close enough to check it.', s2pre: 'Before 2017 there is no Sentinel-2: MODIS only.', tanca: 'Close the card',
+      tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3} km². {4}', ultima: 'The latest: {0} ({1}).',
+      error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
+      val: 'Validation with the XEMA snow stations (≥ {0} m, {1}–{2}): {3} % of the {4} snowfalls in the catalogue bring ≥ {5} cm of new snow to some station in the affected zones, against {6} % for any 3 days without an episode. The other way round, the catalogue picks up {7} % of the station snowfalls of ≥ {8} cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
+      regpeu: 'Overall, since 2000: {0} % of the km² gained with Atlantic snowfalls, {1} % Mediterranean, {2} % widespread and {3} % local. MODIS, context.',
+      graf: 'Major snowfall or rapid melt', y: 'Season', pct: '% of km² gained' }
+  };
+  var L = T[LANG] || T.ca;
+  var CLASSES = ['atlantica', 'mediterrania', 'general', 'local', 'fusio'];
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6468d6'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
+  function $(id) { return document.getElementById(id); }
+  function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return t; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function col(c) { return COL[c][fosc() ? 1 : 0]; }
+  // Text del botó encès: blanc sobre el blau del tema clar i sobre el lila; sobre els altres colors no es llegia (menys de 4,5:1)
+  function colText(c) { return c === 'general' || (c === 'atlantica' && !fosc()) ? '#fff' : '#0b1a33'; }
+  function nf(x, d) { return Number(x).toLocaleString(LOC, { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); }
+  function dt(iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function dia(iso, any) { return dt(iso).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function rang(n) {
+    if (LANG === 'en') { return n + (n % 100 > 10 && n % 100 < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); }
+    return LANG === 'es' ? n + '.ª' : n + 'a';
+  }
+  // «27–31 d'octubre de 2018»
+  function interval(a, b) {
+    var o = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+    if (a === b) { return dia(a, true); }
+    try { var df = new Intl.DateTimeFormat(LOC, o); if (df.formatRange) { return df.formatRange(dt(a), dt(b)); } } catch (e) {}
+    return dia(a, true) + ' – ' + dia(b, true);
+  }
+  function nomTemp(a) { return a + '-' + String((a + 1) % 100).padStart(2, '0'); }
+  function classe(e) { return e.tipus === 'fusio' ? 'fusio' : e.classe; }
+  function x(e) { return Math.round((dt(e.inici) - Date.UTC(e.temporada, 9, 1)) / 864e5); }
+
+  var D = null, graf = null, reg = null, actiu = {}, zona = '', triat = null;
+  CLASSES.forEach(function (c) { actiu[c] = true; });
+
+  function visibles() {
+    return D.episodis.filter(function (e) { return actiu[classe(e)] && (!zona || e.zones.indexOf(zona) >= 0); });
+  }
+
+  function xips() {
+    var el = $('gn-xips');
+    el.setAttribute('aria-label', L.tipus);
+    el.innerHTML = CLASSES.map(function (c) {
+      return '<button type="button" class="xip" data-c="' + c + '" aria-pressed="true" style="--c:' + col(c) + ';--ct:' + colText(c) + '">' + esc(L[c]) + '</button>';
+    }).join('');
+    el.setAttribute('translate', 'no');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-c]'); if (!b) { return; }
+      var c = b.getAttribute('data-c');
+      actiu[c] = !actiu[c];
+      if (!CLASSES.some(function (k) { return actiu[k]; })) { CLASSES.forEach(function (k) { actiu[k] = k === c; }); }   // mai tot apagat
+      Array.prototype.forEach.call(el.querySelectorAll('[data-c]'), function (x) { x.setAttribute('aria-pressed', actiu[x.getAttribute('data-c')] ? 'true' : 'false'); });
+      pinta();
+    });
+    var s = $('gn-zona');
+    s.options[0].textContent = L.tots;
+    ZN.forEach(function (z, i) { var o = document.createElement('option'); o.value = z; o.textContent = ZC[LANG][i] || ZC.ca[i]; s.appendChild(o); });
+    s.setAttribute('translate', 'no');
+    s.addEventListener('change', function () { zona = s.value; pinta(); });
+  }
+
+  function radi(km2) {
+    var ample = (graf && graf.width) || sec.clientWidth || 360, k = ample < 520 ? 0.75 : 1;
+    return k * (2.2 + 11 * Math.sqrt(km2 / D.max));
+  }
+
+  function dades() {
+    var v = visibles();
+    return CLASSES.map(function (c) {
+      var pts = v.filter(function (e) { return classe(e) === c; }).map(function (e) {
+        return { x: x(e), y: e.temporada + (e.tipus === 'fusio' ? -0.22 : 0.18), r: radi(e.km2), e: e };
+      });
+      var cc = col(c);
+      return { label: L[c], data: pts, backgroundColor: cc + 'b3', borderColor: pts.map(function (p) { return p.e === triat ? (fosc() ? '#fff' : '#111') : cc; }),
+        borderWidth: pts.map(function (p) { return p.e === triat ? 2.5 : p.e.rang <= 10 ? 1.6 : 0.8; }), hoverBorderWidth: 2 };
+    });
+  }
+
+  function pinta() {
+    if (!graf) { return; }
+    graf.data.datasets = dades();
+    graf.update('none');
+    var n = graf.data.datasets.reduce(function (s, d) { return s + d.data.length; }, 0);
+    $('gn-graf').setAttribute('aria-label', L.graf + ': ' + n);
+  }
+
+  // Mesos a l'eix: 1 d'octubre = 0 (any no de traspàs)
+  var MES_X = [0, 31, 61, 92, 123, 151, 182, 212, 243, 273];
+
+  function grafic() {
+    var fs = fosc(), tc = fs ? '#9aabc2' : '#5b6475', gr = fs ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
+    var a0 = D.anys[0], a1 = D.anys[D.anys.length - 1];
+    if (graf) { graf.destroy(); }
+    graf = new Chart($('gn-graf'), {
+      type: 'bubble',
+      data: { datasets: dades() },
+      options: {
+        maintainAspectRatio: false, animation: false,
+        layout: { padding: { top: 4, right: 8 } },
+        plugins: { legend: { display: false },
+          tooltip: { callbacks: {
+            title: function (it) { var e = it[0].raw.e; return (e.tipus === 'fusio' ? L.fus : L.nevada) + ' · ' + interval(e.inici, e.fi); },
+            label: function (it) { var e = it.raw.e; return (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + ' km²' + (e.classe ? ' · ' + L[e.classe] : '') + ' · ' + (e.rang === 1 ? '1' : rang(e.rang)) + ' / ' + (e.tipus === 'fusio' ? D.n.fusions : D.n.nevades); }
+          } } },
+        onClick: function (ev, el) { if (el && el.length) { var p = graf.data.datasets[el[0].datasetIndex].data[el[0].index]; fitxa(p.e, true); } },
+        onHover: function (ev, el) { ev.native && (ev.native.target.style.cursor = el && el.length ? 'pointer' : ''); },
+        scales: {
+          x: { type: 'linear', min: 0, max: 273, grid: { color: gr }, ticks: { color: tc, autoSkip: false, maxRotation: 0, callback: function (v) { var i = MES_X.indexOf(v); return i >= 0 ? MES[LANG][i] : ''; } },
+               afterBuildTicks: function (ax) { var w = ax.chart.width || 400; ax.ticks = MES_X.filter(function (v, i) { return w > 520 || i % 2 === 0; }).map(function (v) { return { value: v }; }); } },
+          y: { type: 'linear', min: a0 - 0.6, max: a1 + 0.6, reverse: true, grid: { color: gr },
+               title: { display: false, text: L.y },
+               ticks: { color: tc, autoSkip: false, font: { size: 11 }, callback: function (v) { return Number.isInteger(v) && v >= a0 && v <= a1 ? nomTemp(v) : ''; } },
+               afterBuildTicks: function (ax) { var t = []; for (var a = a0; a <= a1; a++) { t.push({ value: a }); } ax.ticks = t; } }
+        }
+      }
+    });
+    pinta();
+  }
+
+  function grafRegim() {
+    var fs = fosc(), tc = fs ? '#9aabc2' : '#5b6475', gr = fs ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
+    var anys = D.anys, ts = D.temporades, estret = (sec.clientWidth || 400) < 600;
+    if (reg) { reg.destroy(); }
+    reg = new Chart($('gn-reg'), {
+      type: 'bar',
+      data: {
+        labels: anys.map(function (a) { var t = ts[a], n = estret ? nomTemp(a).slice(2) : nomTemp(a); return t && !t.completa ? f(L.curs, n) : n; }),
+        datasets: ['atlantica', 'mediterrania', 'general', 'local'].map(function (c) {
+          return { label: L[c], data: anys.map(function (a) { var p = (ts[a] || {}).pct_km2 || {}; return p[c] == null ? null : p[c]; }), backgroundColor: col(c), borderWidth: 0, stack: 'r' };
+        })
+      },
+      options: {
+        maintainAspectRatio: false, animation: false,
+        plugins: { legend: { display: true, position: 'bottom', labels: { color: tc, boxWidth: 12, boxHeight: 12 } },
+          tooltip: { callbacks: { label: function (it) { return it.dataset.label + ': ' + nf(it.raw) + ' %'; } } } },
+        scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, font: { size: 11 }, maxRotation: 90, minRotation: 60, autoSkip: false,
+                    // al mòbil, 27 temporades d'11 px se sobreposarien: una sí i una no, comptant des de l'última
+                    callback: function (v, i, t) { return estret && (t.length - 1 - i) % 2 ? '' : this.getLabelForValue(v); } } },
+                  y: { stacked: true, min: 0, max: 100, grid: { color: gr }, title: { display: !estret, text: L.pct, color: tc }, ticks: { color: tc, callback: function (v) { return v + ' %'; } } } }
+      }
+    });
+    $('gn-graf').setAttribute('translate', 'no'); $('gn-reg').setAttribute('translate', 'no');
+    // Peu: el total de totes les temporades
+    var tot = { atlantica: 0, mediterrania: 0, general: 0, local: 0 }, s = 0;
+    D.episodis.forEach(function (e) { if (e.tipus === 'nevada') { tot[e.classe] += e.km2; s += e.km2; } });
+    if (s) {
+      var p = $('gn-reg-peu');
+      p.textContent = f(L.regpeu, nf(100 * tot.atlantica / s), nf(100 * tot.mediterrania / s), nf(100 * tot.general / s), nf(100 * tot.local / s));
+      p.setAttribute('translate', 'no');
+    }
+  }
+
+  function fitxa(e, desplaca) {
+    triat = e;
+    var el = $('gn-fitxa'), nev = e.tipus === 'nevada', c = classe(e), n = nev ? D.n.nevades : D.n.fusions;
+    var r = e.rang === 1 ? (nev ? L.rang1n : L.rang1f) : f(nev ? L.rangn : L.rangf, rang(e.rang));
+    var rt = e.rang_temporada === 1 ? f(L.temp1, nomTemp(e.temporada)) : f(L.temp, rang(e.rang_temporada), nomTemp(e.temporada));
+    var zs = ZN.map(function (z, i) { var v = (e.zones_pct || {})[z]; return { n: ZC[LANG][i] || ZC.ca[i], v: v == null ? 0 : (nev ? v : -v) }; });
+    var mx = Math.max.apply(null, zs.map(function (z) { return z.v; }).concat([1]));
+    var afect = ZN.map(function (z, i) { return e.zones.indexOf(z) >= 0 ? (ZC[LANG][i] || ZC.ca[i]) : null; }).filter(Boolean);
+    var meteo = [];
+    if (nev && e.neu_mm != null) { meteo.push(f(L.era, nf(e.neu_mm, 1))); }
+    if (!nev && e.fusio_mm != null) { meteo.push(f(L.fusmm, nf(e.fusio_mm, 1))); }
+    if (e.isoterma) { meteo.push(f(nev ? L.iso : L.isomax, nf(e.isoterma))); }
+    var s2 = e.confirmat === 'sí' ? f(L.s2si, (e.s2_km2 > 0 ? '+' : '−') + nf(Math.abs(e.s2_km2)), dia(e.s2_abans), dia(e.s2_despres))
+      : e.confirmat === 'no' ? f(L.s2no, (e.s2_km2 > 0 ? '+' : e.s2_km2 < 0 ? '−' : '') + nf(Math.abs(e.s2_km2)), dia(e.s2_abans), dia(e.s2_despres))
+      : e.despres < '2017-11-07' ? L.s2pre : L.s2na;
+    el.style.setProperty('--c', col(c));
+    el.innerHTML = '<button type="button" class="gn-x" aria-label="' + esc(L.tanca) + '">×</button>' +
+      '<h4>' + esc((nev ? L.nevada : L.fus) + ' · ' + interval(e.inici, e.fi)) + '</h4>' +
+      '<p><b>' + esc(f(nev ? L.guany : L.perdua, nf(e.km2), nf(e.km2_abans), nf(e.km2_despres))) + '</b></p>' +
+      '<p class="gn-rang">' + esc(r) + ' (' + esc(nf(e.rang)) + '/' + esc(nf(n)) + ') · ' + esc(rt) + '</p>' +
+      (nev ? '<p>' + esc(f(L.entrada, L[e.classe + '_l'])) + '</p>' : '') +
+      '<p class="gn-s2">' + esc(nev ? L.zb : L.zbf) + '</p>' +
+      '<div class="gn-zb">' + zs.map(function (z) {
+        return '<span>' + esc(z.n) + '</span><i><b style="width:' + Math.max(0, 100 * z.v / mx).toFixed(1) + '%"></b></i><em>' + esc(nf(Math.max(0, z.v), z.v < 10 ? 1 : 0)) + '\u00a0%</em>';
+      }).join('') + '</div>' +
+      (afect.length ? '<p class="gn-s2">' + esc(f(L.zones, afect.join(', '))) + '</p>' : '') +
+      (meteo.length ? '<p class="gn-s2">' + esc(meteo.join(' · ')) + '.</p>' : '') +
+      '<p class="gn-s2">' + esc((f(L.obs, dia(e.abans), dia(e.despres)) + ' ' + s2).replace(/\.\./g, '.')) + '</p>';
+    el.setAttribute('translate', 'no');
+    el.hidden = false;
+    el.querySelector('.gn-x').addEventListener('click', function () { el.hidden = true; triat = null; pinta(); });
+    pinta();
+    if (desplaca && el.getBoundingClientRect().top > window.innerHeight - 80) { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+
+  function titular() {
+    var nv = D.episodis.filter(function (e) { return e.tipus === 'nevada'; });
+    var top = nv.filter(function (e) { return e.rang === 1; })[0];
+    var ult = D.episodis[D.episodis.length - 1];
+    var p = $('gn-titular');
+    p.textContent = f(L.tit, nf(D.n.nevades), nf(D.n.fusions), interval(top.inici, top.fi), nf(top.km2),
+      f(L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + ' km²'));
+    p.setAttribute('translate', 'no');
+    var v = D.validacio, ne = v && v.nevades_estacions;
+    if (v && v.nevades && ne) {
+      var q = $('gn-validacio'), r5 = ne[v.gruix_cm + '_cm'] || {};
+      q.textContent = f(L.val, nf(v.alt_min_m), v.periode[0].slice(0, 4), v.periode[1].slice(0, 4), nf(v.nevades.amb_neu_nova_pct), nf(v.nevades.n), v.gruix_cm, nf(v.atzar_3_dies.amb_neu_nova_pct), nf(r5.dins_episodi_pct), v.gruix_cm);
+      q.setAttribute('translate', 'no');
+    }
+  }
+
+  function engega() {
+    fetch('dades/episodis.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
+      D = d;
+      D.anys = Object.keys(d.temporades).map(Number).sort(function (a, b) { return a - b; });
+      D.max = Math.max.apply(null, d.episodis.map(function (e) { return e.km2; }));
+      var espera = function () {
+        if (!window.Chart) { setTimeout(espera, 120); return; }
+        xips(); titular(); grafic(); grafRegim();
+        fitxa(d.episodis[d.episodis.length - 1], false);   // l'últim episodi, obert
+        if (window.MutationObserver) {
+          new MutationObserver(function () { if (graf) { xipsColor(); grafic(); grafRegim(); if (triat) { fitxa(triat, false); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+        }
+      };
+      espera();
+    }).catch(function () {
+      var el = $('gn-fitxa'); el.hidden = false;
+      if (window.avisError) { window.avisError(el, L.error); } else { el.textContent = L.error; }
+    });
+  }
+  function xipsColor() { Array.prototype.forEach.call(document.querySelectorAll('#gn-xips [data-c]'), function (b) { var c = b.getAttribute('data-c'); b.style.setProperty('--c', col(c)); b.style.setProperty('--ct', colText(c)); }); }
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); engega(); } }, { rootMargin: '600px 0px' });
+    io.observe(sec);
+  } else { engega(); }
 })();

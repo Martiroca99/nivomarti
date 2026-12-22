@@ -62,60 +62,19 @@
     return nf(Math.round(v / p) * p);
   }
 
-  // =================== SENTINEL-2 (el MATEIX càlcul que index.html i clima.js: araS2) ===================
-  var PAS_S2 = 2, N_S2 = 106;
-  function dinsTempS2(d) { var m = Number(d.slice(5, 7)), dia = Number(d.slice(8, 10)); return m >= 11 || m <= 5 || (m === 6 && dia === 1); }
-  function tempS2(d) { var a = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)); return m >= 11 ? a + '-' + (a + 1) : (a - 1) + '-' + a; }
-  function interpS2(dies, zona, t) {
-    var a0 = Number(t.slice(0, 4)), ini = Date.UTC(a0, 10, 1);
-    // Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    var darrera = dies.length ? dies[dies.length - 1].data : null;
-    var pts = dies.filter(function (d) { var z = d.zones[zona]; return tempS2(d.data) === t && z && z.neu_est_ha != null && (z.pct_sense_dades == null || z.pct_sense_dades <= 50 || d.data === darrera); })
-      .map(function (d) { var p = d.data.split('-'); return [(Date.UTC(+p[0], +p[1] - 1, +p[2]) - ini) / 86400000, d.zones[zona].neu_est_ha / 100]; });
-    if (pts.length < 3) { return null; }
-    // Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    var out = [], j = 0;
-    for (var i = 0; i <= N_S2; i++) {
-      var x = i * PAS_S2;
-      while (j < pts.length - 2 && pts[j + 1][0] < x) { j++; }
-      var a = pts[j], b = pts[j + 1];
-      if (x < pts[0][0] || x > pts[pts.length - 1][0]) { out.push(null); continue; }
-      if (x === a[0]) { out.push(a[1]); continue; }
-      if (x === b[0]) { out.push(b[1]); continue; }
-      if (b[0] - a[0] > 15) { out.push(null); continue; }
-      out.push(b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]));
-    }
-    return out;
-  }
+  // =================== SENTINEL-2 (serie-s2.js: el mateix càlcul per a totes les pàgines) ===================
   // Última imatge de Sentinel-2 d'una zona i % respecte a l'habitual (mitjana de les altres temporades, mateixa data)
   function araS2(zona) {
     var sr = E.s2;
     if (!sr || !sr.dies || !sr.dies.length) { return null; }
-    var dies = sr.dies.filter(function (d) { return dinsTempS2(d.data); });
+    var dies = sr.dies.filter(function (d) { return neuS2.dinsTemporada(d.data); });
     if (!dies.length) { return null; }
     var ult = null;
     for (var i = dies.length - 1; i >= 0 && !ult; i--) { if (dies[i].zones[zona] && dies[i].zones[zona].neu_est_ha != null) { ult = dies[i]; } }
     if (!ult) { return null; }
-    var actualT = tempS2(dies[dies.length - 1].data), anys = [];
-    dies.forEach(function (d) { var t = tempS2(d.data); if (t !== actualT && anys.indexOf(t) < 0) { anys.push(t); } });
-    anys.sort();
-    var altres = anys.map(function (t) { return interpS2(dies, zona, t); }).filter(Boolean);
-    var meva = interpS2(dies, zona, actualT) || [], r = null, terc = null;
-    for (var k = meva.length - 1; k >= 0 && r == null; k--) {
-      var v = altres.map(function (x) { return x[k]; }).filter(function (x) { return x != null; });
-      if (meva[k] != null && v.length >= 3) {
-        var mj = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
-        if (mj) {
-          r = Math.round(100 * meva[k] / mj);
-          // Terç central de les altres temporades (la franja «normal» de la portada, index.html tercilsPct)
-          var vk = v.slice().sort(function (a, b) { return a - b; });
-          terc = vk.length >= 5 ? [Math.round(100 * vk[Math.round((vk.length - 1) / 3)] / mj), Math.round(100 * vk[Math.round(2 * (vk.length - 1) / 3)] / mj)] : null;
-        }
-      }
-    }
+    var h = neuS2.habitual(dies, zona, neuS2.temporadaDe(dies[dies.length - 1].data));
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: r, terc: terc,
-             rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, pos: h ? h.posicio : null, rang: h ? h.rang : '' };
   }
   function alta(a, z) {
     var t = E.alta && E.alta.temporades[String(a)], s = t && t.zones[z || E.zona];
@@ -222,7 +181,7 @@
   }
 
   // =================== INICI ===================
-  json('dades/clima/resum.json').then(function (r) {
+  dadesNeu.resum().then(function (r) {
     E.r = r; E.actual = r.temporades[r.temporades.length - 1]; E.temp = E.actual;
     r.zones.forEach(function (z) { $('h-zona').add(new Option(nomZona(z), z)); });
     r.temporades.slice().reverse().forEach(function (a) { $('h-temp').add(new Option(nomTemp(a) + (a === E.actual ? ' (actual)' : ''), a)); });
@@ -234,7 +193,7 @@
     $('c-th-max').textContent = 'Màxim ' + nomTemp(E.actual - 1) + ' (model)';
     return Promise.all([temporada(E.actual), temporada(E.actual - 1),
       json('dades/swe_alta.json').then(function (a) { E.alta = a && a.temporades && Object.keys(a.temporades).length ? a : null; }, function () {}),
-      json('dades/serie.json').then(function (x) { E.s2 = x; }, function () {})]);
+      dadesNeu.serie().then(function (x) { E.s2 = x; }, function () {})]);
   }).then(function () {
     if (E.alta) { $('m-alta-p').hidden = false; document.querySelectorAll('.c-alta').forEach(function (x) { x.hidden = false; }); metodeAlta(); }
     pintaTot();
@@ -304,10 +263,20 @@
       }
       // 2. Molta o poca neu: superfície nevada de Sentinel-2 vs. les altres temporades (la mateixa xifra que la portada)
       if (s2 && s2.r != null) {
-        $('k-anom').textContent = s2.r + ' %';
+        var rT = window.pctPetit(s2.r, s2.km2), rF = rT ? 'menys de l\'1' : s2.r;   // mai «0 %» si hi ha neu
+        $('k-anom').textContent = (rT || s2.r) + ' %';
         $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + ' · superfície habitual de Sentinel-2, ' + s2.rang;
+        // Amb posició entre temporades: primer els km² i la posició, i el % de l'habitual al detall (l'ordre de tot el web)
+        var pT = window.posicioText && window.posicioText(s2.pos);
+        $('k-anom-et').textContent = pT ? 'Superfície nevada' : 'Neu comparada amb l\'habitual per a aquesta data';
+        if (pT) {
+          $('k-anom').innerHTML = nf(s2.km2) + '<span class="unitat">km²</span>';
+          $('k-anom-d').textContent = (rT || s2.r) + ' % de l\'habitual · Sentinel-2, ' + diaMes(s2.data);
+          var sp = document.createElement('span'); sp.className = 'pos-temp'; sp.setAttribute('translate', 'no'); sp.textContent = pT.sencer;
+          $('k-anom-d').insertBefore(sp, $('k-anom-d').firstChild);
+        }
         var lo = s2.terc ? s2.terc[0] : 85, hi = s2.terc ? s2.terc[1] : 115;   // mateixa regla que la portada (judiciHabitual)
-        c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
+        c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + rF + ' % de la superfície nevada habitual.'
           : s2.r > hi ? 'Hi ha més neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
           : 'Hi ha una superfície nevada a prop de l\'habitual per a aquesta data (' + s2.r + ' %).';
       } else {
@@ -315,6 +284,13 @@
         $('k-anom-d').textContent = s2 ? 'Encara no hi ha prou imatges per comparar' : '';
       }
       $('r-quant').textContent = q; $('r-comp').textContent = c;
+      // Primer els km² i la posició entre temporades; després, el % de l'habitual
+      var pF = s2 && window.posicioText && window.posicioText(s2.pos);
+      if (pF && s2.r != null) {
+        $('r-comp').textContent = 'És el ' + (window.pctPetit(s2.r, s2.km2) || s2.r) + ' % de la superfície nevada habitual.';
+        var fr = document.createElement('span'); fr.setAttribute('translate', 'no'); fr.textContent = pF.frase(nf(s2.km2), s2.data) + '. ';
+        $('r-comp').insertBefore(fr, $('r-comp').firstChild);
+      }
       $('h-resposta').classList.remove('espera');
       // 3. Dates: cada xifra porta la seva
       $('r-data').textContent = [a ? 'Aigua: setmana del ' + diaMes(a.d) : '', s2 ? 'Neu: Sentinel-2, ' + diaMes(s2.data) : ''].filter(Boolean).join(' · ');
@@ -362,9 +338,9 @@
     function m(arr) { return arr.map(function (v) { return u(v); }); }
     var ds = [
       { label: 'Màxim', data: m(c.max), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.10)' : 'rgba(107,114,128,.09)' },
+      { label: 'Rang mínim–màxim', data: m(c.min), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.07)' : 'rgba(107,114,128,.06)' },
       { label: 'P90', data: m(c.p90), borderWidth: 0, pointRadius: 0, fill: false },
-      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.24)' : 'rgba(107,114,128,.18)' },
+      { label: 'Rang ' + periode() + ' (8 de cada 10 temporades)', data: m(c.p10), borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: fosc() ? 'rgba(154,171,194,.16)' : 'rgba(107,114,128,.12)' },
       { label: 'Mitjana ' + periode(), data: m(c.mitjana), borderColor: s.c, borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 }
     ];
     if (ant) { ds.push({ label: nomTemp(E.temp - 1), data: m(ant.era5[E.zona].swe), borderColor: fosc() ? '#94a3b8' : '#64748b', borderWidth: 1.5, pointRadius: 0 }); }

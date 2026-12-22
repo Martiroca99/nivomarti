@@ -50,6 +50,18 @@
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
   var memo = {};
   function un(u) { return memo[u] || (memo[u] = json(u).catch(function (e) { delete memo[u]; throw e; })); }
+  // Les xifres d'una targeta o d'una story: sempre les del servidor. Amb cache: 'reload', a l'app del mòbil el service
+  // worker no serveix la còpia desada en obrir (que pot ser de la imatge anterior fins que la pàgina es recarrega).
+  var frescs = {};
+  function fresc(u) {
+    var f = frescs[u];
+    if (f && Date.now() - f.t < 60000) { return f.p; }
+    var p = fetch(u, { cache: 'reload' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+      .catch(function () { delete frescs[u]; return un(u); });
+    frescs[u] = { t: Date.now(), p: p };
+    return p;
+  }
+  window.dadesFresques = fresc;
   function imatge(u) {
     return new Promise(function (ok, ko) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = ko; im.src = u; });
   }
@@ -104,7 +116,7 @@
   }
   // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
   function neu(caixa) {
-    return un('dades/actual.json').then(function (a) {
+    return fresc('dades/actual.json').then(function (a) {
       var m = a.mapa, v = '?v=' + encodeURIComponent(m.data);
       var ample = (caixa.est - caixa.oest) * 111.32 * Math.cos(caixa.nord * Math.PI / 180);
       var parts = (ample < 45 && m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
@@ -692,7 +704,7 @@
       titol: T.fTitol, story: true, fonsPantalla: true, aspecte: mida.w + ' / ' + mida.h, nota: T.fNota,
       fitxer: nomFitxer(nomV).replace(/^neu-/, 'fons-neu-'),
       fes: function () {
-        return Promise.all([zona(nom, nomV), un('dades/zones.geojson'), un('dades/actual.json'), document.fonts ? document.fonts.ready : null]).then(function (r) {
+        return Promise.all([zona(nom, nomV), un('dades/zones.geojson'), fresc('dades/actual.json'), document.fonts ? document.fonts.ready : null]).then(function (r) {
           var cv = txt(document.getElementById('fz-cota'));   // la cota de la fitxa, tal com la diu (o res si no n'hi ha)
           r[0].cota = cv && cv !== '–' ? txt(document.getElementById('fz-cota-et')).toLowerCase() + ' ' + cv : '';
           var d = r[0], anells = anellsZona(r[1], nom), lim = r[2].mapa.limits, R = mida.h / mida.w, tot = !anells.some(function (a) { return a.sel; });
@@ -930,12 +942,13 @@
     return geoZona(nom).then(function (gz) {
       var fsZona = gz.fsZona;
       var data = txt(document.getElementById('fz-data'));
-      var pctT = txt(document.getElementById('fz-pct')), pct = parseFloat(pctT.replace(',', '.'));
+      var pctT = txt(document.getElementById('fz-pct')).replace(/%.*$/, '%'), pct = parseFloat(pctT.replace(',', '.'));
       var xf = [];
+      // El mateix ordre que la fitxa: la posició entre temporades (amb el % de l'habitual al detall) i la cota
+      var hab = txt(document.getElementById('fz-hab')), habD = [].map.call(document.getElementById('fz-hab-d').childNodes, txt).filter(Boolean).join(' · ');
+      if (hab && hab !== '–') { xf.push([txt(document.getElementById('fz-hab').previousElementSibling), hab, habD]); }
       var cota = txt(document.getElementById('fz-cota'));
       if (cota && cota !== '–') { xf.push([txt(document.getElementById('fz-cota-et')), cota, txt(document.getElementById('fz-cota-d'))]); }
-      var hab = txt(document.getElementById('fz-hab'));
-      if (hab && hab !== '–') { xf.push([txt(document.getElementById('fz-hab').previousElementSibling), hab, txt(document.getElementById('fz-hab-d'))]); }
       var ha = txt(document.getElementById('fz-ha'));
       return {
         nom: fsZona ? nomNet : T.tot, sub: (fsZona ? T.zona + (ha ? ' · ' : '') : '') + (ha ? ha + ' ' + T.km : ''), gran: pctT, pct: isNaN(pct) ? null : pct,

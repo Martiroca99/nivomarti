@@ -19,10 +19,11 @@
   .cap { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--suau); }
   .cap b { color: var(--text); }
   .gran { font-size: 22px; font-weight: 800; color: var(--xifra); margin: 6px 0 2px; }
-  .gran .baix { color: var(--baix); } .gran .alt { color: var(--alt); } .gran .dins { color: var(--xifra); }
   .xifres { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
   .xifres div { display: flex; flex-direction: column; }
   .xifres b { font-size: 17px; color: var(--xifra); }
+  .xifres b.baix { color: var(--baix); } .xifres b.alt { color: var(--alt); }
+  .gran small { font-size: 12px; font-weight: 500; color: var(--suau); white-space: nowrap; }
   .xifres span { font-size: 11.5px; color: var(--suau); }
   .peu { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--suau); }
   .conf { white-space: nowrap; } .conf::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin: 0 4px 1px 6px; }
@@ -50,14 +51,17 @@
   var L = (q.get('idioma') || q.get('lang') || 'ca').slice(0, 2);
   if (['ca', 'es', 'en'].indexOf(L) < 0) { L = 'ca'; }
   var T = {
-    ca: { loc: 'ca-ES', titol: 'La neu en xifres', tot: 'Pirineu de Catalunya', baix: 'Un {0} % per sota de l\'habitual', alt: 'Un {0} % per sobre de l\'habitual', dins: 'La neu habitual per aquesta data',
-      neu: '{0} km² de neu', sup: 'de neu', nevat: 'del terreny nevat', cota: 'cota de neu', img: 'Sentinel-2 · imatge del {0}', mes: 'Més dades →', web: '',
+    ca: { loc: 'ca-ES', titol: 'La neu en xifres', tot: 'Pirineu de Catalunya', pos: 'temporades, de més a menys neu', hab: 'de l\'habitual', fa: 'Fa {0} dies: ', fora: 'Fora de temporada · imatge del {0}', desada: 'Sense connexió · dada desada del {0}',
+      error: 'Ara no es poden carregar les dades', errorS: 'Torna-ho a provar d\'aquí a una estona o obre el web.', obre: 'Obre el web →',
+      neu: '{0} km² de neu', nevat: 'del terreny nevat', cota: 'cota de neu', img: 'Sentinel-2 · imatge del {0}', mes: 'Més dades →', web: '',
       conf: { alta: 'confiança alta', mitjana: 'confiança mitjana', baixa: 'confiança baixa' }, confT: 'Imatge de fa {0} dies. Com es decideix: a la web, Com funciona.' },
-    es: { loc: 'es-ES', titol: 'La nieve en cifras', tot: 'Pirineo de Cataluña', baix: 'Un {0} % por debajo de lo habitual', alt: 'Un {0} % por encima de lo habitual', dins: 'La nieve habitual para esta fecha',
-      neu: '{0} km² de nieve', sup: 'de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
+    es: { loc: 'es-ES', titol: 'La nieve en cifras', tot: 'Pirineo de Cataluña', pos: 'temporadas, de más a menos nieve', hab: 'de lo habitual', fa: 'Hace {0} días: ', fora: 'Fuera de temporada · imagen del {0}', desada: 'Sin conexión · dato guardado del {0}',
+      error: 'Ahora no se pueden cargar los datos', errorS: 'Vuelve a intentarlo dentro de un rato o abre la web.', obre: 'Abre la web →',
+      neu: '{0} km² de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
       conf: { alta: 'confianza alta', mitjana: 'confianza media', baixa: 'confianza baja' }, confT: 'Imagen de hace {0} días. Cómo se decide: en la web, Cómo funciona.' },
-    en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', baix: '{0} % below usual', alt: '{0} % above usual', dins: 'Usual snow for this date',
-      neu: '{0} km² of snow', sup: 'of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
+    en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of usual', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
+      error: 'The data cannot be loaded right now', errorS: 'Try again in a while or open the website.', obre: 'Open the website →',
+      neu: '{0} km² of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
       conf: { alta: 'high confidence', mitjana: 'medium confidence', baixa: 'low confidence' }, confT: 'Image from {0} days ago. How it is decided: on the website, How it works.' }
   }[L];
   var CLAUS = { aran: 'Aran - Franja Nord de la Pallaresa', ribagorcana: 'Ribagorçana - Vall Fosca', pallaresa: 'Pallaresa', perafita: 'Perafita - Puigpedrós',
@@ -71,30 +75,61 @@
   var w = document.getElementById('w');
   w.href = 'https://laneuenxifres.cat/' + T.web + (zona === "Tota l'àrea" ? '' : 'muntanya.html');
   // Confiança: la mateixa regla que comu.js (window.confianca). Si canvia allà, canvia aquí.
+  function avui() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+  function diesDes(d) { return Math.max(0, Math.round((Date.parse(avui() + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000)); }
+  // Més de 10 dies: el titular comença per l'edat de la dada; de l'1 de juny a l'1 de novembre, a més, «Fora de temporada» (comu.js estatDada)
+  function estat(d) { var md = avui().slice(5); return diesDes(d) <= 10 ? 'recent' : md > '06-01' && md < '11-01' ? 'fora' : 'vella'; }
+  // Si hi ha neu però el percentatge arrodonit fa 0, «< 0,1» (comu.js pctPetit)
+  function pct(z) { return z.km2 > 0 && z.pct_nevat < 0.05 ? '&lt; ' + nf(0.1, 1) : nf(z.pct_nevat, 1); }
+  // «8a», «8.ª», «8th» (comu.js posicioText)
+  function ordinal(n) { var u = n % 10; return n + (L === 'en' ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') : L === 'es' ? '.ª' : 'a'); }
   function conf(d, vis) {
-    var avui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    var dies = Math.max(0, Math.round((Date.parse(avui + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000));
+    var dies = diesDes(d);
     var n = (vis != null && vis < 50) || dies > 10 ? 'baixa' : dies > 5 ? 'mitjana' : 'alta';
     return '<span class="conf ' + n + '" title="' + fw(T.confT, dies) + '">' + T.conf[n] + '</span>';
   }
-  fetch('dades/avui.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (a) {
+  function pinta(a, desada) {
     var z = a.zones[zona];
     var data = new Date(a.data + 'T12:00:00').toLocaleDateString(T.loc, { day: 'numeric', month: 'short', year: 'numeric' });
-    var gran;
-    if (zona === "Tota l'àrea" && a.habitual != null) {
-      var dif = a.habitual - 100, cl = Math.abs(dif) < 1 ? 'dins' : dif < 0 ? 'baix' : 'alt';   // com la portada (targetaHabitual)
-      gran = '<span class="' + cl + '">' + fw(T[cl], nf(Math.abs(dif))) + '</span>';
-    } else {
-      gran = fw(T.neu, nf(z.km2));
-    }
-    var xifres = (zona === "Tota l'àrea" ? '<div><b>' + nf(z.km2) + ' km²</b><span>' + T.sup + '</span></div>' : '') +
-      '<div><b>' + nf(z.pct_nevat, 1) + ' %</b><span>' + T.nevat + '</span></div>' +
+    // L'ordre de tot el web: km², posició entre temporades (avui.json, posicio) i, després, el % de l'habitual
+    var gran = fw(T.neu, nf(z.km2)) + ' <small>' + pct(z) + ' % ' + T.nevat + '</small>', p = z.posicio, hab = zona === "Tota l'àrea" ? a.habitual : null;
+    var es = estat(a.data);
+    if (es !== 'recent') { gran = fw(T.fa, diesDes(a.data)) + gran; }
+    var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos + '</span></div>' : '') +
+      (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + ' %</b><span>' + T.hab + '</span></div>' : '') +
       (z.cota ? '<div><b>≈ ' + nf(Math.round(z.cota / 50) * 50) + ' m</b><span>' + T.cota + '</span></div>' : '');
     w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : zona) + '</span></div>' +
       '<div class="gran">' + gran + '</div><div class="xifres">' + xifres + '</div>' +
-      '<div class="peu"><span>' + fw(T.img, data) + conf(a.data, z.visible) + '</span><span class="mes">' + T.mes + '</span></div>';
+      '<div class="peu"><span>' + (desada ? fw(T.desada, data) : es === 'fora' ? fw(T.fora, data) : fw(T.img, data) + conf(a.data, z.visible)) + '</span><span class="mes">' + T.mes + '</span></div>';
     w.setAttribute('aria-label', T.titol + ': ' + w.textContent);
-  }).catch(function () { w.querySelector('.gran').textContent = T.titol + ' →'; });
+  }
+  function bona(a) { return !!(a && /^\d{4}-\d{2}-\d{2}$/.test(a.data) && a.zones && a.zones[zona] && a.zones[zona].km2 != null); }
+  // Si les dades no arriben: l'última dada bona desada en aquest navegador, amb la data; si no n'hi ha cap, un missatge clar.
+  // Es torna a provar sol fins a cinc cops, i de seguida quan torna la connexió.
+  var CLAU = 'widget-avui', intents = 0, tard = 0;
+  function falla(e) {
+    console.warn('widget', e);
+    var d = null; try { d = JSON.parse(localStorage.getItem(CLAU)); } catch (x) {}
+    if (bona(d)) { pinta(d, true); }
+    else {
+      w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span></span></div><div class="gran">' + T.error + '</div>' +
+        '<div class="peu"><span>' + T.errorS + '</span><span class="mes">' + T.obre + '</span></div>';
+      w.setAttribute('aria-label', T.titol + ': ' + T.error);
+    }
+    clearTimeout(tard); if (++intents < 5) { tard = setTimeout(carrega, 60000); }
+  }
+  function carrega() {
+    var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 15000);
+    fetch('dades/avui.json', c ? { cache: 'no-cache', signal: c.signal } : { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); } return r.json();
+    }).then(function (a) {
+      clearTimeout(t); if (!bona(a)) { throw new Error('dades incompletes'); }
+      pinta(a, false); intents = 5; clearTimeout(tard);
+      try { localStorage.setItem(CLAU, JSON.stringify(a)); } catch (x) {}
+    }).catch(function (e) { clearTimeout(t); falla(e); });
+  }
+  window.addEventListener('online', function () { if (intents) { carrega(); } });
+  carrega();
 })();
 </script>
 </body>

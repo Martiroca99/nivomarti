@@ -11,6 +11,8 @@ al navegador amb el mateix diccionari.
 """
 import json, os, re, sys, hashlib, html as htmlmod
 
+import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 IDIOMES = {'es': {'nom': 'Español', 'locale': 'es_ES', 'app': 'Nieve en cifras'}, 'en': {'nom': 'English', 'locale': 'en_GB', 'app': 'Snow in Numbers'}}
@@ -173,6 +175,8 @@ def tradueix_jsonld(bloc, tr):
                     o[k] = tr.t(v)
                 elif k in ('keywords', 'knowsAbout', 'variableMeasured', 'measurementTechnique') and isinstance(v, list):
                     o[k] = [tr.t(x) if isinstance(x, str) else x for x in v]
+                elif k == 'contentUrl' and isinstance(v, str) and tr.idioma and v.startswith(URL + 'dades/csv/ca/'):
+                    o[k] = v.replace('/dades/csv/ca/', '/dades/csv/%s/' % tr.idioma)   # els CSV tenen la capçalera en cada idioma
                 elif k in ('url', 'item') and isinstance(v, str) and tr.idioma and v.startswith(URL) and not v.startswith(URL + 'dades/'):
                     o[k] = url_idioma(v, tr.idioma)    # la pàgina en l'idioma de la pàgina (les dades són les mateixes)
                 else:
@@ -214,7 +218,7 @@ def jsonld_pagina(src, pag, idioma):
     if desc:
         pg['description'] = htmlmod.unescape(desc.group(1))
     if og:
-        pg['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': og.group(1), 'width': 1200, 'height': 630}
+        pg['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': og.group(1), 'width': 2400, 'height': 1260}
     ld = {'@context': 'https://schema.org', '@graph': [pg, {'@type': 'BreadcrumbList', '@id': url + '#molla', 'itemListElement': [
         {'@type': 'ListItem', 'position': 1, 'name': inici, 'item': url_pagina('index.html', idioma)},
         {'@type': 'ListItem', 'position': 2, 'name': nom, 'item': url}]}]}
@@ -290,6 +294,8 @@ def genera(idioma, dic, falten):
         src = open(os.path.join(ARREL, pag), encoding='utf-8').read()
         src = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->', '', src, flags=re.S)
         src = re.sub(r'\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', src, flags=re.S)
+        if pag == 'index.html':
+            src = xifra_portada.neutre(src)   # la xifra del dia no es tradueix: es torna a escriure, sencera, en cada idioma
         nou = tradueix_html(src, tr)
         nou = enllacos(nou, pag, idioma, pags)
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
@@ -307,6 +313,8 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
         nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=8"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
+        if pag == 'index.html':
+            nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())
         nou = posa_blocs(nou, pag, idioma)
         nou = '<!-- Pàgina generada automàticament per scripts/idiomes.py a partir de ../%s. No l\'editis a mà. -->\n' % pag + nou
         open(os.path.join(ARREL, idioma, pag), 'w', encoding='utf-8').write(nou)

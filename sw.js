@@ -26,6 +26,9 @@
  *   comprovat totes, 'al-dia'. Després d'un 'fresc' (la recàrrega), 20 s com abans: primer la xarxa, perquè tot
  *   sigui de la mateixa publicació. A l'ordinador no canvia res.
  *
+ * - Temporades anteriors (dades/web/*_passat.<empremta>.json, dades-web.js): el nom canvia si canvia el contingut, així que
+ *   la còpia desada és bona per sempre i no es torna a demanar. En desar-ne una de nova s'esborra l'antiga.
+ *
  * Pàgines i dades es demanen amb cache: 'no-cache': el navegador pregunta sempre al servidor si
  * han canviat (resposta 304 si no), en lloc de fer servir la còpia HTTP de fins a 10 minuts de
  * GitHub Pages. Així una publicació nova arriba al mòbil (app instal·lada inclosa) a la primera.
@@ -33,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v15';
+var VERSIO = 'v18';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -93,15 +96,16 @@ self.addEventListener('activate', function (e) {
 var FIXES = BASIQUES.map(function (u) { return new URL(u, self.location).href; });
 // Últim estat sencer: pàgines (per idioma) i dades que es desen juntes i no es retallen
 var ESTAT_PAGINES = ['', 'muntanya.html', 'cronica.html', 'sortida.html', 'clima.html', 'hidrologia.html'];
-var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', 'dades/serie.json', 'dades/zones.geojson',
-  'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/perfils.json',
-  'dades/clima/resum.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
+var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', 'dades/web/serie_ara.json', 'dades/zones.geojson',
+  'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/web/perfils_ara.json',
+  'dades/web/resum_ara.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
   'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
   // la temporada en curs de Clima i Aigua (comença l'octubre)
   'dades/clima/temporada_' + (function (d) { return d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1; })(new Date()) + '.json'];
+var PASSAT = /^dades\/web\/([a-z]+_passat)\.[0-9a-f]+\.json$/;   // temporades anteriors: nom amb l'empremta del contingut
 function esEstat(url) {
   var cami = new URL(url).pathname.slice(ARREL.length);
-  if (/^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
+  if (PASSAT.test(cami) || /^dades\/(mapa_neu_capa(_blanc)?\.png|neu\/)/.test(cami) || ESTAT_DADES.indexOf(cami) >= 0) { return true; }
   var pag = cami.replace(/^(es|en)\//, '').replace(/index\.html$/, '');
   return ESTAT_PAGINES.indexOf(pag) >= 0;
 }
@@ -136,6 +140,31 @@ function revalida(req) {
   return fetch(new Request(req, { cache: 'no-cache' }));
 }
 
+// Temporades anteriors: la còpia desada, sense preguntar al servidor. Si no hi és i no hi ha xarxa, la d'abans (encara val).
+function germanes(c, url) {
+  var nom = PASSAT.exec(new URL(url).pathname.slice(ARREL.length))[1];
+  return c.keys().then(function (ks) {
+    return ks.filter(function (k) { var m = PASSAT.exec(new URL(k.url).pathname.slice(ARREL.length)); return m && m[1] === nom && k.url !== url; });
+  });
+}
+function desaPassat(c, url, r) {
+  return c.put(url, r).then(function () { return germanes(c, url); }).then(function (ks) { return Promise.all(ks.map(function (k) { return c.delete(k); })); });
+}
+function passat(req, e) {
+  return caches.open(CAU_DADES).then(function (c) {
+    return c.match(req.url).then(function (desat) {
+      if (desat) { return desat; }
+      return fetch(req).then(function (r) {
+        if (r && r.ok && r.type === 'basic') { e.waitUntil(desaPassat(c, req.url, r.clone()).catch(function () {})); }
+        return r;
+      }, function (err) {
+        return deSortides(req.url).then(function (r) { return r || germanes(c, req.url).then(function (ks) { return ks.length ? c.match(ks[0]) : null; }); })
+          .then(function (r) { if (r) { return r; } throw err; });
+      });
+    });
+  });
+}
+
 function xarxaPrimer(req, cau, max, clau, e) {
   var xarxa = revalida(req).catch(function () { return fetch(req); }).then(function (r) {
     if (r && r.ok && r.type === 'basic') {
@@ -152,7 +181,8 @@ function xarxaPrimer(req, cau, max, clau, e) {
   // Si la xarxa falla o triga massa, l'última còpia desada (si n'hi ha)
   return new Promise(function (resol, rebutja) {
     var fet = false;
-    var t = setTimeout(function () {
+    // cache: 'reload' vol la versió del servidor: la còpia desada només si no hi ha xarxa, no perquè trigui
+    var t = req.cache === 'reload' ? 0 : setTimeout(function () {
       desat().then(function (r) { if (r && !fet) { fet = true; resol(r); } });
     }, TEMPS_XARXA);
     xarxa.then(function (r) {
@@ -304,12 +334,18 @@ self.addEventListener('fetch', function (e) {
   if (req.headers.has('range')) { return; }
   var cami = u.pathname.slice(ARREL.length);
   if (cami === 'sw.js') { return; }
+  // CSV de descàrrega (dades/csv/): el navegador els baixa directament, sense desar-los a la memòria cau
+  // (si no, «totes les temporades» ompliria la cau de dades amb 27 fitxers i n'expulsaria els mapes)
+  if (/^dades\/csv\//.test(cami)) { return; }
 
   if (req.mode === 'navigate' || /\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
+  } else if (PASSAT.test(cami)) {
+    e.respondWith(passat(req, e));
   } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
-    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami);
+    // cache: 'reload' (les xifres d'una story o d'una targeta): sempre la xarxa, mai la còpia desada de l'arrencada
+    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami) && req.cache !== 'reload';
     e.respondWith((dada ? arrencada(req, e, 'dades') : Promise.resolve(null)).then(function (r) {
       return r || xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e);
     }));
@@ -326,7 +362,7 @@ self.addEventListener('message', function (e) {
     var u; try { u = new URL(s); } catch (err) { return null; }
     if (u.origin !== self.location.origin || u.pathname.indexOf(ARREL) !== 0) { return null; }
     var cami = u.pathname.slice(ARREL.length), cau, clau;
-    if (cami === 'sw.js') { return null; }
+    if (cami === 'sw.js' || /^dades\/csv\//.test(cami)) { return null; }
     if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
     else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
     else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
@@ -371,7 +407,19 @@ function desaEstat(llengua) {
     });
   });
   // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu)
-  ESTAT_DADES.forEach(function (d) { var u = abs(d); feina.push(function () { return guarda(CAU_DADES, u, u); }); });
+  // (dels *_ara.json, també el fitxer de temporades anteriors que diuen, si encara no hi és)
+  ESTAT_DADES.forEach(function (d) {
+    var u = abs(d);
+    feina.push(function () {
+      return guarda(CAU_DADES, u, u).then(function (r) { return r && /_ara\.json$/.test(d) ? r.json() : null; }).then(function (a) {
+        if (!a || !a.passat) { return; }
+        var p = abs(a.passat);
+        return caches.open(CAU_DADES).then(function (c) {
+          return c.match(p).then(function (ja) { return ja ? null : fetch(p).then(function (r) { if (r && r.ok && r.type === 'basic') { return desaPassat(c, p, r); } }); });
+        });
+      });
+    });
+  });
   feina.push(function () {
     return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
       var m = a && a.mapa; if (!m || !m.capes) { return; }
@@ -411,23 +459,44 @@ self.addEventListener('message', function (e) {
   }));
 });
 
-// ---- Avisos natius (Web Push via ntfy.sh) ----
+// ---- Avisos natius (Web Push: servidor propi o, mentre dura el canvi, ntfy.sh; avisos-web.js) ----
+// El navegador ha canviat la subscripció pel seu compte: es refà amb la mateixa clau i es torna a donar d'alta
+self.addEventListener('pushsubscriptionchange', function (e) {
+  e.waitUntil(caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) { return r ? r.json() : null; }).then(function (cfg) {
+    if (!cfg || !cfg.propi || !cfg.clau) { return; }
+    var b = atob(cfg.clau.replace(/-/g, '+').replace(/_/g, '/')), k = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) { k[i] = b.charCodeAt(i); }
+    return self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }).then(function (sub) {
+      var j = sub.toJSON();
+      return fetch(cfg.servidor + '/alta', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, temes: cfg.temes }) });
+    });
+  }).catch(function () {}));
+});
 function renovaAvisos() {
   return caches.open('avisos').then(function (c) { return c.match('config'); }).then(function (r) {
     if (!r) { return; }
     return r.json().then(function (cfg) {
+      if (cfg.propi) { return; }   // només ntfy.sh fa caducar les subscripcions
       return self.registration.pushManager.getSubscription().then(function (sub) {
         if (!sub) { return; }
         var j = sub.toJSON();
         return fetch(cfg.servidor + '/v1/webpush', { method: 'POST', headers: { 'Content-Type': 'text/plain' },
           body: JSON.stringify({ endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics: cfg.temes || [cfg.tema] }) })
-          .then(function () {
+          .then(function (r) {
+            if (!r.ok) { return; }   // no s'ha renovat: es deixa la data vella perquè la pàgina ho torni a provar
             cfg.quan = Date.now();
             return caches.open('avisos').then(function (c) { return c.put('config', new Response(JSON.stringify(cfg))); });
           });
       });
     });
   }).catch(function () {});
+}
+
+// Un avís només pot obrir pàgines d'aquest web i dur la nostra icona
+function propi(u, perDefecte) {
+  try { var x = new URL(u, self.location.href); if (x.origin === self.location.origin) { return x.href; } } catch (err) { /* adreça no vàlida */ }
+  return perDefecte;
 }
 
 self.addEventListener('push', function (e) {
@@ -437,7 +506,7 @@ self.addEventListener('push', function (e) {
   var m = d.message || {};
   if (d.event && d.event !== 'message') { return; }
   var icona = new URL('img/app/icona-192.png', self.location).href;
-  var url = m.click || new URL('cronica.html#avisos', self.location).href;
+  var url = propi(m.click, new URL('cronica.html#avisos', self.location).href);
   var quan = m.time ? m.time * 1000 : Date.now();
   // Un sol avís per tema i dia: si l'aparell rep el mateix avís pel tema general i pel del racó (o la previsió
   // creix), el nou substitueix l'anterior en lloc d'apilar-ne dos. Només torna a sonar si l'anterior té més de 15 min.
@@ -446,7 +515,7 @@ self.addEventListener('push', function (e) {
     var recent = v.some(function (n) { return n.data && Date.now() - (n.data.t || 0) < 15 * 60e3; });
     return self.registration.showNotification(m.title || 'La neu en xifres', {
       body: m.message || '',
-      icon: m.icon || icona,
+      icon: propi(m.icon, icona),
       badge: new URL('img/app/insignia-96.png', self.location).href,   // monocrom: a Android la icona de color sortia com un quadrat blanc
       tag: tag,
       renotify: v.length > 0 && !recent,
@@ -464,7 +533,7 @@ self.addEventListener('push', function (e) {
 
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
-  var url = (e.notification.data && e.notification.data.url) || new URL('./', self.location).href;
+  var url = propi(e.notification.data && e.notification.data.url, new URL('./', self.location).href);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (llista) {
     for (var i = 0; i < llista.length; i++) {
       if (llista[i].url === url && 'focus' in llista[i]) { return llista[i].focus(); }

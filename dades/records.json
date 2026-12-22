@@ -1,5 +1,5 @@
 {
- "actualitzat": "2026-12-21",
+ "actualitzat": "2026-12-22",
  "imatge": "2026-12-15",
  "records": [
   {
@@ -19,25 +19,6 @@
     "ca": "La superfície nevada més petita per a aquesta època de les 8 temporades comparables amb Sentinel-2 (des del 2017): <b>532 km²</b>.",
     "es": "La menor superficie nevada para esta época de las 8 temporadas comparables con Sentinel-2 (desde 2017): <b>532 km²</b>.",
     "en": "The smallest snow-covered area for this time of year in the 8 comparable Sentinel-2 seasons (since 2017): <b>532 km²</b>."
-   }
-  },
-  {
-   "id": "m_min_des",
-   "font": "MODIS",
-   "data": "2026-12-16",
-   "valor_pct": 28.0,
-   "des_de": 2011,
-   "compara": {
-    "ara": 28.0,
-    "abans": 18.9,
-    "abans_any": 2011,
-    "unitat": "%",
-    "tipus": "des"
-   },
-   "text": {
-    "ca": "Segons MODIS, és la cobertura de neu més baixa per a un 16 de desembre des del 2011.",
-    "es": "Según MODIS, es la cobertura de nieve más baja para un 16 de diciembre desde 2011.",
-    "en": "According to MODIS, the lowest snow cover for 16 December since 2011."
    }
   }
  ]

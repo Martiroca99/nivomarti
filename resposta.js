@@ -235,18 +235,22 @@
     });
     return t + '.';
   }
+  // bpa.js (grau i vigència del butlletí, compartit amb tot el web): aquest fitxer és async, així que el demana ell mateix
+  function ambBpa() {
+    if (window.Bpa) { return Promise.resolve(); }
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'bpa.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+  }
   function allaus() {
-    var avui = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-    json(BPA_API + avui + ';1').then(function (b) {
-      if (!b || !b.length) { throw new Error('buit'); }
+    ambBpa().then(function () { return json(BPA_API + Bpa.avui() + ';1'); }).then(function (b) {
+      b = Bpa.vigents(b);
       var zs = ZONES.map(function (z) {
         var x = b.filter(function (q) { return norm(q.nom_zona).slice(0, 8) === norm(z[0]).slice(0, 8); })[0];
-        return { nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: x ? Number(x.grau_perill_primari) || 0 : 0 };
+        return { nom: nomCurt(z), curt: LANG === 'ca' ? z[4] : nomCurt(z), g: Bpa.grau(x), partit: Bpa.partit(x) };
       });
       var igual = zs.every(function (z) { return z.g === zs[0].g; });
-      // Franja de 7 quadrets (d'oest a est), un per zona, amb el color del grau: només si les zones no tenen totes el mateix grau
+      // Franja de 7 quadrets (d'oest a est), un per zona, amb el color i el número del grau (el verd de l'1 i el groc del 2 es confonen amb daltonisme): només si les zones no tenen totes el mateix grau
       var fila = igual ? '' : '<span class="rd-franja" aria-hidden="true">' + zs.map(function (z) {
-        return '<i title="' + z.curt + ': ' + (z.g ? z.g + ' · ' + L.graus[z.g] : L.senseGrau) + '" style="background:' + (z.g ? COLORS[z.g] : '') + '"' + (z.g ? '' : ' class="rd-g0"') + '></i>';
+        return '<i title="' + z.curt + ': ' + (z.g ? z.g + ' · ' + L.graus[z.g] : L.senseGrau) + '" style="background:' + (z.g ? COLORS[z.g] : '') + '"' + (z.g ? ' data-g="' + z.g + '"' : ' class="rd-g0"') + '>' + (z.g || '–') + '</i>';
       }).join('') + '</span>';
       var K = L.k, max = Math.max.apply(null, zs.map(function (z) { return z.g; })), v, sub;
       if (!max) { v = K.noGrauV; sub = K.noGrau; }
@@ -255,10 +259,11 @@
         v = bola(max) + ' ' + L.graus[max];
         sub = igual ? K.tot : (aMax.length <= 2 ? aMax.map(function (z) { return z.curt; }).join(', ') : f(K.zonesN, aMax.length)) + ' · ' + (altres.length ? K.restaMenys : K.resta);
       }
-      tessel('rd-allaus', v, sub + fila, frasePerill(zs));
-    }).catch(function () {
+      tessel('rd-allaus', v, sub + fila, frasePerill(zs) + (zs.some(function (z) { return z.partit; }) ? ' ' + Bpa.varia() : ''));
+    }).catch(function (e) {
       var el = $('rd-allaus'); if (el) { el.href = 'https://bpa.icgc.cat/'; el.target = '_blank'; el.rel = 'noopener'; }
-      tessel('rd-allaus', 'ICGC', L.bpa.replace(/<[^>]+>/g, ''), L.bpa);
+      var cad = window.Bpa ? Bpa.motiu(e) : '';
+      tessel('rd-allaus', 'ICGC', cad || L.bpa.replace(/<[^>]+>/g, ''), cad || L.bpa);
     });
   }
 
@@ -333,9 +338,18 @@
   }
 
   // Story d'avui en l'idioma de la pàgina (xarxes/story.py: img/story.jpg, story_es.jpg, story_en.jpg)
+  // L'adreça porta la versió de la imatge (dades/story.json, v) i el fitxer baixat, la data de la imatge: així ni la
+  // memòria cau ni un fitxer baixat un altre dia amb el mateix nom (el mòbil obre el que ja té) no poden tornar la story anterior.
   function story() {
     var b = $('rd-story');
-    if (b && LANG !== 'ca') { b.href = 'img/story_' + LANG + '.jpg'; }
+    if (!b) { return; }
+    var img = 'img/story' + (LANG === 'ca' ? '' : '_' + LANG) + '.jpg';
+    b.href = img;
+    fetch('dades/story.json', { cache: 'reload' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (s) {
+      if (!s || !s.v || !s.data) { return; }
+      b.href = img + '?v=' + encodeURIComponent(s.v);
+      b.setAttribute('download', 'neu-pirineu-story-' + s.data + (LANG === 'ca' ? '' : '-' + LANG) + '.jpg');
+    }).catch(function () {});
   }
 
   function init() {

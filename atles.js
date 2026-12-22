@@ -18,7 +18,7 @@
   }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)' }; }
   var resumP = null;
-  function resum() { return resumP || (resumP = json('dades/clima/resum.json')); }
+  function resum() { return resumP || (resumP = dadesNeu.resum()); }
   function temporada(a) { return json('dades/clima/temporada_' + a + '.json'); }
 
   // =================== ATLES ===================
@@ -104,11 +104,11 @@
     base.width = w * dpr; base.height = h * dpr;
     var cx = base.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, w, h);
     var col = estil().c, buit = f ? 'rgba(154,171,194,.10)' : 'rgba(91,100,117,.07)';
-    cx.font = (mobil ? 10 : 11) + 'px system-ui, sans-serif'; cx.textBaseline = 'middle';
+    cx.font = '11px system-ui, sans-serif'; cx.textBaseline = 'middle';
     var ultim = anys[anys.length - 1], enCurs = atles.dades[ultim] && !atles.dades[ultim].complet;
     anys.forEach(function (a, i) {
       var s = serieAtles(a), y = i * fila, actual = enCurs && a === ultim;
-      cx.fillStyle = col; cx.font = (actual ? '700 ' : '') + (mobil ? 10 : 11) + 'px system-ui, sans-serif';
+      cx.fillStyle = col; cx.font = (actual ? '700 ' : '') + '11px system-ui, sans-serif';
       if (actual || i % 2 === 0 || fila >= 12) { cx.fillText(a + '–' + String(a + 1).slice(2), 0, y + fila / 2); }
       cx.fillStyle = buit; cx.fillRect(et, y, w - et, fila - 1);
       var n = s ? s.length : 0;
@@ -124,12 +124,14 @@
     var inicis = [];
     atles.r.dies_clima.forEach(function (md, d) { if (md.slice(3) === '01') { inicis.push([d, Number(md.slice(0, 2))]); } });
     var hm = fila * anys.length;
-    cx.font = (mobil ? 10 : 11) + 'px system-ui, sans-serif'; cx.textAlign = 'center';
+    cx.font = '11px system-ui, sans-serif'; cx.textAlign = 'center';
+    // Si algun nom de mes no hi cap (mòbils estrets), es posen un sí i un no
+    var salta = inicis.some(function (m, k) { var x3 = k + 1 < inicis.length ? inicis[k + 1][0] : dies; return cx.measureText(MESOS[m[1] - 1]).width + 4 > (x3 - m[0]) * cw; });
     inicis.forEach(function (m, k) {
       var x = et + m[0] * cw, x2 = k + 1 < inicis.length ? et + inicis[k + 1][0] * cw : w;
       if (k > 0) { cx.fillStyle = f ? 'rgba(10,22,40,.55)' : 'rgba(255,255,255,.7)'; cx.fillRect(Math.round(x), 0, 1, hm - 1); }
       cx.fillStyle = col; cx.fillRect(Math.round(x), hm, 1, 4);
-      cx.fillText(MESOS[m[1] - 1], (x + x2) / 2, hm + 11);
+      if (!salta || k % 2 === 0) { cx.fillText(MESOS[m[1] - 1], (x + x2) / 2, hm + 11); }
     });
     cx.textAlign = 'left';
     cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr;

@@ -73,15 +73,15 @@
   // El butlletí vàlid per al dia triat: només si ja diu que hi arriba (publicat abans d'aquell dia i vàlid fins aquell dia)
   function allausDia(nomZona, dia) {
     return bpa(dia).then(function (r) {
-      var z = bpaZona(r, nomZona), fins = z && String(z.datavalidesabutlleti || '').slice(0, 10);
-      return z && fins && fins >= dia && String(z.databutlleti || '').slice(0, 10) < dia ? z : null;
+      var z = bpaZona(r, nomZona);
+      return z && Bpa.vigent(z, dia) && String(z.databutlleti || '').slice(0, 10) < dia ? z : null;
     }).catch(function () { return null; });
   }
   function grauHtml(z) {
-    var g = z ? Number(z.grau_perill_primari) || 0 : 0;
+    var g = Bpa.grau(z);
     return g ? '<span class="m-grau g' + g + '" style="background:' + GRAU_COLOR[g] + '">' + g + '</span> ' + esc(L.graus[g]) : esc(L.sgrau);
   }
-  function grauText(z) { var g = z ? Number(z.grau_perill_primari) || 0 : 0; return g ? fw(L.grauT, g, L.graus[g].toLowerCase()) : L.sgrau; }
+  function grauText(z) { var g = Bpa.grau(z); return g ? fw(L.grauT, g, L.graus[g].toLowerCase()) : L.sgrau; }
 
   function aplica() {
     var meu = ++torn, ll = API && API.lloc(), et = $('k-bpa-et'), nota = $('as-nota');
@@ -97,14 +97,14 @@
     var dia = DIES[st.dia], nomZona = ll.av.zona.nom;
     et.textContent = L.etiq + ' · ' + dLlarg(dia);
     $('k-bpa').textContent = '…'; $('k-bpa-d').textContent = '';
-    var avui = bpa(AVUI).then(function (r) { return bpaZona(r, nomZona); }).catch(function () { return null; });
+    var avui = bpa(AVUI).then(function (r) { return bpaZona(Bpa.vigents(r, AVUI), nomZona); }).catch(function () { return null; });
     Promise.all([allausDia(nomZona, dia), avui]).then(function (r) {
       if (meu !== torn) { return; }
       var z = r[0], za = r[1];
       if (z) {
         $('k-bpa').innerHTML = grauHtml(z);
-        $('k-bpa-d').textContent = fw(L.per, dLlarg(dia)) + ' · ' + fw(L.zona, z.nom_zona);
-        if ((Number(z.grau_perill_primari) || 0) >= 3) { nota.textContent = L.g3; nota.hidden = false; }
+        $('k-bpa-d').innerHTML = esc(fw(L.per, dLlarg(dia))) + ' · ' + (Bpa.frase(z) || esc(fw(L.zona, z.nom_zona)));
+        if (Bpa.grau(z) >= 3) { nota.textContent = L.g3; nota.hidden = false; }
       } else {
         $('k-bpa').textContent = L.noSurt;
         $('k-bpa-d').textContent = za ? fw(L.noSurtD, grauText(za)) : L.noBpa;

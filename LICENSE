@@ -1,0 +1,33 @@
+La neu en xifres · Llicències / Licences
+========================================
+
+1. Dades, mapes i gràfics elaborats en aquest web
+   (fitxers de dades/ i imatges que en surten, publicats a https://laneuenxifres.cat/)
+
+   Creative Commons Reconeixement 4.0 Internacional (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/legalcode.ca
+
+   Data, maps and charts produced by this website are licensed under
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/legalcode
+
+   Cita / Citation: vegeu CITATION.cff o https://laneuenxifres.cat/sobre.html#citar
+
+2. Dades d'origen / Source data
+   Conserven la seva pròpia llicència / keep their own licences:
+   Copernicus Sentinel-2 (ESA) i ERA5-Land (ECMWF / Copernicus), NASA MODIS,
+   XEMA (Servei Meteorològic de Catalunya), ICGC (zones nivoclimàtiques, model
+   d'elevacions, InfoGruixNEU, BPA), ACA. Els fitxers derivats d'OpenStreetMap
+   (p. ex. dades/cims.json, dades/pistes_osm.json, dades/refugis.json,
+   dades/rutes/osm.json) són © OpenStreetMap contributors, sota llicència ODbL
+   (https://opendatacommons.org/licenses/odbl/).
+   Llista completa / full list: https://laneuenxifres.cat/com-funciona.html#dades
+
+3. Biblioteques de tercers / Third-party libraries (vendor/)
+   Cada una amb la seva llicència (fitxers vendor/LICENSE-*).
+
+4. Codi font / Source code
+   © 2026 Martí Roca Camps. De moment el codi no es publica amb cap llicència
+   oberta: per defecte, tots els drets reservats.
+   The source code is not currently released under an open licence
+   (all rights reserved by default).

@@ -1,9 +1,11 @@
-"""Avisos «Avisa'm» al mòbil amb ntfy (https://ntfy.sh), sense Earth Engine ni cap clau.
+"""Avisos «Avisa'm» al mòbil, sense Earth Engine. Surten pel servidor propi (avisos-servidor/) i, mentre dura el canvi,
+també per ntfy (https://ntfy.sh).
 
-Cada execució mira dues coses i, si n'hi ha alguna de nova, publica un avís als canals de ntfy
-(un per idioma: TEMA-ca, TEMA-es, TEMA-en). Qui vulgui els avisos s'hi subscriu amb l'app ntfy.
+Cada execució mira dues coses i, si n'hi ha alguna de nova, envia un avís als temes generals
+(un per idioma: TEMA-ca, TEMA-es, TEMA-en).
 No fem avisos de previsió pròpia (desembre 2026): la previsió és la del Meteocat (Meteomuntanya).
-  2. Puja el perill d'allaus: el grau màxim del BPA (ICGC) d'avui arriba a 3 (marcat) o més i és més alt que l'anterior.
+  2. Puja el perill d'allaus: alguna zona del BPA (ICGC) vigent arriba a 3 (marcat) o més i és més alta que l'última
+     vegada que es va mirar aquella zona. Un butlletí caducat no compta.
   3. Nova crònica setmanal (dades/croniques/index.json).
 A més, els avisos del «meu racó» (raco.js, campaneta de la portada) van a un tema per zona i idioma,
 TEMA-z<i>-<idioma> (z0 = tot el Pirineu, z1..z7 = ZONES), i no surten a la llista general:
@@ -21,15 +23,20 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+import avisos_servidor
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 TEMA = os.environ.get('NTFY_TEMA', 'neu-en-xifres')
 NTFY = os.environ.get('NTFY_SERVIDOR', 'https://ntfy.sh')
+NTFY_FINS = '9999-12-31'     # últim dia que també s'envia per ntfy.sh: es posa quan tothom ja és al servidor propi
+ESPERA = 5                    # segons entre reintents
 ESTAT = os.path.join(ARREL, 'dades', 'avisos.json')
 IDI = ['ca', 'es', 'en']
 NEU_MIN = 15          # cm a 2.000 m en 72 h
@@ -63,8 +70,8 @@ T = {
            'rs_t': 'Neu nova a {0}: +{1} km²', 'rs': 'Sentinel-2 hi veu {0} km² més de neu que el {1} (imatge del {2}): ara hi ha un {3} % de la zona nevat. Estimació BETA. Avís del teu racó.',
            'mesos': ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'],
            'dies': ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge'], 'avui': 'avui', 'dema': 'demà',
-           'all_t': 'Perill d\'allaus {0} ({1})', 'all': 'El butlletí d\'allaus d\'avui arriba a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
-           'all2': 'El butlletí d\'allaus d\'avui puja de grau {3} ({4}) a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
+           'all_t': 'Perill d\'allaus {0} ({1})', 'all_mes': 'També puja a grau {0} ({1}) a {2}.', 'all': 'El butlletí d\'allaus vigent arriba a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
+           'all2': 'El butlletí d\'allaus vigent puja de grau {3} ({4}) a grau {0} ({1}) a {2}. Consulta\'l abans de sortir: bpa.icgc.cat',
            'cr_t': 'Crònica de la setmana: {0}', 'cr': 'Com ha anat la setmana per a la neu al Pirineu català.', 'i': ' i '},
     'es': {'nev_t': 'Nevada a la vista {0}: hasta {1} cm', 'mes_t': 'La nevada crece {0}: hasta {1} cm',
            'nev': '{0}, nieve nueva a 2.000 m: {1}. Cota de nieve hasta los {2} m. Previsión orientativa (Open-Meteo).',
@@ -74,8 +81,8 @@ T = {
            'rs_t': 'Nieve nueva en {0}: +{1} km²', 'rs': 'Sentinel-2 ve {0} km² más de nieve que el {1} (imagen del {2}): ahora hay un {3} % de la zona nevado. Estimación BETA. Aviso de tu rincón.',
            'mesos': ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
            'dies': ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'], 'avui': 'hoy', 'dema': 'mañana',
-           'all_t': 'Peligro de aludes {0} ({1})', 'all': 'El boletín de aludes de hoy llega a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
-           'all2': 'El boletín de aludes de hoy sube de grado {3} ({4}) a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
+           'all_t': 'Peligro de aludes {0} ({1})', 'all_mes': 'También sube a grado {0} ({1}) en {2}.', 'all': 'El boletín de aludes vigente llega a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
+           'all2': 'El boletín de aludes vigente sube de grado {3} ({4}) a grado {0} ({1}) en {2}. Consúltalo antes de salir: bpa.icgc.cat',
            'cr_t': 'Crónica de la semana: {0}', 'cr': 'Cómo ha ido la semana para la nieve en el Pirineo catalán.', 'i': ' y '},
     'en': {'nev_t': 'Snowfall ahead {0}: up to {1} cm', 'mes_t': 'Bigger snowfall ahead {0}: up to {1} cm',
            'nev': '{0}, new snow at 2,000 m: {1}. Snow line down to {2} m. Indicative forecast (Open-Meteo).',
@@ -85,8 +92,8 @@ T = {
            'rs_t': 'New snow in {0}: +{1} km²', 'rs': 'Sentinel-2 sees {0} km² more snow than on {1} (image of {2}): {3} % of the zone is now snow-covered. BETA estimate. Alert for your spot.',
            'mesos': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
            'dies': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], 'avui': 'today', 'dema': 'tomorrow',
-           'all_t': 'Avalanche danger {0} ({1})', 'all': 'Today\'s avalanche bulletin reaches level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
-           'all2': 'Today\'s avalanche bulletin rises from level {3} ({4}) to level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
+           'all_t': 'Avalanche danger {0} ({1})', 'all_mes': 'It also rises to level {0} ({1}) in {2}.', 'all': 'The current avalanche bulletin reaches level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
+           'all2': 'The current avalanche bulletin rises from level {3} ({4}) to level {0} ({1}) in {2}. Check it before you go: bpa.icgc.cat',
            'cr_t': 'This week\'s snow report: {0}', 'cr': 'How the week went for snow in the Catalan Pyrenees.', 'i': ' and '},
 }
 PAG = {'ca': '', 'es': 'es/', 'en': 'en/'}
@@ -215,15 +222,35 @@ def nevada(passat=0):
     return res
 
 
+def bpa_grau(z):
+    """El grau d'una zona: el més alt del primari i el secundari (0 = sense grau). La mateixa regla que bpa.js: l'API en
+    dona dos quan el perill canvia amb l'altitud, l'hora o el dia, i el primari no és sempre el més alt."""
+    def num(v):
+        try:
+            n = int(float(v))
+        except (TypeError, ValueError):
+            return 0
+        return n if 1 <= n <= 5 else 0
+    return max(num(z.get('grau_perill_primari')), num(z.get('grau_perill_secundari')))
+
+
+def bpa_vigent(z, dia):
+    """Fals si el butlletí ja ha caducat el dia (AAAA-MM-DD): sense butlletí nou, l'API torna l'últim que hi ha."""
+    fins = str(z.get('datavalidesabutlleti') or z.get('databutlleti') or '')[:10]
+    return bool(fins) and fins >= dia
+
+
 def allaus():
     avui = dt.datetime.now(ZoneInfo('Europe/Madrid')).date().isoformat()
     b = baixa('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=%s;1' % avui)
+    b = [z for z in b or [] if bpa_vigent(z, avui)]
+    if not b:
+        raise ValueError('no hi ha cap butlletí vigent')       # l'estat no es toca: ni s'avisa ni s'oblida el grau que hi havia
     graus = {}
     for z in ZONES:
         x = [q for q in b if norm(q.get('nom_zona'))[:8] == norm(z[0])[:8]]
-        g = int(float(x[0].get('grau_perill_primari') or 0)) if x else 0
-        if g:
-            graus[z[0]] = g
+        if x:
+            graus[z[0]] = bpa_grau(x[0])
     return avui, graus
 
 
@@ -233,17 +260,28 @@ def avisos(estat, n):
     # 2. Allaus
     try:
         avui, graus = allaus()
-        maxim = max(graus.values()) if graus else 0
-        abans = estat.get('bpa', {}).get('grau', 0) if estat.get('bpa', {}).get('data') != avui else estat['bpa'].get('abans', 0)
-        if maxim >= GRAU_MIN and maxim > abans and 'allaus-' + avui not in estat['enviats']:
-            zs = [z for z in ZONES if graus.get(z[0]) == maxim]
-            i = lambda l: IDI.index(l)
-            nous.append({'clau': 'allaus-' + avui, 'tipus': 'allaus', 'tags': 'warning',
+        vell = estat.get('bpa', {})
+        # Estat d'abans del canvi (només el màxim de totes les zones): es dona per avisat a totes, per no repetir avisos
+        zones = dict(vell['zones']) if 'zones' in vell else {z[0]: vell.get('grau', 0) for z in ZONES}
+        pugen = [z for z in ZONES if graus.get(z[0], 0) >= GRAU_MIN and graus[z[0]] > zones.get(z[0], 0)]
+        clau = 'allaus-%s-%s' % (avui, ''.join(str(graus.get(z[0], 0)) for z in ZONES))
+        if pugen and clau not in estat['enviats']:
+            maxim = max(graus[z[0]] for z in pugen)
+            zs = [z for z in pugen if graus[z[0]] == maxim]
+            resta = [z for z in pugen if graus[z[0]] < maxim]      # també pugen, però a un grau més baix (3 quan altres són a 4)
+            abans = {zones.get(z[0], 0) for z in zs}
+            abans = abans.pop() if len(abans) == 1 else 0          # «puja de 2 a 3» només si totes venien del mateix grau
+            noms = lambda q, l: llista([z[3][IDI.index(l)] for z in q], l)
+            text = {l: f(T[l]['all2' if abans else 'all'], maxim, GRAUS[l][maxim], noms(zs, l), abans, GRAUS[l][abans]) for l in IDI}
+            if resta:
+                for l in IDI:
+                    text[l] += ' ' + ' '.join(f(T[l]['all_mes'], g, GRAUS[l][g], noms([z for z in resta if graus[z[0]] == g], l)) for g in range(maxim - 1, GRAU_MIN - 1, -1) if any(graus[z[0]] == g for z in resta))
+            nous.append({'clau': clau, 'tipus': 'allaus', 'tags': 'warning',
                          'titol': {l: f(T[l]['all_t'], GRAUS[l][maxim], maxim) for l in IDI},
-                         'prioritat': 4 if maxim >= 4 else 3,
-                         'text': {l: f(T[l]['all2' if abans else 'all'], maxim, GRAUS[l][maxim], llista([z[3][i(l)] for z in zs], l), abans, GRAUS[l][abans]) for l in IDI},
+                         'prioritat': 4 if maxim >= 4 else 3, 'text': text,
                          'click': {l: URL + PAG[l] + 'muntanya.html#allaus' for l in IDI}})
-        estat['bpa'] = {'data': avui, 'grau': maxim, 'abans': abans}
+        zones.update(graus)
+        estat['bpa'] = {'data': avui, 'grau': max(graus.values()) if graus else 0, 'zones': zones}
     except Exception as e:
         print('Avís: no s\'ha pogut llegir el BPA (%s)' % e)
     # 3. Crònica
@@ -364,14 +402,67 @@ def racons(estat, n):
     return nous
 
 
-def envia(a):
-    for l in IDI:
-        cos = {'topic': ('%s-z%d-%s' % (TEMA, a['zona'], l)) if 'zona' in a else ('%s-%s' % (TEMA, l)), 'title': a['titol'][l], 'message': a['text'][l], 'tags': [a['tags']],
-               'click': a['click'][l], 'icon': URL + 'img/app/icona-192.png', 'priority': a.get('prioritat', 3)}
+def cua(a):
+    """Els tres missatges (un per idioma) d'un avís, amb el seu tema."""
+    return [{'tema': ('%s-z%d-%s' % (TEMA, a['zona'], l)) if 'zona' in a else ('%s-%s' % (TEMA, l)),
+             'missatge': {'title': a['titol'][l], 'message': a['text'][l], 'click': a['click'][l], 'priority': a.get('prioritat', 3)}} for l in IDI]
+
+
+def envia_propi(m):
+    """Envia un missatge pel servidor propi (avisos-servidor/), tanda a tanda. Si falla, m['despres'] diu on s'ha quedat."""
+    token = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
+    if not token or not os.path.exists(avisos_servidor.FITXER):
+        return 0
+    srv = llegeix_json('dades', 'avisos-servidor.json')
+    if not srv.get('url'):      # encara no s'ha publicat el servidor: el fitxer només diu «actiu»: false
+        return 0
+    n = 0
+    while True:
+        for intent in range(3):
+            try:
+                r = avisos_servidor.servidor(srv['url'], '/envia', avisos_servidor.clau_envia(token), m)
+                break
+            except (OSError, ValueError):
+                if intent == 2:
+                    raise
+                time.sleep(ESPERA * (intent + 1))
+        n += r['enviats']
+        if r['errors']:
+            print('%s: %d enviaments amb error' % (m['tema'], r['errors']))
+        if not r['seguent']:
+            return n
+        m['despres'] = r['seguent']
+
+
+def pendents(estat, nous=()):
+    """Envia els missatges que toquen. Els que fallen es desen a l'estat i es tornen a provar a la propera execució,
+    fins a 12 hores: més tard, un avís d'allaus ja no seria d'avui."""
+    ara = time.time()
+    tots = [m for m in estat.get('pendents', []) if ara - m['quan'] < 12 * 3600] + [dict(m, quan=ara) for m in nous]
+    queden = []
+    for m in tots:
+        try:
+            print('Servidor propi, %s: %d aparells' % (m['tema'], envia_propi(m)))
+        except (OSError, ValueError, KeyError) as e:
+            print('::warning::El servidor d\'avisos no respon (%s): %s queda pendent' % (e, m['tema']))
+            queden.append(m)
+    estat['pendents'] = queden
+
+
+def envia_ntfy(a):
+    if dt.date.today().isoformat() > NTFY_FINS:
+        return
+    for m in cua(a):
+        cos = dict(m['missatge'], topic=m['tema'], tags=[a['tags']], icon=URL + 'img/app/icona-192.png')
         req = urllib.request.Request(NTFY, data=json.dumps(cos).encode('utf-8'), method='POST',
                                      headers={'Content-Type': 'application/json', 'User-Agent': 'neu-en-xifres-avisos'})
         with urllib.request.urlopen(req, timeout=30) as r:
             r.read()
+
+
+def envia(a, estat):
+    envia_ntfy(a)                  # si falla, l'avís no es dona per fet i es torna a provar tot sencer
+    pendents(estat, cua(a))
 
 
 def main():
@@ -388,6 +479,8 @@ def main():
         estat = {}
     estat.setdefault('enviats', {})
     estat.setdefault('darrers', [])
+    if not prova:
+        pendents(estat)
     try:
         prev = nevada(dies_s2(estat))
     except Exception as e:                         # una font caiguda no ha d'aturar les altres
@@ -399,7 +492,7 @@ def main():
         print('%s · %s' % (a['titol']['ca'], a['text']['ca']))
         if prova:
             continue
-        envia(a)
+        envia(a, estat)
         estat['enviats'][a['clau']] = ara
         if a.get('ep'):
             estat['nevades'][a['ep'][0]] = a['ep'][1]
@@ -410,7 +503,7 @@ def main():
         if prova:
             continue
         try:
-            envia(a)
+            envia(a, estat)
             estat['enviats'][a['clau']] = ara
             if a.get('ep'):
                 estat['nevades'][a['ep'][0]] = a['ep'][1]

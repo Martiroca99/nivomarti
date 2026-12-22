@@ -40,7 +40,10 @@ jobs:
           python-version: '3.12'
 
       - name: Instal·la les biblioteques
-        run: pip install pillow requests requests-oauthlib
+        run: pip install -c requirements.txt pillow requests requests-oauthlib
+
+      - name: Les dades han de passar la mateixa prova que el web
+        run: bash .github/scripts/espera_dades.sh
 
       - name: Publica els tuits que toquin
         env:

@@ -24,6 +24,9 @@ import os
 import sys
 from xml.sax.saxutils import escape
 
+import serie_s2
+from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, temporada as temporada_s2
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 TOT = "Tota l'àrea"
@@ -85,6 +88,47 @@ def data_txt(iso, l):
     return ('%d %s' % (d.day, MESOS[l][d.month - 1])) if l != 'en' else '%d %s' % (d.day, MESOS[l][d.month - 1])
 
 
+def dates_ep(i0, i1, l):
+    """«del 14 al 16 de desembre», «del 30 de novembre al 2 de desembre», «del 14 de desembre» (i es/en)."""
+    a, b = dt.date.fromisoformat(i0), dt.date.fromisoformat(i1)
+    if l == 'en':
+        if a == b:
+            return 'of %d %s' % (a.day, MESOS[l][a.month - 1])
+        if a.month == b.month:
+            return 'of %d–%d %s' % (a.day, b.day, MESOS[l][b.month - 1])
+        return 'of %d %s – %d %s' % (a.day, MESOS[l][a.month - 1], b.day, MESOS[l][b.month - 1])
+    de = lambda d: ("de l'%d" % d) if l == 'ca' and d in (1, 11) else 'del %d' % d
+    al = lambda d: ("a l'%d" % d) if l == 'ca' and d in (1, 11) else 'al %d' % d
+    if a == b:
+        return '%s %s' % (de(a.day), MESOS[l][a.month - 1])
+    if a.month == b.month:
+        return '%s %s %s' % (de(a.day), al(b.day), MESOS[l][b.month - 1])
+    return '%s %s %s %s' % (de(a.day), MESOS[l][a.month - 1], al(b.day), MESOS[l][b.month - 1])
+
+
+RANG_MAX_EP = 30      # fins a aquest lloc es diu el rànquing des del 2000; més avall, el de la temporada
+
+
+def episodi_setmana(eps, dilluns):
+    """L'episode (dades/episodis.json, scripts/episodis.py) de la setmana de la crònica (els 7 dies fins al dilluns):
+    si n'hi ha més d'un, el millor classificat (les nevades primer si empaten). Si Sentinel-2 no el confirma
+    (confirmat = «no»), no se'n parla: mana Sentinel-2, com a la resta de la crònica."""
+    ini, fi = (dilluns - dt.timedelta(days=6)).isoformat(), dilluns.isoformat()
+    v = [e for e in eps or [] if e['inici'] <= fi and e['fi'] >= ini and e.get('confirmat') != 'no']
+    return min(v, key=lambda e: (e['rang'], e['tipus'] != 'nevada')) if v else None
+
+
+def frase_episodi(e, l):
+    L = T[l]
+    if e['rang'] <= RANG_MAX_EP:
+        r = L['ep_1'] if e['rang'] == 1 else f(L['ep_n'], rang(e['rang'], l))
+    else:
+        r = L['ep_t1'] if e['rang_temporada'] == 1 else f(L['ep_tn'], rang(e['rang_temporada'], l))
+    if e['tipus'] == 'nevada':
+        return f(L['ep_nevada'], dates_ep(e['inici'], e['fi'], l), L['ep_' + e['classe']], nf(e['km2'], l), r)
+    return f(L['ep_fusio'], dates_ep(e['inici'], e['fi'], l), '', nf(e['km2'], l), r)
+
+
 def zona(z, l):
     return ZONA_CURT[z][IDI.index(l)]
 
@@ -131,51 +175,9 @@ def temporada(d):
     return d.year if d.month >= 10 else d.year - 1
 
 
-# Sèrie Sentinel-2 interpolada cada 2 dies entre imatges clares a 15 dies o menys (igual que index.html i xarxes/targeta.py)
-PAS_S2, N_S2 = 2, 106
-
-
-def temporada_s2(d):
-    a, m = int(d[:4]), int(d[5:7])
-    return a if m >= 11 else a - 1
-
-
-def dins_temporada_s2(d):
-    m, dia = int(d[5:7]), int(d[8:10])
-    return m >= 11 or m <= 5 or (m == 6 and dia == 1)
-
-
-MAX_FORAT_S2 = 15   # dies: més enllà, entre dues imatges clares no s'interpola
-MAX_TAPAT = 50      # % de la zona sense dades: més tapat, el dia no compta per a la sèrie (auditoria del 21-XII-2026)
-
-
 def interpolada_s2(dies, a0, zona_s2=TOT):
-    ini = dt.date(a0, 11, 1)
-    # Dies amb més del 50 % de la zona tapat fora (com serieInterpolada de la portada); l'última imatge sempre compta
-    darrera = dies[-1]['data'] if dies else None
-    pts = [((dt.date.fromisoformat(d['data']) - ini).days, d['zones'][zona_s2]['neu_est_ha'] / 100) for d in dies
-           if temporada_s2(d['data']) == a0 and d['zones'].get(zona_s2) and d['zones'][zona_s2].get('neu_est_ha') is not None
-           and ((d['zones'][zona_s2].get('pct_sense_dades') or 0) <= MAX_TAPAT or d['data'] == darrera)]
-    if len(pts) < 3:
-        return None
-    # Recta només entre imatges clares a 15 dies o menys; sense zero forçat l'1 de novembre (la mateixa regla que la portada)
-    out, j = [], 0
-    for i in range(N_S2 + 1):
-        x = i * PAS_S2
-        while j < len(pts) - 2 and pts[j + 1][0] < x:
-            j += 1
-        a, b = pts[j], pts[j + 1]
-        if x < pts[0][0] or x > pts[-1][0]:
-            out.append(None)
-            continue
-        if x == a[0] or x == b[0]:
-            out.append(a[1] if x == a[0] else b[1])
-            continue
-        if b[0] - a[0] > MAX_FORAT_S2:
-            out.append(None)
-            continue
-        out.append(a[1] if b[0] == a[0] else a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))
-    return out
+    """Sèrie Sentinel-2 dia a dia d'una zona, en km² (scripts/serie_s2.py)."""
+    return serie_s2.interpola(dies, a0, zona_s2, 100)
 
 
 def fmt_aprox(v, l):
@@ -207,6 +209,11 @@ class Dades:
         # Passades del satèl·lit amb el % visible (també les ennuvolades que no han arribat a la sèrie)
         self.passades = dict(s.get('passades') or {})
         self.passades.update({d['data']: round(float(d.get('visible') or 0)) for d in s['dies']})
+        # Dies en què només hi ha passat l'òrbita que veu la part est (scripts/passades.py): no es donen per ennuvolats
+        try:
+            self.parcials = set(llegeix('dades', 'actual.json').get('parcials') or [])
+        except (OSError, ValueError):
+            self.parcials = set()
         self.serie_tota = s['dies']          # totes les imatges, com la portada (per al % respecte a l'habitual)
         try:
             self.alta = llegeix('dades', 'swe_alta.json')
@@ -216,6 +223,10 @@ class Dades:
             self.fusio = llegeix('dades', 'fusio.json')
         except OSError:
             self.fusio = None
+        try:
+            self.episodis = llegeix('dades', 'episodis.json').get('episodis') or []
+        except (OSError, ValueError):
+            self.episodis = []
         try:
             self.llocs = llegeix('dades', 'llocs.json')     # neu de cada cim amb fitxa, només de l'última imatge
         except OSError:
@@ -264,22 +275,14 @@ class Dades:
 
     def habitual(self, dia_m, zona_s2=TOT):
         """% de superfície nevada (Sentinel-2) respecte a la mitjana de les altres temporades: el MATEIX càlcul que la portada
-        (index.html, pintaComparacio / habitualZona + serieInterpolada) i xarxes/targeta.py, amb les imatges fins al dilluns.
+        (scripts/serie_s2.py i serie-s2.js), amb les imatges fins al dilluns.
         'altres' = superfície de cada una de les altres temporades el mateix dia (per a «fa un any» i els extrems)."""
         fins = dia_m.isoformat()
         dies = [d for d in self.serie_tota if d['data'] <= fins and dins_temporada_s2(d['data'])]
-        actual = temporada_s2(fins)
-        anys = sorted({temporada_s2(d['data']) for d in dies} - {actual})
-        altres = [(a, x) for a, x in ((a, interpolada_s2(dies, a, zona_s2)) for a in anys) if x]
-        meva = interpolada_s2(dies, actual, zona_s2) or []
-        for k in range(len(meva) - 1, -1, -1):
-            v = [x[k] for a, x in altres if x[k] is not None]
-            if meva[k] is not None and len(v) >= 3 and sum(v):
-                mitj = sum(v) / len(v)
-                return {'dia': (dt.date(actual, 11, 1) + dt.timedelta(days=k * PAS_S2)).isoformat(), 'km2': meva[k], 'mitjana': mitj,
-                        'pct': round(100 * meva[k] / mitj), 'terc': tercils_pct(v, mitj), 'des_de': min(anys), 'fins_a': max(anys) + 1,
-                        'altres': {a: round(x[k]) for a, x in altres if x[k] is not None}}
-        return None
+        h = serie_s2.habitual(dies, fins, zona_s2, 100)
+        return h and {'dia': h['dia'], 'km2': h['valor'], 'mitjana': h['mitjana'], 'pct': h['pct'], 'terc': h['terc'],
+                      'des_de': min(h['anys']), 'fins_a': max(h['anys']) + 1, 'altres': {a: round(v) for a, v in h['altres'].items()},
+                      'altres_km2': list(h['altres'].values())}
 
     def aigua(self, dia_m):
         """Millor estimació de l'aigua a la neu (Sentinel-2 + estacions), la mateixa que hidrologia.html:
@@ -303,6 +306,20 @@ class Dades:
         return [[d['data'], round(d['zones'][TOT]['neu_est_ha'] / 100)] for d in self.s2 if ini <= d['data'] <= dia_m.isoformat()]
 
 
+# Correccions de cròniques ja publicades: surten com a nota visible a cronica.html, al butlletí i a l'RSS.
+# Després d'afegir-ne una: python scripts/cronica.py --refes AAAA-MM-DD (torna a escriure només aquell dilluns).
+CORRECCIONS = {
+    '2026-11-30': {
+        'ca': 'Corregida el 22 de desembre de 2026. La superfície nevada era el 66 % de l\'habitual, menys neu que de costum, i no el 92 % que deia aquesta crònica. El càlcul anterior agafava el dia abans de la imatge i omplia massa dies sense observació. També canvien les comparacions per zones i amb altres temporades. Els km² nevats són els mateixos.',
+        'es': 'Corregida el 22 de diciembre de 2026. La superficie nevada era el 66 % de lo habitual, menos nieve que de costumbre, y no el 92 % que decía esta crónica. El cálculo anterior tomaba el día previo a la imagen y rellenaba demasiados días sin observación. También cambian las comparaciones por zonas y con otras temporadas. Los km² nevados son los mismos.',
+        'en': 'Corrected on 22 December 2026. The snow-covered area was 66 % of normal, less snow than usual, not the 92 % this report gave. The earlier calculation used the day before the image and filled in too many days without observations. The comparisons by zone and with other seasons also change. The snow-covered km² are the same.'},
+    '2026-12-07': {
+        'ca': 'Corregida el 22 de desembre de 2026. La setmana anterior la neu era el 66 % de l\'habitual, no el 92 %, i el Cadí-Moixeró és ara al 97 %, no al 103 %. La resta de xifres són les mateixes.',
+        'es': 'Corregida el 22 de diciembre de 2026. La semana anterior la nieve era el 66 % de lo habitual, no el 92 %, y el Cadí-Moixeró está ahora en el 97 %, no en el 103 %. Las demás cifras son las mismas.',
+        'en': 'Corrected on 22 December 2026. The week before, snow was 66 % of normal, not 92 %, and Cadí-Moixeró is now at 97 %, not 103 %. All other figures are the same.'},
+}
+
+
 # ---------------------------------------------------------------- textos
 T = {
     'ca': {
@@ -311,6 +328,7 @@ T = {
         'ara': 'El {0}, el satèl·lit Sentinel-2 veia {1} km² nevats al Pirineu català, {2} % del terreny per sobre dels 1.000 m.',
         'compara': ' A la imatge clara anterior, del {0}, n\'hi havia {1} km²: la superfície nevada ha variat {2} km².',
         'repe': ' No hi ha cap imatge clara més nova: és la mateixa que la setmana passada.',
+        'parcials': ' Sentinel-2 també hi va passar {0}, però la passada només cobria la part est, menys de la meitat de l\'àrea.', 'dia': 'el {0}',
         'passades': ' Des de llavors el satèl·lit hi ha passat {0}, però amb massa núvols per comptar la neu (cal veure almenys el {1} % del terreny).', 'pas': 'el {0} ({1} % visible)', 'i': ' i ',
         'zona_mes': ' On més ha canviat és {0} ({1} km²).',
         'zona_mes2': ' On més ha canviat és {0} ({1} km²) i {2} ({3} km²).',
@@ -319,13 +337,14 @@ T = {
         'zones_hab_tot': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sota: de {0} % {1} a {2} % {3}.',
         'zones_hab_sobre': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sobre: de {0} % {1} a {2} % {3}.',
         'hab_set': ' La setmana passada era {0} %.',
-        'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors des del 2017, la que tenia més neu en aquesta data era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).', 'ext_sota': ' Ara n\'hi ha menys que en totes elles.', 'ext_sobre': ' Ara n\'hi ha més que en totes elles.',
+        'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors des del 2017, la que tenia més neu en aquesta data era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).',
         'cims': 'Dels {0} cims amb fitxa al web, els més blancs són {1} ({2} %) i {3} ({4} %), i els que tenen menys neu, {5} ({6} %) i {7} ({8} %): és la part del terreny nevat a l\'altitud de cada cim i al seu voltant.',
         'cims_hab': ' Comparats amb l\'habitual per aquestes dates (estimació BETA), {0}.', 'cims_n': {'menys': '{0} en tenen menys que de costum', 'normal': '{0} una quantitat normal', 'mes': '{0} més que de costum'},
         'de': 'de', 'a': 'a',
         'pic': ' Entremig, el {0}, havia arribat a {1} km².',
         'cota': 'La cota de neu (on més de la meitat del terreny és nevat) és cap als {0} m a les obagues', 'cota_s': ' i cap als {0} m a les solanes', 'cota_s_no': ', i a les solanes la neu encara no cobreix la meitat del terreny',
         'cota_dif': ' ({0} m respecte a la imatge anterior)', 'punt': '.',
+        'pos': 'Per a la data del {0}, aquesta és la {1} temporada amb més neu de les {2} que es poden comparar. ', 'pos1': 'Per a la data del {0}, aquesta és la temporada amb més neu de les {2} que es poden comparar. ', 'posn': 'Per a la data del {0}, aquesta és la temporada amb menys neu de les {2} que es poden comparar. ',
         'hab': 'Comparat amb la mitjana de les temporades {0} vistes per Sentinel-2, la superfície nevada del {1} és {2} % de l\'habitual: {3}.',
         'modis': ' Amb la perspectiva més llarga dels hiverns des del 2000 (satèl·lit MODIS, de menys detall), és la {0} temporada amb més neu en aquesta data, de {1}.',
         'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum', 'molt_menys': 'molta menys neu que de costum',
@@ -334,6 +353,9 @@ T = {
         'aigua_cap': 'Encara gairebé no hi ha aigua guardada a la neu (estimació del {0} amb Sentinel-2 i les estacions).',
         'fusio_ok': ' Amb la neu acumulada fins ara, el model de fusió (MODIS i ERA5-Land, des del 2000) apunta a {0}.', 'fusio_hora': '{0} dies abans del normal', 'fusio_tard': '{0} dies més tard del normal', 'fusio_normal': 'dates normals',
         'rang': ['1a', '2a', '3a', '4a', '5a', '6a', '7a', '8a', '9a', '10a'], 'rang_n': '{0}a',
+        'ep_nevada': ' La nevada {0}, {1}, ha emblanquinat {2} km² i {3} (MODIS).', 'ep_fusio': ' La fusió ràpida {0} s\'ha endut {2} km² de neu i {3} (MODIS).',
+        'ep_atlantica': "d'entrada atlàntica", 'ep_mediterrania': "d'entrada mediterrània", 'ep_general': 'general a tot el Pirineu', 'ep_local': 'local',
+        'ep_1': 'és la més gran des del 2000', 'ep_n': 'és la {0} més gran des del 2000', 'ep_t1': 'és la més gran de la temporada', 'ep_tn': 'és la {0} més gran de la temporada',
     },
     'es': {
         'puja': 'La nieve gana terreno: {0} km²', 'baixa': 'La nieve retrocede: {0} km²',
@@ -341,6 +363,7 @@ T = {
         'ara': 'El {0}, el satélite Sentinel-2 veía {1} km² nevados en el Pirineo catalán, el {2} % del terreno por encima de 1.000 m.',
         'compara': ' En la imagen clara anterior, del {0}, había {1} km²: la superficie nevada ha variado {2} km².',
         'repe': ' No hay ninguna imagen clara más reciente: es la misma que la semana pasada.',
+        'parcials': ' Sentinel-2 también pasó {0}, pero el paso solo cubría la parte este, menos de la mitad del área.', 'dia': 'el {0}',
         'passades': ' Desde entonces el satélite ha pasado {0}, pero con demasiadas nubes para contar la nieve (hay que ver al menos el {1} % del terreno).', 'pas': 'el {0} ({1} % visible)', 'i': ' y ',
         'zona_mes': ' Donde más ha cambiado es en {0} ({1} km²).',
         'zona_mes2': ' Donde más ha cambiado es en {0} ({1} km²) y en {2} ({3} km²).',
@@ -349,13 +372,14 @@ T = {
         'zones_hab_tot': ' Respecto a lo habitual en estas fechas, todas las zonas están por debajo: del {0} % {1} al {2} % {3}.',
         'zones_hab_sobre': ' Respecto a lo habitual en estas fechas, todas las zonas están por encima: del {0} % {1} al {2} % {3}.',
         'hab_set': ' La semana pasada era el {0} %.',
-        'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores desde 2017, la que tenía más nieve en esta fecha era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).', 'ext_sota': ' Ahora hay menos que en todas ellas.', 'ext_sobre': ' Ahora hay más que en todas ellas.',
+        'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores desde 2017, la que tenía más nieve en esta fecha era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).',
         'cims': 'De las {0} cimas con ficha en la web, las más blancas son {1} ({2} %) y {3} ({4} %), y las que tienen menos nieve, {5} ({6} %) y {7} ({8} %): es la parte del terreno nevado a la altitud de cada cima y a su alrededor.',
         'cims_hab': ' Comparadas con lo habitual en estas fechas (estimación BETA), {0}.', 'cims_n': {'menys': '{0} tienen menos nieve de lo habitual', 'normal': '{0} una cantidad normal', 'mes': '{0} más de lo habitual'},
         'de': 'de', 'a': 'en',
         'pic': ' Entre medias, el {0}, había llegado a {1} km².',
         'cota': 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los {0} m en las umbrías', 'cota_s': ' y hacia los {0} m en las solanas', 'cota_s_no': ', y en las solanas la nieve aún no cubre la mitad del terreno',
         'cota_dif': ' ({0} m respecto a la imagen anterior)', 'punt': '.',
+        'pos': 'Para la fecha del {0}, esta es la {1} temporada con más nieve de las {2} que se pueden comparar. ', 'pos1': 'Para la fecha del {0}, esta es la temporada con más nieve de las {2} que se pueden comparar. ', 'posn': 'Para la fecha del {0}, esta es la temporada con menos nieve de las {2} que se pueden comparar. ',
         'hab': 'Comparada con la media de las temporadas {0} vistas por Sentinel-2, la superficie nevada del {1} es el {2} % de lo habitual: {3}.',
         'modis': ' Con la perspectiva más larga de los inviernos desde 2000 (satélite MODIS, de menos detalle), es la {0} temporada con más nieve en esta fecha, de {1}.',
         'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual', 'molt_menys': 'mucha menos nieve de lo habitual',
@@ -364,6 +388,9 @@ T = {
         'aigua_cap': 'Aún casi no hay agua guardada en la nieve (estimación del {0} con Sentinel-2 y las estaciones).',
         'fusio_ok': ' Con la nieve acumulada hasta ahora, el modelo de fusión (MODIS y ERA5-Land, desde 2000) apunta a {0}.', 'fusio_hora': '{0} días antes de lo normal', 'fusio_tard': '{0} días más tarde de lo normal', 'fusio_normal': 'fechas normales',
         'rang': ['1.ª', '2.ª', '3.ª', '4.ª', '5.ª', '6.ª', '7.ª', '8.ª', '9.ª', '10.ª'], 'rang_n': '{0}.ª',
+        'ep_nevada': ' La nevada {0}, {1}, ha cubierto de blanco {2} km² y {3} (MODIS).', 'ep_fusio': ' La fusión rápida {0} se ha llevado {2} km² de nieve y {3} (MODIS).',
+        'ep_atlantica': 'de entrada atlántica', 'ep_mediterrania': 'de entrada mediterránea', 'ep_general': 'generalizada en todo el Pirineo', 'ep_local': 'local',
+        'ep_1': 'es la mayor desde 2000', 'ep_n': 'es la {0} mayor desde 2000', 'ep_t1': 'es la mayor de la temporada', 'ep_tn': 'es la {0} mayor de la temporada',
     },
     'en': {
         'puja': 'Snow gains ground: {0} km²', 'baixa': 'Snow retreats: {0} km²',
@@ -371,6 +398,7 @@ T = {
         'ara': 'On {0}, the Sentinel-2 satellite saw {1} km² of snow in the Catalan Pyrenees, {2} % of the ground above 1,000 m.',
         'compara': ' In the previous clear image, from {0}, there were {1} km²: the snow-covered area changed by {2} km².',
         'repe': ' There is no newer clear image: it is the same one as last week.',
+        'parcials': ' Sentinel-2 also flew over on {0}, but the pass covered only the eastern part, less than half of the area.', 'dia': '{0}',
         'passades': ' Since then the satellite has flown over on {0}, but with too much cloud to measure the snow (at least {1} % of the ground must be visible).', 'pas': '{0} ({1} % visible)', 'i': ' and ',
         'zona_mes': ' The biggest change was in {0} ({1} km²).',
         'zona_mes2': ' The biggest changes were in {0} ({1} km²) and {2} ({3} km²).',
@@ -379,13 +407,14 @@ T = {
         'zones_hab_tot': ' Compared with what is normal for the date, every zone is below: from {0} % {1} to {2} % {3}.',
         'zones_hab_sobre': ' Compared with what is normal for the date, every zone is above: from {0} % {1} to {2} % {3}.',
         'hab_set': ' Last week it was {0} %.',
-        'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons since 2017, the snowiest on this date was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).', 'ext_sota': ' There is less now than in any of them.', 'ext_sobre': ' There is more now than in any of them.',
+        'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons since 2017, the snowiest on this date was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).',
         'cims': 'Of the {0} peaks with their own page on the site, the whitest are {1} ({2} %) and {3} ({4} %), and those with the least snow, {5} ({6} %) and {7} ({8} %): this is the share of snow-covered ground at each peak\'s altitude and around it.',
         'cims_hab': ' Compared with what is normal for the date (BETA estimate), {0}.', 'cims_n': {'menys': '{0} have less snow than usual', 'normal': '{0} about the usual amount', 'mes': '{0} more than usual'},
         'de': 'by', 'a': 'in',
         'pic': ' In between, on {0}, it had reached {1} km².',
         'cota': 'The snow line (where more than half the ground is snow-covered) is at around {0} m on north-facing slopes', 'cota_s': ' and around {0} m on south-facing slopes', 'cota_s_no': ', while on south-facing slopes snow still covers less than half the ground',
         'cota_dif': ' ({0} m compared with the previous image)', 'punt': '.',
+        'pos': 'For {0}, this is the {1} snowiest of the {2} seasons that can be compared. ', 'pos1': 'For {0}, this is the snowiest of the {2} seasons that can be compared. ', 'posn': 'For {0}, this is the least snowy of the {2} seasons that can be compared. ',
         'hab': 'Compared with the average of the {0} seasons seen by Sentinel-2, the snow-covered area on {1} is {2} % of normal: {3}.',
         'modis': ' Over the longer view of the winters since 2000 (MODIS satellite, less detailed), it is the {0} snowiest season on this date, out of {1}.',
         'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual', 'molt_menys': 'much less snow than usual',
@@ -394,6 +423,9 @@ T = {
         'aigua_cap': 'There is still hardly any water stored in the snow (estimate of {0} with Sentinel-2 and the stations).',
         'fusio_ok': ' With the snow accumulated so far, the melt model (MODIS and ERA5-Land, since 2000) points to {0}.', 'fusio_hora': '{0} days earlier than normal', 'fusio_tard': '{0} days later than normal', 'fusio_normal': 'normal dates',
         'rang': ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th'], 'rang_n': '{0}th',
+        'ep_nevada': ' The snowfall {0}, {1}, whitened {2} km² and {3} (MODIS).', 'ep_fusio': ' The rapid melt {0} took away {2} km² of snow and {3} (MODIS).',
+        'ep_atlantica': 'coming in from the Atlantic', 'ep_mediterrania': 'coming in from the Mediterranean', 'ep_general': 'widespread across the Pyrenees', 'ep_local': 'local',
+        'ep_1': 'is the largest since 2000', 'ep_n': 'is the {0} largest since 2000', 'ep_t1': 'is the largest of the season', 'ep_tn': 'is the {0} largest of the season',
     },
 }
 
@@ -412,16 +444,11 @@ def rang(n, l):
     return f(T[l]['rang_n'], n)
 
 
-def tercils_pct(v, mitj):
-    """Terç central de les altres temporades a la mateixa data, en % de la mitjana (index.html, tercilsPct)."""
-    vk = sorted(x for x in v if x is not None)
-    if len(vk) < 5 or not mitj:
-        return None
-    return [round(100 * vk[js_round((len(vk) - 1) / 3)] / mitj), round(100 * vk[js_round(2 * (len(vk) - 1) / 3)] / mitj)]
-
-
-def js_round(x):
-    return int(math.floor(x + 0.5))
+def hab_txt(pct, e, l):
+    """% de l'habitual d'una zona per a una frase: si hi ha neu però no arriba a l'1 %, «menys de l'1» i no «0»."""
+    if pct == 0 and (e.get('km2') or e.get('pct')):
+        return {'ca': "menys de l'1", 'es': 'menos del 1', 'en': 'less than 1'}[l]
+    return str(pct)
 
 
 def judici(pc, terc=None):
@@ -442,9 +469,11 @@ def cims_de(D, imatge, previ):
     return None
 
 
-def cronica(D, dilluns, darrera, previ=None):
+def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     """Crònica del dilluns donat (data). darrera = és la més recent (hi afegeix l'estimació de fusió).
-    previ = la crònica que ja hi havia escrita per a aquest dilluns (per conservar la neu dels cims)."""
+    previ = la crònica que ja hi havia escrita per a aquest dilluns (per conservar la neu dels cims).
+    amb_episodi = hi afegeix la frase de la gran nevada o fusió de la setmana (dades/episodis.json), si n'hi ha:
+    només a les cròniques noves (les passades no es reescriuen)."""
     im = D.imatge(dilluns.isoformat())
     if not im or temporada(dt.date.fromisoformat(im['data'])) != temporada(dilluns):
         return None
@@ -463,7 +492,9 @@ def cronica(D, dilluns, darrera, previ=None):
         x['anterior'] = ant['data']
         x['km2_ant'] = round(z0['neu_est_ha'] / 100)
         x['dif_km2'] = round(km - z0['neu_est_ha'] / 100)
-        difs = [(im['zones'][z]['neu_est_ha'] / 100 - ant['zones'][z]['neu_est_ha'] / 100, z) for z in im['zones'] if z != TOT and z in ant['zones']]
+        # Cada zona només es compara entre dies en què se'n veia almenys la meitat (la mateixa regla que la portada, MAX_TAPAT)
+        vista = lambda d, z: (d['zones'][z].get('pct_sense_dades') or 0) <= MAX_TAPAT
+        difs = [(im['zones'][z]['neu_est_ha'] / 100 - ant['zones'][z]['neu_est_ha'] / 100, z) for z in im['zones'] if z != TOT and z in ant['zones'] and vista(im, z) and vista(ant, z)]
         if difs:
             dz = max(difs, key=lambda d: abs(d[0]))
             x['zona_mes'], x['zona_dif'] = dz[1], round(dz[0])
@@ -483,6 +514,9 @@ def cronica(D, dilluns, darrera, previ=None):
     h = D.habitual(dilluns)
     if h:
         x['habitual'] = h
+        if len(h['altres']) >= 5:      # posició entre les temporades que es poden comparar (1a = més neu), com la portada
+            h['lloc'], h['de'] = 1 + sum(1 for v in h['altres_km2'] if v > h['km2']), len(h['altres']) + 1
+        del h['altres_km2']
     h_ant = D.habitual(dilluns - dt.timedelta(days=7))
     if h and h_ant and h_ant['dia'] < h['dia']:
         x['habitual_ant'] = {'dia': h_ant['dia'], 'pct': h_ant['pct']}
@@ -509,6 +543,9 @@ def cronica(D, dilluns, darrera, previ=None):
     if s:
         x['swe'] = s
     area = km * 100 / z1['pct_nevat'] if z1.get('pct_nevat') else None
+    ep = episodi_setmana(D.episodis, dilluns) if amb_episodi else None
+    if ep:
+        x['episodi'] = {k: ep.get(k) for k in ('id', 'tipus', 'inici', 'fi', 'km2', 'classe', 'rang', 'rang_temporada')}
     if darrera and D.fusio:
         e = D.fusio.get('estimacio', {}).get(TOT)
         if e and e.get('valida'):
@@ -532,9 +569,15 @@ def cronica(D, dilluns, darrera, previ=None):
         if repe:
             t1 += L['repe']
             pas = [(d, v) for d, v in sorted(D.passades.items()) if im['data'] < d <= dilluns.isoformat() and v < VISIBLE_MIN]
+            mig = [d for d, v in pas if d in D.parcials]
+            pas = [(d, v) for d, v in pas if d not in D.parcials]
             if pas:
                 llista = [f(L['pas'], data_txt(d, l), v) for d, v in pas]
                 t1 += f(L['passades'], (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0], VISIBLE_MIN)
+            if mig:
+                llista = [f(L['dia'], data_txt(d, l)) for d in mig]
+                llista = (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0]
+                t1 += f(L['parcials'], llista)
         elif ant:
             t1 += f(L['compara'], data_txt(ant['data'], l), nf(x['km2_ant'], l), nf_sig(x['dif_km2'], l))
             if x.get('pic'):
@@ -544,6 +587,8 @@ def cronica(D, dilluns, darrera, previ=None):
                 t1 += f(L['zona_mes'], zona(zd[0][0], l), nf_sig(zd[0][1], l))
             elif len(zd) == 2:
                 t1 += f(L['zona_mes2'], zona(zd[0][0], l), nf_sig(zd[0][1], l), zona(zd[1][0], l), nf_sig(zd[1][1], l))
+        if ep:
+            t1 += frase_episodi(ep, l)
         p.append(t1)
         tipus.append('setmana')
         # 2. Per zones: on hi ha més neu i on menys (% del terreny de cada zona); i respecte a l'habitual de cada zona
@@ -555,11 +600,12 @@ def cronica(D, dilluns, darrera, previ=None):
             hz = sorted([z for z in zs if 'hab' in zs[z]], key=lambda z: -zs[z]['hab'])
             if len(hz) >= 4 and h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
                 alt, baix = hz[0], hz[-1]
+                hb = lambda z: hab_txt(zs[z]['hab'], zs[z], l)
                 ja, jb = JUDICI_3[zs[alt]['judici']], JUDICI_3[zs[baix]['judici']]
                 if ja == 'menys' or jb == 'mes':
-                    tz += f(L['zones_hab_tot' if ja == 'menys' else 'zones_hab_sobre'], zs[alt]['hab'], prep(L['a'], zona(alt, l), l), zs[baix]['hab'], prep(L['a'], zona(baix, l), l))
+                    tz += f(L['zones_hab_tot' if ja == 'menys' else 'zones_hab_sobre'], hb(alt), prep(L['a'], zona(alt, l), l), hb(baix), prep(L['a'], zona(baix, l), l)).replace('al menos del', 'a menos del')
                 else:
-                    tz += f(L['zones_hab'], zona(alt, l), zs[alt]['hab'], zona(baix, l), zs[baix]['hab'])
+                    tz += f(L['zones_hab'], zona(alt, l), hb(alt), zona(baix, l), hb(baix))
             p.append(tz)
             tipus.append('zones')
         if x['cota_n'] and km >= 100:
@@ -571,7 +617,8 @@ def cronica(D, dilluns, darrera, previ=None):
             tipus.append('cota')
         # 3. Respecte a l'habitual: Sentinel-2 (la xifra de la portada); MODIS només per situar-ho entre els 25 hiverns
         if h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
-            t3 = f(L['hab'], '%d–%d' % (h['des_de'], h['fins_a']), data_txt(h['dia'], l), el_pc(str(h['pct']), l), L[judici(h['pct'], h.get('terc'))])
+            t3 = f(L['pos1' if h['lloc'] == 1 else 'posn' if h['lloc'] == h['de'] else 'pos'], data_txt(h['dia'], l), rang(h['lloc'], l), h['de']) if h.get('lloc') else ''
+            t3 += f(L['hab'], '%d–%d' % (h['des_de'], h['fins_a']), data_txt(h['dia'], l), el_pc(str(h['pct']), l), L[judici(h['pct'], h.get('terc'))])
             if x.get('habitual_ant'):
                 t3 += f(L['hab_set'], el_pc(str(x['habitual_ant']['pct']), l) if l == 'ca' else x['habitual_ant']['pct'])
             al = h.get('altres') or {}
@@ -582,10 +629,8 @@ def cronica(D, dilluns, darrera, previ=None):
             if len(al) >= 5:
                 amax, amin = max(al, key=al.get), min(al, key=al.get)
                 t3 += f(L['extrems'], nom_temporada(amax), nf(round(al[amax], -1), l), nom_temporada(amin), nf(round(al[amin], -1), l))
-                if h['km2'] < al[amin]:
-                    t3, extrem = t3 + L['ext_sota'], True
-                elif h['km2'] > al[amax]:
-                    t3, extrem = t3 + L['ext_sobre'], True
+                if h['km2'] < al[amin] or h['km2'] > al[amax]:
+                    extrem = True      # ja ho diu la posició, a la primera frase del paràgraf
             # Si Sentinel-2 ja la situa per sota o per sobre de totes les temporades, no s'hi afegeix el rànquing MODIS, que pot dir
             # el contrari (menys detall; el mateix criteri que xarxes/records.py: si es contradiuen, mana Sentinel-2)
             if m and m['normal'] >= MIN_NORMAL and not extrem:
@@ -631,7 +676,10 @@ def cronica(D, dilluns, darrera, previ=None):
             tipus.append('aigua')
         out['titol'][l] = tit
         out['tipus'] = tipus
-        out['paragrafs'][l] = [re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm')) for q in p]
+        nbsp = lambda q: re.sub(r'(\d) m\b', '\\1\u00a0m', q.replace(' %', '\u00a0%').replace(' km²', '\u00a0km²').replace(' hm³', '\u00a0hm³').replace(' mm', '\u00a0mm'))
+        out['paragrafs'][l] = [nbsp(q) for q in p]
+        if out['data'] in CORRECCIONS:
+            out.setdefault('correccio', {})[l] = nbsp(CORRECCIONS[out['data']][l])
     return out
 
 
@@ -639,7 +687,7 @@ def rss(index, cron):
     items = []
     for e in index[:20]:
         c = cron[e['data']]
-        cos = ''.join('<p>%s</p>' % escape(p) for p in c['paragrafs']['ca'])
+        cos = ''.join('<p>%s</p>' % escape(p) for p in ([c['correccio']['ca']] if c.get('correccio') else []) + c['paragrafs']['ca'])
         d = dt.datetime.combine(dt.date.fromisoformat(e['data']), dt.time(8, 0), dt.timezone.utc)
         items.append('<item><title>%s</title><link>%scronica.html#%s</link><guid isPermaLink="false">cronica-%s</guid><pubDate>%s</pubDate><description>%s</description></item>'
                      % (escape(c['titol']['ca']), URL, e['data'], e['data'], d.strftime('%a, %d %b %Y %H:%M:%S +0000'), escape(cos)))
@@ -652,6 +700,7 @@ def rss(index, cron):
 
 def main():
     totes = '--totes' in sys.argv
+    refes = sys.argv[sys.argv.index('--refes') + 1:] if '--refes' in sys.argv else []
     D = Dades()
     avui = dt.date.today()
     dilluns = avui - dt.timedelta(days=avui.weekday())
@@ -664,15 +713,19 @@ def main():
         dies.append(d)
         d += dt.timedelta(days=7)
     for d in dies:
+        if refes and d.isoformat() not in refes:
+            continue
         cami = os.path.join(dir_c, d.isoformat() + '.json')
         darrera = d == dilluns
-        if os.path.exists(cami) and not totes and not darrera and (dilluns - d).days > 7:
+        if os.path.exists(cami) and not totes and not refes and not darrera and (dilluns - d).days > 7:
             continue                      # les antigues no es toquen (la de la setmana passada sí, per si han arribat dades)
         previ = None
         if os.path.exists(cami):
             with open(cami, encoding='utf-8') as fh:
                 previ = json.load(fh)
-        c = cronica(D, d, darrera, previ)
+        # La frase de l'episodi només a la crònica d'aquesta setmana (es torna a escriure cada dia fins al dilluns
+        # següent, i així arriben les dades d'ERA5-Land, que van uns dies tard); les passades queden com eren
+        c = cronica(D, d, darrera, previ, amb_episodi=darrera)
         if c:
             with open(cami, 'w', encoding='utf-8') as fh:
                 json.dump(c, fh, ensure_ascii=False, separators=(',', ':'))

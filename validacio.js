@@ -350,6 +350,35 @@
     .then(productes).catch(function () { $('t-productes').querySelector('tbody').innerHTML = '<tr><td colspan="4">–</td></tr>'; })
     .then(carregat);
 
+  // Recàlcul setmanal fora d'Earth Engine (dades/recalcul.json, qualitat/recalcul). Sense dades, el bloc no surt
+  function recalcul(d) {
+    var dies = (d.dies || []).filter(function (x) { return x.web && x.l1c && x.l2a; }), u = dies[dies.length - 1];
+    if (!u) { return; }
+    var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+    function dia(t) { return Number(t.slice(8)) + ' ' + MESOS[Number(t.slice(5, 7)) - 1] + ' ' + t.slice(0, 4); }
+    function km(v) { return num(v, v != null && v < 10 ? 1 : 0); }
+    function dif(x, k, i) { return x[k].pct[i] == null || x.web.pct[i] == null ? null : x[k].pct[i] - x.web.pct[i]; }
+    function signe(v) { var t = num(Math.abs(v), 1); return (/[1-9]/.test(t) ? (v < 0 ? '−' : '+') : '') + t; }
+    function mitjana(k) { return dies.reduce(function (s, x) { return s + Math.abs(dif(x, k, 0)); }, 0) / dies.length; }
+    function cel(x, k, i, et) {
+      var v = dif(x, k, i);
+      return '<td class="n" data-et="' + et + '"><span>' + km(x[k].km2[i]) + '</span>' + (k === 'web' || v == null ? ' <small>&nbsp;</small>' : ' <small>(' + signe(v) + ')</small>') + '</td>';
+    }
+    function fila(x, i, nom) { return '<tr><td><b>' + esc(nom) + '</b></td>' + cel(x, 'web', i, 'Web') + cel(x, 'l1c', i, 'Mateixa imatge') + cel(x, 'l2a', i, 'Imatge corregida') + '</tr>'; }
+    $('rc-dia').textContent = 'Imatge del ' + dia(u.data) + ': ' + km(u.web.km2[0]) + ' km² nevats al web, ' + km(u.l1c.km2[0]) + ' km² amb la mateixa imatge i ' + km(u.l2a.km2[0]) + ' km² amb la imatge corregida de l\'atmosfera.';
+    $('rc-mitjana').textContent = dies.length < 3 ? '' : 'En ' + num(dies.length) + ' dies comparats, el percentatge nevat canvia de mitjana ' + num(mitjana('l1c'), 1) + ' punts amb la mateixa imatge i ' + num(mitjana('l2a'), 1) + ' punts amb la corregida.';
+    // Quina part de la diferència entre les dues imatges és dins del bosc (sumant els dies)
+    var b = [0, 1].map(function (i) { return dies.reduce(function (s, x) { return s + Math.abs(x.l2a.bosc_obert_km2[i] - x.l1c.bosc_obert_km2[i]); }, 0); });
+    var part = b[0] / (b[0] + b[1]);
+    $('rc-bosc').hidden = !(dies.length >= 3 && part > 0.6); $('rc-mitjana').hidden = dies.length < 3;
+    $('rc-bosc').textContent = dies.length >= 3 && part > 0.6 ? 'El ' + num(100 * part) + ' % de la diferència entre totes dues imatges és dins del bosc, on la neu costa més de veure.' : '';
+    $('t-recalcul').querySelector('tbody').innerHTML = d.zones.map(function (z, i) { return u.web.km2[i] == null ? '' : fila(u, i, z); }).join('');
+    $('t-recalcul-dies').querySelector('tbody').innerHTML = dies.slice(-10).reverse().map(function (x) { return fila(x, 0, dia(x.data)); }).join('');
+    $('recalcul-bloc').hidden = false;
+  }
+  fetch('dades/recalcul.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); })
+    .then(recalcul).catch(function () { /* el bloc es queda amagat */ });
+
   // Torna a dibuixar els gràfics si canvia el tema clar/fosc
   new MutationObserver(tot).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
 })();
