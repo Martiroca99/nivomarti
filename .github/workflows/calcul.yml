@@ -1,13 +1,14 @@
 name: Prova del càlcul diari
 
 # Simula passades del satèl·lit (incompletes, repetides, a l'estiu, amb errors) i comprova què en fa scripts/actualitza_neu.py.
+# També prova els dies seguits amb neu, els parcs naturals i l'última vegada que es va veure cada punt.
 # No fa servir Earth Engine. També comprova que les versions de requirements.txt s'instal·len.
 on:
   pull_request:
-    paths: ['scripts/actualitza_neu.py', 'scripts/passades.py', 'requirements.txt', '.github/scripts/prova_calcul.py', '.github/workflows/calcul.yml']
+    paths: ['scripts/actualitza_neu.py', 'scripts/passades.py', 'scripts/neu_punt.py', 'scripts/persistencia.py', 'scripts/parcs.py', 'scripts/vist.py', 'requirements.txt', '.github/scripts/prova_calcul.py', '.github/scripts/prova_neu_fons.py', '.github/workflows/calcul.yml']
   push:
     branches: [main]
-    paths: ['scripts/actualitza_neu.py', 'scripts/passades.py', 'requirements.txt', '.github/scripts/prova_calcul.py', '.github/workflows/calcul.yml']
+    paths: ['scripts/actualitza_neu.py', 'scripts/passades.py', 'scripts/neu_punt.py', 'scripts/persistencia.py', 'scripts/parcs.py', 'scripts/vist.py', 'requirements.txt', '.github/scripts/prova_calcul.py', '.github/scripts/prova_neu_fons.py', '.github/workflows/calcul.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,3 +26,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python .github/scripts/prova_calcul.py
+      - run: python .github/scripts/prova_neu_fons.py

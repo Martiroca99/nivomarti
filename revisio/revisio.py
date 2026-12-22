@@ -311,6 +311,14 @@ def revisa_coherencia():
             probl += [f'{pag}: la xifra escrita a l\'HTML no és la d\'avui.json' for pag in dif_xifra(avui)]
     except Exception as e:
         probl.append(f'no es pot comprovar la xifra escrita a la portada: {e}')
+    # Neu dels parcs (scripts/parcs.py) i última vegada que es va veure cada punt (scripts/vist.py)
+    for f in ('dades/parcs.json', 'dades/neu_punt/vist.json'):
+        try:
+            d = llegeix_json(f)
+            if d.get('data') != act.get('data'):
+                avis('coherència', f'{f} és del {d.get("data")} i l\'última imatge és del {act.get("data")}')
+        except Exception as e:
+            avis('coherència', f'{f} no es pot llegir: {e}')
     # Les dades derivades han d'anar amb l'última imatge
     try:
         fusio = llegeix_json('dades/fusio.json')

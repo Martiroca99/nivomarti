@@ -83,6 +83,7 @@ def files():
     barr, clap = py(A, 'NEU_BARREJA'), py(A, 'CLAPES')
     val = dades('validacio.json')
     bosc = dades('bosc/index.json')['validacio']
+    pe = dades('persistencia.json')['validacio']
     s2 = (val.get('s2') or {}).get('global') or {}
     vp = dades('validacio_productes.json')
     ce = (vp.get('cota_estacions') or {})
@@ -174,6 +175,9 @@ def files():
         ('Avisos al mòbil', 'Avís d\'allaus', 'Perill ≥ %s (marcat)' % py('scripts/avisos.py', 'GRAU_MIN'), 'scripts/avisos.py', 'Escala europea de perill d\'allaus (EAWS), butlletí de l\'ICGC', 'oficial'),
         ('A la muntanya', 'Terreny d\'allaus (només al planificador de rutes)', 'Pendent ≥ 30° amb relleu de 30 m', 'ruta.js', 'Cal un pendent d\'uns 30° perquè surti una allau de placa (Schweizer et al. 2021). Un relleu de 30 m suavitza els pendents. No és una valoració del perill: mana el BPA i el Geoíndex d\'allaus de l\'ICGC', 'pub'),
         ('A la muntanya', 'Neu habitual a cada punt i «On falta la neu» (calendari per píxel)', 'Fotogrames setmanals del timelapse (Sentinel-2, NDSI ≥ 0,5), 9 temporades completes des del 2017; forats de núvol ≤ 2 setmanes omplerts; mediana si hi ha ≥ 5 temporades vistes', 'scripts/neu_punt.py', 'Setmanes amb neu al píxel vs setmanes amb ≥ 5 cm de gruix a 16 estacions XEMA (86 temporades-estació): el satèl·lit en compta 1,8 setmanes més de mitjana, error absolut mitjà de 4,5 setmanes, r = 0,68. Molt bé a Boí, Bonaigua, Certascan o Lac Redon (±2 setmanes); molt més neu al satèl·lit que a l\'estació a Ulldeter i Núria (+9 setmanes), segurament perquè l\'estació no representa el píxel (vent, terreny del voltant)', 'beta'),
+        ('A la muntanya', 'Dies seguits amb neu', 'Tirada més llarga de setmanes amb neu; no la talla una sola setmana sense neu ni un forat de núvol de %s setmanes o menys. Franges de %s m, sense bosc dens' % (py('scripts/neu_punt.py', 'FORAT_MAX'), py('scripts/persistencia.py', 'PAS')), 'scripts/persistencia.py',
+         'A les estacions XEMA, quan el satèl·lit veu una sola setmana sense neu entre dues amb neu, el 57 %% de les vegades n\'hi havia (32 de 56 casos). Contra %s hiverns-estació: biaix, en dies, %s; error mitjà, %s; r = %s' % (pe['n'], n(pe['biaix_dies']), n(pe['mae_dies']), n(pe['r'])), 'beta'),
+        ('A la muntanya', 'Parcs naturals: temporada «semblant»', 'Diferència ≤ %s %% de la mitjana del parc o ≤ %s km²' % (n(round(100 * py('scripts/parcs.py', 'SEMBLANT'))), n(py('scripts/parcs.py', 'SEMBLANT_KM2'))), 'scripts/parcs.py', 'Valor triat, més gran que l\'error de la graella de ~72 m dels mapes setmanals (un 3 % en 20 mapes de prova)', 'triat'),
         ('Aigua a la neu (hidrologia)', 'Densitat de la neu', 'Model alpí', 'hidrologia/swe_alta.py', 'Sturm et al. (2010)', 'pub'),
         ('Aigua a la neu (hidrologia)', 'Gruix fora de les estacions', 'Factor de cota amb estacions ≥ %s m' % n(py('hidrologia/swe_alta.py', 'ALT_REF')), 'hidrologia/swe_alta.py', 'Ajust nostre sense habilitat espacial demostrada' + ('. Contra la CHE (ERHIN, %s setmanes) segueix l\'evolució (r = %s); en conques diferents, dona el %s %% del seu volum total i el %s %% per km² (medianes)' % (er['n'], n(er['r']), round(100 * er['mediana_ratio']), round(100 * er['mediana_ratio_per_km2'])) if er.get('n') else '') + '. Per això només se\'n dona l\'ordre de magnitud', 'beta'),
     ]
