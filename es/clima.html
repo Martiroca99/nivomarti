@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=00c23aa5"></script>
+  <script src="i18n/es.js?v=db5f99c7"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -86,6 +86,7 @@
         <a href="es/clima.html#historia">Desde 2000</a>
         <a href="es/clima.html#context">La temporada</a>
         <a href="es/clima.html#atles">Atlas</a>
+        <a href="es/clima.html#grans-nevades">Grandes nevadas</a>
         <a href="es/clima.html#aigua">Agua en la nieve</a>
         <a href="es/clima.html#isoterma">Isoterma 0 °C</a>
         <a href="es/clima.html#fusio">Fusión y albedo</a>
@@ -684,6 +685,30 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </details>
 </section>
 
+<link rel="stylesheet" href="grans-nevades.css?v=1">
+<section class="dades revela gn" id="grans-nevades">
+  <h2>Las grandes nevadas desde 2000 <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2>
+  <p class="gn-titular" id="gn-titular">Cada gran nevada y cada fusión rápida que el satélite ha visto en el Pirineo catalán desde 2000, con su firma: si la nieve ha entrado por el oeste (atlántica) o por el este (mediterránea).</p>
+  <div class="gn-filtres">
+    <div class="xips gn-xips" id="gn-xips" role="group" aria-label="Tipo de episodio"></div>
+  </div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Cada nevada y cada fusión rápida, temporada a temporada (MODIS, contexto desde 2000)</h3><div class="ajuda" id="aj-ep" hidden><p><b>Qué muestra.</b> Cada punto es una gran nevada (encima de la línea de cada temporada) o una fusión rápida (debajo, en naranja), vistas por el satélite MODIS desde 2000.</p><p><b>Cómo leerlo.</b> Cuanto mayor es el punto, más km² de terreno han quedado blancos (o se han quedado sin nieve). El color dice por dónde ha entrado la nevada: azul, por el oeste (atlántica, sobre todo Arán y Ribagorçana); verde, por el este (mediterránea, sobre todo Ter-Freser y Perafita); lila, general en casi todo el Pirineo; gris, local. Toca un punto para ver su ficha.</p><p><b>Atención.</b> Los km² dicen cuánta superficie ha quedado blanca, no cuánta nieve ha caído: una nevada muy gruesa sobre nieve vieja gana pocos km². MODIS tiene píxeles de 500 m y no ve a través de las nubes: se compara el último día despejado de antes con el primero de después.</p><p class="ajuda-mes"><a href="es/com-funciona.html#episodis">Cómo se calcula →</a></p></div></div>
+    <div class="lloc gn-lloc"><canvas id="gn-graf"></canvas></div>
+    <p class="peu">MODIS (500 m) como contexto desde 2000. Desde 2017, cada episodio se comprueba con Sentinel-2 (20 m) cuando hay imágenes despejadas cerca.</p>
+  </div>
+  <div class="gn-fitxa" id="gn-fitxa" aria-live="polite" hidden></div>
+  <div class="grafic ample gn-grafic"><div class="cap-grafic"><h3>Por dónde ha entrado la nieve cada temporada (% de los km² ganados)</h3><div class="ajuda" id="aj-gn-reg" hidden><p><b>Qué muestra.</b> De toda la superficie que han blanqueado las grandes nevadas de una temporada, qué parte lo ha hecho con una nevada atlántica, mediterránea, general o local.</p><p><b>Cómo leerlo.</b> Una barra muy azul es un invierno de nevadas del oeste; una muy verde, de entradas de levante por el este.</p><p><b>Atención.</b> Cuenta km² ganados, no espesor. La temporada en curso aún no está completa.</p></div></div>
+    <div class="lloc"><canvas id="gn-reg"></canvas></div>
+    <p class="peu" id="gn-reg-peu">MODIS, contexto desde 2000.</p>
+  </div>
+  <details class="plec"><summary>Más detalles</summary>
+  <p>Una nevada entra en el catálogo cuando la superficie nevada de todo el Pirineo catalán crece más que el ruido normal de MODIS (el percentil 95 de los cambios en 3 días sin nieve caída, unos 50&nbsp;km²) entre dos días despejados separados como mucho 7 días, y el modelo ERA5-Land da nieve caída. Una fusión es rápida cuando la nieve retrocede más que en el 95&nbsp;% de los periodos sin nevada de la misma duración, con fusión en ERA5-Land o la isoterma de 0&nbsp;°C por encima de los 2.500&nbsp;m. La firma compara la ganancia relativa del oeste (Arán y Ribagorçana) con la del este (Ter-Freser y Perafita).</p>
+  <p id="gn-validacio">Validación con las estaciones de nieve de la XEMA: cargando…</p>
+  <p>Desde 2024-25 MODIS pasa con el sol más bajo en invierno y se equivoca más. En este catálogo, para el conjunto del Pirineo, no hemos visto ningún cambio claro, porque compara días muy cercanos: Sentinel-2 confirma una parte parecida de las nevadas antes y después. Mira en la ficha de cada episodio si está confirmado.</p>
+  <p>No es ninguna previsión ni dice nada del peligro de aludes: para la montaña, mira el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC. Datos abiertos: <a href="dades/episodis.json"><code>episodis.json</code></a> · <a href="es/com-funciona.html#episodis">método</a>.</p>
+  </details>
+</section>
+
 <section class="dades revela" id="aigua">
   <h2>Agua en la nieve</h2>
   <p class="intro-clima">El equivalente en agua de la nieve (SWE) es el agua que saldría si se fundiera toda. Es la reserva que alimentará los ríos y los embalses en primavera.</p>
@@ -779,5 +804,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="clima.js?v=58" defer></script>
 <script src="landsat-fotos.js?v=6" defer></script>
 <script src="atles.js?v=11" defer></script>
+<script src="grans-nevades.js?v=1" defer></script>
 </body>
 </html>
