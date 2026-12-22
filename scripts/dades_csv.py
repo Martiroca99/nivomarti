@@ -423,6 +423,41 @@ def swe(s2_versio):
     return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, act, s2_versio, calc, None, col, notes), col, files)}
 
 
+# ---------------------------------------------------------------- 5. Parcs naturals, setmana a setmana (scripts/parcs.py)
+def parcs(s2_versio):
+    d = llegeix('parcs.json')
+    P = d['parcs']
+    ids = d['columnes_setmanes'][2]
+    per = {p['id']: p for p in P}
+    col = [
+        ('data', d3('AAAA-MM-DD: diumenge del mapa setmanal, o dia de la imatge a la fila «imatge»', 'AAAA-MM-DD: domingo del mapa semanal, o día de la imagen en la fila «imatge»', 'YYYY-MM-DD: Sunday of the weekly map, or image date in the "imatge" row')),
+        ('tipus', d3('setmanal = última observació clara dels 14 dies anteriors (píxel de ~72 m); imatge = l\'última imatge clara, la de la portada (píxel de ~20 m)',
+                     'setmanal = última observación clara de los 14 días anteriores (píxel de ~72 m); imatge = la última imagen clara, la de la portada (píxel de ~20 m)',
+                     'setmanal = latest clear observation of the previous 14 days (~72 m pixel); imatge = the latest clear image, the one on the home page (~20 m pixel)')),
+        ('parc_id', d3('identificador curt del parc: ', 'identificador corto del parque: ', 'short park identifier: ')),
+        ('parc', d3('nom del parc (ICGC)', 'nombre del parque (ICGC)', 'park name (ICGC)')),
+        ('km2_ambit', d3('part del parc on es calcula la neu: dins de les set zones i a 1.000 m o més (km²)', 'parte del parque donde se calcula la nieve: dentro de las siete zonas y a 1.000 m o más (km²)', 'part of the park where snow is computed: inside the seven zones and at 1,000 m or above (km²)')),
+        ('neu_km2', d3('superfície nevada (km²); on hi ha núvols, estimada amb el % de la mateixa franja de 100 m. Buida si no es veu més de la meitat del parc',
+                       'superficie nevada (km²); donde hay nubes, estimada con el % de la misma franja de 100 m. Vacía si no se ve más de la mitad del parque',
+                       'snow-covered area (km²); under clouds, estimated from the same 100 m band. Empty if more than half the park is hidden')),
+        ('nevat_pct', d3('% de km2_ambit nevat', '% de km2_ambit nevado', '% of km2_ambit covered by snow')),
+    ]
+    col[2] = (col[2][0], {l: col[2][1][l] + ', '.join(ids) for l in IDIOMES})
+    files = []
+    for data, _, vals in d['setmanes']:
+        for i, v in zip(ids, vals):
+            a = per[i]['km2_ambit']
+            files.append([data, 'setmanal', i, per[i]['nom'], a, v, None if v is None else round(v / a * 100, 1)])
+    for p in P:
+        files.append([d['data'], 'imatge', p['id'], p['nom'], p['km2_ambit'], p.get('neu_km2'), p.get('pct_nevat')])
+    font = d3('Copernicus Sentinel-2 (ESA); límits: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)', 'Copernicus Sentinel-2 (ESA); límites: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)', 'Copernicus Sentinel-2 (ESA); boundaries: Institut Cartogràfic i Geològic de Catalunya (ICGC, CC BY 4.0)')
+    titol = d3('Superfície nevada als parcs naturals del Pirineu català, setmana a setmana des del 2017 (novembre a maig)',
+               'Superficie nevada en los parques naturales del Pirineo catalán, semana a semana desde 2017 (noviembre a mayo)',
+               'Snow-covered area in the natural parks of the Catalan Pyrenees, week by week since 2017 (November to May)')
+    nom = 'neu_parcs_naturals.csv'
+    return {nom: fitxer(nom, lambda l: capcalera(l, nom, titol, font, d['data'], s2_versio, d.get('m'), None, col, []), col, files)}
+
+
 def tots():
     r = llegeix('clima/resum.json')
     tot_modis = ((r.get('arees_km2') or {}).get("Tota l'àrea") or {}).get('total')
@@ -435,6 +470,8 @@ def tots():
         if m:
             sortida.update(diari(int(m.group(1)), llegeix('clima/' + f)))
     sortida.update(swe(s2_versio))
+    if os.path.exists(os.path.join(DADES, 'parcs.json')):
+        sortida.update(parcs(s2_versio))
     return sortida, s2_versio
 
 

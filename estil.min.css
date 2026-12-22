@@ -828,6 +828,19 @@ a.rd-k::after{top: 6px;right: 9px;color: var(--suau);font-size: 1rem;line-height
 .fu-any{display: flex;flex-direction: column;min-width: 5.6rem;padding: .35rem .6rem;border: 1px solid var(--targeta-vora,#d0d7de);border-radius: 8px;font-size: .88rem}
 .fu-any b{font-size: .75rem;font-weight: 600;opacity: .7}
 .fu-any.buit{opacity: .6;font-style: italic}
+.fu-dies-taula{width: 100%;max-width: 640px;border-collapse: separate;border-spacing: 3px;font-variant-numeric: tabular-nums;margin: .3rem 0 .6rem}
+.fu-dies-taula caption{text-align: left;font-size: .82rem;color: var(--suau);padding: 0 0 .3rem 3px}
+.fu-dies-taula th{font-size: .82rem;font-weight: 600;color: var(--suau);text-align: center;padding: 3px 2px}
+.fu-dies-taula th[scope="row"]{text-align: left;white-space: nowrap}
+.fu-dies-taula td{position: relative;text-align: center;padding: 7px 2px 9px;border-radius: 6px;background: linear-gradient(var(--neu),var(--neu)) left bottom / var(--d,0%) 4px no-repeat,rgba(127,150,180,.12)}
+.fu-dies-taula td.sel{outline: 2px solid var(--neu);font-weight: 700}
+.taula-wrap .pq-taula td:not(.pq-neu){white-space: normal}
+.pq-taula td small{display: block;font-weight: 400;font-size: .8rem;line-height: 1.35;color: var(--suau)}
+.pq-taula .pq-neu{white-space: nowrap;font-variant-numeric: tabular-nums}
+.pq-taula .pq-neu span{color: var(--suau)}
+.pq-b{display: inline-block;white-space: nowrap;margin-right: .9em;font-variant-numeric: tabular-nums}
+.punt-vist{color: var(--suau)}
+.punt-neu .punt-edat::before{content: "· "}
 .m-fusio a{margin-left: .3rem;white-space: nowrap;color: var(--neu)}
 @media (max-width: 600px){.fu-lloc{height: 320px}.fu-any{min-width: 4.8rem}}
 .cr-article{background: linear-gradient(var(--targeta-a),var(--targeta-b));border: 1px solid var(--targeta-vora);border-radius: 14px;padding: 1.4rem 1.6rem;margin: 1.2rem 0 2rem}
