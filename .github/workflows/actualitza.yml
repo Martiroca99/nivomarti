@@ -9,6 +9,7 @@ on:
     paths:
       - 'scripts/actualitza_neu.py'
       - 'scripts/portada.py'
+      - 'scripts/passades.py'
       - 'scripts/timelapse_ara.py'
       - 'scripts/fusio.py'
       - 'scripts/episodis.py'
@@ -86,6 +87,7 @@ jobs:
             else
               python scripts/actualitza_neu.py
             fi
+            python scripts/passades.py || echo "::warning::No s'han pogut calcular les properes passades del satèl·lit"
             python scripts/neu_blanca.py || echo "::warning::No s'han pogut fer les capes de neu blanques"
             python scripts/timelapse_ara.py || echo "::warning::No s'ha pogut afegir la darrera imatge al timelapse"
             python scripts/fusio.py || echo "::warning::No s'ha pogut calcular dades/fusio.json"

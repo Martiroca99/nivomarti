@@ -906,7 +906,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script src="resposta.js?v=30" async></script>
   <script src="raco.js?v=12" async></script>
   <div class="estat" data-xifres>
-    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span></div>
+    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
     <div class="xifra" data-origen="sup"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
@@ -3206,10 +3206,15 @@ quanScripts(function () {
     var fa30 = null;
     dies.forEach(function (d) { var e = Math.abs((ara - ms(d.data)) / 864e5 - 30); if (e <= 7 && (!fa30 || e <= fa30.e)) { fa30 = { d: d, e: e }; } });
     if (fa30 && fa30.d !== dies[dies.length - 1]) { dif(fa30.d); }
+    // Propera passada que pot renovar la imatge: al costat de la data de l'actual i al detall plegat
+    var prop = properaPassada(), eP = document.getElementById('e-propera');
+    eP.hidden = !prop;
+    if (prop) { eP.textContent = L.propera(prop.quan === 'data' ? L.data(prop.data) : L[prop.quan]); }
     var det = [L.imatge(L.data(actual.data)) + (canvis.length ? ' ' + L.canvis(canvis) : '')];
     // Passades de Sentinel-2 posteriors a la imatge, descartades perquè la major part de l'àrea quedava tapada
     var pas = serie.passades || {}, desc = Object.keys(pas).filter(function (d) { return d > actual.data; }).sort();
     if (desc.length) { det.push(L.passades(desc, desc.map(function (d) { return num(pas[d]) + '\u00a0%'; }))); }
+    if (prop) { det.push(L.properaLlarga(prop.quan === 'data' ? L.elDia(L.data(prop.data)) : L[prop.quan])); }
     // Temporades que no entren a la comparació (cap parella d'imatges clares a 15 dies o menys al voltant d'aquesta data): es diu quantes, perquè altres
     // gràfics en mostren més
     if (frase.length && h.menys != null && h.fora && h.fora.length) { det.push(L.fora(h.fora)); }
@@ -3220,6 +3225,15 @@ quanScripts(function () {
       var dt = document.createElement('details'); dt.className = 'plec ra-plec'; dt.id = 'ra-plec';
       dt.innerHTML = '<summary>' + L.plec + '</summary>'; pD.parentNode.insertBefore(dt, pD); dt.appendChild(pD);
     }
+  }
+  // Primera data prevista (actual.properes, scripts/passades.py: només passades que cobreixen tota l'àrea) d'avui endavant,
+  // en hora de Catalunya. null si no n'hi ha cap (dades antigues o fora de temporada): no es diu res
+  function properaPassada() {
+    var dia = function (t) { return new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); }, avui = dia(Date.now());
+    var d = (Array.isArray(actual.properes) ? actual.properes : []).filter(function (x) { return x >= avui && x > actual.data; }).sort()[0];
+    if (!d) { return null; }
+    var dies = Math.round((new Date(d + 'T12:00:00Z') - new Date(avui + 'T12:00:00Z')) / 864e5);
+    return { data: d, quan: dies === 0 ? 'avui' : dies === 1 ? 'dema' : 'data' };
   }
   // Textos del resum en els tres idiomes. Mesos sencers; les llistes s'uneixen com en una frase («el 17 i el 20 de desembre»).
   var RESUM_TXT = (function () {
@@ -3239,6 +3253,9 @@ quanScripts(function () {
         entre: function (k, n, r) { return 'Per aquesta data, ' + k + ' de les ' + n + ' temporades anteriors que es poden comparar' + (r ? ' (' + r + ')' : '') + ' tenien menys neu que ara.'; },
         mesNevada: function (z, p) { return z + ' és la zona més nevada, amb el ' + p + ' del terreny cobert.'; },
         plec: 'Canvis i passades del satèl·lit',
+        avui: 'avui', dema: 'demà', elDia: function (d) { return 'el ' + d; },
+        propera: function (d) { return 'Propera imatge possible: ' + d + ', si no hi ha núvols.'; },
+        properaLlarga: function (d) { return 'La propera passada del satèl·lit que cobreix tot el Pirineu català és ' + d + '; si hi ha massa núvols, no donarà cap imatge nova.'; },
         imatge: function (d) { return 'Última imatge clara: ' + d + '.'; },
         canvis: function (c) {
           return 'Hi ha ' + llista(c.map(function (x) { return (x.v === 0 ? 'gairebé la mateixa neu' : x.km + (x.v < 0 ? ' menys' : ' més')) + ' que el ' + x.data; }), 'i') + '.';
@@ -3253,6 +3270,9 @@ quanScripts(function () {
         entre: function (k, n, r) { return 'Para esta fecha, ' + k + ' de las ' + n + ' temporadas anteriores comparables' + (r ? ' (' + r + ')' : '') + ' tenían menos nieve que ahora.'; },
         mesNevada: function (z, p) { return z + ' es la zona más nevada, con el ' + p + ' del terreno cubierto.'; },
         plec: 'Cambios y pasos del satélite',
+        avui: 'hoy', dema: 'mañana', elDia: function (d) { return 'el ' + d; },
+        propera: function (d) { return 'Próxima imagen posible: ' + d + ', si no hay nubes.'; },
+        properaLlarga: function (d) { return 'El próximo paso del satélite que cubre todo el Pirineo catalán es ' + d + '; si hay demasiadas nubes, no dará ninguna imagen nueva.'; },
         imatge: function (d) { return 'Última imagen despejada: ' + d + '.'; },
         canvis: function (c) {
           return 'Hay ' + llista(c.map(function (x) { return (x.v === 0 ? 'casi la misma nieve' : x.km + (x.v < 0 ? ' menos' : ' más')) + ' que el ' + x.data; }), 'y') + '.';
@@ -3267,6 +3287,9 @@ quanScripts(function () {
         entre: function (k, n, r) { return 'For this date, ' + k + ' of the ' + n + ' comparable previous seasons' + (r ? ' (' + r + ')' : '') + ' had less snow than now.'; },
         mesNevada: function (z, p) { return z + ' is the snowiest zone, with ' + p + ' of its terrain covered.'; },
         plec: 'Changes and satellite passes',
+        avui: 'today', dema: 'tomorrow', elDia: function (d) { return 'on ' + d; },
+        propera: function (d) { return 'Next possible image: ' + d + ', if skies are clear.'; },
+        properaLlarga: function (d) { return 'The next satellite pass covering the whole Catalan Pyrenees is ' + d + '; if there is too much cloud, there will be no new image.'; },
         imatge: function (d) { return 'Latest clear image: ' + d + '.'; },
         canvis: function (c) {
           return 'That is ' + llista(c.map(function (x) { return (x.v === 0 ? 'about the same snow as on' : x.km + (x.v < 0 ? ' less than on' : ' more than on')) + ' ' + x.data; }), 'and') + '.';
