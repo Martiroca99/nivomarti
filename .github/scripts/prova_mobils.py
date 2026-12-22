@@ -87,13 +87,25 @@ def iphone(port):
     if mobil['state'] != 'Booted':
         executa('xcrun', 'simctl', 'boot', mobil['udid'])
     executa('xcrun', 'simctl', 'bootstatus', mobil['udid'], '-b')
+    # El primer cop que s'obre, el Safari d'un simulador nou triga més del que espera safaridriver
+    subprocess.run(['xcrun', 'simctl', 'openurl', mobil['udid'], f'http://127.0.0.1:{port}/404.html'], timeout=180)
+    time.sleep(20)
     engega('safaridriver', '-p', '4444')
     espera_port('http://127.0.0.1:4444/status')
     op = webdriver.SafariOptions()
     op.set_capability('platformName', 'iOS')
     op.set_capability('safari:useSimulator', True)
     op.set_capability('safari:deviceUDID', mobil['udid'])
-    return webdriver.Remote('http://127.0.0.1:4444', options=op), f'http://127.0.0.1:{port}/'
+    for intent in range(4):
+        try:
+            d = webdriver.Remote('http://127.0.0.1:4444', options=op)
+            break
+        except WebDriverException as e:
+            print(f'El Safari encara no respon (intent {intent + 1}): {str(e.msg)[:200]}', flush=True)
+            if intent == 3:
+                raise
+            time.sleep(15)
+    return d, f'http://127.0.0.1:{port}/'
 
 
 def android(port):
