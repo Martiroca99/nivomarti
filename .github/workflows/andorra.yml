@@ -32,7 +32,7 @@ jobs:
       - uses: actions/cache@v5
         with:
           path: ~/andorra-cau
-          key: andorra-capes-${{ hashFiles('andorra/dades/parroquies.geojson', 'qualitat/recalcul/motor.py', 'scripts/andorra.py') }}
+          key: andorra-capes-${{ hashFiles('andorra/dades/zones.geojson', 'qualitat/recalcul/motor.py', 'scripts/andorra.py') }}
       - run: python .github/scripts/prova_andorra.py
       - name: Dies nous
         env:
@@ -40,7 +40,8 @@ jobs:
         run: |
           read -ra d <<< "$DIES"
           python scripts/andorra.py --cau ~/andorra-cau ${d:+--refes --dies "${d[@]}"}
-      - run: python .github/scripts/prova_andorra.py
+          python scripts/regions.py
+      - run: python .github/scripts/prova_andorra.py --pagina
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"

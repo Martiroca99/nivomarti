@@ -114,7 +114,7 @@ def _jpg(rgb, cami):
     Image.fromarray(rgb.transpose(1, 2, 0)).save(cami, format='JPEG', quality=82, optimize=True, progressive=True)
 
 
-def mapa_estatic(color, cl, c, geoms, cami, zona=None):
+def mapa_estatic(color, cl, c, geoms, cami, zona=None, mercator=False):
     """Com `mapa_neu`: color real, neu en cian, fora de l'àmbit enfosquit i vores de zona. zona: índex 1..n o None."""
     ambit = geoms if zona is None else [geoms[zona - 1]]
     w, s, e, n = _limits([a for g in ambit for a in _anells(g)])
@@ -122,7 +122,7 @@ def mapa_estatic(color, cl, c, geoms, cami, zona=None):
         dy = MARGE_ZONA / 111195
         dx = dy / math.cos(math.radians(n))
         w, s, e, n = w - dx, s - dy, e + dx, n + dy
-    m = Marc(w, s, e, n, web.MAPA_PX)
+    m = Marc(w, s, e, n, web.MAPA_PX, mercator=mercator)
     rgb = m.mostra(color, c, Resampling.bilinear)
     k = m.mostra(cl, c, Resampling.nearest)
     for classe, to, op in VELS:
@@ -164,26 +164,30 @@ def peces(w, e, s, n):
     return [(p['fitxer'], p['limits']) + tuple(mides[p['fitxer']]) for p in parts]
 
 
-def fes_mapes(data, im, vist, neu, c, surt):
-    """Escriu tots els mapes d'un dia a <surt>/dades/ i retorna el bloc `mapa` com el de dades/actual.json."""
-    with open(os.path.join(motor.ARREL, 'dades', 'zones.geojson'), encoding='utf-8') as f:
+def fes_mapes(data, im, vist, neu, c, surt, f_zones=None, color=None):
+    """Escriu tots els mapes d'un dia a <surt>/dades/ i retorna el bloc `mapa` com el de dades/actual.json.
+    f_zones: les zones d'una altra regió (scripts/andorra.py). color: el color real, si ja es té a més resolució."""
+    with open(f_zones or os.path.join(motor.ARREL, 'dades', 'zones.geojson'), encoding='utf-8') as f:
         geoms = [x['geometry'] for x in json.load(f)['features']]
     # Els límits exactes de l'àrea són els del mapa publicat; el geojson els té arrodonits (uns 30 m)
-    lim = (web.llegeix(web.F_ACTUAL, {}).get('mapa') or {}).get('limits')
+    lim = None if f_zones else (web.llegeix(web.F_ACTUAL, {}).get('mapa') or {}).get('limits')
     w, s, e, n = (lim[0][1], lim[0][0], lim[1][1], lim[1][0]) if lim else _limits([a for g in geoms for a in _anells(g)])
     surt = os.path.abspath(surt)
     os.makedirs(os.path.join(surt, 'dades', 'neu'), exist_ok=True)
 
     def cami(rel):
         return os.path.join(surt, rel)
-    cl, color = classes(im, vist, neu, c), color_real(im)
+    cl = classes(im, vist, neu, c)
+    color = color_real(im) if color is None else color
     mapa = {'fitxer': 'dades/mapa_neu.jpg', 'data': data, 'origen': 'reserva', 'm': web.VERSIO_MAPA, 'mm': web.VERSIO_MASCARA,
             'px': web.MAPA_PX, 'zones': {}, 'limits': [[s, w], [n, e]]}
-    mapa_estatic(color, cl, c, geoms, cami(mapa['fitxer']))
+    # En graus (com el mapa publicat) una regió petita es veuria aixafada: les altres regions es dibuixen en Web Mercator
+    mercator = bool(f_zones)
+    mapa_estatic(color, cl, c, geoms, cami(mapa['fitxer']), mercator=mercator)
     web.versio_petita(cami(mapa['fitxer']), cami('dades/mapa_neu_petit.jpg'))
     for i, nom in enumerate(c['noms'], start=1):
         mapa['zones'][nom] = 'dades/mapa_neu_z%d.jpg' % i
-        mapa_estatic(color, cl, c, geoms, cami(mapa['zones'][nom]), zona=i)
+        mapa_estatic(color, cl, c, geoms, cami(mapa['zones'][nom]), zona=i, mercator=mercator)
 
     dins = np.where(c['zona'] > 0, cl, 0).astype('uint8')
     m = Marc(w, s, e, n, AMPLE_CAPA, mercator=True)

@@ -93,6 +93,21 @@
       .llisca-pista { border-radius: 14px; } .llisca-cap { font-size: 11.5px; flex: 0 0 auto; padding: 5px 7px; }
     }
     @media (prefers-reduced-motion: reduce) { .llisca-t { transition: none; } .llisca-en-curs .llisca-t.triada { transform: none; } }
+    /* Botó «Altres regions», al costat del selector de zona */
+    .regions { position: relative; }
+    .regions summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 14px; cursor: pointer; list-style: none;
+      border: 1px solid var(--vora); border-radius: 10px; background: var(--targeta-b); color: var(--text); font-size: .9rem; font-weight: 600; white-space: nowrap; }
+    .regions summary::-webkit-details-marker { display: none; }
+    .regions summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .regions[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+    .regions summary:focus-visible, .regions-menu a:focus-visible { outline: 2px solid var(--neu); outline-offset: 2px; }
+    .regions-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 1200; min-width: 190px; padding: 6px; border: 1px solid var(--targeta-vora);
+      border-radius: 12px; background: var(--targeta-b); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+    .regions-menu a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--text); text-decoration: none; }
+    .regions-menu a:hover { background: color-mix(in srgb, var(--neu) 12%, transparent); }
+    .regions-menu a[aria-current] { font-weight: 700; }
+    .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+    @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -849,6 +864,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="barra">
     <h2>Hi ha neu al Pirineu?</h2>
     <label>Zona: <select id="sel-zona"></select></label>
+    <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
+    <details class="regions" id="regions"><summary>Altres regions</summary><div class="regions-menu"><a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a></div></details>
+    <script>(function () {   // es tanca tocant fora o amb Esc
+      var d = document.getElementById('regions');
+      document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+    })();</script>
   </div>
   <div class="avis" id="avis-exemple" hidden></div>
   <div class="avis" data-avis-dada hidden></div>

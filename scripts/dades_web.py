@@ -122,7 +122,7 @@ def perfils_de_columnes(c):
 
 # ---------- els tres fitxers
 def parteix():
-    serie, perfils, resum = llegeix('dades/serie.json'), llegeix('dades/perfils.json'), llegeix('dades/clima/resum.json')
+    serie, perfils = llegeix('dades/serie.json'), llegeix('dades/perfils.json')
     fora = {}
     t = tall(serie['dies'][-1]['data'])
     vells = [d for d in serie['dies'] if d['data'] < t]
@@ -138,6 +138,9 @@ def parteix():
     assert perfils_de_columnes(passat) == vells, 'perfils: les columnes no tornen a donar els mateixos dies'
     fora['perfils'] = (dict(perfils, dies={k: v for k, v in perfils['dies'].items() if k >= t}, des=t), passat)
 
+    if not os.path.exists(os.path.join(ARREL, 'dades/clima/resum.json')):      # una altra regió (andorra/): no té dades de clima
+        return fora
+    resum = llegeix('dades/clima/resum.json')
     # Les corbes habituals són de temporades acabades: només canvien quan se'n recalcula alguna
     fora['resum'] = ({k: v for k, v in resum.items() if k != 'clima'}, {'clima': resum['clima']})
     # Atles de la neu: només el total de cada zona, de les temporades acabades (un fitxer en lloc d'un per temporada)
