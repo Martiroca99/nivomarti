@@ -275,7 +275,7 @@ def revisa_coherencia():
         if not a:
             probl.append(f'avui.json no té la zona «{nom}»')
             continue
-        km2 = round(z['neu_est_ha'] / 100) if z.get('neu_est_ha') is not None else None
+        km2 = math.floor(z['neu_est_ha'] / 100 + 0.5) if z.get('neu_est_ha') is not None else None
         if a.get('km2') != km2:
             probl.append(f'«{nom}»: avui.json diu {a.get("km2")} km² i actual.json {km2} km²')
         if a.get('cota') != z.get('cota'):

@@ -252,13 +252,13 @@ def xifres(D, perfils, mes):
     # Amb molt poca neu habitual (< 5 % del terreny) el % balla massa: no es dona (el mateix criteri que la portada i la crònica)
     if h and not (area and 100 * h['mitjana'] / area >= C.MIN_NORMAL and h['dia'] >= ini.isoformat()):
         h = None
-    x = {'mes': mes, 'imatge': ul['data'], 'km2': round(km(ul)), 'pct': ul['zones'][TOT]['pct_nevat'],
-         'imatges': [{'data': d['data'], 'visible': round(float(d['visible'])), 'km2': round(km(d)), 'pct': d['zones'][TOT]['pct_nevat']} for d in clares],
+    x = {'mes': mes, 'imatge': ul['data'], 'km2': C.js_round(km(ul)), 'pct': ul['zones'][TOT]['pct_nevat'],
+         'imatges': [{'data': d['data'], 'visible': round(float(d['visible'])), 'km2': C.js_round(km(d)), 'pct': d['zones'][TOT]['pct_nevat']} for d in clares],
          'ennuvolades': sum(1 for d in D.serie_tota if ini.isoformat() <= d['data'] <= fi.isoformat()) - len(clares),
          'habitual': None, 'zones': {}}
     if h:
         al = {int(a): v for a, v in h['altres'].items()}
-        x['habitual'] = {'dia': h['dia'], 'km2': round(h['km2']), 'mitjana': round(h['mitjana']), 'pct': h['pct'], 'judici': C.judici(h['pct'], h.get('terc')),
+        x['habitual'] = {'dia': h['dia'], 'km2': C.js_round(h['km2']), 'mitjana': round(h['mitjana']), 'pct': h['pct'], 'judici': C.judici(h['pct'], h.get('terc')),
                          'n': len(al), 'rang': 1 + sum(1 for v in al.values() if v > h['km2']),
                          'any_abans': al.get(C.temporada_s2(h['dia']) - 1)}
         m = cx.get('modis')
@@ -274,7 +274,7 @@ def xifres(D, perfils, mes):
         pf = dict(zip(perfils['ordre'], pd[z]), franges=perfils['franges'])
         vists = [d for d in clares if d['zones'].get(z, {}).get('neu_est_ha') is not None and (d['zones'][z].get('pct_sense_dades') or 0) <= C.MAX_TAPAT]
         mx = max(vists, key=lambda d: km(d, z))
-        x['zones'][z] = {'km2': round(km(ul, z)), 'pct': v['pct_nevat'], 'max': [round(km(mx, z)), mx['data']],
+        x['zones'][z] = {'km2': C.js_round(km(ul, z)), 'pct': v['pct_nevat'], 'max': [C.js_round(km(mx, z)), mx['data']],
                          'habitual': (h and h['pct']) if z == TOT else (cx['zones'].get(z) or {}).get('hab') if h else None, 'cotes': cotes(v, pf)}
     x['ndsi'] = D.ndsi
     x['episodis'] = [{k: e.get(k) for k in ('tipus', 'inici', 'fi', 'km2', 'classe', 'confirmat')} for e in

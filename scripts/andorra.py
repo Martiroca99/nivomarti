@@ -285,7 +285,7 @@ def desa_avui(actual, dies):
     dies = [d for d in dies if serie_s2.dins_temporada(d['data'])]
     h = serie_s2.habitual(dies, actual['data'], TOTA)
     web.desa(F_AVUI, {'data': actual['data'], 'actualitzat': actual['actualitzat'], 'habitual': h['pct'] if h else None, 'zones': {
-        n: {'km2': round(z['neu_est_ha'] / 100), 'pct_nevat': z['pct_nevat'], 'cota': z['cota'] if mostra_cota(z) else None,
+        n: {'km2': serie_s2.km2(z['neu_est_ha']), 'pct_nevat': z['pct_nevat'], 'cota': z['cota'] if mostra_cota(z) else None,
             'visible': actual['visible'] if n == TOTA else round(100 - z['pct_sense_dades']),
             'posicio': serie_s2.posicio(dies, actual['data'], n)} for n, z in actual['zones'].items()}})
 
