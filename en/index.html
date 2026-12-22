@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e8b0d3ae"></script>
+  <script src="i18n/en.js?v=f3529e94"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -923,7 +923,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=32" async></script>
+  <script src="resposta.js?v=33" async></script>
   <script src="raco.js?v=15" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Latest clear image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
@@ -1210,7 +1210,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=169" defer></script>
+<script src="comu.js?v=171" defer></script>
 <script src="origen.js?v=5" defer></script>
 
 <script>
@@ -1264,6 +1264,7 @@ quanScripts(function () {
   // Rètol de la imatge de la dreta d'«Abans i ara»: «Ara» només si és d'avui; si no, «Última imatge clara» (comu.js quanImatge)
   function etAra(d, opcio) {
     var q = d && window.quanImatge ? window.quanImatge(d) : null;
+    if (q && q.reserva) { return opcio ? q.etiqueta : 'Càlcul de reserva'; }
     if (q && q.avui) { return opcio ? 'Ara · última imatge' : 'Ara'; }
     return opcio ? 'Última imatge clara' + (q ? ' · ' + q.curta : '') : 'Última imatge clara';
   }
@@ -1278,12 +1279,14 @@ quanScripts(function () {
   }
   // Peu del mapa: data · quant fa · zona. «Quant fa» va en un element a part perquè el traductor no barregi
   // el número del dia amb el de la data
+  function posaReserva(el) { var s = document.createElement('span'); s.textContent = 'Càlcul de reserva'; el.appendChild(document.createTextNode(' · ')); el.appendChild(s); }
   function posaDataMapa(iso, zona) {
     var el = document.getElementById('mapa-data'), fa = document.createElement('span');
     fa.textContent = faDies(iso);
     el.textContent = dataLlarga(iso) + ' · ';
     el.appendChild(fa);
     if (zona) { el.appendChild(document.createTextNode(' · ' + zona)); }
+    if (window.imatgeReserva === iso) { posaReserva(el); }
   }
   // Darrera vista clara d'una zona: la imatge més nova on els núvols no tapaven més de la meitat de la zona
   function vistaClara(zona) {
@@ -1397,13 +1400,13 @@ quanScripts(function () {
   carrega('dades/actual.json').then(function (a) {
     var m = a && a.mapa;
     if (actual || !m || a.exemple || !m.fitxer || !m.capes || !m.limits || !window.L) { return; }
-    actual = a;
+    actual = a; window.imatgeReserva = a.origen === 'reserva' ? a.data : null;   // com comu.js marcaReserva, que pot arribar després
     document.getElementById('mapa-neu').classList.remove('espera');
     posaDataMapa(m.data, '');
     creaMapaQuanCalgui(m);
   }).catch(function () {});
   Promise.all([dadesNeu.serie(), carrega('dades/actual.json')]).then(function (res) {
-    serie = res[0]; actual = res[1];
+    serie = res[0]; actual = res[1]; window.imatgeReserva = actual.origen === 'reserva' ? actual.data : null;
     if (!serie.dies || !serie.dies.length) { amagaEstat(); return; }
     if (serie.exemple || actual.exemple) {
       var av = document.getElementById('avis-exemple');
@@ -1679,6 +1682,7 @@ quanScripts(function () {
     document.getElementById('zona-evol').textContent = '· ' + netejaNom(zona);
     var z = (actual.zones || {})[zona];
     document.getElementById('e-data').textContent = dataLlarga(actual.data);
+    document.getElementById('e-data').previousElementSibling.textContent = window.imatgeReserva ? 'Càlcul de reserva' : 'Última imatge clara';
     // Quants dies fa la imatge i quina part de la zona es veia, amb la confiança de la xifra (comu.js, la mateixa regla a tot el web)
     var eVis = document.getElementById('e-vis'), visZ = zona === ZONA_TOTA || !z || z.pct_sense_dades == null ? actual.visible : 100 - z.pct_sense_dades;
     if (window.confianca) {
@@ -2063,7 +2067,7 @@ quanScripts(function () {
       etiqueta: function (t) { return 'Temporada ' + tempCurta(t); },
       frase: function (t) { return mateixDia(t, this.serie(t)); } };
     document.dispatchEvent(new Event('comp-temporades'));
-    if (zona === ZONA_TOTA && temp === actualT && rPortada != null) {
+    if (zona === ZONA_TOTA && temp === actualT && rPortada != null && !window.imatgeReserva) {
       // La portada d'entrada mostra el mateix % (si encara és oberta)
       if (window.portadaHabitual) { window.portadaHabitual(rPortada, isoLocal(dataDe(kTxt))); }
       // El mateix percentatge (Sentinel-2, el de més detall) al recuadre de sota l'estat actual
@@ -3182,7 +3186,7 @@ quanScripts(function () {
     var pT = window.posicioText && window.posicioText(h.posicio);
     document.getElementById('ra-pos-x').hidden = !pT;
     if (pT) { document.getElementById('ra-pos').textContent = pT.curt; document.getElementById('ra-pos-t').textContent = pT.que; }
-    if (h.r == null) { bH.textContent = '–'; tH.textContent = 'de l\'habitual (sense prou temporades)'; }
+    if (h.r == null) { bH.textContent = '–'; tH.textContent = h.reserva ? 'de l\'habitual (no es compara: càlcul de reserva)' : 'de l\'habitual (sense prou temporades)'; }
     else if (h.poca) { bH.textContent = num(h.kmMitj); tH.textContent = 'km² de mitjana per aquesta data'; }
     else {
       bH.textContent = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%'; tH.textContent = 'de l\'habitual';
@@ -3214,7 +3218,7 @@ quanScripts(function () {
     // Canvis respecte de la imatge clara anterior i de fa uns 30 dies (±7), amb la superfície estimada de la mateixa zona i
     // només entre dies en què se'n veia almenys la meitat, els mateixos que compten a la sèrie (diaUtil)
     var araVista = vista(z);
-    var dies = !araVista ? [] : serie.dies.filter(function (d) { return d.data < actual.data && diaUtil(d, zona); });
+    var dies = !araVista || h.reserva ? [] : serie.dies.filter(function (d) { return d.data < actual.data && diaUtil(d, zona); });
     var canvis = [], ms = function (d) { return new Date(d + 'T12:00:00').getTime(); }, ara = ms(actual.data);
     function dif(d) {
       var v = km - d.zones[zona].neu_est_ha / 100;
@@ -3343,7 +3347,8 @@ quanScripts(function () {
       maxim.push(ok ? Math.max.apply(null, v) : null);
     }
     var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, posicio = null, nAltres = 0, fora = [];
-    var ara = neuS2.compara(meva, altres);
+    // Un càlcul de reserva no és a la sèrie: l'últim valor és d'un altre dia i no es pot donar com el d'ara
+    var reserva = !!window.imatgeReserva, ara = reserva ? null : neuS2.compara(meva, altres);
     if (ara) {
       r = ara.r; terc = ara.terc; kmAra = ara.valor; kmMitj = ara.mitjana; posicio = neuS2.posicio(serie.dies, zona, ara);
       nAltres = ara.vals.length; menys = ara.vals.filter(function (x) { return x < kmAra; }).length;   // temporades amb menys neu per aquesta data
@@ -3352,7 +3357,7 @@ quanScripts(function () {
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
     // d'una imatge a l'altra: es donen els km² en lloc del %
     var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
-    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora,
+    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora, reserva: reserva,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
   // La línia «El meu racó» (raco.js) hi dibuixa el mateix mini-gràfic de temporada que aquesta fitxa
@@ -3394,6 +3399,7 @@ quanScripts(function () {
     fitxaOberta = zona;
     document.getElementById('fz-nom').textContent = netejaNom(zona);
     document.getElementById('fz-data').textContent = 'Imatge del ' + dataLlarga(actual.data) + ' · Sentinel-2';
+    if (window.imatgeReserva) { posaReserva(document.getElementById('fz-data')); }
     if (window.confianca) {
       var fzc = window.confianca(actual.data, z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades);
       document.getElementById('fz-data').appendChild(document.createTextNode(' '));
@@ -3427,7 +3433,7 @@ quanScripts(function () {
     document.getElementById('fz-hab-et').textContent = pz ? 'Entre temporades' : 'Vs. l\'habitual';
     hab.classList.remove('deficit', 'superavit');
     if (pz) { hab.setAttribute('translate', 'no'); } else { hab.removeAttribute('translate'); }
-    if (h.r == null) { hab.textContent = '–'; habD.textContent = 'encara sense prou dades'; }
+    if (h.r == null) { hab.textContent = '–'; habD.textContent = h.reserva ? 'no es compara: càlcul de reserva' : 'encara sense prou dades'; }
     else if (h.poca) { hab.textContent = num(h.kmAra) + '\u00a0km²'; habD.textContent = 'per aquesta data, de mitjana ' + num(h.kmMitj) + '\u00a0km²'; }
     else {
       var pctZ = (window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%';
@@ -3679,6 +3685,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=8" defer></script>
 <script src="diari.js?v=9" defer></script>
-<script src="targeta.js?v=14" defer></script>
+<script src="targeta.js?v=15" defer></script>
 </body>
 </html>

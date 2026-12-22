@@ -1,0 +1,70 @@
+name: Publica un càlcul de reserva
+
+# Només a mà, i només amb el sí d'en Martí per a aquell dia concret. Si Earth Engine falla, calcula el dia amb
+# qualitat/recalcul (sense Earth Engine), el posa al web amb l'etiqueta «Càlcul de reserva» i el deixa fora de rècords,
+# rànquings i mitjanes (no entra a serie.json). Quan Earth Engine torna, actualitza.yml el treu tot sol.
+# Per veure abans el resultat sense publicar-lo: recalcul.yml amb «reserva».
+on:
+  workflow_dispatch:
+    inputs:
+      dia:
+        description: 'Dia que es posa al web (AAAA-MM-DD). Buit: treu el càlcul de reserva que hi hagi'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualitza-neu          # la mateixa cua que el càlcul diari: mai tots dos alhora
+  cancel-in-progress: false
+
+jobs:
+  reserva:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt && pip install -c requirements.txt rasterio
+      - uses: actions/cache@v5
+        with:
+          path: ~/recalcul-cau
+          key: recalcul-capes-${{ hashFiles('dades/zones.geojson', 'qualitat/recalcul/motor.py') }}
+      - run: python qualitat/recalcul/prova.py && python qualitat/recalcul/prova_publica.py
+      - name: Calcula el dia
+        if: inputs.dia
+        env:
+          DIA: ${{ inputs.dia }}
+        run: |
+          set -o pipefail
+          python qualitat/recalcul/recalcula.py --cau ~/recalcul-cau --surt "$RUNNER_TEMP/reserva" --reserva "$DIA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Posa'l al web (o treu el que hi ha)
+        env:
+          DIA: ${{ inputs.dia }}
+        run: |
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for intent in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            if [ -n "$DIA" ]; then
+              python qualitat/recalcul/publica.py --posa "$RUNNER_TEMP/reserva" "$DIA" || exit 1
+            else
+              python qualitat/recalcul/publica.py --treu || exit 1
+            fi
+            # Només el que surt de la imatge d'ara. El timelapse, la crònica i la resta de sèries no canvien
+            for s in passades neu_blanca portada parcs panorama foto_cims llocs cerca; do
+              git add -A
+              python "scripts/$s.py" || { echo "::warning::scripts/$s.py ha fallat"; git checkout -q -- . && git clean -fdq; }
+            done
+            git reset -q
+            git add dades/ cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
+            if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
+            if [ -n "$DIA" ]; then text="Càlcul de reserva del $DIA"; else text="Tret el càlcul de reserva"; fi
+            git commit -q -m "$text"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1

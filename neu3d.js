@@ -502,7 +502,7 @@ function triaData(d) {
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
+    ? '<b>' + (window.imatgeReserva && window.imatgeReserva === E.avuiData ? 'Càlcul de reserva' : window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   pintaBarres(); desaURL();
@@ -916,7 +916,7 @@ if (!suportaWebGL()) {
   $('n3-nom').textContent = u.nom || tx('Pirineu català');
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null)]).then(([actual, dates, ir]) => {
     treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
-    E.actual = actual;
+    E.actual = actual; if (window.marcaReserva) { window.marcaReserva(actual); }
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
     E.avuiData = m.data;
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];

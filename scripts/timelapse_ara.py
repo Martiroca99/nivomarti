@@ -215,6 +215,9 @@ def main():
     if not idx or not actual:
         print('Falta dades/timelapse/index.json o dades/actual.json: res a fer.')
         return 0
+    if actual.get('origen') == 'reserva':       # no és del càlcul habitual: la temporada no l'ha de recordar
+        print('Càlcul de reserva: el timelapse es queda com està.')
+        return 0
     mapa = actual.get('mapa') or {}
     data = mapa.get('data') or actual.get('data')
     f_capa = (mapa.get('capes') or {}).get('neu')

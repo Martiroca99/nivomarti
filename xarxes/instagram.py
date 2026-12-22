@@ -277,6 +277,8 @@ class Dades:
         self.dia = dia
         self.n = dt.date.fromisoformat(dia).toordinal()
         self.avui = J('dades/avui.json')
+        if self.avui.get('origen') == 'reserva':
+            raise SystemExit('Les dades d\'ara són un càlcul de reserva: no es publica res sol a Instagram.')
         self.img = self.avui['data']
         self.z = self.avui['zones']
         self.llocs = J('dades/llocs.json')

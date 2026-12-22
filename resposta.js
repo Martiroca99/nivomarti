@@ -138,8 +138,8 @@
     // a tot el web); la rajola de la cota, l'única xifra del satèl·lit del bloc, porta la data al costat del nom
     var dLoc = window.diesDes ? window.diesDes(a.data) : Math.max(0, dies);
     var q = $('rd-quan'); if (q) {
-      q.textContent = dLoc === 0 ? K.avuiImg : f(K.ultima, d.getDate() + ' ' + mes);
-      q.classList.toggle('quan-img', dLoc > 0); q.setAttribute('translate', 'no');
+      q.textContent = a.origen === 'reserva' ? f({ ca: 'Càlcul de reserva · {0}', es: 'Cálculo de reserva · {0}', en: 'Backup calculation · {0}' }[LANG], d.getDate() + ' ' + mes) : dLoc === 0 ? K.avuiImg : f(K.ultima, d.getDate() + ' ' + mes);
+      q.classList.toggle('quan-img', dLoc > 0 || a.origen === 'reserva'); q.setAttribute('translate', 'no');
       q.title = f(L.imatge, quan) + (dLoc > 1 ? f(L.fa, dLoc) : dLoc === 1 ? L.ahir : L.avui);
     }
     var etC = document.querySelector('#rd-cota .rd-et');

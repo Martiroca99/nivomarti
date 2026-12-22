@@ -17,7 +17,7 @@
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
       nevat: 'nevat', zona: 'Zona nivoclimàtica', tot: 'Pirineu de Catalunya', km: 'de neu', text: 'La neu a {0}',
-      raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
+      raco: 'El meu racó', sAvui: 'Imatge Sentinel-2 d\'avui · {0}', sUlt: 'Última imatge clara de Sentinel-2 · {0}', sRes: 'Càlcul de reserva, Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Aquesta temporada',
       sTitol: 'Story del teu racó', sText: 'La neu al meu racó, {0}', sRelleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu de Sentinel-2', loc: 'ca-ES'
     },
     es: {
@@ -27,7 +27,7 @@
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
       nevat: 'nevado', zona: 'Zona nivoclimática', tot: 'Pirineo de Cataluña', km: 'de nieve', text: 'La nieve en {0}',
-      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen clara de Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
+      raco: 'Mi rincón', sAvui: 'Imagen Sentinel-2 de hoy · {0}', sUlt: 'Última imagen clara de Sentinel-2 · {0}', sRes: 'Cálculo de reserva, Sentinel-2 · {0}', sTemp: 'La temporada', sMeva: 'Esta temporada',
       sTitol: 'Story de tu rincón', sText: 'La nieve en mi rincón, {0}', sRelleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve de Sentinel-2', loc: 'es-ES'
     },
     en: {
@@ -37,7 +37,7 @@
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
       nevat: 'snow-covered', zona: 'Snow climate zone', tot: 'Catalan Pyrenees', km: 'of snow', text: 'Snow at {0}',
-      raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sTemp: 'The season', sMeva: 'This season',
+      raco: 'My spot', sAvui: 'Sentinel-2 image from today · {0}', sUlt: 'Latest clear Sentinel-2 image · {0}', sRes: 'Backup calculation, Sentinel-2 · {0}', sTemp: 'The season', sMeva: 'This season',
       sTitol: 'Story of your spot', sText: 'Snow at my spot, {0}', sRelleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the snow seen by Sentinel-2', loc: 'en-GB'
     }
   }[lang] || null;
@@ -470,7 +470,7 @@
     var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
     y += 52; x.font = '600 28px ' + FONT;
     x.fillStyle = avui ? 'rgba(214,230,250,.9)' : '#ffd36b';
-    var q = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    var q = (window.imatgeReserva === dataNeu ? T.sRes : avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
     encaixa(x, q, 28, '600', W - 2 * M); x.fillText(q, M, y);
 
     // Relleu i neu
@@ -679,7 +679,7 @@
     linies(x, T.fPeu, maxW).slice(0, 2).reverse().forEach(function (t) { x.fillText(t, M, y); y -= 34; });
     y -= 22;
     var avui = window.diesDes ? window.diesDes(dataNeu) === 0 : false;
-    var q2 = (avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
+    var q2 = (window.imatgeReserva === dataNeu ? T.sRes : avui ? T.sAvui : T.sUlt).replace('{0}', dataLlarga(dataNeu));
     x.fillStyle = avui ? 'rgba(214,230,250,.92)' : '#ffd36b'; encaixa(x, q2, 32, '600', maxW); x.fillText(q2, M, y);
     y -= 62;
     var parts = [];

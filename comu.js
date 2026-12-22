@@ -383,11 +383,16 @@ window.diesDes = function (dataISO) {
 //    etiquetes de les xifres del satèl·lit diuen «Última imatge clara · 7 des.» (una sola regla a tot el web).
 //    Els textos van en català: i18n/idioma.js els tradueix (i el mes de la data) a les pàgines es/ i en/.
 window.MESOS_CURTS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+// Càlcul de reserva (qualitat/recalcul/publica.py): si Earth Engine falla, la imatge de dades/actual.json es pot haver calculat
+// amb un altre programa (origen: 'reserva'). Es diu amb una etiqueta curta al costat de la data, sense cap avís, i no es compara amb altres temporades.
+// Qui llegeix actual.json crida marcaReserva(a) abans de pintar res.
+window.marcaReserva = function (a) { window.imatgeReserva = a && a.origen === 'reserva' ? a.data : null; return !!window.imatgeReserva; };
 window.quanImatge = function (dataISO) {
   var p = String(dataISO).split('-'), dies = window.diesDes(dataISO);
   var curta = Number(p[2]) + ' ' + window.MESOS_CURTS[Number(p[1]) - 1];
-  return { dies: dies, avui: dies === 0, curta: curta,
-    etiqueta: dies === 0 ? 'Imatge d\'avui' : 'Última imatge clara · ' + curta,
+  var reserva = !!window.imatgeReserva && window.imatgeReserva === dataISO;
+  return { dies: dies, avui: dies === 0, curta: curta, reserva: reserva,
+    etiqueta: reserva ? 'Càlcul de reserva · ' + curta : dies === 0 ? 'Imatge d\'avui' : 'Última imatge clara · ' + curta,
     fa: dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies' };
 };
 // 4a-bis. Edat de la dada: tres estats visibles, amb una sola regla a tot el web (widget.html, panell.html i la pantalla d'entrada
@@ -466,7 +471,7 @@ window.marcaImatge = function (dataISO, arrel) {
     if (el.getAttribute('data-img-fet') === dataISO) { return; }
     el.setAttribute('data-img-fet', dataISO);
     var vell = el.querySelector('.quan-img'); if (vell) { vell.remove(); }
-    if (q.avui) { if (el.hasAttribute('data-img-avui')) { el.firstChild.nodeValue = el.getAttribute('data-img-avui'); } return; }
+    if (q.avui && !q.reserva) { if (el.hasAttribute('data-img-avui')) { el.firstChild.nodeValue = el.getAttribute('data-img-avui'); } return; }
     var t = el.firstChild, sense = el.getAttribute('data-img-sense');
     if (sense != null && t && t.nodeType === 3) {
       if (!el.hasAttribute('data-img-avui')) { el.setAttribute('data-img-avui', t.nodeValue); }
@@ -474,7 +479,7 @@ window.marcaImatge = function (dataISO, arrel) {
     }
     if (el.getAttribute('data-img') === 'cap') { return; }
     var s = document.createElement('span');
-    if (el.getAttribute('data-img') === 'data') { s.className = 'quan-img quan-img-d'; s.textContent = '\u00a0· ' + q.curta; }
+    if (el.getAttribute('data-img') === 'data') { s.className = 'quan-img quan-img-d'; s.textContent = '\u00a0· ' + (q.reserva ? q.etiqueta : q.curta); }
     else { s.className = 'quan-img'; s.textContent = q.etiqueta; s.title = q.fa; }
     s.setAttribute('data-dies', q.dies);
     // la pastilla va just després del text (abans d'enllaços o etiquetes BETA que hi pugui haver)
@@ -494,7 +499,7 @@ window.marcaImatge = function (dataISO, arrel) {
     if (!avisos.length && !document.querySelector('[data-img]')) { return; }
     var pre = window.dadesPrecarregades && window.dadesPrecarregades('dades/actual.json');
     (pre || fetch('dades/actual.json').then(function (r) { return r.ok ? r.json() : null; })).then(function (a) {
-      if (a && a.data) { window.dataImatge = a.data; window.marcaImatge(a.data); [].forEach.call(avisos, function (el) { window.avisDada(el, a.data); }); }
+      if (a && a.data) { window.marcaReserva(a); window.dataImatge = a.data; window.marcaImatge(a.data); [].forEach.call(avisos, function (el) { window.avisDada(el, a.data); }); }
     }).catch(function () { /* sense dades: el text de sempre */ });
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', marca); } else { marca(); }

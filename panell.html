@@ -129,6 +129,8 @@
   var LOC = L === 'en' ? 'en-GB' : 'ca-ES';           // números: 2.294 en ca i es, 2,294 en anglès
   var LOCD = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[L];
   var WEB = 'laneuenxifres.cat/';
+  // Dia calculat sense Earth Engine (comu.js marcaReserva): es diu i no es compara amb altres temporades
+  var RESERVA = { ca: 'càlcul de reserva', es: 'cálculo de reserva', en: 'backup calculation' }[L];
   var T = {
     ca: { marca: 'La neu en xifres', sub: 'Panell tècnic · Pirineu de Catalunya', imatge: 'Imatge Sentinel-2 del {0}', fet: 'Generat el {0}, {1} h (hora de Catalunya)', desa: 'Desa en PDF', torna: '← La neu en xifres',
       posD: 'de més a menys neu', k: { sup: 'Superfície nevada', pos: 'Posició entre temporades', hab: 'Respecte a l\'habitual', cota: 'Cota de neu (50 %)', allaus: 'Perill d\'allaus avui', prev: 'Neu nova prevista 72 h', xema: 'Gruix màxim XEMA', aigua: 'Aigua a la neu' },
@@ -420,7 +422,7 @@
     var hab = {}, conf = {}, aig = {}, pos = {};
     nomZ.forEach(function (n) {
       var z = act.zones[n] || {};
-      hab[n] = habitualZona(serie, n, im);
+      hab[n] = act.origen === 'reserva' ? null : habitualZona(serie, n, im);
       pos[n] = avui && avui.data === im && avui.zones && avui.zones[n] && avui.zones[n].posicio || null;
       conf[n] = confianca(im, n === TOT ? act.visible : z.pct_sense_dades == null ? null : 100 - z.pct_sense_dades);
       aig[n] = aigua(sa, n);
@@ -467,7 +469,7 @@
     var fet = fw(T.fet, ara.toLocaleDateString(LOCD, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }), ara.toLocaleTimeString(LOCD, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }));
     var cT = conf[TOT];
     $('fulls').innerHTML = '<section class="full">' +
-      '<div class="cap"><h1 class="marca">' + T.marca + '<small>' + T.sub + '</small></h1><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' + edat(im, cT.dies) +
+      '<div class="cap"><h1 class="marca">' + T.marca + '<small>' + T.sub + '</small></h1><div class="dates"><b>' + fw(T.imatge, dt(im, true)) + (act.origen === 'reserva' ? ' · ' + RESERVA : '') + '</b> <span class="conf ' + cT.nivell + '">' + T.c.conf + ' ' + T.conf[cT.nivell] + '</span><br>' + fet + '</div></div>' + edat(im, cT.dies) +
       '<div class="xifres">' + xifres + '</div>' + taula +
       '<div class="baix-sota"><div><h2>' + T.mapa + '</h2>' + mapa + '<p class="peu">' + T.mapaPeu + '</p><h2 class="h-notes" style="margin-top:5px">' + T.notes + '</h2><div class="notes">' + T.notesTxt.slice(0, 2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>' +
         '<div><h2>' + T.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + T.estPeu + '</p>' + '<div class="notes" style="margin-top:4px">' + T.notesTxt.slice(2).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' + '</div>' +

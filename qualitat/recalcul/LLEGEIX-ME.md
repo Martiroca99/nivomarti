@@ -6,8 +6,8 @@ recompte) és un altre programa. Té dos usos:
 
 - **Comprovació setmanal** (`recalcul.yml` → `dades/recalcul.json` → `validacio.html#recalcul`): la imatge clara més recent.
 - **Càlcul de reserva** (`recalcul.yml` a mà, amb «reserva»): calcula un dia si Earth Engine falla o s'acaba la quota. El
-  resultat queda com a adjunt de l'execució: `reserva_<dia>.json`, amb el format de `serie.json` i `perfils.json`, i la
-  carpeta `<dia>/`, amb els mapes i `mapa.json` (el bloc `mapa` d'`actual.json`). **No es publica sol.**
+  resultat queda com a adjunt de l'execució: `reserva_<dia>.json`, amb el dia en el format d'`actual.json` i els seus
+  perfils, i la carpeta `<dia>/`, amb els mapes i `mapa.json` (el bloc `mapa` d'`actual.json`). **No es publica sol.**
 
 | | Web | `l1c` (reserva) | `l2a` (via independent) |
 |---|---|---|---|
@@ -50,6 +50,21 @@ Prova a GitHub Actions el mateix dia: dos dies recalculats en 3,5 minuts, amb le
 xifra. Comparats amb els publicats del 15-XII-2026 (dia clar), a la capa de neu a resolució completa: el 98,6 % dels píxels
 pintats tenen la mateixa classe, i la superfície pintada de neu difereix d'un 0,2 %. A la vista general (3.000 px) coincideixen menys als
 marges de la neu, perquè Earth Engine hi calcula la neu amb la imatge ja reduïda i aquí es redueix el mapa de 20 m.
+
+## Posar un dia de reserva al web
+
+Només amb el sí d'en Martí per a aquell dia concret. Cap robot ho fa tot sol.
+
+1. Calcular-lo sense publicar-lo: `recalcul.yml` amb «reserva». Ensenyar-li les xifres i els mapes.
+2. Si diu que sí: `reserva.yml` amb el dia. El web el mostra amb l'etiqueta «Càlcul de reserva» al costat de la data, sense cap avís.
+3. Per treure'l abans d'hora: `reserva.yml` amb el dia buit.
+
+El dia només es desa a `dades/actual.json` (`origen: "reserva"`) i als mapes, mai a `serie.json` ni a `perfils.json`: per això
+no pot entrar a rècords, rànquings, mitjanes, gràfics de temporada, crònica ni CSV, i no porta «% de l'habitual» ni posició.
+No es fan ni tuits ni publicacions automàtiques d'Instagram. No s'accepta un dia amb menys del 50 % visible ni un que el càlcul habitual ja tingui.
+
+Quan Earth Engine torna i resol aquell dia, `actualitza.yml` treu la reserva i posa el càlcul habitual. Si Earth Engine
+encara falla, la reserva es queda. `prova_publica.py` ho comprova en un repositori inventat.
 
 ## Límits
 

@@ -67,6 +67,8 @@ def longitud(text):
 
 def tuit_imatge(avui=None):
     act = llegeix('dades', 'actual.json')
+    if act.get('origen') == 'reserva':      # només es publica sol el càlcul habitual
+        return None
     serie = llegeix('dades', 'serie.json')
     # Com targeta.py: només 1 de novembre – 1 de juny, perquè el % de l'habitual sigui exactament el de la portada
     serie['dies'] = [d for d in serie['dies'] if int(d['data'][5:7]) >= 11 or int(d['data'][5:7]) <= 5 or d['data'][5:10] == '06-01']

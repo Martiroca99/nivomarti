@@ -3674,5 +3674,10 @@
  "No s'han pogut carregar les fotos.": "The photos could not be loaded.",
  "6 febr. 1991 · 59 % nevat": "6 Feb 1991 · 59% snow-covered",
  "Imatge Landsat del Pirineu": "Landsat image of the Pyrenees",
- "nevat": "snow"
+ "nevat": "snow",
+ "Càlcul de reserva": "Backup calculation",
+ "Càlcul de reserva · 7 des.": "Backup calculation · 7 Dec",
+ "· Càlcul de reserva · 7 des.": "· Backup calculation · 7 Dec",
+ "de l'habitual (no es compara: càlcul de reserva)": "of usual (not compared: backup calculation)",
+ "no es compara: càlcul de reserva": "not compared: backup calculation"
 }

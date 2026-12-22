@@ -35,6 +35,7 @@ T = {
         'desc': "Hi ha neu al Pirineu? Imatge {data}: {km} km² de neu al Pirineu català ({pct0} % del terreny per sobre de 1.000 m){pos}{hab}. Mapa i cota de neu amb Sentinel-2.",
         'desc_pos': ', {lloc} de {de} temporades de més a menys neu', 'desc_hab': " i {hab} % de l'habitual",
         'pos': '{lloc} de {de}', 'pos_t': 'temporades, de més a menys neu', 'ord': '%da',
+        'reserva': ' Càlcul de reserva.',
     },
     'es': {
         'mesos': ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
@@ -46,6 +47,7 @@ T = {
         'frase_pos': ' Para esta fecha, es la {lloc} más nevada de {de} temporadas.', 'frase_posn': ' Para esta fecha, es la menos nevada de {de} temporadas.', 'frase_pos1': ' Para esta fecha, es la más nevada de {de} temporadas.',
         'desc': '¿Hay nieve en el Pirineo? Imagen del {data}: {km} km² de nieve en el Pirineo catalán ({pct0} % del terreno por encima de 1.000 m){pos}{hab}. Mapa y cota de nieve con Sentinel-2.',
         'desc_pos': ', {lloc} de {de} temporadas de más a menos nieve', 'pos': '{lloc} de {de}', 'pos_t': 'temporadas, de más a menos nieve', 'ord': '%d.ª',
+        'reserva': ' Cálculo de reserva.',
         'desc_hab': ' y el {hab} % de lo habitual',
     },
     'en': {
@@ -58,6 +60,7 @@ T = {
         'frase_pos': ' For this date, it is the {lloc} snowiest of {de} seasons.', 'frase_posn': ' For this date, it is the least snowy of {de} seasons.', 'frase_pos1': ' For this date, it is the snowiest of {de} seasons.',
         'desc': 'Is there snow in the Pyrenees? Image from {data}: {km} km² of snow in the Catalan Pyrenees ({pct0} % of the terrain above 1,000 m){pos}{hab}. Snow map and snow line from Sentinel-2.',
         'desc_pos': ', {lloc} of {de} seasons from most to least snow', 'pos': '{lloc} of {de}', 'pos_t': 'seasons, most to least snow', 'ord': 'en',
+        'reserva': ' Backup calculation.',
         'desc_hab': ' and {hab} % of normal',
     },
 }
@@ -117,6 +120,8 @@ def textos(avui, l):
     frase = omple('frase')
     if p and en_temporada:
         frase += t['frase_pos1' if p['lloc'] == 1 else 'frase_posn' if p['lloc'] == p['de'] else 'frase_pos'].format(**pd)
+    if avui.get('origen') == 'reserva':
+        frase += t['reserva']
     return {'km': km, 'pos': t['pos'].format(**pd) if p else '–', 'pos_t': t['pos_t'], 'pct': pct + NB + '%', 'pct_t': t['pct_t'], 'hab': h, 'hab_t': ht, 'frase': frase, 'desc': omple('desc')}
 
 
