@@ -29,7 +29,7 @@ T = {
         'fr': ['Ben nevat', 'Neu a clapes', 'Poca neu', 'Sense neu'], 'fr_quasi': 'Gairebé sense neu',
         'fr_est': ['Pistes ben cobertes de neu', 'Neu a bona part de les pistes', 'Poca neu a les pistes', 'Pistes gairebé sense neu'],
         'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m de la {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del cim (500\u00a0m)', 'expl_franja': " A l'altitud del cim no hi ha dades d'aquesta cara: és la franja més alta que en té.",
-        'fr_tapat': 'No se sap', 'expl_tapat': " Al voltant del cim (500\u00a0m) no se sap: ho tapaven els núvols.", 'expl_tot_tapat': "Els núvols tapaven el cim i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
+        'fr_tapat': 'No se sap', 'expl_tapat': " Al voltant del cim (500\u00a0m) no se sap: els núvols en tapaven el {0}\u00a0%.", 'expl_tot_tapat': "Els núvols tapaven el {1}\u00a0% de l'entorn del cim i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
         'expl_est': 'Part de les pistes amb neu (píxels de 20\u00a0m que toquen una pista), segons la imatge Sentinel-2 del {0}.',
         'avis_est': 'El satèl·lit no distingeix la neu natural de l\'artificial ni sap quines pistes són obertes: per esquiar, mira el {0}.',
         'parte': "comunicat de neu de l'estació", 'k_of_alpi': 'Quilòmetres de pistes', 'k_of_nordic': 'Quilòmetres de circuits',
@@ -58,7 +58,7 @@ T = {
         'sortir': 'Perill d\'allaus per al teu dia de sortida i on mirar la previsió oficial', 'b_fitxa': 'Fitxa completa', 'b_fitxa_d': 'gruix de neu a l\'estació més propera, perill d\'allaus, webcam i previsió del Meteocat',
         'b_3d': 'Mira-ho en 3D', 'b_3d_d': 'gira la muntanya i mira on queda la neu a cada vessant',
         'com': 'Com ho calculem', 'beta_t': 'Estimació encara no validada. Mira l\'estat de validació de cada dada.',
-        'com_cim': ['<b>La xifra.</b> La mateixa que la fitxa del lloc a «A la muntanya»: la mitjana entre el % de terreny nevat a la zona a l\'altitud del cim i a l\'orientació de la ruta habitual (perfil de la zona, Sentinel-2) i la neu que es veu en un radi de 500\u00a0m del cim. Si el cim és a la ratlla de l\'àrea que analitzem, només el perfil de la zona.',
+        'com_cim': ['<b>La xifra.</b> La mateixa que la fitxa del lloc a «A la muntanya»: la mitjana entre el % de terreny nevat a la zona a l\'altitud del cim i a l\'orientació de la ruta habitual (perfil de la zona, Sentinel-2) i la neu que es veu en un radi de 500\u00a0m del cim. El que tapen els núvols no compta; si en tapen més de la meitat, només val el perfil de la zona. Si el cim és a la ratlla de l\'àrea que analitzem, només el perfil de la zona.',
                     '<b>Al cim.</b> Els 3 × 3 píxels de 20\u00a0m que envolten el cim: neu si gairebé la meitat són neu, clapes si n\'hi ha prou entre neu i clapes, núvol si estan tapats.',
                     '<b>L\'habitual.</b> El % nevat de la mateixa zona, franja de 100\u00a0m i orientació a totes les imatges Sentinel-2 des del 2017, interpolat al mateix dia de la temporada. «Normal» vol dir dins el terç central de les altres temporades (la mateixa regla que la portada).'],
         'com_est': ['<b>La zona de pistes.</b> Les pistes d\'esquí {0} de l\'estació a OpenStreetMap (© col·laboradors d\'OpenStreetMap, ODbL). Cada píxel de 20\u00a0m de la capa de neu que toca una pista compta una vegada.',
@@ -85,7 +85,7 @@ T = {
         'fr': ['Bien nevado', 'Nieve a manchas', 'Poca nieve', 'Sin nieve'], 'fr_quasi': 'Casi sin nieve',
         'fr_est': ['Pistas bien cubiertas de nieve', 'Nieve en buena parte de las pistas', 'Poca nieve en las pistas', 'Pistas casi sin nieve'],
         'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m de la {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor de la cumbre (500\u00a0m)', 'expl_franja': ' A la altitud de la cumbre no hay datos de esta cara: es la franja más alta que los tiene.',
-        'fr_tapat': 'No se sabe', 'expl_tapat': ' Alrededor de la cumbre (500\u00a0m) no se sabe: lo tapaban las nubes.', 'expl_tot_tapat': 'Las nubes tapaban la cumbre y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
+        'fr_tapat': 'No se sabe', 'expl_tapat': ' Alrededor de la cumbre (500\u00a0m) no se sabe: las nubes tapaban el {0}\u00a0%.', 'expl_tot_tapat': 'Las nubes tapaban el {1}\u00a0% del entorno de la cumbre y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
         'expl_est': 'Parte de las pistas con nieve (píxeles de 20\u00a0m que tocan una pista), según la imagen Sentinel-2 del {0}.',
         'avis_est': 'El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el {0}.',
         'parte': 'parte de la estación', 'k_of_alpi': 'Kilómetros de pistas', 'k_of_nordic': 'Kilómetros de circuitos',
@@ -114,7 +114,7 @@ T = {
         'sortir': 'Peligro de aludes para tu día de salida y dónde mirar la previsión oficial', 'b_fitxa': 'Ficha completa', 'b_fitxa_d': 'espesor de nieve en la estación más cercana, peligro de aludes, webcam y previsión del Meteocat',
         'b_3d': 'Míralo en 3D', 'b_3d_d': 'gira la montaña y mira dónde queda la nieve en cada vertiente',
         'com': 'Cómo lo calculamos', 'beta_t': 'Estimación aún no validada. Mira el estado de validación de cada dato.',
-        'com_cim': ['<b>La cifra.</b> La misma que la ficha del lugar en «En la montaña»: la media entre el % de terreno nevado en la zona a la altitud de la cumbre y en la orientación de la ruta habitual (perfil de la zona, Sentinel-2) y la nieve que se ve en un radio de 500\u00a0m de la cumbre. Si la cumbre está en el límite del área que analizamos, solo el perfil de la zona.',
+        'com_cim': ['<b>La cifra.</b> La misma que la ficha del lugar en «En la montaña»: la media entre el % de terreno nevado en la zona a la altitud de la cumbre y en la orientación de la ruta habitual (perfil de la zona, Sentinel-2) y la nieve que se ve en un radio de 500\u00a0m de la cumbre. Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale el perfil de la zona. Si la cumbre está en el límite del área que analizamos, solo el perfil de la zona.',
                     '<b>En la cumbre.</b> Los 3 × 3 píxeles de 20\u00a0m que rodean la cumbre: nieve si casi la mitad son nieve, manchas si hay suficientes entre nieve y manchas, nube si están tapados.',
                     '<b>Lo habitual.</b> El % nevado de la misma zona, franja de 100\u00a0m y orientación en todas las imágenes Sentinel-2 desde 2017, interpolado al mismo día de la temporada. «Normal» quiere decir dentro del tercio central de las otras temporadas (la misma regla que la portada).'],
         'com_est': ['<b>La zona de pistas.</b> Las pistas de esquí {0} de la estación en OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). Cada píxel de 20\u00a0m de la capa de nieve que toca una pista cuenta una vez.',
@@ -141,7 +141,7 @@ T = {
         'fr': ['Mostly snow-covered', 'Patchy snow', 'Little snow', 'No snow'], 'fr_quasi': 'Almost no snow',
         'fr_est': ['Pistes well covered with snow', 'Snow on a good part of the pistes', 'Little snow on the pistes', 'Hardly any snow on the pistes'],
         'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on the {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the summit (500\u00a0m)', 'expl_franja': ' There are no data for this face at summit altitude: this is the highest band that has any.',
-        'fr_tapat': 'Unknown', 'expl_tapat': ' Around the summit (500\u00a0m) it is unknown: clouds were in the way.', 'expl_tot_tapat': 'Clouds hid the summit and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
+        'fr_tapat': 'Unknown', 'expl_tapat': ' Around the summit (500\u00a0m) it is unknown: clouds hid {0}\u00a0% of it.', 'expl_tot_tapat': 'Clouds hid {1}\u00a0% of the summit\'s surroundings and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
         'expl_est': 'Share of the pistes with snow (20\u00a0m pixels touching a piste), from the Sentinel-2 image of {0}.',
         'avis_est': 'The satellite cannot tell natural from artificial snow, nor which pistes are open: before skiing, check the {0}.',
         'parte': "resort's snow report", 'k_of_alpi': 'Kilometres of pistes', 'k_of_nordic': 'Kilometres of trails',
@@ -170,7 +170,7 @@ T = {
         'sortir': 'Avalanche danger for your day out and where to check the official forecast', 'b_fitxa': 'Full card', 'b_fitxa_d': 'snow depth at the nearest station, avalanche danger, webcam and Meteocat forecast',
         'b_3d': 'See it in 3D', 'b_3d_d': 'turn the mountain and see where the snow lies on each slope',
         'com': 'How we calculate it', 'beta_t': 'Estimate not yet validated. See the validation status of each figure.',
-        'com_cim': ['<b>The figure.</b> The same as the place card in «In the mountains»: the mean of the % of snow-covered ground in the zone at the summit\'s altitude and the aspect of the usual route (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the summit. If the summit lies on the edge of the area we analyse, only the zone profile.',
+        'com_cim': ['<b>The figure.</b> The same as the place card in «In the mountains»: the mean of the % of snow-covered ground in the zone at the summit\'s altitude and the aspect of the usual route (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the summit. Ground hidden by clouds does not count; if they hide more than half, only the zone profile is used. If the summit lies on the edge of the area we analyse, only the zone profile.',
                     '<b>On the summit.</b> The 3 × 3 pixels of 20\u00a0m around the summit: snow if almost half are snow, patches if there are enough snow and patch pixels, cloud if they are hidden.',
                     '<b>Normal.</b> The % of snow-covered ground in the same zone, 100\u00a0m band and aspect in every Sentinel-2 image since 2017, interpolated to the same day of the season. «Normal» means within the middle third of the other seasons (the same rule as the home page).'],
         'com_est': ['<b>The ski area.</b> The resort\'s {0} pistes in OpenStreetMap (© OpenStreetMap contributors, ODbL). Each 20\u00a0m pixel of the snow layer touching a piste counts once.',
@@ -769,17 +769,17 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
             '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
             '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
         FOTO_CSS, idd, d, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
-        e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l)) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
+        e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l), c['tapat']) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
 
 
 def explica_cim(r, l, c, cara):
-    """D'on surt la xifra del cim, o que no se sap perquè els núvols ho tapaven tot («tapat», llocs.py valor_cim)."""
+    """D'on surt la xifra del cim, o que no se sap perquè els núvols ho tapaven («tapat»: % de l'entorn, llocs.py valor_cim)."""
     t, data, tapat = T[l], data_llarga(r['data'], l), c.get('tapat')
     if tapat and c['pct'] is None:
-        return f(t['expl_tot_tapat'], data)
+        return f(t['expl_tot_tapat'], data, tapat)
     a0 = c['franja_de']
     return (f(t['expl_cim'], nf(a0, l), nf(a0 + 100, l), cara, '' if c['local'] is None else t['expl_local'], data)
-            + (t['expl_franja'] if a0 < 1000 + 100 * max(0, min(21, int((c['alt'] - 1000) // 100))) else '') + (t['expl_tapat'] if tapat else ''))
+            + (t['expl_franja'] if a0 < 1000 + 100 * max(0, min(21, int((c['alt'] - 1000) // 100))) else '') + (f(t['expl_tapat'], tapat) if tapat else ''))
 
 
 def pagina_cim(P, r, l, idd, c):
