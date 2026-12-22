@@ -5,7 +5,7 @@ name: Prova de la targeta per compartir
 # No fa servir Earth Engine ni desa res.
 on:
   pull_request:
-    paths: ['xarxes/targeta.py', 'xarxes/silueta.py', '.github/workflows/targeta-prova.yml']
+    paths: ['xarxes/targeta.py', 'xarxes/silueta.py', 'scripts/serie_s2.py', '.github/workflows/targeta-prova.yml']
   workflow_dispatch:
 
 permissions:
