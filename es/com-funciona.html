@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=5945a03a"></script>
+  <script src="i18n/es.js?v=468783e9"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -845,7 +845,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="llista-camps-csv" style="text-align:left">
     <li><code>zona_id</code>: identificador corto de la zona (tot, aran, ribagorcana, pallaresa, perafita, cadi, ter, prepirineu).</li>
     <li><code>qualitat</code>: qué parte de la zona se veía sin nubes. A, el 80 % o más; B, entre el 50 % y el 80 %; C, menos del 50 %, y entonces la cifra es sobre todo una estimación. Es una convención propia, no validada.</li>
-    <li><code>cota_flag</code>: por qué la cota de nieve está vacía, o si es fiable. ok, fiable; no_arriba_50, ninguna franja llega al 50 % nevado (hay poca nieve); sota_1000, la cota está por debajo de 1.000 m (hay mucha nieve); sobre_3200; r2_baix o poca_neu, la cota está pero la web no la muestra.</li>
+    <li><code>cota_flag</code>: por qué la cota de nieve está vacía, o si es fiable. ok, fiable; no_arriba_50, ninguna franja llega al 50 % nevado (hay poca nieve); no_fiable, alguna franja llega pero no se puede ajustar una cota; sota_1000, la cota está por debajo de 1.000 m (hay mucha nieve); sobre_3200; r2_baix o poca_neu, la cota está pero la web no la muestra.</li>
   </ul>
   </details>
   <ul class="llista-csv">
@@ -888,6 +888,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt><code>neu_obs_ha</code>, <code>neu_est_ha</code></dt><dd>Nieve vista sin nubes y nieve estimada en toda la zona, en hectáreas. En la estimada, la parte tapada de cada franja de 100 m se cuenta con el mismo % que la parte vista. Si no hay nubes, son iguales.</dd>
     <dt><code>pct_nevat</code></dt><dd>% de la zona cubierto de nieve.</dd>
     <dt><code>pct_sense_dades</code>, <code>visible</code></dt><dd>% de la zona que no se ve (nubes o fuera de la imagen) y % de toda el área visible ese día.</dd>
+    <dt><code>cobertura</code></dt><dd>Solo aparece si una parte del área quedó fuera de la imagen del satélite: % del área que salía en ella.</dd>
     <dt><code>cota</code>, <code>cota_text</code>, <code>r2</code></dt><dd>Cota de nieve en metros: la altitud donde la mitad del terreno está nevado. Vale <code>null</code> cuando no se puede dar, y <code>cota_text</code> dice por qué. <code>r2</code> es la calidad del ajuste (0–1): la web solo muestra la cota con un 2 % nevado o más y <code>r2</code> ≥ 0,7.</dd>
     <dt><code>orient</code></dt><dd>La cota de nieve de las caras norte (<code>N</code>), este (<code>E</code>), sur (<code>S</code>) y oeste (<code>O</code>).</dd>
     <dt><code>perfil</code></dt><dd><code>franges</code> son las franjas de 100 m; <code>total</code>, <code>N</code>, <code>E</code>, <code>S</code> y <code>O</code> dan el % nevado de cada franja.</dd>
