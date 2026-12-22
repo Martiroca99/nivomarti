@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.css?v=354">
+  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -100,9 +100,9 @@
   // perquè al mòbil no li treguin amplada de banda; el codi que els necessita s'apunta amb quanScripts(fn).
   (function () {
     var pre = {}, cua = [], fet = false, comencat = false;
-    function demana(f) {
+    function demana(f, cau) {
       if (!pre[f] && window.fetch) {
-        pre[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+        pre[f] = fetch(f, { cache: cau || 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
         pre[f].catch(function () {});
       }
     }
@@ -140,7 +140,11 @@
       // amb DOMContentLoaded, si la línia d'avui sortia un instant abans del final, el mapa esperava comu.js sencer (~1,8 s al mòbil)
       if (document.readyState === 'loading') { document.addEventListener('readystatechange', function un() { if (document.readyState !== 'loading') { document.removeEventListener('readystatechange', un); window.carregaScripts(); } }); return; }
       comencat = true;
-      demana('dades/serie.json');
+      // La sèrie (dades-web.js la torna a ajuntar): la temporada en curs i, amb el nom que hi diu, les anteriors
+      demana('dades/web/serie_ara.json');
+      if (pre['dades/web/serie_ara.json']) {
+        pre['dades/web/serie_ara.json'].then(function (t) { demana(JSON.parse(t).passat, 'force-cache'); }).catch(function () {});
+      }
       var llista = window.scriptsDiferits || [];
       if (!llista.length) { acaba(); return; }
       llista.forEach(function (src, i) {
@@ -1192,7 +1196,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['vendor/leaflet/leaflet.js', 'punt.js?v=23', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
+window.scriptsDiferits = ['dades-web.js?v=1', 'vendor/leaflet/leaflet.js', 'punt.js?v=23', 'terreny.js?v=2', 'camp.js?v=6', 'xema-mapa.js?v=17',
   'vendor/chart.umd.js', 'grafics.js?v=14', 'llisca-temporades.js?v=2', 'dues-dates.js?v=1', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'observacio.js?v=15'];
 </script>
 <script>
@@ -1209,7 +1213,7 @@ quanScripts(function () {
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var ORIENT = [['N', '#1f6feb', '#7048e8'], ['E', '#2e9d52', '#2f9e44'], ['S', '#e5484d', '#e03131'], ['O', '#f59f00', '#f08c00']];
   var serie, actual, perfils = null, diaTriat = null, clauPerfil = '', diesPerfil = [], grafics = {};
-  var perfilsAra = function () {}, diaPendent = null;   // perfilsAra: baixa dades/perfils.json (es defineix quan arriba la sèrie)
+  var perfilsAra = function () {}, diaPendent = null;   // perfilsAra: baixa els perfils (es defineix quan arriba la sèrie)
   var orientActives = {};          // orientacions visibles als gràfics (per defecte, cap: només el total)
 
   function pintaXips() {
@@ -1371,7 +1375,7 @@ quanScripts(function () {
     var barra = s.querySelector('.barra'); s.insertBefore(d, barra ? barra.nextSibling : s.firstChild);
     s.classList.add('amb-error');
   }
-  // El mapa de dalt només necessita actual.json: es crea sense esperar serie.json (gran), que va després
+  // El mapa de dalt només necessita actual.json: es crea sense esperar la sèrie (gran), que va després
   carrega('dades/actual.json').then(function (a) {
     var m = a && a.mapa;
     if (actual || !m || a.exemple || !m.fitxer || !m.capes || !m.limits || !window.L) { return; }
@@ -1380,7 +1384,7 @@ quanScripts(function () {
     posaDataMapa(m.data, '');
     creaMapaQuanCalgui(m);
   }).catch(function () {});
-  Promise.all([carrega('dades/serie.json'), carrega('dades/actual.json')]).then(function (res) {
+  Promise.all([dadesNeu.serie(), carrega('dades/actual.json')]).then(function (res) {
     serie = res[0]; actual = res[1];
     if (!serie.dies || !serie.dies.length) { amagaEstat(); return; }
     if (serie.exemple || actual.exemple) {
@@ -1525,20 +1529,24 @@ quanScripts(function () {
     if (hC && teOpcio(selC, hC[1])) { selC.value = hC[1]; }
     if (hT || hC) { setTimeout(function () { var ev = document.getElementById('play-temp'); if (ev) { ev.closest('.barra').scrollIntoView({ block: 'start' }); } }, 600); }
     pinta();
-    // Els perfils de tots els dies (gran) només calen per triar un dia anterior: es baixen quan la pàgina ja s'ha
-    // carregat, perquè no competeixin amb les dades d'avui (l'últim dia surt d'actual.json, la mateixa xifra)
-    // Al mòbil són ~120 kB: es baixen només quan t'acostes a «Evolució de la temporada» (o si cal un dia anterior abans)
-    var perfilsDemanats = false;
-    perfilsAra = function () {
-      if (perfilsDemanats) { return; }
-      perfilsDemanats = true;
-      carrega('dades/perfils.json').then(function (p) {
+    // Els perfils només calen per triar un dia anterior (l'últim surt d'actual.json, la mateixa xifra): es baixen quan
+    // t'acostes a «Evolució de la temporada». Primer només els de la temporada en curs (~5 kB); els de totes les
+    // temporades (~100 kB, un sol cop), si en tries una altra.
+    var perfilsDemanats = '';
+    perfilsAra = function (totes) {
+      var tots = totes === true || !perfilsDe(selT.value), quins = tots ? 'tots' : 'ara';
+      if (perfilsDemanats === 'tots' || perfilsDemanats === quins) { return; }
+      var abans = perfilsDemanats;
+      perfilsDemanats = quins;
+      (tots ? dadesNeu.perfils() : dadesNeu.perfilsAra()).then(function (p) {
+        if (perfils && !perfils.des) { return; }   // ja hi són tots
         perfils = p; clauPerfil = '';
         // Només canvien el perfil per franges i el gràfic de l'estació: no cal refer tota la pàgina (gràfics, mapa) mentre es fa scroll
         var fes = function () { refaPerfils(); if (diaPendent != null) { var m = diaPendent; diaPendent = null; triaDia(m); } };
         if (diaPendent != null) { fes(); } else { quanQuiet(fes); }   // si s'ha triat un dia, de seguida
-      }).catch(function () { perfilsDemanats = false; });
+      }).catch(function () { if (perfilsDemanats === quins) { perfilsDemanats = abans; } });
     };
+    ['pointerdown', 'focus'].forEach(function (ev) { selT.addEventListener(ev, function () { perfilsAra(true); }); });   // a punt per quan es triï
     var evol = document.getElementById('zona-evol'), evolBloc = evol && evol.closest('.barra');
     if (evolBloc && 'IntersectionObserver' in window) {
       var ioPerfils = new IntersectionObserver(function (e) {
@@ -1782,7 +1790,7 @@ quanScripts(function () {
     ultimPinta = { zona: zona, temp: temp, dies: dies, args: [zona, temp, eixTemps, colorNeu, colorText] };
     pintaDiesPerfil(zona, temp, dies);
   }
-  // Quan arriben els perfils de tots els dies (perfils.json): el selector de dia, el perfil i l'estació (% per franja)
+  // Quan arriben els perfils dels altres dies: el selector de dia, el perfil i l'estació (% per franja)
   var ultimPinta = null;
   function refaPerfils() {
     var zona = document.getElementById('sel-zona').value, temp = document.getElementById('sel-temporada').value;
@@ -1797,7 +1805,13 @@ quanScripts(function () {
     var tMax = setTimeout(fi, 3000);
     window.addEventListener('scroll', mou, { passive: true }); mou();
   }
+  // Els perfils baixats (o els de la temporada en curs, si encara no n'hi ha cap) inclouen la temporada triada?
+  function perfilsDe(temp) {
+    if (perfils) { return !perfils.des || temp + '' >= perfils.des.slice(0, 4); }
+    return temp === temporadaDe(serie.dies[serie.dies.length - 1].data);
+  }
   function pintaDiesPerfil(zona, temp, dies) {
+    if (perfils && !perfilsDe(temp)) { perfilsAra(); }   // temporada anterior: es torna a pintar quan arribin els seus
     // --- Perfil per franges: dies de la temporada triada que en tenen
     diesPerfil = dies.map(function (d) { return d.data; }).filter(function (d) { return perfilDe(d, zona); });
     if (clauPerfil !== temp + '|' + zona || diesPerfil.indexOf(diaTriat) < 0) {
@@ -3462,7 +3476,7 @@ quanScripts(function () {
     document.getElementById('zona-evol').closest('.barra').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // Perfil d'un dia: de dades/perfils.json o, si no hi és, de l'última imatge (actual.json)
+  // Perfil d'un dia: dels perfils (dades-web.js) o, si no hi és, de l'última imatge (actual.json)
   function perfilDe(d, zona) {
     var p = perfils && perfils.dies && perfils.dies[d] && perfils.dies[d][zona];
     if (p) { return { franges: perfils.franges, total: p[0], N: p[1], E: p[2], S: p[3], O: p[4] }; }
@@ -3471,7 +3485,7 @@ quanScripts(function () {
   }
 
   function triaDia(ms) {
-    if (!perfils && ms != null && !isNaN(ms)) { diaPendent = ms; perfilsAra(); }   // encara no s'han baixat: es torna a triar quan arribin
+    if ((!perfils || !perfilsDe(document.getElementById('sel-temporada').value)) && ms != null && !isNaN(ms)) { diaPendent = ms; perfilsAra(); }   // encara no s'han baixat: es torna a triar quan arribin
     if (!diesPerfil.length || ms == null || isNaN(ms)) { return; }
     var millor = diesPerfil[0];
     diesPerfil.forEach(function (d) { if (Math.abs(new Date(d).getTime() - ms) < Math.abs(new Date(millor).getTime() - ms)) { millor = d; } });
@@ -3620,9 +3634,9 @@ quanScripts(function () {
   }
   document.addEventListener('canvitema', pintaTendencia);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', pintaTendencia);
-  // La tendència des del 2000 és dins «Més context» (plegat): el resum (~60 kB) es baixa quan t'hi acostes
+  // La tendència des del 2000 és dins «Més context» (plegat): el resum (sense les corbes habituals, ~12 kB) es baixa quan t'hi acostes
   var resumAra = function () {
-    j('dades/clima/resum.json').then(function (r) {
+    dadesNeu.resumAra().then(function (r) {
       resum = r;
       pintaTendencia();
     }).catch(function () {});

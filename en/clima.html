@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=83b4a2e2"></script>
+  <script src="i18n/en.js?v=a2fbdd16"></script>
   <script src="i18n/idioma.js?v=8"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow climate and trends since 2000 · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.css?v=354">
+  <link rel="stylesheet" href="estil.min.css?v=7db87b45">
   <link rel="stylesheet" href="dades.css?v=28">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script type="application/ld+json">
@@ -732,7 +732,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 </main>
 
-<footer data-dades="dades/clima/resum.json" data-camp="actualitzat">
+<footer data-dades="dades/web/resum_ara.json" data-camp="actualitzat">
   <a href="en/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="en/">Snow in Numbers</a> · <a href="en/muntanya.html">In the mountains</a> · <a href="en/hidrologia.html">Snow hydrology</a> · <a href="en/com-funciona.html">How it works</a> · <a href="en/com-funciona.html#descarrega">Download the data (CSV)</a> · Data: NASA MODIS, Copernicus ERA5-Land, Meteocat (XEMA)
   <p class="peu-llicencia">Data last checked on <time id="dades-act">…</time> · Data and maps licensed under <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> · Sources: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) and ICGC · <a href="en/sobre.html#citar">How to cite</a> · <a href="en/premsa.html">Press</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
@@ -742,7 +742,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=14" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="clima.js?v=44" defer></script>
-<script src="atles.js?v=7" defer></script>
+<script src="dades-web.js?v=1" defer></script>
+<script src="clima.js?v=45" defer></script>
+<script src="atles.js?v=8" defer></script>
 </body>
 </html>
