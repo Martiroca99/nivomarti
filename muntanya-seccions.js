@@ -9,7 +9,9 @@
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var GRAUS = { 1: ['Feble', '#ccff66'], 2: ['Moderat', '#ffff00'], 3: ['Marcat', '#ff9900'], 4: ['Fort', '#ff0000'], 5: ['Molt fort', '#000000'] };
   // 12 colors diferents: amb 11-12 estacions de gruix, els dos últims ja no repeteixen el blau i el taronja dels primers
-  var COLORS = ['#1f6feb', '#f97316', '#10b981', '#e11d48', '#8b5cf6', '#0ea5e9', '#eab308', '#64748b', '#14b8a6', '#d946ef', '#84cc16', '#92400e'];
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  // Són fins a 12 línies: sis colors, i de la setena en endavant els mateixos amb traç discontinu
+  var COLORS_C = ['#1f6feb', '#e8590c', '#3ea354', '#4731c4', '#c41c5d', '#077a88'], COLORS_F = ['#5aa2ff', '#ff8a65', '#9efaa4', '#865ee8', '#f65184', '#4dcfe6'];
 
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -150,7 +152,7 @@
         r[0].forEach(function (e) { if (Number(e.altitud) >= 1800) { est[e.codi_estacio] = { nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/g, ''), alt: Number(e.altitud), punts: [] }; } });
         r[1].forEach(function (l) { var e = est[l.codi_estacio]; if (e) { e.punts.push({ x: new Date(l.data_lectura.replace(/\.\d+$/, '') + 'Z').getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); } });
         var llista = Object.keys(est).map(function (k) { var e = est[k]; e.punts = netejaGruix(e.punts); return e; }).filter(function (e) { return e.punts.length; }).sort(function (a, b) { return b.alt - a.alt; });
-        var s = estil();
+        var s = estil(), pal = fosc() ? COLORS_F : COLORS_C;
         var vell = window.Chart && Chart.getChart && Chart.getChart($('al-gruix')); if (vell) { vell.destroy(); }
         // Amb 10-12 estacions la llegenda fa 6-7 files al mòbil: Chart.js en deixava les últimes retallades i el gràfic
         // quedava petit. La caixa creix amb les files que calen (unes 2 estacions per fila a 360-412 px).
@@ -158,9 +160,9 @@
         if (amp < 640) { caixa.style.height = Math.max(260, 200 + Math.ceil(llista.length / perFila) * 22) + 'px'; }
         new Chart($('al-gruix'), {
           type: 'line',
-          data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
+          data: { datasets: llista.map(function (e, i) { return { label: e.nom + ' (' + nf(e.alt) + '\u00a0m)', data: e.punts, borderColor: pal[i % 6], backgroundColor: pal[i % 6], borderDash: i % 12 < 6 ? [] : [6, 3], pointRadius: 0, borderWidth: 2, tension: 0.2 }; }) },
           options: { maintainAspectRatio: false, animation: false, interaction: { mode: 'nearest', intersect: false }, parsing: false,
-            plugins: { legend: { position: 'bottom', maxHeight: 400, labels: { color: s.c, boxWidth: 12, font: { size: 11 } } },
+            plugins: { legend: { position: 'bottom', maxHeight: 400, labels: { color: s.c, boxWidth: 22, usePointStyle: true, pointStyle: 'line', font: { size: 11 } } },
               tooltip: { callbacks: { title: function (it) { var d = new Date(it[0].raw.x); return d.getDate() + ' ' + MESOS[d.getMonth()] + ' ' + d.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' }); }, label: function (c) { return c.dataset.label + ': ' + nf(c.raw.y) + '\u00a0cm'; } } } },
             scales: { x: { type: 'time', time: { unit: 'day' }, ticks: { color: s.c, maxRotation: 0, autoSkipPadding: 10, callback: function (v) { var d = new Date(v); return d.getDate() + ' ' + MESOS[d.getMonth()]; } }, grid: { color: s.gr } },
                       y: { min: 0, ticks: { color: s.c, callback: function (v) { return v + '\u00a0cm'; } }, grid: { color: s.gr } } } }

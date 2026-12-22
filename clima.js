@@ -2,7 +2,9 @@
 (function () {
   var ZONA_TOTA = "Tota l'àrea";
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
-  var ORIENT = [['N', '#7048e8'], ['E', '#2f9e44'], ['S', '#e03131'], ['O', '#f08c00']];
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var ORIENT = [['N', '#4429e0'], ['E', '#3ea368'], ['S', '#e0292f'], ['O', '#e9850c']];
+  function colorOr(o) { return o[0] === 'N' && fosc() ? '#784de6' : o[1]; }   // el lila fosc no es veu sobre el fons fosc
   var NOMS_BONS = { 'Ribagor�ana': 'Ribagorçana', 'Puigpedr�s': 'Puigpedrós', 'Cad�': 'Cadí', 'Moixer�': 'Moixeró' };
   var resum, serieS2 = null, alta = null, temporades = {}, grafics = {}, orientActives = {}, metrica = 'dies_neu';
   var ordre = { col: 'dies_neu', desc: true };
@@ -132,7 +134,7 @@
   function pintaXips() {
     document.querySelectorAll('[data-xips]').forEach(function (cont) {
       cont.innerHTML = '<span class="xip total">Total</span>' + ORIENT.map(function (o) {
-        return '<button type="button" class="xip" style="--c:' + o[1] + '" data-o="' + o[0] + '" aria-pressed="' + (orientActives[o[0]] ? 'true' : 'false') +
+        return '<button type="button" class="xip" style="--c:' + colorOr(o) + '" data-o="' + o[0] + '" aria-pressed="' + (orientActives[o[0]] ? 'true' : 'false') +
                '" title="Mostra o amaga l\'orientació ' + o[0] + '">' + o[0] + '</button>';
       }).join('');
     });
@@ -389,7 +391,7 @@
     var sets = cl ? rangSets(c, cl) : [];
     sets.push({ label: 'Temporada ' + nomTemp(t.temporada), data: punts(t, mz.total), borderColor: c.neu, backgroundColor: c.neu, borderWidth: 2.6, order: 1, degradat: true });
     ORIENT.forEach(function (o) {
-      sets.push({ label: o[0], orient: o[0], hidden: !orientActives[o[0]], data: punts(t, mz[o[0]]), borderColor: o[1], backgroundColor: o[1], borderWidth: 1.4, order: 0 });
+      sets.push({ label: o[0], orient: o[0], hidden: !orientActives[o[0]], data: punts(t, mz[o[0]]), borderColor: colorOr(o), backgroundColor: colorOr(o), borderWidth: 1.4, order: 0 });
     });
     dibuixa('g-sca', { type: 'line', data: { datasets: sets }, options: opcions({
       plugins: { legend: { labels: Chart.helpers.merge(llegendaRang(), { filter: function (it, ch) { return it.text !== 'p10' && it.text !== 'p25' && !ch.datasets[it.datasetIndex].orient; } }) },

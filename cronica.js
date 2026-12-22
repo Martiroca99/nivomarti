@@ -763,7 +763,8 @@
   };
   var L = T[LANG] || T.ca;
   var CLASSES = ['atlantica', 'mediterrania', 'general', 'local', 'fusio'];
-  var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#0f9a7d', '#34d3a6'], general: ['#7c3aed', '#b197fc'], local: ['#8b95a7', '#8f9bb0'], fusio: ['#d97706', '#fbbf24'] };
+  // Colors que també es distingeixen amb daltonisme: ho comprova .github/scripts/prova_colors.py
+  var COL = { atlantica: ['#1f6feb', '#5aa2ff'], mediterrania: ['#089b81', '#1fd6a8'], general: ['#3529e0', '#6c71da'], local: ['#89a5d2', '#b5c1e3'], fusio: ['#d5710b', '#f3bd16'] };
   function $(id) { return document.getElementById(id); }
   function f() { var a = arguments, t = a[0]; for (var i = 1; i < a.length; i++) { t = t.split('{' + (i - 1) + '}').join(a[i]); } return t; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

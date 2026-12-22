@@ -1,0 +1,43 @@
+name: Abans i després (captures)
+
+# A cada proposta de canvi, totes les pàgines al mòbil i a l'ordinador amb el web d'abans i el d'ara. Ensenya només les zones
+# que han canviat (artefacte «abans-i-despres», index.html) i en deixa el resum. És informativa: no diu si està bé o malament.
+on:
+  pull_request:
+    paths: ['**.js', '**.mjs', '**.css', '**.html', 'dades/**', 'i18n/**', '.github/scripts/compara_captures.py', '.github/workflows/compara.yml']
+  workflow_dispatch:
+    inputs:
+      abans:
+        description: "Commit o branca d'abans"
+        default: publicat
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compara-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5      # en una PR, el resultat de fusionar-la: el primer pare és main
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: bash .github/scripts/navegador.sh && pip install -q -c requirements.txt pillow numpy
+      - run: |
+          if [ -n "$ABANS" ]; then git fetch -q --depth=1 origin "$ABANS" && ABANS=FETCH_HEAD; fi
+          python3 .github/scripts/compara_captures.py --abans "${ABANS:-HEAD^1}"
+          cat comparacio/resum.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ABANS: ${{ inputs.abans }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: abans-i-despres
+          path: comparacio/
+          retention-days: 14

@@ -55,6 +55,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      issues: read
     outputs:
       sha: ${{ steps.que.outputs.sha }}
       estat: ${{ steps.prova.outputs.estat }}
@@ -64,8 +65,13 @@ jobs:
           ref: main
       - name: Què hi ha per publicar
         id: que
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # Si algú ha tornat el web enrere, està en pausa fins que es digui (0 = en pausa, 1 = no, 2 = no s'ha pogut saber)
+          estat=0; python3 .github/scripts/torna_enrere.py en-pausa || estat=$?
+          if [ $estat = 0 ]; then exit 0; elif [ $estat != 1 ]; then exit 1; fi
           # El primer cop la branca encara no hi és: es compara amb main mateix i es crea en publicar
           if ! git ls-remote --exit-code -q origin refs/heads/publicat > /dev/null; then
             git update-ref refs/remotes/origin/publicat HEAD; echo "cal=si" >> "$GITHUB_OUTPUT"; exit 0
@@ -127,8 +133,16 @@ jobs:
           sparse-checkout: .github
       - name: Mou «publicat» al commit provat
         run: |
+          # Potser s'ha tornat enrere mentre es feien les proves
+          estat=0; python3 .github/scripts/torna_enrere.py en-pausa || estat=$?
+          if [ $estat = 0 ]; then exit 0; elif [ $estat != 1 ]; then exit 1; fi
+          # Després d'haver tornat enrere, a dalt de «publicat» hi ha un commit que no és de main: només aquest es pot substituir
+          forca=()
+          if git log -1 --format=%B origin/publicat 2> /dev/null | grep -q '^Torna-a: '; then
+            forca=("--force-with-lease=refs/heads/publicat:$(git rev-parse origin/publicat)")
+          fi
           for i in 1 2 3; do
-            git push origin "$SHA:refs/heads/publicat" && exit 0
+            git push "${forca[@]}" origin "$SHA:refs/heads/publicat" && exit 0
             sleep 15
           done
           exit 1
