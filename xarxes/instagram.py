@@ -382,7 +382,8 @@ def curiositats(D):
         N = J('dades/clima/nadal.json')
         for zona in [TOT] + list(CURT):
             r = N['resum'].get(zona)
-            if not r:
+            # Des del 2024-25 MODIS passa amb el sol baix i hi veu més neu que Sentinel-2: un rècord d'aquests anys no és fiable
+            if not r or r['max'][0] >= 2024:
                 continue
             an = sorted((int(a), v[zona]) for a, v in N['anys'].items() if zona in v)
             on = 'al Pirineu' if zona == TOT else 'a ' + ("l'" if CURT[zona][0] in 'AEIOU' else '') + CURT[zona] \

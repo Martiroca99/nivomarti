@@ -93,7 +93,7 @@ def maquetacio(im):
 
 # ---------------------------------------------------------------- ortografia i estil
 MESOS_ABR = r'(?:gen|febr|abr|jul|ag|set|oct|nov|des)'
-PROPIS = {'Sentinel', 'Copernicus', 'MODIS', 'NASA', 'ESA', 'NDSI', 'XEMA', 'BPA', 'ICGC', 'OpenStreetMap', 'Meteocat',
+PROPIS = {'Sentinel', 'Copernicus', 'Landsat', 'MODIS', 'NASA', 'ESA', 'NDSI', 'XEMA', 'BPA', 'ICGC', 'OpenStreetMap', 'Meteocat',
           'Meteomuntanya', 'BETA', 'ERA5', 'km', 'cm', 'nivològiques', 'nivològica', 'nivològic', 'nivoclimàtiques',
           'laneuenxifres', 'story', 'stories', 'martiroca99', 'nivomarti', 'Generalitat', 'Pirineu', 'Prepirineu', 'Aran', 'Ribagorçana',
           'Pallaresa', 'Cadí', 'Moixeró', 'Freser', 'Ter', 'Perafita', 'Puigpedrós', 'raquetes', 'skimo', 'freeride'}
