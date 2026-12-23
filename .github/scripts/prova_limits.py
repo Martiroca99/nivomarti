@@ -10,6 +10,7 @@ Martí, 23-XII-2026: la primera versió de l'Aragó i de França tallava la fron
 import json
 import math
 import os
+import re
 import sys
 
 import shapely
@@ -84,6 +85,16 @@ def linies(cami, zones):
     return mal
 
 
+def mapa_3d():
+    """El mapa 3D ha de dibuixar la neu de totes les regions fins als seus límits, no només fins als del Pirineu català."""
+    with open('neu3d.js', encoding='utf-8') as f:
+        js = f.read()
+    mal = ['el mapa 3D no coneix la regió %s' % n for n, c in REGIONS.items() if c and "carpeta: '%s'" % c.strip('/') not in js]
+    if not re.search(r"\n\s+neu: \{[^\n]*bounds: boundsNeu", js) or not re.search(r'boundsNeu = E\.regions\.map', js):
+        mal.append('el mapa 3D talla la neu als límits del Pirineu català')
+    return mal
+
+
 def main():
     regions = {n: [metres(shape(x['geometry'])).buffer(0) for x in llegeix(c + 'dades/zones.geojson')['features']] for n, c in REGIONS.items()}
     if '--prova' in sys.argv:
@@ -93,7 +104,7 @@ def main():
                 return 1
         print('la prova troba un forat i un encavalcament de 30 m')
         return 0
-    mal = problemes(regions)
+    mal = problemes(regions) + mapa_3d()
     for n, c in REGIONS.items():
         mal += linies(c + 'dades/regions.geojson', regions[n])
     for x in mal[:20]:
