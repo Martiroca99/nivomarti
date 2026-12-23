@@ -1942,8 +1942,6 @@
  "Sentinel-2, % de la superfície de cada franja de 200 m": "Sentinel-2, % de la superficie de cada franja de 200 m",
  "Nou": "Nuevo",
  "Compara zones, temporades i fonts, mira els cm de neu per cota i fes el teu propi gràfic.": "Compara zonas, temporadas y fuentes, mira los cm de nieve por cota y haz tu propio gráfico.",
- "Laboratori de dades <span class=\"xip-nou\">Nou</span>": "Laboratorio de datos <span class=\"xip-nou\">Nuevo</span>",
- "Laboratori <span class=\"xip-nou\">Nou</span>": "Laboratorio <span class=\"xip-nou\">Nuevo</span>",
  "Dades obertes": "Datos abiertos",
  "Descarrega i reutilitza les dades": "Descarga y reutiliza los datos",
  "En CSV, per al full de càlcul": "En CSV, para la hoja de cálculo",
@@ -2111,7 +2109,6 @@
  "<a href=\"sobre.html\" rel=\"author\">Martí Roca Camps</a> · <span id=\"any\"></span> · <a href=\"./\">La neu en xifres</a> · <a href=\"muntanya.html\">A la muntanya</a> · <a href=\"hidrologia.html\">Hidrologia nival</a> · <a href=\"com-funciona.html\">Com funciona</a> · <a href=\"com-funciona.html#descarrega\">Descarrega les dades (CSV)</a> · Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30": "<a href=\"sobre.html\" rel=\"author\">Martí Roca Camps</a> · <span id=\"any\"></span> · <a href=\"./\">La nieve en cifras</a> · <a href=\"muntanya.html\">En la montaña</a> · <a href=\"hidrologia.html\">Hidrología nival</a> · <a href=\"com-funciona.html\">Cómo funciona</a> · <a href=\"com-funciona.html#descarrega\">Descarga los datos (CSV)</a> · Datos: Copernicus Sentinel-2, Copernicus DEM GLO-30",
  "Núvol: no es veu": "Nube: no se ve",
  "Gira les valls del Pirineu en 3D, mira on hi ha neu a cada vessant i compara-ho amb les setmanes anteriors.": "Gira los valles del Pirineo en 3D, mira dónde hay nieve en cada vertiente y compáralo con las semanas anteriores.",
- "Neu en 3D <span class=\"xip-nou\">Nou</span>": "Nieve en 3D <span class=\"xip-nou\">Nuevo</span>",
  "Relleu: Copernicus GLO-30 (~30 m). Neu: la mateixa capa de Sentinel-2 (20 m) que els mapes d'avui. Noms dels cims: © OpenStreetMap (ODbL).": "Relieve: Copernicus GLO-30 (~30 m). Nieve: la misma capa de Sentinel-2 (20 m) que los mapas de hoy. Nombres de las cumbres: © OpenStreetMap (ODbL).",
  "Noms dels cims": "Nombres de las cumbres",
  "<a href=\"sobre.html\" rel=\"author\">Martí Roca Camps</a> · <span id=\"any\"></span> · <a href=\"./\">La neu en xifres</a> · <a href=\"muntanya.html\">A la muntanya</a> · <a href=\"hidrologia.html\">Hidrologia nival</a> · <a href=\"com-funciona.html\">Com funciona</a> · <a href=\"com-funciona.html#descarrega\">Descarrega les dades (CSV)</a> · Dades: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap": "<a href=\"sobre.html\" rel=\"author\">Martí Roca Camps</a> · <span id=\"any\"></span> · <a href=\"./\">La nieve en cifras</a> · <a href=\"muntanya.html\">En la montaña</a> · <a href=\"hidrologia.html\">Hidrología nival</a> · <a href=\"com-funciona.html\">Cómo funciona</a> · <a href=\"com-funciona.html#descarrega\">Descarga los datos (CSV)</a> · Datos: Copernicus Sentinel-2, Copernicus DEM GLO-30, OpenStreetMap",
@@ -3949,7 +3946,6 @@
  "<strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub. El teu nom d'usuari hi queda a la vista i, si l'observació es publica, també surt al web.": "<strong>Observaciones de campo.</strong> Se envían como incidencias públicas de GitHub con tu propia cuenta de GitHub. Tu nombre de usuario queda a la vista y, si la observación se publica, también sale en la web.",
  "<b>És públic i hi surt el teu nom.</b> El formulari s'envia amb el teu compte de GitHub: el nom d'usuari i tot el que hi posis es veuen a GitHub des del primer moment i, si es publica, el nom també surt aquí.": "<b>Es público y sale tu nombre.</b> El formulario se envía con tu cuenta de GitHub: el nombre de usuario y todo lo que pongas se ven en GitHub desde el primer momento y, si se publica, el nombre también sale aquí.",
  "S'envia amb el teu compte de GitHub i hi surt el teu nom d'usuari.": "Se envía con tu cuenta de GitHub y sale tu nombre de usuario.",
- "Els números dins dels cercles són els centímetres de neu que hi ha ara a cada estació.": "Los números dentro de los círculos son los centímetros de nieve que hay ahora en cada estación.",
  "Punt buit a dalt de tot: aquell dia no es pot donar una cota de neu. No vol dir que la neu comenci a 3.100 m.": "Punto vacío arriba del todo: ese día no se puede dar una cota de nieve. No significa que la nieve empiece a 3.100 m.",
  "Aquests mapes són de tot el Pirineu català, no només de la zona triada.": "Estos mapas son de todo el Pirineo catalán, no solo de la zona elegida.",
  "· Tot el Pirineu": "· Todo el Pirineo",
@@ -4079,5 +4075,10 @@
  "<b>Els hiverns de MODIS des del 2024-25, a part</b>": "<b>Los inviernos de MODIS desde 2024-25, aparte</b>",
  "Els hiverns de MODIS des del 2024-25, a part": "Los inviernos de MODIS desde 2024-25, aparte",
  "+8,2 punts": "+8,2 puntos",
- "De novembre a febrer del 2025-26, MODIS dona 8,2 punts més de superfície nevada que Sentinel-2, i 24,0 al vessant nord del Cadí. Fins al 2023-24 eren 2,5 i 2,9.": "De noviembre a febrero de 2025-26, MODIS da 8,2 puntos más de superficie nevada que Sentinel-2, y 24,0 en la vertiente norte del Cadí. Hasta 2023-24 eran 2,5 y 2,9."
+ "De novembre a febrer del 2025-26, MODIS dona 8,2 punts més de superfície nevada que Sentinel-2, i 24,0 al vessant nord del Cadí. Fins al 2023-24 eren 2,5 i 2,9.": "De noviembre a febrero de 2025-26, MODIS da 8,2 puntos más de superficie nevada que Sentinel-2, y 24,0 en la vertiente norte del Cadí. Hasta 2023-24 eran 2,5 y 2,9.",
+ "Comparat amb l'habitual": "Comparado con lo habitual",
+ "Tot el Pirineu català: 31 % de l'habitual": "Todo el Pirineo catalán: 31 % de lo habitual",
+ "Tot Andorra: 29 % de l'habitual": "Toda Andorra: 29 % de lo habitual",
+ "Detalls de la comparació i de la imatge": "Detalles de la comparación y de la imagen",
+ "Els números són centímetres de neu. <span>Cercles: el gruix d'ara a cada estació.</span> <span id=\"mapa-quadrats\" hidden>Quadrats: punts amb una lectura al dia.</span>": "Los números son centímetros de nieve. <span>Círculos: el espesor actual en cada estación.</span> <span id=\"mapa-quadrats\" hidden>Cuadrados: puntos con una lectura al día.</span>"
 }

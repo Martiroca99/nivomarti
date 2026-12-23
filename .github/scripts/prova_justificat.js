@@ -2,6 +2,8 @@
 // desplega tots els «Més detalls» i falla si troba una frase de 8 paraules o més, repartida en dues línies o més, que
 //  1) no surt justificada, o
 //  2) no omple l'amplada de la seva caixa.
+// Única excepció (Martí, 23-XII-2026): les targetes estretes de la llista ESTRETES, si fan ESTRET_EM em o menys, poden
+// anar alineades a l'inici (justificades hi queden forats entre paraules). Si la mateixa caixa és més ampla, falla.
 // En queden fora títols, botons, menús, taules, llegendes de mapa, fórmules, codi i etiquetes curtes (llista FORA).
 //
 //   npm install --no-save playwright && npx playwright install chromium && node .github/scripts/prova_justificat.js
@@ -16,7 +18,9 @@ const PAGINES = process.env.JUST_PAGINES ? process.env.JUST_PAGINES.split(',') :
   'panell.html', 'butlleti.html', 'full-sortida.html'];
 const IDIOMES = (process.env.JUST_IDIOMES || 'ca,es,en').split(',');
 const FORA = 'button, nav, h1, h2, h3, h4, h5, h6, th, td, dt, label, summary, pre, .formula:not(.cita), .subtitol, .etiqueta, .et, .valor, ' +
-  '.m-frase, .mapa-neu figcaption > b, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
+  '.m-frase, .rc-v, .mapa-neu figcaption > b, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
+const ESTRETES = '.xifra .detall, .fz-xifres .detall, .rd-s, .ra-x, .resposta-curta, .v3d-obre small, .enllac-pagina > span';   // com al bloc «Targetes estretes» d'estil.css
+const ESTRET_EM = 28;
 const CENTRADES = '#d, .buit';   // 404, sense connexió i full buit: una columna estreta al mig, a posta
 
 const TIPUS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
@@ -28,7 +32,7 @@ const srv = http.createServer((q, r) => {
 });
 
 // Al navegador: per a cada caixa que pinta text directament, quantes línies fa, com s'alinea i si omple l'amplada
-function mira([fora, centrades]) {
+function mira([fora, centrades, estretes, estretEm]) {
   const enLinia = (e) => /^(inline|contents)$/.test(getComputedStyle(e).display), vistos = new Set(), mal = [], r = document.createRange();
   const caixa = (n) => { let e = n.parentElement; while (e && enLinia(e)) { e = e.parentElement; } return e; };
   let frases = 0;
@@ -49,7 +53,8 @@ function mira([fora, centrades]) {
     if (linies.length < 2 || text.split(' ').length < 8) { continue; }
     frases++;
     const nom = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList.length ? '.' + [...e.classList].join('.') : '') + ' «' + text.slice(0, 60) + '»';
-    if (cs.textAlign !== 'justify') { mal.push('no justificat (' + cs.textAlign + '): ' + nom); }
+    const targeta = cs.textAlign === 'start' && e.closest(estretes) && b.width <= estretEm * parseFloat(cs.fontSize);
+    if (cs.textAlign !== 'justify' && !targeta) { mal.push('no justificat (' + cs.textAlign + '): ' + nom); }
     const p = e.parentElement, ps = getComputedStyle(p);
     if (ps.display === 'block' && cs.display === 'block' && cs.position === 'static' && !e.matches(centrades) && !e.closest('footer, header')) {
       const lliure = p.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
@@ -84,7 +89,7 @@ function mira([fora, centrades]) {
         obre();
       });
       await pg.waitForTimeout(800);
-      const r = await pg.evaluate(mira, [FORA, CENTRADES]); mal = r.mal; frases += r.frases;
+      const r = await pg.evaluate(mira, [FORA, CENTRADES, ESTRETES, ESTRET_EM]); mal = r.mal; frases += r.frases;
     } catch (e) { mal.push('no s\'ha pogut provar: ' + String(e.message || e).split('\n')[0].slice(0, 160)); }
     await ctx.close();
     mal.forEach((m) => { errors++; console.log((process.env.GITHUB_ACTIONS ? '::error::' : '   ') + nom + ': ' + m); });

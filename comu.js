@@ -1903,9 +1903,11 @@ document.addEventListener('click', function (e) {
   var hashDe = function (a) { try { var u = new URL(a.href, location.href); return mateixa(u.pathname) === mateixa(location.pathname) && u.hash.length > 1 ? decodeURIComponent(u.hash) : ''; } catch (e) { return ''; } };
   var enllacos = [].filter.call(orig.querySelectorAll('a[href*="#"]'), function (a) { var h = hashDe(a); return !a.hidden && h && document.getElementById(h.slice(1)); });
   enllacos.forEach(function (a) { a.setAttribute('href', location.href.split('#')[0] + hashDe(a)); });   // salt dins la pàgina, sense recarregar
-  if (enllacos.length < 2 || document.querySelector('.pest-barra:not(.dins)') || !('IntersectionObserver' in window)) { return; }
+  if (enllacos.length < 2 || !('IntersectionObserver' in window)) { return; }
+  // «salt-font»: la llista d'apartats, d'on la llegeix la capçalera plegada del mòbil. «salt-fix»: a més, barra enganxada a dalt a
+  // l'ordinador (tret de les pàgines que ja hi tenen pestanyes)
   var barra = document.createElement('div');   // no <nav>: els estils de nav de la capçalera no s'hi han d'aplicar
-  barra.className = 'salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
+  barra.className = document.querySelector('.pest-barra:not(.dins)') ? 'salt-font' : 'salt-font salt-fix'; barra.setAttribute('role', 'navigation'); barra.setAttribute('aria-label', (orig.querySelector('.et-seccions') || {}).textContent || '');
   var fila = document.createElement('div'); fila.className = 'fila';
   var copies = enllacos.map(function (a) {
     var c = a.cloneNode(true); c.removeAttribute('id'); c.tabIndex = -1; fila.appendChild(c);
@@ -1919,7 +1921,7 @@ document.addEventListener('click', function (e) {
   document.body.appendChild(barra);
   desborda(fila);
   var cap = document.querySelector('header');
-  new IntersectionObserver(function (es) { var fora = !es[es.length - 1].isIntersecting; barra.classList.toggle('visible', fora); document.documentElement.classList.toggle('polze-salt', fora); }).observe(cap);
+  new IntersectionObserver(function (es) { var fora = !es[es.length - 1].isIntersecting; barra.classList.toggle('visible', fora); }).observe(cap);
   // Secció actual: la que ocupa la franja del mig de la pantalla
   var actual = null;
   function marca(id) {
@@ -2345,11 +2347,11 @@ window.avisError = function (cont, text) {
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = {
     ca: { avui: 'Avui', mapa: 'Mapa 3D', munt: 'Muntanya', dades: 'Dades', mes: 'Més', full: 'Totes les pàgines', gDades: 'Dades i gràfics', gMetode: 'Mètode',
-      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', so: 'So suau quan canvia una xifra', app: 'Instal·la l\'app', tanca: 'Tanca', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
+      gMes: 'Més', postals: 'Postals del dia', premsa: 'Premsa', idioma: 'Idioma', tema: 'Mode fosc', so: 'So suau quan canvia una xifra', app: 'Instal·la l\'app', tanca: 'Tanca', dalt: 'Inici de la pàgina', pestanyes: 'Seccions de l\'app', amunt: 'Torna a dalt', cerca: 'Cerca un cim, una estació, un refugi…' },
     es: { avui: 'Hoy', mapa: 'Mapa 3D', munt: 'Montaña', dades: 'Datos', mes: 'Más', full: 'Todas las páginas', gDades: 'Datos y gráficos', gMetode: 'Método',
-      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
+      gMes: 'Más', postals: 'Postales del día', premsa: 'Prensa', idioma: 'Idioma', tema: 'Modo oscuro', so: 'Sonido suave cuando cambia una cifra', app: 'Instala la app', tanca: 'Cerrar', dalt: 'Inicio de la página', pestanyes: 'Secciones de la app', amunt: 'Volver arriba', cerca: 'Busca una cima, una estación, un refugio…' },
     en: { avui: 'Today', mapa: '3D map', munt: 'Mountain', dades: 'Data', mes: 'More', full: 'All pages', gDades: 'Data and charts', gMetode: 'Method',
-      gMes: 'More', postals: 'Pictures of the day', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search for a peak, ski resort, hut…' }
+      gMes: 'More', postals: 'Pictures of the day', premsa: 'Press', idioma: 'Language', tema: 'Dark mode', so: 'Soft sound when a figure changes', app: 'Install the app', tanca: 'Close', dalt: 'Top of the page', pestanyes: 'App sections', amunt: 'Back to top', cerca: 'Search for a peak, ski resort, hut…' }
   }[lang] || null;
   if (!T) { return; }
   var SVG = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
@@ -2685,24 +2687,49 @@ window.avisError = function (cont, text) {
   // --- Capçalera plegada: barra fina amb el cel de l'hora, la silueta real i el títol ---
   var cap = document.querySelector('header'), mini = null;
   function feMini() {
-    mini = document.createElement('div'); mini.className = 'cap-mini'; mini.setAttribute('aria-hidden', 'true');
+    mini = document.createElement('div'); mini.className = 'cap-mini';
     var sk = cap.querySelector('svg.muntanyes');
     if (sk) {
       var cl = sk.cloneNode(true);
       [].forEach.call(cl.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
       [].forEach.call(cl.querySelectorAll('text, .sk-et, .sk-nom, g.noms'), function (n) { n.remove(); });
-      cl.setAttribute('preserveAspectRatio', 'xMidYMax slice'); cl.removeAttribute('style');
+      cl.setAttribute('preserveAspectRatio', 'xMidYMax slice'); cl.removeAttribute('style'); cl.setAttribute('aria-hidden', 'true');
       mini.appendChild(cl);
     }
     var h1 = cap.querySelector('h1');
     var t = document.createElement('span'); t.className = 'cm-titol'; t.textContent = h1 ? h1.textContent.trim() : document.title;
-    mini.appendChild(t);
+    // Els apartats de la pàgina: el títol és un botó amb l'apartat on ets a sota, i obre la llista en un full. Així a baix només hi ha
+    // la barra de pestanyes. L'apartat marcat i els enllaços són els de .salt-font (més amunt)
+    var fila = document.querySelector('.salt-font .fila'), enSec = fila ? [].slice.call(fila.querySelectorAll('a')) : [];
+    if (enSec.length > 1) {
+      var bs = document.createElement('button'), ara = document.createElement('span'), araT = document.createElement('span');
+      bs.type = 'button'; bs.className = 'cm-sec'; bs.setAttribute('aria-haspopup', 'dialog');
+      ara.className = 'cm-ara'; ara.appendChild(araT); bs.appendChild(t); bs.appendChild(ara); mini.appendChild(bs);
+      var posaAra = function () { var a = fila.querySelector('[aria-current]') || enSec[0], n = a.textContent.replace(/\s*→$/, '').trim(); if (araT.textContent !== n) { araT.textContent = n; } };
+      posaAra();
+      new MutationObserver(posaAra).observe(fila, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-current'] });
+      bs.addEventListener('click', function (e) { e.stopPropagation(); obre(fullSeccions(enSec, t.textContent), { titol: t.textContent, classe: 'fa-full-sec' }); });
+    } else { t.setAttribute('aria-hidden', 'true'); mini.appendChild(t); }
     var astre = cap.querySelector('.astre');
     if (astre) { var a = astre.cloneNode(true); a.hidden = astre.hidden; a.className = astre.className.replace('astre', 'cm-astre'); a.removeAttribute('style'); mini.appendChild(a); }
     if (window.botoCerca) { var cb = window.botoCerca('cm-cerca'); cb.tabIndex = -1; mini.appendChild(cb); }
     mini.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); });
     mini.style.pointerEvents = 'auto';
     document.body.appendChild(mini);
+  }
+  function fullSeccions(enSec, titol) {
+    var c = document.createElement('div'), p = document.createElement('p'), l = document.createElement('div');
+    p.className = 'fa-titol'; p.textContent = titol; l.className = 'fa-seccions'; c.appendChild(p); c.appendChild(l);
+    // Un cop tancat el full (i la seva entrada de l'historial), es toca l'enllaç de debò: fa el mateix que a la capçalera
+    var despres = function (f) { return function () { var fet = false, ves = function () { if (!fet) { fet = true; setTimeout(f, 0); } }; window.addEventListener('popstate', ves, { once: true }); setTimeout(ves, 400); window.fullApp.tanca(); }; };
+    var dalt = document.createElement('button'); dalt.type = 'button'; dalt.className = 'fa-dalt'; dalt.textContent = T.dalt;
+    dalt.addEventListener('click', despres(function () { window.scrollTo({ top: 0, behavior: reduit ? 'auto' : 'smooth' }); })); l.appendChild(dalt);
+    enSec.forEach(function (a) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = a.textContent.trim();
+      if (a.hasAttribute('aria-current')) { b.setAttribute('aria-current', 'location'); }
+      b.addEventListener('click', despres(function () { a.click(); })); l.appendChild(b);
+    });
+    return c;
   }
   function colors() {
     if (!mini) { return; }
@@ -3191,14 +3218,14 @@ document.addEventListener('click', function (e) {
   }, true);
 })();
 
-// La barra enganxada «En aquesta pàgina» (.salt-fix) marca la secció on ets també després
+// La barra enganxada «En aquesta pàgina» (.salt-font) marca la secció on ets també després
 // d'un salt (enllaç #secció, càrrega amb #, botó de la barra). L'observador de més amunt només marca una secció quan
 // el seu títol travessa la franja del mig de la pantalla, i amb un salt no la travessa mai: la barra es quedava
 // marcant una secció d'abans. Aquí, en desplaçar-se: l'última secció visible amb el títol a la meitat de dalt
 // (o l'última de totes si s'ha arribat al final de la pàgina).
 (function () {
-  var fila = document.querySelector('.salt-fix .fila'); if (!fila) { return; }
-  var enllacos = [].slice.call(document.querySelectorAll('.salt-fix .fila a[href*="#"], header nav .seccions a[href*="#"]'));
+  var fila = document.querySelector('.salt-font .fila'); if (!fila) { return; }
+  var enllacos = [].slice.call(document.querySelectorAll('.salt-font .fila a[href*="#"], header nav .seccions a[href*="#"]'));
   var ids = [].map.call(fila.querySelectorAll('a[href*="#"]'), function (a) { return a.hash.slice(1); });
   var pendent = false;
   function marca() {
@@ -3903,45 +3930,4 @@ document.addEventListener('click', function (e) {
     }).observe(document.body, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', inici); } else { inici(); }
-})();
-
-// ===== Mode una mà (només html.app-mobil; a l'ordinador no canvia res) =====
-// Les barres que acompanyen el scroll queden a baix, a tocar del polze, just a sobre de la barra de pestanyes:
-// · «En aquesta pàgina» (.salt-fix): estil.css la posa a baix; html.polze-salt quan es veu (comu.js, més amunt).
-// · Les pestanyes d'eines d'«A la muntanya» (.pest-barra): quan ja has passat la barra i ets dins dels panells, la barra
-//   baixa a sota (html.polze-pest, .pb-baix) i un buit de la mateixa alçada evita que la pàgina salti; en sortir del
-//   grup (per dalt o per baix) torna al seu lloc. Dues marques invisibles i IntersectionObserver: res es mesura en fer scroll.
-(function () {
-  var html = document.documentElement;
-  if (!('IntersectionObserver' in window)) { return; }
-  [].forEach.call(document.querySelectorAll('.grup-pest'), function (cont) {
-    var barra = cont.querySelector('.pest-barra:not(.dins)'); if (!barra) { return; }
-    var buit = document.createElement('div'); buit.className = 'pb-buit'; buit.setAttribute('aria-hidden', 'true');
-    barra.parentNode.insertBefore(buit, barra);
-    var fi = document.createElement('div'); fi.className = 'pb-fi'; fi.setAttribute('aria-hidden', 'true');
-    cont.appendChild(fi);
-    var passada = false, dins = false, baix = false;
-    function posa() {
-      var si = html.classList.contains('app-mobil') && passada && dins;
-      if (si === baix) { return; }
-      baix = si;
-      // L'alçada del buit es llegeix abans de canviar res (una sola lectura, en el canvi)
-      if (si) { buit.style.height = barra.offsetHeight + 'px'; }
-      else { buit.style.height = ''; }
-      barra.classList.toggle('pb-baix', si);
-      html.classList.toggle('polze-pest', si);
-    }
-    // La marca d'inici (just a sobre de la barra) ha sortit per dalt, sota la capçalera plegada
-    new IntersectionObserver(function (es) {
-      var e = es[es.length - 1];
-      passada = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top : 0) + 1;
-      posa();
-    }, { rootMargin: '-60px 0px 0px 0px' }).observe(buit);
-    // La marca del final encara és més avall de la franja de les barres de baix
-    new IntersectionObserver(function (es) {
-      var e = es[es.length - 1];
-      dins = !e.isIntersecting && e.boundingClientRect.top > (e.rootBounds ? e.rootBounds.bottom : window.innerHeight) - 1;
-      posa();
-    }, { rootMargin: '0px 0px -130px 0px' }).observe(fi);
-  });
 })();

@@ -390,7 +390,7 @@
     b.addEventListener('click', function () {
       var ss = window.speechSynthesis;
       if (ss.speaking) { ss.cancel(); b.textContent = L.escoltaT; b.setAttribute('data-b', 'escolta'); return; }
-      var text = [].map.call(document.querySelectorAll('#resposta-dia #rd-cota[data-veu], #resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t'), function (el) {
+      var text = [].map.call(document.querySelectorAll('#resposta-dia #rd-cota[data-veu], #resposta-dia .rd-k:not([hidden]):not(.esq-k), #resposta-dia .rd-l:not([hidden]) .rd-t, #rd-record:not([hidden]) .rd-t'), function (el) {
         if (el.hasAttribute('data-veu')) { return el.getAttribute('data-veu'); }
         var c = el.cloneNode(true);
         [].forEach.call(c.querySelectorAll('a, .rd-zones'), function (x) { if (/→/.test(x.textContent) || x.classList.contains('rd-zones')) { x.remove(); } });
@@ -418,6 +418,9 @@
       // El mínim o màxim de Sentinel-2 per a l'època ja el diuen la frase del resum i la insígnia: no es torna a escriure
       linia('rd-record', v.slice(0, 2).map(function (x) { var rep = /^s2_(min|max)$/.test(x.id); return (rep ? '<span class="rd-rep">' : '') + (x.text[LANG] || x.text.ca).replace(/(\d) (km²|%|m\b|cm\b|ha\b)/g, '$1\u00a0$2') + (rep ? '</span>' : ''); }).join(' ') +
         ' <a href="com-funciona.html#glossari-record">' + L.record + '</a>');
+      // Si l'únic que diu és el mínim o el màxim de l'època (la frase de dalt ja ho deixa clar), la barra va al detall plegat del resum
+      var plec = $('ra-plec'), rec = $('rd-record');
+      if (plec && rec && v.slice(0, 2).every(function (x) { return /^s2_(min|max)$/.test(x.id); })) { plec.appendChild(rec); }
       dades.record = true; mostraRecord();
       // Insígnia animada i barra contra el rècord anterior (records.js, només es baixa quan hi ha rècord)
       var s = document.createElement('script');
