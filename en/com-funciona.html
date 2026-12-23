@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=43a479e2"></script>
+  <script src="i18n/en.js?v=d724ac6d"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -797,7 +797,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Satellite:</b> where the latest image saw no snow, the map shows little more than what the stations have gained since that day. Below 5&nbsp;cm no depth is given. If the image is more than 20 days old, the map is not clipped. Andorra is clipped with its own image.</li>
     <li><b>Windy stations:</b> at Espot, Salòria, Tossa Espiolets and Caborreu the wind blows the snow away, and they measure less than half of what their surroundings suggest. Their reading is shown, but they are left out of the calculation. They do count in the validation.</li>
     <li><b>Validation:</b> we calculated six winters that had not been used to fit it (2011–13 and 2017–21, the latter only from December to February), hiding each station, with the method closed before looking at them. At 36 Catalan and French stations, the average error is 26&nbsp;cm; with the calculation previously on this site, 31. The gain is demonstrated overall, but much of it comes from adding the French stations. At the 13 Catalan ones alone it falls from 32 to 27&nbsp;cm, which could be chance. On the site there are three changes, and we have checked that they do not worsen the result: it only looks at the latest image, the French readings can be from the day before, and the pattern counts more on slopes.</li>
-    <li><b>What fails:</b> above 2,300&nbsp;m it does no better than the previous calculation and gives about 16&nbsp;cm too much at the Catalan stations. Below 2,000&nbsp;m, at the two Catalan stations there are, it gets worse (error from 8 to 11&nbsp;cm). When 30&nbsp;cm or more falls in three days, it gives between half and three quarters. When snow melts fast, it lags a little. Wind slabs and wind-scoured areas do not appear, nor does the fact that very steep slopes hold less snow. A given point can have much more snow or much less.</li>
+    <li><b>What fails:</b> above 2,300&nbsp;m it does no better than the previous calculation. At Espot, Salòria, Tossa Espiolets and Ulldeter it gives between 16 and 38&nbsp;cm too much (2021–2026), mainly because the wind removes the snow, and at Puigmal about 33 too little; without the stations on windy ridges, it is about 2&nbsp;cm short on average. Below 2,000&nbsp;m, at the two Catalan stations there are, it gets worse (error from 8 to 11&nbsp;cm). When 30&nbsp;cm or more falls in three days, it gives between half and three quarters. When snow melts fast, it lags a little. Wind slabs and wind-scoured areas do not appear, nor does the fact that very steep slopes hold less snow. A given point can have much more snow or much less.</li>
     <li><b>Margin at each point:</b> tapping the map shows the depths between which 8 out of 10 measurements fall when the map gives that value. It is wider the more snow there is. In the test winters, between 76 and 80&nbsp;% fell inside. Above 2,700&nbsp;m there is no station to check it.</li>
     
     <li><b>On the peak, resort and route pages:</b> it is the same calculation, done at several points of the place. On peaks, the average within 500&nbsp;m. On slopes and routes, the lowest and the highest quarter. On ski slopes, artificial and groomed snow are not included.</li>
@@ -913,7 +913,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Download and reuse the data</h2>
   <p>All the data on this site is open.</p>
-  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <details class="plec"><summary>More details</summary><p>There are four ways to use it: download it as CSV to open in a spreadsheet, download the snow depth map as a GeoTIFF, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
   <p>Every series shown on the website can be downloaded as CSV (comma separator, decimal point, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, the update date, the method version, the area of each zone, the citation and the meaning and units of every column. The exception is the satellite-station pairs file, which only has the column names.</p>
@@ -942,6 +942,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Satellite-station pairs</a> <span>All the <a href="en/validacio.html">validation</a> comparisons against XEMA snow depth.</span> <span>Snow depth is always in centimetres; until 22 December 2026, values from before 15 November 2021 were in millimetres.</span></li>
   </ul>
   <p class="nota-grafic">Values for the current season are provisional.</p>
+
+  <h3 id="descarrega-geotiff">As GeoTIFF, for mapping software</h3>
+  <p>The <a href="en/#gruix">Snow depth</a> map can be downloaded with the “Download (GeoTIFF)” button below the map, and opened with QGIS or ArcGIS. It is an estimate under testing (BETA), not a measurement.</p>
+  <details class="plec"><summary>More details</summary><p>The file holds the same values as the map on screen, for now or for a past day, in centimetres and in the EPSG:3857 projection. The first band is the depth. The second and third are the range: 8 out of 10 measurements fall within it. A 0 means no snow or less than 5&nbsp;cm, and −9999 means no data. The date, the error, the sources and the licence are inside. On a phone, the file has half the resolution.</p></details>
 
   <h3 id="dades-obertes">As JSON, for programs</h3>
   <p>For researchers, journalists and developers. The figures on the site come from these files, which are generated automatically every day or every week.</p>

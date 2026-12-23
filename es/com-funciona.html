@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=3fd6b10a"></script>
+  <script src="i18n/es.js?v=c43b2758"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -797,7 +797,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Satélite:</b> donde la última imagen no veía nieve, no se pinta mucha más de la que han ganado las estaciones desde aquel día. Por debajo de 5&nbsp;cm no se da ningún espesor. Si la imagen tiene más de 20 días, no se recorta. Andorra se recorta con su propia imagen.</li>
     <li><b>Estaciones con viento:</b> en Espot, Salòria, Tossa Espiolets y Caborreu el viento se lleva la nieve, y miden menos de la mitad de lo que tocaría por su entorno. Se muestra su lectura, pero no entran en el cálculo. Sí cuentan en la validación.</li>
     <li><b>Validación:</b> hemos calculado seis inviernos que no se habían usado para ajustarlo (2011-13 y 2017-21, estos últimos solo de diciembre a febrero), ocultando cada estación, con el método cerrado antes de mirarlos. En 36 estaciones catalanas y francesas, el error medio es de 26&nbsp;cm; con el cálculo que había antes en la web, de 31. La mejora queda demostrada en conjunto, pero gran parte viene de añadir las estaciones francesas. En las 13 catalanas solas baja de 32 a 27&nbsp;cm, y puede ser casualidad. En la web hay tres cambios, y hemos comprobado que no empeoran el resultado: solo mira la última imagen, las lecturas francesas pueden ser del día anterior y el patrón pesa más en las laderas.</li>
-    <li><b>Qué falla:</b> por encima de 2.300&nbsp;m no mejora el cálculo anterior y pone unos 16&nbsp;cm de más en las estaciones catalanas. Por debajo de 2.000&nbsp;m, en las dos estaciones catalanas que hay, empeora (de 8 a 11&nbsp;cm de error). Cuando caen 30&nbsp;cm o más en tres días, da entre la mitad y tres cuartas partes. Cuando la nieve se funde deprisa, va algo retrasado. No aparecen las placas ni las zonas peladas por el viento, ni que las pendientes muy fuertes aguantan menos nieve. Un punto concreto puede tener mucha más nieve o mucha menos.</li>
+    <li><b>Qué falla:</b> por encima de 2.300&nbsp;m no mejora el cálculo anterior. En Espot, Salòria, Tossa Espiolets y Ulldeter pone entre 16 y 38&nbsp;cm de más (2021-2026), sobre todo porque el viento se lleva la nieve, y en el Puigmal, unos 33 de menos; sin las estaciones de cresta ventosa, se queda unos 2&nbsp;cm corto de media. Por debajo de 2.000&nbsp;m, en las dos estaciones catalanas que hay, empeora (de 8 a 11&nbsp;cm de error). Cuando caen 30&nbsp;cm o más en tres días, da entre la mitad y tres cuartas partes. Cuando la nieve se funde deprisa, va algo retrasado. No aparecen las placas ni las zonas peladas por el viento, ni que las pendientes muy fuertes aguantan menos nieve. Un punto concreto puede tener mucha más nieve o mucha menos.</li>
     <li><b>Margen en cada punto:</b> al tocar el mapa aparece entre qué espesores caen 8 de cada 10 medidas cuando el mapa da ese valor. Es más ancho cuanta más nieve hay. En los inviernos de prueba han caído dentro entre el 76 y el 80&nbsp;%. Por encima de 2.700&nbsp;m no hay ninguna estación para comprobarlo.</li>
     
     <li><b>En las fichas de cumbres, estaciones y rutas:</b> es el mismo cálculo, hecho en unos cuantos puntos del lugar. En las cumbres, la media de 500&nbsp;m alrededor. En las pistas y en las rutas, la cuarta parte más baja y la más alta. En las pistas no cuenta la nieve artificial ni la pisada.</li>
@@ -913,7 +913,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Descarga y reutiliza los datos</h2>
   <p>Todos los datos de la web son abiertos.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Hay tres maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <details class="plec"><summary>Más detalles</summary><p>Hay cuatro maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, descargar el mapa de espesor en GeoTIFF, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, para la hoja de cálculo</h3>
   <p>Todas las series que se ven en la web se pueden descargar en CSV (separador coma, decimales con punto, UTF-8). Cada archivo lleva arriba unas líneas que empiezan por <code>#</code> con la fuente, la fecha de actualización, la versión del método, el área de cada zona, la cita y el significado y las unidades de cada columna. La excepción es el de parejas satélite-estación, que solo lleva los nombres de las columnas.</p>
@@ -942,6 +942,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parejas satélite-estación</a> <span>Todas las comparaciones de la <a href="es/validacio.html">validación</a> con el espesor de nieve de la XEMA.</span> <span>El espesor está siempre en centímetros; hasta el 22 de diciembre de 2026, el anterior al 15 de noviembre de 2021 salía en milímetros.</span></li>
   </ul>
   <p class="nota-grafic">Los valores de la temporada en curso son provisionales.</p>
+
+  <h3 id="descarrega-geotiff">En GeoTIFF, para programas de mapas</h3>
+  <p>El mapa <a href="es/#gruix">Espesor de nieve</a> se puede descargar con el botón «Descárgalo (GeoTIFF)» de debajo del mapa, y abrir con QGIS o ArcGIS. Es una estimación en pruebas (BETA), no una medida.</p>
+  <details class="plec"><summary>Más detalles</summary><p>El archivo lleva los mismos valores que el mapa que se ve, el de ahora o el de un día pasado, en centímetros y en la proyección EPSG:3857. La primera banda es el espesor. La segunda y la tercera son el margen: entre qué espesores caen 8 de cada 10 medidas. Un 0 significa sin nieve o menos de 5&nbsp;cm, y −9999, sin dato. Dentro están la fecha, el error, las fuentes y la licencia. Desde el móvil, el archivo tiene la mitad de resolución.</p></details>
 
   <h3 id="dades-obertes">En JSON, para programas</h3>
   <p>Para investigadores, periodistas y programadores. Las cifras de la web salen de estos ficheros, que se generan solos cada día o cada semana.</p>
