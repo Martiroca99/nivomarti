@@ -172,10 +172,10 @@
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
   function color(p) {   // 0–100 → de gris pedra a blau neu
     if (p == null) { return '#8a94a6'; }
-    return p >= 70 ? '#1d4ed8' : p >= 40 ? '#3b82f6' : p >= 15 ? '#93c5fd' : '#c9a27a';
+    return 'var(--neu-' + (p >= 70 ? 'p70' : p >= 40 ? 'p40' : p >= 15 ? 'p15' : 'p0') + ')';   // els blaus, a estil.css
   }
 
-  // Punts del mapa: la mateixa escala, amb els blaus més separats i dos contorns perquè es distingeixin al sol i sense
+  // Punts del mapa: la mateixa escala, amb dos contorns perquè es distingeixin al sol i sense
   // dependre del to: 40 % o més, punt fosc amb contorn blanc; menys, punt clar amb contorn fosc (llegenda: .ln-p* d'estil.css)
   function colorsPunt(p) {
     if (p == null) { return ['#8a94a6', '#fff']; }
@@ -303,7 +303,7 @@
   // ---------- Mapa per triar ----------
   function capaNeu(m, op) {
     // A vista general una sola imatge; les peces de 20 m només en apropar-s'hi (comu.js)
-    return window.capaNeu(m, { opacity: op || 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    return window.capaNeu(m, { noms: true, opacity: op || 0.85, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
   }
   function creaMapaTria() {
     mapaTria = L.map('m-mapa', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15 });
@@ -405,7 +405,7 @@
     // Veredicte
     var fr = av.tapat && av.pct == null ? ['No se sap'] : frase(av.pct);
     $('f-arc').setAttribute('stroke-dasharray', (av.pct || 0) + ' 100');
-    $('f-arc').setAttribute('stroke', color(av.pct));
+    $('f-arc').style.stroke = color(av.pct);
     $('f-pct').textContent = av.pct == null ? '–' : av.pct + '\u00a0%';
     $('f-frase').textContent = fr[0];
     var exp = (ll.tipus === 'estacio' ? LW.puntEst : '') + LW.fr[frIdx(av.pct)] + ' ', fb = av.franjaDe;

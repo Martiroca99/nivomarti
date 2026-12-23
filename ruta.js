@@ -413,7 +413,7 @@
     mapa.capes = L.control.layers({ 'Topogràfic': topo, 'Ortofoto': orto }, {}, { collapsed: true }).addTo(mapa);
     if (window.RutaCapes) { window.RutaCapes.afegeix(mapa, mapa.capes, { base: '' }); }   // traces GPS, senders, pistes, camins
     if (actual && actual.mapa && actual.mapa.capes && window.capaNeu) {
-      capaNeuMapa = window.capaNeu(actual.mapa, { opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+      capaNeuMapa = window.capaNeu(actual.mapa, { noms: true, opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
       mapa.capes.addOverlay(capaNeuMapa, 'Neu detectada (' + dataCurta(actual.mapa.data) + ')');
     }
     capaRuta = L.layerGroup().addTo(mapa);
