@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=29" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=30" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -445,6 +445,7 @@ def veredicte(pct, frase, explica):
 
 def endreca(ks):
     """Al mòbil les xifres van de dues en dues: si en queda una de sola (sense parella), també ocupa tota la fila."""
+    ks = [k for k in ks if k]
     soles = [i for i, k in enumerate(ks) if ' ll-ample"' not in k[:40]]
     if len(soles) % 2:
         i = soles[-1]
@@ -457,6 +458,33 @@ def xifra(et, val, det):
     # Sense xifra o amb una explicació llarga: tota l'amplada al mòbil (en una columna estreta quedava una torre de text)
     ample = val == '–' or len(re.sub(r'<[^>]+>', '', det)) > 55
     return '<div class="xifra%s"><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (' ll-ample' if ample else '', e(et), v, det)
+
+
+# Gruix estimat ara: el calcula el navegador amb les estacions (llocs.js i gruix.js); aquí hi va el lloc on surt i els textos
+TGX = {
+    'ca': {'et': 'Gruix de neu estimat', 'espera': "es calcula amb les lectures d'ara de les estacions", 'falla': 'ara no es pot calcular: falten lectures de les estacions',
+           'cim': 'de mitjana al voltant del cim (500\u00a0m)', 'estacio': 'de neu natural, de baix a dalt de les pistes', 'ruta': 'de la part baixa a la part alta de la ruta',
+           'marge': '. En un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'marge2': '. A dalt, en un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'gens': 'Quasi gens', 'com': 'estimació, no mesura'},
+    'es': {'et': 'Espesor de nieve estimado', 'espera': 'se calcula con las lecturas de ahora de las estaciones', 'falla': 'ahora no se puede calcular: faltan lecturas de las estaciones',
+           'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
+           'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida'},
+    'en': {'et': 'Estimated snow depth', 'espera': 'computed from current station readings', 'falla': 'cannot be computed right now: station readings are missing',
+           'cim': 'on average around the summit (500\u00a0m)', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
+           'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement'}}
+
+
+def xifra_gruix(c, l):
+    return '' if not c.get('_gx') else '<div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
+        e(TGX[l]['et']), e(TGX[l]['espera']))
+
+
+def dades_gruix(c, l, tipus):
+    if not c.get('_gx'):
+        return {}
+    src = open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read()
+    t = TGX[l]
+    return {'gx': {'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
+                   't': {'que': t[tipus], 'marge': t['marge' if tipus == 'cim' else 'marge2'], 'gens': t['gens'], 'com': t['com'], 'falla': t['falla']}}}
 
 
 def inici_temporada(data):
@@ -832,6 +860,7 @@ def pagina_cim(P, r, l, idd, c):
     if h:
         ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
+    ks.append(xifra_gruix(c, l))
     h2 = fa(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
@@ -853,7 +882,7 @@ def pagina_cim(P, r, l, idd, c):
     html = pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
                   fa(t['desc_cim'] if c['cota_or'] else t['desc_cim'].replace(t['desc_treu'], ''), c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
-                  {'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']})
+                  dict({'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']}, **dades_gruix(c, l, 'cim')))
     heroi = foto_cim(r, l, idd, c, pct, fr, a0, a1, cara)
     if heroi:
         html = html.replace('<header>', '<header class="cap-foto">', 1).replace('</header>', heroi + '</header>', 1)
@@ -950,6 +979,7 @@ def pagina_est(P, r, l, idd, c):
         ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     if c.get('cota_zona'):
         ks.append(xifra(t['k_cota_zona'], '≈\u00a0' + nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
+    ks.append(xifra_gruix(c, l))
     barres = []
     for lo, hi, p in c['bandes']:
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
@@ -982,7 +1012,7 @@ def pagina_est(P, r, l, idd, c):
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
     return pagina(P, l, 'estacions', idd, de_nom(t['title_est'], c['nom'], l), de_nom(sp['desc'] if sp else t['desc_est'], c['nom'], l).replace('{1}', data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
-                  {'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']})
+                  dict({'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']}, **dades_gruix(c, l, 'estacio')))
 
 
 # =============================== RUTES D'ESQUÍ DE MUNTANYA ===============================
@@ -1197,6 +1227,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
                 e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–', km_txt(c['dist'], l)) + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
           '<div class="xifra ll-ample" id="rt-bpa" data-zona="%s"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
               e('|'.join(zs)), e(t['k_bpa']), e(f(t['k_bpa_dn' if len(zs) > 1 else 'k_bpa_d'], llista_i([zona_nom(x, l) for x in zs], l) or z)))]
+    ks.append(xifra_gruix(c, l))
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
     pas = llista_i(rt['pas'], l)
@@ -1238,7 +1269,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     dades = {'tipus': 'ruta', 'id': idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': lat_c, 'lon': lon_c,
              'caixa': [[min(la_), min(lo_)], [max(la_), max(lo_)]],
              'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'a': [round(m[3]) for m in ms], 'p': [round(m[4]) for m in ms], 'pas': [m[0] for m in ms],
-             'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa']}
+             'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **dades_gruix(c, l, 'ruta')}
     return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(t['desc'], nom, data_llarga(data, l)), nom,
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 
