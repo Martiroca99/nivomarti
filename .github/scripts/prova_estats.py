@@ -8,6 +8,9 @@ Amb el rellotge canviat i fitxers que fallen a propòsit, comprova que:
   - una zona amb més de la meitat tapada no es compara amb altres dies ni surt com la més nevada;
   - no surt mai «0 %» on hi ha neu, ni codis d'error, ni «la més seca»;
   - si els núvols tapaven tot l'entorn d'un lloc, la fitxa i la finestreta del mapa diuen que no se sap, i no «0 % de neu»;
+  - una passada d'avui ja descartada per núvols no s'anuncia com a «propera imatge possible»;
+  - amb entre el 50 i el 70 % visible, la confiança no és alta (portada, giny i panell);
+  - el rècord de la pàgina de la crònica només hi surt si és de la mateixa imatge que la crònica;
   - la pantalla d'entrada surt a la primera visita del dia i no a la segona.
 Les xifres surten de les dades del repositori: la prova no depèn del dia que es passa.
 
@@ -290,6 +293,39 @@ def nuvols(br, B, ok):
     ok(llocs.valor_cim([10.0, None], 1, {'neu': 50.0, 'dubte': 50.0})[:2] == (30.0, 0), 'llocs.py: entorn vist prou, la franja de sota val')
 
 
+def imatge_nova(br, B, ok):
+    """El dia que passa el satèl·lit: la passada tapada, la imatge mig tapada i el rècord d'una imatge més nova que la crònica."""
+    passa, seguent = IMATGE + dt.timedelta(days=5), IMATGE + dt.timedelta(days=10)
+    a = dict(ACTUAL, properes=[passa.isoformat(), seguent.isoformat()], parcials=[])
+    serie = llegeix('dades/web/serie_ara.json')
+    for nom, fetes, espera in (('encara no ha arribat', {}, True), ('ja descartada per núvols', {passa.isoformat(): 34}, False)):
+        s = dict(serie, passades=dict({k: v for k, v in (serie.get('passades') or {}).items() if k <= IMATGE.isoformat()}, **fetes))
+        pg = Pagina(br, B, 'index.html', migdia(passa), dades={'dades/actual.json': json.dumps(a), 'dades/web/serie_ara.json': json.dumps(s)})
+        t = pg.cru('#e-propera', 'Propera')
+        ok(t.startswith('Propera imatge possible') and ('avui' in t) == espera, 'propera imatge, la passada d\'avui ' + nom, t)
+        pg.ctx.close()
+    for visible, espera in ((69, 'mitjana'), (70, 'alta')):
+        d = json.loads(json.dumps(ACTUAL))
+        d['visible'] = visible
+        d['zones']["Tota l'àrea"]['pct_sense_dades'] = 100 - visible
+        v = json.loads(json.dumps(AVUI))
+        v['zones']["Tota l'àrea"]['visible'] = visible
+        dades = {'dades/actual.json': json.dumps(d), 'dades/avui.json': json.dumps(v)}
+        for ruta, sel in (('index.html', '.confianca'), ('widget.html', '.conf'), ('panell.html', '.cap .conf')):
+            pg = Pagina(br, B, ruta, FA3, dades=dades, ample=1200 if ruta == 'panell.html' else 390)
+            t = pg.cru(sel, espera)
+            ok(espera in t, 'confiança amb el %d %% visible: %s' % (visible, ruta), t[:200])
+            pg.ctx.close()
+    ultima = llegeix('dades/croniques/index.json')[0]['data']
+    im = llegeix('dades/croniques/%s.json' % ultima)['xifres']['imatge']
+    rec = {'imatge': im, 'records': [{'id': 'x', 'text': {'ca': 'Rècord de prova: <b>1 km²</b>.'}}]}
+    for nom, imatge, espera in (('de la mateixa imatge', im, True), ("d'una imatge més nova", (dt.date.fromisoformat(im) + dt.timedelta(days=5)).isoformat(), False)):
+        pg = Pagina(br, B, 'cronica.html', FA3, dades={'dades/records.json': json.dumps(dict(rec, imatge=imatge))})
+        pg.p.wait_for_function("!document.getElementById('cr-records').classList.contains('reserva')", timeout=15000)
+        ok(('Rècord de prova' in pg.text('#cr-records', espera=False)) == espera, 'crònica: rècord ' + nom, pg.text('#cr-records', espera=False))
+        pg.ctx.close()
+
+
 def entrada(br, B, ok):
     oberta = "() => !document.getElementById('portada').hidden"
     pg = Pagina(br, B, 'index.html', FA3, entrada=True)
@@ -327,7 +363,7 @@ def main():
             br.close()
 
     with ThreadPoolExecutor(3) as ex:
-        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, entrada)))
+        list(ex.map(passa, (edat, portada, errors, giny_i_panell, nuvols, imatge_nova, entrada)))
     print('%d de %d proves bé.' % (sum(res), len(res)))
     return 0 if all(res) else 1
 

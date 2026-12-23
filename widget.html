@@ -87,7 +87,7 @@
   function ordinal(n) { var u = n % 10; return n + (L === 'en' ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') : L === 'es' ? '.ª' : 'a'); }
   function conf(d, vis) {
     var dies = diesDes(d);
-    var n = (vis != null && vis < 50) || dies > 10 ? 'baixa' : dies > 5 ? 'mitjana' : 'alta';
+    var n = (vis != null && vis < 50) || dies > 10 ? 'baixa' : (vis != null && vis < 70) || dies > 5 ? 'mitjana' : 'alta';
     return '<span class="conf ' + n + '" title="' + fw(T.confT, dies) + '">' + T.conf[n] + '</span>';
   }
   function pinta(a, desada) {
