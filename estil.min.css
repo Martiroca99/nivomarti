@@ -658,6 +658,7 @@ html{scroll-padding-top: 12px}
 html:not(.app-mobil):has(.salt-fix){scroll-padding-top: 56px}
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior: smooth}}
 .leaflet-container{background: var(--terra);font-family: inherit}
+.leaflet-container.neu-blanca{background: #46513f}
 .leaflet-bar{border: 1px solid var(--targeta-vora) !important;border-radius: 10px !important;box-shadow: var(--ombra-targeta) !important;overflow: hidden}
 .leaflet-bar a{background: var(--targeta-b);color: var(--text);border-bottom-color: var(--targeta-vora);transition: background .15s}
 .leaflet-bar a:hover{background: var(--targeta-a);color: var(--neu)}

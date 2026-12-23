@@ -49,6 +49,9 @@ jobs:
         run: |
           pip install -q -c requirements.txt pillow numpy     # els necessiten scripts/llocs.py i llocs_historia.py
           python3 .github/scripts/prova_vessants.py
+      # On s'acaba el mapa de neu no hi ha «sense neu»: ni porteig de més ni històries massa curtes a la ratlla de França
+      - name: Rutes a la ratlla de França
+        run: python3 .github/scripts/prova_ratlla.py
       # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
       - name: Unitats del gruix de neu de la XEMA
         run: python3 .github/scripts/prova_gruix_xema.py
