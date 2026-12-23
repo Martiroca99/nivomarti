@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en-cronica.js?v=e7d5fb21"></script>
+  <script src="i18n/en-cronica.js?v=28db542e"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
@@ -594,10 +594,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="cr-mes">Go further: <a href="en/#visor">the snow map</a> · <a href="en/clima.html">the snow climate</a> · <a href="en/muntanya.html#fusio">when it will melt</a></p>
   </article>
 
+  <section id="nevades">
+  <h2>This winter’s snowfalls</h2>
+  <p>How much the snow depth grew in each snowfall, measured at the stations, with an estimated map for everywhere else.</p>
+  <div id="nv-cos" style="min-height:40rem"><p class="carregant">Loading…</p></div>
+  <p class="cr-mes" id="grans-nevades">Want to see the snowfalls of every season? See <a href="en/clima.html#grans-nevades">the major snowfalls since 2000</a>, in Climate and trends.</p>
+  </section>
+
   <h2 id="arxiu">All reports</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Loading…</li></ul>
-
-  <p class="cr-mes" id="grans-nevades">Want to see the snowfalls of every season? See <a href="en/clima.html#grans-nevades">the major snowfalls since 2000</a>, in Climate and trends.</p>
 
   <h2 id="subscriu">Get it every Monday</h2>
   <p>The report writes itself every Monday morning, when the new satellite data arrive. To get it without visiting the site, add this feed to your news reader (Feedly, Inoreader, NetNewsWire…):</p>
@@ -657,5 +662,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=7" defer></script>
 <script src="cronica.js?v=42" defer></script>
+<script src="fitxa-nevada.js?v=1" defer></script>
 </body>
 </html>

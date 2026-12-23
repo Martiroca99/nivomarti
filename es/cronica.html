@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es-cronica.js?v=7b3851b6"></script>
+  <script src="i18n/es-cronica.js?v=a9d11b89"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Crónica semanal de la nieve en el Pirineo · La nieve en cifras</title>
@@ -594,10 +594,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="cr-mes">Para ir más allá: <a href="es/#visor">el mapa de la nieve</a> · <a href="es/clima.html">el clima de la nieve</a> · <a href="es/muntanya.html#fusio">cuándo se fundirá</a></p>
   </article>
 
+  <section id="nevades">
+  <h2>Las nevadas de este invierno</h2>
+  <p>Cuánto ha crecido el espesor de nieve en cada nevada, medido en las estaciones, y un mapa estimado para el resto.</p>
+  <div id="nv-cos" style="min-height:40rem"><p class="carregant">Cargando…</p></div>
+  <p class="cr-mes" id="grans-nevades">¿Quieres ver las nevadas de cada temporada? Mira <a href="es/clima.html#grans-nevades">las grandes nevadas desde 2000</a>, en Clima y tendencias.</p>
+  </section>
+
   <h2 id="arxiu">Todas las crónicas</h2>
   <ul class="cr-arxiu" id="cr-arxiu"><li class="carregant">Cargando…</li></ul>
-
-  <p class="cr-mes" id="grans-nevades">¿Quieres ver las nevadas de cada temporada? Mira <a href="es/clima.html#grans-nevades">las grandes nevadas desde 2000</a>, en Clima y tendencias.</p>
 
   <h2 id="subscriu">Recíbela cada lunes</h2>
   <p>La crónica se escribe sola cada lunes por la mañana, cuando llegan los datos nuevos del satélite. Para recibirla sin tener que entrar en la web, añade este canal a tu lector de noticias (Feedly, Inoreader, NetNewsWire…):</p>
@@ -657,5 +662,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=7" defer></script>
 <script src="cronica.js?v=42" defer></script>
+<script src="fitxa-nevada.js?v=1" defer></script>
 </body>
 </html>
