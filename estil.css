@@ -1193,17 +1193,19 @@ html:not(.app-mobil):has(.salt-fix) { scroll-padding-top: 56px; }   /* la barra 
 }
 :root[data-tema="fosc"] .leaflet-tile[src*="topografic-gris"] { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.82) saturate(.6); }
 :root[data-tema="fosc"] .leaflet-control-layers-toggle { filter: invert(1) brightness(1.4); }
-/* Mode fosc: el mapa topogràfic en color de l'ICGC s'apaga una mica (el vel fosc fa la resta) */
-@media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); } }
-:root[data-tema="fosc"] .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); }
-/* Planificador de rutes: el topogràfic en color es torna fosc de debò (a la nit enlluernava). En imprimir, el mapa clar */
-@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #ruta-mapa .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
-@media screen { :root[data-tema="fosc"] #ruta-mapa .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
+/* Mode fosc: el topogràfic en color de l'ICGC es torna fosc de debò a tots els mapes (a la nit enlluernava). En imprimir, el mapa clar */
+@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
+@media screen { :root[data-tema="fosc"] .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
 /* Sobre el fons fosc, la capa de neu s'aclareix una mica perquè ressalti igual que en mode clar */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.2); }
 }
-:root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.45) saturate(1.15); }
+@media screen { :root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.2); } }
+/* De prop, la neu era tan transparent (55-62 %) que al sol les clapes es confonien amb el terreny clar: una mica més de cos i de blau */
+.leaflet-container:is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile[src*="topografic"]) .capa-neu { opacity: .72 !important; filter: brightness(.9) saturate(1.2); }
+/* De prop (fitxes), la neu va al 62 %: sobre el mapa fosc les clapes es tornaven grises i no s'assemblaven a la llegenda */
+@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) :is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { opacity: .75 !important; filter: brightness(1.2); } }
+@media screen { :root[data-tema="fosc"] :is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { opacity: .75 !important; filter: brightness(1.2); } }
 
 /* Pàgina principal: el bloc final d'enllaços fa la mateixa amplada que la resta de seccions */
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
@@ -1335,6 +1337,7 @@ h2 .boto-ajuda { width: 22px; height: 22px; margin-left: 10px; font-size: 13px; 
 .sim-llegenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--suau); margin: 8px 2px 0; }
 .sim-llegenda i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
 .sim-q-sim { background: rgba(31, 111, 235, .84); }
+.sim-mapa.amb-real .capa-neu { z-index: 2 !important; }   /* la neu real, blava, a sobre de la simulada (a sota no es distingia, i de nit gens) */
 .sim-mapa.amb-real + .sim-llegenda .sim-q-sim { background: rgba(249, 115, 22, .62); }
 :root[data-tema="fosc"] .sim-q-sim { background: rgba(138, 194, 255, .85); }   /* els colors de simulador.js pinta() en fosc */
 :root[data-tema="fosc"] .sim-mapa.amb-real + .sim-llegenda .sim-q-sim { background: rgba(249, 140, 15, .7); }
@@ -4138,7 +4141,10 @@ html.ms-obert .barra-app { display: none; }
 .ms-avis { margin: 0; padding: 10px 12px; border-radius: 12px; background: #3a0d14; border: 1px solid #7f1d2d; color: #ffd5da; font-weight: 700; font-size: 1rem; }
 .ms-mapa { flex: 1 0 34vh; min-height: 34vh; border-radius: 14px; overflow: hidden; border: 1px solid #1c2633; }
 .ms-mapa .s-mapa { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+/* «Mode sortida» és fosc sempre: el filtre va al conjunt del mapa i les rajoles no en porten cap de seu (dos es desfarien) */
+.ms-mapa .leaflet-tile-pane .leaflet-tile.leaflet-tile { filter: none !important; }
 .ms-mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.78) contrast(.92); }
+.ms-mapa .leaflet-container .capa-neu.capa-neu { filter: brightness(1.2) !important; opacity: .75 !important; }
 .ms-mapa .leaflet-container { background: #000; }
 .ms-peu { margin: 0; font-size: .76rem; color: #7f93ac; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 @media (orientation: landscape) and (max-height: 500px) {

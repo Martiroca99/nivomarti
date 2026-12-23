@@ -325,10 +325,14 @@
       if (dins) { c.querySelector('[data-mode="' + dins + '"]').focus(); }
     });
   }
+  // La fitxa d'un punt ja oberta diria el valor del mode d'abans
+  function tancaPunt() { op.leaflet.eachLayer(function (l) { if (l.options && l.options.className === 'punt-popup') { op.leaflet.closePopup(l); } }); }
   function tria(ev) {
     var b = ev.target.closest('[data-mode]'), nou = b && b.getAttribute('data-mode');
+    if (b) { ev.stopPropagation(); }   // el botó es refà: si el toc puja, Leaflet ja no el reconeix com a seu i obre la fitxa d'un punt
     if (!nou || nou === mode || !engegat) { return; }
-    mode = nou; pintaLlegenda();
+    mode = nou; tancaPunt(); pintaLlegenda();
+    if (!res) { return; }   // encara es baixen les lectures: la primera càrrega ja pintarà el mode triat
     refa(true).catch(function (e) { if (window.console) { console.warn('gruix', e); } if (engegat) { mode = 'total'; pintaMapa(); falla24(); } });
   }
   function falla24() { caixes.forEach(function (c) { c.insertAdjacentHTML('beforeend', '<p><span>Ara no es pot calcular el que ha canviat en 24 h: falten lectures de les estacions.</span></p>'); }); }
@@ -374,13 +378,14 @@
   }
   // mateixes: només ha canviat el que es pinta, les lectures ja hi són. Si l'usuari ha tocat una altra cosa mentrestant, es descarta
   function refa(mateixes) {
-    var meu = ++torn, quin = mode;
+    var meu = ++torn;
     function segueix() { return engegat && meu === torn; }
     return (mateixes && lect && res ? Promise.resolve() : llegeix().then(function (per) {
       if (!segueix()) { return; }
       if (!capa) { creaCapa(); }
       return calcula(fix, per).then(function (x) { if (segueix()) { lect = per; res = x; dia24 = null; } });
     })).then(function () {
+      var quin = mode;   // el d'ara: es pot haver canviat mentre es baixaven les lectures
       if (!segueix() || quin === 'total' || (dia24 && dia24.quin === quin)) { return; }
       return calcula24(fix, lect, quin, res).then(function (x) { if (segueix()) { dia24 = x; } });
     }).then(function () { if (segueix()) { pintaMapa(); } });
@@ -393,13 +398,15 @@
       document.getElementById('sel-zona').addEventListener('change', zona);
       if (window.xemaViu) { window.xemaViu(function () { if (engegat) { refa().catch(function () {}); } }); }   // cada 10 min, com els punts
     }
-    return refa().catch(function (e) { if (engegat) { if (window.console) { console.warn('gruix', e); } atura(); } throw e; });
+    return refa().catch(function (e) {
+      if (engegat && res && mode !== 'total') { mode = 'total'; pintaMapa(); falla24(); return; }   // el gruix hi és: només falla el de 24 h
+      if (engegat) { if (window.console) { console.warn('gruix', e); } atura(); } throw e; });
   }
   function zona() { if (engegat && res) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
   function atura() {
     engegat = false; torn++;
     if (capa && op.leaflet.hasLayer(capa)) { op.leaflet.removeLayer(capa); }
-    if (op) { op.leaflet.getContainer().classList.remove('amb-gruix'); }
+    if (op) { tancaPunt(); op.leaflet.getContainer().classList.remove('amb-gruix'); }
     if (window.XemaMapa && window.XemaMapa.mostra) { window.XemaMapa.mostra('total'); }
     caixes.forEach(function (c) { c.hidden = true; });
   }

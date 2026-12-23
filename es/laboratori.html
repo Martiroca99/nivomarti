@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=49659fcf"></script>
-  <script src="i18n/idioma.js?v=9"></script>
+  <script src="i18n/es.js?v=ee034305"></script>
+  <script src="i18n/idioma.js?v=11"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Laboratorio de datos de la nieve del Pirineo · La nieve en cifras</title>
   <meta name="description" content="Compara la nieve del Pirineo de Cataluña como quieras: superpone zonas, temporadas y fuentes (Sentinel-2, estaciones XEMA, MODIS y ERA5-Land), busca temporadas parecidas y descarga el gráfico o los datos.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=b4007408">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -691,9 +691,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <ul>
       <li><b>Sentinel-2</b> (desde 2017) es la fuente principal de la web: superficie nevada, % nevado y cota de nieve de cada imagen despejada. La cota solo sale los días en que es fiable, como en el gráfico de la portada.</li>
       <li><b>Estaciones XEMA</b>: espesor de nieve medido cada día, con el mismo filtro de lecturas erróneas que el resto de la web. En «Espesor por cota» se consultan en directo (datos abiertos del Meteocat) y se hace la media de las lecturas de 09:00 a 12:59 UTC, la misma ventana de la validación.</li>
-      <li><b>Agua en la nieve, mejor estimación</b> (Sentinel-2 + XEMA, desde 2021) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>: el mismo cálculo semanal de la página de hidrología. El espesor por franja que resulta es el espesor de las estaciones de más de 2.100 m multiplicado por un factor de cota (0,41 por debajo de 1.900 m, que sube hasta 1 a 2.200 m).</li>
+      <li><b>Agua en la nieve, mejor estimación</b> (Sentinel-2 + XEMA, desde 2021) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a>: el mismo cálculo semanal de la página de hidrología. El espesor por franja que resulta es el espesor de las estaciones de más de 2.100 m multiplicado por un factor de cota (≈ 0,2 por debajo de 1.900 m, que sube hasta 1 a 2.200 m).</li>
       <li><b>MODIS</b> (desde 2000) y <b>ERA5-Land</b> (modelo) son contexto climático: sirven para comparar con el pasado, pero tienen menos detalle.</li>
-      <li><b>Lo habitual</b> de Sentinel-2 es la media de las demás temporadas Sentinel-2, interpoladas día a día entre imágenes despejadas separadas 15 días o menos, el mismo cálculo que el «% de la nieve habitual» de la portada. El de MODIS, ERA5-Land y la isoterma es la climatología de las temporadas desde 2000 (la misma de la página Clima): la media y el rango de 8 de cada 10 temporadas.</li>
+      <li><b>Lo habitual</b> de Sentinel-2 es la media de las demás temporadas Sentinel-2, interpoladas día a día entre imágenes despejadas separadas 15 días o menos, el mismo cálculo que el «% de lo habitual» de la portada. El de MODIS, ERA5-Land y la isoterma es la climatología de las temporadas desde 2000 (la misma de la página Clima): la media y el rango de 8 de cada 10 temporadas.</li>
       <li><b>La r de Pearson</b> mide la relación lineal entre dos indicadores, solo con las temporadas terminadas.</li>
       <li><b>El parecido</b> entre temporadas es la diferencia absoluta media entre las dos curvas durante los mismos días (deben coincidir al menos 8 de cada 10 días).</li>
     </ul>
@@ -708,12 +708,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=47" defer></script>
+<script src="laboratori.js?v=48" defer></script>
 </body>
 </html>

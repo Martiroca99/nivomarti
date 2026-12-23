@@ -37,6 +37,9 @@ jobs:
       # El % de l'habitual es calcula al navegador i en Python: a cada data i a cada zona ha de donar el mateix
       - name: Sèrie de Sentinel-2 igual a tot arreu
         run: python3 .github/scripts/prova_serie_s2.py
+      # Dues imatges clares la mateixa setmana, o MODIS endarrerit: la crònica no pot dir coses que no són
+      - name: Crònica amb imatges noves
+        run: python3 .github/scripts/prova_cronica.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
@@ -69,6 +72,11 @@ jobs:
         run: python3 .github/scripts/prova_colors.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
+      # El que entra a Git s'hi queda per sempre: ni vídeos ni grans paquets d'imatges sense voler (docs/pes-repositori.md)
+      - name: Pes que s'afegeix al repositori
+        run: |
+          python3 .github/scripts/pes_repositori.py --prova
+          python3 .github/scripts/pes_repositori.py
       # Un canvi de codi fusionat de matinada no pot passar per l'actualització de la neu del dia
       - name: Guardià (què compta com la feina del dia)
         run: python3 .github/scripts/prova_guardia.py

@@ -19,6 +19,7 @@ import os
 import re
 import sys
 
+import idiomes
 import xifra_portada
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,15 +27,30 @@ URL = 'https://laneuenxifres.cat/'
 AVIS = '<!-- Generat per scripts/regions.py a partir d\'index.html: no l\'editis a mà -->'
 
 
-def validacio(carpeta):
-    """Una frase amb el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_andorra.py)."""
+PROCEDENCIA = {
+    'ca': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
+          'però amb una altra màscara de núvols · contrastat amb {estacions} estacions d\'Andorra: el mapa i l\'estació coincideixen el {exactitud} % de les vegades i, '
+          'quan hi ha {gruix} cm de neu o més, el mapa la veu el {vista} % (<a href="{parelles}" download>{n} comparacions</a>) · límits de les parròquies: '
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>',
+    'es': '<p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="com-funciona.html#parametres">todos los parámetros</a>) '
+          'pero con otra máscara de nubes · contrastado con {estacions} estaciones de Andorra: el mapa y la estación coinciden el {exactitud} % de las veces y, '
+          'cuando hay {gruix} cm de nieve o más, el mapa la ve el {vista} % (<a href="{parelles}" download>{n} comparaciones</a>) · límites de las parroquias: '
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficiales · <a href="sobre.html#citar">cómo citarlo</a></p>',
+    'en': '<p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), same method as in the Catalan Pyrenees (<a href="com-funciona.html#parametres">all parameters</a>) '
+          'but with a different cloud mask · checked against {estacions} stations in Andorra: map and station agree {exactitud} % of the time and, '
+          'when there are {gruix} cm of snow or more, the map sees it {vista} % of the time (<a href="{parelles}" download>{n} comparisons</a>) · parish boundaries: '
+          '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, not official · <a href="sobre.html#citar">how to cite</a></p>',
+}
+
+
+def procedencia(carpeta, idioma):
+    """La línia de fonts, amb el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_andorra.py)."""
     with open(os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), encoding='utf-8') as f:
         v = json.load(f)
     f, g = v['fiables'], v['neu_10cm']
-    return ('contrastat amb %d estacions d\'Andorra: el mapa i l\'estació coincideixen el %d %% de les vegades i, quan hi ha %d cm de neu o més, '
-            'el mapa la veu el %d %% (<a href="%s/dades/validacio_parelles.csv" download>%s comparacions</a>)' % (
-                f['estacions'], round(100 * f['exactitud']), v['parametres']['gruix_min_cm'], round(100 * g['vista'] / g['n']),
-                carpeta, format(f['n'], ',').replace(',', '.')))
+    return PROCEDENCIA[idioma].format(
+        estacions=f['estacions'], exactitud=round(100 * f['exactitud']), gruix=v['parametres']['gruix_min_cm'], vista=round(100 * g['vista'] / g['n']),
+        parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
 
 
 ANDORRA = {
@@ -49,9 +65,6 @@ ANDORRA = {
     </div>''',
     # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
     'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
-    'procedencia': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
-                   'però amb una altra màscara de núvols · %s · límits de les parròquies: '
-                   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>' % validacio('andorra'),
 }
 
 # Fins que la regió no respon, res no ha de caure a les dades de Catalunya: per això el canvi es fa a cada petició
@@ -126,9 +139,8 @@ def genera_andorra(html):
     p.patro(r'<title>.*?</title>', '<title>%s</title>' % r['titol'])
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*', lambda m: m[1] + r['descripcio'], 2)
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m[1] + 'La neu a Andorra en xifres', 2)
-    p.patro(r'(<meta (?:property|name)="(?:og|twitter):image" content=")[^"]*', lambda m: m[1] + base + 'dades/mapa_neu_m.jpg', 2)
-    p.patro(r'\s*<meta property="og:image:(?:width|height)"[^>]*>', '', 2)
-    p.patro(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m[1] + "Mapa de la neu a Andorra a l'última imatge clara de Sentinel-2")
+    p.patro(r'(<meta (?:property|name)="(?:og|twitter):image" content=")[^"]*', lambda m: m[1] + URL + 'img/og/%s.jpg' % r['carpeta'], 2)     # xarxes/targeta_andorra.py
+    p.patro(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m[1] + "La neu a Andorra: superfície nevada, posició entre temporades i comparació amb l'habitual, al costat de l'última imatge clara de Sentinel-2")
     p.canvia('<link rel="canonical" href="%s">' % URL, '<link rel="canonical" href="%s">' % base)
     p.canvia('<meta property="og:url" content="%s">' % URL, '<meta property="og:url" content="%s">' % base)
     p.patro(r'  <script type="application/ld\+json">.*?</script>\n', '')
@@ -141,8 +153,8 @@ def genera_andorra(html):
     p.patro(r'\s*<a href="#(?:visor|observacio)">[^<]*</a>', '', 2)
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
-             "    /* La neu en 3D, la fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
-             "    #mapa-int .eina-3d, .punt-3d, a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+             "    /* La fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
+             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha a Andorra, on és i a quina cota')
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
@@ -156,7 +168,7 @@ def genera_andorra(html):
     p.canvia('Fitxa de la zona"', 'Fitxa de la parròquia"')
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
     p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async></script>\n', '', 2)
-    p.patro(r'<p class="procedencia">.*?</p>', r['procedencia'])
+    p.patro(r'<p class="procedencia">.*?</p>', procedencia(r['carpeta'], 'ca'))
     p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="andorra/#t-comp"')
     p.canvia('Com ha canviat la neu des del 2000?', "La neu d'ara i la d'altres anys")
     p.canvia("Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències", 'Superfície nevada comparada amb la dels altres hiverns')
@@ -184,6 +196,9 @@ def genera_andorra(html):
 </section>''')
     p.patro(r'\n  Visor fet amb <a href="https://earthengine\.google\.com/"[^>]*>Google Earth Engine</a>', '\n  <a href="./">La neu al Pirineu català</a>')
     p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', "Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC")
+    # El mapa 3D també té Andorra: sense apropar-se, s'obre amb tot el país
+    p.canvia("(mapaL.getZoom() >= 11 ? ", "(mapaL.getZoom() >= 12 ? ")
+    p.canvia("'#z=' + encodeURIComponent(zona)", "'#z=Andorra'")
     p.patro(r"'camp\.js\?v=\d+', ", '')
     # Al mapa, només les estacions d'Andorra (xema-mapa.js, capaAndorra)
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
@@ -230,7 +245,54 @@ def genera_andorra(html):
     # Dins del codi, l'apòstrof trencaria els textos entre cometes simples
     p.h = re.sub(r'<script>.*?</script>', lambda m: re.sub(r"(?<!\\)d'Andorra", lambda _: "d\\'Andorra", m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
-    return p.h
+    return idiomes.posa_blocs(p.h, r['carpeta'] + '/', 'ca')
+
+
+# Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
+CANVIS = {'andorra': {
+    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán)?|Andorra)\b', r'\1oda Andorra'),
+           (r'\b[Ee]l Pirineo(?: catalán)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
+    'en': ((r'of (?:the )?terrain above 1,000[ \u00a0]m', 'of the country'), (r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Andorra'),
+           (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Andorra'), ('the snowiest zone', 'the snowiest parish')),
+}}
+# Trossos que sí que parlen del Pirineu català: el selector de regió, el menú, la targeta per tornar-hi, les fonts i el peu
+INTACTES = r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<nav>.*?</nav>|<footer\b.*?</footer>|<head>.*?</title>'
+
+
+def tradueix(ca, carpeta, idioma):
+    """La pàgina de la regió en castellà o en anglès, amb el diccionari i les funcions de scripts/idiomes.py."""
+    with open(os.path.join(ARREL, 'i18n', idioma + '.json'), encoding='utf-8') as f:
+        tr = idiomes.Traductor(json.load(f))
+    with open(os.path.join(ARREL, carpeta, 'dades', 'avui.json'), encoding='utf-8') as f:
+        avui = json.load(f)
+    with open(os.path.join(ARREL, idioma, 'index.html'), encoding='utf-8') as f:
+        i18n = re.search(r'  <script src="i18n/%s\.js\?v=\w+"></script>\n  <script src="i18n/idioma\.js\?v=\w+"></script>\n' % idioma, f.read())[0]
+    tr.idioma, pag, nom = idioma, carpeta + '/', idiomes.IDIOMES[idioma]
+    dins = lambda x: idiomes.norm(re.sub(r'^<p[^>]*>|</p>$', '', x))  # noqa: E731
+    tr.dic[dins(procedencia(carpeta, 'ca'))] = dins(procedencia(carpeta, idioma))
+    h = re.sub(r'\s*<!-- idiomes:inici.*?<!-- idiomes:fi -->|\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', ca, flags=re.S)
+    h = idiomes.tradueix_html(xifra_portada.neutre(h), tr)
+    h = idiomes.enllacos(h, pag, idioma, idiomes.pagines())
+    h = xifra_portada.aplica(h, idioma, avui)
+    p = Pagina(h)
+    p.canvia('<html lang="ca"', '<html lang="%s"' % idioma)
+    p.canvia('  <base href="../">\n', '  <base href="../../">\n' + i18n)
+    p.canvia('content="ca_ES"', 'content="%s"' % nom['locale'])
+    p.canvia('/img/og/%s.jpg"' % carpeta, '/img/og/%s_%s.jpg"' % (carpeta, idioma), None)
+    p.canvia('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
+    p.canvia('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % nom['app'])
+    p.patro(r'(<link rel="canonical" href="|<meta property="og:url" content=")[^"]*', lambda m: m[1] + idiomes.url_pagina(pag, idioma), 2)
+    guardats = []
+
+    def guarda(m):
+        guardats.append(m[0])
+        return '\x00%d\x00' % (len(guardats) - 1)
+    h = re.sub(INTACTES, guarda, p.h, flags=re.S)
+    for vell, nou in CANVIS[carpeta][idioma]:
+        h = re.sub(vell, nou, h)
+        guardats = [re.sub(vell, nou, g) if g.startswith('<head>') else g for g in guardats]
+    h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], h)
+    return idiomes.posa_blocs(h, pag, idioma), tr.falten
 
 
 REGIONS = {'andorra': genera_andorra}
@@ -239,9 +301,16 @@ REGIONS = {'andorra': genera_andorra}
 def main():
     with open(os.path.join(ARREL, 'index.html'), encoding='utf-8') as f:
         html = f.read()
-    mal = 0
+    mal, pagines = 0, {}
     for carpeta, genera in REGIONS.items():
-        cami, nou = os.path.join(ARREL, carpeta, 'index.html'), genera(html)
+        ca = genera(html)
+        pagines[carpeta] = ca
+        for idioma in idiomes.IDIOMES:
+            pagines[idioma + '/' + carpeta], falten = tradueix(ca, carpeta, idioma)
+            for x in falten:
+                print('%s/%s, sense traduir: %s' % (idioma, carpeta, x[:300]))
+    for carpeta, nou in pagines.items():
+        cami = os.path.join(ARREL, carpeta, 'index.html')
         try:
             with open(cami, encoding='utf-8') as f:
                 igual = f.read() == nou
@@ -253,6 +322,7 @@ def main():
             print('::error::%s/index.html no surt de l\'index.html actual: executa python scripts/regions.py' % carpeta)
             mal = 1
             continue
+        os.makedirs(os.path.dirname(cami), exist_ok=True)
         with open(cami, 'w', encoding='utf-8') as f:
             f.write(nou)
         print('%s/index.html regenerada' % carpeta)

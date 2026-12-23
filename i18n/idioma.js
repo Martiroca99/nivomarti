@@ -147,8 +147,8 @@
   }
 
   // 4. Enllaços: amb <base href="../">, les #àncores i les pàgines del web han d'anar a la carpeta de l'idioma
-  var pag = location.pathname.split('/').pop();
-  var PAGINES = /^(?:\.\/|index\.html|[a-z0-9-]+\.html)?(#.*)?$/;
+  var pag = location.pathname.split('/' + IDI + '/').pop().replace(/^\/|index\.html$/g, '');   // el que ve darrere d'es/ (també «andorra/»)
+  var PAGINES = /^(?:\.\/|index\.html|andorra\/|[a-z0-9-]+\.html)?(#.*)?$/;
   var UNA = /^(404|offline|widget|butlleti|panell|full-sortida)\.html/;   // una sola versió, sense es/ ni en/ (EXCLOSES de scripts/idiomes.py)
   function enllac(a) {
     var h = a.getAttribute('href');
@@ -212,25 +212,38 @@
   // 6. La resta del diccionari: els textos que només surten fixos a l'HTML (la pàgina ja arriba traduïda) van en un
   // fitxer a part (scripts/idiomes.py) que es demana quan la pàgina ja s'ha carregat. Si mentrestant algun script
   // havia escrit un d'aquests textos, es torna a traduir (només els que s'havien quedat sense traduir).
-  window.I18N_AFEGEIX = function (d) {
+  window.I18N_AFEGEIX = function (d) { afegeix(d, true); };
+  function afegeix(d, tot) {
     Object.keys(d || {}).forEach(function (k) { if (!T.hasOwnProperty(k)) { T[k] = d[k]; plantillaDe(k); } });
-    cache = {}; trossos = {}; complet = true;
-    var ps = pendents; pendents = [];
+    cache = {}; trossos = {}; complet = tot;
+    var ps = pendents; pendents = tot ? [] : ps.slice();   // si encara en falta una part, es tornaran a mirar quan arribi
     ps.forEach(function (p) {
       var n = p.n;
       if (!n.isConnected) { return; }
       if (p.a) {
         // Només si ningú no l'ha canviat mentrestant (l'atribut encara és l'original o la traducció a trossos)
         var ara = n.getAttribute(p.a), t = tr(p.v);
-        if (ara !== t && (ara === p.v || ara === p.t)) { n.setAttribute(p.a, t); }
-      } else if (n.nodeValue === p.v || n.nodeValue === p.t) { n.nodeValue = tr(p.v); }
+        if (ara !== t && (ara === p.v || ara === p.t)) { n.setAttribute(p.a, t); p.t = t; }
+      } else if (n.nodeValue === p.v || n.nodeValue === p.t) { var nt = tr(p.v); if (n.nodeValue !== nt) { n.nodeValue = nt; } p.t = nt; }
     });
     if (document.title) { document.title = tr(document.title); }
-  };
+  }
   function demanaResta() {
     if (complet || demanaResta.fet) { return; }
     demanaResta.fet = true;
-    var sc = document.createElement('script'); sc.src = D.resta; sc.async = true; document.head.appendChild(sc);
+    demana(D.resta);
+  }
+  // Les pàgines amb un diccionari propi curt (i18n/es-cronica.js) demanen primer el general (i18n/es.js, que torna a
+  // escriure window.I18N) i, quan és afegit, la resta d'aquell
+  function demana(url) {
+    var sc = document.createElement('script'); sc.src = url; sc.async = true;
+    sc.onload = function () {
+      var G = window.I18N;
+      if (G === D) { return; }   // era l'última part (I18N_AFEGEIX)
+      D = G; afegeix(G.t, !G.resta);
+      if (G.resta) { setTimeout(function () { demana(G.resta); }, 0); }
+    };
+    document.head.appendChild(sc);
   }
   if (!complet) {
     if (recull) { demanaResta(); }

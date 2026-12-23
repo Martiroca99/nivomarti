@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=f77fd1c8"></script>
-  <script src="i18n/idioma.js?v=9"></script>
+  <script src="i18n/en.js?v=b0c506e6"></script>
+  <script src="i18n/idioma.js?v=11"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
   <meta name="description" content="Validation of satellite-detected snow (Sentinel-2 and MODIS) against snow depth measured at XEMA weather stations: accuracy, kappa, F1, errors and limitations.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=b4007408">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=30">
@@ -603,7 +603,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <div class="targeta">
       <h3>3 · The metrics</h3>
-      <p>Each pair is a hit or a miss. From the confusion matrix we compute <b>overall accuracy</b> (% of hits, with a 95 % confidence interval), <b>kappa</b> (agreement beyond chance: above 0.8 is very good agreement), <b>F1</b>, the <b>probability of detection</b> (out of 100 snow days, how many the satellite sees) and the <b>false alarm ratio</b> (out of 100 days the satellite says snow, how many have none).</p>
+      <p>Each pair is either correct or wrong. From the confusion matrix we compute <b>overall accuracy</b> (% of correct pairs, with a 95 % confidence interval), <b>kappa</b> (agreement beyond chance: above 0.8 is very good agreement), <b>F1</b>, the <b>probability of detection</b> (out of 100 snow days, how many the satellite sees) and the <b>false alarm ratio</b> (out of 100 days the satellite says snow, how many have none).</p>
     </div>
   </div>
 
@@ -765,9 +765,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=32" defer></script>
+<script src="validacio.js?v=33" defer></script>
 </body>
 </html>

@@ -43,12 +43,18 @@ const CIMS_VISTA = [
   { nom: 'Bastiments', lat: 42.4262, lon: 2.2329, alt: 2881, b: 340 },
   { nom: 'Vulturó (Cadí)', lat: 42.2858, lon: 1.6364, alt: 2648, b: 175, p: 64 }
 ];
+const ANDORRA = [
+  { nom: 'Tot Andorra', lat: 42.535, lon: 1.58, zona: 'Andorra', zm: 10.9, p: 58, b: 0 },
+  { nom: 'Comapedrosa', lat: 42.5918, lon: 1.4437, b: 0 },
+  { nom: "Pic de l'Estanyó", lat: 42.6087, lon: 1.5926, b: 0 },
+  { nom: "Pic Negre d'Envalira", lat: 42.5185, lon: 1.7225, b: 0 }
+];
 const TOT = { nom: 'Pirineu català', lat: 42.30, lon: 1.50, zm: 8.7, p: 58, b: 0 };
 const TX = {
-  es: { 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
+  es: { 'Tot Andorra': 'Toda Andorra', 'La neu a Andorra': 'La nieve en Andorra', 'Ves a…': 'Ir a…', 'Zones': 'Zonas', 'Cims': 'Cumbres', 'Tot el Pirineu': 'Todo el Pirineo', 'Pirineu català': 'Pirineo catalán', 'Vista general': 'Vista general',
     'Llum de les': 'Luz de las', nit: 'noche', "trenc d'alba": 'amanecer', capvespre: 'atardecer', 'sol baix del matí': 'sol bajo de la mañana', 'sol baix de la tarda': 'sol bajo de la tarde', 'sol de migdia': 'sol de mediodía', 'sol del matí': 'sol de la mañana', 'sol de la tarda': 'sol de la tarde',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'El relieve y la nieve se iluminan con la posición real del sol a esta hora. La nieve es la de la imagen de satélite; la luz, la de ahora.' },
-  en: { 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
+  en: { 'Tot Andorra': 'All of Andorra', 'La neu a Andorra': 'Snow in Andorra', 'Ves a…': 'Go to…', 'Zones': 'Areas', 'Cims': 'Peaks', 'Tot el Pirineu': 'Whole Pyrenees', 'Pirineu català': 'Catalan Pyrenees', 'Vista general': 'Overview',
     'Llum de les': 'Light at', nit: 'night', "trenc d'alba": 'dawn', capvespre: 'dusk', 'sol baix del matí': 'low morning sun', 'sol baix de la tarda': 'low afternoon sun', 'sol de migdia': 'midday sun', 'sol del matí': 'morning sun', 'sol de la tarda': 'afternoon sun',
     "El relleu i la neu s'il·luminen amb la posició real del sol a aquesta hora. La neu és la de la imatge de satèl·lit; la llum, la d'ara.": 'Relief and snow are lit by the real position of the sun at this time. The snow is from the satellite image; the light is from now.' }
 };
@@ -123,12 +129,12 @@ function momentDia() {
 }
 const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 
-const E = { capa: 'cap', actual: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
+const E = { capa: 'cap', actual: null, andorra: null, clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
 
 // =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
 // Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=6', import.meta.url));
+const treballador = new Worker(new URL('neu3d-tesseles.js?v=7', import.meta.url));
 const pendents = new Map();
 let idTessela = 0;
 treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };
@@ -457,6 +463,7 @@ const sel = $('n3-lloc');
 const opt = (v, l) => '<option value="' + v + '">' + l.nom + '</option>';
 sel.innerHTML = '<option value="">' + tx('Ves a…') + '</option>' + opt('t', { nom: tx('Tot el Pirineu') }) +
   '<optgroup label="' + tx('Zones') + '">' + LLOCS.map((l, i) => opt('z' + i, l)).join('') + '</optgroup>' +
+  '<optgroup label="Andorra">' + ANDORRA.map((l, i) => opt('a' + i, { nom: tx(l.nom) })).join('') + '</optgroup>' +
   '<optgroup label="' + tx('Cims') + '">' + CIMS_VISTA.map((l, i) => opt('c' + i, l)).join('') + '</optgroup>';
 function vola(l, nom) {
   if (!l || !mapa) { return; }
@@ -469,8 +476,8 @@ function vola(l, nom) {
 }
 sel.addEventListener('change', () => {
   const v = sel.value; if (!v) { return; }
-  const l = v === 't' ? TOT : v[0] === 'z' ? LLOCS[Number(v.slice(1))] : CIMS_VISTA[Number(v.slice(1))];
-  vola(l, v === 't' ? tx('Pirineu català') : l.nom);
+  const l = v === 't' ? TOT : v[0] === 'z' ? LLOCS[Number(v.slice(1))] : v[0] === 'a' ? ANDORRA[Number(v.slice(1))] : CIMS_VISTA[Number(v.slice(1))];
+  vola(l, v === 't' ? tx('Pirineu català') : tx(l.nom));
   sel.value = '';
 });
 
@@ -481,6 +488,31 @@ function carregaDates() {
     capes._tl = idx;
     return fr.filter((f) => f.f && !f.amaga).slice(-8).map((f) => ({ d: f.d, url: f.f + '?v=' + (idx.v || 1), ara: !!f.ara, km2: f.neu_ha != null ? f.neu_ha / 100 : null }));
   }).catch(() => []);
+}
+// La neu d'Andorra (andorra/dades, scripts/andorra.py): les mateixes peces i els mateixos mapes setmanals que la seva pàgina.
+// Si no es poden llegir, el mapa surt igual, només amb el Pirineu català
+function carregaAndorra() {
+  const A = 'andorra/';
+  return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
+    const m = act.mapa, v = '?v=' + encodeURIComponent(m.data), setmanes = {};
+    Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
+      if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + f.f + '?v=' + (idx.v || 1), limits: idx.limits }]; }
+    }));
+    return { data: m.data, parts: m.capes.neu_parts.map((p) => ({ url: A + p.fitxer + v, limits: p.limits })), setmanes };
+  }).catch(() => null);
+}
+let limitsAndorra = null;
+// És dins d'Andorra? (límits de les parròquies; només es baixen si es toca un cim del seu voltant)
+function aAndorra(lat, lon) {
+  if (!E.andorra || lat < 42.42 || lat > 42.67 || lon < 1.40 || lon > 1.80) { return Promise.resolve(false); }
+  limitsAndorra = limitsAndorra || json('andorra/dades/zones.geojson').catch(() => { limitsAndorra = null; return null; });
+  return limitsAndorra.then((g) => !!g && g.features.some((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).some((poli) => {
+    let d = false; const r = poli[0];
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      if ((r[i][1] > lat) !== (r[j][1] > lat) && lon < (r[j][0] - r[i][0]) * (lat - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) { d = !d; }
+    }
+    return d;
+  })));
 }
 function pintaBarres() {
   const cont = $('n3-barres'), max = Math.max(1, ...E.dates.map((d) => d.km2 || 0));
@@ -503,11 +535,11 @@ function pintaBarres() {
 function triaData(d) {
   if (!d) { return; }
   const clau = d.ara ? 'avui' : d.d;
-  if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }], suau: true }; enviaCapa(clau); }
+  if (!capes[clau]) { capes[clau] = { parts: [{ url: d.url, limits: capes._tl.limits }].concat((E.andorra && E.andorra.setmanes[d.d]) || []), suau: true }; enviaCapa(clau); }
   E.clau = clau;
   if (mapa && mapa.getSource('neu')) { mapa.getSource('neu').setTiles([urlNeu(clau)]); }
   $('n3-data').innerHTML = d.ara
-    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + ' · 20 m'
+    ? '<b>' + (window.quanImatge && E.avuiData && !window.quanImatge(E.avuiData).avui ? 'Última imatge clara' : 'Avui') + '</b> · Sentinel-2, ' + dataCat(E.avuiData) + (E.andorra && E.andorra.data !== E.avuiData ? ' (Andorra: ' + dataCat(E.andorra.data) + ')' : '') + ' · 20 m'
     : '<b>' + dataCat(d.d) + '</b> · <span>mapa setmanal de dies clars (~150 m)</span>';
   $('n3-data').classList.toggle('passat', !d.ara);
   pintaBarres(); desaURL();
@@ -543,12 +575,12 @@ $('n3-comparteix').addEventListener('click', () => {
   if (navigator.clipboard) { navigator.clipboard.writeText(url).then(fet, fet); } else { fet(); }
 });
 function llegeixURL() {
-  const p = {}; location.hash.slice(1).split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } });
+  const p = {}; location.hash.slice(1).split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* enllaç tallat */ } } });
   const out = { zm: MOBIL ? 11.8 : 12.2, b: 0, p: 62 };
   if (p.ll) { const a = p.ll.split(',').map(Number); if (a.length === 2 && a.every(isFinite)) { out.lat = a[0]; out.lon = a[1]; } }
   if (p.z) {
-    const l = LLOCS.find((x) => x.zona === p.z);
-    if (l) { out.lat = l.lat; out.lon = l.lon; out.nom = l.nom; out.b = l.b || 0; } else { out.lat = TOT.lat; out.lon = TOT.lon; out.zm = MOBIL ? 8.3 : TOT.zm; out.p = TOT.p; out.nom = tx('Pirineu català'); }   // tot el Pirineu
+    const l = LLOCS.concat(ANDORRA).find((x) => x.zona === p.z);
+    if (l) { out.lat = l.lat; out.lon = l.lon; out.nom = tx(l.nom); out.b = l.b || 0; if (l.zm && l.zm < 12) { out.zm = MOBIL ? l.zm - 0.9 : l.zm; out.p = l.p; } } else { out.lat = TOT.lat; out.lon = TOT.lon; out.zm = MOBIL ? 8.3 : TOT.zm; out.p = TOT.p; out.nom = tx('Pirineu català'); }   // tot el Pirineu
   }
   if (p.zm && isFinite(p.zm)) { out.zm = Number(p.zm); }
   if (p.b && isFinite(p.b)) { out.b = Number(p.b); }
@@ -556,7 +588,7 @@ function llegeixURL() {
   if (p.d && /^\d{4}-\d\d-\d\d$/.test(p.d)) { out.clau = p.d; }
   if (p.f === 'orto' || p.f === 'topo' || p.f === 'relleu') { out.fons = p.f; }
   if (p.c === 'sol') { out.capa = p.c; }
-  if (out.lat != null && !out.nom) { const l = LLOCS.concat(CIMS_VISTA).find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
+  if (out.lat != null && !out.nom) { const l = LLOCS.concat(ANDORRA, CIMS_VISTA).find((x) => Math.abs(x.lat - out.lat) < 2e-3 && Math.abs(x.lon - out.lon) < 2e-3); if (l) { out.nom = l.nom; } }
   return out;
 }
 
@@ -838,7 +870,7 @@ function fitxaDe(d, lat, lon) {
   Object.keys(d.cims).forEach((id) => { const c = d.cims[id], x = distM({ lat, lon }, c); if (x < dm) { dm = x; mill = Object.assign({ id }, c); } });
   return mill;
 }
-function htmlCim(c, L, estat, data) {
+function htmlCim(c, L, estat, data, and) {
   const alt = c[3] != null ? nfL(c[3]) + '\u00a0m' : '';
   let h = '<div class="n3-cim-cap"><b class="n3-cim-nom">' + escH(L ? L.nom : c[0]) + '</b>' + (alt ? '<span class="n3-cim-alt">' + alt + '</span>' : '') + '</div>';
   if (L && L.pct != null) {
@@ -853,6 +885,7 @@ function htmlCim(c, L, estat, data) {
   if (data) { h += '<small class="n3-cim-data">' + (window.quanImatge && !window.quanImatge(data).avui ? CT.ult + ' · ' : '') + CT.img + dataL(data) + '</small>'; }
   h += L
     ? '<a class="n3-cim-enl boto" href="' + CT.pagina + L.id + '.html">' + CT.fitxa + ' →</a>'
+    : and ? '<a class="n3-cim-enl n3-cim-enl-sec" href="' + (LANG === 'ca' ? '' : LANG + '/') + 'andorra/">' + tx('La neu a Andorra') + ' →</a>'
     : '<a class="n3-cim-enl n3-cim-enl-sec" href="' + CT.mun + '#punt=' + c[1].toFixed(4) + ',' + c[2].toFixed(4) + '">' + CT.punt + ' →</a>';
   return h;
 }
@@ -862,10 +895,12 @@ async function obreCim(f) {
   const d = await carregaLlocs(); if (toc !== tocCim) { return; }
   const L = fitxaDe(d, lat, lon);
   // Mateixa data que la resta de xifres d'avui: la de la pàgina del cim si en té, si no la de la capa d'avui
-  const data = L && d.data ? d.data : E.avuiData;
+  // (els cims d'Andorra, la de la seva imatge)
+  const and = !L && await aAndorra(lat, lon); if (toc !== tocCim) { return; }
+  const data = L && d.data ? d.data : and ? E.andorra.data : E.avuiData;
   let estat = L ? (L.cim || null) : 'pendent';
   const el = document.createElement('div'); el.className = 'n3-cim';
-  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data); };
+  const pinta = () => { el.innerHTML = htmlCim(c, L, estat, data, and); };
   pinta();
   if (popCim) { popCim.remove(); popCim = null; }
   if (popCam) { popCam.remove(); popCam = null; }
@@ -921,13 +956,13 @@ if (!suportaWebGL()) {
   if (u.capa && window.Terreny) { E.capa = u.capa; const r = document.querySelector('input[name="n3-capa"][value="' + u.capa + '"]'); if (r) { r.checked = true; } }
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || tx('Pirineu català');
-  Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null)]).then(([actual, dates, ir]) => {
+  Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), carregaAndorra()]).then(([actual, dates, ir, andorra]) => {
     treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
-    E.actual = actual;
+    E.actual = actual; E.andorra = andorra;
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
     E.avuiData = m.data;
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
-    capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })), suau: false }; enviaCapa('avui');
+    capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(andorra ? andorra.parts : []), suau: false }; enviaCapa('avui');
     E.dates = dates;
     if (!E.dates.length || !E.dates[E.dates.length - 1].ara) { E.dates.push({ d: E.avuiData, ara: true, km2: null }); }
     creaMapa(u);
