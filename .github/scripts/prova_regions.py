@@ -77,6 +77,9 @@ def prova(regio):
     # El contorn per passar d'una regió a l'altra des del mapa (scripts/contorns_regions.py)
     for f, href in ((ARREL / 'dades/regions.geojson', regio + '/'), (A / 'dades/regions.geojson', './')):
         r = [x for x in (json.loads(f.read_text(encoding='utf-8'))['features'] if f.exists() else []) if x['properties']['href'] == href]
+        if href != './' and regions.REGIONS[regio].get('en_revisio'):    # mentre es corregeix, no surt a la portada
+            exigeix(not r, '%s: la regió està en revisió i encara hi surt' % f)
+            continue
         exigeix(r and r[0]['geometry']['coordinates'], '%s: falta el contorn o no porta a %s' % (f, href))
         if href != './':   # a la portada s'hi dibuixa la neu de la regió, i el globus d'un punt porta la seva font oficial d'allaus
             exigeix(r and r[0]['properties'].get('neu') and r[0]['properties'].get('allaus') == allaus, '%s: la regió no porta la neu o la font d\'allaus' % f)
