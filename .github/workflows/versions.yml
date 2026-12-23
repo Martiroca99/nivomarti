@@ -72,6 +72,11 @@ jobs:
         run: python3 .github/scripts/prova_colors.py
       - name: Els robots que escriuen a main fan publicar
         run: python3 .github/scripts/prova_robots.py
+      # El que entra a Git s'hi queda per sempre: ni vídeos ni grans paquets d'imatges sense voler (docs/pes-repositori.md)
+      - name: Pes que s'afegeix al repositori
+        run: |
+          python3 .github/scripts/pes_repositori.py --prova
+          python3 .github/scripts/pes_repositori.py
       # Un canvi de codi fusionat de matinada no pot passar per l'actualització de la neu del dia
       - name: Guardià (què compta com la feina del dia)
         run: python3 .github/scripts/prova_guardia.py

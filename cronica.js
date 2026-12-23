@@ -73,7 +73,7 @@
 
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada() {
-    $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
+    $('cr-film').hidden = true; $('cr-rec-lloc').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
     if ($('cr-st-obre')) { $('cr-st-obre').hidden = true; }
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
@@ -90,10 +90,10 @@
   // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
   // Entre dilluns pot arribar una imatge nova, i el seu rècord pot dir el contrari que la crònica: només hi surt si és la mateixa imatge
   function records(imatge) {
-    var el = $('cr-records');
+    var el = $('cr-records'), lloc = $('cr-rec-lloc');
     // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així la pel·lícula de sota no salta
-    var amaga = function () { el.hidden = true; el.classList.remove('reserva'); };
-    if (!el.classList.contains('reserva')) { el.hidden = true; }
+    var amaga = function () { lloc.hidden = true; el.classList.remove('reserva'); };
+    if (!el.classList.contains('reserva')) { lloc.hidden = true; }
     if (!imatge) { amaga(); return; }
     json('dades/records.json').then(function (r) {
       var v = (r && r.records) || [];
@@ -102,7 +102,11 @@
         return esc(x.text[LANG] || x.text.ca).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
       }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
       el.setAttribute('translate', 'no');
-      el.classList.remove('reserva'); el.hidden = false;
+      el.classList.remove('reserva'); lloc.hidden = false;
+      // Al mòbil el lloc té la mida fixa fins que comu.js plega el text (hi posa el botó) o, si és curt, uns segons
+      var prou = function () { lloc.classList.remove('espera'); };
+      if (window.MutationObserver) { new MutationObserver(function (_, o) { o.disconnect(); prou(); }).observe(lloc, { childList: true }); }
+      setTimeout(prou, 3500);
     }).catch(amaga);
   }
 
