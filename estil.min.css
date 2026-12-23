@@ -488,8 +488,7 @@ header .primer-pla{fill: var(--terra)}
 .franges span{position: absolute;top: 22px;font-size: .72rem;color: var(--suau)}
 .franges span:last-child{right: 0}
 .records{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr));gap: 10px;margin-top: 14px}
-.record{display: grid;grid-template-columns: auto 1fr;gap: 0 10px;align-items: center;padding: 10px 14px;border-radius: 10px;background: linear-gradient(160deg,var(--targeta-a),var(--targeta-b));border: 1px solid var(--targeta-vora)}
-.record .ic{grid-row: 1 / span 3;font-size: 1.5rem;width: 1.6em;text-align: center}
+.record{display: grid;align-content: start;padding: 10px 14px;border-radius: 10px;background: linear-gradient(160deg,var(--targeta-a),var(--targeta-b));border: 1px solid var(--targeta-vora)}
 .record .et{font-size: .8rem;color: var(--suau)}
 .record b{font-size: 1.25rem;color: var(--xifra)}
 .record .det{font-size: .82rem;color: var(--suau)}
@@ -1020,15 +1019,15 @@ a.rd-k::after{top: 6px;right: 9px;color: var(--suau);font-size: 1rem;line-height
 .camp-fitxa{margin: .1rem 0 .8rem;font-size: .92rem}
 .camp-fitxa a{font-weight: 600}
 .camp-lloc{color: var(--suau)}
-.resposta{margin: 14px 0 6px;padding: 16px 20px;border-radius: 14px;border-left: 5px solid #7c3aed;background: linear-gradient(160deg,var(--targeta-a),var(--targeta-b));border-top: 1px solid var(--targeta-vora);border-right: 1px solid var(--targeta-vora);border-bottom: 1px solid var(--targeta-vora)}
+.resposta{margin: var(--esp-2) 0 var(--esp-4)}
 .resposta-cap{margin: 0 0 4px;font-size: .85rem;color: var(--suau);font-weight: 600}
-.resposta-text{margin: 0;font-size: 1.22rem;line-height: 1.45;color: var(--text);font-weight: 500}
-.resposta.espera .resposta-text{min-height: 2.9em}
-@media (max-width: 600px){.resposta.espera .resposta-text{min-height: 7.25em}.resposta.espera .resposta-cap{min-height: 3em}}
+.resposta-text{margin: 0 0 2px;font-size: clamp(1.25rem,1.05rem + 1vw,1.6rem);font-weight: 700;line-height: 1.2;letter-spacing: -.01em;color: var(--text);text-align: start;text-wrap: balance}
+.resposta-peu{margin: 0;font-size: .92rem;line-height: 1.45;color: var(--suau)}
+.resposta.espera .resposta-peu{min-height: 1.45em}
+@media (max-width: 600px){.resposta.espera .resposta-text{min-height: 2.4em}.resposta.espera .resposta-peu{min-height: 2.9em}}
 .tria-clima select:empty{min-width: 10em}
 #h-xips:empty{min-height: 58px}
 @media (max-width: 600px){#h-xips:empty{min-height: 130px}}
-.resposta-text #r-quant{font-weight: 700;color: var(--xifra)}
 .xifra .detall span{display: inline}
 .com-llegir{margin: 16px 0 4px;padding: 12px 18px;border-radius: 12px;border: 1px dashed var(--targeta-vora)}
 .com-llegir h3{margin: 4px 0 6px;font-size: 1rem}
@@ -1043,7 +1042,7 @@ html[data-tema="fosc"] .t-lila{color: #b69cff}
 .m-detalls{margin-top: 12px}
 .m-detalls > summary{cursor: pointer;color: var(--neu);font-weight: 600;padding: 6px 0}
 .m-detalls[open] > summary{margin-bottom: 6px}
-@media (max-width: 600px){.resposta{padding: 12px 14px}.resposta-text{font-size: 1.05rem}}
+@media (max-width: 600px){}
 .fonts-taula td,.fonts-taula th{white-space: normal}
 .fonts-taula tbody tr{cursor: default}
 .taula td.ajusta small{color: var(--suau)}
@@ -1282,6 +1281,7 @@ html.v3d-obert,html.v3d-obert body{overflow: hidden}
 .lab-zona-lletra{flex: none;width: 22px;height: 22px;border-radius: 50%;background: var(--zc);color: #fff;font-size: .78rem;font-weight: 700;display: grid;place-items: center}
 .lab-zona-gran{font-size: 2.1rem;font-weight: 700;color: var(--zc);line-height: 1.1;margin-top: 8px;font-variant-numeric: tabular-nums}
 .lab-zona-gran small{font-size: 1.1rem}
+.lab-zona-text{font-size: 1.5rem;line-height: 1.54}
 .lab-zona-sub{font-size: .8rem;color: var(--suau);margin-bottom: 6px}
 .lab-zona dl{margin: 0;display: grid;gap: 3px}
 .lab-zona dl div{display: flex;justify-content: space-between;gap: 8px;font-size: .86rem;border-top: 1px dashed var(--targeta-vora);padding-top: 3px}
@@ -1826,7 +1826,7 @@ details.parametres > summary::-webkit-details-marker{display: none}
 details.parametres > summary::before{content: '';flex: none;width: 7px;height: 7px;border: solid currentColor;border-width: 0 2px 2px 0;transform: rotate(-45deg);transition: transform .2s}
 details.parametres[open] > summary::before{transform: rotate(45deg) translate(-1px,-1px)}
 details.parametres > summary:focus-visible{outline: 2px solid var(--neu);outline-offset: 3px;border-radius: 4px}
-@media (max-width: 600px){.records{grid-template-columns: 1fr 1fr;gap: 8px}.record{grid-template-columns: 1fr;padding: 9px 11px}.record .ic{grid-row: auto;width: auto;text-align: left;font-size: 1.1rem;line-height: 1.2}.record b{font-size: 1.1rem}}
+@media (max-width: 600px){.records{grid-template-columns: 1fr 1fr;gap: 8px}.record{padding: 9px 11px}.record b{font-size: 1.1rem}}
 #estat .barra > h2{flex: 1 1 auto}
 .xifra .valor,.rd-v,.orients b,.gruix-cap .valor{font-variant-numeric: tabular-nums}
 @media (max-width: 700px){.rd-accions{flex-wrap: wrap;overflow: visible}#observacio .pestanyes{display: grid;grid-template-columns: 1fr 1fr;grid-auto-rows: 1fr;gap: 6px;overflow: visible;border-bottom: 0}#observacio .pestanyes button{margin: 0;white-space: normal;text-align: center;line-height: 1.25;padding: 9px 8px;border: 1px solid var(--targeta-vora);border-radius: 10px;background: var(--targeta-b)}#observacio .pestanyes button[aria-selected="true"]{border-color: var(--neu);box-shadow: inset 0 -2px 0 var(--neu)}}
@@ -2987,6 +2987,11 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .gx-escala span{flex: 1 1 0;min-width: 0}
 @media (max-width: 480px){.gx-escala span:nth-child(10):nth-last-child(3){font-size: 0}.gx-escala span:nth-child(10):nth-last-child(3) i{margin-bottom: 0}}
 #ll-gruix{grid-column: 1 / -1}
+.ll-canvi{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr));gap: 10px 22px;margin-top: 12px;padding-top: 10px;border-top: 1px solid var(--targeta-vora)}
+.ll-canvi-et{display: block;font-size: .85rem;color: var(--suau)}
+.ll-canvi b{display: block;font-size: 1.15rem;line-height: 1.3;color: var(--text)}
+.ll-canvi small{display: block;font-size: .8rem;line-height: 1.4;color: var(--suau)}
+.ll-canvi p{grid-column: 1 / -1;margin: 0;font-size: .85rem;line-height: 1.5;color: var(--suau)}
 .gx-modes{position: relative;z-index: 2;display: flex;flex-wrap: wrap;gap: 6px;margin: 2px 0 10px}
 .gx-modes button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
 .gx-modes button:hover{border-color: var(--neu)}
@@ -2998,6 +3003,9 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .gx-dia input{min-height: 36px;padding: 4px 8px;font: inherit;color: var(--text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px}
 .gx-dia button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
 .gx-dia button:hover{border-color: var(--neu)}
+.gx-dia button svg{width: 1em;height: 1em;margin-right: 6px;vertical-align: -.12em;fill: none;stroke: currentColor;stroke-width: 2.2;stroke-linejoin: round;stroke-linecap: round}
+.gx-film b{min-width: 8.5em;font-variant-numeric: tabular-nums}
+.gx-film input[type="range"]{flex: 1 1 100%;min-width: 0;padding: 0;border: 0;background: transparent;accent-color: #1f5fd1;touch-action: pan-y}
 @media (max-width: 800px){.gx-dia input{min-height: 44px;font-size: 16px}.gx-dia button{min-height: 44px}}
 .gx-escala i{display: block;height: 11px;margin-bottom: 2px}
 .gx-escala .gx-u{flex: none;align-self: flex-end;padding-left: 6px}

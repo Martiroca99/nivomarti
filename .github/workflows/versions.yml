@@ -51,6 +51,8 @@ jobs:
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      - name: GeoTIFF del gruix igual que el mapa
+        run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
       - name: Aigua a la neu coherent amb la calibració
         run: python3 .github/scripts/prova_swe_alta.py

@@ -60,6 +60,18 @@ def comprova_jsonld(codi, on):
             print('::error %s::Dataset sense %s' % (on, ', '.join(falta)))
 
 
+def comprova_gruix(text, on):
+    """Fitxes de cims, estacions i rutes: el gruix de la descripció (el que ensenya Google) és el mateix que el de la pàgina, i del mateix dia."""
+    global mal
+    caixa = re.search(r'id="ll-gruix" data-dia="\d{4}-\d\d-(\d\d)">.*?class="valor">(.*?)</span>', text, re.S)
+    if not caixa:
+        return
+    desc = re.search(r'<meta name="description" content="[^"]*?: ([^":]*?) \((\d+) [^)]*\)\. ', text)
+    if not desc or int(desc[2]) != int(caixa[1]) or re.findall(r'\d+', desc[1]) != re.findall(r'\d+', caixa[2]):
+        mal = 1
+        print('::error %s::El gruix de la descripció no és el de la pàgina: «%s» i «%s»' % (on, desc[1] if desc else 'cap', caixa[2]))
+
+
 fitxers = subprocess.check_output(['git', 'ls-files', '*.js', '*.html']).decode().split()
 fitxers = [f for f in fitxers if not f.startswith('vendor/')]
 for f in fitxers:
@@ -67,6 +79,7 @@ for f in fitxers:
     if f.endswith('.js'):
         comprova(text, bool(re.search(r'^\s*(import|export)\s', text, re.M)), 'file=' + f)
         continue
+    comprova_gruix(text, 'file=' + f)
     for m in re.finditer(r'<script(\s[^>]*)?>(.*?)</script>', text, re.S):
         at, codi = m.group(1) or '', m.group(2)
         if 'application/ld+json' in at:

@@ -56,6 +56,8 @@ jobs:
         run: python3 .github/scripts/prova_estats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_estats.py; }
       - name: Posició entre temporades
         run: python3 .github/scripts/prova_posicio.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_posicio.py; }
+      - name: Full «Com va l'hivern» de cada zona
+        run: python3 .github/scripts/prova_full_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_full_zona.py; }
       - name: Estat de les dades i registre de correccions
         run: python3 .github/scripts/prova_correccions.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_correccions.py; }
       - name: Canviar de zona de pressa a la portada

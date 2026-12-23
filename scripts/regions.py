@@ -153,8 +153,8 @@ def genera_andorra(html):
     p.patro(r'\s*<a href="#(?:visor|observacio)">[^<]*</a>', '', 2)
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
-             "    /* La fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
-             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+             "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
+             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha a Andorra, on és i a quina cota')
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
@@ -255,8 +255,8 @@ def genera_andorra(html):
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
 CANVIS = {'andorra': {
-    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán)?|Andorra)\b', r'\1oda Andorra'),
-           (r'\b[Ee]l Pirineo(?: catalán)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
+    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán| de Cataluña)?|Andorra)\b', r'\1oda Andorra'),
+           (r'\b[Ee]l Pirineo(?: catalán| de Cataluña)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
     'en': ((r'of (?:the )?terrain above 1,000[ \u00a0]m', 'of the country'), (r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Andorra'),
            (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Andorra'), ('the snowiest zone', 'the snowiest parish')),
 }}
@@ -315,6 +315,9 @@ def main():
             for x in falten:
                 print('%s/%s, sense traduir: %s' % (idioma, carpeta, x[:300]))
     for carpeta, nou in pagines.items():
+        cua = re.search(r"Andorra (?:de Catalu[nñ]\w+|catalán?a?\b)", nou)      # «Pirineu de Catalunya» canviat només a mitges
+        if cua:
+            raise SystemExit('regions.py: %s/index.html diu «%s»' % (carpeta, cua[0]))
         cami = os.path.join(ARREL, carpeta, 'index.html')
         try:
             with open(cami, encoding='utf-8') as f:

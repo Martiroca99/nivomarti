@@ -4,9 +4,10 @@
 .gn-grafic { margin: 0 0 12px; }
 .grafic .lloc.gn-lloc { height: 600px; }
 @media (max-width: 700px) { .grafic .lloc.gn-lloc { height: 540px; } }
-.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-left: 5px solid var(--c, var(--neu)); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
+.gn-fitxa { position: relative; border: 1px solid var(--targeta-vora); border-radius: 12px; background: var(--targeta-a); padding: 12px 40px 10px 14px; margin: 0 0 14px; }
 #gn-xips .xip[aria-pressed="true"] { color: var(--ct, #fff); } #gn-xips .xip[aria-pressed="true"]::before { background: var(--ct, #fff); }
-.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--xifra); }
+.gn-fitxa h4 { margin: 0 0 4px; font-size: 1.02rem; color: var(--text); }
+.gn-fitxa h4::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--c, var(--neu)); }
 .gn-fitxa p { margin: 0 0 6px; font-size: .92rem; }
 .gn-fitxa .gn-rang { font-weight: 700; }
 .gn-fitxa .gn-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--suau); font-size: 1.2rem; cursor: pointer; }

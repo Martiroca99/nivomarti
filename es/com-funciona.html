@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=bfbac727"></script>
+  <script src="i18n/es.js?v=f6a8c1ab"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
-  <link rel="stylesheet" href="dades.css?v=30">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
+  <link rel="stylesheet" href="dades.css?v=32">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/es/com-funciona.html", "name": "Cómo funciona", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/com-funciona.html#molla"}, "description": "Cómo se calcula La nieve en cifras: índice NDSI con imágenes Sentinel-2 y Google Earth Engine, cota de nieve por orientación, nubes, fuentes de datos y limitaciones.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Cómo funciona", "item": "https://laneuenxifres.cat/es/com-funciona.html"}]}]}</script>
@@ -73,7 +73,7 @@
         </div>
       </div>
       <div class="seccions"><span class="et-seccions">En esta página:</span>
-        <a href="es/com-funciona.html#resum">En 5 pasos</a>
+        <a href="es/com-funciona.html#resum">En dos minutos</a>
         <a href="es/com-funciona.html#metodologia">El método</a>
         <a href="es/com-funciona.html#estat-validacio">Estado de validación</a>
         <a href="es/com-funciona.html#estat-dades">Estado de los datos</a>
@@ -573,8 +573,54 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <h2 id="resum">En 5 pasos</h2>
+  <h2 id="resum">En dos minutos</h2>
   <p>Cada día, un programa automático mira si hay imágenes de satélite nuevas, busca la nieve y saca las cifras que ves en la página principal. Así es como lo hace:</p>
+  <figure class="mf-exemple">
+    <div class="fotos">
+      <div><img src="img/com-funciona/foto.webp" width="750" height="750" loading="lazy" decoding="async" alt="Imagen de satélite del valle de Boí con nieve arriba y nubes abajo"><b>1. La foto</b></div>
+      <div><img src="img/com-funciona/nuvols.webp" width="750" height="750" loading="lazy" decoding="async" alt="La misma imagen con las nubes marcadas en amarillo"><b>2. Fuera las nubes</b></div>
+      <div><img src="img/com-funciona/neu.webp" width="750" height="750" loading="lazy" decoding="async" alt="La misma imagen con la nieve detectada en azul"><b>3. La nieve, en azul</b></div>
+    </div>
+    <figcaption>Un caso real: el valle de Boí, el 22 de marzo de 2026 (Copernicus Sentinel-2). En este ejemplo, las nubes son las que marca la ESA.</figcaption>
+  </figure>
+  <ol class="passos-simples passos-curts">
+    <li><strong>El satélite hace la foto</strong><span>Sentinel-2 vuelve a pasar cada 5 días o menos y distingue detalles de 10 a 20 metros.</span></li>
+    <li><strong>Se eliminan las nubes</strong><span>Lo que queda tapado no cuenta como visto. Si no se ve al menos la mitad del área, el día no se usa.</span></li>
+    <li><strong>Se detecta la nieve</strong><span>La nieve es brillante en luz visible y oscura en el infrarrojo de onda corta. Esa diferencia la delata, píxel a píxel.</span></li>
+    <li><strong>Se reparte por altitudes</strong><span>El terreno se corta en franjas de 100 metros y se calcula qué parte de cada una es blanca.</span></li>
+    <li><strong>Se calcula la cota de nieve</strong><span>Es la altitud donde la mitad del terreno está nevado. Por encima, más de la mitad es blanco.</span></li>
+  </ol>
+
+  <h3 id="fiar">Cuánto te puedes fiar</h3>
+  <div class="xifres mf-xifres">
+    <div class="xifra"><span class="valor">87<span class="unitat">%</span></span><span class="etiqueta">de acierto al decir si hay nieve, comparado con 18 estaciones</span></div>
+    <div class="xifra"><span class="valor">86<span class="unitat">%</span></span><span class="etiqueta">de acierto de la cota de nieve, comparada con las estaciones</span></div>
+    <div class="xifra"><span class="valor">26<span class="unitat">cm</span></span><span class="etiqueta">de error medio del espesor estimado, en inviernos con 61 cm de media</span></div>
+  </div>
+  <p>La etiqueta <span class="beta">BETA</span> marca las estimaciones: pueden cambiar y no se deben usar como cifra exacta. En la <a href="es/com-funciona.html#estat-validacio">tabla de validación</a> está el estado de cada dato.</p>
+
+  <h3 id="no-veu">Qué no ve el satélite</h3>
+  <ul class="mf-llistat">
+    <li><b>Bajo las nubes.</b> La parte tapada se estima con lo que se ve a la misma altitud.</li>
+    <li><b>Bajo los árboles.</b> Se puede escapar, de media, hasta un 10 % de la superficie nevada.</li>
+    <li><b>El espesor.</b> Ve si hay nieve, no cuánta. Los centímetros salen de las estaciones.</li>
+    <li><b>El peligro.</b> Ninguna cifra de aquí dice si una salida es segura. Mira el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de aludes (BPA)</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes</a> del ICGC.</li>
+  </ul>
+
+  <h3 id="origen-xifres">De dónde sale cada cifra</h3>
+  <dl class="mf-origen">
+    <div><dt>Nieve de hoy y cota</dt><dd>Satélite Sentinel-2</dd></div>
+    <div><dt>% de lo habitual</dt><dd>Sentinel-2, comparado con las temporadas desde 2017</dd></div>
+    <div><dt>Espesor de nieve</dt><dd>Estaciones; donde no hay, una estimación <span class="beta">BETA</span></dd></div>
+    <div><dt>Evolución desde 2000</dt><dd>Satélites MODIS de la NASA, con menos detalle</dd></div>
+    <div><dt>Agua en la nieve</dt><dd>Modelo europeo ERA5-Land y una estimación propia <span class="beta">BETA</span></dd></div>
+    <div><dt>Peligro de aludes</dt><dd>Boletín oficial del ICGC</dd></div>
+  </dl>
+
+  <h2 id="detall">El método y la validación</h2>
+  <p class="nota-tecnica"><strong>Nota técnica.</strong> El método completo, las fuentes, las incertidumbres y la comparación entre sensores (Sentinel-2 y MODIS) y con la literatura se describen en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF en catalán)</a>.</p>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="metodologia">El método, paso a paso</h3> <span>De la imagen del satélite a la cota de nieve, con las fórmulas y los umbrales.</span></summary>
   <ol class="passos-simples revela">
     <li><strong>El satélite hace la foto</strong><span>Los satélites europeos Sentinel-2 fotografían cada punto de la Tierra cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas), con un detalle de 10 a 20 metros. Ven la luz visible y también el infrarrojo, que el ojo humano no ve.</span></li>
     <li><strong>Se eliminan las nubes</strong><span>Las nubes se parecen mucho a la nieve, y sus sombras la ocultan. Un modelo de Google (Cloud Score+) marca qué píxeles están despejados y cuáles no, y los tapados no se cuentan. Solo se usan los días con al menos la mitad del área visible.</span></li>
@@ -582,7 +628,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Se reparte por altitudes</strong><span>Con un modelo del terreno de 5 m (muestreado a 30 m para las cifras diarias), el territorio se divide en franjas de 100 m de altitud, por zona nivoclimática, por orientación (N, E, S, O) y en bosque o terreno abierto. Para cada franja se calcula qué % está nevado.</span></li>
     <li><strong>Se calcula la cota de nieve</strong><span>A medida que se sube, el % nevado aumenta. Se dibuja una curva que se ajusta a estos puntos y la cota de nieve es la altitud donde la curva llega al 50 %: por encima, más de la mitad del terreno es blanco.</span></li>
   </ol>
-
   <div class="xifres revela" aria-label="El proyecto en cifras">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">primer año con imágenes</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">días</span></span><span class="etiqueta">revisita de Sentinel-2 (más a menudo en la mitad este)</span></div>
@@ -590,9 +635,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">franjas de 100 m (1.000–3.200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">resolución del modelo de elevaciones</span></div>
   </div>
-
-  <h2 id="metodologia">El método, paso a paso</h2>
-
   <div class="proces revela" aria-label="Esquema del proceso">
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="12" height="12" rx="2"/><path d="M18 24H6M30 24h12M8 18v12M40 18v12"/><path d="M24 30v6M20 40l4-4 4 4"/></svg><strong>Imagen</strong><span>Sentinel-2 del día</span></div>
     <div class="fletxa" aria-hidden="true">→</div>
@@ -604,8 +646,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="fletxa" aria-hidden="true">→</div>
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40l14-24 8 12 6-8 12 20z"/><path d="M4 26h40" stroke-dasharray="3 3"/></svg><strong>Cota de nieve</strong><span>ajuste logístico, 50 %</span></div>
   </div>
-
-  <details class="plec"><summary>Más detalles</summary>
   <div class="targetes revela">
     <div class="targeta">
       <h3>1 · Imágenes y nubes</h3>
@@ -628,20 +668,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p>Para cada franja se calcula el % de nieve sobre la parte observada. La superficie nevada estimada extrapola este % a la parte de la franja tapada por nubes.</p>
     </div>
   </div>
-
   <h3>5 · Cota de nieve</h3>
   <p>El porcentaje nevado de cada franja se ajusta a una curva logística ponderada por la superficie observada (solo franjas con al menos 5 ha observadas):</p>
   <div class="formula">%nieve(z) = A / (1 + e<sup>−(z − z₀) / s</sup>)</div>
   <p>La <strong>cota de nieve</strong> es la altitud donde la curva vale el 50 %. Se calcula para el conjunto del área y para cada orientación, con el coeficiente de determinación (R²) como indicador de calidad del ajuste. El R² que se publica es el del conjunto de cada zona, no el de cada orientación. Se calcula con todas las franjas, también las bajas sin nieve, y por eso suele ser muy alto (mediana 0,99). Una prueba con solo las franjas donde la nieve cambia (entre el 5 % y el 95 % nevado) da prácticamente lo mismo (mediana 0,99, 1.633 casos): el R² alto no viene de las franjas vacías, sino de perfiles limpios. Un 6 % de los ajustes queda por debajo del umbral de 0,7, la mayoría porque casi no hay nieve (menos del 2 % nevado); con suficiente nieve, solo un 1,6 %. La curva no se extrapola por encima del terreno: si ni la franja más alta con terreno observado llega al 50 % nevado, no se da cota del 50 %.</p>
-
   <h3>6 · Comparación con la clasificación de la ESA (visor)</h3>
   <p>Para cada día se compara la nieve detectada con la clase «nieve» de la clasificación de escena (SCL) del producto Sentinel-2 L2A de la ESA, en los píxeles que ambas fuentes consideran válidos. El visor muestra el % de concordancia y las hectáreas de discrepancia en cada sentido. Es una comprobación de coherencia, no una validación: la SCL también se calcula con el satélite. La validación con medidas independientes es la de las estaciones XEMA (<a href="es/validacio.html">página de validación</a>).</p>
-
-  
-  </details>
-  <p class="nota-tecnica"><strong>Nota técnica.</strong> El método completo, las fuentes, las incertidumbres y la comparación entre sensores (Sentinel-2 y MODIS) y con la literatura se describen en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF en catalán)</a>.</p>
-
-  <h2 id="estat-validacio">Estado de validación de cada dato</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="estat-validacio">Estado de validación de cada dato</h3> <span>Qué está validado, qué es BETA y con qué medidas se ha comprobado.</span></summary>
   <p>Cada dato de la web tiene una base publicada, una fuente oficial o una validación nuestra con medidas independientes. Los que aún no la tienen llevan la etiqueta <span class="beta">BETA</span>: son estimaciones, pueden cambiar y no deben usarse como cifra exacta. «Derivado» quiere decir que es un cálculo o una definición hecha sobre un dato validado: no tiene validación propia, pero hereda la del dato de base.</p>
   <div class="taula-wrap"><table class="taula taula-estat">
     <thead><tr><th>Dato</th><th>Estado</th><th>Base</th><th>Validación</th></tr></thead>
@@ -673,8 +707,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Simulador de cota</td><td><span class="beta">BETA</span></td><td class="ajusta">Simulación con el relieve: no es una medida ni una previsión</td><td class="ajusta">No se aplica</td></tr>
     </tbody></table></div>
   <p class="peu">Las referencias principales y el detalle de cada umbral están en la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota técnica del método (PDF)</a>. En la tabla de parámetros se citan dos más: Klein et al. (1998), <i>Hydrological Processes</i> 12: 1723-1744, y Schweizer et al. (2021), «Snow avalanches», en <i>Snow and Ice-Related Hazards, Risks, and Disasters</i> (Elsevier).</p>
+    </details>
   <!-- parametres:inici -->
-<details class="parametres" id="parametres"><summary>Todos los parámetros del método, uno a uno</summary>
+<details class="parametres plec mf" id="parametres"><summary><h3>Todos los parámetros del método, uno a uno</h3> <span>El valor de cada umbral, de dónde sale y si lo hemos comprobado.</span></summary>
   <p class="peu">Tabla generada automáticamente a partir del código de la web (qualitat/parametres.py): los valores son exactamente los que se usan. «Validación propia» quiere decir comparado por nosotros con medidas independientes (estaciones XEMA); «Contraste propio», comparado con nuestras mismas imágenes.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-par">
     <thead><tr><th>Parámetro</th><th>Valor</th><th>Justificación</th><th>Estado</th></tr></thead>
@@ -737,8 +772,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </tbody></table></div>
 </details>
 <!-- parametres:fi -->
-
-  <h3 id="confianca">Confianza de las cifras de hoy</h3>
+    <details class="plec mf"><summary><h3 id="confianca">Confianza de las cifras de hoy</h3> <span>Alta, media o baja: si la imagen todavía describe el día de hoy.</span></summary>
   <p>Junto a las cifras de hoy hay una etiqueta de confianza: <span class="confianca alta">Confianza alta</span> <span class="confianca mitjana">Confianza media</span> <span class="confianca baixa">Confianza baja</span>. No dice si el método es bueno (eso lo dice la tabla de arriba), sino si la imagen de la que sale la cifra aún describe el día de hoy. Mira dos cosas: qué antigüedad tiene la imagen y qué parte de la zona se veía sin nubes.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confianza</th><th>Regla</th><th>Por qué</th></tr></thead>
@@ -747,14 +781,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días, o entre el 50 y el 70 % de la zona visible</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se duplica: 9 puntos de mediana y 23 en el percentil 80 (580 parejas). Con un 50–70 % visible, la diferencia con MODIS es la mitad mayor que con imágenes despejadas (7,6 puntos de media y 5,1; 175 casos); con un 70–90 %, casi igual (5,4)</td></tr>
       <tr><td><span class="confianca baixa">Confianza baja</span></td><td class="ajusta">Imagen de más de 10 días, o menos de la mitad de la zona visible</td><td class="ajusta">Más allá de dos pasadas sin imagen válida, el cambio supera los 10 puntos. Y cuando se ve menos de la mitad de la zona, la estimación bajo nubes se equivoca el triple: 9 puntos de mediana, frente a 3 a 4 puntos cuando se ve más de la mitad</td></tr>
     </tbody></table></div>
-  <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="peu">Contraste propio con la serie Sentinel-2 de la web (temporadas 2017–2026, sin Earth Engine): <code>qualitat/proves/confianca.py</code>. El error bajo nubes se mide comparando el % nevado de cada día nublado con la interpolación entre los días despejados cercanos (6 días o menos). También se compara con el % nevado MODIS del mismo día, pasado a la escala de Sentinel-2 con los días despejados de cada zona. Los días cuentan en hora de Cataluña, desde el día de la imagen hasta hoy.</p>
-  </details>
+    </details>
+  </div>
 
-
-  <h3 id="historia-llocs">Semanas con nieve en las estaciones y en las rutas <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
+  <h2 id="calculs">Cómo se calcula cada dato</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="historia-llocs">Semanas con nieve en las estaciones y en las rutas <span class="beta">BETA</span></h3> <span>Cuántas semanas de cada invierno ve nieve el satélite.</span></summary>
+      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimación aún no validada. Mira el estado de validación de cada dato.</a></p>
   <p>En la página de cada estación de esquí y de cada ruta de esquí de montaña hay una cuadrícula con las semanas de cada temporada desde 2017-18: qué parte de las pistas, o de la ruta, ve nevada el satélite cada semana de noviembre a mayo. Es la nieve vista por el satélite, no la nieve natural ni el estado de la nieve.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>La semana:</b> el fotograma del <a href="es/#tl-bloc">timelapse</a> de cada domingo, que guarda la última observación clara Sentinel-2 de cada píxel de los 14 días anteriores (píxeles de ~75 m). Dos semanas seguidas comparten días, y una nevada o una fusión de los últimos días puede no salir todavía.</li>
     <li><b>Estación:</b> los píxeles que toca alguna pista de OpenStreetMap (las mismas del mapa de la página), dentro del ámbito. % con nieve = píxeles con nieve / píxeles vistos; los tapados por nubes no cuentan ni como nieve ni como suelo, y si son más de la mitad, la semana queda sin datos. Se cuentan las semanas con al menos el 50 % de las pistas nevadas.</li>
@@ -763,20 +798,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Limitaciones:</b> el satélite no distingue la nieve natural de la fabricada ni de la pisada; las pistas estrechas (por debajo del píxel de ~75 m) y las de dentro del bosque se mezclan con el terreno de al lado, y bajo los árboles la nieve a menudo no se ve (en los circuitos de nórdico salen menos semanas de las reales). El trazado de las rutas es aproximado. No dice nada del estado de la nieve ni de si se puede esquiar, ni del peligro de aludes: para eso, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y el <a href="https://www.icgc.cat/es/Herramientas-y-visores/Visores/Visualizadores-Geoindex/Geoindex-Aludes" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>. No hacemos rankings entre estaciones: tienen pistas, altitudes y bosque muy distintos.</li>
   </ul>
   <p class="peu">Cálculo: <code>scripts/llocs_historia.py</code>, cada día, sin Earth Engine. Datos: <a href="dades/llocs_historia.json"><code>llocs_historia.json</code></a>.</p>
-  </details>
-
-  <h3 id="terreny">Horas de sol y terreno de 30°</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="terreny">Horas de sol y terreno de 30°</h3> <span>Cuánto sol recibe cada vertiente en diciembre y dónde aparece el terreno empinado.</span></summary>
   <p>En el mapa de la portada (botón de capas) y en <a href="es/neu3d.html">Nieve en 3D</a> está la capa de horas de sol en invierno, calculada con el relieve Copernicus GLO-30 (~30 m) una sola vez, fuera de Earth Engine, y dibujada en el navegador. El terreno de 30° o más no es una capa de los mapas: solo sale en el <a href="es/muntanya.html#ruta">planificador de rutas</a> y en las <a href="es/muntanya.html#llocs-rutes">rutas de esquí de montaña</a>, con el aviso de que no es una valoración del peligro.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Horas de sol en invierno:</b> las horas de sol directo que recibe cada punto el 21 de diciembre, el día más corto del año, en un día despejado. Cada 5 minutos, de la salida a la puesta, se calcula la posición del sol (declinación −23,44°, latitud de cada punto) y se mira si la ladera está de cara al sol y si alguna montaña la tapa en esa dirección, hasta 40 km (el método de las sombras proyectadas sobre un modelo de elevaciones, como en Dozier y Frew, 1990). No tiene en cuenta nubes, niebla ni la refracción de la atmósfera. Un terreno llano y abierto tiene unas 9 horas; por encima de 1.500 m, uno de cada cinco puntos del mapa recibe menos de una. Por eso la nieve aguanta allí semanas más.</li>
     <li><b>Terreno de 30° o más (planificador y rutas):</b> los tramos que pasan por pendientes de 30° o más, el umbral habitual por debajo del cual los aludes de placa casi no se desprenden (McClung y Schaerer, <i>The Avalanche Handbook</i>). La pendiente se calcula con el método de Horn (1981) sobre el relieve de 30 m, que suaviza las pendientes. <b>No es un mapa de peligro:</b> no dice si la nieve es estable, y los aludes pueden bajar de más arriba y llegar mucho más abajo. Las zonas a las que han llegado aludes, el mapa de pendientes oficial y las observaciones del manto están en el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>; el peligro de cada día, en el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a>.</li>
   </ul>
-  </details>
-
-  <h3 id="neu-punt">Nieve habitual en cada punto y «Dónde falta la nieve»</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="neu-punt">Nieve habitual en cada punto y «Dónde falta la nieve»</h3> <span>Cuándo suele llegar e irse la nieve en cada lugar, y dónde falta ahora.</span></summary>
   <p>Con los mapas semanales del timelapse (uno por domingo, de noviembre a mayo, desde 2017) se calcula, píxel a píxel, cuándo suele llegar la nieve, cuándo se va y cuántas semanas dura. Aparece en la ficha de cualquier punto de los mapas («Nieve habitual aquí») y en la capa «Dónde falta la nieve» del mapa de la portada, que compara la semana actual con la misma semana de las temporadas anteriores. <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Datos:</b> cada mapa semanal es la última observación sin nubes de cada píxel Sentinel-2 de los 14 días anteriores, con la misma regla de nieve que el mapa (NDSI ≥ 0,5, o 0,4 en el bosque, y las reglas de sombra y de nieve con roca). Se usan las 9 temporadas completas (2017-18 a 2025-26), en una malla de ~145&nbsp;m (calendario) y ~72&nbsp;m (capa de la portada).</li>
     <li><b>Calendario:</b> para cada temporada, la primera y la última semana con nieve y el número de semanas con nieve. Si entre dos semanas con nieve el píxel no se ve (nubes) 2 semanas o menos, esas semanas cuentan como nieve; si el hueco es más largo, no cuentan. Una temporada cuenta si el píxel se ha visto en el 60&nbsp;% de los mapas, y la mediana solo se da con 5 temporadas o más. El intervalo «entre X y Y según el año» es el mínimo y el máximo de semanas con nieve.</li>
@@ -784,11 +815,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validación:</b> en 16 estaciones XEMA, las semanas con nieve en el píxel de la estación y las semanas con ≥ 5&nbsp;cm de espesor el día del mapa (86 temporadas-estación): r = 0,62, el satélite cuenta 2,6 semanas más de media y el error absoluto medio es de 5,1 semanas. Las grandes diferencias están en Ulldeter y Núria (+11 semanas en el satélite), seguramente porque la estación no representa el píxel de ~145&nbsp;m (viento, terreno del entorno); en Boí, Bonaigua, Certascan o Lac Redon la diferencia es de ±2 semanas. Los resultados están en <a href="dades/neu_punt/validacio.json"><code>neu_punt/validacio.json</code></a>.</li>
     <li><b>Limitaciones:</b> solo 9 temporadas («habitual» quiere decir «en estas 9», no una climatología de 30 años); la fecha tiene un error de hasta ±7 días por la resolución semanal; los mapas empiezan hacia el 5-12 de noviembre y acaban a finales de mayo, de modo que «principios de noviembre» y «finales de mayo o más tarde» pueden ser antes o después; la nubosidad persistente acorta la duración; el bosque denso, las sombras de montaña y la nieve muy fina pueden pasar por sin nieve. Si algún día se cambia el umbral de nieve (NDSI 0,5), hay que rehacer todos los mapas semanales. Método completo: <code>scripts/neu_punt.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-estimat">Espesor de nieve estimado <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-estimat">Espesor de nieve estimado <span class="beta">BETA</span></h3> <span>Los centímetros de nieve en cada punto, calculados a partir de las estaciones.</span></summary>
   <p>El botón «Espesor de nieve» de la portada y de la página de Andorra estima cuántos centímetros de nieve hay en cada punto del mapa. El satélite ve dónde hay nieve, pero no cuánta: el espesor sale de las estaciones. El error medio en un punto es de unos 26&nbsp;cm, en inviernos con 61&nbsp;cm de media. No sirve para decidir una salida: para el peligro de aludes, consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín (BPA)</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndice de aludes del ICGC</a>.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Estaciones:</b> el espesor que miden ahora las estaciones del Meteocat (XEMA) y del Servicio Meteorológico Nacional de Andorra, por encima de 1.000&nbsp;m, y las francesas cercanas a la frontera (Météo-France), que llegan una vez al día.</li>
     <li><b>Dos cálculos y su media:</b> el primero reparte el espesor de las estaciones catalanas y andorranas según la altitud, la latitud y la distancia (kriging). El segundo añade las francesas y la forma del relieve (proceso gaussiano). Los dos dejan de hacer crecer el espesor con la altitud a partir de 2.200&nbsp;m.</li>
@@ -797,20 +826,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Satélite:</b> donde la última imagen no veía nieve, no se pinta mucha más de la que han ganado las estaciones desde aquel día. Por debajo de 5&nbsp;cm no se da ningún espesor. Si la imagen tiene más de 20 días, no se recorta. Andorra se recorta con su propia imagen.</li>
     <li><b>Estaciones con viento:</b> en Espot, Salòria, Tossa Espiolets y Caborreu el viento se lleva la nieve, y miden menos de la mitad de lo que tocaría por su entorno. Se muestra su lectura, pero no entran en el cálculo. Sí cuentan en la validación.</li>
     <li><b>Validación:</b> hemos calculado seis inviernos que no se habían usado para ajustarlo (2011-13 y 2017-21, estos últimos solo de diciembre a febrero), ocultando cada estación, con el método cerrado antes de mirarlos. En 36 estaciones catalanas y francesas, el error medio es de 26&nbsp;cm; con el cálculo que había antes en la web, de 31. La mejora queda demostrada en conjunto, pero gran parte viene de añadir las estaciones francesas. En las 13 catalanas solas baja de 32 a 27&nbsp;cm, y puede ser casualidad. En la web hay tres cambios, y hemos comprobado que no empeoran el resultado: solo mira la última imagen, las lecturas francesas pueden ser del día anterior y el patrón pesa más en las laderas.</li>
-    <li><b>Qué falla:</b> por encima de 2.300&nbsp;m no mejora el cálculo anterior y pone unos 16&nbsp;cm de más en las estaciones catalanas. Por debajo de 2.000&nbsp;m, en las dos estaciones catalanas que hay, empeora (de 8 a 11&nbsp;cm de error). Cuando caen 30&nbsp;cm o más en tres días, da entre la mitad y tres cuartas partes. Cuando la nieve se funde deprisa, va algo retrasado. No aparecen las placas ni las zonas peladas por el viento, ni que las pendientes muy fuertes aguantan menos nieve. Un punto concreto puede tener mucha más nieve o mucha menos.</li>
+    <li><b>Qué falla:</b> por encima de 2.300&nbsp;m no mejora el cálculo anterior. En Espot, Salòria, Tossa Espiolets y Ulldeter pone entre 16 y 38&nbsp;cm de más (2021-2026), sobre todo porque el viento se lleva la nieve, y en el Puigmal, unos 33 de menos; sin las estaciones de cresta ventosa, se queda unos 2&nbsp;cm corto de media. Por debajo de 2.000&nbsp;m, en las dos estaciones catalanas que hay, empeora (de 8 a 11&nbsp;cm de error). Cuando caen 30&nbsp;cm o más en tres días, da entre la mitad y tres cuartas partes. Cuando la nieve se funde deprisa, va algo retrasado. No aparecen las placas ni las zonas peladas por el viento, ni que las pendientes muy fuertes aguantan menos nieve. Un punto concreto puede tener mucha más nieve o mucha menos.</li>
     <li><b>Margen en cada punto:</b> al tocar el mapa aparece entre qué espesores caen 8 de cada 10 medidas cuando el mapa da ese valor. Es más ancho cuanta más nieve hay. En los inviernos de prueba han caído dentro entre el 76 y el 80&nbsp;%. Por encima de 2.700&nbsp;m no hay ninguna estación para comprobarlo.</li>
-    
     <li><b>En las fichas de cumbres, estaciones y rutas:</b> es el mismo cálculo, hecho en unos cuantos puntos del lugar. En las cumbres, la media de 500&nbsp;m alrededor. En las pistas y en las rutas, la cuarta parte más baja y la más alta. En las pistas no cuenta la nieve artificial ni la pisada.</li>
     <li><b>En el mapa 3D:</b> la misma imagen que en la portada, extendida sobre el relieve, ahora o en una de las semanas que se pueden elegir.</li>
     <li><b>En el planificador de rutas:</b> el mismo cálculo cada 25&nbsp;m del recorrido. La línea es la media de 250&nbsp;m y la franja, donde caen 8 de cada 10 medidas.</li>
     <li><b>Un día pasado:</b> el mismo cálculo con el espesor que había al mediodía en cada estación, de noviembre a mayo, desde noviembre de 2021. Se recorta con el mapa semanal del satélite, que junta las imágenes de los 14 días anteriores. Donde el satélite no veía nieve, se pinta la que ha caído desde el mínimo de esos días.</li>
     <li><b>Por qué este método:</b> es del mismo tipo que el que describen <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> en los Alpes (Suiza y el Tirol del Sur), con estaciones, altitud y satélite. En el Pirineo, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno y Nogués-Bravo (2006)</a> encontraron que la regresión lineal y los modelos aditivos generalizados (GAM) son más robustos que los árboles de regresión. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> midieron que el espesor crece con la altitud hasta un nivel y arriba del todo baja. Los sistemas con muchas más estaciones tampoco bajan mucho de 30&nbsp;cm de error (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alpes, 2026</a>), pero en lugares con más nieve. Cálculo completo: <code>qualitat/gruix/v6/</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-24h">Nieve nueva y cambio en 24 h <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-24h">Nieve nueva y cambio en 24 h <span class="beta">BETA</span></h3> <span>Cuánta ha caído y cuánto ha cambiado el espesor en un día.</span></summary>
   <p>Con el botón encendido, debajo del mapa también se puede elegir cuánta nieve ha caído y cuánto ha cambiado el espesor en las últimas 24 horas. Cuando nieva 5&nbsp;cm o más, el error medio en un punto es de unos 6&nbsp;cm.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Nieve nueva:</b> la mayor subida del espesor dentro de las 24 horas, con medianas de 3 horas. No se suma lo que la nieve se ha asentado mientras nevaba, y por eso puede quedarse corta. La nieve que trae el viento cuenta como si fuera nueva.</li>
     <li><b>Cambio:</b> el espesor de ahora menos el de hace 24 horas. Baja cuando la nieve se funde, se asienta o se la lleva el viento.</li>
@@ -820,14 +846,26 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Por qué 60 km:</b> en los Alpes suizos, la nieve nueva de un día se parece entre estaciones hasta unos 50 o 60&nbsp;km, pero a 5 o 10&nbsp;km ya puede ser bastante distinta (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Cálculo completo: <code>qualitat/gruix/calibra_24h.py</code>.</li>
     <li><b>Cada nevada:</b> las fichas de <a href="es/cronica.html#nevades">las nevadas de este invierno</a> hacen el mismo reparto con lo que ha ganado cada estación en toda la nevada, y añaden las estaciones francesas. Probado en 70 nevadas de cinco inviernos, donde la medida era de 5&nbsp;cm o más el error es de 8,8&nbsp;cm. En las grandes se queda corto: donde una estación ganó 30&nbsp;cm o más (52 de media), el mapa pone 39. Cálculo completo: <code>scripts/nevades.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="vist">Cuántos días tiene la observación</h3>
-  <p>El mapa de nieve es de un solo día, y la ficha de cada punto dice cuántos días hace. Si aquel día el punto estaba bajo una nube, aparece la última vez que el satélite lo vio despejado y si había nieve. Se recuerda píxel a píxel (~72&nbsp;m) durante toda la temporada, con todas las imágenes que se publican en el mapa.</p>
-
-  <h3 id="persistencia">Cuántos días seguidos dura la nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
-  <p>Para cada píxel y temporada, la racha más larga de semanas seguidas con nieve, con los mapas semanales del timelapse. Aparece en <a href="es/muntanya.html#fusio">«¿Cuándo se fundirá la nieve?»</a>, por zona, altitud y orientación.</p>
+  <h4 id="gruix-canvi">Cuánto ha cambiado el espesor en una cumbre <span class="beta">BETA</span></h4>
+  <p>En la ficha de cada cumbre también se indica cuántos centímetros ha ganado o perdido en 24 horas y en 7 días. Solo aparece un número cuando el cambio es lo bastante grande para saber si el espesor sube o baja: 5&nbsp;cm en 24 horas y 10&nbsp;cm en 7 días. Por debajo, la ficha dice «sin cambio claro».</p>
   <details class="plec"><summary>Más detalles</summary>
+  <ul>
+    <li><b>Cálculo:</b> el mismo del mapa de cambio en 24 h, aplicado a la cumbre. Para los 7 días se usa el espesor de ahora menos el de hace una semana en cada estación. Una cumbre no puede haber ganado más nieve de la que se estima ahora.</li>
+    <li><b>Por qué estos umbrales:</b> ocultando cada estación, de diciembre a abril de 2021 a 2026, el error medio es de 2,5&nbsp;cm en 24 horas y de 7,9&nbsp;cm en 7 días. Cuando el cálculo da 5 y 10&nbsp;cm o más, la estación ha ido hacia el mismo lado unas 8 de cada 10 veces, y hacia el contrario, 1 de cada 10.</li>
+    <li><b>Margen:</b> donde ha quedado el cambio medido 8 de cada 10 veces. Es ancho: el día que una estación cambia 5&nbsp;cm o más, el error medio es de 6&nbsp;cm en 24 horas y de 10&nbsp;cm en 7 días.</li>
+    <li><b>Qué no sabemos:</b> no hay ninguna estación por encima de los 2.700&nbsp;m, y en las cumbres el viento mueve mucha nieve. Por eso la ficha enseña al lado el cambio medido en la estación alta más cercana.</li>
+    <li><b>Comparar dos lugares:</b> en el <a href="es/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratorio</a>, si la diferencia entre dos lugares es menor que el error medio del espesor (unos 26&nbsp;cm), no se dice cuál tiene más. Cuando es mayor, el cálculo acierta cuál tiene más en el 83&nbsp;% de 7.997 parejas de estaciones.</li>
+    <li><b>La temporada en movimiento:</b> el botón «Reproduce la temporada» repite, día a día, el cálculo de los días pasados, con la mitad de resolución para que vaya fluido. Una temporada entera va de tres en tres días. Al pararla, ese día se vuelve a calcular con todo el detalle.</li>
+    <li><b>Càlcul complet:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
+  </ul>
+  </details>
+    </details>
+    <details class="plec mf"><summary><h3 id="vist">Cuántos días tiene la observación</h3> <span>De qué día es lo que ves en el mapa, punto por punto.</span></summary>
+  <p>El mapa de nieve es de un solo día, y la ficha de cada punto dice cuántos días hace. Si aquel día el punto estaba bajo una nube, aparece la última vez que el satélite lo vio despejado y si había nieve. Se recuerda píxel a píxel (~72&nbsp;m) durante toda la temporada, con todas las imágenes que se publican en el mapa.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="persistencia">Cuántos días seguidos dura la nieve <span class="beta">BETA</span></h3> <span>La racha más larga de semanas con nieve, por altitud y orientación.</span></summary>
+      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimación aún no validada. Mira el estado de validación de cada dato.</a></p>
+  <p>Para cada píxel y temporada, la racha más larga de semanas seguidas con nieve, con los mapas semanales del timelapse. Aparece en <a href="es/muntanya.html#fusio">«¿Cuándo se fundirá la nieve?»</a>, por zona, altitud y orientación.</p>
   <ul>
     <li><b>Qué corta una racha:</b> dos semanas seguidas o más sin nieve. Una sola semana sin nieve entre dos con nieve no la corta: en las estaciones de la XEMA, en 29 de 56 casos había 5&nbsp;cm o más y era un error de detección. Tampoco un hueco de nubes de dos semanas o menos.</li>
     <li><b>Qué es la cifra:</b> la mediana de los píxeles de cada franja de 200&nbsp;m y orientación (relieve de 30&nbsp;m), y después la mediana de las 9 temporadas. Hace falta 1&nbsp;km² de terreno y 5 temporadas como mínimo.</li>
@@ -835,31 +873,27 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validación:</b> en 15 estaciones (86 inviernos), el satélite cuenta 7 días más de media, con un error medio de 44 días y r = 0,48. Las diferencias grandes están en puntos concretos: en Malniu el satélite cuenta muchos menos que la estación, y en Ulldeter y Núria, muchos más.</li>
     <li><b>Limitaciones:</b> la resolución es semanal, no hay mapas de junio a octubre y 9 temporadas no son una climatología. Método completo: <code>scripts/persistencia.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="parcs">La nieve en los parques naturales</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="parcs">La nieve en los parques naturales</h3> <span>La misma nieve del mapa, sumada dentro de cada parque.</span></summary>
   <p>Es la misma nieve del mapa de la portada, sumada dentro de cada parque. Aparece en <a href="es/muntanya.html#parcs">«Estaciones, cimas y rutas»</a>.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Límites:</b> los del Institut Cartogràfic i Geològic de Catalunya (ContextMaps, CC BY 4.0). Solo cuenta el terreno a 1.000&nbsp;m o más dentro de las siete zonas. En el Cadí-Moixeró es el 77&nbsp;% del parque, y en el Alt Pirineu, el 95&nbsp;%.</li>
     <li><b>Superficie nevada:</b> con la capa de ~20&nbsp;m. Bajo las nubes se estima con el % nevado de la parte vista de la misma franja de 100&nbsp;m; si no se ve más de la mitad del parque, no se da ninguna cifra.</li>
     <li><b>Otras temporadas:</b> el mapa semanal del mismo día (±4 días), que recoge la última observación despejada de 14 días en píxeles de ~72&nbsp;m. No es exactamente lo mismo que una imagen de un solo día, y la comparación es orientativa. Una temporada es «parecida» si la diferencia es del 10&nbsp;% de la media del parque o menos, o de 2&nbsp;km² o menos. Es una convención propia.</li>
   </ul>
-  </details>
-
-  <h3 id="indicadors">Indicadores climáticos de la nieve</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="indicadors">Indicadores climáticos de la nieve</h3> <span>Sequía de nieve, temperatura, el peso de diciembre y la diferencia entre solana y umbría.</span></summary>
   <p>Cuatro indicadores que salen de los datos que ya tiene la web, calculados cada día con <code>scripts/indicadors_neu.py</code> (sin Earth Engine) y guardados en <a href="dades/clima/indicadors.json"><code>clima/indicadors.json</code></a>. Los tres de <a href="es/clima.html">Clima</a> son contexto de largo plazo (MODIS y ERA5-Land, desde el 2000); el de la portada es de Sentinel-2.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li id="ind-sequera"><b>Monitor de sequía de nieve</b> <span class="beta">BETA</span>. Para cada zona y día, el % nevado MODIS del día (la serie diaria ya suavizada de Clima, la misma del gráfico de contexto) se compara con el mismo día en todas las temporadas completas desde el 2000, salvo la que se clasifica. El percentil es el % de temporadas con menos nieve. Clases fijas: normal (percentil 30 o más), algo seco (&lt; 30), sequía moderada (&lt; 20), severa (&lt; 10), extrema (&lt; 5) y récord (por debajo de todas). Si la mediana de ese día es de menos del 10 % nevado, no se clasifica («sin temporada»). Por temporada se cuentan los días en sequía moderada o peor y la racha seguida más larga. Sigue el espíritu de los índices de sequía de nieve estandarizados por percentiles, como el de Huning y AghaKouchak (2020, <i>PNAS</i> 117: 19753-19759, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">doi:10.1073/pnas.1915921117</a>), que usa el agua de la nieve (SWE) y las clases del US Drought Monitor. Aquí se mide superficie nevada, no agua: una sequía de superficie puede tener mucho espesor de nieve en las cimas.</li>
     <li id="ind-grau"><b>Cuánto cuesta cada grado</b> <span class="beta">BETA</span>. Para cada zona, regresión de mínimos cuadrados de los días de nieve (MODIS) de cada temporada completa frente a la temperatura media de diciembre a febrero (ERA5-Land). Se da la pendiente (días por °C), la r de Pearson, el p-valor del test t (n − 2 grados de libertad) y el intervalo de confianza del 95 % de la pendiente por bootstrap (2.000 réplicas de parejas, semilla fija). Solo se muestra la cifra si p &lt; 0,05. Con el mismo método se miran la superficie máxima y la fecha de fusión. Es la sensibilidad del pasado, no una proyección: los inviernos cálidos a menudo son también secos, y la recta no separa la temperatura de la precipitación.</li>
     <li id="ind-desembre"><b>Diciembre no manda</b>. Para cada zona y temporada completa, la media del % nevado MODIS de cada mes de noviembre a mayo (mes válido con 20 días con dato o más). Correlación de rangos de Spearman entre cada pareja de meses, con el p-valor de la aproximación t. Tabla de tercios: diciembres y abriles repartidos en tercios (bajo, medio, alto) y contados. La frase dice que diciembre anuncia abril solo si la correlación es positiva y p &lt; 0,05.</li>
     <li id="ind-solana"><b>Solana y umbría</b> <span class="beta">BETA</span>. Para cada imagen Sentinel-2 y zona, la cota de nieve de la cara sur menos la de la cara norte, si existen las dos y el ajuste de la zona tiene R² ≥ 0,7. Lo habitual es la mediana de todas las imágenes desde el 2017, con la franja de los percentiles 10 a 90 (todo el Pirineo: +234 m, de +105 a +371 m, 179 imágenes). La relación con los días sin nevar (nevadas marcadas con la misma regla que «Nevadas y fusiones» de la portada) se mide con la correlación de Spearman: en todo el Pirineo crece cuantos más días hace que no nieva (0,29, p &lt; 0,001, 170 imágenes), pero no en todas las zonas. Cuando la solana no llega al 50 % nevado ni a 3.200 m, no hay cota sur y la diferencia no se da, aunque sea la más grande. La diferencia del día con VIIRS (500 m) se guarda en el archivo como valor BETA, pero no se muestra.</li>
   </ul>
-  </details>
-  <h3 id="episodis">Las grandes nevadas y fusiones desde 2000 <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="episodis">Las grandes nevadas y fusiones desde 2000 <span class="beta">BETA</span></h3> <span>Los cambios más bruscos de la superficie nevada, año a año.</span></summary>
+      <p class="peu"><a href="es/com-funciona.html#estat-validacio">Estimación aún no validada. Mira el estado de validación de cada dato.</a></p>
   <p>El catálogo de la <a href="es/clima.html#grans-nevades">página de Clima</a> busca, en la serie diaria de MODIS desde 2000, los saltos bruscos de la superficie nevada del Pirineo catalán, y dice si ha blanqueado más el oeste o el este del Pirineo. Mira dónde ha quedado la nieve, no la situación meteorológica que la ha traído. Desde 2017 cada episodio se comprueba con Sentinel-2.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li><b>Superficie:</b> la suma, para las siete zonas, del % nevado MODIS por el área de la zona por encima de los 1.000&nbsp;m. MODIS no ve a través de las nubes: solo se comparan días con al menos el 50&nbsp;% del área despejada, separados como mucho 7 días (el último día despejado de antes con el primero de después).</li>
     <li><b>Nevada:</b> la superficie crece más que el ruido y el modelo ERA5-Land da al menos 0,5&nbsp;mm de nieve caída algún día en alguna zona. El ruido es el percentil 95 de los cambios en 3 días sin nieve caída (49&nbsp;km², 700 pares de días despejados de noviembre a mayo desde 2000; con 1 a 7 días da entre 30 y 53&nbsp;km²).</li>
@@ -870,21 +904,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validación con la XEMA</b> (13 estaciones de nieve ≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de las 98 nevadas del catálogo traen ≥ 5&nbsp;cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, el 29&nbsp;%. Al revés, el catálogo solo recoge el 53&nbsp;% de las nevadas de ≥ 5&nbsp;cm de las estaciones (el 67&nbsp;% de las de ≥ 20&nbsp;cm): las que caen sobre nieve vieja no hacen crecer la superficie. Por eso es BETA.</li>
     <li><b>Limitaciones:</b> los km² dicen cuánto terreno ha quedado blanco, no cuánta nieve ha caído (por eso se añade la nieve caída de ERA5-Land). MODIS (500&nbsp;m) y ERA5-Land (9&nbsp;km) son contexto; la serie de MODIS ya viene interpolada y suavizada (σ = 2 días), y los saltos pueden quedarse algo cortos. No se ha calculado la relación con la oscilación del Atlántico Norte (NAO). El cálculo está en <code>scripts/episodis.py</code>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
 
-  <h2 id="estat-dades">Estado de los datos</h2>
+  <h2 id="al-dia">Límites, correcciones y datos al día</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="estat-dades">Estado de los datos</h3> <span>Qué se ha actualizado y qué va tarde.</span></summary>
   <p>Qué se ha actualizado y qué no. Se comprueba cada vez que abres la página. Si hay nubes, la última imagen puede ser de hace días aunque todo funcione.</p>
   <p class="ed-frase" id="ed-frase" translate="no" aria-live="polite">…</p>
   <div class="taula-wrap" id="ed-taula" translate="no"></div>
-
-  <h2 id="correccions">Cifras corregidas</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="correccions">Cifras corregidas</h3> <span>Qué hemos corregido, cuándo y por qué.</span></summary>
   <p>Cuando encontramos una cifra publicada equivocada, la corregimos en toda la web y lo dejamos escrito aquí, con la fecha y el motivo. También aparecen los cambios de método que mueven alguna cifra. El registro empieza el 20 de diciembre de 2026.</p>
   <div id="co-llista" translate="no"><p class="carregant">…</p></div>
   <p class="peu">En JSON: <a href="dades/correccions.json"><code>correccions.json</code></a>. Si crees que hay otra cifra equivocada, escríbenos desde <a href="es/sobre.html">Sobre el proyecto</a>.</p>
-
-  <h2 id="limitacions">Limitaciones</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="limitacions">Limitaciones</h3> <span>Dónde puede fallar: nubes, bosque, sombras y pocas temporadas para comparar.</span></summary>
   <p>No hay método perfecto. Aquí tienes dónde puede fallar, y en la página de <a href="es/validacio.html">validación</a>, cuántas veces acierta comparado con el espesor medido en las estaciones.</p>
-  <details class="plec"><summary>Más detalles</summary>
   <ul>
     <li id="limit-bosc">Bajo la copa del bosque la nieve queda parcialmente oculta; por eso el umbral NDSI del bosque se puede ajustar. <b>La superficie publicada es la nieve visible:</b> bajo los árboles se puede escapar, de media, hasta un 10 % del total, y hasta una cuarta parte por debajo de 2.000 m. Es un techo, no una medida: compara el bosque con el terreno abierto de la misma zona, altitud y orientación durante 190 semanas de 10 temporadas, y bajo los árboles suele haber menos nieve. Por eso no se suma a ninguna cifra. Además, ninguna estación de la validación dentro del ámbito está en bosque denso para comprobarlo en el suelo.</li>
     <li id="bosc-dens">Al tocar un punto de <b>bosque denso</b> donde no se ve nieve, la ficha lo avisa. Es bosque denso el que tiene una cobertura arbórea del 60 % o más (ICGC y CREAF, 2016–2017): el 23 % del terreno por encima de 1.000 m. Allí «sin nieve» es menos seguro. Lo hemos contrastado con los mapas semanales de 10 temporadas: cuando casi todo el terreno abierto sale nevado, el bosque denso de la misma zona, altitud y orientación solo sale nevado el 61 % de las veces (entre el 55 y el 83 % según la temporada). No es una medida en el suelo: una parte de la diferencia puede ser nieve que se queda en las copas o que se funde antes. Fuera del bosque denso también se puede perder: con una cobertura del 40 al 60 %, sale nevado el 84 %.</li>
@@ -896,27 +932,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>El satélite ve si hay nieve, no cuánta: el espesor de nieve de esta web sale de las estaciones, y entre estaciones solo es una estimación.</li>
     <li>La cota del 50 % solo se da cuando hay suficiente nieve (≥ 2 % de la superficie) y el ajuste es bueno (R² ≥ 0,7). Si ninguna franja llega al 50 %, se muestra la cota donde empieza la nieve (primera franja con un 20 % nevado).</li>
   </ul>
-  </details>
-
-  <h2 id="us">Cómo se usa el visor</h2>
-  <p>El visor interactivo de la página principal (hecho con Google Earth Engine) permite explorar cualquier día con imagen desde 2015:</p>
-  <details class="plec"><summary>Más detalles</summary>
-  <ol class="revela">
-    <li><strong>Elige un mes</strong> en el calendario. Cada día con imagen Sentinel-2 muestra el porcentaje del área de estudio visible (cubierta por la imagen y sin nubes).</li>
-    <li><strong>Haz clic en un día</strong>. En el mapa aparecen la imagen en color natural y la nieve detectada; en el panel, el resumen, la cota de nieve y los gráficos por franja.</li>
-    <li><strong>Filtra por zona nivoclimática</strong> con el selector del panel.</li>
-    <li><strong>Calcula una serie temporal</strong> entre dos fechas para ver la evolución de la superficie nevada y de la cota de nieve durante la temporada.</li>
-    <li><strong>Consulta un punto</strong> haciendo clic en el mapa: cota, orientación, bosque/abierto, NDSI y si hay nieve.</li>
-    <li><strong>Descarga los datos</strong> de cualquier gráfico o tabla en CSV con el botón ⤢.</li>
-  </ol>
-  <p>Los umbrales de detección (NDSI en zonas abiertas y en bosque, y probabilidad de píxel despejado) se pueden ajustar desde el panel.</p>
-  </details>
+    </details>
+  </div>
 
   <h2 id="descarrega">Descarga y reutiliza los datos</h2>
   <p>Todos los datos de la web son abiertos.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Hay tres maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
-
-  <h3 id="descarrega-csv">En CSV, para la hoja de cálculo</h3>
+  <details class="plec"><summary>Más detalles</summary><p>Hay cuatro maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, descargar el mapa de espesor en GeoTIFF, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="descarrega-csv">En CSV, para la hoja de cálculo</h3> <span>Todas las series, para abrirlas con Excel u otra hoja de cálculo.</span></summary>
   <p>Todas las series que se ven en la web se pueden descargar en CSV (separador coma, decimales con punto, UTF-8). Cada archivo lleva arriba unas líneas que empiezan por <code>#</code> con la fuente, la fecha de actualización, la versión del método, el área de cada zona, la cita y el significado y las unidades de cada columna. La excepción es el de parejas satélite-estación, que solo lleva los nombres de las columnas.</p>
   <details class="plec" id="csv-adreces"><summary>Direcciones fijas y marcas de calidad</summary>
   <p>Los archivos se vuelven a generar cada día y tienen una dirección fija, que se puede leer directamente con Python o R (<code>pandas.read_csv(url, comment='#')</code>). Hay la misma versión en catalán, castellano e inglés: solo cambian las líneas de <code>#</code>. La lista completa está en <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
@@ -943,10 +966,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parejas satélite-estación</a> <span>Todas las comparaciones de la <a href="es/validacio.html">validación</a> con el espesor de nieve de la XEMA.</span> <span>El espesor está siempre en centímetros; hasta el 22 de diciembre de 2026, el anterior al 15 de noviembre de 2021 salía en milímetros.</span></li>
   </ul>
   <p class="nota-grafic">Los valores de la temporada en curso son provisionales.</p>
-
-  <h3 id="dades-obertes">En JSON, para programas</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="descarrega-geotiff">En GeoTIFF, para programas de mapas</h3> <span>El mapa de espesor que ves, para abrirlo con QGIS o ArcGIS.</span></summary>
+  <p>El mapa <a href="es/#gruix">Espesor de nieve</a> se puede descargar con el botón «Descárgalo (GeoTIFF)» de debajo del mapa, y abrir con QGIS o ArcGIS. Es una estimación en pruebas (BETA), no una medida.</p>
+<p>El archivo lleva los mismos valores que el mapa que se ve, el de ahora o el de un día pasado, en centímetros y en la proyección EPSG:3857. La primera banda es el espesor. La segunda y la tercera son el margen: entre qué espesores caen 8 de cada 10 medidas. Un 0 significa sin nieve o menos de 5&nbsp;cm, y −9999, sin dato. Dentro están la fecha, el error, las fuentes y la licencia. Desde el móvil, el archivo tiene la mitad de resolución.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades-obertes">En JSON, para programas</h3> <span>Los mismos archivos que usa la web, y qué significa cada campo.</span></summary>
   <p>Para investigadores, periodistas y programadores. Las cifras de la web salen de estos ficheros, que se generan solos cada día o cada semana.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Tienen una dirección fija y se pueden leer directamente con Python, R o JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Los nombres de los campos están en catalán y los valores vacíos (<code>null</code>) significan «sin dato».</p></details>
+<p>Tienen una dirección fija y se pueden leer directamente con Python, R o JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Los nombres de los campos están en catalán y los valores vacíos (<code>null</code>) significan «sin dato».</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fichero</th><th>Estado</th><th>Qué contiene</th><th>Se actualiza</th></tr></thead>
     <tbody>
@@ -989,8 +1016,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="peu">Ejemplo con Python:</p>
   <pre class="codi-widget"><code>import json, urllib.request import pandas as pd url = 'https://laneuenxifres.cat/dades/avui.json' d = json.load(urllib.request.urlopen(url)) taula = pd.DataFrame(d['zones']).T # km2, pct_nevat, cota</code></pre>
 </details>
-
-  <h3 id="widget">Las cifras de hoy en tu web</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="widget">Las cifras de hoy en tu web</h3> <span>Una tarjeta con la nieve de hoy, que se actualiza sola.</span></summary>
   <p>Diarios, estaciones, refugios y ayuntamientos pueden poner una tarjeta pequeña con la nieve de hoy, que se actualiza sola. Elige la zona y el idioma, copia el código y pégalo en tu página.</p>
   <div class="giny-tria">
     <label>Zona <select id="giny-zona">
@@ -1002,22 +1029,25 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <pre class="codi-widget"><code id="giny-codi">&lt;iframe src="https://laneuenxifres.cat/widget.html?zona=tot&amp;idioma=es" width="100%" height="150" style="border:0;max-width:480px" loading="lazy" title="La nieve en cifras"&gt;&lt;/iframe&gt;</code></pre>
   <p class="peu">Así se verá:</p>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La nieve en cifras"></iframe>
-
-  <h3 id="story">La story del día, para redes</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="story">La story del día, para redes</h3> <span>La imagen vertical de hoy, lista para Instagram o WhatsApp.</span></summary>
   <p>Cada día que hay una imagen nueva se genera sola una imagen vertical (1080 × 1920) con la superficie nevada, la posición entre temporadas, el % de lo habitual, la cota de nieve y el mapa de hoy, lista para publicar como story en Instagram o para enviar por WhatsApp.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p></details>
+<p>Las cifras son exactamente las de la portada. Si ese día hay un <a href="es/com-funciona.html#glossari-record">récord</a>, también aparece.</p>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En catalán</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 En inglés</a></p>
-
-  <h3 id="panell">Todas las cifras de hoy en una hoja</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="panell">Todas las cifras de hoy en una hoja</h3> <span>El panel técnico en A4, para imprimir o guardar en PDF.</span></summary>
   <p>Para técnicos y servicios de montaña: el <a href="panell.html" target="_blank" rel="noopener">panel técnico</a> reúne en una sola página A4 apaisada, para imprimir o guardar en PDF, todas las cifras de hoy por zona: superficie nevada, posición entre temporadas y % de lo habitual (Sentinel-2), cota de nieve por orientación, confianza, peligro de aludes del BPA, espesor en las estaciones XEMA y agua en la nieve (BETA).</p>
+  <p>Para todo el mundo: <a href="panell.html?zona=tot&idioma=es" target="_blank" rel="noopener">«Cómo va el invierno»</a> es una hoja A4 para cada zona, con la temporada día a día, la comparación con los otros inviernos y el mapa de nieve. Se puede imprimir, guardar en PDF o compartir como imagen, y también se abre desde la ficha de cada zona, en el mapa de la portada.</p>
+    </details>
+  </div>
 
-  <h2 id="glossari">Glosario</h2>
+  <h2 id="ajuda">Glosario, visor y créditos</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="glossari">Glosario</h3> <span>Los términos técnicos de la web, en pocas palabras.</span></summary>
   <p>Los términos técnicos que aparecen en la web, explicados en pocas palabras. Cada término tiene su enlace, por ejemplo <code>com-funciona.html#glossari-ndsi</code>.</p>
   <p class="glossari-index" role="navigation" aria-label="Índice del glosario">
     <a href="es/com-funciona.html#glossari-albedo">Albedo</a> <a href="es/com-funciona.html#glossari-bandes">Bandas</a> <a href="es/com-funciona.html#glossari-biaix">Sesgo</a> <a href="es/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="es/com-funciona.html#glossari-cota-de-neu">Cota de nieve</a> <a href="es/com-funciona.html#glossari-detecciofa">Detección y falsa alarma</a> <a href="es/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="es/com-funciona.html#glossari-exactitud">Exactitud global</a> <a href="es/com-funciona.html#glossari-f1">F1</a> <a href="es/com-funciona.html#glossari-franja">Franja de altitud</a> <a href="es/com-funciona.html#glossari-fusio">Fusión</a> <a href="es/com-funciona.html#glossari-gruix">Espesor de nieve</a> <a href="es/com-funciona.html#glossari-habitual">% de lo habitual</a> <a href="es/com-funciona.html#glossari-hm3">hm³</a> <a href="es/com-funciona.html#glossari-isoterma">Isoterma de 0 °C</a> <a href="es/com-funciona.html#glossari-kappa">Kappa</a> <a href="es/com-funciona.html#glossari-loso">Validación cruzada (LOSO)</a> <a href="es/com-funciona.html#glossari-mde">MDE</a> <a href="es/com-funciona.html#glossari-modis">MODIS</a> <a href="es/com-funciona.html#glossari-ndsi">NDSI</a> <a href="es/com-funciona.html#glossari-orientacio">Orientación</a> <a href="es/com-funciona.html#glossari-percentil">Percentil</a> <a href="es/com-funciona.html#glossari-posicio">Posición entre temporadas</a> <a href="es/com-funciona.html#glossari-r2">R²</a> <a href="es/com-funciona.html#glossari-record">Récord</a> <a href="es/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="es/com-funciona.html#glossari-superficie">Superficie nevada</a> <a href="es/com-funciona.html#glossari-swe">SWE</a> <a href="es/com-funciona.html#glossari-temporada">Temporada</a> <a href="es/com-funciona.html#glossari-tendencia">Tendencia</a> <a href="es/com-funciona.html#glossari-xema">XEMA</a> <a href="es/com-funciona.html#glossari-zona">Zona nivoclimática</a>
   </p>
-
-  <details class="plec"><summary>Todos los términos</summary>
   <h3>La nieve</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Superficie nevada y % nevado</dt>
@@ -1051,7 +1081,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-temporada">Temporada</dt>
     <dd>Un invierno entero, llamado por los dos años que abarca: la temporada 2025-26 va del otoño de 2025 al verano de 2026. Los gráficos de la portada, las medias y la validación van del 1 de noviembre al 1 de junio; los datos diarios de MODIS y de agua en la nieve, del 1 de octubre al 31 de julio.</dd>
   </dl>
-
   <h3>Satélites y datos</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
@@ -1071,7 +1100,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-xema">XEMA</dt>
     <dd>Red de Estaciones Meteorológicas Automáticas del Servei Meteorològic de Catalunya (Meteocat). La web usa la temperatura y el espesor de nieve de las estaciones del Pirineo, a través del portal de datos abiertos de la Generalitat.</dd>
   </dl>
-
   <h3>Estadística y validación</h3>
   <dl class="glossari">
     <dt id="glossari-percentil">Percentil</dt>
@@ -1093,11 +1121,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-loso">Validación cruzada (LOSO)</dt>
     <dd>Manera honesta de medir el error de una estimación: se deja fuera una estación, se estima su valor con las demás y se compara con lo que mide de verdad; después se repite con cada estación. Del inglés <i>Leave-One-Station-Out</i>. Evita que el método se evalúe con los mismos datos con que se ha calibrado.</dd>
   </dl>
-
-  </details>
-
-  <h2 id="dades">Datos y créditos</h2>
-  <details class="plec"><summary>Fuentes y detalles</summary>
+    </details>
+    <details class="plec mf"><summary><h3 id="us">Cómo se usa el visor</h3> <span>Cómo elegir un día, filtrar por zona y descargar los datos.</span></summary>
+  <p>El visor interactivo de la página principal (hecho con Google Earth Engine) permite explorar cualquier día con imagen desde 2015:</p>
+  <ol class="revela">
+    <li><strong>Elige un mes</strong> en el calendario. Cada día con imagen Sentinel-2 muestra el porcentaje del área de estudio visible (cubierta por la imagen y sin nubes).</li>
+    <li><strong>Haz clic en un día</strong>. En el mapa aparecen la imagen en color natural y la nieve detectada; en el panel, el resumen, la cota de nieve y los gráficos por franja.</li>
+    <li><strong>Filtra por zona nivoclimática</strong> con el selector del panel.</li>
+    <li><strong>Calcula una serie temporal</strong> entre dos fechas para ver la evolución de la superficie nevada y de la cota de nieve durante la temporada.</li>
+    <li><strong>Consulta un punto</strong> haciendo clic en el mapa: cota, orientación, bosque/abierto, NDSI y si hay nieve.</li>
+    <li><strong>Descarga los datos</strong> de cualquier gráfico o tabla en CSV con el botón ⤢.</li>
+  </ol>
+  <p>Los umbrales de detección (NDSI en zonas abiertas y en bosque, y probabilidad de píxel despejado) se pueden ajustar desde el panel.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades">Datos y créditos</h3> <span>De dónde vienen las imágenes, las medidas y los mapas.</span></summary>
   <ul>
     <li><strong>Sentinel-2</strong> (L1C y L2A armonizados): contiene datos modificados de Copernicus Sentinel, ESA.</li>
     <li><strong>Cloud Score+</strong> para Sentinel-2: Google.</li>
@@ -1117,7 +1154,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Mapa interactivo</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; fondo topográfico y ortofoto © ICGC, y © OpenStreetMap y OpenTopoMap (CC BY-SA). Cimas, pistas, caminos y refugios: © OpenStreetMap (ODbL).</li>
     <li><strong>Gráficos</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
+
   <p>Los datos, mapas y gráficos elaborados en esta web se publican con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a>. Cómo citarlos: en <a href="es/sobre.html#citar">Sobre el proyecto</a>.</p>
 
   <p><a class="tornar" href="es/">← Volver a La nieve en cifras</a></p>
@@ -1137,6 +1176,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   var d = new Date(), a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   for (var i = 2000; i <= a; i++) { s.add(new Option(i + '-' + String(i + 1).slice(2), i), s.options[0]); }
   s.value = String(a);
+  // «Descarrega les dades» (l'enllaç de la resta de pàgines): els CSV, ja oberts
+  function csv() { if (location.hash === '#descarrega') { document.getElementById('descarrega-csv').closest('details').open = true; } }
+  window.addEventListener('hashchange', csv); csv();
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>

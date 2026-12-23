@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=bfbac727"></script>
+  <script src="i18n/es.js?v=f6a8c1ab"></script>
   <script src="i18n/idioma.js?v=12"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -31,7 +31,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>¿Hay nieve en Andorra? Superficie nevada, cota y mapa · La nieve en cifras</title>
-  <meta name="description" content="Estado de la nieve en Andorra de Cataluña, imagen del 15 de diciembre de 2026: 90 km² de nieve (19,3 % del país), 10.ª de 10 temporadas de más a menos nieve y el 29 % de lo habitual. Mapa y cota de nieve con Sentinel-2.">
+  <meta name="description" content="Estado de la nieve en Andorra, imagen del 15 de diciembre de 2026: 90 km² de nieve (19,3 % del país), 10.ª de 10 temporadas de más a menos nieve y el 29 % de lo habitual. Mapa, cota y espesor de nieve estimado.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/andorra/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -67,7 +67,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -190,8 +190,8 @@
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
     @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }
-    /* La fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
-    a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
+    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones d'Andorra */
+    a[href*="muntanya.html#punt="], #fz-comparteix, #fz-full { display: none !important; }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -259,7 +259,7 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/andorra/#pagina", "url": "https://laneuenxifres.cat/es/andorra/", "name": "La nieve en Andorra en cifras", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/andorra/#molla"}, "description": "Estado de la nieve en Andorra de Cataluña, imagen del 15 de diciembre de 2026: 90 km² de nieve (19,3 % del país), 10.ª de 10 temporadas de más a menos nieve y el 29 % de lo habitual. Mapa y cota de nieve con Sentinel-2.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "La nieve en Andorra en cifras", "item": "https://laneuenxifres.cat/es/andorra/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/andorra/#pagina", "url": "https://laneuenxifres.cat/es/andorra/", "name": "La nieve en Andorra en cifras", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/andorra/#molla"}, "description": "Estado de la nieve en Andorra, imagen del 15 de diciembre de 2026: 90 km² de nieve (19,3 % del país), 10.ª de 10 temporadas de más a menos nieve y el 29 % de lo habitual. Mapa, cota y espesor de nieve estimado.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "La nieve en Andorra en cifras", "item": "https://laneuenxifres.cat/es/andorra/"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/andorra/">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/andorra/">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/andorra/">
@@ -824,12 +824,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>Esta temporada</span><span><i class="l-mitj"></i>Media</span><span><i class="l-rang"></i>Rango mínimo–máximo</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-clima" style="display:none" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button><button type="button" id="fz-fons">Fondo de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">Todos los gráficos de la zona ↓</button><a id="fz-full" href="panell.html?zona=tot">Cómo va el invierno, en una hoja →</a><a id="fz-clima" style="display:none" href="es/clima.html">La zona desde 2000 →</a><button type="button" id="fz-comparteix">Comparte la zona</button><button type="button" id="fz-fons">Fondo de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
-      <span class="peu-mapa" id="mapa-cercles" hidden>Los números son centímetros de nieve. <span>Círculos: el espesor actual en cada estación.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
+      <span class="peu-mapa" id="mapa-cercles" hidden>Los números son centímetros de nieve. <span>Círculos: el espesor medido en cada estación.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Parroquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación: espesor ahora (cm) <span>➤ hacia dónde va el viento (a partir de 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
@@ -2810,7 +2810,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=12'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=15'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3374,6 +3374,7 @@ quanScripts(function () {
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
+    document.getElementById('fz-full').href = 'panell.html?zona=' + encodeURIComponent(zona) + '&idioma=' + (document.documentElement.lang || 'ca').slice(0, 2);
     document.getElementById('fz-clima').href = 'clima.html#zona=' + encodeURIComponent(zona);
     // Estrella «El meu racó» (raco.js, async: pot arribar després)
     if (!pintaRacoZona && window.Raco) {

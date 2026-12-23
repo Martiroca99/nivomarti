@@ -712,12 +712,12 @@
       return completes.filter(function (g) { return textMetrica(m, g.v, 2000) === textMetrica(m, f.v, 2000); }).map(function (g) { return nomTemp(g.a); }).join(' · ');
     };
     rec.innerHTML = [
-      ['🏔', etM, quines(max), ambMarge(max)],
-      ['🌱', etm, quines(min), ambMarge(min)],
-      ['≈', 'Mitjana ' + completes[0].a + '–' + (completes[completes.length - 1].a + 1), '', textMetrica(m, m.data ? Math.round(mitj) : mitj, 2000)],
+      [etM, quines(max), ambMarge(max)],
+      [etm, quines(min), ambMarge(min)],
+      ['Mitjana ' + completes[0].a + '–' + (completes[completes.length - 1].a + 1), '', textMetrica(m, m.data ? Math.round(mitj) : mitj, 2000)],
       // Landsat: sense posició (els marges se solapen) i sense targeta si la temporada triada no és a la sèrie
-      m.k === 'landsat' ? actual && ['★', 'Temporada ' + nomTemp(triat), '', ambMarge(actual)] : ['★', 'Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), m.data && actual && !actual.complet ? '–' : textMetrica(m, actual && actual.v, triat)]
-    ].filter(Boolean).map(function (r) { return '<div class="record"><span class="ic">' + r[0] + '</span><span class="et">' + r[1] + '</span><b>' + r[3] + '</b><span class="det">' + r[2] + '</span></div>'; }).join('');
+      m.k === 'landsat' ? actual && ['Temporada ' + nomTemp(triat), '', ambMarge(actual)] : ['Temporada ' + nomTemp(triat), pos ? pos + 'a de ' + ord.length : (actual && !actual.complet ? 'en curs' : ''), m.data && actual && !actual.complet ? '–' : textMetrica(m, actual && actual.v, triat)]
+    ].filter(Boolean).map(function (r) { return '<div class="record"><span class="et">' + r[0] + '</span><b>' + r[2] + '</b><span class="det">' + r[1] + '</span></div>'; }).join('');
   }
 
   // ---------- 4. Isoterma de 0 °C i temperatura

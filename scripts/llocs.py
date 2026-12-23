@@ -213,6 +213,11 @@ class NeuGeneral:
         return {'neu': 100 * neu / (tot - dubte) if tot > dubte else 0, 'dubte': 100 * dubte / tot} if tot else None
 
 
+class Punts(list):
+    """Llista de punts de la graella; on: (lat, lon) de cadascun, per saber què hi veien els mapes setmanals (gruix_llocs)."""
+    on = ()
+
+
 class Gruix:
     """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100, si la imatge hi veia
     neu i el píxel de patro_2000.webp (qualitat/gruix/v6/mapa_web.py), de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
@@ -230,23 +235,27 @@ class Gruix:
     def xy(self, lat, lon, l, w, h):
         return int((lon - l[0][1]) / (l[1][1] - l[0][1]) * w), int((merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h)
 
+    def centre(self, x, y):
+        l = self.lim
+        my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
+        return math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), l[0][1] + (x + .5) / self.w * (l[1][1] - l[0][1])
+
     def punt(self, x, y):
         r, g, b = self.rel[x, y]
         if not 1 <= b <= 7:
             return None
-        l = self.lim
-        lon = l[0][1] + (x + .5) / self.w * (l[1][1] - l[0][1])
-        my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
-        X, Y = self.xy(math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), lon, self.nl, self.nw, self.nh)
+        X, Y = self.xy(*self.centre(x, y), self.nl, self.nw, self.nh)
         dins = 0 <= X < self.nw and 0 <= Y < self.nh
         return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40), *self.patro[x, y]]
 
     def tria(self, claus):
         """Punts únics de la graella, repartits si n'hi ha massa."""
-        ps = [p for p in (self.punt(x, y) for x, y in dict.fromkeys(claus) if 0 <= x < self.w and 0 <= y < self.h) if p]
+        ps = [(p, self.centre(*c)) for p, c in ((self.punt(x, y), (x, y)) for x, y in dict.fromkeys(claus) if 0 <= x < self.w and 0 <= y < self.h) if p]
         if len(ps) > self.MAX:
             ps = [ps[int((k + .5) * len(ps) / self.MAX)] for k in range(self.MAX)]
-        return ps
+        q = Punts(p for p, _ in ps)
+        q.on = [c for _, c in ps]
+        return q
 
     def voltant(self, lat, lon, radi=500):
         x0, y0 = self.xy(lat, lon, self.lim, self.w, self.h)
@@ -688,6 +697,29 @@ def contorn(mostres):
     return [[round(min(la), 4), round(min(lo), 4)], [round(max(la), 4), round(max(lo), 4)]]
 
 
+def gruix_llocs(r):
+    """dades/gruix/llocs.json: el que cal per refer al navegador el gruix de cada dia de la temporada a un cim o a la part alta de
+    les pistes (gruix.js «evolucio», per comparar dos llocs al laboratori), amb la mateixa regla que el mapa d'un dia passat.
+    llocs[id]: p, els punts de la fitxa; v, per a cada mapa setmanal d'«imatges», 1 si hi veia neu (o núvol) i 0 si no, punt per punt."""
+    t = llegeix('dades', 'timelapse', 'index.json')
+    any_ = int(r['data'][:4]) - (int(r['data'][5:7]) < 8)
+    fotos = [f for f in t['temporades'].get(str(any_), []) if f.get('f') and not f.get('amaga')]
+    out = {'data': r['data'], 'temporada': any_, 'imatges': [f['d'] for f in fotos], 'llocs': {}}
+    triats = [(i, 'cim', c, c['_gx'][-1]) for i, c in r['cims'].items() if c.get('_gx')]
+    triats += [(i, 'estacio', c, c['_gx'][-1]) for i, c in r['estacions'].items() if c.get('_gx')]
+    for i, tipus, c, p in triats:
+        out['llocs'][i] = {'nom': c['nom'], 'tipus': tipus, 'alt': c['alt'] if tipus == 'cim' else round(sum(q[0] for q in p) / len(p)),
+                           'lat': c['lat'], 'lon': c['lon'], 'zona': c['zona'], 'p': list(p), 'v': []}
+    l = t['limits']
+    for f in fotos:
+        im = Image.open(ruta(f.get('hd') or f['f'])).convert('RGBA')
+        w, h, px = im.size[0], im.size[1], im.load()
+        for i, _, _, p in triats:
+            xy = [(int((lo - l[0][1]) / (l[1][1] - l[0][1]) * w), int((merc(l[1][0]) - merc(la)) / (merc(l[1][0]) - merc(l[0][0])) * h)) for la, lo in p.on]
+            out['llocs'][i]['v'].append(''.join('1' if 0 <= x < w and 0 <= y < h and px[x, y][3] > 40 else '0' for x, y in xy))
+    return out
+
+
 def lleuger(r):
     """llocs.json el llegeixen al navegador muntanya, el cercador, el racó i l'app: només hi van les dades d'avui i la
     corba d'aquesta temporada amb la banda habitual. Les línies de cada temporada anterior i el rang (corba 'anys' i 'rang')
@@ -709,5 +741,6 @@ def lleuger(r):
 if __name__ == '__main__':
     r = calcula()
     json.dump(lleuger(r), open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(gruix_llocs(r), open(ruta('dades', 'gruix', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     from llocs_pagines import escriu
     escriu(r)
