@@ -38,10 +38,10 @@ DOMINIS = {
     'la-molina': "Estació d'esquí de la Molina", 'vallter': 'Vallter 2000'
 }
 RADI_KM = 4.0
-# Estacions amb pàgina encara que OpenStreetMap no en tingui cap pista: surten sense % (Lles: els circuits d'OSM són els d'Aransa)
-SENSE_PISTES = ('lles',)
-# Estacions amb pistes a OpenStreetMap que encara no tenen pàgina (només fitxa a muntanya.html): Aransa, 2,5 dels 31 km dibuixats; Tuixent, per decidir
-SENSE_PAGINA = ('aransa', 'tuixent')
+# Estacions amb pàgina encara que OpenStreetMap no en tingui els circuits, o només un tros: {id: km oficials (llocs_pagines.py,
+# OFICIAL)}. Si n'hi ha dibuixats menys de la meitat surten sense %: 2,5 dels 31 km d'Aransa (desembre del 2026), tots a tocar
+# de la base, no diuen com està l'estació. Quan OpenStreetMap els tingui, el % surt sol. Lles: els que hi ha a prop són els d'Aransa.
+SENSE_PISTES = {'lles': 25, 'aransa': 31}
 
 
 def ruta(*c):
@@ -483,11 +483,10 @@ def calcula():
     ests = [x for x in L if x['tipus'] == 'estacio']
     assig = assigna_pistes(ests, osm, zones)
     for e in ests:
-        if e['id'] in SENSE_PAGINA:
-            continue
         ps, mena = assig[e['id']]
         mostres = mostres_pistes(ps, neu, rel, zones)
-        if len(mostres) < 30 and e['id'] in SENSE_PISTES:
+        km_osm = sum(km(a, b, c, d) for _, _, l in ps for (a, b), (c, d) in zip(l, l[1:]))
+        if km_osm < SENSE_PISTES.get(e['id'], 0) / 2:
             z = zones.de(e['lat'], e['lon'])
             desa_pistes(e['id'], [])
             res['estacions'][e['id']] = {
@@ -540,7 +539,7 @@ def calcula():
             'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
             'contorn': contorn(mostres)}
-    res['rutes'] = calcula_rutes(neu)
+    res['rutes'] = calcula_rutes(neu, zones)
     # Un sol valor per cim: si la ruta acaba en un cim amb pàgina, l'altitud és la de la pàgina del cim
     # (rutes.json la treu de l'OSM i a vegades difereix 1 m: Puigmal 2909/2910, Puigpedrós, Maubèrme)
     for rid, rr in res['rutes'].items():
@@ -550,7 +549,7 @@ def calcula():
     return res
 
 
-def calcula_rutes(neu):
+def calcula_rutes(neu, zones):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
     terreny de 30° o més a ~60 m, i «neu continuada» des del primer punt on almenys el 70 % dels 400 m següents és neu."""
@@ -562,7 +561,9 @@ def calcula_rutes(neu):
         ms = r['mostres']
         cl = []
         for d, lat, lon, alt, pm, om, zona in ms:
-            cl.append((neu.estat(lat, lon) or 'fora') if zona else 'fora')
+            # Com el planificador (ruta.js): fora de les zones no hi ha mapa de neu, i un píxel buit no vol dir «sense neu»
+            # (vessant francès de la Pica d'Estats, últims metres de Molières i Finestrelles)
+            cl.append((neu.estat(lat, lon) or 'fora') if zona and zones.de(lat, lon)['dins'] else 'fora')
         n = len(ms)
         compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}
         for k in cl:

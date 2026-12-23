@@ -87,7 +87,8 @@ c = llegeix('muntanya-seccions.js', r'var COLORS_C = ')
 paletes += [('muntanya-seccions.js: estacions', 'clar', c[:6]), ('muntanya-seccions.js: estacions', 'fosc', c[6:])]
 # Sobre el mapa (sense contrast amb el fons): neu, clapes, sense neu, núvol i fora de l'àmbit
 mapes = [('ruta.js', None, llegeix('ruta.js', r'var COLORS = ')), ('sortida.js', None, llegeix('sortida.js', r'var COLORS = ')),
-         ('neu3d.js: ruta', None, llegeix('neu3d.js', r'const COL_NEU = ')), ('muntanya.js: punts', None, llegeix('muntanya.js', r'return p >= 70 '))]
+         ('neu3d.js: ruta', None, llegeix('neu3d.js', r'const COL_NEU = ')), ('muntanya.js: fitxa', None, llegeix('muntanya.js', r"return p >= 70 \? (?=')")),
+         ('muntanya.js: punts', None, re.findall(r"\['(#[0-9a-f]{6})'", re.search(r"return p >= 70 \? \[.*", (ARREL / 'muntanya.js').read_text(encoding='utf-8')).group(0)))]
 
 errors = 0
 for nom, tema, colors in paletes + mapes:
