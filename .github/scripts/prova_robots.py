@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[1] / 'workflows'
-ALTRES = {'publica.yml', 'instagram.yml', 'estacions-andorra.yml'}     # escriuen en una altra branca (publicat, instagram-diari, andorra-ara)
+ALTRES = {'publica.yml', 'instagram.yml', 'estacions-andorra.yml', 'estacions-veines.yml', 'meteo-diari.yml'}     # escriuen en una altra branca (publicat, instagram-diari, andorra-ara, veines-ara, meteo-diari)
 llista = set(re.findall(r'^      - "(.+)"$', (DIR / 'publica.yml').read_text(encoding='utf-8'), re.M))
 falten, noms = [], set()
 for f in sorted(DIR.glob('*.yml')):

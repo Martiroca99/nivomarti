@@ -10,12 +10,18 @@
 // - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
 // - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
 //   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
+// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC) i Météo-France. Els llegeix
+//   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara, i no entren al càlcul del
+//   gruix estimat: gruix.js només fa servir carrega i carregaAndorra.
 (function () {
   'use strict';
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
   var V_GRUIX = '38', V_TEMP = '32';
   var VENTS = [['30', '31', '50'], ['48', '49', '53'], ['46', '47', '56']];   // [velocitat, direcció, ratxa] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
+  var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
+  var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
+  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.' };
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
   // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
@@ -169,6 +175,21 @@
     });
   }
 
+  // Punts amb una lectura al dia
+  function carregaVeines() {
+    return fetch(VEINES).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
+      var ara = Date.now();
+      return d.estacions.map(function (e) {
+        var s = e.gruix.map(function (p) { return { x: p[0] * 1000, y: p[1] }; }), u = s[s.length - 1];
+        if (!u || ara - u.x > VEINES_MASSA_VELL_H * 3600000) { return null; }
+        var est = { codi: e.codi, nom: e.nom, alt: e.alt, lat: e.lat, lon: e.lon, veina: e.font, manual: e.manual,
+          gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VEINES_VELL_H * 3600000 };
+        canvis(est, s, u, null);
+        return est;
+      }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });
+    });
+  }
+
   // ---------- Dibuix ----------
   // Graons ben separats en lluminositat (es distingeixen també amb daltonisme i en gris); el número ja diu el gruix exacte
   function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#2563eb' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
@@ -176,7 +197,7 @@
   var mode = 'total', capes = [];
   // Dia passat (gruix.js): les lectures d'aquell dia en lloc de les d'ara; null, les d'ara
   var antigues = null;
-  function valor24(e) { return e.senseDades || e.vell || e.salt || e.d24 == null ? null : mode === 'nova' ? e.nova24 : e.d24; }
+  function valor24(e) { return e.senseDades || e.veina || e.vell || e.salt || e.d24 == null ? null : mode === 'nova' ? e.nova24 : e.d24; }
   function icona24(e) {
     var v = valor24(e), zero = Math.abs(v) < 1, t = mode === 'canvi' ? signe(v) : nf(v), mida = zero ? 18 : t.length > 2 ? 30 : 26;
     return L.divIcon({ className: 'xm-marca' + (zero ? ' xm-seca' : ''), iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
@@ -194,10 +215,10 @@
     var fletxa = (e.dir != null && e.vent >= 5)
       ? '<i class="xm-vent" style="transform:rotate(' + Math.round((e.dir + 180) % 360) + 'deg)"><svg viewBox="0 0 12 60" aria-hidden="true"><path d="M6 1 L11 11 L6 8.5 L1 11 Z"/></svg></i>' : '';
     return L.divIcon({
-      className: 'xm-marca' + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
+      className: 'xm-marca' + (e.veina ? ' xm-veina' : '') + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
       iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
       html: '<span class="xm-punt" style="--c:' + colorGruix(e.gruix) + ';--t:' + dur.toFixed(1) + 's;--r:' + (Math.random() * 2).toFixed(2) + 's">' +
-        (neu && !e.vell && !e.dia ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
+        (neu && !e.vell && !e.dia && !e.veina ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
     });
   }
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
@@ -226,6 +247,13 @@
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
     if (mode === 'nova' && valor24(e) != null) { h += fila('Neu nova en 24 h', nf(e.nova24) + ' cm'); }
     if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
+    if (e.veina) {
+      var dv = new Date(e.t);
+      return h + '<p class="xm-peu"><span>Lectura del ' + dv.getDate() + ' ' + MESOS[dv.getMonth()] + ' a les ' + hora(dv) + '</span> · <span>' + fa(Date.now() - e.t) + '</span><br>' +
+        (e.manual ? '<span>Mesura feta a mà.</span>' : '<span>Estació automàtica.</span>') + ' <span>Les dades arriben un cop al dia.</span><br>' +
+        (e.veina === 'icgc' ? '<span>Xifra llegida del gràfic que publica l\'ICGC.</span><br>' : '') +
+        '<span>' + FONTS[e.veina] + '</span>' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p></div>';
+    }
     if (e.dImg != null && dataImatge) {
       var d = new Date(dataImatge + 'T12:00:00');
       h += fila('Des de la imatge del ' + d.getDate() + ' ' + MESOS[d.getMonth()], e.dImg === 0 ? '<span>igual</span>' : signe(e.dImg) + ' cm', e.dImg > 0 ? 'xm-puja' : e.dImg < 0 ? 'xm-baixa' : '');
@@ -269,7 +297,7 @@
       if (!mapa.hasLayer(g)) { return; }
       var boto = document.querySelector('.regio-nom a'), cont = mapa.getContainer().getBoundingClientRect(), posats = [], seus = g.getLayers().map(function (m) { return m.getElement(); });
       var b = boto && mapa.getContainer().contains(boto) ? boto.getBoundingClientRect() : null;
-      mapa.getContainer().querySelectorAll('.xm-marca').forEach(function (el) {   // les de la XEMA ja hi són
+      mapa.getContainer().querySelectorAll('.xm-marca:not(.xm-veina)').forEach(function (el) {   // les de la XEMA ja hi són
         if (seus.indexOf(el) >= 0) { return; }
         var r = el.getBoundingClientRect();
         posats.push({ x: (r.left + r.right) / 2 - cont.left, y: (r.top + r.bottom) / 2 - cont.top });
@@ -297,21 +325,46 @@
     setTimeout(tria, 1500);   // el botó entra al mapa amb una animació
     return g;
   }
-  function crea(mapa, ctrl, op, carrega, nom) {
+  // Els punts amb una lectura al dia deixen passar davant les estacions en directe: només es pinten els que caben entre elles.
+  // Entre dos que es tapen, primer les de Catalunya, després les automàtiques i després el més alt
+  function capaVeines(mapa, ctrl, op) {
+    var g = crea(mapa, ctrl, op, carregaVeines, 'Punts amb una lectura al dia', 'xm-mostra xm-mostra-veina');
+    function tria() {
+      if (!mapa.hasLayer(g)) { return; }
+      var cont = mapa.getContainer().getBoundingClientRect(), posats = [];
+      mapa.getContainer().querySelectorAll('.xm-marca:not(.xm-veina)').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) { posats.push({ x: (r.left + r.right) / 2 - cont.left, y: (r.top + r.bottom) / 2 - cont.top }); }   // les amagades no fan nosa
+      });
+      g.getLayers().sort(function (a, b) { return (a.font === 'mf') - (b.font === 'mf') || !!a.manual - !!b.manual || b.alt - a.alt; }).forEach(function (m) {
+        var el = m.getElement(), p = mapa.latLngToContainerPoint(m.getLatLng());
+        var cap = !posats.some(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) < 29; });
+        if (cap) { posats.push(p); }
+        if (el) { el.style.display = cap ? '' : 'none'; }
+      });
+    }
+    // Després de capaAndorra, que tria les seves amb un setTimeout de 0
+    mapa.on('zoomend estacions', function () { setTimeout(tria, 30); });
+    mapa.on('overlayadd overlayremove', function () { setTimeout(tria, 30); });
+    g.on('add', function () { setTimeout(tria, 30); });
+    setTimeout(tria, 1600);
+    return g;
+  }
+  function crea(mapa, ctrl, op, carrega, nom, mostraCls) {
     op = op || {};
     var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
-    var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>' + nom + '</span>';
+    var etiqueta = '<span class="xm-etiq"><i class="' + (mostraCls || 'xm-mostra') + '" aria-hidden="true"></i>' + nom + '</span>';
     var darrera = null;
     capes.push(function () { if (darrera) { pinta(darrera); } });
     function pinta(llista) {
       darrera = llista;
-      if (antigues) { llista = antigues.filter(function (e) { return e.alt >= ALT_MIN && !!e.andorra === (carrega === carregaAndorra); }); }
+      if (antigues) { llista = antigues.filter(function (e) { return carrega !== carregaVeines && e.alt >= ALT_MIN && !!e.andorra === (carrega === carregaAndorra); }); }
       g.clearLayers();
       llista.forEach(function (e) {
         if (mode !== 'total' && valor24(e) == null) { return; }
         var m = L.marker([e.lat, e.lon], { icon: mode === 'total' ? icona(e) : icona24(e), title: e.nom + ' · ' + (mode !== 'total' ? (mode === 'canvi' ? signe(e.d24) : nf(e.nova24)) + ' cm' : e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
-        m.alt = e.alt; m.codi = e.codi;
+        m.alt = e.alt; m.codi = e.codi; m.manual = e.manual; m.font = e.veina;
         g.addLayer(m);
       });
       mapa.fire('estacions');
@@ -350,5 +403,5 @@
 
   function passat(llista) { if (llista !== antigues) { antigues = llista && llista.slice().sort(function (a, b) { return a.alt - b.alt; }); capes.forEach(function (f) { f(); }); } }
 
-  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();

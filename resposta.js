@@ -470,7 +470,8 @@
     }).catch(function () { if ($('resposta-dia').classList.contains('espera')) { amaga(); } });
   }
   function despres(fn) {
-    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', fn); } else { fn(); }
+    // Amb la pàgina llegida («interactive») comu.js (defer) encara pot no haver arribat: sense ell no sortia el canvi de gruix
+    if (document.readyState === 'loading' || (document.readyState === 'interactive' && !window.netejaGruix)) { document.addEventListener('DOMContentLoaded', fn); } else { fn(); }
   }
   // S'inclou amb async just després del bloc «Avui al Pirineu»: si el bloc ja hi és, comença de seguida.
   if ($('resposta-dia') && $('rd-cota')) { init(); } else { despres(init); }
