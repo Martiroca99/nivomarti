@@ -288,7 +288,7 @@
         var caixa = g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + info[1] : '') + '">' + g + '</div>'
                       : '<div class="num g0">–</div>';
         var nom = g ? info[0] : 'Sense grau';
-        var sub = g ? Bpa.frase(z) : 'Nota informativa (poca neu)';
+        var sub = g ? Bpa.frase(z) : 'Nota informativa: llegeix-la al butlletí';
         var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); })
           .map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
         var textos = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
