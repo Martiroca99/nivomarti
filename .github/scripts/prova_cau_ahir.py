@@ -115,8 +115,10 @@ def servidor_endarrerit(br, base):
     p.evaluate(LLEGEIX, 'prova-cau.js?v=2')
     p.evaluate(LLEGEIX, 'dades/actual.json')
     p.wait_for_timeout(500)
+    if not p.evaluate("(f) => caches.match(f).then((r) => !!r)", 'prova-cau.js?v=2'):
+        problemes.append('servidor endarrerit: el JS no queda desat i sense cobertura la pàgina no funcionaria')
     ESTAT.update(cos=b'"vell"', js=(b'nou', NOVA), pub=VELLA)
-    if p.evaluate("(f) => fetch(f, { cache: 'reload' }).then((r) => r.text())", 'prova-cau.js?v=2') != 'nou':
+    if p.evaluate(LLEGEIX, 'prova-cau.js?v=2') != 'nou':
         problemes.append('servidor endarrerit: el JS de la publicació anterior es queda desat per sempre amb el ?v= nou')
     p.evaluate(LLEGEIX, 'dades/actual.json')
     p.wait_for_timeout(500)

@@ -146,6 +146,14 @@ function clauPagina(req) {
 var MARGE_PUB = 120000, pubPagines = 0;   // pubPagines: publicació de la pàgina més nova rebuda
 function publicada(r) { return Date.parse(r.headers.get('last-modified') || '') || 0; }
 function anterior(r, t) { var p = publicada(r); return p > 0 && p < t - MARGE_PUB; }
+// Desa un CSS, un JS o una imatge. Si és més antic que la pàgina que el demana, pot ser el contingut vell amb el ?v= nou:
+// es desa igualment (sense cobertura fa falta), però amb una marca, i el proper cop es torna a demanar
+function desaEstatic(c, clau, r) {
+  if (!anterior(r, pubPagines)) { return c.put(clau, r); }
+  var h = new Headers(r.headers); h.set('x-dubtos', '1');
+  return r.blob().then(function (b) { return c.put(clau, new Response(b, { status: 200, headers: h })); });
+}
+function dubtos(r) { return r.headers.get('x-dubtos') === '1'; }
 
 // Demana la versió del servidor saltant-se la memòria HTTP (revalida amb ETag: barat si no ha canviat)
 function revalida(req) {
@@ -320,14 +328,18 @@ function estatic(req, e) {
   var immutable = /[?&]v=/.test(req.url);   // vendor/ sense ?v=: es revalida en segon pla com la resta
   return caches.open(CAU_ESTATIC).then(function (c) {
     return c.match(req).then(function (desat) {
-      if (desat && immutable) { return desat; }   // ?v=: no cal tornar-lo a demanar
-      var xarxa = fetch(req).then(function (r) {
-        // Més antic que la pàgina que el demana: pot ser el contingut vell amb el ?v= nou. S'ensenya, però no es desa per sempre
-        if (r && r.ok && r.type === 'basic' && !(immutable && anterior(r, pubPagines))) {
-          e.waitUntil(c.put(req, r.clone()).catch(function () {}));
+      var dubte = !!desat && dubtos(desat);
+      if (desat && immutable && !dubte) { return desat; }   // ?v=: no cal tornar-lo a demanar
+      var xarxa = (dubte ? revalida(req) : fetch(req)).then(function (r) {
+        if (r && r.ok && r.type === 'basic') {
+          e.waitUntil(desaEstatic(c, req, r.clone()).catch(function () {}));
         }
         return r;
       });
+      if (dubte) {   // primer la xarxa; si falla o triga, el desat
+        return Promise.race([xarxa, new Promise(function (ok) { setTimeout(ok, TEMPS_XARXA); })])
+          .then(function (r) { return r && r.ok ? r : desat; }, function () { return desat; });
+      }
       if (desat) {
         e.waitUntil(xarxa.catch(function () {}));
         return desat;
@@ -411,7 +423,7 @@ function desaEstat(llengua) {
   }
   function estatic(url) {
     return caches.open(CAU_ESTATIC).then(function (c) {
-      return c.match(url).then(function (ja) { if (ja) { return; } return fetch(url).then(function (r) { if (r && r.ok && r.type === 'basic' && !anterior(r, pubPagines)) { return c.put(url, r); } }); });
+      return c.match(url).then(function (ja) { if (ja && !dubtos(ja)) { return; } return fetch(url, { cache: ja ? 'no-cache' : 'default' }).then(function (r) { if (r && r.ok && r.type === 'basic') { return desaEstatic(c, url, r); } }); });
     }).catch(function () {});
   }
   // Pàgines: i els seus CSS i JS (els ?v= de la pàgina d'avui; la <base> de les pàgines es/ en/ apunta a l'arrel)
