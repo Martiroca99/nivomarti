@@ -425,7 +425,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=24', 'gruix.js?v=8'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=24', 'gruix.js?v=9'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);

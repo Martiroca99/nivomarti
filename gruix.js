@@ -42,7 +42,7 @@
     var e = est.filter(function (x) { return M.vent.indexOf(x.codi) < 0 && x.alt >= M.z_min && isFinite(x.v); }), n = e.length;
     if (n < (minim || M.min_estacions)) { return null; }
     var P = e.map(function (x) { var o = orienta(M, x.alt, M.nord[x.codi] || 0); return { x: x.lon * KM * COS, y: x.lat * KM, d: o.z, f: o.f, l: x.lat - M.lat_0 }; });
-    var A = [], y = [], i, j;
+    var A = [], y = [], K, Y, i, j;
     for (i = 0; i < n; i++) {
       A.push([]);
       for (j = 0; j < n; j++) { A[i].push(Math.exp(-Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y) / M.abast_km) + (i === j ? M.pepita : 0)); }
@@ -50,8 +50,25 @@
       y.push(M.lineal ? e[i].v : Math.sqrt(Math.max(0, e[i].v) / P[i].f));
     }
     [function () { return 1; }, function (p) { return p.d; }, function (p) { return p.l; }].forEach(function (g) { A.push(P.map(g).concat(0, 0, 0)); y.push(0); });
+    K = A.map(function (f) { return f.slice(); }); Y = y.slice();   // resol() els fa malbé, i desviacio() els necessita
     var s = resol(A, y);
-    return s && { M: M, P: P, w: s.slice(0, n), a: s[n], b: s[n + 1], c: s[n + 2], n: n };
+    return s && { M: M, P: P, K: K, Y: Y, w: s.slice(0, n), a: s[n], b: s[n + 1], c: s[n + 2], n: n };
+  }
+  // Desviació de l'estimació (en arrel de cm) en un punt: v·(s² + s0), amb v la variància del krigatge i s² la de les lectures del dia
+  function desviacio(aj, lat, lon, alt, nord) {
+    var o = orienta(aj.M, alt, nord), l = lat - aj.M.lat_0, x = lon * KM * COS, y = lat * KM, i, v = 1 + aj.M.pepita;
+    if (aj.s2 === undefined) {   // residus · pesos: w ja és C⁻¹·(y - F·b)
+      for (aj.s2 = 0, i = 0; i < aj.n; i++) { aj.s2 += aj.w[i] * (aj.Y[i] - aj.a - aj.b * aj.P[i].d - aj.c * aj.P[i].l) / (aj.n - 3); }
+    }
+    var k = aj.P.map(function (p) { return Math.exp(-Math.hypot(p.x - x, p.y - y) / aj.M.abast_km); }).concat(1, o.z, l);
+    var t = resol(aj.K.map(function (f) { return f.slice(); }), k.slice());
+    for (i = 0; i < k.length; i++) { v -= k[i] * t[i]; }
+    return Math.sqrt(v * (aj.s2 + aj.M.marge.s0));
+  }
+  // Entre quins gruixos cauen 8 de cada 10 mesures quan el mapa dona g cm en aquest punt
+  function interval(aj, lat, lon, alt, nord, g) {
+    var sd = desviacio(aj, lat, lon, alt, nord), f = orienta(aj.M, alt, nord).f, m = Math.sqrt(g / f), q = aj.M.marge;
+    return { p10: Math.pow(Math.max(0, m + q.q10 * sd), 2) * f, p90: Math.pow(m + q.q90 * sd, 2) * f };
   }
   function regional(aj, lat, lon) {   // a + c·latitud + S(x, y)
     var x = lon * KM * COS, y = lat * KM, s = aj.a + aj.c * (lat - aj.M.lat_0);
@@ -65,7 +82,7 @@
       lat_0: M.lat_0, nord: {}, salt_m: 0, obaga: 0, solana: 0 };
   }
   function canvi(aj, lat, lon, alt) { return regional(aj, lat, lon) + aj.b * Math.min(alt, aj.M.cap_m) / 1000; }
-  var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, gruix: gruix, orienta: orienta };
+  var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, gruix: gruix, orienta: orienta, desviacio: desviacio, interval: interval };
   if (typeof module !== 'undefined' && module.exports) { module.exports = nucli; return; }
 
   // =================== DADES ===================
@@ -95,6 +112,7 @@
       im.onerror = ko; im.src = u;
     });
   }
+  function rodo5(x) { return Math.round(x / 5) * 5; }
   function respira() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
 
   // Les dues imatges de satèl·lit: la de les zones del Pirineu català (1-7) i la d'Andorra (parròquies, 8-14). La pàgina d'Andorra
@@ -232,7 +250,6 @@
     }), 8);
   }
   function ajustaAra(M, est) { return ajusta(M, est.map(function (e) { return { codi: e.codi, alt: e.alt, lat: e.lat, lon: e.lon, v: e.gruix }; })); }
-  function marge(M, g) { return M.marges.filter(function (q) { return g >= q.de && g < q.a; })[0] || M.marges[M.marges.length - 1]; }
   // Gruix mitjà d'uns quants punts, amb la mateixa regla que el mapa (fitxes de cims, estacions i rutes, llocs.js).
   // grups: [[[altitud, índex d'orientació x 100, 1 si la imatge hi veia neu], ...], ...]. Torna {t, grups: [{g, p10, p90}]}
   function llocs(data, lat, lon, grups) {
@@ -240,13 +257,14 @@
       var M = r[0], ara = ajustaAra(M, r[1]), des = desDeImatge(M, r[1], data);
       if (!ara) { throw new Error('poques'); }
       return { t: Math.max.apply(null, r[1].map(function (e) { return e.t; })), grups: grups.map(function (pp) {
-        var s = 0;
+        var s = 0, z = 0, nn = 0;
         pp.forEach(function (p) {
+          z += p[0]; nn += p[1] / 100;
           var tot = p[2] || des.vella, aj = tot ? ara : des.aj, g = aj ? gruix(aj, lat, lon, p[0], p[1] / 100) : 0;
           s += p[2] ? Math.max(1, g) : !tot && g < NOU_MIN ? 0 : g;
         });
-        var g = s / pp.length, m = marge(M, g);
-        return { g: g, p10: m.p10, p90: m.p90 };
+        var g = s / pp.length, m = interval(ara, lat, lon, z / pp.length, nn / pp.length, g);
+        return { g: g, p10: rodo5(m.p10), p90: rodo5(m.p90) };
       }) };
     });
   }
@@ -273,7 +291,7 @@
         if (p.alt < M.z_min) { return p.neu === 0 ? 0 : null; }   // per sota de 1.000 m el mapa no pinta gruix
         var tot = p.neu !== 0 || des.vella, aj = tot ? ara : des.aj, g = aj ? gruix(aj, p.lat, p.lon, p.alt, nord(p)) : 0;
         return p.neu ? Math.max(1, g) : !tot && g < NOU_MIN ? 0 : g;
-      }), marge: function (g) { return marge(M, g); }, marges: M.marges };
+      }), interval: function (i, g) { return interval(ara, punts[i].lat, punts[i].lon, punts[i].alt, nord(punts[i]), g); } };
     });
   }
   function calcula(F, per) {   // per: {data de la imatge: estacions}
@@ -326,7 +344,7 @@
       }
       if (y0 < h) { return respira().then(tros); }
       function mitjana(de, fins) { var s = 0, p = 0; for (var z = de; z <= fins; z++) { s += suma[z]; p += pes[z]; } return p ? s / p : null; }
-      return { img: img, val: val, F: F, n: ara.n, vella: vella, t: Math.max.apply(null, est.map(function (e) { return e.t; })), mitjana: mitjana };
+      return { img: img, val: val, F: F, n: ara.n, aj: ara, vella: vella, t: Math.max.apply(null, est.map(function (e) { return e.t; })), mitjana: mitjana };
     }
     return Promise.resolve().then(tros);
   }
@@ -598,10 +616,11 @@
     if (!inf || F.alt[i] < F.M.z_min) { return ''; }
     if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[i]) : ''; }
     if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>sense neu o quasi gens</span></b>'; }
-    var m = marge(F.M, g);
+    var m = interval(res.aj, o.lat, o.lon, F.alt[i], F.nord[i] / 100, g);
     var cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(g) + '</span></b> ' + BETA + '<br><small>';
     if (!res.vella[q] && !(inf >> 4)) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(F.im[q].data)) + '</span></small>'; }
-    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(m.p10) + ' i ' + nf(m.p90) + ' cm</span></small>';
+    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + ' cm</span>' +
+      (F.alt[i] > 2700 ? ' <span>Per sobre de 2.700 m no hi ha cap estació per comprovar-ho.</span>' : '') + '</small>';
   }
   arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt };
 })(typeof window !== 'undefined' ? window : this);
