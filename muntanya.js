@@ -105,7 +105,9 @@
     ['la-molina', 'La Molina', 'estacio', 42.3244, 1.9444, 2000, 'N'],
     ['nuria', 'Vall de Núria', 'estacio', 42.3961, 2.1570, 2050, 'O'],
     ['vallter', 'Vallter 2000', 'estacio', 42.4270, 2.2565, 2250, 'E'],
-    ['ref-colomers', 'Refugi de Colomèrs', 'refugi', 42.6243, 0.9206, 2135, 'N'],
+    // Orientació dels refugis: la que domina en 250 m (ICGC). A molts, en fons de vall, no en domina cap amb claredat; quan el satèl·lit la
+    // contradiu (Ventosa, Estany Llong) es queda la d'abans, comprovada amb 182 setmanes d'imatges (desembre del 2026)
+    ['ref-colomers', 'Refugi de Colomèrs', 'refugi', 42.6243, 0.9206, 2135, 'E'],
     ['ref-restanca', 'Refugi de la Restanca', 'refugi', 42.6347, 0.8547, 2010, 'N'],
     ['ref-saboredo', 'Refugi de Saboredo', 'refugi', 42.6211, 0.9634, 2298, 'N'],
     ['ref-amitges', "Refugi d'Amitges", 'refugi', 42.5967, 0.9846, 2370, 'S'],
@@ -116,7 +118,7 @@
     ['ref-vallferrera', 'Refugi de Vallferrera', 'refugi', 42.6251, 1.3879, 1940, 'O'],
     ['ref-malniu', 'Refugi de Malniu', 'refugi', 42.4644, 1.7860, 2138, 'S'],
     ['ref-estasen', 'Refugi Lluís Estasen', 'refugi', 42.2453, 1.7162, 1673, 'N'],
-    ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1367, 1.7628, 1805, 'N'],
+    ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1367, 1.7628, 1805, 'O'],
     ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4197, 2.2577, 2236, 'E'],
     ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S'],
     // Els altres refugis de dades/refugis.json dins les zones; orientació: la més repetida en 250 m (relleu de 30 m)
