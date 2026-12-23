@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=5184a1cc">
+  <link rel="stylesheet" href="estil.min.css?v=42a935b0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -965,7 +965,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
       <span class="peu-mapa" id="mapa-cercles" hidden>Els números dins dels cercles són els centímetres de neu que hi ha ara a cada estació.</span>
-      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Llegenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreny es veu i no hi ha neu"><i class="m-sense"></i> Sense neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació (XEMA o Andorra): gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span></span></details>
+      <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Llegenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreny es veu i no hi ha neu"><i class="m-sense"></i> Sense neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació (XEMA o Andorra): gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punt amb una lectura al dia (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i, per apropar-te, pessiga amb dos dits o fes servir + / − (al mòbil surten amb el mapa a pantalla completa). Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
@@ -1306,7 +1306,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=25',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=26',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
 </script>
 <script>
@@ -3061,6 +3061,8 @@ quanScripts(function () {
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
       var gAndorra = window.XemaMapa.capaAndorra(mapaL, ctrlCapes, { data: m.data });   // les d'Andorra, amb el mateix dibuix
       var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra); document.getElementById('mapa-cercles').hidden = llXema.hidden; };
+      var gVeines = window.XemaMapa.capaVeines(mapaL, ctrlCapes, { data: m.data });
+      gVeines.on('add remove', function () { document.getElementById('ll-veines').hidden = !mapaL.hasLayer(gVeines); }); document.getElementById('ll-veines').hidden = !mapaL.hasLayer(gVeines);
       [gXema, gAndorra].forEach(function (g) { g.on('add remove', function () { setTimeout(pintaLlXema, 0); }); }); pintaLlXema();
     }
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
@@ -3137,7 +3139,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=9'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=10'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3947,6 +3949,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=9" defer></script>
 <script src="diari.js?v=10" defer></script>
-<script src="targeta.js?v=17" defer></script>
+<script src="targeta.js?v=18" defer></script>
 </body>
 </html>
