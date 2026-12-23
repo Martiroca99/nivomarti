@@ -1,6 +1,9 @@
 """Prova de qualitat/meteo/meteo.py amb estacions inventades, sense xarxa: python3 .github/scripts/prova_meteo.py"""
+import http.client
+import io
 import sys
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 import pandas as pd
@@ -52,4 +55,13 @@ g = np.meshgrid(M.LA4, M.LO4, indexing='ij')
 b = M.bilineal((3 * g[0] + 2 * g[1]).ravel()[None])[0]
 q = np.meshgrid(M.LA, M.LO, indexing='ij')
 assert np.abs(b - (3 * q[0] + 2 * q[1]))[1:-1, 1:-1].max() < 1e-3
+
+# Una descàrrega tallada a mig camí es torna a demanar (23-XII-2026: el servidor de la XEMA va tallar una resposta)
+class Tallada(io.BytesIO):
+    def read(self, *_):
+        raise http.client.IncompleteRead(b'mig')
+
+
+with mock.patch('urllib.request.urlopen', side_effect=[Tallada(), io.BytesIO(b'sencer')]), mock.patch('time.sleep'):
+    assert M.obre('https://exemple.cat') == b'sencer'
 print('Meteorologia del mapa diari: correcte')

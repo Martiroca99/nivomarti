@@ -26,6 +26,7 @@ MÈTODE
 """
 import gzip
 import html
+import http.client
 import json
 import os
 import re
@@ -74,12 +75,15 @@ LA4, LO4 = np.arange(42.98, 42.0, -.04), np.arange(.42, 2.7, .04)               
 
 # ---------------------------------------------------------------- baixada
 
+TALLS = (OSError, http.client.HTTPException)       # IncompleteRead, una resposta tallada, no és un OSError
+
+
 def obre(url, intents=5, espera=300):
     for i in range(intents):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=espera) as f:
                 return f.read()
-        except OSError:
+        except TALLS:
             if i == intents - 1:
                 raise
             time.sleep(3 * 2 ** i)
@@ -128,7 +132,7 @@ def baixa(dir_, d0, d1):
              ('mes_hasta', y.month), ('any_hasta', y.year)] + [('dades', n) for n in ('prec', 'temp', 'vel_vent_mitj10min', 'hum')]
         try:
             desa(f'{dir_}/ad_{codi}_{x}.html.gz', gzip.compress(obre('https://www.meteo.ad/climatologia/list2?' + urllib.parse.urlencode(q), 3, 60), 3))
-        except OSError as err:                       # sense Andorra el càlcul continua: les altres dues xarxes l'envolten
+        except TALLS as err:                       # sense Andorra el càlcul continua: les altres dues xarxes l'envolten
             print(f'Andorra {codi} {x}: {err}')
     trams = []
     x = d0
