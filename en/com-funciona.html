@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=cf5479fd"></script>
-  <script src="i18n/idioma.js?v=10"></script>
+  <script src="i18n/en.js?v=70a3d567"></script>
+  <script src="i18n/idioma.js?v=11"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
@@ -743,12 +743,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confidence</th><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least half of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap). Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
-      <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs)</td></tr>
+      <tr><td><span class="confianca alta">High confidence</span></td><td class="ajusta">Image 5 days old or less and at least 70 % of the zone visible</td><td class="ajusta">Sentinel-2 passes every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap). Between two clear images 5 days or less apart, a zone's % snow-covered changes by a median of 5 points (562 pairs)</td></tr>
+      <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old, or between 50 and 70 % of the zone visible</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs). With 50–70 % visible, the difference from MODIS is half as large again as with clear images (a mean of 7.6 points against 5.1; 175 cases); with 70–90 %, almost the same (5.4)</td></tr>
       <tr><td><span class="confianca baixa">Low confidence</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">Our own check with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). Days are counted in Catalan time, from the image date to today.</p>
+  <p class="peu">Our own check with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). It is also compared with the MODIS % snow-covered of the same day, converted to the Sentinel-2 scale using the clear days of each zone. Days are counted in Catalan time, from the image date to today.</p>
   </details>
 
 
@@ -1123,7 +1123,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
