@@ -1,13 +1,13 @@
 {
  "hiverns": "2021-22 a 2025-26",
- "nevades": 70,
- "casos": 1469,
+ "nevades": 69,
+ "casos": 1421,
  "error": 7.3,
- "casos_5": 873,
- "mesura_5": 22.9,
- "error_5": 8.8,
- "error_5_mitjana": 10.7,
- "casos_30": 197,
+ "casos_5": 862,
+ "mesura_5": 22.8,
+ "error_5": 8.7,
+ "error_5_mitjana": 10.6,
+ "casos_30": 194,
  "mesura_30": 52,
  "mapa_30": 39
 }

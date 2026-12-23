@@ -1,7 +1,8 @@
 // «Les nevades d'aquest hivern» (cronica.html): una fitxa per nevada, amb el que ha guanyat cada estació, la durada i el mapa estimat.
 // Dades: dades/nevades/AAAA.json i un mapa per nevada (scripts/nevades.py, sense Earth Engine). Manen les mesures: el mapa va per sota.
 // Es carrega quan el bloc és a prop de la pantalla. Textos en ca/es/en aquí mateix, amb translate="no". Estils: fitxa-nevada.css.
-// Enllaç directe a una nevada: cronica.html#nevada-AAAA-MM-DD
+// A sota, plegades, les dels hiverns passats (des del 2021-22): res no es baixa fins que s'obren.
+// Enllaç directe a una nevada, d'aquest hivern o d'un altre: cronica.html#nevada-AAAA-MM-DD
 (function () {
   'use strict';
   var sec = document.getElementById('nevades');
@@ -10,7 +11,8 @@
   // Els mateixos graons i colors que «Neu nova 24 h» (gruix.js, NOVA; scripts/nevades.py, CLASSES)
   var CLASSES = [[3, '#e3f5ff'], [5, '#bfe5fd'], [10, '#8fcdf8'], [15, '#5aaef0'], [20, '#2f86e3'], [30, '#2560cc'], [40, '#3f3fb8'], [50, '#6a2fae'], [75, '#94229f']];
   var T = {
-    ca: { tria: 'Tria una nevada', mitjana: 'de mitjana a les {0} estacions de 2.000 m o més', mes: '{0} ({1} m), on més', zero: 'No hi ha crescut:', dia: 'dia', dies: 'dies',
+    ca: { passats: 'Nevades d\'altres hiverns, des del 2021\u201122', triaH: 'Tria un hivern', hivern: 'L\'hivern {0} hi va haver {1} nevades. La que més va fer créixer el gruix a les estacions altes, la del {2}: +{3} cm de mitjana.',
+      tria: 'Tria una nevada', mitjana: 'de mitjana a les {0} estacions de 2.000 m o més', mes: '{0} ({1} m), on més', zero: 'No hi ha crescut:', dia: 'dia', dies: 'dies',
       durada: 'del migdia del {0} al del {1}', fort: 'El tram amb més neu: del {0} al {1}, +{2} cm de mitjana a les estacions altes.', curs: 'Encara pot créixer: hi ha lectures fins al {0}.',
       mapa: 'Gruix guanyat, estimat', escala: 'Escala de colors del gruix guanyat, en centímetres', alt: 'Mapa estimat del gruix guanyat a la nevada {0}. Les mesures de cada estació són a la llista.',
       cercles: 'Els cercles són el que ha mesurat cada estació, en cm. Si el mapa i una estació no coincideixen, val l\'estació.',
@@ -20,7 +22,8 @@
       com2: 'El mapa reparteix el que han guanyat les estacions catalanes, andorranes i franceses segons l\'altitud i la distància, com la <a href="com-funciona.html#gruix-24h">neu nova en 24 h</a>. Provat amagant cada estació en {0} nevades de cinc hiverns (2021-22 a 2025-26): on la mesura era de 5 cm o més, l\'error és de {1} cm; amb la mitjana de les altres estacions seria de {2}. Només es pinta a partir de 3 cm i de 1.000 m. A les carenes ventoses el vent s\'emporta la neu: surten a la llista, però no entren al mapa.',
       com3: 'Les dates poden no coincidir amb les de <a href="clima.html#grans-nevades">les grans nevades des del 2000</a>, que surten del satèl·lit i no de les estacions. Fonts: Meteocat (XEMA), Servei Meteorològic Nacional d\'Andorra i Météo-France.',
       cap: 'Aquest hivern encara no hi ha hagut cap nevada de {0} cm o més a {1} estacions alhora.', error: 'No s\'han pogut carregar les nevades.', beta: 'Estimació, no una mesura. Mira com es calcula.' },
-    es: { tria: 'Elige una nevada', mitjana: 'de media en las {0} estaciones de 2.000 m o más', mes: 'en {0} ({1} m), donde más', zero: 'No ha crecido en:', dia: 'día', dies: 'días',
+    es: { passats: 'Nevadas de otros inviernos, desde 2021\u201122', triaH: 'Elige un invierno', hivern: 'En el invierno {0} hubo {1} nevadas. La que más hizo crecer el espesor en las estaciones altas, la del {2}: +{3} cm de media.',
+      tria: 'Elige una nevada', mitjana: 'de media en las {0} estaciones de 2.000 m o más', mes: 'en {0} ({1} m), donde más', zero: 'No ha crecido en:', dia: 'día', dies: 'días',
       durada: 'del mediodía del {0} al del {1}', fort: 'El tramo con más nieve: del {0} al {1}, +{2} cm de media en las estaciones altas.', curs: 'Aún puede crecer: hay lecturas hasta el {0}.',
       mapa: 'Espesor ganado, estimado', escala: 'Escala de colores del espesor ganado, en centímetros', alt: 'Mapa estimado del espesor ganado en la nevada {0}. Las medidas de cada estación están en la lista.',
       cercles: 'Los círculos son lo que ha medido cada estación, en cm. Si el mapa y una estación no coinciden, vale la estación.',
@@ -30,7 +33,8 @@
       com2: 'El mapa reparte lo que han ganado las estaciones catalanas, andorranas y francesas según la altitud y la distancia, como la <a href="com-funciona.html#gruix-24h">nieve nueva en 24 h</a>. Probado ocultando cada estación en {0} nevadas de cinco inviernos (2021-22 a 2025-26): donde la medida era de 5 cm o más, el error es de {1} cm; con la media de las otras estaciones sería de {2}. Solo se pinta a partir de 3 cm y de 1.000 m. En las crestas ventosas el viento se lleva la nieve: salen en la lista, pero no entran en el mapa.',
       com3: 'Las fechas pueden no coincidir con las de <a href="clima.html#grans-nevades">las grandes nevadas desde 2000</a>, que salen del satélite y no de las estaciones. Fuentes: Meteocat (XEMA), Servicio Meteorológico Nacional de Andorra y Météo-France.',
       cap: 'Este invierno todavía no ha habido ninguna nevada de {0} cm o más en {1} estaciones a la vez.', error: 'No se han podido cargar las nevadas.', beta: 'Estimación, no una medida. Mira cómo se calcula.' },
-    en: { tria: 'Choose a snowfall', mitjana: 'on average at the {0} stations at 2,000 m or higher', mes: 'at {0} ({1} m), the most', zero: 'No gain at:', dia: 'day', dies: 'days',
+    en: { passats: 'Snowfalls in other winters, since 2021\u201122', triaH: 'Choose a winter', hivern: 'Winter {0} had {1} snowfalls. The one that raised the depth most at the high stations was {2}: +{3} cm on average.',
+      tria: 'Choose a snowfall', mitjana: 'on average at the {0} stations at 2,000 m or higher', mes: 'at {0} ({1} m), the most', zero: 'No gain at:', dia: 'day', dies: 'days',
       durada: 'from midday on {0} to midday on {1}', fort: 'The snowiest stretch: {0} to {1}, +{2} cm on average at the high stations.', curs: 'It may still grow: readings run up to {0}.',
       mapa: 'Depth gained, estimated', escala: 'Colour scale of the depth gained, in centimetres', alt: 'Estimated map of the depth gained in the snowfall of {0}. The measurements of each station are in the list.',
       cercles: 'The circles show what each station measured, in cm. Where the map and a station disagree, trust the station.',
@@ -41,7 +45,7 @@
       com3: 'Dates may differ from those of <a href="clima.html#grans-nevades">the major snowfalls since 2000</a>, which come from the satellite, not the stations. Sources: Meteocat (XEMA), the National Meteorological Service of Andorra and Météo-France.',
       cap: 'So far this winter there has been no snowfall of {0} cm or more at {1} stations at once.', error: 'The snowfalls could not be loaded.', beta: 'An estimate, not a measurement. See how it is calculated.' }
   };
-  var L = T[LANG] || T.ca, cos = document.getElementById('nv-cos'), D = null;
+  var L = T[LANG] || T.ca, cos = document.getElementById('nv-cos'), PRIMER = 2021, ARA = 0, H = {};      // H: les temporades baixades
   function f(t) { for (var i = 1; i < arguments.length; i++) { t = t.split('{' + (i - 1) + '}').join(arguments[i]); } return t; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0, useGrouping: 'always' }); }
@@ -53,7 +57,7 @@
   function nom(e) { return e.nom.replace(/^el /, LANG === 'ca' ? 'El ' : ''); }   // «el Port del Comte»: amb majúscula quan va sol
   function a(e) { return LANG !== 'ca' ? nom(e) : /^el /.test(e.nom) ? 'al ' + e.nom.slice(3) : 'a ' + e.nom; }
 
-  function mapa(e) {
+  function mapa(e, D) {
     var punts = e.est.filter(function (s) { return s.x >= 1 && s.x <= 99; }).slice().reverse();   // la que més, a sobre de tot
     var grad = CLASSES.map(function (c, i) { return c[1] + ' ' + (100 * i / (CLASSES.length - 1)).toFixed(1) + '%'; }).join(',');
     return '<figure class="nv-mapa"><figcaption><b>' + L.mapa + '</b> <a class="beta" href="com-funciona.html#gruix-24h" title="' + esc(L.beta) + '">BETA</a></figcaption>' +
@@ -66,11 +70,11 @@
   function llista(e) {
     var max = Math.max(1, e.est[0].cm), zero = e.est.filter(function (s) { return !s.cm; });
     return '<div class="nv-est"><h4>' + esc(L.llista) + '</h4><ul>' + e.est.filter(function (s) { return s.cm; }).map(function (s) {
-      return '<li><div><span class="nv-nom"><b>' + esc(nom(s)) + '</b> <small>' + nf(s.z) + '\u00a0m' + (s.vent ? ' · ' + esc(L.vent) : '') + '</small></span><em>' + mes(s.cm) + '\u00a0cm</em></div><div>' +
+      return '<li><div><span class="nv-nom etiqueta"><b>' + esc(nom(s)) + '</b> <small>' + nf(s.z) + '\u00a0m' + (s.vent ? ' · ' + esc(L.vent) : '') + '</small></span><em>' + mes(s.cm) + '\u00a0cm</em></div><div>' +
         '<i aria-hidden="true"><b style="width:' + (100 * s.cm / max).toFixed(1) + '%"></b></i><small class="nv-de">' + esc(cm(f(L.abans, nf(s.abans), nf(s.max)))) + '</small></div></li>';
     }).join('') + '</ul>' + (zero.length ? '<p class="peu">' + esc(L.zero + ' ' + zero.map(nom).join(', ')) + '.</p>' : '') + '</div>';
   }
-  function fitxa(id) {
+  function fitxa(lloc, D, id) {
     var e = D.nevades.filter(function (x) { return x.id === id; })[0], top = e.est[0], h = '';
     h += '<h3 class="nv-titol">' + esc(tram(e.inici, e.fi, { month: 'long', year: 'numeric' })) + '</h3>';
     h += '<div class="cr-film-xifres nv-xifres">' +
@@ -81,46 +85,111 @@
     if (e.mes && e.mes.cm > 0) { t.push(f(L.fort, data(e.mes.dia0, e.mes.dia0.slice(0, 7) === e.mes.dia.slice(0, 7) ? {} : null), data(e.mes.dia), nf(e.mes.cm))); }
     if (e.en_curs) { t.push(f(L.curs, data(D.fins))); }
     if (t.length) { h += '<p>' + esc(cm(t.join(' '))) + '</p>'; }
-    h += '<div class="nv-graella">' + (e.mapa ? mapa(e) : '') + llista(e) + '</div>';
-    document.getElementById('nv-fitxa').innerHTML = h;
-    Array.prototype.forEach.call(cos.querySelectorAll('[data-nv]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-nv') === id ? 'true' : 'false'); });
+    h += '<div class="nv-graella">' + (e.mapa ? mapa(e, D) : '') + llista(e) + '</div>';
+    lloc.querySelector('.nv-fitxa').innerHTML = h;
+    Array.prototype.forEach.call(lloc.querySelectorAll('[data-nv]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-nv') === id ? 'true' : 'false'); });
   }
-  function deHash() { var m = /^#nevada-(\d{4}-\d\d-\d\d)$/.exec(location.hash); return m && D.nevades.some(function (e) { return e.id === m[1]; }) ? m[1] : null; }
+  function deHash() { var m = /^#nevada-(\d{4})-(\d\d)-(\d\d)$/.exec(location.hash); return m && { any: m[1] - (m[2] < 8 ? 1 : 0), id: m.slice(1).join('-') }; }
+  function mitjana(e) { return e.altes ? e.altes.cm : e.est[0].cm; }
+  function hi(D, id) { return D.nevades.some(function (e) { return e.id === id; }); }
 
-  function pinta(d) {
-    D = d; cos.style.minHeight = '';
-    cos.setAttribute('translate', 'no');
-    if (!d.nevades.length) { cos.innerHTML = '<p>' + esc(cm(f(L.cap, d.min_cm, d.min_estacions))) + '</p>'; return; }
-    var N = d.nevades.slice().reverse(), P = d.prova;      // la més nova, primer
-    cos.innerHTML = '<div class="nv-tria" role="group" aria-label="' + esc(L.tria) + '">' + N.map(function (e) {
-      return '<button type="button" data-nv="' + e.id + '"><b>' + esc(tram(e.inici, e.fi, { month: 'short' })) + '</b><span>' + mes(e.altes ? e.altes.cm : e.est[0].cm) + '\u00a0cm</span></button>';
-    }).join('') + '</div><div id="nv-fitxa" aria-live="polite"></div>' +
-      '<details class="plec"><summary>' + esc(L.com) + '</summary><p>' + cm(f(L.com1, d.min_estacions, d.min_cm)) + '</p><p>' + cm(f(L.com2, P.nevades, nf(P.error_5, 1), nf(P.error_5_mitjana, 1))) + '</p><p>' + L.com3 + '</p></details>';
-    cos.querySelector('.nv-tria').addEventListener('click', function (ev) {
+  // La tria de nevades d'una temporada i la fitxa de la triada
+  function tria(lloc, D, id) {
+    var ara = D.temporada === ARA, N = ara ? D.nevades.slice().reverse() : D.nevades;      // aquest hivern, la més nova primer; els altres, per ordre
+    lloc.innerHTML = '<div class="nv-tria" role="group" aria-label="' + esc(L.tria) + '">' + N.map(function (e) {
+      return '<button type="button" data-nv="' + e.id + '"><b>' + esc(tram(e.inici, e.fi, { month: 'short' })) + '</b><span>' + mes(mitjana(e)) + '\u00a0cm</span></button>';
+    }).join('') + '</div><div class="nv-fitxa" aria-live="polite"></div>';
+    lloc.firstChild.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-nv]'); if (!b) { return; }
-      fitxa(b.getAttribute('data-nv'));
+      fitxa(lloc, D, b.getAttribute('data-nv'));
       try { history.replaceState(history.state, '', '#nevada-' + b.getAttribute('data-nv')); } catch (e) {}
     });
-    fitxa(deHash() || N[0].id);
-    var b = cos.querySelector('[aria-pressed="true"]');
-    b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 40;
-    if (deHash()) { sec.scrollIntoView(); }
+    obre(lloc, D, id);
+  }
+  function centra(tira) { var b = tira.querySelector('[aria-pressed="true"]'); if (b) { tira.scrollLeft = b.offsetLeft - tira.offsetLeft - 40; } }
+  function obre(lloc, D, id) { fitxa(lloc, D, id); centra(lloc.firstChild); }
+  // Porta la pantalla a un bloc. Mentre la pàgina s'acaba de carregar, el que hi ha a sobre canvia d'alçada: s'hi torna fins que s'està quiet,
+  // tret que algú ja hagi mogut la pàgina
+  var volta = 0;
+  function ves(el) {
+    var n = 0, meva = ++volta, prou = function () { volta++; };
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { window.addEventListener(t, prou, { once: true, passive: true }); });
+    (function pas() {
+      if (meva !== volta || n++ > 12) { return; }
+      el.scrollIntoView({ behavior: 'instant', block: 'start' });
+      setTimeout(pas, 250);
+    })();
+  }
+  function baixa(a) {
+    return H[a] || (H[a] = fetch('dades/nevades/' + a + '.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).catch(function (e) { delete H[a]; throw e; }));
+  }
+  function falla(lloc) { lloc.textContent = ''; if (window.avisError) { window.avisError(lloc, L.error); } else { lloc.textContent = L.error; } }
+
+  // --- Hiverns passats ---
+  var demanat = 0;
+  function hivern(any, id) {
+    var P = document.getElementById('nv-passats'), lloc = P.querySelector('.nv-hivern'), torn = ++demanat;
+    Array.prototype.forEach.call(P.querySelectorAll('[data-any]'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-any') === any ? 'true' : 'false'); });
+    lloc.setAttribute('aria-busy', 'true');
+    return baixa(any).then(function (D) {
+      if (torn !== demanat) { return; }      // mentrestant se n'ha triat un altre
+      var g = D.nevades.reduce(function (a, b) { return mitjana(b) > mitjana(a) ? b : a; });
+      lloc.innerHTML = '<p>' + esc(cm(f(L.hivern, nomHivern(any), D.nevades.length, tram(g.inici, g.fi, { month: 'long' }), nf(mitjana(g))))) + '</p><div></div>';
+      tria(lloc.lastChild, D, id && hi(D, id) ? id : g.id);
+    }).catch(function () { if (torn === demanat) { falla(lloc); } }).then(function () { if (torn === demanat) { lloc.removeAttribute('aria-busy'); } });
+  }
+  function nomHivern(a) { return a + '\u2011' + String(a + 1).slice(2); }
+  function passats() {
+    var A = [];
+    for (var a = ARA - 1; a >= PRIMER; a--) { A.push(a); }
+    var P = document.createElement('details');
+    P.className = 'plec plec-h3'; P.id = 'nv-passats';
+    P.innerHTML = '<summary>' + esc(L.passats) + '</summary><div class="nv-cos-passats"><div class="nv-tria nv-hiverns" role="group" aria-label="' + esc(L.triaH) + '">' +
+      A.map(function (a) { return '<button type="button" data-any="' + a + '" aria-pressed="false"><b>' + nomHivern(a) + '</b></button>'; }).join('') + '</div><div class="nv-hivern"></div></div>';
+    P.querySelector('.nv-hiverns').addEventListener('click', function (ev) { var b = ev.target.closest('[data-any]'); if (b) { hivern(+b.getAttribute('data-any')); } });
+    P.addEventListener('toggle', function () { if (P.open && !demanat) { hivern(ARA - 1); } });
+    return P;
+  }
+  // Obre la nevada de l'enllaç, si n'hi ha cap; torna si l'ha trobada
+  function segueix() {
+    var h = deHash(), P = document.getElementById('nv-passats');
+    if (!h) { return; }
+    if (h.any === ARA) { baixa(ARA).then(function (D) { if (hi(D, h.id)) { obre(cos.querySelector('.nv-ara'), D, h.id); ves(sec); } }); return; }
+    if (h.any < PRIMER || h.any > ARA) { return; }
+    var va = hivern(h.any, h.id);
+    P.open = true;
+    centra(P.querySelector('.nv-hiverns'));
+    va.then(function () { ves(P); });
+  }
+
+  function pinta(d) {
+    var P = d.prova, com = document.createElement('details'), ara = document.createElement('div');
+    cos.style.minHeight = ''; cos.textContent = '';
+    cos.setAttribute('translate', 'no');
+    ara.className = 'nv-ara';
+    cos.appendChild(ara);
+    if (d.nevades.length) { tria(ara, d, d.nevades[d.nevades.length - 1].id); } else { ara.innerHTML = '<p>' + esc(cm(f(L.cap, d.min_cm, d.min_estacions))) + '</p>'; }
+    cos.appendChild(passats());
+    com.className = 'plec';
+    com.innerHTML = '<summary>' + esc(L.com) + '</summary><p>' + cm(f(L.com1, d.min_estacions, d.min_cm)) + '</p><p>' + cm(f(L.com2, P.nevades, nf(P.error_5, 1), nf(P.error_5_mitjana, 1))) + '</p><p>' + L.com3 + '</p>';
+    cos.appendChild(com);
+    segueix();
   }
 
   var engegat = false;
   function engega() {
     if (engegat) { return; }
     engegat = true;
-    var ara = new Date(), any = ara.getFullYear() - (ara.getMonth() < 10 ? 1 : 0);      // la temporada comença l'1 de novembre
-    function baixa(a) { return fetch('dades/nevades/' + a + '.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
-    var css = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fitxa-nevada.css?v=1'; l.onload = l.onerror = ok; document.head.appendChild(l); });
-    Promise.all([baixa(any), css]).then(function (r) { pinta(r[0]); }).catch(function () {
+    var avui = new Date();
+    ARA = avui.getFullYear() - (avui.getMonth() < 10 ? 1 : 0);      // la temporada comença l'1 de novembre
+    var css = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fitxa-nevada.css?v=2'; l.onload = l.onerror = ok; document.head.appendChild(l); });
+    Promise.all([baixa(ARA), css]).then(function (r) { pinta(r[0]); }).catch(function () {
       engegat = false;
-      cos.setAttribute('translate', 'no'); cos.textContent = ''; cos.style.minHeight = '';
-      if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
+      cos.setAttribute('translate', 'no'); cos.style.minHeight = '';
+      falla(cos);
     });
   }
-  window.addEventListener('hashchange', function () { if (D && deHash()) { fitxa(deHash()); sec.scrollIntoView(); } });
+  window.addEventListener('hashchange', function () { if (document.getElementById('nv-passats')) { segueix(); } });
   if (/^#nevada-/.test(location.hash) || !('IntersectionObserver' in window)) { engega(); return; }
   var io = new IntersectionObserver(function (en) { if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); engega(); } }, { rootMargin: '900px 0px' });
   io.observe(sec);
