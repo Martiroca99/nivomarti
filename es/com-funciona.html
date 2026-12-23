@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=80eb9a25"></script>
+  <script src="i18n/es.js?v=da83ed18"></script>
   <script src="i18n/idioma.js?v=10"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -743,12 +743,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confianza</th><th>Regla</th><th>Por qué</th></tr></thead>
     <tbody>
-      <tr><td><span class="confianca alta">Confianza alta</span></td><td class="ajusta">Imagen de 5 días o menos y al menos la mitad de la zona visible</td><td class="ajusta">Sentinel-2 pasa cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas). Entre dos imágenes despejadas separadas 5 días o menos, el % nevado de una zona cambia de mediana 5 puntos (562 parejas)</td></tr>
-      <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se duplica: 9 puntos de mediana y 23 en el percentil 80 (580 parejas)</td></tr>
+      <tr><td><span class="confianca alta">Confianza alta</span></td><td class="ajusta">Imagen de 5 días o menos y al menos el 70 % de la zona visible</td><td class="ajusta">Sentinel-2 pasa cada 5 días (más a menudo en la mitad este del Pirineo catalán, donde se solapan dos órbitas). Entre dos imágenes despejadas separadas 5 días o menos, el % nevado de una zona cambia de mediana 5 puntos (562 parejas)</td></tr>
+      <tr><td><span class="confianca mitjana">Confianza media</span></td><td class="ajusta">Imagen de 6 a 10 días, o entre el 50 y el 70 % de la zona visible</td><td class="ajusta">Entre 6 y 10 días, el cambio casi se duplica: 9 puntos de mediana y 23 en el percentil 80 (580 parejas). Con un 50–70 % visible, la diferencia con MODIS es la mitad mayor que con imágenes despejadas (7,6 puntos de media y 5,1; 175 casos); con un 70–90 %, casi igual (5,4)</td></tr>
       <tr><td><span class="confianca baixa">Confianza baja</span></td><td class="ajusta">Imagen de más de 10 días, o menos de la mitad de la zona visible</td><td class="ajusta">Más allá de dos pasadas sin imagen válida, el cambio supera los 10 puntos. Y cuando se ve menos de la mitad de la zona, la estimación bajo nubes se equivoca el triple: 9 puntos de mediana, frente a 3 a 4 puntos cuando se ve más de la mitad</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">Contraste propio con la serie Sentinel-2 de la web (temporadas 2017–2026, sin Earth Engine): <code>qualitat/proves/confianca.py</code>. El error bajo nubes se mide comparando el % nevado de cada día nublado con la interpolación entre los días despejados cercanos (6 días o menos). Los días cuentan en hora de Cataluña, desde el día de la imagen hasta hoy.</p>
+  <p class="peu">Contraste propio con la serie Sentinel-2 de la web (temporadas 2017–2026, sin Earth Engine): <code>qualitat/proves/confianca.py</code>. El error bajo nubes se mide comparando el % nevado de cada día nublado con la interpolación entre los días despejados cercanos (6 días o menos). También se compara con el % nevado MODIS del mismo día, pasado a la escala de Sentinel-2 con los días despejados de cada zona. Los días cuentan en hora de Cataluña, desde el día de la imagen hasta hoy.</p>
   </details>
 
 
@@ -1123,7 +1123,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

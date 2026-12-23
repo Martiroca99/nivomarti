@@ -361,6 +361,8 @@ T = {
         'estable': 'Setmana estable per a la neu al Pirineu', 'primera': 'Primera crònica de la temporada', 'poca': 'Molt poca neu al Pirineu: {0} km²', 'sense': 'Setmana sense imatges noves del satèl·lit',
         'ara': 'El {0}, el satèl·lit Sentinel-2 veia {1} km² nevats al Pirineu català, {2} % del terreny per sobre dels 1.000 m.',
         'compara': ' A la imatge clara anterior, del {0}, n\'hi havia {1} km²: la superfície nevada ha variat {2} km².',
+        # Si entremig hi ha una altra imatge clara, la que es compara no és «l'anterior»
+        'compara_mig': ' El {0} n\'hi havia {1} km²: la superfície nevada ha variat {2} km².',
         'repe': ' No hi ha cap imatge clara més nova: és la mateixa que la setmana passada.',
         'parcials': ' Sentinel-2 també hi va passar {0}, però la passada només cobria la part est, menys de la meitat de l\'àrea.', 'dia': 'el {0}',
         'passades': ' Des de llavors el satèl·lit hi ha passat {0}, però amb massa núvols per comptar la neu (cal veure almenys el {1} % del terreny).', 'pas': 'el {0} ({1} % visible)', 'i': ' i ',
@@ -377,7 +379,7 @@ T = {
         'a': 'a',
         'pic': ' Entremig, el {0}, havia arribat a {1} km².',
         'cota': 'La cota de neu (on més de la meitat del terreny és nevat) és cap als {0} m a les obagues', 'cota_s': ' i cap als {0} m a les solanes', 'cota_s_no': ', i a les solanes la neu encara no cobreix la meitat del terreny', 'cota_s_nf': '; a les solanes no se\'n pot donar cap de fiable',
-        'cota_dif': ' ({0} m respecte a la imatge anterior)', 'punt': '.',
+        'cota_dif': ' ({0} m respecte a la imatge anterior)', 'cota_dif_mig': ' ({0} m respecte a la imatge del {1})', 'punt': '.',
         'pos': 'Per a la data del {0}, aquesta és la {1} temporada amb més neu de les {2} que es poden comparar. ', 'pos1': 'Per a la data del {0}, aquesta és la temporada amb més neu de les {2} que es poden comparar. ', 'posn': 'Per a la data del {0}, aquesta és la temporada amb menys neu de les {2} que es poden comparar. ',
         'hab': 'Comparada amb la mitjana de les {0} temporades comparables vistes per Sentinel-2 des del 2017, la superfície nevada del {1} és {2} % de l\'habitual: {3}.',
         'modis': ' Amb la perspectiva més llarga dels hiverns des del 2000 (satèl·lit MODIS, de menys detall), és la {0} temporada amb més neu en aquesta data, de {1}.',
@@ -396,6 +398,7 @@ T = {
         'estable': 'Semana estable para la nieve en el Pirineo', 'primera': 'Primera crónica de la temporada', 'poca': 'Muy poca nieve en el Pirineo: {0} km²', 'sense': 'Semana sin imágenes nuevas del satélite',
         'ara': 'El {0}, el satélite Sentinel-2 veía {1} km² nevados en el Pirineo catalán, el {2} % del terreno por encima de 1.000 m.',
         'compara': ' En la imagen clara anterior, del {0}, había {1} km²: la superficie nevada ha variado {2} km².',
+        'compara_mig': ' El {0} había {1} km²: la superficie nevada ha variado {2} km².',
         'repe': ' No hay ninguna imagen clara más reciente: es la misma que la semana pasada.',
         'parcials': ' Sentinel-2 también pasó {0}, pero el paso solo cubría la parte este, menos de la mitad del área.', 'dia': 'el {0}',
         'passades': ' Desde entonces el satélite ha pasado {0}, pero con demasiadas nubes para contar la nieve (hay que ver al menos el {1} % del terreno).', 'pas': 'el {0} ({1} % visible)', 'i': ' y ',
@@ -412,7 +415,7 @@ T = {
         'a': 'en',
         'pic': ' Entre medias, el {0}, había llegado a {1} km².',
         'cota': 'La cota de nieve (donde más de la mitad del terreno está nevado) está hacia los {0} m en las umbrías', 'cota_s': ' y hacia los {0} m en las solanas', 'cota_s_no': ', y en las solanas la nieve aún no cubre la mitad del terreno', 'cota_s_nf': '; en las solanas no se puede dar ninguna fiable',
-        'cota_dif': ' ({0} m respecto a la imagen anterior)', 'punt': '.',
+        'cota_dif': ' ({0} m respecto a la imagen anterior)', 'cota_dif_mig': ' ({0} m respecto a la imagen del {1})', 'punt': '.',
         'pos': 'Para la fecha del {0}, esta es la {1} temporada con más nieve de las {2} que se pueden comparar. ', 'pos1': 'Para la fecha del {0}, esta es la temporada con más nieve de las {2} que se pueden comparar. ', 'posn': 'Para la fecha del {0}, esta es la temporada con menos nieve de las {2} que se pueden comparar. ',
         'hab': 'Comparada con la media de las {0} temporadas comparables vistas por Sentinel-2 desde 2017, la superficie nevada del {1} es el {2} % de lo habitual: {3}.',
         'modis': ' Con la perspectiva más larga de los inviernos desde 2000 (satélite MODIS, de menos detalle), es la {0} temporada con más nieve en esta fecha, de {1}.',
@@ -431,6 +434,7 @@ T = {
         'estable': 'A steady week for snow in the Pyrenees', 'primera': 'First weekly report of the season', 'poca': 'Very little snow in the Pyrenees: {0} km²', 'sense': 'A week with no new satellite images',
         'ara': 'On {0}, the Sentinel-2 satellite saw {1} km² of snow in the Catalan Pyrenees, {2} % of the ground above 1,000 m.',
         'compara': ' In the previous clear image, from {0}, there were {1} km²: the snow-covered area changed by {2} km².',
+        'compara_mig': ' On {0} there were {1} km²: the snow-covered area changed by {2} km².',
         'repe': ' There is no newer clear image: it is the same one as last week.',
         'parcials': ' Sentinel-2 also flew over on {0}, but the pass covered only the eastern part, less than half of the area.', 'dia': '{0}',
         'passades': ' Since then the satellite has flown over on {0}, but with too much cloud to measure the snow (at least {1} % of the ground must be visible).', 'pas': '{0} ({1} % visible)', 'i': ' and ',
@@ -447,7 +451,7 @@ T = {
         'a': 'in',
         'pic': ' In between, on {0}, it had reached {1} km².',
         'cota': 'The snow line (where more than half the ground is snow-covered) is at around {0} m on north-facing slopes', 'cota_s': ' and around {0} m on south-facing slopes', 'cota_s_no': ', while on south-facing slopes snow still covers less than half the ground', 'cota_s_nf': '; no reliable snow line can be given for south-facing slopes',
-        'cota_dif': ' ({0} m compared with the previous image)', 'punt': '.',
+        'cota_dif': ' ({0} m compared with the previous image)', 'cota_dif_mig': ' ({0} m compared with the image from {1})', 'punt': '.',
         'pos': 'For {0}, this is the {1} snowiest of the {2} seasons that can be compared. ', 'pos1': 'For {0}, this is the snowiest of the {2} seasons that can be compared. ', 'posn': 'For {0}, this is the least snowy of the {2} seasons that can be compared. ',
         'hab': 'Compared with the average of the {0} comparable seasons seen by Sentinel-2 since 2017, the snow-covered area on {1} is {2} % of normal: {3}.',
         'modis': ' Over the longer view of the winters since 2000 (MODIS satellite, less detailed), it is the {0} snowiest season on this date, out of {1}.',
@@ -503,6 +507,16 @@ def cims_de(D, imatge, previ):
     return None
 
 
+def modis_encaixa(m, h, imatge):
+    """El rànquing MODIS només acompanya el de Sentinel-2 si parla de la mateixa neu: no pot ser d'abans de la imatge (MODIS va
+    uns dies tard i hi podria faltar l'última nevada) ni posar la temporada a l'altra meitat de la classificació."""
+    if m['dia'] < imatge:
+        return False
+    if 'lloc' not in h or m['n'] < 2:
+        return True
+    return ((h['lloc'] - 1) / (h['de'] - 1) - .5) * ((m['rang'] - 1) / (m['n'] - 1) - .5) >= 0
+
+
 def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     """Crònica del dilluns donat (data). darrera = és la més recent (hi afegeix l'estimació de fusió).
     previ = la crònica que ja hi havia escrita per a aquest dilluns (per conservar la neu dels cims).
@@ -523,6 +537,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
          'cota_n': z1['orient'].get('N', {}).get('cota'), 'cota_s': z1['orient'].get('S', {}).get('cota')}
     # Per què no hi ha cota a la solana: només es diu que la neu no cobreix la meitat del terreny si és el motiu de debò
     sense_s = 'cota_s_no' if re.match(r'el % nevat|>', z1['orient'].get('S', {}).get('cota_text') or '') else 'cota_s_nf'
+    mig = [d for d in D.s2 if ant and ant['data'] < d['data'] < im['data']]
     if ant:
         z0 = ant['zones'][TOT]
         x['anterior'] = ant['data']
@@ -535,7 +550,6 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             dz = max(difs, key=lambda d: abs(d[0]))
             x['zona_mes'], x['zona_dif'] = dz[1], round(dz[0])
             x['zones_dif'] = [[z, round(d)] for d, z in sorted(difs, key=lambda d: -abs(d[0])) if abs(d) >= CANVI][:2]
-        mig = [d for d in D.s2 if ant['data'] < d['data'] < im['data']]
         if mig:
             pic = max(mig, key=lambda d: d['zones'][TOT]['neu_est_ha'])
             kp = pic['zones'][TOT]['neu_est_ha'] / 100
@@ -620,7 +634,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
                 llista = (', '.join(llista[:-1]) + L['i'] + llista[-1]) if len(llista) > 1 else llista[0]
                 t1 += f(L['parcials'], llista)
         elif ant:
-            t1 += f(L['compara'], data_txt(ant['data'], l), nf(x['km2_ant'], l), nf_sig(x['dif_km2'], l))
+            t1 += f(L['compara_mig' if mig else 'compara'], data_txt(ant['data'], l), nf(x['km2_ant'], l), nf_sig(x['dif_km2'], l))
             if x.get('pic'):
                 t1 += f(L['pic'], data_txt(x['pic'], l), nf(x['km2_pic'], l))
             zd = x.get('zones_dif') or []
@@ -653,7 +667,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         if x['cota_n'] and km >= 100:
             t2 = f(L['cota'], nf(cota50(x['cota_n']), l))
             if x.get('cota_n_dif') and abs(x['cota_n_dif']) >= 100 and x['km2_ant'] >= 100 and not repe:
-                t2 += f(L['cota_dif'], nf_sig(cota50(x['cota_n']) - cota50(x['cota_n'] - x['cota_n_dif']), l))
+                t2 += f(L['cota_dif_mig' if mig else 'cota_dif'], nf_sig(cota50(x['cota_n']) - cota50(x['cota_n'] - x['cota_n_dif']), l), data_txt(ant['data'], l))
             t2 += f(L['cota_s'], nf(cota50(x['cota_s']), l)) if x['cota_s'] else L[sense_s]
             p.append(t2 + L['punt'])
             tipus.append('cota')
@@ -675,7 +689,7 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
                     extrem = True      # ja ho diu la posició, a la primera frase del paràgraf
             # Si Sentinel-2 ja la situa per sota o per sobre de totes les temporades, no s'hi afegeix el rànquing MODIS, que pot dir
             # el contrari (menys detall; el mateix criteri que xarxes/records.py: si es contradiuen, mana Sentinel-2)
-            if m and m['normal'] >= MIN_NORMAL and not extrem:
+            if m and m['normal'] >= MIN_NORMAL and not extrem and modis_encaixa(m, h, im['data']):
                 t3 += f(L['modis'], rang(m['rang'], l), m['n'])
             p.append(t3)
             tipus.append('habitual')

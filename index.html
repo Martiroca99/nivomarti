@@ -1288,7 +1288,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=173" defer></script>
+<script src="comu.js?v=174" defer></script>
 <script src="origen.js?v=7" defer></script>
 
 <script>
@@ -3454,9 +3454,11 @@ quanScripts(function () {
   }
   // Primera data prevista (actual.properes, scripts/passades.py: només passades que cobreixen tota l'àrea) d'avui endavant,
   // en hora de Catalunya. null si no n'hi ha cap (dades antigues o fora de temporada): no es diu res
+  // La d'avui, un cop ha arribat sencera i s'ha descartat per núvols (serie.passades), ja no és «possible»
   function properaPassada() {
+    var fetes = serie.passades || {};
     var dia = function (t) { return new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); }, avui = dia(Date.now());
-    var d = (Array.isArray(actual.properes) ? actual.properes : []).filter(function (x) { return x >= avui && x > actual.data; }).sort()[0];
+    var d = (Array.isArray(actual.properes) ? actual.properes : []).filter(function (x) { return x >= avui && x > actual.data && !fetes[x]; }).sort()[0];
     if (!d) { return null; }
     var dies = Math.round((new Date(d + 'T12:00:00Z') - new Date(avui + 'T12:00:00Z')) / 864e5);
     return { data: d, quan: dies === 0 ? 'avui' : dies === 1 ? 'dema' : 'data' };

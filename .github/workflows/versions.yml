@@ -37,6 +37,9 @@ jobs:
       # El % de l'habitual es calcula al navegador i en Python: a cada data i a cada zona ha de donar el mateix
       - name: Sèrie de Sentinel-2 igual a tot arreu
         run: python3 .github/scripts/prova_serie_s2.py
+      # Dues imatges clares la mateixa setmana, o MODIS endarrerit: la crònica no pot dir coses que no són
+      - name: Crònica amb imatges noves
+        run: python3 .github/scripts/prova_cronica.py
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
