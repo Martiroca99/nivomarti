@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import threading
+import time
 
 from playwright.sync_api import sync_playwright
 
@@ -26,6 +27,48 @@ GRAUS = {'Pallaresa': 3}   # la resta, 1
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+
+def comu_tard(br, base):
+    """Amb comu.js lent (mòbil amb poca cobertura), el canvi de gruix d'«Avui» ha de sortir igualment (el 23-12-2026 de vegades no sortia)."""
+    ara = dt.datetime.now(dt.timezone.utc)
+    actual = json.load(open(os.path.join(ARREL, 'dades', 'actual.json'), encoding='utf-8'))
+    actual['data'] = str(ara.date() - dt.timedelta(5))
+    estacions = [{'codi_estacio': c, 'nom_estacio': n, 'altitud': '2200', 'latitud': '42.6', 'longitud': '0.95'} for c, n in (('Z1', 'U'), ('Z2', 'Dos'), ('Z3', 'Tres'))]
+    ini = dt.datetime.fromisoformat(actual['data'] + 'T11:00:00+00:00')
+    lectures = []
+    h = 0
+    while ini + dt.timedelta(hours=h) <= ara:
+        for e in estacions:
+            lectures.append({'codi_estacio': e['codi_estacio'], 'codi_variable': '38', 'codi_estat': 'V', 'valor_lectura': str(50 + h // 10),
+                             'data_lectura': (ini + dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%S.000')})
+        h += 1
+
+    def fora(r):
+        u = r.request.url
+        cos = lectures if 'nzvn-apee' in u else estacions if 'yqwd-vj5e' in u else None
+        if cos is None:
+            r.abort()
+        else:
+            r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
+
+    def tard(r):
+        time.sleep(1.5)
+        r.continue_()
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
+    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
+    ctx.route(lambda u: not u.startswith(base), fora)
+    ctx.route('**/dades/actual.json*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(actual)))
+    ctx.route('**/comu.js*', tard)
+    p = ctx.new_page()
+    p.goto(base + 'index.html', wait_until='load', timeout=45000)
+    try:
+        p.wait_for_function("(() => { const e = document.getElementById('rd-desde'); return !e.hidden && /cm/.test(e.querySelector('.rd-v').textContent); })()", timeout=10000)
+        return []
+    except Exception:
+        return ['«Avui al Pirineu»: amb comu.js lent no surt el canvi de gruix']
+    finally:
+        ctx.close()
 
 
 def main():
@@ -75,6 +118,7 @@ def main():
             if diu != [t, grau]:
                 problemes.append(f'«Avui al Pirineu» amb {z}: diu {diu} i havia de dir {[t, grau]}')
         ctx.close()
+        problemes += comu_tard(br, base)
         br.close()
     srv.shutdown()
     for x in problemes:
