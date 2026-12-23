@@ -48,6 +48,9 @@ jobs:
       # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
       - name: Unitats del gruix de neu de la XEMA
         run: python3 .github/scripts/prova_gruix_xema.py
+      # Les fitxes de les estacions que mesuren el gruix (gruix/): cap estació del mapa sense pàgina i les mateixes xifres que les dades
+      - name: Fitxes de les estacions de gruix
+        run: python3 .github/scripts/prova_fitxes_gruix.py
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js

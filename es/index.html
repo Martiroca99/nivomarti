@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=be47b5e0"></script>
+  <script src="i18n/es.js?v=9428780a"></script>
   <script src="i18n/idioma.js?v=13"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=ba2595ea">
+  <link rel="stylesheet" href="estil.min.css?v=c67fb9e5">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1195,7 +1195,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tbody id="x-files"><tr><td colspan="6" class="carregant">Cargando datos…</td></tr></tbody>
     </table></div>
     <div class="grafics">
-      <div class="grafic ample"><h3 id="x-titol">Últimos 15 días</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
+      <div class="grafic ample"><h3 id="x-titol">Últimos 15 días</h3><div class="lloc"><canvas id="x-graf"></canvas></div><p class="peu" id="x-fitxa"><a href="es/gruix/bonaigua.html">Historial y fiabilidad de esta estación →</a></p></div>
     </div>
     <details class="plec"><summary>Fuentes y detalles</summary>
   <p class="obs-peu">Fuente: Servei Meteorològic de Catalunya, a través del Portal de Datos Abiertos de la Generalitat (Licencia abierta de uso de información – Cataluña). Las lecturas más recientes son provisionales: el Meteocat valida un tramo cada día. Cuando el sensor de espesor en bruto se desvía de las lecturas ya validadas (por ejemplo, por la hierba de debajo), la web resta la diferencia, y también descarta los picos aislados.</p>
@@ -1310,14 +1310,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=182" defer></script>
+<script src="comu.js?v=183" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=28', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=29',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=28', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=30',
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=21'];
 </script>
 <script>
 quanScripts(function () {
