@@ -188,11 +188,18 @@
     } else {
       var oN = z.orient && z.orient.N, oS = z.orient && z.orient.S;
       $('dd-cota').textContent = z.cota != null ? '≈ ' + nf(cota50(z.cota)) + ' m' : z.cota_text;
-      $('dd-cota-d').textContent = [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).join(' · ');
+      // Cada mesura, en una peça que no es parteix: si no hi caben de costat, l'una passa sota l'altra
+      $('dd-cota-d').textContent = '';
+      [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).forEach(function (t, i) {
+        var m = document.createElement('span'); m.style.cssText = 'display:inline-block;text-align:center'; m.textContent = t;
+        if (i) { $('dd-cota-d').lastChild.appendChild(document.createTextNode('\u00a0·')); $('dd-cota-d').appendChild(document.createTextNode(' ')); }
+        $('dd-cota-d').appendChild(m);
+      });
       // El mateix dia de l'última imatge, Sentinel-2 pot no donar cap cota (neu a clapes): es diu al costat de la de VIIRS
       var zS = actual && actual.data === d.data && actual.zones && actual.zones[d.zones[triada] ? triada : TOT];
       if (z.cota != null && zS && zS.cota == null) {
         var sp = document.createElement('span'); sp.textContent = 'Sentinel-2, el mateix dia: sense cota del 50 %';
+        sp.style.cssText = 'display:inline-block;text-align:justify;text-align-last:center';
         $('dd-cota-d').appendChild(document.createTextNode(' · ')); $('dd-cota-d').appendChild(sp);
       }
       $('dd-pct').textContent = nf(z.pct_nevat) + ' %';
