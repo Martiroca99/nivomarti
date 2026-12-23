@@ -77,7 +77,7 @@
     if (!ult) { return null; }
     var h = neuS2.habitual(dies, zona, neuS2.temporadaDe(dies[dies.length - 1].data));
     var z = ult.zones[zona];
-    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, pos: h ? h.posicio : null, rang: h ? h.rang : '' };
+    return { data: ult.data, km2: z.neu_est_ha / 100, pct: z.pct_nevat, r: h ? h.r : null, terc: h ? h.terc : null, pos: h ? h.posicio : null, n: h ? h.vals.length : 0, rang: h ? h.rang : '' };
   }
   function alta(a, z) {
     var t = E.alta && E.alta.temporades[String(a)], s = t && t.zones[z || E.zona];
@@ -269,6 +269,7 @@
   // =================== RESERVA ===================
   // Xifra arrodonida a dues xifres significatives (no té més precisió)
   function fmtV(v) { return '≈ ' + fmtAprox(v); }   // ordre de magnitud, la mateixa regla que la targeta de dalt (fmtAprox)
+  function fmtHm3(v) { return v > 0 && v < 0.5 ? '< 1' : v < 0.5 ? '0' : '≈ ' + fmtAprox(v); }   // la xifra de dalt: mai «0» si hi ha aigua
   function fmtZ(v) { return v < 0.5 ? '< 1' : '≈ ' + fmtAprox(v); }   // volum d'una zona (BETA): també només l'ordre de magnitud
   function diaMes(iso) { var d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
   function pintaReserva() {
@@ -278,19 +279,19 @@
       // 1. Quanta aigua: millor estimació (Sentinel-2 + estacions), experimental: només l'ordre de magnitud
       if (a) {
         hm3 = a.mm * a.x.area / 1000;
-        $('k-alta').innerHTML = (hm3 < 0.5 ? '0' : '≈ ' + fmtAprox(hm3)) + '<span class="unitat">hm³</span>';
+        $('k-alta').innerHTML = fmtHm3(hm3).replace('<', '&lt;') + '<span class="unitat">hm³</span>';
         $('k-alta-d').textContent = 'Ordre de magnitud · setmana del ' + diaMes(a.d) + ' · satèl·lit + estacions';
         // el mateix rang que el panell tècnic (banda d'error a les estacions, 8 dies de cada 10)
         if (hm3 >= 0.5 && E.alta.factor_baix && E.alta.factor_alt) {
           var rg = document.createElement('span'); rg.textContent = 'rang 80 %: ' + nf(Math.max(1, hm3 * E.alta.factor_baix)) + '–' + nf(hm3 * E.alta.factor_alt) + ' hm³';
           $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(rg);
         }
-        q = hm3 < 0.5 ? 'Pràcticament no hi ha aigua guardada a la neu.' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua (estimació BETA).';
+        q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'La neu guarda menys d\'1 hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua (estimació BETA).';
       } else if (s) {
         hm3 = s.swe * area() / 1000;
-        $('k-alta').innerHTML = (hm3 < 0.5 ? '0' : '≈ ' + fmtAprox(hm3)) + '<span class="unitat">hm³</span>';
+        $('k-alta').innerHTML = fmtHm3(hm3).replace('<', '&lt;') + '<span class="unitat">hm³</span>';
         $('k-alta-d').textContent = 'Model ERA5-Land, ' + s.data.getDate() + ' ' + MESOS[s.data.getMonth()] + ', que sol quedar-se curt: encara no hi ha estimació amb satèl·lit';
-        q = hm3 < 0.5 ? 'Pràcticament no hi ha aigua guardada a la neu.' : 'Segons el model ERA5-Land, la neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua; probablement n\'hi ha més.';
+        q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'Segons el model ERA5-Land, la neu guarda menys d\'1 hm³ d\'aigua; probablement n\'hi ha més.' : 'Segons el model ERA5-Land, la neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua; probablement n\'hi ha més.';
       } else {
         $('k-alta').innerHTML = '0<span class="unitat">hm³</span>'; $('k-alta-d').textContent = '';
         q = 'Encara no hi ha neu.';
@@ -299,7 +300,7 @@
       if (s2 && s2.r != null) {
         var rT = window.pctPetit(s2.r, s2.km2), rF = rT ? 'menys de l\'1' : s2.r;   // mai «0 %» si hi ha neu
         $('k-anom').textContent = (rT || s2.r) + ' %';
-        $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + ' · superfície habitual de Sentinel-2, ' + s2.rang;
+        $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + (s2.n < 5 ? ' · comparats només amb ' + s2.n + ' temporades anteriors de Sentinel-2' : ' · superfície habitual de Sentinel-2, ' + s2.rang);
         // Amb posició entre temporades: primer els km² i la posició, i el % de l'habitual al detall (l'ordre de tot el web)
         var pT = window.posicioText && window.posicioText(s2.pos);
         $('k-anom-et').textContent = pT ? 'Superfície nevada' : 'Neu comparada amb l\'habitual per a aquesta data';
