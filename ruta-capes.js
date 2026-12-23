@@ -22,6 +22,12 @@
   function desaEstat(e) { try { localStorage.setItem(CLAU, JSON.stringify(e)); } catch (x) { /* sense espai: no passa res */ } }
 
   // Estils: les capes externes una mica transparents sobre el topogràfic; en fosc, una mica més apagades
+  // Mode fosc (triat al web o el de l'aparell): llegenda fosca i un contorn clar als camins, perquè el lila i el marró es
+  // vegin sobre el mapa fosc sense canviar-ne els colors
+  function fosc(arrel) {
+    return arrel + ' .capes-llegenda{background:rgba(18,32,54,.92);color:#e5edf7}' +
+      arrel + ' .capa-camins canvas,' + arrel + ' .capes-llegenda i{filter:drop-shadow(0 0 .7px rgba(255,255,255,.85))}';
+  }
   function estil() {
     if (document.getElementById('ruta-capes-estil')) { return; }
     var s = document.createElement('style');
@@ -30,9 +36,9 @@
       ':root[data-tema="fosc"] .leaflet-container .capa-ext{filter:brightness(.88) saturate(1.1)}' +
       ':root[data-tema="fosc"] .leaflet-container .capa-traces{filter:brightness(1.25) saturate(1.2)}' +
       '.capes-llegenda{background:rgba(255,255,255,.9);color:#1f2937;padding:4px 7px;border-radius:6px;font:12px/1.35 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.25);max-width:190px}' +
-      ':root[data-tema="fosc"] .capes-llegenda{background:rgba(18,32,54,.9);color:#e5edf7}' +
       '.capes-llegenda i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:5px;border-top-width:3px;border-top-style:solid}' +
-      '.capes-llegenda .z{opacity:.75;font-size:11px}';
+      '.capes-llegenda .z{opacity:.75;font-size:11px}' +
+      fosc(':root[data-tema="fosc"]') + '@media (prefers-color-scheme:dark){' + fosc(':root:not([data-tema="clar"])') + '}';
     document.head.appendChild(s);
   }
 
@@ -106,9 +112,19 @@
       return p;
     }
     // [id, cls, sac, nomIdx, [lat0e5, lon0e5, dlat, dlon, ...]] → {id, cls, sac, ll:Float64Array[lat,lon,...], caixa}
+    // v:2: la mateixa llista d'enters, com a «encoded polyline» de Google (igual que a ruta-encaminador.js)
+    function enters(s) {
+      var out = [], i = 0, n = s.length;
+      while (i < n) {
+        var r = 0, sh = 0, b;
+        do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32 && i < n);
+        out.push((r & 1) ? ~(r >> 1) : (r >> 1));
+      }
+      return out;
+    }
     function descodifica(t) {
       return (t.w || []).map(function (w) {
-        var c = w[4], n = c.length, ll = new Float64Array(n), la = 0, lo = 0, s = 90, nn = -90, o = 180, e = -180;
+        var c = typeof w[4] === 'string' ? enters(w[4]) : w[4], n = c.length, ll = new Float64Array(n), la = 0, lo = 0, s = 90, nn = -90, o = 180, e = -180;
         for (var i = 0; i < n; i += 2) {
           la += c[i]; lo += c[i + 1];
           ll[i] = la / 1e5; ll[i + 1] = lo / 1e5;

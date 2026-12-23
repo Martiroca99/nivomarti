@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Sense cobertura i de nit, al mòbil: el que ha de continuar anant quan no hi ha xarxa o és fosc.
+
+  - Clima, sense connexió i sense haver-la oberta mai, té totes les dades dels gràfics (sw.js, 'desa-estat') i cap
+    selector buit a la vista;
+  - offline.html té la mateixa barra de pestanyes i el mateix full «Més» que la resta de l'app (noms i icones de comu.js);
+  - el planificador de rutes pinta els camins d'OSM i, en mode fosc, enfosqueix el mapa topogràfic.
+
+python3 .github/scripts/prova_sense_xarxa.py   (cal: pip install playwright && playwright install chromium)
+"""
+import functools
+import http.server
+import os
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+MOBIL = {'viewport': {'width': 390, 'height': 844}, 'has_touch': True, 'is_mobile': True, 'locale': 'ca-ES'}
+INICI = "try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}"
+# Les fotos Landsat (uns 0,5 MB cada parella) no es desen a propòsit: el bloc ensenya l'avís
+SENSE_DESAR = ('img/landsat/',)
+DESA = """() => new Promise((ok, ko) => {
+  navigator.serviceWorker.addEventListener('message', (e) => { if (e.data.tipus === 'estat-desat') { ok(); } });
+  navigator.serviceWorker.controller.postMessage({ tipus: 'desa-estat', llengua: '' });
+  setTimeout(() => ko(new Error('desa-estat no ha acabat')), 60000);
+})"""
+MENU = """(sel) => [...document.querySelectorAll(sel)].map((e) => {
+  const s = e.querySelector('svg'), t = [...e.children].filter((x) => x.tagName === 'SPAN' && !x.querySelector('svg')).pop();
+  return t.textContent.trim() + '|' + s.innerHTML; })"""
+
+
+class Silenci(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def clima(ctx, base, problemes):
+    p = ctx.new_page()
+    p.goto(base, wait_until='load')
+    p.wait_for_function('navigator.serviceWorker && navigator.serviceWorker.controller', timeout=30000)
+    p.evaluate(DESA)
+    ctx.set_offline(True)
+    falten = set()
+    p.on('requestfailed', lambda r: falten.add(r.url[len(base):]) if r.url.startswith(base) else None)
+    p.goto(base + 'clima.html', wait_until='load')
+    p.evaluate("""async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+      scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 120)); } }""")
+    p.wait_for_timeout(2500)
+    falten = sorted(f for f in falten if not f.startswith(SENSE_DESAR))
+    if falten:
+        problemes.append('clima.html sense connexió: no són desats %s' % ', '.join(falten[:6]))
+    buits = p.evaluate("[...document.querySelectorAll('select')].filter((s) => s.offsetParent && !s.options.length).map((s) => s.id)")
+    if buits:
+        problemes.append('clima.html sense connexió: selectors buits %s' % ', '.join(buits))
+    ctx.set_offline(False)
+
+
+def menu(ctx, base, problemes):
+    with open(os.path.join(ARREL, 'offline.html'), encoding='utf-8') as fh:
+        html = fh.read()
+    for l in ('', 'es/', 'en/'):
+        p = ctx.new_page()
+        p.goto(base + l + 'validacio.html', wait_until='load')
+        p.click('.barra-app .ba-mes')
+        app = p.evaluate(MENU, '.barra-app a, .barra-app button') + p.evaluate(MENU, '.fa-graella a')
+        p.close()
+        q = ctx.new_page()
+        q.route('**/validacio.html', lambda r: r.fulfill(body=html, content_type='text/html'))
+        q.goto(base + l + 'validacio.html', wait_until='load')
+        fora = q.evaluate(MENU, '.barra-app a, .barra-app button') + q.evaluate(MENU, '.graella a')
+        q.close()
+        if len(app) != 14 or app != fora:
+            dif = [(a.split('|')[0], b.split('|')[0]) for a, b in zip(app, fora) if a != b]
+            problemes.append('offline.html (%s): la barra o el full «Més» no són com els de comu.js: %s' % (l or 'ca', dif or (len(app), len(fora))))
+
+
+def planificador(br, base, problemes):
+    for esquema in ('dark', 'light'):
+        ctx = br.new_context(service_workers='block', color_scheme=esquema, **MOBIL)
+        ctx.add_init_script(INICI)
+        ctx.add_init_script("""const i = setInterval(() => { if (window.L && !L.vist) { L.vist = 1;
+          L.Map.addInitHook(function () { (window.mapes = window.mapes || []).push(this); }); } }, 5);""")
+        ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+        p = ctx.new_page()
+        p.goto(base + 'muntanya.html#ruta', wait_until='load')
+        p.evaluate("document.getElementById('ruta-mapa').scrollIntoView()")
+        p.wait_for_selector('#ruta-mapa .leaflet-control-layers', state='attached')
+        p.evaluate("""() => { mapes.find((m) => m.getContainer().id === 'ruta-mapa').setView([42.4, 2.155], 14, { animate: false });
+          [...document.querySelectorAll('#ruta-mapa .leaflet-control-layers-overlays label')].find((l) => /Camins/.test(l.textContent)).querySelector('input').click(); }""")
+        try:
+            p.wait_for_function("""() => [...document.querySelectorAll('#ruta-mapa .capa-camins canvas')].some((c) =>
+              c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((x) => x))""", timeout=15000)
+        except Exception:
+            problemes.append('planificador (%s): la capa «Camins (OSM)» no pinta res a la vall de Núria' % esquema)
+        filtre = p.evaluate("""() => { const c = document.createElement('canvas'); c.className = 'leaflet-tile topo-net';
+          document.querySelector('#ruta-mapa .leaflet-tile-pane').appendChild(c); return getComputedStyle(c).filter; }""")
+        if ('invert' in filtre) != (esquema == 'dark'):
+            problemes.append('planificador (%s): filtre del mapa topogràfic «%s»' % (esquema, filtre))
+        ctx.close()
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('localhost', 0), functools.partial(Silenci, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://localhost:%d/' % srv.server_port
+    problemes = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+        for prova, sw in ((clima, 'allow'), (menu, 'block')):
+            ctx = br.new_context(service_workers=sw, **MOBIL)
+            ctx.add_init_script(INICI)
+            ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+            prova(ctx, base, problemes)
+            ctx.close()
+        planificador(br, base, problemes)
+        br.close()
+    srv.shutdown()
+    for x in problemes:
+        print('::error::' + x)
+    print('Sense xarxa i de nit: %d problemes' % len(problemes))
+    return 1 if problemes else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
