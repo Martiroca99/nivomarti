@@ -5,6 +5,7 @@ name: Refugis (OpenStreetMap)
 on:
   workflow_dispatch:
   push:
+    branches: [main]     # a una branca, engega'l a mà (Run workflow): si no, també correria en portar-hi main
     paths: ['scripts/refugis_osm.py']
 
 permissions:
