@@ -206,7 +206,8 @@ def genera_andorra(html):
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
     p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
     p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')
-    p.patro(r"      var gVeines = window\.XemaMapa\.capaVeines\([^\n]*\n      gVeines\.on\([^\n]*\n", '')
+    p.patro(r"      var gVeines = window\.XemaMapa\.capaVeines\(.*?pintaVeines\(\);\n", '      var gVeines = null;\n')
+    p.canvia("'Tot el Pirineu català: '", "'Tot Andorra: '")
     p.patro(r", 'bpa\.js\?v=\d+', 'observacio\.js\?v=\d+'", '')
     p.patro(r'<script src="diari\.js\?v=\d+" defer></script>\n', '')
 
