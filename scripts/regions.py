@@ -164,6 +164,7 @@ def genera_andorra(html):
     p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
     p.canvia('Zona nivoclimàtica</span>', 'Parròquia</span>')
     p.canvia('Estació (XEMA o Andorra): gruix ara (cm)', 'Estació: gruix ara (cm)')
+    p.canvia(' <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punt amb una lectura al dia (cm)</span>', '')
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
     p.canvia('Fitxa de la zona"', 'Fitxa de la parròquia"')
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
@@ -204,6 +205,7 @@ def genera_andorra(html):
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
     p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
     p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')
+    p.patro(r"      var gVeines = window\.XemaMapa\.capaVeines\([^\n]*\n      gVeines\.on\([^\n]*\n", '')
     p.patro(r", 'bpa\.js\?v=\d+', 'observacio\.js\?v=\d+'", '')
     p.patro(r'<script src="diari\.js\?v=\d+" defer></script>\n', '')
 

@@ -35,7 +35,7 @@ MADRID = ZoneInfo('Europe/Madrid')
 DIES, MAX, ALT_MIN = 4, 600, 1400
 MARC = (42.08, 42.90, 0.22, 2.83)          # latituds i longituds del marc del mapa de la portada
 
-PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4195, 'lon': 2.2699, 'font': 'icgc', 'manual': True}
+PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
 # Coordenades i altitud de la fitxa de cada telenivòmetre
 TELENIVOMETRES = {
     'N006': ('Ordiceto', 2380, 42.6685, 0.2768),

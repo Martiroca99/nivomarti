@@ -1768,6 +1768,8 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou{animation: ll-postal-apropa 2
 .xm-seca .xm-punt{border-width: 1.5px;opacity: .85}
 .xm-seca .xm-zero{font-size: 11px}
 .xm-vella .xm-punt{opacity: .6;border-style: dashed}
+.xm-veina .xm-punt{border-radius: 6px}
+.xm-mostra-veina{border-radius: 3px}
 .xm-pols{position: absolute;inset: -2px;border-radius: 50%;border: 2px solid #fff;pointer-events: none;opacity: 0}
 @media (prefers-reduced-motion: no-preference){.xm-pols{animation: xm-batec var(--t,3s) ease-out var(--r,0s) infinite}}
 @keyframes xm-batec{0%{transform: scale(1);opacity: .85}70%,100%{transform: scale(2.1);opacity: 0}}
@@ -2494,6 +2496,7 @@ a.beta,a.beta:visited{color: #a14c07}
 .novetat-aside{display: contents}
 .llegenda-mapa .m-zona{background: rgba(194,65,12,.06);box-shadow: inset 0 0 0 2px #c2410c}
 .llegenda-mapa .m-fora{box-shadow: inset 0 0 0 1px rgba(148,163,184,.55)}
+.llegenda-mapa .m-veina{border-radius: 3px;background: #1d4ed8;box-shadow: 0 0 0 1.5px #fff,0 0 0 2.5px rgba(15,23,42,.35);width: 11px;height: 11px}
 .llegenda-mapa .m-xema{border-radius: 50%;background: #1d4ed8;box-shadow: 0 0 0 1.5px #fff,0 0 0 2.5px rgba(15,23,42,.35);width: 11px;height: 11px}
 .llegenda-mapa > span[hidden]{display: none}
 .llegenda-neu{display: flex;flex-wrap: wrap;align-items: center;gap: 4px 14px;margin: 8px 0 0;font-size: .8rem;color: var(--suau);text-align: left;hyphens: manual}
