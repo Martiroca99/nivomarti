@@ -329,7 +329,7 @@ def genera(idioma, dic, falten):
 _FONTS = None
 
 
-V_IDIOMA = '10'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+V_IDIOMA = '11'   # versió d'i18n/idioma.js: puja-la quan el canviïs
 # Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
 # en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
 DIC_CURT = ('cronica.html',)

@@ -106,7 +106,7 @@
     if (!s || s.length > 2000 || !/[A-Za-zÀ-ÿ]/.test(s) || /^\S*laneuenxifres\.cat\/\S*$/.test(s)) { return s; }   // una adreça no es tradueix
     if (cache.hasOwnProperty(s)) { return cache[s]; }
     var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), cos = m[2].replace(/\s+/g, ' ');
-    var r = peca(cos);
+    var r = peca(cos), aTrossos = false;
     if (r == null) {
       var vals = [], p = plantilla(cos, vals);
       if (vals.length && TP[p] != null) { r = omple(TP[p], vals); }
@@ -122,7 +122,7 @@
         }
         var res = omple(parts.join(''), vals);
         r = alguna || res !== cos ? res : null;
-        if (r != null && !complet) { trossos[m[1] + r + m[3]] = true; }
+        aTrossos = r != null;
         if (recull && !alguna) { falten[cos] = (falten[cos] || 0) + 1; }
       }
     }
@@ -131,6 +131,8 @@
     else if (RE_DATA.test(cos)) { RE_DATA.lastIndex = 0; r = cos.replace(RE_DATA, function (x) { return data(x); }); }
     RE_DATA.lastIndex = 0;
     var out = r == null ? s : m[1] + r + m[3];
+    // Es compara amb el text que acaba a la pàgina: s'apunta un cop posats els espais fixos i les dates
+    if (aTrossos && !complet) { trossos[out] = true; }
     cache[s] = out;
     cache[out] = out;
     return out;
