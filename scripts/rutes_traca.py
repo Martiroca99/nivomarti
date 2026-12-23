@@ -54,6 +54,16 @@ RUTES = [
         [None, 42.60491, 0.83767], [None, 42.59236, 0.82669, 'camins+']], 'comaloforno'],
     ['mauberme-bagergue', 'Maubèrme des de Bagergue', 'Pic de Maubermé', ['Bagergue', 42.7290, 0.9150], [['Còth de Maubèrme', 42.78496, 0.91827, 'camins']], 'mauberme'],
     ['vaciver-beret', 'Tuc de Vacivèr des del Pla de Beret', 'Tuc de Vacivèr', ['Pla de Beret', 42.7112, 0.9472], [], None],
+    ['pic-dona-vallter', 'Pic de la Dona des de Vallter', 'Pic de la Dona', ['Vallter 2000', 42.4265, 2.2651], [['Portella de Mentet', 42.4329, 2.2736]], None],
+    ['cap-verd-gosol', 'Cap del Verd des de Gósol', 'Cap del Verd', ['Gósol', 42.23651, 1.66055], [['Coll de Mola', 42.2297, 1.6260], ['Clot de Prat Salvatge', 42.2120, 1.6185]], None],
+    ['montsent-sallente', 'Montsent de Pallars des de Sallente', 'Montsent', ['Pantà de Sallente', 42.50031, 0.99355], [['Pigolo', 42.50142, 1.00107], ['Tossalet de la Coma', 42.4964, 1.0228], ['Collada de Coma Plana', 42.4954, 1.0228]], None],
+    ['campirme-gavas', 'Campirme des de Gavàs', 'Campirme', ['Gavàs', 42.64161, 1.16024], [['Pleta de les Mules', 42.6572, 1.1788]], None],
+    ['coma-forn-pleta-prat', 'Pic de la Coma del Forn des de la Pleta del Prat', 'Pic de la Coma del Forn', ['Pleta del Prat', 42.67793, 1.21887], [['Estany de Mascarida', 42.6681, 1.1962, 'nom'], ['Estanys de Mascarida de Dalt', 42.6722, 1.1925, 'nom'], [None, 42.66922, 1.19617], [None, 42.67188, 1.19270]], None],
+    ['colilla-aransa', "Pic de la Colilla des d'Aransa", 'Pic de la Colilla', ["Estació d'Aransa", 42.42248, 1.63551], [['les Pollineres', 42.4457, 1.6104], ['Refugi dels Estanys de la Pera', 42.4566, 1.5988]], None],
+    ['moro-sant-marti', 'Tuc de Moró des de la Vall de Sant Martí', 'Tuc de Moró', ['Aparcament de Sant Martí', 42.50906, 0.87575], [['Passada de Moró', 42.4806, 0.8986]], None],
+    ['ratera-amitges', 'Tuc de Ratera per Amitges', 'Tuc de Ratera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [["Refugi d'Amitges", 42.5967, 0.9846], ['Port de Ratera', 42.6037, 0.9586]], None],
+    ['rosari-orri', "Tuc deth Rosari des de l'Orri", 'Tuc deth Rosari', ['Orri', 42.7064, 0.95559], [['Coll del Rosari', 42.6989, 1.0087]], None],
+    ['carabassa-campllong', 'La Carabassa des del Pla de Campllong', ['la Carabassa', 42.45301, 1.72697, 2736], ['Pla de Campllong', 42.45289, 1.76193], [['Refugi Fontberenella', 42.4489, 1.7493]], None],
 ]
 
 
@@ -277,6 +287,8 @@ def mostres(ll, A, x0, y0, lat, zones):
 
 
 def cim_coord(nom, cims):
+    if isinstance(nom, list):       # un cim que no és a cims.json: [nom, lat, lon, altitud]
+        return tuple(nom[1:])
     for c in cims:
         if c[0] == nom:
             return c[1], c[2], c[3]
@@ -374,7 +386,7 @@ def main():
         for m in ms:
             if m[6]:
                 zc[m[6]] = zc.get(m[6], 0) + 1
-        r = {'id': idd, 'nom': nom, 'cim': cim, 'cim_alt': calt, 'cim_id': idcim, 'sortida': sort[0], 'sortida_font': font_s,
+        r = {'id': idd, 'nom': nom, 'cim': cim if isinstance(cim, str) else cim[0], 'cim_alt': calt, 'cim_id': idcim, 'sortida': sort[0], 'sortida_font': font_s,
              'pas': [q[0] for q in pas if q[0]], 'dist': ms[-1][0], 'puja': int(round(puja, -1)), 'alt_ini': ms[0][3], 'alt_max': max(alts),
              'zona': max(zc, key=zc.get) if zc else None, 'mostres': ms, 'font': 'osm' if part_osm >= 0.6 else 'relleu', 'part_osm': round(part_osm, 2), 'part_cami': round(part_cami, 2), 'traca': ll}
         print(idd, font_s, len(ll), 'punts', 'OSM %.0f %%' % (100 * part_osm), 'camins %.0f %%' % (100 * part_cami), file=sys.stderr)

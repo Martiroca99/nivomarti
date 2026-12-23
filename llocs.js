@@ -361,6 +361,11 @@
       }
       L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
       L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
+      // On es calçarien els esquís: la mateixa icona que al planificador
+      if (L0.calca && L0.calca.d > 100) {
+        var on = L0.pas.findIndex(function (d) { return d >= L0.calca.d; });
+        if (on > 0) { L.marker(L0.m[on], { icon: L.divIcon({ className: 'ruta-calca', html: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#12345f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.7"/><path d="M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5"/><path d="M14.5 10l3 1.5"/></svg>', iconSize: [26, 26] }), interactive: false, keyboard: false }).addTo(mapa); }
+      }
     } else if (L0.tipus === 'cim' || L0.tipus === 'refugi') {
       // El cim (o el refugi) i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
       L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
