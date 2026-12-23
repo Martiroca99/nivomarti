@@ -2703,7 +2703,7 @@
  "Neu real del satèl·lit": "Nieve real del satélite",
  "Segons el satèl·lit": "Según el satélite",
  "Cada cim té la seva pàgina amb la neu de l'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.": "Cada cumbre tiene su página con la nieve de la última imagen clara, la cota en la cara de la ruta habitual y la temporada comparada con otros años.",
- "Trenta itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.": "Treinta itinerarios clásicos del Pirineo catalán con la parte del recorrido que tiene nieve en la última imagen clara, dónde se calzan los esquís y cuánto terreno de 30° o más atraviesan. Trazados aproximados.",
+ "La part de cada ruta que té neu a l'última imatge clara i on es calcen els esquís. Traçats aproximats.": "La parte de cada ruta que tiene nieve en la última imagen clara y dónde se calzan los esquís. Trazados aproximados.",
  "Nevat": "Nevado",
  "On hi ha neu": "Dónde hay nieve",
  "Última imatge clara · 7 des.": "Última imagen clara · 7 dic.",
@@ -4266,5 +4266,11 @@
  "La neu als refugis": "La nieve en los refugios",
  "Cada refugi té la seva pàgina amb la neu de l'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.": "Cada refugio tiene su página con la nieve de la última imagen clara, el espesor estimado alrededor y la temporada comparada con otros años.",
  "Historial i fiabilitat": "Historial y fiabilidad",
- "Historial i fiabilitat d'aquesta estació →": "Historial y fiabilidad de esta estación →"
+ "Historial i fiabilitat d'aquesta estació →": "Historial y fiabilidad de esta estación →",
+ "Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>.": "Elige una cima, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>.",
+ "Aquí no fem previsió pròpia: mira la predicció oficial del Servei Meteorològic de Catalunya.": "Aquí no hacemos previsión propia: mira la predicción oficial del Servei Meteorològic de Catalunya.",
+ "Part de les pistes amb neu a l'última imatge clara, sobre el traçat d'OpenStreetMap.": "Parte de las pistas con nieve en la última imagen clara, sobre el trazado de OpenStreetMap.",
+ "Part del terreny amb neu a cada cim, a l'última imatge clara.": "Parte del terreno con nieve en cada cima, en la última imagen clara.",
+ "Part del terreny amb neu a cada refugi, a l'última imatge clara.": "Parte del terreno con nieve en cada refugio, en la última imagen clara.",
+ "El perill d'allaus d'avui per zones i el gruix de neu dels últims 10 dies. Les zones d'allaus són al <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a>.": "Peligro de aludes de hoy por zonas y espesor de nieve de los últimos 10 días. Las zonas de aludes, en el <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex de aludes del ICGC</a>."
 }
