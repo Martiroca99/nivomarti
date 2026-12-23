@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PAGINES = ('index.html', 'rutes/puigmal-nuria.html', 'cims/pica-estats.html', 'estacions/baqueira.html',
            'cronica.html', 'es/cronica.html', 'en/cronica.html', 'com-funciona.html')
-AMPLES = (360, 430)
+AMPLES = (320, 360, 430)
 
 MIRA = r"""() => {
   const o = [], r = e => e.getBoundingClientRect(), es_veu = e => { const b = r(e); return b.width > 0 && b.height > 0; };

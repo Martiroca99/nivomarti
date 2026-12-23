@@ -1929,7 +1929,7 @@ header :where(a,button,select,summary,[tabindex]):focus-visible{outline-color: #
 :root:not([data-tema="fosc"]) .v3d-obre{color: #1a5fd0}
 @media (prefers-color-scheme: dark){:root:not([data-tema="clar"]) .v3d-obre{color: var(--neu)}}
 @media (max-width: 600px){.ll-temp .ll-eix{font-size: 18px}.rt-perfil .rt-eix{font-size: 20px}svg.ll-temp,svg.rt-perfil{overflow: visible}.rt-perfil{width: calc(100% - 13px);margin-left: 13px}}
-@media (max-width: 359px){.ll-temp .ll-eix{font-size: 21px}.rt-perfil .rt-eix{font-size: 23px}}
+@media (max-width: 359px){.ll-temp .ll-eix{font-size: 21px}.rt-perfil .rt-eix{font-size: 24.5px}}
 @media (max-width: 600px){.dd-ll > span{display: block;margin: 4px 0 0}}
 @media (max-width: 600px){.m-veredicte{justify-content: center}.m-veredicte .m-indicador{width: 180px}.m-veredicte > div > .m-frase{text-align: center}}
 .eina-mapa .eina-ic{font-size: 0;display: block;width: 18px;height: 18px;margin: 0 auto 1px;background: currentColor;-webkit-mask: var(--ic) center / contain no-repeat;mask: var(--ic) center / contain no-repeat}
