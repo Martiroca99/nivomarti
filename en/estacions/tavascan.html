@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/tavascan.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/tavascan.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/tavascan.html">
@@ -566,7 +566,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div><p class="m-frase">Little snow on the pistes</p><p class="m-explica">Alpine skiing at Tavascan has been closed since March 2025 (in early December 2026 the chairlift overhaul was still unfinished and there was no reopening date): the map shows the snow over the layout of the pistes.</p><p class="m-explica">Share of the pistes with snow (20 m pixels touching a piste), from the Sentinel-2 image of 15 December 2026.</p><p class="m-explica">The satellite cannot tell natural from artificial snow, nor which pistes are open: before skiing, check the resort&#x27;s snow report.</p></div>
   </div>
   <p class="ll-sortir"><a href="en/muntanya.html#tavascan"><i class="ll-ic" aria-hidden="true"></i>Avalanche danger for your day out and where to check the official forecast →</a></p>
-  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Continuous snow</span><span class="valor">34 %</span><span class="detall">plus 1 % in patches</span></div><div class="xifra"><span class="etiqueta">Where the pistes face</span><span class="valor">North</span><span class="detall">86 % of the pistes</span></div><div class="xifra ll-ample"><span class="etiqueta">Natural snow around</span><span class="valor">Well below</span><span class="detall">ground in the zone at the altitude and aspect of the pistes: on 15 December, 14 %, normal 73 % (seasons 2018-19 to 2024-25)</span></div></div>
+  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Continuous snow</span><span class="valor">34 %</span><span class="detall">plus 1 % in patches</span></div><div class="xifra"><span class="etiqueta">Where the pistes face</span><span class="valor">North</span><span class="detall">86 % of the pistes</span></div><div class="xifra ll-ample"><span class="etiqueta">Natural snow around</span><span class="valor">Well below</span><span class="detall">ground in the zone at the altitude and aspect of the pistes: on 15 December, 14 %, normal 73 % (seasons 2018-19 to 2024-25)</span></div><div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">Estimated snow depth</span><span class="valor"><span>–</span></span><span class="detall">computed from current station readings</span></div></div>
     <div class="grafics">
     <div class="grafic"><h3>Seen from space</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Snow</span><span><i class="ln-clapes"></i>Patchy snow</span><span><i class="ln-nuvol"></i>Cloud: not visible</span></p><p class="peu">In blue, snow detected on 15 December. Red lines are the pistes (OpenStreetMap).</p></div>
     <div class="grafic"><h3>Snow by altitude on the pistes</h3><div class="ll-barres"><div class="ll-barra"><span>1,700–1,900 m</span><div><i style="width:0%;background:#c9a27a"></i></div><b>0 %</b></div><div class="ll-barra"><span>1,900–2,100 m</span><div><i style="width:41%;background:#3b82f6"></i></div><b>41 %</b></div><div class="ll-barra"><span>2,100–2,300 m</span><div><i style="width:75%;background:#1d4ed8"></i></div><b>75 %</b></div></div><p class="peu">Share of the pistes with snow in each 200 m band (image of 15 December).</p></div>
@@ -595,9 +595,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=27" defer></script>
-<script>window.LLOC = {"tipus": "estacio", "id": "tavascan", "nom": "Tavascan", "pct": 34, "data": "2026-12-15", "lat": 42.67, "lon": 1.2106, "caixa": [[42.6662, 1.207], [42.6778, 1.2208]]};</script>
+<script>window.LLOC = {"tipus": "estacio", "id": "tavascan", "nom": "Tavascan", "pct": 34, "data": "2026-12-15", "lat": 42.67, "lon": 1.2106, "caixa": [[42.6662, 1.207], [42.6778, 1.2208]], "gx": {"p": [[[1710, -10, 0], [1720, 20, 0], [1730, 20, 0], [1730, 60, 0], [1740, 60, 0], [1750, 70, 0], [1760, 80, 0], [1770, 70, 0], [1770, 60, 0], [1800, 70, 0], [1800, 90, 0], [1800, 50, 0], [1830, 70, 0], [1850, 70, 0], [1820, 40, 0]], [[2100, 60, 1], [2080, 60, 0], [2070, 90, 1], [2110, 90, 1], [2120, 40, 0], [2130, 40, 0], [2140, 80, 1], [2140, 70, 0], [2130, 60, 1], [2150, 40, 1], [2160, 40, 1], [2170, 70, 1], [2170, 20, 0], [2180, 30, 1], [2200, 60, 1], [2200, 50, 1], [2210, 80, 1]]], "js": ["xema-mapa.js?v=23", "gruix.js?v=5"], "t": {"que": "of natural snow, from the bottom to the top of the slopes", "marge": ". At any one point on the upper part, 8 times out of 10 it is between {0} and {1} cm", "gens": "Hardly any", "com": "an estimate, not a measurement", "falla": "cannot be computed right now: station readings are missing"}}};</script>
 <script src="raco.js?v=16" defer></script>
-<script src="llocs.js?v=30" defer></script>
+<script src="llocs.js?v=31" defer></script>
 <script src="targeta.js?v=16" defer></script>
 </body>
 </html>
