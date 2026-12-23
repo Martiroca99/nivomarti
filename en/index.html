@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6132687b"></script>
+  <script src="i18n/en.js?v=a4f70421"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -13,7 +13,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Is there snow in the Pyrenees? Map and snow line · Snow in Numbers</title>
-  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
+  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map, snow line and estimated snow depth.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -966,7 +966,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="peu-mapa" id="mapa-cercles" hidden>The numbers are centimetres of snow. <span>Circles: the current depth at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
+      <span class="peu-mapa" id="mapa-cercles" hidden>The numbers are centimetres of snow. <span>Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Site with one reading a day (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
@@ -3152,7 +3152,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=12'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=15'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),

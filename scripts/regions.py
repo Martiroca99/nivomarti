@@ -255,8 +255,8 @@ def genera_andorra(html):
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
 CANVIS = {'andorra': {
-    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán)?|Andorra)\b', r'\1oda Andorra'),
-           (r'\b[Ee]l Pirineo(?: catalán)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
+    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán| de Cataluña)?|Andorra)\b', r'\1oda Andorra'),
+           (r'\b[Ee]l Pirineo(?: catalán| de Cataluña)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
     'en': ((r'of (?:the )?terrain above 1,000[ \u00a0]m', 'of the country'), (r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Andorra'),
            (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Andorra'), ('the snowiest zone', 'the snowiest parish')),
 }}
@@ -315,6 +315,9 @@ def main():
             for x in falten:
                 print('%s/%s, sense traduir: %s' % (idioma, carpeta, x[:300]))
     for carpeta, nou in pagines.items():
+        cua = re.search(r"Andorra (?:de Catalu[nñ]\w+|catalán?a?\b)", nou)      # «Pirineu de Catalunya» canviat només a mitges
+        if cua:
+            raise SystemExit('regions.py: %s/index.html diu «%s»' % (carpeta, cua[0]))
         cami = os.path.join(ARREL, carpeta, 'index.html')
         try:
             with open(cami, encoding='utf-8') as f:
