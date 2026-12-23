@@ -1261,7 +1261,7 @@
   }
   $('lab-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { posaMode(b.dataset.mode); } });
   // Enllaços «En aquesta pàgina» als modes: els de la capçalera i també les còpies de la barra enganxada
-  // (.salt-fix, que comu.js crea abans que aquest fitxer i que al mòbil és la que es veu sempre a dalt)
+  // (.salt-fix, que comu.js crea abans que aquest fitxer; al mòbil el full d'apartats clica l'enllaç de la capçalera)
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('.seccions a[data-mode], .salt-fix a[data-mode]'); if (!a) { return; }
     e.preventDefault(); posaMode(a.dataset.mode, true);
