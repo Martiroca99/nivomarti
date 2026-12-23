@@ -269,36 +269,33 @@
   // =================== RESERVA ===================
   // Xifra arrodonida a dues xifres significatives (no té més precisió)
   function fmtV(v) { return '≈ ' + fmtAprox(v); }   // ordre de magnitud, la mateixa regla que la targeta de dalt (fmtAprox)
-  function fmtHm3(v) { return v > 0 && v < 0.5 ? '< 1' : v < 0.5 ? '0' : '≈ ' + fmtAprox(v); }   // la xifra de dalt: mai «0» si hi ha aigua
   function fmtZ(v) { return v < 0.5 ? '< 1' : '≈ ' + fmtAprox(v); }   // volum d'una zona (BETA): també només l'ordre de magnitud
   function diaMes(iso) { var d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MESOS[d.getMonth()]; }
   function pintaReserva() {
     temporada(E.actual).then(function (t) {
-      var s = estat(t, E.zona), a = ultimAlta(E.actual), s2 = araS2(E.zona), hm3 = 0, q = '', c = '';
+      var s = estat(t, E.zona), a = ultimAlta(E.actual), s2 = araS2(E.zona), hm3 = 0, q = '';
       $('r-zona').textContent = nomZona(E.zona);
       // 1. Quanta aigua: millor estimació (Sentinel-2 + estacions), experimental: només l'ordre de magnitud
       if (a) {
         hm3 = a.mm * a.x.area / 1000;
-        $('k-alta').innerHTML = fmtHm3(hm3).replace('<', '&lt;') + '<span class="unitat">hm³</span>';
         $('k-alta-d').textContent = 'Ordre de magnitud · setmana del ' + diaMes(a.d) + ' · satèl·lit + estacions';
         // el mateix rang que el panell tècnic (banda d'error a les estacions, 8 dies de cada 10)
         if (hm3 >= 0.5 && E.alta.factor_baix && E.alta.factor_alt) {
           var rg = document.createElement('span'); rg.textContent = 'rang 80 %: ' + nf(Math.max(1, hm3 * E.alta.factor_baix)) + '–' + nf(hm3 * E.alta.factor_alt) + ' hm³';
           $('k-alta-d').appendChild(document.createTextNode(' · ')); $('k-alta-d').appendChild(rg);
         }
-        q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'La neu guarda menys d\'1 hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua (estimació BETA).';
+        q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'La neu guarda menys d\'1 hm³ d\'aigua (estimació BETA).' : 'La neu guarda de l\'ordre de ' + fmtAprox(hm3) + '\u00a0hm³ d\'aigua (estimació BETA).';
       } else if (s) {
         hm3 = s.swe * area() / 1000;
-        $('k-alta').innerHTML = fmtHm3(hm3).replace('<', '&lt;') + '<span class="unitat">hm³</span>';
         $('k-alta-d').textContent = 'Model ERA5-Land, ' + s.data.getDate() + ' ' + MESOS[s.data.getMonth()] + ', que sol quedar-se curt: encara no hi ha estimació amb satèl·lit';
         q = hm3 <= 0 ? 'Pràcticament no hi ha aigua guardada a la neu.' : hm3 < 0.5 ? 'Segons el model ERA5-Land, la neu guarda menys d\'1 hm³ d\'aigua; probablement n\'hi ha més.' : 'Segons el model ERA5-Land, la neu guarda de l\'ordre de ' + fmtAprox(hm3) + ' hm³ d\'aigua; probablement n\'hi ha més.';
       } else {
-        $('k-alta').innerHTML = '0<span class="unitat">hm³</span>'; $('k-alta-d').textContent = '';
+        $('k-alta-d').textContent = '';
         q = 'Encara no hi ha neu.';
       }
       // 2. Molta o poca neu: superfície nevada de Sentinel-2 vs. les altres temporades (la mateixa xifra que la portada)
       if (s2 && s2.r != null) {
-        var rT = window.pctPetit(s2.r, s2.km2), rF = rT ? 'menys de l\'1' : s2.r;   // mai «0 %» si hi ha neu
+        var rT = window.pctPetit(s2.r, s2.km2);   // mai «0 %» si hi ha neu
         $('k-anom').textContent = (rT || s2.r) + ' %';
         $('k-anom-d').textContent = nf(s2.km2) + ' km² nevats el ' + diaMes(s2.data) + (s2.n < 5 ? ' · comparats només amb ' + s2.n + ' temporades anteriors de Sentinel-2' : ' · superfície habitual de Sentinel-2, ' + s2.rang);
         // Amb posició entre temporades: primer els km² i la posició, i el % de l'habitual al detall (l'ordre de tot el web)
@@ -310,25 +307,12 @@
           var sp = document.createElement('span'); sp.className = 'pos-temp'; sp.setAttribute('translate', 'no'); sp.textContent = pT.sencer;
           $('k-anom-d').insertBefore(sp, $('k-anom-d').firstChild);
         }
-        var lo = s2.terc ? s2.terc[0] : 85, hi = s2.terc ? s2.terc[1] : 115;   // mateixa regla que la portada (judiciHabitual)
-        c = s2.r < lo ? 'Hi ha menys neu del que és habitual per a aquesta data: ' + rF + ' % de la superfície nevada habitual.'
-          : s2.r > hi ? 'Hi ha més neu del que és habitual per a aquesta data: ' + s2.r + ' % de la superfície nevada habitual.'
-          : 'Hi ha una superfície nevada a prop de l\'habitual per a aquesta data (' + s2.r + ' %).';
       } else {
         $('k-anom').textContent = '–';
         $('k-anom-d').textContent = s2 ? 'Encara no hi ha prou imatges per comparar' : '';
       }
-      $('r-quant').textContent = q; $('r-comp').textContent = c;
-      // Primer els km² i la posició entre temporades; després, el % de l'habitual
-      var pF = s2 && window.posicioText && window.posicioText(s2.pos);
-      if (pF && s2.r != null) {
-        $('r-comp').textContent = (window.pctPetit(s2.r, s2.km2) ? 'És menys de l\'1' : 'És el ' + s2.r) + ' % de la superfície nevada habitual.';
-        var fr = document.createElement('span'); fr.setAttribute('translate', 'no'); fr.textContent = pF.frase(nf(s2.km2), s2.data) + '. ';
-        $('r-comp').insertBefore(fr, $('r-comp').firstChild);
-      }
+      $('r-quant').textContent = q;
       $('h-resposta').classList.remove('espera');
-      // 3. Dates: cada xifra porta la seva
-      $('r-data').textContent = [a ? 'Aigua: setmana del ' + diaMes(a.d) : '', s2 ? 'Neu: Sentinel-2, ' + diaMes(s2.data) : ''].filter(Boolean).join(' · ');
     });
   }
 
@@ -364,7 +348,9 @@
                   y: { min: 0, title: { display: true, text: uTxt(), color: s.c }, ticks: { color: s.c }, grid: { color: s.gr } } } }
     });
     var u = ultimAlta(E.actual), vU = u && u.x.conv(u.mm);
-    $('n-alta').textContent = u ? 'Última estimació (' + etDia(u.d.slice(5)) + '): ' + (vU < 0.5 ? 'menys d\'1' : 'de l\'ordre ' + (fmtAprox(vU) === '1' ? 'd\'' : 'de ') + fmtAprox(vU)) + ' ' + uTxt() + ' (BETA). Les setmanes amb massa núvols no surten.' : 'Encara no hi ha cap estimació aquesta temporada.';
+    // En hm³ la xifra ja és el titular de dalt; en mm només surt aquí
+    $('n-alta').textContent = u && E.unitat !== 'mm' ? 'Última estimació: ' + etDia(u.d.slice(5)).replace(/\.?$/, '.') + ' Les setmanes amb massa núvols no surten.'
+      : u ? 'Última estimació (' + etDia(u.d.slice(5)) + '): ' + (vU < 0.5 ? 'menys d\'1' : 'de l\'ordre ' + (fmtAprox(vU) === '1' ? 'd\'' : 'de ') + fmtAprox(vU)) + ' ' + uTxt() + ' (BETA). Les setmanes amb massa núvols no surten.' : 'Encara no hi ha cap estimació aquesta temporada.';
   }
 
   // =================== CORBA SWE ===================
@@ -588,11 +574,11 @@
     var mx = v.slice().sort(function (a, b) { return b.p - a.p; })[0], mn = v.slice().sort(function (a, b) { return a.p - b.p; })[0];
     var ff = v.filter(function (x) { return x.d.fi_neu_swe; }).map(function (x) { return { a: x.a, n: diaTemp(x.a, x.d.fi_neu_swe), d: x.d.fi_neu_swe }; });
     var tard = ff.slice().sort(function (a, b) { return b.n - a.n; })[0], aviat = ff.slice().sort(function (a, b) { return a.n - b.n; })[0];
-    function rec(ic, et, val, det) { return '<div class="record"><span class="ic">' + ic + '</span><span class="et">' + et + '</span><b>' + val + '</b><span class="det">' + det + '</span></div>'; }
-    $('h-records').innerHTML = rec('💧', 'Reserva més gran', nf(mx.p) + ' ' + uTxt(), nomTemp(mx.a) + ' · ' + dataCat(mx.d.data_swe_max)) +
-      rec('🏜️', 'Reserva més petita', nf(mn.p) + ' ' + uTxt(), nomTemp(mn.a)) +
-      (tard ? rec('🗓️', 'Fusió més tardana', dataCat(tard.d), nomTemp(tard.a)) : '') +
-      (aviat ? rec('🌡️', 'Fusió més primerenca', dataCat(aviat.d), nomTemp(aviat.a)) : '');
+    function rec(et, val, det) { return '<div class="record"><span class="et">' + et + '</span><b>' + val + '</b><span class="det">' + det + '</span></div>'; }
+    $('h-records').innerHTML = rec('Reserva més gran', nf(mx.p) + ' ' + uTxt(), nomTemp(mx.a) + ' · ' + dataCat(mx.d.data_swe_max)) +
+      rec('Reserva més petita', nf(mn.p) + ' ' + uTxt(), nomTemp(mn.a)) +
+      (tard ? rec('Fusió més tardana', dataCat(tard.d), nomTemp(tard.a)) : '') +
+      (aviat ? rec('Fusió més primerenca', dataCat(aviat.d), nomTemp(aviat.a)) : '');
   }
 
   // =================== EMBASSAMENTS ===================
