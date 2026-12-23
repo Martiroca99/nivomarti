@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=ee034305"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/es.js?v=5fbadbf8"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
   <meta name="description" content="Cómo se calcula La nieve en cifras: índice NDSI con imágenes Sentinel-2 y Google Earth Engine, cota de nieve por orientación, nubes, fuentes de datos y limitaciones.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=52a5cf0d">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -798,6 +798,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Estaciones con viento:</b> en Espot, Salòria, Tossa Espiolets y Caborreu el viento se lleva la nieve, y miden menos de la mitad de lo que tocaría por su entorno. Se muestra su lectura, pero no entran en el cálculo. Sí cuentan en la validación.</li>
     <li><b>Validación:</b> se oculta cada estación y se estima con las demás. En 4.941 casos de diciembre a abril (de 2021 a 2026, 28 estaciones por encima de 1.400&nbsp;m), el error medio es de 21&nbsp;cm para un espesor medio de 43&nbsp;cm, y r = 0,77. Con la simple media de las demás estaciones, el error sería de 29&nbsp;cm. Por altitud, el error es de 5&nbsp;cm entre 1.400 y 1.800&nbsp;m, de 12 hasta 2.100, de 29 hasta 2.300 y de 23 más arriba. Solo en Andorra, es de 20&nbsp;cm. Donde la imagen no ve nieve, recortar baja el error de 5 a 2&nbsp;cm el mismo día y de 5 a 3&nbsp;cm al cabo de 10 días.</li>
     <li><b>Limitaciones:</b> no aparecen las acumulaciones ni las zonas peladas por el viento, ni que las pendientes muy fuertes aguantan menos nieve. Hemos probado a añadir si el lugar es cresta o valle, pero en nuestras estaciones no tiene relación. Un punto concreto puede tener mucha más nieve o mucha menos: cuando el mapa dice entre 25 y 50&nbsp;cm, 8 de cada 10 veces hay entre 2 y 77.</li>
+    <li><b>En las fichas de cumbres, estaciones y rutas:</b> es el mismo cálculo, hecho en unos cuantos puntos del lugar. En las cumbres, la media de 500&nbsp;m alrededor. En las pistas y en las rutas, la cuarta parte más baja y la más alta. En las pistas no cuenta la nieve artificial ni la pisada.</li>
     <li><b>Por qué este método:</b> es del mismo tipo que el que describen <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> en los Alpes (Suiza y el Tirol del Sur), con estaciones, altitud y satélite. En el Pirineo, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno y Nogués-Bravo (2006)</a> encontraron que la regresión lineal y los modelos aditivos generalizados (GAM) son más robustos que los árboles de regresión. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> midieron que el espesor crece con la altitud hasta un nivel y arriba del todo baja. Los sistemas con muchas más estaciones tampoco bajan mucho de 30&nbsp;cm de error (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alpes, 2026</a>), pero en lugares con más nieve. Cálculo completo: <code>qualitat/gruix/calibra_gruix.py</code>.</li>
   </ul>
   </details>
@@ -1123,7 +1124,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

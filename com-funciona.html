@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=52a5cf0d">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -794,6 +794,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Estacions amb vent:</b> a Espot, Salòria, Tossa Espiolets i Caborreu el vent s'emporta la neu, i hi mesuren menys de la meitat del que tocaria pel seu entorn. Se'n mostra la lectura, però no entren al càlcul. Sí que compten a la validació.</li>
     <li><b>Validació:</b> s'amaga cada estació i s'estima amb les altres. En 4.941 casos de desembre a abril (del 2021 al 2026, 28 estacions per sobre de 1.400&nbsp;m), l'error mitjà és de 21&nbsp;cm per a un gruix mitjà de 43&nbsp;cm, i r = 0,77. Amb la simple mitjana de les altres estacions, l'error seria de 29&nbsp;cm. Per altitud, l'error és de 5&nbsp;cm entre 1.400 i 1.800&nbsp;m, de 12 fins a 2.100, de 29 fins a 2.300 i de 23 més amunt. Només a Andorra, és de 20&nbsp;cm. On la imatge no veu neu, retallar baixa l'error de 5 a 2&nbsp;cm el mateix dia i de 5 a 3&nbsp;cm al cap de 10 dies.</li>
     <li><b>Limitacions:</b> no hi surten les acumulacions ni les zones pelades pel vent, ni que els pendents molt drets aguanten menys neu. Hem provat d'afegir-hi si el lloc és carena o vall, però a les nostres estacions no hi té relació. Un punt concret pot tenir molta més neu o molta menys: quan el mapa diu entre 25 i 50&nbsp;cm, 8 de cada 10 vegades n'hi ha entre 2 i 77.</li>
+    <li><b>A les fitxes de cims, estacions i rutes:</b> és el mateix càlcul, fet a uns quants punts del lloc. Als cims, la mitjana de 500&nbsp;m al voltant. A les pistes i a les rutes, la quarta part més baixa i la més alta. A les pistes no hi compta la neu artificial ni la trepitjada.</li>
     <li><b>Per què aquest mètode:</b> és del mateix tipus que el que descriuen <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> als Alps (Suïssa i el Tirol del Sud), amb estacions, altitud i satèl·lit. Al Pirineu, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno i Nogués-Bravo (2006)</a> van trobar que la regressió lineal i els models additius generalitzats (GAM) són més robustos que els arbres de regressió. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> van mesurar que el gruix creix amb l'altitud fins a un nivell i a dalt de tot baixa. Els sistemes amb moltes més estacions tampoc baixen gaire de 30&nbsp;cm d'error (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), però en llocs amb més neu. Càlcul complet: <code>qualitat/gruix/calibra_gruix.py</code>.</li>
   </ul>
   </details>
@@ -1124,7 +1125,7 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

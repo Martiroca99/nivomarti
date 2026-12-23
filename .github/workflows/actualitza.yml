@@ -22,6 +22,7 @@ on:
       - 'scripts/llocs.py'
       - 'scripts/llocs_historia.py'
       - 'scripts/llocs_pagines.py'
+      - 'scripts/neu_rutes.py'
       - 'scripts/dades_csv.py'
       - 'scripts/dades_web.py'
       - '.github/workflows/actualitza.yml'
@@ -113,6 +114,7 @@ jobs:
             pas llocs_historia || echo "::warning::No s'ha pogut calcular la història de neu de les estacions i rutes (dades/llocs_historia.json)"
             pas panorama || echo "::warning::No s'ha pogut fer la neu de la vista des del cim"
             pas foto_cims || echo "::warning::No s'han pogut fer les fotos Sentinel-2 dels cims"
+            pas neu_rutes || echo "::warning::No s'ha pogut calcular la neu dels trossos de ruta de fora de les zones"   # sense Earth Engine
             pas llocs || echo "::warning::No s'han pogut fer les pàgines dels cims i estacions"
             pas cerca || echo "::warning::No s'ha pogut fer l'índex del cercador (dades/cerca.json)"
             pas dades_csv || echo "::warning::No s'han pogut fer els CSV de dades/csv/"
