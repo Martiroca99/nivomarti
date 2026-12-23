@@ -56,7 +56,7 @@
       $('cr-cos').setAttribute('translate', 'no');
       grafic(c);
       film(c);
-      records(dia === index[0].data);
+      records(dia === index[0].data && (c.xifres || {}).imatge);
       botoStories(c);
       var i = index.findIndex(function (e) { return e.data === dia; });
       $('cr-ant').hidden = i < 0 || i >= index.length - 1;
@@ -88,15 +88,16 @@
 
   // Rècords d'ara (dades/records.json, xarxes/records.py), només a la crònica més nova: són de l'última imatge, no de la setmana.
   // El text ja ve escrit en cada idioma i només porta <b>; es deixa passar només aquesta etiqueta.
-  function records(mostra) {
+  // Entre dilluns pot arribar una imatge nova, i el seu rècord pot dir el contrari que la crònica: només hi surt si és la mateixa imatge
+  function records(imatge) {
     var el = $('cr-records'), lloc = $('cr-rec-lloc');
     // A la primera càrrega l'espai ja és reservat (.reserva, gairebé sempre hi ha rècords): així la pel·lícula de sota no salta
     var amaga = function () { lloc.hidden = true; el.classList.remove('reserva'); };
     if (!el.classList.contains('reserva')) { lloc.hidden = true; }
-    if (!mostra) { amaga(); return; }
+    if (!imatge) { amaga(); return; }
     json('dades/records.json').then(function (r) {
       var v = (r && r.records) || [];
-      if (!v.length) { amaga(); return; }
+      if (!v.length || r.imatge !== imatge) { amaga(); return; }
       el.innerHTML = '<b>' + esc(L.rec) + ':</b> ' + v.slice(0, 3).map(function (x) {
         return esc(x.text[LANG] || x.text.ca).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
       }).join(' ') + ' <a href="com-funciona.html#glossari-record">' + esc(L.com) + ' →</a>';
@@ -571,6 +572,9 @@
     $('cr-arxiu').setAttribute('translate', 'no');
     Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) {
       a.addEventListener('click', function (ev) { ev.preventDefault(); obre(a.getAttribute('data-dia'), true); });
+    });
+    window.addEventListener('hashchange', function () {   // enllaç d'una altra setmana amb la pàgina ja oberta
+      var d = location.hash.slice(1); if (ix.some(function (e) { return e.data === d; })) { obre(d, true); }
     });
     var h = location.hash.slice(1);
     obre(ix.some(function (e) { return e.data === h; }) ? h : ix[0].data, false);

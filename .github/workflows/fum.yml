@@ -72,5 +72,7 @@ jobs:
         run: python3 .github/scripts/prova_correccions.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_correccions.py; }
       - name: Canviar de zona de pressa a la portada
         run: python3 .github/scripts/prova_canvi_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_zona.py; }
+      - name: Enllaços tallats i fitxers GPX a mitges
+        run: python3 .github/scripts/prova_enllacos_tallats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_enllacos_tallats.py; }
       - name: App sense cobertura i planificador de nit
         run: python3 .github/scripts/prova_sense_xarxa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_sense_xarxa.py; }

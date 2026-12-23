@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=fe49fa1e">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -613,7 +613,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="grafics ind-clima" id="ind-hist">
-    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Quant costa cada grau (MODIS i ERA5-Land, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Què mostra.</b> Cada punt és una temporada des del 2000: a la dreta, els hiverns més càlids (temperatura mitjana de desembre a febrer, ERA5-Land); a dalt, les temporades amb més dies de neu (MODIS). La recta resumeix quants dies de neu es perden, de mitjana, per cada grau més d'hivern.</p><p><b>Com llegir-lo.</b> Com més inclinada és la recta, més sensible és la zona a la temperatura. La franja «entre … i …» és l'interval de confiança del 95 %: on és, amb tota probabilitat, el pendent real.</p><p><b>Compte.</b> És el que ha passat des del 2000, no una projecció del futur. Els hiverns càlids sovint són també secs: la recta barreja l'efecte de la temperatura i el de la precipitació. Només es dona la xifra si la relació és estadísticament clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="com-funciona.html#ind-grau">Mètode →</a></p></div></div>
+    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Quant costa cada grau (MODIS i ERA5-Land, context) <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Què mostra.</b> Cada punt és una temporada des del 2000: a la dreta, els hiverns més càlids (temperatura mitjana de desembre a febrer, ERA5-Land); a dalt, les temporades amb més dies de neu (MODIS). La recta resumeix quants dies de neu es perden, de mitjana, per cada grau més d'hivern.</p><p><b>Com llegir-lo.</b> Com més inclinada és la recta, més sensible és la zona a la temperatura. La franja «entre … i …» és l'interval de confiança del 95 %: el marge d'incertesa del pendent, calculat només amb aquestes temporades.</p><p><b>Compte.</b> És el que ha passat des del 2000, no una projecció del futur. Els hiverns càlids sovint són també secs: la recta barreja l'efecte de la temperatura i el de la precipitació. Només es dona la xifra si la relació és estadísticament clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="com-funciona.html#ind-grau">Mètode →</a></p></div></div>
       <div class="ind-xifra"><span class="valor" id="grau-v">–</span><span class="detall" id="grau-d"></span></div>
       <div class="lloc"><canvas id="g-grau" aria-label="Dies de neu de cada temporada contra la temperatura de l'hivern, amb la recta de regressió"></canvas></div>
       <p class="nota-grafic" id="t-grau"></p>
@@ -643,7 +643,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta">Isoterma de 0 °C</span><span class="valor" id="k-iso">–</span><span class="detall" id="k-iso-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Context des del 2000 (MODIS): % de superfície nevada</h3><div class="ajuda" id="aj-sca" hidden><p><b>Què mostra.</b> El % de la zona cobert de neu, dia a dia, segons els satèl·lits MODIS, comparat amb totes les temporades des del 2000.</p><p><b>Com llegir-lo.</b> La línia de color és la temporada; la discontínua, la mitjana; la franja grisa conté 8 de cada 10 temporades (percentils 10–90). Per sobre de la franja, la temporada va excepcionalment nevada.</p><p><b>Compte.</b> MODIS té píxels de 500 m: no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies. Per això aquest % no coincideix amb el de la portada.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-percentil">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Context des del 2000 (MODIS): % de superfície nevada</h3><div class="ajuda" id="aj-sca" hidden><p><b>Què mostra.</b> El % de la zona cobert de neu, dia a dia, segons els satèl·lits MODIS, comparat amb totes les temporades des del 2000.</p><p><b>Com llegir-lo.</b> La línia de color és la temporada; la discontínua, la mitjana; la franja grisa conté 8 de cada 10 temporades (percentils 10–90). Per sobre de la franja, aquell dia hi ha més superfície nevada que en 9 de cada 10 temporades.</p><p><b>Compte.</b> MODIS té píxels de 500 m: no veu el detall de les clapes petites i a l'hivern sol donar més superfície nevada que Sentinel-2 als mateixos dies. Per això aquest % no coincideix amb el de la portada.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-percentil">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
       <p class="nota-grafic nota-context"><b>Això és context, no la xifra d'avui.</b> La xifra de referència és la de Sentinel-2 (a dalt, «% de l'habitual»): compara amb les temporades des del 2017 i veu millor les clapes, per això les dues poden no coincidir. <a href="validacio.html#s2-modis">Per què →</a></p></div>
@@ -712,7 +712,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Neu caiguda i fusió (mm d'aigua per dia)</h3></div>
       <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
-      <p class="nota-grafic">Barres cap amunt: neu nova. Barres cap avall: neu fosa. 1 mm = 1 litre per metre quadrat.</p></div>
+      <p class="nota-grafic">Barres cap amunt: neu caiguda. Barres cap avall: neu fosa. 1 mm = 1 litre per metre quadrat.</p></div>
   </div>
 </section>
 
@@ -790,15 +790,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=58" defer></script>
+<script src="clima.js?v=59" defer></script>
 <script src="landsat-fotos.js?v=7" defer></script>
 <script src="atles.js?v=12" defer></script>
-<script src="grans-nevades.js?v=3" defer></script>
+<script src="grans-nevades.js?v=4" defer></script>
 </body>
 </html>

@@ -44,7 +44,7 @@
   function nomTemp(a) { return a + '-' + String(a + 1).slice(2); }
   function nomZona(z) { return z === TOT ? 'Tot el Pirineu català' : z; }
   function estil() { var f = fosc(); return { c: f ? '#9aabc2' : '#5b6475', gr: f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', neu: f ? '#5aa2ff' : '#1f6feb' }; }
-  function colorAnom(p) { if (p == null) { return '#cfd6e0'; } for (var i = 0; i < ESCALA.length; i++) { if (p < ESCALA[i][0]) { return ESCALA[i][1]; } } return ESCALA[ESCALA.length - 1][1]; }
+  function colorAnom(p) { if (p == null) { return '#8a94a6'; } for (var i = 0; i < ESCALA.length; i++) { if (p < ESCALA[i][0]) { return ESCALA[i][1]; } } return ESCALA[ESCALA.length - 1][1]; }
   function diaTemp(a, iso) { return Math.round((new Date(iso + 'T00:00:00') - new Date(a + '-10-01T00:00:00')) / 86400000); }
   // Dia i-èsim d'una sèrie diària, a mitjanit local (sumar 86.400.000 ms restava un dia amb el canvi d'hora d'octubre)
   function diaDe(inici, i) { var p = inici.split('-'); return new Date(+p[0], +p[1] - 1, +p[2] + i); }
@@ -192,9 +192,13 @@
     E.r = r; E.actual = r.temporades[r.temporades.length - 1]; E.temp = E.actual;
     r.zones.forEach(function (z) { $('h-zona').add(new Option(nomZona(z), z)); });
     r.temporades.slice().reverse().forEach(function (a) { $('h-temp').add(new Option(nomTemp(a) + (a === E.actual ? ' (actual)' : ''), a)); });
-    var h = decodeURIComponent(location.hash.slice(1));
+    var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* enllaç tallat */ }
     if (h.indexOf('zona=') === 0 && r.zones.indexOf(h.slice(5)) >= 0) { E.zona = h.slice(5); $('h-zona').value = E.zona; }
     $('h-zona').addEventListener('change', function () { triaZona(this.value); });
+    window.addEventListener('hashchange', function () {   // enllaç d'una altra zona amb la pàgina ja oberta
+      var z = ''; try { z = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+      if (z.indexOf('zona=') === 0 && r.zones.indexOf(z.slice(5)) >= 0) { triaZona(z.slice(5)); }
+    });
     $('h-temp').addEventListener('change', function () { E.temp = Number(this.value); pintaTemporada(); });
     $('h-unitat').addEventListener('change', function () { E.unitat = this.value; pintaTot(); });
     $('c-th-max').textContent = 'Màxim ' + nomTemp(E.actual - 1) + ' (model)';
@@ -456,7 +460,7 @@
         return '<div class="m-comp-fila' + (r.z === E.zona ? ' m-comp-neu' : '') + '"><span>' + esc(r.z) + '</span><span class="m-barra"><i style="width:' + (100 * r.vb / max) + '%;background:' + colorAnom(r.pc) + '"></i></span><b>' + (r.alta != null ? fmtZ(r.vb) : fmtVol(r.vb)) + ' hm³</b>' +
           '<small>' + (tot > 0 ? Math.round(100 * r.vb / tot) + ' % del total' : '') + '</small></div>';
       }).join('');
-      $('c-escala').innerHTML = ESCALA.map(function (e) { return '<span><i style="background:' + e[1] + '"></i>' + e[2] + '</span>'; }).join('') + '<span><i style="background:#cfd6e0"></i>Sense referència</span>';
+      $('c-escala').innerHTML = ESCALA.map(function (e) { return '<span><i style="background:' + e[1] + '"></i>' + e[2] + '</span>'; }).join('') + '<span><i style="background:#8a94a6"></i>Sense referència</span>';
       if (E.capa) { E.capa.setStyle(estilZona); }
       pintaFranges();
     });

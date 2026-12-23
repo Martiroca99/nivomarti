@@ -4,7 +4,9 @@
   - Clima, sense connexió i sense haver-la oberta mai, té totes les dades dels gràfics (sw.js, 'desa-estat') i cap
     selector buit a la vista;
   - offline.html té la mateixa barra de pestanyes i el mateix full «Més» que la resta de l'app (noms i icones de comu.js);
-  - el planificador de rutes pinta els camins d'OSM i, en mode fosc, enfosqueix el mapa topogràfic.
+  - el planificador de rutes pinta els camins d'OSM i, en mode fosc, enfosqueix el mapa topogràfic;
+  - tots els mapes amb el topogràfic (fitxes, simulador, Hidrologia…) són foscos de nit i clars de dia i en imprimir, i el
+    «Mode sortida», que ja l'enfosqueix sencer, no ho fa dues vegades.
 
 python3 .github/scripts/prova_sense_xarxa.py   (cal: pip install playwright && playwright install chromium)
 """
@@ -101,6 +103,40 @@ def planificador(br, base, problemes):
         ctx.close()
 
 
+FILTRE = """(sel) => { const m = document.querySelector(sel); if (!m) { return null; }
+  const caixa = m.querySelector('.leaflet-tile-pane') || m, i = document.createElement('img');
+  i.className = 'leaflet-tile'; i.setAttribute('src', 'x/topografic/x.png'); caixa.appendChild(i);
+  const f = getComputedStyle(i).filter; i.remove(); return f; }"""
+MAPES = (('muntanya.html#pica-estats', ('#m-mapa', '#f-mapa', '#sim-mapa', '#al-mapa')), ('cims/pedraforca.html', ('#ll-mapa',)),
+         ('hidrologia.html', ('#c-mapa',)), ('sortida.html', ('body',)), ('index.html', ('#dd-mapa',)))
+
+
+def mapes_de_nit(br, base, problemes):
+    # (tema del sistema, tema triat al web, mitjà, ha de ser fosc)
+    for esquema, tema, mitja, fosc in (('dark', '', 'screen', True), ('light', 'fosc', 'screen', True), ('light', '', 'screen', False),
+                                       ('dark', 'clar', 'screen', False), ('dark', '', 'print', False)):
+        ctx = br.new_context(service_workers='block', color_scheme=esquema, **MOBIL)
+        ctx.add_init_script(INICI)
+        ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+        p = ctx.new_page()
+        for pagina, mapes in MAPES:
+            p.goto(base + pagina, wait_until='load')
+            p.evaluate("(t) => { if (t) { document.documentElement.dataset.tema = t; } else { delete document.documentElement.dataset.tema; } }", tema)
+            p.emulate_media(media=mitja)
+            for sel in mapes:
+                f = p.evaluate(FILTRE, sel)
+                if f is None or ('invert' in f) != fosc:
+                    problemes.append('%s %s (sistema %s, tema «%s», %s): filtre del topogràfic «%s»' % (pagina, sel, esquema, tema, mitja, f))
+            p.emulate_media(media='screen')
+        p.goto(base + 'sortida.html', wait_until='load')
+        p.evaluate("""() => { const d = document.createElement('div'); d.className = 'ms-mapa'; d.innerHTML = '<div class="leaflet-container"><div class="leaflet-tile-pane"></div></div>';
+          document.body.appendChild(d); }""")
+        f = p.evaluate(FILTRE, '.ms-mapa')
+        if 'invert' in f:
+            problemes.append('Mode sortida (%s): el mapa es fosqueja dues vegades i torna a ser clar' % esquema)
+        ctx.close()
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('localhost', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -115,6 +151,7 @@ def main():
             prova(ctx, base, problemes)
             ctx.close()
         planificador(br, base, problemes)
+        mapes_de_nit(br, base, problemes)
         br.close()
     srv.shutdown()
     for x in problemes:

@@ -1,6 +1,6 @@
 {
- "generat": "2026-12-12",
- "serie_actualitzada": "2026-12-12T07:04Z",
+ "generat": "2026-12-23",
+ "serie_actualitzada": "2026-12-23T07:04Z",
  "dia_clar_max_sense_dades_pct": 10,
  "canvi_pct_nevat_segons_dies": {
   "1-5": {
@@ -9,19 +9,19 @@
    "p80": 14.3
   },
   "6-10": {
-   "n": 580,
-   "mediana": 9.3,
-   "p80": 23.1
+   "n": 591,
+   "mediana": 9.2,
+   "p80": 23.0
   },
   "11-15": {
-   "n": 498,
+   "n": 504,
    "mediana": 10.2,
    "p80": 25.4
   },
   "16-25": {
-   "n": 893,
+   "n": 909,
    "mediana": 12.3,
-   "p80": 29.2
+   "p80": 29.3
   }
  },
  "error_sota_nuvols_segons_visible": {
@@ -44,6 +44,36 @@
    "n": 25,
    "mediana": 9.1,
    "p80": 38.2
+  }
+ },
+ "diferencia_amb_modis_segons_visible": {
+  "90-100": {
+   "n": 1257,
+   "mediana": 3.2,
+   "p80": 7.6,
+   "mitjana": 5.1,
+   "biaix": -0.0
+  },
+  "70-90": {
+   "n": 240,
+   "mediana": 3.3,
+   "p80": 8.8,
+   "mitjana": 5.4,
+   "biaix": 1.3
+  },
+  "50-70": {
+   "n": 175,
+   "mediana": 3.6,
+   "p80": 12.7,
+   "mitjana": 7.6,
+   "biaix": 3.5
+  },
+  "0-50": {
+   "n": 120,
+   "mediana": 6.1,
+   "p80": 20.5,
+   "mitjana": 12.9,
+   "biaix": 8.4
   }
  }
 }

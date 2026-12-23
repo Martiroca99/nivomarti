@@ -309,7 +309,8 @@
     // si la capa és al mapa i no hi ha cap fitxa d'estació oberta (no se li tanca a qui l'està llegint)
     var viu = false;
     function actualitza() {
-      if (estat !== 'fet' || !mapa.hasLayer(g)) { return; }
+      if (!mapa.hasLayer(g)) { return; }
+      if (estat !== 'fet') { omple(); return; }   // la primera càrrega va fallar: es torna a provar
       var oberta = false;
       g.eachLayer(function (m) { if (m.isPopupOpen && m.isPopupOpen()) { oberta = true; } });
       if (oberta) { return; }
@@ -318,10 +319,10 @@
     function omple() {
       if (estat !== 'res') { return; }
       estat = 'carregant';
+      if (!viu && window.xemaViu) { viu = true; xemaViu(actualitza); }   // també si aquesta càrrega falla
       carrega(op.data).then(function (llista) {
         estat = 'fet';
         pinta(llista);
-        if (!viu && window.xemaViu) { viu = true; xemaViu(actualitza); }
       }).catch(function () { estat = 'res'; });
     }
     mapa.on('popupopen', function (ev) {
