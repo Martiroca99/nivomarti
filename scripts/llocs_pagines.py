@@ -1557,6 +1557,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
 TH = {
     'ca': {'h_est': 'Setmanes amb neu a les pistes (vista pel satèl·lit)', 'h_ruta': 'Quan sol estar nevada tota la ruta',
            'frase_est': 'Les últimes {0} temporades: entre {1} ({2}) i {3} setmanes ({4}) amb almenys mitja estació nevada; mediana {5}.',
+           'frase_mai': 'En les últimes {0} temporades, cap setmana no hem vist nevat almenys el 90\u00a0% de la ruta.',
            'frase_ruta': 'Les últimes {0} temporades: entre {1} ({2}) i {3} setmanes ({4}) amb almenys el 90\u00a0% de la ruta nevada; mediana {5}.',
            'fin_ruta': 'Finestra típica: {0} a {1} (≥\u00a0{2} de {3} temporades{4}).', 'fin_est': 'Normalment (≥\u00a0{2} de {3} temporades{4}), {0} a {1}.',
            'fin_forats': ', {0} de les {1} setmanes', 'de': 'de ',
@@ -1581,6 +1582,7 @@ TH = {
            'metode': 'Com es calcula'},
     'es': {'h_est': 'Semanas con nieve en las pistas (vista por el satélite)', 'h_ruta': 'Cuándo suele estar nevada toda la ruta',
            'frase_est': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos la mitad de las pistas nevadas; mediana {5}.',
+           'frase_mai': 'En las últimas {0} temporadas, ninguna semana hemos visto nevado al menos el 90\u00a0% de la ruta.',
            'frase_ruta': 'Las últimas {0} temporadas: entre {1} ({2}) y {3} semanas ({4}) con al menos el 90\u00a0% de la ruta nevada; mediana {5}.',
            'fin_ruta': 'Ventana típica: {0} a {1} (≥\u00a0{2} de {3} temporadas{4}).', 'fin_est': 'Normalmente (≥\u00a0{2} de {3} temporadas{4}), {0} a {1}.',
            'fin_forats': ', {0} de las {1} semanas', 'de': 'de ',
@@ -1605,6 +1607,7 @@ TH = {
            'metode': 'Cómo se calcula'},
     'en': {'h_est': 'Weeks with snow on the pistes (seen by satellite)', 'h_ruta': 'When the whole route is usually snow-covered',
            'frase_est': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least half the pistes snow-covered; median {5}.',
+           'frase_mai': 'In the last {0} seasons there was no week when we saw at least 90\u00a0% of the route snow-covered.',
            'frase_ruta': 'The last {0} seasons: between {1} ({2}) and {3} weeks ({4}) with at least 90\u00a0% of the route snow-covered; median {5}.',
            'fin_ruta': 'Typical window: {0} to {1} (≥\u00a0{2} of {3} seasons{4}).', 'fin_est': 'Usually (≥\u00a0{2} of {3} seasons{4}), {0} to {1}.',
            'fin_forats': ', {0} of the {1} weeks', 'de': '',
@@ -1729,6 +1732,9 @@ def bloc_historia(r, l, tipus, idd, mena=None):
         mesos, e(f(t['aria_est' if es_est else 'aria_ruta'], '; '.join(aria))), ''.join(files))
     mn, mx = cal['min'], cal['max']
     frase = f(t['frase_est' if es_est else 'frase_ruta'], cal['temporades'], mn[0], temp_txt(mn[1]).replace('-', '\u2011'), mx[0], temp_txt(mx[1]).replace('-', '\u2011'), num_l(cal['mediana'], l))
+    mai = not es_est and mx[0] == 0       # «entre 0 i 0 setmanes» no s'entén
+    if mai:
+        frase = f(t['frase_mai'], cal['temporades'])
     tip_ = cal['tipic']
     nt, lt = cal['temporades'], cal['llindar_temporades']
     clara = len(tip_) >= 4 and len(tip_) / (tip_[-1] - tip_[0] + 1) >= 0.6
@@ -1741,7 +1747,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
         fin = f(t['fin_no_est'], lt, nt)
     else:
         fin = f(t['fin_no_ruta'], max(int(v) for v in cal['per_setmana'].values()), nt)
-    fin = fin[0].upper() + fin[1:]
+    fin = '' if mai else fin[0].upper() + fin[1:]
     cols = HIST_COLORS if es_est else HIST_COLORS_RUTA
     ll = ''.join('<span><i style="background:%s"></i>%s</span>' % (cols[i] if i < 4 else 'repeating-linear-gradient(135deg,#8a94a6 0 2px,#b6bdca 2px 4px)', e(x)) for i, x in enumerate(t['ll']))
     nota = ''
@@ -1752,10 +1758,10 @@ def bloc_historia(r, l, tipus, idd, mena=None):
     if not es_est and (r.get('_bosc') or {}).get(idd, 0) >= 10:   # la finestra demana el 90 % de la ruta nevada
         nordic = '<p class="peu">%s</p>' % e(f(t['bosc_ruta'], r['_bosc'][idd]))
     metode = '%scom-funciona.html#historia-llocs' % pre(l)
-    return ('  <div class="grafic lh-bloc%s" id="historia">%s<h3>%s %s</h3><p class="lh-frase">%s</p><p class="lh-fin">%s</p>%s'
+    return ('  <div class="grafic lh-bloc%s" id="historia">%s<h3>%s %s</h3><p class="lh-frase">%s</p>%s%s'
             '<div class="ll-llegenda lh-ll">%s</div>%s<p class="peu">%s</p>%s'
             '<details class="plec"><summary>%s</summary><p class="peu">%s <a href="%s">%s →</a></p></details><div class="ll-tip lh-tip" hidden></div></div>\n') % (
-        '' if es_est else ' lh-ruta', HIST_CSS, e(t['h_est' if es_est else 'h_ruta']), beta(l), e(frase), e(fin), g, ll, nordic,
+        '' if es_est else ' lh-ruta', HIST_CSS, e(t['h_est' if es_est else 'h_ruta']), beta(l), e(frase), '<p class="lh-fin">%s</p>' % e(fin) if fin else '', g, ll, nordic,
         e(t['ll_est' if es_est else 'll_ruta']), nota, e(t['mes']), e(t['det_est' if es_est else 'det_ruta']), metode, e(t['metode']))
 
 
