@@ -2729,7 +2729,7 @@ header.nevant .estels { visibility: hidden; }
 /* Primer títol d'una targeta: sense el marge de dalt de separar seccions (deixava un forat buit) */
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > h2:first-child, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > [hidden]:first-child + h2, :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)) > .avis:empty:first-child + h2 { margin-top: .5em; }
 /* Mòbil: el títol de la pàgina no passa per sota del selector d'idioma (CA ES EN ☾) */
-@media (max-width: 700px) { header .contingut > h1 { padding-right: 136px; } }
+@media (max-width: 700px) { header .contingut > h1 { padding-right: 148px; } }
 /* «Com funciona…» i «Tots els paràmetres»: la mateixa fletxa que la resta de plecs del web */
 details.parametres > summary { list-style: none; display: flex; align-items: center; gap: 9px; }
 details.parametres > summary::-webkit-details-marker { display: none; }

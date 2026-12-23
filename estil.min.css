@@ -1824,7 +1824,7 @@ header.nevant .estels{visibility: hidden}
 .cap-grafic .cap-titol > .boto-ajuda,.cap-grafic .cap-titol > .boto-comparteix{margin: 0 0 0 6px;flex: none}
 .cap-grafic .cap-titol > .boto-ajuda + .boto-comparteix{margin-left: 2px}
 :is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > h2:first-child,:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > [hidden]:first-child + h2,:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > .avis:empty:first-child + h2{margin-top: .5em}
-@media (max-width: 700px){header .contingut > h1{padding-right: 136px}}
+@media (max-width: 700px){header .contingut > h1{padding-right: 148px}}
 details.parametres > summary{list-style: none;display: flex;align-items: center;gap: 9px}
 details.parametres > summary::-webkit-details-marker{display: none}
 details.parametres > summary::before{content: '';flex: none;width: 7px;height: 7px;border: solid currentColor;border-width: 0 2px 2px 0;transform: rotate(-45deg);transition: transform .2s}
