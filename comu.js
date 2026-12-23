@@ -635,9 +635,19 @@ window.mascaraAmbit = function (mapa, gj) {
 // Mapa base nítid a les pantalles HD sense fer esperar: primer les rajoles normals (poques, surten de seguida) i, quan ja
 // s'han pintat i el navegador està lliure, a sobre les d'un nivell més de detall (4 vegades més rajoles). Mentre es mou el
 // mapa, les HD esperen que s'aturi (updateWhenIdle); sota sempre hi ha les normals, així mai no es veu el mapa en blanc.
+// Entre rajola i rajola no s'hi ha de veure cap ratlla: amb zooms o pantalles de mida no entera, si només es toquen, s'hi
+// endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat.
+window.senseRatlles = function (capa) {
+  var fa = capa._initTile;
+  capa._initTile = function (t) {
+    fa.call(capa, t);
+    t.style.width = parseFloat(t.style.width) + 0.5 + 'px'; t.style.height = parseFloat(t.style.height) + 0.5 + 'px'; t.style.mixBlendMode = 'normal';
+  };
+  return capa;
+};
 window.fonsHD = function (url, op) {
-  var base = L.tileLayer(url, op);
-  var hd = L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
+  var base = window.senseRatlles(L.tileLayer(url, op));
+  var hd = window.senseRatlles(L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' })));
   var grup = L.layerGroup([base]);
   var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
   base.on('load', function () { grup.fire('load'); if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
@@ -650,7 +660,7 @@ window.fonsHD = function (url, op) {
 window.fonsNitid = function (url, op) {
   var c = navigator.connection || {};
   var hd = !/\/topografic/.test(url) && (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
-  return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
+  return hd ? window.fonsHD(url, op) : window.senseRatlles(L.tileLayer(url, op));
 };
 // Foto de fons pròpia de les altres regions, sobre l'ortofoto de l'ICGC (scripts/fons_regions.py explica per què). Només amb
 // l'ortofoto posada; a Andorra, fins al zoom 13, perquè més a prop la de l'ICGC té més detall i la cobreix sencera.
@@ -662,7 +672,7 @@ window.fonsRegions = function (mapa, orto) {
     var capes = L.layerGroup(Object.keys(llista).map(function (nom, i) {
       var hi = {}, zs = Object.keys(llista[nom]).map(Number);
       zs.forEach(function (z) { llista[nom][z].forEach(function (t) { hi[z + '/' + t] = true; }); });
-      return new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: 'Sentinel-2 © Copernicus' });
+      return window.senseRatlles(new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: 'Sentinel-2 © Copernicus' }));
     }));
     var posa = function () { if (mapa.hasLayer(orto)) { capes.addTo(mapa); } else { capes.remove(); } };
     mapa.on('baselayerchange', posa); posa();
