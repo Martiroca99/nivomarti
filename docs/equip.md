@@ -6,7 +6,7 @@ decideixi el responsable del web.
 
 | Paper | Quan (hora de Madrid) | Què fa |
 |---|---|---|
-| Guardià | cada dia, 6.41 | Comprova que les dades s'han actualitzat, engega el que falti i mira els errors |
+| Guardià | cada dia, 6.41 | Comprova que les dades s'han actualitzat, engega el que falti, mira els errors i avisa si una estació comença a donar lectures estranyes ([regles](../revisio/estacions.py)) |
 | Revisor de xifres | dimarts, 10.17 | Recalcula xifres publicades per un altre camí i busca contradiccions |
 | Provador | dijous, 10.17 | Fa servir el web al mòbil i a l'ordinador, en els tres idiomes |
 | Redactor i encarregat | dilluns, 12.47 | Repassa la crònica i els textos, i envia un sol resum de la setmana |

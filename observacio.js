@@ -196,8 +196,8 @@
       res[1].forEach(function (l) {      // ordenat de més nou a més antic: ens quedem la primera lectura de cada variable
         var e = estXema[l.codi_estacio]; if (!e) { return; }
         if (l.codi_variable === V_GRUIX) { (e.sg = e.sg || []).unshift({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); return; }
-        if (e.v[l.codi_variable]) { return; }
-        e.v[l.codi_variable] = { val: Number(l.valor_lectura), t: dataXema(l.data_lectura) };
+        if (e.v[l.codi_variable]) { e.v[l.codi_variable].tot.push(Number(l.valor_lectura)); return; }
+        e.v[l.codi_variable] = { val: Number(l.valor_lectura), t: dataXema(l.data_lectura), tot: [Number(l.valor_lectura)] };
       });
       Object.keys(estXema).forEach(function (k) {   // gruix: última lectura bona després de treure les errònies del sensor
         var e = estXema[k], s = e.sg ? netejaGruix(e.sg) : [], u = gruixAra(s);
@@ -209,12 +209,12 @@
       cos.innerHTML = llista.map(function (e) {
         var g = e.v[V_GRUIX], t = e.v[V_TEMP], w = null;
         V_VENT.forEach(function (c) { if (!w && e.v[c]) { w = e.v[c]; } });
-        var gv = g ? Math.max(0, g.val) : null;
+        var gv = g ? Math.max(0, g.val) : null, glacat = w && window.XemaMapa && XemaMapa.glacat(w.tot);   // glaçat: marca zero, però no és calma
         return '<tr data-codi="' + esc(e.codi) + '" tabindex="0"><td><b>' + esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + '</b> <span style="color:var(--suau);font-size:.8rem">' + esc(e.comarca || '') + '</span></td>' +
           '<td class="n">' + nf(e.alt) + ' m</td>' +
           '<td class="n">' + (gv == null ? '–' : nf(gv) + ' cm<span class="barra-neu" style="width:' + Math.round(50 * gv / maxG) + 'px"></span>') + '</td>' +
           '<td class="n">' + (t ? nf(t.val, 1) + ' °C' : '–') + '</td>' +
-          '<td class="n">' + (w ? nf(w.val * 3.6) + ' km/h' : '–') + '</td>' +
+          '<td class="n">' + (glacat ? '<span title="' + esc(XemaMapa.TXT_GLACAT) + '">sense dada</span>' : w ? nf(w.val * 3.6) + ' km/h' : '–') + '</td>' +
           '<td>' + (g ? hora(g.t) : '–') + '</td></tr>';
       }).join('');
       Array.prototype.forEach.call(cos.querySelectorAll('tr'), function (tr) {
