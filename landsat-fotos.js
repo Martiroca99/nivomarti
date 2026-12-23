@@ -35,14 +35,17 @@
       img[i].src = DIR + d + '_1250.webp';
     });
   }
+  // Sense la llista de fotos no hi ha res per triar ni per comparar: només queda l'avís
+  function mostra(si) { sel[0].closest('.comp-tria').hidden = marc.hidden = !si; }
   function error() {
     if ($('lf-error')) { return; }
+    mostra(sel[0].options.length > 0);
     // L'avís comú (comu.js) torna a carregar la pàgina; aquí n'hi ha prou de tornar a demanar les fotos
     var caixa = document.createElement('div'); caixa.id = 'lf-error';
     marc.parentNode.insertBefore(caixa, marc); avisError(caixa, 'No s\'han pogut carregar les fotos.');
     caixa.addEventListener('click', function (e) {
       if (!e.target.closest('button')) { return; }
-      e.stopPropagation(); caixa.remove();
+      e.stopPropagation(); caixa.remove(); mostra(true);
       img.forEach(function (im) { im.removeAttribute('data-dia'); im.removeAttribute('srcset'); im.removeAttribute('src'); });
       carrega();
     }, true);

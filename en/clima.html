@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=4f57df17">
+  <link rel="stylesheet" href="estil.min.css?v=07a2ba79">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -671,7 +671,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2>Snow atlas</h2><div class="ajuda" id="aj-atles" hidden><p><b>What it shows.</b> Every season since 2000 at a glance: each row is a season and each column a day, from 1 October to 31 July.</p><p><b>How to read it.</b> The stronger the colour, the more snow cover (see the legend). Read down a column to see whether a date usually has snow; along a row, to see how a season went.</p><p><b>Keep in mind.</b> These are MODIS data (500 m pixels) above 1,000 m: small or heavily forested zones show less snow than there really is.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-modis">More in the glossary →</a></p></div>
   <p class="intro-clima">Each row is a season and each column a day, from 1 October to 31 July: the stronger the colour, the larger the snow-covered area (MODIS satellites, since 2000).</p>
   <div class="barra m-tria-atles">
-    <label>Zone: <select id="a-zona"></select></label>
+    <label hidden>Zone: <select id="a-zona"></select></label>
     <label>Aspect: <select id="a-or"><option value="total">All</option><option value="N">North</option><option value="E">East</option><option value="S">South</option><option value="O">West</option></select></label>
   </div>
   <div class="m-atles-cont"><canvas id="a-mapa" class="m-atles" height="300" role="img" aria-label="Snow-covered area per day and season since 2000"></canvas><div class="m-atles-tip" id="a-tip" hidden></div></div>
@@ -802,8 +802,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="clima.js?v=58" defer></script>
-<script src="landsat-fotos.js?v=6" defer></script>
-<script src="atles.js?v=11" defer></script>
+<script src="landsat-fotos.js?v=7" defer></script>
+<script src="atles.js?v=12" defer></script>
 <script src="grans-nevades.js?v=3" defer></script>
 </body>
 </html>
