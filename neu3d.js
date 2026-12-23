@@ -167,6 +167,27 @@ function demanaTessela(params, abort) {
 function enviaCapa(clau) { const c = capes[clau]; if (c) { treballador.postMessage({ tipus: 'capa', clau, parts: c.parts, suau: c.suau }); } }
 ml.addProtocol('neu', demanaTessela);
 ml.addProtocol('dem', demanaTessela);
+// Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
+// quadrats on s'acaba l'ortofoto de l'ICGC. Només es demanen les rajoles que hi ha (llista.json); on no n'hi ha, transparent.
+// De prop s'esvaeix: té 14 m per píxel i, a tocar de la frontera, la de l'ICGC té molt més detall
+const FOTOS = { entorn: [7, 11], regions: [8, 12], andorra: [8, 12] };
+const FOTO_OPACITAT = ['interpolate', ['linear'], ['zoom'], 12.8, 1, 13.8, 0];
+const idFoto = (nom) => 'foto-' + nom, IDS_FOTO = Object.keys(FOTOS).map(idFoto);
+let llistaFotos = null;
+async function rajolaFoto(params, control) {
+  const [nom, z, x, y] = params.url.slice('foto://'.length).split('/');
+  llistaFotos = llistaFotos || json('img/fons-regions/llista.json').then((l) => {
+    const hi = new Set();
+    Object.keys(l).forEach((n) => Object.keys(l[n]).forEach((k) => l[n][k].forEach((t) => hi.add(n + '/' + k + '/' + t))));
+    return hi;
+  }).catch(() => { llistaFotos = null; return new Set(); });   // sense la foto pròpia, queda la de l'ICGC
+  const clau = nom + '/' + z + '/' + x + '/' + y;
+  if (!(await llistaFotos).has(clau)) { return { data: await createImageBitmap(new ImageData(1, 1)) }; }
+  const r = await fetch('img/fons-regions/' + clau + '.webp', { signal: control.signal });
+  if (!r.ok) { throw new Error('foto ' + r.status); }
+  return { data: await r.arrayBuffer() };
+}
+ml.addProtocol('foto', rajolaFoto);
 let versioNeu = 0;
 const urlNeu = (clau) => 'neu://' + clau + '/' + E.mode + versioNeu + (E.mode === 'real' ? '@' + LLUM.az.toFixed(1) + ',' + LLUM.h.toFixed(1) : '') + '/{z}/{x}/{y}';
 
@@ -233,7 +254,9 @@ function suportaWebGL() { try { const c = document.createElement('canvas'); retu
 let mapa = null;
 const BUIT = { type: 'FeatureCollection', features: [] };
 function estil(limits) {
-  const bounds = [limits[0][1], limits[0][0], limits[1][1], limits[1][0]];
+  const caixaDe = (l) => [l[0][1], l[0][0], l[1][1], l[1][0]], bounds = caixaDe(limits);
+  // La neu arriba fins a la regió de més enllà: amb els límits del Pirineu català, la de l'Aragó sortia tallada
+  const boundsNeu = E.regions.map((g) => caixaDe(g.limits)).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], bounds);
   return {
     version: 8,
     sources: {
@@ -243,8 +266,10 @@ function estil(limits) {
       // pinta el mapa a 2 píxels per píxel de pantalla; amb peces de 256 la foto quedava a la meitat i es veia tova
       orto: { type: 'raster', tiles: [ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 19, attribution: ATR_ICGC },
       topo: { type: 'raster', tiles: [ICGC + 'topografic-gris/MON3857NW/{z}/{x}/{y}.png'], tileSize: 128, maxzoom: 18, attribution: ATR_ICGC },
+      ...Object.fromEntries(Object.keys(FOTOS).map((nom) => [idFoto(nom), { type: 'raster', tiles: ['foto://' + nom + '/{z}/{x}/{y}'], tileSize: 256,
+        minzoom: FOTOS[nom][0], maxzoom: FOTOS[nom][1], attribution: 'Sentinel-2 © Copernicus' }])),
       // 512 px per tessel·la de 256: neu nítida a les pantalles d'alta densitat; fins al zoom 14 (~5 m per píxel de pantalla)
-      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 14, bounds, attribution: ATR_NEU },
+      neu: { type: 'raster', tiles: [urlNeu('avui')], tileSize: 256, minzoom: 6, maxzoom: 14, bounds: boundsNeu, attribution: ATR_NEU },
       ter: { type: 'raster', tiles: [urlTer()], tileSize: 256, minzoom: 10, maxzoom: 15, bounds, attribution: ATR_TER },
       cims: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: ATR_OSM },
       ruta: { type: 'geojson', data: BUIT },
@@ -257,6 +282,7 @@ function estil(limits) {
       { id: 'altitud', type: 'color-relief', source: 'demo', paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'],
         0, '#86965f', 900, '#8e9b63', 1600, '#99a06f', 2100, '#a39d84', 2600, '#a8a195', 3200, '#b0aca6'] } },
       { id: 'orto', type: 'raster', source: 'orto', layout: { visibility: 'none' } },
+      ...IDS_FOTO.map((id) => ({ id, type: 'raster', source: id, maxzoom: 13.8, layout: { visibility: 'none' }, paint: { 'raster-opacity': FOTO_OPACITAT } })),
       { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' }, paint: { 'raster-saturation': -1 } },
       { id: 'neu', type: 'raster', source: 'neu', paint: { 'raster-fade-duration': 0 } },
       { id: 'terreny', type: 'raster', source: 'ter', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.95 } },
@@ -380,7 +406,7 @@ function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidd
 function aplicaFons() {
   if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
-  mapa.setLayoutProperty('orto', 'visibility', f === 'orto' ? 'visible' : 'none');
+  ['orto', ...IDS_FOTO].forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
   mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' ? 'visible' : 'none');
   // Sobre l'ortofoto (que ja té ombres) l'ombrejat va molt fluix
@@ -394,9 +420,9 @@ function aplicaLlum() {
   const dades = E.mode === 'mapa' || E.capa !== 'cap';
   mapa.setPaintProperty('llum', 'fill-color', LLUM.vel);
   mapa.setPaintProperty('llum', 'fill-opacity', dades ? 0 : LLUM.op);
-  ['orto', 'topo'].forEach((id) => {
+  ['orto', 'topo', ...IDS_FOTO].forEach((id) => {
     mapa.setPaintProperty(id, 'raster-brightness-max', dades ? 1 : LLUM.brill);
-    if (id === 'orto') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
+    if (id !== 'topo') { mapa.setPaintProperty(id, 'raster-saturation', dades ? 0 : LLUM.satur); }
   });
   rotulLlum();
 }
