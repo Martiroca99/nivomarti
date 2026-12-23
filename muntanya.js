@@ -175,6 +175,13 @@
     return p >= 70 ? '#1d4ed8' : p >= 40 ? '#3b82f6' : p >= 15 ? '#93c5fd' : '#c9a27a';
   }
 
+  // Punts del mapa: la mateixa escala, amb els blaus més separats i dos contorns perquè es distingeixin al sol i sense
+  // dependre del to: 40 % o més, punt fosc amb contorn blanc; menys, punt clar amb contorn fosc (llegenda: .ln-p* d'estil.css)
+  function colorsPunt(p) {
+    if (p == null) { return ['#8a94a6', '#fff']; }
+    return p >= 70 ? ['#172f7a', '#fff'] : p >= 40 ? ['#2f86f6', '#fff'] : p >= 15 ? ['#a9dcff', '#172f7a'] : ['#c9a27a', '#5b3a12'];
+  }
+
   // ---------- Zona nivològica del punt ----------
   function dinsAnell(x, y, a) {
     var dins = false;
@@ -319,7 +326,8 @@
     capaMarques.clearLayers();
     LLOCS.forEach(function (ll) {
       if (filtre && ll.tipus !== filtre) { return; }
-      var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : 6, weight: 2, color: '#fff', fillColor: color(ll.av.pct), fillOpacity: 1 });
+      var cp = colorsPunt(ll.av.pct);
+      var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : 6, weight: 2, color: cp[1], fillColor: cp[0], fillOpacity: 1 });
       mk.bindTooltip('<b>' + esc(ll.nom) + '</b><br>' + nf(ll.alt) + '\u00a0m · ' + (ll.av.pct == null ? 'sense dades' : ll.av.pct + '\u00a0% neu'));
       mk.on('click', function (e) { L.DomEvent.stopPropagation(e); if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(function () { mostra(ll); }); } else { mostra(ll); } });
       mk._lloc = ll;

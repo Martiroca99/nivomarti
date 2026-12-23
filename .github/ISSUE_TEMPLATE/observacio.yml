@@ -7,6 +7,8 @@ body:
     attributes:
       value: |
         Gràcies per compartir-ho! Si has obert aquest formulari des de **La neu en xifres**, el lloc i les coordenades ja hi són.
+        **Aquest formulari és públic.** Tothom hi pot veure el teu nom d'usuari de GitHub, el text i la foto des que l'envies. Si l'observació es publica, el nom d'usuari també surt al mapa del web.
+
         L'observació es revisa a mà abans de sortir al mapa del web. No hi posis dades personals de ningú.
   - type: input
     id: data
