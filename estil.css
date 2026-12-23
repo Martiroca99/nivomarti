@@ -2899,6 +2899,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .m-cap-botons .sortida-desa.a-fila { display: contents; }
 .m-cap-botons .sortida-desa.a-fila .sortida-llista { align-self: center; padding: 0 4px; }
 #fitxa .m-cap-botons { flex-basis: 100%; justify-content: flex-start; align-items: center; }
+#fitxa .m-cap-botons .sortida-avis { flex-basis: 100%; grid-column: 1 / -1; order: 8; margin: 0; }   /* «Desada…»: tota l'amplada, sota els botons */
 #fitxa .m-cap + .camp-fitxa { margin-top: .6rem; }
 .ruta-bpa .peu { margin: 0; }
 /* Mòbil: mentre la fitxa d'un punt és oberta, els botons del mapa i l'etiqueta de la zona s'amaguen (tapaven l'altitud i el text) */
@@ -4400,6 +4401,8 @@ header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
 /* Planifica la sortida al mòbil: les dues maneres d'entrar una ruta, del mateix alt i una al costat de l'altra; l'exemple, com a enllaç a sota */
 html.app-mobil .ruta-entrada { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
 html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { min-height: 48px; margin: 0; padding: 8px 10px; justify-content: center; text-align: center; font-size: .9rem; line-height: 1.2; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa { display: inline-flex; align-items: center; gap: 6px; }
+html.app-mobil .ruta-entrada > #ruta-dibuixa > svg { flex: none; }
 html.app-mobil .ruta-deixa { border-width: 1.5px; gap: 6px; }
 html.app-mobil .ruta-entrada > #ruta-dibuixa, html.app-mobil .ruta-entrada > .ruta-deixa { border-radius: 14px; }
 html.app-mobil .ruta-deixa > b { font-weight: inherit; }

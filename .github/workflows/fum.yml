@@ -72,3 +72,18 @@ jobs:
         run: python3 .github/scripts/prova_sense_xarxa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_sense_xarxa.py; }
       - name: Dades refetes per a qui torna amb la memòria cau d'ahir
         run: python3 .github/scripts/prova_cau_ahir.py
+
+  # Norma del web: tots els textos justificats. A les propostes ja ho mira lectura.yml; aquí, abans de cada publicació
+  justificat:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node .github/scripts/prova_justificat.js || { echo "::warning::Ha fallat i es torna a provar"; node .github/scripts/prova_justificat.js; }

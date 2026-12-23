@@ -31,8 +31,8 @@ cap dels de la taula, però no veuen els errors nous: per això hi ha la llista.
 | Neu, setmanes i relleu calculats amb els límits vells, o amb la mateixa adreça | `prova_capes_regions.py` |
 | El mapa del mòbil no es podia moure cap a l'Aragó i França | `prova_mapa_gran.py` («moure») |
 | Botons que tapaven el mapa | `prova_mapa_gran.py` |
-| Text sense justificar | `prova_justificat.js` |
-| Imatges velles al mòbil | `prova_cau_ahir.py` |
+| Text sense justificar | `prova_justificat.js` (des de la PR 697 també atura la publicació, amb `fum.yml`) |
+| Imatges velles al mòbil | `prova_cau_ahir.py` (també un servidor de GitHub endarrerit i una versió nova de `sw.js` amb la pàgina oberta) |
 | Porteig massa llarg i històries massa curtes a la ratlla de França | `prova_ratlla.py` |
 | Sense la foto de l'ICGC, tot Catalunya semblava nevat | `prova_estats.py` |
 | «La zona més nevada», amb una altra zona tapada pels núvols | `prova_estats.py` |

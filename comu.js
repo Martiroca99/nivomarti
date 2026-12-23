@@ -3149,8 +3149,9 @@ document.addEventListener('click', function (e) {
   // Part del mapa que els controls deixen lliure: [esquerra, dalt, dreta, baix], en píxels des de cada vora.
   // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira)
   function marges(m) {
-    var c = m.getContainer(), q = c.getBoundingClientRect(), M = [10, 10, 10, 10];
-    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }
+    var c = m.getContainer(), M = [10, 10, 10, 10];
+    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }   // abans de mesurar res: es crida a cada moviment del mapa
+    var q = c.getBoundingClientRect();
     [].forEach.call(c.querySelectorAll('.gx-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
       var r = e.getBoundingClientRect(); if (!r.width || !r.height || e.classList.contains('leaflet-control-layers-expanded')) { return; }
       if (e.classList.contains('gx-tira')) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
