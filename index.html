@@ -1113,7 +1113,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
   <div class="grafic tendencia-portada" id="tend-bloc" hidden>
-    <div class="cap-grafic"><h3>La neu des del 2000 · dies de neu per temporada</h3><div class="ajuda" id="aj-tend" hidden><p><b>Què mostra.</b> Per a cada temporada (de l'1 d'octubre al 31 de juliol), quants dies, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS.</p><p><b>Com llegir-lo.</b> Cada barra és una temporada. La línia discontínua és la tendència (pendent de Sen): si baixa, cada any hi ha menys dies de neu.</p><p><b>Compte.</b> D'un any a l'altre hi ha molta diferència, i amb 25 temporades la tendència és orientativa. La temporada en curs encara no és completa i no compta per a la tendència.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-tendencia">Més al glossari →</a></p></div><a class="tend-enllac" href="clima.html#historia">Més indicadors i zones →</a><a class="boto-lab" href="laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
+    <div class="cap-grafic"><h3>La neu des del 2000 · dies de neu per temporada</h3><div class="ajuda" id="aj-tend" hidden><p><b>Què mostra.</b> Per a cada temporada (de l'1 d'octubre al 31 de juliol), quants dies, de mitjana, un punt del Pirineu català ha estat nevat, segons el satèl·lit MODIS.</p><p><b>Com llegir-lo.</b> Cada barra és una temporada. La línia discontínua és la tendència (pendent de Sen): si baixa, els dies de neu tendeixen a disminuir amb els anys, encara que algun any pugin.</p><p><b>Compte.</b> D'un any a l'altre hi ha molta diferència, i amb 26 temporades la tendència és orientativa. La temporada en curs encara no és completa i no compta per a la tendència.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-tendencia">Més al glossari →</a></p></div><a class="tend-enllac" href="clima.html#historia">Més indicadors i zones →</a><a class="boto-lab" href="laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div>
     <p class="tend-xifra"><b id="tend-xifra"></b> <span id="tend-sub"></span></p>
     <div class="lloc"><canvas id="g-tend" role="img" aria-label="Dies de neu per temporada des del 2000, amb la tendència"></canvas></div>
     <p class="nota-grafic" id="tend-text"></p>
@@ -1198,7 +1198,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="bpa-escala">
       <span><i style="background:#ccff66"></i>1 Feble</span><span><i style="background:#ffff00"></i>2 Moderat</span><span><i style="background:#ff9900"></i>3 Marcat</span><span><i style="background:#ff0000"></i>4 Fort</span><span><i style="background:repeating-conic-gradient(#000 0 25%,#e00 0 50%) 0 0/6px 6px"></i>5 Molt fort</span>
     </div>
-    <p class="obs-peu">Font: Institut Cartogràfic i Geològic de Catalunya (ICGC). Consulta sempre el butlletí oficial complet abans de sortir a la muntanya. La Val d'Aran té el seu propi butlletí (Conselh Generau d'Aran). Les zones on han arribat allaus i els pendents on es poden desencadenar són al <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
+    <p class="obs-peu">Font: Institut Cartogràfic i Geològic de Catalunya (ICGC). Consulta sempre el butlletí oficial complet abans de sortir a la muntanya. La Val d'Aran també té un <a href="https://en.lauegi.report" target="_blank" rel="noopener">butlletí propi</a> (Conselh Generau d'Aran). Les zones on han arribat allaus i els pendents on es poden desencadenar són al <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
@@ -1307,7 +1307,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=23',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=18'];
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
 </script>
 <script>
 quanScripts(function () {

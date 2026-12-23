@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=ad5adac7"></script>
+  <script src="i18n/en.js?v=2c434391"></script>
   <script src="i18n/idioma.js?v=11"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
@@ -611,7 +611,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">Each day of the season (in blue) compared with the same day of every completed winter since 2000, according to the ERA5-Land model.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark grey band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the blue line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water stored in the snow this season, plotted over the range of all completed seasons since 2000, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the band, the season is exceptional.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water stored in the snow this season, plotted over the range of all completed seasons since 2000, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the dark band, on that day there is more (or less) water than in 9 out of 10 seasons.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -695,14 +695,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td>Reservoirs<br><small>ACA, open data</small></td><td>Comparing snow with stored reservoir water</td><td>Daily</td><td>–</td><td>Official data</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>More details</summary>
-  <p class="intro-clima">The two snow sources do not always agree on which years are richest. In 2024-25, for example, the model gives the poorest winter in the series and the best estimate the second richest since 2021. When they disagree, neither is a measurement: the best estimate starts from observed snow and measured depths, but on flat sites, and the independent reference is the CHE snow reports (ERHIN programme).</p>
+  <p class="intro-clima">The two snow sources do not always agree on which years are richest. In 2024-25, for example, the model gives the poorest winter in the series and the best estimate the second richest since 2021. When they disagree, neither is a measurement: the best estimate starts from observed snow and measured depths, but on flat sites, and the independent reference, the CHE snow reports (ERHIN programme), is also an estimate, made with the ASTER model.</p>
   </details>
   <details class="plec">
     <summary>Technical details of the calculation</summary>
   <div class="m-metode">
     <p><b>Source.</b> Daily SWE, snowfall and melt from the <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> reanalysis (Copernicus/ECMWF, ≈ 9 km), aggregated by zone with Google Earth Engine over pixels above 1,000 m only (SRTM). Recalculated every week; ERA5-Land lags about 5 days behind.</p>
     <p><b>Volume.</b> V (hm³) = SWE (mm) × A (km²) / 1,000, where A is the area of the zone above 1,000 m. 1 mm of SWE over 1 km² is 1,000 m³.</p>
-    <p><b>Climatology.</b> Daily mean, 10th and 90th percentiles, minimum and maximum of the complete seasons 2000-01 to 2025-26. The anomaly is the current volume divided by the mean for the same day.</p>
+    <p><b>Climatology.</b> Daily mean, 10th and 90th percentiles, minimum and maximum of the complete seasons 2000-01 to 2025-26. The % of the mean is the current volume divided by the mean for the same day.</p>
     <p><b>Limitations.</b> With 9 km cells the relief is heavily smoothed: ridges and high ground, where there is more snow, carry little weight, and ERA5-Land tends to underestimate absolute SWE in the Pyrenees. The values should be read mainly as a relative index (comparing years and zones) rather than an exact volume. Melt is not the same as river flow: part of it infiltrates, evaporates or reaches the rivers weeks later.</p>
     <p id="m-alta-p" hidden><b>Best estimate (high resolution).</b> With 9 km cells, ERA5-Land gives <span id="m-era5-biaix">65</span> % less snow depth at the XEMA stations than is measured there. That is why the volume is also computed at 50 m resolution: snow is located with the site's Sentinel-2 mask (latest clear observation of each pixel over the previous 7 days; pixels hidden by clouds take the snow fraction of the same zone, elevation band and aspect) and depth comes from the XEMA automatic stations: the mean of the stations above 2,100 m with snow, which below 1,900 m is scaled by the factor observed at the low stations (≈ 0.2) and varies linearly between 1,900 and 2,200 m. Readings above 4 m, which come from stuck sensors, are discarded, as are depth jumps not justified by precipitation (ERA5-Land at the station). Density follows the alpine snow model of Sturm et al. (2010), by depth and date. It has been computed weekly since the 2021-22 season: before that, only some weeks can be recomputed; they are in the downloadable data. The uncertainty band (80 %) comes from the cross-validation and includes ±15 % for density, which the stations do not measure. The stations are on flat sites between 1,000 and 2,550 m: wind-scoured ridges, drifts and the highest terrain are not represented. Correcting ERA5-Land with elevation was also tried, but in validation it did not beat the station mean.</p>
     <p id="m-alta-v" hidden></p>
