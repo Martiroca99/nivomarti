@@ -36,8 +36,9 @@
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
   <link rel="stylesheet" href="estil.min.css?v=7467d407">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
-    /* Lloc dels «Destacats», que al mòbil solen fer cinc ratlles: el mapa de sota no es mou quan arriben */
-    @media (max-width: 600px) { .cr-records.reserva:empty { min-height: calc(5 * 1.5em + 1.1rem); } }
+    /* Al mòbil, comu.js plega els «Destacats» a tres ratlles i hi afegeix el botó de desplegar (30 px): el lloc ja es
+       guarda abans, perquè el mapa de sota no es mogui */
+    @media (max-width: 600px) { .cr-records.reserva:empty:not(.plega-p) { margin-bottom: calc(1rem + 30px); } }
     .cr-st-obre { display: none; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
