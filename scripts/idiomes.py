@@ -315,7 +315,7 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
-        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=9"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
+        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=%s"></script>' % (*dic_pagina(idioma, pag, src, dic), V_IDIOMA), nou, count=1)
         if pag == 'index.html':
             nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())
         if pag == 'cronica.html':
@@ -327,6 +327,48 @@ def genera(idioma, dic, falten):
 
 
 _FONTS = None
+
+
+V_IDIOMA = '10'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+# Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
+# en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
+DIC_CURT = ('cronica.html',)
+
+
+def neteja(t):
+    """Codi JS o JSON sense escapades ni espais durs, per buscar-hi textos."""
+    t = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), t)
+    t = t.replace("\\'", "'").replace('\\"', '"').replace('\\n', ' ')
+    return t.replace('\u00a0', ' ').replace('\u202f', ' ')
+
+
+def trossos_html(h):
+    """El que un script pot escriure des d'una pàgina: els scripts de dins i els atributs data-*."""
+    return re.findall(r'<script\b[^>]*>(.*?)</script\s*>', h, re.S | re.I) + [htmlmod.unescape(x) for x in re.findall(r'\sdata-[\w-]+="([^"]*)"', h)]
+
+
+def dic_pagina(idioma, pag, src, dic):
+    """(nom, versió) del diccionari que la pàgina carrega a la capçalera. El general, o el curt si és a DIC_CURT: els textos
+    dels scripts que la pàgina demana i els d'inicials.json que hi surten. La resta arriba després (idioma.js, secció 6):
+    primer el general i després i18n/<idioma>-resta.js."""
+    ini = inicials()
+    if pag not in DIC_CURT or ini is None:
+        return idioma, VERSIO_DIC[idioma]
+    # app.js el demana comu.js a totes les pàgines; vendor/ no té textos en català
+    js = [f for f in re.findall(r'<script\b[^>]*\ssrc="([\w-]+\.js)\b', src)] + ['app.js']
+    fonts = neteja('\n'.join([open(os.path.join(ARREL, f), encoding='utf-8').read() for f in js] + trossos_html(src)))
+    fix = neteja(htmlmod.unescape(re.sub(r'<(script|style)\b.*?</\1\s*>|<[^>]+>', '\n', src, flags=re.S | re.I)))
+    t = {k: v for k, v in curts(dic).items() if surt_dels_scripts(k, fonts) or (k in ini and k in fix)}
+    nom = '%s-%s' % (idioma, pag[:-5])
+    cos = '/* Generat per scripts/idiomes.py a partir de i18n/%s.json: només els textos que %s necessita per arrencar */\nwindow.I18N=%s;\n' % (
+        idioma, pag, json.dumps({'idioma': idioma, 't': t, 'resta': 'i18n/%s.js?v=%s' % (idioma, VERSIO_DIC[idioma])}, ensure_ascii=False, separators=(',', ':')))
+    open(os.path.join(ARREL, 'i18n', nom + '.js'), 'w', encoding='utf-8').write(cos)
+    return nom, hashlib.md5(cos.encode()).hexdigest()[:8]
+
+
+def curts(dic):
+    """Els textos curts sense etiquetes: són els que poden sortir dels scripts."""
+    return {k: v for k, v in dic.items() if v and '<' not in k and len(k) < 400}
 
 
 def fonts_execucio():
@@ -354,13 +396,8 @@ def fonts_execucio():
                     if x not in textos and LLETRES.search(x):
                         textos.add(x)
             elif f.endswith('.html'):
-                h = open(p, encoding='utf-8', errors='ignore').read()
-                trossos += re.findall(r'<script\b[^>]*>(.*?)</script\s*>', h, re.S | re.I)
-                trossos += [htmlmod.unescape(x) for x in re.findall(r'\sdata-[\w-]+="([^"]*)"', h)]
-    t = '\n'.join(trossos) + '\n' + '\n'.join(sorted(textos))
-    t = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), t)
-    t = t.replace("\\'", "'").replace('\\"', '"').replace('\\n', ' ')
-    _FONTS = t.replace('\u00a0', ' ').replace('\u202f', ' ')
+                trossos += trossos_html(open(p, encoding='utf-8', errors='ignore').read())
+    _FONTS = neteja('\n'.join(trossos) + '\n' + '\n'.join(sorted(textos)))
     return _FONTS
 
 
@@ -395,7 +432,7 @@ def dic_navegador(idioma, dic):
     i18n/<idioma>-resta.js (textos que només surten fixos a l'HTML, que ja arriba traduït; idioma.js el demana
     quan la pàgina ja s'ha carregat, per si de cas). Al mòbil lent, el diccionari sencer (~90 KB comprimit)
     endarreria mig segon el primer dibuix de les pàgines en castellà i en anglès."""
-    d = {k: v for k, v in dic.items() if v and '<' not in k and len(k) < 400}
+    d = curts(dic)
     fonts = fonts_execucio()
     ini = inicials()
     if ini is None:   # sense la llista de textos d'arrencada no es parteix: tot el diccionari a la capçalera, com abans
@@ -463,7 +500,7 @@ if __name__ == '__main__':
                 p = os.path.join(d, f)
                 src = open(p, encoding='utf-8').read()
                 nou = re.sub(r'i18n/%s\.js\?v=[0-9a-z]+' % idi, 'i18n/%s.js?v=%s' % (idi, VERSIO_DIC[idi]), src)
-                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=9', nou)
+                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=' + V_IDIOMA, nou)
                 if nou != src:
                     open(p, 'w', encoding='utf-8').write(nou)
     for idi in IDIOMES:
