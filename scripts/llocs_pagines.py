@@ -1222,7 +1222,7 @@ TR = {
         'calca_fi': 'Només hi ha neu continuada als últims {0}\u00a0m de la ruta, a partir dels {1}\u00a0m d\'altitud: gairebé no t\'hi calçaries els esquís.',
         'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.', 'fora_d': ' Un {0}\u00a0% del recorregut surt de l\'àmbit del mapa de neu: allà no hi ha dades i no compta.',
         'apart_d': ' Un {0}\u00a0% del recorregut surt de les zones del web (França o Aragó): la neu d\'allà es calcula a part, amb la mateixa imatge i la mateixa regla, però amb una altra màscara de núvols.',
-        'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
+        'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
         'k_port': 'Porteig estimat', 'port_cap': 'Cap', 'port_max': 'com a molt {0}', 'port_no': 'Tota la ruta', 'port_quasi': 'Quasi tota la ruta',
         'port_d': 'amb els esquís a l\'esquena i uns {0}\u00a0m de pujada, fins on comença la neu continuada', 'port_pla': 'amb els esquís a l\'esquena, fins on comença la neu continuada',
         'port_d0': 'neu des de la sortida', 'port_dalt0': 'la neu comença a la sortida, però més amunt hi ha trams sense neu', 'port_dalt': '{0}\u00a0km fins on comença la neu continuada i {1}\u00a0km més amunt, en trams sense neu', 'port_tapat': '; el satèl·lit no veia tot aquest tros',
@@ -1243,7 +1243,7 @@ TR = {
             "<b>Terreny de 30° o més.</b> Trams amb pendents de 30° o més a ~60\u00a0m (2 píxels del relleu). És només el pendent del relleu, no una valoració del perill: les zones d'allaus són al Geoíndex d'allaus de l'ICGC; en diem nevat si el tram té neu o clapes. El perill és el grau del butlletí de l'ICGC per a la zona o les zones per on passa la ruta, el d'avui."],
         'altres': "Altres rutes d'esquí de muntanya", 'carrega': 'carregant…', 'sense_grau': 'sense grau', 'no_bpa': 'no disponible',
         'graus': ['', '1 · Feble', '2 · Moderat', '3 · Marcat', '4 · Fort', '5 · Molt fort'],
-        'bloc_h': "Rutes clàssiques d'esquí de muntanya", 'bloc_p': "Trenta itineraris clàssics del Pirineu català amb la part del recorregut que té neu a l'última imatge clara, on es calcen els esquís i quant terreny de 30° o més travessen. Traçats aproximats.",
+        'bloc_h': "Rutes clàssiques d'esquí de muntanya", 'bloc_p': "La part de cada ruta que té neu a l'última imatge clara i on es calcen els esquís. Traçats aproximats.",
     },
     'es': {
         'rutes': 'Rutas de esquí de montaña', 'title': 'Nieve en la ruta {0}', 'h2': '¿Hay nieve en la ruta {0}?',
@@ -1257,7 +1257,7 @@ TR = {
         'calca_fi': 'Solo hay nieve continua en los últimos {0}\u00a0m de la ruta, a partir de los {1}\u00a0m de altitud: casi no te calzarías los esquís.',
         'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.', 'fora_d': ' Un {0}\u00a0% del recorrido sale del ámbito del mapa de nieve: allí no hay datos y no cuenta.',
         'apart_d': ' Un {0}\u00a0% del recorrido sale de las zonas de la web (Francia o Aragón): la nieve de allí se calcula aparte, con la misma imagen y la misma regla, pero con otra máscara de nubes.',
-        'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
+        'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
         'k_port': 'Porteo estimado', 'port_cap': 'Ninguno', 'port_max': 'como mucho {0}', 'port_no': 'Toda la ruta', 'port_quasi': 'Casi toda la ruta',
         'port_d': 'con los esquís a la espalda y unos {0}\u00a0m de subida, hasta donde empieza la nieve continua', 'port_pla': 'con los esquís a la espalda, hasta donde empieza la nieve continua',
         'port_d0': 'nieve desde la salida', 'port_dalt0': 'la nieve empieza en la salida, pero más arriba hay tramos sin nieve', 'port_dalt': '{0}\u00a0km hasta donde empieza la nieve continua y {1}\u00a0km más arriba, en tramos sin nieve', 'port_tapat': '; el satélite no veía todo ese trozo',
@@ -1278,7 +1278,7 @@ TR = {
             '<b>Terreno de 30° o más.</b> Tramos con pendientes de 30° o más a ~60\u00a0m (2 píxeles del relieve). Es solo la pendiente del relieve, no una valoración del peligro: las zonas de aludes están en el Geoíndex de aludes del ICGC; lo llamamos nevado si el tramo tiene nieve o manchas. El peligro es el grado del boletín del ICGC para la zona o las zonas por donde pasa la ruta, el de hoy.'],
         'altres': 'Otras rutas de esquí de montaña', 'carrega': 'cargando…', 'sense_grau': 'sin grado', 'no_bpa': 'no disponible',
         'graus': ['', '1 · Débil', '2 · Limitado', '3 · Notable', '4 · Fuerte', '5 · Muy fuerte'],
-        'bloc_h': 'Rutas clásicas de esquí de montaña', 'bloc_p': 'Treinta itinerarios clásicos del Pirineo catalán con la parte del recorrido que tiene nieve en la última imagen clara, dónde se calzan los esquís y cuánto terreno de 30° o más atraviesan. Trazados aproximados.',
+        'bloc_h': 'Rutas clásicas de esquí de montaña', 'bloc_p': "La parte de cada ruta que tiene nieve en la última imagen clara y dónde se calzan los esquís. Trazados aproximados.",
     },
     'en': {
         'rutes': 'Ski touring routes', 'title': 'Snow on the {0} route', 'h2': 'Is there snow for {0}?',
@@ -1292,7 +1292,7 @@ TR = {
         'calca_fi': 'There is continuous snow only on the last {0}\u00a0m of the route, from an altitude of {1}\u00a0m: you would hardly put your skis on.',
         'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.', 'fora_d': ' {0}\u00a0% of the route leaves the area of the snow map: there is no data there and it does not count.',
         'apart_d': ' {0}\u00a0% of the route leaves the zones of this site (into France or Aragon): the snow there is computed separately, with the same image and the same rule but a different cloud mask.',
-        'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
+        'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
         'k_port': 'Estimated ski carry', 'port_cap': 'None', 'port_max': 'at most {0}', 'port_no': 'The whole route', 'port_quasi': 'Almost the whole route',
         'port_d': 'skis on your back and about {0}\u00a0m of climbing, to where continuous snow begins', 'port_pla': 'skis on your back, to where continuous snow begins',
         'port_d0': 'snow from the start', 'port_dalt0': 'the snow begins at the start, but there are snow-free stretches higher up', 'port_dalt': '{0}\u00a0km to where continuous snow begins and {1}\u00a0km higher up, on snow-free stretches', 'port_tapat': '; the satellite did not see all of this part',
@@ -1313,7 +1313,7 @@ TR = {
             "<b>Terrain of 30° or more.</b> Stretches with slopes of 30° or more within ~60\u00a0m (2 elevation pixels). It is only the slope of the relief, not a danger assessment: avalanche zones are in the ICGC Avalanche Geoindex; we call it snow-covered if the stretch has snow or patches. The danger is today's ICGC bulletin danger level for the zone or zones the route crosses."],
         'altres': 'Other ski touring routes', 'carrega': 'loading…', 'sense_grau': 'no level', 'no_bpa': 'not available',
         'graus': ['', '1 · Low', '2 · Moderate', '3 · Considerable', '4 · High', '5 · Very high'],
-        'bloc_h': 'Classic ski touring routes', 'bloc_p': "Thirty classic routes in the Catalan Pyrenees with the share of the route with snow in the latest clear image, where to put skis on and how much terrain of 30° or more they cross. Approximate tracks.",
+        'bloc_h': 'Classic ski touring routes', 'bloc_p': "The share of each route with snow in the latest clear image, and where to put skis on. Approximate tracks.",
     }}
 COLORS_RUTA = {'n': '#1d4ed8', 'c': '#93c5fd', 's': '#b08560', 'v': '#f4d561', 'f': '#8a94a6'}
 NOM_CLASSE = {'n': 'neu', 'c': 'clapes', 's': 'sense', 'v': 'nuvol_ll', 'f': 'fora'}
@@ -1443,8 +1443,6 @@ NOTA_RUTA = {
 }
 
 
-# Sis xifres en dues files a l'ordinador. En línia, com FOTO_CSS: un canvi d'estil.css obliga a refer totes les pàgines
-RUTA_CSS = '<style>@media(min-width:701px){.rt-pag .estat{grid-template-columns:repeat(3,1fr)}}</style>'
 CALCA_FI = 400     # m: si la neu continuada només és al final de la ruta, no es diu que t'hi calçaries els esquís
 
 
@@ -1498,9 +1496,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     # El nom del cim, el mateix que a la seva pàgina (l'OSM diu «Puigmal d'Err», «Pic de Maubermé»...)
     cim_nom = r['cims'][rt['cim_id']]['nom'] if rt.get('cim_id') in r['cims'] else rt['cim']
     puja = max(rt['puja'], c['cim_alt'] - c['alt_ini'])
-    ks = [xifra(t['k_sortida'], nf(c['alt_ini'], l) + '\u00a0m', e(rt['sortida'])),
-          xifra(t['k_cim'], nf(c['cim_alt'], l) + '\u00a0m', e(cim_nom)),
-          xifra(t['k_puja'], '≈ %s m' % nf(round(puja, -1), l), e('%s km · %s' % (km_txt(c['dist'], l), t['k_puja_d']))),
+    # Les altituds de sortida i de cim ja són a la capçalera: aquí només els noms, amb el desnivell
+    ks = [xifra(t['k_puja'], '≈ %s m' % nf(round(puja, -1), l), e('%s → %s · %s km · %s' % (rt['sortida'], cim_nom, km_txt(c['dist'], l), t['k_puja_d']))),
           xifra_porteig(c, l, data, dist),
           xifra(t['k_dret'], km_txt(c['dret_m'], l) + '\u00a0km' if c['dret_m'] else '0\u00a0km',
                 e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–', km_txt(c['dist'], l)) + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
@@ -1523,7 +1520,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     bot.append('<a class="v3d-obre" href="%sneu3d.html#ll=%.4f,%.4f&amp;zm=13&amp;p=62">%s<small>%s</small></a>' % (pre(l), lat_c, lon_c, e(tc['b_3d']), e(tc['b_3d_d'])))
     altres = ''.join('<a href="%s"%s><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, 'rutes', k), omple(x['pct']), e(nom_ruta(x['nom'], l)), color(x['pct']), '–' if x['pct'] is None else '%d %%' % x['pct'])
                      for k, x in sorted(r['rutes'].items(), key=lambda kv: nom_ruta(kv[1]['nom'], l)) if k != idd)
-    cos = (RUTA_CSS + '<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
+    cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n%s'
            '%s  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
