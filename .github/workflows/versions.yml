@@ -59,6 +59,12 @@ jobs:
       # <regió>/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
       - name: Andorra (dades i pàgina generada)
         run: python3 .github/scripts/prova_regions.py
+      # Entre dues regions veïnes, ni forats ni encavalcaments; i al mapa, una sola línia a cada frontera
+      - name: Límits de les regions
+        run: |
+          pip install -q 'shapely==2.2.0'
+          python3 .github/scripts/prova_limits.py --prova
+          python3 .github/scripts/prova_limits.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

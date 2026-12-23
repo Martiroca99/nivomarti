@@ -558,6 +558,7 @@ header .primer-pla { fill: var(--terra); }
 .llegenda-mapa .m-neu { background: #22d3ee; }
 .llegenda-mapa .m-fora { background: #33405a; }
 /* Píxels nítids en fer zoom (sense difuminar) */
+.neu-grup { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }   /* comu.js capaNeu, op.grup */
 .leaflet-image-layer.capa-neu { image-rendering: pixelated; image-rendering: crisp-edges; }
 .llegenda-mapa .m-clapes { background: #93c5fd; }
 .llegenda-mapa .m-dubte { background: rgba(250, 204, 21, .6); }

@@ -258,6 +258,7 @@ header .primer-pla{fill: var(--terra)}
 .llegenda-mapa i{display: inline-block;width: 12px;height: 12px;border-radius: 3px;vertical-align: -1px;margin: 0 4px 0 6px}
 .llegenda-mapa .m-neu{background: #22d3ee}
 .llegenda-mapa .m-fora{background: #33405a}
+.neu-grup{position: absolute;left: 0;top: 0;z-index: 1;pointer-events: none}
 .leaflet-image-layer.capa-neu{image-rendering: pixelated;image-rendering: crisp-edges}
 .llegenda-mapa .m-clapes{background: #93c5fd}
 .llegenda-mapa .m-dubte{background: rgba(250,204,21,.6)}
