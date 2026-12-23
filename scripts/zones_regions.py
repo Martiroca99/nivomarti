@@ -86,10 +86,11 @@ def overture(versio):
             for r in t.to_pylist() if r['names']['primary'] in ('France', 'Aragón', 'Catalunya') + tuple(PARROQUIES)}
 
 
-def sense_punxes(g, ample=25):
-    """Treu les punxes de menys d'un píxel de neu d'ample: són escletxes entre dues zones catalanes, i al mapa semblaven una línia solta."""
+def sense_punxes(g, cat, ample=35):
+    """Treu les punxes de menys de 50 m d'ample: són escletxes entre dues zones catalanes, i al mapa semblaven una línia solta."""
     obert = g.buffer(-ample, join_style='mitre').buffer(ample * 1.02, join_style='mitre', mitre_limit=8)
-    return net(g - unary_union([p for p in polis(g - obert) if p.length > 400 and p.area / p.length < 10]))
+    return net(g - unary_union([p for p in polis(g - obert) if p.length > 400 and p.area / p.length < 25
+                               and (p.boundary & cat.buffer(3)).length > .7 * p.length]).buffer(.5))
 
 
 def zones_del_web(carpeta):
@@ -173,14 +174,14 @@ def main(eaws, versio=OVERTURE):
     omple_residus(grups, cat)
     for z in grups.values():
         for k in z:
-            z[k] = sense_punxes(z[k])
+            z[k] = sense_punxes(z[k], cat)
 
     # En graus, amb cinc decimals (1 m), com les zones catalanes; els vèrtexs compartits hi són a totes dues bandes
     fets = [shape(x['geometry']) for x in zones_del_web('.')]
     for carpeta, z in grups.items():
         features = []
         for k, g in z.items():
-            g = shapely.set_precision(projecta(g, _tornada), 1e-5)
+            g = shapely.set_precision(shapely.make_valid(projecta(g, _tornada)), 1e-5)
             g = unary_union([p for p in polis(g) if projecta(p, _anada).area > 2000])
             p = {'nom': k}
             if k in codis:

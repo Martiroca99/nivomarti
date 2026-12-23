@@ -61,9 +61,10 @@ def problemes(regions):
     tot = unary_union(list(u.values()))
     tancat = tot.buffer(BUIT, quad_segs=4).buffer(-BUIT, quad_segs=4)
     for p in polis((tancat - tot).buffer(-ESCLETXA)):
-# Veïna és qui en toca una bona part de la vora: una escletxa entre dues zones catalanes només toca l'altra regió per la punta
-        toca = [n for n in u if (p.boundary & u[n].buffer(ESCLETXA + 3)).length > .2 * p.length]
-        if len(toca) > 1 and p.area > 500:      # menys que un píxel de neu no es pot veure
+        # Un forat de debò té veïnes a tot el voltant; l'angle on dues regions se separen, no: per un costat és obert
+        vora = {n: (p.boundary & u[n].buffer(ESCLETXA + 3)).length / p.length for n in u if u[n].distance(p) < ESCLETXA + 3}
+        toca = [n for n in vora if vora[n] > .15]
+        if len(toca) > 1 and p.area > 500 and sum(vora.values()) > .75:
             mal.append('forat entre %s: %.3f km² a %s' % (' i '.join(toca), p.area / 1e6, on(p)))
     return mal
 
