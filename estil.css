@@ -2942,7 +2942,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   svg.ll-temp, svg.rt-perfil { overflow: visible; }
   .rt-perfil { width: calc(100% - 13px); margin-left: 13px; }   /* les altituds («2.500») sortien de la targeta */
 }
-@media (max-width: 359px) { .ll-temp .ll-eix { font-size: 21px; } .rt-perfil .rt-eix { font-size: 24.5px; } }
+@media (max-width: 359px) { .ll-temp { width: calc(100% - 8px); margin-left: 8px; } .ll-temp .ll-eix { font-size: 21.8px; } .rt-perfil .rt-eix { font-size: 24.5px; } }
 /* Llegenda del «Dia a dia» al mòbil: els dos elements un sota l'altre i alineats (el segon quedava sagnat) */
 @media (max-width: 600px) { .dd-ll > span { display: block; margin: 4px 0 0; } }
 /* Veredicte de les fitxes al mòbil: l'indicador centrat i el titular a sota, centrat (abans l'arc quedava arraconat a l'esquerra) */
