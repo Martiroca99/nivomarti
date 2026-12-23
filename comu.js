@@ -689,7 +689,7 @@ window.planolNeu = function (mapa) {
 // op.segueix: capa secundària, que va lligada a una altra amb afegeix() (la neu de les altres regions, neuRegions)
 window.capaNeu = function (m, op) {
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
-  var v = '?v=' + encodeURIComponent(m.data);
+  var v = '?v=' + encodeURIComponent(m.v || m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
   var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
   var peces = (m.capes.neu_parts || []).map(function (p, i) {

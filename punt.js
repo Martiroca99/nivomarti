@@ -101,7 +101,7 @@
     if (!m || !m.capes) { return Promise.resolve(null); }
     var clau = m.capes.neu;
     if (!N[clau]) {
-      var v = '?v=' + encodeURIComponent(m.data);
+      var v = '?v=' + encodeURIComponent(m.v || m.data);
       var parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
       N[clau] = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     }

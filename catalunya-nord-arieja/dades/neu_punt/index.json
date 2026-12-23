@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-23T14:31:40Z",
- "signatura": "fabce5b812f7bbec",
+ "generat": "2026-12-23T18:38:04Z",
+ "signatura": "974d4f4c75bf744f",
  "limits": [
   [
    42.33276,
@@ -95,8 +95,8 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 152693,
-  "poques_dades": 2225,
+  "amb_mediana": 152473,
+  "poques_dades": 2494,
   "ambit": 165027
  },
  "anomalia": {
@@ -117,56 +117,56 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 246.8,
-    "poc_habitual": 5.2,
-    "com_sempre": 603.8,
+    "falta": 259.0,
+    "poc_habitual": 5.1,
+    "com_sempre": 617.6,
     "no_vist": 0.0,
-    "habitual": 742.9,
+    "habitual": 825.0,
     "neu_avui": 660.9,
     "ambit": 4686.6
    },
    "Coserans": {
-    "falta": 27.2,
-    "poc_habitual": 1.2,
-    "com_sempre": 113.4,
+    "falta": 27.4,
+    "poc_habitual": 1.1,
+    "com_sempre": 118.1,
     "no_vist": 0.0,
-    "habitual": 119.8,
+    "habitual": 134.4,
     "neu_avui": 147.7,
     "ambit": 1464.2
    },
    "Alta Arieja": {
-    "falta": 48.9,
-    "poc_habitual": 1.7,
-    "com_sempre": 227.3,
+    "falta": 53.7,
+    "poc_habitual": 1.6,
+    "com_sempre": 234.4,
     "no_vist": 0.0,
-    "habitual": 221.2,
+    "habitual": 271.7,
     "neu_avui": 240.1,
     "ambit": 638.7
    },
    "Orlu - Sant Bartomeu": {
-    "falta": 35.2,
+    "falta": 35.4,
     "poc_habitual": 1.2,
-    "com_sempre": 108.8,
+    "com_sempre": 108.9,
     "no_vist": 0.0,
-    "habitual": 129.9,
+    "habitual": 130.1,
     "neu_avui": 113.4,
     "ambit": 697.6
    },
    "Capcir - Pimorent": {
-    "falta": 94.6,
+    "falta": 99.3,
     "poc_habitual": 0.7,
-    "com_sempre": 128.3,
+    "com_sempre": 129.7,
     "no_vist": 0.0,
-    "habitual": 208.6,
+    "habitual": 221.7,
     "neu_avui": 132.0,
     "ambit": 923.1
    },
    "Cerdanya - Canigó": {
-    "falta": 40.9,
+    "falta": 43.3,
     "poc_habitual": 0.4,
-    "com_sempre": 25.9,
+    "com_sempre": 26.7,
     "no_vist": 0.0,
-    "habitual": 63.3,
+    "habitual": 67.2,
     "neu_avui": 27.7,
     "ambit": 963.0
    }

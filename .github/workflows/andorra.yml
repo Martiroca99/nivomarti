@@ -58,6 +58,7 @@ jobs:
           python xarxes/targeta_regio.py "$REGIO" --prova
           python xarxes/targeta_regio.py "$REGIO"
       - run: python .github/scripts/prova_regions.py "$REGIO" --pagina
+      - run: python .github/scripts/prova_capes_regions.py "$REGIO"
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"

@@ -89,7 +89,7 @@
     var m = act && act.mapa;
     if (!m || !m.fitxer) { return null; }
     var zona = $('sel-zona') ? $('sel-zona').value : ZONA_TOTA, teZona = !!(m.zones || {})[zona];
-    var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
+    var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.v || m.data);
     var d = nova('pr-mapa', L.mapa);
     var fig = el('figure', 'pr-mapa-fig');
     var img = el('img');
