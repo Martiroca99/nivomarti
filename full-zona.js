@@ -190,7 +190,7 @@ window.fullZona = function (P) {
     '<div class="cap"><h1 class="marca"><small>' + X.titol + ' · ' + a0 + '-' + String(a0 + 1).slice(-2) + '</small>' + nom + '</h1><div class="dates"><b>' + fw(T.imatge, P.dt(im, true)) + '</b><br><span class="conf ' + cf.nivell + '">' + T.c.conf + ' ' + T.conf[cf.nivell] + '</span></div></div>' + P.edat(im, cf.dies) +
     '<p class="fz-frase">' + (veredicte ? '<b>' + veredicte + '.</b> ' : '') + html(dadaKm) + (fraseCota ? ' ' + html(fraseCota) : '') + '</p>' +
     '<div class="xifres">' + xifres.map(function (q) { return '<div class="xifra"><span class="et">' + q[0] + '</span><b class="' + q[3] + '">' + html(q[1]) + '</b><span class="d">' + html(q[2]) + '</span></div>'; }).join('') + '</div>' +
-    '<div class="fz-graf"><h2>' + X.g + ' <span style="font-weight:400;color:var(--suau)">(' + X.gE + ')</span></h2><div class="fz-llegenda"><span><i class="l1"></i>' + X.enguany + '</span><span><i class="l4"></i>' + X.imatge + '</span><span><i class="l2"></i>' + fw(X.mitj, rang) + '</span><span><i class="l3"></i>' + X.rang + '</span></div><div id="fz-graf">' + grafic(735, 150, 10.6, CLAR, 'a4') + grafic(360, 230, 12, CLAR, 'mobil') + '</div></div>' +
+    '<div class="fz-graf"><h2>' + X.g + ' <span style="font-weight:400;color:var(--suau)">(' + X.gE + ')</span></h2><div class="fz-llegenda"><span><i class="l1"></i>' + X.enguany + '</span><span><i class="l4"></i>' + X.imatge + '</span><span><i class="l2"></i>' + fw(X.mitj, rang) + '</span><span><i class="l3"></i>' + X.rang + '</span></div><div id="fz-graf">' + grafic(735, 138, 10.6, CLAR, 'a4') + grafic(360, 230, 12, CLAR, 'mobil') + '</div></div>' +
     '<div class="fz-dues"><div><h2>' + X.m + '</h2>' + (mapa ? '<img class="fz-mapa" src="' + mapa + '?v=' + encodeURIComponent(im) + '" alt="' + (X.m + ': ' + nom).replace(/"/g, '&quot;') + '"><p class="peu">' + fw(esTot ? X.mPT : X.mP, diaMes(im)) + ' ' + X.mO + '</p>' : '') + '</div>' +
       '<div><h2>' + X.a + '</h2>' + barres() + '</div>' +
       '<div><h2>' + X.mm + '</h2>' + taulaMesos() + '<h2 class="fz-seg">' + X.est + '</h2><div id="estacions"><p class="pendent">' + T.carregant + '</p></div><p class="peu">' + X.estP + '</p></div>' +
@@ -205,8 +205,8 @@ window.fullZona = function (P) {
     var dues = document.querySelector('.fz-dues'), g4 = document.querySelector('#fz-graf svg.a4');
     if (!g4.getBoundingClientRect().height) { return; }
     var alt = [0, 1].map(function (f) { return Math.max.apply(null, [0, 1].map(function (c) { var q = dues.children[2 * f + c]; return q.lastElementChild.getBoundingClientRect().bottom - q.getBoundingClientRect().top; })); });
-    var sobra = Math.min(130, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
-    if (sobra > 8) { g4.outerHTML = grafic(735, 150 + sobra, 10.6, CLAR, 'a4'); }
+    var sobra = Math.min(142, Math.floor(dues.getBoundingClientRect().height - alt[0] - alt[1] - 24));
+    if (sobra > 8) { g4.outerHTML = grafic(735, 138 + sobra, 10.6, CLAR, 'a4'); }
   }
 
   // ---------- Barra: triar zona i compartir ----------
