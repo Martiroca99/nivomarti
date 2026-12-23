@@ -4895,3 +4895,12 @@ html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(1
   header .sc-efem .sc-txt { flex-direction: column; align-items: flex-start; gap: 1px; }
   header .sc-efem .sc-hores { white-space: normal; }
 }
+/* Fitxa de lloc al mòbil: les dues columnes no s'eixamplen mai per una paraula llarga («Considerable», en anglès, treia les targetes de la pantalla) */
+@media (max-width: 700px) {
+  #f-xifres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :lang(en) #k-bpa { font-size: min(1.5rem, 5.4vw); }
+}
+@media (max-width: 345px) { #f-xifres .valor { font-size: 1.3rem; } :lang(en) #k-bpa { font-size: 1.05rem; } }
+/* Filtres de la llista de llocs: en pantalles estretes, sense icona, perquè hi càpiguen tots quatre sense lliscar */
+@media (max-width: 400px) { .m-filtre .ico { display: none; } }
+@media (max-width: 345px) { .m-filtre { padding-inline: 3px; font-size: .78rem; } .m-filtres { gap: 1px; } }

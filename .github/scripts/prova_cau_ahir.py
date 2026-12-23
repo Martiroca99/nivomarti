@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Qui torna al web amb l'app ja instal·lada i la memòria cau d'ahir ha de rebre les dades refetes.
+
+El 23 de desembre de 2026 es van refer els mapes d'Andorra, l'Aragó i Catalunya Nord amb la mateixa data. L'adreça no
+canviava (…/mapa_neu.jpg?v=data) i el service worker donava per immutable tot el que porta ?v=: els mòbils que ja tenien
+la imatge vella no la tornaven a demanar mai, i amb un navegador net no es veia.
+
+Aquí el servidor refà una imatge i un JSON de cada carpeta de dades (les de les regions es busquen soles, també les futures)
+sense canviar-ne l'adreça, amb la cau HTTP de 10 minuts de GitHub Pages, i es torna a entrar:
+  - a l'ordinador, surt la versió nova a la primera;
+  - a l'app, surt la desada de seguida, la pàgina rep l'avís «dades-noves» i la petició següent ja dona la nova;
+  - qui ve de la versió anterior de sw.js, amb la còpia vella a neu-estatic-…, també acaba amb la nova.
+
+python3 .github/scripts/prova_cau_ahir.py   (cal: pip install playwright && playwright install chromium)
+"""
+import functools
+import glob
+import http.server
+import os
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+CARPETES = ['dades'] + sorted(os.path.relpath(d, ARREL) for d in glob.glob(os.path.join(ARREL, '*', 'dades')))
+FITXERS = ['%s/%s?v=2026-12-20' % (d, f) for d in CARPETES for f in ('mapa_neu.jpg', 'mapa_neu_capa.png', 'actual.json')]
+FITXERS += [d + '/timelapse/setmana.webp' for d in CARPETES]   # timelapse.js demana els mapes setmanals sense ?v=
+ESTAT = {'cos': b'"vell"'}
+PAGINA = b'<!doctype html><title>prova</title><script>window.rebuts = []; navigator.serviceWorker.addEventListener("message", (e) => rebuts.push(e.data.tipus)); navigator.serviceWorker.startMessages();</script>'
+REGISTRA = """() => new Promise((ok) => {
+  const c = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated' && ok();
+  navigator.serviceWorker.addEventListener('controllerchange', () => setInterval(c, 50)); setInterval(c, 50);
+  navigator.serviceWorker.register('sw.js'); })"""
+DEMANA = """(fs) => Promise.all(fs.map((f) => fetch(f).then((r) => r.text()).then((t) => [f, t])))
+  .then((x) => Object.fromEntries(x))"""
+SEMBRA = """async (fs) => { for (const f of fs) for (const c of ['neu-estatic-v0', 'neu-dades-v0']) {
+  await (await caches.open(c)).put(f, new Response('"vell"')); } }"""
+
+
+class Servidor(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        cami = self.path.split('?')[0].lstrip('/')
+        cos = PAGINA if cami == 'prova-cau.html' else ESTAT['cos'] if any(cami == f.split('?')[0] for f in FITXERS) else None
+        if cos is None:
+            return super().do_GET()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html' if cos is PAGINA else 'application/octet-stream')
+        self.send_header('Cache-Control', 'max-age=600')
+        self.send_header('Content-Length', str(len(cos)))
+        self.end_headers()
+        self.wfile.write(cos)
+
+
+def cas(br, base, nom, app, sembra):
+    problemes = []
+    ctx = br.new_context()
+    p = ctx.new_page()
+    p.goto(base + 'prova-cau.html')
+    if sembra:
+        p.evaluate(SEMBRA, FITXERS)
+    ESTAT['cos'] = b'"vell"'
+    p.evaluate(REGISTRA)
+    p.evaluate("(si) => navigator.serviceWorker.controller.postMessage({ tipus: 'mode-app', si })", app)
+    if not sembra:   # ahir
+        p.evaluate(DEMANA, FITXERS)
+        p.wait_for_timeout(500)
+    ESTAT['cos'] = b'"nou"'   # el servidor refa les dades amb la mateixa adreça
+    p.goto(base + 'prova-cau.html')   # avui
+    dades = p.evaluate(DEMANA, FITXERS)
+    if app:
+        try:
+            p.wait_for_function("rebuts.includes('dades-noves')", timeout=8000)
+        except Exception:
+            problemes.append('%s: la pàgina no rep cap avís que hi ha dades noves' % nom)
+        p.wait_for_timeout(1000)
+        dades = p.evaluate(DEMANA, FITXERS)
+    velles = [f for f, t in dades.items() if t != '"nou"']
+    if velles:
+        problemes.append('%s: es queda la còpia vella de %s' % (nom, ', '.join(velles)))
+    ctx.close()
+    return problemes
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Servidor, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d/' % srv.server_address[1]
+    problemes = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+        for nom, app, sembra in (('ordinador', False, False), ('app', True, False),
+                                 ('ordinador amb el sw.js anterior', False, True), ('app amb el sw.js anterior', True, True)):
+            problemes += cas(br, base, nom, app, sembra)
+        br.close()
+    if problemes:
+        print('\n'.join('ERROR  ' + x for x in problemes))
+        sys.exit(1)
+    print('ok     memòria cau d\'ahir: %d fitxers de %d carpetes de dades es renoven' % (len(FITXERS), len(CARPETES)))
+
+
+if __name__ == '__main__':
+    main()

@@ -11,20 +11,20 @@
     ca: { loc: 'ca-ES', cap: ['Parc', 'Neu', 'A la mateixa data, altres temporades', 'Neu per altitud'],
       noms: {}, mes: '{0} amb més neu', menys: '{0} amb menys', semb: '{0} de semblants', semb1: '{0} de semblant', mitj: 'mitjana, {0}\u00a0km²',
       totesMes: 'Totes ({0}) tenien més neu', totesMenys: 'Totes ({0}) tenien menys neu', poques: 'Encara no es pot comparar',
-      ambit: 'Es calcula el {0} % del parc; la resta és fora de les zones del web', tapat: '{0} % tapat per núvols, estimat', nuvol: 'Massa núvols a l\'última imatge',
-      m: '{0}–{1} m', sobre: 'més de {0} m', imatge: 'Imatge Sentinel-2 del {0}, la mateixa que el mapa de la portada.', imatgeVella: 'Imatge Sentinel-2 del {0}; el mapa de la portada ja és del {1}.', error: 'No s\'han pogut carregar les dades dels parcs.' },
+      ambit: 'Es calcula el {0}\u00a0% del parc; la resta és fora de les zones del web', tapat: '{0}\u00a0% tapat per núvols, estimat', nuvol: 'Massa núvols a l\'última imatge',
+      m: '{0}–{1}\u00a0m', sobre: 'més de {0}\u00a0m', imatge: 'Imatge Sentinel-2 del {0}, la mateixa que el mapa de la portada.', imatgeVella: 'Imatge Sentinel-2 del {0}; el mapa de la portada ja és del {1}.', error: 'No s\'han pogut carregar les dades dels parcs.' },
     es: { loc: 'es-ES', cap: ['Parque', 'Nieve', 'En la misma fecha, otras temporadas', 'Nieve por altitud'],
       noms: { aiguestortes: 'Parque Nacional de Aigüestortes i Estany de Sant Maurici', 'aiguestortes-periferica': 'Zona periférica del Parque Nacional de Aigüestortes', 'alt-pirineu': 'Parque Natural del Alt Pirineu', 'cadi-moixero': 'Parque Natural del Cadí-Moixeró', 'ter-freser': 'Parque Natural de las Capçaleres del Ter i del Freser', pedraforca: 'Paraje Natural del Macizo del Pedraforca' },
       mes: '{0} con más nieve', menys: '{0} con menos', semb: '{0} parecidas', semb1: '{0} parecida', mitj: 'media, {0}\u00a0km²',
       totesMes: 'Todas ({0}) tenían más nieve', totesMenys: 'Todas ({0}) tenían menos nieve', poques: 'Aún no se puede comparar',
-      ambit: 'Se calcula el {0} % del parque; el resto queda fuera de las zonas de la web', tapat: '{0} % tapado por nubes, estimado', nuvol: 'Demasiadas nubes en la última imagen',
-      m: '{0}–{1} m', sobre: 'más de {0} m', imatge: 'Imagen Sentinel-2 del {0}, la misma que el mapa de la portada.', imatgeVella: 'Imagen Sentinel-2 del {0}; el mapa de la portada ya es del {1}.', error: 'No se han podido cargar los datos de los parques.' },
+      ambit: 'Se calcula el {0}\u00a0% del parque; el resto queda fuera de las zonas de la web', tapat: '{0}\u00a0% tapado por nubes, estimado', nuvol: 'Demasiadas nubes en la última imagen',
+      m: '{0}–{1}\u00a0m', sobre: 'más de {0}\u00a0m', imatge: 'Imagen Sentinel-2 del {0}, la misma que el mapa de la portada.', imatgeVella: 'Imagen Sentinel-2 del {0}; el mapa de la portada ya es del {1}.', error: 'No se han podido cargar los datos de los parques.' },
     en: { loc: 'en-GB', cap: ['Park', 'Snow', 'Same date, other seasons', 'Snow by altitude'],
       noms: { aiguestortes: 'Aigüestortes i Estany de Sant Maurici National Park', 'aiguestortes-periferica': 'Aigüestortes National Park buffer zone', 'alt-pirineu': 'Alt Pirineu Natural Park', 'cadi-moixero': 'Cadí-Moixeró Natural Park', 'ter-freser': 'Capçaleres del Ter i del Freser Natural Park', pedraforca: 'Pedraforca Massif Natural Landscape' },
       mes: '{0} with more snow', menys: '{0} with less', semb: '{0} similar', semb1: '{0} similar', mitj: 'mean, {0}\u00a0km²',
       totesMes: 'All {0} had more snow', totesMenys: 'All {0} had less snow', poques: 'Not comparable yet',
-      ambit: '{0} % of the park is covered; the rest lies outside the zones on this site', tapat: '{0} % hidden by clouds, estimated', nuvol: 'Too cloudy in the latest image',
-      m: '{0}–{1} m', sobre: 'above {0} m', imatge: 'Sentinel-2 image of {0}, the same one as the home page map.', imatgeVella: 'Sentinel-2 image of {0}; the home page map is already from {1}.', error: 'Could not load the park data.' }
+      ambit: '{0}\u00a0% of the park is covered; the rest lies outside the zones on this site', tapat: '{0}\u00a0% hidden by clouds, estimated', nuvol: 'Too cloudy in the latest image',
+      m: '{0}–{1}\u00a0m', sobre: 'above {0}\u00a0m', imatge: 'Sentinel-2 image of {0}, the same one as the home page map.', imatgeVella: 'Sentinel-2 image of {0}; the home page map is already from {1}.', error: 'Could not load the park data.' }
   };
   var L = T[LANG] || T.ca;
   function f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, k) { return a[+k + 1]; }); }

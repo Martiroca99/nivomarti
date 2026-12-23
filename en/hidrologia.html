@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <base href="../">
   <script src="i18n/en.js?v=b318a336"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
   <meta name="description" content="Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to the winters since 2000, accumulation and melt balance, volume by river basin and comparison with reservoirs.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <link rel="stylesheet" href="dades.css?v=33">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -594,7 +594,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="com-llegir plec-gran">
     <summary>How to read this page</summary>
     <ul>
-      <li><b>Snow water (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> The water you would get if all the snow melted at once. Given in hm³ (1 hm³ = one billion litres) or in mm of water depth (1 mm = 1 litre per m²).</li>
+      <li><b>Snow water (<abbr title="Snow Water Equivalent">SWE</abbr>).</b> The water you would get if all the snow melted at once. Given in hm³ (1 hm³ = one billion litres) or in mm of water depth (1 mm = 1 litre per m²).</li>
       <li><b>Two questions, two sources.</b> <i>Is there a lot or a little snow?</i> The Sentinel-2 snow-covered area, compared with the mean of the other seasons on the same date: it is the same figure as on the home page and it is validated against the snow stations. <i>How much water does it hold?</i> The <span class="t-lila">best estimate</span>: Sentinel-2 says where there is snow and Meteocat's automatic stations say how deep it is. It is weekly and starts in 2021. The <span class="t-blau">ERA5-Land</span> model (since 2000) is further down, only as context.</li>
       <li><b>How precise the water figure is.</b> Not very: it is a BETA estimate. Snow depth comes from a dozen stations on flat sites and is applied to the whole territory. Compared with the snow reports of the Ebro Basin Authority (CHE, ERHIN programme), it follows the rises and falls of the snow well, but the volume does not match (<a href="en/validacio.html#productes">comparison</a>). That is why we only give the order of magnitude. It shows how the season evolves; it is not a water balance.</li>
     </ul>
@@ -603,7 +603,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-alta">Weekly best estimate: this season and previous ones</span> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div class="ajuda" id="aj-alta" hidden><p><b>What it shows.</b> The water stored in the snow each week according to the satellite and the stations, for the current season (purple) and previous ones since 2021 (grey).</p><p><b>How to read it.</b> Look at the shape of the season and compare the purple line with the grey ones on the same date. The purple band only covers the station and density error: the real error can be larger.</p><p><b>Keep in mind.</b> There are only five previous seasons, too few to say what is “normal”: that is why the comparison with normal conditions uses the ERA5-Land model (next chart). Weeks with too much cloud are not shown.</p></div><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=alta_hm3.0.t.a~alta_hm3.0.t.a1" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc"><canvas id="g-alta"></canvas></div>
       <p class="nota-grafic" id="n-alta"></p>
-      <p class="nota-grafic"><b>It may be too low in the high mountains.</b> At four snow water sensors run by the Ebro Hydrographic Confederation (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">data</a>), between 2,180 and 2,400 m, the same depth and density calculation gives on average 35 % less water than measured. These are only four points and two winters (2011-12 and 2012-13), so they do not show whether the volume for the whole area is also too low.</p></div>
+      <p class="nota-grafic"><b>It may be too low in the high mountains.</b> At four snow water sensors run by the Ebro Hydrographic Confederation (<a href="https://zenodo.org/records/854619" target="_blank" rel="noopener">data</a>), between 2,180 and 2,400 m, the same depth and density calculation gives on average 35 % less water than measured. These are only four points and two winters (2011-12 and 2012-13), so they do not show whether the volume for the whole area is also too low.</p></div>
   </div>
 </section>
 
@@ -612,7 +612,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="intro-clima">Each day of the season (in blue) compared with the same day of every completed winter since 2000, according to the ERA5-Land model.</p>
   <details class="plec"><summary>How to read it</summary><p class="intro-clima">The dark grey band is where 8 out of 10 years fall; the light one, from minimum to maximum. If the blue line is below the dark band, it is a very poor snow year; above it, a very rich one. The model's absolute values are low: look at the position, not the number.</p></details>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water stored in the snow this season, plotted over the range of all completed seasons since 2000, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the dark band, on that day there is more (or less) water than in 9 out of 10 seasons.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3 id="t-corba">Snow water equivalent</h3><div class="ajuda" id="aj-corba" hidden><p><b>What it shows.</b> The water stored in the snow this season, plotted over the range of all completed seasons since 2000, all according to the ERA5-Land model.</p><p><b>How to read it.</b> The dark band holds 8 out of 10 seasons (10th–90th percentiles) and the light one goes from the minimum to the maximum. If the line leaves the dark band, on that day there is more (or less) water than in 9 out of 10 seasons.</p><p><b>Keep in mind.</b> ERA5-Land falls short in absolute terms (9 km cells): it is for comparing years, not for knowing the volume. For the volume, see the purple chart above.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-swe">More in the glossary →</a></p></div></div>
       <div class="lloc lloc-alt"><canvas id="g-corba"></canvas></div>
       <p class="nota-grafic" id="n-corba"></p></div>
   </div>
@@ -638,7 +638,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="conques">
   <h2>Where the water is: by zone and river</h2>
-  <p class="intro-clima">The water stored in the snow of each zone of the Catalan Pyrenees (above 1,000 m) and the river that collects its melt.</p>
+  <p class="intro-clima">The water stored in the snow of each zone of the Catalan Pyrenees (above 1,000 m) and the river that collects its melt.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">The Val d'Aran drains to the Garonne (Atlantic side); the Noguera rivers and the Segre to the Ebro; the Ter and the Llobregat are internal Catalan basins.</p></details>
   <div class="grafics">
     <div class="grafic"><h3>Each zone compared with normal (ERA5-Land model)</h3><div class="m-mapa-lloc" id="c-mapa"></div>
@@ -646,7 +646,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Contribution of each zone to the total volume <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3><div id="c-barres" class="m-comp"><p class="carregant">Loading…</p></div></div>
   </div>
   <div class="taula-wrap" style="margin-top:14px"><table class="taula taula-targetes" id="c-taula">
-    <thead><tr><th>Zone</th><th class="n c-alta" hidden title="Sentinel-2 + Meteocat stations">Volume (best estimate)</th><th class="n" title="Compared with the same-day mean since 2000 (ERA5-Land model)">Model vs. normal</th><th class="n" title="ERA5-Land model">Water (model)</th><th class="n" title="ERA5-Land model">Volume (model)</th><th class="n" id="c-th-max">Last season's peak</th><th class="n">Area &gt; 1,000 m</th><th>Main river (watershed)</th></tr></thead>
+    <thead><tr><th>Zone</th><th class="n c-alta" hidden title="Sentinel-2 + Meteocat stations">Volume (best estimate)</th><th class="n" title="Compared with the same-day mean since 2000 (ERA5-Land model)">Model vs. normal</th><th class="n" title="ERA5-Land model">Water (model)</th><th class="n" title="ERA5-Land model">Volume (model)</th><th class="n" id="c-th-max">Last season's peak</th><th class="n">Area &gt; 1,000 m</th><th>Main river (watershed)</th></tr></thead>
     <tbody></tbody></table></div>
   <div class="grafics" id="c-franges-g" hidden>
     <div class="grafic ample"><div class="cap-grafic"><h3><span id="t-franges">Where the water is: volume by elevation band</span> <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3></div>
@@ -658,17 +658,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <section class="dades revela" id="historic" data-xifres>
   <h2>Snowy and snow-poor years (2000–now)</h2>
-  <p class="intro-clima">The most water the snow held each winter and when it melted, from the day of the maximum until it first drops below 10 % of the maximum. ERA5-Land model: compare years with each other.</p>
+  <p class="intro-clima">The most water the snow held each winter and when it melted, from the day of the maximum until it first drops below 10 % of the maximum. ERA5-Land model: compare years with each other.</p>
   <div class="grafics">
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-pic">Maximum water in the snow each winter</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=neu_caiguda_mm&amp;y=swe_max_hm3&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-pic"></canvas></div>
       <p class="nota-grafic" id="n-pic"></p></div>
-    <div class="grafic ample"><div class="cap-grafic"><h3>When it melts: from the maximum until less than 10 % is left</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>When it melts: from the maximum until less than 10 % is left</h3><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=fi_neu_swe&amp;z=0" data-zona="h-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
       <div class="lloc lloc-alt"><canvas id="g-fusio"></canvas></div>
-      <p class="nota-grafic">Each bar runs from the day the snow held the most water to the first day with less than 10 % of that maximum left, according to the model. It does not mean there is no snow at all: it may snow again afterwards. The lower it is, the later it melted.</p></div>
+      <p class="nota-grafic">Each bar runs from the day the snow held the most water to the first day with less than 10 % of that maximum left, according to the model. It does not mean there is no snow at all: it may snow again afterwards. The lower it is, the later it melted.</p></div>
   </div>
   <div class="records" id="h-records"></div>
-  <p class="peu">Records according to the ERA5-Land model. The melt date is the first day after the maximum on which the water drops below 10 % of the maximum. Some winters, like 2024-25, may come out too low: we explain why in <a href="en/hidrologia.html#metode">How it is computed</a>.</p>
+  <p class="peu">Records according to the ERA5-Land model. The melt date is the first day after the maximum on which the water drops below 10 % of the maximum. Some winters, like 2024-25, may come out too low: we explain why in <a href="en/hidrologia.html#metode">How it is computed</a>.</p>
 </section>
 
 <section class="dades revela" id="embassaments">
@@ -691,8 +691,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="taula-wrap"><table class="taula fonts-taula taula-fitxa">
     <thead><tr><th>Source</th><th>What it is used for here</th><th>Detail</th><th>Since</th><th>Reliability</th></tr></thead>
     <tbody>
-      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021-22</td><td>At the stations, the error of the daily mean is ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 52 % of their total volume and 87 % per km² (medians)</td></tr>
-      <tr><td><span class="t-blau">ERA5-Land model</span><br><small>Copernicus / ECMWF</small></td><td>Whether it is a lot or a little compared with other years; pace of snowfall and melt</td><td>9 km, daily, about 5 days' delay</td><td>2000-01</td><td>Underestimates the volume; valid as a relative index</td></tr>
+      <tr><td><span class="t-lila">Best estimate</span><br><small>Sentinel-2 + Meteocat stations</small></td><td>How much water there is (volume)</td><td>50 m, weekly</td><td>2021-22</td><td>At the stations, the error of the daily mean is ≈ <span id="h-err-md" translate="no">−18 % / +27 %</span> (8 days out of 10). The volume of each zone is not validated: compared with the CHE (ERHIN), it gives 52 % of their total volume and 87 % per km² (medians)</td></tr>
+      <tr><td><span class="t-blau">ERA5-Land model</span><br><small>Copernicus / ECMWF</small></td><td>Whether it is a lot or a little compared with other years; pace of snowfall and melt</td><td>9 km, daily, about 5 days' delay</td><td>2000-01</td><td>Underestimates the volume; valid as a relative index</td></tr>
       <tr><td>Reservoirs<br><small>ACA, open data</small></td><td>Comparing snow with stored reservoir water</td><td>Daily</td><td>–</td><td>Official data</td></tr>
     </tbody></table></div>
   <details class="plec"><summary>More details</summary>
@@ -701,11 +701,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <details class="plec">
     <summary>Technical details of the calculation</summary>
   <div class="m-metode">
-    <p><b>Source.</b> Daily SWE, snowfall and melt from the <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> reanalysis (Copernicus/ECMWF, ≈ 9 km), aggregated by zone with Google Earth Engine over pixels above 1,000 m only (SRTM). Recalculated every week; ERA5-Land lags about 5 days behind.</p>
-    <p><b>Volume.</b> V (hm³) = SWE (mm) × A (km²) / 1,000, where A is the area of the zone above 1,000 m. 1 mm of SWE over 1 km² is 1,000 m³.</p>
+    <p><b>Source.</b> Daily SWE, snowfall and melt from the <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land" target="_blank" rel="noopener">ERA5-Land</a> reanalysis (Copernicus/ECMWF, ≈ 9 km), aggregated by zone with Google Earth Engine over pixels above 1,000 m only (SRTM). Recalculated every week; ERA5-Land lags about 5 days behind.</p>
+    <p><b>Volume.</b> V (hm³) = SWE (mm) × A (km²) / 1,000, where A is the area of the zone above 1,000 m. 1 mm of SWE over 1 km² is 1,000 m³.</p>
     <p><b>Climatology.</b> Daily mean, 10th and 90th percentiles, minimum and maximum of the complete seasons 2000-01 to 2025-26. The % of the mean is the current volume divided by the mean for the same day.</p>
-    <p><b>Limitations.</b> With 9 km cells the relief is heavily smoothed: ridges and high ground, where there is more snow, carry little weight, and ERA5-Land tends to underestimate absolute SWE in the Pyrenees. The values should be read mainly as a relative index (comparing years and zones) rather than an exact volume. Melt is not the same as river flow: part of it infiltrates, evaporates or reaches the rivers weeks later.</p>
-    <p id="m-alta-p" hidden><b>Best estimate (high resolution).</b> With 9 km cells, ERA5-Land gives <span id="m-era5-biaix">65</span> % less snow depth at the XEMA stations than is measured there. That is why the volume is also computed at 50 m resolution: snow is located with the site's Sentinel-2 mask (latest clear observation of each pixel over the previous 7 days; pixels hidden by clouds take the snow fraction of the same zone, elevation band and aspect) and depth comes from the XEMA automatic stations: the mean of the stations above 2,100 m with snow, which below 1,900 m is scaled by the factor observed at the low stations (≈ 0.2) and varies linearly between 1,900 and 2,200 m. Readings above 4 m, which come from stuck sensors, are discarded, as are depth jumps not justified by precipitation (ERA5-Land at the station). Density follows the alpine snow model of Sturm et al. (2010), by depth and date. It has been computed weekly since the 2021-22 season: before that, only some weeks can be recomputed; they are in the downloadable data. The uncertainty band (80 %) comes from the cross-validation and includes ±15 % for density, which the stations do not measure. The stations are on flat sites between 1,000 and 2,550 m: wind-scoured ridges, drifts and the highest terrain are not represented. Correcting ERA5-Land with elevation was also tried, but in validation it did not beat the station mean.</p>
+    <p><b>Limitations.</b> With 9 km cells the relief is heavily smoothed: ridges and high ground, where there is more snow, carry little weight, and ERA5-Land tends to underestimate absolute SWE in the Pyrenees. The values should be read mainly as a relative index (comparing years and zones) rather than an exact volume. Melt is not the same as river flow: part of it infiltrates, evaporates or reaches the rivers weeks later.</p>
+    <p id="m-alta-p" hidden><b>Best estimate (high resolution).</b> With 9 km cells, ERA5-Land gives <span id="m-era5-biaix">65</span> % less snow depth at the XEMA stations than is measured there. That is why the volume is also computed at 50 m resolution: snow is located with the site's Sentinel-2 mask (latest clear observation of each pixel over the previous 7 days; pixels hidden by clouds take the snow fraction of the same zone, elevation band and aspect) and depth comes from the XEMA automatic stations: the mean of the stations above 2,100 m with snow, which below 1,900 m is scaled by the factor observed at the low stations (≈ 0.2) and varies linearly between 1,900 and 2,200 m. Readings above 4 m, which come from stuck sensors, are discarded, as are depth jumps not justified by precipitation (ERA5-Land at the station). Density follows the alpine snow model of Sturm et al. (2010), by depth and date. It has been computed weekly since the 2021-22 season: before that, only some weeks can be recomputed; they are in the downloadable data. The uncertainty band (80 %) comes from the cross-validation and includes ±15 % for density, which the stations do not measure. The stations are on flat sites between 1,000 and 2,550 m: wind-scoured ridges, drifts and the highest terrain are not represented. Correcting ERA5-Land with elevation was also tried, but in validation it did not beat the station mean.</p>
     <p id="m-alta-v" hidden></p>
     <p><b>Reservoirs.</b> Daily volume of the reservoirs in Catalonia's internal basins (<a href="https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr" target="_blank" rel="noopener">ACA, open data</a>). The capacities of the reservoirs in these basins come from the same data (volume divided by % full); those in the Ebro basin, from the CHE.</p>
   </div>
@@ -720,13 +720,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=52" defer></script>
+<script src="hidrologia.js?v=54" defer></script>
 </body>
 </html>

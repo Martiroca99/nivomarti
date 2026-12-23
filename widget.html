@@ -53,15 +53,15 @@
   var T = {
     ca: { loc: 'ca-ES', titol: 'La neu en xifres', tot: 'Pirineu de Catalunya', pos: 'temporades, de més a menys neu', hab: 'de l\'habitual', fa: 'Fa {0} dies: ', fora: 'Fora de temporada · imatge del {0}', desada: 'Sense connexió · dada desada del {0}',
       error: 'Ara no es poden carregar les dades', errorS: 'Torna-ho a provar d\'aquí a una estona o obre el web.', obre: 'Obre el web →',
-      neu: '{0} km² de neu', nevat: 'del terreny nevat', cota: 'cota de neu', img: 'Sentinel-2 · imatge del {0}', mes: 'Més dades →', web: '',
+      neu: '{0}\u00a0km² de neu', nevat: 'del terreny nevat', cota: 'cota de neu', img: 'Sentinel-2 · imatge del {0}', mes: 'Més dades →', web: '',
       conf: { alta: 'confiança alta', mitjana: 'confiança mitjana', baixa: 'confiança baixa' }, confT: 'Imatge de fa {0} dies. Com es decideix: a la web, Com funciona.' },
     es: { loc: 'es-ES', titol: 'La nieve en cifras', tot: 'Pirineo de Cataluña', pos: 'temporadas, de más a menos nieve', hab: 'de lo habitual', fa: 'Hace {0} días: ', fora: 'Fuera de temporada · imagen del {0}', desada: 'Sin conexión · dato guardado del {0}',
       error: 'Ahora no se pueden cargar los datos', errorS: 'Vuelve a intentarlo dentro de un rato o abre la web.', obre: 'Abre la web →',
-      neu: '{0} km² de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
+      neu: '{0}\u00a0km² de nieve', nevat: 'del terreno nevado', cota: 'cota de nieve', img: 'Sentinel-2 · imagen del {0}', mes: 'Más datos →', web: 'es/',
       conf: { alta: 'confianza alta', mitjana: 'confianza media', baixa: 'confianza baja' }, confT: 'Imagen de hace {0} días. Cómo se decide: en la web, Cómo funciona.' },
     en: { loc: 'en-GB', titol: 'Snow in Numbers', tot: 'Catalan Pyrenees', pos: 'seasons, most to least snow', hab: 'of normal', fa: '{0} days ago: ', fora: 'Out of season · image from {0}', desada: 'Offline · saved figure from {0}',
       error: 'The data cannot be loaded right now', errorS: 'Try again in a while or open the website.', obre: 'Open the website →',
-      neu: '{0} km² of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
+      neu: '{0}\u00a0km² of snow', nevat: 'of the ground snow-covered', cota: 'snow line', img: 'Sentinel-2 · image from {0}', mes: 'More data →', web: 'en/',
       conf: { alta: 'high confidence', mitjana: 'medium confidence', baixa: 'low confidence' }, confT: 'Image from {0} days ago. How it is decided: on the website, How it works.' }
   }[L];
   var CLAUS = { aran: 'Aran - Franja Nord de la Pallaresa', ribagorcana: 'Ribagorçana - Vall Fosca', pallaresa: 'Pallaresa', perafita: 'Perafita - Puigpedrós',
@@ -94,12 +94,12 @@
     var z = a.zones[zona];
     var data = new Date(a.data + 'T12:00:00').toLocaleDateString(T.loc, { day: 'numeric', month: 'short', year: 'numeric' });
     // L'ordre de tot el web: km², posició entre temporades (avui.json, posicio) i, després, el % de l'habitual
-    var gran = fw(T.neu, nf(z.km2)) + ' <small>' + pct(z) + ' % ' + T.nevat + '</small>', p = z.posicio, hab = zona === "Tota l'àrea" ? a.habitual : null;
+    var gran = fw(T.neu, nf(z.km2)) + ' <small>' + pct(z) + '\u00a0% ' + T.nevat + '</small>', p = z.posicio, hab = zona === "Tota l'àrea" ? a.habitual : null;
     var es = estat(a.data);
     if (es !== 'recent') { gran = fw(T.fa, diesDes(a.data)) + gran; }
     var xifres = (p ? '<div><b>' + ordinal(p.lloc) + (L === 'en' ? ' of ' : ' de ') + p.de + '</b><span>' + T.pos + '</span></div>' : '') +
-      (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + ' %</b><span>' + T.hab + '</span></div>' : '') +
-      (z.cota ? '<div><b>≈ ' + nf(Math.round(z.cota / 50) * 50) + ' m</b><span>' + T.cota + '</span></div>' : '');
+      (hab != null ? '<div><b class="' + (hab < 100 ? 'baix' : hab > 100 ? 'alt' : '') + '">' + (hab === 0 && z.km2 > 0 ? '&lt; 1' : nf(hab)) + '\u00a0%</b><span>' + T.hab + '</span></div>' : '') +
+      (z.cota ? '<div><b>≈\u00a0' + nf(Math.round(z.cota / 50) * 50) + '\u00a0m</b><span>' + T.cota + '</span></div>' : '');
     w.innerHTML = '<div class="cap"><b>' + T.titol + '</b><span>' + (zona === "Tota l'àrea" ? T.tot : nomZona(zona)) + '</span></div>' +
       '<div class="gran">' + gran + '</div><div class="xifres">' + xifres + '</div>' +
       '<div class="peu"><span>' + (desada ? fw(T.desada, data) : es === 'fora' ? fw(T.fora, data) : fw(T.img, data) + conf(a.data, z.visible)) + '</span><span class="mes">' + T.mes + '</span></div>';

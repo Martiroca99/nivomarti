@@ -141,8 +141,8 @@ if (!window.requestIdleCallback) {
       s2.className = 'curt'; s2.textContent = '❄ ' + curt;
       av.appendChild(s1); av.appendChild(s2);
       cap.classList.add('nevant');   // cel tapat: el sol o la lluna gairebé no es veuen
-      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000 m' :
-        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000 m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000 m';
+      av.title = idi === 'en' ? 'Open-Meteo weather model, current conditions at 2,000\u00a0m' :
+        idi === 'es' ? 'Modelo meteorológico Open-Meteo, condiciones actuales a 2.000\u00a0m' : 'Model meteorològic Open-Meteo, condicions actuals a 2.000\u00a0m';
       cap.appendChild(av);
     };
     var desat = null;
@@ -451,9 +451,9 @@ window.posicioText = function (p) {
     frase: function (km, dataISO) {
       var primera = n === 1, darrera = n === p.de, q = dataISO && window.diesDes(dataISO) > 0 ? String(dataISO).split('-') : null, dia = q && Number(q[2]);
       var mes = q && AVIS_DADA[en ? 'en' : es ? 'es' : 'ca'].mesos[Number(q[1]) - 1];
-      if (en) { return km + ' km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
-      if (es) { return km + ' km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
-      return km + ' km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
+      if (en) { return km + '\u00a0km² of snow' + (q ? ' on ' + dia + ' ' + mes : '') + ': the ' + (darrera ? 'least snowy' : primera ? 'snowiest' : ord + ' snowiest') + ' of ' + p.de + ' seasons for the date'; }
+      if (es) { return km + '\u00a0km² de nieve' + (q ? ' el ' + dia + ' de ' + mes : '') + ': la ' + (darrera ? 'menos nevada' : primera ? 'más nevada' : ord + ' más nevada') + ' de ' + p.de + ' temporadas' + (q ? ' para aquella fecha' : ' para esta fecha'); }
+      return km + '\u00a0km² de neu' + (q ? (dia === 1 || dia === 11 ? ' l\'' : ' el ') + dia + ' ' + mes : '') + ': la ' + (darrera ? 'menys nevada' : primera ? 'més nevada' : ord + ' més nevada') + ' de ' + p.de + ' temporades' + (q ? ' per aquella data' : ' per aquesta data');
     } };
 };
 // Elements estàtics que diuen «avui» d'una xifra del satèl·lit: <h2 data-img="pastilla" data-img-sense="On hi ha neu">On hi ha neu avui</h2>
@@ -504,9 +504,9 @@ window.confianca = function (dataISO, visible, totaArea) {
   var C = window.CONFIANCA, dies = window.diesDes(dataISO), vis = visible == null ? null : Math.round(visible);
   var nivell = (vis != null && vis < C.minVisible) || dies > C.diesMitjana ? 'baixa' : (vis != null && vis < C.minAlta) || dies > C.diesAlta ? 'mitjana' : 'alta';
   var quan = dies === 0 ? 'Imatge d\'avui' : dies === 1 ? 'Imatge d\'ahir' : 'Imatge de fa ' + dies + ' dies';
-  var motiu = nivell === 'alta' ? 'Confiança alta: imatge de 5 dies o menys i almenys el 70 % de la zona visible.' :
+  var motiu = nivell === 'alta' ? 'Confiança alta: imatge de 5 dies o menys i almenys el 70\u00a0% de la zona visible.' :
     nivell === 'mitjana' ? (dies > C.diesAlta ? 'Confiança mitjana: la imatge té de 6 a 10 dies i la neu pot haver canviat.' :
-      'Confiança mitjana: els núvols tapaven més del 30 % de la zona; la part tapada s\'estima.') :
+      'Confiança mitjana: els núvols tapaven més del 30\u00a0% de la zona; la part tapada s\'estima.') :
     (vis != null && vis < C.minVisible ? 'Confiança baixa: es veia menys de la meitat de la zona; la resta s\'estima.' :
       'Confiança baixa: la imatge té més de 10 dies i la neu pot haver canviat molt.');
   var el = document.createElement('a');

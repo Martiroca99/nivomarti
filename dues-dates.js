@@ -87,15 +87,15 @@
       // El % només quan diu alguna cosa: des de gairebé zero (principi de temporada) sortia «+2.700 %»
       var pct = va > 0 && dif ? Math.round(100 * dif / va) : null;
       if (pct != null && Math.abs(pct) > 300) { pct = null; }
-      l1 = dif > 0 ? num(dif) + ' km² més de neu' : dif < 0 ? num(-dif) + ' km² menys de neu' : 'Sense canvis';
-      l3 = 'De ' + num(va) + ' a ' + num(vb) + ' km²' + (pct != null ? ' (' + signe(pct) + ' %)' : '');
+      l1 = dif > 0 ? num(dif) + '\u00a0km² més de neu' : dif < 0 ? num(-dif) + '\u00a0km² menys de neu' : 'Sense canvis';
+      l3 = 'De ' + num(va) + ' a ' + num(vb) + '\u00a0km²' + (pct != null ? ' (' + signe(pct) + '\u00a0%)' : '');
     } else {
       // Cota: arrodonida a 50 m, com a les targetes (l'error típic és d'uns 165 m: una diferència de 48 m no diu res)
       // i amb el valor mesurat, no el de la línia suavitzada
       var mes = function (p) { return p.real != null ? p.real : p.y; };
       va = Math.round(mes(a) / 50) * 50; vb = Math.round(mes(b) / 50) * 50; dif = vb - va;
-      l1 = dif < 0 ? 'Cota ' + num(-dif) + ' m més baixa' : dif > 0 ? 'Cota ' + num(dif) + ' m més alta' : 'Sense canvis';
-      l3 = 'De ' + num(va) + ' a ' + num(vb) + ' m';
+      l1 = dif < 0 ? 'Cota ' + num(-dif) + '\u00a0m més baixa' : dif > 0 ? 'Cota ' + num(dif) + '\u00a0m més alta' : 'Sense canvis';
+      l3 = 'De ' + num(va) + ' a ' + num(vb) + '\u00a0m';
     }
     return '<span class="dd-dates">' + da.t + ' → ' + db.t + ' · ' + n + (n === 1 ? ' dia' : ' dies') + '</span>' +
       '<b class="dd-dif">' + l1 + '</b><span class="dd-det">' + l3 + '</span>';

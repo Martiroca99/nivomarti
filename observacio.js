@@ -125,7 +125,7 @@
   // ---------- 1. InfoGruixNEU ----------
   function initGruix() {
     var selE = $('g-estacio'), selT = $('g-temporada');
-    GRUIX.forEach(function (g, i) { selE.add(new Option(g[1] + ' (' + nf(g[2]) + ' m)', i)); });
+    GRUIX.forEach(function (g, i) { selE.add(new Option(g[1] + ' (' + nf(g[2]) + '\u00a0m)', i)); });
     var ara = new Date(), a0 = ara.getMonth() >= 8 ? ara.getFullYear() : ara.getFullYear() - 1;
     for (var a = a0; a >= 1985; a--) {
       var codi = String(a % 100).padStart(2, '0') + String((a + 1) % 100).padStart(2, '0');
@@ -142,7 +142,7 @@
       img.hidden = false;
       img.src = url + (selT.selectedIndex === 0 ? '?d=' + new Date().toISOString().slice(0, 10) : '');
       $('g-enllac').href = 'https://app.icgc.cat/web/ca/allaus_gruix_neu_v3.php?e=' + g[0];
-      $('g-alt').textContent = g[1] + ' · ' + nf(g[2]) + ' m';
+      $('g-alt').textContent = g[1] + ' · ' + nf(g[2]) + '\u00a0m';
       $('g-info').textContent = 'Orientació ' + g[3] + ' · ' + g[4];
       araEstacio(g, false);
     }
@@ -155,7 +155,7 @@
         if (selE.value !== String(GRUIX.indexOf(g))) { return; }
         var s = netejaGruix(r.map(function (l) { return { x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }; }).reverse()), u = gruixAra(s);
         if (!u) { v.textContent = '–'; d.textContent = 'Sense lectures recents'; return; }
-        v.textContent = nf(u.y) + ' cm';
+        v.textContent = nf(u.y) + '\u00a0cm';
         d.textContent = lectura(new Date(u.x)) + ' · XEMA ' + g[5];
       }).catch(function () { if (!refresc) { v.textContent = '–'; d.textContent = 'No s\'han pogut obtenir les dades'; } });
     }
@@ -211,10 +211,10 @@
         V_VENT.forEach(function (c) { if (!w && e.v[c]) { w = e.v[c]; } });
         var gv = g ? Math.max(0, g.val) : null, glacat = w && window.XemaMapa && XemaMapa.glacat(w.tot);   // glaçat: marca zero, però no és calma
         return '<tr data-codi="' + esc(e.codi) + '" tabindex="0"><td><b>' + esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + '</b> <span style="color:var(--suau);font-size:.8rem">' + esc(e.comarca || '') + '</span></td>' +
-          '<td class="n">' + nf(e.alt) + ' m</td>' +
-          '<td class="n">' + (gv == null ? '–' : nf(gv) + ' cm<span class="barra-neu" style="width:' + Math.round(50 * gv / maxG) + 'px"></span>') + '</td>' +
-          '<td class="n">' + (t ? nf(t.val, 1) + ' °C' : '–') + '</td>' +
-          '<td class="n">' + (glacat ? '<span title="' + esc(XemaMapa.TXT_GLACAT) + '">sense dada</span>' : w ? nf(w.val * 3.6) + ' km/h' : '–') + '</td>' +
+          '<td class="n">' + nf(e.alt) + '\u00a0m</td>' +
+          '<td class="n">' + (gv == null ? '–' : nf(gv) + '\u00a0cm<span class="barra-neu" style="width:' + Math.round(50 * gv / maxG) + 'px"></span>') + '</td>' +
+          '<td class="n">' + (t ? nf(t.val, 1) + '\u00a0°C' : '–') + '</td>' +
+          '<td class="n">' + (glacat ? '<span title="' + esc(XemaMapa.TXT_GLACAT) + '">sense dada</span>' : w ? nf(w.val * 3.6) + '\u00a0km/h' : '–') + '</td>' +
           '<td>' + (g ? hora(g.t) : '–') + '</td></tr>';
       }).join('');
       Array.prototype.forEach.call(cos.querySelectorAll('tr'), function (tr) {
@@ -239,7 +239,7 @@
     triadaXema = codi;
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
     // La frase, en un node a part: amb el nom i l'altitud davant, idioma.js no la trobava al diccionari
-    $('x-titol').innerHTML = esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + ' (' + nf(e.alt) + ' m) · <span>gruix de neu i temperatura dels últims 15 dies</span>';
+    $('x-titol').innerHTML = esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + ' (' + nf(e.alt) + '\u00a0m) · <span>gruix de neu i temperatura dels últims 15 dies</span>';
     var fitxa = window.XemaMapa && XemaMapa.fitxa(codi), enllac = $('x-fitxa');
     if (enllac) { enllac.hidden = !fitxa; if (fitxa) { enllac.querySelector('a').href = fitxa; } }
     socrata(XEMA_DADES, {
@@ -343,7 +343,7 @@
       graella.innerHTML = WEBCAMS.filter(function (c) { return c[3] >= min; }).map(function (c) {
         return '<a class="webcam" href="' + CAMS + c[0] + '.jpg?r=' + r + '" target="_blank" rel="noopener" title="Obre la imatge a mida completa">' +
           '<img loading="lazy" alt="' + esc(c[1]) + '" src="' + CAMS + c[0] + '-mini.jpg?r=' + r + '">' +
-          '<div class="peu-cam"><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + ' · ' + nf(c[3]) + ' m</span></div></a>';
+          '<div class="peu-cam"><b>' + esc(c[1]) + '</b><span>' + esc(c[2]) + ' · ' + nf(c[3]) + '\u00a0m</span></div></a>';
       }).join('');
     }
     // Una webcam que no respon s'amaga; si no en respon cap, un avís (no una graella buida). Si torna, es torna a veure.

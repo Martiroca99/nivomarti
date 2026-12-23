@@ -189,7 +189,7 @@
           '<div><i style="border-color:#1f5fbf;box-shadow:0 0 0 1px #fff"></i>T4–T6 alpí</div>' +
           '<div><i style="border-color:#7b2cbf;border-top-style:dashed"></i>Esquí de muntanya</div>' +
           '<div><i style="border-color:#5b4636;border-top-style:dotted"></i>Sense dificultat a OSM</div>' +
-          '<div class="z">Escala SAC (T1–T6) · zoom ≥ 13</div>';
+          '<div class="z">Escala SAC (T1–T6) · zoom ≥\u00a013</div>';
         L.DomEvent.disableClickPropagation(d);
         return d;
       }

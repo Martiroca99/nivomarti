@@ -35,7 +35,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <style>/* Mòbil: botó «Copia» de la cita prou gran per al dit */ @media (max-width: 700px) { #cita-copia { min-height: 40px; padding-inline: 16px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -623,7 +623,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
       <a class="enllac-pagina" href="clima.html">
         <strong>Clima i tendències</strong>
-        <span>Més de 25 anys de neu des del satèl·lit: tendència, temporades rècord, aigua a la neu, isoterma de 0 °C, fusió i rànquing.</span>
+        <span>Més de 25 anys de neu des del satèl·lit: tendència, temporades rècord, aigua a la neu, isoterma de 0 °C, fusió i rànquing.</span>
         <span class="fletxa-pagina" aria-hidden="true">→</span>
       </a>
 
@@ -636,20 +636,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="metode">El mètode, en resum</h2>
   <p>Cada dia que hi ha imatges noves, un programa automàtic agafa les imatges Sentinel-2, n'elimina els núvols amb Cloud Score+ i detecta la neu amb l'índex NDSI, que compara la llum verda amb l'infraroig d'ona curta.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.</p></details>
+  <details class="plec"><summary>Més detalls</summary><p>Després reparteix el territori en franges de 100 m d'altitud, per zona nivoclimàtica, orientació i bosc o terreny obert, i calcula la <strong>cota de neu</strong> com l'altitud on més de la meitat del terreny és blanc. La sèrie històrica des del 2000 surt de MODIS. L'aigua acumulada a la neu s'estima amb Sentinel-2 i les estacions del Meteocat (BETA); la reanàlisi ERA5-Land hi posa el context històric.</p></details>
   <p>Tots els detalls, les fórmules i les limitacions són a <a href="com-funciona.html">Com funciona</a>.</p>
 
   <h2 id="fonts">Fonts de dades</h2>
   <details class="plec"><summary>Fonts i detalls</summary>
   <ul>
-    <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
-    <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superfície nevada diària a 500 m des del 2000.</li>
+    <li><strong>Sentinel-2</strong> (Copernicus, ESA): imatges de 10–20 m cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), processades amb <a href="https://earthengine.google.com/" target="_blank" rel="noopener">Google Earth Engine</a>. Núvols amb Cloud Score+ (Google).</li>
+    <li><strong>MODIS</strong> (NASA, MOD10A1/MYD10A1): superfície nevada diària a 500 m des del 2000.</li>
     <li><strong>Landsat</strong> (USGS / NASA): neu mitjana de cada hivern del 1984 al 2021 i fotos antigues.</li>
-    <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): aigua a la neu, neu caiguda, fusió i temperatura, a uns 9 km.</li>
+    <li><strong>ERA5-Land</strong> (ECMWF / Copernicus Climate Change Service): aigua a la neu, neu caiguda, fusió i temperatura, a uns 9 km.</li>
     <li><strong>XEMA</strong> (Servei Meteorològic de Catalunya, dades obertes): gruix de neu, temperatura i vent a les estacions automàtiques.</li>
     <li><strong>BPA</strong> (Butlletí de Perill d'Allaus, ICGC): perill d'allaus per zones.</li>
     <li><strong>ACA</strong> (Agència Catalana de l'Aigua, dades obertes): volum dels embassaments.</li>
-    <li>Model d'elevacions de 5 m, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
+    <li>Model d'elevacions de 5 m, àrea d'estudi i zones nivoclimàtiques: Institut Cartogràfic i Geològic de Catalunya (ICGC), CC BY 4.0.</li>
   </ul>
   </details>
   <p>La llista completa de crèdits i llicències és a <a href="com-funciona.html#dades">Dades i crèdits</a>.</p>
@@ -660,7 +660,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p>I recorda citar també les fonts originals de les dades (Copernicus, NASA, ECMWF, Meteocat, ICGC, ACA) segons les seves llicències.</p>
   <p>Les dades es poden baixar en CSV o llegir en JSON des de <a href="com-funciona.html#descarrega">Descarrega i reutilitza les dades</a>, on també s'explica què vol dir cada camp.</p>
   <details class="plec"><summary>Més detalls</summary>
-  <p><strong>Versió del mètode.</strong> v2.0 (desembre de 2026): neu per NDSI amb Sentinel-2 i Cloud Score+, llindars diferents per a bosc i terreny obert i regla per a la neu a l'ombra profunda, cota de neu per franges de 100 m i sèrie històrica MODIS des del 2000. Els detalls són a la <a href="docs/nota-tecnica-metode.pdf">nota tècnica del mètode</a> (PDF).</p>
+  <p><strong>Versió del mètode.</strong> v2.0 (desembre de 2026): neu per NDSI amb Sentinel-2 i Cloud Score+, llindars diferents per a bosc i terreny obert i regla per a la neu a l'ombra profunda, cota de neu per franges de 100 m i sèrie històrica MODIS des del 2000. Els detalls són a la <a href="docs/nota-tecnica-metode.pdf">nota tècnica del mètode</a> (PDF).</p>
   <p>La sèrie Sentinel-2 publicada encara fa servir el llindar NDSI general de 0,5: als fitxers de dades s'identifica com a <code>2.0-ndsi0.5</code>. Quan es recalculi amb 0,4, serà la v2.1. Al repositori hi ha també un fitxer <a href="https://github.com/martiroca99/nivomarti/blob/main/CITATION.cff" target="_blank" rel="noopener">CITATION.cff</a> amb la cita.</p>
   </details>
 
@@ -693,7 +693,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="dades-web.js?v=2" defer></script>
-<script src="premsa.js?v=19" defer></script>
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="premsa.js?v=20" defer></script>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 </body>
 </html>

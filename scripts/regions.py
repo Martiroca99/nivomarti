@@ -23,6 +23,7 @@ import sys
 from urllib.parse import quote
 
 import idiomes
+import unitats
 import xifra_portada
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -182,6 +183,8 @@ class Pagina:
 
     def canvia(self, vell, nou, n=1):
         """Canvia un text que ha de sortir exactament n vegades (n=None: almenys una)."""
+        if vell not in self.h:      # a la pàgina, número i unitat van amb espai no separable
+            vell, nou = unitats.text(vell), unitats.text(nou)
         k = self.h.count(vell)
         if k != n and not (n is None and k):
             raise SystemExit('regions.py: esperava %s vegades i n\'hi ha %d: %s' % (n or 'algunes', k, vell[:120]))
@@ -359,7 +362,7 @@ def genera(html, carpeta):
     for x in sorted(noms, key=len, reverse=True):
         p.h = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>', lambda m: re.sub(r"(?<!\\)" + re.escape(x), lambda _: x.replace("'", "\\'"), m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
-    return idiomes.posa_blocs(p.h, r['carpeta'] + '/', 'ca')
+    return idiomes.posa_blocs(unitats.html(p.h), r['carpeta'] + '/', 'ca')
 
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
@@ -413,7 +416,7 @@ def tradueix(ca, carpeta, idioma):
         h = re.sub(vell, nou, h)
         guardats = [re.sub(vell, nou, g) if g.startswith('<head>') else g for g in guardats]
     h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], h)
-    return idiomes.posa_blocs(h, pag, idioma), tr.falten
+    return idiomes.posa_blocs(unitats.html(h), pag, idioma), tr.falten
 
 
 def main():

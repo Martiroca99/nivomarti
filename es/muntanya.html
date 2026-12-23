@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <base href="../">
   <script src="i18n/es.js?v=835ed325"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dónde hay nieve en el Pirineo: cumbres, rutas y estaciones</title>
   <meta name="description" content="Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/muntanya.html#pagina", "url": "https://laneuenxifres.cat/es/muntanya.html", "name": "En la montaña", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/muntanya.html#molla"}, "description": "Elige una cima, una estación de esquí o un refugio del Pirineo y mira si hay nieve: satélite Sentinel-2, cota de nieve por orientación, espesor más cercano, peligro de aludes y webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "En la montaña", "item": "https://laneuenxifres.cat/es/muntanya.html"}]}]}</script>
@@ -585,9 +585,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve en cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Nieve en cada lugar:</span><span><i class="ln-punt ln-p70"></i><span>70 % o más</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>menos del 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">En el mapa:</span><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
   <details class="plec"><summary>Cómo leerlo</summary>
-  <p class="peu">El color de cada punto es el % de terreno nevado en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>): la media entre la nieve que se ve en un radio de 500 m del lugar y la de su franja de altitud y orientación en toda la zona. Fuera del ámbito, solo la de la franja. Toca donde quieras en el mapa para hacer la ficha de ese punto exacto.</p>
+  <p class="peu">El color de cada punto es el % de terreno nevado en la última imagen Sentinel-2 (<span id="m-data-sat">–</span>): la media entre la nieve que se ve en un radio de 500 m del lugar y la de su franja de altitud y orientación en toda la zona. Fuera del ámbito, solo la de la franja. Toca donde quieras en el mapa para hacer la ficha de ese punto exacto.</p>
   </details>
 </section>
 
@@ -632,7 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>El lugar, visto por el satélite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Nieve</span></span><span><i class="ln-clapes"></i><span>Manchas de nieve</span></span><span><i class="ln-nuvol"></i><span>Nube: no se ve</span></span></p>
-      <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja). Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale la franja.</p>
+      <p class="peu">En azul, la nieve detectada el <span id="f-data-mapa">–</span>. El círculo marca el radio de 500 m: la cifra del lugar es la media entre la nieve de este círculo y la de su franja de altitud y orientación en la zona (fuera del ámbito, solo la de la franja). Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale la franja.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ Ver el lugar en 3D <small>gira el valle y mira dónde queda la nieve en cada vertiente</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% nevado por altitud en la zona</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">La barra resaltada es la franja de altitud del lugar o, si no hay datos, la más cercana por debajo que los tiene.</p></div>
@@ -645,7 +645,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3 id="f-bpa-t">Aludes en la zona</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Cargando…</p></div></div>
     <div class="grafic ample"><h3>Refugios cercanos</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Cargando…</p></div>
       <details class="plec"><summary>Fuentes y detalles</summary>
-  <p class="peu">Distancia en línea recta. Refugios de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tienen web o predicción del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.</p>
+  <p class="peu">Distancia en línea recta. Refugios de <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> que tienen web o predicción del <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a>. La nieve es la del satélite en un radio de 500 m, en la misma imagen que el resto de la ficha. Antes de subir, confirma que el refugio está abierto.</p>
   </details></div>
   </div>
 </section>
@@ -658,7 +658,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Planifica la salida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Qué hace.</b> Con tu track (GPX) o una ruta dibujada en el mapa, mira dónde hay nieve según la última imagen del satélite, dónde empieza la nieve continua, el desnivel y por dónde pasas por terreno de 30° o más, que es donde se desencadenan la mayoría de los aludes.</p><p><b>Cómo leerlo.</b> La ruta se pinta azul donde hay nieve, azul claro donde hay manchas y marrón donde no hay. Los puntos rojos marcan tramos de 30° o más con nieve. En la capa «Pendientes» ves el terreno empinado de todo el entorno.</p><p><b>Trazado automático.</b> Elige la salida y el destino, o toca el mapa donde empiezas y adonde quieres ir: cada tramo sigue los caminos de OpenStreetMap y, donde no los hay, el relieve, evitando el terreno más empinado. Arrastra los puntos para cambiarla. Es una propuesta (BETA): compruébala sobre el mapa antes de salir. El tiempo estimado es sin paradas, con el método Munter con esquís y la regla del DAV a pie.</p><p><b>Atención.</b> La nieve es la de la última imagen sin nubes, que puede tener unos cuantos días. El relieve es de 30 m. No sustituye el boletín de aludes ni tu criterio en la montaña.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
+  <h2>Planifica la salida</h2><div class="ajuda" id="aj-ruta" hidden><p><b>Qué hace.</b> Con tu track (GPX) o una ruta dibujada en el mapa, mira dónde hay nieve según la última imagen del satélite, dónde empieza la nieve continua, el desnivel y por dónde pasas por terreno de 30° o más, que es donde se desencadenan la mayoría de los aludes.</p><p><b>Cómo leerlo.</b> La ruta se pinta azul donde hay nieve, azul claro donde hay manchas y marrón donde no hay. Los puntos rojos marcan tramos de 30° o más con nieve. En la capa «Pendientes» ves el terreno empinado de todo el entorno.</p><p><b>Trazado automático.</b> Elige la salida y el destino, o toca el mapa donde empiezas y adonde quieres ir: cada tramo sigue los caminos de OpenStreetMap y, donde no los hay, el relieve, evitando el terreno más empinado. Arrastra los puntos para cambiarla. Es una propuesta (BETA): compruébala sobre el mapa antes de salir. El tiempo estimado es sin paradas, con el método Munter con esquís y la regla del DAV a pie.</p><p><b>Atención.</b> La nieve es la de la última imagen sin nubes, que puede tener unos cuantos días. El relieve es de 30 m. No sustituye el boletín de aludes ni tu criterio en la montaña.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
   <p class="intro-clima">Elige desde dónde sales y adónde quieres ir: la ruta se traza sola por los caminos. También puedes dibujarla en el mapa o subir tu track (GPX, KML, FIT…).</p>
   <p class="fd-avis ruta-avis">⚠️ Los tramos de 30° o más solo indican la pendiente del relieve: <b>no son una valoración del peligro de aludes</b>. Un tramo sin marcar no quiere decir que sea seguro, porque los aludes pueden bajar de más arriba y llegar muy lejos. Antes de salir, consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y las zonas de aludes del <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Te diremos cuántos kilómetros van por nieve, a qué cota empieza la nieve continua (donde te pondrás los esquís o los crampones), el desnivel y qué tramos pasan por pendientes de 30° o más, con el peligro de aludes de hoy de cada zona. El archivo no sale de tu dispositivo.</p></details>
@@ -745,7 +745,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Peligro de aludes por zona</h3><div class="m-mapa-lloc" id="al-mapa"></div>
       <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Débil</span><span><i style="background:#ffff00"></i>2 Limitado</span><span><i style="background:#ff9900"></i>3 Notable</span><span><i style="background:#ff0000"></i>4 Fuerte</span><span><i style="background:#000"></i>5 Muy fuerte</span><span><i style="background:#cfd6e0"></i>Sin grado</span></div></div>
     <div class="grafic"><h3 id="al-zona-t">Toca una zona del mapa</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Cargando el boletín…</p></div></div>
-    <div class="grafic ample"><h3>Espesor de nieve en los últimos 10 días (estaciones XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
+    <div class="grafic ample"><h3>Espesor de nieve en los últimos 10 días (estaciones XEMA ≥ 1.800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
       <p class="peu">Datos abiertos de la XEMA (Meteocat), cada 30 minutos. Toca la leyenda para ocultar o mostrar estaciones.</p></div>
   </div>
 </section>
@@ -753,8 +753,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <section class="dades revela" id="simulador">
-  <h2>Simulador de cota de nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Qué muestra.</b> Hasta dónde llegaría la nieve si nevara hasta la cota que elijas: todo el terreno por encima de esa altitud queda pintado como nevado, y debajo tienes la superficie y el % de la zona.</p><p><b>Umbría y solana.</b> En las laderas orientadas al norte la nieve suele bajar más, y en las orientadas al sur aguanta menos. Con el segundo control haces que la cota sea más baja en las umbrías y más alta en las solanas.</p><p><b>Atención.</b> Es una simulación geométrica a partir del relieve (modelo de elevaciones de 30 m): no tiene en cuenta el bosque, el viento ni la fusión. Para ver la nieve real, activa «Nieve real del satélite».</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
-  <p class="intro-clima">¿Qué pasaría si nevara hasta 1.500 m? Mueve la cota y mira hasta dónde llegaría la nieve en todo el Pirineo catalán o en cada zona nivoclimática, con la superficie que quedaría blanca.</p>
+  <h2>Simulador de cota de nieve <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>Qué muestra.</b> Hasta dónde llegaría la nieve si nevara hasta la cota que elijas: todo el terreno por encima de esa altitud queda pintado como nevado, y debajo tienes la superficie y el % de la zona.</p><p><b>Umbría y solana.</b> En las laderas orientadas al norte la nieve suele bajar más, y en las orientadas al sur aguanta menos. Con el segundo control haces que la cota sea más baja en las umbrías y más alta en las solanas.</p><p><b>Atención.</b> Es una simulación geométrica a partir del relieve (modelo de elevaciones de 30 m): no tiene en cuenta el bosque, el viento ni la fusión. Para ver la nieve real, activa «Nieve real del satélite».</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-cota-de-neu">Más en el glosario →</a></p></div>
+  <p class="intro-clima">¿Qué pasaría si nevara hasta 1.500 m? Mueve la cota y mira hasta dónde llegaría la nieve en todo el Pirineo catalán o en cada zona nivoclimática, con la superficie que quedaría blanca.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">Puedes partir de la cota que ha visto el satélite en la última imagen despejada y moverla arriba o abajo.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zona: <select id="sim-zona"></select></label>
@@ -763,7 +763,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sim-real"><input type="checkbox" id="sim-real"> Nieve real del satélite</label>
   </div>
   <div class="sim-controls">
-    <label class="sim-control"><span>Cota de nieve</span><input type="range" id="sim-cota" min="600" max="3100" step="10" value="1800" aria-describedby="sim-cota-v"><output id="sim-cota-v">1.800 m</output></label>
+    <label class="sim-control"><span>Cota de nieve</span><input type="range" id="sim-cota" min="600" max="3100" step="10" value="1800" aria-describedby="sim-cota-v"><output id="sim-cota-v">1.800 m</output></label>
     <label class="sim-control"><span>Umbría / solana</span><input type="range" id="sim-dif" min="0" max="500" step="10" value="0" aria-describedby="sim-dif-v"><output id="sim-dif-v">igual</output></label>
   </div>
   <div class="sim-mapa" id="sim-mapa"><p class="carregant">Cargando el relieve…</p></div>
@@ -776,7 +776,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><h3>Cuánto terreno hay a cada altitud</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Superficie de la zona por franja de altitud, con la parte nevada en azul"></div>
       <details class="plec"><summary>Cómo leerlo</summary>
-  <p class="peu">Cada barra es la superficie de la zona en una franja de 100 m de altitud; la parte azul es la que quedaría nevada con la cota elegida. Cuanto más terreno hay justo por debajo de la cota, más superficie gana cada metro que baja la nieve.</p>
+  <p class="peu">Cada barra es la superficie de la zona en una franja de 100 m de altitud; la parte azul es la que quedaría nevada con la cota elegida. Cuanto más terreno hay justo por debajo de la cota, más superficie gana cada metro que baja la nieve.</p>
   </details></div>
   </div>
   <details class="plec"><summary>Fuentes y detalles</summary>
@@ -785,7 +785,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>¿Cuándo se fundirá la nieve? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Qué muestra.</b> El día de primavera en que, normalmente, cada franja de altitud deja de estar nevada: cuando pasa a tener menos de la mitad del terreno cubierto de nieve.</p><p><b>Cómo se calcula.</b> Con todas las imágenes Sentinel-2 sin nubes desde 2017, por zona, orientación y franja de 100 m. La fecha típica es la mediana de las temporadas; el intervalo es lo que ocurre la mayoría de los años (del 20 % al 80 %).</p><p><b>Atención.</b> Son fechas de la franja entera: en una hondonada umbría o en un nevero la nieve dura más. Las imágenes terminan en mayo (algunos años, a principios de mes), y por encima de cierta altitud la nieve sigue ahí.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div>
+  <h2>¿Cuándo se fundirá la nieve? <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>Qué muestra.</b> El día de primavera en que, normalmente, cada franja de altitud deja de estar nevada: cuando pasa a tener menos de la mitad del terreno cubierto de nieve.</p><p><b>Cómo se calcula.</b> Con todas las imágenes Sentinel-2 sin nubes desde 2017, por zona, orientación y franja de 100 m. La fecha típica es la mediana de las temporadas; el intervalo es lo que ocurre la mayoría de los años (del 20 % al 80 %).</p><p><b>Atención.</b> Son fechas de la franja entera: en una hondonada umbría o en un nevero la nieve dura más. Las imágenes terminan en mayo (algunos años, a principios de mes), y por encima de cierta altitud la nieve sigue ahí.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari">Más en el glosario →</a></p></div>
   <p class="intro-clima">¿Hasta cuándo habrá nieve en tu montaña? Elige la zona, la orientación y la altitud y mira cuándo suele desaparecer la nieve, según todas las primaveras que ha visto el satélite Sentinel-2.</p>
   <details class="plec"><summary>Más detalles</summary><p class="intro-clima">A medida que avance el invierno, te diremos también si esta temporada va adelantada o atrasada.</p></details>
   <div class="barra m-tria-atles">
@@ -846,29 +846,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=29" defer></script>
-<script src="terreny.js?v=2" defer></script>
-<script src="raco.js?v=17" defer></script>
+<script src="punt.js?v=30" defer></script>
+<script src="terreny.js?v=3" defer></script>
+<script src="raco.js?v=19" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=91" defer></script>
-<script src="muntanya-seccions.js?v=38" defer></script>
-<script src="simulador.js?v=12" defer></script>
-<script src="ruta-analisi.js?v=2" defer></script>
-<script src="ruta-traca.js?v=6" defer></script>
-<script src="ruta-desti.js?v=9" defer></script>
-<script src="ruta-capes.js?v=3" defer></script>
-<script src="ruta.js?v=49" defer></script>
-<script src="fusio.js?v=11" defer></script>
-<script src="parcs.js?v=1" defer></script>
-<script src="sortida.js?v=21" defer></script>
+<script src="bpa.js?v=2" defer></script>
+<script src="muntanya.js?v=92" defer></script>
+<script src="muntanya-seccions.js?v=39" defer></script>
+<script src="simulador.js?v=13" defer></script>
+<script src="ruta-analisi.js?v=3" defer></script>
+<script src="ruta-traca.js?v=7" defer></script>
+<script src="ruta-desti.js?v=10" defer></script>
+<script src="ruta-capes.js?v=4" defer></script>
+<script src="ruta.js?v=51" defer></script>
+<script src="fusio.js?v=12" defer></script>
+<script src="parcs.js?v=2" defer></script>
+<script src="sortida.js?v=22" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=8" defer></script>
-<script src="targeta.js?v=22" defer></script>
+<script src="targeta.js?v=23" defer></script>
 </body>
 </html>

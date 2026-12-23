@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <base href="../">
   <script src="i18n/en.js?v=b318a336"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Where there is snow in the Pyrenees: peaks, routes and resorts</title>
   <meta name="description" content="Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -585,9 +585,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="m-mapa-tria" id="m-mapa"></div>
-  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Snow at each place:</span><span><i class="ln-punt ln-p70"></i><span>70 % or more</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>under 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">On the map:</span><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
+  <p class="llegenda-neu m-llegenda"><span class="ln-tit">Snow at each place:</span><span><i class="ln-punt ln-p70"></i><span>70 % or more</span></span><span><i class="ln-punt ln-p40"></i><span>40–70 %</span></span><span><i class="ln-punt ln-p15"></i><span>15–40 %</span></span><span><i class="ln-punt ln-p0"></i><span>under 15 %</span></span><span class="ln-sep"></span><span class="ln-tit">On the map:</span><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
   <details class="plec"><summary>How to read it</summary>
-  <p class="peu">The colour of each point is the % of ground snow-covered in the latest Sentinel-2 image (<span id="m-data-sat">–</span>): the average of the snow seen within 500 m of the place and that of its altitude band and aspect across the whole zone. Outside the study area, only the band is used. Tap anywhere on the map to get the card for that exact point.</p>
+  <p class="peu">The colour of each point is the % of ground snow-covered in the latest Sentinel-2 image (<span id="m-data-sat">–</span>): the average of the snow seen within 500 m of the place and that of its altitude band and aspect across the whole zone. Outside the study area, only the band is used. Tap anywhere on the map to get the card for that exact point.</p>
   </details>
 </section>
 
@@ -632,7 +632,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic"><h3>The place, seen from the satellite</h3><div class="m-mapa-lloc" id="f-mapa"></div>
       <p class="llegenda-neu"><span><i class="ln-neu"></i><span>Snow</span></span><span><i class="ln-clapes"></i><span>Patchy snow</span></span><span><i class="ln-nuvol"></i><span>Cloud: not visible</span></span></p>
-      <p class="peu">In blue, the snow detected on <span id="f-data-mapa">–</span>. The circle marks the 500 m radius: the figure for the place is the average of the snow inside this circle and that of its altitude band and aspect in the zone (outside the study area, only the band). Ground hidden by clouds does not count; if they hide more than half, only the band is used.</p>
+      <p class="peu">In blue, the snow detected on <span id="f-data-mapa">–</span>. The circle marks the 500 m radius: the figure for the place is the average of the snow inside this circle and that of its altitude band and aspect in the zone (outside the study area, only the band). Ground hidden by clouds does not count; if they hide more than half, only the band is used.</p>
       <button type="button" class="v3d-obre" id="f-3d">⛰ See the place in 3D <small>spin the valley and see where the snow lies on each slope</small></button></div>
     <div class="grafic"><h3 id="f-perfil-t">% snow cover by altitude in the zone</h3><div class="lloc"><canvas id="g-perfil"></canvas></div>
       <p class="peu">The highlighted bar is the place's altitude band or, if it has no data, the nearest band below that does.</p></div>
@@ -645,7 +645,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3 id="f-bpa-t">Avalanches in the zone</h3><div id="f-bpa" class="m-bpa"><p class="carregant">Loading…</p></div></div>
     <div class="grafic ample"><h3>Nearby mountain huts</h3><div id="f-refugis" class="m-refugis"><p class="carregant">Loading…</p></div>
       <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">Straight-line distance. Huts from <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> that have a website or a <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a> forecast. Snow is what the satellite sees within 500 m, in the same image as the rest of the card. Before heading up, check that the hut is open.</p>
+  <p class="peu">Straight-line distance. Huts from <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> that have a website or a <a href="https://www.meteo.cat/prediccio/pirineu" target="_blank" rel="noopener">Meteocat</a> forecast. Snow is what the satellite sees within 500 m, in the same image as the rest of the card. Before heading up, check that the hut is open.</p>
   </details></div>
   </div>
 </section>
@@ -658,7 +658,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="ruta">
-  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Automatic routing.</b> Choose the start and the destination, or tap the map where you start and where you want to go: each leg follows OpenStreetMap paths and, where there are none, the terrain, avoiding the steepest ground. Drag the points to change it. It is a suggestion (BETA): check it on the map before you go. The estimated time excludes breaks, using the Munter method on skis and the DAV rule on foot.</p><p><b>Keep in mind.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
+  <h2>Plan your outing</h2><div class="ajuda" id="aj-ruta" hidden><p><b>What it does.</b> With your track (GPX) or a route drawn on the map, it checks where there is snow in the latest satellite image, where continuous snow begins, the elevation gain and where you cross terrain of 30° or more, which is where most avalanches release.</p><p><b>How to read it.</b> The route is drawn blue where there is snow, light blue where it is patchy and brown where there is none. Red dots mark stretches of 30° or more with snow. The “Slopes” layer shows steep terrain all around.</p><p><b>Automatic routing.</b> Choose the start and the destination, or tap the map where you start and where you want to go: each leg follows OpenStreetMap paths and, where there are none, the terrain, avoiding the steepest ground. Drag the points to change it. It is a suggestion (BETA): check it on the map before you go. The estimated time excludes breaks, using the Munter method on skis and the DAV rule on foot.</p><p><b>Keep in mind.</b> The snow is from the latest cloud-free image, which may be a few days old. The terrain model is 30 m. It does not replace the avalanche bulletin or your own judgement in the mountains.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
   <p class="intro-clima">Choose where you start and where you want to go: the route draws itself along the paths. You can also draw it on the map or upload your track (GPX, KML, FIT…).</p>
   <p class="fd-avis ruta-avis">⚠️ Stretches of 30° or more only show the slope of the terrain: <b>they are not an avalanche danger assessment</b>. An unmarked stretch is not necessarily safe, because avalanches can come from higher up and run very far. Before you go, check the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche danger bulletin (BPA)</a> and the avalanche zones in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">We'll tell you how many kilometres are on snow, at what elevation continuous snow begins (where you'll put on skis or crampons), the elevation gain and which stretches cross slopes of 30° or more, with today's avalanche danger in each zone. The file never leaves your device.</p></details>
@@ -745,7 +745,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic"><h3>Avalanche danger by zone</h3><div class="m-mapa-lloc" id="al-mapa"></div>
       <div class="bpa-escala"><span><i style="background:#ccff66"></i>1 Low</span><span><i style="background:#ffff00"></i>2 Moderate</span><span><i style="background:#ff9900"></i>3 Considerable</span><span><i style="background:#ff0000"></i>4 High</span><span><i style="background:#000"></i>5 Very high</span><span><i style="background:#cfd6e0"></i>No rating</span></div></div>
     <div class="grafic"><h3 id="al-zona-t">Tap a zone on the map</h3><div id="al-zona" class="m-bpa espera"><p class="carregant">Loading the bulletin…</p></div></div>
-    <div class="grafic ample"><h3>Snow depth over the last 10 days (XEMA stations ≥ 1,800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
+    <div class="grafic ample"><h3>Snow depth over the last 10 days (XEMA stations ≥ 1,800 m)</h3><div class="lloc"><canvas id="al-gruix"></canvas></div>
       <p class="peu">XEMA open data (Meteocat), every 30 minutes. Tap the legend to hide or show stations.</p></div>
   </div>
 </section>
@@ -753,8 +753,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 
 <section class="dades revela" id="simulador">
-  <h2>Snow line simulator <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>What it shows.</b> How far the snow would reach if it snowed down to the level you choose: all terrain above that altitude is painted as snow-covered, and below you get the area and the % of the zone.</p><p><b>Shady and sunny slopes.</b> On north-facing slopes snow usually reaches lower, and on south-facing slopes it does not last as long. The second control lowers the snow line on north faces and raises it on south faces.</p><p><b>Keep in mind.</b> It is a geometric simulation based on terrain (30 m elevation model): it ignores forest, wind and melt. To see the real snow, turn on “Real snow from satellite”.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
-  <p class="intro-clima">What if it snowed down to 1,500 m? Move the snow line and see how far the snow would reach across the Catalan Pyrenees or in each snow-climate zone, with the area that would turn white.</p>
+  <h2>Snow line simulator <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-sim" hidden><p><b>What it shows.</b> How far the snow would reach if it snowed down to the level you choose: all terrain above that altitude is painted as snow-covered, and below you get the area and the % of the zone.</p><p><b>Shady and sunny slopes.</b> On north-facing slopes snow usually reaches lower, and on south-facing slopes it does not last as long. The second control lowers the snow line on north faces and raises it on south faces.</p><p><b>Keep in mind.</b> It is a geometric simulation based on terrain (30 m elevation model): it ignores forest, wind and melt. To see the real snow, turn on “Real snow from satellite”.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-cota-de-neu">More in the glossary →</a></p></div>
+  <p class="intro-clima">What if it snowed down to 1,500 m? Move the snow line and see how far the snow would reach across the Catalan Pyrenees or in each snow-climate zone, with the area that would turn white.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">You can start from the snow line the satellite saw in the latest clear image and move it up or down.</p></details>
   <div class="barra m-tria-atles sim-barra">
     <label>Zone: <select id="sim-zona"></select></label>
@@ -763,7 +763,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <label class="sim-real"><input type="checkbox" id="sim-real"> Real snow from satellite</label>
   </div>
   <div class="sim-controls">
-    <label class="sim-control"><span>Snow line</span><input type="range" id="sim-cota" min="600" max="3100" step="10" value="1800" aria-describedby="sim-cota-v"><output id="sim-cota-v">1.800 m</output></label>
+    <label class="sim-control"><span>Snow line</span><input type="range" id="sim-cota" min="600" max="3100" step="10" value="1800" aria-describedby="sim-cota-v"><output id="sim-cota-v">1.800 m</output></label>
     <label class="sim-control"><span>North / south faces</span><input type="range" id="sim-dif" min="0" max="500" step="10" value="0" aria-describedby="sim-dif-v"><output id="sim-dif-v">same</output></label>
   </div>
   <div class="sim-mapa" id="sim-mapa"><p class="carregant">Loading terrain…</p></div>
@@ -776,7 +776,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="grafics">
     <div class="grafic ample"><h3>How much terrain lies at each altitude</h3><div class="sim-hipso" id="sim-hipso" role="img" aria-label="Zone area by altitude band, with the snow-covered part in blue"></div>
       <details class="plec"><summary>How to read it</summary>
-  <p class="peu">Each bar is the zone's area in a 100 m altitude band; the blue part is what would be snow-covered with the chosen snow line. The more terrain lies just below the snow line, the more area is added for every metre the snow line drops.</p>
+  <p class="peu">Each bar is the zone's area in a 100 m altitude band; the blue part is what would be snow-covered with the chosen snow line. The more terrain lies just below the snow line, the more area is added for every metre the snow line drops.</p>
   </details></div>
   </div>
   <details class="plec"><summary>Sources and details</summary>
@@ -785,7 +785,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </section>
 
 <section class="dades revela" id="fusio">
-  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Keep in mind.</b> These are dates for the whole band: in a shady hollow or a snowdrift, snow lasts longer. The images end in May (in some years, early in the month), and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
+  <h2>When will the snow melt? <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h2><div class="ajuda" id="aj-fusio" hidden><p><b>What it shows.</b> The spring day on which each altitude band usually stops being snow-covered: when less than half of its ground is under snow.</p><p><b>How it is calculated.</b> From every cloud-free Sentinel-2 image since 2017, by zone, aspect and 100 m band. The typical date is the median over the seasons; the range is what happens in most years (20th to 80th percentile).</p><p><b>Keep in mind.</b> These are dates for the whole band: in a shady hollow or a snowdrift, snow lasts longer. The images end in May (in some years, early in the month), and above a certain altitude the snow is still there.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari">More in the glossary →</a></p></div>
   <p class="intro-clima">How long will there be snow on your mountain? Pick the zone, aspect and altitude and see when the snow usually disappears, based on every spring the Sentinel-2 satellite has seen.</p>
   <details class="plec"><summary>More details</summary><p class="intro-clima">As the winter goes on, we will also tell you whether this season is running early or late.</p></details>
   <div class="barra m-tria-atles">
@@ -846,29 +846,29 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
-<script src="punt.js?v=29" defer></script>
-<script src="terreny.js?v=2" defer></script>
-<script src="raco.js?v=17" defer></script>
+<script src="punt.js?v=30" defer></script>
+<script src="terreny.js?v=3" defer></script>
+<script src="raco.js?v=19" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=91" defer></script>
-<script src="muntanya-seccions.js?v=38" defer></script>
-<script src="simulador.js?v=12" defer></script>
-<script src="ruta-analisi.js?v=2" defer></script>
-<script src="ruta-traca.js?v=6" defer></script>
-<script src="ruta-desti.js?v=9" defer></script>
-<script src="ruta-capes.js?v=3" defer></script>
-<script src="ruta.js?v=49" defer></script>
-<script src="fusio.js?v=11" defer></script>
-<script src="parcs.js?v=1" defer></script>
-<script src="sortida.js?v=21" defer></script>
+<script src="bpa.js?v=2" defer></script>
+<script src="muntanya.js?v=92" defer></script>
+<script src="muntanya-seccions.js?v=39" defer></script>
+<script src="simulador.js?v=13" defer></script>
+<script src="ruta-analisi.js?v=3" defer></script>
+<script src="ruta-traca.js?v=7" defer></script>
+<script src="ruta-desti.js?v=10" defer></script>
+<script src="ruta-capes.js?v=4" defer></script>
+<script src="ruta.js?v=51" defer></script>
+<script src="fusio.js?v=12" defer></script>
+<script src="parcs.js?v=2" defer></script>
+<script src="sortida.js?v=22" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=8" defer></script>
-<script src="targeta.js?v=22" defer></script>
+<script src="targeta.js?v=23" defer></script>
 </body>
 </html>

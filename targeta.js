@@ -909,7 +909,7 @@
       caixa: { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km },
       mig: L.lat, gruix: 1.2 * km, prop: 7 * km
     };
-    d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (L.alt ? ' · ' + Number(L.alt).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + ' m' : '') };
+    d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (L.alt ? ' · ' + Number(L.alt).toLocaleString(lang === 'en' ? 'en-GB' : 'ca-ES') + '\u00a0m' : '') };
     return d;
   }
   function botoMuntanya() {

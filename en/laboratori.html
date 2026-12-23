@@ -6,7 +6,7 @@
   <meta charset="utf-8">
   <base href="../">
   <script src="i18n/en.js?v=b318a336"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pyrenees snow data lab · Snow in Numbers</title>
   <meta name="description" content="Compare snow in the Catalan Pyrenees any way you like: overlay zones, seasons and sources (Sentinel-2, XEMA stations, MODIS and ERA5-Land), find similar seasons and download the chart or the data.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <link rel="stylesheet" href="dades.css?v=33">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -600,7 +600,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="lab-mode" id="mode-g" hidden>
     <h2 id="gruix-cota">Depth by altitude</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>How much snow there is at each altitude</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>What it shows.</b> For one day, the snow depth measured by XEMA stations, averaging the stations in each 500 m altitude band.</p><p><b>How to read it.</b> The longer the bar, the more snow. You can add another day (for example, from last year) to compare. The detail shows each station, the snow-covered ground seen by Sentinel-2 and an estimated depth (BETA).</p><p><b>Keep in mind.</b> Each station is a single point: wind can strip or pile up snow, and a few metres away the depth can be very different. These are indicative figures to get an idea; they do not replace the avalanche bulletin.</p><p class="ajuda-mes"><a href="en/hidrologia.html">More in Snow hydrology →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>How much snow there is at each altitude</h3><div class="ajuda" id="aj-lab-g" hidden><p><b>What it shows.</b> For one day, the snow depth measured by XEMA stations, averaging the stations in each 500 m altitude band.</p><p><b>How to read it.</b> The longer the bar, the more snow. You can add another day (for example, from last year) to compare. The detail shows each station, the snow-covered ground seen by Sentinel-2 and an estimated depth (BETA).</p><p><b>Keep in mind.</b> Each station is a single point: wind can strip or pile up snow, and a few metres away the depth can be very different. These are indicative figures to get an idea; they do not replace the avalanche bulletin.</p><p class="ajuda-mes"><a href="en/hidrologia.html">More in Snow hydrology →</a></p></div></div>
         <div class="lab-corbes lab-tria">
           <label>Day: <select id="g-dia"></select></label>
           <label>Compare with: <select id="g-dia2"></select></label>
@@ -619,7 +619,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
             </div>
             <div class="lab-panell">
               <h4>Snow-covered ground by altitude band</h4>
-              <p class="lab-sub">Sentinel-2, % of the area of each 200 m band</p>
+              <p class="lab-sub">Sentinel-2, % of the area of each 200 m band</p>
               <label class="lab-zona-s2">Zone: <select id="g-zona"></select></label>
               <div class="lloc lab-lloc lab-lloc-s"><canvas id="g-lab-n"></canvas></div>
             </div>
@@ -691,9 +691,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <ul>
       <li><b>Sentinel-2</b> (since 2017) is the site's main source: snow-covered area, % snow cover and snow line from each clear image. The snow line is only shown on days when it is reliable, as on the home page chart.</li>
       <li><b>XEMA stations</b>: snow depth measured every day, with the same filter for faulty readings as the rest of the site. In “Depth by altitude” they are queried live (Meteocat open data) and readings from 09:00 to 12:59 UTC are averaged, the same window as the validation.</li>
-      <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (≈ 0.2 below 1,900 m, rising to 1 at 2,200 m).</li>
+      <li><b>Water in the snow, best estimate</b> (Sentinel-2 + XEMA, since 2021) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a>: the same weekly calculation as on the hydrology page. The band depth it gives is the depth at stations above 2,100 m multiplied by an altitude factor (≈ 0.2 below 1,900 m, rising to 1 at 2,200 m).</li>
       <li><b>MODIS</b> (since 2000) and <b>ERA5-Land</b> (model) are climate context: useful for comparing with the past, but with less detail.</li>
-      <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated day by day between clear images no more than 15 days apart, the same calculation as the home page's “% of normal”. For MODIS, ERA5-Land and the 0 °C isotherm it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
+      <li><b>Normal</b> for Sentinel-2 is the mean of the other Sentinel-2 seasons, interpolated day by day between clear images no more than 15 days apart, the same calculation as the home page's “% of normal”. For MODIS, ERA5-Land and the 0 °C isotherm it is the climatology of the seasons since 2000 (the same as on the Climate page): the mean and the range of 8 out of 10 seasons.</li>
       <li><b>Pearson's r</b> measures the linear relationship between two indicators, using completed seasons only.</li>
       <li><b>Similarity</b> between seasons is the mean absolute difference between the two curves over the same days (at least 8 out of 10 days must overlap).</li>
     </ul>
@@ -708,12 +708,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=59" defer></script>
+<script src="laboratori.js?v=62" defer></script>
 </body>
 </html>

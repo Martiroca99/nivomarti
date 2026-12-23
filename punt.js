@@ -297,7 +297,7 @@
     op = op || {};
     var t = '<div class="punt-pop">';
     if (o.alt != null) {
-      t += '<div class="punt-alt"><b>' + nf(o.alt) + ' m</b></div>';
+      t += '<div class="punt-alt"><b>' + nf(o.alt) + '\u00a0m</b></div>';
       if (o.pend != null) {
         t += '<div class="punt-rel">' + (o.or ? '<span>Pendent ' + nf(o.pend) + '°</span> · <span>Orientació</span> <span>' + o.or + '</span>' : '<span>Pla (pendent ' + nf(o.pend) + '°)</span>') + '</div>';
         // Només el pendent (dada del relleu), sense cap judici d'allaus propi: el perill el donen el BPA i el Geoíndex
@@ -310,7 +310,7 @@
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';
     }
     if (o.sol != null) {
-      t += '<div class="punt-sol"><span aria-hidden="true">☀</span> <span>Sol el 21 de desembre:</span> <span>' + (Math.round(o.sol * 2) / 2).toLocaleString('ca-ES') + ' h</span></div>';
+      t += '<div class="punt-sol"><span aria-hidden="true">☀</span> <span>Sol el 21 de desembre:</span> <span>' + (Math.round(o.sol * 2) / 2).toLocaleString('ca-ES') + '\u00a0h</span></div>';
     }
     if (o.zona || o.regio) { t += '<div class="punt-zona">' + esc(o.zona || o.regio.nom) + '</div>'; }
     if (o.neu) {
@@ -324,7 +324,7 @@
     }
     if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {
-      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + ' % del terreny</span></div>';
+      t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', hi ha neu al ' + nf(o.pct) + '\u00a0% del terreny</span></div>';
     }
     if (o.pctTapat) {
       t += '<div class="punt-pct"><span>A la zona, a aquesta altitud' + (o.or4 ? ' i orientació' : '') + ', no se sap quanta neu hi ha: ho tapaven els núvols</span></div>';

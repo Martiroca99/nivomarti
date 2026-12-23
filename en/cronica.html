@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en-cronica.js?v=b809c82a"></script>
-  <script src="i18n/idioma.js?v=13"></script>
+  <script src="i18n/en-cronica.js?v=7c38721d"></script>
+  <script src="i18n/idioma.js?v=14"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
   <meta name="description" content="How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic report every Monday, with an RSS feed.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
     /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
        i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
@@ -577,7 +577,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <main>
   <article class="cr-article" id="cronica" aria-live="polite">
     <p class="cr-data" id="cr-data" data-dia="2026-12-21"><span translate="no">Week of 21 December 2026</span></p>
-    <h2 class="cr-titol" id="cr-titol" translate="no">Snow retreats: −234 km²</h2>
+    <h2 class="cr-titol" id="cr-titol" translate="no">Snow retreats: −234 km²</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>View as stories</span></button>
     <div class="cr-rec-lloc espera" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">Mon 21 Dec <small>· no new image</small></span><span class="cr-film-font">Sentinel-2 image · 15 Dec</span><span class="cr-film-ll"><i></i>Snow</span></div><div class="cr-film-reserva"></div></figure>
@@ -615,7 +615,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>⚠️ Avalanche danger rises:</b> the ICGC bulletin reaches level 3 (Considerable) or higher, and is higher than the day before.</li>
     <li><b>📰 There is a new report:</b> every Monday, when the week's report is written.</li>
   </ul>
-  <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you only about its zone. It does so when Sentinel-2 sees new snow there: between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images (90th percentile) and the Open-Meteo model (past hours, not a forecast) confirms that it snowed on those days (at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
+  <p class="av-raco"><b>⭐ Just your spot:</b> if you have a saved spot (the ☆ star in In the mountains or on a zone card), the bell next to your spot on the home page alerts you only about its zone. It does so when Sentinel-2 sees new snow there: between two consecutive images with at least half of the zone visible, the snow-covered area grows more than the normal noise between images (90th percentile) and the Open-Meteo model (past hours, not a forecast) confirms that it snowed on those days (at least 0.5 cm on some day at 2,000 m). <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
   <p>There are only a few alerts, and none are sent at night, from 10 pm to 7 am. We do not send forecast alerts: to know when a snowfall is coming, check Meteocat's official forecast on <a href="https://meteomuntanya.cat/prediccio-cims/" target="_blank" rel="noopener">Meteomuntanya</a>. Each alert carries the figures. You can unsubscribe whenever you want, with no sign-up and no email.</p>
   <h3 class="m-h3">On your phone, nothing else to install</h3>
   <p>Choose which alerts you want and allow notifications: they will arrive like those of any other app, and tapping one opens the page with the details.</p>
@@ -646,7 +646,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <ul class="cr-arxiu av-darrers" id="av-darrers"><li class="carregant">Loading…</li></ul>
 
   <details class="plec"><summary>Sources and details</summary>
-  <p class="peu">How it is written: every week a program reads the same data the site shows and turns it into sentences. The main figures always come from Sentinel-2: snow-covered area, snow line and comparison with normal (the same as on the <a href="en/">home page</a>) and water in the snow (Sentinel-2 with the stations, the same figure as on <a href="en/hidrologia.html">Hydrology</a>). MODIS and ERA5-Land, less detailed, only appear to place it among the winters since 2000. To describe the week's change it only uses images with more than 90 % of the area free of cloud. Nobody edits it, so if a figure looks odd, the best thing is to check it on the <a href="en/">map</a>.</p>
+  <p class="peu">How it is written: every week a program reads the same data the site shows and turns it into sentences. The main figures always come from Sentinel-2: snow-covered area, snow line and comparison with normal (the same as on the <a href="en/">home page</a>) and water in the snow (Sentinel-2 with the stations, the same figure as on <a href="en/hidrologia.html">Hydrology</a>). MODIS and ERA5-Land, less detailed, only appear to place it among the winters since 2000. To describe the week's change it only uses images with more than 90 % of the area free of cloud. Nobody edits it, so if a figure looks odd, the best thing is to check it on the <a href="en/">map</a>.</p>
   </details>
 </main>
 
@@ -656,12 +656,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
 <!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=8" defer></script>
-<script src="cronica.js?v=44" defer></script>
-<script src="fitxa-nevada.js?v=1" defer></script>
+<script src="cronica.js?v=53" defer></script>
+<script src="fitxa-nevada.js?v=2" defer></script>
 </body>
 </html>

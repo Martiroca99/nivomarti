@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
+  <link rel="stylesheet" href="estil.min.css?v=a5e2fd43">
   <link rel="stylesheet" href="postals.css?v=10">
   <link rel="preload" href="dades/postals.json" as="fetch" crossorigin="anonymous">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -50,7 +50,7 @@
     <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="postals.html" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/postals.html" hreflang="es" lang="es" title="Español">ES</a><a href="en/postals.html" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>Postals del dia</h1>
     <p class="subtitol">El Pirineu nevat des de l'espai, un cim per cada dia clar</p>
-    <p class="tecnic">Sentinel-2 · color real · 10 m per píxel · © Copernicus</p>
+    <p class="tecnic">Sentinel-2 · color real · 10 m per píxel · © Copernicus</p>
     <nav>
       <div class="pagines" aria-label="Pàgines del web">
         <a class="pag" href="./">La neu en xifres</a>
@@ -559,12 +559,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <p class="postals-intro">Cada dia que el satèl·lit Sentinel-2 passa pel Pirineu amb el cel clar, el web tria el cim més nevat i ben vist i en guarda la imatge en color real, tal com la veuríem des de 786 km d'altura. Aquí hi són totes, de la més nova a la més antiga. Toca una postal per veure-la gran, anar a la pàgina del cim o compartir-la.</p>
+  <p class="postals-intro">Cada dia que el satèl·lit Sentinel-2 passa pel Pirineu amb el cel clar, el web tria el cim més nevat i ben vist i en guarda la imatge en color real, tal com la veuríem des de 786 km d'altura. Aquí hi són totes, de la més nova a la més antiga. Toca una postal per veure-la gran, anar a la pàgina del cim o compartir-la.</p>
 
   <div id="postals" class="postals" aria-live="polite"><p class="postals-carrega">Carregant les postals…</p></div>
 
   <details class="plec"><summary>Com es fan aquestes imatges</summary>
-  <p class="peu">Són imatges reals del satèl·lit Sentinel-2 del programa europeu Copernicus (producte de reflectància de superfície, bandes vermella, verda i blava, 10 m per píxel). Un programa tria el cim sense mirar-les: entre els cims que tenen pàgina al web, el que té més neu al seu voltant aquell dia, amb menys del 8 % de núvols i el 99 % de la finestra coberta pel satèl·lit, i va alternant cims quan n'hi ha diversos de bons. Els colors només porten una corba de to suau, igual per a totes, perquè la neu no es cremi i les obagues no quedin negres: no hi ha cap retoc a mà. Les postals anteriors al 7 de desembre de 2026 s'han refet amb les mateixes imatges de Sentinel-2 (arxiu obert de Copernicus a AWS) i la mateixa corba; per triar-ne el cim s'ha fet servir la classificació d'escena del mateix producte (neu, núvols i ombres de núvol).</p>
+  <p class="peu">Són imatges reals del satèl·lit Sentinel-2 del programa europeu Copernicus (producte de reflectància de superfície, bandes vermella, verda i blava, 10 m per píxel). Un programa tria el cim sense mirar-les: entre els cims que tenen pàgina al web, el que té més neu al seu voltant aquell dia, amb menys del 8 % de núvols i el 99 % de la finestra coberta pel satèl·lit, i va alternant cims quan n'hi ha diversos de bons. Els colors només porten una corba de to suau, igual per a totes, perquè la neu no es cremi i les obagues no quedin negres: no hi ha cap retoc a mà. Les postals anteriors al 7 de desembre de 2026 s'han refet amb les mateixes imatges de Sentinel-2 (arxiu obert de Copernicus a AWS) i la mateixa corba; per triar-ne el cim s'ha fet servir la classificació d'escena del mateix producte (neu, núvols i ombres de núvol).</p>
   </details>
 
   <p><a class="tornar" href="./">← Tornar a La neu en xifres</a></p>
@@ -579,8 +579,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=185"></script><i id="comu-llest" hidden></i>
-<script src="targeta.js?v=22" defer></script>
-<script src="postals.js?v=10" defer></script>
+<script src="comu.js?v=186"></script><i id="comu-llest" hidden></i>
+<script src="targeta.js?v=23" defer></script>
+<script src="postals.js?v=11" defer></script>
 </body>
 </html>

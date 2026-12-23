@@ -94,6 +94,28 @@ def velocitat(br, base):
     return mals
 
 
+def menys_d_un(br, base):
+    """Una zona amb 0,56 km² de neu: totes les pàgines han de dir «< 1», com la portada (el 23-12-2026 el panell deia «1»)."""
+    problemes = []
+    ctx = br.new_context(viewport={'width': 1300, 'height': 900}, service_workers='block')
+    ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+
+    def poca(r):
+        d = r.fetch().json()
+        d['zones']['Ter - Freser'].update({'neu_est_ha': 56, 'neu_obs_ha': 56, 'pct_nevat': 0.1})
+        r.fulfill(json=d)
+    ctx.route('**/dades/actual.json*', poca)
+    p = ctx.new_page()
+    for nom in ('panell.html', 'butlleti.html'):
+        p.goto(base + nom, wait_until='load', timeout=45000)
+        p.wait_for_function("[...document.querySelectorAll('tr')].some(r => /Ter.*Freser/.test(r.innerText))", timeout=20000)
+        diu = p.evaluate("[...document.querySelectorAll('tr')].find(r => /Ter.*Freser/.test(r.innerText)).cells[1].innerText.trim()")
+        if diu.replace('\xa0', ' ') != '< 1':
+            problemes.append(f'{nom}: amb 0,56 km² diu «{diu}» i la portada «< 1»')
+    ctx.close()
+    return problemes
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -143,6 +165,7 @@ def main():
         ctx.close()
         problemes += comu_tard(br, base)
         problemes += velocitat(br, base)
+        problemes += menys_d_un(br, base)
         br.close()
     srv.shutdown()
     for x in problemes:

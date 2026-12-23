@@ -53,10 +53,12 @@
     if (!e || e.message !== 'caducat' || !e.fins) { return ''; }
     return t().cad.replace('{0}', new Date(e.fins + 'T12:00:00Z').toLocaleDateString(t().loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }));
   }
+  // Text oficial en HTML segur, amb la xifra i la unitat sempre a la mateixa línia («1.100 m»)
+  function text(s) { return esc(String(s).replace(/(\d) (?=(?:%|km²|km\/h|km|m|cm|mm|hm³|h|°C)(?![\wà-ú²³]))/g, '$1\u00a0')); }
   // La frase oficial del grau (HTML segur), només quan n'hi ha dos
   function frase(z) {
     var ofi = z && String(z.perill_text || '').replace(/\s+/g, ' ').trim();
-    return partit(z) && ofi ? '<span class="bpa-ofi" translate="no">' + t().ofi + '<span lang="ca">' + esc(ofi) + '</span></span>' : '';
+    return partit(z) && ofi ? '<span class="bpa-ofi" translate="no">' + t().ofi + '<span lang="ca">' + text(ofi) + '</span></span>' : '';
   }
-  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, frase: frase, varia: function () { return t().varia; } };
+  window.Bpa = { avui: avui, grau: grau, partit: partit, vigent: vigent, vigents: vigents, motiu: motiu, frase: frase, text: text, varia: function () { return t().varia; } };
 })();
