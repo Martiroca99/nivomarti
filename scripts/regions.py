@@ -137,7 +137,6 @@ def genera_andorra(html):
     # ---- selector de regió i textos del primer bloc
     p.canvia('<a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a>', '<a href="./">Pirineu català</a><a href="andorra/" aria-current="true">Andorra</a>')
     p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu a Andorra?</h2>')
-    p.patro(r'    <button type="button" class="boto-gruix".*?</button>\n', '')     # el relleu de l'estimació de gruix només cobreix les zones del Pirineu català
     p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
     p.canvia('Zona nivoclimàtica</span>', 'Parròquia</span>')
     p.canvia('Estació (XEMA o Andorra): gruix ara (cm)', 'Estació: gruix ara (cm)')
