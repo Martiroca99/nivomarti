@@ -14,5 +14,13 @@ for (const c of casos) {
   }
   if (G.ajusta(M, est.slice(0, 5)) !== null) { mal++; console.error('amb 5 estacions no s\'ha de calcular res'); }
 }
+const M24 = G.model24(M);   // neu nova i canvi en 24 h (qualitat/gruix/calibra_24h.py)
+for (const c of require(path.join(arrel, 'qualitat/gruix/proves_24h.json'))) {
+  for (const e of c.estacions) {
+    const g = G.canvi(G.ajusta(M24, c.estacions.filter(x => x !== e)), e.lat, e.lon, e.alt), d = Math.abs(g - c.esperat[e.codi]);
+    pitjor = Math.max(pitjor, d); n++;
+    if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${c.mode} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
+  }
+}
 if (!n || mal) { process.exit(1); }
 console.log(`Gruix estimat: ${n} casos iguals (diferència màxima ${pitjor.toFixed(3)} cm).`);

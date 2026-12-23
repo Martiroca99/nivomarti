@@ -20,7 +20,7 @@ T = {
     'ca': {
         'or': {'N': 'nord', 'E': 'est', 'S': 'sud', 'O': 'oest'}, 'or_cara': 'cara {0}',
         'cim': 'Cim', 'estacio': "Estació d'esquí", 'muntanya': 'A la muntanya', 'cims': 'Cims', 'estacions': "Estacions d'esquí", 'rutes': "Rutes d'esquí de muntanya",
-        'title_cim': 'Neu al {0} ({1}\u00a0m)', 'title_est': 'Neu a les pistes de {0}',
+        'title_cim': 'Hi ha neu al {0} ({1}\u00a0m)? Mapa del satèl·lit', 'title_est': 'Hi ha neu a {0}? Pistes nevades i mapa',
         'desc_cim': 'Hi ha neu al {0} ({1}\u00a0m)? {P} de terreny nevat a l\'altitud del cim segons el Sentinel-2 el {2}, cota de neu a la {3} i comparació amb l\'habitual.', 'desc_treu': ', cota de neu a la {3}',
         'desc_est': 'Hi ha neu a {0}? {P} de les pistes amb neu segons el Sentinel-2 el {1}, neu per altitud i comparació amb l\'habitual.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': "Neu de l'última imatge clara del satèl·lit Sentinel-2 · es revisa cada dia",
@@ -76,7 +76,7 @@ T = {
     'es': {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
         'cim': 'Cumbre', 'estacio': 'Estación de esquí', 'muntanya': 'En la montaña', 'cims': 'Cumbres', 'estacions': 'Estaciones de esquí', 'rutes': 'Rutas de esquí de montaña',
-        'title_cim': 'Nieve en el {0} ({1}\u00a0m)', 'title_est': 'Nieve en las pistas de {0}',
+        'title_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Mapa del satélite', 'title_est': '¿Hay nieve en {0}? Pistas nevadas y mapa',
         'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}, cota de nieve en la {3} y comparación con lo habitual.', 'desc_treu': ', cota de nieve en la {3}',
         'desc_est': '¿Hay nieve en {0}? {P} de las pistas con nieve según el Sentinel-2 el {1}, nieve por altitud y comparación con lo habitual.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': 'Nieve de la última imagen clara del satélite Sentinel-2 · se revisa cada día',
@@ -132,7 +132,7 @@ T = {
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
         'cim': 'Peak', 'estacio': 'Ski resort', 'muntanya': 'In the mountains', 'cims': 'Peaks', 'estacions': 'Ski resorts', 'rutes': 'Ski touring routes',
-        'title_cim': 'Snow on {0} ({1}\u00a0m)', 'title_est': 'Snow on the {0} pistes',
+        'title_cim': 'Is there snow on {0} ({1}\u00a0m)? Satellite map', 'title_est': 'Is there snow at {0}? Snowy pistes and map',
         'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}, snow line on the {3} and comparison with normal.', 'desc_treu': ', snow line on the {3}',
         'desc_est': 'Is there snow at {0}? {P} of the pistes with snow on Sentinel-2 on {1}, snow by altitude and comparison with normal.',
         'sub_cim': '{0}\u00a0m · {1}', 'tec': 'Snow from the latest clear Sentinel-2 satellite image · checked every day',
@@ -661,6 +661,7 @@ def anys_txt(h, l):
     return f(T[l]['anys'], '%d-%02d' % (a0, (a0 + 1) % 100), '%d-%02d' % (a1, (a1 + 1) % 100))
 
 
+# data-nosnippet a la secció #altres: Google hi agafava els % d'altres llocs per fer el text del resultat (Search Console, 23-12-2026)
 def links_llista(r, l, tipus, actual):
     t = T[l]
     items = []
@@ -838,7 +839,7 @@ def pagina_cim(P, r, l, idd, c):
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
-           '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
+           '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'cims', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']) + vista_cim(r, l, idd, c),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu_cim'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
         botons(l, idd, c['lat'], c['lon'], botons_rutes(r, l, idd)), e(t['com']), ''.join('<p>%s</p>' % x for x in t['com_cim']),
@@ -908,13 +909,13 @@ SENSE_TROS = {
 SENSE = {
     'ca': {'fr': 'Sense xifra: circuits no mapats', 'expl': "OpenStreetMap no té dibuixats els circuits de {0}, i sense el traçat no podem dir quina part té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
            'avis': 'Per esquiar, mira el {0}.', 'desc': "Hi ha neu a {0}? El mapa de neu del Sentinel-2 al voltant de l'estació ({1}). Els circuits no són a OpenStreetMap i no en donem cap percentatge.",
-           'mapa': 'En blau, la neu detectada el {0}.'},
+           'mapa': 'En blau, la neu detectada el {0}.', 'title': 'Hi ha neu a {0}? Mapa del satèl·lit'},
     'es': {'fr': 'Sin cifra: circuitos no mapeados', 'expl': 'OpenStreetMap no tiene dibujados los circuitos de {0}, y sin el trazado no podemos decir qué parte tiene nieve. El mapa muestra la nieve de la última imagen Sentinel-2 ({1}) alrededor de la base de la estación.',
            'avis': 'Para esquiar, mira el {0}.', 'desc': '¿Hay nieve en {0}? El mapa de nieve del Sentinel-2 alrededor de la estación ({1}). Los circuitos no están en OpenStreetMap y no damos ningún porcentaje.',
-           'mapa': 'En azul, la nieve detectada el {0}.'},
+           'mapa': 'En azul, la nieve detectada el {0}.', 'title': '¿Hay nieve en {0}? Mapa del satélite'},
     'en': {'fr': 'No figure: trails not mapped', 'expl': 'OpenStreetMap does not have the trails at {0}, and without their layout we cannot say what share has snow. The map shows the snow in the latest Sentinel-2 image ({1}) around the resort base.',
            'avis': 'Before skiing, check the {0}.', 'desc': 'Is there snow at {0}? The Sentinel-2 snow map around the resort ({1}). Its trails are not on OpenStreetMap, so we give no percentage.',
-           'mapa': 'In blue, snow detected on {0}.'},
+           'mapa': 'In blue, snow detected on {0}.', 'title': 'Is there snow at {0}? Satellite map'},
 }
 
 
@@ -976,7 +977,7 @@ def pagina_est(P, r, l, idd, c):
            '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
            '%s  </div>\n%s  %s\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
-           '<section class="dades" id="altres">\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
+           '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <h3 class="m-h3">%s</h3>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'estacions', c['nom']), e(h2), beta(l), veredicte(pct, fr, expl), sortir(l, idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], c['nom']),
         e(t['g_mapa']), llegenda_neu(l), e(f(sp['mapa'] if sp else t['g_mapa_peu_est'], data_curta(data, l))),
         grafs,
@@ -986,10 +987,10 @@ def pagina_est(P, r, l, idd, c):
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'SkiResort', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']},
          'containedInPlace': {'@type': 'Place', 'name': {'ca': 'Pirineu', 'es': 'Pirineo', 'en': 'Pyrenees'}[l]}},
-        {'@type': 'WebPage', 'name': de_nom(t['title_est'], c['nom'], l), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
+        {'@type': 'WebPage', 'name': de_nom(sp['title'] if sp else t['title_est'], c['nom'], l), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'SkiResort', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
-    return pagina(P, l, 'estacions', idd, de_nom(t['title_est'], c['nom'], l), de_nom(sp['desc'] if sp else t['desc_est'], c['nom'], l).replace('{1}', data_llarga(data, l)),
+    return pagina(P, l, 'estacions', idd, de_nom(sp['title'] if sp else t['title_est'], c['nom'], l), de_nom(sp['desc'] if sp else t['desc_est'], c['nom'], l).replace('{1}', data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
                   {'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']})
 
@@ -1237,7 +1238,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
            '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n%s'
            '%s  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
-           '<section class="dades" id="altres">\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
+           '<section class="dades" id="altres" data-nosnippet>\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), sortir(l, rt['cim_id']) if rt.get('cim_id') in r['cims'] else '', endreca(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), bloc_historia(r, l, 'ruta', idd),

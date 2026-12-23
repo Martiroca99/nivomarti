@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=f1c517e6">
+  <link rel="stylesheet" href="estil.min.css?v=fe49fa1e">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -795,6 +795,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació:</b> s'amaga cada estació i s'estima amb les altres. En 4.941 casos de desembre a abril (del 2021 al 2026, 28 estacions per sobre de 1.400&nbsp;m), l'error mitjà és de 21&nbsp;cm per a un gruix mitjà de 43&nbsp;cm, i r = 0,77. Amb la simple mitjana de les altres estacions, l'error seria de 29&nbsp;cm. Per altitud, l'error és de 5&nbsp;cm entre 1.400 i 1.800&nbsp;m, de 12 fins a 2.100, de 29 fins a 2.300 i de 23 més amunt. Només a Andorra, és de 20&nbsp;cm. On la imatge no veu neu, retallar baixa l'error de 5 a 2&nbsp;cm el mateix dia i de 5 a 3&nbsp;cm al cap de 10 dies.</li>
     <li><b>Limitacions:</b> no hi surten les acumulacions ni les zones pelades pel vent, ni que els pendents molt drets aguanten menys neu. Hem provat d'afegir-hi si el lloc és carena o vall, però a les nostres estacions no hi té relació. Un punt concret pot tenir molta més neu o molta menys: quan el mapa diu entre 25 i 50&nbsp;cm, 8 de cada 10 vegades n'hi ha entre 2 i 77.</li>
     <li><b>Per què aquest mètode:</b> és del mateix tipus que el que descriuen <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> als Alps suïssos, amb estacions, altitud i satèl·lit. Al Pirineu, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno i Nogués-Bravo (2006)</a> van trobar que els models senzills aguanten millor que els arbres de regressió. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> van mesurar que el gruix creix amb l'altitud fins a un nivell i a dalt de tot baixa. Els sistemes amb moltes més estacions tampoc baixen gaire de 30&nbsp;cm d'error (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), però en llocs amb més neu. Càlcul complet: <code>qualitat/gruix/calibra_gruix.py</code>.</li>
+  </ul>
+  </details>
+
+  <h3 id="gruix-24h">Neu nova i canvi en 24 h <span class="beta">BETA</span></h3>
+  <p>Amb el botó engegat, sota el mapa es pot triar també quanta neu ha caigut i quant ha canviat el gruix en les últimes 24 hores. Quan neva 5&nbsp;cm o més, l'error mitjà en un punt és d'uns 6&nbsp;cm.</p>
+  <details class="plec"><summary>Més detalls</summary>
+  <ul>
+    <li><b>Neu nova:</b> la pujada més gran del gruix dins de les 24 hores, amb medianes de 3 hores. No s'hi suma el que la neu s'ha assentat mentre nevava, i per això pot quedar curta. La neu que porta el vent hi compta com si fos nova.</li>
+    <li><b>Canvi:</b> el gruix d'ara menys el de fa 24 hores. Baixa quan la neu es fon, s'assenta o se l'emporta el vent.</li>
+    <li><b>Càlcul:</b> el mateix repartiment per altitud i distància que el gruix estimat, sense l'orientació ni el retall del satèl·lit. Només es pinta a partir de 3&nbsp;cm: per sota, pot ser soroll dels sensors.</li>
+    <li><b>Lectures que no hi entren:</b> les estacions on el vent s'emporta la neu i les que han saltat més de 20&nbsp;cm d'una hora a l'altra, que és un error del sensor.</li>
+    <li><b>Validació:</b> amagant cada estació, de desembre a abril del 2021 al 2026. En els 3.029 casos amb 5&nbsp;cm de neu nova o més (de mitjana, 12&nbsp;cm), l'error és de 5,5&nbsp;cm; amb la mitjana de les altres estacions seria de 6,1. Les nevades de 20&nbsp;cm o més surten massa petites, amb un error de 12&nbsp;cm. Per al canvi de gruix, l'error és de 5,9&nbsp;cm quan canvia 5&nbsp;cm o més.</li>
+    <li><b>Per què 60 km:</b> als Alps suïssos, la neu nova d'un dia s'assembla entre estacions fins a uns 50 o 60&nbsp;km, però a 5 o 10&nbsp;km ja pot ser força diferent (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Càlcul complet: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
   </details>
 
