@@ -107,11 +107,23 @@
   // només es demanen si la ruta surt de les zones, i només valen si són del mateix dia que el mapa
   var pecesFora = null;
   function carregaNeuFora(punts) {
-    punts = punts.filter(function (p) { return !zonaDe(p.lat, p.lon); });
-    if (!zones || !punts.length || !N.data) { return Promise.resolve(); }
+    if (!zones || !N.data || punts.every(function (p) { return zonaDe(p.lat, p.lon); })) { return Promise.resolve(); }
     return (pecesFora ? Promise.resolve(pecesFora) : json('dades/rutes/neu_fora.json').then(function (d) {
       return (pecesFora = d.data !== N.data ? [] : d.peces.map(function (p) { return { lim: p.limits, url: p.fitxer + '?v=' + encodeURIComponent(d.data), px: null }; }));
     })).then(function (l) { return carregaPecesNeu(punts, l); }).catch(function () { });   // sense aquest fitxer, «sense dades de neu»
+  }
+  // Arran del límit de les zones, part de la finestra de 3 x 3 píxels del mapa ja és buida: hi mana la capa a part, si hi arriba
+  // (com calcula_rutes de scripts/llocs.py)
+  var VORA_M = 30;
+  function tocaLimit(lat, lon) {
+    var dy = VORA_M / 110574, dx = VORA_M / (111320 * Math.cos(lat * Math.PI / 180));
+    return !zonaDe(lat + dy, lon) || !zonaDe(lat - dy, lon) || !zonaDe(lat, lon + dx) || !zonaDe(lat, lon - dx);
+  }
+  function neuDe(p) {
+    var fora = pecesFora || [];
+    if (!p.zona) { return neuA(fora, p.lat, p.lon); }
+    var vora = pecaNeu(fora, p.lat, p.lon) && tocaLimit(p.lat, p.lon);
+    return (vora && neuA(fora, p.lat, p.lon)) || neuA(N.peces, p.lat, p.lon);
   }
   function pecaNeu(peces, lat, lon) {
     for (var i = 0; i < peces.length; i++) {
@@ -232,7 +244,7 @@
         if (buit && !(pmax >= 30)) { pmax = omax = null; }
         p.pmax = pmax; p.omax = omax;
         p.zona = zonaDe(p.lat, p.lon);
-        p.neu = neuA(p.zona ? N.peces : pecesFora || [], p.lat, p.lon) || 'fora';
+        p.neu = neuDe(p) || 'fora';
       });
       if (!mostres.some(function (p) { return p.alt != null; })) { var e = new Error('relleu'); e.relleu = relleuFalla ? 'falla' : 'buit'; throw e; }
       var r = resumeix(mostres);

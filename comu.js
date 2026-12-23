@@ -635,9 +635,19 @@ window.mascaraAmbit = function (mapa, gj) {
 // Mapa base nítid a les pantalles HD sense fer esperar: primer les rajoles normals (poques, surten de seguida) i, quan ja
 // s'han pintat i el navegador està lliure, a sobre les d'un nivell més de detall (4 vegades més rajoles). Mentre es mou el
 // mapa, les HD esperen que s'aturi (updateWhenIdle); sota sempre hi ha les normals, així mai no es veu el mapa en blanc.
+// Entre rajola i rajola no s'hi ha de veure cap ratlla: amb zooms o pantalles de mida no entera, si només es toquen, s'hi
+// endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat.
+window.senseRatlles = function (capa) {
+  var fa = capa._initTile;
+  capa._initTile = function (t) {
+    fa.call(capa, t);
+    t.style.width = parseFloat(t.style.width) + 0.5 + 'px'; t.style.height = parseFloat(t.style.height) + 0.5 + 'px'; t.style.mixBlendMode = 'normal';
+  };
+  return capa;
+};
 window.fonsHD = function (url, op) {
-  var base = L.tileLayer(url, op);
-  var hd = L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
+  var base = window.senseRatlles(L.tileLayer(url, op));
+  var hd = window.senseRatlles(L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' })));
   var grup = L.layerGroup([base]);
   var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
   base.on('load', function () { grup.fire('load'); if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
@@ -650,7 +660,24 @@ window.fonsHD = function (url, op) {
 window.fonsNitid = function (url, op) {
   var c = navigator.connection || {};
   var hd = !/\/topografic/.test(url) && (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
-  return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
+  return hd ? window.fonsHD(url, op) : window.senseRatlles(L.tileLayer(url, op));
+};
+// Foto de fons pròpia de les altres regions, sobre l'ortofoto de l'ICGC (scripts/fons_regions.py explica per què). Només amb
+// l'ortofoto posada; a Andorra, fins al zoom 13, perquè més a prop la de l'ICGC té més detall i la cobreix sencera.
+window.fonsRegions = function (mapa, orto) {
+  var carpeta = 'img/fons-regions/';
+  return fetch(carpeta + 'llista.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (llista) {
+    var Capa = L.TileLayer.extend({ _isValidTile: function (c) { return !!this.options.hi[c.z + '/' + c.x + '/' + c.y] && L.TileLayer.prototype._isValidTile.call(this, c); } });
+    // «entorn»: tot el voltant, amb menys detall; «regions»: França i l'Aragó; «andorra»: només fins al zoom 13
+    var capes = L.layerGroup(Object.keys(llista).map(function (nom, i) {
+      var hi = {}, zs = Object.keys(llista[nom]).map(Number);
+      zs.forEach(function (z) { llista[nom][z].forEach(function (t) { hi[z + '/' + t] = true; }); });
+      return window.senseRatlles(new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: 'Sentinel-2 © Copernicus' }));
+    }));
+    var posa = function () { if (mapa.hasLayer(orto)) { capes.addTo(mapa); } else { capes.remove(); } };
+    mapa.on('baselayerchange', posa); posa();
+    return capes;
+  }).catch(function () { return null; });   // sense la foto pròpia, queda la de l'ICGC
 };
 // Als mapes de prop, els noms del mapa es llegeixen a través de la neu: la capa va en un pla propi que es barreja amb el
 // fons (estil.css, .leaflet-neu-noms-pane) en lloc de tapar-lo. Sota les línies i els punts. Torna el nom del pla.
@@ -670,10 +697,29 @@ window.capaNeu = function (m, op) {
     l.once('load', function () { llest[i] = true; actualitza(); });
     return l;
   });
+  if (op && op.grup) { agrupa(); }
   [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
   // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
   if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
   (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
+  // op.grup: les peces van dins d'una caixa que porta l'opacitat, i cadascuna fa mig píxel de més. Si només es toquessin, entre
+  // l'una i l'altra es veuria una ratlla fina del fons; i si se sobreposessin sense la caixa, una de més blanca.
+  function agrupa() {
+    var caixa = document.createElement('div'), opac = op.opacity == null ? 1 : op.opacity;
+    caixa.className = 'neu-grup'; caixa.style.opacity = opac;
+    [general].concat(peces).forEach(function (l) {
+      var pla = l.getPane, mida = l._reset;
+      l.options.opacity = 1;
+      l.getPane = function () { var p = pla.call(l); if (caixa.parentNode !== p) { p.appendChild(caixa); } return caixa; };
+      l._reset = function () {
+        mida.call(l);
+        var s = l._image.style; s.width = parseFloat(s.width) + 0.5 + 'px'; s.height = parseFloat(s.height) + 0.5 + 'px';
+      };
+    });
+    grup.setOpacity = function (o) { opacitat = o; caixa.style.opacity = o; lligades.forEach(function (l) { l.setOpacity(o); }); return grup; };
+    grup.bringToFront = function () { if (caixa.parentNode) { caixa.parentNode.appendChild(caixa); } return grup; };
+    grup.bringToBack = function () { if (caixa.parentNode) { caixa.parentNode.insertBefore(caixa, caixa.parentNode.firstChild); } return grup; };
+  }
   // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
   function prepara(l) {
     var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
@@ -708,7 +754,7 @@ window.capaNeu = function (m, op) {
   function marca() { if (grup._map && !segueix) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
   grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
   grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); if (!segueix) { mapa.getContainer().classList.remove('neu-blanca'); } L.FeatureGroup.prototype.onRemove.call(grup, mapa); lligades.forEach(function (l) { l.remove(); }); };
-  grup.setOpacity = function (o) { opacitat = o; general.setOpacity(o); peces.concat(lligades).forEach(function (l) { l.setOpacity(o); }); return grup; };
+  if (!(op && op.grup)) { grup.setOpacity = function (o) { opacitat = o; general.setOpacity(o); peces.concat(lligades).forEach(function (l) { l.setOpacity(o); }); return grup; }; }
   grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map && !segueix) { prepara(general); } lligades.forEach(function (l) { l.color(mode); }); return grup; };
   grup.colorActual = function () { return mode; };
   // Lliga una altra capa de neu a aquesta: es veu, s'amaga i canvia de color i d'opacitat alhora
@@ -2307,7 +2353,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=6', src).href : 'cerca.js?v=6';
+  var url = src ? new URL('cerca.js?v=7', src).href : 'cerca.js?v=7';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }

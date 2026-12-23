@@ -48,13 +48,13 @@ PROCEDENCIA = {
 
 PROCEDENCIA_ZONES = {
     'ca': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
-          'però amb una altra màscara de núvols · {prova}límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits} · '
+          'però amb una altra màscara de núvols · {prova}límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, fins a la frontera d\'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
           '<a href="sobre.html#citar">com citar-ho</a></p>',
     'es': '<p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="com-funciona.html#parametres">todos los parámetros</a>) '
-          'pero con otra máscara de nubes · {prova}límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits} · '
+          'pero con otra máscara de nubes · {prova}límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, hasta la frontera de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
           '<a href="sobre.html#citar">cómo citarlo</a></p>',
     'en': '<p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), same method as in the Catalan Pyrenees (<a href="com-funciona.html#parametres">all parameters</a>) '
-          'but with a different cloud mask · {prova}zone boundaries: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits} · '
+          'but with a different cloud mask · {prova}zone boundaries: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, up to the border from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
           '<a href="sobre.html#citar">how to cite</a></p>',
 }
 
@@ -117,29 +117,29 @@ REGIONS = {
         'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC",
     },
     'arago': {
-        'en_revisio': True, 'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
+        'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
         'titol': 'Hi ha neu al Pirineu aragonès? Superfície nevada, cota i mapa · La neu en xifres',
         'descripcio': "Superfície nevada, cota de neu i orientació al Pirineu aragonès: Jacetània, Alt Gàllego, Sobrarb i Ribagorça, amb cada imatge nova del satèl·lit Sentinel-2.",
-        'cota_min': 1000, 'cota_max': 3400, 'area': 2570,
+        'cota_min': 1000, 'cota_max': 3400, 'area': 2640,
         'enllacos': enllacos_oficials(
             ('https://aludes.aragon.es/', 'Butlletí oficial', "Govern d'Aragó, amb 20 zones i en castellà"),
             ('https://www.aemet.es/es/eltiempo/prediccion/montana', 'AEMET', 'Predicció oficial de muntanya, en castellà')),
         'allaus': '<a href="https://aludes.aragon.es/" target="_blank" rel="noopener">Butlletí d\'allaus del Govern d\'Aragó</a>',
-        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i zones d'EAWS; mapes de fons, ICGC",
+        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; mapes de fons, ICGC",
         'limits': {'ca': "les quatre comarques del butlletí d'allaus fins al 2025", 'es': 'las cuatro comarcas del boletín de aludes hasta 2025',
                    'en': 'the four districts of the avalanche bulletin until 2025'},
     },
     'catalunya-nord-arieja': {
-        'en_revisio': True, 'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
+        'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
         'el': "la Catalunya Nord i l'Arieja", 'tot': "ota la Catalunya Nord i l'Arieja",
         'titol': "Hi ha neu a la Catalunya Nord i l'Arieja? Superfície nevada, cota i mapa · La neu en xifres",
         'descripcio': "Superfície nevada, cota de neu i orientació als massissos de la Catalunya Nord i l'Arieja, del Canigó al Coserans, amb cada imatge nova del satèl·lit Sentinel-2.",
-        'cota_min': 1000, 'cota_max': 3200, 'area': 3590,
+        'cota_min': 1000, 'cota_max': 3200, 'area': 3650,
         'enllacos': enllacos_oficials(
             ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Butlletí oficial', 'Météo-France, per massissos i en francès'),
             ('https://meteofrance.com/pyrenees', 'Météo-France', 'Predicció oficial del Pirineu francès')),
         'allaus': '<a href="https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche" target="_blank" rel="noopener">Butlletí d\'allaus de Météo-France</a>',
-        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i zones d'EAWS; gruix als punts, Météo-France; mapes de fons, ICGC",
+        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
         'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France", 'es': 'los macizos del boletín de aludes de Météo-France',
                    'en': "the massifs of Météo-France's avalanche bulletin"},
     },
