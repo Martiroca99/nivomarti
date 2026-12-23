@@ -35,7 +35,7 @@
       senseA: 'sense grau a {0}', senseResta: 'a la resta, sense grau', senseGrau: 'sense grau', falta: 'sense dades del butlletí: {0} (consulta bpa.icgc.cat)', faltaZ: 'sense dades del butlletí', detall: 'Detall →', bpa: 'Consulta el perill d\'allaus d\'avui al <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de l\'ICGC</a>.',
       sense: 'Pròxims 3 dies: <b>sense nevades</b> importants.', iso: ' La isoterma de 0 °C no baixarà dels {0}\u00a0m.',
       neva: 'Pròxims 3 dies: fins a <b>{0}\u00a0cm de neu nova</b> a {1}\u00a0m ({2})', baixa: ', amb la cota de neu baixant fins als {0}\u00a0m', prev: 'Previsió per zones →',
-      k: { una: 'estació {0}, des del {1}', dues: '{0} i {1}, des del {2}', capEst: 'Sense dades', capEstS: 'cap estació de neu amb dades a la zona', grauZ: 'grau del butlletí vigent de l\'ICGC per a la zona', grauP: 'el grau més alt de la zona: canvia amb l\'altitud, l\'hora o el dia', zonaFalta: 'sense dades del butlletí per a la zona: consulta l\'ICGC', quan: 'imatge del {0}', ultima: 'Última imatge clara · {0}', avuiImg: 'imatge d\'avui', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
+      k: { una: 'estació {0}, des del {1}', dues: '{0} i {1}, des del {2}', sec: 'Sense neu', secS: 'a les estacions de la zona, ni el {0} ni ara', capEst: 'Sense dades', capEstS: 'cap estació de neu amb dades a la zona', grauZ: 'grau del butlletí vigent de l\'ICGC per a la zona', grauP: 'el grau més alt de la zona: canvia amb l\'altitud, l\'hora o el dia', zonaFalta: 'sense dades del butlletí per a la zona: consulta l\'ICGC', quan: 'imatge del {0}', ultima: 'Última imatge clara · {0}', avuiImg: 'imatge d\'avui', obN: 'a les obagues (N), cota de neu a {0}\u00a0m', obagues: 'a les obagues', eo: 'E-O {0}\u00a0m', totOr: 'totes les orientacions', capV: 'Gairebé sense neu',
         puja: '{0} · puja a {1} de {2} estacions', baixa: '{0} · baixa a {1} de {2} estacions', med: 'mediana de {0} estacions des del {1} · màx. {2} a {3}', igualV: 'Estable', igual: 'canvis de menys de 5 cm a {0} estacions', des: 'des del {0}',
         noGrauV: 'Sense grau', noGrau: 'llegeix la nota del butlletí', tot: 'tot el Pirineu català', resta: 'resta sense grau', restaMenys: 'la resta, més baix', restaMixt: 'la resta, més baix o sense grau', falten: 'falten dades de {0} zones', zonesN: '{0} de 7 zones',
         senseV: 'Sense nevades', iso: 'isoterma 0 °C per sobre de {0}\u00a0m', nevaV: 'Fins a {0}\u00a0cm', neva: 'de neu nova a {0}\u00a0m ({1})', cota: '; cota fins als {0}\u00a0m' },
@@ -55,7 +55,7 @@
       senseA: 'sin grado en {0}', senseResta: 'en el resto, sin grado', senseGrau: 'sin grado', falta: 'sin datos del boletín: {0} (consulta bpa.icgc.cat)', faltaZ: 'sin datos del boletín', detall: 'Detalle →', bpa: 'Consulta el peligro de aludes de hoy en el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín del ICGC</a>.',
       sense: 'Próximos 3 días: <b>sin nevadas</b> importantes.', iso: ' La isoterma de 0 °C no bajará de los {0}\u00a0m.',
       neva: 'Próximos 3 días: hasta <b>{0}\u00a0cm de nieve nueva</b> a {1}\u00a0m ({2})', baixa: ', con la cota de nieve bajando hasta los {0}\u00a0m', prev: 'Previsión por zonas →',
-      k: { una: 'estación {0}, desde el {1}', dues: '{0} y {1}, desde el {2}', capEst: 'Sin datos', capEstS: 'ninguna estación de nieve con datos en la zona', grauZ: 'grado del boletín vigente del ICGC para la zona', grauP: 'el grado más alto de la zona: cambia con la altitud, la hora o el día', zonaFalta: 'sin datos del boletín para la zona: consulta el ICGC', quan: 'imagen del {0}', ultima: 'Última imagen clara · {0}', avuiImg: 'imagen de hoy', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
+      k: { una: 'estación {0}, desde el {1}', dues: '{0} y {1}, desde el {2}', sec: 'Sin nieve', secS: 'en las estaciones de la zona, ni el {0} ni ahora', capEst: 'Sin datos', capEstS: 'ninguna estación de nieve con datos en la zona', grauZ: 'grado del boletín vigente del ICGC para la zona', grauP: 'el grado más alto de la zona: cambia con la altitud, la hora o el día', zonaFalta: 'sin datos del boletín para la zona: consulta el ICGC', quan: 'imagen del {0}', ultima: 'Última imagen clara · {0}', avuiImg: 'imagen de hoy', obN: 'en las umbrías (N), cota de nieve a {0}\u00a0m', obagues: 'en las umbrías', eo: 'E-O {0}\u00a0m', totOr: 'todas las orientaciones', capV: 'Casi sin nieve',
         puja: '{0} · sube en {1} de {2} estaciones', baixa: '{0} · baja en {1} de {2} estaciones', med: 'mediana de {0} estaciones desde el {1} · máx. {2} en {3}', igualV: 'Estable', igual: 'cambios de menos de 5 cm en {0} estaciones', des: 'desde el {0}',
         noGrauV: 'Sin grado', noGrau: 'lee la nota del boletín', tot: 'todo el Pirineo catalán', resta: 'resto sin grado', restaMenys: 'el resto, más bajo', restaMixt: 'el resto, más bajo o sin grado', falten: 'faltan datos de {0} zonas', zonesN: '{0} de 7 zonas',
         senseV: 'Sin nevadas', iso: 'isoterma 0 °C por encima de {0}\u00a0m', nevaV: 'Hasta {0}\u00a0cm', neva: 'de nieve nueva a {0}\u00a0m ({1})', cota: '; cota hasta los {0}\u00a0m' },
@@ -75,7 +75,7 @@
       senseA: 'no level in {0}', senseResta: 'no level elsewhere', senseGrau: 'no level', falta: 'no bulletin data: {0} (check bpa.icgc.cat)', faltaZ: 'no bulletin data', detall: 'Details →', bpa: 'Check today\'s avalanche danger in the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC bulletin</a>.',
       sense: 'Next 3 days: <b>no significant snowfall</b>.', iso: ' The 0 °C freezing level will stay above {0}\u00a0m.',
       neva: 'Next 3 days: up to <b>{0}\u00a0cm of new snow</b> at {1}\u00a0m ({2})', baixa: ', with the snow line dropping to {0}\u00a0m', prev: 'Forecast by zone →',
-      k: { una: '{0} station, since {1}', dues: '{0} and {1}, since {2}', capEst: 'No data', capEstS: 'no snow station with data in the zone', grauZ: 'level in the current ICGC bulletin for the zone', grauP: 'highest level in the zone: it changes with elevation, time or day', zonaFalta: 'no bulletin data for the zone: check the ICGC', quan: 'image of {0}', ultima: 'Latest clear image · {0}', avuiImg: 'today\'s image', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
+      k: { una: '{0} station, since {1}', dues: '{0} and {1}, since {2}', sec: 'No snow', secS: 'at the zone\'s stations, neither on {0} nor now', capEst: 'No data', capEstS: 'no snow station with data in the zone', grauZ: 'level in the current ICGC bulletin for the zone', grauP: 'highest level in the zone: it changes with elevation, time or day', zonaFalta: 'no bulletin data for the zone: check the ICGC', quan: 'image of {0}', ultima: 'Latest clear image · {0}', avuiImg: 'today\'s image', obN: 'north-facing (N), snow line at {0}\u00a0m', obagues: 'on north-facing slopes', eo: 'E-W {0}\u00a0m', totOr: 'all aspects', capV: 'Hardly any snow',
         puja: '{0} · up at {1} of {2} stations', baixa: '{0} · down at {1} of {2} stations', med: 'median of {0} stations since {1} · max {2} at {3}', igualV: 'Steady', igual: 'changes under 5 cm at {0} stations', des: 'since {0}',
         noGrauV: 'No level', noGrau: 'read the bulletin note', tot: 'whole Catalan Pyrenees', resta: 'no level elsewhere', restaMenys: 'lower elsewhere', restaMixt: 'lower or no level elsewhere', falten: 'no data for {0} zones', zonesN: '{0} of 7 zones',
         senseV: 'No snowfall', iso: '0 °C level above {0}\u00a0m', nevaV: 'Up to {0}\u00a0cm', neva: 'of new snow at {0}\u00a0m ({1})', cota: '; snow line down to {0}\u00a0m' },
@@ -131,6 +131,7 @@
     if (titol == null) { titol = h.textContent; }
     if (zona === TOTA) { h.textContent = titol; return; }
     var nom = s && s.selectedIndex >= 0 ? s.options[s.selectedIndex].textContent : zona;
+    if (window.tradueix) { nom = window.tradueix(nom); }   // amb la zona a l'adreça, l'opció encara pot ser en català
     h.textContent = titol.split(/\s/)[0] + ' · ' + nom; h.setAttribute('translate', 'no');
   }
   function mostraRecord() { var el = $('rd-record'); if (el) { el.hidden = !dades.record || zona !== TOTA; } }
@@ -215,14 +216,15 @@
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       return Promise.all([zonesMapa(), socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: "codi_estacio in ('" + codis.join("','") + "')", $limit: 500 })]).then(function (res) {
-        var gj = res[0], est = res[1], canvis = [];
+        var gj = res[0], est = res[1], canvis = []; dades.seques = {};
         est.forEach(function (e) {
           if (Number(e.altitud) < ALT_XEMA || Number(e.latitud) < LAT_XEMA) { return; }
           var s = netejaGruix(per[e.codi_estacio] || []);
           if (s.length < 4 || s[0].x - ini.getTime() > 12 * 3600000 || Date.now() - s[s.length - 1].x > 12 * 3600000) { return; }
           var p0 = s[0].y, p1 = s[s.length - 1].y;
-          if (p0 < 1 && p1 < 1) { return; }   // sense neu ni abans ni ara: no compta
-          canvis.push({ nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), d: Math.round(p1 - p0), zona: zonaDe(gj, Number(e.latitud), Number(e.longitud)) });
+          var zE = zonaDe(gj, Number(e.latitud), Number(e.longitud));
+          if (p0 < 1 && p1 < 1) { dades.seques[zE] = true; return; }   // sense neu ni abans ni ara: no compta a la mediana, però l'estació funciona
+          canvis.push({ nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), d: Math.round(p1 - p0), zona: zE });
         });
         dades.canvis = canvis; dades.zonesOk = !!gj; pintaDesDe();
       });
@@ -256,10 +258,10 @@
     // En una zona hi ha poques estacions: amb una o dues no es fa cap mediana, es dona el canvi de cadascuna pel seu nom
     if (canvis.length < 3) {
       var cmZ = function (x) { return (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x)) + '\u00a0cm'; }, dz = d.getDate() + ' ' + mesCurt(d);
-      if (!canvis.length) { tessel('rd-desde', K.capEst, K.capEstS, K.capEstS + '.'); return; }
+      if (!canvis.length) { var sec = dades.seques[zona], sS = sec ? f(K.secS, dz) : K.capEstS; tessel('rd-desde', sec ? K.sec : K.capEst, sS, (sec ? K.sec + ' ' : '') + sS + '.'); return; }
       tessel('rd-desde', canvis.length === 1 ? (Math.abs(canvis[0].d) >= LLINDAR ? cmZ(canvis[0].d) : K.igualV) : cmZ(canvis[0].d) + ' / ' + cmZ(canvis[1].d),
         canvis.length === 1 ? f(K.una, canvis[0].nom, dz) : f(K.dues, canvis[0].nom, canvis[1].nom, dz),
-        f(L.desde, quan, canvis.map(function (c) { return c.nom + ': ' + cmZ(c.d); }).join(', ')).replace(/ ([^ ]+: )/, ': $1') + '. ' + L.xema + '.');
+        f(L.desde, quan, '§').replace(/ §$/, ': ' + canvis.map(function (c) { return c.nom + ', ' + cmZ(c.d); }).join('; ')) + '. ' + L.xema + '.');
       return;
     }
     // La xifra grossa és la mediana de les estacions (el valor representatiu), no l'estació que més ha canviat;
@@ -324,8 +326,11 @@
     });
   }
 
+  var hrefAllaus = null;
   function pintaAllaus() {
+    var elA = $('rd-allaus'); if (elA && hrefAllaus == null) { hrefAllaus = elA.getAttribute('href'); }
     var zs = dades.bpa, una = zona === TOTA ? null : zs.filter(function (z) { return z.id === zona; })[0];
+    if (elA) { elA.setAttribute('href', una && una.g == null ? 'https://bpa.icgc.cat/' : hrefAllaus); }   // sense dades de la zona, directe a l'ICGC
     if (una) {   // una sola zona: el seu grau, sense la franja de colors de les set
       var KZ = L.k;
       tessel('rd-allaus', una.g ? bola(una.g) + ' ' + L.graus[una.g] : una.g === 0 ? KZ.noGrauV : 'ICGC', una.g ? (una.partit ? KZ.grauP : KZ.grauZ) : una.g === 0 ? KZ.noGrau : KZ.zonaFalta,
