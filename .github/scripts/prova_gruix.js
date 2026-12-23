@@ -52,10 +52,10 @@ for (const f of ['xema-mapa', 'gruix']) {
   const v = portada.match(new RegExp('\\b' + f + '\\.js\\?v=\\d+'))[0];
   for (const q of ['ruta.js', 'neu3d.js']) { if (!fs.readFileSync(path.join(arrel, q), 'utf8').includes("'" + v + "'")) { mal++; console.error(q + ' no fa servir ' + v); } }
 }
-// Fitxes de les nevades (scripts/nevades.py, nevades.js): els mateixos colors que la neu nova de 24 h i dades que quadren
+// Fitxes de les nevades (scripts/nevades.py, fitxa-nevada.js): els mateixos colors que la neu nova de 24 h i dades que quadren
 const llegeix = f => fs.readFileSync(path.join(arrel, f), 'utf8'), graons = (t, a, b) => (t.match(a)[0].match(b) || []).join().toLowerCase().replace(/[ '"[(]/g, '');
 const parells = /[[(]\d+, '#\w{6}'/g, C1 = graons(llegeix('gruix.js'), /NOVA = \[\[.*?\]\]/, parells);
-if (!C1 || C1 !== graons(llegeix('nevades.js'), /CLASSES = \[\[.*?\]\]/, parells) || C1 !== graons(llegeix('scripts/nevades.py'), /CLASSES = \[\(.*?\)\]/, parells)) { mal++; console.error('els colors de les nevades no són els de la neu nova'); }
+if (!C1 || C1 !== graons(llegeix('fitxa-nevada.js'), /CLASSES = \[\[.*?\]\]/, parells) || C1 !== graons(llegeix('scripts/nevades.py'), /CLASSES = \[\(.*?\)\]/, parells)) { mal++; console.error('els colors de les nevades no són els de la neu nova'); }
 for (const f of fs.readdirSync(path.join(arrel, 'dades/nevades')).filter(x => x.endsWith('.json'))) {
   const N = JSON.parse(llegeix('dades/nevades/' + f));
   let abans = '';

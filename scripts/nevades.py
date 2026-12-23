@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Una fitxa per a cada nevada de l'hivern (cronica.html, «Les nevades d'aquest hivern»; nevades.js). No fa servir Earth Engine.
+"""Una fitxa per a cada nevada de l'hivern (cronica.html, «Les nevades d'aquest hivern»; fitxa-nevada.js). No fa servir Earth Engine.
 
   python scripts/nevades.py            la temporada en curs (actualitza.yml, cada matí, després de gruix_dies.py)
   python scripts/nevades.py --prova    torna a mesurar l'error del mapa i el desa a qualitat/gruix/prova_nevades.json
@@ -33,7 +33,7 @@ PROVA = os.path.join(ARREL, 'qualitat', 'gruix', 'prova_nevades.json')
 MIN_CM, MIN_DIA, MIN_ESTACIONS, PAUSA = 5, 2, 3, 1
 Z_DETECTA, Z_ALTA = 1600, 2000      # estacions per trobar les nevades; estacions de la mitjana (com la crònica, gruix_estacions.py)
 KM, COS = 111.32, np.cos(np.radians(42.5))      # com a gruix.js
-# Els mateixos colors que «Neu nova 24 h» (gruix.js, NOVA; nevades.js, CLASSES)
+# Els mateixos colors que «Neu nova 24 h» (gruix.js, NOVA; fitxa-nevada.js, CLASSES)
 CLASSES = [(3, '#e3f5ff'), (5, '#bfe5fd'), (10, '#8fcdf8'), (15, '#5aaef0'), (20, '#2f86e3'), (30, '#2560cc'), (40, '#3f3fb8'), (50, '#6a2fae'), (75, '#94229f')]
 
 

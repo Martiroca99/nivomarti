@@ -1,6 +1,6 @@
 // «Les nevades d'aquest hivern» (cronica.html): una fitxa per nevada, amb el que ha guanyat cada estació, la durada i el mapa estimat.
 // Dades: dades/nevades/AAAA.json i un mapa per nevada (scripts/nevades.py, sense Earth Engine). Manen les mesures: el mapa va per sota.
-// Es carrega quan el bloc és a prop de la pantalla. Textos en ca/es/en aquí mateix, amb translate="no". Estils: nevades.css.
+// Es carrega quan el bloc és a prop de la pantalla. Textos en ca/es/en aquí mateix, amb translate="no". Estils: fitxa-nevada.css.
 // Enllaç directe a una nevada: cronica.html#nevada-AAAA-MM-DD
 (function () {
   'use strict';
@@ -74,9 +74,9 @@
     var e = D.nevades.filter(function (x) { return x.id === id; })[0], top = e.est[0], h = '';
     h += '<h3 class="nv-titol">' + esc(tram(e.inici, e.fi, { month: 'long', year: 'numeric' })) + '</h3>';
     h += '<div class="cr-film-xifres nv-xifres">' +
-      (e.altes ? '<div><b>' + mes(e.altes.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mitjana, e.altes.n))) + '</span></div>' : '') +
-      '<div><b>' + mes(top.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mes, a(top), nf(top.z)))) + '</span></div>' +
-      '<div><b>' + e.dies + ' ' + (e.dies === 1 ? L.dia : L.dies) + '</b><span class="etiqueta">' + esc(f(L.durada, data(e.inici, e.inici.slice(0, 7) === e.fi.slice(0, 7) && LANG !== 'en' ? {} : null), data(e.fi))) + '</span></div></div>';
+      (e.altes ? '<div class="etiqueta"><b>' + mes(e.altes.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mitjana, e.altes.n))) + '</span></div>' : '') +
+      '<div class="etiqueta"><b>' + mes(top.cm) + '\u00a0cm</b><span class="etiqueta">' + esc(cm(f(L.mes, a(top), nf(top.z)))) + '</span></div>' +
+      '<div class="etiqueta"><b>' + e.dies + ' ' + (e.dies === 1 ? L.dia : L.dies) + '</b><span class="etiqueta">' + esc(f(L.durada, data(e.inici, e.inici.slice(0, 7) === e.fi.slice(0, 7) && LANG !== 'en' ? {} : null), data(e.fi))) + '</span></div></div>';
     var t = [];
     if (e.mes && e.mes.cm > 0) { t.push(f(L.fort, data(e.mes.dia0, e.mes.dia0.slice(0, 7) === e.mes.dia.slice(0, 7) ? {} : null), data(e.mes.dia), nf(e.mes.cm))); }
     if (e.en_curs) { t.push(f(L.curs, data(D.fins))); }
@@ -113,7 +113,7 @@
     engegat = true;
     var ara = new Date(), any = ara.getFullYear() - (ara.getMonth() < 10 ? 1 : 0);      // la temporada comença l'1 de novembre
     function baixa(a) { return fetch('dades/nevades/' + a + '.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
-    var css = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'nevades.css?v=1'; l.onload = l.onerror = ok; document.head.appendChild(l); });
+    var css = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'fitxa-nevada.css?v=1'; l.onload = l.onerror = ok; document.head.appendChild(l); });
     Promise.all([baixa(any), css]).then(function (r) { pinta(r[0]); }).catch(function () {
       engegat = false;
       cos.setAttribute('translate', 'no'); cos.textContent = ''; cos.style.minHeight = '';
