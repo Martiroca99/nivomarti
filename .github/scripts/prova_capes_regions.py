@@ -8,9 +8,11 @@ desplaçats fins a 1 km, i els mòbils que ja tenien la neu de l'Aragó i de Fra
 perquè la imatge nova tenia la mateixa adreça. Es comprova, a cada regió:
   - que el mapa, els fotogrames, la comparació amb l'habitual i les zones tenen els mateixos límits;
   - que cap imatge no té neu ni núvol fora de les zones, i que les zones arriben a totes les vores de la imatge;
+  - que «On falta la neu» i el calendari de cada punt surten dels mapes setmanals d'ara;
   - que «v», que va a l'adreça de les imatges, és l'empremta del que hi ha ara;
   - que el relleu amb què es calcula el gruix (dades/gruix/relleu_*.webp) porta les parròquies d'Andorra on són ara.
 """
+import datetime as dt
 import hashlib
 import json
 import math
@@ -75,14 +77,23 @@ def empremta(regio, m):
     return h.hexdigest()[:10]
 
 
+def signatura_punt(regio, tl):
+    sys.path.insert(0, os.path.join(ARREL, 'scripts'))
+    import neu_punt
+    neu_punt.ARREL = os.path.join(ARREL, regio)
+    tots, ara = sorted(int(t) for t in tl['temporades']), dt.date.today()
+    completes = [t for t in tots if dt.date(t + 1, 6, 1) <= ara]
+    return neu_punt.signatura(tl, completes, None if tots[-1] in completes else tots[-1])
+
+
 def prova(regio):
     mal = []
     fz, act, tl = llegeix(regio, 'dades/zones.geojson')['features'], llegeix(regio, 'dades/actual.json'), llegeix(regio, 'dades/timelapse/index.json')
     punts = np.array([p for f in fz for pol in (f['geometry']['coordinates'] if f['geometry']['type'] == 'MultiPolygon' else [f['geometry']['coordinates']])
                       for anell in pol for p in anell])
     lim = [[punts[:, 1].min(), punts[:, 0].min()], [punts[:, 1].max(), punts[:, 0].max()]]
-    mapa = act['mapa']
-    for nom, l in (('el mapa', mapa['limits']), ('els mapes setmanals', tl['limits']), ("la comparació amb l'habitual", llegeix(regio, 'dades/neu_punt/index.json')['limits'])):
+    mapa, punt = act['mapa'], llegeix(regio, 'dades/neu_punt/index.json')
+    for nom, l in (('el mapa', mapa['limits']), ('els mapes setmanals', tl['limits']), ("la comparació amb l'habitual", punt['limits'])):
         if not iguals(l, lim):
             mal.append('%s: límits %s, i les zones van de %s a %s' % (nom, l, *lim))
     for nom, m in [('mapa', mapa)] + [(k, mapa[k]) for k in ('clara', 'anterior') if mapa.get(k)]:
@@ -106,6 +117,8 @@ def prova(regio):
     mira('mapa de neu', mapa['capes']['neu'], mapa['limits'])
     for p in mapa['capes']['neu_parts']:
         mira(p['fitxer'], p['fitxer'], p['limits'])
+    if punt['signatura'] != signatura_punt(regio, tl):
+        mal.append('«On falta la neu» i el calendari de cada punt no estan fets amb els mapes setmanals que hi ha ara (scripts/neu_punt.py)')
     n = 0
     for fotos in tl['temporades'].values():
         for f in fotos:
