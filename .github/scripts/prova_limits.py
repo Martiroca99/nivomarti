@@ -21,6 +21,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 REGIONS = {'Pirineu català': '', 'Andorra': 'andorra/', 'Aragó': 'arago/', 'Catalunya Nord i Arieja': 'catalunya-nord-arieja/'}
 LAT = 42.6
 MARGE = 2       # m: les coordenades es guarden amb 1 m de precisió; més estret que el doble d'això no és cap forat
+ESCLETXA = 5    # m: un forat més estret que el doble d'això és mig píxel de neu
 BUIT = 700      # m: mitja amplada dels buits que es busquen
 KX, KY = 111320 * math.cos(math.radians(LAT)), 111130
 
@@ -59,8 +60,9 @@ def problemes(regions):
                     mal.append("%s: dues zones s'encavalquen: %.3f km² a %s" % (n, p.area / 1e6, on(p)))
     tot = unary_union(list(u.values()))
     tancat = tot.buffer(BUIT, quad_segs=4).buffer(-BUIT, quad_segs=4)
-    for p in polis((tancat - tot).buffer(-MARGE)):
-        toca = [n for n in u if u[n].distance(p) < 2 * MARGE + 1]
+    for p in polis((tancat - tot).buffer(-ESCLETXA)):
+# Veïna és qui en toca una bona part de la vora: una escletxa entre dues zones catalanes només toca l'altra regió per la punta
+        toca = [n for n in u if (p.boundary & u[n].buffer(ESCLETXA + 3)).length > .2 * p.length]
         if len(toca) > 1 and p.area > 500:      # menys que un píxel de neu no es pot veure
             mal.append('forat entre %s: %.3f km² a %s' % (' i '.join(toca), p.area / 1e6, on(p)))
     return mal

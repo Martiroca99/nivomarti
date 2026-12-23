@@ -86,6 +86,12 @@ def overture(versio):
             for r in t.to_pylist() if r['names']['primary'] in ('France', 'Aragón', 'Catalunya') + tuple(PARROQUIES)}
 
 
+def sense_punxes(g, ample=25):
+    """Treu les punxes de menys d'un píxel de neu d'ample: són escletxes entre dues zones catalanes, i al mapa semblaven una línia solta."""
+    obert = g.buffer(-ample, join_style='mitre').buffer(ample * 1.02, join_style='mitre', mitre_limit=8)
+    return net(g - unary_union([p for p in polis(g - obert) if p.length > 400 and p.area / p.length < 10]))
+
+
 def zones_del_web(carpeta):
     with open(os.path.join(ARREL, carpeta, 'dades', 'zones.geojson'), encoding='utf-8') as f:
         return json.load(f)['features']
@@ -165,6 +171,9 @@ def main(eaws, versio=OVERTURE):
         for k in z:
             z[k] = net(z[k] - cat)
     omple_residus(grups, cat)
+    for z in grups.values():
+        for k in z:
+            z[k] = sense_punxes(z[k])
 
     # En graus, amb cinc decimals (1 m), com les zones catalanes; els vèrtexs compartits hi són a totes dues bandes
     fets = [shape(x['geometry']) for x in zones_del_web('.')]
