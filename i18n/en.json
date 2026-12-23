@@ -4105,5 +4105,7 @@
  "Tot el Pirineu català: 31 % de l'habitual": "Whole Catalan Pyrenees: 31 % of normal",
  "Tot Andorra: 29 % de l'habitual": "All of Andorra: 29 % of normal",
  "Detalls de la comparació i de la imatge": "Details of the comparison and the image",
- "Els números són centímetres de neu. <span>Cercles: el gruix d'ara a cada estació.</span> <span id=\"mapa-quadrats\" hidden>Quadrats: punts amb una lectura al dia.</span>": "The numbers are centimetres of snow. <span>Circles: the current depth at each station.</span> <span id=\"mapa-quadrats\" hidden>Squares: sites with one reading a day.</span>"
+ "Els números són centímetres de neu. <span>Cercles: el gruix d'ara a cada estació.</span> <span id=\"mapa-quadrats\" hidden>Quadrats: punts amb una lectura al dia.</span>": "The numbers are centimetres of snow. <span>Circles: the current depth at each station.</span> <span id=\"mapa-quadrats\" hidden>Squares: sites with one reading a day.</span>",
+ "Última estimació: 17 des. Les setmanes amb massa núvols no surten.": "Latest estimate: 17 Dec. Weeks with too much cloud are not shown.",
+ "A dalt, les xifres de la temporada triada; al gràfic, els satèl·lits MODIS la comparen amb totes les temporades des del 2000.": "Above, the figures for the selected season; in the chart, the MODIS satellites compare it with every season since 2000."
 }
