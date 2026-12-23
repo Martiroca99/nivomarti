@@ -103,23 +103,33 @@
     N.peces = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     return Promise.resolve();
   }
-  function pecaNeu(lat, lon) {
-    for (var i = 0; i < N.peces.length; i++) {
-      var l = N.peces[i].lim;
-      if (lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]) { return N.peces[i]; }
+  // Fora de les zones la capa és buida. Els trossos francesos de les rutes clàssiques es calculen a part (scripts/neu_rutes.py):
+  // només es demanen si la ruta surt de les zones, i només valen si són del mateix dia que el mapa
+  var pecesFora = null;
+  function carregaNeuFora(punts) {
+    punts = punts.filter(function (p) { return !zonaDe(p.lat, p.lon); });
+    if (!zones || !punts.length || !N.data) { return Promise.resolve(); }
+    return (pecesFora ? Promise.resolve(pecesFora) : json('dades/rutes/neu_fora.json').then(function (d) {
+      return (pecesFora = d.data !== N.data ? [] : d.peces.map(function (p) { return { lim: p.limits, url: p.fitxer + '?v=' + encodeURIComponent(d.data), px: null }; }));
+    })).then(function (l) { return carregaPecesNeu(punts, l); }).catch(function () { });   // sense aquest fitxer, «sense dades de neu»
+  }
+  function pecaNeu(peces, lat, lon) {
+    for (var i = 0; i < peces.length; i++) {
+      var l = peces[i].lim;
+      if (lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]) { return peces[i]; }
     }
     return null;
   }
-  function carregaPecesNeu(punts) {
+  function carregaPecesNeu(punts, peces) {
     var cal = [];
-    punts.forEach(function (p) { var q = pecaNeu(p.lat, p.lon); if (q && !q.px && cal.indexOf(q) < 0) { cal.push(q); } });
+    punts.forEach(function (p) { var q = pecaNeu(peces, p.lat, p.lon); if (q && !q.px && cal.indexOf(q) < 0) { cal.push(q); } });
     return Promise.all(cal.map(function (q) {
       return carregaImatge(q.url).then(function (im) { q.px = pixelsDe(im); return true; }, function () { q.px = false; return false; });
     }));
   }
   // Estat de la neu en un punt: mira una finestra de 3 x 3 píxels (~60 m)
-  function neuA(lat, lon) {
-    var q = pecaNeu(lat, lon); if (!q || !q.px) { return null; }
+  function neuA(peces, lat, lon) {
+    var q = pecaNeu(peces, lat, lon); if (!q || !q.px) { return null; }
     var l = q.lim, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.px.w;
     var y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * q.px.h;
     var neu = 0, clapes = 0, nuvol = 0, tot = 0;
@@ -203,7 +213,8 @@
     var marge = RADI_PENDENT + 2;
     return Promise.all([
       carregaZona(Math.min.apply(null, xs) - marge, Math.min.apply(null, ys) - marge, Math.max.apply(null, xs) + marge, Math.max.apply(null, ys) + marge),
-      carregaPecesNeu(mostres)
+      carregaPecesNeu(mostres, N.peces),
+      carregaNeuFora(mostres)
     ]).then(function (c) {
       var falla = function (l) { return l.indexOf(false) >= 0; }, relleuFalla = falla(c[0]);
       mostres.forEach(function (p) {
@@ -221,7 +232,7 @@
         if (buit && !(pmax >= 30)) { pmax = omax = null; }
         p.pmax = pmax; p.omax = omax;
         p.zona = zonaDe(p.lat, p.lon);
-        p.neu = p.zona ? (neuA(p.lat, p.lon) || 'fora') : 'fora';
+        p.neu = neuA(p.zona ? N.peces : pecesFora || [], p.lat, p.lon) || 'fora';
       });
       if (!mostres.some(function (p) { return p.alt != null; })) { var e = new Error('relleu'); e.relleu = relleuFalla ? 'falla' : 'buit'; throw e; }
       var r = resumeix(mostres);
@@ -402,7 +413,7 @@
     mapa.capes = L.control.layers({ 'Topogràfic': topo, 'Ortofoto': orto }, {}, { collapsed: true }).addTo(mapa);
     if (window.RutaCapes) { window.RutaCapes.afegeix(mapa, mapa.capes, { base: '' }); }   // traces GPS, senders, pistes, camins
     if (actual && actual.mapa && actual.mapa.capes && window.capaNeu) {
-      capaNeuMapa = window.capaNeu(actual.mapa, { opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+      capaNeuMapa = window.capaNeu(actual.mapa, { noms: true, opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
       mapa.capes.addOverlay(capaNeuMapa, 'Neu detectada (' + dataCurta(actual.mapa.data) + ')');
     }
     capaRuta = L.layerGroup().addTo(mapa);
@@ -639,7 +650,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=24', 'gruix.js?v=9'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=25', 'gruix.js?v=9'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });

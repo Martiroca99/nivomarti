@@ -22,19 +22,26 @@ for k, v in (r.items() if isinstance(r, dict) else [(x['id'], x) for x in r]):
     print(k, orient_dret(v, 'ca'))
 '''
 
-# Fora de les zones no hi ha mapa de neu: cap mostra de fora no pot sortir «sense neu» (vessant francès de la Pica d'Estats)
+# Fora de les zones el mapa de neu és buit: una mostra de fora només pot tenir dada si ve de la capa a part del mateix dia
+# (scripts/neu_rutes.py). Una capa d'un altre dia no es fa servir. I cap ruta no torna als errors de traçat ja corregits: passar per
+# on no toca (Riufred, Trampa…) o travessar l'embassament de Cavallers. Vegeu docs/rutes-contrast.md
 AMBIT = r'''
 import sys
 sys.path.insert(0, 'scripts')
-from llocs import Zones, km, llegeix
+from llocs import Zones, km, llegeix, neu_de_fora
 z, avui = Zones(), llegeix('dades', 'llocs.json')['rutes']
+capes = neu_de_fora(llegeix('dades', 'actual.json')['mapa']['data'])
+assert not neu_de_fora('1999-01-01'), 'es faria servir la neu de fora de les zones d\'un altre dia'
+PASSOS = {'pica-estats-vallferrera': (42.6708, 1.40223), 'bassiero-amitges': (42.60837, 0.99211), 'gran-tuc-colomers': (42.59304, 0.9506),
+          'comaloforno-cavallers': (42.5900, 0.8590), 'molieres-hospital': (42.63165, 0.69988), 'puigmal-fontalba': (42.36678, 2.15212),
+          'mauberme-bagergue': (42.78496, 0.91827), 'montardo-restanca': (42.62621, 0.87546)}
 for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
-    dolentes = [m[0] for m, k in zip(r['mostres'], avui[r['id']]['estat']) if k != 'f' and not z.de(m[1], m[2])['dins']]
+    dolentes = [m[0] for m, k in zip(r['mostres'], avui[r['id']]['estat']) if k != 'f' and not z.de(m[1], m[2])['dins'] and r['id'] not in capes]
     assert not dolentes, '%s: mostres de fora de les zones amb dada de neu, als metres %s' % (r['id'], dolentes[:5])
-    if r['id'] == 'pica-estats-vallferrera':
-        a = min(km(m[1], m[2], 42.6708, 1.40223) for m in r['mostres'])
-        assert a < 0.05, "la ruta de la Pica d'Estats no passa pel coll de Riufred (%d m)" % (a * 1000)
-print("Rutes: cap dada de neu fora de les zones, i la Pica d'Estats pel coll de Riufred")
+    if r['id'] in PASSOS:
+        a = min(km(m[1], m[2], *PASSOS[r['id']]) for m in r['mostres'])
+        assert a < 0.06, 'la ruta %s no passa per on toca (%d m)' % (r['id'], a * 1000)
+print('Rutes: cap dada de neu inventada fora de les zones, i %d passos obligats al seu lloc' % len(PASSOS))
 '''
 
 

@@ -384,7 +384,7 @@
     if (iw >= 0) { var mw = climaDia(clS && clS.mitjana, dataIdx(t, iw)); if (mw && mw >= 5) { pcE = Math.round(100 * ez.swe[iw] / mw); } }
     if (aa) {
       // Estimació BETA (Sentinel-2 + estacions): la mateixa xifra i el mateix arrodoniment que Hidrologia
-      document.getElementById('k-swe').innerHTML = (aa.hm3 < 0.5 ? '0' : '≈ ' + fmtAprox(aa.hm3)) + '<span class="unitat">hm³</span>';
+      document.getElementById('k-swe').innerHTML = (aa.hm3 <= 0 ? '0' : aa.hm3 < 0.5 ? '&lt; 1' : '≈ ' + fmtAprox(aa.hm3)) + '<span class="unitat">hm³</span>';
       document.getElementById('k-swe-d').textContent = 'Estimació BETA (Sentinel-2 + estacions), ' + dataCurta(aa.data) + ' · només l\'ordre de magnitud';
     } else if (enCurs && esperaAlta) {
       document.getElementById('k-swe').textContent = '–'; document.getElementById('k-swe-d').textContent = 'Carregant…';
@@ -489,7 +489,7 @@
           'Segons el model ERA5-Land del gràfic, el ' + dataLlarga(d) + ' hi havia un ' + num(100 * v / m) + ' % de l\'aigua mitjana per aquella data.');
       }
       if (aa) {
-        fr.push(aa.hm3 < 0.5 ? 'La xifra d\'ara és pràcticament 0 hm³ (estimació BETA, Sentinel-2 + estacions, ' + dataCurta(aa.data) + ').' :
+        fr.push(aa.hm3 < 0.5 ? 'La xifra d\'ara és ' + (aa.hm3 <= 0 ? 'pràcticament 0' : 'menys d\'1') + ' hm³ (estimació BETA, Sentinel-2 + estacions, ' + dataCurta(aa.data) + ').' :
           'La xifra d\'ara és de l\'ordre de ' + fmtAprox(aa.hm3) + ' hm³ (estimació BETA, Sentinel-2 + estacions, ' + dataCurta(aa.data) + ').');
       }
     }

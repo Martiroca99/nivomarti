@@ -142,7 +142,7 @@
       g: { zona: 'Zona', s2: 'Sentinel-2 · imatge del {0}', hab: 'Altres temporades', cota: 'Cota de neu 50 % (m)', allaus: 'BPA', prev: 'Previsió 72 h', xema: 'XEMA ara', aigua: 'Aigua' },
       c: { km2: 'Neu km²', pct: '% nevat', vis: '% visible', conf: 'Confiança', pos: 'Posició', hab: '% de l\'habitual', tot: 'Total', allaus: 'Grau', cm: 'Neu nova a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Gruix màx. (cm)', hm3: 'hm³' }, cotaOr: 'Cota', estX: 'Estacions XEMA',
       or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'mitjana', baixa: 'baixa' }, tot: 'Tot el Pirineu de Catalunya',
-      graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, jud: { molt_menys: 'molt per sota', menys: 'per sota', normal: 'normal', mes: 'per sobre', molt_mes: 'molt per sobre' },
+      graus: { 1: 'feble', 2: 'moderat', 3: 'marcat', 4: 'fort', 5: 'molt fort' }, poques: 'només {0} temp.', jud: { molt_menys: 'molt per sota', menys: 'per sota', normal: 'normal', mes: 'per sobre', molt_mes: 'molt per sobre' },
       mapa: 'Mapa de neu', mapaPeu: 'Neu a l\'última imatge (blau) i les 7 zones nivoclimàtiques. Mapa a 20 m; xifres sobre una graella de 30 m.',
       est: 'Estacions XEMA (gruix de neu)', estC: { nom: 'Estació', alt: 'Alt. (m)', zona: 'Zona', ara: 'Ara (cm)', d24: 'Δ 24 h', dIm: 'Δ des del {0}', hora: 'Lectura' },
       estPeu: 'Meteocat, XEMA (variable 38), estacions de 1.400 m o més dins de les zones. Lectures filtrades amb el control de qualitat del web (pics del sensor descartats).', mes: 'i {0} més amb menys gruix', estNo: 'Les dades de la XEMA no s\'han pogut carregar.', carregant: 'Carregant…',
@@ -150,7 +150,7 @@
       notes: 'Com llegir-ho', notesTxt: [
         '<b>Sentinel-2</b> (ESA/Copernicus): neu amb l\'índex NDSI i la màscara de núvols Cloud Score+. Sota núvols s\'aplica el % nevat visible de la mateixa franja d\'altitud. Validat amb 18 estacions XEMA (87 % d\'encert).',
         '<b>Cota 50 %</b>: altitud per sobre de la qual més de la meitat del terreny és nevat. «≈» = on comença la neu, si la zona no té una cota del 50 % fiable.',
-        '<b>Posició</b>: lloc de la temporada entre les que es poden comparar el mateix dia (1a, la que té més neu). <b>Habitual</b>: superfície nevada a la mateixa data, mitjana de les altres temporades Sentinel-2 (des del 2017). Per sota / per sobre = fora del terç central d\'aquelles temporades.',
+        '<b>Posició</b>: lloc de la temporada entre les que es poden comparar el mateix dia (1a, la que té més neu). <b>Habitual</b>: superfície nevada a la mateixa data, mitjana de les altres temporades Sentinel-2 (des del 2017). Per sota / per sobre = fora del terç central d\'aquelles temporades o, si n\'hi ha menys de 5, del 85–115 %.',
         '<b>Confiança</b>: alta, imatge de 5 dies o menys i almenys el 70 % de la zona visible; mitjana, 6–10 dies o 50–70 % visible; baixa, més de 10 dies o menys de la meitat visible.',
         '<b>Allaus</b>: el grau més alt de cada zona al BPA vigent de l\'ICGC (bpa.icgc.cat), que mana sempre; zones d\'allaus al Geoíndex de l\'ICGC. <b>Previsió</b>: la del Meteocat (meteomuntanya.cat); aquí no en fem.',
         '<b>Aigua</b> <span class="beta">BETA</span>: Sentinel-2 + gruix XEMA, estimació setmanal no validada en volum; només l\'ordre de magnitud.'],
@@ -164,7 +164,7 @@
       g: { zona: 'Zona', s2: 'Sentinel-2 · imagen del {0}', hab: 'Otras temporadas', cota: 'Cota de nieve 50 % (m)', allaus: 'BPA', prev: 'Previsión 72 h', xema: 'XEMA ahora', aigua: 'Agua' },
       c: { km2: 'Nieve km²', pct: '% nevado', vis: '% visible', conf: 'Confianza', pos: 'Posición', hab: '% de lo habitual', tot: 'Total', allaus: 'Grado', cm: 'Nieve nueva a 2.000 m (cm)', cotaP: 'Cota mín. prevista (m)', est: 'Est.', gmax: 'Espesor máx. (cm)', hm3: 'hm³' }, cotaOr: 'Cota', estX: 'Estaciones XEMA',
       or: { N: 'N', E: 'E', S: 'S', O: 'O' }, conf: { alta: 'alta', mitjana: 'media', baixa: 'baja' }, tot: 'Todo el Pirineo de Cataluña',
-      graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, jud: { molt_menys: 'muy por debajo', menys: 'por debajo', normal: 'normal', mes: 'por encima', molt_mes: 'muy por encima' },
+      graus: { 1: 'débil', 2: 'limitado', 3: 'notable', 4: 'fuerte', 5: 'muy fuerte' }, poques: 'solo {0} temp.', jud: { molt_menys: 'muy por debajo', menys: 'por debajo', normal: 'normal', mes: 'por encima', molt_mes: 'muy por encima' },
       mapa: 'Mapa de nieve', mapaPeu: 'Nieve en la última imagen (azul) y las 7 zonas nivoclimáticas. Mapa a 20 m; cifras sobre una cuadrícula de 30 m.',
       est: 'Estaciones XEMA (espesor de nieve)', estC: { nom: 'Estación', alt: 'Alt. (m)', zona: 'Zona', ara: 'Ahora (cm)', d24: 'Δ 24 h', dIm: 'Δ desde el {0}', hora: 'Lectura' },
       estPeu: 'Meteocat, XEMA (variable 38), estaciones de 1.400 m o más dentro de las zonas. Lecturas filtradas con el control de calidad de la web (picos del sensor descartados).', mes: 'y {0} más con menos espesor', estNo: 'No se han podido cargar los datos de la XEMA.', carregant: 'Cargando…',
@@ -172,7 +172,7 @@
       notes: 'Cómo leerlo', notesTxt: [
         '<b>Sentinel-2</b> (ESA/Copernicus): nieve con el índice NDSI y la máscara de nubes Cloud Score+. Bajo nubes se aplica el % nevado visible de la misma franja de altitud. Validado con 18 estaciones XEMA (87 % de acierto).',
         '<b>Cota 50 %</b>: altitud por encima de la cual más de la mitad del terreno está nevado. «≈» = donde empieza la nieve, si la zona no tiene una cota del 50 % fiable.',
-        '<b>Posición</b>: lugar de la temporada entre las comparables el mismo día (1.ª, la que tiene más nieve). <b>Habitual</b>: superficie nevada en la misma fecha, media de las otras temporadas Sentinel-2 (desde 2017). Por debajo / por encima = fuera del tercio central de esas temporadas.',
+        '<b>Posición</b>: lugar de la temporada entre las comparables el mismo día (1.ª, la que tiene más nieve). <b>Habitual</b>: superficie nevada en la misma fecha, media de las otras temporadas Sentinel-2 (desde 2017). Por debajo / por encima = fuera del tercio central de esas temporadas o, si hay menos de 5, del 85–115 %.',
         '<b>Confianza</b>: alta, imagen de 5 días o menos y al menos el 70 % de la zona visible; media, 6–10 días o 50–70 % visible; baja, más de 10 días o menos de la mitad visible.',
         '<b>Aludes</b>: el grado más alto de cada zona en el BPA vigente del ICGC (bpa.icgc.cat), que manda siempre; zonas de aludes en el Geoíndex del ICGC. <b>Previsión</b>: la del Meteocat (meteomuntanya.cat); aquí no la hacemos.',
         '<b>Agua</b> <span class="beta">BETA</span>: Sentinel-2 + espesor XEMA, estimación semanal no validada en volumen; solo el orden de magnitud.'],
@@ -186,7 +186,7 @@
       g: { zona: 'Zone', s2: 'Sentinel-2 · image from {0}', hab: 'Other seasons', cota: 'Snow line 50 % (m)', allaus: 'BPA', prev: 'Forecast 72 h', xema: 'XEMA now', aigua: 'Water' },
       c: { km2: 'Snow km²', pct: '% snow', vis: '% visible', conf: 'Confidence', pos: 'Rank', hab: '% of normal', tot: 'All', allaus: 'Level', cm: 'New snow at 2,000 m (cm)', cotaP: 'Lowest snow line (m)', est: 'Stns', gmax: 'Max depth (cm)', hm3: 'hm³' }, cotaOr: 'Line', estX: 'XEMA stations',
       or: { N: 'N', E: 'E', S: 'S', O: 'W' }, conf: { alta: 'high', mitjana: 'medium', baixa: 'low' }, tot: 'All Catalan Pyrenees',
-      graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, jud: { molt_menys: 'well below', menys: 'below', normal: 'normal', mes: 'above', molt_mes: 'well above' },
+      graus: { 1: 'low', 2: 'moderate', 3: 'considerable', 4: 'high', 5: 'very high' }, poques: 'only {0} seasons', jud: { molt_menys: 'well below', menys: 'below', normal: 'normal', mes: 'above', molt_mes: 'well above' },
       mapa: 'Snow map', mapaPeu: 'Snow in the latest image (blue) and the 7 snow-climate zones. Map at 20 m; figures on a 30 m grid.',
       est: 'XEMA stations (snow depth)', estC: { nom: 'Station', alt: 'Elev. (m)', zona: 'Zone', ara: 'Now (cm)', d24: 'Δ 24 h', dIm: 'Δ since {0}', hora: 'Reading' },
       estPeu: 'Meteocat, XEMA (variable 38), stations at 1,400 m or higher inside the zones. Readings filtered with the site\'s quality control (sensor spikes removed).', mes: '+ {0} more with less snow', estNo: 'XEMA data could not be loaded.', carregant: 'Loading…',
@@ -194,7 +194,7 @@
       notes: 'How to read it', notesTxt: [
         '<b>Sentinel-2</b> (ESA/Copernicus): snow from the NDSI index and the Cloud Score+ cloud mask. Under clouds, the visible % snow cover of the same elevation band is applied. Validated against 18 XEMA stations (87 % agreement).',
         '<b>50 % snow line</b>: elevation above which more than half of the ground is snow-covered. "≈" = where snow begins, if the zone has no reliable 50 % line.',
-        '<b>Rank</b>: place of this season among those that can be compared on the same day (1st, the one with most snow). <b>Normal</b>: snow-covered area on the same date, mean of the other Sentinel-2 seasons (since 2017). Below / above = outside the middle third of those seasons.',
+        '<b>Rank</b>: place of this season among those that can be compared on the same day (1st, the one with most snow). <b>Normal</b>: snow-covered area on the same date, mean of the other Sentinel-2 seasons (since 2017). Below / above = outside the middle third of those seasons or, with fewer than 5, of 85–115 %.',
         '<b>Confidence</b>: high, image 5 days old or less and at least 70 % of the zone visible; medium, 6–10 days or 50–70 % visible; low, over 10 days or less than half visible.',
         '<b>Avalanches</b>: the highest level for each zone in the current ICGC bulletin (bpa.icgc.cat), which always prevails; avalanche zones in the ICGC Geoindex. <b>Forecast</b>: use Meteocat\'s (meteomuntanya.cat); we do not make one.',
         '<b>Water</b> <span class="beta">BETA</span>: Sentinel-2 + XEMA depth, weekly estimate not validated in volume; order of magnitude only.'],
@@ -287,7 +287,7 @@
   // % de l'habitual: serie-s2.js, el mateix càlcul que la portada
   function habitualZona(serie, zona, dataAct) {
     var h = neuS2.habitual(serie, zona, neuS2.temporadaDe(dataAct));
-    return h && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang };
+    return h && { r: h.r, km: h.valor, jud: neuS2.judici(h.r, h.terc), rang: h.rang, n: h.vals.length };
   }
   // Dada de més de 10 dies: la mateixa regla i els mateixos textos que comu.js (window.estatDada i avisDada). Si canvia allà, canvia aquí.
   function edat(im, dies) {
@@ -301,7 +301,7 @@
   function pctNevat(z) { return z.neu_est_ha > 0 && z.pct_nevat < 0.05 ? '&lt; ' + nf(0.1, 1) : nf(z.pct_nevat, 1); }
   // Posició entre temporades (avui.json, posicio): «8a de 8», «8.ª de 8», «8th of 8» (comu.js posicioText)
   function posTxt(p) { var n = p.lloc, u = n % 10; return n + (L === 'en' ? (n % 100 >= 10 && n % 100 <= 20 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th') + ' of ' : L === 'es' ? '.ª de ' : 'a de ') + p.de; }
-  function habTxt(h) { return h ? '<span class="' + (/menys/.test(h.jud) ? 'baix' : /mes/.test(h.jud) ? 'alt' : '') + '">' + pctHab(h) + ' %</span> <small>' + T.jud[h.jud] + '</small>' : '–'; }
+  function habTxt(h) { return h ? '<span class="' + (/menys/.test(h.jud) ? 'baix' : /mes/.test(h.jud) ? 'alt' : '') + '">' + pctHab(h) + ' %</span> <small>' + T.jud[h.jud] + (h.n < 5 ? ' (' + fw(T.poques, h.n) + ')' : '') + '</small>' : '–'; }
   // Aigua: última setmana de la millor estimació (Sentinel-2 + XEMA) de swe_alta.json, com hidrologia.js
   function aigua(sa, zona) {
     if (!sa) { return null; }      // swe_alta.json (BETA) no ha arribat: la resta del panell surt igual

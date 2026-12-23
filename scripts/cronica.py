@@ -374,6 +374,7 @@ T = {
         'zones': 'Per zones, on hi ha més terreny nevat és {0} ({1} %); després venen {2} ({3} %) i {4} ({5} %).', 'zones_poca': ' {0} gairebé no n\'hi ha ({1} %).', 'zones_min': ' La que menys en té és {0} ({1} %).',
         'zones_hab': ' Respecte a l\'habitual per aquestes dates, la zona més ben servida és {0} ({1} % de l\'habitual) i la que més lluny en queda, {2} ({3} %).',
         'zones_hab_tot': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sota: {0} % {1} {2} % {3}.',
+        'zones_poques': ' La xifra {0} surt de comparar només {1} temporades anteriors.',
         'zones_hab_sobre': ' Respecte a l\'habitual per aquestes dates, totes les zones estan per sobre: {0} % {1} {2} % {3}.',
         'hab_set': ' La setmana passada era {0} %.',
         'fa_any': ' Fa un any, la temporada {0}, per aquestes dates n\'hi havia uns {1} km².', 'extrems': ' De les temporades anteriors que es poden comparar en aquesta data, la que tenia més neu era la {0} (uns {1} km²) i la que menys, la {2} (uns {3} km²).',
@@ -410,6 +411,7 @@ T = {
         'zones': 'Por zonas, donde hay más terreno nevado es en {0} ({1} %); después vienen {2} ({3} %) y {4} ({5} %).', 'zones_poca': ' {0} casi no hay ({1} %).', 'zones_min': ' La que menos tiene es {0} ({1} %).',
         'zones_hab': ' Respecto a lo habitual en estas fechas, la zona mejor servida es {0} ({1} % de lo habitual) y la que más lejos queda, {2} ({3} %).',
         'zones_hab_tot': ' Respecto a lo habitual en estas fechas, todas las zonas están por debajo: del {0} % {1} al {2} % {3}.',
+        'zones_poques': ' La cifra {0} sale de comparar solo {1} temporadas anteriores.',
         'zones_hab_sobre': ' Respecto a lo habitual en estas fechas, todas las zonas están por encima: del {0} % {1} al {2} % {3}.',
         'hab_set': ' La semana pasada era el {0} %.',
         'fa_any': ' Hace un año, en la temporada {0}, por estas fechas había unos {1} km².', 'extrems': ' De las temporadas anteriores que se pueden comparar en esta fecha, la que tenía más nieve era la {0} (unos {1} km²) y la que menos, la {2} (unos {3} km²).',
@@ -446,6 +448,7 @@ T = {
         'zones': 'By zone, the most snow-covered ground is in {0} ({1} %), followed by {2} ({3} %) and {4} ({5} %).', 'zones_poca': ' {0} there is hardly any ({1} %).', 'zones_min': ' The zone with the least is {0} ({1} %).',
         'zones_hab': ' Compared with what is normal for the date, the best-off zone is {0} ({1} % of normal) and the furthest behind, {2} ({3} %).',
         'zones_hab_tot': ' Compared with what is normal for the date, every zone is below: from {0} % {1} to {2} % {3}.',
+        'zones_poques': ' The figure {0} is based on only {1} previous seasons.',
         'zones_hab_sobre': ' Compared with what is normal for the date, every zone is above: from {0} % {1} to {2} % {3}.',
         'hab_set': ' Last week it was {0} %.',
         'fa_any': ' A year ago, in the {0} season, there were about {1} km² at this time of year.', 'extrems': ' Of the earlier seasons that can be compared on this date, the snowiest was {0} (about {1} km²) and the least snowy, {2} (about {3} km²).',
@@ -586,6 +589,8 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
         area_z = v['neu_est_ha'] / v['pct_nevat'] if v['pct_nevat'] else None     # km² de la zona
         if hz and area_z and 100 * hz['mitjana'] / area_z >= MIN_NORMAL and hz['dia'] == (h or {}).get('dia'):
             e['hab'], e['judici'] = hz['pct'], judici(hz['pct'], hz.get('terc'))
+            if len(hz['altres']) < 5:
+                e['n'] = len(hz['altres'])      # poques temporades: la crònica ho diu
         zs[z] = e
     if zs:
         x['zones'] = zs
@@ -669,6 +674,10 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
                     tz += f(L['zones_hab_tot' if ja == 'menys' else 'zones_hab_sobre'], pa, prep(L['a'], zona(alt, l), l), pb, prep(L['a'], zona(baix, l), l)).replace('al menos del', 'a menos del')
                 else:
                     tz += f(L['zones_hab'], zona(alt, l), hb(alt), zona(baix, l), hb(baix))
+                for z in (alt, baix):
+                    if zs[z].get('n'):
+                        de = prep('de', zona(z, l), l) if l == 'ca' else ('de ' if l == 'es' else 'for ') + zona(z, l)
+                        tz += f(L['zones_poques'], de, zs[z]['n'])
             p.append(tz)
             tipus.append('zones')
         if x['cota_n'] and km >= 100:
