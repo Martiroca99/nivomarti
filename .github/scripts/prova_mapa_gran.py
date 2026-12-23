@@ -1,0 +1,247 @@
+"""Mapa de la portada a pantalla completa al mòbil: els controls no poden tapar el mapa.
+
+El 23-12-2026 el quadre del gruix, amb totes les opcions a dins, tapava més de la meitat del mapa i gairebé totes les zones.
+Ara a sobre del mapa només hi ha una tira, i les opcions s'obren en un full des de baix. Es comprova, a cada mida i idioma:
+  - que els controls (tira, botons, llegendes) no tapen més d'una part del mapa ni cap tros apreciable de les zones;
+  - que les zones queden senceres a la pantalla i n'aprofiten l'amplada (o l'alçada);
+  - que cap control no se superposa a un altre ni surt de la pantalla, amb cada capa engegada, amb la llista de capes oberta i sense mapa
+    de fons, en tots els mapes que es poden ampliar (portada, Andorra, A la muntanya, planificador, fitxes i rutes);
+  - que el gruix es pinta, que totes les opcions són al full i que «enrere» el tanca sense tancar el mapa.
+Les lectures de les estacions són inventades i les fonts externes es tallen.
+
+python3 .github/scripts/prova_mapa_gran.py   (cal: pip install playwright && playwright install chromium)
+"""
+import concurrent.futures
+import datetime as dt
+import functools
+import http.server
+import json
+import os
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+MAX_TAPAT = 0.32        # part de la pantalla que poden ocupar tots els controls junts (a 320 x 640, amb la temporada en marxa; a 390, uns 20)
+MAX_TIRA = 0.22         # alçada de la tira, dret (amb la temporada en marxa, que hi afegeix el lliscador, 0.27)
+MAX_ZONES = 0.03        # part de la superfície de les zones que poden tapar els controls
+CASOS = [('index.html', 320, 640), ('index.html', 390, 844), ('index.html', 430, 932), ('index.html', 844, 390),
+         ('es/index.html', 320, 640), ('en/index.html', 360, 740), ('andorra/index.html', 375, 667)]
+
+MESURA = """() => {
+  const m = document.querySelector('.mapa-gran'); if (!m) { return null; }
+  const W = innerWidth, H = innerHeight, zones = [...m.querySelectorAll('path.zona-contorn')], cs = [...m.querySelectorAll('.gx-caixa, .mg-tanca, .leaflet-control')]
+    .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height), t = m.querySelector('.gx-caixa'), rt = t && t.getBoundingClientRect();
+  const dins = (x, y) => cs.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  let n = 0, tapat = 0, nz = 0, tz = 0, b = [1e9, 1e9, -1e9, -1e9];
+  zones.forEach((z) => { const r = z.getBoundingClientRect(); b = [Math.min(b[0], r.left), Math.min(b[1], r.top), Math.max(b[2], r.right), Math.max(b[3], r.bottom)]; });
+  const inv = zones.map((z) => z.getScreenCTM().inverse());
+  for (let x = 2; x < W; x += 5) { for (let y = 2; y < H; y += 5) {
+    const d = dins(x, y); n++; tapat += d;
+    if (x > b[0] && x < b[2] && y > b[1] && y < b[3] && zones.some((z, i) => z.isPointInFill(new DOMPoint(x, y).matrixTransform(inv[i])))) { nz++; tz += d; }
+  } }
+  const cv = m.querySelector('.leaflet-gruix-pane canvas'); let pintats = 0;
+  if (cv) { const p = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < p.length; i += 4) { pintats += p[i] > 0; } }
+  const petits = t ? [...t.querySelectorAll('button')].filter((e) => e.getBoundingClientRect().width < 44 || e.getBoundingClientRect().height < 44).length : 0;
+  return { W, H, tapat: tapat / n, zones: nz ? tz / nz : 1, b, tira: rt ? rt.height / H : 0, surt: rt ? Math.max(0, rt.right - W, -rt.left, t.scrollWidth - t.clientWidth - 1) : 0, pintats, petits };
+}"""
+
+# Tots els mapes que es poden ampliar, amb cada capa. Les fonts externes es tallen, i per tant hi surt també l'avís del mapa de fons
+ALTRES = [('index.html', 360, 740), ('index.html', 844, 390), ('en/index.html', 430, 932), ('andorra/index.html', 390, 844), ('muntanya.html', 360, 740),
+          ('cims/pica-estats.html', 390, 844), ('estacions/baqueira.html', 390, 844), ('rutes/puigmal-nuria.html', 390, 844)]
+XOCS = """() => {
+  const m = document.querySelector('.mapa-gran'); if (!m) { return ['el mapa no és a pantalla completa']; }
+  const W = innerWidth, H = innerHeight, mal = [];
+  const cs = [...m.querySelectorAll('.leaflet-control'), ...[...m.children].filter((e) => !e.matches('.leaflet-pane, .leaflet-control-container, .leaflet-proxy, .mg-avis, .mapa-previa'))]
+    .filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && Number(s.opacity) > 0.05; })
+    .map((e) => [e.className.split(' ').filter((c) => !/^leaflet-(bar|control|touch)$/.test(c))[0], e.getBoundingClientRect()]);
+  let n = 0, t = 0;
+  for (let x = 2; x < W; x += 6) { for (let y = 2; y < H; y += 6) { n++; t += cs.some(([, r]) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom); } }
+  cs.forEach(([a, r], i) => {
+    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) { mal.push(a + ' surt de la pantalla'); }
+    cs.slice(i + 1).forEach(([b, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) { mal.push(a + ' se superposa a ' + b); } });
+  });
+  if (!m.querySelector('.leaflet-control-layers-expanded') && t / n > 0.34) { mal.push('els controls tapen el ' + Math.round(100 * t / n) + ' % del mapa'); }
+  return mal;
+}"""
+
+
+class Silenci(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def estacions():
+    """Lectures cada tres hores dels últims vuit dies: més gruix com més amunt, i uns quants centímetres de neu nova."""
+    est = {c: e for c, e in json.load(open(os.path.join(ARREL, 'dades', 'gruix_v6.json'), encoding='utf-8'))['est'].items() if len(c) == 2 and not e['vent']}
+    ara = dt.datetime.now(dt.timezone.utc)
+    lect = [{'codi_estacio': c, 'codi_variable': '38', 'codi_estat': 'V', 'valor_lectura': str(max(0, round((e['z'] - 1100) / 22)) + (6 if h < 12 else 0)),
+             'data_lectura': (ara - dt.timedelta(hours=h)).strftime('%Y-%m-%dT%H:%M:%S.000')} for h in range(192, -1, -3) for c, e in est.items()]
+    return lect, [{'codi_estacio': c, 'nom_estacio': 'Estació ' + c, 'altitud': str(e['z']), 'latitud': str(e['lat']), 'longitud': str(e['lon'])} for c, e in est.items()]
+
+
+def pagina(pw, base, dades, w, h, errors, nom):
+    lect, est = dades
+
+    def fora(r):
+        u = r.request.url
+        cos = lect if 'nzvn-apee' in u and '38' in u.split('codi_variable')[-1][:12] else est if 'yqwd-vj5e' in u else [] if 'nzvn-apee' in u else None
+        if cos is None:
+            r.abort()
+        else:
+            r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
+    exe = os.environ.get('CHROMIUM')
+    br = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
+    ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, service_workers='block')
+    ctx.set_default_timeout(20000)
+    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
+    ctx.route(lambda u: not u.startswith(base), fora)
+    p = ctx.new_page()
+    p.on('pageerror', lambda e: errors.append('%s: error de JavaScript: %s' % (nom, e)))
+    return br, p
+
+
+def capes(base, dades, cas):
+    pag, w, h = cas
+    nom, errors, vistos = '%s %dx%d, capes' % cas, [], 0
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
+        p.goto(base + pag, wait_until='load')
+        for y in range(0, p.evaluate('document.documentElement.scrollHeight'), h):
+            p.evaluate('window.scrollTo(0, %d)' % y)   # els mapes es creen quan s'hi arriba
+            p.wait_for_timeout(80)
+        p.wait_for_selector('.mg-obre', state='attached')
+        p.wait_for_timeout(1200)
+        for i in range(p.evaluate("document.querySelectorAll('.mg-obre').length")):
+            if not p.evaluate("(i) => { const b = document.querySelectorAll('.mg-obre')[i]; if (!b.closest('.leaflet-container').getClientRects().length) { return false; } b.click(); return true; }", i):
+                continue
+            p.wait_for_timeout(500)
+            mapa = p.evaluate("document.querySelector('.mapa-gran').id")
+            mals = {e: 'obert' for e in p.evaluate(XOCS)}
+            n = p.evaluate("document.querySelectorAll('.mapa-gran .leaflet-control-layers label input:not([type=range])').length")
+            for k in range(n):
+                capa = p.evaluate("""(k) => { const x = document.querySelectorAll('.mapa-gran .leaflet-control-layers label input:not([type=range])')[k]; if (!x.checked) { x.click(); }
+                    return x.closest('label').textContent.trim(); }""", k)
+                p.wait_for_timeout(350)
+                for e in p.evaluate(XOCS):
+                    mals.setdefault(e, capa)
+            if n:
+                p.tap('.mapa-gran .leaflet-control-layers-toggle')
+                p.wait_for_selector('.mapa-gran .leaflet-control-layers-expanded')
+                for e in p.evaluate(XOCS):
+                    mals.setdefault(e, 'llista de capes oberta')
+            errors += ['%s, %s (%s): %s' % (nom, mapa, on, e) for e, on in mals.items()]
+            vistos += 1
+            print('%s, %s: %d capes, %s' % (nom, mapa, n, 'bé' if not mals else 'MALAMENT'))
+            p.go_back()
+            p.wait_for_function("!document.querySelector('.mapa-gran')")
+        br.close()
+    return errors if vistos else errors + ['%s: no s\'ha obert cap mapa' % nom]
+
+
+def un(base, dades, cas):
+    pag, w, h = cas
+    nom, errors = '%s %dx%d' % cas, []
+
+    def mira(p, que, tira=0.0, gruix=True):
+        m = p.evaluate(MESURA)
+        if not m:
+            errors.append('%s, %s: el mapa no és a pantalla completa' % (nom, que))
+            return
+        dret, b = h > w, m['b']
+        ample = (b[2] - b[0]) / w if dret else max((b[2] - b[0]) / w, (b[3] - b[1]) / h)
+        print('%s, %s: controls %.0f %%, zones tapades %.1f %%, tira %.0f %%, zones %.0f %% de la pantalla' % (nom, que, m['tapat'] * 100, m['zones'] * 100, m['tira'] * 100, ample * 100))
+        for mal, text in ((m['tapat'] > MAX_TAPAT, 'els controls tapen el %.0f %% del mapa' % (m['tapat'] * 100)), (m['zones'] > MAX_ZONES, 'els controls tapen el %.0f %% de les zones' % (m['zones'] * 100)),
+                          (dret and tira and m['tira'] > tira, 'la tira ocupa el %.0f %% de l\'alçada' % (m['tira'] * 100)), (m['surt'] > 0, 'la tira surt %d px' % m['surt']),
+                          (b[0] < -2 or b[1] < -2 or b[2] > w + 2 or b[3] > h + 2, 'les zones surten de la pantalla: %s' % [round(x) for x in b]),
+                          (ample < 0.6, 'les zones queden petites: %.0f %% de la pantalla' % (ample * 100)), (m['petits'], 'botons de la tira de menys de 44 px'),
+                          (gruix and m['pintats'] < 500, 'el gruix no es pinta')):
+            if mal:
+                errors.append('%s, %s: %s' % (nom, que, text))
+
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
+        p.goto(base + pag, wait_until='load')
+        p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+        p.wait_for_selector('.mg-obre', state='attached')
+        p.wait_for_selector('path.zona-contorn', state='attached')
+        p.wait_for_timeout(1500)
+
+        # Les altres llegendes de dins del mapa, sense el gruix
+        p.evaluate("document.querySelector('.mg-obre').click()")
+        p.wait_for_timeout(800)
+        mira(p, 'mapa de neu', gruix=False)
+        p.go_back()
+        p.wait_for_function("!document.querySelector('.mapa-gran')")
+
+        p.evaluate("document.getElementById('boto-gruix').click()")
+        p.wait_for_selector('.amb-gruix')
+        p.evaluate("document.querySelector('.mg-obre').click()")
+        p.wait_for_timeout(800)
+        mira(p, 'gruix', MAX_TIRA)
+
+        def obre():
+            p.click('.gx-tira [data-obre]')
+            p.wait_for_selector('.fa-full.si .gx-full')
+            p.wait_for_timeout(450)
+        obre()
+        falten = [s for s in ['[data-mode=total]', '[data-mode=nova]', '[data-mode=canvi]', '[data-dia]', '[data-tif]', '[data-envia]', 'a[href*="gruix-estimat"]'] + ([] if 'andorra' in pag else ['[data-film]'])
+                  if not p.query_selector('.gx-full ' + s)]
+        if falten:
+            errors.append('%s: al full hi falten opcions: %s' % (nom, ' '.join(falten)))
+        text = p.inner_text('.gx-full')
+        if not pag.startswith(('index', 'andorra')) and ('Gruix' in text or 'Opcions' in p.inner_text('.gx-tira')):
+            errors.append('%s: textos sense traduir' % nom)
+        p.go_back()
+        p.wait_for_selector('.fa-full', state='detached')
+        if not p.query_selector('.mapa-gran'):
+            errors.append('%s: «enrere» amb el full obert també tanca el mapa' % nom)
+        for que in ('nova', 'canvi'):
+            obre()
+            p.click('.gx-full [data-mode=%s]' % que)
+            p.wait_for_selector('.fa-full', state='detached')
+            p.wait_for_function("!/Calculant|Calculando|Calculating/.test(document.querySelector('.gx-tira').textContent)")
+            mira(p, que, MAX_TIRA, gruix=que == 'nova')
+        obre()
+        p.click('.gx-full [data-mode=total]')
+        p.wait_for_selector('.fa-full', state='detached')
+        if 'andorra' not in pag:
+            obre()
+            p.click('.gx-full [data-film]')
+            p.wait_for_selector('.fa-full', state='detached')
+            p.wait_for_function("Number(document.querySelector('.gx-tira [data-film-i]').value) > 1")
+            mira(p, 'temporada', 0.27, gruix=False)
+            p.click('.gx-tira [data-film]')
+            obre()
+            p.click('.gx-full [data-ara]')
+            p.wait_for_selector('.fa-full', state='detached')
+        p.wait_for_function("!document.querySelector('.gx-tira [data-film-i]')")
+        p.go_back()
+        p.wait_for_function("!document.querySelector('.mapa-gran')")
+        br.close()
+    return errors
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base, dades = 'http://127.0.0.1:%d/' % srv.server_port, estacions()
+    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
+
+    def prova(fc):
+        try:
+            return fc[0](base, dades, fc[1])
+        except Exception as e:
+            return ['%s %s %dx%d: %s' % ((fc[0].__name__,) + fc[1] + (str(e).split('\n')[0],))]
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        errors = [e for l in ex.map(prova, casos) for e in l]
+    for e in errors:
+        print('::error::' + e)
+    if errors:
+        sys.exit(1)
+    print('Mapa a pantalla completa: %d casos bé.' % len(casos))
+
+
+if __name__ == '__main__':
+    main()
