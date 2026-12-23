@@ -13,11 +13,12 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-03-24,0.0,0
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-03-27,0.0,0
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-03-29,0.0,0
-09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-11-09,4.0,1
+09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-11-09,4.0,0
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2019-11-19,4.0,1
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2020-03-08,15.0,1
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2020-12-31,24.0,1
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2021-01-12,25.0,1
+09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2021-04-12,1.0,0
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2021-12-16,34.0,1
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2021-12-18,31.0,1
 09023002,Ascou Lavail,Orlu - Sant Bartomeu,1090,2021-12-21,28.0,1
@@ -61,20 +62,19 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-02-22,85.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-02-25,73.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-02,50.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-22,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-24,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-27,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-12-27,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-12-29,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-01,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-06,0.0,1
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-22,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-24,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-03-27,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-12-27,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2019-12-29,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-01,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-06,0.0,0
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-08,0.0,0
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-11,8.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-16,0.0,1
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-01-16,0.0,0
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-05,1.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-15,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-20,0.0,1
-09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-22,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-15,0.0,0
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-02-20,0.0,0
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-03-08,40.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-03-11,30.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2020-05-25,0.0,0
@@ -128,6 +128,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-01-25,0.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-01-27,0.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-02-04,0.0,1
+09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-02-06,0.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-02-14,0.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-02-29,70.0,1
 09023400,Ascou Pailheres,Orlu - Sant Bartomeu,1500,2024-03-12,60.0,1
@@ -166,7 +167,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-03,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-06,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-16,6.0,1
-09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-18,0.0,0
+09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-18,0.0,1
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-23,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2023-12-26,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-01-12,23.0,1
@@ -193,12 +194,14 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-11-30,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-17,21.0,1
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-20,17.0,1
+09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-22,15.0,1
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-27,10.0,1
-09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-30,6.0,0
-09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-01-01,0.0,0
+09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2024-12-30,6.0,1
+09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-01-01,0.0,1
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-01-14,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-02-03,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-02-05,0.0,0
+09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-02-13,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-02-15,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-02-23,0.0,0
 09023800,Ascou-Double,Orlu - Sant Bartomeu,1104,2025-03-05,0.0,0
@@ -432,7 +435,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09029400,Guzet,Coserans,1384,2023-01-30,40.0,1
 09029400,Guzet,Coserans,1384,2023-02-04,31.0,1
 09029400,Guzet,Coserans,1384,2023-02-09,29.0,1
-09029400,Guzet,Coserans,1384,2023-02-14,27.0,1
+09029400,Guzet,Coserans,1384,2023-02-14,27.0,0
 09029400,Guzet,Coserans,1384,2023-02-19,23.0,0
 09029400,Guzet,Coserans,1384,2023-02-24,15.0,1
 09029400,Guzet,Coserans,1384,2023-03-01,47.0,1
@@ -446,56 +449,57 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09029400,Guzet,Coserans,1384,2025-02-03,28.0,1
 09029400,Guzet,Coserans,1384,2025-02-23,5.0,0
 09029400,Guzet,Coserans,1384,2025-03-05,0.0,0
-09029400,Guzet,Coserans,1384,2025-12-30,17.0,1
+09029400,Guzet,Coserans,1384,2025-12-30,17.0,0
 09029400,Guzet,Coserans,1384,2026-01-01,17.0,0
 09029400,Guzet,Coserans,1384,2026-01-14,39.0,1
 09029400,Guzet,Coserans,1384,2026-02-03,80.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2018-04-01,103.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-01-11,15.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2019-01-16,6.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-01-16,6.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-01-26,60.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-01-31,100.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-02-12,89.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-02-15,85.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-02-20,75.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2019-02-22,74.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-02-22,74.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-02-25,70.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2019-02-27,65.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2019-03-12,30.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2019-03-14,33.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-02-27,65.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2019-03-02,57.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-03-12,30.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2019-03-14,33.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-03-22,32.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2019-03-24,30.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2019-03-27,20.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-03-24,30.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2019-03-27,20.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-03-29,20.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2019-12-27,8.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2019-12-27,8.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2019-12-29,0.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2020-01-01,0.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2020-01-06,0.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2020-01-06,0.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2020-01-08,0.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2020-01-11,5.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2020-01-31,30.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2020-02-05,15.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2020-02-15,0.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2022-01-25,160.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2022-02-01,160.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2022-01-25,160.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2022-02-01,160.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2022-12-16,28.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2023-02-11,47.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2023-02-14,44.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2023-02-16,44.0,0
-09032402,Ax Bonascre,Alta Arieja,1715,2023-02-19,42.0,1
+09032402,Ax Bonascre,Alta Arieja,1715,2023-02-19,42.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2023-03-01,65.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2023-03-06,53.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2023-03-13,18.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2023-03-16,11.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2024-01-12,80.0,1
-09032402,Ax Bonascre,Alta Arieja,1715,2024-01-20,51.0,0
+09032402,Ax Bonascre,Alta Arieja,1715,2024-01-20,51.0,1
 09032402,Ax Bonascre,Alta Arieja,1715,2024-01-27,41.0,0
 09032402,Ax Bonascre,Alta Arieja,1715,2024-01-30,30.0,0
 09032403,Ax Saquet,Alta Arieja,1997,2024-02-04,28.0,1
-09032403,Ax Saquet,Alta Arieja,1997,2024-02-06,28.0,0
+09032403,Ax Saquet,Alta Arieja,1997,2024-02-06,28.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2024-12-17,56.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2024-12-20,62.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2024-12-22,70.0,1
+09032403,Ax Saquet,Alta Arieja,1997,2024-12-25,90.0,0
 09032403,Ax Saquet,Alta Arieja,1997,2024-12-27,80.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2024-12-30,80.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-01-14,65.0,1
@@ -505,10 +509,10 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09032403,Ax Saquet,Alta Arieja,1997,2025-02-15,65.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-02-20,55.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-02-23,66.0,1
-09032403,Ax Saquet,Alta Arieja,1997,2025-03-05,60.0,0
+09032403,Ax Saquet,Alta Arieja,1997,2025-03-05,60.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-03-17,100.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-03-30,100.0,1
-09032403,Ax Saquet,Alta Arieja,1997,2025-12-12,34.0,0
+09032403,Ax Saquet,Alta Arieja,1997,2025-12-12,34.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-12-29,65.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2025-12-30,50.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2026-01-01,55.0,1
@@ -519,7 +523,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09032403,Ax Saquet,Alta Arieja,1997,2026-03-02,180.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2026-03-15,160.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2026-03-17,180.0,1
-09032403,Ax Saquet,Alta Arieja,1997,2026-03-20,168.0,0
+09032403,Ax Saquet,Alta Arieja,1997,2026-03-20,168.0,1
 09032403,Ax Saquet,Alta Arieja,1997,2026-03-25,168.0,1
 09070400,Beille,Alta Arieja,1789,2018-04-01,120.0,1
 09070400,Beille,Alta Arieja,1789,2019-01-11,13.0,1
@@ -644,13 +648,14 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09070400,Beille,Alta Arieja,1789,2026-03-27,52.0,1
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2017-11-07,5.0,1
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2018-12-17,2.0,0
-09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-01-11,3.0,1
+09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-01-11,3.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-01-26,24.0,1
-09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-15,5.0,1
+09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-15,5.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-17,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-20,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-22,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-25,0.0,0
+09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-02-27,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-02,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-12,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-14,2.0,0
@@ -658,7 +663,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-24,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-27,0.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-03-29,0.0,0
-09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-11-09,8.0,1
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2019-11-19,4.0,1
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2020-01-28,2.0,0
 09078002,Carcanieres,Orlu - Sant Bartomeu,1360,2020-03-08,7.0,1
@@ -693,7 +697,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2019-02-25,32.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2019-03-02,22.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-01-31,14.0,1
-09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-02-05,2.0,0
+09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-02-05,2.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-02-15,0.0,0
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-12-26,30.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2020-12-31,46.0,1
@@ -711,7 +715,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2022-02-09,17.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2022-02-24,8.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2022-02-26,8.0,1
-09193400,Mijanes,Orlu - Sant Bartomeu,1530,2022-03-03,4.0,1
+09193400,Mijanes,Orlu - Sant Bartomeu,1530,2022-03-03,4.0,0
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2023-01-20,40.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2023-01-25,73.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2023-02-01,65.0,1
@@ -731,7 +735,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2024-12-30,20.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-01-01,20.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-02-05,25.0,1
-09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-02-15,8.0,0
+09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-02-15,8.0,1
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-02-20,4.0,0
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-03-05,0.0,0
 09193400,Mijanes,Orlu - Sant Bartomeu,1530,2025-12-29,20.0,1
@@ -742,35 +746,32 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-12,110.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-15,105.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-17,100.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-20,95.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-22,93.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-25,86.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-27,82.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-02,75.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-12,48.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-20,95.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-22,93.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-25,86.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-02-27,82.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-02,75.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-12,48.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-14,47.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-22,40.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-24,35.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-27,25.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-12-24,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-12-27,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-01,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-06,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-24,35.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-03-27,25.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-12-24,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2019-12-27,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-01,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-06,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-08,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-11,12.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-16,8.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-28,15.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-01-28,15.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-02-05,1.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-02-15,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-02-15,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-03-11,40.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2020-12-31,70.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-02-19,5.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-02-24,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-03-01,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-02-19,5.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-02-24,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-12-18,85.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-12-21,80.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-12-23,80.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-12-26,78.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2021-12-31,50.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-01-12,70.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-01-15,70.0,1
@@ -781,69 +782,233 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-01-30,72.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-01,77.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-06,60.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-09,60.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-24,45.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-26,46.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-01,45.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-03,40.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-23,1.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-26,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-09,60.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-02-24,45.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-01,45.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-03,40.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-23,1.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-03-26,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-06,30.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-16,5.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-18,5.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-23,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-16,5.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-18,5.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2022-12-23,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-01-30,68.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-01,65.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-04,62.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-09,60.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-11,60.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-14,56.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-16,50.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-19,45.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-02-16,50.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-03-01,46.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-03-06,30.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-03-16,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-03-06,30.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2023-03-16,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-12,52.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-20,7.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-22,7.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-25,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-27,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-02-04,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-02-14,7.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-03-10,50.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-22,7.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-25,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-01-27,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-02-04,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-02-14,7.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-03-10,50.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-03-12,60.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-03-15,40.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-17,40.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-20,45.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-25,45.0,0
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-27,33.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-30,42.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-01-01,40.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-27,33.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2024-12-30,42.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-01-01,40.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-01-14,24.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-02-03,22.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-02-05,22.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-02-13,25.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-02-23,0.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-03-05,0.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-02-23,0.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-03-05,0.0,0
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-03-17,28.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2025-12-30,10.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-01-01,0.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-01-06,0.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-01-14,40.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-01-21,50.0,1
 09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-02-03,75.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-02-23,87.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-02-25,80.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-02,70.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-07,50.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-17,30.0,1
-09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-20,20.0,1
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-02-23,87.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-02-25,80.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-02,70.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-07,50.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-17,30.0,0
+09206400,Mont D Olmes,Orlu - Sant Bartomeu,1472,2026-03-20,20.0,0
 09231400,Etang De L Hers,Coserans,1280,2019-01-26,50.0,1
 09231400,Etang De L Hers,Coserans,1280,2019-02-12,60.0,1
 09231400,Etang De L Hers,Coserans,1280,2019-02-20,43.0,1
 09231400,Etang De L Hers,Coserans,1280,2019-02-22,42.0,1
 09231400,Etang De L Hers,Coserans,1280,2019-02-25,30.0,1
 09231400,Etang De L Hers,Coserans,1280,2019-03-02,15.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2017-11-07,35.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2017-11-17,57.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-04-01,316.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-04-21,275.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-05-11,212.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-05-26,141.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-11-17,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-11-27,17.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-12-07,8.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-12-17,47.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2018-12-27,30.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-01-01,30.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-01-06,28.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-01-11,44.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-01-16,38.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-01-26,141.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-02-15,192.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-02-20,183.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-02-25,175.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-03-02,167.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-03-12,154.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-03-22,167.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-03-27,157.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-05-01,119.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-05-06,122.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-05-16,70.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-05-31,49.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-11-17,76.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-11-27,46.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-12-02,47.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-12-07,45.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2019-12-27,94.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-01-01,91.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-01-06,90.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-01-11,100.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-01-16,89.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-01-31,120.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-02-05,107.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-02-15,101.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-02-20,97.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-03-11,159.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-03-21,142.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-04-05,153.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-04-10,136.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-04-15,120.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-05-05,2.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-05-20,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-11-11,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-11-26,4.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-12-26,97.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2020-12-31,99.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-01-15,103.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-02-04,123.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-02-14,139.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-02-19,134.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-02-24,136.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-03-01,130.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-03-16,133.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-03-31,125.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-04-05,108.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-04-15,85.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-05-20,1.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-11-01,2.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-11-06,20.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-12-16,232.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-12-21,213.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-12-26,201.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2021-12-31,167.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-01-15,245.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-01-25,241.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-01-30,239.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-02-09,234.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-02-24,251.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-03-01,249.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-03-26,255.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-04-05,299.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-04-10,277.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-04-25,243.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-05-10,184.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-05-20,56.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-11-01,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-11-06,13.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-11-11,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-11-16,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-11-26,37.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-12-01,70.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-12-06,59.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-12-16,54.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-12-21,50.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2022-12-26,45.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-01-05,39.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-01-20,114.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-01-25,114.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-01-30,105.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-02-04,100.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-02-09,96.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-02-14,92.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-02-19,87.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-02-24,85.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-03-01,103.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-03-06,99.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-03-16,64.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-04-05,66.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-11-26,13.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-12-06,15.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-12-11,9.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-12-16,38.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2023-12-26,30.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-01-20,52.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-01-25,46.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-01-30,39.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-02-04,37.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-02-14,58.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-02-29,99.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-03-15,123.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-04-04,81.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-04-19,22.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-05-09,42.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-11-15,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-11-30,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-12-20,83.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2024-12-30,88.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-01-14,86.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-02-03,87.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-02-13,87.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-02-23,87.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-03-05,87.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-03-17,124.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-03-30,143.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-04-24,74.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-04-29,61.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-05-16,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-05-24,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-05-29,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-11-05,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-11-12,21.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-11-22,43.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-12-02,53.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-12-05,79.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-12-10,49.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-12-12,47.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2025-12-30,61.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-01-01,60.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-01-11,146.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-01-14,100.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-02-03,187.5,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-02-23,292.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-03-15,276.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-03-20,261.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-03-22,257.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-03-25,255.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-04,281.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-09,253.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-11,243.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-14,246.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-21,206.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-04-24,176.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-05-21,53.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-05-24,23.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-05-29,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-05-31,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-05,1.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-07,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-10,0.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-20,2.0,0
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-27,29.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-11-30,23.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-12-05,18.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-12-07,22.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-12-10,22.0,1
+09285400,Port D'Aula-Nivose,Coserans,2140,2026-12-15,33.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2017-11-07,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2017-11-17,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2018-04-21,0.0,0
@@ -851,14 +1016,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2018-12-07,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2018-12-17,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-01-06,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2019-01-11,3.0,0
+09290400,Sentein Eylie Haut,Coserans,1000,2019-01-11,3.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2019-01-16,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-01-26,25.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2019-01-31,32.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2019-02-15,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-02-20,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-02-25,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2019-03-02,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-03-22,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-03-27,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2019-05-31,0.0,0
@@ -881,8 +1045,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2020-11-11,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2020-11-21,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2020-11-26,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2020-12-26,12.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2020-12-31,12.0,0
+09290400,Sentein Eylie Haut,Coserans,1000,2020-12-26,12.0,1
+09290400,Sentein Eylie Haut,Coserans,1000,2020-12-31,12.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2021-01-15,17.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2021-02-14,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2021-02-19,0.0,0
@@ -893,7 +1057,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2021-04-05,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2021-04-15,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2021-11-06,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2021-12-16,1.0,0
+09290400,Sentein Eylie Haut,Coserans,1000,2021-12-16,1.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2021-12-26,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2021-12-31,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-02-09,0.0,0
@@ -901,7 +1065,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2022-03-26,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-04-05,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-04-25,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2022-05-10,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-05-20,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-05-30,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-11-01,0.0,0
@@ -909,13 +1072,12 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2022-11-11,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-11-16,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-11-26,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2022-12-16,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-12-21,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2022-12-26,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-01-05,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-01-20,10.0,1
-09290400,Sentein Eylie Haut,Coserans,1000,2023-01-25,9.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2023-01-30,5.0,0
+09290400,Sentein Eylie Haut,Coserans,1000,2023-01-25,9.0,1
+09290400,Sentein Eylie Haut,Coserans,1000,2023-01-30,5.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2023-02-04,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-02-09,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-02-19,0.0,0
@@ -923,7 +1085,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2023-03-01,1.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-03-06,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2023-03-16,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2023-05-10,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2024-02-29,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2024-04-14,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2024-04-19,0.0,0
@@ -935,7 +1096,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 09290400,Sentein Eylie Haut,Coserans,1000,2025-02-23,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2025-03-30,3.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2025-05-24,0.0,0
-09290400,Sentein Eylie Haut,Coserans,1000,2025-11-22,9.0,0
+09290400,Sentein Eylie Haut,Coserans,1000,2025-11-22,9.0,1
+09290400,Sentein Eylie Haut,Coserans,1000,2026-01-11,18.0,1
 09290400,Sentein Eylie Haut,Coserans,1000,2026-04-14,0.0,0
 09290400,Sentein Eylie Haut,Coserans,1000,2026-11-07,0.0,0
 66004401,Les Angles,Capcir - Pimorent,2108,2018-04-01,140.0,1
@@ -993,7 +1155,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66004401,Les Angles,Capcir - Pimorent,2108,2022-03-03,55.0,1
 66004401,Les Angles,Capcir - Pimorent,2108,2022-03-23,50.0,1
 66004401,Les Angles,Capcir - Pimorent,2108,2022-03-26,47.5,1
-66004401,Les Angles,Capcir - Pimorent,2108,2023-01-07,5.0,0
+66004401,Les Angles,Capcir - Pimorent,2108,2023-01-07,5.0,1
 66004401,Les Angles,Capcir - Pimorent,2108,2023-01-12,25.0,1
 66004401,Les Angles,Capcir - Pimorent,2108,2023-01-20,40.0,1
 66004401,Les Angles,Capcir - Pimorent,2108,2023-01-25,68.0,1
@@ -1049,9 +1211,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66062001,Dorres,Capcir - Pimorent,1446,2019-01-01,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-01-03,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-01-06,0.0,0
-66062001,Dorres,Capcir - Pimorent,1446,2019-01-11,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-01-16,0.0,0
-66062001,Dorres,Capcir - Pimorent,1446,2019-02-15,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-02-17,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-02-20,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-02-22,0.0,0
@@ -1063,6 +1223,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66062001,Dorres,Capcir - Pimorent,1446,2019-03-24,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-03-27,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-03-29,0.0,0
+66062001,Dorres,Capcir - Pimorent,1446,2019-04-13,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-04-28,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-05-01,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2019-05-23,0.0,0
@@ -1084,11 +1245,9 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66062001,Dorres,Capcir - Pimorent,1446,2020-01-08,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-01-11,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-01-16,0.0,0
-66062001,Dorres,Capcir - Pimorent,1446,2020-01-31,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-02-15,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-02-20,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-02-22,0.0,0
-66062001,Dorres,Capcir - Pimorent,1446,2020-03-08,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-03-11,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-03-21,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-04-05,0.0,0
@@ -1099,6 +1258,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66062001,Dorres,Capcir - Pimorent,1446,2020-11-11,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-11-18,0.0,0
 66062001,Dorres,Capcir - Pimorent,1446,2020-11-23,0.0,0
+66062001,Dorres,Capcir - Pimorent,1446,2020-12-26,15.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2017-11-07,5.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2017-11-14,4.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2017-11-17,3.0,1
@@ -1107,7 +1267,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-04-21,313.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-05-11,250.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-11-04,48.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-11-17,46.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-11-24,51.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-11-27,45.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2018-12-02,45.0,1
@@ -1146,6 +1305,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-05-16,80.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-05-23,71.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-05-31,54.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-11-04,3.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-11-17,19.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-11-19,18.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2019-11-24,33.0,1
@@ -1175,11 +1335,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-04-10,160.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-04-15,159.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-05,90.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-07,80.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-07,80.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-17,65.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-20,44.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-22,28.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-05-30,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-01,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-08,0.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-08,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-11,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-18,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2020-11-23,0.0,0
@@ -1204,6 +1366,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-04-07,92.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-04-12,95.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-04-15,88.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-11-06,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-11-18,12.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-12-16,121.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2021-12-18,118.0,1
@@ -1233,9 +1396,9 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-10,82.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-12,68.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-17,31.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-20,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-22,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-06-01,0.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-20,0.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-05-22,0.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-06-01,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-11-01,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-11-06,1.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2022-11-13,0.0,0
@@ -1269,8 +1432,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-03-16,19.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-03-28,3.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-04-05,0.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-04-07,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-04-17,0.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-04-07,0.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-04-17,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-05-02,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-05-10,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-05-17,0.0,0
@@ -1282,7 +1445,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-11,5.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-16,8.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-18,7.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-23,7.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-23,7.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2023-12-26,6.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-01-12,16.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-01-20,13.0,1
@@ -1299,12 +1462,11 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-04,42.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-11,23.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-14,7.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-19,1.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-21,1.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-19,1.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-04-21,1.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-05-09,27.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-05-11,16.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-05-31,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-11-05,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-11-15,1.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-11-17,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2024-11-27,0.0,0
@@ -1332,7 +1494,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-05-21,43.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-05-24,29.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-05-26,19.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-05-29,0.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-05-29,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-11-05,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-11-09,8.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-11-12,8.0,1
@@ -1348,12 +1510,12 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-12-12,17.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-12-17,27.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-12-19,27.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-12-29,63.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2025-12-30,63.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-01-01,62.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-01-06,59.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-01-11,145.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-01-14,134.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-01-21,144.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-02-03,200.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-02-23,175.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-02-25,173.0,1
@@ -1381,17 +1543,17 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-05-29,109.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-05-31,92.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-02,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-07,0.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-07,0.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-10,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-20,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-27,5.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-11-30,2.0,1
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-02,2.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-07,0.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-07,0.0,0
 66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-10,0.0,0
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-12,2.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-14,1.0,1
-66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-15,0.0,1
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-12,2.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-14,1.0,0
+66067402,Puigmal-Nivose,Cerdanya - Canigó,2461,2026-12-15,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2017-11-07,4.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2018-04-01,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-04-18,0.0,0
@@ -1399,6 +1561,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2018-05-11,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-05-26,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-11-04,1.0,0
+66082004,Formigueres,Capcir - Pimorent,1495,2018-11-12,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-11-17,1.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-11-24,1.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-11-27,2.0,0
@@ -1406,14 +1569,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-04,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-07,1.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-09,2.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2018-12-17,3.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-19,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-27,3.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2018-12-29,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-01,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-03,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-06,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2019-01-11,2.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2019-01-11,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-16,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-26,12.5,1
 66082004,Formigueres,Capcir - Pimorent,1495,2019-01-31,45.0,1
@@ -1421,10 +1583,11 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2019-02-17,6.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2019-02-20,0.5,1
 66082004,Formigueres,Capcir - Pimorent,1495,2019-02-22,0.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2019-02-25,0.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2019-02-27,0.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2019-02-25,0.0,0
+66082004,Formigueres,Capcir - Pimorent,1495,2019-02-27,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-03-02,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-03-12,0.0,0
+66082004,Formigueres,Capcir - Pimorent,1495,2019-03-14,1.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-03-22,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-03-24,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-03-27,0.0,0
@@ -1435,8 +1598,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2019-05-23,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-05-31,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-11-04,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2019-11-09,4.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2019-11-17,8.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2019-11-09,4.0,0
+66082004,Formigueres,Capcir - Pimorent,1495,2019-11-17,8.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-11-19,7.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2019-11-24,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2019-12-02,0.0,0
@@ -1456,6 +1619,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2020-02-20,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2020-02-22,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2020-03-08,9.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2020-03-11,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2020-03-21,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2020-04-10,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2020-04-15,0.0,0
@@ -1489,7 +1653,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2021-03-31,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2021-04-02,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2021-04-05,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2021-04-12,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2021-04-15,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2021-05-20,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2021-05-27,0.0,0
@@ -1510,7 +1673,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2022-01-30,25.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2022-02-01,24.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2022-02-06,13.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2022-02-09,9.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2022-02-09,9.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2022-02-24,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2022-03-01,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2022-03-03,0.0,0
@@ -1538,13 +1701,12 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2023-01-25,15.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-01-30,15.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-02-01,15.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2023-02-04,13.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-02-11,19.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-02-14,15.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-02-16,13.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-02-19,9.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2023-03-01,8.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2023-03-06,0.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2023-03-06,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2023-03-16,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2023-04-17,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2023-05-02,0.0,0
@@ -1561,7 +1723,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2023-12-23,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2023-12-26,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-01-12,5.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2024-01-20,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-01-22,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-01-25,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-01-27,0.0,0
@@ -1569,14 +1730,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2024-02-14,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-02-29,10.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2024-03-10,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2024-03-12,4.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2024-03-12,4.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-04-11,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-04-14,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-04-19,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-04-21,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-05-09,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-05-31,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2024-11-05,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-11-15,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-11-17,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-11-27,0.0,0
@@ -1587,10 +1747,10 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2024-12-25,4.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2024-12-27,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2024-12-30,0.0,0
-66082004,Formigueres,Capcir - Pimorent,1495,2025-01-01,0.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2025-01-01,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-01-14,3.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-02-03,4.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2025-02-05,2.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2025-02-05,2.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-02-13,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-02-15,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-03-05,0.0,0
@@ -1610,7 +1770,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2025-11-15,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-11-19,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-11-27,11.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2025-11-29,6.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-05,6.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-09,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-10,0.0,0
@@ -1619,14 +1778,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-19,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-29,13.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2025-12-30,13.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2026-01-01,14.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-01-06,11.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-01-11,42.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-01-14,27.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-01-21,44.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-02-03,49.0,1
 66082004,Formigueres,Capcir - Pimorent,1495,2026-02-23,15.0,1
-66082004,Formigueres,Capcir - Pimorent,1495,2026-02-25,10.0,1
+66082004,Formigueres,Capcir - Pimorent,1495,2026-02-25,10.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-03-02,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-03-07,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-03-15,3.0,1
@@ -1638,6 +1796,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-06,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-08,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-11,0.0,0
+66082004,Formigueres,Capcir - Pimorent,1495,2026-04-14,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-16,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-18,0.0,0
 66082004,Formigueres,Capcir - Pimorent,1495,2026-04-21,0.0,0
@@ -1664,13 +1823,13 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66082400,Formiguere,Capcir - Pimorent,1753,2019-01-11,15.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2019-02-22,80.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2019-02-25,80.0,1
-66082400,Formiguere,Capcir - Pimorent,1753,2019-03-22,50.0,1
+66082400,Formiguere,Capcir - Pimorent,1753,2019-03-22,50.0,0
 66082400,Formiguere,Capcir - Pimorent,1753,2020-12-26,40.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2022-01-17,150.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2022-01-30,140.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2025-02-13,60.0,1
-66082400,Formiguere,Capcir - Pimorent,1753,2025-02-20,50.0,1
-66082400,Formiguere,Capcir - Pimorent,1753,2025-02-23,57.0,1
+66082400,Formiguere,Capcir - Pimorent,1753,2025-02-20,50.0,0
+66082400,Formiguere,Capcir - Pimorent,1753,2025-02-23,57.0,0
 66082400,Formiguere,Capcir - Pimorent,1753,2025-03-17,70.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2025-12-30,65.0,1
 66082400,Formiguere,Capcir - Pimorent,1753,2026-01-14,120.0,1
@@ -1688,16 +1847,15 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-02-03,125.0,1
 66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-02-23,105.0,1
 66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-02-25,105.0,1
-66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-02,80.0,0
-66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-15,75.0,0
-66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-17,75.0,0
-66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-20,65.0,0
-66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-04-06,18.0,0
+66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-02,80.0,1
+66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-15,75.0,1
+66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-17,75.0,1
+66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-03-20,65.0,1
+66098400,Capcir Nordique,Capcir - Pimorent,1868,2026-04-06,18.0,1
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-02,0.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-04,0.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-07,0.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-09,0.0,0
-66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-17,2.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-19,0.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-27,0.0,0
 66117001,Mont Louis,Capcir - Pimorent,1600,2018-12-29,0.0,0
@@ -1786,8 +1944,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2022-03-26,90.0,1
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2022-12-21,40.0,1
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2022-12-28,10.0,1
-66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-05,25.0,0
-66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-07,25.0,0
+66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-05,25.0,1
+66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-07,25.0,1
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-12,29.0,1
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-20,90.0,1
 66147402,Porte-Puymorens,Capcir - Pimorent,2087,2023-01-25,100.0,1
@@ -1938,7 +2096,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66157001,Railleu,Capcir - Pimorent,1366,2022-06-01,0.0,0
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-01-12,20.0,1
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-01-20,1.0,1
-66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-01-22,0.0,1
+66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-01-22,0.0,0
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-01-27,0.0,0
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-02-04,0.0,0
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2024-02-14,0.0,0
@@ -1964,7 +2122,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2026-03-02,60.0,1
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2026-03-07,60.0,1
 66188401,St Pierre Dels Forcats,Cerdanya - Canigó,2350,2026-03-20,45.0,1
-66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2017-11-07,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2017-11-14,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2017-11-17,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2018-12-02,0.0,0
@@ -1999,8 +2156,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-05-13,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-05-23,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-05-31,0.0,0
-66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-04,0.0,0
-66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-17,4.0,0
+66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-17,4.0,1
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-19,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-24,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2019-11-27,0.0,0
@@ -2017,7 +2173,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-02-20,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-02-22,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-03-01,0.0,0
-66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-03-08,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-03-11,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-03-21,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-04-05,0.0,0
@@ -2029,6 +2184,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-11-18,0.0,0
 66192003,La Cassagne- S H E M,Capcir - Pimorent,1151,2020-11-23,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2017-11-07,9.0,1
+66202001,Targasonne,Capcir - Pimorent,1600,2017-11-14,1.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2017-11-17,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2018-04-01,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2018-04-18,0.0,0
@@ -2050,7 +2206,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2019-01-31,46.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2019-02-12,17.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2019-02-15,14.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2019-02-17,11.0,0
+66202001,Targasonne,Capcir - Pimorent,1600,2019-02-22,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-02-25,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-02-27,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-03-02,0.0,0
@@ -2059,8 +2215,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2019-03-22,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-03-24,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-03-27,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2019-03-29,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2019-04-13,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-04-28,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-05-01,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2019-05-06,0.0,0
@@ -2089,7 +2243,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2020-02-20,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-02-22,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-03-01,0.0,1
-66202001,Targasonne,Capcir - Pimorent,1600,2020-03-08,4.0,0
+66202001,Targasonne,Capcir - Pimorent,1600,2020-03-08,4.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2020-03-11,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-03-21,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-04-05,0.0,0
@@ -2100,7 +2254,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2020-05-17,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-05-20,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-05-22,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2020-05-25,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-05-27,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-05-30,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-11-01,0.0,0
@@ -2110,7 +2263,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2020-11-21,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-11-23,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2020-12-18,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2020-12-26,16.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2020-12-31,11.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2021-01-12,8.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2021-01-15,3.0,1
@@ -2126,6 +2278,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2021-03-31,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2021-04-02,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2021-04-05,0.0,0
+66202001,Targasonne,Capcir - Pimorent,1600,2021-04-07,0.0,0
+66202001,Targasonne,Capcir - Pimorent,1600,2021-04-12,1.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2021-04-15,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2021-05-20,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2021-05-27,0.0,0
@@ -2137,7 +2291,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2021-12-21,20.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2021-12-23,18.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2021-12-26,10.0,1
-66202001,Targasonne,Capcir - Pimorent,1600,2021-12-31,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2022-01-15,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2022-01-17,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2022-01-22,0.0,0
@@ -2223,7 +2376,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2024-05-09,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2024-05-11,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2024-05-31,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2024-11-05,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2024-11-15,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2024-11-17,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2024-11-27,0.0,0
@@ -2240,7 +2392,6 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2025-02-13,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2025-02-15,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2025-02-20,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2025-02-23,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2025-03-05,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2025-03-17,7.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2025-03-30,0.0,0
@@ -2270,8 +2421,8 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66202001,Targasonne,Capcir - Pimorent,1600,2025-12-30,6.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2026-01-01,6.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2026-01-06,0.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2026-01-11,31.0,0
-66202001,Targasonne,Capcir - Pimorent,1600,2026-01-14,19.0,0
+66202001,Targasonne,Capcir - Pimorent,1600,2026-01-11,31.0,1
+66202001,Targasonne,Capcir - Pimorent,1600,2026-01-14,19.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2026-02-03,28.0,1
 66202001,Targasonne,Capcir - Pimorent,1600,2026-02-23,0.0,0
 66202001,Targasonne,Capcir - Pimorent,1600,2026-02-25,0.0,0
@@ -2318,15 +2469,15 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2018-12-09,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2018-12-19,10.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2018-12-29,5.0,1
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-01-03,4.0,0
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-01-03,4.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-02-12,44.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-02-17,41.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-02-22,38.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-02-27,34.0,1
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-03-14,21.0,0
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-03-14,21.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-03-24,7.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-04-13,20.0,1
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-04-28,0.0,0
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-04-28,0.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-05-13,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-05-23,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2019-11-04,0.0,0
@@ -2367,18 +2518,19 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2022-12-28,2.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-01-07,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-01-12,0.0,0
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-03-28,0.0,1
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-03-28,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-04-07,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-04-17,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-05-02,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-05-17,15.0,1
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-11-08,1.0,1
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-11-08,1.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-11-18,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-12-03,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-12-18,1.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2023-12-23,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-01-12,15.0,1
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-01-22,4.0,1
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-01-20,5.0,0
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-01-22,4.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-01-27,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-02-06,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-03-12,37.0,1
@@ -2386,7 +2538,7 @@ codi,nom,zona,alt,data,gruix_cm,neu
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-04-21,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-05-11,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-05-31,0.0,0
-66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-11-17,0.0,1
+66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-11-17,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-11-27,0.0,0
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-12-17,28.0,1
 66204400,Canigou-Nivose,Cerdanya - Canigó,2160,2024-12-27,25.0,1

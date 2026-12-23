@@ -1,11 +1,11 @@
 {
  "versio": 1,
- "generat": "2026-12-22T22:26:55Z",
- "signatura": "568b505256f6324b",
+ "generat": "2026-12-23T14:35:37Z",
+ "signatura": "070edd5f2ea0c822",
  "limits": [
   [
-   42.42882,
-   1.4078
+   42.41987,
+   1.41374
   ],
   [
    42.6559,
@@ -15,11 +15,11 @@
  "projeccio": "EPSG:3857",
  "mida": [
   800,
-  651
+  688
  ],
  "mida_hd": [
   1600,
-  1302
+  1376
  ],
  "setmanes": [
   "11-01",
@@ -97,9 +97,9 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 310300,
+  "amb_mediana": 320750,
   "poques_dades": 0,
-  "ambit": 311339
+  "ambit": 321928
  },
  "anomalia": {
   "data": "2026-12-15",
@@ -120,49 +120,49 @@
   "n_temporades": 10,
   "km2": {
    "Tota l'àrea": {
-    "falta": 136.3,
+    "falta": 136.0,
     "poc_habitual": 0.2,
-    "com_sempre": 97.2,
+    "com_sempre": 96.8,
     "no_vist": 0.0,
-    "habitual": 232.8,
-    "neu_avui": 97.4,
-    "ambit": 468.5
+    "habitual": 231.9,
+    "neu_avui": 97.0,
+    "ambit": 469.0
    },
    "Canillo": {
-    "falta": 43.9,
+    "falta": 44.0,
     "poc_habitual": 0.0,
     "com_sempre": 27.6,
     "no_vist": 0.0,
-    "habitual": 71.3,
+    "habitual": 71.4,
     "neu_avui": 27.6,
     "ambit": 108.8
    },
    "Encamp": {
-    "falta": 34.3,
+    "falta": 33.9,
     "poc_habitual": 0.0,
-    "com_sempre": 25.8,
+    "com_sempre": 25.4,
     "no_vist": 0.0,
-    "habitual": 60.0,
-    "neu_avui": 25.8,
-    "ambit": 82.5
+    "habitual": 59.3,
+    "neu_avui": 25.4,
+    "ambit": 81.6
    },
    "Ordino": {
     "falta": 25.1,
     "poc_habitual": 0.0,
-    "com_sempre": 22.4,
+    "com_sempre": 22.3,
     "no_vist": 0.0,
     "habitual": 47.2,
     "neu_avui": 22.4,
     "ambit": 85.1
    },
    "La Massana": {
-    "falta": 13.1,
+    "falta": 13.2,
     "poc_habitual": 0.0,
     "com_sempre": 8.8,
     "no_vist": 0.0,
-    "habitual": 21.8,
-    "neu_avui": 8.9,
-    "ambit": 64.9
+    "habitual": 21.9,
+    "neu_avui": 8.8,
+    "ambit": 65.0
    },
    "Andorra la Vella": {
     "falta": 1.4,
@@ -174,22 +174,22 @@
     "ambit": 24.5
    },
    "Sant Julià de Lòria": {
-    "falta": 3.7,
+    "falta": 3.3,
     "poc_habitual": 0.0,
-    "com_sempre": 0.7,
+    "com_sempre": 0.6,
     "no_vist": 0.0,
-    "habitual": 4.3,
-    "neu_avui": 0.7,
-    "ambit": 54.8
+    "habitual": 3.8,
+    "neu_avui": 0.6,
+    "ambit": 55.9
    },
    "Escaldes-Engordany": {
-    "falta": 14.8,
+    "falta": 15.0,
     "poc_habitual": 0.0,
     "com_sempre": 12.0,
     "no_vist": 0.0,
-    "habitual": 26.7,
+    "habitual": 26.9,
     "neu_avui": 12.0,
-    "ambit": 48.0
+    "ambit": 48.2
    }
   }
  },

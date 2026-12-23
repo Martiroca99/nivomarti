@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=0ccd2add"></script>
+  <script src="i18n/es.js?v=50474efe"></script>
   <script src="i18n/idioma.js?v=13"></script>
 <script>/* Regió: les peticions de «dades/…» van a arago/dades/ (el relleu és el mateix per a tot el Pirineu aragonès) */
   (function () {
@@ -31,7 +31,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>¿Hay nieve en el Pirineo aragonés? Superficie nevada, cota y mapa · La nieve en cifras</title>
-  <meta name="description" content="Estado de la nieve en el Pirineo aragonés, imagen del 15 de diciembre de 2026: 565 km² de nieve (22 % del terreno por encima de 1.000 m), 7.ª de 7 temporadas de más a menos nieve y el 39 % de lo habitual. Mapa, cota y espesor de nieve estimado.">
+  <meta name="description" content="Estado de la nieve en el Pirineo aragonés, imagen del 15 de diciembre de 2026: 602 km² de nieve (22,8 % del terreno por encima de 1.000 m), 7.ª de 7 temporadas de más a menos nieve y el 40 % de lo habitual. Mapa, cota y espesor de nieve estimado.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/arago/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -67,7 +67,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu aragonès» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -171,10 +171,12 @@
     .regions-menu a[aria-current] { font-weight: 700; }
     /* Una altra regió al mapa: contorn blanc sense omplir (les zones analitzades el tenen taronja) i tota la forma es pot clicar; en
        passar-hi, s'aclareix una mica. Andorra no porta cap rètol (Martí, 22-XII-2026: es notava massa); el botó de tornada, sí. */
-    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s, stroke-width .2s; }
-    .regio-contorn.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-contorn { stroke: none; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s; }
     .regio-sobre .regio-contorn { fill-opacity: .15; }
-    .regio-sobre .regio-contorn.destaca { stroke-width: 3; }
+    /* La línia va a part de la forma: a cada frontera n'hi ha una de sola (scripts/contorns_regions.py) */
+    .regio-linia { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: none; transition: stroke-width .2s; filter: drop-shadow(0 0 1.5px rgba(10, 25, 50, .9)); }   /* l'ombra: que es vegi també sobre la neu */
+    .regio-linia.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-sobre .regio-linia.destaca { stroke-width: 3; }
     .regio-nom { width: 0 !important; height: 0 !important; }
     .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
       box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
@@ -258,7 +260,7 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/arago/#pagina", "url": "https://laneuenxifres.cat/es/arago/", "name": "La nieve en el Pirineo aragonés en cifras", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/arago/#molla"}, "description": "Estado de la nieve en el Pirineo aragonés, imagen del 15 de diciembre de 2026: 565 km² de nieve (22 % del terreno por encima de 1.000 m), 7.ª de 7 temporadas de más a menos nieve y el 39 % de lo habitual. Mapa, cota y espesor de nieve estimado.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "La nieve en el Pirineo aragonés en cifras", "item": "https://laneuenxifres.cat/es/arago/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/arago/#pagina", "url": "https://laneuenxifres.cat/es/arago/", "name": "La nieve en el Pirineo aragonés en cifras", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/arago/#molla"}, "description": "Estado de la nieve en el Pirineo aragonés, imagen del 15 de diciembre de 2026: 602 km² de nieve (22,8 % del terreno por encima de 1.000 m), 7.ª de 7 temporadas de más a menos nieve y el 40 % de lo habitual. Mapa, cota y espesor de nieve estimado.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "La nieve en el Pirineo aragonés en cifras", "item": "https://laneuenxifres.cat/es/arago/"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/arago/">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/arago/">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/arago/">
@@ -801,7 +803,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
     })();</script>
   </div>
-  <p class="avis-revisio" style="margin:14px 0;padding:10px 14px;border-left:4px solid #d9660a;background:rgba(217,102,10,.12);border-radius:0 8px 8px 0">Estamos corrigiendo los límites de esta región. Ahora falta terreno en la frontera y las cifras pueden ser más bajas de lo debido.</p>
   <p class="resposta-curta" id="resposta-curta" translate="no"></p>
   <div class="avis" id="avis-exemple" hidden></div>
   <div class="avis" data-avis-dada hidden></div>
@@ -838,13 +839,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
     <p class="ra-quan" id="ra-quan" translate="no" hidden></p>
     <div class="ra-files">
-    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">565</b> <span>km² de nieve</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">7.ª de 7</b> <span id="ra-pos-t">temporadas, de más a menos nieve</span></span></p>
-    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">22 %</b> <span id="ra-pct-t">del terreno por encima de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">39 %</b> <span id="ra-hab-t">de lo habitual</span></span></p>
+    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">602</b> <span>km² de nieve</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">7.ª de 7</b> <span id="ra-pos-t">temporadas, de más a menos nieve</span></span></p>
+    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">22,8 %</b> <span id="ra-pct-t">del terreno por encima de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">40 %</b> <span id="ra-hab-t">de lo habitual</span></span></p>
     </div>
     <!-- La targeta «Superfície nevada estimada» repetia aquestes xifres: d'aquí només es veuen la «i» i el canvi des de l'última visita (origen.js, app.js).
          La presentació i les proves en llegeixen el text -->
     <div class="ra-repe" data-origen="sup"><span class="etiqueta">Superficie nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <p class="ra-frase" id="ra-frase" translate="no">En la última imagen despejada del satélite Sentinel-2, del 15 de diciembre de 2026, hay 565 km² de nieve en el Pirineo aragonés: el 22 % del terreno por encima de 1.000 m y el 39 % de la superficie nevada habitual para esta fecha. Para esta fecha, es la menos nevada de 7 temporadas.</p>
+    <p class="ra-frase" id="ra-frase" translate="no">En la última imagen despejada del satélite Sentinel-2, del 15 de diciembre de 2026, hay 602 km² de nieve en el Pirineo aragonés: el 22,8 % del terreno por encima de 1.000 m y el 40 % de la superficie nevada habitual para esta fecha. Para esta fecha, es la menos nevada de 7 temporadas.</p>
   </div>
   <!-- La comparació amb l'habitual, en una barra: el que ja diuen la frase de dalt i les xifres no es repeteix (avanc-t i avanc-s
        queden al codi: els llegeixen «D'on surt aquesta xifra», la presentació i app.js) -->
@@ -871,7 +872,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="es/com-funciona.html#ind-solana" title="Cuántos metros más arriba empieza la nieve en las solanas (sur) que en las umbrías (norte), comparado con todas las imágenes Sentinel-2 desde 2017." aria-label="Cómo se calcula la diferencia entre solana y umbría"></a></span></div>
   </div>
-  <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="es/com-funciona.html#parametres">todos los parámetros</a>) pero con otra máscara de nubes · aquí todavía no se ha contrastado con medidas de espesor en tierra · límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, las cuatro comarcas del boletín de aludes hasta 2025 · <a href="es/sobre.html#citar">cómo citarlo</a></p>
+  <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="es/com-funciona.html#parametres">todos los parámetros</a>) pero con otra máscara de nubes · aquí todavía no se ha contrastado con medidas de espesor en tierra · límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, las cuatro comarcas del boletín de aludes hasta 2025, hasta la frontera de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="es/sobre.html#citar">cómo citarlo</a></p>
   
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapas de la temporada">
@@ -963,12 +964,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <footer data-dades="dades/actual.json" data-camp="actualitzat">
   <a href="es/sobre.html" rel="author">Martí Roca Camps</a> · <span id="any"></span> · <a href="es/clima.html">Clima y tendencias</a> · <a href="es/muntanya.html">En la montaña</a> · <a href="es/hidrologia.html">Hidrología nival</a> · <a href="es/cronica.html">Crónica semanal</a> · <a href="es/com-funciona.html">Cómo funciona</a> · <a href="es/com-funciona.html#dades">Datos y créditos</a> · <a href="es/sobre.html">Sobre el proyecto</a> · <a href="es/com-funciona.html#descarrega">Descarga los datos (CSV)</a> ·
   <a href="es/">La nieve en el Pirineo catalán</a>
-  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 y DEM (ESA), ESA WorldCover y zonas de EAWS; mapas de fondo, ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
+  <p class="peu-llicencia">Datos revisados el <time id="dades-act">…</time> · Datos y mapas bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener" target="_blank">CC BY 4.0</a> · Fuentes: Copernicus Sentinel-2 y DEM (ESA), ESA WorldCover, zonas de EAWS y OpenStreetMap; mapas de fondo, ICGC · <a href="es/sobre.html#citar">Cómo citarlo</a> · <a href="es/premsa.html">Prensa</a></p>
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
 
-<script src="comu.js?v=182" defer></script>
+<script src="comu.js?v=184" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
@@ -982,7 +983,7 @@ quanScripts(function () {
   var ZONA_TOTA = "Tota l'àrea";
   // Denominador dels % de tota l'àrea: terreny per sobre de 1.000 m de les 7 zones (ICGC). No ve a les dades: es treu
   // de la imatge amb més % nevat (km² ÷ %), on l'arrodoniment del % pesa menys, i es dona arrodonit a 10 km².
-  var AREA_TOTA_KM2 = 2570;
+  var AREA_TOTA_KM2 = 2640;
   function areaDe(dies, zona) {
     var b = null;
     dies.forEach(function (d) { var z = d.zones && d.zones[zona]; if (z && z.pct_nevat >= 20 && z.neu_est_ha != null && (!b || z.pct_nevat > b.pct_nevat)) { b = z; } });
@@ -2665,9 +2666,10 @@ quanScripts(function () {
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
+    if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
-    var neu = capaNeu(m, { opacity: 0.9, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    var neu = capaNeu(m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
@@ -2907,7 +2909,7 @@ quanScripts(function () {
       var caixa = mapaL.getContainer();
       // La neu de les altres regions, quan el mapa ja té la del Pirineu aragonès. Si la seva imatge és d'un altre dia, es diu al peu
       var posaNeu = function () {
-        window.neuRegions(neu, gj, { opacity: 0.9, className: 'capa-neu' }).then(function (rs) {
+        window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
           if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
@@ -2917,7 +2919,7 @@ quanScripts(function () {
         });
       };
       if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
-      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
+      L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
         var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
         var entra = function () { return (r.retol === false && mapaL.getZoom() <= 9.5) || mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
@@ -2944,6 +2946,7 @@ quanScripts(function () {
           if (!dins.equals(lloc)) { boto.setLatLng(mapaL.containerPointToLatLng(dins)); }
         }
       } }).addTo(mapaL).bringToBack();
+      L.geoJSON(gj.linies || [], { interactive: false, style: function (f) { return { className: 'regio-linia' + (f.properties.retol ? '' : ' destaca') }; } }).addTo(mapaL);
     }).catch(function () {});   // sense el contorn, queda el botó
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
