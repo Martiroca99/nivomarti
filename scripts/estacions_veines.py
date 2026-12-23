@@ -8,19 +8,22 @@ python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per 
   Alguns punts només tenen lectures de la primavera passada: no es dona res de més de DIES dies.
 - AEMET (OpenData): Cerler-Cogulla, automàtica, amb la lectura de cada hora. Cal la clau gratuïta, a la variable
   AEMET_API_KEY; sense clau se la salta. Se n'ha de citar l'autoria.
+- Confederació Hidrogràfica de l'Ebre (API Open Data del SAIH): telenivòmetres. Cal la clau, a la variable SAIH_API_KEY;
+  sense clau se'ls salta. Dades provisionals; l'avís legal en permet la reproducció citant l'origen. Només dona l'última
+  lectura: les anteriors surten del fitxer que ja teníem desat.
 El robot (.github/workflows/estacions-veines.yml) ho desa a la branca «veines-ara». Si una font falla, es conserven les
 seves lectures anteriors mentre no caduquin.
-Els telenivòmetres de la Confederació de l'Ebre (Airoto, Aixeus, Ordiceto, la Besurta) no hi són: saihebro.com no respon a
-les màquines de GitHub (comprovat el 23-12-2026), que és on corre el robot.
 """
 import csv
 import gzip
 import io
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -32,6 +35,7 @@ import gruix_pastuira  # noqa: E402
 
 ANTERIOR = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'
 AEMET = 'https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/'
+SAIH = 'https://www.saihebro.com/datos/apiopendata'
 FRANCA = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/data/'
 MADRID = ZoneInfo('Europe/Madrid')
 DIES, MAX, ALT_MIN = 4, 600, 1400
@@ -40,6 +44,13 @@ MARC = (42.08, 42.90, 0.22, 2.83)          # latituds i longituds del marc del m
 PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
 # Coordenades de la fitxa de l'estació a aemet.es
 ARAGO = {'9839V': ('Cerler-Cogulla', 2374, 42.5550, 0.5431)}
+# Coordenades i altitud de la fitxa de cada telenivòmetre
+TELENIVOMETRES = {
+    'N006': ('Ordiceto', 2380, 42.6685, 0.2768),
+    'N010': ('Airoto', 2380, 42.7032, 1.0255),
+    'N011': ('Aixeus', 2400, 42.6100, 1.3676),
+    'N015': ('La Besurta', 1930, 42.6767, 0.6542),
+}
 AUTOMATIQUES = {
     '09': {'09024004': 'Aston', '09285400': "Port d'Aula"},
     '65': {'65283001': 'Loudervielle'},
@@ -93,6 +104,31 @@ def baixa_aemet(codi, clau):
     if r.get('estado') != 200 or not r['datos'].startswith('https://opendata.aemet.es/'):
         raise ValueError(f"resposta {r.get('estado')}")
     return baixa(r['datos'])[0]
+
+
+def saih(dades):
+    """Última altura de neu de cada telenivòmetre (senyal N006Z02NIEVE i semblants), en hora peninsular."""
+    llista = []
+    r = json.loads(dades.decode('utf-8', 'replace'))
+    if not isinstance(r, list):
+        raise ValueError('resposta que no és una llista de senyals')
+    for s in r:
+        codi, valor = str(s.get('senal'))[:4], str(s.get('valor') if s.get('valor') is not None else '').strip().replace(',', '.')
+        if codi not in TELENIVOMETRES or s['senal'] != codi + 'Z02NIEVE' or not re.fullmatch(r'\d+(\.\d+)?', valor):
+            continue
+        t = data_saih(s['fecha']).replace(tzinfo=MADRID)
+        nom, alt, lat, lon = TELENIVOMETRES[codi]
+        llista.append(estacio(codi, nom, alt, lat, lon, 'che', False, [[int(t.timestamp()), round(float(valor))]]))
+    return llista
+
+
+def data_saih(text):
+    for f in ('%d/%m/%Y %H:%M', '%d/%m/%Y %H:%M:%S', '%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M'):
+        try:
+            return datetime.strptime(text, f)
+        except ValueError:
+            pass
+    raise ValueError(f'data desconeguda: {text!r}')
 
 
 def automatiques(dades, noms, ara):
@@ -153,6 +189,12 @@ def main(sortida):
         fonts['AEMET'] = lambda: [e for codi in ARAGO for e in aemet(baixa_aemet(codi, clau), codi)]
     else:
         print('AEMET: sense clau, no es llegeix')
+    clau_saih = os.environ.get('SAIH_API_KEY', '').strip()
+    if clau_saih:
+        senyals = ','.join(c + 'Z02NIEVE' for c in TELENIVOMETRES)
+        fonts["Confederació de l'Ebre"] = lambda: saih(baixa(SAIH + '?' + urllib.parse.urlencode({'senal': senyals, 'inicio': '', 'apikey': clau_saih}))[0])
+    else:
+        print("Confederació de l'Ebre: sense clau, no es llegeix")
     for dep, noms in AUTOMATIQUES.items():
         # El nom del fitxer porta els dos anys que cobreix i canvia al gener
         def llegeix(dep=dep, noms=noms):
