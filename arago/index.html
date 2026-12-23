@@ -29,7 +29,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hi ha neu al Pirineu aragonès? Superfície nevada, cota i mapa · La neu en xifres</title>
-  <meta name="description" content="Estat de la neu al Pirineu aragonès, imatge del 15 de desembre de 2026: 565 km² de neu (22 % del terreny per sobre de 1.000 m). Mapa, cota i gruix de neu estimat.">
+  <meta name="description" content="Estat de la neu al Pirineu aragonès, imatge del 15 de desembre de 2026: 565 km² de neu (22 % del terreny per sobre de 1.000 m), 7a de 7 temporades de més a menys neu i el 39 % de l'habitual. Mapa, cota i gruix de neu estimat.">
   <link rel="canonical" href="https://laneuenxifres.cat/arago/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ca_ES">
@@ -256,7 +256,7 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/arago/#pagina", "url": "https://laneuenxifres.cat/arago/", "name": "La neu al Pirineu aragonès en xifres", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/arago/#molla"}, "description": "Estat de la neu al Pirineu aragonès, imatge del 15 de desembre de 2026: 565 km² de neu (22 % del terreny per sobre de 1.000 m). Mapa, cota i gruix de neu estimat.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "La neu al Pirineu aragonès en xifres", "item": "https://laneuenxifres.cat/arago/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/arago/#pagina", "url": "https://laneuenxifres.cat/arago/", "name": "La neu al Pirineu aragonès en xifres", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/arago/#molla"}, "description": "Estat de la neu al Pirineu aragonès, imatge del 15 de desembre de 2026: 565 km² de neu (22 % del terreny per sobre de 1.000 m), 7a de 7 temporades de més a menys neu i el 39 % de l'habitual. Mapa, cota i gruix de neu estimat.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/arago.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/arago/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "La neu al Pirineu aragonès en xifres", "item": "https://laneuenxifres.cat/arago/"}]}]}</script>
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/arago/">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/arago/">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/arago/">
@@ -835,13 +835,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
     <p class="ra-quan" id="ra-quan" translate="no" hidden></p>
     <div class="ra-files">
-    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">565</b> <span>km² de neu</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">–</b> <span id="ra-pos-t">temporades, de més a menys neu</span></span></p>
-    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">22 %</b> <span id="ra-pct-t">del terreny per sobre de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">–</b> <span id="ra-hab-t">de l'habitual (sense prou temporades)</span></span></p>
+    <p class="ra-xifres"><span class="ra-x ra-x-km"><b id="ra-km">565</b> <span>km² de neu</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">7a de 7</b> <span id="ra-pos-t">temporades, de més a menys neu</span></span></p>
+    <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">22 %</b> <span id="ra-pct-t">del terreny per sobre de 1.000 m</span></span><span class="ra-x"><b id="ra-hab">39 %</b> <span id="ra-hab-t">de l'habitual</span></span></p>
     </div>
     <!-- La targeta «Superfície nevada estimada» repetia aquestes xifres: d'aquí només es veuen la «i» i el canvi des de l'última visita (origen.js, app.js).
          La presentació i les proves en llegeixen el text -->
     <div class="ra-repe" data-origen="sup"><span class="etiqueta">Superfície nevada estimada</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
-    <p class="ra-frase" id="ra-frase" translate="no">A l'última imatge clara del satèl·lit Sentinel-2, del 15 de desembre de 2026, hi ha 565 km² de neu al Pirineu aragonès: el 22 % del terreny per sobre de 1.000 m.</p>
+    <p class="ra-frase" id="ra-frase" translate="no">A l'última imatge clara del satèl·lit Sentinel-2, del 15 de desembre de 2026, hi ha 565 km² de neu al Pirineu aragonès: el 22 % del terreny per sobre de 1.000 m i el 39 % de la superfície nevada habitual per aquesta data. Per aquesta data, és la menys nevada de 7 temporades.</p>
   </div>
   <!-- La comparació amb l'habitual, en una barra: el que ja diuen la frase de dalt i les xifres no es repeteix (avanc-t i avanc-s
        queden al codi: els llegeixen «D'on surt aquesta xifra», la presentació i app.js) -->
@@ -868,7 +868,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="com-funciona.html#ind-solana" title="Quants metres més amunt comença la neu a les solanes (sud) que a les obagues (nord), comparat amb totes les imatges Sentinel-2 des del 2017." aria-label="Com es calcula la diferència entre solana i obaga"></a></span></div>
   </div>
-  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) però amb una altra màscara de núvols · límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, les quatre comarques del butlletí d'allaus fins al 2025 · <a href="sobre.html#citar">com citar-ho</a></p>
+  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) però amb una altra màscara de núvols · aquí encara no s'ha contrastat amb mesures de gruix a terra · límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, les quatre comarques del butlletí d'allaus fins al 2025 · <a href="sobre.html#citar">com citar-ho</a></p>
   
   <div class="grup-pest" id="pest-mapes">
   <div class="pest-barra dins" role="tablist" aria-label="Mapes de la temporada">

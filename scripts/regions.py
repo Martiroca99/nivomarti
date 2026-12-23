@@ -46,7 +46,6 @@ PROCEDENCIA = {
 }
 
 
-# Fora d'Andorra, el mapa no s'ha contrastat amb estacions de la mateixa regió: es diu
 PROCEDENCIA_ZONES = {
     'ca': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
           'però amb una altra màscara de núvols · {prova}límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits} · '
@@ -60,17 +59,34 @@ PROCEDENCIA_ZONES = {
 }
 
 
+# El resultat de comparar el mapa amb el gruix mesurat. Sense dades/validacio.json (l'Aragó), es diu que no s'ha pogut fer
+PROVA_ZONES = {
+    'ca': 'contrastat amb {estacions} punts de mesura de Météo-France: el mapa i el punt coincideixen el {exactitud} % de les vegades i, '
+          'quan hi ha {gruix} cm de neu o més, el mapa la veu el {vista} % (<a href="{parelles}" download>{n} comparacions</a>) · ',
+    'es': 'contrastado con {estacions} puntos de medida de Météo-France: el mapa y el punto coinciden el {exactitud} % de las veces y, '
+          'cuando hay {gruix} cm de nieve o más, el mapa la ve el {vista} % (<a href="{parelles}" download>{n} comparaciones</a>) · ',
+    'en': 'checked against {estacions} Météo-France measuring points: map and point agree {exactitud} % of the time and, '
+          'when there are {gruix} cm of snow or more, the map sees it {vista} % of the time (<a href="{parelles}" download>{n} comparisons</a>) · ',
+}
+SENSE_PROVA = {
+    'ca': "aquí encara no s'ha contrastat amb mesures de gruix a terra · ",
+    'es': 'aquí todavía no se ha contrastado con medidas de espesor en tierra · ',
+    'en': 'not yet checked here against snow depth measured on the ground · ',
+}
+
+
 def procedencia(carpeta, idioma):
-    """La línia de fonts i, si n'hi ha, el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_andorra.py)."""
-    if carpeta != 'andorra':
-        r = REGIONS[carpeta]
-        return PROCEDENCIA_ZONES[idioma].format(limits=r['limits'][idioma], prova=r['prova'][idioma])
-    with open(os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), encoding='utf-8') as f:
-        v = json.load(f)
-    f, g = v['fiables'], v['neu_10cm']
-    return PROCEDENCIA[idioma].format(
-        estacions=f['estacions'], exactitud=round(100 * f['exactitud']), gruix=v['parametres']['gruix_min_cm'], vista=round(100 * g['vista'] / g['n']),
-        parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
+    """La línia de fonts i, si n'hi ha, el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_*.py)."""
+    fitxer, xifres = os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), None
+    if os.path.exists(fitxer):
+        with open(fitxer, encoding='utf-8') as f:
+            v = json.load(f)
+        f, g = v.get('fiables') or v['tots'], v['neu_10cm']
+        xifres = dict(estacions=f['estacions'], exactitud=round(100 * f['exactitud']), gruix=v['parametres']['gruix_min_cm'], vista=round(100 * g['vista'] / g['n']),
+                      parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
+    if carpeta == 'andorra':
+        return PROCEDENCIA[idioma].format(**xifres)
+    return PROCEDENCIA_ZONES[idioma].format(limits=REGIONS[carpeta]['limits'][idioma], prova=PROVA_ZONES[idioma].format(**xifres) if xifres else SENSE_PROVA[idioma])
 
 
 def targeta(id_, href, icona, etiqueta, valor, sota):
@@ -82,8 +98,6 @@ def enllacos_oficials(allaus, previsio):
     return '<div class="rd-graella">\n      %s\n      %s\n    </div>' % (
         targeta('rd-allaus', allaus[0], '⚠️', "Perill d'allaus", *allaus[1:]), targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
 
-
-SENSE_PROVA = {i: '' for i in ('ca', 'es', 'en')}
 
 # De cada regió: el nom amb la preposició que toca («a», «de», article i «tot», sense la primera lletra) i el que no surt de les
 # dades. «parroquies»: les zones són parròquies i els % són del país sencer (Andorra); si no, són zones per sobre de 1.000 m.
@@ -114,7 +128,6 @@ REGIONS = {
         'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i zones d'EAWS; mapes de fons, ICGC",
         'limits': {'ca': "les quatre comarques del butlletí d'allaus fins al 2025", 'es': 'las cuatro comarcas del boletín de aludes hasta 2025',
                    'en': 'the four districts of the avalanche bulletin until 2025'},
-        'prova': SENSE_PROVA,
     },
     'catalunya-nord-arieja': {
         'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
@@ -129,7 +142,6 @@ REGIONS = {
         'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i zones d'EAWS; gruix als punts, Météo-France; mapes de fons, ICGC",
         'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France", 'es': 'los macizos del boletín de aludes de Météo-France',
                    'en': "the massifs of Météo-France's avalanche bulletin"},
-        'prova': SENSE_PROVA,
     },
 }
 MENU = [('./', 'Pirineu català')] + [(k + '/', x['nom']) for k, x in REGIONS.items()]
