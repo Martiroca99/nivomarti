@@ -111,7 +111,7 @@
         var alt = r && r.alt != null ? Math.round(r.alt / 10) * 10 : null;
         var u = enllac(d.cfg, { lat: ll.lat.toFixed(5), lon: ll.lng.toFixed(5), cota: alt });
         p.setContent('<div class="camp-pop">' + (alt != null ? '<b>' + nf(alt) + ' m</b><br>' : '') +
-          (u ? '<a class="camp-boto" href="' + u + '" target="_blank" rel="noopener">📷 La neu començava aquí: envia-ho</a>' : '<span>Aviat podràs enviar observacions des d\'aquí.</span>') + '</div>');
+          (u ? '<a class="camp-boto" href="' + u + '" target="_blank" rel="noopener">📷 La neu començava aquí: envia-ho</a><p class="camp-avis">S\'envia amb el teu compte de GitHub i hi surt el teu nom d\'usuari.</p>' : '<span>Aviat podràs enviar observacions des d\'aquí.</span>') + '</div>');
       });
     });
   }
@@ -151,7 +151,7 @@
           t += '📷 <a href="#camp" data-camp="' + esc(o.id) + '"><span>Observació de camp a prop</span>: <span>neu des de</span> ' + nf(o.cota) + ' m</a> <span class="camp-lloc" translate="no">(' + esc(o.lloc) + ',</span> ' + dataCat(o.data) + ')' +
             (prop.length > 1 ? ' <span>i ' + (prop.length - 1) + ' més</span>' : '');
         }
-        if (u) { t += (t ? ' · ' : '📷 ') + '<a href="' + u + '" target="_blank" rel="noopener">Hi has estat? Envia una observació d\'aquí</a>'; }
+        if (u) { t += (t ? ' · ' : '📷 ') + '<a href="' + u + '" target="_blank" rel="noopener" title="S\'envia amb el teu compte de GitHub i hi surt el teu nom d\'usuari.">Hi has estat? Envia una observació d\'aquí</a>'; }
         el.innerHTML = t; el.hidden = !t;
         var a = el.querySelector('a[data-camp]');
         if (a) {
