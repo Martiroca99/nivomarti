@@ -49,7 +49,7 @@ def compacta(css):
 
 
 def pagines():
-    return sorted(f for d in ('', 'es/', 'en/') for g in ('*.html', 'cims/*.html', 'estacions/*.html', 'refugis/*.html', 'rutes/*.html')
+    return sorted(f for d in ('', 'es/', 'en/') for g in ('*.html', 'cims/*.html', 'estacions/*.html', 'refugis/*.html', 'rutes/*.html', 'gruix/*.html')
                   for f in glob.glob(os.path.join(ARREL, d + g)))
 
 

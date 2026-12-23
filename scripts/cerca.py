@@ -5,6 +5,7 @@ Hi posa, en català, castellà i anglès:
   - els cims, estacions i refugis de muntanya.js (LLOCS, la mateixa llista de tot el web), amb l'enllaç a la seva
     pàgina (cims/, estacions/) o a la fitxa de A la muntanya (muntanya.html#id);
   - les rutes d'esquí de muntanya (dades/llocs.json, pàgines rutes/);
+  - les estacions automàtiques que mesuren el gruix de neu (pàgines gruix/);
   - els altres refugis i cabanes d'OpenStreetMap (dades/refugis.json) dins les zones que no són a LLOCS: obren la fitxa del punt;
   - les 7 zones nivoclimàtiques (obren la fitxa de la zona a la portada);
   - les pàgines del menú, les seccions de cada pàgina («En aquesta pàgina») i els termes del glossari,
@@ -15,6 +16,8 @@ rutes o de seccions, el cercador la segueix. El % nevat d'avui no hi és: cerca.
 sola veritat amb les fitxes).
 """
 import html, json, math, os, re
+
+import fitxes_gruix
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDIOMES = ('ca', 'es', 'en')
@@ -140,6 +143,13 @@ def main():
             continue
         llocs.append(['ruta', noms(r['nom'], nom_ruta(r['nom'], 'es'), nom_ruta(r['nom'], 'en')), r.get('cim_alt'),
                       zona_idx.get(r.get('zona')), 'rutes/%s.html' % rid, rid])
+
+    # Estacions que mesuren el gruix (scripts/fitxes_gruix.py)
+    est, _ = fitxes_gruix.hiverns()
+    for codi, nom in fitxes_gruix.fitxes().items():
+        if os.path.exists(ruta('gruix', nom + '.html')):
+            x = est[codi]
+            llocs.append(['gruix', noms(*(fitxes_gruix.nom_l(x['nom'], l) for l in IDIOMES)), x['z'], zona_de(zones, x['lat'], x['lon']), 'gruix/%s.html' % nom, None])
 
     # Refugis i cabanes d'OSM que no són a LLOCS (a menys de 400 m d'un refugi de LLOCS, o amb el mateix nom a menys de 3 km = el mateix)
     propis = [x for x in llocs_muntanya() if x['tipus'] == 'refugi']

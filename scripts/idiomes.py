@@ -283,7 +283,7 @@ def enllacos(src, pag, idioma, pags):
             if base == '' and not frag:
                 return m.group(0)
             return '%s%s%s/%s%s' % (pre, q, idioma, ('#' + frag) if frag else '', q)
-        if base in pags or base in REGIONS or re.match(r'^(cims|estacions|refugis|rutes)/[\w-]+\.html$', base):   # també les pàgines de scripts/llocs.py
+        if base in pags or base in REGIONS or re.match(r'^(cims|estacions|refugis|rutes|gruix)/[\w-]+\.html$', base):   # també les pàgines de scripts/llocs.py
             return '%s%s%s/%s%s' % (pre, q, idioma, href, q)
         return m.group(0)
     return re.sub(r'(<a\b[^>]*?\shref=)(["\'])([^"\']*)\2', rep, src)

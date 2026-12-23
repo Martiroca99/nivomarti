@@ -31,7 +31,7 @@ from playwright.sync_api import sync_playwright
 ARREL = Path(__file__).resolve().parents[2]
 PAGINES = ['index.html', 'muntanya.html', 'muntanya.html#pica-estats', 'clima.html', 'hidrologia.html', 'laboratori.html', 'validacio.html',
            'cronica.html', 'com-funciona.html', 'postals.html', 'premsa.html', 'sobre.html', 'sortida.html', 'panell.html', 'butlleti.html',
-           'widget.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html']
+           'widget.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'gruix/bonaigua.html']
 NOMES_CA = {'panell.html', 'butlleti.html', 'widget.html'}
 PANTALLES = {'mòbil': (390, 844), 'ordinador': (1366, 860)}
 MAX_ZONES = 8            # zones que s'ensenyen per pàgina; si n'hi ha més, es diu
