@@ -3909,6 +3909,8 @@
  "És el que hi ha nevat després de la imatge del 15 des.": "Es lo que ha nevado después de la imagen del 15 dic.",
  "a Andorra, uns 45 cm": "en Andorra, unos 45 cm",
  "a Andorra, menys de 10 cm": "en Andorra, menos de 10 cm",
+ "sense dada": "sin dato",
+ "Anemòmetre possiblement glaçat": "Anemómetro posiblemente helado",
  "Neu nova i canvi en 24 h <span class=\"beta\">BETA</span>": "Nieve nueva y cambio en 24 h <span class=\"beta\">BETA</span>",
  "Amb el botó engegat, sota el mapa es pot triar també quanta neu ha caigut i quant ha canviat el gruix en les últimes 24 hores. Quan neva 5&nbsp;cm o més, l'error mitjà en un punt és d'uns 6&nbsp;cm.": "Con el botón encendido, debajo del mapa también se puede elegir cuánta nieve ha caído y cuánto ha cambiado el espesor en las últimas 24 horas. Cuando nieva 5&nbsp;cm o más, el error medio en un punto es de unos 6&nbsp;cm.",
  "<b>Neu nova:</b> la pujada més gran del gruix dins de les 24 hores, amb medianes de 3 hores. No s'hi suma el que la neu s'ha assentat mentre nevava, i per això pot quedar curta. La neu que porta el vent hi compta com si fos nova.": "<b>Nieve nueva:</b> la mayor subida del espesor dentro de las 24 horas, con medianas de 3 horas. No se suma lo que la nieve se ha asentado mientras nevaba, y por eso puede quedarse corta. La nieve que trae el viento cuenta como si fuera nueva.",

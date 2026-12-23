@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=c9ac6673"></script>
-  <script src="i18n/idioma.js?v=9"></script>
+  <script src="i18n/en.js?v=9ad4b9cc"></script>
+  <script src="i18n/idioma.js?v=10"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
@@ -1294,8 +1294,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=21',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=17'];
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=22',
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=18'];
 </script>
 <script>
 quanScripts(function () {
