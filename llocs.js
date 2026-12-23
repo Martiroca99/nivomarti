@@ -72,6 +72,7 @@
   quanEsVegi(tall, function () { tall.classList.add('vista'); }, 0.15);
 
   // ---------- Gruix estimat ara (gruix.js, la mateixa regla que el mapa «Gruix de neu» de la portada) ----------
+  // La pàgina ja porta escrit el de l'últim migdia desat, amb la data (scripts/llocs_pagines.py); si el d'ara no es pot calcular, es queda aquell.
   // Es demana quan la xifra s'acosta a la pantalla. És una estimació amb un error gran: sempre amb el marge al costat.
   var gx = document.getElementById('ll-gruix');
   if (gx && L0 && L0.gx) {
@@ -85,7 +86,7 @@
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
-      }).catch(function () { det.textContent = t.falla; });
+      }).catch(function () { if (!gx.dataset.dia) { det.textContent = t.falla; } });
     };
     if ('IntersectionObserver' in window) {
       var ioGx = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { ioGx.disconnect(); vaGruix(); } }, { rootMargin: '300px' });

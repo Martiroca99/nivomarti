@@ -931,10 +931,9 @@ header .primer-pla { fill: var(--terra); }
 .franges span:last-child { right: 0; }
 .records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin-top: 14px; }
 .record {
-  display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 10px 14px; border-radius: 10px;
+  display: grid; align-content: start; padding: 10px 14px; border-radius: 10px;
   background: linear-gradient(160deg, var(--targeta-a), var(--targeta-b)); border: 1px solid var(--targeta-vora);
 }
-.record .ic { grid-row: 1 / span 3; font-size: 1.5rem; width: 1.6em; text-align: center; }
 .record .et { font-size: .8rem; color: var(--suau); }
 .record b { font-size: 1.25rem; color: var(--xifra); }
 .record .det { font-size: .82rem; color: var(--suau); }
@@ -1639,18 +1638,16 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .camp-lloc { color: var(--suau); }
 
 /* ===== Hidrologia entenedora: resposta de dalt, com llegir-la, fonts ===== */
-.resposta { margin: 14px 0 6px; padding: 16px 20px; border-radius: 14px; border-left: 5px solid #7c3aed;
-  background: linear-gradient(160deg, var(--targeta-a), var(--targeta-b)); border-top: 1px solid var(--targeta-vora);
-  border-right: 1px solid var(--targeta-vora); border-bottom: 1px solid var(--targeta-vora); }
+.resposta { margin: var(--esp-2) 0 var(--esp-4); }   /* titular sense caixa, com el de la portada */
 .resposta-cap { margin: 0 0 4px; font-size: .85rem; color: var(--suau); font-weight: 600; }
-.resposta-text { margin: 0; font-size: 1.22rem; line-height: 1.45; color: var(--text); font-weight: 500; }
+.resposta-text { margin: 0 0 2px; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.6rem); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--text); text-align: start; text-wrap: balance; }
+.resposta-peu { margin: 0; font-size: .92rem; line-height: 1.45; color: var(--suau); }
 /* Espais reservats mentre arriben les dades: res no salta (mida de la resposta habitual) */
-.resposta.espera .resposta-text { min-height: 2.9em; }
-@media (max-width: 600px) { .resposta.espera .resposta-text { min-height: 7.25em; } .resposta.espera .resposta-cap { min-height: 3em; } }
+.resposta.espera .resposta-peu { min-height: 1.45em; }
+@media (max-width: 600px) { .resposta.espera .resposta-text { min-height: 2.4em; } .resposta.espera .resposta-peu { min-height: 2.9em; } }
 .tria-clima select:empty { min-width: 10em; }
 #h-xips:empty { min-height: 58px; }
 @media (max-width: 600px) { #h-xips:empty { min-height: 130px; } }
-.resposta-text #r-quant { font-weight: 700; color: var(--xifra); }
 .xifra .detall span { display: inline; }
 .com-llegir { margin: 16px 0 4px; padding: 12px 18px; border-radius: 12px; border: 1px dashed var(--targeta-vora); }
 .com-llegir h3 { margin: 4px 0 6px; font-size: 1rem; }
@@ -1666,8 +1663,6 @@ html[data-tema="fosc"] .t-lila { color: #b69cff; }
 .m-detalls > summary { cursor: pointer; color: var(--neu); font-weight: 600; padding: 6px 0; }
 .m-detalls[open] > summary { margin-bottom: 6px; }
 @media (max-width: 600px) {
-  .resposta { padding: 12px 14px; }
-  .resposta-text { font-size: 1.05rem; }
 }
 .fonts-taula td, .fonts-taula th { white-space: normal; }
 .fonts-taula tbody tr { cursor: default; }
@@ -2740,8 +2735,7 @@ details.parametres > summary:focus-visible { outline: 2px solid var(--neu); outl
 /* Rècords de temporada (Clima, Hidrologia): 2 per fila al mòbil en lloc d'un sota l'altre */
 @media (max-width: 600px) {
   .records { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .record { grid-template-columns: 1fr; padding: 9px 11px; }
-  .record .ic { grid-row: auto; width: auto; text-align: left; font-size: 1.1rem; line-height: 1.2; }
+  .record { padding: 9px 11px; }
   .record b { font-size: 1.1rem; }
 }
 /* Títols de secció de la portada: la línia de sota arriba fins als controls (abans s'aturava al final del text) */

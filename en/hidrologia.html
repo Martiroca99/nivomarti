@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=92dbb52a"></script>
+  <script src="i18n/en.js?v=d724ac6d"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow hydrology: snow water by river basin · Snow in Numbers</title>
@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
-  <link rel="stylesheet" href="dades.css?v=30">
+  <link rel="stylesheet" href="estil.min.css?v=2d5de967">
+  <link rel="stylesheet" href="dades.css?v=31">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/hidrologia.html#pagina", "url": "https://laneuenxifres.cat/en/hidrologia.html", "name": "Snow hydrology", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/hidrologia.html#molla"}, "description": "Snow hydrology of the Catalan Pyrenees: snow water equivalent (SWE) in hm³, anomaly relative to the winters since 2000, accumulation and melt balance, volume by river basin and comparison with reservoirs.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/hidrologia_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/hidrologia.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "Snow hydrology", "item": "https://laneuenxifres.cat/en/hidrologia.html"}]}]}</script>
@@ -583,11 +583,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="avis" data-avis-dada hidden></div>
   <div class="avis" id="h-avis" hidden></div>
   <div class="resposta espera" id="h-resposta" aria-live="polite">
-    <p class="resposta-cap"><span id="r-zona"></span> · <span id="r-data"></span></p>
-    <p class="resposta-text"><span id="r-quant">Loading…</span> <span id="r-comp"></span></p>
+    <p class="resposta-cap" id="r-zona"></p>
+    <p class="resposta-text" id="r-quant">Loading…</p>
+    <p class="resposta-peu" id="k-alta-d"></p>
   </div>
   <div class="estat">
-    <div class="xifra"><span class="etiqueta">Water stored in the snow (estimate) <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></span><span class="valor" id="k-alta">–</span><span class="detall" id="k-alta-d"></span></div>
     <div class="xifra"><span class="etiqueta" id="k-anom-et">Snow compared with normal for this date</span><span class="valor" id="k-anom">–</span><span class="detall" id="k-anom-d"></span></div>
     <div class="xifra"><span class="etiqueta">Headwater reservoirs (Ter and Llobregat)</span><span class="valor" id="k-emb">–</span><span class="detall" id="k-emb-d"></span></div>
   </div>
@@ -727,6 +727,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="hidrologia.js?v=51" defer></script>
+<script src="hidrologia.js?v=52" defer></script>
 </body>
 </html>
