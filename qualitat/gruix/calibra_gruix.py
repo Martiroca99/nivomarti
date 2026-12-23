@@ -317,11 +317,13 @@ def main(cau):
         print(marges[-1])
     sat = satellit(mo, p, fora)
     print(sat)
+    fitxer = os.path.join(ARREL, 'dades/gruix_model.json')
+    dia = json.load(open(fitxer, encoding='utf-8')).get('dia')   # el calcula calibra_24h.py
     json.dump({'versio': 2, 'calibrat': dt.date.today().isoformat(), 'des_de': INICI.isoformat(), 'cap_m': CAP, 'abast_km': ABAST_KM, 'pepita': PEPITA,
                'desnivell_m': desn, 'salt_m': salt, 'obaga': OBAGA, 'solana': SOLANA, 'lat_0': LAT_0, 'z_min': Z_MIN, 'min_estacions': 12,
                'nord': {c: v for c, v in nord.items() if v}, 'vent': fora,
-               'marges': marges, 'proves': proves, 'satellit': sat},
-              open(os.path.join(ARREL, 'dades/gruix_model.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+               'marges': marges, 'proves': proves, 'satellit': sat, 'dia': dia},
+              open(fitxer, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     casos = []
     for dia in ('2022-02-10', '2024-03-15', '2025-04-10'):
         g = p.loc[dia].values
