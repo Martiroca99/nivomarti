@@ -67,7 +67,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
+  <link rel="stylesheet" href="estil.min.css?v=69213275">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a la Catalunya Nord i l'Arieja» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -2287,7 +2287,8 @@ quanScripts(function () {
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
     // La dreta: «ara» o qualsevol altre mapa setmanal (el darrer no hi surt: ja és l'«ara»)
     var selB = document.getElementById('comp-tria-b'), vb = selB.value, ara = araSetmanal();
-    var hb = '<option value="">' + etAra(actual && actual.data, true) + '</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
+    var mAra = actual && actual.mapa, dAra = mAra && mAra.clara && visibleDia(mAra.data) < ABANS_MIN_VISIBLE ? mAra.clara.data : actual && actual.data;   // la mateixa imatge que es compara
+    var hb = '<option value="">' + etAra(dAra, true) + '</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
     if (selB.innerHTML !== hb) { selB.innerHTML = hb; }
     if (vb && [].some.call(selB.options, function (o) { return o.value === vb; })) { selB.value = vb; }
     if (selB.value && !sel.value) { selB.value = ''; }
