@@ -67,7 +67,7 @@
 
   // [id, nom, tipus, lat, lon, altitud, orientació principal (de la ruta o de les pistes)] · cims: coordenades del cim a OpenStreetMap
   // (dades/cims.json); estacions: tros de les seves pistes d'OSM (dades/pistes) a l'altitud indicada, o la base si OSM no en té (refugi del Gall Fer, de l'Arp i Cap del Rec), i
-  // orientació on miren més pistes; refugis: dades/refugis.json. scripts/llocs.py llegeix aquesta llista per fer les pàgines dels cims i estacions
+  // orientació on miren més pistes; refugis: dades/refugis.json. scripts/llocs.py llegeix aquesta llista per fer les pàgines de cada lloc
   var LLOCS = [
     ['pica-estats', "Pica d'Estats", 'cim', 42.6670, 1.3979, 3143, 'S'],
     ['montardo', "Montardo d'Aran", 'cim', 42.6333, 0.8753, 2833, 'S'],
@@ -118,7 +118,37 @@
     ['ref-estasen', 'Refugi Lluís Estasen', 'refugi', 42.2453, 1.7162, 1673, 'N'],
     ['ref-rasos', 'Refugi de Rasos de Peguera', 'refugi', 42.1367, 1.7628, 1805, 'N'],
     ['ref-ulldeter', "Refugi d'Ulldeter", 'refugi', 42.4197, 2.2577, 2236, 'E'],
-    ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S']
+    ['ref-coma-vaca', 'Refugi de Coma de Vaca', 'refugi', 42.3854, 2.2190, 1991, 'S'],
+    // Els altres refugis de dades/refugis.json dins les zones; orientació: la més repetida en 250 m (relleu de 30 m)
+    ['ref-cal-tendre', 'Cal Tendre Sidró', 'refugi', 42.4040, 1.7661, 1585, 'E'],
+    ['ref-basseta', 'La Basseta', 'refugi', 42.4177, 1.2873, 1690, 'E'],
+    ['ref-bordes-de-graus', 'Masia Bordes de Graus', 'refugi', 42.6706, 1.2351, 1335, 'E'],
+    ['ref-montgarri', 'Refugi Amics de Montgarri', 'refugi', 42.7594, 0.9944, 1648, 'S'],
+    ['ref-bages', 'Refugi Bages', 'refugi', 42.1705, 1.5645, 1768, 'E'],
+    ['ref-bassa-olles', "Refugi Bassa d'Olles Era Piusa", 'refugi', 42.7149, 0.7739, 1599, 'E'],
+    ['ref-colomina', 'Refugi Colomina', 'refugi', 42.5195, 1.0013, 2425, 'O'],
+    ['ref-corral-blanc', 'Refugi Corral Blanc', 'refugi', 42.3376, 2.1112, 1815, 'S'],
+    ['ref-estaon', "Refugi d'Estaon", 'refugi', 42.5880, 1.2105, 1260, 'S'],
+    ['ref-conangles', 'Refugi de Conangles', 'refugi', 42.6153, 0.7682, 1555, 'O'],
+    ['ref-cortals-ingla', "Refugi de Cortals de l'Ingla", 'refugi', 42.3096, 1.7905, 1601, 'O'],
+    ['ref-arp', "Refugi de l'Arp", 'refugi', 42.2126, 1.5228, 1937, 'O'],
+    ['ref-feixa', 'Refugi de la Feixa', 'refugi', 42.4639, 1.8153, 2160, 'E'],
+    ['ref-pleta-prat', 'Refugi de la Pleta del Prat', 'refugi', 42.6779, 1.2187, 1722, 'E'],
+    ['ref-comes-rubio', 'Refugi de les Comes de Rubió', 'refugi', 42.4070, 1.2421, 1980, 'E'],
+    ['ref-rebost', 'Refugi de Rebost', 'refugi', 42.2872, 1.8851, 1628, 'S'],
+    ['ref-cap-del-rec', 'Refugi del Cap del Rec', 'refugi', 42.4313, 1.6683, 1986, 'S'],
+    ['ref-fornet', 'Refugi del Fornet', 'refugi', 42.7257, 1.1072, 1374, 'E'],
+    ['ref-gerdar', 'Refugi del Gerdar', 'refugi', 42.6376, 1.0395, 1550, 'N'],
+    ['ref-pla-font', 'Refugi del Pla de la Font', 'refugi', 42.5976, 1.0727, 2015, 'N'],
+    ['ref-serrat-esposes', 'Refugi del Serrat de les Esposes', 'refugi', 42.3250, 1.8288, 1505, 'E'],
+    ['ref-estanys-pera', 'Refugi dels Estanys de la Pera', 'refugi', 42.4566, 1.5988, 2357, 'S'],
+    ['ref-artiga-de-lin', 'Refugi dera Artiga de Lin', 'refugi', 42.6785, 0.7047, 1466, 'E'],
+    ['ref-mallafre', 'Refugi Ernest Mallafré', 'refugi', 42.5788, 1.0091, 1893, 'N'],
+    ['ref-ras-conques', 'Refugi forestal del Ras de Conques', 'refugi', 42.4518, 1.3647, 1840, 'S'],
+    ['ref-niu-aliga', "Refugi Niu de l'Àliga", 'refugi', 42.3195, 1.8933, 2537, 'O'],
+    ['ref-prat-aguilo', "Refugi Prat d'Aguiló", 'refugi', 42.2972, 1.7141, 1998, 'N'],
+    ['ref-sant-jordi', 'Refugi Sant Jordi', 'refugi', 42.2941, 1.8049, 1565, 'S'],
+    ['ref-ensija', "Refugi Serra d'Ensija", 'refugi', 42.1871, 1.7486, 2156, 'N']
   ].map(function (l) { return { id: l[0], nom: l[1], tipus: l[2], lat: l[3], lon: l[4], alt: l[5], or: l[6] }; });
 
   // Webcams del Projecte 4 Estacions amb coordenades aproximades: [id, nom, lat, lon, altitud]
@@ -324,10 +354,12 @@
   }
   function pintaMarques() {
     capaMarques.clearLayers();
-    LLOCS.forEach(function (ll) {
+    // Els refugis, a sota i més petits quan es veu tot: són molts i taparien els cims i les estacions
+    var refugi = function (x) { return x.tipus === 'refugi' ? 0 : 1; };
+    LLOCS.slice().sort(function (a, b) { return refugi(a) - refugi(b); }).forEach(function (ll) {
       if (filtre && ll.tipus !== filtre) { return; }
       var cp = colorsPunt(ll.av.pct);
-      var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : 6, weight: 2, color: cp[1], fillColor: cp[0], fillOpacity: 1 });
+      var mk = L.circleMarker([ll.lat, ll.lon], { radius: ll.tipus === 'cim' ? 7 : ll.tipus === 'refugi' && !filtre ? 4 : 6, weight: 2, color: cp[1], fillColor: cp[0], fillOpacity: 1 });
       mk.bindTooltip('<b>' + esc(ll.nom) + '</b><br>' + nf(ll.alt) + '\u00a0m · ' + (ll.av.pct == null ? 'sense dades' : ll.av.pct + '\u00a0% neu'));
       mk.on('click', function (e) { L.DomEvent.stopPropagation(e); if (window.mapaGran && window.mapaGran.obert()) { window.mapaGran.tanca(function () { mostra(ll); }); } else { mostra(ll); } });
       mk._lloc = ll;
@@ -338,7 +370,7 @@
     var millor = null, dmin = max;
     capaMarques.eachLayer(function (mk) {
       var d = mapaTria.latLngToContainerPoint(mk.getLatLng()).distanceTo(pt);
-      if (d < dmin) { dmin = d; millor = mk._lloc; }
+      if (d <= dmin) { dmin = d; millor = mk._lloc; }
     });
     return millor;
   }
@@ -676,7 +708,8 @@
   function refugis(ll) {
     var cont = $('f-refugis');
     if (!refugisDades) { refugisDades = json('dades/refugis.json').then(function (r) { return r.refugis || []; }).catch(function () { refugisDades = null; return []; }); }
-    refugisDades.then(function (llista) {
+    Promise.all([refugisDades, llP]).then(function (d) {
+      var llista = d[0];
       if (actualLloc !== ll) { return; }
       var a_prop = llista.map(function (r) { return { r: r, km: km(ll.lat, ll.lon, r[1], r[2]) }; })
         .filter(function (x) { return x.km <= REFUGIS_MAX_KM; })
@@ -690,7 +723,9 @@
           '<span>a ' + nf(x.km, x.km < 10 ? 1 : 0) + ' km</span>' + (dif == null || Math.abs(dif) < 50 ? '' : '<span>' + nf(Math.abs(dif)) + (dif > 0 ? ' m més amunt' : ' m més avall') + '</span>');
         var enll = (r[5] ? '<a href="https://www.meteo.cat/prediccio/pirineu/refugis/' + encodeURIComponent(r[5]) + '" target="_blank" rel="noopener">Predicció del Meteocat →</a>' : '') +
           (r[4] ? '<a href="' + esc(r[4]) + '" target="_blank" rel="noopener">Web del refugi →</a>' : '');
-        return '<div class="m-refugi"><div class="m-refugi-cap"><b translate="no">' + esc(r[0]) + '</b>' + (r[3] != null ? '<span class="m-refugi-alt">' + nf(r[3]) + ' m</span>' : '') + '</div>' +
+        var pag = Object.keys(LL && LL.refugis || {}).filter(function (k) { return km(LL.refugis[k].lat, LL.refugis[k].lon, r[1], r[2]) < 0.4; })[0], nomR = esc(r[0]);
+        if (pag) { nomR = '<a href="' + PRE + 'refugis/' + pag + '.html">' + nomR + '</a>'; }
+        return '<div class="m-refugi"><div class="m-refugi-cap"><b translate="no">' + nomR + '</b>' + (r[3] != null ? '<span class="m-refugi-alt">' + nf(r[3]) + ' m</span>' : '') + '</div>' +
           '<div class="m-refugi-dades">' + dist + '</div>' + (neu && neu.dubte <= 30 ? '<span class="m-refugi-neu" title="Terreny nevat en un radi de 500 m del refugi, segons l\'última imatge Sentinel-2">' + nf(Math.round(neu.neu)) + '\u00a0% nevat al voltant</span>' : '') +
           '<div class="m-refugi-enllacos">' + enll + '</div></div>';
       }).join('');
@@ -714,18 +749,19 @@
     });
   }
   function paginaLloc(ll) {
-    var el = $('f-pagina'), k = ll.tipus === 'cim' ? 'cims' : ll.tipus === 'estacio' ? 'estacions' : null;
-    var c = LL && k && LL[k][ll.id];
+    var el = $('f-pagina'), k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[ll.tipus], idp = String(ll.id).replace(/^ref-/, '');
+    var c = LL && LL[k] && LL[k][idp];
     el.hidden = !c;
     if (!c) { return; }
     var a = el.querySelector('a');
-    a.href = PRE + k + '/' + ll.id + '.html';
+    a.href = PRE + k + '/' + idp + '.html';
     a.textContent = k === 'estacions' && c.pct == null ? { ca: 'Pàgina de l\'estació →', es: 'Página de la estación →', en: 'Resort page →' }[LANG]
+      : k === 'refugis' ? { ca: 'Pàgina del refugi: gruix estimat i la temporada comparada amb altres anys →', es: 'Página del refugio: espesor estimado y la temporada comparada con otros años →', en: 'Hut page: estimated depth and this season compared with other years →' }[LANG]
       : k === 'cims' ? { ca: 'Pàgina del cim: la temporada comparada amb altres anys →', es: 'Página de la cumbre: la temporada comparada con otros años →', en: 'Peak page: this season compared with other years →' }[LANG]
       : fw({ ca: 'A les pistes hi ha neu al {0} % · pàgina de l\'estació →', es: 'En las pistas hay nieve en el {0} % · página de la estación →', en: 'Snow on {0} % of the pistes · resort page →' }[LANG], c.pct == null ? '–' : nfl(c.pct));
     a.setAttribute('translate', 'no');
   }
-  json('dades/llocs.json').then(function (d) { LL = d; pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
+  var llP = json('dades/llocs.json').then(function (d) { LL = d; pintaLlocs(); if (actualLloc) { paginaLloc(actualLloc); } }).catch(function () {});
 
   // ---------- Rànquing ----------
   function ranquing() {

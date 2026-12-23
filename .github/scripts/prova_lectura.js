@@ -14,7 +14,7 @@ const ARREL = path.resolve(__dirname, '..', '..');
 const MIN = 11, REGLES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const PAGINES = process.env.LECTURA_PAGINES ? process.env.LECTURA_PAGINES.split(',') : ['index.html', 'muntanya.html#pica-estats', 'clima.html',
   'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html', 'postals.html', 'premsa.html',
-  'sobre.html', 'sortida.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html'];
+  'sobre.html', 'sortida.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'gruix/bonaigua.html'];
 // Etiquetes HTML que formen part d'un gràfic (els textos de llenç i d'SVG es miren tots)
 const ETIQUETES = '.lv-t i, .lv-t b, .lv-rumb, .lh-g span, .cr-film-eix li, .ep b, .llisca-t, .llisca-t i, .mesura .et, .fz-mesos span, .punt-cal-mesos span, .terreny-eix span, .xm-punt b';
 

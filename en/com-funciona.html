@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=a4f70421"></script>
-  <script src="i18n/idioma.js?v=12"></script>
+  <script src="i18n/en.js?v=4bf55881"></script>
+  <script src="i18n/idioma.js?v=13"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
-  <link rel="stylesheet" href="dades.css?v=32">
+  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="dades.css?v=33">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/en/com-funciona.html", "name": "How it works", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/com-funciona.html#molla"}, "description": "How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://laneuenxifres.cat/en/com-funciona.html"}]}]}</script>
@@ -844,6 +844,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Readings left out:</b> stations where the wind strips the snow and those that jumped more than 20&nbsp;cm from one hour to the next, which is a sensor error.</li>
     <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Overall, big snowfalls come out right: on the 30 snowiest days, the map gives an average of 18&nbsp;cm at the stations and they measure 17. What it misses is the spot where most snow falls: when a station measures 20&nbsp;cm or more (29 on average), the map gives 18 there, because it cannot know where the peak will be. Adding precipitation from 40 stations does not fix it, so it is not used. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
     <li><b>Why 60 km:</b> in the Swiss Alps, one day's new snow is similar between stations up to about 50 or 60&nbsp;km apart, but at 5 or 10&nbsp;km it can already be quite different (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Full calculation: <code>qualitat/gruix/calibra_24h.py</code>.</li>
+    <li><b>Each snowfall:</b> the cards for <a href="en/cronica.html#nevades">this winter’s snowfalls</a> use the same method with what each station gained over the whole snowfall, and add the French stations. Tested on 70 snowfalls over five winters, where the measurement was 5&nbsp;cm or more the error is 8.8&nbsp;cm. In big ones it falls short: where a station gained 30&nbsp;cm or more (52 on average), the map shows 39. Full calculation: <code>scripts/nevades.py</code>.</li>
   </ul>
   <h4 id="gruix-canvi">How much the depth has changed on a peak <span class="beta">BETA</span></h4>
   <p>Each peak page also says how many centimetres it has gained or lost in 24 hours and in 7 days. A number only appears when the change is large enough to tell whether the depth is going up or down: 5&nbsp;cm in 24 hours and 10&nbsp;cm in 7 days. Below that, the page says “no clear change”.</p>
@@ -1168,7 +1169,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=176"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=181"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

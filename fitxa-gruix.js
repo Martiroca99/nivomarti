@@ -1,0 +1,185 @@
+/* Pàgines de les estacions que mesuren el gruix (gruix/*.html, scripts/fitxes_gruix.py): la lectura d'ara, amb la mateixa funció que el mapa
+   (xema-mapa.js), el gràfic dels hiverns i el calendari de tot l'historial. Les dades i els textos vénen a window.FITXA. */
+(function () {
+  'use strict';
+  var F = window.FITXA, NS = 'http://www.w3.org/2000/svg';
+  if (!F) { return; }
+  var T = F.t, ANYS = Object.keys(F.H).map(Number).sort(), ALTRES = ANYS.filter(function (y) { return y !== F.any; });
+  var N = 212, DIA = 86400000, LOC = { ca: 'ca-ES', es: 'es-ES', en: 'en-GB' }[F.l], NB = '\u00a0';
+  function $(i) { return document.getElementById(i); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nf(x, d) { return Number(x).toLocaleString(LOC, { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function cm(v) { return nf(v) + NB + 'cm'; }
+  function hivern(y) { return y + '-' + String((y + 1) % 100).padStart(2, '0'); }
+  function data(y, i) { return new Date(Date.UTC(y, 10, 1) + i * DIA); }
+  function dataTxt(d, any) { return d.toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: any ? 'numeric' : undefined, timeZone: 'UTC' }); }
+  function el(nom, at, pare) { var n = document.createElementNS(NS, nom); Object.keys(at || {}).forEach(function (k) { n.setAttribute(k, at[k]); }); if (pare) { pare.appendChild(n); } return n; }
+  function valor(y, i) { var g = F.H[y]; return g && i < g.length ? g[i] : null; }
+  // La posició del mateix dia del calendari: després del febrer, un hivern de traspàs té un dia més
+  function trasp(y) { return new Date(Date.UTC(y + 1, 1, 29)).getUTCMonth() === 1; }
+  function mateix(y, i, de) { return i < 120 ? i : i - (trasp(de) ? 1 : 0) + (trasp(y) ? 1 : 0); }
+
+  // ===== La lectura d'ara =====
+  function posa(id, v, d) {
+    var c = $(id); if (!c) { return; }
+    c.querySelector('.valor').innerHTML = v;
+    if (d != null) { c.querySelector('.detall').innerHTML = d; }
+  }
+  function hora(t) { return new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
+  function ara() {
+    if (!window.XemaMapa) { return; }
+    (F.andorra ? XemaMapa.carregaAndorra(null) : XemaMapa.carrega(null, 1, F.codi)).then(function (r) {
+      var e = r.filter(function (x) { return x.codi === F.codi; })[0], c = document.querySelector('#fg-ara .detall');
+      if (!e || e.senseDades) {                       // es queda el gruix de l'últim migdia, amb la seva data
+        if (!c.getAttribute('data-res')) { c.setAttribute('data-res', '1'); c.innerHTML += ' · ' + esc(T.res); }
+        return;
+      }
+      document.querySelector('#fg-ara .valor').classList.toggle('fg-txt', e.gruix < 1);
+      posa('fg-ara', e.gruix >= 1 ? cm(e.gruix) : esc(T.sense), esc(T.lect.replace('{0}', hora(e.t))) + ' · ' + esc(e.vell ? T.fa : e.valid ? T.val : T.sv));
+      if (e.d24 != null) { posa('fg-canvi', e.d24 === 0 ? esc(T.igual) : (e.d24 > 0 ? '+' : '−') + cm(Math.abs(e.d24))); }
+      if (e.temp != null) { posa('fg-temp', (e.temp < 0 ? '−' : '') + nf(Math.abs(e.temp), 1) + NB + '°C'); }
+      if (e.glacat) { posa('fg-vent', esc(T.glacat), esc(T.glacat_d)); } else if (e.vent != null) {
+        posa('fg-vent', nf(e.vent) + NB + 'km/h', (e.dir != null && e.vent >= 5 ? T.dirs[Math.round(e.dir / 45) % 8] : '') +
+          (e.ratxa != null && e.ratxa > e.vent ? (e.dir != null && e.vent >= 5 ? ' · ' : '') + esc(T.ratxa.replace('{0}', nf(e.ratxa))) : ''));
+      }
+      ['fg-canvi', 'fg-temp', 'fg-vent'].forEach(function (id) {      // l'estació no ho mesura (Bonabé no té anemòmetre): sense casella buida
+        $(id).hidden = $(id).querySelector('.valor').textContent === '–';
+      });
+    }).catch(function () {});
+  }
+
+  // ===== Els altres hiverns, dia a dia =====
+  function quantil(v, q) { var k = (v.length - 1) * q, i = Math.floor(k); return v[i] + ((v[i + 1] === undefined ? v[i] : v[i + 1]) - v[i]) * (k - i); }
+  var REF = [];
+  for (var i = 0; i < N; i++) {
+    var v = ALTRES.map(function (y) { return valor(y, mateix(y, i, F.any)); }).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+    REF.push(v.length >= Math.max(2, ALTRES.length / 2) ? { lo: v[0], hi: v[v.length - 1], a: quantil(v, .25), m: quantil(v, .5), b: quantil(v, .75) } : null);
+  }
+  function trossos(f) {        // punts seguits; un forat talla la línia
+    var out = [], t = null;
+    for (var k = 0; k < N; k++) { var y = f(k); if (y == null) { t = null; } else { if (!t) { t = []; out.push(t); } t.push([k, y]); } }
+    return out;
+  }
+  function pas(m) { return [10, 20, 25, 50, 100, 200].filter(function (p) { return m / p <= 5; })[0] || 200; }
+
+  function grafic() {
+    var cont = $('fg-graf'), tria = $('fg-altre'), W = 0, geo = null, dia = null;
+    var tip = cont.parentNode.querySelector('.ll-tip');
+    function dibuixa() {
+      W = Math.round(cont.clientWidth); if (!W) { return; }
+      var H = W < 500 ? 260 : 330, ml = 52, mr = 10, mt = 12, mb = 26, altre = tria.value ? Number(tria.value) : null, max = 20;
+      REF.forEach(function (r) { if (r) { max = Math.max(max, r.hi); } });
+      F.H[F.any] && F.H[F.any].forEach(function (x) { max = Math.max(max, x || 0); });
+      var p = pas(max), dalt = Math.ceil(max / p) * p;
+      var X = function (k) { return ml + (W - ml - mr) * k / (N - 1); }, Y = function (c) { return mt + (H - mt - mb) * (1 - c / dalt); };
+      var s = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
+      for (var c = 0; c <= dalt; c += p) {
+        el('line', { x1: ml, x2: W - mr, y1: Y(c), y2: Y(c), 'class': 'll-reixa' }, s);
+        el('text', { x: ml - 6, y: Y(c) + 4, 'class': 'll-eix', 'text-anchor': 'end' }, s).textContent = c === dalt ? c + ' cm' : c;
+      }
+      mesos(s, X, H - 8, W);
+      function banda(a, b, cls) {
+        trossos(function (k) { return REF[k] && REF[k][a]; }).forEach(function (t) {
+          el('polygon', { 'class': cls, points: t.map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(REF[q[0]][b]).toFixed(1); }).concat(t.slice().reverse().map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); })).join(' ') }, s);
+        });
+      }
+      function linia(f, cls) { trossos(f).forEach(function (t) { el('polyline', { 'class': cls, points: (t.length > 1 ? t : [t[0], [t[0][0] + .6, t[0][1]]]).map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ') }, s); }); }
+      banda('lo', 'hi', 'll-rang');
+      if (F.franja) { banda('a', 'b', 'll-banda'); }
+      linia(function (k) { return REF[k] && REF[k].m; }, 'll-mitjana');
+      if (altre) { linia(function (k) { return valor(altre, mateix(altre, k, F.any)); }, 'fg-alt'); }
+      linia(function (k) { return valor(F.any, k); }, 'll-meva');
+      var guia = el('line', { y1: mt, y2: H - mb, 'class': 'fg-guia', visibility: 'hidden' }, s);
+      cont.textContent = ''; cont.appendChild(s);
+      geo = { X: X, ml: ml, mr: mr, guia: guia };
+      if (dia != null) { mostra(dia); }
+    }
+    function mostra(k) {
+      dia = Math.max(0, Math.min(N - 1, k));
+      var a = valor(F.any, dia), r = REF[dia], altre = tria.value ? Number(tria.value) : null, t = ['<b>' + esc(dataTxt(data(F.any, dia))) + '</b>'];
+      var futur = F.ara && dia >= F.H[F.any].length;
+      if (!futur) { t.push(hivern(F.any) + ': ' + (a == null ? esc(T.forat) : cm(a))); }
+      if (altre) { var b = valor(altre, mateix(altre, dia, F.any)); t.push(hivern(altre) + ': ' + (b == null ? esc(T.forat) : cm(b))); }
+      if (r) { t.push(esc(T.altres) + ': ' + nf(r.lo) + '–' + cm(r.hi) + ', ' + esc(T.med) + ' ' + cm(r.m)); }
+      var x = geo.X(dia); geo.guia.setAttribute('x1', x); geo.guia.setAttribute('x2', x); geo.guia.setAttribute('visibility', 'visible');
+      etiqueta(tip, t.join('<br>'), x, 4, W);
+    }
+    interactiu(cont, tip, function (x) { mostra(Math.round((x - geo.ml) / (W - geo.ml - geo.mr) * (N - 1))); },
+      function (dx) { mostra(dia == null ? (F.H[F.any] || []).length - 1 : dia + dx); }, function () { geo.guia.setAttribute('visibility', 'hidden'); }, T.g);
+    tria.addEventListener('change', dibuixa);
+    return dibuixa;
+  }
+
+  // Els mesos sota l'eix; en una pantalla estreta, un de cada dos
+  function mesos(s, X, y, W) {
+    [0, 30, 61, 92, 120, 151, 181].forEach(function (d, k) {
+      if (W < 340 && k % 2) { return; }
+      el('text', { x: X(d), y: y, 'class': 'll-eix', 'text-anchor': 'start' }, s).textContent = F.mesos[k];
+    });
+  }
+  function etiqueta(tip, h, x, y, W) {
+    tip.innerHTML = h; tip.hidden = false;
+    tip.style.maxWidth = (W - 8) + 'px'; tip.style.whiteSpace = 'normal'; tip.style.width = 'max-content';
+    tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x + 12 + tip.offsetWidth > W ? x - tip.offsetWidth - 12 : x + 12)) + 'px'; tip.style.top = y + 'px';
+  }
+  // Ratolí, dit (sense prendre el desplaçament de la pàgina) i fletxes del teclat
+  function interactiu(cont, tip, enX, mou, amaga, nom) {
+    function va(ev) { var r = cont.getBoundingClientRect(); enX(ev.clientX - r.left, ev.clientY - r.top); }
+    function fora() { tip.hidden = true; amaga(); }
+    cont.setAttribute('tabindex', '0'); cont.setAttribute('role', 'group'); cont.setAttribute('aria-label', nom);
+    cont.addEventListener('pointermove', va); cont.addEventListener('pointerdown', va);
+    cont.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') { fora(); } });
+    cont.addEventListener('blur', fora);
+    document.addEventListener('pointerdown', function (ev) { if (!cont.contains(ev.target)) { fora(); } });
+    cont.addEventListener('keydown', function (ev) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+      if (ev.key === 'Escape') { fora(); } else if (d && (d[0] || nom === T.c)) { ev.preventDefault(); mou(d[0], d[1]); }
+    });
+  }
+
+  // ===== Calendari: una fila per hivern, el més recent a dalt =====
+  function calendari() {
+    var cont = $('fg-cal'), tip = cont.parentNode.querySelector('.ll-tip'), FILES = ANYS.slice().reverse(), W = 0, geo = null, sel = null;
+    function classe(v) { var k = -1; F.classes.forEach(function (c, j) { if (v >= c) { k = j; } }); return k; }
+    function dibuixa() {
+      W = Math.round(cont.clientWidth); if (!W) { return; }
+      var ml = 52, h = 18, dalt = 18, H = dalt + h * FILES.length + 2, X = function (k) { return ml + (W - ml) * k / N; };
+      var s = el('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true' });
+      var pat = el('pattern', { id: 'fg-pat', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, el('defs', {}, s));
+      el('line', { x1: 0, x2: 0, y1: 0, y2: 4, 'class': 'fg-ratlla' }, pat);
+      mesos(s, X, 12, W);
+      FILES.forEach(function (y, f) {
+        var g = F.H[y], y0 = dalt + f * h;
+        el('text', { x: 0, y: y0 + 12.5, 'class': 'll-eix' }, s).textContent = hivern(y);
+        for (var a = 0; a < g.length;) {               // dies seguits del mateix color, un sol rectangle
+          var k = g[a] == null ? null : classe(g[a]), b = a + 1;
+          while (b < g.length && (g[b] == null ? null : classe(g[b])) === k) { b++; }
+          var at = { x: X(a).toFixed(2), y: y0, width: (X(b) - X(a)).toFixed(2), height: h - 3 };
+          if (k == null) { at.fill = 'url(#fg-pat)'; } else if (k < 0) { at['class'] = 'fg-buit'; } else { at.fill = F.colors[k]; }
+          el('rect', at, s);
+          a = b;
+        }
+      });
+      var guia = el('rect', { width: 3, height: h - 1, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.5, visibility: 'hidden' }, s);
+      cont.textContent = ''; cont.appendChild(s);
+      geo = { X: X, ml: ml, h: h, dalt: dalt, guia: guia };
+      if (sel) { mostra(sel[0], sel[1]); }
+    }
+    function mostra(f, k) {
+      f = Math.max(0, Math.min(FILES.length - 1, f)); k = Math.max(0, Math.min(F.H[FILES[f]].length - 1, k)); sel = [f, k];
+      var v = valor(FILES[f], k), x = geo.X(k), y = geo.dalt + f * geo.h;
+      geo.guia.setAttribute('x', x - 1); geo.guia.setAttribute('y', y - 1); geo.guia.setAttribute('visibility', 'visible');
+      etiqueta(tip, '<b>' + esc(dataTxt(data(FILES[f], k), true)) + '</b>: ' + (v == null ? esc(T.forat) : cm(v)), x, y + geo.h + 4, W);
+    }
+    interactiu(cont, tip, function (x, y) { mostra(Math.floor((y - geo.dalt) / geo.h), Math.floor((x - geo.ml) / (W - geo.ml) * N)); },
+      function (dx, dy) { if (sel) { mostra(sel[0] + dy, sel[1] + dx); } else { mostra(0, F.H[FILES[0]].length - 1); } }, function () { geo.guia.setAttribute('visibility', 'hidden'); }, T.c);
+    return dibuixa;
+  }
+
+  var pinta = [grafic(), calendari()], ample = 0;
+  function tot() { var w = $('fg-graf').clientWidth; if (w && w !== ample) { ample = w; pinta.forEach(function (f) { f(); }); } }
+  tot();
+  if (window.ResizeObserver) { new ResizeObserver(tot).observe($('fg-graf')); } else { window.addEventListener('resize', tot); }
+  ara();
+  if (window.xemaViu) { window.xemaViu(ara); }
+})();

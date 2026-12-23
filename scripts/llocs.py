@@ -1,4 +1,4 @@
-"""Pàgines dels cims i de les estacions d'esquí (cims/*.html, estacions/*.html, en català, castellà i anglès)
+"""Pàgines dels cims, les estacions d'esquí i els refugis (cims/*.html, estacions/*.html, refugis/*.html, en català, castellà i anglès)
 i dades/llocs.json amb la neu d'avui de cada lloc. Sense Earth Engine: només fitxers que ja hi ha al repositori.
 
 Fonts (totes ja al web):
@@ -13,6 +13,7 @@ Fonts (totes ja al web):
 Mètode (documentat a la pàgina, BETA):
   Cim: xifra principal = exactament la de muntanya.html (mitjana del % nevat de la franja i orientació de la ruta
        a la zona i dels píxels nevats a 500 m). Estat del cim = la mateixa regla que punt.js (3 x 3 píxels de 20 m).
+  Refugi: exactament com un cim, al punt del refugi (l'adreça és l'id de muntanya.js sense «ref-»).
   Estació: % de neu sobre les pistes = píxels de 20 m que toquen una pista (neu = 1, clapes = 0,5; núvol a part).
   Habitual: el % nevat de la zona a l'altitud i orientació del lloc (o de cada punt de les pistes) a cada imatge
        Sentinel-2 des del 2017, interpolat al mateix dia de la temporada; mitjana i terç central de les altres
@@ -274,6 +275,27 @@ class Gruix:
         return g if all(g) else None
 
 
+class Bosc:
+    """Part de l'entorn d'un lloc dins del bosc dens (dades/bosc/, scripts/bosc.py), on sovint no es veu la neu de terra."""
+
+    def __init__(self):
+        self.peces = [(p['limits'], Image.open(ruta(p['fitxer'])).convert('RGBA')) for p in llegeix('dades', 'bosc', 'index.json')['peces']]
+
+    def dens(self, lat, lon):
+        for l, im in self.peces:
+            if l[0][0] <= lat <= l[1][0] and l[0][1] <= lon <= l[1][1]:
+                w, h = im.size
+                x = int((lon - l[0][1]) / (l[1][1] - l[0][1]) * w)
+                y = int((merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h)
+                return im.getpixel((min(x, w - 1), min(y, h - 1)))[3] > 0
+        return False
+
+    def voltant(self, lat, lon, radi=500, pas=25):
+        k, dx = radi // pas, 111320 * math.cos(math.radians(lat))
+        v = [self.dens(lat + j * pas / 110574, lon + i * pas / dx) for j in range(-k, k + 1) for i in range(-k, k + 1) if math.hypot(i, j) * pas <= radi]
+        return js_round(100 * sum(v) / len(v))
+
+
 # =============================== RELLEU ===============================
 class Relleu:
     def __init__(self):
@@ -516,9 +538,10 @@ def calcula():
     zones, rel, hab = Zones(), Relleu(), Habitual()
     neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(mapa)
     L = llocs()
-    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}}
+    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}, 'refugis': {}}
+    bosc, webs = Bosc(), llegeix('dades', 'refugis.json')['refugis']
 
-    for ll in [x for x in L if x['tipus'] == 'cim']:
+    for ll in [x for x in L if x['tipus'] in ('cim', 'refugi')]:      # els refugis, amb la mateixa regla que els cims
         lat, lon = ll['lat'], ll['lon']
         z = zones.de(ll['lat'], ll['lon'])
         if not z or (not z['dins'] and z['km'] > 1.5):     # cims de la ratlla (Pica d'Estats...): la zona tocant
@@ -539,7 +562,14 @@ def calcula():
         if tapat:       # només hi és si passa
             c['tapat'] = js_round(tapat)
         c['_gx'] = gx.voltant(lat, lon)
-        res['cims'][ll['id']] = c
+        if ll['tipus'] == 'cim':
+            res['cims'][ll['id']] = c
+            continue
+        c['bosc'] = bosc.voltant(lat, lon)
+        prop = min(webs, key=lambda w: km(lat, lon, w[1], w[2]))      # web i predicció del Meteocat (scripts/refugis_osm.py)
+        if km(lat, lon, prop[1], prop[2]) < 0.4:
+            c['web'], c['meteocat'] = prop[4], prop[5]
+        res['refugis'][ll['id'].replace('ref-', '', 1)] = c
 
     osm = llegeix('dades', 'pistes_osm.json')
     ests = [x for x in L if x['tipus'] == 'estacio']
@@ -619,6 +649,18 @@ def neu_de_fora(data):
     return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
 
 
+def porteig(ms, cl, calca):
+    """Quant s'haurien de dur els esquís a l'esquena, segons la imatge: {m, puja} de la sortida fins on comença la neu continuada
+    (mostra `calca`), {dalt} metres sense neu més amunt i {tapat} metres d'abans que la imatge no veu (hi podria haver neu:
+    llavors el porteig és «com a molt»). None si no hi ha cap tram llarg de neu. Estimació: la neu canvia des del dia de la imatge."""
+    if calca is None:
+        return None
+    alt = [m[3] for m in ms]
+    suau = [sum(alts) / len(alts) for alts in (alt[max(0, k - 2):k + 3] for k in range(len(alt)))]     # com «puja» de rutes_traca.py
+    return {'m': ms[calca][0], 'puja': js_round(sum(max(0, b - a) for a, b in zip(suau[:calca], suau[1:calca + 1]))),
+            'dalt': 25 * cl[calca:].count('sense'), 'tapat': 25 * sum(k in ('nuvol', 'fora') for k in cl[:calca])}
+
+
 def calcula_rutes(neu, zones, gx, data=None):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
@@ -667,6 +709,7 @@ def calcula_rutes(neu, zones, gx, data=None):
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
             'parts': {k: round(100 * v / n) for k, v in compta.items()}, 'apart': round(100 * n_apart / n),
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
+            'porteig': porteig(ms, cl, calca),
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
             '_gx': gx.baix_dalt([(m[3], m[1], m[2]) for m in ms if m[6]]),
@@ -727,11 +770,13 @@ def lleuger(r):
     el fitxer passa de ~60 kB a ~17 kB comprimit i els mapes del mòbil no l'esperen."""
     import copy
     q = copy.deepcopy(r)
-    for k in ('cims', 'estacions', 'rutes'):
+    for k in ('cims', 'estacions', 'refugis', 'rutes'):
         for l in (q.get(k) or {}).values():
             c = l.get('corba') if isinstance(l, dict) else None
             if isinstance(l, dict):
                 l.pop('_gx', None)      # només el fan servir les fitxes
+                if k == 'refugis':      # el gràfic només és a la seva fitxa: amb les 43 corbes, llocs.json pesava el doble
+                    l.pop('corba', None)
             if isinstance(c, dict):
                 c.pop('anys', None)
                 c.pop('rang', None)

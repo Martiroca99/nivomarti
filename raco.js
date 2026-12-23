@@ -121,10 +121,10 @@
         s.textContent = T.nevat + (ok ? ' · ' + fw(T.cota, '≈ ' + nf(cota50(z.cota))).replace(/ /g, '\u00a0') : '');
         return;
       }
-      var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+      var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
       if (k && r.id) {
         return carregaLlocs().then(function (ll) {
-          var c = ll[k] && ll[k][r.id];
+          var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
           if (!c || c.pct == null) { throw new Error(); }
           v.textContent = nf(c.pct) + ' %';
           s.textContent = k === 'estacions' ? T.pistes : T.nevat;
@@ -132,7 +132,7 @@
       }
       throw new Error('propi');
     }).catch(function () {
-      // Refugis i punts (o sense llocs.json): la xifra calculada a A la muntanya, si és de la imatge d'avui
+      // Punts (o sense llocs.json): la xifra calculada a A la muntanya, si és de la imatge d'avui
       actualP().then(function (act) {
         if (r.pct != null && r.data === act.data) { v.textContent = nf(r.pct) + ' %'; s.textContent = T.nevat; }
         else { v.textContent = ''; s.textContent = fw(T.nova, dataC(act.data)) + ' · ' + T.obre; }
@@ -201,9 +201,9 @@
       if (!fes()) { document.addEventListener('serie-carregada', fes, { once: true }); }
       return;
     }
-    var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+    var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
     if (!k || !r.id) { pintaGraf(a, null); return; }
-    carregaLlocs().then(function (ll) { var c = ll[k] && ll[k][r.id]; pintaGraf(a, c ? grafLloc(c, ll.data || act.data) : null); })
+    carregaLlocs().then(function (ll) { var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')]; pintaGraf(a, c ? grafLloc(c, ll.data || act.data) : null); })
       .catch(function () { pintaGraf(a, null); });
   }
 
@@ -251,9 +251,9 @@
         if (g) { g.llegenda = fw(T.stBZ, h.rang); d.graf = g; }
         return d;
       }
-      var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+      var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
       var propi = function () {
-        // Refugis i punts: la xifra d'A la muntanya si és de la mateixa imatge; si no, la de la seva zona
+        // Punts: la xifra d'A la muntanya si és de la mateixa imatge; si no, la de la seva zona
         var m = /^#punt=(-?[\d.]+),(-?[\d.]+)/.exec(r.hash || ''), lat = r.lat != null ? r.lat : m ? +m[1] : null, lon = r.lon != null ? r.lon : m ? +m[2] : null;
         var bo = r.pct != null && r.data === act.data;
         if (bo) { d.gran = nf(r.pct) + ' %'; d.pct = r.pct; d.granD = T.nevat; }
@@ -265,15 +265,15 @@
       };
       if (!k || !r.id) { return propi(); }
       return fresca('dades/llocs.json', carregaLlocs).then(function (ll) {
-        var c = ll[k] && ll[k][r.id];
+        var c = ll[k] && ll[k][String(r.id).replace(/^ref-/, '')];
         if (!c || c.pct == null) { return propi(); }
         d.gran = nf(c.pct) + ' %'; d.pct = c.pct; d.granD = k === 'estacions' ? T.pistes : T.nevat;
         d.dataImg = ll.data || act.data;
-        var alt = k === 'cims' ? nf(c.alt) + '\u00a0m' : (c.alt_min && c.alt_max ? nf(c.alt_min) + '–' + nf(c.alt_max) + '\u00a0m' : '');
+        var alt = k !== 'estacions' ? nf(c.alt) + '\u00a0m' : (c.alt_min && c.alt_max ? nf(c.alt_min) + '–' + nf(c.alt_max) + '\u00a0m' : '');
         d.sub = [alt, c.zona ? nomZona(c.zona) : ''].filter(Boolean).join(' · ');
         if (c.zona) { ambZona(c.zona, true); }
         d.lloc = { lat: c.lat, lon: c.lon, caixa: k === 'estacions' ? c.contorn : null,
-          marca: k === 'cims' ? { lat: c.lat, lon: c.lon, cim: true, text: c.nom + ' · ' + nf(c.alt) + ' m' } : null };
+          marca: k !== 'estacions' ? { lat: c.lat, lon: c.lon, cim: k === 'cims', text: c.nom + ' · ' + nf(c.alt) + ' m' } : null };
         var g = grafLloc(c, d.dataImg);
         if (g) { var hb = c.habitual; g.llegenda = fw(T.stBL, hb && hb.des_de ? hb.des_de + '–' + (hb.fins + 1) : ''); d.graf = g; }
         return d;
@@ -314,16 +314,16 @@
     if (!r) { return Promise.resolve(null); }
     if (r.t === 'zona') { return Promise.resolve(r.id); }
     if (r.zona) { return Promise.resolve(r.zona); }
-    var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+    var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
     if (!k || !r.id) { return Promise.resolve(null); }
-    return carregaLlocs().then(function (ll) { return (ll[k] && ll[k][r.id] && ll[k][r.id].zona) || null; }).catch(function () { return undefined; });   // undefined: no s'ha pogut saber (sense xarxa)
+    return carregaLlocs().then(function (ll) { return (ll[k] && ll[k][String(r.id).replace(/^ref-/, '')] && ll[k][String(r.id).replace(/^ref-/, '')].zona) || null; }).catch(function () { return undefined; });   // undefined: no s'ha pogut saber (sense xarxa)
   }
   var awP = null;
   function aw() {
     if (window.AvisosWeb) { return Promise.resolve(window.AvisosWeb); }
     if (!awP) {
       awP = new Promise(function (ok, ko) {
-        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=7';
+        var sc = document.createElement('script'); sc.src = 'avisos-web.js?v=8';
         sc.onload = function () { if (window.AvisosWeb) { ok(window.AvisosWeb); } else { ko(new Error()); } }; sc.onerror = ko;
         document.head.appendChild(sc);
       });

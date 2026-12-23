@@ -581,17 +581,27 @@
   }
   function hores(t) { return new Date(t).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }); }
   function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + nf(Math.abs(v)); }
+  function zonaTriada() { return res.F.noms.indexOf(document.getElementById('sel-zona').value); }
+  function mitjana24() {
+    if (!dia24 || dia24.quin !== mode) { return '<p><span>Calculant…</span></p>'; }
+    var nova = mode === 'nova', i = zonaTriada(), base = AND ? PAR : 1, s = 0, p = 0;
+    for (var z = i < 0 ? base : base + i; z <= (i < 0 ? base + 6 : base + i); z++) { s += dia24.suma[z]; p += dia24.pes[z]; }
+    if (!p) { return ''; }
+    var m = Math.round(s / p);
+    return '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : 'Uns ' + nf(m) + ' cm de mitjana') : !m ? 'Gairebé igual de mitjana' : (m > 0 ? 'Ha pujat uns ' : 'Ha baixat uns ') + nf(Math.abs(m)) + ' cm de mitjana') +
+      '</span></b> <span>per sobre de 2.000 m</span></p>';
+  }
+  function titol() { return '<b>' + (mode === 'total' ? 'Gruix de neu estimat' : mode === 'nova' ? 'Neu nova estimada en 24 h' : 'Canvi de gruix estimat en 24 h') + '</b> ' + BETA; }
+  function escalaMode() {
+    if (mode === 'total') { return escala(CLASSES, 'Escala de colors del gruix, en centímetres'); }
+    if (mode === 'nova') { return escala(NOVA, 'Escala de colors de la neu nova, en centímetres'); }
+    return escala(BAIXA.slice().reverse().map(function (c) { return ['−' + c[0], c[1]]; }).concat(PUJA), 'Escala de colors del canvi de gruix, en centímetres');
+  }
   function llegenda24() {
-    var nova = mode === 'nova', E = nova ? NOVA : BAIXA.slice().reverse().map(function (c) { return ['−' + c[0], c[1]]; }).concat(PUJA);
-    var t = '<b>' + (nova ? 'Neu nova estimada en 24 h' : 'Canvi de gruix estimat en 24 h') + '</b> ' + BETA + escala(E, nova ? 'Escala de colors de la neu nova, en centímetres' : 'Escala de colors del canvi de gruix, en centímetres');
+    var nova = mode === 'nova', t = titol() + escalaMode();
     if (!dia24 || dia24.quin !== mode) { return t + '<p><span>Calculant…</span></p>'; }
-    var i = res.F.noms.indexOf(document.getElementById('sel-zona').value), base = AND ? PAR : 1, D = res.F.M.dia, mes = dia24.mes[0], v = !mes ? 0 : nova ? mes.nova24 : mes.d24;
-    function mitjana(de, fins) { var s = 0, p = 0; for (var z = de; z <= fins; z++) { s += dia24.suma[z]; p += dia24.pes[z]; } return p ? Math.round(s / p) : null; }
-    var m = i < 0 ? mitjana(base, base + 6) : mitjana(base + i, base + i);
-    if (m != null) {
-      t += '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : 'Uns ' + nf(m) + ' cm de mitjana') : !m ? 'Gairebé igual de mitjana' : (m > 0 ? 'Ha pujat uns ' : 'Ha baixat uns ') + nf(Math.abs(m)) + ' cm de mitjana') +
-        '</span></b> <span>per sobre de 2.000 m</span></p>';
-    }
+    var i = zonaTriada(), D = res.F.M.dia, mes = dia24.mes[0], v = !mes ? 0 : nova ? mes.nova24 : mes.d24;
+    t += mitjana24();
     if (i < 0 && Math.abs(v) >= D.llindar) { t += '<p><span>' + (nova ? 'L\'estació amb més neu nova:' : 'L\'estació amb el canvi més gran:') + '</span> <b translate="no">' + mes.nom.replace(/[<>&]/g, '') + '</b>, ' + (nova ? nf(v) : signe(v)) + ' cm</p>'; }
     t += '<p><span>Error mitjà en un punt quan ' + (nova ? 'neva' : 'canvia') + ' 5 cm o més: uns ' + nf(D[mode].mae_5) + ' cm.</span> ' + lectures(dia24.n) + ' <a href="com-funciona.html#gruix-24h">Com es calcula</a></p>';
     return t;
@@ -609,13 +619,32 @@
     if (error) { return tria + '<p role="status"><span>' + error + '</span></p>'; }
     return tria + (mode === 'total' ? llegendaTotal() : llegenda24());
   }
+  // Mapa a pantalla completa al mòbil: a sobre del mapa només hi ha una tira amb el que es pinta, la mitjana i els colors.
+  // La resta (què pinta, dia, comparteix, baixa, temporada, error) s'obre en un full des de baix (obreFull)
+  var IC_OPCIONS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+  function htmlTira() {
+    var obre = '<button type="button" class="gx-obre" data-obre aria-haspopup="dialog">' + IC_OPCIONS + '<span>Opcions</span></button>', avis = error && '<p role="status"><span>' + error + '</span></p>';
+    if (film) {
+      return '<button type="button" class="gx-va" data-film aria-label="' + (film.viu ? 'Atura' : film.i >= film.dies.length - 1 ? 'Torna-hi' : 'Continua') + '">' + (film.viu ? ICONA.pausa : ICONA.play) + '</button>' +
+        '<div class="gx-text"><b data-film-dia>' + diaAny(film.dies[film.i]) + '</b> ' + BETA + (avis || (film.viu ? '<p data-film-txt>' + textFilm(true) + '</p>' : mitjanaTotal(true))) + '</div>' + obre + liniaFilm() + escalaMode();
+    }
+    return '<div class="gx-text">' + titol() + (passat ? '<br><b class="gx-quan">' + diaAny(passat) + '</b>' : '') + (avis || (mode === 'total' ? mitjanaTotal(true) : mitjana24())) + '</div>' + obre + escalaMode();
+  }
+  function liniaFilm() {
+    var d = film.dies[film.i];
+    return '<input type="range" data-film-i min="0" max="' + (film.dies.length - 1) + '" value="' + film.i + '" aria-label="Dia de la temporada" aria-valuetext="' + diaAny(d) + '">';
+  }
+  function mitjanaTotal(curta) {
+    if (!res) { return '<p><span>Calculant…</span></p>'; }
+    var i = zonaTriada(), base = AND ? PAR : 1, q = AND ? 1 : 0;
+    var m = i < 0 ? res.mitjana(base, base + 6) : res.mitjana(base + i, base + i), ma = AND || i >= 0 || curta ? null : res.mitjana(PAR, PAR + 6);
+    return m == null ? '' : '<p><b><span>' + (m < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + ' cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000 m' : 'on el satèl·lit veia neu (14 dies fins al ' + diaAny(res.F.im[q].data) + ')') : 'on la imatge del ' + dia(res.F.im[q].data) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>';
+  }
   function llegendaTotal() {
-    var t = '<b>Gruix de neu estimat</b> ' + BETA + escala(CLASSES, 'Escala de colors del gruix, en centímetres');
+    var t = titol() + escalaMode(), q = AND ? 1 : 0;
     if (film && film.viu) { return t + '<p data-film-txt>' + textFilm() + '</p>'; }
-    if (!res) { return t + '<p><span>Calculant…</span></p>'; }
-    var i = res.F.noms.indexOf(document.getElementById('sel-zona').value), base = AND ? PAR : 1, q = AND ? 1 : 0;
-    var m = i < 0 ? res.mitjana(base, base + 6) : res.mitjana(base + i, base + i), ma = AND || i >= 0 ? null : res.mitjana(PAR, PAR + 6);
-    if (m != null) { t += '<p><b><span>' + (m < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + ' cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000 m' : 'on el satèl·lit veia neu (14 dies fins al ' + diaAny(res.F.im[q].data) + ')') : 'on la imatge del ' + dia(res.F.im[q].data) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>'; }
+    t += mitjanaTotal();
+    if (!res) { return t; }
     t += '<p><span>Error mitjà en un punt: uns ' + nf(res.F.V.prova.error) + ' cm.</span> ' + lectures(res.n) + ' <a href="com-funciona.html#gruix-estimat">Com es calcula</a></p>';
     if (res.vella[q]) { t += '<p><span>' + (passat ? 'No hi ha cap mapa del satèl·lit d\'aquells dies: el gruix no està retallat.' : 'L\'última imatge té més de 20 dies: el mapa no està retallat amb el satèl·lit.') + '</span></p>'; }
     return t;
@@ -623,7 +652,7 @@
   function pintaLlegenda() { 
     caixes.forEach(function (c) {
       var b = document.activeElement, dins = b && c.contains(b) && (b.getAttribute('data-mode') || (b.closest('.gx-dia') && b.closest('.gx-dia').querySelector('[data-film]') === b ? 'film' : 'dia'));   // qui va amb teclat no perd el lloc
-      c.innerHTML = htmlLlegenda(); c.hidden = !engegat;
+      c.innerHTML = c === caixaTira ? htmlTira() : htmlLlegenda(); c.hidden = !engegat;
       var on = dins && (c.querySelector(dins === 'film' ? '[data-film]' : dins === 'dia' ? '[data-dia]' : '[data-mode="' + dins + '"]') || c.querySelector('[data-film], [data-dia]'));
       if (on) { on.focus({ preventScroll: true }); }
     });
@@ -643,7 +672,7 @@
     clearTimeout(espera); error = ''; torn++; tancaPunt();
     error = d ? diaDolent(d) : '';
     if (error) { passat = d; res = null; dia24 = null; buida(); pintaLlegenda(); return; }
-    passat = d; res = null; dia24 = null; lect = null; pintaLlegenda();
+    passat = d; res = null; dia24 = null; lect = null; tancaFull(); pintaLlegenda();
     refa().catch(function (e) {
       if (window.console) { console.warn('gruix', e); }
       if (!engegat || passat !== d) { return; }
@@ -659,6 +688,11 @@
     espera = setTimeout(function () { triaDia(v); }, 350);
   }
   function tria(ev) {
+    if (ev.target.closest('[data-obre]')) { ev.stopPropagation(); obreFull(); return; }
+    if (full && ev.currentTarget === full.caixa) {   // el full es tanca perquè es vegi el mapa; baixar el GeoTIFF i els errors s'hi queden
+      if (ev.target.closest('[data-envia]')) { ev.stopPropagation(); tancaFull(function () { envia(caixaTira.querySelector('[data-obre]')); }); return; }
+      if (ev.target.closest('[data-mode], [data-ara], [data-film]')) { tancaFull(); }
+    }
     if (ev.target.closest('[data-envia]')) { envia(ev.target.closest('[data-envia]')); return; }
     if (ev.target.closest('[data-tif]')) { baixaTif(ev.target.closest('[data-tif]')); return; }
     if (ev.target.closest('[data-ara]')) { triaDia(null); return; }
@@ -689,16 +723,35 @@
     } });
     capa = new Llenc('', op.mapa.limits, { pane: 'gruix', opacity: 0.88, attribution: '<span>Gruix: Meteocat, SMN d\'Andorra i Météo-France</span>' });
   }
+  // Full amb totes les opcions (comu.js fullApp). fet: el que s'ha de fer un cop tancat, quan l'historial ja ha tornat enrere
+  var caixaTira = null, full = null;
+  function obreFull() {
+    if (full || !window.fullApp) { return; }
+    var c = document.createElement('div'); c.className = 'gx-caixa gx-full';
+    escolta(c); caixes.push(c); full = { caixa: c };
+    pintaLlegenda();
+    window.fullApp.obre(c, { titol: 'Opcions del mapa de gruix', classe: 'fa-full-gruix', enTancar: function () { caixes = caixes.filter(function (x) { return x !== c; }); if (full && full.caixa === c) { full = null; } } });
+  }
+  function tancaFull(fet) {
+    if (!full) { if (fet) { fet(); } return; }
+    full = null;
+    if (fet) {
+      var fets = false, ves = function () { if (!fets) { fets = true; setTimeout(fet, 0); } };
+      window.addEventListener('popstate', ves, { once: true }); setTimeout(ves, 400);
+    }
+    window.fullApp.tanca();
+  }
+  function escolta(c) { c.addEventListener('click', tria); c.addEventListener('change', canviaDia); c.addEventListener('input', mouFilm); }
   function creaCaixes() {
     if (caixes.length) { return; }
-    var L = window.L, dins = L.DomUtil.create('div', 'anom-caixa gx-caixa', op.leaflet.getContainer());
+    var L = window.L, dins = L.DomUtil.create('div', 'anom-caixa gx-caixa gx-tira', op.leaflet.getContainer());
     L.DomEvent.disableClickPropagation(dins);
-    // Va sota el mapa perquè no el tapi; al mòbil a pantalla completa, a dins (estil.css .gx-caixa)
+    // Va sota el mapa perquè no el tapi; al mòbil a pantalla completa, a dins hi ha la tira (estil.css .gx-tira)
     var fora = document.createElement('div'), mi = document.getElementById('mapa-int');
     fora.className = 'anom-caixa anom-fora gx-caixa'; mi = mi.closest('.mapa-caixa') && window.matchMedia('(min-width: 801px)').matches ? mi.closest('.mapa-caixa') : mi;   // a l'ordinador, fora del requadre on flota la fitxa de la zona
     mi.parentNode.insertBefore(fora, mi.nextSibling);
-    caixes = [dins, fora];
-    caixes.forEach(function (c) { c.addEventListener('click', tria); c.addEventListener('change', canviaDia); c.addEventListener('input', mouFilm); });
+    caixaTira = dins; caixes = [dins, fora];
+    caixes.forEach(escolta);
   }
   function llegeix() {   // lectures de les estacions per a la data de cada imatge
     var d = passat;
@@ -722,15 +775,15 @@
     }
     return G;
   }
-  function textFilm() {
+  function textFilm(curt) {   // curt: a la tira, on la pastilla BETA ja diu que és una estimació
     if (film.mitja == null) { return '<span>Calculant…</span>'; }
-    return '<b><span>' + (film.mitja < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(rodo5(film.mitja)) + ' cm') + ' de mitjana</span></b> <span>per sobre de 2.000 m</span>. <span>És una estimació, no una mesura.</span>';
+    return '<b><span>' + (film.mitja < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(rodo5(film.mitja)) + ' cm') + ' de mitjana</span></b> <span>per sobre de 2.000 m</span>' + (curt ? '' : '. <span>És una estimació, no una mesura.</span>');
   }
   function filaFilm() {
     var d = film.dies[film.i], fi = film.i >= film.dies.length - 1;
     return '<div class="gx-dia gx-film"><button type="button" data-film>' + (film.viu ? ICONA.pausa + '<span>Atura</span>' : ICONA.play + '<span>' + (fi ? 'Torna-hi' : 'Continua') + '</span>') + '</button>' +
       '<b data-film-dia>' + diaAny(d) + '</b><button type="button" data-ara>Torna a avui</button>' +
-      '<input type="range" data-film-i min="0" max="' + (film.dies.length - 1) + '" value="' + film.i + '" aria-label="Dia de la temporada" aria-valuetext="' + diaAny(d) + '"></div>';
+      liniaFilm() + '</div>';
   }
   function engegaFilm() {
     if (film) {
@@ -799,7 +852,7 @@
     caixes.forEach(function (c) {
       var r = c.querySelector('[data-film-i]'), b = c.querySelector('[data-film-dia]'), t = c.querySelector('[data-film-txt]');
       if (!r || !b) { return; }
-      r.value = film.i; r.setAttribute('aria-valuetext', diaAny(d)); b.textContent = diaAny(d); if (t) { t.innerHTML = textFilm(); }
+      r.value = film.i; r.setAttribute('aria-valuetext', diaAny(d)); b.textContent = diaAny(d); if (t) { t.innerHTML = textFilm(c === caixaTira); }
     });
   }
   function pausaFilm() {   // el dia aturat, sencer: es pot tocar un punt i llegir-ne el gruix
@@ -863,7 +916,7 @@
   }
   function zona() { if (engegat && res && !error) { pintaLlegenda(); } }   // també quan la zona es tria tocant el mapa
   function atura() {
-    engegat = false; torn++; film = null;
+    engegat = false; torn++; film = null; tancaFull();
     if (capa && op.leaflet.hasLayer(capa)) { op.leaflet.removeLayer(capa); }
     if (op) { tancaPunt(); op.leaflet.getContainer().classList.remove('amb-gruix'); }
     if (window.XemaMapa && window.XemaMapa.mostra) { window.XemaMapa.mostra('total'); }
