@@ -106,9 +106,9 @@ def nom_ruta(nom, l):
     if l == 'ca':
         return nom
     parells = {'es': ((" des de l'", ' desde el '), (' des dels ', ' desde los '), (' des del ', ' desde el '), (' des de la ', ' desde la '),
-                      (' des de ', ' desde '), (' per la ', ' por la '), (' per ', ' por ')),
+                      (' des de ', ' desde '), (" des d'", ' desde '), (' per la ', ' por la '), (' per ', ' por ')),
                'en': ((" des de l'", ' from '), (' des dels ', ' from '), (' des del ', ' from '), (' des de la ', ' from '),
-                      (' des de ', ' from '), (' per la ', ' via '), (' per ', ' via '))}[l]
+                      (' des de ', ' from '), (" des d'", ' from '), (' per la ', ' via '), (' per ', ' via '))}[l]
     for a, b in parells:
         if a in nom:
             return nom.replace(a, b)

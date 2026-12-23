@@ -30,7 +30,7 @@
     'Cota de neu a la zona': ['Cota de nieve en la zona', 'Snow line in the zone'],
     'Mesurat a {0}, en 7 dies': ['Medido en {0}, en 7 días', 'Measured at {0}, in 7 days'],
     'de gruix estimat ara, 500 m al voltant del cim ({0} m)': ['de espesor estimado ahora, 500 m alrededor de la cumbre ({0} m)', 'estimated depth now, within 500 m of the summit ({0} m)'],
-    'de gruix estimat ara a la part alta de les pistes (uns {0} m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0} m)', 'estimated depth now on the upper slopes (about {0} m)'],
+    'de gruix estimat ara a la part alta de les pistes (uns {0} m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0} m)', 'estimated depth now on the upper pistes (about {0} m)'],
     'El gruix estimat de cada dia': ['El espesor estimado de cada día', 'Estimated depth day by day'],
     'La cota de neu a la zona de cada lloc': ['La cota de nieve en la zona de cada lugar', 'The snow line in the zone of each place'],
     'El càlcul dona el mateix gruix a tots dos llocs.': ['El cálculo da el mismo espesor en los dos lugares.', 'The estimate gives the same depth in both places.'],
