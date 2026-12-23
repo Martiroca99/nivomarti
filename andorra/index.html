@@ -65,7 +65,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=9da88530">
+  <link rel="stylesheet" href="estil.min.css?v=ef0bb942">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -966,7 +966,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=177" defer></script>
+<script src="comu.js?v=178" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
@@ -2810,7 +2810,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=15'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=16'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -2859,10 +2859,31 @@ quanScripts(function () {
       var lim = limRegions;
       mapaL.options.maxBoundsViscosity = 0.85;
       mapaL.setMinZoom(Math.floor((mapaL.getBoundsZoom(lim) - 0.5) * 4) / 4);
-      mapaL.setMaxBounds(lim.pad(0.2));
+      limitaVista();
+    };
+    // A pantalla completa, el límit s'eixampla amb el que tapen els controls: així Andorra queda centrat a la part lliure
+    var limitaVista = function () {
+      if (!document.documentElement.classList.contains('app-mobil')) { return; }
+      var b = L.latLngBounds(m.limits).pad(0.2), g = window.mapaGran ? window.mapaGran.marges(mapaL) : [0, 0, 0, 0];
+      mapaL.mgAmbit = b;
+      mapaL.setMaxBounds(L.latLngBounds(mapaL.unproject(mapaL.project(b.getNorthWest()).subtract([g[0], g[1]])), mapaL.unproject(mapaL.project(b.getSouthEast()).add([g[2], g[3]]))));
     };
     limitaMobil();
     mapaL.on('resize', limitaMobil);
+    mapaL.on('zoomend', limitaVista);
+    // En obrir i tancar la pantalla completa (comu.js mapaGran): si es veia sencera la zona triada (o tot Andorra), es torna a enquadrar
+    mapaL.mgEnquadra = function () {
+      var tria = document.getElementById('sel-zona').value, on = null;
+      if (capaZones) { capaZones.eachLayer(function (l) { if (l.feature.properties.nom === tria) { on = l.getBounds(); } }); on = on || capaZones.getBounds(); }
+      on = on && on.isValid() ? on : L.latLngBounds(m.limits);
+      if (!mapaL.getBounds().contains(on)) { return null; }
+      return function () {
+        var g = window.mapaGran.marges(mapaL), gran = window.mapaGran.obert();
+        mapaL.setMaxBounds(null); mapaL.stop();   // en aquest ordre: si no, el límit antic engega un altre moviment que descentra el mapa
+        mapaL.fitBounds(gran ? on : tria === ZONA_TOTA || !tria ? m.limits : on, { animate: false, paddingTopLeft: gran ? [g[0], g[1]] : [12, 12], paddingBottomRight: gran ? [g[2], g[3]] : [12, 12] });
+        limitaVista();
+      };
+    };
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
