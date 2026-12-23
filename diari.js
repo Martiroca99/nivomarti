@@ -188,19 +188,18 @@
     } else {
       var oN = z.orient && z.orient.N, oS = z.orient && z.orient.S;
       $('dd-cota').textContent = z.cota != null ? '≈ ' + nf(cota50(z.cota)) + ' m' : z.cota_text;
-      // Cada mesura, en una peça que no es parteix: si no hi caben de costat, l'una passa sota l'altra
+      // Cada orientació, en una línia: juntes no caben al mòbil i la frase es partia pel mig
       $('dd-cota-d').textContent = '';
-      [oN && oN.cota ? 'obaga ≈ ' + nf(cota50(oN.cota)) + ' m' : '', oS && oS.cota ? 'solana ≈ ' + nf(cota50(oS.cota)) + ' m' : ''].filter(Boolean).forEach(function (t, i) {
-        var m = document.createElement('span'); m.style.cssText = 'display:inline-block;text-align:center'; m.textContent = t;
-        if (i) { $('dd-cota-d').lastChild.appendChild(document.createTextNode('\u00a0·')); $('dd-cota-d').appendChild(document.createTextNode(' ')); }
-        $('dd-cota-d').appendChild(m);
+      [['obaga', oN], ['solana', oS]].forEach(function (o) {
+        if (!o[1] || !o[1].cota) { return; }
+        var li = document.createElement('span'); li.style.display = 'block'; li.textContent = o[0] + ' ≈ ' + nf(cota50(o[1].cota)) + ' m';
+        $('dd-cota-d').appendChild(li);
       });
       // El mateix dia de l'última imatge, Sentinel-2 pot no donar cap cota (neu a clapes): es diu al costat de la de VIIRS
       var zS = actual && actual.data === d.data && actual.zones && actual.zones[d.zones[triada] ? triada : TOT];
       if (z.cota != null && zS && zS.cota == null) {
         var sp = document.createElement('span'); sp.textContent = 'Sentinel-2, el mateix dia: sense cota del 50 %';
-        sp.style.cssText = 'display:inline-block;text-align:justify;text-align-last:center';
-        $('dd-cota-d').appendChild(document.createTextNode(' · ')); $('dd-cota-d').appendChild(sp);
+        sp.style.display = 'block'; $('dd-cota-d').appendChild(sp);
       }
       $('dd-pct').textContent = nf(z.pct_nevat) + ' %';
       $('dd-pct-d').textContent = (z.pct_sense_dades || 0) >= 1 ? nf(z.pct_sense_dades) + ' % tapat per núvols' : 'sense núvols';
