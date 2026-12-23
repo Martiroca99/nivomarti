@@ -2972,8 +2972,8 @@ header .estel-fugac.passa{animation: estel-fugac .85s cubic-bezier(.3,.6,.4,1) b
 @keyframes gx-espera{to{opacity: .35}}
 @media (prefers-reduced-motion: reduce){.boto-gruix[aria-busy="true"] svg{animation: none}}
 @media (max-width: 700px){.boto-gruix{min-height: 44px}}
-@media (max-width: 600px){#estat .barra{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}#estat .barra > h2,#estat .barra > label,#estat .barra > .boto-gruix[hidden] ~ .regions{grid-column: 1 / -1}#estat .barra > h2,#estat .barra > label{margin: 0}#estat .barra > .boto-gruix,#estat .barra > .regions{order: 1;margin: 0}#estat .barra > .boto-gruix:not([hidden]),#estat .regions summary{display: flex;justify-content: center;width: 100%;min-height: 44px;padding-inline: 8px;font-size: .92rem;white-space: nowrap}#estat .regions-menu{left: auto;right: 0}}
-@media (max-width: 350px){#estat .barra > .boto-gruix:not([hidden]),#estat .regions summary{gap: 5px;padding-inline: 4px;font-size: .8rem}}
+@media (max-width: 600px){#estat .barra:not(:has(.accions)){display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}#estat .barra:not(:has(.accions)) > h2,#estat .barra:not(:has(.accions)) > label,#estat .barra:not(:has(.accions)) > .boto-gruix[hidden] ~ .regions{grid-column: 1 / -1}#estat .barra:not(:has(.accions)) > h2,#estat .barra:not(:has(.accions)) > label{margin: 0}#estat .barra:not(:has(.accions)) > .boto-gruix,#estat .barra:not(:has(.accions)) > .regions{order: 1;margin: 0}#estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]),#estat .regions summary{display: flex;justify-content: center;width: 100%;min-height: 44px;padding-inline: 8px;font-size: .92rem;white-space: nowrap}#estat .regions-menu{left: auto;right: 0}}
+@media (max-width: 350px){#estat .barra:not(:has(.accions)) > .boto-gruix:not([hidden]),#estat .regions summary{gap: 5px;padding-inline: 4px;font-size: .8rem}}
 .gx-caixa{max-width: min(330px,calc(100vw - 40px))}
 .leaflet-container:not(.mapa-gran) .gx-caixa{display: none}
 .mapa-gran .gx-caixa{position: absolute;z-index: 1000;left: calc(10px + env(safe-area-inset-left));bottom: calc(30px + env(safe-area-inset-bottom))}

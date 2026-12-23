@@ -1,6 +1,7 @@
 """Talls al mòbil: res no surt de la seva targeta ni queda partit (el que es va trobar a ull el 23-12-2026).
 
   - text dels gràfics SVG fora de la targeta (altituds del perfil d'una ruta);
+  - desplegables tan estrets que no es llegeix què hi ha triat (temporada, a la portada);
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
   - pàgina més ampla que la pantalla.
 
@@ -26,6 +27,10 @@ MIRA = r"""() => {
     if (t.left < c.left + 1 || t.right > c.right - 1) o.push('text del gràfic fora de la targeta: «' + e.textContent + '»'); });
   document.querySelectorAll('.xip').forEach(e => { if (!es_veu(e)) return; const g = document.createRange(); g.selectNodeContents(e); const t = r(g), c = r(e);
     if (Math.abs((t.top + t.bottom) / 2 - (c.top + c.bottom) / 2) > 3) o.push('xip descentrat: «' + e.textContent.trim() + '»'); });
+  const llenc = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('main select, section select').forEach(e => { if (!es_veu(e) || !e.selectedOptions[0]) return; const s = getComputedStyle(e); llenc.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    const cal = llenc.measureText(e.selectedOptions[0].text).width, hi_ha = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 18;
+    if (hi_ha < cal * .8) o.push('desplegable massa estret: ' + (e.id || e.className) + ' «' + e.selectedOptions[0].text + '»'); });
   document.querySelectorAll('.cr-nav .m-comparteix').forEach(e => { if (es_veu(e) && r(e).height > 50) o.push('botó en dues ratlles: «' + e.textContent.trim() + '»'); });
   document.querySelectorAll('.av-peu').forEach(e => { if (es_veu(e) && !e.innerText.trim()) o.push('franja buida als avisos'); });
   document.querySelectorAll('.formula:not(.cita)').forEach(e => { if (es_veu(e) && r(e).height > 60) o.push('fórmula partida: «' + e.textContent + '»'); });
