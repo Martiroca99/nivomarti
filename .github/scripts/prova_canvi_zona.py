@@ -71,6 +71,29 @@ def comu_tard(br, base):
         ctx.close()
 
 
+def velocitat(br, base):
+    """La portada demana les dades del dia sense esperar els fulls d'estil (si no, el mapa surt mig segon més tard al
+    mòbil)."""
+    mals = []
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
+    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
+    ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+    p = ctx.new_page()
+    ordre = []
+    p.on('request', lambda r: ordre.append('dades') if 'dades/actual.json' in r.url else None)
+    p.on('requestfinished', lambda r: ordre.append('estils') if 'estil.min.css' in r.url else None)
+
+    def estils_tard(r):
+        time.sleep(1)
+        r.continue_()
+    ctx.route('**/estil.min.css*', estils_tard)
+    p.goto(base + 'index.html', wait_until='load', timeout=45000)
+    if ordre[:1] != ['dades']:
+        mals.append('portada: les dades del dia esperen que arribin els fulls d\'estil')
+    ctx.close()
+    return mals
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -119,6 +142,7 @@ def main():
                 problemes.append(f'«Avui al Pirineu» amb {z}: diu {diu} i havia de dir {[t, grau]}')
         ctx.close()
         problemes += comu_tard(br, base)
+        problemes += velocitat(br, base)
         br.close()
     srv.shutdown()
     for x in problemes:

@@ -1,25 +1,25 @@
 {
  "versio": 1,
- "generat": "2026-12-23T12:29:39Z",
- "signatura": "326ffd9e54a1ee01",
+ "generat": "2026-12-23T14:14:35Z",
+ "signatura": "4e743552c9a26599",
  "limits": [
   [
    42.3822,
    -0.8586
   ],
   [
-   42.9259,
-   0.76726
+   42.9245,
+   0.77544
   ]
  ],
  "projeccio": "EPSG:3857",
  "mida": [
   1000,
-  455
+  452
  ],
  "mida_hd": [
   2000,
-  910
+  904
  ],
  "setmanes": [
   "11-01",
@@ -95,9 +95,9 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 148412,
-  "poques_dades": 34,
-  "ambit": 149271
+  "amb_mediana": 151134,
+  "poques_dades": 28,
+  "ambit": 152327
  },
  "anomalia": {
   "data": "2026-12-15",
@@ -117,49 +117,49 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 453.2,
-    "poc_habitual": 1.0,
-    "com_sempre": 609.0,
+    "falta": 458.1,
+    "poc_habitual": 1.5,
+    "com_sempre": 649.0,
     "no_vist": 0.0,
-    "habitual": 1002.3,
-    "neu_avui": 623.6,
-    "ambit": 2636.4
+    "habitual": 1029.1,
+    "neu_avui": 665.2,
+    "ambit": 2710.4
    },
    "Jacetània": {
-    "falta": 77.3,
+    "falta": 77.6,
     "poc_habitual": 0.2,
-    "com_sempre": 139.3,
+    "com_sempre": 147.4,
     "no_vist": 0.0,
-    "habitual": 180.8,
-    "neu_avui": 146.8,
-    "ambit": 411.6
+    "habitual": 182.2,
+    "neu_avui": 156.3,
+    "ambit": 436.1
    },
    "Alt Gàllego": {
-    "falta": 84.1,
-    "poc_habitual": 0.1,
-    "com_sempre": 146.3,
+    "falta": 85.7,
+    "poc_habitual": 0.3,
+    "com_sempre": 156.0,
     "no_vist": 0.0,
-    "habitual": 222.7,
-    "neu_avui": 148.3,
-    "ambit": 398.8
+    "habitual": 228.7,
+    "neu_avui": 158.1,
+    "ambit": 414.8
    },
    "Sobrarb": {
-    "falta": 159.3,
-    "poc_habitual": 0.4,
-    "com_sempre": 193.7,
+    "falta": 160.7,
+    "poc_habitual": 0.7,
+    "com_sempre": 209.6,
     "no_vist": 0.0,
-    "habitual": 341.5,
-    "neu_avui": 198.5,
-    "ambit": 998.7
+    "habitual": 353.4,
+    "neu_avui": 214.3,
+    "ambit": 1021.6
    },
    "Ribagorça": {
-    "falta": 132.5,
-    "poc_habitual": 0.2,
-    "com_sempre": 129.6,
+    "falta": 134.0,
+    "poc_habitual": 0.3,
+    "com_sempre": 136.0,
     "no_vist": 0.0,
-    "habitual": 257.2,
-    "neu_avui": 129.9,
-    "ambit": 827.2
+    "habitual": 264.8,
+    "neu_avui": 136.5,
+    "ambit": 837.9
    }
   }
  },

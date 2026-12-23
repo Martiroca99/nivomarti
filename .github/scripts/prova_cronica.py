@@ -32,7 +32,7 @@ def imatge(data, factor):
     return d
 
 
-frase = {'ca': 'imatge clara anterior', 'es': 'imagen clara anterior', 'en': 'previous clear image'}
+frase = {'ca': 'imatge clara anterior', 'es': 'imagen despejada anterior', 'en': 'previous clear image'}
 for nom, extra, espera in (('una sola imatge nova', [imatge('2026-12-27', 3)], True),
                            ('dues imatges noves en una setmana', [imatge('2026-12-25', 2), imatge('2026-12-27', 3)], False)):
     E = copy.copy(D)

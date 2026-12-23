@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Foto de fons de fora de Catalunya, a sota de la neu: img/fons-regions/.
+
+L'ortofoto de l'ICGC s'acaba una mica més enllà de Catalunya, en graons quadrats, i a partir d'allà el servei n'hi posa una altra
+de més fosca: al mapa es veien rectangles. Aquí es fa una foto de Sentinel-2 de dies clars d'estiu, amb els colors ajustats als de
+l'ortofoto, retallada exactament a la frontera: el canvi de foto cau a sota de la línia. La posa comu.js fonsRegions, en tres capes:
+
+    regions   França i l'Aragó, a 14 m (Sentinel-2 en té 10)
+    andorra   a part, perquè molt a prop l'ortofoto de l'ICGC ja la cobreix sencera i té més detall
+    entorn    la resta del voltant, a 28 m, que s'esvaeix cap a fora
+
+    python scripts/fons_regions.py <catalunya.gml>
+
+El GML és el límit oficial de Catalunya (ICGC, WFS de divisions administratives, capa divisions_administratives_provincies_50000).
+S'ha de tornar a fer només si canvien els límits.
+"""
+import io
+import json
+import math
+import os
+import re
+import shutil
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import rasterio
+from affine import Affine
+from PIL import Image
+from rasterio.features import rasterize
+from rasterio.warp import Resampling, reproject, transform_geom
+from scipy import ndimage
+
+import neu_regio as n
+
+ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DESTI = os.path.join(ARREL, 'img', 'fons-regions')
+# Marc (oest, sud, est, nord) i dia clar d'estiu, sense neu. El primer mana on se sobreposen; el 3-IX-2025 hi va haver dues passades
+FONTS = [((0.55, 42.05, 2.95, 43.10), '2025-09-03', ('31CH', '31DH', '31CG', '31DG')),
+         ((-1.05, 42.05, 0.85, 43.05), '2026-07-28', ('30YN', '30XN', '31CH', '31BG', '31CG', '30YM', '30XM'))]
+CAPES = {'entorn': (7, 11), 'regions': (8, 12), 'andorra': (8, 12)}     # nivells de rajola de cada capa
+Z1, COSTAT = 12, 512                # rajoles de 512 píxels: nítides a les pantalles HD
+FOS = 9000                          # m en què la foto s'esvaeix cap a fora
+ORTO = 'https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/orto/MON3857NW/%d/%d/%d.png'
+M = 20037508.342789244
+COS = math.cos(math.radians(42.6))    # metres de Mercator a metres de debò
+
+
+def geometries(carpeta):
+    with open(os.path.join(ARREL, carpeta, 'dades', 'zones.geojson'), encoding='utf-8') as f:
+        return [transform_geom('EPSG:4326', 'EPSG:3857', x['geometry']) for x in json.load(f)['features']]
+
+
+def finestra(caixa):
+    """Rajoles (x0, y0, x1, y1) del nivell més fi que cobreixen la caixa (lon/lat)."""
+    k = 2 ** Z1
+    def xy(lon, lat):
+        return (lon + 180) / 360 * k, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * k
+    a, b = xy(caixa[0], caixa[3]), xy(caixa[2], caixa[1])
+    return int(a[0]), int(a[1]), int(b[0]) + 1, int(b[1]) + 1
+
+
+def ortofoto(f):
+    """L'ortofoto de l'ICGC al mateix marc, reduïda 4 vegades: només per mesurar-ne els colors."""
+    z = Z1 - 1
+    X, Y = range(f[0] // 2, (f[2] - 1) // 2 + 1), range(f[1] // 2, (f[3] - 1) // 2 + 1)
+    out = np.zeros((len(Y) * 256, len(X) * 256, 3), 'uint8')
+
+    def una(q):
+        with urllib.request.urlopen(ORTO % (z, q[0], q[1]), timeout=60) as r:
+            return q, np.asarray(Image.open(io.BytesIO(r.read())).convert('RGB').resize((256, 256), Image.LANCZOS))
+    with ThreadPoolExecutor(8) as p:
+        for (x, y), im in p.map(una, [(x, y) for x in X for y in Y]):
+            out[(y - Y[0]) * 256:(y - Y[0] + 1) * 256, (x - X[0]) * 256:(x - X[0] + 1) * 256] = im
+    dy, dx = (f[1] - Y[0] * 2) * 128, (f[0] - X[0] * 2) * 128
+    return out[dy:dy + (f[3] - f[1]) * 128, dx:dx + (f[2] - f[0]) * 128]
+
+
+def catalunya(gml):
+    with open(gml, encoding='utf-8') as f:
+        anells = re.findall(r'<gml:posList[^>]*>([^<]*)', f.read())
+    out = []
+    for a in anells:
+        c = np.array(a.split(), 'float64').reshape(-1, 2)
+        out.append(transform_geom('EPSG:25831', 'EPSG:3857', {'type': 'Polygon', 'coordinates': [c.tolist()]}))
+    return out + geometries('')         # les zones ressegueixen la mateixa frontera amb el seu propi dibuix
+
+
+def transformacio(f):
+    pas = 2 * M / 2 ** Z1 / COSTAT
+    return pas, Affine(pas, 0, f[0] * COSTAT * pas - M, 0, -pas, M - f[1] * COSTAT * pas), ((f[3] - f[1]) * COSTAT, (f[2] - f[0]) * COSTAT)
+
+
+def baixa(t, dia, k, T, forma, out):
+    """Afegeix a «out» el que hi falti de la banda k, de les passades del dia per la tessel·la t."""
+    n.motor.FUS = t[:2]
+    for sat, urls, menys in n.motor.escenes_l1c(dia, t[2:]):
+        with rasterio.MemoryFile(n.motor.baixa(urls[k])) as m, m.open() as s:
+            a = s.read(1)
+            a = np.where(a > 0, np.maximum(a.astype('int32') - menys, 1), 0).astype('uint16')
+            nou = np.zeros(forma, 'uint16')
+            reproject(a, nou, src_transform=s.transform, src_crs=s.crs, dst_transform=T, dst_crs='EPSG:3857',
+                      src_nodata=0, dst_nodata=0, resampling=Resampling.bilinear, num_threads=4)
+        m = out == 0
+        out[m] = nou[m]
+
+
+def mosaic(caixa, dia, tesseles, cat):
+    """Finestra de rajoles i foto (RGB, on n'hi ha) del nivell més fi, amb els tons de l'ortofoto."""
+    f = finestra(caixa)
+    pas, T, forma = transformacio(f)
+    n.motor.ORBITES = None
+    im = np.zeros((3,) + forma, 'uint16')
+    for i, k in enumerate(('B04', 'B03', 'B02')):
+        for t in tesseles:
+            baixa(t, dia, k, T, forma, im[i])
+        print(dia, k, flush=True)
+    hi = (im > 0).all(0)
+    ref = hi & (rasterize(cat, forma, transform=T, dtype='uint8') > 0)
+    orto, out, q = ortofoto(f), np.zeros(forma + (3,), 'uint8'), np.linspace(0, 100, 201)
+    for i in range(3):          # mateixa distribució de tons que l'ortofoto als trossos de Catalunya que surten al mateix marc
+        a = np.percentile(im[i][ref][::7], q)
+        o = np.percentile(orto[..., i][ref[2::4, 2::4]], q)
+        taula = np.interp(np.arange(65536), np.maximum.accumulate(a) + np.arange(201) * 1e-3, o)
+        out[..., i] = taula[im[i]].round().astype('uint8')
+    return f, out, hi
+
+
+def main(gml):
+    cat = catalunya(gml)
+    parts = [mosaic(c, d, t, cat) for c, d, t in FONTS]
+    f = tuple(g(p[0][i] for p in parts) for i, g in enumerate((min, min, max, max)))
+    pas, T, forma = transformacio(f)
+    rgb, ple = np.zeros(forma + (3,), 'uint8'), np.zeros(forma, bool)
+    for g, im, hi in reversed(parts):
+        y, x = (g[1] - f[1]) * COSTAT, (g[0] - f[0]) * COSTAT
+        lloc = np.s_[y:y + im.shape[0], x:x + im.shape[1]]
+        rgb[lloc][hi] = im[hi]
+        ple[lloc] |= hi
+    del parts, im, hi
+    mascara = lambda gs: rasterize(gs, forma, transform=T, dtype='uint8') > 0
+    m_cat, m_and = mascara(cat), mascara(geometries('andorra')) & ple
+    m_reg = mascara(geometries('arago') + geometries('catalunya-nord-arieja')) & ple
+    # Entorn: on no hi ha res més (hi entra uns píxels, perquè no quedi cap escletxa) i més transparent com més a la vora
+    marge = np.zeros((forma[0] // 16 + 2, forma[1] // 16 + 2), bool)
+    marge[1:-1, 1:-1] = ple[8::16, 8::16]
+    lluny = np.clip(ndimage.distance_transform_edt(marge)[1:-1, 1:-1] * 16 * pas * COS / FOS, 0, 1)
+    vora = np.asarray(Image.fromarray((lluny * 255).astype('uint8')).resize(forma[::-1], Image.BILINEAR))
+    dins = ndimage.binary_erosion((m_reg | m_and)[::2, ::2], iterations=5).repeat(2, 0).repeat(2, 1)
+    alfa = {'regions': m_reg & ~m_cat, 'andorra': m_and & ~m_cat, 'entorn': np.where(ple & ~m_cat & ~dins, vora, 0)}
+    print('sense foto: %.2f %% de les regions' % (100 * (mascara(geometries('arago') + geometries('catalunya-nord-arieja') + geometries('andorra')) & ~ple).mean()))
+    shutil.rmtree(DESTI, ignore_errors=True)
+    llista = {}
+    for nom, (z0, z1) in CAPES.items():
+        a = alfa[nom].astype('uint8') * (1 if nom == 'entorn' else 255)
+        fetes = {(Z1, f[0] + i, f[1] + j): np.dstack([rgb[t], a[t]]) for j in range(f[3] - f[1]) for i in range(f[2] - f[0])
+                 for t in [np.s_[j * COSTAT:(j + 1) * COSTAT, i * COSTAT:(i + 1) * COSTAT]] if a[t].any()}
+        for z in range(Z1, z0, -1):     # cada nivell es redueix del de sota, amb el color ponderat per la màscara
+            for x, y in {(k[1] // 2, k[2] // 2) for k in fetes if k[0] == z}:
+                g = np.zeros((COSTAT * 2, COSTAT * 2, 4), 'uint8')
+                for i in (0, 1):
+                    for j in (0, 1):
+                        if (z, x * 2 + i, y * 2 + j) in fetes:
+                            g[j * COSTAT:(j + 1) * COSTAT, i * COSTAT:(i + 1) * COSTAT] = fetes[z, x * 2 + i, y * 2 + j]
+                fetes[z - 1, x, y] = np.asarray(Image.fromarray(g, 'RGBA').convert('RGBa').resize((COSTAT, COSTAT), Image.BOX).convert('RGBA'))
+        pes, llista[nom] = 0, {}
+        for (z, x, y), t in sorted(fetes.items()):
+            if z > z1 or not t[..., 3].any():
+                continue
+            os.makedirs(os.path.join(DESTI, nom, str(z), str(x)), exist_ok=True)
+            p = os.path.join(DESTI, nom, str(z), str(x), '%d.webp' % y)
+            Image.fromarray(t, 'RGBA').save(p, quality=62 if nom != 'entorn' else 50, alpha_quality=80, method=6)
+            llista[nom].setdefault(str(z), []).append('%d/%d' % (x, y))
+            pes += os.path.getsize(p)
+        print(nom, sum(map(len, llista[nom].values())), 'rajoles, %.1f MB' % (pes / 1e6), flush=True)
+    with open(os.path.join(DESTI, 'llista.json'), 'w', encoding='utf-8') as f:
+        json.dump(llista, f, separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

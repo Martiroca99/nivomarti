@@ -69,3 +69,9 @@ La calcula `scripts/neu_rutes.py` sense Earth Engine. Es va comparar amb el mapa
 
 Gairebé totes les diferències són entre «neu» i «clapes» o entre «clapes» i «sense neu». La màscara de núvols és més prudent que la
 del web: el dia 7 va donar per tapats 246 punts dels 7.662 que el web veia.
+
+Arran del límit, els píxels del mapa i dels fotogrames setmanals ja poden ser buits perquè s'acaben allà, i no perquè no hi hagi neu:
+
+- **Neu del dia:** a menys de 30 m del límit mana la capa a part, a les fitxes i al planificador.
+- **Història per setmanes:** no compten les mostres a menys de 75 m del límit que no surten nevades en cap fotograma des del 2017.
+  En treu 9 de 59 al Pic de la Dona, 3 al Puigpedrós, 2 a Bastiments i 2 a la Colilla.
