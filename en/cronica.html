@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=f77fd1c8"></script>
-  <script src="i18n/idioma.js?v=9"></script>
+  <script src="i18n/en-cronica.js?v=b65698ee"></script>
+  <script src="i18n/idioma.js?v=10"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Weekly Pyrenees snow report · Snow in Numbers</title>
   <meta name="description" content="How the week went for snow in the Catalan Pyrenees: snow-covered area, snow line, comparison with normal and water stored in the snow. An automatic report every Monday, with an RSS feed.">
@@ -36,9 +36,11 @@
   <link rel="alternate" type="application/rss+xml" title="Snow in Numbers · Weekly report" href="cronica.xml">
   <link rel="stylesheet" href="estil.min.css?v=fe49fa1e">
   <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
-    /* Al mòbil, comu.js plega els «Destacats» a tres ratlles i hi afegeix el botó de desplegar (30 px): el lloc ja es
-       guarda abans, perquè el mapa de sota no es mogui */
-    @media (max-width: 600px) { .cr-records.reserva:empty:not(.plega-p) { margin-bottom: calc(1rem + 30px); } }
+    /* Al mòbil, comu.js plega els «Destacats» llargs a tres ratlles i hi afegeix el botó de desplegar: el lloc (tres ratlles
+       i el botó) es guarda des del principi i hi cap també un text de quatre ratlles, que no es plega. Així el mapa de sota
+       no es mou, sigui quin sigui el text del dia ni l'idioma. «espera»: encara no s'ha plegat, i no pot empènyer el mapa */
+    @media (max-width: 600px) { .cr-rec-lloc { display: flow-root; min-height: calc(3 * 1.5 * .98rem + 1.1rem + 46.4px); }
+      .cr-rec-lloc.espera { height: 0; overflow: hidden; } .cr-rec-lloc[hidden] { display: none; } }
     .cr-st-obre { display: none; }
     @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -577,7 +579,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="cr-data" id="cr-data" data-dia="2026-12-21"><span translate="no">Week of 21 December 2026</span></p>
     <h2 class="cr-titol" id="cr-titol" translate="no">Snow retreats: −234 km²</h2>
     <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>View as stories</span></button>
-    <p class="cr-records reserva" id="cr-records"></p>
+    <div class="cr-rec-lloc espera" id="cr-rec-lloc"><p class="cr-records reserva" id="cr-records"></p></div>
     <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">Mon 21 Dec <small>· no new image</small></span><span class="cr-film-font">Sentinel-2 image · 15 Dec</span><span class="cr-film-ll"><i></i>Snow</span></div><div class="cr-film-reserva"></div></figure>
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
@@ -654,6 +656,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script type="text/tard" src="vendor/chart.umd.js"></script>
 <script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=7" defer></script>
-<script src="cronica.js?v=37" defer></script>
+<script src="cronica.js?v=38" defer></script>
 </body>
 </html>
