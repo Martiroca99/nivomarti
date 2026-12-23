@@ -55,12 +55,27 @@
     var ini = dataImatge ? new Date(dataImatge + 'T11:00:00Z').getTime() : null, dies = ini ? (Date.now() - ini) / 86400000 : 0;
     return dies >= 1.5 && dies <= 20 ? ini : null;
   }
+  // Neu nova en 24 h: la pujada més gran dins de les últimes 24 h, amb la mediana de cada 3 h (qualitat/gruix/calibra_24h.py).
+  // Un salt de més de 20 cm d'una lectura a l'altra és del sensor: est.salt, i no es dona ni la neu nova ni el canvi al mapa.
+  function neuNova(est, s, u) {
+    var min = Infinity, ant = null, puja = 0, H = 3600000;
+    s.forEach(function (p, i) {
+      if (p.x < u.x - 24.5 * H) { return; }
+      var v = [];
+      for (var j = i; j >= 0 && p.x - s[j].x < 3 * H; j--) { v.push(Math.max(0, s[j].y)); }
+      v.sort(function (a, b) { return a - b; });
+      var n = v.length, m = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+      if (ant != null && Math.abs(m - ant) > 20) { est.salt = true; }
+      ant = m; min = Math.min(min, m); puja = Math.max(puja, m - min);
+    });
+    est.nova24 = Math.round(Math.max(puja, est.d24, 0));
+  }
   // Afegeix a est el canvi en 24 h i des de la imatge. s: sèrie neta; u: l'última lectura; iniImg: iniciImatge()
   function canvis(est, s, u, iniImg) {
     // Canvi en 24 h: la lectura més pròxima a 24 h abans de l'última (com a molt 2 h de diferència)
     var ref = null;
     s.forEach(function (p) { if (Math.abs(p.x - (u.x - 86400000)) <= 2 * 3600000 && (!ref || Math.abs(p.x - (u.x - 86400000)) < Math.abs(ref.x - (u.x - 86400000)))) { ref = p; } });
-    if (ref) { est.d24 = Math.round(u.y - Math.max(0, ref.y)); }
+    if (ref) { est.d24 = Math.round(u.y - Math.max(0, ref.y)); neuNova(est, s, u); }
     // Des de la imatge: mateixa regla que resposta.js desDe
     if (iniImg) {
       var desImg = s.filter(function (p) { return p.x >= iniImg; });
@@ -157,6 +172,14 @@
   // ---------- Dibuix ----------
   // Graons ben separats en lluminositat (es distingeixen també amb daltonisme i en gris); el número ja diu el gruix exacte
   function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#2563eb' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
+  // Què diu el número dels punts: el gruix d'ara o, amb el mapa de les 24 h engegat (gruix.js), la neu nova o el canvi
+  var mode = 'total', capes = [];
+  function valor24(e) { return e.senseDades || e.vell || e.salt || e.d24 == null ? null : mode === 'nova' ? e.nova24 : e.d24; }
+  function icona24(e) {
+    var v = valor24(e), zero = Math.abs(v) < 1, t = mode === 'canvi' ? signe(v) : nf(v), mida = zero ? 18 : t.length > 2 ? 30 : 26;
+    return L.divIcon({ className: 'xm-marca' + (zero ? ' xm-seca' : ''), iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
+      html: '<span class="xm-punt" style="--c:' + (v < 0 ? '#9a3412' : colorGruix(v * 2)) + '"><b>' + (zero ? '<span class="xm-zero">0</span>' : t) + '</b></span>' });
+  }
   function icona(e) {
     if (e.senseDades) {
       return L.divIcon({ className: 'xm-marca xm-sense', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10],
@@ -191,6 +214,7 @@
         '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
     }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
+    if (mode === 'nova' && valor24(e) != null) { h += fila('Neu nova en 24 h', nf(e.nova24) + ' cm'); }
     if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
     if (e.dImg != null && dataImatge) {
       var d = new Date(dataImatge + 'T12:00:00');
@@ -267,10 +291,14 @@
     op = op || {};
     var g = L.layerGroup(), estat = 'res', mobil = window.matchMedia('(max-width: 600px)').matches;
     var etiqueta = '<span class="xm-etiq"><i class="xm-mostra" aria-hidden="true"></i>' + nom + '</span>';
+    var darrera = null;
+    capes.push(function () { if (darrera) { pinta(darrera); } });
     function pinta(llista) {
+      darrera = llista;
       g.clearLayers();
       llista.forEach(function (e) {
-        var m = L.marker([e.lat, e.lon], { icon: icona(e), title: e.nom + ' · ' + (e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
+        if (mode !== 'total' && valor24(e) == null) { return; }
+        var m = L.marker([e.lat, e.lon], { icon: mode === 'total' ? icona(e) : icona24(e), title: e.nom + ' · ' + (mode !== 'total' ? (mode === 'canvi' ? signe(e.d24) : nf(e.nova24)) + ' cm' : e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
         m.alt = e.alt; m.codi = e.codi;
         g.addLayer(m);
@@ -306,5 +334,7 @@
     return g;
   }
 
-  window.XemaMapa = { capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  function mostra(m) { if (m !== mode) { mode = m; capes.forEach(function (f) { f(); }); } }   // 'total', 'nova' o 'canvi'
+
+  window.XemaMapa = { mostra: mostra, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();

@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=24196466"></script>
+  <script src="i18n/en.js?v=df45dac5"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Is there snow in the Pyrenees? Snow today, snow line and map · Snow in Numbers</title>
-  <meta name="description" content="Is there snow in the Pyrenees? Image from 15 December 2026: 532 km² of snow in the Catalan Pyrenees (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
+  <title>Is there snow in the Pyrenees? Map and snow line · Snow in Numbers</title>
+  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=de6a5462">
+  <link rel="stylesheet" href="estil.min.css?v=07a2ba79">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1283,7 +1283,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=7', 'xema-mapa.js?v=21',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=7', 'xema-mapa.js?v=22',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=18'];
 </script>
 <script>
@@ -3099,7 +3099,7 @@ quanScripts(function () {
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=2'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=3'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3647,7 +3647,9 @@ quanScripts(function () {
     var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     return true;
   };
-  function vesAFitxa() {     // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
+  function vesAFitxa() {
+    if (window.Gruix) { window.Gruix.zona(); }   // la mitjana del gruix és la de la zona triada
+    // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
     var fz = document.getElementById('fitxa-zona');
     if (!fz.hidden && !window.matchMedia('(min-width: 701px)').matches) { fz.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
