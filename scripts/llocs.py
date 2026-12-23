@@ -649,6 +649,18 @@ def neu_de_fora(data):
     return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
 
 
+def porteig(ms, cl, calca):
+    """Quant s'haurien de dur els esquís a l'esquena, segons la imatge: {m, puja} de la sortida fins on comença la neu continuada
+    (mostra `calca`), {dalt} metres sense neu més amunt i {tapat} metres d'abans que la imatge no veu (hi podria haver neu:
+    llavors el porteig és «com a molt»). None si no hi ha cap tram llarg de neu. Estimació: la neu canvia des del dia de la imatge."""
+    if calca is None:
+        return None
+    alt = [m[3] for m in ms]
+    suau = [sum(alts) / len(alts) for alts in (alt[max(0, k - 2):k + 3] for k in range(len(alt)))]     # com «puja» de rutes_traca.py
+    return {'m': ms[calca][0], 'puja': js_round(sum(max(0, b - a) for a, b in zip(suau[:calca], suau[1:calca + 1]))),
+            'dalt': 25 * cl[calca:].count('sense'), 'tapat': 25 * sum(k in ('nuvol', 'fora') for k in cl[:calca])}
+
+
 def calcula_rutes(neu, zones, gx, data=None):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
@@ -697,6 +709,7 @@ def calcula_rutes(neu, zones, gx, data=None):
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
             'parts': {k: round(100 * v / n) for k, v in compta.items()}, 'apart': round(100 * n_apart / n),
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
+            'porteig': porteig(ms, cl, calca),
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
             '_gx': gx.baix_dalt([(m[3], m[1], m[2]) for m in ms if m[6]]),
