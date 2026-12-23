@@ -10,6 +10,8 @@ for (const c of casos) {
     const aj = G.ajusta(M, est.filter(x => x !== e));
     const g = G.gruix(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0), d = Math.abs(g - c.esperat[e.codi]);
     pitjor = Math.max(pitjor, d); n++;
+    const sd = G.desviacio(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0), q = G.interval(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0, g);
+    if (!(Math.abs(sd - c.sd[e.codi]) <= 0.001 && q.p10 >= 0 && q.p10 <= g + 0.001 && q.p90 >= g)) { mal++; console.error(`${c.dia} ${e.codi}: marge ${sd} ${JSON.stringify(q)}, calibració ${c.sd[e.codi]}`); }
     if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
   }
   if (G.ajusta(M, est.slice(0, 5)) !== null) { mal++; console.error('amb 5 estacions no s\'ha de calcular res'); }

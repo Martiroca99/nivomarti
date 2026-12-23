@@ -639,7 +639,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=24', 'gruix.js?v=8'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=24', 'gruix.js?v=9'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
@@ -673,28 +673,27 @@
   function dibuixaGruix(r) {
     var x = r.gx, txt = $('ruta-gruix-t'), lloc = $('ruta-gruix').querySelector('.lloc');
     var amb = x.g.filter(function (v) { return v != null && v >= 1; });
+    // A cada punt, on cauen 8 de cada 10 mesures segons el gruix, les estacions del voltant i com s'assemblen avui les lectures
+    var L = x.L = x.L || x.s.map(function (v, i) { return v == null ? null : v < 1 ? { p10: 0, p90: 0 } : x.interval(i, v); });
     if (!amb.length) { lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>' + (x.g.some(function (v) { return v != null; }) ? 'A la ruta no hi ha neu, o quasi gens.' : 'La ruta passa per sota de 1.000 m, on no s\'estima el gruix.') + '</span>'; return; }
-    var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, m = x.marge(mitj), n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
-    txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + ' cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(m.p10) + ' i ' + nf(m.p90) + ' cm.</span> ' +
+    var LA = L.filter(function (q, i) { return q && x.g[i] >= 1; }), m = { p10: 0, p90: 0 };
+    LA.forEach(function (q) { m.p10 += q.p10 / LA.length; m.p90 += q.p90 / LA.length; });
+    var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
+    txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + ' cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + ' cm.</span> ' +
       (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge del ' + dataCurta(N.data) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
       '<span>Surt de les estacions, no s\'ha mesurat a la ruta, i no diu res del perill d\'allaus.</span>';
     if (typeof Chart === 'undefined') { return; }
     lloc.hidden = false; lloc.nextElementSibling.hidden = false;
     var f = fosc(), c = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', color = f ? '#5b8def' : '#2560cc';
-    var Q = [{ est: 0, p10: 0, p90: 0 }].concat(x.marges);   // la franja s'interpola entre els marges mesurats a cada classe de gruix
-    function limit(v, k) {
-      if (v == null) { return null; }
-      for (var i = 1; i < Q.length; i++) { if (v <= Q[i].est || i === Q.length - 1) { var t = Math.min(1, (v - Q[i - 1].est) / (Q[i].est - Q[i - 1].est)); return Q[i - 1][k] + t * (Q[i][k] - Q[i - 1][k]); } }
-    }
-    function serie(fn) { return x.s.map(function (v, i) { return { x: r.m[i].d / 1000, y: fn(v) }; }); }
-    var dal = serie(function (v) { return limit(v, 'p90'); }), maxY = Math.max.apply(null, dal.map(function (p) { return p.y || 0; })), pas = maxY > 160 ? 100 : maxY > 60 ? 50 : 20;
+    function serie(k) { return x.s.map(function (v, i) { return { x: r.m[i].d / 1000, y: v == null ? null : k ? L[i][k] : v }; }); }
+    var dal = serie('p90'), maxY = Math.max.apply(null, dal.map(function (p) { return p.y || 0; })), pas = maxY > 160 ? 100 : maxY > 60 ? 50 : 20;
     if (grafGruix) { grafGruix.destroy(); }
     grafGruix = new Chart($('ruta-gruix-g'), {
       type: 'line',
       data: { datasets: [
-        { data: serie(function (v) { return v == null ? null : v; }), borderColor: color, borderWidth: 2.5, pointRadius: 0, tension: 0.2, order: 1 },
+        { data: serie(), borderColor: color, borderWidth: 2.5, pointRadius: 0, tension: 0.2, order: 1 },
         { data: dal, borderWidth: 0, pointRadius: 0, tension: 0.2, fill: '+1', backgroundColor: f ? 'rgba(143,180,255,.20)' : 'rgba(37,96,204,.14)', order: 2 },
-        { data: serie(function (v) { return limit(v, 'p10'); }), borderWidth: 0, pointRadius: 0, tension: 0.2, order: 3 }
+        { data: serie('p10'), borderWidth: 0, pointRadius: 0, tension: 0.2, order: 3 }
       ] },
       options: {
         maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
