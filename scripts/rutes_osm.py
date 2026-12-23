@@ -16,7 +16,8 @@ CONSULTA = ('[out:json][timeout:150];(way["piste:type"="skitour"](%s,%s,%s,%s);r
             'relation["route"="ski"](%s,%s,%s,%s););out geom;') % (CAIXA * 3)
 # Punts de sortida de les rutes (aparcaments, pobles, preses): per comprovar les coordenades del fitxer de rutes
 SORTIDES = ('Núria|Santuari de Núria|Coll de Pal|Pla de la Selva|Pont de Ressec|Banhs de Tredòs|Embassament de Cavallers|Presa de Cavallers|'
-            'Bagergue|Pla de Beret|Hospital de Vielha|Pla de Boet|Vallter 2000|Coll de Fontalba|Bordes de Graus|Fontalba|Cavallers|Prat d.Aguiló')
+            'Bagergue|Pla de Beret|Hospital de Vielha|Pla de Boet|Vallter 2000|Coll de Fontalba|Bordes de Graus|Fontalba|Cavallers|Prat d.Aguiló|'
+            'Gósol|Gavàs|Pantà de Sallente|Orri|les Pollineres|Pleta del Prat|Terres de la Ribera')
 CONSULTA_SORTIDES = '[out:json][timeout:120];nwr["name"~"^(%s)$",i](%s,%s,%s,%s);out center tags;' % ((SORTIDES,) + CAIXA)
 SERVIDORS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
              'https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
@@ -74,12 +75,17 @@ def main():
 def context(fitxer):
     """Camins i llocs amb nom al voltant de cada ruta, des d'un extracte d'OpenStreetMap (Geofabrik) filtrat i exportat
     amb osmium a GeoJSON seqüencial (vegeu .github/workflows/rutes-osm.yml): Overpass no aguanta consultes de camins."""
+    from rutes_traca import RUTES, cim_coord
     rutes = json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']
+    punts = {r['id']: r['traca'] for r in rutes}
+    cims = json.load(open(os.path.join(ARREL, 'dades', 'cims.json'), encoding='utf-8'))['cims']
+    for idd, _, cim, sort, pas, _ in RUTES:     # una ruta nova encara no té traçat: sortida, punts de pas i cim
+        punts.setdefault(idd, [sort[1:3]] + [q[1:3] for q in pas] + [cim_coord(cim, cims)[:2]])
     caixes = {}
-    for r in rutes:
-        la = [p[0] for p in r['traca']]
-        lo = [p[1] for p in r['traca']]
-        caixes[r['id']] = tuple(round(x, 4) for x in (min(la) - 0.02, min(lo) - 0.027, max(la) + 0.02, max(lo) + 0.027))
+    for idd, ps in punts.items():
+        la = [p[0] for p in ps]
+        lo = [p[1] for p in ps]
+        caixes[idd] = tuple(round(x, 4) for x in (min(la) - 0.02, min(lo) - 0.027, max(la) + 0.02, max(lo) + 0.027))
     out = {k: {'caixa': c, 'camins': [], 'llocs': []} for k, c in caixes.items()}
     dins = lambda c, la, lo: c[0] <= la <= c[2] and c[1] <= lo <= c[3]
     for linia in open(fitxer, encoding='utf-8'):

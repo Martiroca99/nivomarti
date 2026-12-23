@@ -30,6 +30,7 @@ jobs:
           osmium extract -b 0.55,42.05,2.5,42.95 cat.osm.pbf -o pir.osm.pbf
           osmium tags-filter pir.osm.pbf w/highway=path,footway,track,bridleway nwr/natural=saddle,peak,water,valley,ridge nwr/tourism=alpine_hut,wilderness_hut nwr/mountain_pass nwr/place nwr/amenity=parking nwr/water nwr/waterway=dam -o f.osm.pbf
           osmium export f.osm.pbf -f geojsonseq -o f.geojsonseq
+          pip install -q -c requirements.txt numpy pillow     # la llista de rutes és a scripts/rutes_traca.py
           python scripts/rutes_osm.py context f.geojsonseq | tee -a "$GITHUB_STEP_SUMMARY"
           rm -f *.osm.pbf f.geojsonseq
       - name: Desa
