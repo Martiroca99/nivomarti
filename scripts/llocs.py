@@ -214,14 +214,15 @@ class NeuGeneral:
 
 
 class Gruix:
-    """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100 i si la imatge hi veia
-    neu, de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
+    """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100, si la imatge hi veia
+    neu i el píxel de patro_2000.webp (qualitat/gruix/v6/mapa_web.py), de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
 
     MAX = 36     # punts per grup: prou per a la mitjana d'uns 500 m
 
     def __init__(self, mapa):
         self.rel = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).convert('RGB').load()
         self.w, self.h = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).size
+        self.patro = Image.open(ruta('dades', 'gruix', 'patro_2000.webp')).convert('RGB').load()
         self.lim = llegeix('dades', 'cota', 'hipsometria.json')['limits']
         im = Image.open(ruta(mapa['capes']['neu'])).convert('RGBA')
         self.neu, self.nw, self.nh, self.nl = im.load(), im.size[0], im.size[1], mapa['limits']
@@ -238,7 +239,7 @@ class Gruix:
         my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
         X, Y = self.xy(math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), lon, self.nl, self.nw, self.nh)
         dins = 0 <= X < self.nw and 0 <= Y < self.nh
-        return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40)]
+        return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40), *self.patro[x, y]]
 
     def tria(self, claus):
         """Punts únics de la graella, repartits si n'hi ha massa."""

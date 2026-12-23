@@ -11,8 +11,8 @@
 // - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
 //   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
 // - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC) i Météo-France. Els llegeix
-//   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara, i no entren al càlcul del
-//   gruix estimat: gruix.js només fa servir carrega i carregaAndorra.
+//   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara. Les de Météo-France entren al càlcul del
+//   gruix estimat (gruix.js); la de Pastuïra, no.
 (function () {
   'use strict';
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
@@ -403,5 +403,5 @@
 
   function passat(llista) { if (llista !== antigues) { antigues = llista && llista.slice().sort(function (a, b) { return a.alt - b.alt; }); capes.forEach(function (f) { f(); }); } }
 
-  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, carregaVeines: carregaVeines, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();
