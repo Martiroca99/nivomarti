@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=7204e644"></script>
+  <script src="i18n/en.js?v=a4f70421"></script>
   <script src="i18n/idioma.js?v=12"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -190,8 +190,8 @@
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
     @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }
-    /* La fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
-    a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
+    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones d'Andorra */
+    a[href*="muntanya.html#punt="], #fz-comparteix, #fz-full { display: none !important; }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -824,7 +824,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>This season</span><span><i class="l-mitj"></i>Mean</span><span><i class="l-rang"></i>Min–max range</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" style="display:none" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-fons">Wallpaper</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-full" href="panell.html?zona=tot">How winter is going, on one sheet →</a><a id="fz-clima" style="display:none" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-fons">Wallpaper</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
@@ -3374,6 +3374,7 @@ quanScripts(function () {
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
+    document.getElementById('fz-full').href = 'panell.html?zona=' + encodeURIComponent(zona) + '&idioma=' + (document.documentElement.lang || 'ca').slice(0, 2);
     document.getElementById('fz-clima').href = 'clima.html#zona=' + encodeURIComponent(zona);
     // Estrella «El meu racó» (raco.js, async: pot arribar després)
     if (!pintaRacoZona && window.Raco) {

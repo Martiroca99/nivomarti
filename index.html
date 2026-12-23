@@ -960,7 +960,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>Aquesta temporada</span><span><i class="l-mitj"></i>Mitjana</span><span><i class="l-rang"></i>Rang mínim–màxim</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">Tots els gràfics de la zona ↓</button><a id="fz-clima" href="clima.html">La zona des del 2000 →</a><button type="button" id="fz-comparteix">Comparteix la zona</button><button type="button" id="fz-fons">Fons de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">Tots els gràfics de la zona ↓</button><a id="fz-full" href="panell.html?zona=tot">Com va l'hivern, en un full →</a><a id="fz-clima" href="clima.html">La zona des del 2000 →</a><button type="button" id="fz-comparteix">Comparteix la zona</button><button type="button" id="fz-fons">Fons de pantalla</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
@@ -3716,6 +3716,7 @@ quanScripts(function () {
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
+    document.getElementById('fz-full').href = 'panell.html?zona=' + encodeURIComponent(zona) + '&idioma=' + (document.documentElement.lang || 'ca').slice(0, 2);
     document.getElementById('fz-clima').href = 'clima.html#zona=' + encodeURIComponent(zona);
     // Estrella «El meu racó» (raco.js, async: pot arribar després)
     if (!pintaRacoZona && window.Raco) {
