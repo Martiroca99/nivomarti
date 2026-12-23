@@ -12,6 +12,7 @@ al navegador amb el mateix diccionari.
 import json, os, re, sys, hashlib, html as htmlmod
 
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
+import cronica_portada # última crònica, escrita a cronica.html en cada idioma
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -296,6 +297,8 @@ def genera(idioma, dic, falten):
         src = re.sub(r'\n[ \t]*<!-- idiomes:selector -->.*?<!-- /idiomes:selector -->', '', src, flags=re.S)
         if pag == 'index.html':
             src = xifra_portada.neutre(src)   # la xifra del dia no es tradueix: es torna a escriure, sencera, en cada idioma
+        if pag == 'cronica.html':
+            src = cronica_portada.neutre(src)   # ídem amb l'última crònica
         nou = tradueix_html(src, tr)
         nou = enllacos(nou, pag, idioma, pags)
         nou = re.sub(r'<html lang="ca"', '<html lang="%s"' % idioma, nou, count=1)
@@ -315,6 +318,8 @@ def genera(idioma, dic, falten):
         nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=9"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
         if pag == 'index.html':
             nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())
+        if pag == 'cronica.html':
+            nou = cronica_portada.aplica(nou, idioma)
         nou = posa_blocs(nou, pag, idioma)
         nou = '<!-- Pàgina generada automàticament per scripts/idiomes.py a partir de ../%s. No l\'editis a mà. -->\n' % pag + nou
         open(os.path.join(ARREL, idioma, pag), 'w', encoding='utf-8').write(nou)

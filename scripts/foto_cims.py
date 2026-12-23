@@ -6,6 +6,7 @@ Sense Earth Engine: es llegeixen només els trossos necessaris dels COG públics
 (bucket sentinel-cogs, Element 84 / Copernicus), amb la mateixa corba de to que la postal del dia (postal.py).
 
   dades/cims_foto/ID.webp   1080 x 1800 px (10,8 x 18 km), nord amunt, el cim centrat i al 38 % de dalt
+  dades/cims_foto/ID_p.avif 540 x 900 px, uns 30 kB: la mateixa foto, molt comprimida, que es veu mentre arriba la bona
   dades/cims_foto.json      {id: {data, x, y, provada}}: data = dia de la foto, x/y = el cim dins la foto (0-1)
 
 Si aquell dia el cim surt tapat (SCL: núvol mitjà o alt, cirrus) o fora de la passada, es manté la foto anterior
@@ -27,6 +28,8 @@ MAX_NUVOL = 0.20                 # part de la foto amb núvol (SCL 8, 9, 10)
 MAX_NUVOL_CIM = 0.05             # part amb núvol a menys d'1,5 km del cim
 MAX_BUIT = 0.005                 # part sense imatge (fora de la passada)
 QUALITAT = 58
+PREVIA = (540, 900)              # foto lleugera que surt primer al mòbil (la bona s'hi posa a sobre)
+QUALITAT_PREVIA = 30
 BUCKET = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com'
 PREFIX = 'sentinel-s2-l2a-cogs'
 F_JSON = os.path.join(ARREL, 'dades', 'cims_foto.json')
@@ -119,6 +122,13 @@ def foto(cim, data):
     return postal.to_postal(Image.merge('RGB', canals)), None
 
 
+def previa(idd):
+    """La foto lleugera (AVIF), feta a partir de la que ja és desada. Un navegador sense AVIF se la salta i espera la bona."""
+    from PIL import Image
+    with Image.open(os.path.join(DIR, idd + '.webp')) as im:
+        im.convert('RGB').resize(PREVIA, Image.LANCZOS).save(os.path.join(DIR, idd + '_p.avif'), quality=QUALITAT_PREVIA, speed=4)
+
+
 def main(args):
     forca = '--forca' in args
     ids = [a for a in args if not a.startswith('--')]
@@ -146,10 +156,14 @@ def main(args):
             print('%s: es manté la foto %s (%s)' % (cim['id'], ant.get('data', '—'), motiu))
         else:
             im.save(os.path.join(DIR, cim['id'] + '.webp'), quality=QUALITAT, method=6)
+            previa(cim['id'])
             ant.update({'data': data, 'x': 0.5, 'y': CIM_Y})
             print('%s: foto nova del %s' % (cim['id'], data))
         estat[cim['id']] = ant
         canvis += 1
+    for idd in estat:
+        if os.path.exists(os.path.join(DIR, idd + '.webp')) and not os.path.exists(os.path.join(DIR, idd + '_p.avif')):
+            previa(idd)
     if canvis:
         with open(F_JSON, 'w', encoding='utf-8') as fh:
             json.dump(estat, fh, ensure_ascii=False, indent=1, sort_keys=True)

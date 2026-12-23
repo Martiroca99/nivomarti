@@ -35,7 +35,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="alternate" type="application/rss+xml" title="La nieve en cifras · Crónica semanal" href="cronica.xml">
   <link rel="stylesheet" href="estil.min.css?v=7467d407">
-  <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }</style>
+  <style>.cr-film .peu { margin-top: 10px; font-size: .86rem; line-height: 1.45; color: var(--suau); }
+    /* Lloc dels «Destacats», que al mòbil solen fer cinc ratlles: el mapa de sota no es mou quan arriben */
+    @media (max-width: 600px) { .cr-records.reserva:empty { min-height: calc(5 * 1.5em + 1.1rem); } }
+    .cr-st-obre { display: none; }
+    @media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .cr-st-obre { display: inline-flex; align-items: center; gap: 8px; margin: -.3rem 0 1rem; } .cr-st-obre svg { width: 20px; height: 20px; } }</style>
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/cronica.html#pagina", "url": "https://laneuenxifres.cat/es/cronica.html", "name": "Crónica semanal", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/cronica.html#molla"}, "description": "Cómo ha ido la semana para la nieve en el Pirineo catalán: superficie nevada, cota de nieve, comparación con lo normal y agua guardada en la nieve. Una crónica automática cada lunes, con canal RSS.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/cronica_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/cronica.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Crónica semanal", "item": "https://laneuenxifres.cat/es/cronica.html"}]}]}</script>
@@ -569,10 +573,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
   <article class="cr-article" id="cronica" aria-live="polite">
-    <p class="cr-data" id="cr-data">Cargando…</p>
-    <h2 class="cr-titol" id="cr-titol"></h2>
+    <p class="cr-data" id="cr-data" data-dia="2026-12-21"><span translate="no">Semana del 21 de diciembre de 2026</span></p>
+    <h2 class="cr-titol" id="cr-titol" translate="no">La nieve retrocede: −234 km²</h2>
+    <button type="button" id="cr-st-obre" class="m-comparteix cr-st-obre" translate="no"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5 L15.5 12 L10 15.5 Z" fill="currentColor"/></svg><span>Mírala en stories</span></button>
     <p class="cr-records reserva" id="cr-records"></p>
-    <figure class="cr-film espera" id="cr-film"><div class="cr-film-marc"></div><div class="cr-film-reserva"></div></figure>
+    <figure class="cr-film espera" id="cr-film" translate="no"><div class="cr-film-marc"><img class="cr-film-fons" fetchpriority="low" srcset="dades/timelapse/fons_870b84d4_1200.webp 1200w, dades/timelapse/fons_870b84d4_1600.webp 1600w, dades/timelapse/fons_hd.jpg 3000w" sizes="(max-width: 600px) calc(100vw - 66px), (max-width: 1000px) calc(100vw - 80px), 900px" src="dades/timelapse/fons_870b84d4_1600.webp" alt="" decoding="async"><img class="cr-film-capa vis" fetchpriority="low" src="dades/timelapse/2026/img_2026-12-15.png" alt="" decoding="async"><span class="cr-film-dia vell">lun 21 dic <small>· sin imagen nueva</small></span><span class="cr-film-font">Imagen Sentinel-2 · 15 dic</span><span class="cr-film-ll"><i></i>Nieve</span></div><div class="cr-film-reserva"></div></figure>
     <!-- div i no p: els paràgrafs llargs es pleguen al mòbil (comu.js) i la correcció s'ha de veure sencera -->
     <div class="nota-tecnica" id="cr-correccio" translate="no" hidden></div>
     <div class="cr-cos" id="cr-cos"></div>
@@ -644,9 +649,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 <script src="comu.js?v=173"></script><i id="comu-llest" hidden></i>
-<script src="vendor/chart.umd.js" defer></script>
-<script src="grafics.js?v=17" defer></script>
+<!-- El gràfic és més avall: cronica.js els executa en acostar-s'hi. L'etiqueta hi és perquè sw.js els desi per a fora de línia -->
+<script type="text/tard" src="vendor/chart.umd.js"></script>
+<script type="text/tard" src="grafics.js?v=17"></script>
 <script src="avisos-web.js?v=7" defer></script>
-<script src="cronica.js?v=36" defer></script>
+<script src="cronica.js?v=37" defer></script>
 </body>
 </html>
