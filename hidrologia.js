@@ -192,9 +192,13 @@
     E.r = r; E.actual = r.temporades[r.temporades.length - 1]; E.temp = E.actual;
     r.zones.forEach(function (z) { $('h-zona').add(new Option(nomZona(z), z)); });
     r.temporades.slice().reverse().forEach(function (a) { $('h-temp').add(new Option(nomTemp(a) + (a === E.actual ? ' (actual)' : ''), a)); });
-    var h = decodeURIComponent(location.hash.slice(1));
+    var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* enllaç tallat */ }
     if (h.indexOf('zona=') === 0 && r.zones.indexOf(h.slice(5)) >= 0) { E.zona = h.slice(5); $('h-zona').value = E.zona; }
     $('h-zona').addEventListener('change', function () { triaZona(this.value); });
+    window.addEventListener('hashchange', function () {   // enllaç d'una altra zona amb la pàgina ja oberta
+      var z = ''; try { z = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+      if (z.indexOf('zona=') === 0 && r.zones.indexOf(z.slice(5)) >= 0) { triaZona(z.slice(5)); }
+    });
     $('h-temp').addEventListener('change', function () { E.temp = Number(this.value); pintaTemporada(); });
     $('h-unitat').addEventListener('change', function () { E.unitat = this.value; pintaTot(); });
     $('c-th-max').textContent = 'Màxim ' + nomTemp(E.actual - 1) + ' (model)';

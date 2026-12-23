@@ -455,6 +455,8 @@
       else if (/^BZh/.test(s) || (b.length > 262 && utf8(b.subarray(257, 262)) === 'ustar')) { throw err('Aquest fitxer està comprimit (bzip2 o tar): descomprimeix-lo i obre el GPX de dins.'); }
       else if (/^https?:\/\//i.test(s)) { throw err('Això és un enllaç, no un fitxer. Enganxa\'l a la casella d\'enllaços per veure com baixar-ne el GPX.'); }
       else { throw err('No reconec el format del fitxer. Accepto GPX, KML, KMZ, TCX, FIT i GeoJSON.'); }
+      // Una baixada interrompuda no té l'etiqueta de tancament: es llegeix el que hi ha, però s'avisa
+      if (arrel) { g.tallat = !new RegExp('</(?:[\\w-]+:)?' + arrel.n + '\\s*>', 'i').test(s.slice(-2000)); }
     }
     return { g: g, font: font };
   }
@@ -565,6 +567,7 @@
     trossos.forEach(function (t) { (dens ? treuSalts(t, info) : [t]).forEach(function (x) { x.nom = t.nom; parts.push(x); }); });
     var cad = uneix(parts, info), l = treuDuplicats(cad);
     if (l.length < 2) { throw err('No hi he trobat cap traça (calen almenys dos punts).'); }
+    if (g.tallat) { avisos.push('El fitxer està tallat: la ruta pot ser incompleta.'); }
     if (g.tipus === 'rte') { avisos.push('El fitxer només té una ruta (punts de pas), no un track gravat.'); }
     if (g.tipus === 'wpt') { avisos.push('El fitxer només té punts solts: els he unit en l\'ordre del fitxer.'); }
     var nd = n0 - nValids;

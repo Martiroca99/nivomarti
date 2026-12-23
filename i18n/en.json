@@ -2818,6 +2818,8 @@
  "Calen almenys dos punts per fer l'enllaç.": "At least two points are needed to make the link.",
  "Enllaç de ruta malmès.": "Broken route link.",
  "El fitxer comprimit conté diverses traces: n'he obert una.": "The compressed file contains several tracks: I opened one.",
+ "El fitxer està tallat: la ruta pot ser incompleta.": "The file is cut short: the route may be incomplete.",
+ "No s'ha pogut carregar el lector de fitxers. Comprova la connexió i torna-ho a provar.": "The file reader could not be loaded. Check your connection and try again.",
  "El fitxer només té una ruta (punts de pas), no un track gravat.": "The file only has a route (waypoints to follow), not a recorded track.",
  "El fitxer només té punts solts: els he unit en l'ordre del fitxer.": "The file only has loose points: I joined them in file order.",
  "He tret 1 punt amb coordenades no vàlides o (0, 0).": "I removed 1 point with invalid coordinates or (0, 0).",

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=f77fd1c8"></script>
+  <script src="i18n/en.js?v=ce6e8362"></script>
   <script src="i18n/idioma.js?v=10"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -1283,7 +1283,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=22',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=23',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=18'];
 </script>
 <script>
@@ -3093,20 +3093,29 @@ quanScripts(function () {
     // «On falta la neu» i les hores de sol s'amaguen; si es tornen a marcar al menú de capes, el gruix s'apaga.
     var botoGruix = document.getElementById('boto-gruix');
     if (botoGruix && window.XemaMapa) {
-      var gruixJs = null, gruixOn = false;
+      var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };
       var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=3'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=4'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
             amaga: function () { neuAbansSol = false; [tSol, gAnom, neu].forEach(function (c) { if (c && mapaL.hasLayer(c)) { mapaL.removeLayer(c); } }); } });
         }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function () { gruixFora(true); if (window.Gruix) { window.Gruix.falla(); } });
       });
-      mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) { gruixFora(false); } });
+      mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) {
+        gruixFora(false);
+        // En treure després aquesta capa ha de tornar la neu, com quan no s'ha passat pel gruix
+        neuDespres = e.layer !== neu;
+      } });
+      mapaL.on('overlayremove', function (e) {
+        if (!neuDespres || [tSol, gAnom].indexOf(e.layer) < 0) { return; }
+        neuDespres = false;
+        setTimeout(function () { if (!gruixOn && ![tSol, gAnom, neu].some(function (c) { return c && mapaL.hasLayer(c); })) { mapaL.addLayer(neu); } ctrlCapes._update(); }, 0);
+      });
     }
     L.control.scale({ imperial: false }).addTo(mapaL);
     // Neu en 3D (neu3d.html): si t'has apropat, el centre del mapa; si no, un lloc de la zona triada
@@ -3451,7 +3460,7 @@ quanScripts(function () {
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure el ' + llista(p, 'i el') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
-        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + ": no tenen imatges clares prou seguides al voltant d'aquesta data."; }
+        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + (t.length === 1 ? ': no té' : ': no tenen') + " imatges clares prou seguides al voltant d'aquesta data."; }
       },
       es: {
         data: dte(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], function (d, m) { return d + ' de ' + m; }),
@@ -3472,7 +3481,7 @@ quanScripts(function () {
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 ha vuelto a pasar el ' + llista(d, 'y el') + ', pero las nubes solo dejaban ver el ' + llista(p, 'y el') + ' del área: demasiado poco para dar una cifra nueva.'; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'y el') + ' el paso solo cubría la parte este, menos de la mitad del área: no basta para dar una cifra nueva.'; },
-        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + ': no tienen imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
+        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + (t.length === 1 ? ': no tiene' : ': no tienen') + ' imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
       },
       en: {
         data: dte(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], function (d, m) { return d + ' ' + m; }),
@@ -3644,6 +3653,7 @@ quanScripts(function () {
     var sel = document.getElementById('sel-zona');
     if (!actual || !(actual.zones || {})[zona] || ![].some.call(sel.options, function (o) { return o.value === zona; })) { return false; }
     fitxaOberta = zona; sel.value = zona; pinta();
+    if (window.Gruix) { window.Gruix.zona(); }   // la mitjana de la llegenda del gruix és la de la zona triada
     var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     return true;
   };
