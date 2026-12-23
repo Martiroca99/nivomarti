@@ -15,10 +15,10 @@ const ARREL = path.resolve(__dirname, '..', '..');
 const PAGINES = process.env.JUST_PAGINES ? process.env.JUST_PAGINES.split(',') : ['index.html', 'muntanya.html#pica-estats', 'clima.html',
   'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html', 'postals.html', 'premsa.html',
   'sobre.html', 'sortida.html', '404.html', 'offline.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html',
-  'panell.html', 'butlleti.html', 'full-sortida.html'];
+  'panell.html', 'panell.html?zona=ribagorcana', 'butlleti.html', 'full-sortida.html'];
 const IDIOMES = (process.env.JUST_IDIOMES || 'ca,es,en').split(',');
 const FORA = 'button, nav, h1, h2, h3, h4, h5, h6, th, td, dt, label, summary, pre, .formula:not(.cita), .subtitol, .etiqueta, .et, .valor, ' +
-  '.m-frase, .rc-v, .mapa-neu figcaption > b, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
+  '.m-frase, .rc-v, .resposta-text, #h-frase, #des-frase, .mapa-neu figcaption > b, .llegenda-mapa, .ll-molla, .ll-altres, .pas, .rotul, .dates, .marca, .peu-full, .leaflet-control, .maplibregl-ctrl';
 const ESTRETES = '.xifra .detall, .fz-xifres .detall, .rd-s, .ra-x, .resposta-curta, .v3d-obre small, .enllac-pagina > span';   // com al bloc «Targetes estretes» d'estil.css
 const ESTRET_EM = 28;
 const CENTRADES = '#d, .buit';   // 404, sense connexió i full buit: una columna estreta al mig, a posta
@@ -70,7 +70,7 @@ function mira([fora, centrades, estretes, estretEm]) {
   const br = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   IDIOMES.forEach((l) => PAGINES.forEach((p) => {
     const f = (l === 'ca' ? '' : l + '/') + p;
-    if (fs.existsSync(path.join(ARREL, f.split('#')[0]))) { feines.push({ p: f, w: 375 }, { p: f, w: 1440 }); }
+    if (fs.existsSync(path.join(ARREL, f.split(/[#?]/)[0]))) { feines.push({ p: f, w: 375 }, { p: f, w: 1440 }); }
   }));
   const total = feines.length; let errors = 0, frases = 0;
   async function prova(t) {

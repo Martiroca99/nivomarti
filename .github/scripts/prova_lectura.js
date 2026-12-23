@@ -71,7 +71,7 @@ function panell(min) {
     feines.push({ p, w: 375 }, { p, w: 375, fosc: true }, { p, w: 1440 }, { p, w: 320, senseAxe: true });
     feines.push({ p: (i % 2 ? 'es/' : 'en/') + p, w: 375 });   // una llengua per pàgina: l'estructura és la mateixa
   });
-  ['ca', 'es', 'en'].forEach((l) => [320, 375, 844].forEach((w) => feines.push({ p: 'panell.html?idioma=' + l, w, panell: true })));
+  ['ca', 'es', 'en'].forEach((l) => [320, 375, 844].forEach((w) => feines.push({ p: 'panell.html?idioma=' + l, w, panell: true }, { p: 'panell.html?zona=cadi&idioma=' + l, w, panell: true })));
   let errors = 0;
   async function prova(t) {
     const nom = t.p + ' ' + t.w + ' px' + (t.fosc ? ' fosc' : ''), mob = t.w < 1000;

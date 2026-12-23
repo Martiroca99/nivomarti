@@ -240,8 +240,8 @@ def genera(html, carpeta):
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
     estret = "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else '') +
-             "    /* La fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
-             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+             "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
+             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha %s, on és i a quina cota' % r['a'])
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 

@@ -74,7 +74,7 @@ def main():
                     be = {'ca': 'Al dia', 'es': 'Al día', 'en': 'Up to date'}[k]
                     ok(len(e) == 11 and set(e.values()) == {be}, k + ', tot fresc: tot al dia', e)
                     ok({'ca': 'no és una fallada', 'es': 'no es un fallo', 'en': 'not a failure'}[k] in t, k + ', passada tapada: es diu que no és una fallada', t)
-                    pg.p.evaluate("document.querySelector('#co-llista').scrollIntoView()")
+                    pg.p.click('summary:has(#correccions)')  # l'apartat és plegat: s'obre com ho faria el lector
                     pg.p.wait_for_selector('#co-llista .correccions li', state='attached', timeout=15000)
                     m = pg.p.evaluate("() => [document.querySelectorAll('#co-llista li').length, document.querySelector('#co-llista').textContent, document.documentElement.scrollWidth - innerWidth]")
                     ok(m[0] == n and 'undefined' not in m[1] and m[2] <= 0, k + ', registre: %d fitxes, sense desbordar' % n, (m[0], m[2]))
