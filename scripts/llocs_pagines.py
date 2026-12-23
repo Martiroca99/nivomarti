@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=29" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=30" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -1010,7 +1010,7 @@ TR = {
         'apart_d': ' Un {0}\u00a0% del recorregut surt de les zones del web (França o Aragó): la neu d\'allà es calcula a part, amb la mateixa imatge i la mateixa regla, però amb una altra màscara de núvols.',
         'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
         'k_dret': "Terreny de 30° o més", 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevat el {1}\u00a0% d\'aquest terreny', 'k_dret_or': '; sobretot vessants {0}',
-        'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC', 'k_bpa_dn': 'zones {0} · butlletí ICGC',
+        'k_dret_cap': 'el relleu de 30 m no en marca cap tram; no vol dir que la ruta sigui segura', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC', 'k_bpa_dn': 'zones {0} · butlletí ICGC',
         'g_perfil': 'La neu al llarg de la ruta', 'g_perfil_peu': "Perfil d'altitud del traçat aproximat (relleu Copernicus GLO-30), pintat amb la neu de cada tram de 25\u00a0m el {0}. Les marques vermelles de dalt: trams amb terreny de 30° o més a tocar.",
         'g_mapa': 'El traçat sobre la neu', 'g_mapa_peu': 'En blau, la neu detectada el {0}. La línia és el traçat aproximat, pintada amb la neu de cada tram.',
         'neu': 'Neu', 'clapes': 'Clapes de neu', 'sense': 'Sense neu', 'nuvol_ll': 'Núvol: no es veu', 'fora': "Fora de l'àmbit", 'dret': 'Pendent de 30° o més',
@@ -1040,7 +1040,7 @@ TR = {
         'apart_d': ' Un {0}\u00a0% del recorrido sale de las zonas de la web (Francia o Aragón): la nieve de allí se calcula aparte, con la misma imagen y la misma regla, pero con otra máscara de nubes.',
         'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
         'k_dret': 'Terreno de 30° o más', 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevado el {1}\u00a0% de este terreno', 'k_dret_or': '; sobre todo vertientes {0}',
-        'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC', 'k_bpa_dn': 'zonas {0} · boletín ICGC',
+        'k_dret_cap': 'el relieve de 30 m no marca ningún tramo; no quiere decir que la ruta sea segura', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC', 'k_bpa_dn': 'zonas {0} · boletín ICGC',
         'g_perfil': 'La nieve a lo largo de la ruta', 'g_perfil_peu': 'Perfil de altitud del trazado aproximado (relieve Copernicus GLO-30), pintado con la nieve de cada tramo de 25\u00a0m el {0}. Las marcas rojas de arriba: tramos con terreno de 30° o más al lado.',
         'g_mapa': 'El trazado sobre la nieve', 'g_mapa_peu': 'En azul, la nieve detectada el {0}. La línea es el trazado aproximado, pintada con la nieve de cada tramo.',
         'neu': 'Nieve', 'clapes': 'Manchas de nieve', 'sense': 'Sin nieve', 'nuvol_ll': 'Nube: no se ve', 'fora': 'Fuera del ámbito', 'dret': 'Pendiente de 30° o más',
@@ -1070,7 +1070,7 @@ TR = {
         'apart_d': ' {0}\u00a0% of the route leaves the zones of this site (into France or Aragon): the snow there is computed separately, with the same image and the same rule but a different cloud mask.',
         'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
         'k_dret': 'Terrain of 30° or more', 'k_dret_d': 'out of {2}\u00a0km of route (within ~60\u00a0m); {1}\u00a0% of this terrain has snow', 'k_dret_or': '; slopes mostly facing {0}',
-        'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': '{0} zone · ICGC bulletin', 'k_bpa_dn': '{0} zones · ICGC bulletin',
+        'k_dret_cap': 'the 30 m terrain model shows none; this does not mean the route is safe', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': '{0} zone · ICGC bulletin', 'k_bpa_dn': '{0} zones · ICGC bulletin',
         'g_perfil': 'Snow along the route', 'g_perfil_peu': 'Altitude profile of the approximate track (Copernicus GLO-30 elevation), coloured with the snow of each 25\u00a0m stretch on {0}. Red marks at the top: stretches next to terrain of 30° or more.',
         'g_mapa': 'The track over the snow', 'g_mapa_peu': 'In blue, snow detected on {0}. The line is the approximate track, coloured with the snow of each stretch.',
         'neu': 'Snow', 'clapes': 'Patchy snow', 'sense': 'No snow', 'nuvol_ll': 'Cloud: not visible', 'fora': 'Outside the study area', 'dret': 'Slope of 30° or more',

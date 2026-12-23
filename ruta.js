@@ -481,7 +481,7 @@
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=3'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
@@ -669,8 +669,9 @@
   function pintaBpa(r) {
     var el = $('ruta-bpa'), dia = Bpa.avui(), enllac = '<p class="peu">' + A_BPA + 'Butlletí complet a bpa.icgc.cat →</a></p>';
     if (!r.zones.length) {
-      el.innerHTML = (zones ? '<p>Aquesta ruta queda fora de les zones d\'allaus que cobreix el web: consulta el butlletí del territori per on passes.</p>'
-        : '<p>No s\'ha pogut saber a quines zones del butlletí cau la ruta.</p>') + enllac;
+      el.innerHTML = zones ? '<p><span>Aquesta ruta queda fora de les zones del butlletí de l\'ICGC. Consulta el butlletí oficial del territori per on passes:</span> ' +
+        '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Andorra (meteo.ad)</a> · <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">França (Météo-France)</a></p>'
+        : '<p>No s\'ha pogut saber a quines zones del butlletí cau la ruta.</p>' + enllac;
       return;
     }
     el.innerHTML = '';
