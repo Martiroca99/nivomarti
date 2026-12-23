@@ -730,7 +730,7 @@ def post_cim(D, out, cid, postal):
 
 def post_tal_dia(D, out, any_t):
     w = D.setmana_passada(any_t)
-    A, B = D.mapa_neu(w['hd']), D.mapa_neu('dades/mapa_neu_capa_blanc.png')
+    A, B = D.mapa_neu(w['hd']), D.mapa_neu('dades/mapa_neu_capa_blanc.webp')
     c = Image.new('RGB', (1080, 1350), FOSC)
     d = ImageDraw.Draw(c)
     spaced(d, 70, 64, 'LA NEU EN XIFRES', F('Inter-SemiBold', 24), (150, 175, 215))
