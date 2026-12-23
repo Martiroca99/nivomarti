@@ -9,7 +9,10 @@ Aquí el servidor refà una imatge i un JSON de cada carpeta de dades (les de le
 sense canviar-ne l'adreça, amb la cau HTTP de 10 minuts de GitHub Pages, i es torna a entrar:
   - a l'ordinador, surt la versió nova a la primera;
   - a l'app, surt la desada de seguida, la pàgina rep l'avís «dades-noves» i la petició següent ja dona la nova;
-  - qui ve de la versió anterior de sw.js, amb la còpia vella a neu-estatic-…, també acaba amb la nova.
+  - qui ve de la versió anterior de sw.js, amb la còpia vella a neu-estatic-…, també acaba amb la nova;
+  - si un servidor de GitHub Pages encara té la publicació anterior (Last-Modified més antiga), el seu CSS o JS no es desa
+    per sempre amb el ?v= nou, i les seves dades no substitueixen les desades, que són més noves;
+  - si la versió nova de sw.js entra mentre la pàgina és oberta, la recàrrega ja ho porta tot de la xarxa.
 
 python3 .github/scripts/prova_cau_ahir.py   (cal: pip install playwright && playwright install chromium)
 """
@@ -17,6 +20,7 @@ import functools
 import glob
 import http.server
 import os
+import re
 import sys
 import threading
 
@@ -26,7 +30,8 @@ ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CARPETES = ['dades'] + sorted(os.path.relpath(d, ARREL) for d in glob.glob(os.path.join(ARREL, '*', 'dades')))
 FITXERS = ['%s/%s?v=2026-12-20' % (d, f) for d in CARPETES for f in ('mapa_neu.jpg', 'mapa_neu_capa.png', 'actual.json')]
 FITXERS += [d + '/timelapse/setmana.webp' for d in CARPETES]   # timelapse.js demana els mapes setmanals sense ?v=
-ESTAT = {'cos': b'"vell"'}
+ESTAT = {'cos': b'"vell"', 'js': None, 'sw': ''}   # js: (cos, publicació); sw: text afegit a sw.js perquè sembli una versió nova
+VELLA, NOVA = 'Tue, 22 Dec 2026 20:00:00 GMT', 'Wed, 23 Dec 2026 20:00:00 GMT'
 PAGINA = b'<!doctype html><title>prova</title><script>window.rebuts = []; navigator.serviceWorker.addEventListener("message", (e) => rebuts.push(e.data.tipus)); navigator.serviceWorker.startMessages();</script>'
 REGISTRA = """() => new Promise((ok) => {
   const c = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated' && ok();
@@ -45,10 +50,18 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         cami = self.path.split('?')[0].lstrip('/')
         cos = PAGINA if cami == 'prova-cau.html' else ESTAT['cos'] if any(cami == f.split('?')[0] for f in FITXERS) else None
+        pub = ESTAT.get('pub')
+        if cami == 'prova-cau.js':
+            cos, pub = ESTAT['js']
+        if cami == 'sw.js' and ESTAT['sw']:
+            with open(os.path.join(ARREL, 'sw.js'), encoding='utf-8') as f:
+                cos = re.sub(r"var VERSIO = '\w+'", "var VERSIO = '%s'" % ESTAT['sw'], f.read()).encode()
         if cos is None:
             return super().do_GET()
         self.send_response(200)
-        self.send_header('Content-Type', 'text/html' if cos is PAGINA else 'application/octet-stream')
+        if pub:
+            self.send_header('Last-Modified', NOVA if cos is PAGINA else pub)
+        self.send_header('Content-Type', 'text/html' if cos is PAGINA else 'text/javascript' if cami.endswith('.js') else 'application/octet-stream')
         self.send_header('Cache-Control', 'max-age=600')
         self.send_header('Content-Length', str(len(cos)))
         self.end_headers()
@@ -71,7 +84,8 @@ def cas(br, base, nom, app, sembra):
     ESTAT['cos'] = b'"nou"'   # el servidor refa les dades amb la mateixa adreça
     p.goto(base + 'prova-cau.html')   # avui
     dades = p.evaluate(DEMANA, FITXERS)
-    if app:
+    # Si sw.js acaba de canviar de versió, l'app ja porta les noves a la primera i no cal cap avís
+    if app and not (sembra and all(t == '"nou"' for t in dades.values())):
         try:
             p.wait_for_function("rebuts.includes('dades-noves')", timeout=8000)
         except Exception:
@@ -85,6 +99,54 @@ def cas(br, base, nom, app, sembra):
     return problemes
 
 
+LLEGEIX = "(f) => fetch(f).then((r) => r.text())"
+
+
+def servidor_endarrerit(br, base):
+    # La pàgina ja és de la publicació nova, però el JS i les dades vénen d'un servidor que encara té l'anterior
+    problemes = []
+    ctx = br.new_context()
+    p = ctx.new_page()
+    ESTAT.update(cos=b'"nou"', js=(b'vell', VELLA), pub=NOVA)
+    p.goto(base + 'prova-cau.html')
+    p.evaluate(REGISTRA)
+    p.evaluate("navigator.serviceWorker.controller.postMessage({ tipus: 'mode-app', si: true })")
+    p.goto(base + 'prova-cau.html')
+    p.evaluate(LLEGEIX, 'prova-cau.js?v=2')
+    p.evaluate(LLEGEIX, 'dades/actual.json')
+    p.wait_for_timeout(500)
+    ESTAT.update(cos=b'"vell"', js=(b'nou', NOVA), pub=VELLA)
+    if p.evaluate("(f) => fetch(f, { cache: 'reload' }).then((r) => r.text())", 'prova-cau.js?v=2') != 'nou':
+        problemes.append('servidor endarrerit: el JS de la publicació anterior es queda desat per sempre amb el ?v= nou')
+    p.evaluate(LLEGEIX, 'dades/actual.json')
+    p.wait_for_timeout(500)
+    ESTAT['pub'] = None
+    if p.evaluate("(f) => caches.match(f).then((r) => r.text())", 'dades/actual.json') != '"nou"':
+        problemes.append('servidor endarrerit: unes dades de la publicació anterior substitueixen les desades')
+    ctx.close()
+    return problemes
+
+
+def versio_nova_oberta(br, base):
+    # La versió nova de sw.js entra amb la pàgina oberta: la recàrrega que ve no pot barrejar la pàgina nova amb dades desades
+    ctx = br.new_context()
+    p = ctx.new_page()
+    ESTAT.update(cos=b'"vell"', js=(b'x', NOVA), pub=None, sw='')
+    p.goto(base + 'prova-cau.html')
+    p.evaluate(REGISTRA)
+    p.evaluate("navigator.serviceWorker.controller.postMessage({ tipus: 'mode-app', si: true })")
+    p.evaluate(DEMANA, FITXERS)
+    p.wait_for_timeout(500)
+    ESTAT.update(cos=b'"nou"', sw='vprova')
+    p.evaluate("""() => new Promise((ok) => { navigator.serviceWorker.addEventListener('controllerchange', ok);
+      navigator.serviceWorker.getRegistration().then((r) => r.update()); })""")
+    p.goto(base + 'prova-cau.html')
+    velles = [f for f, t in p.evaluate(DEMANA, FITXERS).items() if t != '"nou"']
+    ESTAT['sw'] = ''
+    ctx.close()
+    return ['versió nova de sw.js amb la pàgina oberta: la recàrrega barreja dades desades (%s)' % ', '.join(velles[:3])] if velles else []
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Servidor, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -95,6 +157,7 @@ def main():
         for nom, app, sembra in (('ordinador', False, False), ('app', True, False),
                                  ('ordinador amb el sw.js anterior', False, True), ('app amb el sw.js anterior', True, True)):
             problemes += cas(br, base, nom, app, sembra)
+        problemes += servidor_endarrerit(br, base) + versio_nova_oberta(br, base)
         br.close()
     if problemes:
         print('\n'.join('ERROR  ' + x for x in problemes))
