@@ -326,7 +326,7 @@
     return g;
   }
   // Els punts amb una lectura al dia deixen passar davant les estacions en directe: només es pinten els que caben entre elles.
-  // Entre dos que es tapen, primer les automàtiques i després el més alt
+  // Entre dos que es tapen, primer les de Catalunya i l'Aragó, després les automàtiques i després el més alt
   function capaVeines(mapa, ctrl, op) {
     var g = crea(mapa, ctrl, op, carregaVeines, 'Punts amb una lectura al dia', 'xm-mostra xm-mostra-veina');
     function tria() {
@@ -336,7 +336,7 @@
         var r = el.getBoundingClientRect();
         if (r.width) { posats.push({ x: (r.left + r.right) / 2 - cont.left, y: (r.top + r.bottom) / 2 - cont.top }); }   // les amagades no fan nosa
       });
-      g.getLayers().sort(function (a, b) { return (a.manual ? 1 : 0) - (b.manual ? 1 : 0) || b.alt - a.alt; }).forEach(function (m) {
+      g.getLayers().sort(function (a, b) { return (a.font === 'mf') - (b.font === 'mf') || !!a.manual - !!b.manual || b.alt - a.alt; }).forEach(function (m) {
         var el = m.getElement(), p = mapa.latLngToContainerPoint(m.getLatLng());
         var cap = !posats.some(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) < 29; });
         if (cap) { posats.push(p); }
@@ -364,7 +364,7 @@
         if (mode !== 'total' && valor24(e) == null) { return; }
         var m = L.marker([e.lat, e.lon], { icon: mode === 'total' ? icona(e) : icona24(e), title: e.nom + ' · ' + (mode !== 'total' ? (mode === 'canvi' ? signe(e.d24) : nf(e.nova24)) + ' cm' : e.senseDades ? 'sense dades recents' : e.gruix >= 1 ? nf(e.gruix) + ' cm' : 'sense neu'), riseOnHover: true, zIndexOffset: e.gruix >= 1 ? 100 : e.senseDades ? -100 : 0 });
         m.bindPopup(function () { return popup(e, op.data); }, { className: 'xm-popup', maxWidth: mobil ? 224 : 260, minWidth: mobil ? 190 : 200, autoPanPaddingTopLeft: L.point(54, 10), autoPanPaddingBottomRight: L.point(10, 24) });
-        m.alt = e.alt; m.codi = e.codi; m.manual = e.manual;
+        m.alt = e.alt; m.codi = e.codi; m.manual = e.manual; m.font = e.veina;
         g.addLayer(m);
       });
       mapa.fire('estacions');
