@@ -151,7 +151,7 @@
     return { cinc: c, apres: a, cru: m, g: m < V.tall_cm ? 0 : m };
   }
   // Entre quins gruixos cauen 8 de cada 10 mesures quan el mapa dona g cm
-  function interval6(V, g) { var k = 0; while (k + 1 < V.classes.length && g >= V.classes[k + 1]) { k++; } return { p10: g < V.tall_cm ? 0 : V.marge[k][0], p90: V.marge[k][1] }; }
+  function interval6(V, g) { var k = 0; while (k + 1 < V.classes.length && g >= V.classes[k + 1]) { k++; } return { p10: g < V.tall_cm ? 0 : V.marge[k][0], p90: Math.max(g, V.marge[k][1]) }; }
   // Un píxel de patro_*.webp (qualitat/gruix/v6/mapa_web.py)
   function llegeixPatro(R, G, B) { return { p: R ? (R - 1) / 25 : null, r: (G >> 4) / 7, t: [((G & 15) - 6) / 2, (Math.floor(B / 13) - 6) / 2, (B % 13 - 6) / 2] }; }
   var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro };

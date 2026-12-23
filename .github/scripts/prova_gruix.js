@@ -8,7 +8,7 @@ for (const c of require(path.join(arrel, 'qualitat/gruix/proves_v6.json'))) {
   const ara = {}, inc = {};
   for (const [k, s] of Object.entries(c.series)) {
     const v = s[s.length - 1], bons = s.filter(x => x !== null);
-    if (v !== null) { ara[k] = v; inc[k] = v - Math.min(...bons); }
+    if (v !== null) { ara[k] = v; if (s[0] !== null || bons.length > 0.6 * s.length) { inc[k] = v - Math.min(...bons); } }
   }
   for (const [k, esperat] of Object.entries(c.esperat)) {
     const e = V.est[k], prop = (q, x) => q === k || Math.hypot((x.lat - e.lat) * 111.3, (x.lon - e.lon) * 82.1) < 0.3;
