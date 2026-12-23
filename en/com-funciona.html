@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6f9a38cc"></script>
+  <script src="i18n/en.js?v=92dbb52a"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -913,7 +913,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Download and reuse the data</h2>
   <p>All the data on this site is open.</p>
-  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <details class="plec"><summary>More details</summary><p>There are four ways to use it: download it as CSV to open in a spreadsheet, download the snow depth map as a GeoTIFF, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
   <p>Every series shown on the website can be downloaded as CSV (comma separator, decimal point, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, the update date, the method version, the area of each zone, the citation and the meaning and units of every column. The exception is the satellite-station pairs file, which only has the column names.</p>
@@ -942,6 +942,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Satellite-station pairs</a> <span>All the <a href="en/validacio.html">validation</a> comparisons against XEMA snow depth.</span> <span>Snow depth is always in centimetres; until 22 December 2026, values from before 15 November 2021 were in millimetres.</span></li>
   </ul>
   <p class="nota-grafic">Values for the current season are provisional.</p>
+
+  <h3 id="descarrega-geotiff">As GeoTIFF, for mapping software</h3>
+  <p>The <a href="en/#gruix">Snow depth</a> map can be downloaded with the “Download (GeoTIFF)” button below the map, and opened with QGIS or ArcGIS. It is an estimate under testing (BETA), not a measurement.</p>
+  <details class="plec"><summary>More details</summary><p>The file holds the same values as the map on screen, for now or for a past day, in centimetres and in the EPSG:3857 projection. The first band is the depth. The second and third are the range: 8 out of 10 measurements fall within it. A 0 means no snow or less than 5&nbsp;cm, and −9999 means no data. The date, the error, the sources and the licence are inside. On a phone, the file has half the resolution.</p></details>
 
   <h3 id="dades-obertes">As JSON, for programs</h3>
   <p>For researchers, journalists and developers. The figures on the site come from these files, which are generated automatically every day or every week.</p>

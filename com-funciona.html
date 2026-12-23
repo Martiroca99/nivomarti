@@ -909,7 +909,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Descarrega i reutilitza les dades</h2>
   <p>Totes les dades del web són obertes.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Hi ha tres maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <details class="plec"><summary>Més detalls</summary><p>Hi ha quatre maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, baixar el mapa de gruix en GeoTIFF, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, per al full de càlcul</h3>
   <p>Totes les sèries que es veuen al web es poden baixar en CSV (separador coma, decimals amb punt, UTF-8). Cada fitxer porta a dalt unes línies que comencen per <code>#</code> amb la font, la data d'actualització, la versió del mètode, l'àrea de cada zona, la cita i el significat i les unitats de cada columna. L'excepció és el de parelles satèl·lit-estació, que només porta els noms de les columnes.</p>
@@ -938,6 +938,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parelles satèl·lit-estació</a> <span>Totes les comparacions de la <a href="validacio.html">validació</a> amb el gruix de neu de la XEMA.</span> <span>El gruix és sempre en centímetres; fins al 22 de desembre de 2026 el d'abans del 15 de novembre de 2021 hi sortia en mil·límetres.</span></li>
   </ul>
   <p class="nota-grafic">Els valors de la temporada en curs són provisionals.</p>
+
+  <h3 id="descarrega-geotiff">En GeoTIFF, per a programes de mapes</h3>
+  <p>El mapa <a href="index.html#gruix">Gruix de neu</a> es pot baixar amb el botó «Baixa'l (GeoTIFF)» de sota el mapa, i obrir amb QGIS o ArcGIS. És una estimació en proves (BETA), no una mesura.</p>
+  <details class="plec"><summary>Més detalls</summary><p>El fitxer porta els mateixos valors que el mapa que es veu, el d'ara o el d'un dia passat, en centímetres i en la projecció EPSG:3857. La primera banda és el gruix. La segona i la tercera són el marge: entre quins gruixos cauen 8 de cada 10 mesures. Un 0 vol dir sense neu o menys de 5&nbsp;cm, i −9999, sense dada. A dins hi ha la data, l'error, les fonts i la llicència. Des del mòbil, el fitxer té la meitat de resolució.</p></details>
 
   <h3 id="dades-obertes">En JSON, per a programes</h3>
   <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana.</p>

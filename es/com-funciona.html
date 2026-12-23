@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=662dbc3d"></script>
+  <script src="i18n/es.js?v=d0838a08"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -913,7 +913,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <h2 id="descarrega">Descarga y reutiliza los datos</h2>
   <p>Todos los datos de la web son abiertos.</p>
-  <details class="plec"><summary>Más detalles</summary><p>Hay tres maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <details class="plec"><summary>Más detalles</summary><p>Hay cuatro maneras de usarlos: descargarlos en CSV para abrirlos con una hoja de cálculo, descargar el mapa de espesor en GeoTIFF, leer directamente los ficheros JSON que alimentan la web, o poner las cifras de hoy en tu web con una tarjeta incrustada. Si los usas, <a href="es/sobre.html#citar">cita la web</a> y las fuentes originales. Licencia <a href="es/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
 
   <h3 id="descarrega-csv">En CSV, para la hoja de cálculo</h3>
   <p>Todas las series que se ven en la web se pueden descargar en CSV (separador coma, decimales con punto, UTF-8). Cada archivo lleva arriba unas líneas que empiezan por <code>#</code> con la fuente, la fecha de actualización, la versión del método, el área de cada zona, la cita y el significado y las unidades de cada columna. La excepción es el de parejas satélite-estación, que solo lleva los nombres de las columnas.</p>
@@ -942,6 +942,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parejas satélite-estación</a> <span>Todas las comparaciones de la <a href="es/validacio.html">validación</a> con el espesor de nieve de la XEMA.</span> <span>El espesor está siempre en centímetros; hasta el 22 de diciembre de 2026, el anterior al 15 de noviembre de 2021 salía en milímetros.</span></li>
   </ul>
   <p class="nota-grafic">Los valores de la temporada en curso son provisionales.</p>
+
+  <h3 id="descarrega-geotiff">En GeoTIFF, para programas de mapas</h3>
+  <p>El mapa <a href="es/#gruix">Espesor de nieve</a> se puede descargar con el botón «Descárgalo (GeoTIFF)» de debajo del mapa, y abrir con QGIS o ArcGIS. Es una estimación en pruebas (BETA), no una medida.</p>
+  <details class="plec"><summary>Más detalles</summary><p>El archivo lleva los mismos valores que el mapa que se ve, el de ahora o el de un día pasado, en centímetros y en la proyección EPSG:3857. La primera banda es el espesor. La segunda y la tercera son el margen: entre qué espesores caen 8 de cada 10 medidas. Un 0 significa sin nieve o menos de 5&nbsp;cm, y −9999, sin dato. Dentro están la fecha, el error, las fuentes y la licencia. Desde el móvil, el archivo tiene la mitad de resolución.</p></details>
 
   <h3 id="dades-obertes">En JSON, para programas</h3>
   <p>Para investigadores, periodistas y programadores. Las cifras de la web salen de estos ficheros, que se generan solos cada día o cada semana.</p>
