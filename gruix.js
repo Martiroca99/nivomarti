@@ -191,7 +191,7 @@
   var PAR = 8, AND = window.regio === 'andorra';
   function llegeixImatge(carpeta, m) {
     return (m ? Promise.resolve(m) : json(carpeta + 'actual.json').then(function (a) { return a.mapa; })).then(function (m) {
-      return pixels(m.capes.neu.replace(/^dades\//, carpeta) + '?v=' + encodeURIComponent(m.data)).then(function (im) {
+      return pixels(m.capes.neu.replace(/^dades\//, carpeta) + '?v=' + encodeURIComponent(m.v || m.data)).then(function (im) {
         return { im: im, data: m.data, l: m.limits, y1: mercY(m.limits[1][0]), y0: mercY(m.limits[0][0]) };
       });
     });
@@ -255,7 +255,7 @@
     if (fix) { return fix.ara ? Promise.resolve(fix) : imatgesAra().then(function (I) { return retalla(fix, I, true); }); }
     if (!passat) { avanca(op.mapa.data); }
     var petit = op.petit, m = op.mapa, AC = './dades/', AA = 'andorra/dades/';
-    var MIDA = (AND ? 'andorra' : petit ? 1000 : 2000) + '.webp?v=6';
+    var MIDA = (AND ? 'andorra' : petit ? 1000 : 2000) + '.webp?v=7';
     return Promise.all([json(AC + 'gruix_model.json'), pixels(AC + 'gruix/relleu_' + MIDA),
       imatgesAra(), noms(AND ? AA : AC), json(AC + 'cota/hipsometria.json'), json(V6), pixels(AC + 'gruix/patro_' + MIDA)]).then(function (r) {
       var rel = r[1], pat = r[6].d, cat = r[2][0], and = r[2][1], ref = (cat || and).im, W = petit || AND ? Math.round(ref.w / 2) : ref.w, h = petit || AND ? Math.round(ref.h / 2) : ref.h;
@@ -418,7 +418,7 @@
   // Gruix al llarg d'una ruta (ruta.js), amb la mateixa regla que el mapa. punts: [{lat, lon, alt, neu}], amb neu = 1 si la imatge n'hi
   // veu, 0 si no i null si no se sap (núvol: es dona el gruix calculat, com al mapa). Torna {t, vella, g: [cm o null]}
   function ruta(data, punts) {
-    var mida = (window.matchMedia('(max-width: 800px)').matches ? 1000 : 2000) + '.webp?v=6';   // la mateixa graella que el mapa de la portada
+    var mida = (window.matchMedia('(max-width: 800px)').matches ? 1000 : 2000) + '.webp?v=7';   // la mateixa graella que el mapa de la portada
     return Promise.all([json(V6), estacions(data), pixels('./dades/gruix/relleu_' + mida), json('./dades/cota/hipsometria.json'), pixels('./dades/gruix/patro_' + mida)]).then(function (r) {
       var V = r[0], R = r[2], P = r[4].d, l = r[3].limits, ara = ajust(V, r[1]), vella = esVella(V, data), G = vella ? null : guany6(V, r[1].g6);
       if (!ara) { throw new Error('poques'); }

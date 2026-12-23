@@ -452,7 +452,14 @@ def signatura(idx, completes, actual_t):
             if f.get('ara'):
                 continue
             fot.append([f['d'], f.get('f'), f.get('hd'), f.get('neu_ha'), f.get('vist')])
-    txt = json.dumps([VERSIO, idx.get('limits'), idx.get('mida_hd'), fot], sort_keys=True)
+    clau = [VERSIO, idx.get('limits'), idx.get('mida_hd'), fot]
+    if idx.get('v'):        # altres regions (scripts/neu_regio.py): un fotograma es pot refer amb el mateix nom, i cal mirar què hi ha a dins
+        h = hashlib.md5()
+        for f in fot:
+            with open(os.path.join(ARREL, f[2] or f[1]), 'rb') as fh:
+                h.update(fh.read())
+        clau.append(h.hexdigest())
+    txt = json.dumps(clau, sort_keys=True)
     return hashlib.sha1(txt.encode('utf-8')).hexdigest()[:16]
 
 

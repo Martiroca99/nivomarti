@@ -59,7 +59,7 @@
   function talla(a, b) { return !(a[1][0] < b[0][0] || a[0][0] > b[1][0] || a[1][1] < b[0][1] || a[0][1] > b[1][1]); }
 
   function recursos(e) {
-    var b = e.bbox, urls = [], v = '?v=' + encodeURIComponent(e.mapa ? e.mapa.data : '');
+    var b = e.bbox, urls = [], v = '?v=' + encodeURIComponent(e.mapa ? e.mapa.v || e.mapa.data : '');
     var pagina = (document.documentElement.lang && document.documentElement.lang !== 'ca' ? document.documentElement.lang + '/' : '') + 'sortida.html';
     urls.push(abs(pagina), abs('dades/actual.json'), abs('dades/zones.geojson'), abs('dades/relleu/index.json'));
     if (e.mapa && e.mapa.capes) {
@@ -333,7 +333,7 @@
 
   // La neu tal com es va desar: el fitxer del mapa es diu sempre igual, i demanar-lo a la xarxa donaria la d'avui amb la data vella
   function capaDesada(e, op) {
-    var g = L.layerGroup(), m = e.mapa, v = '?v=' + encodeURIComponent(m.data);
+    var g = L.layerGroup(), m = e.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
     var parts = (m.capes.neu_parts || []).filter(function (p) { return talla(p.limits, e.bbox); });
     var posa = function (c, l) {
       return Promise.all(l.map(function (p) { return c.match(abs(p.fitxer + v)).then(function (r) { return r ? r.blob() : null; }); })).then(function (bs) {

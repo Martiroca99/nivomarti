@@ -1,7 +1,7 @@
 {
  "versio": 1,
- "generat": "2026-12-23T14:14:35Z",
- "signatura": "4e743552c9a26599",
+ "generat": "2026-12-23T18:37:54Z",
+ "signatura": "860f9d1c5a965c24",
  "limits": [
   [
    42.3822,
@@ -9,17 +9,17 @@
   ],
   [
    42.9245,
-   0.77544
+   0.76763
   ]
  ],
  "projeccio": "EPSG:3857",
  "mida": [
   1000,
-  452
+  454
  ],
  "mida_hd": [
   2000,
-  904
+  908
  ],
  "setmanes": [
   "11-01",
@@ -95,9 +95,9 @@
   "no_vist": "#64748b"
  },
  "pixels_calendari": {
-  "amb_mediana": 151134,
-  "poques_dades": 28,
-  "ambit": 152327
+  "amb_mediana": 150262,
+  "poques_dades": 32,
+  "ambit": 153750
  },
  "anomalia": {
   "data": "2026-12-15",
@@ -117,49 +117,49 @@
   "n_temporades": 9,
   "km2": {
    "Tota l'àrea": {
-    "falta": 458.1,
-    "poc_habitual": 1.5,
-    "com_sempre": 649.0,
+    "falta": 500.4,
+    "poc_habitual": 17.7,
+    "com_sempre": 624.6,
     "no_vist": 0.0,
-    "habitual": 1029.1,
-    "neu_avui": 665.2,
-    "ambit": 2710.4
+    "habitual": 1032.5,
+    "neu_avui": 665.1,
+    "ambit": 2710.1
    },
    "Jacetània": {
-    "falta": 77.6,
-    "poc_habitual": 0.2,
-    "com_sempre": 147.4,
+    "falta": 83.8,
+    "poc_habitual": 1.2,
+    "com_sempre": 146.1,
     "no_vist": 0.0,
-    "habitual": 182.2,
-    "neu_avui": 156.3,
-    "ambit": 436.1
+    "habitual": 189.0,
+    "neu_avui": 156.2,
+    "ambit": 436.0
    },
    "Alt Gàllego": {
-    "falta": 85.7,
-    "poc_habitual": 0.3,
-    "com_sempre": 156.0,
+    "falta": 93.7,
+    "poc_habitual": 2.2,
+    "com_sempre": 152.4,
     "no_vist": 0.0,
-    "habitual": 228.7,
-    "neu_avui": 158.1,
-    "ambit": 414.8
+    "habitual": 233.9,
+    "neu_avui": 157.9,
+    "ambit": 414.4
    },
    "Sobrarb": {
-    "falta": 160.7,
-    "poc_habitual": 0.7,
-    "com_sempre": 209.6,
+    "falta": 182.0,
+    "poc_habitual": 8.1,
+    "com_sempre": 198.9,
     "no_vist": 0.0,
-    "habitual": 353.4,
-    "neu_avui": 214.3,
-    "ambit": 1021.6
+    "habitual": 357.2,
+    "neu_avui": 214.6,
+    "ambit": 1022.0
    },
    "Ribagorça": {
-    "falta": 134.0,
-    "poc_habitual": 0.3,
-    "com_sempre": 136.0,
+    "falta": 141.0,
+    "poc_habitual": 6.2,
+    "com_sempre": 127.3,
     "no_vist": 0.0,
-    "habitual": 264.8,
-    "neu_avui": 136.5,
-    "ambit": 837.9
+    "habitual": 252.4,
+    "neu_avui": 136.4,
+    "ambit": 837.8
    }
   }
  },
