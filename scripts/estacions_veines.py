@@ -6,6 +6,8 @@ python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per 
 - Météo-France (llicència oberta Etalab 2.0): estacions automàtiques, amb lectures cada hora però publicades un cop al dia, i
   la xarxa nivometeorològica, amb lectures fetes a mà, sobretot a les estacions d'esquí.
   Alguns punts només tenen lectures de la primavera passada: no es dona res de més de DIES dies.
+- AEMET (OpenData): Cerler-Cogulla, automàtica, amb la lectura de cada hora. Cal la clau gratuïta, a la variable
+  AEMET_API_KEY; sense clau se la salta. Se n'ha de citar l'autoria.
 El robot (.github/workflows/estacions-veines.yml) ho desa a la branca «veines-ara». Si una font falla, es conserven les
 seves lectures anteriors mentre no caduquin.
 Els telenivòmetres de la Confederació de l'Ebre (Airoto, Aixeus, Ordiceto, la Besurta) no hi són: saihebro.com no respon a
@@ -15,6 +17,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -28,12 +31,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gruix_pastuira  # noqa: E402
 
 ANTERIOR = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'
+AEMET = 'https://opendata.aemet.es/opendata/api/observacion/convencional/datos/estacion/'
 FRANCA = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/data/'
 MADRID = ZoneInfo('Europe/Madrid')
 DIES, MAX, ALT_MIN = 4, 600, 1400
 MARC = (42.08, 42.90, 0.22, 2.83)          # latituds i longituds del marc del mapa de la portada
 
 PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
+# Coordenades de la fitxa de l'estació a aemet.es
+ARAGO = {'9839V': ('Cerler-Cogulla', 2374, 42.5550, 0.5431)}
 AUTOMATIQUES = {
     '09': {'09024004': 'Aston', '09285400': "Port d'Aula"},
     '65': {'65283001': 'Loudervielle'},
@@ -45,11 +51,11 @@ NOMS = {'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères', 'CAM
         'STATION FORMIGUERES': "Formiguères · estació d'esquí", 'Superbagneres': 'Superbagnères'}
 
 
-def baixa(url):
+def baixa(url, **capcaleres):
     """(contingut, data de modificació) d'un fitxer."""
     for intent in range(3):
         try:
-            r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)'})
+            r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)', **capcaleres})
             with urllib.request.urlopen(r, timeout=45) as f:
                 m = f.headers.get('Last-Modified')
                 return f.read(), parsedate_to_datetime(m) if m else None
@@ -67,6 +73,26 @@ def icgc(ara):
     dades, modificat = baixa(gruix_pastuira.URL % (gruix_pastuira.temporada(ara.astimezone(MADRID).date())[1], 'pastuira'))
     u = gruix_pastuira.ultima(dades, modificat)
     return [dict(PASTUIRA, gruix=[list(u)])] if u else []
+
+
+def aemet(dades, codi):
+    """Lectures de les últimes hores d'una estació, en UTC. Sense el camp «nieve» no hi ha lectura: no vol dir 0."""
+    nom, alt, lat, lon = ARAGO[codi]
+    lectures = []
+    for r in json.loads(dades.decode('utf-8', 'replace')):
+        if r.get('idema') != codi or r.get('nieve') is None:
+            continue
+        t = datetime.fromisoformat(r['fint'][:19]).replace(tzinfo=timezone.utc)
+        lectures.append([int(t.timestamp()), round(float(r['nieve']))])
+    return [estacio(codi, nom, alt, lat, lon, 'aemet', False, lectures)] if lectures else []
+
+
+def baixa_aemet(codi, clau):
+    """AEMET respon amb l'adreça on ha deixat les dades."""
+    r = json.loads(baixa(AEMET + codi, api_key=clau)[0].decode('utf-8', 'replace'))
+    if r.get('estado') != 200 or not r['datos'].startswith('https://opendata.aemet.es/'):
+        raise ValueError(f"resposta {r.get('estado')}")
+    return baixa(r['datos'])[0]
 
 
 def automatiques(dades, noms, ara):
@@ -122,6 +148,11 @@ def main(sortida):
         'Météo-France, manuals': lambda: [e for a in sorted({ara.year, (ara - timedelta(days=DIES)).year})
                                           for e in manuals(baixa(FRANCA + f'OBS/NIVOSE/nivo_{a}.csv.gz')[0], ara)],
     }
+    clau = os.environ.get('AEMET_API_KEY', '').strip()
+    if clau:
+        fonts['AEMET'] = lambda: [e for codi in ARAGO for e in aemet(baixa_aemet(codi, clau), codi)]
+    else:
+        print('AEMET: sense clau, no es llegeix')
     for dep, noms in AUTOMATIQUES.items():
         # El nom del fitxer porta els dos anys que cobreix i canvia al gener
         def llegeix(dep=dep, noms=noms):

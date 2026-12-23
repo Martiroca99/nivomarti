@@ -10,7 +10,7 @@
 // - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
 // - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
 //   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
-// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC) i Météo-France. Els llegeix
+// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC), Météo-France i AEMET. Els llegeix
 //   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara, i no entren al càlcul del
 //   gruix estimat: gruix.js només fa servir carrega i carregaAndorra.
 (function () {
@@ -21,7 +21,7 @@
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
   var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
-  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.' };
+  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.', aemet: '© AEMET.' };
   var SEMPRE = ['66067402'];   // Puigmal: surt a qualsevol zoom, encara que tingui Núria al costat
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
@@ -251,7 +251,7 @@
     if (e.veina) {
       var dv = new Date(e.t);
       return h + '<p class="xm-peu"><span>Lectura del ' + dv.getDate() + ' ' + MESOS[dv.getMonth()] + ' a les ' + hora(dv) + '</span> · <span>' + fa(Date.now() - e.t) + '</span><br>' +
-        (e.manual ? '<span>Mesura feta a mà.</span>' : '<span>Estació automàtica.</span>') + ' <span>Les dades arriben un cop al dia.</span><br>' +
+        (e.manual ? '<span>Mesura feta a mà.</span>' : '<span>Estació automàtica.</span>') + ' <span>' + (e.veina === 'aemet' ? 'Les dades arriben unes quantes vegades al dia.' : 'Les dades arriben un cop al dia.') + '</span><br>' +
         (e.veina === 'icgc' ? '<span>Xifra llegida del gràfic que publica l\'ICGC.</span><br>' : '') +
         '<span>' + FONTS[e.veina] + '</span>' + (e.veina === 'icgc' ? '' : ' <span>Dades sense validar.</span>') + '</p></div>';
     }
