@@ -37,12 +37,14 @@
   <meta property="og:title" content="La neu a Andorra en xifres">
   <meta property="og:description" content="Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.">
   <meta property="og:url" content="https://laneuenxifres.cat/andorra/">
-  <meta property="og:image" content="https://laneuenxifres.cat/andorra/dades/mapa_neu_m.jpg">
-  <meta property="og:image:alt" content="Mapa de la neu a Andorra a l'última imatge clara de Sentinel-2">
+  <meta property="og:image" content="https://laneuenxifres.cat/img/og/andorra.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="La neu a Andorra: superfície nevada, posició entre temporades i comparació amb l'habitual, al costat de l'última imatge clara de Sentinel-2">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="La neu a Andorra en xifres">
   <meta name="twitter:description" content="Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.">
-  <meta name="twitter:image" content="https://laneuenxifres.cat/andorra/dades/mapa_neu_m.jpg">
+  <meta name="twitter:image" content="https://laneuenxifres.cat/img/og/andorra.jpg">
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/app/icona-192.png" type="image/png" sizes="192x192">
@@ -235,6 +237,11 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/andorra/#pagina", "url": "https://laneuenxifres.cat/andorra/", "name": "La neu a Andorra en xifres", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/andorra/#molla"}, "description": "Hi ha neu a Andorra? Imatge del 15 de desembre de 2026: 90 km² de neu a Andorra (19,3 % del país), 10a de 10 temporades de més a menys neu i el 29 % de l'habitual. Mapa i cota de neu amb Sentinel-2.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "La neu a Andorra en xifres", "item": "https://laneuenxifres.cat/andorra/"}]}]}</script>
+  <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/andorra/">
+  <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/andorra/">
+  <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/andorra/">
+  <link rel="alternate" hreflang="x-default" href="https://laneuenxifres.cat/andorra/">
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
@@ -245,7 +252,7 @@
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
   <div class="contingut">
-    
+    <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="andorra/" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/andorra/" hreflang="es" lang="es" title="Español">ES</a><a href="en/andorra/" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>La neu en xifres</h1>
     <p class="subtitol">Quanta neu hi ha a Andorra, on és i a quina cota</p>
     <p class="tecnic">Imatges del satèl·lit Sentinel-2 · s'actualitza amb cada imatge nova</p>
@@ -2811,11 +2818,11 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
-        var r = f.properties;
+        var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió
         var entra = function () { return mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
-        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
+        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(cap, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
         if (r.retol === false) {   // sense botó: amb ratolí, una etiqueta diu on porta
           if (window.matchMedia('(hover: hover)').matches) {
@@ -2825,7 +2832,7 @@ quanScripts(function () {
           return;
         }
         var a = document.createElement('a');
-        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
+        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         L.DomEvent.disableClickPropagation(a);
         L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);

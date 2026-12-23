@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=097852e6"></script>
-  <script src="i18n/idioma.js?v=9"></script>
+  <script src="i18n/es.js?v=53cb8b9c"></script>
+  <script src="i18n/idioma.js?v=10"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
@@ -912,7 +912,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Pinta en el mapa cuántos centímetros de nieve hay, según las estaciones, la altitud, la orientación y el satélite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Espesor de nieve</span></button>
     <label>Zona: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
-    <details class="regions" id="regions"><summary>Otras regiones</summary><div class="regions-menu"><a href="es/" aria-current="true">Pirineo catalán</a><a href="andorra/">Andorra</a></div></details>
+    <details class="regions" id="regions"><summary>Otras regiones</summary><div class="regions-menu"><a href="es/" aria-current="true">Pirineo catalán</a><a href="es/andorra/">Andorra</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
       var d = document.getElementById('regions');
       document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
@@ -3160,11 +3160,11 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
-        var r = f.properties;
+        var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió
         var entra = function () { return mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
-        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
+        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(cap, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
         if (r.retol === false) {   // sense botó: amb ratolí, una etiqueta diu on porta
           if (window.matchMedia('(hover: hover)').matches) {
@@ -3174,7 +3174,7 @@ quanScripts(function () {
           return;
         }
         var a = document.createElement('a');
-        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
+        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         L.DomEvent.disableClickPropagation(a);
         L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);

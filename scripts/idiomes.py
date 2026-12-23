@@ -25,6 +25,9 @@ LLETRES = re.compile(r'[A-Za-zÀ-ÿ]{2}')
 TOKEN = re.compile(r'(<script\b.*?</script\s*>|<style\b.*?</style\s*>|<!--.*?-->|<svg\b.*?</svg\s*>|<[^>]+>)', re.S | re.I)
 
 
+REGIONS = ('andorra/',)   # portades d'altres regions: les escriu scripts/regions.py en els tres idiomes
+
+
 def pagines():
     return sorted(f for f in os.listdir(ARREL) if f.endswith('.html') and not EXCLOSES.match(f))
 
@@ -280,7 +283,7 @@ def enllacos(src, pag, idioma, pags):
             if base == '' and not frag:
                 return m.group(0)
             return '%s%s%s/%s%s' % (pre, q, idioma, ('#' + frag) if frag else '', q)
-        if base in pags or re.match(r'^(cims|estacions|rutes)/[\w-]+\.html$', base):   # també les pàgines de scripts/llocs.py
+        if base in pags or base in REGIONS or re.match(r'^(cims|estacions|rutes)/[\w-]+\.html$', base):   # també les pàgines de scripts/llocs.py
             return '%s%s%s/%s%s' % (pre, q, idioma, href, q)
         return m.group(0)
     return re.sub(r'(<a\b[^>]*?\shref=)(["\'])([^"\']*)\2', rep, src)
@@ -315,7 +318,7 @@ def genera(idioma, dic, falten):
         nou = nou.replace('<link rel="manifest" href="manifest.webmanifest">', '<link rel="manifest" href="%s/manifest.webmanifest">' % idioma)
         nou = nou.replace('<meta name="apple-mobile-web-app-title" content="Neu en xifres">', '<meta name="apple-mobile-web-app-title" content="%s">' % IDIOMES[idioma]['app'])
         nou = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url_pagina(pag, idioma), nou)
-        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=9"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
+        nou = re.sub(r'(<meta charset="utf-8">)', '\\1\n  <base href="../">\n  <script src="i18n/%s.js?v=%s"></script>\n  <script src="i18n/idioma.js?v=10"></script>' % (idioma, VERSIO_DIC[idioma]), nou, count=1)
         if pag == 'index.html':
             nou = xifra_portada.aplica(nou, idioma, xifra_portada.llegeix_avui())
         if pag == 'cronica.html':
@@ -463,7 +466,7 @@ if __name__ == '__main__':
                 p = os.path.join(d, f)
                 src = open(p, encoding='utf-8').read()
                 nou = re.sub(r'i18n/%s\.js\?v=[0-9a-z]+' % idi, 'i18n/%s.js?v=%s' % (idi, VERSIO_DIC[idi]), src)
-                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=9', nou)
+                nou = re.sub(r'i18n/idioma\.js\?v=[0-9a-z]+', 'i18n/idioma.js?v=10', nou)
                 if nou != src:
                     open(p, 'w', encoding='utf-8').write(nou)
     for idi in IDIOMES:
