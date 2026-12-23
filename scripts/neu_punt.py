@@ -364,7 +364,10 @@ def valida(resums, temporades, fotos_t, limits, mida, ambit):
     gruix = {}
     try:
         with open(F_PARELLES, encoding='utf-8') as fh:
-            for r in csv.DictReader(fh):
+            files_csv = csv.DictReader(fh)
+            if 'codi_estacio' not in (files_csv.fieldnames or []):   # a les altres regions la comparació es fa a part, amb un altre format
+                return None
+            for r in files_csv:
                 if r.get('gruix_cm') in ('', None):
                     continue
                 gruix.setdefault(r['codi_estacio'], {})[r['data']] = float(r['gruix_cm'])
