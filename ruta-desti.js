@@ -514,7 +514,7 @@
             '<span class="rd-op-text"><span class="rd-nom">' + esc(x.p.nom) + '</span><span class="rd-meta">' + meta(x) + '</span></span></button></li>';
         }).join('') + '<li><button type="button" class="rd-prop rd-prop-gps" data-gps="1">' + svg('gps') + '<span class="rd-op-text"><span class="rd-nom">Comença on soc</span><span class="rd-meta"><span>Fa servir la ubicació del mòbil</span></span></span></button></li></ul>';
         if (r.auto.length) {
-          h += '<p class="rd-prop-peu"><a class="beta" href="com-funciona.html#estat-validacio">BETA</a> <span>Propostes automàtiques: punts de sortida coneguts a menys de 12 km, ordenats pel temps de pujada estimat (DIN 33466); els refugis, després dels llocs amb accés per carretera. Distància aproximada. No comprova si la carretera és oberta ni l\'estat de la neu.</span></p>';
+          h += '<p class="rd-prop-peu"><a class="beta" href="com-funciona.html#estat-validacio">BETA</a> <span>Propostes automàtiques: punts de sortida coneguts a menys de 12\u00a0km, ordenats pel temps de pujada estimat (DIN 33466); els refugis, després dels llocs amb accés per carretera. Distància aproximada. No comprova si la carretera és oberta ni l\'estat de la neu.</span></p>';
         }
         prop.innerHTML = h + '</details>';
         prop.querySelectorAll('.rd-prop').forEach(function (bt) {

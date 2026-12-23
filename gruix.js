@@ -154,7 +154,7 @@
   function interval6(V, g) { var k = 0; while (k + 1 < V.classes.length && g >= V.classes[k + 1]) { k++; } return { p10: g < V.tall_cm ? 0 : V.marge[k][0], p90: Math.max(g, V.marge[k][1]) }; }
   // Un píxel de patro_*.webp (qualitat/gruix/v6/mapa_web.py)
   function llegeixPatro(R, G, B) { return { p: R ? (R - 1) / 25 : null, r: (G >> 4) / 7, t: [((G & 15) - 6) / 2, (Math.floor(B / 13) - 6) / 2, (B % 13 - 6) / 2] }; }
-  var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro };
+  var nucli = { model24: model24, canvi: canvi, ajusta: ajusta, regional: regional, ajusta6: ajusta6, guany6: guany6, punt6: punt6, interval6: interval6, rampa: rampa, llegeixPatro: llegeixPatro, rodo5: rodo5, fora5: fora5 };
   if (typeof module !== 'undefined' && module.exports) { module.exports = nucli; return; }
 
   // =================== DADES ===================
@@ -163,7 +163,7 @@
   // Neu nova: els mateixos colors, però arriben abans als foscos, perquè en 24 h els gruixos són més petits. Canvi: blau si puja, taronja si baixa
   var NOVA = [[3, '#e3f5ff'], [5, '#bfe5fd'], [10, '#8fcdf8'], [15, '#5aaef0'], [20, '#2f86e3'], [30, '#2560cc'], [40, '#3f3fb8'], [50, '#6a2fae'], [75, '#94229f']];
   var PUJA = [[3, '#bfe5fd'], [5, '#8fcdf8'], [10, '#5aaef0'], [20, '#2f86e3'], [30, '#2560cc']], BAIXA = [[3, '#fde0c2'], [5, '#fbbd84'], [10, '#ee8a3e'], [20, '#bf4f16']];
-  var MODES = [['total', 'Gruix total'], ['nova', 'Neu nova 24 h'], ['canvi', 'Canvi 24 h']];
+  var MODES = [['total', 'Gruix total'], ['nova', 'Neu nova 24\u00a0h'], ['canvi', 'Canvi 24\u00a0h']];
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var op, fix = null, capa = null, cv = null, res = null, caixes = [], engegat = false, viu = false, torn = 0, mode = 'total', dia24 = null, lect = null;
   var passat = null, error = '';   // passat: el dia triat (AAAA-MM-DD), o null si és ara
@@ -184,6 +184,8 @@
     });
   }
   function rodo5(x) { return Math.round(x / 5) * 5; }
+  // El marge, arrodonit com el valor però sempre cap enfora: «≈ −10 cm, entre −9 i 0» deixava el valor fora del seu propi marge
+  function fora5(x, cap) { return Math[cap](x / 5) * 5 || 0; }
   function respira() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
 
   // Les dues imatges de satèl·lit: la de les zones del Pirineu català (1-7) i la d'Andorra (parròquies, 8-14). La pàgina d'Andorra
@@ -369,7 +371,7 @@
       var aj = ajusta(P, bones.filter(function (e) { return e[quin] != null; }).map(function (e) { return { codi: e.codi, alt: e.alt, lat: e.lat, lon: e.lon, v: e[quin] }; }));
       if (!aj) { return null; }
       var v = Math.min(g, canvi(aj, lat, lon, alt)), c = C[quin], m = c.marges.filter(function (q) { return v >= q.de && v < q.a; })[0];
-      return { v: Math.abs(v) < c.llindar || !m ? null : rodo5(v), llindar: c.llindar, p10: m && m.p10, p90: m && m.p90 };
+      return { v: Math.abs(v) < c.llindar || !m ? null : rodo5(v), llindar: c.llindar, p10: m && fora5(m.p10, 'floor'), p90: m && fora5(m.p90, 'ceil') };
     }
     var mes = bones.filter(function (e) { return e.alt >= ALT_MES && M.vent.indexOf(e.codi) < 0 && e.dia != null; })
       .map(function (e) { return { nom: e.nom, alt: e.alt, km: km(e, lat, lon), dia: e.dia, set: e.set }; }).sort(function (a, b) { return a.km - b.km; })[0] || null;
@@ -571,7 +573,7 @@
   }
 
   // =================== DIBUIX ===================
-  function rodo(g) { return g < 10 ? 'menys de 10 cm' : 'uns ' + nf(Math.round(g / 5) * 5) + ' cm'; }
+  function rodo(g) { return g < 10 ? 'menys de 10\u00a0cm' : 'uns ' + nf(Math.round(g / 5) * 5) + '\u00a0cm'; }
   function dia(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MESOS[Number(p[1]) - 1]; }
   function diaAny(iso) { return dia(iso) + ' ' + iso.slice(0, 4); }
   function lectures(n) { return '<span>' + n + ' estacions, ' + (passat ? 'gruix del migdia.' : 'lectures de les ' + hores(res.t) + '.') + '</span>'; }
@@ -588,10 +590,10 @@
     for (var z = i < 0 ? base : base + i; z <= (i < 0 ? base + 6 : base + i); z++) { s += dia24.suma[z]; p += dia24.pes[z]; }
     if (!p) { return ''; }
     var m = Math.round(s / p);
-    return '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : 'Uns ' + nf(m) + ' cm de mitjana') : !m ? 'Gairebé igual de mitjana' : (m > 0 ? 'Ha pujat uns ' : 'Ha baixat uns ') + nf(Math.abs(m)) + ' cm de mitjana') +
-      '</span></b> <span>per sobre de 2.000 m</span></p>';
+    return '<p><b><span>' + (nova ? (m < 1 ? 'Sense neu nova apreciable de mitjana' : 'Uns ' + nf(m) + '\u00a0cm de mitjana') : !m ? 'Gairebé igual de mitjana' : (m > 0 ? 'Ha pujat uns ' : 'Ha baixat uns ') + nf(Math.abs(m)) + '\u00a0cm de mitjana') +
+      '</span></b> <span>per sobre de 2.000\u00a0m</span></p>';
   }
-  function titol() { return '<b>' + (mode === 'total' ? 'Gruix de neu estimat' : mode === 'nova' ? 'Neu nova estimada en 24 h' : 'Canvi de gruix estimat en 24 h') + '</b> ' + BETA; }
+  function titol() { return '<b>' + (mode === 'total' ? 'Gruix de neu estimat' : mode === 'nova' ? 'Neu nova estimada en 24\u00a0h' : 'Canvi de gruix estimat en 24\u00a0h') + '</b> ' + BETA; }
   function escalaMode() {
     if (mode === 'total') { return escala(CLASSES, 'Escala de colors del gruix, en centímetres'); }
     if (mode === 'nova') { return escala(NOVA, 'Escala de colors de la neu nova, en centímetres'); }
@@ -602,8 +604,8 @@
     if (!dia24 || dia24.quin !== mode) { return t + '<p><span>Calculant…</span></p>'; }
     var i = zonaTriada(), D = res.F.M.dia, mes = dia24.mes[0], v = !mes ? 0 : nova ? mes.nova24 : mes.d24;
     t += mitjana24();
-    if (i < 0 && Math.abs(v) >= D.llindar) { t += '<p><span>' + (nova ? 'L\'estació amb més neu nova:' : 'L\'estació amb el canvi més gran:') + '</span> <b translate="no">' + mes.nom.replace(/[<>&]/g, '') + '</b>, ' + (nova ? nf(v) : signe(v)) + ' cm</p>'; }
-    t += '<p><span>Error mitjà en un punt quan ' + (nova ? 'neva' : 'canvia') + ' 5 cm o més: uns ' + nf(D[mode].mae_5) + ' cm.</span> ' + lectures(dia24.n) + ' <a href="com-funciona.html#gruix-24h">Com es calcula</a></p>';
+    if (i < 0 && Math.abs(v) >= D.llindar) { t += '<p><span>' + (nova ? 'L\'estació amb més neu nova:' : 'L\'estació amb el canvi més gran:') + '</span> <b translate="no">' + mes.nom.replace(/[<>&]/g, '') + '</b>, ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</p>'; }
+    t += '<p><span>Error mitjà en un punt quan ' + (nova ? 'neva' : 'canvia') + ' 5\u00a0cm o més: uns ' + nf(D[mode].mae_5) + '\u00a0cm.</span> ' + lectures(dia24.n) + ' <a href="com-funciona.html#gruix-24h">Com es calcula</a></p>';
     return t;
   }
   function htmlLlegenda() {
@@ -638,14 +640,14 @@
     if (!res) { return '<p><span>Calculant…</span></p>'; }
     var i = zonaTriada(), base = AND ? PAR : 1, q = AND ? 1 : 0;
     var m = i < 0 ? res.mitjana(base, base + 6) : res.mitjana(base + i, base + i), ma = AND || i >= 0 || curta ? null : res.mitjana(PAR, PAR + 6);
-    return m == null ? '' : '<p><b><span>' + (m < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + ' cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000 m' : 'on el satèl·lit veia neu (14 dies fins al ' + diaAny(res.F.im[q].data) + ')') : 'on la imatge del ' + dia(res.F.im[q].data) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>';
+    return m == null ? '' : '<p><b><span>' + (m < 10 ? 'Menys de 10\u00a0cm' : 'Uns ' + nf(Math.round(m / 5) * 5) + '\u00a0cm') + ' de mitjana</span></b> <span>' + (passat ? (res.vella[q] ? 'per sobre de 1.000\u00a0m' : 'on el satèl·lit veia neu (14 dies fins al ' + diaAny(res.F.im[q].data) + ')') : 'on la imatge del ' + dia(res.F.im[q].data) + ' veu neu') + '</span>' + (ma != null ? ' · <span>a Andorra, ' + rodo(ma) + '</span>' : '') + '</p>';
   }
   function llegendaTotal() {
     var t = titol() + escalaMode(), q = AND ? 1 : 0;
     if (film && film.viu) { return t + '<p data-film-txt>' + textFilm() + '</p>'; }
     t += mitjanaTotal();
     if (!res) { return t; }
-    t += '<p><span>Error mitjà en un punt: uns ' + nf(res.F.V.prova.error) + ' cm.</span> ' + lectures(res.n) + ' <a href="com-funciona.html#gruix-estimat">Com es calcula</a></p>';
+    t += '<p><span>Error mitjà en un punt: uns ' + nf(res.F.V.prova.error) + '\u00a0cm.</span> ' + lectures(res.n) + ' <a href="com-funciona.html#gruix-estimat">Com es calcula</a></p>';
     if (res.vella[q]) { t += '<p><span>' + (passat ? 'No hi ha cap mapa del satèl·lit d\'aquells dies: el gruix no està retallat.' : 'L\'última imatge té més de 20 dies: el mapa no està retallat amb el satèl·lit.') + '</span></p>'; }
     return t;
   }
@@ -707,7 +709,7 @@
     if (error || !res) { return; }   // encara es baixen les lectures: la primera càrrega ja pintarà el mode triat
     refa(true).catch(function (e) { if (window.console) { console.warn('gruix', e); } if (engegat) { mode = 'total'; pintaMapa(); falla24(); } });
   }
-  function falla24() { caixes.forEach(function (c) { c.insertAdjacentHTML('beforeend', '<p><span>Ara no es pot calcular el que ha canviat en 24 h: falten lectures de les estacions.</span></p>'); }); }
+  function falla24() { caixes.forEach(function (c) { c.insertAdjacentHTML('beforeend', '<p><span>Ara no es pot calcular el que ha canviat en 24\u00a0h: falten lectures de les estacions.</span></p>'); }); }
   function falla() {
     caixes.forEach(function (c) { c.hidden = false; c.innerHTML = '<b>Gruix de neu estimat</b><p><span>Ara no es pot calcular: falten lectures de les estacions.</span> <span>Torna-ho a provar d\'aquí a una estona.</span></p>'; });
   }
@@ -777,7 +779,7 @@
   }
   function textFilm(curt) {   // curt: a la tira, on la pastilla BETA ja diu que és una estimació
     if (film.mitja == null) { return '<span>Calculant…</span>'; }
-    return '<b><span>' + (film.mitja < 10 ? 'Menys de 10 cm' : 'Uns ' + nf(rodo5(film.mitja)) + ' cm') + ' de mitjana</span></b> <span>per sobre de 2.000 m</span>' + (curt ? '' : '. <span>És una estimació, no una mesura.</span>');
+    return '<b><span>' + (film.mitja < 10 ? 'Menys de 10\u00a0cm' : 'Uns ' + nf(rodo5(film.mitja)) + '\u00a0cm') + ' de mitjana</span></b> <span>per sobre de 2.000\u00a0m</span>' + (curt ? '' : '. <span>És una estimació, no una mesura.</span>');
   }
   function filaFilm() {
     var d = film.dies[film.i], fi = film.i >= film.dies.length - 1;
@@ -926,9 +928,9 @@
   }
   function punt24(v) {
     var nova = mode === 'nova', D = res.F.M.dia, m = D[mode].marges.filter(function (q) { return v >= q.de && v < q.a; })[0];
-    var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24 h' : 'Canvi estimat en 24 h') + (passat ? ' el ' + diaAny(passat) : '') + ':</span> ';
+    var cap = '<b><span>' + (nova ? 'Neu nova estimada en 24\u00a0h' : 'Canvi estimat en 24\u00a0h') + (passat ? ' el ' + diaAny(passat) : '') + ':</span> ';
     if (Math.abs(v) < D.llindar) { return cap + '<span>' + (nova ? 'gens o quasi gens' : 'igual o quasi') + '</span></b>'; }
-    return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + ' cm</span></b> ' + BETA + (m ? '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(m.p10) : signe(m.p10)) + ' i ' + (nova ? nf(m.p90) : signe(m.p90)) + ' cm</span></small>' : '');
+    return cap + '<span>uns ' + (nova ? nf(v) : signe(v)) + '\u00a0cm</span></b> ' + BETA + (m ? '<br><small><span>En llocs així, 8 de cada 10 vegades són entre ' + (nova ? nf(m.p10) : signe(m.p10)) + ' i ' + (nova ? nf(m.p90) : signe(m.p90)) + '\u00a0cm</span></small>' : '');
   }
   // Imatge per compartir (gruix-imatge.js, es baixa en tocar el botó): el que es veu ara al mapa, tal com és
   function estat() {
@@ -955,7 +957,7 @@
   function envia(b) {
     if (!res || error || (mode !== 'total' && !(dia24 && dia24.quin === mode))) { return; }
     var e = estat(); b.setAttribute('aria-busy', 'true');
-    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=3'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
+    imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=4'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
   }
   // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)
@@ -985,12 +987,12 @@
     var i = y * F.w + x, inf = F.inf[i], q = (inf & 15) >= PAR ? 1 : 0, g = res.val[i];
     if (!inf || F.alt[i] < F.M.z_min) { return ''; }
     if (mode !== 'total') { return dia24 && dia24.quin === mode ? punt24(dia24.val[i]) : ''; }
-    if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (inf >> 4 ? 'menys de 5 cm' : 'sense neu o quasi gens') + '</span></b>'; }
+    if (!g) { return '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + (inf >> 4 ? 'menys de 5\u00a0cm' : 'sense neu o quasi gens') + '</span></b>'; }
     var m = interval6(F.V, g);
     var cap = '<b><span>Gruix estimat' + (passat ? ' el ' + diaAny(passat) : '') + ':</span> <span>' + rodo(g) + '</span></b> ' + BETA + '<br><small>';
     if (!res.vella[q] && !(inf >> 4)) { return cap + '<span>' + (passat ? 'És neu nova: el satèl·lit no n\'hi veia' : 'És el que hi ha nevat després de la imatge del ' + dia(F.im[q].data)) + '</span></small>'; }
-    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + ' cm</span>' +
-      (F.alt[i] > 2700 ? ' <span>Per sobre de 2.700 m no hi ha cap estació per comprovar-ho.</span>' : '') + '</small>';
+    return cap + '<span>En llocs així, 8 de cada 10 vegades n\'hi ha entre ' + nf(rodo5(m.p10)) + ' i ' + nf(rodo5(m.p90)) + '\u00a0cm</span>' +
+      (F.alt[i] > 2700 ? ' <span>Per sobre de 2.700\u00a0m no hi ha cap estació per comprovar-ho.</span>' : '') + '</small>';
   }
   arrel.Gruix = { nucli: nucli, engega: engega, atura: atura, falla: falla, zona: zona, llocs: llocs, evolucio: evolucio, ruta: ruta, imatge: imatge, htmlPunt: htmlPunt };
 })(typeof window !== 'undefined' ? window : this);

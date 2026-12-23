@@ -16,6 +16,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+import unitats  # noqa: E402
+
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGINA = os.path.join(ARREL, 'com-funciona.html')
 INICI, FI = '<!-- parametres:inici -->', '<!-- parametres:fi -->'
@@ -208,7 +211,7 @@ def main():
     pag = font('com-funciona.html')
     if INICI not in pag:
         sys.exit('No trobo %s a com-funciona.html' % INICI)
-    nou = taula(files())
+    nou = unitats.html(taula(files()))   # el nombre i la unitat, junts (com a tot el web)
     a, resta = pag.split(INICI, 1)
     _, b = resta.split(FI, 1)
     actual = resta.split(FI, 1)[0].strip()

@@ -21,12 +21,14 @@ import os
 import re
 from statistics import median
 
+import unitats
+
 from gruix_sensors import HERBA
 from llocs_pagines import ARREL, IDIOMES, MES_CURT, SITE, URL, cami, data_curta, data_llarga, e, endreca, f, nf, num_l, pagina, plantilla, pre, temp_txt, xifra
 
 CARPETA = 'gruix'
 MIN_NEU, MIN_DIES, MIN_FRANJA, MIN_FORAT = 10, 0.9, 8, 5
-VERSIO_JS = 1
+VERSIO_JS = 3
 CLASSES = [5, 10, 20, 30, 40, 50, 75, 100, 150, 200]      # les del mapa «Gruix de neu» (gruix.js CLASSES)
 COLORS = ['#bfe5fd', '#8fcdf8', '#5aaef0', '#2f86e3', '#2560cc', '#3f3fb8', '#6a2fae', '#94229f', '#bf2888', '#e0507a']
 NB = '\u00a0'
@@ -174,6 +176,13 @@ T = {
                'res': 'There is no recent reading right now.', 'forat': 'no data', 'altres': 'other winters', 'med': 'median', 'dirs': ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 'g': 'Snow depth chart. Use the arrow keys to move day by day.', 'c': 'Snow depth calendar. Use the arrow keys to move day by day.'},
     }}
 
+
+def _durs(x):
+    """Tots els textos amb la xifra i la unitat unides («24 h» quedava partit al mòbil)."""
+    return unitats.text(x) if isinstance(x, str) else {k: _durs(v) for k, v in x.items()} if isinstance(x, dict) else type(x)(map(_durs, x)) if isinstance(x, (list, tuple)) else x
+
+
+T = _durs(T)
 CSS = ('<style>'
        '.fg-frase{margin:12px 0 4px;font-size:1.02rem}.fg-ara .valor{font-size:2.6rem}.fg-ara .valor.fg-txt{font-size:1.7rem}'
        '.fg-bloc{margin-top:18px}.fg-caixa{position:relative;margin-top:6px}.fg-caixa svg{display:block;width:100%;touch-action:pan-y}.fg-caixa :is(.fg-g,.fg-c):focus-visible{outline:2px solid var(--neu);outline-offset:2px;border-radius:4px}'
@@ -191,6 +200,7 @@ CSS = ('<style>'
        '.ll-altres small{display:block;color:var(--suau);font-size:.78rem}'
        '@media (max-width:600px){.fg-taula .fg-b{display:none}.fg-taula :is(td,th){padding-left:6px;padding-right:6px}.fg-taula thead th{white-space:normal;vertical-align:bottom}:is(#fiabilitat,#records) .estat{grid-template-columns:1fr}}'
        '@media (max-width:360px){.fg-taula{font-size:.76rem}.fg-taula :is(td,th){padding-left:3px;padding-right:3px}}'
+       '@media (max-width:345px){.fg-taula{font-size:.72rem;letter-spacing:-.01em}.fg-taula :is(td,th):last-child{padding-right:6px}}'
        '</style>')
 
 

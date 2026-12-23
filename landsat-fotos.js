@@ -25,7 +25,7 @@
     $('lf-avis').hidden = separacio(sel[0].value, sel[1].value) <= 21;
     sel.forEach(function (s, i) {
       var d = s.value;
-      et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + ' %</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: ocupava dues línies
+      et[i].innerHTML = '<span>' + data(d) + ' · ' + dies[d] + '\u00a0%</span><span class="lf-nevat"> nevat</span>';   // al mòbil, sense «nevat»: ocupava dues línies
       // La mateixa foto als dos costats no compara res
       [].forEach.call(s.options, function (o) { o.disabled = o.value === sel[1 - i].value; });
       if (img[i].getAttribute('data-dia') === d) { return; }

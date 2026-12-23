@@ -78,7 +78,7 @@
   var METODES = {
     munter: { nom: 'Mètode Munter', puja: 4, baixa: 10, baixaPeu: 6 },
     din: { nom: 'Regla DIN 33466 (DAV)', vPuja: 300, vBaixa: 500, kmh: 4 },
-    terc: { nom: 'Regla 300 m/h i baixada en un terç' }
+    terc: { nom: 'Regla 300\u00a0m/h i baixada en un terç' }
   };
   // ritme: multiplica les velocitats de referència (1 = la de la font; 0,8 = un 20 % més lent). Les fonts
   // recomanen calibrar-les amb el ritme propi (DAV: «oder deinen eigenen Durchschnitt»; Blackbird: «calibrate»).
@@ -128,7 +128,7 @@
     if (h == null || !isFinite(h)) { return '–'; }
     var pas = h >= 3 ? 15 : 5, min = Math.round(h * 60 / pas) * pas, hh = Math.floor(min / 60), mm = min % 60;
     if (!hh) { return Math.max(pas, mm) + ' min'; }
-    return hh + ' h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm + ' min' : '');
+    return hh + '\u00a0h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm + ' min' : '');
   }
 
   // ======================= ORIENTACIONS =======================

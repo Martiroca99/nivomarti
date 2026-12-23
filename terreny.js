@@ -170,7 +170,7 @@
         '<span>' + q(PEND[0][1]) + 'Més de 45°</span><span>' + q([120, 128, 140], 0.5) + 'Núvol: no se sap</span>';
     }
     return '<span class="terreny-rampa" style="background:linear-gradient(90deg,' + SOL.map(function (s) { return 'rgb(' + s[1].join(',') + ') ' + (s[0] / 9 * 100).toFixed(0) + '%'; }).join(',') +
-      ')"></span><span class="terreny-eix"><span>0 h</span><span>3 h</span><span>6 h</span><span>9 h</span></span>';
+      ')"></span><span class="terreny-eix"><span>0\u00a0h</span><span>3\u00a0h</span><span>6\u00a0h</span><span>9\u00a0h</span></span>';
   }
 
   window.Terreny = { tessela: tessela, capaLeaflet: capaLeaflet, llegenda: llegenda, valor: valor, ZMIN: ZMIN };

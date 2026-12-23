@@ -51,7 +51,7 @@
     var fi = parseInt(txt.textContent, 10), orig = txt.textContent;
     if (isFinite(fi) && fi > 0) {
       ind.classList.add('ll-buit');
-      txt.textContent = '0 %';
+      txt.textContent = '0\u00a0%';
       quanEsVegi(ind, function () {
         setTimeout(function () { ind.classList.remove('ll-buit'); }, 40);
         var t0 = null;
@@ -86,7 +86,7 @@
     ['dia', 'set'].forEach(function (q) {
       var x = c[q], d = el('div');
       d.appendChild(el('span', 'll-canvi-et', t[q]));
-      d.appendChild(el('b', x && x.v ? (x.v > 0 ? 'puja' : 'baixa') : '', !x ? '–' : x.v ? '≈ ' + signe(x.v) + '\u00a0cm' : t.clar));
+      d.appendChild(el('b', x && x.v ? (x.v > 0 ? 'puja' : 'baixa') : '', !x ? '–' : x.v ? '≈\u00a0' + signe(x.v) + '\u00a0cm' : t.clar));
       d.appendChild(el('small', '', !x ? t.falta : x.v ? omple(t.marge, [signe(x.p10), signe(x.p90)]) : omple(t.poc, [x.llindar])));
       caixa.appendChild(d);
     });
@@ -108,7 +108,7 @@
       carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
-        val.textContent = tot ? t.gens : '≈ ' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + ' cm';
+        val.textContent = tot ? t.gens : '≈\u00a0' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + '\u00a0cm';
         det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + ' ';
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
@@ -189,7 +189,7 @@
     // bpa.js: grau i vigència del butlletí, la mateixa regla a tot el web
     new Promise(function (ok, ko) {
       if (window.Bpa) { ok(); return; }
-      var sc = document.createElement('script'); sc.src = 'bpa.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = 'bpa.js?v=2'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
     }).then(function () { return fetch('https://bpa.icgc.cat/api/apiext/butlletiglobal?id=512&values=' + Bpa.avui() + ';1'); }).then(function (r) { return r.json(); }).then(function (llista) {
       var hi = Bpa.vigents(llista).filter(function (x) { return zones.indexOf(norm(x.nom_zona).slice(0, 8)) >= 0; })
         .sort(function (a, b) { return Bpa.grau(b) - Bpa.grau(a); });

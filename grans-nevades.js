@@ -25,47 +25,47 @@
     ca: { atlantica: 'Per l\'oest', mediterrania: 'Per l\'est', general: 'General', local: 'Local', fusio: 'Fusió ràpida',
       atlantica_l: 'sobretot a l\'oest (Aran i Ribagorçana)', mediterrania_l: 'sobretot a l\'est (Ter-Freser i Perafita)',
       general_l: 'a gairebé tot el Pirineu', local_l: 'només a unes quantes zones',
-      nevada: 'Nevada', fus: 'Fusió ràpida', guany: '+{0} km² de terreny nevat (de {1} a {2} km²)', perdua: '−{0} km² de neu (de {1} a {2} km²)',
+      nevada: 'Nevada', fus: 'Fusió ràpida', guany: '+{0}\u00a0km² de terreny nevat (de {1} a {2}\u00a0km²)', perdua: '−{0}\u00a0km² de neu (de {1} a {2}\u00a0km²)',
       rang1n: 'La nevada més extensa des del 2000', rangn: 'La {0} nevada més extensa des del 2000', rang1f: 'La fusió ràpida més extensa des del 2000', rangf: 'La {0} fusió ràpida més extensa des del 2000',
       de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la més extensa de la temporada {0}', entrada: 'On ha quedat la neu: {0}.', zones: 'Zones on ha canviat més que el soroll: {0}.',
       zb: '% de cada zona que ha quedat blanc, d\'oest a est', zbf: '% de cada zona que s\'ha quedat sense neu, d\'oest a est',
-      era: 'Neu caiguda segons ERA5-Land: {0} mm d\'aigua de mitjana a tota l\'àrea', fusmm: 'Fusió segons ERA5-Land: {0} mm d\'aigua', iso: 'isoterma de 0 °C (XEMA) cap als {0} m', isomax: 'isoterma de 0 °C (XEMA) fins als {0} m',
-      obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20 m: {0} km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0} km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
+      era: 'Neu caiguda segons ERA5-Land: {0}\u00a0mm d\'aigua de mitjana a tota l\'àrea', fusmm: 'Fusió segons ERA5-Land: {0}\u00a0mm d\'aigua', iso: 'isoterma de 0\u00a0°C (XEMA) cap als {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) fins als {0}\u00a0m',
+      obs: 'MODIS: dia clar del {0} comparat amb el del {1}.', s2si: 'Confirmada per Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} i el {2}.', s2no: 'Sentinel-2 no ho confirma ({0}\u00a0km² entre el {1} i el {2}): pot ser soroll de MODIS o neu que s\'ha fos de seguida.',
       s2na: 'Sense imatges Sentinel-2 clares prou a prop per comprovar-ho.', s2pre: 'Abans del 2017 no hi ha Sentinel-2: només MODIS.', tanca: 'Tanca la fitxa',
-      tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3} km². {4}', ultima: 'L\'última: {0} ({1}).',
+      tit: 'Des del 2000, MODIS ha vist {0} grans nevades i {1} fusions ràpides al Pirineu català. La més gran: {2}, +{3}\u00a0km². {4}', ultima: 'L\'última: {0} ({1}).',
       error: 'No s\'ha pogut carregar el catàleg de nevades.', tots: 'Tot el Pirineu català', tipus: 'Tipus d\'episodi', curs: '{0} (en curs)',
-      val: 'Validació amb les estacions de neu de la XEMA (≥ {0} m, {1}–{2}): el {3} % de les {4} nevades del catàleg van deixar ≥ {5} cm de neu nova en alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, això passa el {6} % de les vegades. A l\'inrevés, el catàleg recull el {7} % de les nevades de ≥ {8} cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
-      regpeu: 'En conjunt, des del 2000: {0} % dels km² guanyats amb nevades per l\'oest, {1} % per l\'est, {2} % generals i {3} % locals. MODIS, context.',
+      val: 'Validació amb les estacions de neu de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de les {4} nevades del catàleg van deixar ≥\u00a0{5}\u00a0cm de neu nova en alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, això passa el {6}\u00a0% de les vegades. A l\'inrevés, el catàleg recull el {7}\u00a0% de les nevades de ≥\u00a0{8}\u00a0cm de les estacions: les que cauen sobre neu vella no fan créixer la superfície nevada i no hi surten. Per això és BETA.',
+      regpeu: 'En conjunt, des del 2000: {0}\u00a0% dels km² guanyats amb nevades per l\'oest, {1}\u00a0% per l\'est, {2}\u00a0% generals i {3}\u00a0% locals. MODIS, context.',
       graf: 'Per temporada i data: {0} grans nevades i {1} fusions ràpides (MODIS, km²). Les més grans: {2}.', y: 'Temporada', pct: '% dels km² guanyats' },
     es: { atlantica: 'Por el oeste', mediterrania: 'Por el este', general: 'General', local: 'Local', fusio: 'Fusión rápida',
       atlantica_l: 'sobre todo en el oeste (Arán y Ribagorçana)', mediterrania_l: 'sobre todo en el este (Ter-Freser y Perafita)',
       general_l: 'en casi todo el Pirineo', local_l: 'solo en algunas zonas',
-      nevada: 'Nevada', fus: 'Fusión rápida', guany: '+{0} km² de terreno nevado (de {1} a {2} km²)', perdua: '−{0} km² de nieve (de {1} a {2} km²)',
+      nevada: 'Nevada', fus: 'Fusión rápida', guany: '+{0}\u00a0km² de terreno nevado (de {1} a {2}\u00a0km²)', perdua: '−{0}\u00a0km² de nieve (de {1} a {2}\u00a0km²)',
       rang1n: 'La nevada más extensa desde 2000', rangn: 'La {0} nevada más extensa desde 2000', rang1f: 'La fusión rápida más extensa desde 2000', rangf: 'La {0} fusión rápida más extensa desde 2000',
       de: 'de {0}', temp: '{0} de la temporada {1}', temp1: 'la más extensa de la temporada {0}', entrada: 'Dónde ha quedado la nieve: {0}.', zones: 'Zonas donde ha cambiado más que el ruido: {0}.',
       zb: '% de cada zona que ha quedado blanco, de oeste a este', zbf: '% de cada zona que se ha quedado sin nieve, de oeste a este',
-      era: 'Nieve caída según ERA5-Land: {0} mm de agua de media en toda el área', fusmm: 'Fusión según ERA5-Land: {0} mm de agua', iso: 'isoterma de 0 °C (XEMA) hacia los {0} m', isomax: 'isoterma de 0 °C (XEMA) hasta los {0} m',
-      obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20 m: {0} km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0} km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
+      era: 'Nieve caída según ERA5-Land: {0}\u00a0mm de agua de media en toda el área', fusmm: 'Fusión según ERA5-Land: {0}\u00a0mm de agua', iso: 'isoterma de 0\u00a0°C (XEMA) hacia los {0}\u00a0m', isomax: 'isoterma de 0\u00a0°C (XEMA) hasta los {0}\u00a0m',
+      obs: 'MODIS: día despejado del {0} comparado con el del {1}.', s2si: 'Confirmada por Sentinel-2 a 20\u00a0m: {0}\u00a0km² entre el {1} y el {2}.', s2no: 'Sentinel-2 no lo confirma ({0}\u00a0km² entre el {1} y el {2}): puede ser ruido de MODIS o nieve que se ha fundido enseguida.',
       s2na: 'Sin imágenes Sentinel-2 despejadas lo bastante cerca para comprobarlo.', s2pre: 'Antes de 2017 no hay Sentinel-2: solo MODIS.', tanca: 'Cierra la ficha',
-      tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3} km². {4}', ultima: 'La última: {0} ({1}).',
+      tit: 'Desde 2000, MODIS ha visto {0} grandes nevadas y {1} fusiones rápidas en el Pirineo catalán. La mayor: {2}, +{3}\u00a0km². {4}', ultima: 'La última: {0} ({1}).',
       error: 'No se ha podido cargar el catálogo de nevadas.', tots: 'Todo el Pirineo catalán', tipus: 'Tipo de episodio', curs: '{0} (en curso)',
-      val: 'Validación con las estaciones de nieve de la XEMA (≥ {0} m, {1}–{2}): el {3} % de las {4} nevadas del catálogo dejaron ≥ {5} cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, eso ocurre el {6} % de las veces. A la inversa, el catálogo recoge el {7} % de las nevadas de ≥ {8} cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
-      regpeu: 'En conjunto, desde 2000: {0} % de los km² ganados con nevadas por el oeste, {1} % por el este, {2} % generales y {3} % locales. MODIS, contexto.',
+      val: 'Validación con las estaciones de nieve de la XEMA (≥\u00a0{0}\u00a0m, {1}–{2}): el {3}\u00a0% de las {4} nevadas del catálogo dejaron ≥\u00a0{5}\u00a0cm de nieve nueva en alguna estación de las zonas afectadas; en 3 días cualesquiera sin episodio, eso ocurre el {6}\u00a0% de las veces. A la inversa, el catálogo recoge el {7}\u00a0% de las nevadas de ≥\u00a0{8}\u00a0cm de las estaciones: las que caen sobre nieve vieja no hacen crecer la superficie nevada y no salen. Por eso es BETA.',
+      regpeu: 'En conjunto, desde 2000: {0}\u00a0% de los km² ganados con nevadas por el oeste, {1}\u00a0% por el este, {2}\u00a0% generales y {3}\u00a0% locales. MODIS, contexto.',
       graf: 'Por temporada y fecha: {0} grandes nevadas y {1} fusiones rápidas (MODIS, km²). Las mayores: {2}.', y: 'Temporada', pct: '% de los km² ganados' },
     en: { atlantica: 'In the west', mediterrania: 'In the east', general: 'Widespread', local: 'Local', fusio: 'Rapid melt',
       atlantica_l: 'mostly in the west (Aran and Ribagorçana)', mediterrania_l: 'mostly in the east (Ter-Freser and Perafita)',
       general_l: 'across almost all the Pyrenees', local_l: 'only in a few zones',
-      nevada: 'Snowfall', fus: 'Rapid melt', guany: '+{0} km² of snow-covered ground (from {1} to {2} km²)', perdua: '−{0} km² of snow (from {1} to {2} km²)',
+      nevada: 'Snowfall', fus: 'Rapid melt', guany: '+{0}\u00a0km² of snow-covered ground (from {1} to {2}\u00a0km²)', perdua: '−{0}\u00a0km² of snow (from {1} to {2}\u00a0km²)',
       rang1n: 'The most extensive snowfall since 2000', rangn: 'The {0} most extensive snowfall since 2000', rang1f: 'The most extensive rapid melt since 2000', rangf: 'The {0} most extensive rapid melt since 2000',
       de: 'of {0}', temp: '{0} of the {1} season', temp1: 'the most extensive of the {0} season', entrada: 'Where the snow lay: {0}.', zones: 'Zones that changed more than the noise: {0}.',
       zb: '% of each zone that turned white, west to east', zbf: '% of each zone that lost its snow, west to east',
-      era: 'Snowfall according to ERA5-Land: {0} mm of water on average over the whole area', fusmm: 'Melt according to ERA5-Land: {0} mm of water', iso: '0 °C isotherm (XEMA) around {0} m', isomax: '0 °C isotherm (XEMA) up to {0} m',
-      obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20 m: {0} km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0} km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
+      era: 'Snowfall according to ERA5-Land: {0}\u00a0mm of water on average over the whole area', fusmm: 'Melt according to ERA5-Land: {0}\u00a0mm of water', iso: '0\u00a0°C isotherm (XEMA) around {0}\u00a0m', isomax: '0\u00a0°C isotherm (XEMA) up to {0}\u00a0m',
+      obs: 'MODIS: clear day of {0} compared with {1}.', s2si: 'Confirmed by Sentinel-2 at 20\u00a0m: {0}\u00a0km² between {1} and {2}.', s2no: 'Sentinel-2 does not confirm it ({0}\u00a0km² between {1} and {2}): it may be MODIS noise or snow that melted straight away.',
       s2na: 'No clear Sentinel-2 images close enough to check it.', s2pre: 'Before 2017 there is no Sentinel-2: MODIS only.', tanca: 'Close the card',
-      tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3} km². {4}', ultima: 'The latest: {0} ({1}).',
+      tit: 'Since 2000, MODIS has seen {0} major snowfalls and {1} rapid melts in the Catalan Pyrenees. The largest: {2}, +{3}\u00a0km². {4}', ultima: 'The latest: {0} ({1}).',
       error: 'The snowfall catalogue could not be loaded.', tots: 'All the Catalan Pyrenees', tipus: 'Type of episode', curs: '{0} (in progress)',
-      val: 'Validation with the XEMA snow stations (≥ {0} m, {1}–{2}): {3} % of the {4} snowfalls in the catalogue brought ≥ {5} cm of new snow to at least one station in the affected zones; in random 3-day periods without an episode, this happens {6} % of the time. The other way round, the catalogue picks up {7} % of the station snowfalls of ≥ {8} cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
-      regpeu: 'Overall, since 2000: {0} % of the km² gained with snowfalls in the west, {1} % in the east, {2} % widespread and {3} % local. MODIS, context.',
+      val: 'Validation with the XEMA snow stations (≥\u00a0{0}\u00a0m, {1}–{2}): {3}\u00a0% of the {4} snowfalls in the catalogue brought ≥\u00a0{5}\u00a0cm of new snow to at least one station in the affected zones; in random 3-day periods without an episode, this happens {6}\u00a0% of the time. The other way round, the catalogue picks up {7}\u00a0% of the station snowfalls of ≥\u00a0{8}\u00a0cm: those falling on old snow do not make the snow-covered area grow and do not appear. That is why it is BETA.',
+      regpeu: 'Overall, since 2000: {0}\u00a0% of the km² gained with snowfalls in the west, {1}\u00a0% in the east, {2}\u00a0% widespread and {3}\u00a0% local. MODIS, context.',
       graf: 'By season and date: {0} major snowfalls and {1} rapid melts (MODIS, km²). The largest: {2}.', y: 'Season', pct: '% of km² gained' }
   };
   var L = T[LANG] || T.ca;
@@ -154,7 +154,7 @@
   function descriu() {
     // Alternativa en text per al lector de pantalla: quants episodis es veuen (amb els filtres) i els cinc més grans
     var v = visibles(), nev = v.filter(function (e) { return e.tipus === 'nevada'; }).length;
-    var tops = v.slice().sort(function (a, b) { return b.km2 - a.km2; }).slice(0, 5).map(function (e) { return interval(e.inici, e.fi) + ' (' + (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + ' km²)'; });
+    var tops = v.slice().sort(function (a, b) { return b.km2 - a.km2; }).slice(0, 5).map(function (e) { return interval(e.inici, e.fi) + ' (' + (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + '\u00a0km²)'; });
     $('gn-graf').setAttribute('role', 'img');
     $('gn-graf').setAttribute('aria-label', f(L.graf, nf(nev), nf(v.length - nev), tops.join('; ')));
   }
@@ -175,7 +175,7 @@
         plugins: { legend: { display: false },
           tooltip: { callbacks: {
             title: function (it) { var e = it[0].raw.e; return (e.tipus === 'fusio' ? L.fus : L.nevada) + ' · ' + interval(e.inici, e.fi); },
-            label: function (it) { var e = it.raw.e; return (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + ' km²' + (e.classe ? ' · ' + L[e.classe] : '') + ' · ' + (e.rang === 1 ? '1' : rang(e.rang)) + ' / ' + (e.tipus === 'fusio' ? D.n.fusions : D.n.nevades); }
+            label: function (it) { var e = it.raw.e; return (e.tipus === 'fusio' ? '−' : '+') + nf(e.km2) + '\u00a0km²' + (e.classe ? ' · ' + L[e.classe] : '') + ' · ' + (e.rang === 1 ? '1' : rang(e.rang)) + ' / ' + (e.tipus === 'fusio' ? D.n.fusions : D.n.nevades); }
           } } },
         onClick: function (ev, el) { if (el && el.length) { var p = graf.data.datasets[el[0].datasetIndex].data[el[0].index]; fitxa(p.e, true); } },
         onHover: function (ev, el) { ev.native && (ev.native.target.style.cursor = el && el.length ? 'pointer' : ''); },
@@ -207,11 +207,11 @@
       options: {
         maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: true, position: 'bottom', labels: { color: tc, boxWidth: 12, boxHeight: 12 } },
-          tooltip: { callbacks: { label: function (it) { return it.dataset.label + ': ' + nf(it.raw) + ' %'; } } } },
+          tooltip: { callbacks: { label: function (it) { return it.dataset.label + ': ' + nf(it.raw) + '\u00a0%'; } } } },
         scales: { x: { stacked: true, grid: { display: false }, ticks: { color: tc, font: { size: 11 }, maxRotation: 90, minRotation: 60, autoSkip: false,
                     // al mòbil, 27 temporades d'11 px se sobreposarien: una sí i una no, comptant des de l'última
                     callback: function (v, i, t) { return estret && (t.length - 1 - i) % 2 ? '' : this.getLabelForValue(v); } } },
-                  y: { stacked: true, min: 0, max: 100, grid: { color: gr }, title: { display: !estret, text: L.pct, color: tc }, ticks: { color: tc, callback: function (v) { return v + ' %'; } } } }
+                  y: { stacked: true, min: 0, max: 100, grid: { color: gr }, title: { display: !estret, text: L.pct, color: tc }, ticks: { color: tc, callback: function (v) { return v + '\u00a0%'; } } } }
       }
     });
     $('gn-graf').setAttribute('translate', 'no'); $('gn-reg').setAttribute('translate', 'no');
@@ -266,7 +266,7 @@
     var ult = D.episodis[D.episodis.length - 1];
     var p = $('gn-titular');
     p.textContent = f(L.tit, nf(D.n.nevades), nf(D.n.fusions), interval(top.inici, top.fi), nf(top.km2),
-      f(L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + ' km²'));
+      f(L.ultima, ((ult.tipus === 'fusio' ? L.fus : L.nevada) + ' ' + interval(ult.inici, ult.fi)).replace(/^(\S+) /, function (m) { return m.toLowerCase(); }), (ult.tipus === 'fusio' ? '−' : '+') + nf(ult.km2) + '\u00a0km²'));
     p.setAttribute('translate', 'no');
     var v = D.validacio, ne = v && v.nevades_estacions;
     if (v && v.nevades && ne) {

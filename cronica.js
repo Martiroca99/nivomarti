@@ -23,13 +23,15 @@
   };
   var L = T[LANG] || T.ca;
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Els textos de les cròniques i dels rècords venen de dades: xifra i unitat, sempre a la mateixa línia
+  function dur(s) { return String(s).replace(/(\d) (?=(?:%|km²|km\/h|km|m|cm|mm|hm³|h|°C)(?![\wà-ú²³]))/g, '$1\u00a0'); }
+  function esc(s) { return dur(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function data(iso, any) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleDateString(LOC, any ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
   // Un formatador per idioma i decimals, desat a la mateixa funció (crear-ne un per xifra era lent al mòbil; mateix text)
   function nf(x) { var k = LOC, f = (nf.c || (nf.c = {}))[k] || (nf.c[k] = new Intl.NumberFormat(LOC, { maximumFractionDigits: 0 })); return f.format(Number(x)); }
   function fosc() { var t = document.documentElement.getAttribute('data-tema'); return t ? t === 'fosc' : window.matchMedia('(prefers-color-scheme: dark)').matches; }
   function json(u) { return fetch(u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); }
-  function txt(o) { return (o && (o[LANG] || o.ca)) || ''; }
+  function txt(o) { return dur((o && (o[LANG] || o.ca)) || ''); }
 
   var index = [], graf = null, torn = 0;
 
@@ -236,7 +238,7 @@
     cancelAnimationFrame(FILM.raf);
     var escriu = function (v) {
       $('cf-km').textContent = nf(v);
-      if ($('cf-pct')) { $('cf-pct').textContent = (v / FILM.area * 100).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %'; }
+      if ($('cf-pct')) { $('cf-pct').textContent = (v / FILM.area * 100).toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '\u00a0%'; }
       if ($('cf-dif')) {
         var r = Math.round(v - FILM.ref.ha / 100);
         $('cf-dif').textContent = (r > 0 ? '+' : r < 0 ? '−' : '±') + nf(Math.abs(r));
@@ -277,16 +279,16 @@
   // mateixos de la crònica (scripts/cronica.py) i les xifres grans surten de c.xifres, les mateixes que cita el
   // text (una sola veritat). El mapa és el de la imatge de la crònica. Sense dades noves ni Earth Engine.
   var ST = {
-    ca: { obre: 'Mira-la en stories', tanca: 'Tanca', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000 m', hab: 'de l\'habitual per aquestes dates',
-          zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix a les estacions', gruixD: 'de mitjana a {0} estacions de 2.000 m o més', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
+    ca: { obre: 'Mira-la en stories', tanca: 'Tanca', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000\u00a0m', hab: 'de l\'habitual per aquestes dates',
+          zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix a les estacions', gruixD: 'de mitjana a {0} estacions de 2.000\u00a0m o més', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
           sencera: 'Llegeix-la sencera', ant: '← Setmana anterior', toca: 'Toca per continuar', normal: 'normal', img: 'Imatge Sentinel-2 · {0}', story: 'Història {0} de {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineu'] },
-    es: { obre: 'Mírala en stories', tanca: 'Cerrar', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', hab: 'de lo habitual para estas fechas',
-          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor en las estaciones', gruixD: 'de media en {0} estaciones de 2.000 m o más', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
+    es: { obre: 'Mírala en stories', tanca: 'Cerrar', km2: 'km² nevados', terr: 'del terreno por encima de 1.000\u00a0m', hab: 'de lo habitual para estas fechas',
+          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor en las estaciones', gruixD: 'de media en {0} estaciones de 2.000\u00a0m o más', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
           sencera: 'Léela entera', ant: '← Semana anterior', toca: 'Toca para continuar', normal: 'normal', img: 'Imagen Sentinel-2 · {0}', story: 'Historia {0} de {1}',
           ZN: ['Arán', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineo'] },
-    en: { obre: 'View as stories', tanca: 'Close', km2: 'km² of snow', terr: 'of the ground above 1,000 m', hab: 'of normal for the date',
-          zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Depth at the stations', gruixD: 'on average at {0} stations at 2,000 m or higher', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
+    en: { obre: 'View as stories', tanca: 'Close', km2: 'km² of snow', terr: 'of the ground above 1,000\u00a0m', hab: 'of normal for the date',
+          zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Depth at the stations', gruixD: 'on average at {0} stations at 2,000\u00a0m or higher', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
           sencera: 'Read it in full', ant: '← Previous week', toca: 'Tap to continue', normal: 'normal', img: 'Sentinel-2 image · {0}', story: 'Story {0} of {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Pre-Pyrenees'] }
   }[LANG] || null;
@@ -372,7 +374,7 @@
       '<path d="M' + pts[0].split(',')[0] + ',' + (H - 8) + ' L' + pts.join(' L') + ' L' + pts[pts.length - 1].split(',')[0] + ',' + (H - 8) + ' Z" fill="rgba(90,162,255,.22)"/>' +
       '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#5aa2ff" stroke-width="2.5" stroke-linejoin="round"/>' +
       (cur ? '<circle cx="' + x(cur[0]).toFixed(1) + '" cy="' + y(cur[1]).toFixed(1) + '" r="6" fill="#fff" stroke="#5aa2ff" stroke-width="3"/>' +
-        '<text x="' + (x(cur[0]) > W / 2 ? x(cur[0]) - 12 : x(cur[0]) + 12).toFixed(1) + '" y="' + Math.max(16, y(cur[1]) - 14).toFixed(1) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="' + (x(cur[0]) > W / 2 ? 'end' : 'start') + '">' + esc(nf(cur[1])) + ' km²</text>' : '') +
+        '<text x="' + (x(cur[0]) > W / 2 ? x(cur[0]) - 12 : x(cur[0]) + 12).toFixed(1) + '" y="' + Math.max(16, y(cur[1]) - 14).toFixed(1) + '" fill="#fff" font-size="15" font-weight="700" text-anchor="' + (x(cur[0]) > W / 2 ? 'end' : 'start') + '">' + esc(nf(cur[1])) + '\u00a0km²</text>' : '') +
       '<text x="6" y="' + (H) + '" fill="#8a98ad" font-size="11">' + esc(data(s[0][0])) + '</text><text x="' + (W - 6) + '" y="' + H + '" fill="#8a98ad" font-size="11" text-anchor="end">' + esc(data(s[s.length - 1][0])) + '</text></svg>';
   }
   function histories(c, fr) {
@@ -544,7 +546,7 @@
       datasets: [{ label: 'Superfície nevada (km²)', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone', clip: 9,   // el punt de l'última imatge no surt tallat
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
     var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 16 } }, plugins: { legend: { display: false },
-        tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },
+        tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + '\u00a0km²'; } } } },
       scales: { x: { type: 'linear', min: -0.6, max: dia(s[s.length - 1][0]) + 0.6, grid: { color: gr },
                      // Una marca a cada imatge (les que no hi caben se salten)
                      // Les imatges no estan espaiades igual (3 dies o 2 setmanes): el salt automàtic de Chart.js les trepitjava

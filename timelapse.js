@@ -57,8 +57,8 @@
     el('tl-ara').hidden = !f.ara;     // darrer fotograma: la darrera imatge (la de la targeta i «Abans i ara»)
     // neu_ha és només la neu vista: amb setmanes tapades no és el total del Pirineu
     var pv = f.vist != null ? Math.round(f.vist * 100) : 100;
-    el('tl-xifra').textContent = pocVista(f) ? '· massa núvols: només es veia el ' + pv + ' % del terreny'
-      : f.neu_ha == null ? '' : pv < VIST_TOT ? '· almenys ' + km2(f.neu_ha) + ' km² amb neu (es veia el ' + pv + ' % del terreny)' : '· ' + km2(f.neu_ha) + ' km² amb neu';
+    el('tl-xifra').textContent = pocVista(f) ? '· massa núvols: només es veia el ' + pv + '\u00a0% del terreny'
+      : f.neu_ha == null ? '' : pv < VIST_TOT ? '· almenys ' + km2(f.neu_ha) + '\u00a0km² amb neu (es veia el ' + pv + '\u00a0% del terreny)' : '· ' + km2(f.neu_ha) + '\u00a0km² amb neu';
     var lent = setTimeout(function () { if (torn === demanat) { el('tl-carrega').hidden = false; } }, 250);
     carrega(fitxer(f)).then(function (u) {
       if (torn !== demanat) { return; }

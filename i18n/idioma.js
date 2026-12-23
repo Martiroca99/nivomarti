@@ -127,7 +127,7 @@
       }
     }
     // Xifra i unitat no es parteixen de línia (2.327 m, 4,8 km, 50 %)
-    if (r != null) { r = r.replace(RE_DATA, function (x) { return data(x); }).replace(/(\d) (m|km|cm|%)(?![A-Za-zÀ-ÿ0-9²])/g, '$1 $2'); }
+    if (r != null) { r = r.replace(RE_DATA, function (x) { return data(x); }).replace(/(\d) (?=(?:%|km²|km\/h|km|m²|m³|m|cm|mm|hm³|ha|h|°C)(?![A-Za-zÀ-ÿ0-9²³°'’-]))/g, '$1\u00a0').replace(/([≈≥≤]) (?=[\d−-])/g, '$1\u00a0'); }
     else if (RE_DATA.test(cos)) { RE_DATA.lastIndex = 0; r = cos.replace(RE_DATA, function (x) { return data(x); }); }
     RE_DATA.lastIndex = 0;
     var out = r == null ? s : m[1] + r + m[3];

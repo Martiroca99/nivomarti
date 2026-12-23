@@ -4,7 +4,9 @@
   - desplegables tan estrets que no es llegeix què hi ha triat (temporada, a la portada);
   - «undefined» o «NaN» en un text;
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
-  - pàgina més ampla que la pantalla.
+  - pàgina més ampla que la pantalla;
+  - fitxa de lloc d'«A la muntanya»: targetes i filtres dins de la pantalla, també amb el grau més llarg («Considerable»);
+  - menú «Altres regions» sencer, dret, girat i a l'ordinador.
 
 python3 .github/scripts/prova_talls_mobil.py   (cal: pip install playwright && playwright install chromium)
 """
@@ -17,7 +19,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-PAGINES = ('index.html', 'rutes/puigmal-nuria.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html',
+PAGINES = ('index.html', 'rutes/puigmal-nuria.html', 'rutes/coma-forn-pleta-prat.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'gruix/boi.html', 'en/gruix/coll-ordino.html', 'estacions/baqueira.html',
            'cronica.html', 'es/cronica.html', 'en/cronica.html', 'com-funciona.html')
 AMPLES = (320, 360, 430)
 
@@ -41,6 +43,21 @@ MIRA = r"""() => {
 
 # Es mira en obrir la pàgina, quan encara hi ha la pista «Llisca per canviar de…» (el 23-12-2026 als refugis deia «undefined»)
 TRENCAT = r"() => (document.body.innerText.match(/.{0,30}\b(undefined|NaN|\[object Object\]).{0,10}/) || [])[0]"
+
+
+# El perill d'allaus ve de l'ICGC (aquí sense xarxa): s'hi posa el grau amb la paraula més llarga de cada idioma
+FITXA = r"""(grau) => {
+  document.getElementById('k-bpa').innerHTML = '<span class="m-grau g3">3</span> ' + grau;
+  const o = [], f = document.querySelector('.m-filtres');
+  if (f.scrollWidth > f.clientWidth + 1) o.push('els filtres de llocs no hi caben: ' + f.scrollWidth + ' de ' + f.clientWidth + ' px');
+  document.querySelectorAll('#f-xifres .xifra, #f-xifres .valor').forEach(e => { const b = e.getBoundingClientRect();
+    if (b.width && b.right > innerWidth - 4) o.push('targeta fora de la pantalla: «' + e.textContent.trim().slice(0, 30) + '»');
+    if (b.width && e.scrollWidth > e.clientWidth + 1) o.push('text fora de la targeta: «' + e.textContent.trim().slice(0, 30) + '»'); });
+  return [...new Set(o)];
+}"""
+MENU = r"""() => { const d = document.getElementById('regions'); d.open = false; d.scrollIntoView({ block: 'center' }); d.querySelector('summary').click();
+  return new Promise(ok => setTimeout(() => { const b = d.querySelector('.regions-menu').getBoundingClientRect(); d.open = false;
+    ok(b.width && b.left >= 0 && b.right <= document.documentElement.clientWidth ? null : 'el menú «Altres regions» surt de la pantalla: ' + Math.round(b.left) + '-' + Math.round(b.right)); }, 200)); }"""
 
 
 class Silenci(http.server.SimpleHTTPRequestHandler):
@@ -72,6 +89,23 @@ def main():
                 pg.set_viewport_size({'width': w, 'height': 800})
                 pg.wait_for_timeout(350)
                 errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA)]
+        for nom, grau in (('muntanya.html', 'Molt fort'), ('es/muntanya.html', 'Muy fuerte'), ('en/muntanya.html', 'Considerable')):
+            pg.goto('about:blank')
+            pg.goto(base + nom + '#pica-estats', wait_until='load', timeout=45000)
+            pg.wait_for_selector('#f-xifres', state='visible', timeout=15000)
+            pg.wait_for_timeout(1500)
+            for w in AMPLES:
+                pg.set_viewport_size({'width': w, 'height': 800})
+                pg.wait_for_timeout(350)
+                errors += ['%s, fitxa, a %d px: %s' % (nom, w, e) for e in pg.evaluate(FITXA, grau)]
+        for nom in ('index.html', 'en/index.html', 'arago/index.html'):
+            pg.goto(base + nom, wait_until='load', timeout=45000)
+            for w, h in ((320, 700), (390, 844), (667, 375), (844, 390), (1024, 768), (1440, 900)):
+                pg.set_viewport_size({'width': w, 'height': h})
+                pg.wait_for_timeout(300)
+                e = pg.evaluate(MENU)
+                if e:
+                    errors.append('%s a %dx%d: %s' % (nom, w, h, e))
         br.close()
     srv.shutdown()
     for e in errors:

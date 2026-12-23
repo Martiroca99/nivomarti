@@ -80,7 +80,7 @@
     var g = Bpa.grau(z);
     var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); }).map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
     var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
-      .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
+      .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + Bpa.text(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
     $('al-zona').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
       '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? Bpa.frase(z) : 'Nota informativa: llegeix-la al butlletí') + '</span></div></div>' +
       (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text">' + txt + '</div>' : '') +
@@ -95,12 +95,12 @@
   var RN_ORIENT = ['N', 'E', 'S', 'O'];
   var RN_LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var RN_T = {
-    ca: { loc: 'ca-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Nord', E: 'Est', S: 'Sud', O: 'Oest' }, titol: 'On hi ha neu, per orientació i altitud', nevat: '{0} % nevat', sense: 'sense terreny',
-      peu: 'Sentinel-2, {0}. A fora, el terreny més baix ({1}); al centre, el més alt (més de {2} m). Com la rosa del butlletí d\'allaus, però amb la neu que veu el satèl·lit.', cota: 'Cota de neu (més de la meitat del terreny nevat):', nomes: 'no arriba al 50 %', baix: 'per sota de 1.000\u00a0m', algunes: 'només en algunes franges', nd: 'sense dades' },
-    es: { loc: 'es-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Norte', E: 'Este', S: 'Sur', O: 'Oeste' }, titol: 'Dónde hay nieve, por orientación y altitud', nevat: '{0} % nevado', sense: 'sin terreno',
-      peu: 'Sentinel-2, {0}. Fuera, el terreno más bajo ({1}); en el centro, el más alto (más de {2} m). Como la rosa del boletín de aludes, pero con la nieve que ve el satélite.', cota: 'Cota de nieve (más de la mitad del terreno nevado):', nomes: 'no llega al 50 %', baix: 'por debajo de 1.000\u00a0m', algunes: 'solo en algunas franjas', nd: 'sin datos' },
-    en: { loc: 'en-GB', lletra: { N: 'N', E: 'E', S: 'S', O: 'W' }, nom: { N: 'North', E: 'East', S: 'South', O: 'West' }, titol: 'Where the snow is, by aspect and elevation', nevat: '{0} % snow-covered', sense: 'no terrain',
-      peu: 'Sentinel-2, {0}. Outside, the lowest terrain ({1}); in the centre, the highest (above {2} m). Like the avalanche bulletin rose, but with the snow the satellite sees.', cota: 'Snow line (more than half the ground snow-covered):', nomes: 'below 50 %', baix: 'below 1,000\u00a0m', algunes: 'only in some bands', nd: 'no data' }
+    ca: { loc: 'ca-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Nord', E: 'Est', S: 'Sud', O: 'Oest' }, titol: 'On hi ha neu, per orientació i altitud', nevat: '{0}\u00a0% nevat', sense: 'sense terreny',
+      peu: 'Sentinel-2, {0}. A fora, el terreny més baix ({1}); al centre, el més alt (més de {2}\u00a0m). Com la rosa del butlletí d\'allaus, però amb la neu que veu el satèl·lit.', cota: 'Cota de neu (més de la meitat del terreny nevat):', nomes: 'no arriba al 50\u00a0%', baix: 'per sota de 1.000\u00a0m', algunes: 'només en algunes franges', nd: 'sense dades' },
+    es: { loc: 'es-ES', lletra: { N: 'N', E: 'E', S: 'S', O: 'O' }, nom: { N: 'Norte', E: 'Este', S: 'Sur', O: 'Oeste' }, titol: 'Dónde hay nieve, por orientación y altitud', nevat: '{0}\u00a0% nevado', sense: 'sin terreno',
+      peu: 'Sentinel-2, {0}. Fuera, el terreno más bajo ({1}); en el centro, el más alto (más de {2}\u00a0m). Como la rosa del boletín de aludes, pero con la nieve que ve el satélite.', cota: 'Cota de nieve (más de la mitad del terreno nevado):', nomes: 'no llega al 50\u00a0%', baix: 'por debajo de 1.000\u00a0m', algunes: 'solo en algunas franjas', nd: 'sin datos' },
+    en: { loc: 'en-GB', lletra: { N: 'N', E: 'E', S: 'S', O: 'W' }, nom: { N: 'North', E: 'East', S: 'South', O: 'West' }, titol: 'Where the snow is, by aspect and elevation', nevat: '{0}\u00a0% snow-covered', sense: 'no terrain',
+      peu: 'Sentinel-2, {0}. Outside, the lowest terrain ({1}); in the centre, the highest (above {2}\u00a0m). Like the avalanche bulletin rose, but with the snow the satellite sees.', cota: 'Snow line (more than half the ground snow-covered):', nomes: 'below 50\u00a0%', baix: 'below 1,000\u00a0m', algunes: 'only in some bands', nd: 'no data' }
   };
   var rnDades = null;
   function rnFw(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (m, i) { return a[Number(i) + 1]; }); }
@@ -141,10 +141,10 @@
         svg += '<text x="' + (cx + rl * Math.cos(mig)).toFixed(1) + '" y="' + (cy + rl * Math.sin(mig) + 4).toFixed(1) + '" class="rn-lletra">' + T.lletra[or] + '</text>';
       });
       var cotes = RN_ORIENT.map(function (or) { var c = z.orient && z.orient[or]; return '<span><b>' + T.lletra[or] + '</b> ' + rnCota(c, T, nfl) + '</span>'; }).join('');
-      var escala = '<div class="rn-escala"><span>0 %</span><i></i><span>100 %</span></div>';
+      var escala = '<div class="rn-escala"><span>0\u00a0%</span><i></i><span>100\u00a0%</span></div>';
       el.innerHTML = '<h4>' + T.titol + '</h4><div class="rn-cos"><svg viewBox="-6 -6 232 232" role="img" aria-label="' + esc(T.titol) + '">' + svg + '</svg>' +
         '<div class="rn-info"><p>' + T.cota + '</p><div class="rn-cotes">' + cotes + '</div>' + escala + '</div></div>' +
-        '<p class="peu">' + rnFw(T.peu, rnData(act.data, T), '1.500–1.800 m'.replace(/\./g, T.loc === 'en-GB' ? ',' : '.'), nfl(2700)) + '</p>';
+        '<p class="peu">' + rnFw(T.peu, rnData(act.data, T), '1.500–1.800\u00a0m'.replace(/\./g, T.loc === 'en-GB' ? ',' : '.'), nfl(2700)) + '</p>';
     });
   }
   function gruixXema() {

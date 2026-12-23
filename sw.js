@@ -36,15 +36,19 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v20';
+var VERSIO = 'v21';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
 var CAU_DADES = 'neu-dades-' + VERSIO;
-var MAX_DADES = 120;     // entrades màximes de dades/ desades (mapes i JSON)
+var MAX_DADES = 200;     // entrades màximes de dades/ desades (mapes i JSON)
 var MAX_PAGINES = 40;
 var TEMPS_XARXA = 2500;  // ms abans de servir la còpia desada si la xarxa no respon
 var CAU_PREF = 'app-pref';   // no comença per neu-: no s'esborra en pujar VERSIO
+
+// Dades: també les de les regions (andorra/dades/, arago/dades/…). Es diuen sempre igual i es poden refer amb la mateixa data:
+// encara que portin ?v=data no són immutables
+var ES_DADES = /^(?:[a-z-]+\/)?dades\//;
 
 var ARREL = new URL('./', self.location).pathname;   // /nivomarti/
 var BASIQUES = ['./', 'manifest.webmanifest', 'img/app/icona-192.png', 'offline.html'];
@@ -83,6 +87,7 @@ self.addEventListener('activate', function (e) {
         if (n.indexOf('neu-dades-') === 0) { return passa(n, CAU_DADES, function () { return true; }); }
         // De cada fitxer, només l'última versió desada (l'ordre de keys() és el d'inserció): la memòria no creix a cada ?v=
         if (n.indexOf('neu-estatic-') === 0) { return passa(n, CAU_ESTATIC, function (k, i, ks) {
+          if (ES_DADES.test(new URL(k.url).pathname.slice(ARREL.length))) { return false; }   // fins a la v20, les imatges de les regions es desaven aquí
           var cami = k.url.split('?')[0];
           for (var j = i + 1; j < ks.length; j++) { if (ks[j].url.split('?')[0] === cami) { return false; } }
           return true;
@@ -283,9 +288,8 @@ function arrencada(req, e, tipus) {
     if (tipus === 'pagina') {
       return desatPrimer(req, CAU_PAGINES, MAX_PAGINES, clauPagina(req), e, e.resultingClientId || e.clientId, true, req.mode === 'navigate');
     }
-    // Dades: els JSON es comparen; les imatges i capes només es renoven (ja porten ?v= de la seva data)
-    var cami = new URL(req.url).pathname;
-    return desatPrimer(req, CAU_DADES, MAX_DADES, req.url, e, e.clientId, /\.(json|geojson)$/.test(cami), false);
+    // Dades: es comparen totes, també les imatges i capes (es poden refer amb la mateixa data i el mateix ?v=)
+    return desatPrimer(req, CAU_DADES, MAX_DADES, req.url, e, e.clientId, true, false);
   });
 }
 
@@ -348,10 +352,10 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(arrencada(req, e, 'pagina').then(function (r) { return r || pagina(req, e); }));
   } else if (PASSAT.test(cami)) {
     e.respondWith(passat(req, e));
-  } else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
+  } else if (ES_DADES.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami) || /^img\/(og|story)/.test(cami)) {
     // Les dades es diuen sempre igual i canvien cada setmana: primer la xarxa (a l'app, la còpia desada i la xarxa en segon pla)
     // cache: 'reload' (les xifres d'una story o d'una targeta): sempre la xarxa, mai la còpia desada de l'arrencada
-    var dada = /^dades\//.test(cami) && !/\.csv$/.test(cami) && req.cache !== 'reload';
+    var dada = ES_DADES.test(cami) && !/\.csv$/.test(cami) && req.cache !== 'reload';
     e.respondWith((dada ? arrencada(req, e, 'dades') : Promise.resolve(null)).then(function (r) {
       return r || xarxaPrimer(req, CAU_DADES, MAX_DADES, req.url, e);
     }));
@@ -370,7 +374,7 @@ self.addEventListener('message', function (e) {
     var cami = u.pathname.slice(ARREL.length), cau, clau;
     if (cami === 'sw.js' || /^dades\/csv\//.test(cami)) { return null; }
     if (/\.html?$/.test(cami) || cami === '' || /\/$/.test(cami)) { cau = CAU_PAGINES; u.hash = ''; clau = clauPagina({ url: u.href }); }
-    else if (/^dades\//.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
+    else if (ES_DADES.test(cami) || /\.(json|geojson|csv|webmanifest)$/.test(cami)) { cau = CAU_DADES; u.hash = ''; clau = u.href; }
     else if (/\.(css|m?js|png|jpe?g|svg|webp|gif|ico|woff2?)$/.test(cami)) { cau = CAU_ESTATIC; u.hash = ''; clau = u.href; }
     else { return null; }
     return caches.open(cau).then(function (c) {
@@ -418,7 +422,7 @@ function desaEstat(llengua) {
       if (ix && ix[0] && ix[0].data) { var u = abs('dades/croniques/' + ix[0].data + '.json'); return guarda(CAU_DADES, u, u); }
     });
   });
-  // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu)
+  // Dades: els JSON i, de l'actual.json, la capa de neu sencera amb el mateix ?v= que demana el mapa (comu.js capaNeu: m.v, l'empremta, o la data)
   // (dels *_ara.json, també el fitxer de temporades anteriors que diuen, si encara no hi és)
   ESTAT_DADES.forEach(function (d) {
     var u = abs(d);
@@ -435,7 +439,7 @@ function desaEstat(llengua) {
   feina.push(function () {
     return caches.open(CAU_DADES).then(function (c) { return c.match(abs('dades/actual.json')); }).then(function (r) { return r ? r.json() : null; }).then(function (a) {
       var m = a && a.mapa; if (!m || !m.capes) { return; }
-      var v = '?v=' + encodeURIComponent(m.data), llista = [m.capes.neu, m.capes.neu_blanc].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
+      var v = '?v=' + encodeURIComponent(m.v || m.data), llista = [m.capes.neu, m.capes.neu_blanc].concat((m.capes.neu_parts || []).map(function (p) { return p.fitxer; }))
         .filter(Boolean).map(function (f) { return abs(f + v); });
       return llista.reduce(function (pr, u) {
         return pr.then(function () {
