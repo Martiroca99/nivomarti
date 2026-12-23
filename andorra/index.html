@@ -37,12 +37,14 @@
   <meta property="og:title" content="La neu a Andorra en xifres">
   <meta property="og:description" content="Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.">
   <meta property="og:url" content="https://laneuenxifres.cat/andorra/">
-  <meta property="og:image" content="https://laneuenxifres.cat/andorra/dades/mapa_neu_m.jpg">
-  <meta property="og:image:alt" content="Mapa de la neu a Andorra a l'última imatge clara de Sentinel-2">
+  <meta property="og:image" content="https://laneuenxifres.cat/img/og/andorra.jpg">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1260">
+  <meta property="og:image:alt" content="La neu a Andorra: superfície nevada, posició entre temporades i comparació amb l'habitual, al costat de l'última imatge clara de Sentinel-2">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="La neu a Andorra en xifres">
   <meta name="twitter:description" content="Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.">
-  <meta name="twitter:image" content="https://laneuenxifres.cat/andorra/dades/mapa_neu_m.jpg">
+  <meta name="twitter:image" content="https://laneuenxifres.cat/img/og/andorra.jpg">
   <meta name="theme-color" content="#12345f">
   <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/app/icona-192.png" type="image/png" sizes="192x192">
@@ -175,8 +177,8 @@
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
     @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }
-    /* La neu en 3D, la fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
-    #mapa-int .eina-3d, .punt-3d, a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
+    /* La fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
+    a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -244,6 +246,11 @@
   })();
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/andorra/#pagina", "url": "https://laneuenxifres.cat/andorra/", "name": "La neu a Andorra en xifres", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/andorra/#molla"}, "description": "Estat de la neu a Andorra, imatge del 15 de desembre de 2026: 90 km² de neu (19,3 % del país), 10a de 10 temporades de més a menys neu i el 29 % de l'habitual. Mapa i cota de neu amb Sentinel-2.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/andorra.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/andorra/#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "La neu a Andorra en xifres", "item": "https://laneuenxifres.cat/andorra/"}]}]}</script>
+  <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/andorra/">
+  <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/andorra/">
+  <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/andorra/">
+  <link rel="alternate" hreflang="x-default" href="https://laneuenxifres.cat/andorra/">
   <style>.idiomes{position:absolute;top:0;right:0;z-index:3;display:flex;gap:2px;font-size:.82rem;font-weight:600}.idiomes a{color:#fff;text-decoration:none;padding:3px 7px;border-radius:6px;opacity:.75;letter-spacing:.03em}.idiomes a:hover{opacity:1;background:rgba(255,255,255,.15)}.idiomes a[aria-current]{opacity:1;background:rgba(255,255,255,.22)}header .contingut{padding-right:0}@media(max-width:600px){.idiomes{font-size:.75rem}}</style>
   <!-- idiomes:fi -->
 </head>
@@ -254,7 +261,7 @@
 <header>
   <canvas id="neu-cau" aria-hidden="true"></canvas>
   <div class="contingut">
-    
+    <!-- idiomes:selector --><div class="idiomes" role="navigation" aria-label="Idioma · Language"><a href="andorra/" hreflang="ca" lang="ca" title="Català" aria-current="true">CA</a><a href="es/andorra/" hreflang="es" lang="es" title="Español">ES</a><a href="en/andorra/" hreflang="en" lang="en" title="English">EN</a></div><!-- /idiomes:selector -->
     <h1>La neu en xifres</h1>
     <p class="subtitol">Quanta neu hi ha a Andorra, on és i a quina cota</p>
     <p class="tecnic">Imatges del satèl·lit Sentinel-2 · s'actualitza amb cada imatge nova</p>
@@ -945,7 +952,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=22',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=23',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2164,11 +2171,14 @@ quanScripts(function () {
 
   // Xifres que compten fins al valor la primera vegada (sense animació si es prefereix moviment reduït)
   var REDUIT = window.matchMedia('(prefers-reduced-motion: reduce)').matches, comptats = {};
+  // km² nevats a partir de les hectàrees: per sota d'1 km² no s'arrodoneix a zero, perquè sí que hi ha neu
+  function kmNeu(ha) { return ha > 0 && ha < 100 ? '< 1' : num(ha / 100); }
   function compta(el, valor, sufix) {
     // Si es tria una altra zona mentre la xifra encara puja, l'animació vella s'ha d'aturar: si no, en acabar hi tornava
     // a escriure els km² de la zona d'abans, i s'hi quedaven
     var torn = el.$torn = (el.$torn || 0) + 1;
     if (valor == null) { el.textContent = '–'; return; }
+    if (valor > 0 && valor < 1) { comptats[el.id] = true; el.textContent = '< 1' + sufix; return; }
     if (REDUIT || comptats[el.id]) { el.textContent = num(valor) + sufix; return; }
     comptats[el.id] = true;
     var t0 = null;
@@ -2762,20 +2772,29 @@ quanScripts(function () {
     // «On falta la neu» i les hores de sol s'amaguen; si es tornen a marcar al menú de capes, el gruix s'apaga.
     var botoGruix = document.getElementById('boto-gruix');
     if (botoGruix && window.XemaMapa) {
-      var gruixJs = null, gruixOn = false;
+      var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };
       var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=3'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=4'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
             amaga: function () { neuAbansSol = false; [tSol, gAnom, neu].forEach(function (c) { if (c && mapaL.hasLayer(c)) { mapaL.removeLayer(c); } }); } });
         }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function () { gruixFora(true); if (window.Gruix) { window.Gruix.falla(); } });
       });
-      mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) { gruixFora(false); } });
+      mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) {
+        gruixFora(false);
+        // En treure després aquesta capa ha de tornar la neu, com quan no s'ha passat pel gruix
+        neuDespres = e.layer !== neu;
+      } });
+      mapaL.on('overlayremove', function (e) {
+        if (!neuDespres || [tSol, gAnom].indexOf(e.layer) < 0) { return; }
+        neuDespres = false;
+        setTimeout(function () { if (!gruixOn && ![tSol, gAnom, neu].some(function (c) { return c && mapaL.hasLayer(c); })) { mapaL.addLayer(neu); } ctrlCapes._update(); }, 0);
+      });
     }
     L.control.scale({ imperial: false }).addTo(mapaL);
     // Neu en 3D (neu3d.html): si t'has apropat, el centre del mapa; si no, un lloc de la zona triada
@@ -2791,8 +2810,8 @@ quanScripts(function () {
         L.DomEvent.on(b, 'click', function () {
           // La pàgina «Neu en 3D»: si t'has apropat, centrada on mires; si no, en una vall de la zona triada
           var c = mapaL.getCenter(), zona = document.getElementById('sel-zona').value;
-          var url = new URL('neu3d.html', location.href).href;
-          location.href = url + (mapaL.getZoom() >= 11 ? '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) : '#z=' + encodeURIComponent(zona));
+          var url = new URL((window.I18N ? I18N.idioma + '/' : '') + 'neu3d.html', document.baseURI).href;
+          location.href = url + (mapaL.getZoom() >= 12 ? '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) : '#z=Andorra');
         });
         return b;
       } });
@@ -2829,11 +2848,11 @@ quanScripts(function () {
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
       L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
-        var r = f.properties;
+        var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió
         var entra = function () { return mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
-        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(r.href, document.baseURI).href; } });
+        capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(cap, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
         if (r.retol === false) {   // sense botó: amb ratolí, una etiqueta diu on porta
           if (window.matchMedia('(hover: hover)').matches) {
@@ -2843,7 +2862,7 @@ quanScripts(function () {
           return;
         }
         var a = document.createElement('a');
-        a.href = r.href; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
+        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         L.DomEvent.disableClickPropagation(a);
         L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
@@ -3001,8 +3020,7 @@ quanScripts(function () {
   // La resposta al títol «Hi ha neu a Andorra?» en una frase, amb les mateixes xifres i regles que les targetes de sota:
   // si és molta o poca (judici), quanta (km²), de quin dia i a partir de quina altitud. El que no es pot dir, no es diu.
   function pintaRespostaCurta(zona, z, h, L) {
-    var p = document.getElementById('resposta-curta'), km = num(z.neu_est_ha / 100) + '\u00a0km²';
-    if (z.neu_est_ha > 0 && z.neu_est_ha < 100) { km = '< 1\u00a0km²'; }
+    var p = document.getElementById('resposta-curta'), km = kmNeu(z.neu_est_ha) + '\u00a0km²';
     var jud = h.r != null && !h.poca && h.darrer && h.nAltres >= 5 ? L.judici[judiciHabitual(h.r, h.terc)] : null;
     var dia = L.elDia(L.data(actual.data)), t = [jud ? ': ' + km + ' ' + dia + '.' : L.kmSols(km, dia)];
     var mode = pintaCotes.mode, c50 = cota50(z, z);
@@ -3023,7 +3041,7 @@ quanScripts(function () {
     if (!z || z.neu_est_ha == null) { caixa.hidden = true; document.getElementById('resposta-curta').hidden = true; return; }
     caixa.hidden = false;
     var km = z.neu_est_ha / 100;
-    document.getElementById('ra-km').textContent = num(km);
+    document.getElementById('ra-km').textContent = kmNeu(z.neu_est_ha);
     document.getElementById('ra-pct').textContent = pctNevat(z) + '\u00a0%';
     document.getElementById('ra-pct-t').textContent = zona === ZONA_TOTA ? 'del país' : 'de la parròquia';
     afegeixZona(document.getElementById('ra-pct-t'), zona);
@@ -3150,7 +3168,7 @@ quanScripts(function () {
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 hi ha tornat a passar ' + llista(d.map(el), 'i') + ', però els núvols només deixaven veure el ' + llista(p, 'i el') + " de l'àrea: massa poc per fer-ne una xifra nova."; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return llista(d.map(function (x, i) { return i ? el(x) : El(x); }), 'i') + ' la passada només cobria la part est, menys de la meitat de l\'àrea: no n\'hi ha prou per fer-ne una xifra nova.'; },
-        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + ": no tenen imatges clares prou seguides al voltant d'aquesta data."; }
+        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra a la comparació' : 'Les temporades ' + llista(t, 'i') + ' no entren a la comparació') + (t.length === 1 ? ': no té' : ': no tenen') + " imatges clares prou seguides al voltant d'aquesta data."; }
       },
       es: {
         data: dte(['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], function (d, m) { return d + ' de ' + m; }),
@@ -3174,7 +3192,7 @@ quanScripts(function () {
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 ha vuelto a pasar el ' + llista(d, 'y el') + ', pero las nubes solo dejaban ver el ' + llista(p, 'y el') + ' del área: demasiado poco para dar una cifra nueva.'; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'El ' + llista(d, 'y el') + ' el paso solo cubría la parte este, menos de la mitad del área: no basta para dar una cifra nueva.'; },
-        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + ': no tienen imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
+        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'La temporada ' + t[0] + ' no entra en la comparación' : 'Las temporadas ' + llista(t, 'y') + ' no entran en la comparación') + (t.length === 1 ? ': no tiene' : ': no tienen') + ' imágenes despejadas lo bastante seguidas en torno a esta fecha.'; }
       },
       en: {
         data: dte(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], function (d, m) { return d + ' ' + m; }),
@@ -3198,7 +3216,7 @@ quanScripts(function () {
         },
         passades: function (d, p) { d = [].concat.apply([], dates(d, this.data)); return 'Sentinel-2 passed over again on ' + llista(d, 'and') + ', but clouds left only ' + llista(p, 'and') + ' of the area visible: too little for a new figure.'; },
         parcials: function (d) { d = [].concat.apply([], dates(d, this.data)); return 'On ' + llista(d, 'and') + ' the pass covered only the eastern part, less than half of the area: not enough for a new figure.'; },
-        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'The ' + t[0] + ' season is' : 'The ' + llista(t, 'and') + ' seasons are') + ' left out of the comparison: they lack clear images close enough together around this date.'; }
+        fora: function (t) { t = t.map(function (x) { return x.slice(0, 5) + x.slice(-2); }); return (t.length === 1 ? 'The ' + t[0] + ' season is' : 'The ' + llista(t, 'and') + ' seasons are') + ' left out of the comparison: ' + (t.length === 1 ? 'it lacks' : 'they lack') + ' clear images close enough together around this date.'; }
       }
     };
   })();
@@ -3274,7 +3292,7 @@ quanScripts(function () {
       document.getElementById('fz-data').appendChild(document.createTextNode(' '));
       document.getElementById('fz-data').appendChild(fzc.element);
     }
-    document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '–' : num(z.neu_est_ha / 100) + '\u00a0km²';
+    document.getElementById('fz-ha').textContent = z.neu_est_ha == null ? '–' : kmNeu(z.neu_est_ha) + '\u00a0km²';
     document.getElementById('fz-pct').textContent = z.pct_nevat == null ? '' : pctNevat(z) + '\u00a0% de la zona';
     // Cota: mateix criteri que la targeta de l'estat actual
     var pf = z.perfil, fr = pf && pf.franges, c50 = cota50(z, z), ci = pf ? iniciNeu(pf.total, fr) : null, baix = c50 == null && neuFinsABaix(z), perInici = false;
@@ -3349,6 +3367,7 @@ quanScripts(function () {
     var sel = document.getElementById('sel-zona');
     if (!actual || !(actual.zones || {})[zona] || ![].some.call(sel.options, function (o) { return o.value === zona; })) { return false; }
     fitxaOberta = zona; sel.value = zona; pinta();
+    if (window.Gruix) { window.Gruix.zona(); }   // la mitjana del gruix és la de la zona triada
     var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     return true;
   };

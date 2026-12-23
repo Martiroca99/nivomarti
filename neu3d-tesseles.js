@@ -85,6 +85,15 @@ function pesosCR(t) {
 async function campsHD(capa, lon0, lon1, my0, my1, T) {
   const cob = new Float32Array(T * T), fneu = new Float32Array(T * T), nuv = new Float32Array(T * T);
   let res = false, aug = 1;
+  // Les peces d'Andorra i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
+  // la que hi és buida no ha d'esborrar la neu de l'altra
+  // Cada peça té la seva mida de píxel: la vora (al 50 %, d'un píxel de la tessel·la) es talla abans d'ajuntar-les
+  const talla = (v) => Math.max(0, Math.min(1, (v - 0.5) * aug + 0.5));
+  const suma = (q, s, nv, fn) => {
+    s = talla(s); nv = talla(nv); fn = talla(fn);
+    if (s > cob[q]) { fneu[q] = fn; }
+    cob[q] = Math.min(1, cob[q] + s); nuv[q] = Math.min(1, nuv[q] + nv);
+  };
   for (const p of capa.parts) {
     const l = p.limits, pn = mercY(l[1][0]), ps = mercY(l[0][0]);
     if (l[1][1] <= lon0 || l[0][1] >= lon1 || pn <= my1 || ps >= my0) { continue; }
@@ -92,7 +101,7 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
     const W = im.width, H = im.height;
     const sx = (lon0 - l[0][1]) / (l[1][1] - l[0][1]) * W, sx1 = (lon1 - l[0][1]) / (l[1][1] - l[0][1]) * W;
     const sy = (pn - my0) / (pn - ps) * H, sy1 = (pn - my1) / (pn - ps) * H;
-    aug = T / (sx1 - sx);
+    aug = Math.max(1, T / (sx1 - sx));
     const x0 = Math.max(0, Math.floor(Math.min(sx, sx1)) - 2), x1 = Math.min(W, Math.ceil(Math.max(sx, sx1)) + 2);
     const y0 = Math.max(0, Math.floor(sy) - 2), y1 = Math.min(H, Math.ceil(sy1) + 2);
     const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) { continue; }
@@ -128,7 +137,7 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
         if (!dins[i]) { continue; }
         if (filaBloc && CI[i * 4 + 3] - CI[i * 4] === 3) {
           const ub = U[RI[0] + CI[i * 4]];
-          if (ub !== 255) { const q = j * T + i; cob[q] = ub === 1 || ub === 2 ? 1 : 0; nuv[q] = ub === 3 ? 1 : 0; fneu[q] = ub === 1 ? 0 : 1; continue; }
+          if (ub !== 255) { if (ub) { suma(j * T + i, ub === 3 ? 0 : 1, ub === 3 ? 1 : 0, ub === 1 ? 0 : 1); } continue; }
         }
         let s = 0, n = 0, nv = 0, tot = 0;
         for (let b = 0; b < 4; b++) {
@@ -139,7 +148,7 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
           }
         }
         const q = j * T + i;
-        if (!tot) { cob[q] = 0; nuv[q] = 0; continue; }
+        if (!tot) { continue; }
         // El píxel de dades més proper mana a dins d'un cercle de radi 0,38 píxels al voltant del seu centre
         const kp = K[RI[by] + CI[i * 4 + AX[i]]], dd = Math.sqrt(DX[i] * DX[i] + dy * dy), dot = (0.38 - dd) * aug + 0.5;
         if (dot > 0) {
@@ -147,12 +156,12 @@ async function campsHD(capa, lon0, lon1, my0, my1, T) {
           if (kp === 1 || kp === 2) { if (s < dins1) { s = dins1; if (kp === 2) { n = s; } } } else if (s > fora1) { s = fora1; }
           if (kp === 3) { if (nv < dins1) { nv = dins1; } } else if (nv > fora1) { nv = fora1; }
         }
-        cob[q] = s; nuv[q] = nv; fneu[q] = s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1);
+        suma(q, s, nv, s > 0.05 ? Math.max(0, Math.min(1, n / s)) : (kp === 1 ? 0 : 1));
       }
     }
     res = true;
   }
-  return res ? { cob, fneu, nuv, aug } : null;
+  return res ? { cob, fneu, nuv } : null;
 }
 // Textura de l'ortofoto de l'ICGC (només el detall fi, el «passa-alt» de la lluminositat): fa que la neu tingui
 // el gra del terreny com en una foto aèria. No canvia on hi ha neu ni on no n'hi ha. Si no hi ha ortofoto, res.
@@ -217,7 +226,6 @@ async function tesselaNeu(url) {
       const llum = mode === 'real' ? await llumNeu(z, x, y, LL.v) : null;
       const tex = mode === 'real' && hd && hd.cob.some((v) => v > 0.4) ? await texturaOrto(z, x, y, T) : null, FT = forcaTextura(z);
       const d = hd ? new ImageData(T, T) : cx.getImageData(0, 0, T, T), px = d.data;
-      const aug = hd ? Math.max(1, hd.aug) : 1; 
       for (let j = 0, k = 0; j < T; j++) {
         // fila del relleu (bilineal) per a aquesta fila de la tessel·la
         let fy = 0, r0 = 0, r1 = 0;
@@ -226,11 +234,11 @@ async function tesselaNeu(url) {
           let col = null, neu = false, cob = 0;
           if (hd) {
             const q = k >> 2, s = hd.cob[q], nv = hd.nuv[q];
-            if (s >= nv && s > 0.5 - 0.5 / aug) {
-              cob = Math.min(1, (s - 0.5) * aug + 0.5); neu = true;
-              const f = Math.max(0, Math.min(1, (hd.fneu[q] - 0.5) * aug + 0.5)), A = pal.neu, Cl = pal.clapes;   // vora neta també entre neu i clapes
+            if (s >= nv && s > 0) {
+              cob = s; neu = true;
+              const f = hd.fneu[q], A = pal.neu, Cl = pal.clapes;   // vora neta també entre neu i clapes
               col = [Cl[0] + (A[0] - Cl[0]) * f, Cl[1] + (A[1] - Cl[1]) * f, Cl[2] + (A[2] - Cl[2]) * f, Cl[3] + (A[3] - Cl[3]) * f];
-            } else if (nv > 0.5 - 0.5 / aug) { cob = Math.min(1, (nv - 0.5) * aug + 0.5); col = pal.nuvol; }
+            } else if (nv > 0) { cob = nv; col = pal.nuvol; }
             if (!col) { continue; }
           } else {
             const a = px[k + 3];
@@ -354,8 +362,13 @@ function pixelsNeu(u) {
   }, () => null));
 }
 async function neuEn(capa, lat, lon) {
-  const p = capa && capa.parts.find((q) => lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]);
-  if (!p) { return null; }
+  // Al voltant d'Andorra, un punt pot ser dins de dues peces: val la que hi té alguna cosa
+  const ps = capa ? capa.parts.filter((q) => lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]) : [];
+  let millor = null;
+  for (const p of ps) { const r = await neuEnPeca(p, lat, lon); if (r && r !== 'sense') { return r; } millor = millor || r; }
+  return millor;
+}
+async function neuEnPeca(p, lat, lon) {
   const q = await pixelsNeu(p.url); if (!q) { return null; }
   const l = p.limits, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.w;
   const y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * q.h;

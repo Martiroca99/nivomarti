@@ -321,8 +321,8 @@
   var E = { m: 's', za: 1, zb: 5, gd: null, gd2: null, gz: 0, corbes: [], h: false, dif: false, tx: 'any', ty: 'dies_neu', tz: 0, pa: null, pz: 0, pf: 's2' };
   function llegeixAdreca() {
     var h = location.hash.replace(/^#/, ''); if (!h || h.indexOf('=') < 0) { return false; }
-    var q = {}; h.split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); });
-    if (q.m) { E.m = q.m; }
+    var q = {}; h.split('&').forEach(function (p) { var kv = p.split('='); try { q[kv[0]] = decodeURIComponent(kv[1] || ''); } catch (e) { /* enllaç tallat */ } });
+    if (['s', 'g', 't', 'p', 'z'].indexOf(q.m) >= 0) { E.m = q.m; }
     if (q.c) {
       E.corbes = q.c.split('~').map(function (s) {
         var p = s.split('.'), v = VAR[p[0]]; if (!v) { return null; }
