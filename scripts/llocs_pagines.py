@@ -1,4 +1,4 @@
-"""Escriu les pàgines estàtiques dels cims i de les estacions (cims/ID.html, estacions/ID.html, també a es/ i en/),
+"""Escriu les pàgines estàtiques dels cims, les estacions i els refugis (cims/ID.html, estacions/ID.html, refugis/ID.html, també a es/ i en/),
 a partir de dades/llocs.json (scripts/llocs.py). Capçalera, menú i peu: els de muntanya.html de cada idioma, perquè
 les pàgines tinguin exactament el mateix aspecte que la resta del web. El text ja surt traduït (Google l'indexa tal qual).
 """
@@ -19,7 +19,7 @@ MES_CURT = {'ca': ['nov.', 'des.', 'gen.', 'febr.', 'març', 'abr.', 'maig', 'ju
 T = {
     'ca': {
         'or': {'N': 'nord', 'E': 'est', 'S': 'sud', 'O': 'oest'}, 'or_cara': 'cara {0}',
-        'cim': 'Cim', 'estacio': "Estació d'esquí", 'muntanya': 'A la muntanya', 'cims': 'Cims', 'estacions': "Estacions d'esquí", 'rutes': "Rutes d'esquí de muntanya",
+        'cim': 'Cim', 'estacio': "Estació d'esquí", 'muntanya': 'A la muntanya', 'cims': 'Cims', 'estacions': "Estacions d'esquí", 'refugis': 'Refugis', 'altres_ref': 'Altres refugis', 'rutes': "Rutes d'esquí de muntanya",
         'title_cim': 'Hi ha neu al {0} ({1}\u00a0m)? Mapa del satèl·lit', 'title_est': 'Hi ha neu a {0}? Pistes nevades i mapa',
         'desc_cim': 'Hi ha neu al {0} ({1}\u00a0m)? {P} de terreny nevat a l\'altitud del cim segons el Sentinel-2 el {2}, cota de neu a la {3} i comparació amb l\'habitual.', 'desc_treu': ', cota de neu a la {3}',
         'desc_est': 'Hi ha neu a {0}? {P} de les pistes amb neu segons el Sentinel-2 el {1}, neu per altitud i comparació amb l\'habitual.',
@@ -75,7 +75,7 @@ T = {
     },
     'es': {
         'or': {'N': 'norte', 'E': 'este', 'S': 'sur', 'O': 'oeste'}, 'or_cara': 'cara {0}',
-        'cim': 'Cumbre', 'estacio': 'Estación de esquí', 'muntanya': 'En la montaña', 'cims': 'Cumbres', 'estacions': 'Estaciones de esquí', 'rutes': 'Rutas de esquí de montaña',
+        'cim': 'Cumbre', 'estacio': 'Estación de esquí', 'muntanya': 'En la montaña', 'cims': 'Cumbres', 'estacions': 'Estaciones de esquí', 'refugis': 'Refugios', 'altres_ref': 'Otros refugios', 'rutes': 'Rutas de esquí de montaña',
         'title_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Mapa del satélite', 'title_est': '¿Hay nieve en {0}? Pistas nevadas y mapa',
         'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}, cota de nieve en la {3} y comparación con lo habitual.', 'desc_treu': ', cota de nieve en la {3}',
         'desc_est': '¿Hay nieve en {0}? {P} de las pistas con nieve según el Sentinel-2 el {1}, nieve por altitud y comparación con lo habitual.',
@@ -131,7 +131,7 @@ T = {
     },
     'en': {
         'or': {'N': 'north', 'E': 'east', 'S': 'south', 'O': 'west'}, 'or_cara': '{0} face',
-        'cim': 'Peak', 'estacio': 'Ski resort', 'muntanya': 'In the mountains', 'cims': 'Peaks', 'estacions': 'Ski resorts', 'rutes': 'Ski touring routes',
+        'cim': 'Peak', 'estacio': 'Ski resort', 'muntanya': 'In the mountains', 'cims': 'Peaks', 'estacions': 'Ski resorts', 'refugis': 'Mountain huts', 'altres_ref': 'Other mountain huts', 'rutes': 'Ski touring routes',
         'title_cim': 'Is there snow on {0} ({1}\u00a0m)? Satellite map', 'title_est': 'Is there snow at {0}? Snowy pistes and map',
         'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}, snow line on the {3} and comparison with normal.', 'desc_treu': ', snow line on the {3}',
         'desc_est': 'Is there snow at {0}? {P} of the pistes with snow on Sentinel-2 on {1}, snow by altitude and comparison with normal.',
@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=35" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=36" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -464,34 +464,37 @@ def xifra(et, val, det):
 # hi posa a sobre el d'ara (llocs.js i gruix.js). Els títols i les descripcions amb «gruix de neu» només es fan servir si hi ha la xifra
 TGX = {
     'ca': {'et': 'Gruix de neu estimat', 'espera': "es calcula amb les lectures d'ara de les estacions", 'falla': 'ara no es pot calcular: falten lectures de les estacions',
-           'cim': 'de mitjana al voltant del cim (500\u00a0m)', 'estacio': 'de neu natural, de baix a dalt de les pistes', 'ruta': 'de la part baixa a la part alta de la ruta',
+           'cim': 'de mitjana al voltant del cim (500\u00a0m)', 'refugi': 'de mitjana al voltant del refugi (500\u00a0m)', 'nova': 'Segons les estacions, ha nevat després de la imatge del satèl·lit, que encara no ho veu. ', 'estacio': 'de neu natural, de baix a dalt de les pistes', 'ruta': 'de la part baixa a la part alta de la ruta',
            'marge': '. En un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'marge2': '. A dalt, en un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'gens': 'Quasi gens', 'com': 'estimació, no mesura',
            'dia': '. Amb les lectures de les estacions del {0} al migdia ',
            'uns': 'uns {0}\u00a0cm', 'rang': 'de {0} a {1}\u00a0cm de baix a dalt',
            'title_cim': 'Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu i mapa', 'title_estacio': 'Hi ha neu a {0}? Gruix de neu i pistes nevades',
            'desc_cim': "Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu estimat al voltant del cim: {G} ({D}). {P} de terreny nevat a l'altitud del cim segons el Sentinel-2 el {2}.",
+           'desc_refugi': "Hi ha neu {0} ({1}\u00a0m)? Gruix de neu estimat al voltant del refugi: {G} ({D}). {P} de terreny nevat a l'altitud del refugi segons el Sentinel-2 el {2}.",
            'desc_estacio': 'Hi ha neu a {0}? Gruix de neu natural estimat: {G} ({D}). {P} de les pistes amb neu segons el Sentinel-2 el {1}.',
            'desc_ruta': 'Hi ha neu a la ruta {0}? Gruix de neu estimat: {G} ({D}). {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.',
            'canvi': {'dia': 'Canvi en 24 h', 'set': 'Canvi en 7 dies', 'clar': 'sense canvi clar', 'poc': 'menys de {0}\u00a0cm: no se sap si puja o baixa', 'marge': '8 de cada 10 vegades, entre {0} i {1}\u00a0cm',
                      'falta': 'falten lectures', 'mes': 'Mesurat a {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' i {0} en 7 dies', 'zero': 'cap canvi', 'compara': 'Compara\'l amb un altre lloc'}},
     'es': {'et': 'Espesor de nieve estimado', 'espera': 'se calcula con las lecturas de ahora de las estaciones', 'falla': 'ahora no se puede calcular: faltan lecturas de las estaciones',
-           'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
+           'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'refugi': 'de media alrededor del refugio (500\u00a0m)', 'nova': 'Según las estaciones, ha nevado después de la imagen del satélite, que todavía no lo ve. ', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
            'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida',
            'dia': '. Con las lecturas de las estaciones del {0} al mediodía ',
            'uns': 'unos {0}\u00a0cm', 'rang': 'de {0} a {1}\u00a0cm de abajo arriba',
            'title_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve y mapa', 'title_estacio': '¿Hay nieve en {0}? Espesor de nieve y pistas nevadas',
            'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve estimado alrededor de la cumbre: {G} ({D}). {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}.',
+           'desc_refugi': '¿Hay nieve {0} ({1}\u00a0m)? Espesor de nieve estimado alrededor del refugio: {G} ({D}). {P} de terreno nevado a la altitud del refugio según el Sentinel-2 el {2}.',
            'desc_estacio': '¿Hay nieve en {0}? Espesor de nieve natural estimado: {G} ({D}). {P} de las pistas con nieve según el Sentinel-2 el {1}.',
            'desc_ruta': '¿Hay nieve en la ruta {0}? Espesor de nieve estimado: {G} ({D}). {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.',
            'canvi': {'dia': 'Cambio en 24 h', 'set': 'Cambio en 7 días', 'clar': 'sin cambio claro', 'poc': 'menos de {0}\u00a0cm: no se sabe si sube o baja', 'marge': '8 de cada 10 veces, entre {0} y {1}\u00a0cm',
                      'falta': 'faltan lecturas', 'mes': 'Medido en {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' y {0} en 7 días', 'zero': 'ningún cambio', 'compara': 'Compáralo con otro lugar'}},
     'en': {'et': 'Estimated snow depth', 'espera': 'computed from current station readings', 'falla': 'cannot be computed right now: station readings are missing',
-           'cim': 'on average around the summit (500\u00a0m)', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
+           'cim': 'on average around the summit (500\u00a0m)', 'refugi': 'on average around the hut (500\u00a0m)', 'nova': 'According to the stations, it has snowed since the satellite image, which does not show it yet. ', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
            'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement',
            'dia': '. From station readings at midday on {0} ',
            'uns': 'about {0}\u00a0cm', 'rang': '{0} to {1}\u00a0cm from bottom to top',
            'title_cim': 'Is there snow on {0} ({1}\u00a0m)? Snow depth and map', 'title_estacio': 'Is there snow at {0}? Snow depth and snowy pistes',
            'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? Estimated snow depth around the summit: {G} ({D}). {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}.',
+           'desc_refugi': 'Is there snow {0} ({1}\u00a0m)? Estimated snow depth around the hut: {G} ({D}). {P} of the ground snow-covered at hut altitude on Sentinel-2 on {2}.',
            'desc_estacio': 'Is there snow at {0}? Estimated natural snow depth: {G} ({D}). {P} of the pistes with snow on Sentinel-2 on {1}.',
            'desc_ruta': 'Is there snow to ski tour {0}? Estimated snow depth: {G} ({D}). {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.',
            'canvi': {'dia': 'Change in 24 h', 'set': 'Change in 7 days', 'clar': 'no clear change', 'poc': 'less than {0}\u00a0cm: too small to tell up from down', 'marge': '8 times out of 10, between {0} and {1}\u00a0cm',
@@ -501,7 +504,7 @@ TGX = {
 def gruix_desat(r, traces):
     """Posa a cada lloc '_gd' = {'dia', 'grups'}: el gruix de l'últim migdia desat, calculat pel mateix gruix.js del navegador
     (scripts/gruix_llocs.js). Si no es pot calcular, les fitxes surten sense xifra escrita, i el navegador la calcula igualment."""
-    tots = [('%s/%s' % (k, i), c) for k in ('cims', 'estacions', 'rutes') for i, c in (r.get(k) or {}).items() if c.get('_gx')]
+    tots = [('%s/%s' % (k, i), c) for k in ('cims', 'refugis', 'estacions', 'rutes') for i, c in (r.get(k) or {}).items() if c.get('_gx')]
     try:
         centre = lambda k, c: traces[k[6:]]['mostres'][-1][1:3] if k.startswith('rutes/') else (c['lat'], c['lon'])     # el mateix que LLOC.lat i lon
         entrada = {'data': r['data'], 'llocs': {k: dict(zip(('lat', 'lon'), centre(k, c)), p=c['_gx']) for k, c in tots}}
@@ -529,7 +532,9 @@ def xifra_gruix(c, l, tipus):
         v, dalt = cm_gruix(c), c['_gd']['grups'][-1]
         val = e(t['gens'] if v == [0] else '≈ %s cm' % ' → '.join(map(str, v)))
         det = '%s<a href="%scom-funciona.html#gruix-estimat">(%s)</a>' % (
-            e(t[tipus] + f(t['marge' if tipus == 'cim' else 'marge2'], dalt['p10'], dalt['p90']) + f(t['dia'], data_curta(c['_gd']['dia'], l))), pre(l), e(t['com']))
+            e(t[tipus] + f(t['marge' if tipus in ('cim', 'refugi') else 'marge2'], dalt['p10'], dalt['p90']) + f(t['dia'], data_curta(c['_gd']['dia'], l))), pre(l), e(t['com']))
+        if tipus == 'refugi' and c['pct'] is not None and c['pct'] < 5 and v[-1] >= 10:     # la mateixa regla que llocs.js
+            det += '. ' + e(t['nova'].strip())
     return '<div class="xifra ll-ample" id="ll-gruix"%s><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (
         ' data-dia="%s"' % c['_gd']['dia'] if c.get('_gd') else '', e(t['et']), val, det)
 
@@ -550,7 +555,8 @@ def dades_gruix(c, l, tipus):
     t = TGX[l]
     canvi = {'alt': c['alt'], 'canvi': t['canvi']} if tipus in ('cim', 'refugi') else {}      # el canvi en 24 h i en 7 dies, als llocs d'un sol punt
     return {'gx': {**canvi, 'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
-                   't': {'que': t[tipus], 'marge': t['marge' if tipus == 'cim' else 'marge2'], 'gens': t['gens'], 'com': t['com'], 'falla': t['falla']}}}
+                   't': {'que': t[tipus], 'marge': t['marge' if tipus in ('cim', 'refugi') else 'marge2'], 'gens': t['gens'], 'com': t['com'], 'falla': t['falla'],
+                         **({'nova': t['nova']} if tipus == 'refugi' else {})}}}
 
 
 def inici_temporada(data):
@@ -764,7 +770,7 @@ def links_llista(r, l, tipus, actual):
             continue
         pct = c['pct']
         items.append('<a href="%s"%s><span>%s</span><b style="color:%s">%s</b></a>' % (cami(l, tipus, k), omple(pct), e(c['nom']), color(pct), '–' if pct is None else '%d %%' % pct))
-    return '<nav class="ll-altres" aria-label="%s">%s</nav>' % (e(t['altres_cims'] if tipus == 'cims' else t['altres_est']), ''.join(items))
+    return '<nav class="ll-altres" aria-label="%s">%s</nav>' % (e(t[{'cims': 'altres_cims', 'refugis': 'altres_ref'}.get(tipus, 'altres_est')]), ''.join(items))
 
 
 def beta(l):
@@ -884,14 +890,30 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
         e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l), c['tapat']) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
 
 
-def explica_cim(r, l, c, cara):
+def explica_cim(r, l, c, cara, t=None):
     """D'on surt la xifra del cim, o que no se sap perquè els núvols ho tapaven («tapat»: % de l'entorn, llocs.py valor_cim)."""
-    t, data, tapat = T[l], data_llarga(r['data'], l), c.get('tapat')
+    t, data, tapat = t or T[l], data_llarga(r['data'], l), c.get('tapat')
     if tapat and c['pct'] is None:
         return f(t['expl_tot_tapat'], data, tapat)
     a0 = c['franja_de']
     return (f(t['expl_cim'], nf(a0, l), nf(a0 + 100, l), cara, '' if c['local'] is None else t['expl_local'], data)
             + (t['expl_franja'] if a0 < 1000 + 100 * max(0, min(21, int((c['alt'] - 1000) // 100))) else '') + (f(t['expl_tapat'], tapat) if tapat else ''))
+
+
+def xifra_cota(c, l, z, cara, t):
+    """Cota de neu a la cara del lloc, o per què no se'n pot donar cap (cims i refugis)."""
+    cota = c['cota_or_text']
+    cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
+    if c['cota_or']:
+        cota_d = e(f(t['k_cota_d'], z))
+    elif 'fiable' in (cota or '') or (c.get('franja') or 0) >= 50:
+        # Alguna franja sí que passa del 50 %, però la corba no (scripts/actualitza_neu.py, cota_buida)
+        cota_d = e({'ca': 'a la zona {0} només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable',
+                    'es': 'en la zona {0} solo pasa del 50\u00a0% en algunas franjas: no se puede calcular una cota fiable',
+                    'en': 'in the {0} zone only some bands exceed 50\u00a0%: no reliable snow line can be computed'}[l].format(z))
+    else:
+        cota_d = e({'ca': 'el % nevat no arriba al 50\u00a0%', 'es': 'el % nevado no llega al 50\u00a0%', 'en': 'less than 50\u00a0% is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
+    return xifra(f(t['k_cota'], cara), cota_v, cota_d)
 
 
 def pagina_cim(P, r, l, idd, c):
@@ -912,18 +934,7 @@ def pagina_cim(P, r, l, idd, c):
         ks.append(xifra(t['k_cim'], '–', e(t['k_ratlla'])))
     else:
         ks.append(xifra(t['k_cim'], t['estat'].get(c['cim'], '–'), e(t['k_cim_d'])))
-    cota = c['cota_or_text']
-    cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
-    if c['cota_or']:
-        cota_d = e(f(t['k_cota_d'], z))
-    elif 'fiable' in (cota or '') or (c.get('franja') or 0) >= 50:
-        # Alguna franja sí que passa del 50 %, però la corba no (scripts/actualitza_neu.py, cota_buida)
-        cota_d = e({'ca': 'a la zona {0} només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable',
-                    'es': 'en la zona {0} solo pasa del 50\u00a0% en algunas franjas: no se puede calcular una cota fiable',
-                    'en': 'in the {0} zone only some bands exceed 50\u00a0%: no reliable snow line can be computed'}[l].format(z))
-    else:
-        cota_d = e({'ca': 'el % nevat no arriba al 50\u00a0%', 'es': 'el % nevado no llega al 50\u00a0%', 'en': 'less than 50\u00a0% is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
-    ks.append(xifra(f(t['k_cota'], cara), cota_v, cota_d))
+    ks.append(xifra_cota(c, l, z, cara, t))
     if h:
         ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
@@ -954,6 +965,97 @@ def pagina_cim(P, r, l, idd, c):
     if heroi:
         html = html.replace('<header>', '<header class="cap-foto">', 1).replace('</header>', heroi + '</header>', 1)
     return html
+
+
+# =============================== REFUGI ===============================
+# Les mateixes peces que un cim: aquí només hi ha els textos que canvien (la resta surt de T)
+TF = {
+    'ca': {'or_cara': 'vessants {0}', 'title': 'Hi ha neu {0}? Gruix i mapa de neu', 'desc': 'Hi ha neu {0} ({1}\u00a0m)? {P} de terreny nevat a l\'altitud del refugi segons el Sentinel-2 el {2}, gruix de neu estimat amb les estacions i comparació amb altres anys.',
+           'q': 'Hi ha neu {0}?', 'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m als {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del refugi (500\u00a0m)',
+           'expl_franja': ' A l\'altitud del refugi no hi ha dades d\'aquests vessants: és la franja més alta que en té.', 'expl_tapat': ' Al voltant del refugi (500\u00a0m) no se sap: els núvols en tapaven el {0}\u00a0%.',
+           'expl_tot_tapat': "Els núvols tapaven el {1}\u00a0% de l'entorn del refugi i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
+           'k_punt': 'Al refugi', 'k_punt_d': 'el que veu el satèl·lit just on és el refugi', 'k_cota': 'Cota de neu als {0}', 'k_alt_d': 'terreny de referència: {0}',
+           'bosc': ' Un {0}\u00a0% del voltant és bosc dens: sota els arbres hi pot haver neu que el satèl·lit no veu.',
+           'g_mapa_peu': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del refugi.',
+           'b_web': 'Web del refugi', 'b_web_d': 'reserves, guarda i accessos', 'b_met': 'Predicció del Meteocat', 'b_met_d': 'el temps previst en aquest refugi',
+           'com': ['<b>La xifra.</b> La mateixa que la fitxa del lloc a «A la muntanya»: la mitjana entre el % de terreny nevat a la zona a l\'altitud del refugi i a l\'orientació de referència (perfil de la zona, Sentinel-2) i la neu que es veu en un radi de 500\u00a0m del refugi. El que tapen els núvols no compta; si en tapen més de la meitat, només val el perfil de la zona.',
+                   '<b>Al refugi.</b> Els 3 × 3 píxels de 20\u00a0m que envolten el refugi: neu si gairebé la meitat són neu, clapes si n\'hi ha prou entre neu i clapes, núvol si estan tapats.',
+                   None, '<b>El refugi.</b> Nom, posició i altitud d\'OpenStreetMap (© col·laboradors d\'OpenStreetMap, ODbL). La pàgina no diu si és obert ni si el camí és practicable: pregunta-ho al guarda.']},
+    'es': {'or_cara': 'vertientes {0}', 'title': '¿Hay nieve {0}? Espesor y mapa de nieve', 'desc': '¿Hay nieve {0} ({1}\u00a0m)? {P} de terreno nevado a la altitud del refugio según el Sentinel-2 el {2}, espesor de nieve estimado con las estaciones y comparación con otros años.',
+           'q': '¿Hay nieve {0}?', 'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m en las {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor del refugio (500\u00a0m)',
+           'expl_franja': ' A la altitud del refugio no hay datos de estas vertientes: es la franja más alta que los tiene.', 'expl_tapat': ' Alrededor del refugio (500\u00a0m) no se sabe: las nubes tapaban el {0}\u00a0%.',
+           'expl_tot_tapat': 'Las nubes tapaban el {1}\u00a0% del entorno del refugio y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
+           'k_punt': 'En el refugio', 'k_punt_d': 'lo que ve el satélite justo donde está el refugio', 'k_cota': 'Cota de nieve en las {0}', 'k_alt_d': 'terreno de referencia: {0}',
+           'bosc': ' Un {0}\u00a0% del entorno es bosque denso: bajo los árboles puede haber nieve que el satélite no ve.',
+           'g_mapa_peu': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor del refugio.',
+           'b_web': 'Web del refugio', 'b_web_d': 'reservas, guarda y accesos', 'b_met': 'Predicción del Meteocat', 'b_met_d': 'el tiempo previsto en este refugio',
+           'com': ['<b>La cifra.</b> La misma que la ficha del lugar en «En la montaña»: la media entre el % de terreno nevado en la zona a la altitud del refugio y en la orientación de referencia (perfil de la zona, Sentinel-2) y la nieve que se ve en un radio de 500\u00a0m del refugio. Lo que tapan las nubes no cuenta; si tapan más de la mitad, solo vale el perfil de la zona.',
+                   '<b>En el refugio.</b> Los 3 × 3 píxeles de 20\u00a0m que rodean el refugio: nieve si casi la mitad son nieve, manchas si hay suficientes entre nieve y manchas, nube si están tapados.',
+                   None, '<b>El refugio.</b> Nombre, posición y altitud de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL). La página no dice si está abierto ni si el camino es practicable: pregúntalo al guarda.']},
+    'en': {'or_cara': '{0}-facing slopes', 'title': 'Is there snow {0}? Snow depth and map', 'desc': 'Is there snow {0} ({1}\u00a0m)? {P} of the ground snow-covered at the altitude of the hut on Sentinel-2 on {2}, snow depth estimated from weather stations and comparison with other years.',
+           'q': 'Is there snow {0}?', 'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the hut (500\u00a0m)',
+           'expl_franja': ' There are no data for these slopes at the altitude of the hut: this is the highest band that has any.', 'expl_tapat': ' Around the hut (500\u00a0m) it is unknown: clouds hid {0}\u00a0% of it.',
+           'expl_tot_tapat': 'Clouds hid {1}\u00a0% of the hut\'s surroundings and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
+           'k_punt': 'At the hut', 'k_punt_d': 'what the satellite sees right where the hut stands', 'k_cota': 'Snow line on {0}', 'k_alt_d': 'reference ground: {0}',
+           'bosc': ' {0}\u00a0% of the surroundings is dense forest: there may be snow under the trees that the satellite cannot see.',
+           'g_mapa_peu': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the hut.',
+           'b_web': 'Hut website', 'b_web_d': 'bookings, warden and access', 'b_met': 'Meteocat forecast', 'b_met_d': 'the weather forecast for this hut',
+           'com': ['<b>The figure.</b> The same as the place card in «In the mountains»: the mean of the % of snow-covered ground in the zone at the altitude of the hut and the reference aspect (zone profile, Sentinel-2) and the snow seen within 500\u00a0m of the hut. Ground hidden by clouds does not count; if they hide more than half, only the zone profile is used.',
+                   '<b>At the hut.</b> The 3 × 3 pixels of 20\u00a0m around the hut: snow if almost half are snow, patches if there are enough snow and patch pixels, cloud if they are hidden.',
+                   None, '<b>The hut.</b> Name, position and altitude from OpenStreetMap (© OpenStreetMap contributors, ODbL). This page does not say whether the hut is open or the path is passable: ask the warden.']},
+}
+
+
+def al_refugi(nom, l):
+    """«al refugi de Colomèrs», «en el refugio de Colomèrs», «at Refugi de Colomèrs»: el nom dins d'una pregunta."""
+    if l == 'en':
+        return 'at ' + nom
+    if nom.startswith('Refugi '):
+        return 'al r' + nom[1:] if l == 'ca' else 'en el refugio ' + re.sub(r"^d'", 'de ', nom[7:])
+    if nom.startswith('Cal '):
+        return ('a ' if l == 'ca' else 'en ') + nom
+    if l == 'es':
+        return 'en ' + nom
+    return 'a la ' + nom[3:] if nom.startswith('La ') else 'a la ' + nom
+
+
+def pagina_refugi(P, r, l, idd, c):
+    t = dict(T[l], **TF[l])
+    data, h, pct, nom = r['data'], c['habitual'], c['pct'], c['nom']
+    cara, z = f(t['or_cara'], t['or'][c['or']]), zona_nom(c['zona'], l)
+    a0 = c['franja_de']
+    fr = t['fr_tapat'] if pct is None and c.get('tapat') else '–' if pct is None else t['fr_quasi'] if 1 <= pct < 15 else t['fr'][classe(pct)]
+    expl = e(explica_cim(r, l, c, cara, t)) + (e(f(t['bosc'], c['bosc'])) if c['bosc'] >= 10 else '')
+    ks = [xifra(t['k_punt'], t['estat'].get(c['cim'], '–'), e(t['k_punt_d'])), xifra_cota(c, l, z, cara, t)]
+    if h:
+        ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a0 + 100, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
+    ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
+    ks.append(xifra_gruix(c, l, 'refugi'))
+    peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a0 + 100, l), ', ' + cara, anys_txt(h, l))
+    boto = '<a class="v3d-obre" href="%s" target="_blank" rel="noopener">%s →<small>%s</small></a>'
+    extra = (boto % ('https://www.meteo.cat/prediccio/pirineu/refugis/' + e(c['meteocat']), e(t['b_met']), e(t['b_met_d'])) if c.get('meteocat') else '') + (
+        boto % (e(c['web']), e(t['b_web']), e(t['b_web_d'])) if c.get('web') else '')
+    com = t['com'][:2] + [T[l]['com_cim'][2]] + t['com'][3:]
+    lloc = al_refugi(nom, l)
+    cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
+           '  <div class="grafics">\n    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n'
+           '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n  </div>\n  %s\n'
+           '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
+           '<section class="dades" id="altres" data-nosnippet>\n  <h2>%s</h2>\n  %s\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
+        molla(l, 'refugis', nom), e(f(t['q'], lloc)), beta(l), veredicte(pct, fr, [expl]), sortir(l, 'ref-' + idd), endreca(ks), postal_peca(r, l, c['lat'], c['lon'], nom),
+        e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), e(t['g_temp']), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(peu_g),
+        botons(l, 'ref-' + idd, c['lat'], c['lon'], extra), e(T[l]['com']), ''.join('<p>%s</p>' % x for x in com),
+        e(t['altres_ref']), links_llista(r, l, 'refugis', idd), peu_allaus(l), pre(l), e(t['mapa_tot']))
+    url, titol = URL + cami(l, 'refugis', idd), f(t['title'], lloc)
+    qui = {'@type': 'LodgingBusiness', 'name': nom, 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']}}
+    if c.get('web'):
+        qui['sameAs'] = c['web']
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebPage', 'name': titol, 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10], 'about': qui,
+         'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
+        jsonld_breadcrumb(l, 'refugis', nom, url)]}
+    return pagina(P, l, 'refugis', idd, titol, f(text_gruix(c, l, 'desc_refugi', t['desc']), lloc, nf(c['alt'], l), data_llarga(data, l)), nom, f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
+                  dict({'tipus': 'refugi', 'id': 'ref-' + idd, 'nom': nom, 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'alt': c['alt']}, **dades_gruix(c, l, 'refugi')))
 
 
 # =============================== ESTACIÓ ===============================
@@ -1612,11 +1714,11 @@ def escriu(r, pistes=None):
             r['_rutes_cim'].setdefault(traces[k]['cim_id'], []).append(k)
     for l in IDIOMES:
         P = plantilla(l)
-        for carpeta, fn in (('cims', pagina_cim), ('estacions', pagina_est)):
+        for carpeta, fn in (('cims', pagina_cim), ('estacions', pagina_est), ('refugis', pagina_refugi)):
             d = os.path.join(ARREL, pre(l) + carpeta)
             os.makedirs(d, exist_ok=True)
             vells = {x for x in os.listdir(d) if x.endswith('.html')}
-            for idd, c in r[carpeta].items():
+            for idd, c in r.get(carpeta, {}).items():
                 open(os.path.join(d, idd + '.html'), 'w', encoding='utf-8').write(fn(P, r, l, idd, c))
                 vells.discard(idd + '.html')
             for v in vells:      # un lloc que ja no surt (p. ex. sense dades) no deixa una pàgina vella
@@ -1650,10 +1752,13 @@ def bloc_muntanya(r):
             '  <h3 class="m-h3" id="llocs-cims">La neu als cims</h3>\n'
             '  <p class="peu">Cada cim té la seva pàgina amb la neu de l\'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.</p>\n'
             '  <div class="ll-altres ll-munt">%s</div>\n'
+            '  <h3 class="m-h3" id="llocs-refugis">La neu als refugis</h3>\n'
+            '  <p class="peu">Cada refugi té la seva pàgina amb la neu de l\'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.</p>\n'
+            '  <div class="ll-altres ll-munt">%s</div>\n'
             '  <h3 class="m-h3" id="llocs-rutes">%s</h3>\n'
             '  <p class="peu">%s</p>\n'
             '  <div class="ll-altres ll-munt ll-rutes">%s</div>\n'
-            '  <!-- llocs:fi -->') % (beta('ca'), llista('estacions', lambda kv: kv[1]['nom']), llista('cims', lambda kv: -kv[1]['alt']),
+            '  <!-- llocs:fi -->') % (beta('ca'), llista('estacions', lambda kv: kv[1]['nom']), llista('cims', lambda kv: -kv[1]['alt']), llista('refugis', lambda kv: kv[1]['nom']),
                                     html.escape(TR['ca']['bloc_h'], quote=False), html.escape(TR['ca']['bloc_p'], quote=False), llista('rutes', lambda kv: kv[1]['nom']) if r.get('rutes') else '')
     nou = re.sub(r'<!-- llocs:inici.*?<!-- llocs:fi -->', lambda m: bloc, s, count=1, flags=re.S)
     if nou != s:
@@ -1664,9 +1769,9 @@ def sitemap(r):
     """Afegeix les pàgines al sitemap (només la versió catalana: scripts/idiomes.py hi afegeix es/ i en/; aquí també, per si no s'executa)."""
     p = os.path.join(ARREL, 'sitemap.xml')
     s = open(p, encoding='utf-8').read()
-    s = re.sub(r'\s*<url><loc>[^<]*/(?:cims|estacions|rutes)/[^<]*</loc>.*?</url>', '', s, flags=re.S)
+    s = re.sub(r'\s*<url><loc>[^<]*/(?:cims|estacions|refugis|rutes)/[^<]*</loc>.*?</url>', '', s, flags=re.S)
     nous = []
-    for carpeta in ('cims', 'estacions', 'rutes'):
+    for carpeta in ('cims', 'estacions', 'refugis', 'rutes'):
         for idd in r.get(carpeta, {}):
             alt = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (x, URL + cami(x, carpeta, idd)) for x in IDIOMES)
             for l in IDIOMES:

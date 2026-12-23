@@ -86,7 +86,7 @@
      el full imprès i el PDF són sempre l'A4 apaïsat de dalt. El tall de 900 px és el mateix que AMPLE_FULL (script del final). */
   @media screen and (max-width: 900px) {
     body { background: #fff; font-size: 15px; line-height: 1.45; }
-    .eines { gap: 4px 12px; padding: 6px max(10px, env(safe-area-inset-left)); font-size: 15px; }
+    .eines { position: static; gap: 4px 12px; padding: 6px max(10px, env(safe-area-inset-left)); font-size: 15px; }
     .eines button, .eines > a { min-height: 44px; } .eines > a, .eines .idiomes a { display: inline-flex; align-items: center; justify-content: center; }
     .eines .idiomes a { min-width: 40px; min-height: 44px; margin: 0; }
     .full { width: auto; height: auto; margin: 0 auto; max-width: 760px; padding: 14px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left)); box-shadow: none; overflow: visible; gap: 18px; }
@@ -240,7 +240,7 @@
     if (ZF >= 0) { history.replaceState(null, '', '?zona=' + SLUGS[ZF] + '&idioma=' + L); }
   }
   var fullZona = ZF < 0 ? null : new Promise(function (ok, ko) {
-    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=1'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'full-zona.js?v=2'; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc);
   });
 
   document.documentElement.lang = L;
@@ -484,7 +484,7 @@
     var xifres = [
       kpi(T.k.sup, nf(zt.neu_est_ha / 100) + ' km²', fw(T.nevat, pctNevat(zt))),
       // Primer la posició entre temporades; el % de l'habitual, al detall. Sense posició, el %
-      pT ? kpi(T.k.pos, '<span class="' + habCl + '">' + posTxt(pT) + '</span>', T.posD + (hT ? ' · ' + pctHab(hT) + ' ' + T.c.hab : '')) :
+      pT ? kpi(T.k.pos, '<span class="' + habCl + '">' + posTxt(pT) + '</span>', T.posD + (hT ? ' · ' + pctHab(hT) + '\u00a0' + T.c.hab : '')) :
       kpi(T.k.hab, hT ? '<span class="' + habCl + '">' + pctHab(hT) + ' %</span>' : '–', hT ? T.jud[hT.jud] + ' · ' + fw(T.rang, hT.rang) : ''),
       kpi(/^≈/.test(ct.tot) ? T.k.inici : T.k.cota, ct.sense ? ct.tot : ct.tot + ' m', fw(T.obaga, cN !== '–' ? cN + ' m' : '–', cS !== '–' ? cS + ' m' : T.poca)),
       kpi(T.k.allaus, '<span class="pendent">…</span>', T.carregant, 'k-allaus'),
@@ -499,8 +499,8 @@
       return '<tr' + (k == null ? ' class="tot"' : '') + ' role="row"><td role="rowheader">' + (k == null ? T.tot : (k + 1) + '. <a class="full-z" title="' + T.fullZ + '" href="?zona=' + SLUGS[k] + '&amp;idioma=' + L + '">' + curt(k) + '</a>') + '</td>' +
         '<td role="cell" class="sep"' + et(T.c.km2) + '>' + (z.neu_est_ha != null ? nf(z.neu_est_ha / 100) : '–') + '</td><td role="cell"' + et(T.c.pct) + '>' + (z.pct_nevat != null ? pctNevat(z) : '–') + '</td>' +
         '<td role="cell"' + et(T.c.vis) + '>' + (cf.vis != null ? nf(cf.vis) : '–') + '</td><td role="cell"' + et(T.c.conf) + '><span class="conf ' + cf.nivell + '">' + T.conf[cf.nivell] + '</span></td>' +
-        '<td role="cell" class="sep"' + et(T.c.pos) + '>' + (pos[n] ? posTxt(pos[n]) : '–') + '</td><td role="cell"' + et(T.c.hab) + '>' + habTxt(hab[n]) + '</td>' +
-        '<td role="cell" class="sep doble"' + et(T.g.cota) + '>' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td role="cell"' + et(T.cotaOr + ' ' + T.or[o]) + '>' + c.or[o] + '</td>'; }).join('') +
+        '<td role="cell" class="sep"' + et(T.c.pos) + '>' + (pos[n] ? posTxt(pos[n]) : '–') + '</td><td role="cell" class="doble"' + et(T.c.hab) + '>' + habTxt(hab[n]) + '</td>' +
+        '<td role="cell" class="sep"' + et(T.g.cota) + '>' + c.tot + '</td>' + ['N', 'E', 'S', 'O'].map(function (o) { return '<td role="cell"' + et(T.cotaOr + ' ' + T.or[o]) + '>' + c.or[o] + '</td>'; }).join('') +
         '<td role="cell" class="sep al al-' + id + '"' + et(T.g.allaus + ' · ' + T.c.allaus) + '><span class="pendent">…</span></td>' +
         '<td role="cell" class="sep xema xn-' + id + '"' + et(T.estX) + '><span class="pendent">…</span></td><td role="cell" class="xema xg-' + id + '"' + et(T.c.gmax) + '></td>' +
         '<td role="cell" class="sep"' + et(T.g.aigua + ' ' + T.c.hm3 + ' BETA') + '>' + aiguaTxt(aig[n]) + '</td></tr>';

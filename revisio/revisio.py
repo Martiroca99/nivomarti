@@ -650,7 +650,7 @@ def revisa_json():
 # Sèries que només poden créixer: (fitxer, com se'n treuen les claus)
 CREIXEN = [('dades/serie.json', lambda d: {x['data'] for x in d['dies']}),
            ('dades/perfils.json', lambda d: set(d['dies'])),
-           ('dades/llocs.json', lambda d: {f'{g}/{k}' for g in ('cims', 'estacions', 'rutes') for k in d[g]})]
+           ('dades/llocs.json', lambda d: {f'{g}/{k}' for g in ('cims', 'estacions', 'refugis', 'rutes') for k in d.get(g, {})})]
 MAX_PERDUDES = 3     # un recàlcul pot descartar algun dia (núvols); més d'aquests és una pèrdua de dades
 
 
