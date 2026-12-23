@@ -38,6 +38,11 @@ SALT = 20       # cm en una hora: més ja no és neu, és el sensor (Sorteny, 21
 LLINDAR = 3   # cm: per sota no es pinta (soroll dels sensors)
 
 
+def en_cm(q):
+    """Gruix d'una lectura de la XEMA. Fins al 14-11-2021 les dades obertes el donen en mil·límetres; després, en centímetres."""
+    return float(q['valor_lectura']) / (10 if q['data_lectura'] < '2021-11-15' else 1)
+
+
 def baixa(cau, est):
     fitxer = os.path.join(cau, 'hores.pkl')
     if os.path.exists(fitxer):
@@ -62,7 +67,7 @@ def baixa(cau, est):
     files = []
     with ThreadPoolExecutor(3) as ex:
         for r in ex.map(x, mesos):
-            files += [(q['codi_estacio'], pd.Timestamp(q['data_lectura']), float(q['valor_lectura'])) for q in r]
+            files += [(q['codi_estacio'], pd.Timestamp(q['data_lectura']), en_cm(q)) for q in r]
         for r in ex.map(a, [(c, m) for c in andorra.ESTACIONS if c in est for m in mesos]):
             files += r
     t = pd.DataFrame(files, columns=['c', 't', 'g']).drop_duplicates(['c', 't']).pivot(index='t', columns='c', values='g')

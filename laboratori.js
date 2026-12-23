@@ -20,6 +20,29 @@
   // ---------- frases amb valors: es tradueixen aquí (els textos fixos els tradueix i18n/idioma.js amb i18n/*.json)
   var IDI = (document.documentElement.lang || 'ca').slice(0, 2);
   var FR = {
+    'La temporada a cada zona': ['La temporada en cada zona', 'The season in each zone'],
+    'quasi gens': ['casi nada', 'hardly any'],
+    'sense canvi clar': ['sin cambio claro', 'no clear change'],
+    'Marge en un punt': ['Margen en un punto', 'Range at any one point'],
+    'de {0} a {1} cm': ['de {0} a {1} cm', '{0} to {1} cm'],
+    'Canvi en 24 h': ['Cambio en 24 h', 'Change in 24 h'],
+    'Canvi en 7 dies': ['Cambio en 7 días', 'Change in 7 days'],
+    'Cota de neu a la zona': ['Cota de nieve en la zona', 'Snow line in the zone'],
+    'Mesurat a {0}, en 7 dies': ['Medido en {0}, en 7 días', 'Measured at {0}, in 7 days'],
+    'de gruix estimat ara, 500 m al voltant del cim ({0} m)': ['de espesor estimado ahora, 500 m alrededor de la cumbre ({0} m)', 'estimated depth now, within 500 m of the summit ({0} m)'],
+    'de gruix estimat ara a la part alta de les pistes (uns {0} m)': ['de espesor estimado ahora en la parte alta de las pistas (unos {0} m)', 'estimated depth now on the upper slopes (about {0} m)'],
+    'El gruix estimat de cada dia': ['El espesor estimado de cada día', 'Estimated depth day by day'],
+    'La cota de neu a la zona de cada lloc': ['La cota de nieve en la zona de cada lugar', 'The snow line in the zone of each place'],
+    'El càlcul dona el mateix gruix a tots dos llocs.': ['El cálculo da el mismo espesor en los dos lugares.', 'The estimate gives the same depth in both places.'],
+    '{0} surt amb uns {1} cm més, però el càlcul falla uns {2} cm de mitjana: no es pot dir quin dels dos en té més.': ['{0} sale con unos {1} cm más, pero el cálculo falla unos {2} cm de media: no se puede decir cuál de los dos tiene más.', '{0} comes out about {1} cm deeper, but the estimate is off by about {2} cm on average, so we cannot say which of the two has more.'],
+    '{0} surt amb uns {1} cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.': ['{0} sale con unos {1} cm más. Con una diferencia así, el cálculo acierta qué lugar tiene más unas 8 de cada 10 veces.', '{0} comes out about {1} cm deeper. With a gap this size, the estimate picks the right place about 8 times out of 10.'],
+    'Cims': ['Cumbres', 'Peaks'],
+    'Estacions d\'esquí': ['Estaciones de esquí', 'Ski resorts'],
+    'Ara no es pot calcular el gruix: falten lectures de les estacions.': ['Ahora no se puede calcular el espesor: faltan lecturas de las estaciones.', 'Depth cannot be computed right now: station readings are missing.'],
+    '{0} i {1} · gruix de neu estimat · temporada {2}': ['{0} y {1} · espesor de nieve estimado · temporada {2}', '{0} and {1} · estimated snow depth · {2} season'],
+    'El gruix és una estimació, no una mesura: el mateix càlcul que el mapa «Gruix de neu» de la portada.': ['El espesor es una estimación, no una medida: el mismo cálculo que el mapa «Espesor de nieve» de la portada.', 'Depth is an estimate, not a measurement: the same calculation as the “Snow depth” map on the home page.'],
+    'El canvi només porta número quan és prou gran per saber si puja o baixa: 5 cm en 24 h i 10 cm en 7 dies.': ['El cambio solo lleva número cuando es lo bastante grande para saber si sube o baja: 5 cm en 24 h y 10 cm en 7 días.', 'The change only gets a number when it is large enough to tell up from down: 5 cm in 24 h and 10 cm in 7 days.'],
+    'Com es calcula': ['Cómo se calcula', 'How it is calculated'],
     "molt per sota de l'habitual": ["muy por debajo de lo habitual", "well below usual"],
     "molt per sobre de l'habitual": ["muy por encima de lo habitual", "well above usual"],
     "per sota de l'habitual": ["por debajo de lo habitual", "below usual"],
@@ -319,7 +342,7 @@
   }
 
   // ---------- estat (es guarda a l'adreça per poder compartir el gràfic)
-  var E = { m: 's', za: 1, zb: 5, gd: null, gd2: null, gz: 0, corbes: [], h: false, dif: false, tx: 'any', ty: 'dies_neu', tz: 0, pa: null, pz: 0, pf: 's2' };
+  var E = { m: 's', za: 1, zb: 5, la: null, lb: null, gd: null, gd2: null, gz: 0, corbes: [], h: false, dif: false, tx: 'any', ty: 'dies_neu', tz: 0, pa: null, pz: 0, pf: 's2' };
   function llegeixAdreca() {
     var h = location.hash.replace(/^#/, ''); if (!h || h.indexOf('=') < 0) { return false; }
     var q = {}; h.split('&').forEach(function (p) { var kv = p.split('='); try { q[kv[0]] = decodeURIComponent(kv[1] || ''); } catch (e) { /* enllaç tallat */ } });
@@ -346,6 +369,7 @@
     if (q.z != null && q.z !== '') { E.gz = E.pz; }
     if (q.za != null && q.za !== '') { E.za = Math.max(0, Math.min(zones.length - 1, Number(q.za) || 0)); }
     if (q.zb != null && q.zb !== '') { E.zb = Math.max(0, Math.min(zones.length - 1, Number(q.zb) || 0)); }
+    E.la = /^[a-z0-9-]+$/.test(q.la || '') ? q.la : null; E.lb = E.la && /^[a-z0-9-]+$/.test(q.lb || '') ? q.lb : null;
     if (/^\d{4}-\d\d-\d\d$/.test(q.dia || '')) { E.gd = q.dia; }
     if (/^\d{4}-\d\d-\d\d$/.test(q.dia2 || '')) { E.gd2 = q.dia2; }
     return true;
@@ -356,7 +380,7 @@
       p.push('c=' + E.corbes.map(function (c) { return [c.v, VAR[c.v].est ? c.e : c.z, c.o, c.a].join('.'); }).join('~'));
       if (E.h) { p.push('h=1'); } if (E.dif) { p.push('d=1'); }
     } else if (E.m === 't') { p.push('x=' + E.tx, 'y=' + E.ty, 'z=' + E.tz); }
-    else if (E.m === 'z') { p.push('za=' + E.za, 'zb=' + E.zb); }
+    else if (E.m === 'z') { if (E.la) { p.push('la=' + E.la); if (E.lb) { p.push('lb=' + E.lb); } } else { p.push('za=' + E.za, 'zb=' + E.zb); } }
     else if (E.m === 'g') { p.push('z=' + (E.gz || 0)); if (E.gd) { p.push('dia=' + E.gd); } if (E.gd2) { p.push('dia2=' + E.gd2); } }
     else { p.push('z=' + E.pz, 'f=' + E.pf); if (E.pa != null) { p.push('a=' + E.pa); } }
     return p.join('&');
@@ -967,15 +991,121 @@
     });
   }
 
-  // ================= MODE 5: zona contra zona (xifres de l'última imatge Sentinel-2, temporada i % nevat per altitud)
-  var exportZ = null;
+  // ================= MODE 5: dos llocs de costat. Dues zones (xifres de l'última imatge Sentinel-2, temporada i % nevat per altitud)
+  // o dos cims o estacions d'esquí (gruix estimat, canvi, cota i evolució). Una zona i un cim no es barregen: no tenen les mateixes xifres
+  var exportZ = null, L = null;   // L: dades/gruix/llocs.json
   ['z-a', 'z-b'].forEach(function (id) {
     $(id).addEventListener('change', function () {
-      var a = Number($('z-a').value), b = Number($('z-b').value);
-      if (a === b) { if (id === 'z-a') { b = E.za; } else { a = E.zb; } }   // si es tria la mateixa zona, s'intercanvien
-      E.za = a; E.zb = b; pintaZones();
+      var v = this.value, prim = id === 'z-a', altre = $(prim ? 'z-b' : 'z-a').value;
+      if (/^\d+$/.test(v)) {
+        E.la = E.lb = null; v = Number(v);
+        if (/^\d+$/.test(altre)) { altre = Number(altre); if (altre === v) { altre = prim ? E.za : E.zb; } } else { altre = v === 1 ? 5 : 1; }   // si es tria la mateixa zona, s'intercanvien
+        E.za = prim ? v : altre; E.zb = prim ? altre : v;
+      } else {
+        if (altre === v) { altre = prim ? E.la : E.lb; } else if (/^\d+$/.test(altre)) { altre = parella(v); }
+        E.la = prim ? v : altre; E.lb = prim ? altre : v;
+      }
+      pintaZones();
     });
   });
+  function parella(id) { return id === 'pica-estats' ? 'puigmal' : 'pica-estats'; }
+  // Les opcions dels cims i les estacions arriben amb el primer cop que s'obre aquest mode
+  function carregaLlocs() {
+    return carrega('dades/gruix/llocs.json').then(function (d) {
+      if (L) { return; }
+      L = d;
+      var grup = function (tipus, nom) {
+        return '<optgroup label="' + nom + '">' + Object.keys(L.llocs).filter(function (i) { return L.llocs[i].tipus === tipus; }).sort(function (a, b) { return L.llocs[a].nom.localeCompare(L.llocs[b].nom, 'ca'); })
+          .map(function (i) { return '<option value="' + i + '" translate="no">' + esc(L.llocs[i].nom) + '</option>'; }).join('') + '</optgroup>';
+      };
+      ['z-a', 'z-b'].forEach(function (id) { $(id).insertAdjacentHTML('beforeend', grup('cim', F('Cims')) + grup('estacio', F('Estacions d\'esquí'))); });
+    });
+  }
+  var gruixCodi = null;
+  function carregaGruix() {   // les versions, les mateixes que a index.html (prova_gruix.js)
+    if (!gruixCodi) {
+      gruixCodi = ['xema-mapa.js?v=30', 'gruix.js?v=16'].reduce(function (p, src) {
+        return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
+      }, Promise.resolve());
+      gruixCodi.catch(function () { gruixCodi = null; });
+    }
+    return gruixCodi;
+  }
+  function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v)); }
+  function gruixTxt(g) { return g < 5 ? F('quasi gens') : '≈ ' + num(Math.round(g / 5) * 5) + ' cm'; }
+  function pintaLlocs() {
+    var tornZ = ++torn.z, c = colors(), dU = D.serie.dies[D.serie.dies.length - 1], buit = $('z-buit'), buitT = $('z-buit-t');
+    if (!L.llocs[E.la]) { E.la = 'pica-estats'; }
+    if (!L.llocs[E.lb] || E.lb === E.la) { E.lb = parella(E.la); }
+    $('z-a').value = E.la; $('z-b').value = E.lb;
+    desaAdreca();
+    exportZ = null;
+    var ids = [E.la, E.lb], ll = ids.map(function (id, i) {
+      var o = L.llocs[id], z = netejaNom(o.zona), q = dU.zones[z];
+      return { id: id, o: o, nom: o.nom, z: z, q: q, col: c.pal[i], cota: cotaS2(q, 't') };
+    });
+    function fitxa(x, i, r) {
+      var g = r && r.grups[0], canvi = function (k) {
+        var v = r && r.canvi && r.canvi[k];
+        return !v ? '–' : v.v ? '≈ ' + signe(v.v) + ' cm' : F('sense canvi clar');
+      }, mes = r && r.canvi && r.canvi.mes;
+      var files = [[F('Marge en un punt'), g ? F('de {0} a {1} cm', num(g.p10), num(g.p90)) : '–'], [F('Canvi en 24 h'), canvi('dia')], [F('Canvi en 7 dies'), canvi('set')],
+        [F('Cota de neu a la zona'), x.cota != null ? cotaTxt(x.cota) : senseCota(x.q || {})]];
+      if (mes && mes.set != null) { files.push([F('Mesurat a {0}, en 7 dies', mes.nom), (mes.set ? signe(mes.set) : '0') + ' cm']); }
+      return '<div class="lab-zona" style="--zc:' + x.col + '"><div class="lab-zona-cap"><span class="lab-zona-lletra">' + (i ? 'B' : 'A') + '</span><b translate="no">' + esc(x.nom) + '</b></div>' +
+        '<div class="lab-zona-gran' + (g && g.g < 5 ? ' lab-zona-text' : '') + '">' + (g ? esc(gruixTxt(g.g)) : '–') + '</div><div class="lab-zona-sub">' +
+        esc(x.o.tipus === 'cim' ? F('de gruix estimat ara, 500 m al voltant del cim ({0} m)', num(x.o.alt)) : F('de gruix estimat ara a la part alta de les pistes (uns {0} m)', num(Math.round(x.o.alt / 50) * 50))) + '</div>' +
+        '<dl>' + files.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl></div>';
+    }
+    $('z-fitxes').innerHTML = ll.map(function (x, i) { return fitxa(x, i, null); }).join('');
+    $('z-veredicte').innerHTML = '';
+    $('z-tit').textContent = F('El gruix estimat de cada dia');
+    $('z-franges-t').textContent = F('La cota de neu a la zona de cada lloc'); $('z-franges-t').hidden = false; $('g-lab-zf').parentNode.hidden = false;
+    buit.hidden = false; buitT.textContent = 'Carregant…';
+    var ref = xRef(L.temporada + '-11-01'), fi = xRef((L.temporada + 1) + '-06-01');
+    function opcions(u, dec) {
+      var o = opcionsBase();
+      o.scales.x = eixCalendari(ref, fi); o.scales.y = eixY(u, false, c);
+      o.plugins.tooltip = { callbacks: {
+        title: function (it) { var r = it.length && it[0].raw; return r && r.d ? dataLlarga(r.d) : ''; },
+        label: function (it) { return it.dataset.label + ': ' + num(it.parsed.y, dec) + ' ' + u; } } };
+      return o;
+    }
+    // Cota: la de la zona, com a la portada. Si tots dos llocs són a la mateixa zona, una sola línia
+    var zz = ll.filter(function (x, i) { return !i || x.z !== ll[0].z; });
+    Promise.all(zz.map(function (x) { return dadesCorba({ v: 's2_cota', z: zones.indexOf(x.z), o: 't', e: null, a: tempDe(dU.data) }); })).then(function (cs) {
+      if (tornZ !== torn.z) { return; }
+      $('z-franges-t').hidden = $('g-lab-zf').parentNode.hidden = !cs.some(function (p) { return p.length; });
+      dibuixa('g-lab-zf', { type: 'line', data: { datasets: zz.map(function (x, i) { return { label: nomZ(x.z), data: cs[i].filter(function (p) { return p.x >= ref; }), borderColor: x.col, backgroundColor: x.col, pointRadius: 3, borderWidth: 2, spanGaps: true, cubicInterpolationMode: 'default', tension: 0 }; }) }, options: opcions('m', 0) });
+    });
+    carregaGruix().then(function () {
+      return Promise.all(ll.map(function (x) { return window.Gruix.llocs(L.data, x.o.lat, x.o.lon, [x.o.p], x.o.alt).catch(function () { return null; }); }).concat(window.Gruix.evolucio(L, ids).catch(function () { return null; })));
+    }).then(function (r) {
+      if (tornZ !== torn.z) { return; }
+      var ev = r[2], avui = iso(new Date()), files = [];
+      $('z-fitxes').innerHTML = ll.map(function (x, i) { return fitxa(x, i, r[i]); }).join('');
+      if (r[0] && r[1]) {
+        var g = [r[0].grups[0].g, r[1].grups[0].g].map(function (v) { return v < 5 ? 0 : Math.round(v / 5) * 5; }), dif = Math.abs(g[0] - g[1]), err = Math.round(r[0].error);
+        $('z-veredicte').innerHTML = frases([!dif ? F('El càlcul dona el mateix gruix a tots dos llocs.')
+          : dif < err ? F('{0} surt amb uns {1} cm més, però el càlcul falla uns {2} cm de mitjana: no es pot dir quin dels dos en té més.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif), num(err))
+            : F('{0} surt amb uns {1} cm més. Amb una diferència així, el càlcul encerta quin lloc en té més unes 8 de cada 10 vegades.', ll[g[0] > g[1] ? 0 : 1].nom, num(dif))]);
+      } else { $('z-veredicte').innerHTML = frases([F('Ara no es pot calcular el gruix: falten lectures de les estacions.')]); }
+      if (!ev) { buitT.textContent = 'No hi ha dades per a aquesta combinació.'; return; }
+      var ds = ll.map(function (x, i) {
+        var pts = deVector(ev.inici, ev.series[i]);
+        if (r[i] && !pts.some(function (p) { return p.d === avui; })) { pts.push({ x: xRef(avui), y: r[i].grups[0].g, d: avui }); }
+        pts.forEach(function (p) { files.push([x.nom, p.d, Math.round(p.y)]); });
+        return { label: x.nom, data: ambTalls(pts), borderColor: x.col, backgroundColor: x.col, borderWidth: 2.2, cubicInterpolationMode: 'default', tension: 0 };
+      });
+      buit.hidden = true;
+      var o = opcions('cm', 0); o.scales.y.min = 0; o.scales.y.suggestedMax = 30;
+      dibuixa('g-lab-z', { type: 'line', data: { datasets: ds }, options: o });
+      exportZ = { titol: F('{0} i {1} · gruix de neu estimat · temporada {2}', ll[0].nom, ll[1].nom, nomTemp(L.temporada)), canvas: $('g-lab-z'), fonts: ['Meteocat (XEMA)', 'SMN d\'Andorra', 'Météo-France', 'Sentinel-2', 'ICGC'],
+        cap: ['lloc', 'data', 'gruix_estimat_cm'], files: files };
+    }).catch(function () { if (tornZ === torn.z) { buit.hidden = false; buitT.textContent = 'No s\'han pogut carregar les dades. Torna-ho a provar més tard.'; } });
+    $('z-nota').innerHTML = frases([F('El gruix és una estimació, no una mesura: el mateix càlcul que el mapa «Gruix de neu» de la portada.'),
+      F('El canvi només porta número quan és prou gran per saber si puja o baixa: 5 cm en 24 h i 10 cm en 7 dies.')]) + ' <a href="com-funciona.html#gruix-canvi">' + esc(F('Com es calcula')) + '</a>';
+  }
   // % de l'habitual per a l'última data (el mateix càlcul que la portada: km² interpolats vs. mitjana de les altres temporades)
   function pctHabitual(z) {
     // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
@@ -992,6 +1122,12 @@
   // Cota d'una orientació: si la de la zona és fiable però en aquesta orientació no s'arriba al 50 % nevat, es diu així (no es dona cap xifra)
   function cotaOr(c, cz) { return c != null ? cotaTxt(c) : cz != null ? F('no arriba al 50 % nevat') : '–'; }
   function pintaZones() {
+    if (!L) {   // els llocs, el primer cop. Sense el fitxer, les zones es comparen igual
+      if (!E.la) { carregaLlocs().then(function () { if (!E.la) { $('z-a').value = E.za; $('z-b').value = E.zb; } }).catch(function () {}); }
+      else { carregaLlocs().then(pintaZones).catch(function () { E.la = E.lb = null; L = null; pintaZones(); }); return; }
+    }
+    if (E.la) { pintaLlocs(); return; }
+    $('z-tit').textContent = F('La temporada a cada zona');
     if (E.za === E.zb) { E.zb = E.za === 1 ? 5 : 1; }
     var tornZ = ++torn.z;
     $('z-a').value = E.za; $('z-b').value = E.zb;
