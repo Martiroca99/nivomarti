@@ -305,8 +305,39 @@
       num(r.mediana_m) + ' m de desnivell (mediana de ' + num(r.n_cel_les) + ' quadrats), i en el ' + pct(r.mes_de_100m, 0) + ' dels quadrats, més de 100 m. Per això la cota de neu per franges de 100 m i per orientació només es pot calcular amb Sentinel-2 (píxel de 20 m).' : '';
   }
 
+  // Els hiverns de MODIS des del 2024-25, a part (qualitat/valida_productes.py, bloc 8)
+  function hivernsModis(h) {
+    var ab = h && h.abans, de = h && h.despres;
+    if (!ab || !ab.sentinel2.area || !ab.sentinel2.cadi || !ab.estacions || !de || !de.length || !$('modis-hiverns')) { return; }
+    function punts(v) { var t = num(Math.abs(v), 1); return (/[1-9]/.test(t) ? (v < 0 ? '−' : '+') : '') + t; }
+    function cel(et, a, b) { return '<td class="n" data-et="' + et + '"><span>' + a + '</span>' + (b ? ' <small>' + b + '</small>' : '') + '</td>'; }
+    function dif(et, g) { return g ? cel(et, punts(g.dif_punts) + ' punts', '(' + num(g.n) + ' dies)') : cel(et, '–'); }
+    function fila(x, nom) {
+      var e = x.estacions;
+      return '<tr><td><b>' + esc(nom) + '</b></td>' + dif('Tota l\'àrea', x.sentinel2.area) + dif('Vessant nord del Cadí', x.sentinel2.cadi) +
+        (e ? cel('Encert de MODIS', pct(e.exactitud_modis, 0), '(' + num(e.n) + ' parelles)') + cel('Encert de Sentinel-2', pct(e.exactitud_s2, 0), '(' + num(e.n) + ' parelles)') :
+          cel('Encert de MODIS', '–') + cel('Encert de Sentinel-2', '–')) + '</tr>';
+    }
+    $('t-hiverns').querySelector('tbody').innerHTML = fila(ab, ab.temporades[0] + ' a ' + ab.temporades[1]) +
+      de.map(function (x) { return fila(x, x.temporades[0]); }).join('');
+    // La frase parla de l'última temporada amb 10 dies comparats o més: amb menys, la xifra encara pot canviar molt
+    var u = de.filter(function (x) { return x.sentinel2.cadi && x.sentinel2.area && x.sentinel2.cadi.n >= 10; }).pop(), c = ab.sentinel2.cadi;
+    var alt = u && u.sentinel2.cadi.dif_punts > c.max_temporada && u.sentinel2.area.dif_punts > ab.sentinel2.area.max_temporada;
+    $('mh-resum').textContent = !u ? '' : 'De novembre a febrer del ' + u.temporades[0] + ', MODIS dona ' + num(u.sentinel2.area.dif_punts, 1) + ' punts més de superfície nevada que Sentinel-2, i ' +
+      num(u.sentinel2.cadi.dif_punts, 1) + ' al vessant nord del Cadí. Fins al 2023-24 eren ' + num(ab.sentinel2.area.dif_punts, 1) + ' i ' + num(c.dif_punts, 1) + '.';
+    $('mh-causa').hidden = !alt;
+    // Les estacions no ho veuen: l'encert de MODIS d'aquella temporada és com el d'abans
+    var eu = u && u.estacions, igual = alt && eu && eu.exactitud_modis >= ab.estacions.exactitud_modis - 0.03;
+    $('mh-estacions').textContent = igual ? 'Les estacions no detecten aquest excés: el ' + u.temporades[0] + ', MODIS hi encerta el ' + pct(eu.exactitud_modis, 0) + ' dels dies, com abans. Una estació és un sol punt: per això cal mirar també Sentinel-2, que compara tot el terreny.' : '';
+    var p = de[0], e = p.estacions;
+    $('mh-2024').textContent = e && e.pitjor_estacio && e.exactitud_s2 < ab.estacions.exactitud_s2 - 0.1 && e.exactitud_modis < ab.estacions.exactitud_modis - 0.1 ?
+      'El ' + p.temporades[0] + ' baixen tots dos satèl·lits alhora, i per tant no és un problema només de MODIS: en ' + num(e.cap_dels_dos_veu_neu) + ' parelles l\'estació marca neu i cap dels dos no en veu.' : '';
+    $('modis-hiverns').hidden = false;
+  }
+
   function productes(p) {
     s2ModisProductes(p);
+    hivernsModis(p.modis_hiverns);
     var f = [], ce = p.cota_estacions || {}, fi = ce.fiable, rb = ce.r2_baix, ini = ce.inici_20;
     var fu = p.fusio || {}, fm = fu.metode, fc = fu.creuada, hab = (p.habitual || {})["Tota l'àrea"], er = p.erhin;
     function fila(prod, res, prova, conc, beta) {

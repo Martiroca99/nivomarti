@@ -36,6 +36,9 @@ Què comprova (cada bloc diu les dades que fa servir i el criteri, perquè es pu
    concentren a les estacions altes, però la meitat del terreny és entre 1.000 i 1.800 m. Detecció i exactitud
    per franja, ponderades per la superfície de cada franja (dades/cota/hipsometria.json), i interval del 95 %
    de l'exactitud i la kappa remostrejant estacions senceres (les parelles d'una estació no són independents).
+8. Els hiverns de MODIS des del 2024-25, a part (validacio.html#modis-hiverns): de novembre a febrer, diferència
+   de % nevat amb Sentinel-2 els mateixos dies (tota l'àrea i vessant nord del Cadí) i encert a les estacions,
+   comparats amb les temporades 2017-18 a 2023-24. Els satèl·lits de MODIS han canviat d'hora i el sol és més baix.
 """
 import datetime as dt
 import json
@@ -715,6 +718,85 @@ def representativitat(repeticions=2000):
                     'IC per estacions: remostreig amb reemplaçament de les estacions senceres (%d vegades).' % repeticions}
 
 
+# ---------- 8. Els hiverns de MODIS des del 2024-25, a part (òrbites endarrerides, sol més baix)
+MESOS_HIVERN = (11, 12, 1, 2)
+MODIS_PRIMER, MODIS_CANVI = 2017, 2024     # primera temporada de Sentinel-2 i primera amb les òrbites endarrerides
+MIN_VIST = 50                              # % de la zona que han de veure tots dos (com la sèrie de Sentinel-2)
+ZONA_OMBRA = 'Vessant Nord del Cadí - Moixeró'
+
+
+def modis_hiverns():
+    """MODIS de novembre a febrer, fins al 2023-24 i cada temporada des del 2024-25, amb dues referències:
+    - Sentinel-2: diferència en punts (MODIS - Sentinel-2) del % nevat de la zona els dies d'imatge de Sentinel-2. És la
+      sèrie que surt a Clima (Terra + Aqua, suavitzada). Només dies que tots dos veuen almenys el 50 % (Sentinel-2, de la
+      zona; MODIS, de tota l'àrea).
+    - Estacions XEMA: només Terra, i només els dies i estacions que també veu clar Sentinel-2."""
+    import csv
+    serie = llegeix('serie.json')
+    dif = {}                                # zona -> temporada -> diferències
+    clima = {}
+    for d in serie['dies']:
+        data = dt.date.fromisoformat(d['data'])
+        t = temporada(d['data'])
+        if data.month not in MESOS_HIVERN or t < MODIS_PRIMER:
+            continue
+        if t not in clima:
+            try:
+                clima[t] = llegeix('clima', 'temporada_%d.json' % t)
+            except OSError:
+                clima[t] = None
+        c = clima[t]
+        if not c:
+            continue
+        i = (data - dt.date.fromisoformat(c['inici'])).days
+        clar = c['modis']['clar']
+        if not 0 <= i < len(clar) or clar[i] is None or clar[i] < MIN_VIST:
+            continue
+        for z in (ZT, ZONA_OMBRA):
+            s = d['zones'].get(z) or {}
+            m = c['modis']['zones'][z]['total'][i]
+            if m is None or s.get('pct_nevat') is None or (s.get('pct_sense_dades') or 0) > 100 - MIN_VIST:
+                continue
+            dif.setdefault(z, {}).setdefault(t, []).append(m - s['pct_nevat'])
+    s2, md = {}, {}
+    with open(D('validacio_parelles.csv'), encoding='utf-8') as fh:
+        for r in csv.DictReader(fh):
+            if (r['satel_lit_clar'] == '1' and r['neu_terreny'] != '' and int(r['data'][5:7]) in MESOS_HIVERN
+                    and temporada(r['data']) >= MODIS_PRIMER):
+                (s2 if r['sensor'] == 'Sentinel-2' else md)[(r['codi_estacio'], r['data'])] = r
+    comuns = [k for k in s2 if k in md]
+
+    def grup(ts):
+        out = {'temporades': ['%d-%02d' % (t, (t + 1) % 100) for t in (ts[0], ts[-1])], 'sentinel2': {}, 'estacions': None}
+        for clau, z in (('area', ZT), ('cadi', ZONA_OMBRA)):
+            per = {t: dif.get(z, {}).get(t) for t in ts}
+            tots = [v for l in per.values() if l for v in l]
+            if tots:
+                mt = [st.mean(l) for l in per.values() if l]
+                out['sentinel2'][clau] = {'dif_punts': round(st.mean(tots), 1), 'n': len(tots),
+                                          'min_temporada': round(min(mt), 1), 'max_temporada': round(max(mt), 1)}
+        ks = [k for k in comuns if temporada(k[1]) in ts]
+        if ks:
+            par = lambda q: matriu_parelles([(q[k]['satel_lit_neu'] == '1', q[k]['neu_terreny'] == '1') for k in ks])
+            a, b = par(md), par(s2)
+            fn = {}
+            for k in ks:
+                if s2[k]['neu_terreny'] == '1' and s2[k]['satel_lit_neu'] == '0' and md[k]['satel_lit_neu'] == '0':
+                    fn[s2[k]['estacio']] = fn.get(s2[k]['estacio'], 0) + 1
+            pitjor = max(sorted(fn), key=fn.get) if fn else None
+            out['estacions'] = {'n': a['n'], 'exactitud_modis': round(a['exactitud'], 3), 'kappa_modis': round(a['kappa'], 2),
+                                'exactitud_s2': round(b['exactitud'], 3), 'kappa_s2': round(b['kappa'], 2),
+                                'cap_dels_dos_veu_neu': sum(fn.values()), 'pitjor_estacio': pitjor,
+                                'pitjor_n': fn.get(pitjor, 0)}
+        return out
+    ultima = max((t for z in dif.values() for t in z), default=None)
+    if ultima is None:
+        return None
+    return {'mesos': list(MESOS_HIVERN), 'min_vist_pct': MIN_VIST, 'zona_ombra': ZONA_OMBRA,
+            'abans': grup(list(range(MODIS_PRIMER, MODIS_CANVI))),
+            'despres': [grup([t]) for t in range(MODIS_CANVI, ultima + 1)]}
+
+
 def main():
     est, gruix = estacions_i_gruix()
     out = {'versio': VERSIO, 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
@@ -726,7 +808,8 @@ def main():
            'habitual': dispersio_habitual(),
            'soroll_superficie': soroll_superficie(),
            's2_modis': s2_modis(),
-           'representativitat': representativitat()}
+           'representativitat': representativitat(),
+           'modis_hiverns': modis_hiverns()}
     out['cota_prevista'] = valida_previsio(out['regla_isoterma'].get('casos', []))
     out['episodis'] = valida_episodis(est, gruix, out['soroll_superficie'])
     with open(D('validacio_productes.json'), 'w', encoding='utf-8') as fh:
