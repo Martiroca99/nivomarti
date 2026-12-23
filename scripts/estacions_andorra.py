@@ -56,6 +56,13 @@ def baixa(cami, params):
             time.sleep(5 * (intent + 1))
 
 
+def baixa_hores(codi, inici, fi):
+    """Pàgina amb la taula horària d'una estació, dies sencers d'inici a fi (també la fa servir revisio/estacions.py)."""
+    return baixa('/climatologia/list2', [
+        ('estacio', codi), ('dia_desde', inici.day), ('mes_desde', inici.month), ('any_desde', inici.year), ('mesura', 1),
+        ('dia_hasta', fi.day), ('mes_hasta', fi.month), ('any_hasta', fi.year)] + [('dades', d) for d in DADES])
+
+
 def numero(t):
     m = re.match(r'\s*(-?\d+(?:[.,]\d+)?)', t)
     return float(m.group(1).replace(',', '.')) if m else None
@@ -136,9 +143,7 @@ def main(sortida):
     llista = []
     for codi in ESTACIONS:
         try:
-            files = llegeix_hores(baixa('/climatologia/list2', [
-                ('estacio', codi), ('dia_desde', inici.day), ('mes_desde', inici.month), ('any_desde', inici.year), ('mesura', 1),
-                ('dia_hasta', avui.day), ('mes_hasta', avui.month), ('any_hasta', avui.year)] + [('dades', d) for d in DADES]))
+            files = llegeix_hores(baixa_hores(codi, inici, avui))
         except OSError as err:
             print('%s: sense sèrie horària (%s)' % (codi, err))
             files = []

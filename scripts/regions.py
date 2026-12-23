@@ -177,6 +177,7 @@ def genera_andorra(html):
     # ---- blocs sense dades d'aquesta regió
     p.treu('<details class="mes-context dia-a-dia" id="dia-a-dia">')
     p.patro(r'  <!-- Dia a dia entre imatges Sentinel-2.*?-->\n', '')
+    p.patro(r'  <p class="rd-l" id="rd-nadal".*?</p>\n', '')     # el Nadal de MODIS (resposta.js)
     p.patro(r'<div class="grafic ample"><div class="cap-grafic"><h3>Satèl·lit vs\. gruix a l\'estació</h3>.*?(?=\n  </div>\n  <div class="grafic tendencia-portada")', '')
     p.treu('<div class="grafic tendencia-portada" id="tend-bloc" hidden>')
     p.canvia('Rànquing de temporades · Satèl·lit vs. gruix a l\'estació · La neu des del 2000', 'Rànquing de temporades')
@@ -215,6 +216,7 @@ def genera_andorra(html):
     p.canvia("'\\u00a0% de ' + num(AREA_TOTA_KM2) + '\\u00a0km² per sobre de ' + num(1000) + '\\u00a0m'", "'\\u00a0% del país'")
     p.canvia("'\\u00a0% de la zona')", "'\\u00a0% de la parròquia')")
     p.canvia("la zona més nevada, amb el ' + p + ' del terreny cobert.", "la parròquia més nevada, amb el ' + p + ' del terreny cobert.")
+    p.canvia('no només de la zona triada.', 'no només de la parròquia triada.')
     p.canvia('. Mira com ha canviat la neu des del 2000 a Clima i tendències', '. Mira-ho al gràfic amb els altres hiverns')
     p.canvia('Càlcul automàtic diari amb Google Earth Engine, quan', 'Càlcul automàtic diari, quan')
     # El laboratori només té les zones del Pirineu català

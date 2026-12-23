@@ -314,7 +314,7 @@
       if (a.visible >= 100) { document.querySelectorAll('.llegenda-neu .ln-nuvol').forEach(function (i) { i.parentNode.hidden = true; }); }
       if (a.mapa && a.mapa.capes && window.capaNeu) {
         // De prop, la neu una mica transparent: s'hi han de llegir el relleu i els noms
-        var neu = window.capaNeu(a.mapa, { opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
+        var neu = window.capaNeu(a.mapa, { noms: true, opacity: 0.62, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(mapa);
         if (window.colorNeuSegonsFons && orto) { window.colorNeuSegonsFons(mapa, neu, [orto]); }
       }
     }).catch(function () {});

@@ -292,10 +292,10 @@
     if (e.tipus === 'lloc') {
       // Indicador de neu com el de la fitxa (arc), amb la xifra desada tal qual
       var pn = parseFloat(String(e.pct).replace(',', '.')), arc = isFinite(pn) ? Math.max(0, Math.min(100, pn)) : 0;
-      var col = !isFinite(pn) ? '#8a94a6' : pn >= 70 ? '#1d4ed8' : pn >= 40 ? '#3b82f6' : pn >= 15 ? '#93c5fd' : '#c9a27a';
+      var col = !isFinite(pn) ? '#8a94a6' : 'var(--neu-' + (pn >= 70 ? 'p70' : pn >= 40 ? 'p40' : pn >= 15 ? 'p15' : 'p0') + ')';
       h += '<p class="s-sub">' + esc(e.sub) + '</p><div class="s-veredicte"><svg viewBox="0 0 120 70" class="m-indicador s-indicador" role="img" aria-label="' + esc(e.pct) + '">' +
         '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>' +
-        '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="' + col + '" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="' + arc + ' 100"/>' +
+        '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" class="m-arc" style="stroke:' + col + '" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="' + arc + ' 100"/>' +
         '<text x="60" y="58" text-anchor="middle" class="m-pct">' + esc(e.pct) + '</text></svg><div><p class="m-frase">' + esc(e.frase) + '</p><p class="m-explica">' + esc(e.explica) + '</p></div></div>';
     }
     // Al mòbil: xifra sense valor o amb explicació llarga, tota la fila; les curtes, de dues en dues (com a la fitxa)
@@ -364,7 +364,7 @@
     if (V.capa) { V.mapa.removeLayer(V.capa); }
     V.capa = L.featureGroup().addTo(V.mapa);
     if (e.mapa && e.mapa.capes) {
-      capaDesada(e, { opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(V.capa);
+      capaDesada(e, { pane: window.planolNeu ? window.planolNeu(V.mapa) : 'overlayPane', opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' }).addTo(V.capa);
     }
     if (e.tipus === 'ruta') {
       var m = e.punts, ini = 0;

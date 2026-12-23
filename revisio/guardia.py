@@ -18,7 +18,7 @@ A més:
   - llegeix els avisos de les captures d'ahir/avui (job «captures» de revisio.yml: text trepitjat o tallat,
     menú incomplet al mòbil, text sense traduir, imatges trencades...) i els compta com a errors, perquè
     la tasca que l'executa els arregli abans que els vegi ningú;
-  - mira si alguna estació de la XEMA dona lectures estranyes (revisio/estacions.py). Surten a «estacions» de l'informe, no
+  - mira si alguna estació de la XEMA o d'Andorra dona lectures estranyes (revisio/estacions.py). Surten a «estacions» de l'informe, no
     als errors: no hi ha res per arreglar, però les «noves» s'han de dir al responsable del web.
 
 Surt amb codi 0 si tot està bé al final, 1 si alguna cosa ha fallat o no s'ha pogut llançar.
@@ -272,7 +272,7 @@ def main():
 
     try:
         informe['estacions'] = estacions.informe()
-    except (OSError, ValueError, KeyError, RuntimeError) as e:
+    except (OSError, ValueError, KeyError, RuntimeError) as e:   # si només falta Andorra, surt a «sense_font»
         informe['errors'].append(f"[estacions] no puc llegir les lectures de la XEMA ({e})")
 
     print('=====GUARDIA_JSON=====')

@@ -16,8 +16,8 @@
 (function () {
   'use strict';
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
-  var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
-  var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
+  var V_GRUIX = '38', V_TEMP = '32';
+  var VENTS = [['30', '31', '50'], ['48', '49', '53'], ['46', '47', '56']];   // [velocitat, direcció, ratxa] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
   var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
@@ -102,8 +102,8 @@
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } });
-      var llista = "('" + codis.join("','") + "')", vars = [V_TEMP, V_RATXA];
-      VENTS.forEach(function (v) { vars.push(v[0], v[1]); });
+      var llista = "('" + codis.join("','") + "')", vars = [V_TEMP];
+      VENTS.forEach(function (v) { vars.push(v[0], v[1], v[2]); });
       return Promise.all([
         socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: 'codi_estacio in ' + llista, $limit: 500 }),
         socrata('nzvn-apee', { $select: 'codi_estacio, codi_variable, valor_lectura, data_lectura',
@@ -135,9 +135,9 @@
             if (glacat(w[v[0]].tot)) { est.glacat = true; return true; }
             est.vent = Math.round(w[v[0]].v * 3.6);
             if (w[v[1]]) { est.dir = w[v[1]].v; }
+            if (w[v[2]]) { est.ratxa = Math.round(w[v[2]].v * 3.6); }
             return true;
           });
-          if (w[V_RATXA] && !est.glacat) { est.ratxa = Math.round(w[V_RATXA].v * 3.6); }
           if (w[V_TEMP]) { est.temp = w[V_TEMP].v; }
           return est;
         }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
