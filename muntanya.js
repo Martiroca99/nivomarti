@@ -20,7 +20,7 @@
   var LANG = (document.documentElement.lang || 'ca').slice(0, 2);
   var W = {
     ca: { loc: 'ca-ES', or: ORIENT, vessant: 'vessant {0}', orientacio: 'orientació {0}', pla: 'terreny pla', zona: 'zona {0}', ratlla: 'a la ratlla de la zona {0}', fora: 'fora de l\'àmbit · zona més propera: {0}',
-      bpaFora: 'Fora de les zones del BPA de l\'ICGC', bpaForaD: 'Aquest lloc queda fora de les zones del butlletí de l\'ICGC i no en donem cap grau. Consulta el butlletí d\'allaus d\'aquell territori.', bpaObre: 'Obre bpa.icgc.cat',
+      bpaFora: 'Fora de les zones del BPA de l\'ICGC', bpaForaD: 'Aquest lloc queda fora de les zones del butlletí de l\'ICGC i no en donem cap grau. Consulta el butlletí oficial d\'aquell territori:', bpaAltres: ['França', 'o'],
       senseAlt: 'No s\'ha pogut obtenir l\'altitud d\'aquest punt, i sense altitud no se\'n pot calcular la neu ni la cota.', reintenta: 'Torna-ho a provar', puntEst: 'Xifra del terreny del voltant del punt de l\'estació, no de les pistes. ',
       franja: 'A la zona, el {0} % del terreny entre {1} i {2} m{3} està nevat', orientat: ' orientat a {0}', local: 'en un radi de 500 m del punt el satèl·lit hi veu un {0} % de neu', localTapat: 'en un radi de 500 m del punt no se sap: els núvols en tapaven el {0} %',
       totTapat: 'Els núvols tapaven el {0} % de l\'entorn d\'aquest lloc i el terreny de la mateixa altitud i orientació de la zona: no es pot dir si hi ha neu',
@@ -32,7 +32,7 @@
         dia: ['El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sota {2}.', 'El {3} la cota de neu era a {0}\u00a0m, {1}\u00a0m per sobre {2}.', 'El {3} la cota de neu era a {0}\u00a0m, pràcticament a l\'altitud {2}.', 'El {3} no es podia calcular la cota de neu: la neu no cobria prou terreny.', 'El {3} la neu arribava per sota de 1.000\u00a0m.'],
         peu: 'La franja blava, o un punt per sota de la línia discontínua, marca els dies en què la cota de neu és per sota {0}: a aquesta altitud ja hi ha neu en més de la meitat del terreny.', peuSense: ' Els triangles de dalt són dies sense cota: la neu no cobria la meitat del terreny, o només en algunes franges d\'altitud.' } },
     es: { loc: 'es-ES', or: { N: 'norte', E: 'este', S: 'sur', O: 'oeste' }, vessant: 'vertiente {0}', orientacio: 'orientación {0}', pla: 'terreno llano', zona: 'zona {0}', ratlla: 'en el límite de la zona {0}', fora: 'fuera del ámbito · zona más cercana: {0}',
-      bpaFora: 'Fuera de las zonas del BPA del ICGC', bpaForaD: 'Este lugar queda fuera de las zonas del boletín del ICGC y no damos ningún grado. Consulta el boletín de aludes de ese territorio.', bpaObre: 'Abre bpa.icgc.cat',
+      bpaFora: 'Fuera de las zonas del BPA del ICGC', bpaForaD: 'Este lugar queda fuera de las zonas del boletín del ICGC y no damos ningún grado. Consulta el boletín oficial de ese territorio:', bpaAltres: ['Francia', 'o'],
       senseAlt: 'No se ha podido obtener la altitud de este punto, y sin altitud no se puede calcular su nieve ni la cota.', reintenta: 'Vuelve a intentarlo', puntEst: 'Cifra del terreno alrededor del punto de la estación, no de las pistas. ',
       franja: 'En la zona, el {0} % del terreno entre {1} y {2} m{3} está nevado', orientat: ' orientado al {0}', local: 'en un radio de 500 m del punto el satélite ve un {0} % de nieve', localTapat: 'en un radio de 500 m del punto no se sabe: las nubes tapaban el {0} %',
       totTapat: 'Las nubes tapaban el {0} % del entorno de este lugar y el terreno de la misma altitud y orientación de la zona: no se puede decir si hay nieve',
@@ -44,7 +44,7 @@
         dia: ['El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por debajo {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, {1}\u00a0m por encima {2}.', 'El {3} la cota de nieve estaba a {0}\u00a0m, prácticamente a la altitud {2}.', 'El {3} no se podía calcular la cota de nieve: la nieve no cubría suficiente terreno.', 'El {3} la nieve llegaba por debajo de 1.000\u00a0m.'],
         peu: 'La franja azul, o un punto por debajo de la línea discontinua, marca los días en que la cota de nieve está por debajo {0}: a esa altitud ya hay nieve en más de la mitad del terreno.', peuSense: ' Los triángulos de arriba son días sin cota: la nieve no cubría la mitad del terreno, o solo en algunas franjas de altitud.' } },
     en: { loc: 'en-GB', or: { N: 'north', E: 'east', S: 'south', O: 'west' }, vessant: '{0}-facing slope', orientacio: '{0}-facing', pla: 'flat ground', zona: 'zone {0}', ratlla: 'on the edge of zone {0}', fora: 'outside the study area · nearest zone: {0}',
-      bpaFora: 'Outside the ICGC bulletin (BPA) zones', bpaForaD: 'This place is outside the zones of the ICGC bulletin, so no danger level is given. Check the avalanche bulletin for that territory.', bpaObre: 'Open bpa.icgc.cat',
+      bpaFora: 'Outside the ICGC bulletin (BPA) zones', bpaForaD: 'This place is outside the zones of the ICGC bulletin, so no danger level is given. Check the official bulletin for that territory:', bpaAltres: ['France', 'or'],
       senseAlt: 'The altitude of this point could not be obtained, and without it neither its snow nor the snow line can be worked out.', reintenta: 'Try again', puntEst: 'Figure for the ground around the resort\'s point, not for the pistes. ',
       franja: 'In this zone, {0} % of the ground between {1} and {2} m{3} is snow-covered', orientat: ' facing {0}', local: 'within 500 m of the point the satellite sees {0} % snow', localTapat: 'within 500 m of the point it is unknown: clouds hid {0} % of it',
       totTapat: 'Clouds hid {0} % of the surroundings of this place and the ground at the same altitude and aspect in the zone, so we cannot tell whether there is snow',
@@ -622,7 +622,7 @@
     bpaGrau = 0;
     if (foraBpa(ll)) {
       $('k-bpa').textContent = '–'; $('k-bpa-d').innerHTML = '<span translate="no">' + esc(LW.bpaFora) + '</span>';
-      $('f-bpa').innerHTML = '<p class="peu" translate="no">' + esc(LW.bpaForaD) + ' <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">' + LW.bpaObre + '</a>.</p>';
+      $('f-bpa').innerHTML = '<p class="peu" translate="no">' + esc(LW.bpaForaD) + ' <a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Andorra (meteo.ad)</a> ' + LW.bpaAltres[1] + ' <a href="https://meteofrance.com/meteo-montagne" target="_blank" rel="noopener">' + LW.bpaAltres[0] + ' (Météo-France)</a>.</p>';
       document.dispatchEvent(new CustomEvent('muntanya:bpa', { detail: ll }));
       return;
     }
@@ -636,7 +636,7 @@
       if (!z) { throw new Error('zona'); }
       var g = bpaGrau = Bpa.grau(z);
       $('k-bpa').innerHTML = g ? '<span class="m-grau g' + g + '" style="background:' + GRAUS[g][1] + '">' + g + '</span> ' + GRAUS[g][0] : 'Sense grau';
-      $('k-bpa-d').innerHTML = g ? (Bpa.frase(z) || esc(z.nom_zona)) : 'Nota informativa: poca neu';
+      $('k-bpa-d').innerHTML = g ? (Bpa.frase(z) || esc(z.nom_zona)) : 'Nota informativa: llegeix-la al butlletí';
       var probs = (z.problems || []).slice().sort(function (a, b) { return (a.priority || 9) - (b.priority || 9); })
         .map(function (p) { return '<span>' + esc(p.tipus_situacio) + '</span>'; }).join('');
       var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]

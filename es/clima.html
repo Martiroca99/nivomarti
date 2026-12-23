@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=49659fcf"></script>
+  <script src="i18n/es.js?v=a696df4b"></script>
   <script src="i18n/idioma.js?v=10"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
@@ -619,7 +619,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="grafics ind-clima" id="ind-hist">
-    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Cuánto cuesta cada grado (MODIS y ERA5-Land, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Qué muestra.</b> Cada punto es una temporada desde el 2000: a la derecha, los inviernos más cálidos (temperatura media de diciembre a febrero, ERA5-Land); arriba, las temporadas con más días de nieve (MODIS). La recta resume cuántos días de nieve se pierden, de media, por cada grado más de invierno.</p><p><b>Cómo leerlo.</b> Cuanto más inclinada es la recta, más sensible es la zona a la temperatura. La franja «entre … y …» es el intervalo de confianza del 95 %: donde está, con toda probabilidad, la pendiente real.</p><p><b>Cuidado.</b> Es lo que ha pasado desde el 2000, no una proyección del futuro. Los inviernos cálidos a menudo son también secos: la recta mezcla el efecto de la temperatura y el de la precipitación. Solo se da la cifra si la relación es estadísticamente clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-grau">Método →</a></p></div></div>
+    <div class="grafic ample" id="grau"><div class="cap-grafic"><h3>Cuánto cuesta cada grado (MODIS y ERA5-Land, contexto) <a class="beta" href="es/com-funciona.html#estat-validacio" title="Estimación aún no validada. Mira el estado de validación de cada dato.">BETA</a></h3><div class="ajuda" id="aj-grau" hidden><p><b>Qué muestra.</b> Cada punto es una temporada desde el 2000: a la derecha, los inviernos más cálidos (temperatura media de diciembre a febrero, ERA5-Land); arriba, las temporadas con más días de nieve (MODIS). La recta resume cuántos días de nieve se pierden, de media, por cada grado más de invierno.</p><p><b>Cómo leerlo.</b> Cuanto más inclinada es la recta, más sensible es la zona a la temperatura. La franja «entre … y …» es el intervalo de confianza del 95 %: el margen de incertidumbre de la pendiente, calculado solo con estas temporadas.</p><p><b>Cuidado.</b> Es lo que ha pasado desde el 2000, no una proyección del futuro. Los inviernos cálidos a menudo son también secos: la recta mezcla el efecto de la temperatura y el de la precipitación. Solo se da la cifra si la relación es estadísticamente clara (p &lt; 0,05).</p><p class="ajuda-mes"><a href="es/com-funciona.html#ind-grau">Método →</a></p></div></div>
       <div class="ind-xifra"><span class="valor" id="grau-v">–</span><span class="detall" id="grau-d"></span></div>
       <div class="lloc"><canvas id="g-grau" aria-label="Días de nieve de cada temporada frente a la temperatura del invierno, con la recta de regresión"></canvas></div>
       <p class="nota-grafic" id="t-grau"></p>
@@ -649,7 +649,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="etiqueta">Isoterma de 0 °C</span><span class="valor" id="k-iso">–</span><span class="detall" id="k-iso-d"></span></div>
   </div>
   <div class="grafics">
-    <div class="grafic ample"><div class="cap-grafic"><h3>Contexto desde 2000 (MODIS): % de superficie nevada</h3><div class="ajuda" id="aj-sca" hidden><p><b>Qué muestra.</b> El % de la zona cubierto de nieve, día a día, según los satélites MODIS, comparado con todas las temporadas desde 2000.</p><p><b>Cómo leerlo.</b> La línea de color es la temporada; la discontinua, la media; la franja gris contiene 8 de cada 10 temporadas (percentiles 10–90). Por encima de la franja, la temporada va excepcionalmente nevada.</p><p><b>Atención.</b> MODIS tiene píxeles de 500 m: no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días. Por eso este % no coincide con el de la portada.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-percentil">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
+    <div class="grafic ample"><div class="cap-grafic"><h3>Contexto desde 2000 (MODIS): % de superficie nevada</h3><div class="ajuda" id="aj-sca" hidden><p><b>Qué muestra.</b> El % de la zona cubierto de nieve, día a día, según los satélites MODIS, comparado con todas las temporadas desde 2000.</p><p><b>Cómo leerlo.</b> La línea de color es la temporada; la discontinua, la media; la franja gris contiene 8 de cada 10 temporadas (percentiles 10–90). Por encima de la franja, ese día hay más superficie nevada que en 9 de cada 10 temporadas.</p><p><b>Atención.</b> MODIS tiene píxeles de 500 m: no ve el detalle de las manchas pequeñas y en invierno suele dar más superficie nevada que Sentinel-2 en los mismos días. Por eso este % no coincide con el de la portada.</p><p class="ajuda-mes"><a href="es/com-funciona.html#glossari-percentil">Más en el glosario →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="es/laboratori.html#m=s&amp;c=s2_pct.0.t.a~modis_pct.0.t.a&amp;h=1" data-zona="c-zona" title="Abre este gráfico en el laboratorio para compararlo con otras zonas, temporadas o fuentes">Compara</a></div>
       <div class="lloc lloc-alt"><canvas id="g-sca"></canvas></div>
       <p class="nota-grafic" id="t-sca"></p>
       <p class="nota-grafic nota-context"><b>Esto es contexto, no la cifra de hoy.</b> La cifra de referencia es la de Sentinel-2 (arriba, «% de lo habitual»): compara con las temporadas desde 2017 y ve mejor las manchas, por eso las dos pueden no coincidir. <a href="es/validacio.html#s2-modis">Por qué →</a></p></div>
@@ -718,7 +718,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="lloc"><canvas id="g-swe"></canvas></div><p class="nota-grafic" id="t-swe"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Nieve caída y fusión (mm de agua por día)</h3></div>
       <div class="lloc"><canvas id="g-bal"></canvas></div><p class="nota-grafic clau-grafic" id="k-bal" hidden></p>
-      <p class="nota-grafic">Barras hacia arriba: nieve nueva. Barras hacia abajo: nieve fundida. 1 mm = 1 litro por metro cuadrado.</p></div>
+      <p class="nota-grafic">Barras hacia arriba: nieve caída. Barras hacia abajo: nieve fundida. 1 mm = 1 litro por metro cuadrado.</p></div>
   </div>
 </section>
 
@@ -801,9 +801,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=58" defer></script>
+<script src="clima.js?v=59" defer></script>
 <script src="landsat-fotos.js?v=7" defer></script>
 <script src="atles.js?v=12" defer></script>
-<script src="grans-nevades.js?v=3" defer></script>
+<script src="grans-nevades.js?v=4" defer></script>
 </body>
 </html>
