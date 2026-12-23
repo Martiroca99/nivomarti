@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=ee034305"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/es.js?v=5fbadbf8"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <title>¿Hay nieve en Espot Esquí? Pistas nevadas y mapa</title>
   <meta name="description" content="¿Hay nieve en Espot Esquí? 62 % de las pistas con nieve según el Sentinel-2 el 15 de diciembre de 2026, nieve por altitud y comparación con lo habitual.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/estacions/espot.html">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/espot.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/espot.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/espot.html">
@@ -566,7 +566,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div><p class="m-frase">Nieve en buena parte de las pistas</p><p class="m-explica">Parte de las pistas con nieve (píxeles de 20 m que tocan una pista), según la imagen Sentinel-2 del 15 de diciembre de 2026.</p><p class="m-explica">El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el <a href="https://www.espotesqui.cat/" target="_blank" rel="noopener">parte de la estación</a>.</p></div>
   </div>
   <p class="ll-sortir"><a href="es/muntanya.html#espot"><i class="ll-ic" aria-hidden="true"></i>Peligro de aludes para tu día de salida y dónde mirar la previsión oficial →</a></p>
-  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">61 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">25 km</span><span class="detall">22 pistas · <a href="https://www.espotesqui.cat/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Norte</span><span class="detall">68 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Muy por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 11 %, habitual 64 % (temporadas 2018-19 a 2024-25)</span></div></div>
+  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">61 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">25 km</span><span class="detall">22 pistas · <a href="https://www.espotesqui.cat/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Norte</span><span class="detall">68 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Muy por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 11 %, habitual 64 % (temporadas 2018-19 a 2024-25)</span></div><div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">Espesor de nieve estimado</span><span class="valor"><span>–</span></span><span class="detall">se calcula con las lecturas de ahora de las estaciones</span></div></div>
     <div class="grafics">
     <div class="grafic"><h3>Visto por el satélite</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Nieve</span><span><i class="ln-clapes"></i>Manchas de nieve</span><span><i class="ln-nuvol"></i>Nube: no se ve</span></p><p class="peu">En azul, la nieve detectada el 15 de diciembre. Las líneas rojas son las pistas (OpenStreetMap).</p></div>
     <div class="grafic"><h3>Nieve por altitud en las pistas</h3><div class="ll-barres"><div class="ll-barra"><span>1.500–1.700 m</span><div><i style="width:12%;background:#c9a27a"></i></div><b>12 %</b></div><div class="ll-barra"><span>1.700–1.900 m</span><div><i style="width:26%;background:#93c5fd"></i></div><b>26 %</b></div><div class="ll-barra"><span>1.900–2.100 m</span><div><i style="width:70%;background:#1d4ed8"></i></div><b>70 %</b></div><div class="ll-barra"><span>2.100–2.300 m</span><div><i style="width:87%;background:#1d4ed8"></i></div><b>87 %</b></div></div><p class="peu">Parte de las pistas con nieve en cada franja de 200 m (imagen del 15 de diciembre).</p></div>
@@ -595,9 +595,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=27" defer></script>
-<script>window.LLOC = {"tipus": "estacio", "id": "espot", "nom": "Espot Esquí", "pct": 62, "data": "2026-12-15", "lat": 42.5461, "lon": 1.0763, "caixa": [[42.5373, 1.0677], [42.5636, 1.0939]]};</script>
+<script>window.LLOC = {"tipus": "estacio", "id": "espot", "nom": "Espot Esquí", "pct": 62, "data": "2026-12-15", "lat": 42.5461, "lon": 1.0763, "caixa": [[42.5373, 1.0677], [42.5636, 1.0939]], "gx": {"p": [[[1530, 50, 0], [1550, 60, 0], [1530, 60, 0], [1560, 60, 0], [1580, 50, 0], [1600, 50, 0], [1600, 50, 0], [1610, 50, 0], [1640, 60, 0], [1660, 50, 0], [1680, 60, 0], [1680, 50, 0], [1700, 70, 0], [1710, 50, 1], [1720, 40, 0], [1730, 40, 0], [1760, 50, 0], [1770, 40, 0], [1760, 70, 0], [1770, 40, 0], [1780, 70, 0], [1810, 40, 0], [1780, 70, 0], [1810, 60, 0], [1820, 70, 0], [1840, 40, 0], [1850, 50, 0], [1860, 30, 0], [1860, 30, 1], [1870, 50, 0], [1880, 40, 0], [1880, 40, 1], [1880, 60, 0], [1880, 50, 0], [1900, 30, 1], [1900, 10, 0]], [[2110, 60, 1], [2100, 0, 1], [2090, 70, 0], [2130, 80, 1], [2110, 70, 1], [2120, 10, 0], [2130, 70, 1], [2120, 30, 1], [2140, 60, 1], [2120, 50, 1], [2140, 30, 1], [2140, 80, 0], [2150, 70, 1], [2150, 60, 1], [2170, 70, 1], [2170, 60, 1], [2170, 60, 1], [2160, 70, 1], [2180, 30, 0], [2190, 80, 1], [2200, 40, 1], [2200, 80, 0], [2200, 30, 1], [2210, 20, 1], [2210, 10, 1], [2220, 60, 1], [2220, -10, 1], [2240, 30, 1], [2240, -40, 0], [2250, 50, 1], [2250, -40, 0], [2240, -50, 0], [2270, -40, 0], [2290, -40, 0], [2260, 60, 1], [2290, -20, 1]]], "js": ["xema-mapa.js?v=23", "gruix.js?v=5"], "t": {"que": "de nieve natural, de abajo arriba de las pistas", "marge": ". Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones"}}};</script>
 <script src="raco.js?v=16" defer></script>
-<script src="llocs.js?v=30" defer></script>
+<script src="llocs.js?v=31" defer></script>
 <script src="targeta.js?v=16" defer></script>
 </body>
 </html>

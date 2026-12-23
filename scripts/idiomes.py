@@ -9,7 +9,7 @@ Si un text no hi és, la pàgina traduïda el deixa en català: mai es trenca re
 Els textos que creen els scripts (gràfics, fitxes, taules...) els tradueix i18n/idioma.js
 al navegador amb el mateix diccionari.
 """
-import json, os, re, sys, hashlib, html as htmlmod
+import functools, json, os, re, sys, hashlib, html as htmlmod
 
 import xifra_portada   # la xifra del dia, escrita a la portada en cada idioma
 import cronica_portada # última crònica, escrita a cronica.html en cada idioma
@@ -332,7 +332,7 @@ def genera(idioma, dic, falten):
 _FONTS = None
 
 
-V_IDIOMA = '11'   # versió d'i18n/idioma.js: puja-la quan el canviïs
+V_IDIOMA = '12'   # versió d'i18n/idioma.js: puja-la quan el canviïs
 # Pàgines que porten a la capçalera només els textos que necessiten per arrencar (i18n/<idioma>-<pàgina>.js, ~5 KB comprimit
 # en lloc de ~50): al mòbil lent, el diccionari general endarreria més de mig segon el mapa de la crònica
 DIC_CURT = ('cronica.html',)
@@ -409,6 +409,48 @@ def fonts_execucio():
 TALL = re.compile(r'\{\d+\}|[-−+]?\d[\d.,:]*|[·:;,()|—–/=→←↑↓«»"\[\]]|\s-\s')
 
 
+PARAULA = re.compile(r'[^\W\d_]+')
+
+
+class Cercador:
+    """«t in fonts», molt més de pressa (la recerca directa són uns 40 s per execució): els textos no tenen salts de línia i,
+    per tant, només cal mirar les línies on surten les seves paraules."""
+    def __init__(self, fonts):
+        self.linies = list(dict.fromkeys(fonts.split('\n')))
+        self.on = {}                       # paraula -> línies on surt
+        for i, l in enumerate(self.linies):
+            for p in set(PARAULA.findall(l)):
+                self.on.setdefault(p, []).append(i)
+        self.juntes = '\n'.join(self.on)
+
+    def linies_amb(self, tros):
+        """Línies on surt una paraula que conté aquest tros de paraula."""
+        res, i = set(), self.juntes.find(tros)
+        while i >= 0:
+            ini, fi = self.juntes.rfind('\n', 0, i) + 1, self.juntes.find('\n', i)
+            fi = len(self.juntes) if fi < 0 else fi
+            res.update(self.on[self.juntes[ini:fi]])
+            i = self.juntes.find(tros, fi)
+        return res
+
+    def __contains__(self, t):
+        ps = PARAULA.findall(t)
+        if not ps:
+            return any(t in l for l in self.linies)
+        # Les paraules de dins hi han de ser senceres; la primera i l'última poden ser només un tros d'una altra
+        dins = ps[1:-1]
+        if any(p not in self.on for p in dins):
+            return False
+        candidates = min((self.on[p] for p in dins), key=len) if dins else self.linies_amb(max(ps, key=len))
+        return any(t in self.linies[i] for i in candidates)
+
+
+@functools.lru_cache(maxsize=4)
+def cercador(fonts):
+    return Cercador(fonts)
+
+
+@functools.lru_cache(maxsize=None)
 def surt_dels_scripts(k, fonts):
     """Cert si cada tros amb lletres del text català surt en algun script o dada: llavors el navegador el pot
     necessitar per als textos que escriuen els scripts en arrencar."""
@@ -417,7 +459,7 @@ def surt_dels_scripts(k, fonts):
         tros = tros.strip(' .!?…\'')
         if len(tros) < 3 or not LLETRES.search(tros):
             continue
-        if tros not in fonts:
+        if tros not in cercador(fonts):
             return False
     return True
 

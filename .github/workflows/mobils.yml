@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: mobils-${{ github.ref }}
@@ -20,8 +21,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+      # Si l'únic que ha canviat des de l'última prova bona és que s'hi ha portat main, no es torna a provar: publica.yml ja prova la suma
+      - name: Ja provat?
+        id: provat
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAP: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/ja_provat.py "$CAP" "$GITHUB_WORKFLOW_REF"
       - run: pip install -q selenium==4.35.0
+        if: '!steps.provat.outputs.si'
       - name: Activa KVM
+        if: '!steps.provat.outputs.si'
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
@@ -30,6 +41,7 @@ jobs:
       # n'engega un de nou i es continua per la pàgina on s'havia quedat. Un error del web, en canvi, falla de seguida.
       - uses: reactivecircus/android-emulator-runner@v2
         id: primer
+        if: '!steps.provat.outputs.si'
         continue-on-error: true
         with: &emulador
           api-level: 36
@@ -46,10 +58,10 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         if: steps.primer.outcome == 'failure' && steps.mira.outcome == 'success'
         with: *emulador
-      - if: always()
+      - if: always() && !steps.provat.outputs.si
         run: cat mobils/*.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && !steps.provat.outputs.si
         with:
           name: mobils-android
           path: mobils/
