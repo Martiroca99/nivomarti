@@ -56,6 +56,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>/* Les dades del dia es demanen ABANS dels fulls d'estil: un script de darrere no s'executa fins que han arribat tots (~1 s al
+     mòbil). La capa de neu no: és grossa i trauria amplada de banda als estils; la demana l'script de més avall. */
+  if (window.fetch) { window.preActual = fetch('dades/actual.json', { cache: 'no-cache' }); window.preActual.catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
@@ -203,7 +206,7 @@
     var pre = {}, cua = [], fet = false, comencat = false;
     function demana(f, cau) {
       if (!pre[f] && window.fetch) {
-        pre[f] = fetch(f, { cache: cau || 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+        pre[f] = (f === 'dades/actual.json' && window.preActual || fetch(f, { cache: cau || 'no-cache' })).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
         pre[f].catch(function () {});
       }
     }
@@ -217,7 +220,7 @@
         if (!m || !m.capes) { return; }
         var v = '?v=' + encodeURIComponent(m.data);
         if (m.capes.neu_blanc) {   // capa blanca ja feta (scripts/neu_blanca.py): es precarrega com a imatge
-          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
           // Vista prèvia: la mateixa capa, encaixada com la deixarà el mapa, mentre es carrega Leaflet (creaMapa la treu)
           var previa = window.posaPrevia = function () {
             var c = document.getElementById('mapa-int'); if (!c) { return; }   // encara no s'ha llegit: ho crida el script de just després del mapa
