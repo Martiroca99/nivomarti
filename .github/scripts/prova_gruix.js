@@ -1,21 +1,30 @@
 #!/usr/bin/env node
-// El mapa «Gruix de neu» (gruix.js) ha de donar el mateix que la calibració amb què se n'ha mesurat l'error
-// (qualitat/gruix/calibra_gruix.py): cada estació calculada sense les seves dades, tres dies reals (qualitat/gruix/proves.json).
+// El mapa «Gruix de neu» (gruix.js) ha de donar el mateix que el programa amb què se n'ha mesurat l'error (qualitat/gruix/v6/gruix_v6.py):
+// cada estació calculada sense les seves dades, en set dies reals, sense límit i amb una vista sense neu deu dies abans (qualitat/gruix/proves_v6.json).
 const path = require('path'), arrel = path.join(__dirname, '..', '..');
-const G = require(path.join(arrel, 'gruix.js')), M = require(path.join(arrel, 'dades/gruix_model.json')), casos = require(path.join(arrel, 'qualitat/gruix/proves.json'));
+const G = require(path.join(arrel, 'gruix.js')), M = require(path.join(arrel, 'dades/gruix_model.json')), V = require(path.join(arrel, 'dades/gruix_v6.json'));
 let pitjor = 0, n = 0, mal = 0;
-for (const c of casos) {
-  const est = c.estacions.map(e => ({ ...e, v: e.gruix }));
-  for (const e of est) {
-    const aj = G.ajusta(M, est.filter(x => x !== e));
-    const g = G.gruix(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0), d = Math.abs(g - c.esperat[e.codi]);
-    pitjor = Math.max(pitjor, d); n++;
-    const sd = G.desviacio(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0), q = G.interval(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0, g);
-    if (!(Math.abs(sd - c.sd[e.codi]) <= 0.001 && q.p10 >= 0 && q.p10 <= g + 0.001 && q.p90 >= g)) { mal++; console.error(`${c.dia} ${e.codi}: marge ${sd} ${JSON.stringify(q)}, calibració ${c.sd[e.codi]}`); }
-    if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
+for (const c of require(path.join(arrel, 'qualitat/gruix/proves_v6.json'))) {
+  const ara = {}, inc = {};
+  for (const [k, s] of Object.entries(c.series)) {
+    const v = s[s.length - 1], bons = s.filter(x => x !== null);
+    if (v !== null) { ara[k] = v; if (s[0] !== null || bons.length > 0.6 * s.length) { inc[k] = v - Math.min(...bons); } }
   }
-  if (G.ajusta(M, est.slice(0, 5)) !== null) { mal++; console.error('amb 5 estacions no s\'ha de calcular res'); }
+  for (const [k, esperat] of Object.entries(c.esperat)) {
+    const e = V.est[k], prop = (q, x) => q === k || Math.hypot((x.lat - e.lat) * 111.3, (x.lon - e.lon) * 82.1) < 0.3;
+    const o = { lat: e.lat, lon: e.lon, alt: e.z, nord: e.nord, p: e.p, r: G.rampa(e.pend), r5: 0, t: e.t.map((t, i) => t / V.apres.tpi_sd[i]) };
+    const aj = G.ajusta6(V, ara, c.dia, prop), a = G.punt6(aj, o), b = G.punt6(aj, o, G.guany6(V, inc, prop));
+    [a.cinc, a.apres, a.g, b.cinc, b.apres, b.g].forEach((g, i) => {
+      if (esperat[i] === null) { return; }
+      const d = Math.abs(g - esperat[i]); pitjor = Math.max(pitjor, d); n++;
+      if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${k} (${i}): gruix.js ${g.toFixed(2)} cm, programa ${esperat[i]} cm`); }
+    });
+    const q = G.interval6(V, a.g);
+    if (!(a.g === 0 || a.g >= V.tall_cm) || !(q.p10 >= 0 && q.p10 <= a.g && q.p90 >= a.g)) { mal++; console.error(`${c.dia} ${k}: tall o marge impossible`, a.g, q); }
+  }
+  if (G.ajusta6(V, Object.fromEntries(Object.entries(ara).slice(0, 5)), c.dia) !== null) { mal++; console.error('amb 5 estacions no s\'ha de calcular res'); }
 }
+if (n < 1000) { mal++; console.error('hi ha massa pocs casos', n); }
 const M24 = G.model24(M);   // neu nova i canvi en 24 h (qualitat/gruix/calibra_24h.py)
 for (const c of require(path.join(arrel, 'qualitat/gruix/proves_24h.json'))) {
   for (const e of c.estacions) {
@@ -32,6 +41,9 @@ for (const f of fs.readdirSync(dies)) {
   for (const [c, e] of est) {
     const be = ['g', 'p', 'c'].every(k => e[k].length === llarg) && e.g.every(v => v === null || (v >= 0 && v <= 400)) && e.p.every((v, i) => (v === null) === (e.c[i] === null) && v >= 0);
     if (!be || !(e.lat > 42 && e.lat < 43 && e.lon > 0.5 && e.lon < 2.6 && e.z >= M.z_min)) { mal++; console.error(f, c, 'dades impossibles'); }
+  }
+  for (const [c, { g }] of Object.entries(H.fr || {})) {   // estacions franceses: un valor al dia
+    if (!V.est[c] || !V.est[c].fr || g.length > llarg || !g.every(v => v === null || (v >= 0 && v <= 500))) { mal++; console.error(f, c, 'dades franceses impossibles'); }
   }
 }
 // ruta.js i neu3d.js baixen els mateixos fitxers que la portada: si es canvia la versió d'un, s'ha de canviar a tot arreu
