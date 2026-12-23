@@ -6,6 +6,8 @@ Per a cada ruta (llista RUTES: sortida, punts de pas, cim):
   segueix com a mínim el 60 %). Si no, és un traçat APROXIMAT: el camí de menys cost sobre el relleu Copernicus GLO-30 (30 m) entre els punts de pas,
      que evita els pendents forts (cost = distància × (1 + ((pendent − 20°) / 8)²) a partir de 20°; >45° gairebé prohibit).
      No és la traça d'una guia: només indica per on passa la ruta habitual (font = 'relleu').
+  Alguns trams (punt de pas marcat 'camins') no surten del relleu: segueixen punt per punt els camins d'OpenStreetMap
+  (context_osm.json), on el relleu de 30 m no distingeix el pas bo d'una paret.
 Coordenades dels cims: dades/cims.json (OpenStreetMap); refugis: dades/refugis.json; sortides: dades/rutes/sortides_osm.json.
 Les dades del dia (neu sobre la ruta) les calcula scripts/llocs.py.
 """
@@ -17,6 +19,12 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = os.path.join(ARREL, 'dades', 'relleu')
 
 # id, nom de la ruta, cim (nom a cims.json o [lat, lon]), sortida (nom, [lat, lon] de reserva), punts de pas [[nom, lat, lon]], id de cims/ si en té
+# Un punt de pas pot dur un quart camp, que diu com es va d'allà al següent:
+#   'camins'  pels camins d'OpenStreetMap, el més curt (cap de grimpada difícil: SAC_FORA)
+#   'nom'     no és cap punt del traçat, només s'anomena (un estany que la ruta voreja)
+# Pica d'Estats: del Port de Sotllo NO es puja per la cresta. Es baixa uns metres al vessant francès, es flanqueja per
+# sota la cara nord fins al coll de Riufred (2.981 m) i d'allà al cim pel carener (guia de Rutes Pirineus i camins
+# d'OpenStreetMap, que hi coincideixen). A OpenStreetMap el coll es diu «Col de Riufret»; el «Port de Riufred» és un altre pas.
 RUTES = [
     ['puigmal-nuria', 'Puigmal des de Núria', "Puigmal d'Err", ['Núria', 42.3970, 2.1535], [], 'puigmal'],
     ['puigmal-fontalba', 'Puigmal des de Fontalba', "Puigmal d'Err", ['Coll de Fontalba', 42.3681, 2.1450], [], 'puigmal'],
@@ -27,7 +35,8 @@ RUTES = [
     ['puigpedros-malniu', 'Puigpedrós des de Malniu', 'Puigpedrós', ['Refugi de Malniu', 42.4644, 1.7860], [], 'puigpedros'],
     ['puigllancada-coll-pal', 'Puigllançada des del Coll de Pal', 'Puigllançada', ['Coll de Pal', 42.3039, 1.9222], [], None],
     ['vulturo-prat-aguilo', "Vulturó des del Prat d'Aguiló", 'Vulturó', ["Refugi Prat d'Aguiló", 42.2972, 1.7141], [], 'vulturo'],
-    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879], ['Estany de Sotllo', 42.651, 1.38335], ["Estany d'Estats", 42.65754, 1.38978], ['Port de Sotllo', 42.66877, 1.39187, 'recte']], 'pica-estats'],
+    ['pica-estats-vallferrera', "Pica d'Estats des de la Vallferrera", "Pica d'Estats", ['Pla de Boet', 42.6178, 1.3910], [['Refugi de Vallferrera', 42.6251, 1.3879, 'camins'], ['Estany de Sotllo', 42.651, 1.38335, 'nom'],
+        ["Estany d'Estats", 42.65754, 1.38978, 'nom'], ['Port de Sotllo', 42.66877, 1.39187, 'camins'], ['Coll de Riufred', 42.6708, 1.40223, 'camins']], 'pica-estats'],
     ['monteixo-pla-selva', 'Monteixo des del Pla de la Selva', 'Monteixo', ['Pla de la Selva', 42.6210, 1.3435], [], 'monteixo'],
     ['certascan-graus', 'Certascan des de Graus', 'Pic de Certascan', ['Masia Bordes de Graus', 42.6706, 1.2351], [['Cabana de Guerossos', 42.69918, 1.25802], ['Coll de Certascan', 42.70591, 1.28116]], 'certascan'],
     ['peguera-sant-maurici', 'Peguera des de Sant Maurici', 'Pic de Peguera', ['Refugi Ernest Mallafré', 42.5788, 1.0091], [], 'peguera'],
@@ -94,6 +103,40 @@ def marca_osm(A, x0, y0, trams):
 # colls, passos entre estanys). Costen un 60 %; els de grau alpí (sac_scale alpine_*: grimpades, roca) no tenen avantatge.
 FAC_CAMI = 0.6
 SAC_ALPI = ('alpine_hiking', 'demanding_alpine_hiking', 'difficult_alpine_hiking')
+SAC_FORA = ('demanding_alpine_hiking', 'difficult_alpine_hiking')     # els trams 'camins' no hi passen mai
+
+
+def per_camins(camins, a, b):
+    """El camí més curt de a a b [(lat, lon)] pels camins d'OpenStreetMap, sense els de SAC_FORA. Els extrems, al node més proper."""
+    m = lambda p, q: math.hypot((p[0] - q[0]) * 110574, (p[1] - q[1]) * 111320 * math.cos(math.radians(p[0])))
+    G = {}
+    for _, sac, _, l in camins:
+        if sac in SAC_FORA:
+            continue
+        for p, q in zip(l, l[1:]):
+            p, q = tuple(p), tuple(q)
+            G.setdefault(p, {})[q] = G.setdefault(q, {})[p] = m(p, q)
+    na, nb = (min(G, key=lambda q: m(p, q)) for p in (a, b))
+    for p, q in ((a, na), (b, nb)):
+        if m(p, q) > 60:
+            raise SystemExit('Cap camí d\'OpenStreetMap a menys de 60 m de %s' % (p,))
+    dist, prev, cua = {na: 0.0}, {}, [(0.0, na)]
+    while cua:
+        d, u = heapq.heappop(cua)
+        if u == nb:
+            break
+        if d > dist[u]:
+            continue
+        for v, w in G[u].items():
+            if d + w < dist.get(v, float('inf')):
+                dist[v], prev[v] = d + w, u
+                heapq.heappush(cua, (d + w, v))
+    if nb not in dist:
+        raise SystemExit('Els camins d\'OpenStreetMap no uneixen %s i %s' % (a, b))
+    out = [nb]
+    while out[-1] != na:
+        out.append(prev[out[-1]])
+    return [a] + out[::-1] + [b]
 
 
 def cami(A, S, a, b, lat, M=None):
@@ -268,7 +311,8 @@ def main():
         cl, co, calt = cim_coord(cim, cims)
         (sl, so), font_s = sortida_coord(sort, sort_osm)
         cx = ctx.get(idd, {})
-        punts = [(sl, so)] + [lloc_osm(q[0], q[1], q[2], cx.get('llocs', [])) for q in pas] + [(cl, co)]
+        fites = [q for q in pas if q[3:] != ['nom']]
+        punts = [(sl, so)] + [lloc_osm(q[0], q[1], q[2], cx.get('llocs', [])) for q in fites] + [(cl, co)]
         la = [q[0] for q in punts]
         lo = [q[1] for q in punts]
         m = 0.02
@@ -279,21 +323,19 @@ def main():
         M = marca_osm(A, x0, y0, trams)
         Mc = marca_osm(A, x0, y0, [[c[2], '', c[3]] for c in cx.get('camins', []) if c[1] not in SAC_ALPI])
         F = np.where(M, 0.35, np.where(Mc, FAC_CAMI, 1.0))
-        # 'recte' al punt de pas: d'allà al següent, en línia recta (carenes curtes cap al cim que el relleu de 30 m
-        # fa semblar massa dretes i el camí de menys cost voltaria; sovint s'hi va a peu amb els esquís a la motxilla)
-        recte = [False] + [len(q) > 3 and q[3] == 'recte' for q in pas] + [False]
-        tot = []
+        coord = lambda i, j: [I['nord'] - (i + y0 + 0.5) * I['pas_lat'], I['oest'] + (j + x0 + 0.5) * I['pas_lon']]
+        tot, ll = [], []
         for k, (q1, q2) in enumerate(zip(punts, punts[1:])):
-            if recte[k]:
-                (i1, j1), (i2, j2) = cel(q1), cel(q2)
-                nn = max(abs(i2 - i1), abs(j2 - j1), 1)
-                c = [(round(i1 + (i2 - i1) * t / nn), round(j1 + (j2 - j1) * t / nn)) for t in range(nn + 1)]
+            if k and fites[k - 1][3:] == ['camins']:
+                t = [list(q) for q in per_camins(cx['camins'], q1, q2)]
+                c = [cel(q) for q in t]
             else:
                 c = cami(A, S, cel(q1), cel(q2), (s + n) / 2, F)
+                t = [coord(i, j) for i, j in c]
             tot += c if not tot else c[1:]
+            ll += t if not ll else t[1:]
         part_osm = sum(1 for i, j in tot if M[i, j]) / len(tot)
         part_cami = sum(1 for i, j in tot if M[i, j] or Mc[i, j]) / len(tot)
-        ll = [[I['nord'] - (i + y0 + 0.5) * I['pas_lat'], I['oest'] + (j + x0 + 0.5) * I['pas_lon']] for i, j in tot]
         ll[0], ll[-1] = [sl, so], [cl, co]
         ll = simplifica(ll, 12)
         ll = [[round(a, 5), round(b, 5)] for a, b in ll]
