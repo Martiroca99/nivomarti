@@ -46,7 +46,7 @@ class Github:
             self.runs['revisio.yml'].insert(0, self.run('workflow_run', self.ara + dt.timedelta(minutes=1)))
 
 
-def guardia(github):
+def guardia(github, estacions=lambda: {'noves': [], 'en_curs': []}):
     """Executa el guardià sencer a l'hora de `github` i torna (workflows llançats en aquesta passada, informe)."""
     class Rellotge(dt.datetime):
         @classmethod
@@ -60,6 +60,7 @@ def guardia(github):
     G.publicacio = lambda prova: (True, 'publicació al dia')
     G.workflows_fallats = lambda: []
     G.avisos_captures = G.avisos_visitants = lambda: ([], None)
+    G.estacions = type('estacions', (), {'informe': staticmethod(estacions)})
     sortida, argv = io.StringIO(), sys.argv
     sys.argv = ['guardia.py']
     try:
@@ -97,6 +98,18 @@ mira('en marxa: no se\'n llança una altra', guardia(g)[0], [])
 # La d'ahir al migdia no compta per avui
 g = Github(hora(5, 42), {'actualitza.yml': [('schedule', hora(13, 52, 22))]})
 mira('la d\'ahir no compta per avui', guardia(g)[0], ['actualitza.yml'])
+
+# Les estacions amb lectures estranyes surten a l'informe sense ser cap error; si la XEMA no respon, sí que ho és
+g = Github(hora(7, 30), {})
+informe = guardia(g, lambda: {'noves': ['Boí (2.537 m): prova'], 'en_curs': []})[1]
+mira('una estació estranya no és un error', (informe['estacions']['noves'], informe['errors']), (['Boí (2.537 m): prova'], []))
+
+
+def sense_xarxa():
+    raise OSError('sense xarxa')
+
+
+mira('sense XEMA, la resta de l\'informe surt igual', [x[:11] for x in guardia(g, sense_xarxa)[1]['errors']], ['[estacions]'])
 
 if errors:
     sys.exit('%d proves fallades' % len(errors))
