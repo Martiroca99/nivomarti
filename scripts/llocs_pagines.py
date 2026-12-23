@@ -1007,6 +1007,7 @@ TR = {
         'calca_talls': 'Primer tram llarg de neu a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
         'calca0_talls': 'Primer tram llarg de neu des de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
         'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.', 'fora_d': ' Un {0}\u00a0% del recorregut surt de l\'àmbit del mapa de neu: allà no hi ha dades i no compta.',
+        'apart_d': ' Un {0}\u00a0% del recorregut surt de les zones del web (França o Aragó): la neu d\'allà es calcula a part, amb la mateixa imatge i la mateixa regla, però amb una altra màscara de núvols.',
         'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
         'k_dret': "Terreny de 30° o més", 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevat el {1}\u00a0% d\'aquest terreny', 'k_dret_or': '; sobretot vessants {0}',
         'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC', 'k_bpa_dn': 'zones {0} · butlletí ICGC',
@@ -1036,6 +1037,7 @@ TR = {
         'calca_talls': 'Primer tramo largo de nieve a partir de los {0}\u00a0m, a {1}\u00a0km de la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
         'calca0_talls': 'Primer tramo largo de nieve desde la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
         'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.', 'fora_d': ' Un {0}\u00a0% del recorrido sale del ámbito del mapa de nieve: allí no hay datos y no cuenta.',
+        'apart_d': ' Un {0}\u00a0% del recorrido sale de las zonas de la web (Francia o Aragón): la nieve de allí se calcula aparte, con la misma imagen y la misma regla, pero con otra máscara de nubes.',
         'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
         'k_dret': 'Terreno de 30° o más', 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevado el {1}\u00a0% de este terreno', 'k_dret_or': '; sobre todo vertientes {0}',
         'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC', 'k_bpa_dn': 'zonas {0} · boletín ICGC',
@@ -1065,6 +1067,7 @@ TR = {
         'calca_talls': 'First long stretch of snow from {0}\u00a0m, {1}\u00a0km from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
         'calca0_talls': 'First long stretch of snow from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
         'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.', 'fora_d': ' {0}\u00a0% of the route leaves the area of the snow map: there is no data there and it does not count.',
+        'apart_d': ' {0}\u00a0% of the route leaves the zones of this site (into France or Aragon): the snow there is computed separately, with the same image and the same rule but a different cloud mask.',
         'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
         'k_dret': 'Terrain of 30° or more', 'k_dret_d': 'out of {2}\u00a0km of route (within ~60\u00a0m); {1}\u00a0% of this terrain has snow', 'k_dret_or': '; slopes mostly facing {0}',
         'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': '{0} zone · ICGC bulletin', 'k_bpa_dn': '{0} zones · ICGC bulletin',
@@ -1189,6 +1192,18 @@ NOTA_RUTA = {
         'ca': "<b>El tram final.</b> Del Port de Sotllo no es puja per la cresta: es baixen uns metres al vessant francès, es flanqueja fins al coll de Riufred (2.981\u00a0m) i d'allà es puja al cim pel carener. El flanqueig és dret i orientat al nord, i el butlletí de l'ICGC no cobreix el vessant francès: mira també el de <a href=\"https://meteofrance.com/\" target=\"_blank\" rel=\"noopener\">Météo-France</a>.",
         'es': '<b>El tramo final.</b> Del Port de Sotllo no se sube por la cresta: se bajan unos metros por la vertiente francesa, se flanquea hasta el collado de Riufred (2.981\u00a0m) y de allí se sube a la cumbre por la arista. El flanqueo es empinado y está orientado al norte, y el boletín del ICGC no cubre la vertiente francesa: mira también el de <a href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a>.',
         'en': '<b>The final stretch.</b> From the Port de Sotllo the route does not follow the ridge: it drops a few metres on the French side, traverses to the Coll de Riufred (2,981\u00a0m) and climbs to the summit from there. The traverse is steep and north-facing, and the ICGC bulletin does not cover the French side: check the <a href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a> one too.'},
+    'peguera-sant-maurici': {
+        'ca': '<b>El tram final.</b> De la Collada de Monestero al cim hi ha una grimpada per blocs i una canal de roca (graus I i II), amb passos exposats. A l\'hivern és més difícil.',
+        'es': '<b>El tramo final.</b> De la Collada de Monestero a la cumbre hay una trepada por bloques y una canal de roca (grados I y II), con pasos expuestos. En invierno es más difícil.',
+        'en': '<b>The final stretch.</b> From the Collada de Monestero to the summit there is scrambling over boulders and up a rock gully (grades I and II), with exposed steps. It is harder in winter.'},
+    'comaloforno-cavallers': {
+        'ca': '<b>El tram final.</b> L\'últim tros fins al cim no es fa amb esquís: és una grimpada per roca o neu dreta, amb passos exposats. L\'embassament de Cavallers es voreja per la riba est; no el travessis encara que sembli glaçat.',
+        'es': '<b>El tramo final.</b> El último trozo hasta la cumbre no se hace con esquís: es una trepada por roca o nieve empinada, con pasos expuestos. El embalse de Cavallers se bordea por la orilla este; no lo cruces aunque parezca helado.',
+        'en': '<b>The final stretch.</b> The last part to the summit is not skied: it is a scramble on rock or steep snow, with exposed steps. The route skirts the Cavallers reservoir along its east shore; do not cross it even if it looks frozen.'},
+    'molieres-hospital': {
+        'ca': '<b>El tram final.</b> Per arribar al Coret de Molières cal superar un mur curt de roca, una mica exposat. Del coret al cim se segueix el carener.',
+        'es': '<b>El tramo final.</b> Para llegar al Coret de Molières hay que superar un muro corto de roca, algo expuesto. Del collado a la cumbre se sigue la arista.',
+        'en': '<b>The final stretch.</b> Reaching the Coret de Molières means climbing a short, slightly exposed rock wall. From the pass the route follows the ridge to the summit.'},
 }
 
 
@@ -1206,7 +1221,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
     calca = t['calca_no'] if not cal else f(t[('calca0' if cal['d'] <= 100 else 'calca') + talls], nf(cal['alt'], l), km_txt(cal['d'], l), cal['nu_pct'])
     # Primer on es calcen els esquís (el que vol saber qui hi va); després com es calcula la xifra
     expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '') +
-            (f(t['fora_d'], c['parts']['fora']) if c['parts']['fora'] >= 5 else '')]
+            (f(t['fora_d'], c['parts']['fora']) if c['parts']['fora'] >= 5 else '') + (f(t['apart_d'], c['apart']) if c.get('apart', 0) >= 1 else '')]
     # El nom del cim, el mateix que a la seva pàgina (l'OSM diu «Puigmal d'Err», «Pic de Maubermé»...)
     cim_nom = r['cims'][rt['cim_id']]['nom'] if rt.get('cim_id') in r['cims'] else rt['cim']
     puja = max(rt['puja'], c['cim_alt'] - c['alt_ini'])
