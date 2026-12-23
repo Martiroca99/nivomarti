@@ -82,7 +82,7 @@
     var txt = [['Perill', z.perill_text], ['Estat del mantell', z.text_estat_mantell], ['Distribució', z.text_distribucio], ['Tendència', z.text_tendencia], ['', z.nota_text]]
       .filter(function (t) { return t[1] && String(t[1]).trim(); }).map(function (t) { return '<p>' + (t[0] ? '<b>' + t[0] + ':</b> ' : '') + '<span lang="ca" translate="no">' + esc(String(t[1]).trim()) + '</span></p>'; }).join(''); if (txt) { txt += (document.documentElement.lang || 'ca').slice(0, 2) !== 'ca' ? '<p class="peu bpa-nota-ca">Text oficial de l\'ICGC, només en català.</p>' : ''; }  // el text del butlletí no es tradueix (lang="ca")
     $('al-zona').innerHTML = '<div class="bpa-grau">' + (g ? '<div class="num g' + g + '" style="' + (g < 5 ? 'background:' + GRAUS[g][1] : '') + '">' + g + '</div>' : '<div class="num g0">–</div>') +
-      '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? Bpa.frase(z) : 'Nota informativa (poca neu)') + '</span></div></div>' +
+      '<div class="nom">' + (g ? GRAUS[g][0] : 'Sense grau') + '<span class="sub">' + (g ? Bpa.frase(z) : 'Nota informativa: llegeix-la al butlletí') + '</span></div></div>' +
       (probs ? '<div class="bpa-problemes">' + probs + '</div>' : '') + '<div class="rosa-nival" data-zona="' + esc(nom) + '"></div>' + (txt ? '<div class="m-bpa-text">' + txt + '</div>' : '') +
       '<p class="peu"><a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí complet a bpa.icgc.cat →</a></p>';
     rosaNival(nom);

@@ -3,6 +3,7 @@ name: Rellotge
 # Llegeix les estacions d'Andorra cada 20 minuts. Els horaris de GitHub («schedule») no serveixen: el 23-XII-2026 va fer 1 de les
 # 30 lectures programades en 10 hores. Aquí l'espera la fa el temporitzador de l'entorn «rellotge» (Settings > Environments >
 # rellotge > Wait timer: 20 minutes), que no ocupa cap màquina. En acabar, demana la lectura i es torna a engegar.
+# També engega «Neu d'Andorra» si GitHub se n'ha saltat l'horari (les 4, les 14 i les 18 UTC).
 # Si la cadena es trenca, la reprèn la propera publicació del web o l'horari. Per aturar-la: Actions > Rellotge > Disable workflow.
 on:
   workflow_dispatch:
@@ -41,3 +42,11 @@ jobs:
           fi
           gh workflow run estacions-andorra.yml --ref main || echo "::warning::No s'ha pogut demanar la lectura"
           gh workflow run rellotge.yml --ref main
+          # Últim torn que ja hauria d'haver corregut (amb 15 minuts de marge per si GitHub l'engega) i última execució a main
+          ara=$(( $(date +%s) - 900 )); torn=$(date -u -d "yesterday 18:11" +%s)
+          for h in 04 14 18; do t=$(date -u -d "today $h:11" +%s); if [ "$t" -le "$ara" ]; then torn=$t; fi; done
+          ultima=$(gh api "repos/$GH_REPO/actions/workflows/andorra.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].created_at // empty')
+          if [ -n "$ultima" ] && [ "$(date -d "$ultima" +%s)" -lt "$torn" ]; then
+            echo "La neu d'Andorra no ha corregut des de $ultima: s'engega"
+            gh workflow run andorra.yml --ref main || echo "::warning::No s'ha pogut engegar la neu d'Andorra"
+          fi

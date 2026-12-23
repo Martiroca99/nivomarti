@@ -71,6 +71,28 @@
   if (foto) { if (foto.complete && foto.naturalWidth) { foto.classList.add('carregada'); } else { foto.addEventListener('load', function () { foto.classList.add('carregada'); }); } }
   quanEsVegi(tall, function () { tall.classList.add('vista'); }, 0.15);
 
+  // ---------- Gruix estimat ara (gruix.js, la mateixa regla que el mapa «Gruix de neu» de la portada) ----------
+  // Es demana quan la xifra s'acosta a la pantalla. És una estimació amb un error gran: sempre amb el marge al costat.
+  var gx = document.getElementById('ll-gruix');
+  if (gx && L0 && L0.gx) {
+    var vaGruix = function () {
+      var t = L0.gx.t, val = gx.querySelector('.valor'), det = gx.querySelector('.detall');
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p); }).then(function (r) {
+        var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
+        var tot = v[v.length - 1] === 0 && v[0] === 0;
+        val.textContent = tot ? t.gens : '≈ ' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + ' cm';
+        det.textContent = t.que + t.marge.replace('{0}', dalt.p10).replace('{1}', dalt.p90) + ' ';
+        var a = document.createElement('a');
+        a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
+        det.appendChild(a);
+      }).catch(function () { det.textContent = t.falla; });
+    };
+    if ('IntersectionObserver' in window) {
+      var ioGx = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { ioGx.disconnect(); vaGruix(); } }, { rootMargin: '300px' });
+      ioGx.observe(gx);
+    } else { vaGruix(); }
+  }
+
   // ---------- Gràfic de la temporada: zoom i etiqueta de cada punt ----------
   [].forEach.call(document.querySelectorAll('.ll-temp-caixa'), function (caixa) {
     var bz = caixa.querySelector('.ll-boto-zoom'), tip = caixa.querySelector('.ll-tip');
@@ -121,7 +143,7 @@
       if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
       var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
       if (window.GpxNeu) { fes(); return; }
-      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=3'; sc.onload = fes;
+      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes;
       sc.onerror = function () { location.href = bg.getAttribute('href'); };
       document.head.appendChild(sc);
     });

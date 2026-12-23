@@ -486,7 +486,7 @@
       var ig = ultimDiaGrafic(t, iw), d = dataIdx(t, ig), v = ez.swe[ig], m = cl && climaDia(cl.mitjana, d);
       if (m && m >= 5) {
         fr.push(v < 1 ? 'Segons el model ERA5-Land del gràfic, el ' + dataLlarga(d) + ' gairebé no hi havia aigua a la neu.' :
-          'Segons el model ERA5-Land del gràfic, el ' + dataLlarga(d) + ' hi havia un ' + num(100 * v / m) + ' % de l\'aigua normal per aquella data.');
+          'Segons el model ERA5-Land del gràfic, el ' + dataLlarga(d) + ' hi havia un ' + num(100 * v / m) + ' % de l\'aigua mitjana per aquella data.');
       }
       if (aa) {
         fr.push(aa.hm3 < 0.5 ? 'La xifra d\'ara és ' + (aa.hm3 <= 0 ? 'pràcticament 0' : 'menys d\'1') + ' hm³ (estimació BETA, Sentinel-2 + estacions, ' + dataCurta(aa.data) + ').' :
@@ -525,7 +525,7 @@
     { k: 't_hivern', nom: 'Temperatura d\'hivern', unitat: '°C', dec: 1, calor: true, titol: 'Temperatura mitjana de desembre a febrer', desc: 'Temperatura mitjana a 2 m per sobre dels 1.000 m, de desembre a febrer (ERA5-Land).' },
     { k: 'isoterma_hivern', nom: 'Isoterma d\'hivern', unitat: 'm', calor: true, nomesTota: true, titol: 'Isoterma de 0 °C mitjana de desembre a març', desc: 'Altitud mitjana de la isoterma de 0 °C de desembre a març, sempre amb les mateixes 10 estacions de la XEMA. Només per a tota l\'àrea, des de la temporada 2002-03.',
       // ERA5: qualitat/proves/isoterma_era5.py (hiverns 1959-60 a 2025-26)
-      context: 'A llarg termini la pujada és més lenta: 53 m per dècada entre els hiverns de 1959-60 i 2025-26 (interval del 95 %: de +26 a +79), segons la reanàlisi ERA5.' },
+      context: 'A llarg termini la pujada estimada és menor, tot i que els intervals se solapen: 53 m per dècada entre els hiverns de 1959-60 i 2025-26 (interval del 95 %: de +26 a +79), segons la reanàlisi ERA5.' },
     { k: 'albedo_primavera', nom: 'Albedo de primavera', unitat: '%', unitatPendent: 'punts', dec: 1, titol: 'Albedo mitjà de la neu al març i l\'abril', desc: 'Com més baix, més bruta o envellida és la neu i més de pressa es fon.' }
   ];
   function pintaXipsMetrica() {

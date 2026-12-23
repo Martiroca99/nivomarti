@@ -8,9 +8,12 @@ on:
   schedule:
     - cron: '29 9 5 * *'        # el dia 5 de cada mes a les 09:29 UTC (després de la validació del dia 4)
   push:
-    paths:
+    branches: [main]
+    paths: &fitxers
       - 'qualitat/*.py'
       - '.github/workflows/qualitat.yml'
+  pull_request:                 # prova: ho calcula tot però no desa res
+    paths: *fitxers
   workflow_dispatch:
 
 permissions:
@@ -38,6 +41,7 @@ jobs:
       - name: Validació
         run: python qualitat/valida_productes.py
       - name: Desa
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

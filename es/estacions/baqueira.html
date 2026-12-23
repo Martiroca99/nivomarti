@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=4f59cb65"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/es.js?v=d1d5c614"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <title>¿Hay nieve en Baqueira Beret? Pistas nevadas y mapa</title>
   <meta name="description" content="¿Hay nieve en Baqueira Beret? 95 % de las pistas con nieve según el Sentinel-2 el 15 de diciembre de 2026, nieve por altitud y comparación con lo habitual.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/estacions/baqueira.html">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/baqueira.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/baqueira.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/baqueira.html">
@@ -566,7 +566,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div><p class="m-frase">Pistas bien cubiertas de nieve</p><p class="m-explica">Parte de las pistas con nieve (píxeles de 20 m que tocan una pista), según la imagen Sentinel-2 del 15 de diciembre de 2026.</p><p class="m-explica">El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el <a href="https://www.baqueira.es/" target="_blank" rel="noopener">parte de la estación</a>.</p></div>
   </div>
   <p class="ll-sortir"><a href="es/muntanya.html#baqueira"><i class="ll-ic" aria-hidden="true"></i>Peligro de aludes para tu día de salida y dónde mirar la previsión oficial →</a></p>
-  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">94 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">169 km</span><span class="detall">127 pistas · <a href="https://www.baqueira.es/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Oeste</span><span class="detall">49 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 54 %, habitual 93 % (temporadas 2018-19 a 2024-25)</span></div></div>
+  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">94 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">169 km</span><span class="detall">127 pistas · <a href="https://www.baqueira.es/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Oeste</span><span class="detall">49 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 54 %, habitual 93 % (temporadas 2018-19 a 2024-25)</span></div><div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">Espesor de nieve estimado</span><span class="valor"><span>–</span></span><span class="detall">se calcula con las lecturas de ahora de las estaciones</span></div></div>
   <figure class="ll-postal"><h3>Desde el espacio, en color real</h3><div class="ll-postal-tall" style="--W:3200;--gh:1800;--x:1954.5;--y:1625.3"><div class="ll-postal-mou"><img src="dades/postal_gran.webp?v=2026-12-15" alt="Desde el espacio, en color real · Baqueira Beret" loading="lazy" decoding="async" width="3200" height="1800"></div><span class="ll-postal-pin"><i></i><b>Baqueira Beret</b></span></div><figcaption class="peu">Imagen real del satélite Sentinel-2 del 15 de diciembre de 2026, a 10 m por píxel (© Copernicus): la misma de la postal del día. Se ve cuando el satélite encuentra esta montaña bien despejada. <a href="es/postals.html#2026-12-15">Todas las postales del día →</a></figcaption></figure>
   <div class="grafics">
     <div class="grafic"><h3>Visto por el satélite</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Nieve</span><span><i class="ln-clapes"></i>Manchas de nieve</span><span><i class="ln-nuvol"></i>Nube: no se ve</span></p><p class="peu">En azul, la nieve detectada el 15 de diciembre. Las líneas rojas son las pistas (OpenStreetMap).</p></div>
@@ -596,9 +596,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=27" defer></script>
-<script>window.LLOC = {"tipus": "estacio", "id": "baqueira", "nom": "Baqueira Beret", "pct": 95, "data": "2026-12-15", "lat": 42.6957, "lon": 0.9605, "caixa": [[42.6488, 0.9342], [42.7385, 1.0041]]};</script>
+<script>window.LLOC = {"tipus": "estacio", "id": "baqueira", "nom": "Baqueira Beret", "pct": 95, "data": "2026-12-15", "lat": 42.6957, "lon": 0.9605, "caixa": [[42.6488, 0.9342], [42.7385, 1.0041]], "gx": {"p": [[[1550, -20, 0], [1660, 20, 0], [1760, 40, 0], [1810, 0, 0], [1830, -20, 1], [1840, 0, 1], [1840, 10, 1], [1860, 0, 1], [1860, 10, 1], [1860, 20, 1], [1870, 20, 1], [1870, 30, 1], [1870, 20, 1], [1880, 20, 1], [1880, 30, 1], [1890, 0, 1], [1890, 60, 1], [1890, 20, 1], [1910, 10, 1], [1910, 20, 1], [1910, 40, 1], [1910, 10, 0], [1920, 10, 1], [1920, 10, 1], [1930, 30, 1], [1920, -10, 1], [1940, 20, 1], [1940, 0, 1], [1940, 30, 1], [1950, 30, 1], [1940, 20, 1], [1940, 30, 1], [1950, 10, 1], [1960, 10, 1], [1970, 20, 1], [1970, 20, 1]], [[2250, -10, 1], [2250, 50, 1], [2250, -50, 1], [2270, -80, 1], [2250, -10, 1], [2270, -50, 1], [2280, -70, 1], [2270, 10, 1], [2270, 70, 1], [2280, -10, 1], [2280, 30, 1], [2300, 30, 1], [2300, -50, 1], [2300, -40, 1], [2310, -10, 1], [2310, 50, 1], [2310, 10, 1], [2320, -20, 1], [2320, -20, 1], [2320, -40, 1], [2330, 0, 1], [2340, 90, 1], [2360, 50, 1], [2360, -10, 1], [2370, -20, 1], [2390, 50, 1], [2380, 10, 1], [2380, 0, 1], [2390, -70, 1], [2410, -20, 1], [2440, -40, 1], [2430, -60, 1], [2440, -30, 1], [2460, -40, 1], [2470, -10, 1], [2470, -50, 1]]], "js": ["xema-mapa.js?v=23", "gruix.js?v=5"], "t": {"que": "de nieve natural, de abajo arriba de las pistas", "marge": ". Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones"}}};</script>
 <script src="raco.js?v=16" defer></script>
-<script src="llocs.js?v=29" defer></script>
+<script src="llocs.js?v=31" defer></script>
 <script src="targeta.js?v=16" defer></script>
 </body>
 </html>
