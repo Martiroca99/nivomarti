@@ -120,7 +120,7 @@
   // Neu: la capa del mapa. 1 neu, 0.5 clapes, 0 sense, -1 núvol (mateixos colors que punt.js)
   function neu(caixa) {
     return fresc('dades/actual.json').then(function (a) {
-      var m = a.mapa, v = '?v=' + encodeURIComponent(m.data);
+      var m = a.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
       var ample = (caixa.est - caixa.oest) * 111.32 * Math.cos(caixa.nord * Math.PI / 180);
       var parts = (ample < 45 && m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
       parts = parts.filter(function (p) {

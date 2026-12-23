@@ -229,6 +229,7 @@ def main():
 
     fotos = idx.get('temporades', {}).get(any_) or []
     imatges = llegeix(F_IMATGES) or {'v': 1, 'mida': idx.get('mida'), 'imatges': []}
+    imatges['mida'] = idx.get('mida')
     motiu = None
     if not data or not f_capa or not os.path.exists(os.path.join(ARREL, f_capa)):
         motiu = 'no hi ha capa de neu del mapa'

@@ -68,6 +68,8 @@ jobs:
           pip install -q 'shapely==2.2.0'
           python3 .github/scripts/prova_limits.py --prova
           python3 .github/scripts/prova_limits.py
+          pip install -q numpy Pillow
+          python3 .github/scripts/prova_capes_regions.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

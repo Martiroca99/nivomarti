@@ -471,7 +471,7 @@ document.querySelectorAll('input[name="n3-capa"]').forEach((r) => r.addEventList
 // ---------- Gruix de neu estimat ----------
 // La mateixa imatge que el mapa «Gruix de neu» de la portada (gruix.js, funció imatge), estirada sobre el relleu: ara, o el dia
 // de la setmana triada. Es calcula al navegador la primera vegada que es demana; d'una setmana a l'altra, un càlcul darrere l'altre.
-const GX_JS = ['xema-mapa.js?v=30', 'gruix.js?v=16'];   // les versions, les mateixes que a index.html (prova_gruix.js)
+const GX_JS = ['xema-mapa.js?v=30', 'gruix.js?v=17'];   // les versions, les mateixes que a index.html (prova_gruix.js)
 const gx = { codi: null, fet: null, vol: null, ocupat: false, r: null, falla: false };
 const codiGruix = () => gx.codi || (gx.codi = GX_JS.reduce((p, u) => p.then(() => new Promise((ok, ko) => {
   const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.append(sc);
@@ -585,7 +585,7 @@ function carregaDates() {
 function carregaRegio(R) {
   const A = R.carpeta + '/';
   return Promise.all([json(A + 'dades/actual.json'), json(A + 'dades/timelapse/index.json').catch(() => null)]).then(([act, idx]) => {
-    const m = act.mapa, v = '?v=' + encodeURIComponent(m.data), setmanes = {};
+    const m = act.mapa, v = '?v=' + encodeURIComponent(m.v || m.data), setmanes = {};
     Object.values((idx && idx.temporades) || {}).forEach((l) => l.forEach((f) => {
       if (f.f && !f.ara && !f.amaga) { setmanes[f.d] = [{ url: A + f.f + '?v=' + (idx.v || 1), limits: idx.limits }]; }
     }));
@@ -1056,7 +1056,7 @@ if (!suportaWebGL()) {
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
     treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
     E.actual = actual; E.regions = regions.filter(Boolean);
-    const m = actual.mapa, v = '?v=' + encodeURIComponent(m.data);
+    const m = actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
     E.avuiData = m.data;
     const parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     capes.avui = { parts: parts.map((p) => ({ url: p.fitxer + v, limits: p.limits })).concat(...E.regions.map((g) => g.parts)), suau: false }; enviaCapa('avui');

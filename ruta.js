@@ -98,7 +98,7 @@
     var m = actual && actual.mapa;
     if (!m || !m.capes) { return Promise.resolve(); }
     N.data = m.data;
-    var v = '?v=' + encodeURIComponent(m.data);
+    var v = '?v=' + encodeURIComponent(m.v || m.data);
     var parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
     N.peces = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     return Promise.resolve();
@@ -662,7 +662,7 @@
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
   // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
   // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
-  var GX_JS = ['xema-mapa.js?v=30', 'gruix.js?v=16'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  var GX_JS = ['xema-mapa.js?v=30', 'gruix.js?v=17'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
   function codiGruix() {
     return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
       return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });

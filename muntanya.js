@@ -237,7 +237,7 @@
   // ---------- Neu al voltant del punt, llegida de la capa del mapa (píxels blaus) ----------
   function carregaPixels() {
     var m = actual.mapa; if (!m || !m.capes) { return Promise.resolve(null); }
-    var src = m.capes.neu + '?v=' + encodeURIComponent(m.data);
+    var src = m.capes.neu + '?v=' + encodeURIComponent(m.v || m.data);
     // La capa fa 3000 × 1720 píxels: descodificar-la i llegir-ne els 20 MB de píxels costava ~200 ms del fil principal al
     // mòbil lent, just quan s'havia de pintar la fitxa. Es fa en un treballador (mateixos píxels); si no es pot, com abans.
     if (window.Worker && window.OffscreenCanvas && window.createImageBitmap && window.Blob && window.URL && URL.createObjectURL) {

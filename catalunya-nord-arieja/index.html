@@ -216,7 +216,7 @@
       pre['dades/actual.json'].then(function (t) {
         var m = JSON.parse(t).mapa;
         if (!m || !m.capes) { return; }
-        var v = '?v=' + encodeURIComponent(m.data);
+        var v = '?v=' + encodeURIComponent(m.v || m.data);
         if (m.capes.neu_blanc) {   // capa blanca ja feta (scripts/neu_blanca.py): es precarrega com a imatge
           var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
           // Vista prèvia: la mateixa capa, encaixada com la deixarà el mapa, mentre es carrega Leaflet (creaMapa la treu)
@@ -970,13 +970,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=184" defer></script>
+<script src="comu.js?v=185" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=28', 'terreny.js?v=2', 'xema-mapa.js?v=30',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=29', 'terreny.js?v=2', 'xema-mapa.js?v=30',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2431,8 +2431,8 @@ quanScripts(function () {
     ['comp-img-abans', 'comp-img-ara'].forEach(function (id) { document.getElementById(id).removeAttribute('data-setmanal'); });
     document.getElementById('comp-img-abans').style.background = ''; document.getElementById('comp-img-ara').style.background = '';
     var perZona = (ant.zones || {})[zona] && (ara.zones || {})[zona];
-    var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.data);
-    var fn = (perZona ? ara.zones[zona] : ara.fitxer) + '?v=' + encodeURIComponent(ara.data);
+    var fa = (perZona ? ant.zones[zona] : ant.fitxer) + '?v=' + encodeURIComponent(ant.v || ant.data);
+    var fn = (perZona ? ara.zones[zona] : ara.fitxer) + '?v=' + encodeURIComponent(ara.v || ara.data);
     var ia = document.getElementById('comp-img-abans'), ib = document.getElementById('comp-img-ara');
     // Mapes de 2.400 px (nítids a pantalles retina d'ordinador); al mòbil n'hi ha prou amb la còpia de 1.200 px (*_m.jpg).
     // Si la còpia petita no hi és, es torna a la gran.
@@ -2630,7 +2630,7 @@ quanScripts(function () {
     document.getElementById('mapa-ajuda').hidden = true;
     document.getElementById('ll-dubte').hidden = false;
     document.getElementById('mapa-peu-estatic').hidden = false;
-    var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.data);
+    var url = (teZona ? m.zones[zona] : m.fitxer) + '?v=' + encodeURIComponent(m.v || m.data);
     var img = document.getElementById('mapa-img');
     if (img.getAttribute('src') !== url) { img.src = url; }
     document.getElementById('mapa-enllac').href = url;
@@ -2653,7 +2653,7 @@ quanScripts(function () {
     obs.observe(lloc);
   }
   function creaMapa(m) {
-    var v = '?v=' + encodeURIComponent(m.data);
+    var v = '?v=' + encodeURIComponent(m.v || m.data);
     mapaL = L.map('mapa-int', { scrollWheelZoom: false, zoomSnap: 0.25, maxZoom: 15, attributionControl: true });
     if (window.mapaGran) { window.mapaGran.afegeix(mapaL); } else { window.mapaPortada = mapaL; }   // ⤢ pantalla completa al mòbil (comu.js)
     // Mapes base de l'ICGC (cobertura mundial; a Catalunya, dades pròpies de l'ICGC)
@@ -2816,7 +2816,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=16'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=17'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3675,6 +3675,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=9" defer></script>
-<script src="targeta.js?v=21" defer></script>
+<script src="targeta.js?v=22" defer></script>
 </body>
 </html>
