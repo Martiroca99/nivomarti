@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=687725c0"></script>
+  <script src="i18n/en.js?v=7204e644"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2d5de967">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <link rel="stylesheet" href="dades.css?v=32">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -845,6 +845,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Overall, big snowfalls come out right: on the 30 snowiest days, the map gives an average of 18&nbsp;cm at the stations and they measure 17. What it misses is the spot where most snow falls: when a station measures 20&nbsp;cm or more (29 on average), the map gives 18 there, because it cannot know where the peak will be. Adding precipitation from 40 stations does not fix it, so it is not used. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
     <li><b>Why 60 km:</b> in the Swiss Alps, one day's new snow is similar between stations up to about 50 or 60&nbsp;km apart, but at 5 or 10&nbsp;km it can already be quite different (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Full calculation: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
+  <h4 id="gruix-canvi">How much the depth has changed on a peak <span class="beta">BETA</span></h4>
+  <p>Each peak page also says how many centimetres it has gained or lost in 24 hours and in 7 days. A number only appears when the change is large enough to tell whether the depth is going up or down: 5&nbsp;cm in 24 hours and 10&nbsp;cm in 7 days. Below that, the page says “no clear change”.</p>
+  <details class="plec"><summary>More details</summary>
+  <ul>
+    <li><b>Calculation:</b> the same as the 24 h change map, applied to the peak. For the 7 days it uses the depth now minus the depth a week ago at each station. A peak cannot have gained more snow than is estimated there now.</li>
+    <li><b>Why these thresholds:</b> hiding each station in turn, December to April from 2021 to 2026, the average error is 2.5&nbsp;cm over 24 hours and 7.9&nbsp;cm over 7 days. When the estimate gives 5 and 10&nbsp;cm or more, the station has moved the same way about 8 times out of 10, and the opposite way 1 time out of 10.</li>
+    <li><b>Range:</b> where the measured change fell 8 times out of 10. It is wide: when a station changes by 5&nbsp;cm or more, the average error is 6&nbsp;cm over 24 hours and 10&nbsp;cm over 7 days.</li>
+    <li><b>What we do not know:</b> there is no station above 2,700&nbsp;m, and wind moves a lot of snow on the summits. That is why the page also shows the change measured at the nearest high station.</li>
+    <li><b>Comparing two places:</b> in the <a href="en/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">lab</a>, if the gap between two places is smaller than the average depth error (about 26&nbsp;cm), we do not say which has more. When it is larger, the estimate picks the right one in 83&nbsp;% of 7,997 pairs of stations.</li>
+    <li><b>The season in motion:</b> the “Play the season” button repeats the past-day calculation day after day, at half the resolution so it runs smoothly. A whole season goes three days at a time. When you pause it, that day is calculated again in full detail.</li>
+    <li><b>Càlcul complet:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
+  </ul>
+  </details>
     </details>
     <details class="plec mf"><summary><h3 id="vist">How old the observation is</h3> <span>Which day the map shows, point by point.</span></summary>
   <p>The snow map shows a single day, and the card for each point says how many days ago that was. If the point was under a cloud that day, the card shows the last time the satellite had a clear view of it and whether there was snow. This is kept pixel by pixel (~72&nbsp;m) through the season, using every image published on the map.</p>

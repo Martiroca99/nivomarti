@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=1e12bfeb"></script>
+  <script src="i18n/es.js?v=347b57f5"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cómo funciona el mapa de nieve Sentinel-2 · La nieve en cifras</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=2d5de967">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <link rel="stylesheet" href="dades.css?v=32">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -845,6 +845,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validación:</b> escondiendo cada estación, de diciembre a abril de 2021 a 2026. En los 3.029 casos con 5&nbsp;cm de nieve nueva o más (de media, 12&nbsp;cm), el error es de 5,5&nbsp;cm; con la media de las demás estaciones sería de 6,1. En conjunto, las nevadas grandes salen bien: los 30 días con más nieve, el mapa da 18&nbsp;cm de media en las estaciones y ellas miden 17. Lo que falla es el punto donde más cae: cuando una estación mide 20&nbsp;cm o más (29 de media), el mapa pone 18, porque no puede saber dónde estará el pico. Añadir la precipitación de 40 estaciones no lo arregla, y no se usa. Para el cambio de espesor, el error es de 5,9&nbsp;cm cuando cambia 5&nbsp;cm o más.</li>
     <li><b>Por qué 60 km:</b> en los Alpes suizos, la nieve nueva de un día se parece entre estaciones hasta unos 50 o 60&nbsp;km, pero a 5 o 10&nbsp;km ya puede ser bastante distinta (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Cálculo completo: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
+  <h4 id="gruix-canvi">Cuánto ha cambiado el espesor en una cumbre <span class="beta">BETA</span></h4>
+  <p>En la ficha de cada cumbre también se indica cuántos centímetros ha ganado o perdido en 24 horas y en 7 días. Solo aparece un número cuando el cambio es lo bastante grande para saber si el espesor sube o baja: 5&nbsp;cm en 24 horas y 10&nbsp;cm en 7 días. Por debajo, la ficha dice «sin cambio claro».</p>
+  <details class="plec"><summary>Más detalles</summary>
+  <ul>
+    <li><b>Cálculo:</b> el mismo del mapa de cambio en 24 h, aplicado a la cumbre. Para los 7 días se usa el espesor de ahora menos el de hace una semana en cada estación. Una cumbre no puede haber ganado más nieve de la que se estima ahora.</li>
+    <li><b>Por qué estos umbrales:</b> ocultando cada estación, de diciembre a abril de 2021 a 2026, el error medio es de 2,5&nbsp;cm en 24 horas y de 7,9&nbsp;cm en 7 días. Cuando el cálculo da 5 y 10&nbsp;cm o más, la estación ha ido hacia el mismo lado unas 8 de cada 10 veces, y hacia el contrario, 1 de cada 10.</li>
+    <li><b>Margen:</b> donde ha quedado el cambio medido 8 de cada 10 veces. Es ancho: el día que una estación cambia 5&nbsp;cm o más, el error medio es de 6&nbsp;cm en 24 horas y de 10&nbsp;cm en 7 días.</li>
+    <li><b>Qué no sabemos:</b> no hay ninguna estación por encima de los 2.700&nbsp;m, y en las cumbres el viento mueve mucha nieve. Por eso la ficha enseña al lado el cambio medido en la estación alta más cercana.</li>
+    <li><b>Comparar dos lugares:</b> en el <a href="es/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratorio</a>, si la diferencia entre dos lugares es menor que el error medio del espesor (unos 26&nbsp;cm), no se dice cuál tiene más. Cuando es mayor, el cálculo acierta cuál tiene más en el 83&nbsp;% de 7.997 parejas de estaciones.</li>
+    <li><b>La temporada en movimiento:</b> el botón «Reproduce la temporada» repite, día a día, el cálculo de los días pasados, con la mitad de resolución para que vaya fluido. Una temporada entera va de tres en tres días. Al pararla, ese día se vuelve a calcular con todo el detalle.</li>
+    <li><b>Càlcul complet:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
+  </ul>
+  </details>
     </details>
     <details class="plec mf"><summary><h3 id="vist">Cuántos días tiene la observación</h3> <span>De qué día es lo que ves en el mapa, punto por punto.</span></summary>
   <p>El mapa de nieve es de un solo día, y la ficha de cada punto dice cuántos días hace. Si aquel día el punto estaba bajo una nube, aparece la última vez que el satélite lo vio despejado y si había nieve. Se recuerda píxel a píxel (~72&nbsp;m) durante toda la temporada, con todas las imágenes que se publican en el mapa.</p>
