@@ -17,7 +17,9 @@ A més:
     ha fallat (p. ex. la targeta per a xarxes), és un error;
   - llegeix els avisos de les captures d'ahir/avui (job «captures» de revisio.yml: text trepitjat o tallat,
     menú incomplet al mòbil, text sense traduir, imatges trencades...) i els compta com a errors, perquè
-    la tasca que l'executa els arregli abans que els vegi ningú.
+    la tasca que l'executa els arregli abans que els vegi ningú;
+  - mira si alguna estació de la XEMA dona lectures estranyes (revisio/estacions.py). Surten a «estacions» de l'informe, no
+    als errors: no hi ha res per arreglar, però les «noves» s'han de dir al responsable del web.
 
 Surt amb codi 0 si tot està bé al final, 1 si alguna cosa ha fallat o no s'ha pogut llançar.
 L'últim bloc impreso entre =====GUARDIA_JSON===== i =====FI_GUARDIA_JSON===== és l'informe.
@@ -27,6 +29,8 @@ import json
 import subprocess
 import sys
 import time
+
+import estacions
 
 REPO = 'martiroca99/nivomarti'
 UTC = dt.timezone.utc
@@ -265,6 +269,11 @@ def main():
             informe['ok'].append(f'errors i lentitud dels visitants llegits de {url}')
     except (RuntimeError, ValueError) as e:
         informe['errors'].append(f"[visitants] no puc llegir l'informe ({e})")
+
+    try:
+        informe['estacions'] = estacions.informe()
+    except (OSError, ValueError, KeyError, RuntimeError) as e:
+        informe['errors'].append(f"[estacions] no puc llegir les lectures de la XEMA ({e})")
 
     print('=====GUARDIA_JSON=====')
     print(json.dumps(informe, ensure_ascii=False, indent=1))

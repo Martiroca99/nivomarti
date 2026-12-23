@@ -891,12 +891,21 @@ NOTA_EST = {
     'tavascan': {'ca': "L'esquí alpí de Tavascan és tancat des del març del 2025 (a principis de desembre del 2026 la revisió del telecadira no s'havia acabat i no hi havia data de reobertura): el mapa mostra la neu sobre el traçat de les pistes.",
                  'es': 'El esquí alpino de Tavascan está cerrado desde marzo de 2025 (a principios de diciembre de 2026 la revisión del telesilla no había terminado y no había fecha de reapertura): el mapa muestra la nieve sobre el trazado de las pistas.',
                  'en': 'Alpine skiing at Tavascan has been closed since March 2025 (in early December 2026 the chairlift overhaul was still unfinished and there was no reopening date): the map shows the snow over the layout of the pistes.'},
-    'aransa': {'ca': "OpenStreetMap només té dibuixats uns 2,5 dels 31\u00a0km de circuits d'Aransa: les xifres són només d'aquest tros.",
-               'es': 'OpenStreetMap solo tiene dibujados unos 2,5 de los 31\u00a0km de circuitos de Aransa: las cifras son solo de ese tramo.',
-               'en': 'OpenStreetMap only has about 2.5 of the 31\u00a0km of trails at Aransa: the figures are for that stretch only.'},
 }
 
-# Estació sense cap pista a OpenStreetMap (scripts/llocs.py, SENSE_PISTES): cap %, i es diu per què
+# Aransa: OpenStreetMap només té un tros dels circuits (scripts/llocs.py, SENSE_PISTES); canvia aquestes tres frases de SENSE
+SENSE_TROS = {
+    'aransa': {
+        'ca': {'fr': 'Sense xifra: circuits gairebé sense mapar', 'expl': "OpenStreetMap només té dibuixats uns 2,5 dels 31\u00a0km de circuits de {0}, i amb un tros tan petit no podem dir quina part de l'estació té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
+               'desc': "Hi ha neu a {0}? El mapa de neu del Sentinel-2 al voltant de l'estació ({1}). OpenStreetMap només té una petita part dels circuits i no en donem cap percentatge."},
+        'es': {'fr': 'Sin cifra: circuitos casi sin mapear', 'expl': 'OpenStreetMap solo tiene dibujados unos 2,5 de los 31\u00a0km de circuitos de {0}, y con un tramo tan pequeño no podemos decir qué parte de la estación tiene nieve. El mapa muestra la nieve de la última imagen Sentinel-2 ({1}) alrededor de la base de la estación.',
+               'desc': '¿Hay nieve en {0}? El mapa de nieve del Sentinel-2 alrededor de la estación ({1}). OpenStreetMap solo tiene una pequeña parte de los circuitos y no damos ningún porcentaje.'},
+        'en': {'fr': 'No figure: trails barely mapped', 'expl': 'OpenStreetMap only has about 2.5 of the 31\u00a0km of trails at {0}, too small a stretch to say what share of the resort has snow. The map shows the snow in the latest Sentinel-2 image ({1}) around the resort base.',
+               'desc': 'Is there snow at {0}? The Sentinel-2 snow map around the resort ({1}). OpenStreetMap only has a small part of its trails, so we give no percentage.'},
+    },
+}
+
+# Estació sense els circuits a OpenStreetMap (scripts/llocs.py, SENSE_PISTES): cap %, i es diu per què
 SENSE = {
     'ca': {'fr': 'Sense xifra: circuits no mapats', 'expl': "OpenStreetMap no té dibuixats els circuits de {0}, i sense el traçat no podem dir quina part té neu. El mapa mostra la neu de l'última imatge Sentinel-2 ({1}) al voltant de la base de l'estació.",
            'avis': 'Per esquiar, mira el {0}.', 'desc': "Hi ha neu a {0}? El mapa de neu del Sentinel-2 al voltant de l'estació ({1}). Els circuits no són a OpenStreetMap i no en donem cap percentatge.",
@@ -920,7 +929,7 @@ def nf1(x, l):
 
 def pagina_est(P, r, l, idd, c):
     t = T[l] if l != 'en' or c['mena'] != 'nordic' else {k: en_circuits(v) for k, v in T[l].items()}
-    sp = None if c['bandes'] else SENSE[l]      # sense pistes a OpenStreetMap: ni % ni gràfics
+    sp = None if c['bandes'] else dict(SENSE[l], **SENSE_TROS.get(idd, {}).get(l, {}))      # sense pistes a OpenStreetMap: ni % ni gràfics
     data = r['data']
     z = zona_nom(c['zona'], l)
     pct = c['pct']
@@ -997,7 +1006,7 @@ TR = {
         'calca0': 'Neu continuada des de la sortida.', 'calca': 'Neu continuada a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida: fins allà, probablement amb els esquís a la motxilla.',
         'calca_talls': 'Primer tram llarg de neu a partir dels {0}\u00a0m, a {1}\u00a0km de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
         'calca0_talls': 'Primer tram llarg de neu des de la sortida; més amunt torna a haver-hi trams sense neu ({2}\u00a0% del que queda de ruta).',
-        'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.',
+        'calca_no': 'No hi ha cap tram llarg de neu continuada.', 'nuvol': ' Un {0}\u00a0% del recorregut quedava tapat per núvols.', 'fora_d': ' Un {0}\u00a0% del recorregut surt de l\'àmbit del mapa de neu: allà no hi ha dades i no compta.',
         'k_sortida': 'Sortida', 'k_cim': 'Cim', 'k_puja': 'Desnivell i distància', 'k_puja_d': 'anada, traçat aproximat',
         'k_dret': "Terreny de 30° o més", 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevat el {1}\u00a0% d\'aquest terreny', 'k_dret_or': '; sobretot vessants {0}',
         'k_dret_cap': 'la ruta no passa per terreny de 30° o més', 'k_bpa': "Perill d'allaus avui", 'k_bpa_d': 'zona {0} · butlletí ICGC', 'k_bpa_dn': 'zones {0} · butlletí ICGC',
@@ -1026,7 +1035,7 @@ TR = {
         'calca0': 'Nieve continua desde la salida.', 'calca': 'Nieve continua a partir de los {0}\u00a0m, a {1}\u00a0km de la salida: hasta allí, probablemente con los esquís en la mochila.',
         'calca_talls': 'Primer tramo largo de nieve a partir de los {0}\u00a0m, a {1}\u00a0km de la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
         'calca0_talls': 'Primer tramo largo de nieve desde la salida; más arriba vuelve a haber tramos sin nieve ({2}\u00a0% de lo que queda de ruta).',
-        'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.',
+        'calca_no': 'No hay ningún tramo largo de nieve continua.', 'nuvol': ' Un {0}\u00a0% del recorrido quedaba tapado por nubes.', 'fora_d': ' Un {0}\u00a0% del recorrido sale del ámbito del mapa de nieve: allí no hay datos y no cuenta.',
         'k_sortida': 'Salida', 'k_cim': 'Cumbre', 'k_puja': 'Desnivel y distancia', 'k_puja_d': 'ida, trazado aproximado',
         'k_dret': 'Terreno de 30° o más', 'k_dret_d': 'de {2}\u00a0km de ruta (a ~60\u00a0m); nevado el {1}\u00a0% de este terreno', 'k_dret_or': '; sobre todo vertientes {0}',
         'k_dret_cap': 'la ruta no pasa por terreno de 30° o más', 'k_bpa': 'Peligro de aludes hoy', 'k_bpa_d': 'zona {0} · boletín ICGC', 'k_bpa_dn': 'zonas {0} · boletín ICGC',
@@ -1055,7 +1064,7 @@ TR = {
         'calca0': 'Continuous snow from the start.', 'calca': 'Continuous snow from {0}\u00a0m, {1}\u00a0km from the start: until there, probably skis on your back.',
         'calca_talls': 'First long stretch of snow from {0}\u00a0m, {1}\u00a0km from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
         'calca0_talls': 'First long stretch of snow from the start; higher up there are snow-free stretches again ({2}\u00a0% of the rest of the route).',
-        'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.',
+        'calca_no': 'There is no long stretch of continuous snow.', 'nuvol': ' {0}\u00a0% of the route was hidden by clouds.', 'fora_d': ' {0}\u00a0% of the route leaves the area of the snow map: there is no data there and it does not count.',
         'k_sortida': 'Start', 'k_cim': 'Summit', 'k_puja': 'Climb and distance', 'k_puja_d': 'one way, approximate track',
         'k_dret': 'Terrain of 30° or more', 'k_dret_d': 'out of {2}\u00a0km of route (within ~60\u00a0m); {1}\u00a0% of this terrain has snow', 'k_dret_or': '; slopes mostly facing {0}',
         'k_dret_cap': 'the route does not cross terrain of 30° or more', 'k_bpa': 'Avalanche danger today', 'k_bpa_d': '{0} zone · ICGC bulletin', 'k_bpa_dn': '{0} zones · ICGC bulletin',
@@ -1174,6 +1183,15 @@ def orient_dret(rt, l):
     return f(TR[l]['k_dret_or'], (', '.join(tria[:-1]) + i + tria[-1]) if len(tria) > 1 else tria[0])
 
 
+# Rutes amb un tram que el text general no explica prou (va dins l'avís de sota els gràfics)
+NOTA_RUTA = {
+    'pica-estats-vallferrera': {
+        'ca': "<b>El tram final.</b> Del Port de Sotllo no es puja per la cresta: es baixen uns metres al vessant francès, es flanqueja fins al coll de Riufred (2.981\u00a0m) i d'allà es puja al cim pel carener. El flanqueig és dret i orientat al nord, i el butlletí de l'ICGC no cobreix el vessant francès: mira també el de <a href=\"https://meteofrance.com/\" target=\"_blank\" rel=\"noopener\">Météo-France</a>.",
+        'es': '<b>El tramo final.</b> Del Port de Sotllo no se sube por la cresta: se bajan unos metros por la vertiente francesa, se flanquea hasta el collado de Riufred (2.981\u00a0m) y de allí se sube a la cumbre por la arista. El flanqueo es empinado y está orientado al norte, y el boletín del ICGC no cubre la vertiente francesa: mira también el de <a href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a>.',
+        'en': '<b>The final stretch.</b> From the Port de Sotllo the route does not follow the ridge: it drops a few metres on the French side, traverses to the Coll de Riufred (2,981\u00a0m) and climbs to the summit from there. The traverse is steep and north-facing, and the ICGC bulletin does not cover the French side: check the <a href="https://meteofrance.com/" target="_blank" rel="noopener">Météo-France</a> one too.'},
+}
+
+
 def pagina_ruta(P, r, l, idd, c, rt):
     t, tc = TR[l], T[l]
     data = r['data']
@@ -1187,7 +1205,8 @@ def pagina_ruta(P, r, l, idd, c, rt):
     talls = '_talls' if cal and (cal['nu_pct'] >= 15 or cal['tall_m'] >= 250) else ''
     calca = t['calca_no'] if not cal else f(t[('calca0' if cal['d'] <= 100 else 'calca') + talls], nf(cal['alt'], l), km_txt(cal['d'], l), cal['nu_pct'])
     # Primer on es calcen els esquís (el que vol saber qui hi va); després com es calcula la xifra
-    expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '')]
+    expl = [calca, f(t['expl'], data_llarga(data, l)) + (f(t['nuvol'], c['parts']['nuvol']) if c['parts']['nuvol'] >= 5 else '') +
+            (f(t['fora_d'], c['parts']['fora']) if c['parts']['fora'] >= 5 else '')]
     # El nom del cim, el mateix que a la seva pàgina (l'OSM diu «Puigmal d'Err», «Pic de Maubermé»...)
     cim_nom = r['cims'][rt['cim_id']]['nom'] if rt.get('cim_id') in r['cims'] else rt['cim']
     puja = max(rt['puja'], c['cim_alt'] - c['alt_ini'])
@@ -1198,7 +1217,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
                 e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–', km_txt(c['dist'], l)) + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
           '<div class="xifra ll-ample" id="rt-bpa" data-zona="%s"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
               e('|'.join(zs)), e(t['k_bpa']), e(f(t['k_bpa_dn' if len(zs) > 1 else 'k_bpa_d'], llista_i([zona_nom(x, l) for x in zs], l) or z)))]
-    llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in 'ncsv') + \
+    llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in ('ncsvf' if c['parts']['fora'] else 'ncsv')) + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
     pas = llista_i(rt['pas'], l)
     osm_ = t['avis_osm'] + ',' if rt.get('part_osm', 0) > 0.05 else ''      # una sola coma abans de «i el cim»
@@ -1217,13 +1236,13 @@ def pagina_ruta(P, r, l, idd, c, rt):
     cos = ('<section class="dades ll-pag rt-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n'
            '  <div class="grafics">\n    <div class="grafic rt-gperfil"><h3>%s</h3><div class="rt-perfil-caixa">%s</div><div class="ll-llegenda rt-llegenda">%s</div><p class="peu">%s</p></div>\n'
            '    <div class="grafic"><h3>%s</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div>%s<p class="peu">%s</p></div>\n  </div>\n%s'
-           '  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
+           '%s  <p class="rt-avis">%s</p>\n  %s  <div class="ll-botons">%s</div>\n'
            '  <details class="fd-com"><summary>%s</summary>%s</details>\n</section>\n\n'
            '<section class="dades" id="altres" data-nosnippet>\n  <h2 id="altres-t">%s</h2>\n  <nav class="ll-altres ll-rutes" aria-labelledby="altres-t">%s</nav>\n  <p class="peu">%s <a href="%smuntanya.html#tria">%s</a></p>\n</section>') % (
         molla(l, 'rutes', nom), e(f(t['h2'], nom)), beta(l), veredicte(pct, fr, [e(x) for x in expl]), sortir(l, rt['cim_id']) if rt.get('cim_id') in r['cims'] else '', endreca(ks),
         e(t['g_perfil']), svg_perfil(rt, c, l), llegenda, e(f(t['g_perfil_peu'], data_curta(data, l))),
         e(t['g_mapa']), llegenda_neu(l), e(f(t['g_mapa_peu'], data_curta(data, l))), bloc_historia(r, l, 'ruta', idd),
-        avis, postal_peca(r, l, lat_c, lon_c, cim_nom), ''.join(bot),
+        '  <p class="rt-avis">%s</p>\n' % NOTA_RUTA[idd][l] if idd in NOTA_RUTA else '', avis, postal_peca(r, l, lat_c, lon_c, cim_nom), ''.join(bot),
         e(tc['com']), ''.join('<p>%s</p>' % x for x in t['com']),
         e(t['altres']), altres, peu_allaus(l), pre(l), e(tc['mapa_tot']))
     url = URL + cami(l, 'rutes', idd)
