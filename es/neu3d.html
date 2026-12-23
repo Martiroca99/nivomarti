@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=21abeaa8"></script>
+  <script src="i18n/es.js?v=50474efe"></script>
   <script src="i18n/idioma.js?v=13"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Nieve en 3D: mapa del Pirineo nevado · La nieve en cifras</title>
@@ -656,7 +656,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <canvas class="n3-ruta-perfil" id="n3-ruta-perfil" role="img" aria-label="Perfil de altitud de la ruta, pintado según la nieve"></canvas>
       <p class="n3-ruta-punt" id="n3-ruta-punt" aria-live="polite"></p>
       <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Nieve</span><span><i style="background:#93c5fd"></i>Manchas de nieve</span><span><i style="background:#b08560"></i>Sin nieve</span><span><i style="background:#f4d561"></i>Nube: no se ve</span><span><i style="background:#8a94a6"></i>Fuera del ámbito</span><span><i class="fr"></i>Pendiente de 30° o más</span></div>
-      <p class="nota-grafic">En el mapa, la ruta es naranja y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de los aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. El color solo indica la pendiente, no el peligro: que un tramo no esté marcado no quiere decir que sea seguro. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
+      <p class="nota-grafic">En el mapa, la ruta es naranja, y roja donde pasa por terreno de 30° o más (a menos de 60 m), que es donde se desencadenan la mayoría de los aludes. Para los tramos uno a uno y el peligro de aludes de cada zona, usa <a href="es/muntanya.html#ruta">Planifica la salida</a>. El color solo indica la pendiente, no el peligro: que un tramo no esté marcado no quiere decir que sea seguro. Consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">boletín de peligro de aludes (BPA)</a> y el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex de aludes del ICGC</a>.</p>
     </div>
   </div>
 
@@ -671,7 +671,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <ul>
       <li><b>Última imagen despejada:</b> la misma capa de nieve de Sentinel-2 (20 m) que el resto de mapas, con la misma fecha. Los bordes de la nieve se redondean a medio píxel para que no formen escalones, sin añadir detalle. En amarillo, lo que tapaban las nubes.</li>
       <li><b>Semanas anteriores:</b> los mapas semanales de «La temporada semana a semana» (portada): para cada píxel, la última observación sin nubes de los 14 días anteriores, con una resolución de unos 150 m. Por eso son más borrosos que la última imagen.</li>
-      <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen clara es de otro día, lo dice encima del mapa.</li>
+      <li><b>Otras regiones:</b> la nieve es la misma que en las páginas de <a href="es/andorra/">Andorra</a>, <a href="es/arago/">Aragón</a> y la <a href="es/catalunya-nord-arieja/">Cataluña Norte y el Ariège</a>, con el mismo método y otra máscara de nubes. Si su última imagen despejada es de otro día, lo dice encima del mapa.</li>
       <li><b>Relieve:</b> en alta montaña, el modelo Copernicus GLO-30 (~30 m), el mismo que usan el simulador de cota y la planificación de rutas; en el resto, las Terrain Tiles del archivo abierto de AWS (en Europa, EU-DEM de Copernicus). Solo se descarga la parte que miras. La nieve y el relieve se iluminan con la posición real del sol a la hora en que miras el mapa. Con el fondo «Relieve», los colores van del prado (valles) a la roca (cumbres).</li>
       <li><b>Ortofoto y topográfico:</b> los mapas base del ICGC. La ortofoto es una imagen de archivo: la nieve que vale es la capa de Sentinel-2.</li>
       <li><b>Nombres de las cumbres:</b> de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL), con la altitud que consta. El mapa muestra los que caben sin solaparse, primero los más altos; si te acercas, aparecen más.</li>
@@ -691,8 +691,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=183"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=184"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=43"></script>
+<script type="module" src="neu3d.js?v=44"></script>
 </body>
 </html>

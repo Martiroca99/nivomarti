@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=21abeaa8"></script>
+  <script src="i18n/es.js?v=50474efe"></script>
   <script src="i18n/idioma.js?v=13"></script>
 <script>/* Regió: les peticions de «dades/…» van a catalunya-nord-arieja/dades/ (el relleu és el mateix per a tota la Catalunya Nord i l\'Arieja) */
   (function () {
@@ -42,7 +42,7 @@
   <meta property="og:image" content="https://laneuenxifres.cat/img/og/catalunya-nord-arieja_es.jpg">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
-  <meta property="og:image:alt" content="La nieve en la Cataluña Norte y el Ariège: superficie nevada, posición entre temporadas y comparación con lo habitual, junto a la última imagen clara de Sentinel-2">
+  <meta property="og:image:alt" content="La nieve en la Cataluña Norte y el Ariège: superficie nevada, posición entre temporadas y comparación con lo habitual, junto a la última imagen despejada de Sentinel-2">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="La nieve en la Cataluña Norte y el Ariège en cifras">
   <meta name="twitter:description" content="Superficie nevada, cota de nieve y orientación en los macizos de la Cataluña Norte y el Ariège, del Canigó al Couserans, con cada imagen nueva del satélite Sentinel-2.">
@@ -833,7 +833,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <span class="peu-mapa" id="mapa-regions" hidden></span>
       <span class="peu-mapa" id="mapa-cercles" hidden>Los números son centímetros de nieve. <span>Círculos: el espesor medido en cada estación.</span> <span id="mapa-quadrats" hidden>Cuadrados: puntos con una lectura al día.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Zona</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación (XEMA o Andorra): espesor ahora (cm) <span>➤ hacia dónde va el viento (a partir de 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punto con una lectura al día (cm)</span></span></details>
-      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen despejada, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
@@ -867,10 +867,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
   </div>
   <div class="estat" data-xifres>
-    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen clara</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
+    <div class="xifra" data-origen="data"><span class="etiqueta">Última imagen despejada</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
     <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Cota de nieve (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de nieve por orientación</span>
-      <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="es/com-funciona.html#ind-solana" title="Cuántos metros más arriba empieza la nieve en las solanas (sur) que en las umbrías (norte), comparado con todas las imágenes Sentinel-2 desde el 2017." aria-label="Cómo se calcula la diferencia entre solana y umbría"></a></span></div>
+      <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="es/com-funciona.html#ind-solana" title="Cuántos metros más arriba empieza la nieve en las solanas (sur) que en las umbrías (norte), comparado con todas las imágenes Sentinel-2 desde 2017." aria-label="Cómo se calcula la diferencia entre solana y umbría"></a></span></div>
   </div>
   <p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="es/com-funciona.html#parametres">todos los parámetros</a>) pero con otra máscara de nubes · contrastado con 30 puntos de medida de Météo-France: el mapa y el punto coinciden el 92 % de las veces y, cuando hay 10 cm de nieve o más, el mapa la ve el 95 % (<a href="catalunya-nord-arieja/dades/validacio_parelles.csv" download>2.585 comparaciones</a>) · límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, los macizos del boletín de aludes de Météo-France, hasta la frontera de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="es/sobre.html#citar">cómo citarlo</a></p>
   
@@ -969,7 +969,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=183" defer></script>
+<script src="comu.js?v=184" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
@@ -3671,6 +3671,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=9" defer></script>
-<script src="targeta.js?v=20" defer></script>
+<script src="targeta.js?v=21" defer></script>
 </body>
 </html>

@@ -228,7 +228,7 @@ PAGINES = {
                  'es': ('En la montaña', '¿Hay nieve donde vas? Elige una cumbre, una estación o un refugio y lo tienes todo en una sola ficha.'),
                  'en': ('In the mountains', "Is there snow where you're going? Pick a summit, a resort or a hut and get everything on one card.")},
     'neu3d': {'ca': ('Neu en 3D', "Gira les valls del Pirineu en 3D i mira on hi ha neu a cada vessant, a l'última imatge clara i les setmanes anteriors."),
-              'es': ('Nieve en 3D', 'Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, en la última imagen clara y las semanas anteriores.'),
+              'es': ('Nieve en 3D', 'Gira los valles del Pirineo en 3D y mira dónde hay nieve en cada vertiente, en la última imagen despejada y las semanas anteriores.'),
               'en': ('Snow in 3D', 'Spin the Pyrenean valleys in 3D and see where the snow is on each slope, in the latest clear image and in previous weeks.')},
     'hidrologia': {'ca': ('Hidrologia nival', "Quanta aigua guarda la neu del Pirineu? Volum, conques i embassaments."),
                    'es': ('Hidrología nival', '¿Cuánta agua guarda la nieve del Pirineo? Volumen, cuencas y embalses.'),
