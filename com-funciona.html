@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=2d5de967">
-  <link rel="stylesheet" href="dades.css?v=31">
+  <link rel="stylesheet" href="dades.css?v=32">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/com-funciona.html", "name": "Com funciona", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/com-funciona.html#molla"}, "description": "Com es calcula La neu en xifres: índex NDSI amb imatges Sentinel-2 i Google Earth Engine, cota de neu per orientació, núvols, fonts de dades i limitacions.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Com funciona", "item": "https://laneuenxifres.cat/com-funciona.html"}]}]}</script>
@@ -69,7 +69,7 @@
         </div>
       </div>
       <div class="seccions"><span class="et-seccions">En aquesta pàgina:</span>
-        <a href="#resum">En 5 passos</a>
+        <a href="#resum">En dos minuts</a>
         <a href="#metodologia">El mètode</a>
         <a href="#estat-validacio">Estat de validació</a>
         <a href="#estat-dades">Estat de les dades</a>
@@ -569,8 +569,54 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <h2 id="resum">En 5 passos</h2>
+  <h2 id="resum">En dos minuts</h2>
   <p>Cada dia, un programa automàtic mira si hi ha imatges de satèl·lit noves, hi busca la neu i en treu les xifres que veus a la pàgina principal. Així és com ho fa:</p>
+  <figure class="mf-exemple">
+    <div class="fotos">
+      <div><img src="img/com-funciona/foto.webp" width="750" height="750" loading="lazy" decoding="async" alt="Imatge de satèl·lit de la vall de Boí amb neu a dalt i núvols a sota"><b>1. La foto</b></div>
+      <div><img src="img/com-funciona/nuvols.webp" width="750" height="750" loading="lazy" decoding="async" alt="La mateixa imatge amb els núvols marcats en groc"><b>2. Fora els núvols</b></div>
+      <div><img src="img/com-funciona/neu.webp" width="750" height="750" loading="lazy" decoding="async" alt="La mateixa imatge amb la neu detectada en blau"><b>3. La neu, en blau</b></div>
+    </div>
+    <figcaption>Un cas real: la vall de Boí, el 22 de març del 2026 (Copernicus Sentinel-2). En aquest exemple, els núvols són els que marca l'ESA.</figcaption>
+  </figure>
+  <ol class="passos-simples passos-curts">
+    <li><strong>El satèl·lit fa la foto</strong><span>Sentinel-2 torna a passar cada 5 dies o menys i distingeix detalls de 10 a 20 metres.</span></li>
+    <li><strong>Es treuen els núvols</strong><span>El que queda tapat no compta com a vist. Si no es veu almenys la meitat de l'àrea, el dia no es fa servir.</span></li>
+    <li><strong>Es busca la neu</strong><span>La neu és brillant en llum visible i fosca a l'infraroig d'ona curta. Aquesta diferència la delata, píxel a píxel.</span></li>
+    <li><strong>Es reparteix per altituds</strong><span>El terreny es talla en franges de 100 metres i es calcula quina part de cada una és blanca.</span></li>
+    <li><strong>Es calcula la cota de neu</strong><span>És l'altitud on la meitat del terreny està nevat. Per sobre, més de la meitat és blanc.</span></li>
+  </ol>
+
+  <h3 id="fiar">Quant te'n pots refiar</h3>
+  <div class="xifres mf-xifres">
+    <div class="xifra"><span class="valor">87<span class="unitat">%</span></span><span class="etiqueta">d'encert en dir si hi ha neu, comparat amb 18 estacions</span></div>
+    <div class="xifra"><span class="valor">86<span class="unitat">%</span></span><span class="etiqueta">d'encert de la cota de neu, comparada amb les estacions</span></div>
+    <div class="xifra"><span class="valor">26<span class="unitat">cm</span></span><span class="etiqueta">d'error mitjà del gruix estimat, en hiverns amb 61 cm de mitjana</span></div>
+  </div>
+  <p>L'etiqueta <span class="beta">BETA</span> marca les estimacions: poden canviar i no s'han de fer servir com a xifra exacta. A la <a href="#estat-validacio">taula de validació</a> hi ha l'estat de cada dada.</p>
+
+  <h3 id="no-veu">Què no veu el satèl·lit</h3>
+  <ul class="mf-llistat">
+    <li><b>Sota els núvols.</b> La part tapada s'estima amb el que es veu a la mateixa altitud.</li>
+    <li><b>Sota els arbres.</b> S'hi pot escapar, de mitjana, fins a un 10 % de la superfície nevada.</li>
+    <li><b>El gruix.</b> Veu si hi ha neu, no quanta. Els centímetres surten de les estacions.</li>
+    <li><b>El perill.</b> Cap xifra d'aquí diu si una sortida és segura. Mira el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí d'allaus (BPA)</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus</a> de l'ICGC.</li>
+  </ul>
+
+  <h3 id="origen-xifres">D'on surt cada xifra</h3>
+  <dl class="mf-origen">
+    <div><dt>Neu d'avui i cota</dt><dd>Satèl·lit Sentinel-2</dd></div>
+    <div><dt>% de l'habitual</dt><dd>Sentinel-2, comparat amb les temporades des del 2017</dd></div>
+    <div><dt>Gruix de neu</dt><dd>Estacions; on no n'hi ha, una estimació <span class="beta">BETA</span></dd></div>
+    <div><dt>Evolució des del 2000</dt><dd>Satèl·lits MODIS de la NASA, amb menys detall</dd></div>
+    <div><dt>Aigua a la neu</dt><dd>Model europeu ERA5-Land i una estimació pròpia <span class="beta">BETA</span></dd></div>
+    <div><dt>Perill d'allaus</dt><dd>Butlletí oficial de l'ICGC</dd></div>
+  </dl>
+
+  <h2 id="detall">El mètode i la validació</h2>
+  <p class="nota-tecnica"><strong>Nota tècnica.</strong> El mètode complet, les fonts, les incerteses i la comparació entre sensors (Sentinel-2 i MODIS) i amb la literatura estan descrits a la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota tècnica del mètode (PDF)</a>.</p>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="metodologia">El mètode, pas a pas</h3> <span>De la imatge del satèl·lit a la cota de neu, amb les fórmules i els llindars.</span></summary>
   <ol class="passos-simples revela">
     <li><strong>El satèl·lit fa la foto</strong><span>Els satèl·lits europeus Sentinel-2 fotografien cada punt de la Terra cada 5 dies (més sovint a la meitat est del Pirineu català, on se solapen dues òrbites), amb un detall de 10 a 20 metres. Veuen la llum visible i també l'infraroig, que l'ull humà no veu.</span></li>
     <li><strong>Es treuen els núvols</strong><span>Els núvols s'assemblen molt a la neu, i les seves ombres l'amaguen. Un model de Google (Cloud Score+) marca quins píxels són clars i quins no, i els tapats no es compten. Només es fan servir els dies amb almenys la meitat de l'àrea visible.</span></li>
@@ -578,7 +624,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Es reparteix per altituds</strong><span>Amb un model del terreny de 5 m (mostrejat a 30 m per a les xifres diàries), el territori es divideix en franges de 100 m d'altitud, per zona nivoclimàtica, per orientació (N, E, S, O) i en bosc o terreny obert. Per a cada franja es calcula quin % està nevat.</span></li>
     <li><strong>Es calcula la cota de neu</strong><span>A mesura que es puja, el % nevat augmenta. Es dibuixa una corba que s'ajusta a aquests punts i la cota de neu és l'altitud on la corba arriba al 50 %: per sobre, més de la meitat del terreny és blanc.</span></li>
   </ol>
-
   <div class="xifres revela" aria-label="El projecte en xifres">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">primer any amb imatges</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">dies</span></span><span class="etiqueta">revisita de Sentinel-2 (més sovint a la meitat est)</span></div>
@@ -586,9 +631,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">franges de 100 m (1.000–3.200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">resolució del model d'elevacions</span></div>
   </div>
-
-  <h2 id="metodologia">El mètode, pas a pas</h2>
-
   <div class="proces revela" aria-label="Esquema del procés">
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="12" height="12" rx="2"/><path d="M18 24H6M30 24h12M8 18v12M40 18v12"/><path d="M24 30v6M20 40l4-4 4 4"/></svg><strong>Imatge</strong><span>Sentinel-2 del dia</span></div>
     <div class="fletxa" aria-hidden="true">→</div>
@@ -600,8 +642,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="fletxa" aria-hidden="true">→</div>
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40l14-24 8 12 6-8 12 20z"/><path d="M4 26h40" stroke-dasharray="3 3"/></svg><strong>Cota de neu</strong><span>ajust logístic, 50 %</span></div>
   </div>
-
-  <details class="plec"><summary>Més detalls</summary>
   <div class="targetes revela">
     <div class="targeta">
       <h3>1 · Imatges i núvols</h3>
@@ -624,20 +664,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p>Per a cada franja es calcula el % de neu sobre la part observada. La superfície nevada estimada extrapola aquest % a la part de la franja tapada per núvols.</p>
     </div>
   </div>
-
   <h3>5 · Cota de neu</h3>
   <p>El percentatge nevat de cada franja s'ajusta a una corba logística ponderada per la superfície observada (només franges amb almenys 5 ha observades):</p>
   <div class="formula">%neu(z) = A / (1 + e<sup>−(z − z₀) / s</sup>)</div>
   <p>La <strong>cota de neu</strong> és l'altitud on la corba val el 50 %. Es calcula per al conjunt de l'àrea i per a cada orientació, amb el coeficient de determinació (R²) com a indicador de qualitat de l'ajust. L'R² que es publica és el del conjunt de cada zona, no el de cada orientació. Es calcula amb totes les franges, també les baixes sense neu, i per això sol ser molt alt (mediana 0,99). Una prova amb només les franges on la neu canvia (entre el 5 % i el 95 % nevat) dona pràcticament el mateix (mediana 0,99, 1.633 casos): l'R² alt no ve de les franges buides, sinó de perfils nets. Un 6 % dels ajustos queda per sota del llindar de 0,7, la majoria perquè gairebé no hi ha neu (menys del 2 % nevat); amb prou neu, només un 1,6 %. La corba no s'extrapola per sobre del terreny: si ni la franja més alta amb terreny observat arriba al 50 % nevat, no es dona cota del 50 %.</p>
-
   <h3>6 · Comparació amb la classificació d'ESA (visor)</h3>
   <p>Per a cada dia es compara la neu detectada amb la classe «neu» de la classificació d'escena (SCL) del producte Sentinel-2 L2A d'ESA, en els píxels que totes dues fonts consideren vàlids. El visor mostra el % de concordança i les hectàrees de discrepància en cada sentit. És una comprovació de coherència, no una validació: l'SCL també es calcula amb el satèl·lit. La validació amb mesures independents és la de les estacions XEMA (<a href="validacio.html">pàgina de validació</a>).</p>
-
-  
-  </details>
-  <p class="nota-tecnica"><strong>Nota tècnica.</strong> El mètode complet, les fonts, les incerteses i la comparació entre sensors (Sentinel-2 i MODIS) i amb la literatura estan descrits a la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota tècnica del mètode (PDF)</a>.</p>
-
-  <h2 id="estat-validacio">Estat de validació de cada dada</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="estat-validacio">Estat de validació de cada dada</h3> <span>Què està validat, què és BETA i amb quines mesures s'ha comprovat.</span></summary>
   <p>Cada dada del web té una base publicada, una font oficial o una validació nostra amb mesures independents. Les que encara no en tenen porten l'etiqueta <span class="beta">BETA</span>: són estimacions, poden canviar i no s'han de fer servir com a xifra exacta. «Derivada» vol dir que és un càlcul o una definició feta sobre una dada validada: no té validació pròpia, però hereta la de la dada de base.</p>
   <div class="taula-wrap"><table class="taula taula-estat">
     <thead><tr><th>Dada</th><th>Estat</th><th>Base</th><th>Validació</th></tr></thead>
@@ -669,8 +703,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Simulador de cota</td><td><span class="beta">BETA</span></td><td class="ajusta">Simulació amb el relleu: no és una mesura ni una previsió</td><td class="ajusta">No s'hi aplica</td></tr>
     </tbody></table></div>
   <p class="peu">Les referències principals i el detall de cada llindar són a la <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">nota tècnica del mètode (PDF)</a>. A la taula de paràmetres se'n citen dues més: Klein et al. (1998), <i>Hydrological Processes</i> 12: 1723-1744, i Schweizer et al. (2021), «Snow avalanches», a <i>Snow and Ice-Related Hazards, Risks, and Disasters</i> (Elsevier).</p>
+    </details>
   <!-- parametres:inici -->
-<details class="parametres" id="parametres"><summary>Tots els paràmetres del mètode, un per un</summary>
+<details class="parametres plec mf" id="parametres"><summary><h3>Tots els paràmetres del mètode, un per un</h3> <span>El valor de cada llindar, d'on surt i si l'hem comprovat.</span></summary>
   <p class="peu">Taula generada automàticament a partir del codi del web (qualitat/parametres.py): els valors són exactament els que es fan servir. «Validació pròpia» vol dir comparat per nosaltres amb mesures independents (estacions XEMA); «Contrast propi», comparat amb les nostres mateixes imatges.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-par">
     <thead><tr><th>Paràmetre</th><th>Valor</th><th>Justificació</th><th>Estat</th></tr></thead>
@@ -733,8 +768,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </tbody></table></div>
 </details>
 <!-- parametres:fi -->
-
-  <h3 id="confianca">Confiança de les xifres d'avui</h3>
+    <details class="plec mf"><summary><h3 id="confianca">Confiança de les xifres d'avui</h3> <span>Alta, mitjana o baixa: si la imatge encara descriu el dia d'avui.</span></summary>
   <p>Al costat de les xifres d'avui hi ha una etiqueta de confiança: <span class="confianca alta">Confiança alta</span> <span class="confianca mitjana">Confiança mitjana</span> <span class="confianca baixa">Confiança baixa</span>. No diu si el mètode és bo (això ho diu la taula de dalt), sinó si la imatge d'on surt la xifra encara descriu el dia d'avui. Mira dues coses: quants dies fa la imatge i quina part de la zona es veia sense núvols.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confiança</th><th>Regla</th><th>Per què</th></tr></thead>
@@ -743,14 +777,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td><span class="confianca mitjana">Confiança mitjana</span></td><td class="ajusta">Imatge de 6 a 10 dies, o entre el 50 i el 70 % de la zona visible</td><td class="ajusta">Entre 6 i 10 dies, el canvi gairebé es dobla: 9 punts de mediana i 23 al percentil 80 (580 parelles). Amb un 50–70 % visible, la diferència amb MODIS és la meitat més gran que amb imatges clares (7,6 punts de mitjana i 5,1; 175 casos); amb un 70–90 %, gairebé igual (5,4)</td></tr>
       <tr><td><span class="confianca baixa">Confiança baixa</span></td><td class="ajusta">Imatge de més de 10 dies, o menys de la meitat de la zona visible</td><td class="ajusta">Més enllà de dues passades sense imatge vàlida, el canvi passa de 10 punts. I quan es veu menys de la meitat de la zona, l'estimació sota núvols s'equivoca el triple: 9 punts de mediana, davant de 3 a 4 punts quan se'n veu més de la meitat</td></tr>
     </tbody></table></div>
-  <details class="plec"><summary>Fonts i detalls</summary>
   <p class="peu">Contrast propi amb la sèrie Sentinel-2 del web (temporades 2017–2026, sense Earth Engine): <code>qualitat/proves/confianca.py</code>. L'error sota núvols es mesura comparant el % nevat de cada dia ennuvolat amb la interpolació entre els dies clars del voltant (6 dies o menys). També es compara amb el % nevat MODIS del mateix dia, passat a l'escala de Sentinel-2 amb els dies clars de cada zona. Els dies compten en hora de Catalunya, des del dia de la imatge fins avui.</p>
-  </details>
+    </details>
+  </div>
 
-
-  <h3 id="historia-llocs">Setmanes amb neu a les estacions i a les rutes <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
+  <h2 id="calculs">Com es calcula cada dada</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="historia-llocs">Setmanes amb neu a les estacions i a les rutes <span class="beta">BETA</span></h3> <span>Quantes setmanes de cada hivern el satèl·lit hi veu neu.</span></summary>
+      <p class="peu"><a href="#estat-validacio">Estimació encara no validada. Mira l'estat de validació de cada dada.</a></p>
   <p>A la pàgina de cada estació d'esquí i de cada ruta d'esquí de muntanya hi ha una graella amb les setmanes de cada temporada des del 2017-18: quina part de les pistes, o de la ruta, veu nevada el satèl·lit cada setmana de novembre a maig. És la neu vista pel satèl·lit, no la neu natural ni l'estat de la neu.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>La setmana:</b> el fotograma del <a href="index.html#tl-bloc">timelapse</a> de cada diumenge, que guarda l'última observació clara Sentinel-2 de cada píxel dels 14 dies anteriors (píxels de ~75 m). Dues setmanes seguides comparteixen dies, i una nevada o una fusió dels últims dies pot no sortir-hi encara.</li>
     <li><b>Estació:</b> els píxels que toca alguna pista d'OpenStreetMap (les mateixes del mapa de la pàgina), dins de l'àmbit. % amb neu = píxels amb neu / píxels vistos; els tapats per núvols no compten ni com a neu ni com a terra, i si en són més de la meitat, la setmana queda sense dades. Es compten les setmanes amb almenys el 50 % de les pistes nevades.</li>
@@ -759,20 +794,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Limitacions:</b> el satèl·lit no distingeix la neu natural de la fabricada ni de la trepitjada; les pistes estretes (per sota del píxel de ~75 m) i les de dins el bosc es barregen amb el terreny del costat, i sota els arbres la neu sovint no es veu (als circuits de nòrdic surten menys setmanes de les reals). El traçat de les rutes és aproximat. No diu res de l'estat de la neu ni de si s'hi pot esquiar, ni del perill d'allaus: per a això, el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus (BPA)</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>. No fem rànquings entre estacions: tenen pistes, altituds i bosc molt diferents.</li>
   </ul>
   <p class="peu">Càlcul: <code>scripts/llocs_historia.py</code>, cada dia, sense Earth Engine. Dades: <a href="dades/llocs_historia.json"><code>llocs_historia.json</code></a>.</p>
-  </details>
-
-  <h3 id="terreny">Hores de sol i terreny de 30°</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="terreny">Hores de sol i terreny de 30°</h3> <span>Quant sol toca a cada vessant al desembre i on surt el terreny costerut.</span></summary>
   <p>Al mapa de la portada (botó de capes) i a <a href="neu3d.html">Neu en 3D</a> hi ha la capa d'hores de sol a l'hivern, calculada amb el relleu Copernicus GLO-30 (~30 m) un sol cop, fora d'Earth Engine, i dibuixada al navegador. El terreny de 30° o més no és una capa dels mapes: només surt al <a href="muntanya.html#ruta">planificador de rutes</a> i a les <a href="muntanya.html#llocs-rutes">rutes d'esquí de muntanya</a>, amb l'avís que no és una valoració del perill.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Hores de sol a l'hivern:</b> les hores de sol directe que rep cada punt el 21 de desembre, el dia més curt de l'any, en un dia serè. Cada 5 minuts, de la sortida a la posta, es calcula la posició del sol (declinació −23,44°, latitud de cada punt). Després es mira si el vessant està de cara al sol i si cap muntanya el tapa en aquella direcció, fins a 40 km (el mètode de les ombres projectades sobre un model d'elevacions, com a Dozier i Frew, 1990). No compta núvols, boira ni la refracció de l'atmosfera. Un terreny pla i obert hi té unes 9 hores; per sobre de 1.500 m, un de cada cinc punts del mapa en rep menys d'una. Per això la neu hi aguanta setmanes més.</li>
     <li><b>Terreny de 30° o més (planificador i rutes):</b> els trams que passen per pendents de 30° o més, el llindar habitual per sota del qual les allaus de placa gairebé no es desprenen (McClung i Schaerer, <i>The Avalanche Handbook</i>). El pendent es calcula amb el mètode de Horn (1981) sobre el relleu de 30 m, que suavitza els pendents. <b>No és un mapa de perill:</b> no diu si la neu és estable, i les allaus poden baixar de més amunt i arribar molt més avall. Les zones on han arribat allaus, el mapa de pendents oficial i les observacions del mantell són al <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>; el perill de cada dia, al <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí de perill d'allaus (BPA)</a>.</li>
   </ul>
-  </details>
-
-  <h3 id="neu-punt">Neu habitual a cada punt i «On falta la neu»</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="neu-punt">Neu habitual a cada punt i «On falta la neu»</h3> <span>Quan sol arribar i marxar la neu a cada lloc, i on en falta ara.</span></summary>
   <p>Amb els mapes setmanals del timelapse (un per diumenge, de novembre a maig, des del 2017) es calcula, píxel a píxel, quan sol arribar la neu, quan se'n va i quantes setmanes hi dura. Surt a la fitxa de qualsevol punt dels mapes («Neu habitual aquí») i a la capa «On falta la neu» del mapa de la portada, que compara la setmana d'ara amb la mateixa setmana de les temporades anteriors. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Dades:</b> cada mapa setmanal és l'última observació sense núvols de cada píxel Sentinel-2 dels 14 dies anteriors, amb la mateixa regla de neu que el mapa (NDSI ≥ 0,5, o 0,4 al bosc, i les regles d'ombra i de neu amb roca). Es fan servir les 9 temporades completes (2017-18 a 2025-26), en una graella de ~145&nbsp;m (calendari) i ~72&nbsp;m (capa de la portada).</li>
     <li><b>Calendari:</b> per a cada temporada, la primera i l'última setmana amb neu i el nombre de setmanes amb neu. Si entre dues setmanes amb neu el píxel no es veu (núvol) 2 setmanes o menys, aquestes setmanes compten com a neu; si el forat és més llarg, no compten. Una temporada compta si el píxel s'ha vist en el 60&nbsp;% dels mapes, i la mediana només es dona amb 5 temporades o més. L'interval «entre X i Y segons l'any» és el mínim i el màxim de setmanes amb neu.</li>
@@ -780,11 +811,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació:</b> a 16 estacions XEMA, les setmanes amb neu al píxel de l'estació i les setmanes amb ≥ 5&nbsp;cm de gruix el dia del mapa (86 temporades-estació): r = 0,62, el satèl·lit en compta 2,6 setmanes més de mitjana i l'error absolut mitjà és de 5,1 setmanes. Les grans diferències són a Ulldeter i Núria (+11 setmanes al satèl·lit), segurament perquè l'estació no representa el píxel de ~145&nbsp;m (vent, terreny del voltant); a Boí, Bonaigua, Certascan o Lac Redon la diferència és de ±2 setmanes. Els resultats són a <a href="dades/neu_punt/validacio.json"><code>neu_punt/validacio.json</code></a>.</li>
     <li><b>Limitacions:</b> només 9 temporades («habitual» vol dir «en aquestes 9», no una climatologia de 30 anys); la data té un error de fins a ±7 dies per la resolució setmanal; els mapes comencen cap al 5-12 de novembre i acaben a finals de maig, de manera que «principis de novembre» i «finals de maig o més tard» poden ser abans o després; el núvol persistent escurça la durada; bosc dens, ombres de muntanya i neu molt prima poden passar per sense neu. Si mai es canvia el llindar de neu (NDSI 0,5), s'han de refer tots els mapes setmanals. Mètode complet: <code>scripts/neu_punt.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-estimat">Gruix de neu estimat <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-estimat">Gruix de neu estimat <span class="beta">BETA</span></h3> <span>Els centímetres de neu a cada punt, calculats a partir de les estacions.</span></summary>
   <p>El botó «Gruix de neu» de la portada i de la pàgina d'Andorra estima quants centímetres de neu hi ha a cada punt del mapa. El satèl·lit veu on hi ha neu, però no quanta: el gruix surt de les estacions. L'error mitjà en un punt és d'uns 26&nbsp;cm, en hiverns amb 61&nbsp;cm de mitjana. No serveix per decidir una sortida: per al perill d'allaus, consulta el <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">butlletí (BPA)</a> i el <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d'allaus de l'ICGC</a>.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Estacions:</b> el gruix que mesuren ara les estacions del Meteocat (XEMA) i del Servei Meteorològic Nacional d'Andorra, per sobre de 1.000&nbsp;m, i les franceses properes a la frontera (Météo-France), que arriben un cop al dia.</li>
     <li><b>Dos càlculs i la seva mitjana:</b> el primer reparteix el gruix de les estacions catalanes i andorranes segons l'altitud, la latitud i la distància (krigatge). El segon hi afegeix les franceses i la forma del relleu (procés gaussià). Tots dos deixen de fer créixer el gruix amb l'altitud a partir de 2.200&nbsp;m.</li>
@@ -795,18 +824,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació:</b> hem calculat sis hiverns que no s'havien fet servir per ajustar-lo (2011-13 i 2017-21, aquests últims només de desembre a febrer), amagant cada estació, amb el mètode tancat abans de mirar-los. A 36 estacions catalanes i franceses, l'error mitjà és de 26&nbsp;cm; amb el càlcul que hi havia abans al web, de 31. El guany queda demostrat en conjunt, però gran part ve d'afegir-hi les estacions franceses. A les 13 catalanes soles baixa de 32 a 27&nbsp;cm, i pot ser casualitat. Al web hi ha tres canvis, i hem comprovat que no empitjoren el resultat: només mira l'última imatge, les lectures franceses poden ser del dia abans i el patró pesa més als vessants.</li>
     <li><b>Què falla:</b> per sobre de 2.300&nbsp;m no millora el càlcul d'abans. A Espot, Salòria, Tossa Espiolets i Ulldeter hi posa entre 16 i 38&nbsp;cm de més (2021-2026), sobretot perquè el vent s'emporta la neu, i al Puigmal, uns 33 de menys; sense les estacions de carena ventosa, es queda uns 2&nbsp;cm curt de mitjana. Per sota de 2.000&nbsp;m, a les dues estacions catalanes que hi ha, empitjora (d'8 a 11&nbsp;cm d'error). Quan cauen 30&nbsp;cm o més en tres dies, en dona entre la meitat i tres quartes parts. Quan la neu es fon de pressa, va una mica endarrerit. No hi surten les plaques ni les zones pelades pel vent, ni que els pendents molt drets aguanten menys neu. Un punt concret pot tenir molta més neu o molta menys.</li>
     <li><b>Marge a cada punt:</b> en tocar el mapa surt entre quins gruixos cauen 8 de cada 10 mesures quan el mapa dona aquell valor. És més ample com més neu hi ha. Als hiverns de prova hi han caigut entre el 76 i el 80&nbsp;%. Per sobre de 2.700&nbsp;m no hi ha cap estació per comprovar-ho.</li>
-    
     <li><b>A les fitxes de cims, estacions i rutes:</b> és el mateix càlcul, fet a uns quants punts del lloc. Als cims, la mitjana de 500&nbsp;m al voltant. A les pistes i a les rutes, la quarta part més baixa i la més alta. A les pistes no hi compta la neu artificial ni la trepitjada.</li>
     <li><b>Al mapa 3D:</b> la mateixa imatge que a la portada, estirada sobre el relleu, ara o en una de les setmanes que s'hi poden triar.</li>
     <li><b>Al planificador de rutes:</b> el mateix càlcul cada 25&nbsp;m del recorregut. La línia és la mitjana de 250&nbsp;m i la franja, on cauen 8 de cada 10 mesures.</li>
     <li><b>Un dia passat:</b> el mateix càlcul amb el gruix que hi havia al migdia a cada estació, de novembre a maig, des del novembre del 2021. Es retalla amb el mapa setmanal del satèl·lit, que ajunta les imatges dels 14 dies anteriors. On el satèl·lit no veia neu, es pinta la que ha caigut des del mínim d'aquells dies.</li>
     <li><b>Per què aquest mètode:</b> és del mateix tipus que el que descriuen <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> als Alps (Suïssa i el Tirol del Sud), amb estacions, altitud i satèl·lit. Al Pirineu, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno i Nogués-Bravo (2006)</a> van trobar que la regressió lineal i els models additius generalitzats (GAM) són més robustos que els arbres de regressió. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> van mesurar que el gruix creix amb l'altitud fins a un nivell i a dalt de tot baixa. Els sistemes amb moltes més estacions tampoc baixen gaire de 30&nbsp;cm d'error (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), però en llocs amb més neu. Càlcul complet: <code>qualitat/gruix/v6/</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-24h">Neu nova i canvi en 24 h <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-24h">Neu nova i canvi en 24 h <span class="beta">BETA</span></h3> <span>Quanta n'ha caigut i quant ha canviat el gruix en un dia.</span></summary>
   <p>Amb el botó engegat, sota el mapa es pot triar també quanta neu ha caigut i quant ha canviat el gruix en les últimes 24 hores. Quan neva 5&nbsp;cm o més, l'error mitjà en un punt és d'uns 6&nbsp;cm.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Neu nova:</b> la pujada més gran del gruix dins de les 24 hores, amb medianes de 3 hores. No s'hi suma el que la neu s'ha assentat mentre nevava, i per això pot quedar curta. La neu que porta el vent hi compta com si fos nova.</li>
     <li><b>Canvi:</b> el gruix d'ara menys el de fa 24 hores. Baixa quan la neu es fon, s'assenta o se l'emporta el vent.</li>
@@ -815,14 +841,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació:</b> amagant cada estació, de desembre a abril del 2021 al 2026. En els 3.029 casos amb 5&nbsp;cm de neu nova o més (de mitjana, 12&nbsp;cm), l'error és de 5,5&nbsp;cm; amb la mitjana de les altres estacions seria de 6,1. En conjunt, les nevades grosses surten bé: els 30 dies amb més neu, el mapa dona 18&nbsp;cm de mitjana a les estacions i elles en mesuren 17. El que falla és el punt on més en cau: quan una estació en mesura 20&nbsp;cm o més (29 de mitjana), el mapa n'hi posa 18, perquè no pot saber on serà el pic. Afegir-hi la precipitació de 40 estacions no ho arregla, i no es fa servir. Per al canvi de gruix, l'error és de 5,9&nbsp;cm quan canvia 5&nbsp;cm o més.</li>
     <li><b>Per què 60 km:</b> als Alps suïssos, la neu nova d'un dia s'assembla entre estacions fins a uns 50 o 60&nbsp;km, però a 5 o 10&nbsp;km ja pot ser força diferent (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Càlcul complet: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="vist">Quants dies té l'observació</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="vist">Quants dies té l'observació</h3> <span>De quin dia és el que veus al mapa, punt per punt.</span></summary>
   <p>El mapa de neu és d'un sol dia, i la fitxa de cada punt diu quants dies fa. Si aquell dia el punt era sota un núvol, hi surt l'última vegada que el satèl·lit el va veure clar i si hi havia neu. Es recorda píxel a píxel (~72&nbsp;m) durant tota la temporada, amb totes les imatges que es publiquen al mapa.</p>
-
-  <h3 id="persistencia">Quants dies seguits dura la neu <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="persistencia">Quants dies seguits dura la neu <span class="beta">BETA</span></h3> <span>La tirada més llarga de setmanes amb neu, per altitud i orientació.</span></summary>
+      <p class="peu"><a href="#estat-validacio">Estimació encara no validada. Mira l'estat de validació de cada dada.</a></p>
   <p>Per a cada píxel i temporada, la tirada més llarga de setmanes seguides amb neu, amb els mapes setmanals del timelapse. Surt a <a href="muntanya.html#fusio">«Quan es fondrà la neu?»</a>, per zona, altitud i orientació.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Què talla una tirada:</b> dues setmanes seguides o més sense neu. Una sola setmana sense neu entre dues amb neu no la talla: a les estacions de la XEMA, en 29 de 56 casos hi havia 5&nbsp;cm o més i era un error de detecció. Tampoc un forat de núvols de dues setmanes o menys.</li>
     <li><b>Què és la xifra:</b> la mediana dels píxels de cada franja de 200&nbsp;m i orientació (relleu de 30&nbsp;m), i després la mediana de les 9 temporades. Cal 1&nbsp;km² de terreny i 5 temporades com a mínim.</li>
@@ -830,31 +855,27 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació:</b> a 15 estacions (86 hiverns), el satèl·lit en compta 7 dies més de mitjana, amb un error mitjà de 44 dies i r = 0,48. Les diferències grans són en punts concrets: a Malniu el satèl·lit en compta molts menys que l'estació, i a Ulldeter i Núria, molts més.</li>
     <li><b>Limitacions:</b> la resolució és setmanal, no hi ha mapes de juny a octubre i 9 temporades no són una climatologia. Mètode complet: <code>scripts/persistencia.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="parcs">La neu als parcs naturals</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="parcs">La neu als parcs naturals</h3> <span>La mateixa neu del mapa, sumada dins de cada parc.</span></summary>
   <p>És la mateixa neu del mapa de la portada, sumada dins de cada parc. Surt a <a href="muntanya.html#parcs">«Estacions, cims i rutes»</a>.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Límits:</b> els de l'Institut Cartogràfic i Geològic de Catalunya (ContextMaps, CC BY 4.0). Només s'hi compta el terreny a 1.000&nbsp;m o més de dins de les set zones. Al Cadí-Moixeró és el 77&nbsp;% del parc, i a l'Alt Pirineu, el 95&nbsp;%.</li>
     <li><b>Superfície nevada:</b> amb la capa de ~20&nbsp;m. Sota els núvols s'estima amb el % nevat de la part vista de la mateixa franja de 100&nbsp;m; si no es veu més de la meitat del parc, no es dona cap xifra.</li>
     <li><b>Altres temporades:</b> el mapa setmanal del mateix dia (±4 dies), que recull l'última observació clara de 14 dies en píxels de ~72&nbsp;m. No és exactament el mateix que una imatge d'un sol dia, i la comparació és orientativa. Una temporada és «semblant» si la diferència és del 10&nbsp;% de la mitjana del parc o menys, o de 2&nbsp;km² o menys. És una convenció pròpia.</li>
   </ul>
-  </details>
-
-  <h3 id="indicadors">Indicadors climàtics de la neu</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="indicadors">Indicadors climàtics de la neu</h3> <span>Sequera de neu, temperatura, el pes del desembre i la diferència entre solana i obaga.</span></summary>
   <p>Quatre indicadors que surten de les dades que ja té el web, calculats cada dia amb <code>scripts/indicadors_neu.py</code> (sense Earth Engine) i desats a <a href="dades/clima/indicadors.json"><code>clima/indicadors.json</code></a>. Els tres de <a href="clima.html">Clima</a> són context de llarg termini (MODIS i ERA5-Land, des del 2000); el de la portada és de Sentinel-2.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li id="ind-sequera"><b>Monitor de sequera de neu</b> <span class="beta">BETA</span>. Per a cada zona i dia, el % nevat MODIS del dia (la sèrie diària ja suavitzada de Clima, la mateixa del gràfic de context) es compara amb el mateix dia a totes les temporades completes des del 2000, tret de la que es classifica. El percentil és el % de temporades amb menys neu. Classes fixes: normal (percentil 30 o més), una mica sec (&lt; 30), sequera moderada (&lt; 20), severa (&lt; 10), extrema (&lt; 5) i rècord (per sota de totes). Si la mediana d'aquell dia és de menys del 10 % nevat, no es classifica («sense temporada»). Per temporada es compten els dies en sequera moderada o pitjor i la tirada seguida més llarga. Segueix l'esperit dels índexs de sequera de neu estandarditzats per percentils, com el de Huning i AghaKouchak (2020, <i>PNAS</i> 117: 19753-19759, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">doi:10.1073/pnas.1915921117</a>), que fa servir l'aigua a la neu (SWE) i les classes del US Drought Monitor. Aquí es mesura superfície nevada, no aigua: una sequera de superfície pot tenir neu gruixuda als cims.</li>
     <li id="ind-grau"><b>Quant costa cada grau</b> <span class="beta">BETA</span>. Per a cada zona, regressió de mínims quadrats dels dies de neu (MODIS) de cada temporada completa contra la temperatura mitjana de desembre a febrer (ERA5-Land). Es dona el pendent (dies per °C), la r de Pearson, el p-valor del test t (n − 2 graus de llibertat) i l'interval de confiança del 95 % del pendent per bootstrap (2.000 rèpliques de parelles, llavor fixa). Només es mostra la xifra si p &lt; 0,05. Amb el mateix mètode es miren la superfície màxima i la data de fusió. És la sensibilitat del passat, no una projecció: els hiverns càlids sovint són també secs, i la recta no separa la temperatura de la precipitació.</li>
     <li id="ind-desembre"><b>El desembre no mana</b>. Per a cada zona i temporada completa, la mitjana del % nevat MODIS de cada mes de novembre a maig (mes vàlid amb 20 dies amb dada o més). Correlació de rangs de Spearman entre cada parella de mesos, amb el p-valor de l'aproximació t. Taula de tercils: desembres i abrils repartits en terços (baix, mig, alt) i comptats. La frase diu que el desembre anuncia l'abril només si la correlació és positiva i p &lt; 0,05.</li>
     <li id="ind-solana"><b>Solana i obaga</b> <span class="beta">BETA</span>. Per a cada imatge Sentinel-2 i zona, la cota de neu de la cara sud menys la de la cara nord, si totes dues existeixen i l'ajust de la zona té R² ≥ 0,7. L'habitual és la mediana de totes les imatges des del 2017, amb la franja dels percentils 10 a 90 (tot el Pirineu: +234 m, de +105 a +371 m, 179 imatges). La relació amb els dies sense nevar (nevades marcades amb la mateixa regla que «Nevades i fusions» de la portada) es mesura amb la correlació de Spearman: a tot el Pirineu creix com més dies fa que no neva (0,29, p &lt; 0,001, 170 imatges), però no a totes les zones. Quan la solana no arriba al 50 % nevat ni a 3.200 m, no hi ha cota sud i la diferència no es dona, encara que sigui la més gran. La diferència del dia amb VIIRS (500 m) es desa al fitxer com a valor BETA, però no es mostra.</li>
   </ul>
-  </details>
-  <h3 id="episodis">Les grans nevades i fusions des del 2000 <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="episodis">Les grans nevades i fusions des del 2000 <span class="beta">BETA</span></h3> <span>Els canvis més bruscos de la superfície nevada, any per any.</span></summary>
+      <p class="peu"><a href="#estat-validacio">Estimació encara no validada. Mira l'estat de validació de cada dada.</a></p>
   <p>El catàleg de la <a href="clima.html#grans-nevades">pàgina de Clima</a> busca, a la sèrie diària de MODIS des del 2000, els salts bruscos de la superfície nevada del Pirineu català, i diu si ha emblanquinat més l'oest o l'est del Pirineu. Mira on ha quedat la neu, no la situació meteorològica que l'ha portada. Des del 2017 cada episodi es comprova amb Sentinel-2.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li><b>Superfície:</b> la suma, per a les set zones, del % nevat MODIS per l'àrea de la zona per sobre dels 1.000&nbsp;m. MODIS no veu a través dels núvols: només es comparen dies amb almenys el 50&nbsp;% de l'àrea clara, separats com a molt 7 dies (l'últim dia clar d'abans amb el primer de després).</li>
     <li><b>Nevada:</b> la superfície creix més que el soroll i el model ERA5-Land dona almenys 0,5&nbsp;mm de neu caiguda algun dia en alguna zona. El soroll és el percentil 95 dels canvis en 3 dies sense neu caiguda (49&nbsp;km², 700 parelles de dies clars de novembre a maig des del 2000; amb 1 a 7 dies dona entre 30 i 53&nbsp;km²).</li>
@@ -865,21 +886,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validació amb la XEMA</b> (13 estacions de neu ≥ 1.900&nbsp;m, 2016–2026): el 86&nbsp;% de les 98 nevades del catàleg porten ≥ 5&nbsp;cm de neu nova a alguna estació de les zones afectades; en 3 dies qualssevol sense episodi, el 29&nbsp;%. A l'inrevés, el catàleg només recull el 53&nbsp;% de les nevades de ≥ 5&nbsp;cm de les estacions (el 67&nbsp;% de les de ≥ 20&nbsp;cm): les que cauen sobre neu vella no fan créixer la superfície. Per això és BETA.</li>
     <li><b>Limitacions:</b> els km² diuen quant terreny ha quedat blanc, no quanta neu ha caigut (per això s'hi afegeix la neu caiguda d'ERA5-Land). MODIS (500&nbsp;m) i ERA5-Land (9&nbsp;km) són context; la sèrie de MODIS ja ve interpolada i suavitzada (σ = 2 dies), i els salts poden quedar una mica curts. No s'ha calculat la relació amb l'oscil·lació de l'Atlàntic Nord (NAO). El càlcul és a <code>scripts/episodis.py</code>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
 
-  <h2 id="estat-dades">Estat de les dades</h2>
+  <h2 id="al-dia">Límits, correccions i dades al dia</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="estat-dades">Estat de les dades</h3> <span>Què s'ha actualitzat i què va tard.</span></summary>
   <p>Què s'ha actualitzat i què no. Es comprova cada vegada que obres la pàgina. Si hi ha núvols, l'última imatge pot ser de fa dies encara que tot funcioni.</p>
   <p class="ed-frase" id="ed-frase" translate="no" aria-live="polite">…</p>
   <div class="taula-wrap" id="ed-taula" translate="no"></div>
-
-  <h2 id="correccions">Xifres corregides</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="correccions">Xifres corregides</h3> <span>Què hem corregit, quan i per què.</span></summary>
   <p>Quan trobem una xifra publicada equivocada, la corregim a tot el web i ho deixem escrit aquí, amb la data i el motiu. També hi surten els canvis de mètode que mouen alguna xifra. El registre comença el 20 de desembre de 2026.</p>
   <div id="co-llista" translate="no"><p class="carregant">…</p></div>
   <p class="peu">En JSON: <a href="dades/correccions.json"><code>correccions.json</code></a>. Si creus que hi ha una altra xifra equivocada, escriu-nos des de <a href="sobre.html">Sobre el projecte</a>.</p>
-
-  <h2 id="limitacions">Limitacions</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="limitacions">Limitacions</h3> <span>On pot fallar: núvols, bosc, ombres i poques temporades per comparar.</span></summary>
   <p>Cap mètode és perfecte. Aquí tens on pot fallar, i a la pàgina de <a href="validacio.html">validació</a>, quantes vegades encerta comparat amb el gruix mesurat a les estacions.</p>
-  <details class="plec"><summary>Més detalls</summary>
   <ul>
     <li id="limit-bosc">Sota la capçada del bosc la neu queda parcialment amagada; per això el llindar NDSI del bosc es pot ajustar. <b>La superfície publicada és la neu visible:</b> sota els arbres se'n pot escapar, de mitjana, fins a un 10 % del total, i fins a una quarta part per sota de 2.000 m. És un sostre, no una mesura: compara el bosc amb el terreny obert de la mateixa zona, altitud i orientació durant 190 setmanes de 10 temporades, i sota els arbres sol haver-hi menys neu. Per això no se suma a cap xifra. A més, cap estació de la validació dins l'àmbit és en bosc dens per comprovar-ho a terra.</li>
     <li id="bosc-dens">En tocar un punt de <b>bosc dens</b> on no es veu neu, la fitxa ho avisa. És bosc dens el que té un recobriment arbori del 60 % o més (ICGC i CREAF, 2016–2017): el 23 % del terreny per sobre de 1.000 m. Allà «sense neu» és menys segur. Ho hem contrastat amb els mapes setmanals de 10 temporades: quan gairebé tot el terreny obert surt nevat, el bosc dens de la mateixa zona, altitud i orientació només hi surt el 61 % de les vegades (entre el 55 i el 83 % segons la temporada). No és una mesura a terra: una part de la diferència pot ser neu que es queda a les capçades o que es fon abans. Fora del bosc dens també se'n pot perdre: amb un recobriment del 40 al 60 %, surt nevat el 84 %.</li>
@@ -891,27 +914,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>El satèl·lit veu si hi ha neu, no quanta: el gruix de neu d'aquest web surt de les estacions, i entre estacions només és una estimació.</li>
     <li>La cota del 50 % només es dona quan hi ha prou neu (≥ 2 % de la superfície) i l'ajust és bo (R² ≥ 0,7). Si cap franja arriba al 50 %, es mostra la cota on comença la neu (primera franja amb un 20 % nevat).</li>
   </ul>
-  </details>
-
-  <h2 id="us">Com s'utilitza el visor</h2>
-  <p>El visor interactiu de la pàgina principal (fet amb Google Earth Engine) permet explorar qualsevol dia amb imatge des del 2015:</p>
-  <details class="plec"><summary>Més detalls</summary>
-  <ol class="revela">
-    <li><strong>Tria un mes</strong> al calendari. Cada dia amb imatge Sentinel-2 mostra el percentatge de l'àrea d'estudi visible (coberta per la imatge i sense núvols).</li>
-    <li><strong>Fes clic en un dia</strong>. Al mapa apareixen la imatge en color natural i la neu detectada; al panell, el resum, la cota de neu i els gràfics per franja.</li>
-    <li><strong>Filtra per zona nivoclimàtica</strong> amb el selector del panell.</li>
-    <li><strong>Calcula una sèrie temporal</strong> entre dues dates per veure l'evolució de la superfície nevada i de la cota de neu durant la temporada.</li>
-    <li><strong>Consulta un punt</strong> fent clic al mapa: cota, orientació, bosc/obert, NDSI i si hi ha neu.</li>
-    <li><strong>Descarrega les dades</strong> de qualsevol gràfic o taula en CSV amb el botó ⤢.</li>
-  </ol>
-  <p>Els llindars de detecció (NDSI en zones obertes i en bosc, i probabilitat de píxel clar) es poden ajustar des del panell.</p>
-  </details>
+    </details>
+  </div>
 
   <h2 id="descarrega">Descarrega i reutilitza les dades</h2>
   <p>Totes les dades del web són obertes.</p>
   <details class="plec"><summary>Més detalls</summary><p>Hi ha quatre maneres de fer-les servir: baixar-les en CSV per obrir-les amb un full de càlcul, baixar el mapa de gruix en GeoTIFF, llegir directament els fitxers JSON que alimenten el web, o posar les xifres d'avui al teu web amb una targeta incrustada. Si les fas servir, <a href="sobre.html#citar">cita el web</a> i les fonts originals. Llicència <a href="sobre.html#llicencia">CC BY 4.0</a>.</p></details>
-
-  <h3 id="descarrega-csv">En CSV, per al full de càlcul</h3>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="descarrega-csv">En CSV, per al full de càlcul</h3> <span>Totes les sèries, per obrir-les amb Excel o un altre full de càlcul.</span></summary>
   <p>Totes les sèries que es veuen al web es poden baixar en CSV (separador coma, decimals amb punt, UTF-8). Cada fitxer porta a dalt unes línies que comencen per <code>#</code> amb la font, la data d'actualització, la versió del mètode, l'àrea de cada zona, la cita i el significat i les unitats de cada columna. L'excepció és el de parelles satèl·lit-estació, que només porta els noms de les columnes.</p>
   <details class="plec" id="csv-adreces"><summary>Adreces fixes i marques de qualitat</summary>
   <p>Els fitxers es tornen a generar cada dia i tenen una adreça fixa, que es pot llegir directament amb Python o R (<code>pandas.read_csv(url, comment='#')</code>). Hi ha la mateixa versió en català, castellà i anglès: només canvien les línies de <code>#</code>. La llista completa és a <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
@@ -938,14 +948,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Parelles satèl·lit-estació</a> <span>Totes les comparacions de la <a href="validacio.html">validació</a> amb el gruix de neu de la XEMA.</span> <span>El gruix és sempre en centímetres; fins al 22 de desembre de 2026 el d'abans del 15 de novembre de 2021 hi sortia en mil·límetres.</span></li>
   </ul>
   <p class="nota-grafic">Els valors de la temporada en curs són provisionals.</p>
-
-  <h3 id="descarrega-geotiff">En GeoTIFF, per a programes de mapes</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="descarrega-geotiff">En GeoTIFF, per a programes de mapes</h3> <span>El mapa de gruix que veus, per obrir-lo amb QGIS o ArcGIS.</span></summary>
   <p>El mapa <a href="index.html#gruix">Gruix de neu</a> es pot baixar amb el botó «Baixa'l (GeoTIFF)» de sota el mapa, i obrir amb QGIS o ArcGIS. És una estimació en proves (BETA), no una mesura.</p>
-  <details class="plec"><summary>Més detalls</summary><p>El fitxer porta els mateixos valors que el mapa que es veu, el d'ara o el d'un dia passat, en centímetres i en la projecció EPSG:3857. La primera banda és el gruix. La segona i la tercera són el marge: entre quins gruixos cauen 8 de cada 10 mesures. Un 0 vol dir sense neu o menys de 5&nbsp;cm, i −9999, sense dada. A dins hi ha la data, l'error, les fonts i la llicència. Des del mòbil, el fitxer té la meitat de resolució.</p></details>
-
-  <h3 id="dades-obertes">En JSON, per a programes</h3>
+<p>El fitxer porta els mateixos valors que el mapa que es veu, el d'ara o el d'un dia passat, en centímetres i en la projecció EPSG:3857. La primera banda és el gruix. La segona i la tercera són el marge: entre quins gruixos cauen 8 de cada 10 mesures. Un 0 vol dir sense neu o menys de 5&nbsp;cm, i −9999, sense dada. A dins hi ha la data, l'error, les fonts i la llicència. Des del mòbil, el fitxer té la meitat de resolució.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades-obertes">En JSON, per a programes</h3> <span>Els mateixos fitxers que fa servir el web, i què vol dir cada camp.</span></summary>
   <p>Per a investigadors, periodistes i programadors. Les xifres del web surten d'aquests fitxers, que es generen sols cada dia o cada setmana.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p></details>
+<p>Tenen una adreça fixa i es poden llegir directament amb Python, R o JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Els noms dels camps són en català i els valors buits (<code>null</code>) volen dir «sense dada».</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>Fitxer</th><th>Estat</th><th>Què hi ha</th><th>S'actualitza</th></tr></thead>
     <tbody>
@@ -992,8 +1002,8 @@ url = 'https://laneuenxifres.cat/dades/avui.json'
 d = json.load(urllib.request.urlopen(url))
 taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
 </details>
-
-  <h3 id="widget">Les xifres d'avui al teu web</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="widget">Les xifres d'avui al teu web</h3> <span>Una targeta amb la neu d'avui, que s'actualitza sola.</span></summary>
   <p>Diaris, estacions, refugis i ajuntaments poden posar una targeta petita amb la neu d'avui, que s'actualitza sola. Tria la zona i l'idioma, copia el codi i enganxa'l a la teva pàgina.</p>
   <div class="giny-tria">
     <label>Zona <select id="giny-zona">
@@ -1005,22 +1015,24 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   <pre class="codi-widget"><code id="giny-codi">&lt;iframe src="https://laneuenxifres.cat/widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px" loading="lazy" title="La neu en xifres"&gt;&lt;/iframe&gt;</code></pre>
   <p class="peu">Així es veurà:</p>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="La neu en xifres"></iframe>
-
-  <h3 id="story">La story del dia, per a xarxes</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="story">La story del dia, per a xarxes</h3> <span>La imatge vertical d'avui, a punt per a Instagram o WhatsApp.</span></summary>
   <p>Cada dia que hi ha una imatge nova es genera sola una imatge vertical (1080 × 1920) amb la superfície nevada, la posició entre temporades, el % de l'habitual, la cota de neu i el mapa d'avui, a punt per publicar com a story a Instagram o per enviar per WhatsApp.</p>
-  <details class="plec"><summary>Més detalls</summary><p>Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p></details>
+<p>Les xifres són exactament les de la portada. Si aquell dia hi ha un <a href="#glossari-record">rècord</a>, també hi surt.</p>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 En català</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 En castellano</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
-
-  <h3 id="panell">Totes les xifres d'avui en un full</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="panell">Totes les xifres d'avui en un full</h3> <span>El panell tècnic en A4, per imprimir o desar en PDF.</span></summary>
   <p>Per a tècnics i serveis de muntanya: el <a href="panell.html" target="_blank" rel="noopener">panell tècnic</a> reuneix en una sola pàgina A4 apaïsada, per imprimir o desar en PDF, totes les xifres d'avui per zona: superfície nevada, posició entre temporades i % de l'habitual (Sentinel-2), cota de neu per orientació, confiança, perill d'allaus del BPA, gruix a les estacions XEMA i aigua a la neu (BETA).</p>
+    </details>
+  </div>
 
-  <h2 id="glossari">Glossari</h2>
+  <h2 id="ajuda">Glossari, visor i crèdits</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="glossari">Glossari</h3> <span>Els termes tècnics del web, en poques paraules.</span></summary>
   <p>Els termes tècnics que surten al web, explicats en poques paraules. Cada terme té el seu enllaç, per exemple <code>com-funciona.html#glossari-ndsi</code>.</p>
   <p class="glossari-index" role="navigation" aria-label="Índex del glossari">
     <a href="#glossari-albedo">Albedo</a> <a href="#glossari-bandes">Bandes</a> <a href="#glossari-biaix">Biaix</a> <a href="#glossari-cloud-score">Cloud Score+</a> <a href="#glossari-cota-de-neu">Cota de neu</a> <a href="#glossari-detecciofa">Detecció i falsa alarma</a> <a href="#glossari-era5-land">ERA5-Land</a> <a href="#glossari-exactitud">Exactitud global</a> <a href="#glossari-f1">F1</a> <a href="#glossari-franja">Franja d'altitud</a> <a href="#glossari-fusio">Fusió</a> <a href="#glossari-gruix">Gruix de neu</a> <a href="#glossari-habitual">% de l'habitual</a> <a href="#glossari-hm3">hm³</a> <a href="#glossari-isoterma">Isoterma de 0 °C</a> <a href="#glossari-kappa">Kappa</a> <a href="#glossari-loso">Validació creuada (LOSO)</a> <a href="#glossari-mde">MDE</a> <a href="#glossari-modis">MODIS</a> <a href="#glossari-ndsi">NDSI</a> <a href="#glossari-orientacio">Orientació</a> <a href="#glossari-percentil">Percentil</a> <a href="#glossari-posicio">Posició entre temporades</a> <a href="#glossari-r2">R²</a> <a href="#glossari-record">Rècord</a> <a href="#glossari-sentinel-2">Sentinel-2</a> <a href="#glossari-superficie">Superfície nevada</a> <a href="#glossari-swe">SWE</a> <a href="#glossari-temporada">Temporada</a> <a href="#glossari-tendencia">Tendència</a> <a href="#glossari-xema">XEMA</a> <a href="#glossari-zona">Zona nivoclimàtica</a>
   </p>
-
-  <details class="plec"><summary>Tots els termes</summary>
   <h3>La neu</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Superfície nevada i % nevat</dt>
@@ -1054,7 +1066,6 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-temporada">Temporada</dt>
     <dd>Un hivern sencer, anomenat pels dos anys que toca: la temporada 2025-26 va de la tardor del 2025 a l'estiu del 2026. Els gràfics de la portada, les mitjanes i la validació van de l'1 de novembre a l'1 de juny; les dades diàries de MODIS i d'aigua a la neu, de l'1 d'octubre al 31 de juliol.</dd>
   </dl>
-
   <h3>Satèl·lits i dades</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
@@ -1074,7 +1085,6 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-xema">XEMA</dt>
     <dd>Xarxa d'Estacions Meteorològiques Automàtiques del Servei Meteorològic de Catalunya (Meteocat). El web en fa servir la temperatura i el gruix de neu de les estacions del Pirineu, a través del portal de dades obertes de la Generalitat.</dd>
   </dl>
-
   <h3>Estadística i validació</h3>
   <dl class="glossari">
     <dt id="glossari-percentil">Percentil</dt>
@@ -1096,11 +1106,20 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <dt id="glossari-loso">Validació creuada (LOSO)</dt>
     <dd>Manera honesta de mesurar l'error d'una estimació: es deixa fora una estació, s'estima el seu valor amb les altres i es compara amb el que mesura de debò; després es repeteix amb cada estació. De l'anglès <i>Leave-One-Station-Out</i>. Evita que el mètode s'avaluï amb les mateixes dades amb què s'ha calibrat.</dd>
   </dl>
-
-  </details>
-
-  <h2 id="dades">Dades i crèdits</h2>
-  <details class="plec"><summary>Fonts i detalls</summary>
+    </details>
+    <details class="plec mf"><summary><h3 id="us">Com s'utilitza el visor</h3> <span>Com triar un dia, filtrar per zona i baixar les dades.</span></summary>
+  <p>El visor interactiu de la pàgina principal (fet amb Google Earth Engine) permet explorar qualsevol dia amb imatge des del 2015:</p>
+  <ol class="revela">
+    <li><strong>Tria un mes</strong> al calendari. Cada dia amb imatge Sentinel-2 mostra el percentatge de l'àrea d'estudi visible (coberta per la imatge i sense núvols).</li>
+    <li><strong>Fes clic en un dia</strong>. Al mapa apareixen la imatge en color natural i la neu detectada; al panell, el resum, la cota de neu i els gràfics per franja.</li>
+    <li><strong>Filtra per zona nivoclimàtica</strong> amb el selector del panell.</li>
+    <li><strong>Calcula una sèrie temporal</strong> entre dues dates per veure l'evolució de la superfície nevada i de la cota de neu durant la temporada.</li>
+    <li><strong>Consulta un punt</strong> fent clic al mapa: cota, orientació, bosc/obert, NDSI i si hi ha neu.</li>
+    <li><strong>Descarrega les dades</strong> de qualsevol gràfic o taula en CSV amb el botó ⤢.</li>
+  </ol>
+  <p>Els llindars de detecció (NDSI en zones obertes i en bosc, i probabilitat de píxel clar) es poden ajustar des del panell.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades">Dades i crèdits</h3> <span>D'on venen les imatges, les mesures i els mapes.</span></summary>
   <ul>
     <li><strong>Sentinel-2</strong> (L1C i L2A harmonitzats): conté dades modificades de Copernicus Sentinel, ESA.</li>
     <li><strong>Cloud Score+</strong> per a Sentinel-2: Google.</li>
@@ -1120,7 +1139,9 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
     <li><strong>Mapa interactiu</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; fons topogràfic i ortofoto © ICGC, i © OpenStreetMap i OpenTopoMap (CC BY-SA). Cims, pistes, camins i refugis: © OpenStreetMap (ODbL).</li>
     <li><strong>Gràfics</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
+
   <p>Les dades, els mapes i els gràfics elaborats en aquest web es publiquen amb llicència <a href="https://creativecommons.org/licenses/by/4.0/deed.ca" rel="license noopener" target="_blank">CC BY 4.0</a>. Com citar-los: a <a href="sobre.html#citar">Sobre el projecte</a>.</p>
 
   <p><a class="tornar" href="./">← Tornar a La neu en xifres</a></p>
@@ -1141,6 +1162,9 @@ taula = pd.DataFrame(d['zones']).T   # km2, pct_nevat, cota</code></pre>
   var d = new Date(), a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   for (var i = 2000; i <= a; i++) { s.add(new Option(i + '-' + String(i + 1).slice(2), i), s.options[0]); }
   s.value = String(a);
+  // «Descarrega les dades» (l'enllaç de la resta de pàgines): els CSV, ja oberts
+  function csv() { if (location.hash === '#descarrega') { document.getElementById('descarrega-csv').closest('details').open = true; } }
+  window.addEventListener('hashchange', csv); csv();
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>
