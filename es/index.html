@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=53cb8b9c"></script>
+  <script src="i18n/es.js?v=662c145c"></script>
   <script src="i18n/idioma.js?v=10"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -3122,7 +3122,7 @@ quanScripts(function () {
         L.DomEvent.on(b, 'click', function () {
           // La pàgina «Neu en 3D»: si t'has apropat, centrada on mires; si no, en una vall de la zona triada
           var c = mapaL.getCenter(), zona = document.getElementById('sel-zona').value;
-          var url = new URL('neu3d.html', location.href).href;
+          var url = new URL((window.I18N ? I18N.idioma + '/' : '') + 'neu3d.html', document.baseURI).href;
           location.href = url + (mapaL.getZoom() >= 11 ? '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) : '#z=' + encodeURIComponent(zona));
         });
         return b;

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=9aee87a0"></script>
+  <script src="i18n/en.js?v=22f7e9a7"></script>
   <script src="i18n/idioma.js?v=10"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -170,8 +170,8 @@
     .regions-menu a[aria-current]::after { content: ""; width: 5px; height: 11px; margin: -3px 4px 0 14px; border: solid var(--neu); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
     @media (max-width: 700px) { .regions-menu { right: auto; left: 0; } }
     @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }
-    /* La neu en 3D, la fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
-    #mapa-int .eina-3d, .punt-3d, a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
+    /* La fitxa del punt i la targeta per compartir són només de les zones d'Andorra */
+    a[href*="muntanya.html#punt="], #fz-comparteix { display: none !important; }
   </style>
   <script>
   // Les dades d'avui es demanen ja des de la capçalera, en paral·lel amb la resta: la resposta del dia surt abans.
@@ -2782,8 +2782,8 @@ quanScripts(function () {
         L.DomEvent.on(b, 'click', function () {
           // La pàgina «Neu en 3D»: si t'has apropat, centrada on mires; si no, en una vall de la zona triada
           var c = mapaL.getCenter(), zona = document.getElementById('sel-zona').value;
-          var url = new URL('neu3d.html', location.href).href;
-          location.href = url + (mapaL.getZoom() >= 11 ? '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) : '#z=' + encodeURIComponent(zona));
+          var url = new URL((window.I18N ? I18N.idioma + '/' : '') + 'neu3d.html', document.baseURI).href;
+          location.href = url + (mapaL.getZoom() >= 12 ? '#ll=' + c.lat.toFixed(4) + ',' + c.lng.toFixed(4) : '#z=Andorra');
         });
         return b;
       } });

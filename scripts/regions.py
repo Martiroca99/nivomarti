@@ -153,8 +153,8 @@ def genera_andorra(html):
     p.patro(r'\s*<a href="#(?:visor|observacio)">[^<]*</a>', '', 2)
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
     p.canvia("  </style>\n  <script>\n  // Les dades d'avui", "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
-             "    /* La neu en 3D, la fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
-             "    #mapa-int .eina-3d, .punt-3d, a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+             "    /* La fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
+             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
     p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha a Andorra, on és i a quina cota')
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
@@ -196,6 +196,9 @@ def genera_andorra(html):
 </section>''')
     p.patro(r'\n  Visor fet amb <a href="https://earthengine\.google\.com/"[^>]*>Google Earth Engine</a>', '\n  <a href="./">La neu al Pirineu català</a>')
     p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', "Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC")
+    # El mapa 3D també té Andorra: sense apropar-se, s'obre amb tot el país
+    p.canvia("(mapaL.getZoom() >= 11 ? ", "(mapaL.getZoom() >= 12 ? ")
+    p.canvia("'#z=' + encodeURIComponent(zona)", "'#z=Andorra'")
     p.patro(r"'camp\.js\?v=\d+', ", '')
     # Al mapa, només les estacions d'Andorra (xema-mapa.js, capaAndorra)
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
