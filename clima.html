@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=b15acd29">
+  <link rel="stylesheet" href="estil.min.css?v=f1c517e6">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -665,7 +665,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <h2>Atles de la neu</h2><div class="ajuda" id="aj-atles" hidden><p><b>Què mostra.</b> Totes les temporades des del 2000 d'un cop d'ull: cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol.</p><p><b>Com llegir-lo.</b> Com més intens el color, més superfície nevada (mira la llegenda). En vertical, veus si una data sol tenir neu; en horitzontal, com va anar una temporada.</p><p><b>Compte.</b> Són dades MODIS (píxels de 500 m) per sobre de 1.000 m: les zones petites o molt boscoses surten amb menys neu de la que hi ha.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-modis">Més al glossari →</a></p></div>
   <p class="intro-clima">Cada fila és una temporada i cada columna un dia, de l'1 d'octubre al 31 de juliol: com més intens el color, més superfície nevada (satèl·lits MODIS, des del 2000).</p>
   <div class="barra m-tria-atles">
-    <label>Zona: <select id="a-zona"></select></label>
+    <label hidden>Zona: <select id="a-zona"></select></label>
     <label>Orientació: <select id="a-or"><option value="total">Totes</option><option value="N">Nord</option><option value="E">Est</option><option value="S">Sud</option><option value="O">Oest</option></select></label>
   </div>
   <div class="m-atles-cont"><canvas id="a-mapa" class="m-atles" height="300" role="img" aria-label="Superfície nevada per dia i temporada des del 2000"></canvas><div class="m-atles-tip" id="a-tip" hidden></div></div>
@@ -797,8 +797,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="clima.js?v=58" defer></script>
-<script src="landsat-fotos.js?v=6" defer></script>
-<script src="atles.js?v=11" defer></script>
+<script src="landsat-fotos.js?v=7" defer></script>
+<script src="atles.js?v=12" defer></script>
 <script src="grans-nevades.js?v=3" defer></script>
 </body>
 </html>

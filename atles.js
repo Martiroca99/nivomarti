@@ -49,7 +49,8 @@
       return dadesNeu.atles().then(function (d) { Object.keys(d).forEach(function (a) { atles.dades[a] = senseBixest(Number(a), d[a]); }); }, function () {})
         .then(function () { return baixa(r.temporades.filter(function (a) { return !atles.dades[a]; })); });
     }).then(function () {
-      if (!Object.keys(atles.dades).length) { throw new Error('atles'); }
+      // Amb poques temporades (sense cobertura, només les desades) les probabilitats «des del 2000» serien falses: millor l'avís
+      if (Object.keys(atles.dades).length < atles.r.temporades.length / 2) { throw new Error('atles'); }
       pintaAtles();
       // Només si canvia l'amplada: al mòbil, la barra d'adreces que apareix i desapareix en fer scroll també dispara «resize»
       var ampleAtles = window.innerWidth;
@@ -99,7 +100,10 @@
       });
       cal.addEventListener('blur', tancaCal);
       document.addEventListener('pointerdown', function (e) { if (calTip && !cal.contains(e.target)) { tancaCal(); } }, { passive: true });
-    }).catch(function () { $('a-setmanes').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de l\'atles.</p>'; });
+    }).catch(function () {
+      [].forEach.call(document.querySelectorAll('#atles .m-tria-atles, #atles .m-atles-cont, #atles .m-atles-llegenda, #atles .m-atles-info'), function (e) { e.hidden = true; });
+      $('a-setmanes').innerHTML = '<p class="carregant error">No s\'han pogut carregar les dades de l\'atles.</p>';
+    });
   }
   // Rampa seqüencial: sense neu (terra clar) → blau cel → blau fosc. Satura al 80 % de superfície nevada.
   var RAMPA = [[0, [241, 235, 225]], [0.06, [221, 232, 242]], [0.2, [160, 200, 232]], [0.4, [86, 152, 214]], [0.65, [30, 94, 186]], [1, [10, 45, 120]]];
