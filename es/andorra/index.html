@@ -2797,7 +2797,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=11'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=12'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
