@@ -56,7 +56,7 @@ def altra(k, **p):
 
 if __name__ == '__main__':
     # «allaus»: la font oficial del perill de la regió, per al globus d'un punt (punt.js)
-    desa('dades/regions.geojson', [altra(k, neu=True, allaus=r['allaus']) for k, r in regions.REGIONS.items()])
+    desa('dades/regions.geojson', [altra(k, neu=True, allaus=r['allaus']) for k, r in regions.REGIONS.items() if not r.get('en_revisio')])
     for k in regions.REGIONS:
         torna = feature(CAT, nom='Pirineu català', href='./', frase='Torna al Pirineu català', punt=PUNTS[k][1], retol=True, **PUNTA.get(k, {}))
-        desa(k + '/dades/regions.geojson', [torna] + [altra(x) for x in regions.REGIONS if x != k])
+        desa(k + '/dades/regions.geojson', [torna] + [altra(x) for x, r in regions.REGIONS.items() if x != k and not r.get('en_revisio')])
