@@ -22,7 +22,7 @@
   var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
   var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
   var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.', aemet: '© AEMET.' };
-  var SEMPRE = ['66067402'];   // Puigmal: surt a qualsevol zoom, encara que tingui Núria al costat
+  var SEMPRE = ['pastuira', '66067402'];   // Pastuïra i Puigmal: surten a qualsevol zoom, encara que tinguin Ulldeter i Núria al costat
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
   // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
@@ -326,17 +326,15 @@
     setTimeout(tria, 1500);   // el botó entra al mapa amb una animació
     return g;
   }
-  // El lloc lliure més proper a p, allunyant-lo del punt que més el tapa (els punts fan 26 px)
+  // El lloc lliure més proper a p, on no toca cap dels posats (els punts fan 26 px). Si no n'hi ha cap a prop, el seu
   function aparta(p, posats) {
-    var x = p.x, y = p.y;
-    for (var i = 0; i < 8; i++) {
-      var prop = null, dist = 26;
-      posats.forEach(function (q) { var d = Math.hypot(q.x - x, q.y - y); if (d < dist) { dist = d; prop = q; } });
-      if (!prop) { break; }
-      var ux = dist ? (x - prop.x) / dist : -1, uy = dist ? (y - prop.y) / dist : 0;
-      x = prop.x + ux * 27; y = prop.y + uy * 27;
+    for (var r = 0; r <= 45; r++) {
+      for (var a = 0; a < (r ? 36 : 1); a++) {
+        var x = p.x + r * Math.cos(a * Math.PI / 18), y = p.y + r * Math.sin(a * Math.PI / 18);
+        if (posats.every(function (q) { return Math.hypot(q.x - x, q.y - y) >= 26; })) { return { x: x, y: y }; }
+      }
     }
-    return { x: x, y: y };
+    return p;
   }
   // Els punts amb una lectura al dia deixen passar davant les estacions en directe: només es pinten els que caben entre elles.
   // Entre dos que es tapen, primer les de Catalunya, després les automàtiques i després el més alt
