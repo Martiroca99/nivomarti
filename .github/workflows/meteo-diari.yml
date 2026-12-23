@@ -1,0 +1,54 @@
+name: Meteorologia del mapa diari
+
+# Precipitació i temperatura de cada dia a tot l'àmbit, per al mapa diari de neu (qualitat/meteo/README.md). Mesures d'estacions,
+# sense Earth Engine. El resultat no va a main ni es publica al web: un fitxer petit per dia (≈ 90 kB) a la branca «meteo-diari»,
+# sempre amb un sol commit. Cada execució refà els últims 10 dies, o sigui que una de saltada no deixa cap forat.
+on:
+  schedule:
+    - cron: '23 13 * * *'       # el dia es tanca a les 12 UTC; encara sense les estacions franceses
+    - cron: '41 7 * * *'        # Météo-France publica cap a les 7 UTC: completa el dia abans
+  workflow_dispatch:
+    inputs:
+      dies:
+        description: 'Quants dies refer (fins ahir o avui)'
+        default: '10'
+  pull_request:                 # prova: ho calcula però no desa res
+    paths: ['qualitat/meteo/**', '.github/scripts/prova_meteo.py', '.github/workflows/meteo-diari.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meteo-diari-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -c requirements.txt numpy pandas
+      - run: python .github/scripts/prova_meteo.py
+      - name: Baixa i calcula
+        env:
+          DIES: ${{ inputs.dies || '10' }}
+        run: python qualitat/meteo/meteo.py diari "$RUNNER_TEMP/dies" "$DIES"
+      - name: Desa a la branca meteo-diari
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          ls "$RUNNER_TEMP"/dies/*.npz > /dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin meteo-diari; then mkdir -p "$RUNNER_TEMP/abans"; git archive FETCH_HEAD | tar x -C "$RUNNER_TEMP/abans"; fi
+          git switch -q -f --orphan meteo-diari
+          if [ -d "$RUNNER_TEMP/abans" ]; then cp -r "$RUNNER_TEMP/abans/." .; fi
+          mkdir -p dies && cp "$RUNNER_TEMP"/dies/*.npz dies/
+          git add dies
+          git commit -qm "Meteorologia diària ($(date -u +'%F %H:%M') UTC)"
+          git push -qf origin meteo-diari
