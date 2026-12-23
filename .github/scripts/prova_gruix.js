@@ -8,7 +8,7 @@ for (const c of casos) {
   const est = c.estacions.map(e => ({ ...e, v: e.gruix }));
   for (const e of est) {
     const aj = G.ajusta(M, est.filter(x => x !== e));
-    const g = G.gruix(aj, e.lat, e.lon, e.alt, M.vessant[e.codi] || 0), d = Math.abs(g - c.esperat[e.codi]);
+    const g = G.gruix(aj, e.lat, e.lon, e.alt, M.nord[e.codi] || 0), d = Math.abs(g - c.esperat[e.codi]);
     pitjor = Math.max(pitjor, d); n++;
     if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
   }
