@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7428016d"></script>
+  <script src="i18n/en.js?v=74b5e1e8"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Is there snow in the Pyrenees? Snow today, snow line and map · Snow in Numbers</title>
-  <meta name="description" content="Is there snow in the Pyrenees? Image from 15 December 2026: 532 km² of snow in the Catalan Pyrenees (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
+  <title>Is there snow in the Pyrenees? Map and snow line · Snow in Numbers</title>
+  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
