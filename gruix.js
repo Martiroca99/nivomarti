@@ -603,7 +603,9 @@
     var ahir = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     if (film) { return tria + filaFilm() + (error ? '<p role="status"><span>' + error + '</span></p>' : llegendaTotal()); }
     tria += '<div class="gx-dia"><label><span>Dia:</span> <input type="date" data-dia min="' + PRIMER + '" max="' + ahir + '" value="' + (passat || '') + '"></label>' +
-      (passat ? '<button type="button" data-ara>Torna a avui</button>' : '<span>o tria un dia passat</span>') + (res && !error && window.TargetaNeu ? '<button type="button" data-envia>Comparteix</button>' : '') + (AND || mode !== 'total' || !res ? '' : '<button type="button" data-film>' + ICONA.play + '<span>Reprodueix la temporada</span></button>') + '</div>';
+      (passat ? '<button type="button" data-ara>Torna a avui</button>' : '<span>o tria un dia passat</span>') + (res && !error && window.TargetaNeu ? '<button type="button" data-envia>Comparteix</button>' : '') +
+      (res && !error && mode === 'total' ? '<button type="button" data-tif>Baixa\'l (GeoTIFF)</button>' : '') +
+      (AND || mode !== 'total' || !res ? '' : '<button type="button" data-film>' + ICONA.play + '<span>Reprodueix la temporada</span></button>') + '</div>';
     if (error) { return tria + '<p role="status"><span>' + error + '</span></p>'; }
     return tria + (mode === 'total' ? llegendaTotal() : llegenda24());
   }
@@ -658,6 +660,7 @@
   }
   function tria(ev) {
     if (ev.target.closest('[data-envia]')) { envia(ev.target.closest('[data-envia]')); return; }
+    if (ev.target.closest('[data-tif]')) { baixaTif(ev.target.closest('[data-tif]')); return; }
     if (ev.target.closest('[data-ara]')) { triaDia(null); return; }
     if (ev.target.closest('[data-film]')) { ev.stopPropagation(); if (film && film.viu) { pausaFilm(); } else { engegaFilm(); } return; }
     var b = ev.target.closest('[data-mode]'), nou = b && b.getAttribute('data-mode');
@@ -901,6 +904,24 @@
     var e = estat(); b.setAttribute('aria-busy', 'true');
     imatgeJs = imatgeJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-imatge.js?v=3'; s.onload = ok; s.onerror = function () { imatgeJs = null; ko(); }; document.head.appendChild(s); });
     imatgeJs.then(function () { b.removeAttribute('aria-busy'); window.GruixImatge.obre(e, false); }, function () { b.removeAttribute('aria-busy'); });
+  }
+  // El mapa que es veu, en GeoTIFF (gruix-geotiff.js, es baixa en tocar el botó)
+  function dadesTif() {
+    var F = res.F, V = F.V, t = new Date(res.t);
+    return { w: F.w, h: F.h, limits: op.mapa.limits, val: res.val, inf: F.inf.slice(), alt: F.alt, zMin: V.apres.z_min, par: PAR, vella: res.vella, andorra: AND, passat: !!passat,
+      interval: function (g) { return interval6(V, g); }, error: V.prova.error, mitjaProva: V.prova.gruix_mitja, estacionsProva: V.prova.estacions, hivernsProva: V.prova.hiverns,
+      quan: passat ? passat + ' 12:00 UTC' : t.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) + ' ' + hores(res.t) + ' Europe/Madrid',
+      imatges: F.im.map(function (I, q) { return I && { nom: q ? 'Andorra' : 'Pirineu català', data: I.data, vella: res.vella[q] }; }).filter(Boolean) };
+  }
+  var tifJs = null;
+  function baixaTif(b) {
+    if (!res || error || b.getAttribute('aria-busy')) { return; }
+    var e = dadesTif(); b.setAttribute('aria-busy', 'true');
+    tifJs = tifJs || new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'gruix-geotiff.js?v=1'; s.onload = ok; s.onerror = function () { tifJs = null; ko(new Error('gruix-geotiff.js')); }; document.head.appendChild(s); });
+    tifJs.then(function () { return window.GruixGeotiff.baixa(e); }).catch(function (x) {
+      if (window.console) { console.warn('geotiff', x); }
+      b.parentNode.insertAdjacentHTML('beforeend', '<span role="status">No s\'ha pogut baixar. Torna-ho a provar.</span>');
+    }).then(function () { b.removeAttribute('aria-busy'); });
   }
   // Línia de la fitxa del punt (punt.js): el mateix valor que pinta el mapa i entre quins gruixos cauen 8 de cada 10 casos
   function htmlPunt(o) {
