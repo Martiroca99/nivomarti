@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=42717980"></script>
+  <script src="i18n/en.js?v=4df8ba5a"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Snow map validation against XEMA stations · Snow in Numbers</title>
@@ -35,6 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=42a935b0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -636,6 +637,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Each is compared with a different “normal”.</b> The home page compares today's snow with the Sentinel-2 seasons (since 2017); Climate and trends ranks the season among the MODIS ones (since 2000). With different reference periods, the “more or less than usual” of one page and the other may not match.</li>
   </ul>
   </details>
+  <div id="modis-hiverns" hidden>
+  <p><b>MODIS winters since 2024-25, on their own</b></p>
+  <p id="mh-resum"></p>
+  <p id="mh-causa">The most likely cause is that the MODIS satellites now pass at a different time: in winter the sun is lower when they pass, and in the shade they see snow where there is none.</p>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-hiverns">
+    <thead><tr><th>November to February</th><th class="n">Whole area</th><th class="n">Northern side of the Cadí</th><th class="n">MODIS agreement</th><th class="n">Sentinel-2 agreement</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <details class="plec"><summary>How to read the table</summary>
+  <p class="nota-grafic"><b>Whole area and northern side of the Cadí:</b> percentage points of snow cover that MODIS (Terra and Aqua, the Climate and trends series) gives above Sentinel-2. Only days when both see at least half of the terrain count.</p>
+  <p class="nota-grafic"><b>Agreement:</b> % of days when each satellite matches the stations, on the same days and at the same places. Here MODIS is Terra only.</p>
+  <p class="nota-grafic"><span id="mh-estacions"></span> <span id="mh-2024"></span></p>
+  </details>
+  </div>
 
   <div class="grafics duo">
     <div class="grafic"><h3>By station elevation</h3>
@@ -768,6 +783,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=33" defer></script>
+<script src="validacio.js?v=34" defer></script>
 </body>
 </html>
