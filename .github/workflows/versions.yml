@@ -43,7 +43,7 @@ jobs:
       # Si dos vessants empaten, el text d'una ruta no pot canviar a l'atzar
       - name: Vessants drets de les rutes
         run: |
-          pip install -q -c requirements.txt pillow     # la necessita scripts/llocs.py
+          pip install -q -c requirements.txt pillow numpy     # els necessiten scripts/llocs.py i llocs_historia.py
           python3 .github/scripts/prova_vessants.py
       # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
       - name: Unitats del gruix de neu de la XEMA

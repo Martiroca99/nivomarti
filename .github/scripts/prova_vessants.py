@@ -50,6 +50,15 @@ for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
     if r['id'] in PASSOS:
         a = min(km(m[1], m[2], *PASSOS[r['id']]) for m in r['mostres'])
         assert a < 0.06, 'la ruta %s no passa per on toca (%d m)' % (r['id'], a * 1000)
+# Arran del límit de França: un píxel buit perquè el mapa s'hi acaba no és «sense neu». Lluny del límit, sí que ho és
+import numpy as np
+from llocs import toca_limit
+from llocs_historia import mostres_retallades
+assert list(mostres_retallades([np.array([0, 0, 0, 1]), np.array([1, 0, 0, 2])], [1, 1, 0, 1])) == [False, True, False, False]
+assert toca_limit(42.4329, 2.2736, z, 5000) and not toca_limit(42.40, 1.10, z, 30)
+H = llegeix('dades', 'llocs_historia.json')['rutes']
+a, b = (H[k]['calendari']['mediana'] for k in ('pic-dona-vallter', 'bastiments-vallter'))
+assert abs(a - b) <= 6, 'Pic de la Dona i Bastiments són veïns i tenen històries de neu massa diferents (%s i %s setmanes)' % (a, b)
 print('Rutes: cap dada de neu inventada fora de les zones, i %d passos obligats al seu lloc' % len(PASSOS))
 '''
 
