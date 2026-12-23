@@ -48,15 +48,20 @@ jobs:
       # El gruix de la XEMA canvia de mm a cm el 15-11-2021: el navegador i Python l'han de convertir igual
       - name: Unitats del gruix de neu de la XEMA
         run: python3 .github/scripts/prova_gruix_xema.py
+      # Les fitxes de les estacions que mesuren el gruix (gruix/): cap estació del mapa sense pàgina i les mateixes xifres que les dades
+      - name: Fitxes de les estacions de gruix
+        run: python3 .github/scripts/prova_fitxes_gruix.py
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      - name: GeoTIFF del gruix igual que el mapa
+        run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
       - name: Aigua a la neu coherent amb la calibració
         run: python3 .github/scripts/prova_swe_alta.py
-      # andorra/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
+      # <regió>/index.html surt d'index.html: si es canvia un text o un bloc que el generador busca, s'ha de veure aquí
       - name: Andorra (dades i pàgina generada)
-        run: python3 .github/scripts/prova_andorra.py
+        run: python3 .github/scripts/prova_regions.py
       # Els gràfics i les taules es pinten a trossos (comu.js): en ordre, sense barrejar dues zones, i tots en imprimir
       - name: Feina a trossos i gràfics d'un en un
         run: node .github/scripts/prova_passos.js

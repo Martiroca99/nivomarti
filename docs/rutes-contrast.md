@@ -1,6 +1,6 @@
 # Contrast de les rutes d'esquí de muntanya (desembre del 2026)
 
-Les 20 rutes de `rutes/` les dibuixa `scripts/rutes_traca.py`. S'han comparat amb guies, ressenyes i els camins d'OpenStreetMap.
+Les 30 rutes de `rutes/` les dibuixa `scripts/rutes_traca.py`. S'han comparat amb guies, ressenyes i els camins d'OpenStreetMap.
 Continuen sent traçats aproximats: no copien cap traça i no serveixen per orientar-se.
 
 | Ruta | Contrast | Resultat |
@@ -26,7 +26,35 @@ Continuen sent traçats aproximats: no copien cap traça i no serveixen per orie
 | Maubèrme des de Bagergue | [Costra y Pus](http://costraypus.blogspot.com/2020/04/mauberme-desde-bagergue.html), [Aranmap](https://aranmap.com/ascenso-al-pico-de-mauberme-en-el-valle-de-aran/) | **Retocada**: al final fa la volta pel vessant oest i la canal |
 | Vacivèr des de Beret | [Reptes Muntanyencs](https://reptesmuntanyencs.cat/es/tuc-de-baciver-2/) | Bé, pel Tuc de Saumet |
 
-Límits: moltes ressenyes són d'estiu, i la línia amb esquís pot ser una altra. Del Comaloforno no hem trobat cap ressenya que faci
+## Les deu rutes afegides el 23 de desembre del 2026
+
+Triades perquè hi ha una guia o una ressenya d'hivern que en descriu el recorregut. El desnivell és el del traçat, de la sortida al cim.
+
+| Ruta | Font | Què en surt | Traçat |
+|---|---|---|---|
+| Pic de la Dona des de Vallter | [Ara](https://es.ara.cat/girona/ascenso-pico-mujer-vallter-2000_1_4986481.html) | Portella de Mentet i carener (542 m; ressenya a peu) | 2,4 km, +550 m |
+| Cap del Verd des de Gósol | [CEGES, amb esquís](https://cegesqui.blogspot.com/2018/02/volta-al-cap-del-verd-2282m.html) | Coll de Mola i Clot de Prat Salvatge | 7,1 km, +1.020 m |
+| Montsent de Pallars des de Sallente | [CEGES, amb esquís](https://cegesqui.blogspot.com/2019/04/gaudint-al-montsent-de-pallars-28042019.html), [Rutes Pirineus](https://www.rutespirineus.cat/images/canal-de-pigolo-carrilet-estany-gento-sallente-vall-fosca/RUTAS-PIRINEOS-canal-de-pigolo-carrilet-estany-gento-sallente-vall-fosca_ca.pdf) | Canal de Pigolo, Tossalet de la Coma i coll; l'últim tros, a peu | 3,7 km, +1.120 m |
+| Campirme des de Gavàs | [CEGES, amb esquís](https://cegesqui.blogspot.com/2017/02/campirme-2.html) | Pleta de les Mules (±1.250 m) | 4,2 km, +1.220 m |
+| Pic de la Coma del Forn des de la Pleta del Prat | [Rutes Pirineus, amb raquetes](https://www.rutaspirineos.org/images/pico-de-la-coma-del-forn-desde-la-pleta-del-prat-tavascan/RUTAS-PIRINEOS-pico-de-la-coma-del-forn-desde-la-pleta-del-prat-tavascan_es.pdf) | Pels estanys de Mascarida (965 m) | 3,8 km, +950 m |
+| Pic de la Colilla des d'Aransa | [CEGES, amb esquís](https://cegesqui.blogspot.com/2016/03/pic-de-la-colilla-o-dels-estanyons.html) | Les Pollineres i refugi dels Estanys de la Pera (950 m) | 7,3 km, +950 m |
+| Tuc de Moró des de la Vall de Sant Martí | [CEGES, amb esquís](https://cegesqui.blogspot.com/2017/02/dues-circulars-la-vall-de-sant-marti-boi.html), [una altra sortida](https://cegesqui.blogspot.com/2019/02/sortida-de-cicle-circular-al-tuc-de.html) | Vall i Passada de Moró | 4,8 km, +1.040 m |
+| Tuc de Ratera per Amitges | [Climbing7, amb esquís](https://climbing7.com/2020/02/20/tuc-de-ratera-aiguestortes-2/), [CE Badalona](https://cebadalona.cat/piulada/1615/Pic-de-Bassiero-i-Ratera) | Refugi d'Amitges i Port de Ratera; els últims metres, amb grampons | 7,0 km, +1.130 m |
+| Tuc deth Rosari des de l'Orri | [CEGES, amb esquís](https://cegesqui.blogspot.com/2018/03/tucs-de-rosari-marimanha-o-i-beret-una.html), [Topopyrénées](https://www.topopyrenees.com/tuc-deth-rosari-2608m-et-tuc-de-marimanha-2679m) | Estanys de Bacivèr i coll | 5,2 km, +760 m |
+| La Carabassa des del Pla de Campllong | [CEGES, amb esquís](https://cegesqui.blogspot.com/2018/02/dos-cims-classics-la-cerdanya.html), [CE Badalona](https://cebadalona.cat/piulada/1613/La-carbassa) | Bosc, refugi de Fontberenella i llom (1.020 m) | 3,7 km, +1.000 m |
+
+El Tuc deth Rosari té dos colls a tocar al nord: s'ha fet servir el Coll del Rosari, on puja el camí d'OpenStreetMap; Topopyrénées
+parla del coll dels Estanys de Rosari, uns 290 m més al nord. A la Carabassa, la meitat de dalt no té camí: el traçat segueix el llom.
+
+## Porteig estimat
+
+Distància i pujada des de la sortida fins al primer punt amb neu des del qual almenys el 70 % dels 400 m següents té neu o clapes, i a part
+els metres sense neu de més amunt (`porteig()` de `scripts/llocs.py`). Surt de la imatge de satèl·lit: no s'ha contrastat amb cap sortida real.
+Al bosc dens la neu sovint no es veu i el porteig pot sortir massa llarg.
+
+## Límits
+
+Moltes ressenyes són d'estiu, i la línia amb esquís pot ser una altra. Del Comaloforno no hem trobat cap ressenya que faci
 la ruta sencera amb esquís: combina la pujada per Malavesina amb la grimpada final.
 
 ## Neu dels trossos que surten de les zones

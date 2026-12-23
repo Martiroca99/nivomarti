@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=cafc9d4f"></script>
-  <script src="i18n/idioma.js?v=12"></script>
+  <script src="i18n/en.js?v=90742ad0"></script>
+  <script src="i18n/idioma.js?v=13"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
@@ -33,8 +33,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
-  <link rel="stylesheet" href="dades.css?v=30">
+  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="dades.css?v=33">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/com-funciona.html#pagina", "url": "https://laneuenxifres.cat/en/com-funciona.html", "name": "How it works", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/com-funciona.html#molla"}, "description": "How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/com-funciona_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/com-funciona.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "How it works", "item": "https://laneuenxifres.cat/en/com-funciona.html"}]}]}</script>
@@ -73,7 +73,7 @@
         </div>
       </div>
       <div class="seccions"><span class="et-seccions">On this page:</span>
-        <a href="en/com-funciona.html#resum">In 5 steps</a>
+        <a href="en/com-funciona.html#resum">In two minutes</a>
         <a href="en/com-funciona.html#metodologia">The method</a>
         <a href="en/com-funciona.html#estat-validacio">Validation status</a>
         <a href="en/com-funciona.html#estat-dades">Data status</a>
@@ -573,8 +573,54 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
 <main>
 
-  <h2 id="resum">In 5 steps</h2>
+  <h2 id="resum">In two minutes</h2>
   <p>Every day an automatic program checks for new satellite images, looks for snow and works out the numbers you see on the main page. This is how it does it:</p>
+  <figure class="mf-exemple">
+    <div class="fotos">
+      <div><img src="img/com-funciona/foto.webp" width="750" height="750" loading="lazy" decoding="async" alt="Satellite image of the Boí valley with snow at the top and clouds below"><b>1. The photo</b></div>
+      <div><img src="img/com-funciona/nuvols.webp" width="750" height="750" loading="lazy" decoding="async" alt="The same image with the clouds marked in yellow"><b>2. Clouds removed</b></div>
+      <div><img src="img/com-funciona/neu.webp" width="750" height="750" loading="lazy" decoding="async" alt="The same image with the detected snow in blue"><b>3. Snow, in blue</b></div>
+    </div>
+    <figcaption>A real case: the Boí valley on 22 March 2026 (Copernicus Sentinel-2). In this example, the clouds are the ones flagged by ESA.</figcaption>
+  </figure>
+  <ol class="passos-simples passos-curts">
+    <li><strong>The satellite takes the picture</strong><span>Sentinel-2 comes back every 5 days or less and picks out details of 10 to 20 metres.</span></li>
+    <li><strong>Removing the clouds</strong><span>Whatever is hidden does not count as seen. If less than half of the area is visible, the day is not used.</span></li>
+    <li><strong>Detecting the snow</strong><span>Snow is bright in visible light and dark in shortwave infrared. That difference gives it away, pixel by pixel.</span></li>
+    <li><strong>Splitting by altitude</strong><span>The terrain is cut into 100-metre bands, and we work out how much of each one is white.</span></li>
+    <li><strong>Calculating the snow line</strong><span>It is the altitude where half of the ground has snow. Above it, more than half is white.</span></li>
+  </ol>
+
+  <h3 id="fiar">How far you can trust it</h3>
+  <div class="xifres mf-xifres">
+    <div class="xifra"><span class="valor">87<span class="unitat">%</span></span><span class="etiqueta">correct on whether there is snow, checked against 18 stations</span></div>
+    <div class="xifra"><span class="valor">86<span class="unitat">%</span></span><span class="etiqueta">correct on the snow line, checked against the stations</span></div>
+    <div class="xifra"><span class="valor">26<span class="unitat">cm</span></span><span class="etiqueta">average error of the estimated depth, in winters averaging 61 cm</span></div>
+  </div>
+  <p>The <span class="beta">BETA</span> label marks estimates: they may change and should not be used as exact figures. The <a href="en/com-funciona.html#estat-validacio">validation table</a> gives the status of each figure.</p>
+
+  <h3 id="no-veu">What the satellite cannot see</h3>
+  <ul class="mf-llistat">
+    <li><b>Under the clouds.</b> The hidden part is estimated from what is visible at the same altitude.</li>
+    <li><b>Under the trees.</b> On average, up to 10 % of the snow-covered area can be missed.</li>
+    <li><b>The depth.</b> It sees whether there is snow, not how much. The centimetres come from the stations.</li>
+    <li><b>The danger.</b> No figure here tells you whether a trip is safe. Check the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche bulletin (BPA)</a> and the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">avalanche Geoíndex</a> of the ICGC.</li>
+  </ul>
+
+  <h3 id="origen-xifres">Where each figure comes from</h3>
+  <dl class="mf-origen">
+    <div><dt>Today's snow and snow line</dt><dd>Sentinel-2 satellite</dd></div>
+    <div><dt>% of normal</dt><dd>Sentinel-2, compared with the seasons since 2017</dd></div>
+    <div><dt>Snow depth</dt><dd>Stations; where there are none, an estimate <span class="beta">BETA</span></dd></div>
+    <div><dt>Change since 2000</dt><dd>NASA's MODIS satellites, with less detail</dd></div>
+    <div><dt>Water in the snow</dt><dd>The European ERA5-Land model and our own estimate <span class="beta">BETA</span></dd></div>
+    <div><dt>Avalanche danger</dt><dd>Official ICGC bulletin</dd></div>
+  </dl>
+
+  <h2 id="detall">The method and its validation</h2>
+  <p class="nota-tecnica"><strong>Technical note.</strong> The full method, data sources, uncertainties and the comparison between sensors (Sentinel-2 and MODIS) and with the literature are described in the <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">technical note on the method (PDF in Catalan)</a>.</p>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="metodologia">The method, step by step</h3> <span>From the satellite image to the snow line, with the formulas and thresholds.</span></summary>
   <ol class="passos-simples revela">
     <li><strong>The satellite takes the picture</strong><span>The European Sentinel-2 satellites photograph every point on Earth every 5 days (more often over the eastern half of the Catalan Pyrenees, where two orbits overlap), with 10 to 20 metre detail. They see visible light and also infrared, which the human eye cannot see.</span></li>
     <li><strong>Removing the clouds</strong><span>Clouds look a lot like snow, and their shadows hide it. A Google model (Cloud Score+) marks which pixels are clear and which are not, and covered ones are not counted. Only days with at least half of the area visible are used.</span></li>
@@ -582,7 +628,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Splitting by altitude</strong><span>Using a 5 m terrain model (sampled at 30 m for the daily figures), the area is split into 100 m altitude bands, by snow-climate zone, by aspect (N, E, S, W) and into forest or open terrain. For each band the % covered by snow is calculated.</span></li>
     <li><strong>Calculating the snow line</strong><span>As you go up, the snow-covered % increases. A curve is fitted to these points and the snow line is the altitude where the curve reaches 50 %: above it, more than half of the terrain is white.</span></li>
   </ol>
-
   <div class="xifres revela" aria-label="The project in numbers">
     <div class="xifra"><span class="valor" data-compta="2015">2015</span><span class="etiqueta">first year with images</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">days</span></span><span class="etiqueta">Sentinel-2 revisit (more often in the eastern half)</span></div>
@@ -590,9 +635,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra"><span class="valor" data-compta="22">22</span><span class="etiqueta">100 m bands (1,000–3,200 m)</span></div>
     <div class="xifra"><span class="valor"><span data-compta="5">5</span><span class="unitat">m</span></span><span class="etiqueta">elevation model resolution</span></div>
   </div>
-
-  <h2 id="metodologia">The method, step by step</h2>
-
   <div class="proces revela" aria-label="Process diagram">
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="12" height="12" rx="2"/><path d="M18 24H6M30 24h12M8 18v12M40 18v12"/><path d="M24 30v6M20 40l4-4 4 4"/></svg><strong>Image</strong><span>Sentinel-2 of the day</span></div>
     <div class="fletxa" aria-hidden="true">→</div>
@@ -604,8 +646,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="fletxa" aria-hidden="true">→</div>
     <div class="pas"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 40l14-24 8 12 6-8 12 20z"/><path d="M4 26h40" stroke-dasharray="3 3"/></svg><strong>Snow line</strong><span>logistic fit, 50 %</span></div>
   </div>
-
-  <details class="plec"><summary>More details</summary>
   <div class="targetes revela">
     <div class="targeta">
       <h3>1 · Images and clouds</h3>
@@ -628,20 +668,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <p>For each band the snow % is calculated over the observed part. The estimated snow-covered area extrapolates this % to the part of the band hidden by cloud.</p>
     </div>
   </div>
-
   <h3>5 · Snow line</h3>
   <p>The snow-covered percentage of each band is fitted to a logistic curve weighted by the observed area (only bands with at least 5 ha observed):</p>
   <div class="formula">%snow(z) = A / (1 + e<sup>−(z − z₀) / s</sup>)</div>
   <p>The <strong>snow line</strong> is the altitude where the curve reaches 50 %. It is calculated for the whole area and for each aspect, with the coefficient of determination (R²) as an indicator of fit quality. The published R² is the one for each zone as a whole, not for each aspect. It is computed over all bands, including the low snow-free ones, so it is usually very high (median 0.99). A test using only the bands where snow changes (between 5 % and 95 % snow-covered) gives practically the same (median 0.99, 1,633 cases): the high R² does not come from the empty bands but from clean profiles. 6 % of the fits fall below the 0.7 threshold, most of them because there is hardly any snow (less than 2 % snow-covered); with enough snow, only 1.6 % do. The curve is not extrapolated above the terrain: if not even the highest band with observed terrain reaches 50 % snow cover, no 50 % snow line is given.</p>
-
   <h3>6 · Comparison with ESA's classification (viewer)</h3>
   <p>For each day the detected snow is compared with the “snow” class of the scene classification (SCL) in ESA's Sentinel-2 L2A product, on the pixels both sources consider valid. The viewer shows the % agreement and the hectares of disagreement in each direction. This is a consistency check, not a validation: the SCL is also derived from the satellite. The validation against independent measurements is the one with the XEMA stations (<a href="en/validacio.html">validation page</a>).</p>
-
-  
-  </details>
-  <p class="nota-tecnica"><strong>Technical note.</strong> The full method, data sources, uncertainties and the comparison between sensors (Sentinel-2 and MODIS) and with the literature are described in the <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">technical note on the method (PDF in Catalan)</a>.</p>
-
-  <h2 id="estat-validacio">Validation status of each figure</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="estat-validacio">Validation status of each figure</h3> <span>What is validated, what is BETA and which measurements it was checked against.</span></summary>
   <p>Every figure on this site has a published basis, an official source or our own validation against independent measurements. Those that don't yet have one carry the <span class="beta">BETA</span> label: they are estimates, may change and should not be used as exact figures. “Derived” means a calculation or definition built on a validated figure: it has no validation of its own, but inherits that of the underlying figure.</p>
   <div class="taula-wrap"><table class="taula taula-estat">
     <thead><tr><th>Figure</th><th>Status</th><th>Basis</th><th>Validation</th></tr></thead>
@@ -673,8 +707,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td class="ajusta">Snow line simulator</td><td><span class="beta">BETA</span></td><td class="ajusta">Terrain-based simulation: not a measurement or a forecast</td><td class="ajusta">Not applicable</td></tr>
     </tbody></table></div>
   <p class="peu">The main references and the detail of each threshold are in the <a href="docs/nota-tecnica-metode.pdf" target="_blank" rel="noopener">technical method note (PDF)</a>. The parameter table cites two more: Klein et al. (1998), <i>Hydrological Processes</i> 12: 1723-1744, and Schweizer et al. (2021), “Snow avalanches”, in <i>Snow and Ice-Related Hazards, Risks, and Disasters</i> (Elsevier).</p>
+    </details>
   <!-- parametres:inici -->
-<details class="parametres" id="parametres"><summary>Every parameter of the method, one by one</summary>
+<details class="parametres plec mf" id="parametres"><summary><h3>Every parameter of the method, one by one</h3> <span>The value of each threshold, where it comes from and whether we have tested it.</span></summary>
   <p class="peu">Table generated automatically from the site's code (qualitat/parametres.py): the values are exactly the ones in use. “Own validation” means compared by us with independent measurements (XEMA stations); “Our own check”, compared with our own images.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-par">
     <thead><tr><th>Parameter</th><th>Value</th><th>Justification</th><th>Status</th></tr></thead>
@@ -737,8 +772,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </tbody></table></div>
 </details>
 <!-- parametres:fi -->
-
-  <h3 id="confianca">Confidence in today's figures</h3>
+    <details class="plec mf"><summary><h3 id="confianca">Confidence in today's figures</h3> <span>High, medium or low: whether the image still describes today.</span></summary>
   <p>Next to today's figures there is a confidence label: <span class="confianca alta">High confidence</span> <span class="confianca mitjana">Medium confidence</span> <span class="confianca baixa">Low confidence</span>. It does not say whether the method is good (the table above does that), but whether the image the figure comes from still describes today. It looks at two things: how many days old the image is and how much of the zone was visible without clouds.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-conf">
     <thead><tr><th>Confidence</th><th>Rule</th><th>Why</th></tr></thead>
@@ -747,14 +781,15 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tr><td><span class="confianca mitjana">Medium confidence</span></td><td class="ajusta">Image 6 to 10 days old, or between 50 and 70 % of the zone visible</td><td class="ajusta">Between 6 and 10 days, the change almost doubles: a median of 9 points and 23 at the 80th percentile (580 pairs). With 50–70 % visible, the difference from MODIS is half as large again as with clear images (a mean of 7.6 points against 5.1; 175 cases); with 70–90 %, almost the same (5.4)</td></tr>
       <tr><td><span class="confianca baixa">Low confidence</span></td><td class="ajusta">Image more than 10 days old, or less than half of the zone visible</td><td class="ajusta">Beyond two passes without a valid image, the change exceeds 10 points. And when less than half of the zone is visible, the under-cloud estimate is three times as wrong: a median of 9 points, against 3 to 4 points when more than half is visible</td></tr>
     </tbody></table></div>
-  <details class="plec"><summary>Sources and details</summary>
   <p class="peu">Our own check with the site's Sentinel-2 series (seasons 2017–2026, no Earth Engine): <code>qualitat/proves/confianca.py</code>. The under-cloud error is measured by comparing the % snow-covered of each cloudy day with the interpolation between the nearby clear days (6 days or less). It is also compared with the MODIS % snow-covered of the same day, converted to the Sentinel-2 scale using the clear days of each zone. Days are counted in Catalan time, from the image date to today.</p>
-  </details>
+    </details>
+  </div>
 
-
-  <h3 id="historia-llocs">Weeks with snow at the resorts and on the routes <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
+  <h2 id="calculs">How each figure is worked out</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="historia-llocs">Weeks with snow at the resorts and on the routes <span class="beta">BETA</span></h3> <span>How many weeks of each winter the satellite sees snow there.</span></summary>
+      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimate not yet validated. See the validation status of each figure.</a></p>
   <p>Each ski resort and ski touring route page has a grid with the weeks of every season since 2017-18: what share of the pistes, or of the route, the satellite sees snow-covered each week from November to May. It is the snow seen by the satellite, not natural snow or the snow conditions.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>The week:</b> the <a href="en/#tl-bloc">timelapse</a> frame of each Sunday, which keeps the latest clear Sentinel-2 observation of each pixel in the previous 14 days (~75 m pixels). Two consecutive weeks share days, and a snowfall or melt in the last few days may not show yet.</li>
     <li><b>Resort:</b> the pixels touched by any OpenStreetMap piste (the same as on the page map), within the study area. % with snow = snowy pixels / visible pixels; pixels hidden by clouds count neither as snow nor as ground, and if they are more than half, the week has no data. We count the weeks with at least 50 % of the pistes snow-covered.</li>
@@ -763,20 +798,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Limitations:</b> the satellite cannot tell natural snow from machine-made or groomed snow; narrow pistes (below the ~75 m pixel) and forest pistes are mixed with the ground next to them, and under the trees snow is often not seen (cross-country trails show fewer weeks than the real ones). Route tracks are approximate. It says nothing about the snow conditions or whether you can ski, nor about avalanche danger: for that, the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche danger bulletin (BPA)</a> and the <a href="https://www.icgc.cat/en/Tools-and-viewers/Viewers/Geoindex-viewers/Geoindex-Avalanches" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>. We do not rank resorts: their pistes, altitudes and forest are very different.</li>
   </ul>
   <p class="peu">Calculation: <code>scripts/llocs_historia.py</code>, every day, without Earth Engine. Data: <a href="dades/llocs_historia.json"><code>llocs_historia.json</code></a>.</p>
-  </details>
-
-  <h3 id="terreny">Sun hours and 30° terrain</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="terreny">Sun hours and 30° terrain</h3> <span>How much sun each slope gets in December, and where steep terrain is shown.</span></summary>
   <p>The home map (layers button) and <a href="en/neu3d.html">Snow in 3D</a> have the winter sun hours layer, computed once from the Copernicus GLO-30 elevation model (~30 m), outside Earth Engine, and drawn in the browser. Terrain of 30° or more is not a map layer: it only appears in the <a href="en/muntanya.html#ruta">route planner</a> and on the <a href="en/muntanya.html#llocs-rutes">ski touring routes</a>, with the warning that it is not a danger assessment.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Winter sun hours:</b> the hours of direct sun each point gets on 21 December, the shortest day of the year, on a clear day. Every 5 minutes from sunrise to sunset, the sun’s position is computed (declination −23.44°, latitude of each point) and we check whether the slope faces the sun and whether any mountain blocks it in that direction, up to 40 km away (the method of cast shadows on an elevation model, as in Dozier and Frew, 1990). It ignores clouds, fog and atmospheric refraction. Flat open ground gets about 9 hours; above 1,500 m, one in five points on the map gets less than one. That is why snow lasts weeks longer there.</li>
     <li><b>Terrain of 30° or more (planner and routes):</b> stretches crossing slopes of 30° or more, the usual threshold below which slab avalanches rarely release (McClung and Schaerer, <i>The Avalanche Handbook</i>). Slope is computed with Horn's method (1981) on the 30 m elevation model, which smooths slopes. <b>It is not a danger map:</b> it does not say whether the snow is stable, and avalanches can come from higher up and run much further down. Areas reached by avalanches, the official slope map and snowpack observations are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>; each day's danger, in the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">avalanche danger bulletin (BPA)</a>.</li>
   </ul>
-  </details>
-
-  <h3 id="neu-punt">Usual snow at each point and “Where snow is missing”</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="neu-punt">Usual snow at each point and “Where snow is missing”</h3> <span>When snow usually comes and goes at each spot, and where it is missing now.</span></summary>
   <p>From the weekly timelapse maps (one per Sunday, November to May, since 2017) we calculate, pixel by pixel, when snow usually arrives, when it goes and how many weeks it lasts. It appears in the card of any point on the maps (“Usual snow here”) and in the “Where snow is missing” layer of the home page map, which compares the current week with the same week in previous seasons. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Data:</b> each weekly map is the last cloud-free observation of each Sentinel-2 pixel in the previous 14 days, with the same snow rule as the map (NDSI ≥ 0.5, or 0.4 in forest, plus the shade and snow-with-rock rules). The 9 complete seasons are used (2017-18 to 2025-26), on a ~145&nbsp;m grid (calendar) and ~72&nbsp;m (home page layer).</li>
     <li><b>Calendar:</b> for each season, the first and last week with snow and the number of weeks with snow. If the pixel is not seen (cloud) for 2 weeks or less between two weeks with snow, those weeks count as snow; if the gap is longer, they do not count. A season counts if the pixel was seen in 60&nbsp;% of the maps, and the median is only given with 5 seasons or more. The range “between X and Y depending on the year” is the minimum and maximum number of weeks with snow.</li>
@@ -784,11 +815,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation:</b> at 16 XEMA stations, weeks with snow in the station's pixel against weeks with ≥ 5&nbsp;cm snow depth on the map day (86 station-seasons): r = 0.62, the satellite counts 2.6 more weeks on average and the mean absolute error is 5.1 weeks. The large differences are at Ulldeter and Núria (+11 weeks in the satellite), probably because the station does not represent the ~145&nbsp;m pixel (wind, surrounding terrain); at Boí, Bonaigua, Certascan or Lac Redon the difference is ±2 weeks. Results are in <a href="dades/neu_punt/validacio.json"><code>neu_punt/validacio.json</code></a>.</li>
     <li><b>Limitations:</b> only 9 seasons (“usual” means “in these 9”, not a 30-year climatology); dates have an error of up to ±7 days due to the weekly resolution; the maps start around 5-12 November and end in late May, so “early November” and “late May or later” may be earlier or later; persistent cloud shortens the duration; dense forest, mountain shadows and very thin snow may count as no snow. If the snow threshold (NDSI 0.5) is ever changed, all weekly maps must be redone. Full method: <code>scripts/neu_punt.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-estimat">Estimated snow depth <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-estimat">Estimated snow depth <span class="beta">BETA</span></h3> <span>The centimetres of snow at each point, worked out from the stations.</span></summary>
   <p>The “Snow depth” button on the home page and the Andorra page estimates how many centimetres of snow there are at each point of the map. The satellite sees where there is snow, but not how much: the depth comes from the stations. The average error at one point is about 26&nbsp;cm, in winters with 61&nbsp;cm on average. It is no basis for deciding on an outing: for avalanche danger, check the <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">bulletin (BPA)</a> and the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoindex</a>.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Stations:</b> the depth measured now by the stations of Meteocat (XEMA) and the Andorran National Meteorological Service, above 1,000&nbsp;m, and by the French ones near the border (Météo-France), which arrive once a day.</li>
     <li><b>Two calculations and their average:</b> the first spreads the depth of the Catalan and Andorran stations by altitude, latitude and distance (kriging). The second adds the French ones and the shape of the terrain (Gaussian process). Both stop increasing depth with altitude above 2,200&nbsp;m.</li>
@@ -797,20 +826,17 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Satellite:</b> where the latest image saw no snow, the map shows little more than what the stations have gained since that day. Below 5&nbsp;cm no depth is given. If the image is more than 20 days old, the map is not clipped. Andorra is clipped with its own image.</li>
     <li><b>Windy stations:</b> at Espot, Salòria, Tossa Espiolets and Caborreu the wind blows the snow away, and they measure less than half of what their surroundings suggest. Their reading is shown, but they are left out of the calculation. They do count in the validation.</li>
     <li><b>Validation:</b> we calculated six winters that had not been used to fit it (2011–13 and 2017–21, the latter only from December to February), hiding each station, with the method locked before looking at them. At 36 Catalan and French stations, the average error is 26&nbsp;cm; with the calculation previously on this site, 31. The gain is demonstrated overall, but much of it comes from adding the French stations. At the 13 Catalan ones alone it falls from 32 to 27&nbsp;cm, which could be chance. On the site there are three changes, and we have checked that they do not worsen the result: it only looks at the latest image, the French readings can be from the day before, and the pattern counts more on slopes.</li>
-    <li><b>What fails:</b> above 2,300&nbsp;m it does no better than the previous calculation and gives about 16&nbsp;cm too much at the Catalan stations. Below 2,000&nbsp;m, at the two Catalan stations there are, it gets worse (error from 8 to 11&nbsp;cm). When 30&nbsp;cm or more falls in three days, it gives between half and three quarters. When snow melts fast, it lags a little. Wind slabs and wind-scoured areas do not appear, nor does the fact that very steep slopes hold less snow. A given point can have much more snow or much less.</li>
+    <li><b>What fails:</b> above 2,300&nbsp;m it does no better than the previous calculation. At Espot, Salòria, Tossa Espiolets and Ulldeter it gives between 16 and 38&nbsp;cm too much (2021–2026), mainly because the wind removes the snow, and at Puigmal about 33 too little; without the stations on windy ridges, it is about 2&nbsp;cm short on average. Below 2,000&nbsp;m, at the two Catalan stations there are, it gets worse (error from 8 to 11&nbsp;cm). When 30&nbsp;cm or more falls in three days, it gives between half and three quarters. When snow melts fast, it lags a little. Wind slabs and wind-scoured areas do not appear, nor does the fact that very steep slopes hold less snow. A given point can have much more snow or much less.</li>
     <li><b>Margin at each point:</b> tapping the map shows the depths between which 8 out of 10 measurements fall when the map gives that value. It is wider the more snow there is. In the test winters, between 76 and 80&nbsp;% fell inside. Above 2,700&nbsp;m there is no station to check it.</li>
-    
     <li><b>On the peak, resort and route pages:</b> it is the same calculation, done at several points of the place. On peaks, the average within 500&nbsp;m. On pistes and routes, the lowest and the highest quarter. On pistes, artificial and groomed snow are not included.</li>
     <li><b>On the 3D map:</b> the same image as on the home page, draped over the terrain, now or for one of the weeks you can choose.</li>
     <li><b>In the route planner:</b> the same calculation every 25&nbsp;m along the route. The line is the 250&nbsp;m mean and the band is where 8 out of 10 measurements fall.</li>
     <li><b>A past day:</b> the same calculation with the midday depth at each station, from November to May, since November 2021. It is clipped with the weekly satellite map, which combines the images of the previous 14 days. Where the satellite saw no snow, the map shows what has fallen since the lowest depth of those days.</li>
     <li><b>Why this method:</b> it is the same kind as the one described by <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> in the Alps (Switzerland and South Tyrol), with stations, altitude and satellite. In the Pyrenees, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno and Nogués-Bravo (2006)</a> found that linear regression and generalised additive models (GAMs) are more robust than regression trees. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> measured that depth grows with altitude up to a level and decreases at the very top. Systems with many more stations do not go much below 30&nbsp;cm of error either (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), though in places with more snow. Full calculation: <code>qualitat/gruix/v6/</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="gruix-24h">New snow and change in 24 h <span class="beta">BETA</span></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="gruix-24h">New snow and change in 24 h <span class="beta">BETA</span></h3> <span>How much has fallen and how much the depth has changed in one day.</span></summary>
   <p>With the button on, below the map you can also choose how much snow has fallen and how much the depth has changed in the last 24 hours. When 5&nbsp;cm or more falls, the average error at one point is about 6&nbsp;cm.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>New snow:</b> the largest rise in depth within the 24 hours, using 3-hour medians. Settling during the snowfall is not added back, so it can fall short. Snow brought by the wind counts as if it were new.</li>
     <li><b>Change:</b> the depth now minus the depth 24 hours ago. It drops when snow melts, settles or is blown away.</li>
@@ -818,15 +844,28 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Readings left out:</b> stations where the wind strips the snow and those that jumped more than 20&nbsp;cm from one hour to the next, which is a sensor error.</li>
     <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Overall, big snowfalls come out right: on the 30 snowiest days, the map gives an average of 18&nbsp;cm at the stations and they measure 17. What it misses is the spot where most snow falls: when a station measures 20&nbsp;cm or more (29 on average), the map gives 18 there, because it cannot know where the peak will be. Adding precipitation from 40 stations does not fix it, so it is not used. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
     <li><b>Why 60 km:</b> in the Swiss Alps, one day's new snow is similar between stations up to about 50 or 60&nbsp;km apart, but at 5 or 10&nbsp;km it can already be quite different (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Full calculation: <code>qualitat/gruix/calibra_24h.py</code>.</li>
+    <li><b>Each snowfall:</b> the cards for <a href="en/cronica.html#nevades">this winter’s snowfalls</a> use the same method with what each station gained over the whole snowfall, and add the French stations. Tested on 70 snowfalls over five winters, where the measurement was 5&nbsp;cm or more the error is 8.8&nbsp;cm. In big ones it falls short: where a station gained 30&nbsp;cm or more (52 on average), the map shows 39. Full calculation: <code>scripts/nevades.py</code>.</li>
+  </ul>
+  <h4 id="gruix-canvi">How much the depth has changed on a peak <span class="beta">BETA</span></h4>
+  <p>Each peak page also says how many centimetres it has gained or lost in 24 hours and in 7 days. A number only appears when the change is large enough to tell whether the depth is going up or down: 5&nbsp;cm in 24 hours and 10&nbsp;cm in 7 days. Below that, the page says “no clear change”.</p>
+  <details class="plec"><summary>More details</summary>
+  <ul>
+    <li><b>Calculation:</b> the same as the 24 h change map, applied to the peak. For the 7 days it uses the depth now minus the depth a week ago at each station. A peak cannot have gained more snow than is estimated there now.</li>
+    <li><b>Why these thresholds:</b> hiding each station in turn, December to April from 2021 to 2026, the average error is 2.5&nbsp;cm over 24 hours and 7.9&nbsp;cm over 7 days. When the estimate gives 5 and 10&nbsp;cm or more, the station has moved the same way about 8 times out of 10, and the opposite way 1 time out of 10.</li>
+    <li><b>Range:</b> where the measured change fell 8 times out of 10. It is wide: when a station changes by 5&nbsp;cm or more, the average error is 6&nbsp;cm over 24 hours and 10&nbsp;cm over 7 days.</li>
+    <li><b>What we do not know:</b> there is no station above 2,700&nbsp;m, and wind moves a lot of snow on the summits. That is why the page also shows the change measured at the nearest high station.</li>
+    <li><b>Comparing two places:</b> in the <a href="en/laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">lab</a>, if the gap between two places is smaller than the average depth error (about 26&nbsp;cm), we do not say which has more. When it is larger, the estimate picks the right one in 83&nbsp;% of 7,997 pairs of stations.</li>
+    <li><b>The season in motion:</b> the “Play the season” button repeats the past-day calculation day after day, at half the resolution so it runs smoothly. A whole season goes three days at a time. When you pause it, that day is calculated again in full detail.</li>
+    <li><b>Full calculation:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
   </ul>
   </details>
-
-  <h3 id="vist">How old the observation is</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="vist">How old the observation is</h3> <span>Which day the map shows, point by point.</span></summary>
   <p>The snow map shows a single day, and the card for each point says how many days ago that was. If the point was under a cloud that day, the card shows the last time the satellite had a clear view of it and whether there was snow. This is kept pixel by pixel (~72&nbsp;m) through the season, using every image published on the map.</p>
-
-  <h3 id="persistencia">How many days in a row snow lasts <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="persistencia">How many days in a row snow lasts <span class="beta">BETA</span></h3> <span>The longest run of weeks with snow, by altitude and aspect.</span></summary>
+      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimate not yet validated. See the validation status of each figure.</a></p>
   <p>For each pixel and season, the longest run of consecutive snowy weeks in the weekly timelapse maps. Shown in <a href="en/muntanya.html#fusio">“When will the snow melt?”</a>, by zone, altitude and aspect.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>What breaks a run:</b> two or more consecutive snow-free weeks. A single snow-free week between two snowy ones does not: at the XEMA stations, in 29 of 56 cases there were 5&nbsp;cm or more, so it was a detection error. Nor does a cloud gap of two weeks or less.</li>
     <li><b>What the figure is:</b> the median of the pixels in each 200&nbsp;m band and aspect (30&nbsp;m terrain model), then the median of the 9 seasons. At least 1&nbsp;km² of ground and 5 seasons are required.</li>
@@ -834,31 +873,27 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation:</b> at 15 stations (86 winters), the satellite counts 7 more days on average, with a mean error of 44 days and r = 0.48. The large differences are at particular spots: at Malniu the satellite counts far fewer days than the station, and at Ulldeter and Núria, far more.</li>
     <li><b>Limitations:</b> the resolution is weekly, there are no maps from June to October, and 9 seasons are not a climatology. Full method: <code>scripts/persistencia.py</code>.</li>
   </ul>
-  </details>
-
-  <h3 id="parcs">Snow in the natural parks</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="parcs">Snow in the natural parks</h3> <span>The same snow as on the map, added up inside each park.</span></summary>
   <p>It is the same snow as on the home page map, added up inside each park. Shown in <a href="en/muntanya.html#parcs">“Ski resorts, peaks and routes”</a>.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Boundaries:</b> those of the Institut Cartogràfic i Geològic de Catalunya (ContextMaps, CC BY 4.0). Only ground at 1,000&nbsp;m or above inside the seven zones counts. In Cadí-Moixeró that is 77&nbsp;% of the park, and in Alt Pirineu, 95&nbsp;%.</li>
     <li><b>Snow-covered area:</b> from the ~20&nbsp;m layer. Under clouds it is estimated from the snow-covered % of the visible part of the same 100&nbsp;m band; if more than half the park is hidden, no figure is given.</li>
     <li><b>Other seasons:</b> the weekly map for the same day (±4 days), which holds the latest clear observation in 14 days at ~72&nbsp;m pixels. It is not quite the same as a single-day image, so the comparison is approximate. A season is “similar” if the difference is 10&nbsp;% of the park mean or less, or 2&nbsp;km² or less. This is our own convention.</li>
   </ul>
-  </details>
-
-  <h3 id="indicadors">Snow climate indicators</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="indicadors">Snow climate indicators</h3> <span>Snow drought, temperature, how much December matters, and sunny versus shady slopes.</span></summary>
   <p>Four indicators drawn from data the site already has, calculated every day with <code>scripts/indicadors_neu.py</code> (no Earth Engine) and saved in <a href="dades/clima/indicadors.json"><code>clima/indicadors.json</code></a>. The three on <a href="en/clima.html">Climate</a> are long-term context (MODIS and ERA5-Land, since 2000); the one on the home page is from Sentinel-2.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li id="ind-sequera"><b>Snow drought monitor</b> <span class="beta">BETA</span>. For each zone and day, the day's MODIS % snow-covered (the already smoothed daily series from Climate and trends, the same as in the context chart) is compared with the same day in all complete seasons since 2000, except the one being classified. The percentile is the % of seasons with less snow. Fixed classes: normal (30th percentile or above), slightly dry (&lt; 30), moderate drought (&lt; 20), severe (&lt; 10), extreme (&lt; 5) and record (below all of them). If that day's median is under 10 % snow-covered, it isn't classified (“no season”). For each season, the days in moderate drought or worse and the longest run are counted. It follows the spirit of percentile-standardised snow drought indices such as that of Huning and AghaKouchak (2020, <i>PNAS</i> 117: 19753-19759, <a href="https://doi.org/10.1073/pnas.1915921117" target="_blank" rel="noopener">doi:10.1073/pnas.1915921117</a>), which uses snow water equivalent (SWE) and the US Drought Monitor classes. Here it is snow-covered area, not water: a drought in area can still have deep snow on the summits.</li>
     <li id="ind-grau"><b>What each degree costs</b> <span class="beta">BETA</span>. For each zone, least-squares regression of the snow days (MODIS) of each complete season against the mean December–February temperature (ERA5-Land). It gives the slope (days per °C), Pearson's r, the t-test p-value (n − 2 degrees of freedom) and the 95 % confidence interval of the slope by bootstrap (2,000 pair resamples, fixed seed). The figure is only shown if p &lt; 0.05. The same method is applied to maximum area and melt date. It is past sensitivity, not a projection: warm winters are often dry too, and the line doesn't separate temperature from precipitation.</li>
     <li id="ind-desembre"><b>December doesn't decide the season</b>. For each zone and complete season, the mean MODIS % snow-covered of each month from November to May (a month is valid with 20 or more days of data). Spearman rank correlation between every pair of months, with the p-value from the t approximation. Table of thirds: Decembers and Aprils split into thirds (low, middle, high) and counted. The sentence says December foretells April only if the correlation is positive and p &lt; 0.05.</li>
     <li id="ind-solana"><b>South- and north-facing slopes</b> <span class="beta">BETA</span>. For each Sentinel-2 image and zone, the snow line on the south aspect minus that on the north aspect, if both exist and the zone fit has R² ≥ 0.7. The usual value is the median of all images since 2017, with the 10th–90th percentile range (whole Pyrenees: +234 m, from +105 to +371 m, 179 images). The relationship with days since the last snowfall (snowfalls flagged with the same rule as “Snowfalls and melts” on the home page) is measured with Spearman correlation: across the whole Pyrenees it grows the longer it has gone without snowing (0.29, p &lt; 0.001, 170 images), but not in every zone. When south-facing slopes don't reach 50 % snow cover even at 3,200 m, there is no south snow line and the difference isn't given, even though it is the largest. The day's difference from VIIRS (500 m) is saved in the file as a BETA value but not shown.</li>
   </ul>
-  </details>
-  <h3 id="episodis">Major snowfalls and melts since 2000 <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="episodis">Major snowfalls and melts since 2000 <span class="beta">BETA</span></h3> <span>The sharpest changes in snow-covered area, year by year.</span></summary>
+      <p class="peu"><a href="en/com-funciona.html#estat-validacio">Estimate not yet validated. See the validation status of each figure.</a></p>
   <p>The catalogue on the <a href="en/clima.html#grans-nevades">Climate page</a> looks in the daily MODIS series since 2000 for sudden jumps in the snow-covered area of the Catalan Pyrenees, and tells whether the west or the east of the Pyrenees turned whiter. It looks at where the snow lay, not at the weather pattern that brought it. Since 2017 each episode is checked with Sentinel-2.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li><b>Area:</b> the sum, over the seven zones, of the MODIS % snow cover times the zone area above 1,000&nbsp;m. MODIS cannot see through clouds: only days with at least 50&nbsp;% of the area clear are compared, at most 7 days apart (the last clear day before with the first one after).</li>
     <li><b>Snowfall:</b> the area grows more than the noise and the ERA5-Land model gives at least 0.5&nbsp;mm of snowfall on some day in some zone. The noise is the 95th percentile of 3-day changes without snowfall (49&nbsp;km², 700 pairs of clear days from November to May since 2000; with 1 to 7 days it gives between 30 and 53&nbsp;km²).</li>
@@ -869,21 +904,23 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation with the XEMA</b> (13 snow stations ≥ 1,900&nbsp;m, 2016–2026): 86&nbsp;% of the 98 snowfalls in the catalogue bring ≥ 5&nbsp;cm of new snow to some station in the affected zones; for any 3 days without an episode, 29&nbsp;%. The other way round, the catalogue only picks up 53&nbsp;% of the station snowfalls of ≥ 5&nbsp;cm (67&nbsp;% of those of ≥ 20&nbsp;cm): those falling on old snow do not make the area grow. That is why it is BETA.</li>
     <li><b>Limitations:</b> the km² say how much ground turned white, not how much snow fell (that is why ERA5-Land snowfall is added). MODIS (500&nbsp;m) and ERA5-Land (9&nbsp;km) are context; the MODIS series is already interpolated and smoothed (σ = 2 days), so the jumps may come out somewhat short. The relationship with the North Atlantic Oscillation (NAO) has not been calculated. The calculation is in <code>scripts/episodis.py</code>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
 
-  <h2 id="estat-dades">Data status</h2>
+  <h2 id="al-dia">Limits, corrections and data status</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="estat-dades">Data status</h3> <span>What has been updated and what is running late.</span></summary>
   <p>What has been updated and what has not. It is checked every time you open the page. When it is cloudy, the latest image can be several days old even if everything works.</p>
   <p class="ed-frase" id="ed-frase" translate="no" aria-live="polite">…</p>
   <div class="taula-wrap" id="ed-taula" translate="no"></div>
-
-  <h2 id="correccions">Corrected figures</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="correccions">Corrected figures</h3> <span>What we have corrected, when and why.</span></summary>
   <p>When we find a published figure that is wrong, we correct it across the website and record it here, with the date and the reason. Method changes that move a figure are listed too. The log starts on 20 December 2026.</p>
   <div id="co-llista" translate="no"><p class="carregant">…</p></div>
   <p class="peu">In JSON: <a href="dades/correccions.json"><code>correccions.json</code></a>. If you think another figure is wrong, write to us from <a href="en/sobre.html">About the project</a>.</p>
-
-  <h2 id="limitacions">Limitations</h2>
+    </details>
+    <details class="plec mf"><summary><h3 id="limitacions">Limitations</h3> <span>Where it can go wrong: clouds, forest, shadows and few seasons to compare.</span></summary>
   <p>No method is perfect. Here is where it can go wrong, and the <a href="en/validacio.html">validation</a> page shows how often it is right compared with the snow depth measured at weather stations.</p>
-  <details class="plec"><summary>More details</summary>
   <ul>
     <li id="limit-bosc">Under the forest canopy snow is partly hidden; that is why the forest NDSI threshold can be adjusted. <b>The published area is visible snow:</b> on average, up to 10 % of the total may go unseen under the trees, and up to a quarter below 2,000 m. This is an upper limit, not a measurement: it compares forest with open ground in the same zone, elevation and aspect over 190 weeks of 10 seasons, and there is usually less snow under trees. That is why it is not added to any figure. Also, no validation station in the study area stands in dense forest, so it cannot be checked on the ground.</li>
     <li id="bosc-dens">When you tap a point in <b>dense forest</b> where no snow is seen, its card says so. Dense forest means tree cover of 60 % or more (ICGC and CREAF, 2016–2017): 23 % of the terrain above 1,000 m. There, “no snow” is less certain. We checked this with the weekly maps of 10 seasons: when almost all the open ground shows as snow-covered, dense forest in the same zone, elevation and aspect does so only 61 % of the time (between 55 % and 83 % depending on the season). This is not a ground measurement: part of the difference may be snow that stays on the canopy or melts earlier. Some snow can be missed outside dense forest too: with 40–60 % tree cover, 84 % shows as snow-covered.</li>
@@ -895,27 +932,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li>The satellite sees whether there is snow, not how much: the snow depth on this site comes from the stations, and between stations it is only an estimate.</li>
     <li>The 50 % snow line is only given when there is enough snow (≥ 2 % of the area) and the fit is good (R² ≥ 0.7). If no band reaches 50 %, the altitude where snow starts is shown instead (first band with 20 % snow cover).</li>
   </ul>
-  </details>
-
-  <h2 id="us">How to use the viewer</h2>
-  <p>The interactive viewer on the main page (built with Google Earth Engine) lets you explore any day with an image since 2015:</p>
-  <details class="plec"><summary>More details</summary>
-  <ol class="revela">
-    <li><strong>Pick a month</strong> on the calendar. Each day with a Sentinel-2 image shows the percentage of the study area that is visible (covered by the image and cloud-free).</li>
-    <li><strong>Click a day</strong>. The map shows the natural-colour image and the detected snow; the panel shows the summary, the snow line and the charts by band.</li>
-    <li><strong>Filter by snow-climate zone</strong> with the selector in the panel.</li>
-    <li><strong>Compute a time series</strong> between two dates to see how the snow-covered area and the snow line evolve over the season.</li>
-    <li><strong>Query a point</strong> by clicking on the map: elevation, aspect, forest/open, NDSI and whether there is snow.</li>
-    <li><strong>Download the data</strong> of any chart or table as CSV with the ⤢ button.</li>
-  </ol>
-  <p>The detection thresholds (NDSI in open areas and in forest, and clear-pixel probability) can be adjusted from the panel.</p>
-  </details>
+    </details>
+  </div>
 
   <h2 id="descarrega">Download and reuse the data</h2>
   <p>All the data on this site is open.</p>
-  <details class="plec"><summary>More details</summary><p>There are three ways to use it: download it as CSV to open in a spreadsheet, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
-
-  <h3 id="descarrega-csv">As CSV, for spreadsheets</h3>
+  <details class="plec"><summary>More details</summary><p>There are four ways to use it: download it as CSV to open in a spreadsheet, download the snow depth map as a GeoTIFF, read the JSON files that feed the site directly, or put today's figures on your own website with an embedded card. If you use it, <a href="en/sobre.html#citar">cite the site</a> and the original sources. Licence <a href="en/sobre.html#llicencia">CC BY 4.0</a>.</p></details>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="descarrega-csv">As CSV, for spreadsheets</h3> <span>Every series, ready to open in Excel or another spreadsheet.</span></summary>
   <p>Every series shown on the website can be downloaded as CSV (comma separator, decimal point, UTF-8). Each file starts with a few lines beginning with <code>#</code> giving the source, the update date, the method version, the area of each zone, the citation and the meaning and units of every column. The exception is the satellite-station pairs file, which only has the column names.</p>
   <details class="plec" id="csv-adreces"><summary>Stable URLs and quality flags</summary>
   <p>The files are regenerated every day and have a stable URL that can be read directly from Python or R (<code>pandas.read_csv(url, comment='#')</code>). The same version exists in Catalan, Spanish and English: only the <code>#</code> lines change. The full list is in <a href="dades/csv/index.json"><code>dades/csv/index.json</code></a>.</p>
@@ -942,10 +966,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><a class="boto-csv" href="dades/validacio_parelles.csv" download>Satellite-station pairs</a> <span>All the <a href="en/validacio.html">validation</a> comparisons against XEMA snow depth.</span> <span>Snow depth is always in centimetres; until 22 December 2026, values from before 15 November 2021 were in millimetres.</span></li>
   </ul>
   <p class="nota-grafic">Values for the current season are provisional.</p>
-
-  <h3 id="dades-obertes">As JSON, for programs</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="descarrega-geotiff">As GeoTIFF, for mapping software</h3> <span>The depth map you see, to open in QGIS or ArcGIS.</span></summary>
+  <p>The <a href="en/#gruix">Snow depth</a> map can be downloaded with the “Download (GeoTIFF)” button below the map, and opened with QGIS or ArcGIS. It is an estimate under testing (BETA), not a measurement.</p>
+<p>The file holds the same values as the map on screen, for now or for a past day, in centimetres and in the EPSG:3857 projection. The first band is the depth. The second and third are the range: 8 out of 10 measurements fall within it. A 0 means no snow or less than 5&nbsp;cm, and −9999 means no data. The date, the error, the sources and the licence are inside. On a phone, the file has half the resolution.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades-obertes">As JSON, for programs</h3> <span>The same files the site uses, and what each field means.</span></summary>
   <p>For researchers, journalists and developers. The figures on the site come from these files, which are generated automatically every day or every week.</p>
-  <details class="plec"><summary>More details</summary><p>They have a fixed address and can be read directly with Python, R or JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Field names are in Catalan, and empty values (<code>null</code>) mean “no data”.</p></details>
+<p>They have a fixed address and can be read directly with Python, R or JavaScript: <code>https://laneuenxifres.cat/dades/avui.json</code>. Field names are in Catalan, and empty values (<code>null</code>) mean “no data”.</p>
   <div class="taula-wrap"><table class="taula taula-estat taula-dades">
     <thead><tr><th>File</th><th>Status</th><th>Contents</th><th>Updated</th></tr></thead>
     <tbody>
@@ -988,8 +1016,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <p class="peu">Example in Python:</p>
   <pre class="codi-widget"><code>import json, urllib.request import pandas as pd url = 'https://laneuenxifres.cat/dades/avui.json' d = json.load(urllib.request.urlopen(url)) taula = pd.DataFrame(d['zones']).T # km2, pct_nevat, cota</code></pre>
 </details>
-
-  <h3 id="widget">Today's figures on your website</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="widget">Today's figures on your website</h3> <span>A card with today's snow that updates itself.</span></summary>
   <p>Newspapers, ski resorts, mountain huts and town councils can add a small card with today's snow that updates itself. Pick the zone and language, copy the code and paste it into your page.</p>
   <div class="giny-tria">
     <label>Zone <select id="giny-zona">
@@ -1001,22 +1029,25 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <pre class="codi-widget"><code id="giny-codi">&lt;iframe src="https://laneuenxifres.cat/widget.html?zona=tot&amp;idioma=en" width="100%" height="150" style="border:0;max-width:480px" loading="lazy" title="Snow in Numbers"&gt;&lt;/iframe&gt;</code></pre>
   <p class="peu">This is how it will look:</p>
   <iframe id="giny-mostra" src="widget.html?zona=tot&amp;idioma=ca" width="100%" height="150" style="border:0;max-width:480px;display:block" loading="lazy" title="Snow in Numbers"></iframe>
-
-  <h3 id="story">Today's story, for social media</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="story">Today's story, for social media</h3> <span>Today's vertical image, ready for Instagram or WhatsApp.</span></summary>
   <p>Every day with a new image, a vertical picture (1080 × 1920) is generated automatically with the snow-covered area, the rank among seasons, the % of normal, the snow line and today's map, ready to post as an Instagram story or send on WhatsApp.</p>
-  <details class="plec"><summary>More details</summary><p>The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p></details>
+<p>The figures are exactly those on the home page. If there is a <a href="en/com-funciona.html#glossari-record">record</a> that day, it is shown too.</p>
   <p class="rd-accions"><a class="rd-boto" href="img/story.jpg" download="neu-pirineu-story.jpg">📱 In Catalan</a><a class="rd-boto" href="img/story_es.jpg" download="nieve-pirineo-story.jpg">📱 In Spanish</a><a class="rd-boto" href="img/story_en.jpg" download="snow-pyrenees-story.jpg">📱 In English</a></p>
-
-  <h3 id="panell">All of today's figures on one sheet</h3>
+    </details>
+    <details class="plec mf"><summary><h3 id="panell">All of today's figures on one sheet</h3> <span>The A4 technical panel, to print or save as PDF.</span></summary>
   <p>For technicians and mountain services: the <a href="panell.html" target="_blank" rel="noopener">technical panel</a> gathers all of today's figures by zone on a single landscape A4 page, to print or save as PDF: snow-covered area, rank among seasons and % of normal (Sentinel-2), snow line by aspect, confidence, BPA avalanche danger, depth at XEMA stations and water in the snow (BETA).</p>
+  <p>For everyone: <a href="panell.html?zona=tot&idioma=en" target="_blank" rel="noopener">“How winter is going”</a> is an A4 sheet for each zone, with the season day by day, the comparison with other winters and the snow map. You can print it, save it as a PDF or share it as an image, and it also opens from each zone's card on the home page map.</p>
+    </details>
+  </div>
 
-  <h2 id="glossari">Glossary</h2>
+  <h2 id="ajuda">Glossary, viewer and credits</h2>
+  <div class="mf-llista">
+    <details class="plec mf"><summary><h3 id="glossari">Glossary</h3> <span>The site's technical terms, in a few words.</span></summary>
   <p>The technical terms used on the site, explained in a few words. Each term has its own link, for example <code>com-funciona.html#glossari-ndsi</code>.</p>
   <p class="glossari-index" role="navigation" aria-label="Glossary index">
     <a href="en/com-funciona.html#glossari-albedo">Albedo</a> <a href="en/com-funciona.html#glossari-bandes">Bands</a> <a href="en/com-funciona.html#glossari-biaix">Bias</a> <a href="en/com-funciona.html#glossari-cloud-score">Cloud Score+</a> <a href="en/com-funciona.html#glossari-cota-de-neu">Snow line</a> <a href="en/com-funciona.html#glossari-detecciofa">Detection and false alarm</a> <a href="en/com-funciona.html#glossari-era5-land">ERA5-Land</a> <a href="en/com-funciona.html#glossari-exactitud">Overall accuracy</a> <a href="en/com-funciona.html#glossari-f1">F1</a> <a href="en/com-funciona.html#glossari-franja">Elevation band</a> <a href="en/com-funciona.html#glossari-fusio">Melt</a> <a href="en/com-funciona.html#glossari-gruix">Snow depth</a> <a href="en/com-funciona.html#glossari-habitual">% of normal</a> <a href="en/com-funciona.html#glossari-hm3">hm³</a> <a href="en/com-funciona.html#glossari-isoterma">0 °C isotherm</a> <a href="en/com-funciona.html#glossari-kappa">Kappa</a> <a href="en/com-funciona.html#glossari-loso">Cross-validation (LOSO)</a> <a href="en/com-funciona.html#glossari-mde">DEM</a> <a href="en/com-funciona.html#glossari-modis">MODIS</a> <a href="en/com-funciona.html#glossari-ndsi">NDSI</a> <a href="en/com-funciona.html#glossari-orientacio">Aspect</a> <a href="en/com-funciona.html#glossari-percentil">Percentile</a> <a href="en/com-funciona.html#glossari-posicio">Rank among seasons</a> <a href="en/com-funciona.html#glossari-r2">R²</a> <a href="en/com-funciona.html#glossari-record">Record</a> <a href="en/com-funciona.html#glossari-sentinel-2">Sentinel-2</a> <a href="en/com-funciona.html#glossari-superficie">Snow-covered area</a> <a href="en/com-funciona.html#glossari-swe">SWE</a> <a href="en/com-funciona.html#glossari-temporada">Season</a> <a href="en/com-funciona.html#glossari-tendencia">Trend</a> <a href="en/com-funciona.html#glossari-xema">XEMA</a> <a href="en/com-funciona.html#glossari-zona">Snow-climate zone</a>
   </p>
-
-  <details class="plec"><summary>All terms</summary>
   <h3>Snow</h3>
   <dl class="glossari">
     <dt id="glossari-superficie">Snow-covered area and % snow cover</dt>
@@ -1050,7 +1081,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-temporada">Season</dt>
     <dd>A whole winter, named after the two years it spans: the 2025-26 season runs from autumn 2025 to summer 2026. The home page charts, the averages and the validation run from 1 November to 1 June; the daily MODIS and snow water data, from 1 October to 31 July.</dd>
   </dl>
-
   <h3>Satellites and data</h3>
   <dl class="glossari">
     <dt id="glossari-sentinel-2">Sentinel-2</dt>
@@ -1070,7 +1100,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-xema">XEMA</dt>
     <dd>Network of automatic weather stations of the Catalan Meteorological Service (Meteocat). The site uses temperature and snow depth from the Pyrenean stations, through the Government of Catalonia's open data portal.</dd>
   </dl>
-
   <h3>Statistics and validation</h3>
   <dl class="glossari">
     <dt id="glossari-percentil">Percentile</dt>
@@ -1092,11 +1121,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <dt id="glossari-loso">Cross-validation (LOSO)</dt>
     <dd>An honest way to measure the error of an estimate: one station is left out, its value is estimated from the others and compared with what it really measures; then this is repeated for every station. Short for <i>Leave-One-Station-Out</i>. It avoids judging the method on the same data it was calibrated with.</dd>
   </dl>
-
-  </details>
-
-  <h2 id="dades">Data and credits</h2>
-  <details class="plec"><summary>Sources and details</summary>
+    </details>
+    <details class="plec mf"><summary><h3 id="us">How to use the viewer</h3> <span>How to pick a day, filter by zone and download the data.</span></summary>
+  <p>The interactive viewer on the main page (built with Google Earth Engine) lets you explore any day with an image since 2015:</p>
+  <ol class="revela">
+    <li><strong>Pick a month</strong> on the calendar. Each day with a Sentinel-2 image shows the percentage of the study area that is visible (covered by the image and cloud-free).</li>
+    <li><strong>Click a day</strong>. The map shows the natural-colour image and the detected snow; the panel shows the summary, the snow line and the charts by band.</li>
+    <li><strong>Filter by snow-climate zone</strong> with the selector in the panel.</li>
+    <li><strong>Compute a time series</strong> between two dates to see how the snow-covered area and the snow line evolve over the season.</li>
+    <li><strong>Query a point</strong> by clicking on the map: elevation, aspect, forest/open, NDSI and whether there is snow.</li>
+    <li><strong>Download the data</strong> of any chart or table as CSV with the ⤢ button.</li>
+  </ol>
+  <p>The detection thresholds (NDSI in open areas and in forest, and clear-pixel probability) can be adjusted from the panel.</p>
+    </details>
+    <details class="plec mf"><summary><h3 id="dades">Data and credits</h3> <span>Where the images, measurements and maps come from.</span></summary>
   <ul>
     <li><strong>Sentinel-2</strong> (harmonised L1C and L2A): contains modified Copernicus Sentinel data, ESA.</li>
     <li><strong>Cloud Score+</strong> for Sentinel-2: Google.</li>
@@ -1116,7 +1154,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><strong>Interactive map</strong>: <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>; topographic basemap and orthophoto © ICGC, and © OpenStreetMap and OpenTopoMap (CC BY-SA). Peaks, ski runs, trails and huts: © OpenStreetMap (ODbL).</li>
     <li><strong>Charts</strong>: <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.</li>
   </ul>
-  </details>
+    </details>
+  </div>
+
   <p>The data, maps and charts produced on this site are published under a <a href="https://creativecommons.org/licenses/by/4.0/deed.en" rel="license noopener" target="_blank">CC BY 4.0</a> licence. How to cite them: see <a href="en/sobre.html#citar">About</a>.</p>
 
   <p><a class="tornar" href="en/">← Back to Snow in Numbers</a></p>
@@ -1129,13 +1169,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=177"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=182"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }
   var d = new Date(), a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   for (var i = 2000; i <= a; i++) { s.add(new Option(i + '-' + String(i + 1).slice(2), i), s.options[0]); }
   s.value = String(a);
+  // «Descarrega les dades» (l'enllaç de la resta de pàgines): els CSV, ja oberts
+  function csv() { if (location.hash === '#descarrega') { document.getElementById('descarrega-csv').closest('details').open = true; } }
+  window.addEventListener('hashchange', csv); csv();
 })();
 </script>
 <script src="descarrega.js?v=8" defer></script>

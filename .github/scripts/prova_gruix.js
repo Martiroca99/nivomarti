@@ -46,11 +46,33 @@ for (const f of fs.readdirSync(dies)) {
     if (!V.est[c] || !V.est[c].fr || g.length > llarg || !g.every(v => v === null || (v >= 0 && v <= 500))) { mal++; console.error(f, c, 'dades franceses impossibles'); }
   }
 }
+// Cims i estacions d'esquí del laboratori (scripts/llocs.py): les coordenades, la zona i la neu vista a cada imatge setmanal
+const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))), llocs = Object.entries(L.llocs);
+if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
+for (const [id, l] of llocs) {
+  if (!l.p.length || l.v.length !== L.imatges.length || !l.v.every(v => v.length === l.p.length) || !(l.lat > 42 && l.lat < 43 && l.alt > 1000)) { mal++; console.error('llocs.json', id, 'dades impossibles'); }
+}
+// Canvi als cims (valida_canvi.js): sota el llindar no es dona cap número, i el llindar és més gran que l'error mitjà
+const K = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix_canvi.json')));
+for (const q of [K.dia, K.set]) { if (!(q.llindar > q.mae && q.encert >= 0.79 && q.contrari < 0.15)) { mal++; console.error('llindar del canvi sense prou suport', q); } }
 // ruta.js i neu3d.js baixen els mateixos fitxers que la portada: si es canvia la versió d'un, s'ha de canviar a tot arreu
 const portada = fs.readFileSync(path.join(arrel, 'index.html'), 'utf8');
 for (const f of ['xema-mapa', 'gruix']) {
   const v = portada.match(new RegExp('\\b' + f + '\\.js\\?v=\\d+'))[0];
-  for (const q of ['ruta.js', 'neu3d.js']) { if (!fs.readFileSync(path.join(arrel, q), 'utf8').includes("'" + v + "'")) { mal++; console.error(q + ' no fa servir ' + v); } }
+  for (const q of ['ruta.js', 'neu3d.js', 'laboratori.js']) { if (!fs.readFileSync(path.join(arrel, q), 'utf8').includes("'" + v + "'")) { mal++; console.error(q + ' no fa servir ' + v); } }
+}
+// Fitxes de les nevades (scripts/nevades.py, fitxa-nevada.js): els mateixos colors que la neu nova de 24 h i dades que quadren
+const llegeix = f => fs.readFileSync(path.join(arrel, f), 'utf8'), graons = (t, a, b) => (t.match(a)[0].match(b) || []).join().toLowerCase().replace(/[ '"[(]/g, '');
+const parells = /[[(]\d+, '#\w{6}'/g, C1 = graons(llegeix('gruix.js'), /NOVA = \[\[.*?\]\]/, parells);
+if (!C1 || C1 !== graons(llegeix('fitxa-nevada.js'), /CLASSES = \[\[.*?\]\]/, parells) || C1 !== graons(llegeix('scripts/nevades.py'), /CLASSES = \[\(.*?\)\]/, parells)) { mal++; console.error('els colors de les nevades no són els de la neu nova'); }
+for (const f of fs.readdirSync(path.join(arrel, 'dades/nevades')).filter(x => x.endsWith('.json'))) {
+  const N = JSON.parse(llegeix('dades/nevades/' + f));
+  let abans = '';
+  for (const e of N.nevades) {
+    const be = e.est.every((s, i) => s.cm === s.max - s.abans && s.cm >= 0 && (!i || s.cm <= e.est[i - 1].cm)) && e.est.filter(s => s.cm >= N.min_cm).length >= N.min_estacions;
+    if (!be || !(e.inici >= abans && e.fi > e.inici) || e.fi > N.fins || (e.mapa && !fs.existsSync(path.join(arrel, e.mapa.split('?')[0])))) { mal++; console.error(f, e.id, 'nevada impossible'); }
+    abans = e.fi;
+  }
 }
 if (!n || mal) { process.exit(1); }
 console.log(`Gruix estimat: ${n} casos iguals (diferència màxima ${pitjor.toFixed(3)} cm).`);

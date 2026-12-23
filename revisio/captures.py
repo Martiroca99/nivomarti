@@ -41,7 +41,7 @@ SORTIDA = Path(os.environ.get('CAPTURES_DIR', ARREL / 'captures'))
 # Pàgines publicades (neu3d.html queda fora: és un mapa 3D WebGL que en un navegador sense GPU surt en blanc)
 PAGINES = ['', 'clima.html', 'muntanya.html', 'hidrologia.html', 'laboratori.html', 'cronica.html',
            'com-funciona.html', 'validacio.html', 'sobre.html', 'sortida.html', 'postals.html', 'premsa.html',
-           'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html']
+           'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'gruix/bonaigua.html']
 # A més del mòbil, les pàgines en català també a l'ordinador (menús desplegables, columnes, taules amples)
 ORDINADOR = {'width': 1366, 'height': 860}
 IDIOMES = ['', 'es/', 'en/']

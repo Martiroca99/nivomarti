@@ -29,8 +29,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
-  <link rel="stylesheet" href="dades.css?v=30">
+  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="dades.css?v=33">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/laboratori.html#pagina", "url": "https://laneuenxifres.cat/laboratori.html", "name": "Laboratori de dades", "inLanguage": "ca", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La neu en xifres", "url": "https://laneuenxifres.cat/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/laboratori.html#molla"}, "description": "Compara la neu del Pirineu de Catalunya com vulguis: superposa zones, temporades i fonts (Sentinel-2, estacions XEMA, MODIS i ERA5-Land), busca temporades semblants i descarrega el gràfic o les dades.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/laboratori.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/laboratori.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://laneuenxifres.cat/"}, {"@type": "ListItem", "position": 2, "name": "Laboratori de dades", "item": "https://laneuenxifres.cat/laboratori.html"}]}]}</script>
@@ -73,7 +73,7 @@
         <a href="#gruix-cota" data-mode="g">Gruix per cota</a>
         <a href="#temporades" data-mode="t">Temporada a temporada</a>
         <a href="#semblants" data-mode="p">Temporades semblants</a>
-        <a href="#zones" data-mode="z">Zona contra zona</a>
+        <a href="#zones" data-mode="z">Dos llocs de costat</a>
         <a href="#com-funciona-lab">Com funciona</a>
       </div>
     </nav>
@@ -572,7 +572,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="g" aria-pressed="false">Gruix per cota</button>
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="t" aria-pressed="false">Temporada a temporada</button>
     <button type="button" class="xip" style="--c: var(--neu)" data-mode="p" aria-pressed="false">Temporades semblants</button>
-    <button type="button" class="xip" style="--c: var(--neu)" data-mode="z" aria-pressed="false">Zona contra zona</button>
+    <button type="button" class="xip" style="--c: var(--neu)" data-mode="z" aria-pressed="false">Dos llocs de costat</button>
   </div>
 
   <div class="lab-mode" id="mode-s">
@@ -662,16 +662,16 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
 
   <div class="lab-mode" id="mode-z" hidden>
-    <h2 id="zones">Zona contra zona</h2>
+    <h2 id="zones">Dos llocs de costat</h2>
     <div class="grafics">
-      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dues zones, una al costat de l'altra</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Què mostra.</b> Les xifres de l'última imatge Sentinel-2 de dues zones, les mateixes de la portada, i com ha anat la temporada a cadascuna.</p><p><b>Com llegir-lo.</b> Es compara el % de cada zona que és nevat, perquè les zones no fan la mateixa mida. La línia discontínua és l'habitual de cada zona per a aquella data (mitjana de les altres temporades Sentinel-2). Les barres de sota diuen quina part del terreny és nevat a cada altitud.</p><p><b>Compte.</b> La cota de neu només surt quan és fiable (com a la portada). Una zona més alta té més neu sense que hagi nevat més: per això també es compara amb el seu habitual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div></div>
+      <div class="grafic ample" data-sense-comparteix><div class="cap-grafic"><h3>Dos llocs, un al costat de l'altre</h3><div class="ajuda" id="aj-lab-z" hidden><p><b>Què mostra.</b> Les xifres de l'última imatge Sentinel-2 de dues zones, les mateixes de la portada, i com ha anat la temporada a cadascuna. Si tries dos cims o dues estacions d'esquí, el gruix de neu estimat ara i com ha canviat.</p><p><b>Com llegir-lo.</b> Es compara el % de cada zona que és nevat, perquè les zones no fan la mateixa mida. La línia discontínua és l'habitual de cada zona per a aquella data (mitjana de les altres temporades Sentinel-2). Les barres de sota diuen quina part del terreny és nevat a cada altitud.</p><p><b>Compte.</b> La cota de neu només surt quan és fiable (com a la portada). Una zona més alta té més neu sense que hagi nevat més: per això també es compara amb el seu habitual.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari">Més al glossari →</a></p></div></div>
         <div class="lab-corbes lab-tria">
-          <label>Zona A: <select id="z-a"></select></label>
-          <label>Zona B: <select id="z-b"></select></label>
+          <label>Lloc A: <select id="z-a"></select></label>
+          <label>Lloc B: <select id="z-b"></select></label>
         </div>
         <p class="lab-veredicte" id="z-veredicte"></p>
         <div class="lab-zones" id="z-fitxes"></div>
-        <h4 class="lab-zones-t">La temporada a cada zona</h4>
+        <h4 class="lab-zones-t" id="z-tit">La temporada a cada zona</h4>
         <div class="lloc lloc-alt lab-lloc"><canvas id="g-lab-z"></canvas><div class="sense-dades" id="z-buit" hidden><span id="z-buit-t">Carregant…</span></div></div>
         <h4 class="lab-zones-t" id="z-franges-t">Terreny nevat per altitud</h4>
         <div class="lloc lab-lloc lab-lloc-z"><canvas id="g-lab-zf"></canvas></div>
@@ -683,7 +683,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 
   <details class="parametres lab-com" id="com-funciona-lab">
     <summary>Com funciona el laboratori</summary>
-    <p>El laboratori no calcula cap dada nova: fa servir els mateixos fitxers que la resta del web i els pots descarregar en CSV.</p>
+    <p>El laboratori no mesura res de nou: fa servir els mateixos fitxers i el mateix càlcul del gruix que la resta del web, i els pots descarregar en CSV.</p>
     <ul>
       <li><b>Sentinel-2</b> (des del 2017) és la font principal del web: superfície nevada, % nevat i cota de neu de cada imatge clara. La cota només surt els dies en què és fiable, com al gràfic de la portada.</li>
       <li><b>Estacions XEMA</b>: gruix de neu mesurat cada dia, amb el mateix filtre de lectures errònies que la resta del web. A «Gruix per cota» es consulten en directe (dades obertes del Meteocat) i es fa la mitjana de les lectures de 09:00 a 12:59 UTC, la mateixa finestra de la validació.</li>
@@ -705,12 +705,12 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=177"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=182"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="laboratori.js?v=50" defer></script>
+<script src="laboratori.js?v=57" defer></script>
 </body>
 </html>

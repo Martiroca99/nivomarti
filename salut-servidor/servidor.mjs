@@ -7,7 +7,7 @@
 // Només es guarden comptadors per dia («13 mòbils Android han vist la portada lenta»). Ni IP, ni navegador, ni hora, ni cap
 // identificador: no es pot saber si dues sumes són de la mateixa persona. Tot el que no encaixa amb aquestes llistes es refusa.
 const PAGINES = ['index', 'muntanya', 'clima', 'hidrologia', 'neu3d', 'laboratori', 'validacio', 'cronica', 'com-funciona', 'postals', 'premsa', 'sobre',
-  'sortida', 'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'rutes', 'altres'];
+  'sortida', 'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'refugis', 'rutes', 'altres'];
 const SISTEMES = ['iphone', 'android', 'ordinador'];
 const NOTES = ['be', 'regular', 'malament'];
 const ERROR = /^[a-z]{3,20}@[a-z0-9_./-]{1,60}(\?v=[0-9a-z]{1,10})?:\d{1,6}$/;

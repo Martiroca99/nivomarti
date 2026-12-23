@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=6.22.0">
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
+  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <style>/* Fitxa del cim en tocar-ne el nom al 3D (neu3d.js obreCim): finestreta a l'ordinador, full inferior al mòbil */
 .n3-cim{display:flex;flex-direction:column;gap:8px;min-width:232px;text-align:left;hyphens:manual}
@@ -659,7 +659,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <div class="n3-dates">
     <div class="n3-dates-cap"><h3>Com ha canviat la neu</h3><button type="button" class="boto-play" id="n3-play" aria-pressed="false">▶ Passa les setmanes</button></div>
     <div class="n3-barres" id="n3-barres" role="group" aria-label="Dates"></div>
-    <p class="nota-grafic">Cada barra és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi Andorra: la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
+    <p class="nota-grafic">Cada barra és la superfície nevada del Pirineu català entre 1.000 i 3.200 m, sense comptar-hi les altres regions: la mateixa de «La temporada setmana a setmana» de la portada. Toca-la per veure aquell dia en 3D.</p>
   </div>
 
   <details class="parametres">
@@ -667,7 +667,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <ul>
       <li><b>Última imatge clara:</b> la mateixa capa de neu de Sentinel-2 (20 m) que la resta de mapes, amb la mateixa data. Les vores de la neu s'arrodoneixen a mig píxel perquè no facin escales, sense afegir-hi detall. En groc, el que tapaven els núvols.</li>
       <li><b>Setmanes anteriors:</b> els mapes setmanals de «La temporada setmana a setmana» (portada): per a cada píxel, l'última observació sense núvols dels 14 dies anteriors, amb una resolució d'uns 150 m. Per això són més borrosos que l'última imatge.</li>
-      <li><b>Andorra:</b> la neu és la mateixa que a <a href="andorra/">La neu a Andorra</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
+      <li><b>Altres regions:</b> la neu és la mateixa que a les pàgines d'<a href="andorra/">Andorra</a>, l'<a href="arago/">Aragó</a> i la <a href="catalunya-nord-arieja/">Catalunya Nord i l'Arieja</a>, amb el mateix mètode i una altra màscara de núvols. Si la seva última imatge clara és d'un altre dia, ho diu a sobre del mapa.</li>
       <li><b>Relleu:</b> a l'alta muntanya, el model Copernicus GLO-30 (~30 m), el mateix que fan servir el simulador de cota i la planificació de rutes; a la resta, les Terrain Tiles de l'arxiu obert d'AWS (a Europa, EU-DEM de Copernicus). Es baixa només la part que mires. La neu i el relleu s'il·luminen amb la posició real del sol a l'hora en què mires el mapa. Amb el fons «Relleu», els colors van del prat (valls) a la roca (cims).</li>
       <li><b>Ortofoto i topogràfic:</b> els mapes base de l'ICGC. L'ortofoto és una imatge d'arxiu: la neu que val és la capa de Sentinel-2.</li>
       <li><b>Noms dels cims:</b> d'OpenStreetMap (© col·laboradors d'OpenStreetMap, llicència ODbL), amb l'altitud que hi consta. El mapa mostra els que hi caben sense trepitjar-se, primer els més alts; si t'hi apropes, n'apareixen més.</li>
@@ -688,8 +688,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=177"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=182"></script><i id="comu-llest" hidden></i>
 <script src="terreny.js?v=2" defer></script>
-<script type="module" src="neu3d.js?v=38"></script>
+<script type="module" src="neu3d.js?v=44"></script>
 </body>
 </html>

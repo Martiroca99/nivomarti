@@ -12,7 +12,7 @@
   var T = {
     ca: {
       fTitol: 'Fons de pantalla', fNota: 'Desa la imatge i posa-la de fons des de la galeria del mòbil.', fPeu: 'Neu: Sentinel-2 (Copernicus) · relleu: Copernicus DEM · laneuenxifres.cat',
-      boto: '📸 Comparteix la imatge', botoC: '📸 Imatge', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
+      boto: '📸 Comparteix la imatge', botoC: '📸 Comparteix', botoD: "la neu de l'última imatge clara en una imatge per enviar per WhatsApp o Instagram",
       titol: "Imatge per compartir", prepara: 'Preparant la imatge…', error: "No s'ha pogut fer la imatge.",
       comp: 'Comparteix', baixa: 'Baixa la imatge', copia: "Copia l'enllaç", copiat: 'Enllaç copiat ✓', tanca: 'Tanca',
       web: 'La neu en xifres', vist: 'Neu vista pel satèl·lit Sentinel-2', relleu: 'Relleu real (Copernicus DEM, vist des del sud, alçades exagerades) · en blanc, la neu detectada',
@@ -23,7 +23,7 @@
     },
     es: {
       fTitol: 'Fondo de pantalla', fNota: 'Guarda la imagen y ponla de fondo desde la galería del móvil.', fPeu: 'Nieve: Sentinel-2 (Copernicus) · relieve: Copernicus DEM · laneuenxifres.cat',
-      boto: '📸 Comparte la imagen', botoC: '📸 Imagen', botoD: 'la nieve de la última imagen despejada en una imagen para enviar por WhatsApp o Instagram',
+      boto: '📸 Comparte la imagen', botoC: '📸 Comparte', botoD: 'la nieve de la última imagen despejada en una imagen para enviar por WhatsApp o Instagram',
       titol: 'Imagen para compartir', prepara: 'Preparando la imagen…', error: 'No se ha podido hacer la imagen.',
       comp: 'Comparte', baixa: 'Descarga la imagen', copia: 'Copia el enlace', copiat: 'Enlace copiado ✓', tanca: 'Cerrar',
       web: 'La nieve en cifras', vist: 'Nieve vista por el satélite Sentinel-2', relleu: 'Relieve real (Copernicus DEM, visto desde el sur, alturas exageradas) · en blanco, la nieve detectada',
@@ -34,7 +34,7 @@
     },
     en: {
       fTitol: 'Wallpaper', fNota: 'Save the image and set it as your wallpaper from your phone’s gallery.', fPeu: 'Snow: Sentinel-2 (Copernicus) · relief: Copernicus DEM · laneuenxifres.cat',
-      boto: '📸 Share the image', botoC: '📸 Image', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
+      boto: '📸 Share the image', botoC: '📸 Share', botoD: "snow from the latest clear image in one picture to send on WhatsApp or Instagram",
       titol: 'Image to share', prepara: 'Preparing the image…', error: 'The image could not be made.',
       comp: 'Share', baixa: 'Download the image', copia: 'Copy link', copiat: 'Link copied ✓', tanca: 'Close',
       web: 'Snow in Numbers', vist: 'Snow seen by the Sentinel-2 satellite', relleu: 'Real relief (Copernicus DEM, seen from the south, heights exaggerated) · in white, the detected snow',
@@ -857,13 +857,13 @@
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
       nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
-      granD: L.tipus === 'cim' ? T.gCim : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
+      granD: L.tipus === 'cim' ? T.gCim : L.tipus === 'refugi' ? T.gLloc : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
     };
-    if (L.tipus === 'cim') {
+    if (L.tipus === 'cim' || L.tipus === 'refugi') {
       d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };
       d.mig = L.lat; d.gruix = 1.2 * km; d.prop = 7 * km;
       var alt = (d.sub.match(/^[\d.,\s]+m/) || [''])[0].trim();
-      d.marca = { lat: L.lat, lon: L.lon, cim: true, text: nom + (alt ? ' · ' + alt : '') };
+      d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (alt ? ' · ' + alt : '') };
     } else {
       var c = L.caixa || [[L.lat - 0.03, L.lon - 0.04], [L.lat + 0.03, L.lon + 0.04]];
       var mx = (c[0][1] + c[1][1]) / 2, half = Math.max(5.5 * kl, (c[1][1] - c[0][1]) * 0.75);
@@ -919,6 +919,8 @@
     b.type = 'button'; b.className = 'm-comparteix tg-obre'; b.textContent = T.botoC; b.title = T.boto.replace(/^\S+\s/, '');
     b.addEventListener('click', function () { var d = dadesMuntanya(); if (d) { obre(d); } });
     cont.appendChild(b);
+    // La finestra de compartir ja porta «Copia l'enllaç»: un sol botó per a totes dues coses
+    var cp = document.getElementById('f-comparteix'); if (cp) { cp.hidden = true; }
   }
 
   // Zones (fitxa de zona de la portada): les xifres de la fitxa oberta
