@@ -85,7 +85,7 @@ function pesosCR(t) {
 async function campsHD(capa, lon0, lon1, my0, my1, T) {
   const cob = new Float32Array(T * T), fneu = new Float32Array(T * T), nuv = new Float32Array(T * T);
   let res = false, aug = 1;
-  // Les peces d'Andorra i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
+  // Les peces de les altres regions i les del Pirineu català comparteixen tessel·la: cadascuna només té dades al seu costat del límit, i
   // la que hi és buida no ha d'esborrar la neu de l'altra
   // Cada peça té la seva mida de píxel: la vora (al 50 %, d'un píxel de la tessel·la) es talla abans d'ajuntar-les
   const talla = (v) => Math.max(0, Math.min(1, (v - 0.5) * aug + 0.5));
@@ -362,7 +362,7 @@ function pixelsNeu(u) {
   }, () => null));
 }
 async function neuEn(capa, lat, lon) {
-  // Al voltant d'Andorra, un punt pot ser dins de dues peces: val la que hi té alguna cosa
+  // Al límit entre dues regions, un punt pot ser dins de dues peces: val la que hi té alguna cosa
   const ps = capa ? capa.parts.filter((q) => lat >= q.limits[0][0] && lat <= q.limits[1][0] && lon >= q.limits[0][1] && lon <= q.limits[1][1]) : [];
   let millor = null;
   for (const p of ps) { const r = await neuEnPeca(p, lat, lon); if (r && r !== 'sense') { return r; } millor = millor || r; }

@@ -1,0 +1,84 @@
+"""Talls al mòbil: res no surt de la seva targeta ni queda partit (el que es va trobar a ull el 23-12-2026).
+
+  - text dels gràfics SVG fora de la targeta (altituds del perfil d'una ruta);
+  - desplegables tan estrets que no es llegeix què hi ha triat (temporada, a la portada);
+  - «undefined» o «NaN» en un text;
+  - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
+  - pàgina més ampla que la pantalla.
+
+python3 .github/scripts/prova_talls_mobil.py   (cal: pip install playwright && playwright install chromium)
+"""
+import functools
+import http.server
+import os
+import sys
+import threading
+
+from playwright.sync_api import sync_playwright
+
+ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+PAGINES = ('index.html', 'rutes/puigmal-nuria.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html',
+           'cronica.html', 'es/cronica.html', 'en/cronica.html', 'com-funciona.html')
+AMPLES = (320, 360, 430)
+
+MIRA = r"""() => {
+  const o = [], r = e => e.getBoundingClientRect(), es_veu = e => { const b = r(e); return b.width > 0 && b.height > 0; };
+  if (document.documentElement.scrollWidth > innerWidth + 1) o.push('la pàgina fa ' + document.documentElement.scrollWidth + ' px d\'ample');
+  document.querySelectorAll('.grafic svg text').forEach(e => { if (!es_veu(e)) return; const t = r(e), c = r(e.closest('.grafic'));
+    if (t.left < c.left + 1 || t.right > c.right - 1) o.push('text del gràfic fora de la targeta: «' + e.textContent + '»'); });
+  document.querySelectorAll('.xip').forEach(e => { if (!es_veu(e)) return; const g = document.createRange(); g.selectNodeContents(e); const t = r(g), c = r(e);
+    if (Math.abs((t.top + t.bottom) / 2 - (c.top + c.bottom) / 2) > 3) o.push('xip descentrat: «' + e.textContent.trim() + '»'); });
+  const llenc = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('main select, section select').forEach(e => { if (!es_veu(e) || !e.selectedOptions[0]) return; const s = getComputedStyle(e); llenc.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    const cal = llenc.measureText(e.selectedOptions[0].text).width, hi_ha = e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - 18;
+    if (hi_ha < cal * .8) o.push('desplegable massa estret: ' + (e.id || e.className) + ' «' + e.selectedOptions[0].text + '»'); });
+  document.querySelectorAll('.cr-nav .m-comparteix').forEach(e => { if (es_veu(e) && r(e).height > 50) o.push('botó en dues ratlles: «' + e.textContent.trim() + '»'); });
+  document.querySelectorAll('.av-peu').forEach(e => { if (es_veu(e) && !e.innerText.trim()) o.push('franja buida als avisos'); });
+  document.querySelectorAll('.formula:not(.cita)').forEach(e => { if (es_veu(e) && r(e).height > 60) o.push('fórmula partida: «' + e.textContent + '»'); });
+  return [...new Set(o)];
+}"""
+
+
+# Es mira en obrir la pàgina, quan encara hi ha la pista «Llisca per canviar de…» (el 23-12-2026 als refugis deia «undefined»)
+TRENCAT = r"() => (document.body.innerText.match(/.{0,30}\b(undefined|NaN|\[object Object\]).{0,10}/) || [])[0]"
+
+
+class Silenci(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = 'http://127.0.0.1:%d/' % srv.server_address[1]
+    errors = []
+    with sync_playwright() as p:
+        br = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
+        ctx = br.new_context(viewport={'width': 360, 'height': 800}, is_mobile=True, has_touch=True, service_workers='block')
+        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.removeItem('app-llisca-vist'); } catch (e) {}")
+        ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
+        pg = ctx.new_page()
+        for nom in PAGINES:
+            pg.goto(base + nom, wait_until='load', timeout=45000)
+            pg.wait_for_timeout(1700)
+            if pg.evaluate(TRENCAT):
+                errors.append('%s: text trencat: «%s»' % (nom, pg.evaluate(TRENCAT)))
+            pg.evaluate("document.querySelectorAll('main details').forEach(d => { d.open = true; })")
+            for y in range(0, pg.evaluate('document.documentElement.scrollHeight'), 1500):   # els gràfics es dibuixen en acostar-s'hi
+                pg.evaluate('window.scrollTo(0, %d)' % y)
+                pg.wait_for_timeout(60)
+            for w in AMPLES:
+                pg.set_viewport_size({'width': w, 'height': 800})
+                pg.wait_for_timeout(350)
+                errors += ['%s a %d px: %s' % (nom, w, e) for e in pg.evaluate(MIRA)]
+        br.close()
+    srv.shutdown()
+    for e in errors:
+        print('::error::' + e)
+    print('Talls al mòbil: %d pàgines × %d amplades, %d problemes' % (len(PAGINES), len(AMPLES), len(errors)))
+    return 1 if errors else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

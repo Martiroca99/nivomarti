@@ -28,19 +28,37 @@ for k, v in (r.items() if isinstance(r, dict) else [(x['id'], x) for x in r]):
 AMBIT = r'''
 import sys
 sys.path.insert(0, 'scripts')
-from llocs import Zones, km, llegeix, neu_de_fora
+from llocs import Zones, km, llegeix, neu_de_fora, porteig
+# El porteig: distància i pujada fins a la neu continuada, i els trams sense neu de més amunt. El que tapen els núvols no és «sense neu»
+MS = [[25 * i, 0, 0, 2000 + 10 * i] for i in range(41)]
+CL = ['sense'] * 8 + ['nuvol'] * 8 + ['neu'] * 16 + ['sense'] * 9
+assert porteig(MS, CL, 16) == {'m': 400, 'puja': 150, 'dalt': 225, 'tapat': 200}, porteig(MS, CL, 16)
+assert porteig(MS, CL, None) is None and porteig(MS, CL, 0)['m'] == 0
 z, avui = Zones(), llegeix('dades', 'llocs.json')['rutes']
 capes = neu_de_fora(llegeix('dades', 'actual.json')['mapa']['data'])
 assert not neu_de_fora('1999-01-01'), 'es faria servir la neu de fora de les zones d\'un altre dia'
 PASSOS = {'pica-estats-vallferrera': (42.6708, 1.40223), 'bassiero-amitges': (42.60837, 0.99211), 'gran-tuc-colomers': (42.59304, 0.9506),
           'comaloforno-cavallers': (42.5900, 0.8590), 'molieres-hospital': (42.63165, 0.69988), 'puigmal-fontalba': (42.36678, 2.15212),
-          'mauberme-bagergue': (42.78496, 0.91827), 'montardo-restanca': (42.62621, 0.87546)}
+          'mauberme-bagergue': (42.78496, 0.91827), 'montardo-restanca': (42.62621, 0.87546),
+          'pic-dona-vallter': (42.4329, 2.2736), 'cap-verd-gosol': (42.2297, 1.6260), 'montsent-sallente': (42.4954, 1.0228),
+          'campirme-gavas': (42.6572, 1.1788), 'coma-forn-pleta-prat': (42.66922, 1.19617), 'colilla-aransa': (42.4566, 1.5988),
+          'moro-sant-marti': (42.4806, 0.8986), 'ratera-amitges': (42.6037, 0.9586), 'rosari-orri': (42.6989, 1.0087),
+          'carabassa-campllong': (42.4489, 1.7493)}
 for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
     dolentes = [m[0] for m, k in zip(r['mostres'], avui[r['id']]['estat']) if k != 'f' and not z.de(m[1], m[2])['dins'] and r['id'] not in capes]
     assert not dolentes, '%s: mostres de fora de les zones amb dada de neu, als metres %s' % (r['id'], dolentes[:5])
     if r['id'] in PASSOS:
         a = min(km(m[1], m[2], *PASSOS[r['id']]) for m in r['mostres'])
         assert a < 0.06, 'la ruta %s no passa per on toca (%d m)' % (r['id'], a * 1000)
+# Arran del límit de França: un píxel buit perquè el mapa s'hi acaba no és «sense neu». Lluny del límit, sí que ho és
+import numpy as np
+from llocs import toca_limit
+from llocs_historia import mostres_retallades
+assert list(mostres_retallades([np.array([0, 0, 0, 1]), np.array([1, 0, 0, 2])], [1, 1, 0, 1])) == [False, True, False, False]
+assert toca_limit(42.4329, 2.2736, z, 5000) and not toca_limit(42.40, 1.10, z, 30)
+H = llegeix('dades', 'llocs_historia.json')['rutes']
+a, b = (H[k]['calendari']['mediana'] for k in ('pic-dona-vallter', 'bastiments-vallter'))
+assert abs(a - b) <= 6, 'Pic de la Dona i Bastiments són veïns i tenen històries de neu massa diferents (%s i %s setmanes)' % (a, b)
 print('Rutes: cap dada de neu inventada fora de les zones, i %d passos obligats al seu lloc' % len(PASSOS))
 '''
 

@@ -188,7 +188,7 @@ def files():
 
 
 def taula(F):
-    out = ['<details class="parametres" id="parametres"><summary>Tots els paràmetres del mètode, un per un</summary>',
+    out = ['<details class="parametres plec mf" id="parametres"><summary><h3>Tots els paràmetres del mètode, un per un</h3> <span>El valor de cada llindar, d\'on surt i si l\'hem comprovat.</span></summary>',
            '  <p class="peu">Taula generada automàticament a partir del codi del web (qualitat/parametres.py): els valors són exactament els que es fan servir. «Validació pròpia» vol dir comparat per nosaltres amb mesures independents (estacions XEMA); «Contrast propi», comparat amb les nostres mateixes imatges.</p>',
            '  <div class="taula-wrap"><table class="taula taula-estat taula-par">',
            '    <thead><tr><th>Paràmetre</th><th>Valor</th><th>Justificació</th><th>Estat</th></tr></thead>',

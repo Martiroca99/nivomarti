@@ -1,4 +1,4 @@
-"""Pàgines dels cims i de les estacions d'esquí (cims/*.html, estacions/*.html, en català, castellà i anglès)
+"""Pàgines dels cims, les estacions d'esquí i els refugis (cims/*.html, estacions/*.html, refugis/*.html, en català, castellà i anglès)
 i dades/llocs.json amb la neu d'avui de cada lloc. Sense Earth Engine: només fitxers que ja hi ha al repositori.
 
 Fonts (totes ja al web):
@@ -13,6 +13,7 @@ Fonts (totes ja al web):
 Mètode (documentat a la pàgina, BETA):
   Cim: xifra principal = exactament la de muntanya.html (mitjana del % nevat de la franja i orientació de la ruta
        a la zona i dels píxels nevats a 500 m). Estat del cim = la mateixa regla que punt.js (3 x 3 píxels de 20 m).
+  Refugi: exactament com un cim, al punt del refugi (l'adreça és l'id de muntanya.js sense «ref-»).
   Estació: % de neu sobre les pistes = píxels de 20 m que toquen una pista (neu = 1, clapes = 0,5; núvol a part).
   Habitual: el % nevat de la zona a l'altitud i orientació del lloc (o de cada punt de les pistes) a cada imatge
        Sentinel-2 des del 2017, interpolat al mateix dia de la temporada; mitjana i terç central de les altres
@@ -102,6 +103,12 @@ class Zones:
                     if d < dmin:
                         dmin, millor = d, {'nom': nom, 'dins': False, 'km': d}
         return millor
+
+
+def toca_limit(lat, lon, zones, m):
+    """Cert si a `m` metres del punt (nord, sud, est o oest) ja s'és fora de les zones."""
+    dy, dx = m / 110574, m / (111320 * math.cos(math.radians(lat)))
+    return any(not zones.de(lat + a * dy, lon + b * dx)['dins'] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
 
 # =============================== CAPES DE NEU ===============================
@@ -213,6 +220,11 @@ class NeuGeneral:
         return {'neu': 100 * neu / (tot - dubte) if tot > dubte else 0, 'dubte': 100 * dubte / tot} if tot else None
 
 
+class Punts(list):
+    """Llista de punts de la graella; on: (lat, lon) de cadascun, per saber què hi veien els mapes setmanals (gruix_llocs)."""
+    on = ()
+
+
 class Gruix:
     """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100, si la imatge hi veia
     neu i el píxel de patro_2000.webp (qualitat/gruix/v6/mapa_web.py), de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
@@ -230,23 +242,27 @@ class Gruix:
     def xy(self, lat, lon, l, w, h):
         return int((lon - l[0][1]) / (l[1][1] - l[0][1]) * w), int((merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h)
 
+    def centre(self, x, y):
+        l = self.lim
+        my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
+        return math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), l[0][1] + (x + .5) / self.w * (l[1][1] - l[0][1])
+
     def punt(self, x, y):
         r, g, b = self.rel[x, y]
         if not 1 <= b <= 7:
             return None
-        l = self.lim
-        lon = l[0][1] + (x + .5) / self.w * (l[1][1] - l[0][1])
-        my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
-        X, Y = self.xy(math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), lon, self.nl, self.nw, self.nh)
+        X, Y = self.xy(*self.centre(x, y), self.nl, self.nw, self.nh)
         dins = 0 <= X < self.nw and 0 <= Y < self.nh
         return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40), *self.patro[x, y]]
 
     def tria(self, claus):
         """Punts únics de la graella, repartits si n'hi ha massa."""
-        ps = [p for p in (self.punt(x, y) for x, y in dict.fromkeys(claus) if 0 <= x < self.w and 0 <= y < self.h) if p]
+        ps = [(p, self.centre(*c)) for p, c in ((self.punt(x, y), (x, y)) for x, y in dict.fromkeys(claus) if 0 <= x < self.w and 0 <= y < self.h) if p]
         if len(ps) > self.MAX:
             ps = [ps[int((k + .5) * len(ps) / self.MAX)] for k in range(self.MAX)]
-        return ps
+        q = Punts(p for p, _ in ps)
+        q.on = [c for _, c in ps]
+        return q
 
     def voltant(self, lat, lon, radi=500):
         x0, y0 = self.xy(lat, lon, self.lim, self.w, self.h)
@@ -263,6 +279,27 @@ class Gruix:
             return None
         g = [self.tria([self.xy(la, lo, self.lim, self.w, self.h) for _, la, lo in q]) for q in (p[:n], p[-n:])]
         return g if all(g) else None
+
+
+class Bosc:
+    """Part de l'entorn d'un lloc dins del bosc dens (dades/bosc/, scripts/bosc.py), on sovint no es veu la neu de terra."""
+
+    def __init__(self):
+        self.peces = [(p['limits'], Image.open(ruta(p['fitxer'])).convert('RGBA')) for p in llegeix('dades', 'bosc', 'index.json')['peces']]
+
+    def dens(self, lat, lon):
+        for l, im in self.peces:
+            if l[0][0] <= lat <= l[1][0] and l[0][1] <= lon <= l[1][1]:
+                w, h = im.size
+                x = int((lon - l[0][1]) / (l[1][1] - l[0][1]) * w)
+                y = int((merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h)
+                return im.getpixel((min(x, w - 1), min(y, h - 1)))[3] > 0
+        return False
+
+    def voltant(self, lat, lon, radi=500, pas=25):
+        k, dx = radi // pas, 111320 * math.cos(math.radians(lat))
+        v = [self.dens(lat + j * pas / 110574, lon + i * pas / dx) for j in range(-k, k + 1) for i in range(-k, k + 1) if math.hypot(i, j) * pas <= radi]
+        return js_round(100 * sum(v) / len(v))
 
 
 # =============================== RELLEU ===============================
@@ -507,9 +544,10 @@ def calcula():
     zones, rel, hab = Zones(), Relleu(), Habitual()
     neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(mapa)
     L = llocs()
-    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}}
+    res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}, 'refugis': {}}
+    bosc, webs = Bosc(), llegeix('dades', 'refugis.json')['refugis']
 
-    for ll in [x for x in L if x['tipus'] == 'cim']:
+    for ll in [x for x in L if x['tipus'] in ('cim', 'refugi')]:      # els refugis, amb la mateixa regla que els cims
         lat, lon = ll['lat'], ll['lon']
         z = zones.de(ll['lat'], ll['lon'])
         if not z or (not z['dins'] and z['km'] > 1.5):     # cims de la ratlla (Pica d'Estats...): la zona tocant
@@ -530,7 +568,14 @@ def calcula():
         if tapat:       # només hi és si passa
             c['tapat'] = js_round(tapat)
         c['_gx'] = gx.voltant(lat, lon)
-        res['cims'][ll['id']] = c
+        if ll['tipus'] == 'cim':
+            res['cims'][ll['id']] = c
+            continue
+        c['bosc'] = bosc.voltant(lat, lon)
+        prop = min(webs, key=lambda w: km(lat, lon, w[1], w[2]))      # web i predicció del Meteocat (scripts/refugis_osm.py)
+        if km(lat, lon, prop[1], prop[2]) < 0.4:
+            c['web'], c['meteocat'] = prop[4], prop[5]
+        res['refugis'][ll['id'].replace('ref-', '', 1)] = c
 
     osm = llegeix('dades', 'pistes_osm.json')
     ests = [x for x in L if x['tipus'] == 'estacio']
@@ -602,12 +647,27 @@ def calcula():
     return res
 
 
+VORA_M = 30          # abast de la finestra de 3 x 3 píxels de 20 m (el mateix valor que a ruta.js)
+
+
 def neu_de_fora(data):
     """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). Buit si és d'un altre dia que el mapa."""
     if not os.path.exists(ruta('dades', 'rutes', 'neu_fora.json')):
         return {}
     d = llegeix('dades', 'rutes', 'neu_fora.json')
     return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
+
+
+def porteig(ms, cl, calca):
+    """Quant s'haurien de dur els esquís a l'esquena, segons la imatge: {m, puja} de la sortida fins on comença la neu continuada
+    (mostra `calca`), {dalt} metres sense neu més amunt i {tapat} metres d'abans que la imatge no veu (hi podria haver neu:
+    llavors el porteig és «com a molt»). None si no hi ha cap tram llarg de neu. Estimació: la neu canvia des del dia de la imatge."""
+    if calca is None:
+        return None
+    alt = [m[3] for m in ms]
+    suau = [sum(alts) / len(alts) for alts in (alt[max(0, k - 2):k + 3] for k in range(len(alt)))]     # com «puja» de rutes_traca.py
+    return {'m': ms[calca][0], 'puja': js_round(sum(max(0, b - a) for a, b in zip(suau[:calca], suau[1:calca + 1]))),
+            'dalt': 25 * cl[calca:].count('sense'), 'tapat': 25 * sum(k in ('nuvol', 'fora') for k in cl[:calca])}
 
 
 def calcula_rutes(neu, zones, gx, data=None):
@@ -625,8 +685,10 @@ def calcula_rutes(neu, zones, gx, data=None):
             # Com el planificador (ruta.js): fora de les zones el mapa de neu és buit, i un píxel buit no vol dir «sense neu».
             # Allà (vessant francès de la Pica d'Estats, últims metres de Molières…) mana la capa de scripts/neu_rutes.py, si n'hi ha
             dins = bool(zona and zones.de(lat, lon)['dins'])
-            capa = neu if dins else capes_fora.get(r['id'])
-            cl.append((capa and capa.estat(lat, lon)) or 'fora')
+            fora = capes_fora.get(r['id'])
+            # Arran del límit, part de la finestra de 3 x 3 píxels del mapa ja és buida: també hi mana la capa a part, si hi arriba
+            vora = dins and fora and fora.pixel(lat, lon) and toca_limit(lat, lon, zones, VORA_M)
+            cl.append((vora and fora.estat(lat, lon)) or (neu.estat(lat, lon) if dins else fora and fora.estat(lat, lon)) or 'fora')
             n_apart += not dins and cl[-1] != 'fora'
         n = len(ms)
         compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}
@@ -658,6 +720,7 @@ def calcula_rutes(neu, zones, gx, data=None):
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
             'parts': {k: round(100 * v / n) for k, v in compta.items()}, 'apart': round(100 * n_apart / n),
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
+            'porteig': porteig(ms, cl, calca),
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
             '_gx': gx.baix_dalt([(m[3], m[1], m[2]) for m in ms if m[6]]),
@@ -688,6 +751,29 @@ def contorn(mostres):
     return [[round(min(la), 4), round(min(lo), 4)], [round(max(la), 4), round(max(lo), 4)]]
 
 
+def gruix_llocs(r):
+    """dades/gruix/llocs.json: el que cal per refer al navegador el gruix de cada dia de la temporada a un cim o a la part alta de
+    les pistes (gruix.js «evolucio», per comparar dos llocs al laboratori), amb la mateixa regla que el mapa d'un dia passat.
+    llocs[id]: p, els punts de la fitxa; v, per a cada mapa setmanal d'«imatges», 1 si hi veia neu (o núvol) i 0 si no, punt per punt."""
+    t = llegeix('dades', 'timelapse', 'index.json')
+    any_ = int(r['data'][:4]) - (int(r['data'][5:7]) < 8)
+    fotos = [f for f in t['temporades'].get(str(any_), []) if f.get('f') and not f.get('amaga')]
+    out = {'data': r['data'], 'temporada': any_, 'imatges': [f['d'] for f in fotos], 'llocs': {}}
+    triats = [(i, 'cim', c, c['_gx'][-1]) for i, c in r['cims'].items() if c.get('_gx')]
+    triats += [(i, 'estacio', c, c['_gx'][-1]) for i, c in r['estacions'].items() if c.get('_gx')]
+    for i, tipus, c, p in triats:
+        out['llocs'][i] = {'nom': c['nom'], 'tipus': tipus, 'alt': c['alt'] if tipus == 'cim' else round(sum(q[0] for q in p) / len(p)),
+                           'lat': c['lat'], 'lon': c['lon'], 'zona': c['zona'], 'p': list(p), 'v': []}
+    l = t['limits']
+    for f in fotos:
+        im = Image.open(ruta(f.get('hd') or f['f'])).convert('RGBA')
+        w, h, px = im.size[0], im.size[1], im.load()
+        for i, _, _, p in triats:
+            xy = [(int((lo - l[0][1]) / (l[1][1] - l[0][1]) * w), int((merc(l[1][0]) - merc(la)) / (merc(l[1][0]) - merc(l[0][0])) * h)) for la, lo in p.on]
+            out['llocs'][i]['v'].append(''.join('1' if 0 <= x < w and 0 <= y < h and px[x, y][3] > 40 else '0' for x, y in xy))
+    return out
+
+
 def lleuger(r):
     """llocs.json el llegeixen al navegador muntanya, el cercador, el racó i l'app: només hi van les dades d'avui i la
     corba d'aquesta temporada amb la banda habitual. Les línies de cada temporada anterior i el rang (corba 'anys' i 'rang')
@@ -695,11 +781,13 @@ def lleuger(r):
     el fitxer passa de ~60 kB a ~17 kB comprimit i els mapes del mòbil no l'esperen."""
     import copy
     q = copy.deepcopy(r)
-    for k in ('cims', 'estacions', 'rutes'):
+    for k in ('cims', 'estacions', 'refugis', 'rutes'):
         for l in (q.get(k) or {}).values():
             c = l.get('corba') if isinstance(l, dict) else None
             if isinstance(l, dict):
                 l.pop('_gx', None)      # només el fan servir les fitxes
+                if k == 'refugis':      # el gràfic només és a la seva fitxa: amb les 43 corbes, llocs.json pesava el doble
+                    l.pop('corba', None)
             if isinstance(c, dict):
                 c.pop('anys', None)
                 c.pop('rang', None)
@@ -709,5 +797,6 @@ def lleuger(r):
 if __name__ == '__main__':
     r = calcula()
     json.dump(lleuger(r), open(ruta('dades', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(gruix_llocs(r), open(ruta('dades', 'gruix', 'llocs.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     from llocs_pagines import escriu
     escriu(r)

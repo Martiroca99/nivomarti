@@ -14,8 +14,8 @@
           setmana: 'Setmana del {0}', imatge: 'Imatge Sentinel-2', copiat: 'Adreça copiada', error: 'No s\'ha pogut carregar la crònica.', cap: 'Encara no hi ha cap crònica.', peu1: 'Mapa de neu de l\'última imatge clara de Sentinel-2: aquesta setmana el satèl·lit no ha vist el terra prou net per fer-ne un de nou.', rec: 'Destacat', com: 'Com es decideix' },
     es: { pl: '▶ Reproduce la semana', at: '⏸ Para', torna: '↻ Vuelve a verla', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', des: 'km² desde el {0}',
           img: 'Imagen Sentinel-2 · {0}', nova: 'sin imagen nueva', dia: 'Día de la semana', neu: 'Nieve',
-          peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. En los días sin imagen clara se mantiene la última. Las cifras son siempre las del mapa que se ve.',
-          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen clara de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', rec: 'Destacado', com: 'Cómo se decide' },
+          peu: 'Cómo ha cambiado la nieve durante la semana, día a día, con los mapas de Sentinel-2. En los días sin imagen despejada se mantiene la última. Las cifras son siempre las del mapa que se ve.',
+          setmana: 'Semana del {0}', imatge: 'Imagen Sentinel-2', copiat: 'Dirección copiada', error: 'No se ha podido cargar la crónica.', cap: 'Aún no hay ninguna crónica.', peu1: 'Mapa de nieve de la última imagen despejada de Sentinel-2: esta semana el satélite no ha visto el suelo lo bastante despejado para hacer uno nuevo.', rec: 'Destacado', com: 'Cómo se decide' },
     en: { pl: '▶ Play the week', at: '⏸ Pause', torna: '↻ Watch again', km2: 'km² of snow', terr: 'of the ground above 1,000 m', des: 'km² since {0}',
           img: 'Sentinel-2 image · {0}', nova: 'no new image', dia: 'Day of the week', neu: 'Snow',
           peu: 'How the snow changed during the week, day by day, with Sentinel-2 maps. On days without a clear image the last one is kept. The figures are always those of the map on screen.',
@@ -541,7 +541,7 @@
     // Eix x en dies reals (no categories): entre imatges hi pot haver 3 dies o 2 setmanes, i la corba ho ha de mostrar
     var t0 = Date.parse(s[0][0]), dia = function (d) { return Math.round((Date.parse(d) - t0) / 864e5); };
     var dades = {
-      datasets: [{ label: 'Superfície nevada (km²)', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone',
+      datasets: [{ label: 'Superfície nevada (km²)', data: s.map(function (p) { return { x: dia(p[0]), y: p[1], d: p[0] }; }), borderColor: blau, backgroundColor: blau + '22', fill: true, cubicInterpolationMode: 'monotone', clip: 9,   // el punt de l'última imatge no surt tallat
         pointRadius: s.map(function (p) { return p[0] === im ? 6 : 3; }), pointBackgroundColor: s.map(function (p) { return p[0] === im ? blau : '#fff'; }), pointBorderColor: blau, pointBorderWidth: 2 }] };
     var opts = { maintainAspectRatio: false, animation: false, layout: { padding: { left: 6, right: 16 } }, plugins: { legend: { display: false },
         tooltip: { callbacks: { title: function (it) { return L.imatge + ' · ' + data(it[0].raw.d); }, label: function (x) { return nf(x.raw.y) + ' km²'; } } } },

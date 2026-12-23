@@ -635,9 +635,19 @@ window.mascaraAmbit = function (mapa, gj) {
 // Mapa base nítid a les pantalles HD sense fer esperar: primer les rajoles normals (poques, surten de seguida) i, quan ja
 // s'han pintat i el navegador està lliure, a sobre les d'un nivell més de detall (4 vegades més rajoles). Mentre es mou el
 // mapa, les HD esperen que s'aturi (updateWhenIdle); sota sempre hi ha les normals, així mai no es veu el mapa en blanc.
+// Entre rajola i rajola no s'hi ha de veure cap ratlla: amb zooms o pantalles de mida no entera, si només es toquen, s'hi
+// endevina el que hi ha a sota. Cadascuna fa mig píxel de més i tapa la vora de la del costat.
+window.senseRatlles = function (capa) {
+  var fa = capa._initTile;
+  capa._initTile = function (t) {
+    fa.call(capa, t);
+    t.style.width = parseFloat(t.style.width) + 0.5 + 'px'; t.style.height = parseFloat(t.style.height) + 0.5 + 'px'; t.style.mixBlendMode = 'normal';
+  };
+  return capa;
+};
 window.fonsHD = function (url, op) {
-  var base = L.tileLayer(url, op);
-  var hd = L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' }));
+  var base = window.senseRatlles(L.tileLayer(url, op));
+  var hd = window.senseRatlles(L.tileLayer(url, L.extend({}, op, { detectRetina: true, updateWhenIdle: true, updateWhenZooming: false, keepBuffer: 1, attribution: '' })));
   var grup = L.layerGroup([base]);
   var espera = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 300); };
   base.on('load', function () { grup.fire('load'); if (grup._map && !grup.hasLayer(hd)) { espera(function () { if (grup._map && !grup.hasLayer(hd)) { grup.addLayer(hd); } }); } });
@@ -650,7 +660,24 @@ window.fonsHD = function (url, op) {
 window.fonsNitid = function (url, op) {
   var c = navigator.connection || {};
   var hd = !/\/topografic/.test(url) && (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
-  return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
+  return hd ? window.fonsHD(url, op) : window.senseRatlles(L.tileLayer(url, op));
+};
+// Foto de fons pròpia de les altres regions, sobre l'ortofoto de l'ICGC (scripts/fons_regions.py explica per què). Només amb
+// l'ortofoto posada; a Andorra, fins al zoom 13, perquè més a prop la de l'ICGC té més detall i la cobreix sencera.
+window.fonsRegions = function (mapa, orto) {
+  var carpeta = 'img/fons-regions/';
+  return fetch(carpeta + 'llista.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (llista) {
+    var Capa = L.TileLayer.extend({ _isValidTile: function (c) { return !!this.options.hi[c.z + '/' + c.x + '/' + c.y] && L.TileLayer.prototype._isValidTile.call(this, c); } });
+    // «entorn»: tot el voltant, amb menys detall; «regions»: França i l'Aragó; «andorra»: només fins al zoom 13
+    var capes = L.layerGroup(Object.keys(llista).map(function (nom, i) {
+      var hi = {}, zs = Object.keys(llista[nom]).map(Number);
+      zs.forEach(function (z) { llista[nom][z].forEach(function (t) { hi[z + '/' + t] = true; }); });
+      return window.senseRatlles(new Capa(carpeta + nom + '/{z}/{x}/{y}.webp', { hi: hi, minNativeZoom: Math.min.apply(null, zs), maxNativeZoom: Math.max.apply(null, zs), maxZoom: nom === 'andorra' ? 13 : 18, zIndex: 5 + i, attribution: 'Sentinel-2 © Copernicus' }));
+    }));
+    var posa = function () { if (mapa.hasLayer(orto)) { capes.addTo(mapa); } else { capes.remove(); } };
+    mapa.on('baselayerchange', posa); posa();
+    return capes;
+  }).catch(function () { return null; });   // sense la foto pròpia, queda la de l'ICGC
 };
 // Als mapes de prop, els noms del mapa es llegeixen a través de la neu: la capa va en un pla propi que es barreja amb el
 // fons (estil.css, .leaflet-neu-noms-pane) en lloc de tapar-lo. Sota les línies i els punts. Torna el nom del pla.
@@ -659,20 +686,40 @@ window.planolNeu = function (mapa) {
   return 'neu-noms';
 };
 // op.noms: posa la neu en aquest pla (planolNeu)
+// op.segueix: capa secundària, que va lligada a una altra amb afegeix() (la neu de les altres regions, neuRegions)
 window.capaNeu = function (m, op) {
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
-  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau';
+  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
   var peces = (m.capes.neu_parts || []).map(function (p, i) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
     l.once('load', function () { llest[i] = true; actualitza(); });
     return l;
   });
+  if (op && op.grup) { agrupa(); }
   [general].concat(peces).forEach(function (l) { l._urlBlau = l._url; });
   // Versió blanca ja feta cada dia (scripts/neu_blanca.py): no cal canviar la paleta al navegador
   if (m.capes.neu_blanc) { general._urlBlanc = m.capes.neu_blanc + v; }
   (m.capes.neu_parts || []).forEach(function (p, i) { if (p.blanc) { peces[i]._urlBlanc = p.blanc + v; } });
+  // op.grup: les peces van dins d'una caixa que porta l'opacitat, i cadascuna fa mig píxel de més. Si només es toquessin, entre
+  // l'una i l'altra es veuria una ratlla fina del fons; i si se sobreposessin sense la caixa, una de més blanca.
+  function agrupa() {
+    var caixa = document.createElement('div'), opac = op.opacity == null ? 1 : op.opacity;
+    caixa.className = 'neu-grup'; caixa.style.opacity = opac;
+    [general].concat(peces).forEach(function (l) {
+      var pla = l.getPane, mida = l._reset;
+      l.options.opacity = 1;
+      l.getPane = function () { var p = pla.call(l); if (caixa.parentNode !== p) { p.appendChild(caixa); } return caixa; };
+      l._reset = function () {
+        mida.call(l);
+        var s = l._image.style; s.width = parseFloat(s.width) + 0.5 + 'px'; s.height = parseFloat(s.height) + 0.5 + 'px';
+      };
+    });
+    grup.setOpacity = function (o) { opacitat = o; caixa.style.opacity = o; lligades.forEach(function (l) { l.setOpacity(o); }); return grup; };
+    grup.bringToFront = function () { if (caixa.parentNode) { caixa.parentNode.appendChild(caixa); } return grup; };
+    grup.bringToBack = function () { if (caixa.parentNode) { caixa.parentNode.insertBefore(caixa, caixa.parentNode.firstChild); } return grup; };
+  }
   // Posa a la capa l'URL del color triat. Torna false si la versió blanca encara s'està preparant.
   function prepara(l) {
     var url = mode === 'blau' ? l._urlBlau : l._urlBlanc;
@@ -687,6 +734,7 @@ window.capaNeu = function (m, op) {
     var mapa = grup._map;
     if (!mapa) { return; }
     var z = mapa.getZoom(), vista = mapa.getBounds();
+    if (segueix && !vista.intersects(limits)) { return; }   // fora de la vista, no es baixa
     var ample = mapa.project(limits.getNorthEast(), z).x - mapa.project(limits.getSouthWest(), z).x;
     var ampleGeneral = (general.getElement() && general.getElement().naturalWidth) || 3000;
     var detall = peces.length && ample * Math.min(window.devicePixelRatio || 1, 2) > ampleGeneral * 1.2;
@@ -703,13 +751,34 @@ window.capaNeu = function (m, op) {
     if (detall && totes) { if (grup.hasLayer(general)) { grup.removeLayer(general); } }
     else if (gOk && !grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
   }
-  function marca() { if (grup._map) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
-  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); };
-  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); mapa.getContainer().classList.remove('neu-blanca'); L.FeatureGroup.prototype.onRemove.call(grup, mapa); };
-  grup.setOpacity = function (o) { general.setOpacity(o); peces.forEach(function (l) { l.setOpacity(o); }); return grup; };
-  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map) { prepara(general); } return grup; };
+  function marca() { if (grup._map && !segueix) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
+  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
+  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); if (!segueix) { mapa.getContainer().classList.remove('neu-blanca'); } L.FeatureGroup.prototype.onRemove.call(grup, mapa); lligades.forEach(function (l) { l.remove(); }); };
+  if (!(op && op.grup)) { grup.setOpacity = function (o) { opacitat = o; general.setOpacity(o); peces.concat(lligades).forEach(function (l) { l.setOpacity(o); }); return grup; }; }
+  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map && !segueix) { prepara(general); } lligades.forEach(function (l) { l.color(mode); }); return grup; };
   grup.colorActual = function () { return mode; };
+  // Lliga una altra capa de neu a aquesta: es veu, s'amaga i canvia de color i d'opacitat alhora
+  grup.afegeix = function (l) {
+    lligades.push(l); l.color(mode);
+    if (opacitat != null) { l.setOpacity(opacitat); }
+    if (grup._map) { l.addTo(grup._map); }
+    return grup;
+  };
   return grup;
+};
+// Neu de les altres regions (Andorra, Aragó, Catalunya Nord i Arieja) al mapa de la portada, lligada a la capa de neu del
+// Pirineu català. Només es dibuixa: cap xifra de la portada no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
+// Si les dades d'una regió no arriben, en queda el contorn. Promesa: les regions dibuixades, [{ nom, href, allaus, geometry, actual }].
+window.neuRegions = function (neu, gj, op) {
+  return Promise.all((gj && gj.features || []).filter(function (f) { return f.properties.neu; }).map(function (f) {
+    var r = f.properties;
+    return fetch(r.href + 'dades/actual.json').then(function (x) { if (!x.ok) { throw new Error(x.status); } return x.text(); }).then(function (t) {
+      var a = JSON.parse(t.replace(/"dades\//g, '"' + r.href + 'dades/')), m = a.mapa;   // els camins són relatius a la regió
+      if (!m || !m.capes || !m.limits) { return null; }
+      neu.afegeix(window.capaNeu(m, L.extend({}, op, { segueix: true })));
+      return { nom: r.nom, href: r.href, frase: r.frase, allaus: r.allaus, geometry: f.geometry, actual: a };
+    }).catch(function () { return null; });
+  })).then(function (l) { window.regionsNeu = l.filter(Boolean); return window.regionsNeu; });
 };
 // Regla única del color de la neu: blanca sobre una foto (l'ortofoto) i blava sobre els mapes. Si hi ha una imatge
 // Sentinel-2 en color real a sobre (on la neu de debò ja es veu blanca), torna a ser blava perquè es distingeixi.
@@ -857,7 +926,7 @@ window.gruixAra = function (s) {
   var parts = location.pathname.replace(/^\/(es|en)\//, '/').split('/').filter(Boolean), ua = navigator.userAgent;
   var pag = parts.length > 1 ? parts[0] : (parts[0] || 'index').replace(/\.html$/, '');
   if (['index', 'muntanya', 'clima', 'hidrologia', 'neu3d', 'laboratori', 'validacio', 'cronica', 'com-funciona', 'postals', 'premsa', 'sobre', 'sortida',
-    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
+    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'refugis', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
   var sis = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(ua) ? 'android' : 'ordinador';
   function envia(o) { o.p = pag; o.s = sis; try { navigator.sendBeacon(SALUT, JSON.stringify(o)); } catch (e) { /* mesurar no ha de fer fallar res */ } }
 
@@ -2284,7 +2353,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=4', src).href : 'cerca.js?v=4';
+  var url = src ? new URL('cerca.js?v=7', src).href : 'cerca.js?v=7';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2385,7 +2454,7 @@ window.avisError = function (cont, text) {
   };
   var fitxer = (location.pathname.split('/').pop() || 'index.html').replace(/^$/, 'index.html');
   var base = document.querySelector('base') ? document.querySelector('base').getAttribute('href') : '';
-  var esLloc = /\/(cims|estacions|rutes)\/[^/]+$/.test(location.pathname);
+  var esLloc = /\/(cims|estacions|refugis|rutes)\/[^/]+$/.test(location.pathname);
   var GRUP = { 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' };
   var actual = esLloc ? 'munt' : (GRUP[fitxer] || 'mes');
   var PEST = [['avui', inici ? inici.getAttribute('href') : './'], ['mapa', href('neu3d.html')], ['munt', href('muntanya.html')], ['dades', href('clima.html')], ['mes', null]];
@@ -3077,9 +3146,25 @@ document.addEventListener('click', function (e) {
     }
   }
 
+  // Part del mapa que els controls deixen lliure: [esquerra, dalt, dreta, baix], en píxels des de cada vora.
+  // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira)
+  function marges(m) {
+    var c = m.getContainer(), q = c.getBoundingClientRect(), M = [10, 10, 10, 10];
+    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }
+    [].forEach.call(c.querySelectorAll('.gx-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height || e.classList.contains('leaflet-control-layers-expanded')) { return; }
+      if (e.classList.contains('gx-tira')) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
+      else if (q.height >= q.width) { M[3] = Math.max(M[3], q.bottom - r.top + 10); }
+      else if (r.left - q.left < q.width / 2) { M[0] = Math.max(M[0], r.right - q.left + 8); }
+      else { M[2] = Math.max(M[2], q.right - r.left + 8); }
+    });
+    return M;
+  }
+
+  // m.mgEnquadra (opcional, el mapa de la portada): torna la funció que enquadra el que es mirava, o null si l'usuari s'havia apropat
   function obre(m) {
     if (obert) { return; }
-    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom(), enquadra = m.mgEnquadra && m.mgEnquadra();
     obert = m; m._mgObert = true; scrollY0 = window.scrollY;
     alliberaPares(c);
     document.documentElement.classList.add('mapa-gran-obert');
@@ -3087,14 +3172,14 @@ document.addEventListener('click', function (e) {
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
     if (m.dragging && !m.dragging.enabled() && m.options.dragging !== false) { m.dragging.enable(); }
     history.pushState({ mg: 1 }, '');
-    requestAnimationFrame(function () { m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false }); });
+    requestAnimationFrame(function () { m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); } });
     var t = c.querySelector('.mg-tanca'); if (t) { t.focus({ preventScroll: true }); }
   }
   // fet: el que s'ha de fer amb el mapa ja petit (p. ex. mostrar la fitxa de sota), un cop l'historial ha tornat enrere
   function tanca(desHistorial, fet) {
     var m = obert;
     if (!m) { if (typeof fet === 'function') { fet(); } return; }
-    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom(), enquadra = m.mgEnquadra && m.mgEnquadra();
     obert = null; m._mgObert = false;
     paraGps();
     amagaAvis(m);
@@ -3103,7 +3188,7 @@ document.addEventListener('click', function (e) {
     pares.forEach(function (e) { e.classList.remove('mg-pare'); }); pares = [];
     m.closePopup();
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
-    m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false });
+    m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); }
     window.scrollTo(0, scrollY0);
     var b = c.querySelector('.mg-obre'); if (b) { b.focus({ preventScroll: true }); }
     if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; history.back(); }
@@ -3140,7 +3225,7 @@ document.addEventListener('click', function (e) {
       L.circleMarker(ll, { radius: 8, weight: 3, color: '#fff', fillColor: '#2563eb', fillOpacity: 1, interactive: false, className: 'mg-jo' }).addTo(g.capa);
       if (g.primer) {
         g.primer = false;
-        var lim = m.options.maxBounds;
+        var lim = m.mgAmbit || m.options.maxBounds;
         if (lim && !L.latLngBounds(lim).contains(ll)) { avisa(m, T.fora, 3000); }
         else { amagaAvis(m); m.setView(ll, Math.max(m.getZoom(), 13)); }
       }
@@ -3182,6 +3267,7 @@ document.addEventListener('click', function (e) {
     // Mapes que no passen per «dos dits» (el de la portada es mou amb un dit i es crea abans que arribi comu.js)
     afegeix: function (m) { controls(m); m.getContainer().classList.add('mg-pot'); },
     obre: obre,
+    marges: marges,
     // Tanca el mapa gran (si n'hi ha) i després fa fet()
     tanca: function (fet) { tanca(false, fet); },
     obert: function () { return !!obert; }
@@ -3270,7 +3356,7 @@ document.addEventListener('click', function (e) {
 // estil que la resta de plecs) els obre sencers. No s'amaga ni es treu cap text; els avisos de seguretat no es pleguen.
 // A l'ordinador no canvia res.
 (function () {
-  if (!/(muntanya|sortida)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  if (!/(muntanya|sortida)\.html$|\/(cims|estacions|refugis|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
   var SEL = '.intro-clima, p.peu, figcaption.peu, .m-explica';
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var MES = { ca: 'Més detalls', es: 'Más detalles', en: 'More details' }[lang] || 'Més detalls';
@@ -3323,7 +3409,7 @@ document.addEventListener('click', function (e) {
 // (4 files de dues o 6 rutes) i, a sota, «Mostra'ls tots (N)». Menys scroll i menys feina per pintar.
 // A l'ordinador no canvia res.
 (function () {
-  if (!/(muntanya)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  if (!/(muntanya)\.html$|\/(cims|estacions|refugis|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var TOTS = { ca: 'Mostra\'ls tots', es: 'Mostrarlos todos', en: 'Show all' }[lang] || 'Mostra\'ls tots';
   var arrel = document.documentElement;
@@ -3808,7 +3894,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=5'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=7'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

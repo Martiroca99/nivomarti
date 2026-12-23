@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
-"""La portada per a altres regions: andorra/index.html es genera a partir d'index.html.
+"""La portada per a altres regions (Andorra, Aragó, Catalunya Nord i Arieja): <regió>/index.html es genera a partir d'index.html.
 
 Tot el web és el mateix (codi, estils, mapa i gràfics); només canvien els límits d'anàlisi. Les dades de cada regió tenen el
-mateix format que les de dades/ i són a <regió>/dades/ (scripts/andorra.py). Aquí:
+mateix format que les de dades/ i són a <regió>/dades/ (scripts/neu_regio.py). Aquí:
 
   · la pàgina porta <base href="../">, com es/ i en/, i un script curt que envia les peticions de «dades/…» a la regió;
   · es canvien els textos que parlen del Pirineu català, de les zones nivoclimàtiques o dels 1.000 m;
   · es treuen els blocs que no tenen dades d'aquella regió (estacions XEMA, BPA, VIIRS, MODIS i el visor d'Earth Engine).
 
+El que té cada regió de diferent és al diccionari REGIONS.
+
 Si index.html canvia i un d'aquests punts ja no hi és, l'script falla i diu quin: així no es publica mai una pàgina mig feta.
 
 Ús:
-    python scripts/regions.py              # escriu <regió>/index.html si ha canviat
+    python scripts/regions.py [regió…]     # escriu <regió>/index.html si ha canviat (sense dir-ne cap, totes)
     python scripts/regions.py --comprova   # no escriu res; falla si la pàgina no és la que toca
 """
 import json
 import os
 import re
 import sys
+from urllib.parse import quote
 
 import idiomes
 import xifra_portada
@@ -43,29 +46,113 @@ PROCEDENCIA = {
 }
 
 
-def procedencia(carpeta, idioma):
-    """La línia de fonts, amb el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_andorra.py)."""
-    with open(os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), encoding='utf-8') as f:
-        v = json.load(f)
-    f, g = v['fiables'], v['neu_10cm']
-    return PROCEDENCIA[idioma].format(
-        estacions=f['estacions'], exactitud=round(100 * f['exactitud']), gruix=v['parametres']['gruix_min_cm'], vista=round(100 * g['vista'] / g['n']),
-        parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
-
-
-ANDORRA = {
-    'carpeta': 'andorra',
-    'titol': 'Hi ha neu a Andorra? Superfície nevada, cota i mapa · La neu en xifres',
-    'descripcio': "Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.",
-    # Límits de les gràfiques de cota: el punt més baix és a uns 840 m i el més alt, a 2.942 m
-    'cota_min': 800, 'cota_max': 3000,
-    'enllacos': '''<div class="rd-graella">
-      <a class="rd-k" id="rd-allaus" href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener"><span class="rd-et" data-ic="⚠️">Perill d'allaus</span><span class="rd-v">Butlletí oficial</span><span class="rd-s">Servei Meteorològic d'Andorra, zones nord, centre i sud</span></a>
-      <a class="rd-k" id="rd-previsio" href="https://www.meteo.ad/" target="_blank" rel="noopener"><span class="rd-et" data-ic="🌨">Previsió</span><span class="rd-v">meteo.ad</span><span class="rd-s">Predicció oficial del Servei Meteorològic d'Andorra</span></a>
-    </div>''',
-    # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
-    'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
+PROCEDENCIA_ZONES = {
+    'ca': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
+          'però amb una altra màscara de núvols · {prova}límits de les zones: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, fins a la frontera d\'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
+          '<a href="sobre.html#citar">com citar-ho</a></p>',
+    'es': '<p class="procedencia">Fuente: Sentinel-2 (ESA/Copernicus), mismo método que en el Pirineo catalán (<a href="com-funciona.html#parametres">todos los parámetros</a>) '
+          'pero con otra máscara de nubes · {prova}límites de las zonas: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, hasta la frontera de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
+          '<a href="sobre.html#citar">cómo citarlo</a></p>',
+    'en': '<p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), same method as in the Catalan Pyrenees (<a href="com-funciona.html#parametres">all parameters</a>) '
+          'but with a different cloud mask · {prova}zone boundaries: <a href="https://gitlab.com/eaws/eaws-regions" target="_blank" rel="noopener">EAWS</a>, {limits}, up to the border from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · '
+          '<a href="sobre.html#citar">how to cite</a></p>',
 }
+
+
+# El resultat de comparar el mapa amb el gruix mesurat. Sense dades/validacio.json (l'Aragó), es diu que no s'ha pogut fer
+PROVA_ZONES = {
+    'ca': 'contrastat amb {estacions} punts de mesura de Météo-France: el mapa i el punt coincideixen el {exactitud} % de les vegades i, '
+          'quan hi ha {gruix} cm de neu o més, el mapa la veu el {vista} % (<a href="{parelles}" download>{n} comparacions</a>) · ',
+    'es': 'contrastado con {estacions} puntos de medida de Météo-France: el mapa y el punto coinciden el {exactitud} % de las veces y, '
+          'cuando hay {gruix} cm de nieve o más, el mapa la ve el {vista} % (<a href="{parelles}" download>{n} comparaciones</a>) · ',
+    'en': 'checked against {estacions} Météo-France measuring points: map and point agree {exactitud} % of the time and, '
+          'when there are {gruix} cm of snow or more, the map sees it {vista} % of the time (<a href="{parelles}" download>{n} comparisons</a>) · ',
+}
+SENSE_PROVA = {
+    'ca': "aquí encara no s'ha contrastat amb mesures de gruix a terra · ",
+    'es': 'aquí todavía no se ha contrastado con medidas de espesor en tierra · ',
+    'en': 'not yet checked here against snow depth measured on the ground · ',
+}
+
+
+def procedencia(carpeta, idioma):
+    """La línia de fonts i, si n'hi ha, el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_*.py)."""
+    fitxer, xifres = os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), None
+    if os.path.exists(fitxer):
+        with open(fitxer, encoding='utf-8') as f:
+            v = json.load(f)
+        f, g = v.get('fiables') or v['tots'], v['neu_10cm']
+        xifres = dict(estacions=f['estacions'], exactitud=round(100 * f['exactitud']), gruix=v['parametres']['gruix_min_cm'], vista=round(100 * g['vista'] / g['n']),
+                      parelles=carpeta + '/dades/validacio_parelles.csv', n=format(f['n'], ',').replace(',', ',' if idioma == 'en' else '.'))
+    if carpeta == 'andorra':
+        return PROCEDENCIA[idioma].format(**xifres)
+    return PROCEDENCIA_ZONES[idioma].format(limits=REGIONS[carpeta]['limits'][idioma], prova=PROVA_ZONES[idioma].format(**xifres) if xifres else SENSE_PROVA[idioma])
+
+
+def targeta(id_, href, icona, etiqueta, valor, sota):
+    return ('<a class="rd-k" id="%s" href="%s" target="_blank" rel="noopener"><span class="rd-et" data-ic="%s">%s</span><span class="rd-v">%s</span><span class="rd-s">%s</span></a>'
+            % (id_, href, icona, etiqueta, valor, sota))
+
+
+def enllacos_oficials(allaus, previsio):
+    return '<div class="rd-graella">\n      %s\n      %s\n    </div>' % (
+        targeta('rd-allaus', allaus[0], '⚠️', "Perill d'allaus", *allaus[1:]), targeta('rd-previsio', previsio[0], '🌨', 'Previsió', *previsio[1:]))
+
+
+# De cada regió: el nom amb la preposició que toca («a», «de», article i «tot», sense la primera lletra) i el que no surt de les
+# dades. «parroquies»: les zones són parròquies i els % són del país sencer (Andorra); si no, són zones per sobre de 1.000 m.
+# «esborra»: on els textos del Pirineu català en castellà i en anglès s'han de canviar (vegeu CANVIS).
+REGIONS = {
+    'andorra': {
+        'carpeta': 'andorra', 'nom': 'Andorra', 'a': 'a Andorra', 'de': "d'Andorra", 'el': 'Andorra', 'tot': 'ot Andorra', 'parroquies': True,
+        'titol': 'Hi ha neu a Andorra? Superfície nevada, cota i mapa · La neu en xifres',
+        'descripcio': "Superfície nevada, cota de neu i orientació a Andorra i a cada parròquia, amb cada imatge nova del satèl·lit Sentinel-2.",
+        # Límits de les gràfiques de cota: el punt més baix és a uns 840 m i el més alt, a 2.942 m
+        'cota_min': 800, 'cota_max': 3000, 'area': 470,
+        'enllacos': enllacos_oficials(
+            ('https://www.meteo.ad/estatneu', 'Butlletí oficial', "Servei Meteorològic d'Andorra, zones nord, centre i sud"),
+            ('https://www.meteo.ad/', 'meteo.ad', "Predicció oficial del Servei Meteorològic d'Andorra")),
+        # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
+        'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
+        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC",
+    },
+    'arago': {
+        'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
+        'titol': 'Hi ha neu al Pirineu aragonès? Superfície nevada, cota i mapa · La neu en xifres',
+        'descripcio': "Superfície nevada, cota de neu i orientació al Pirineu aragonès: Jacetània, Alt Gàllego, Sobrarb i Ribagorça, amb cada imatge nova del satèl·lit Sentinel-2.",
+        'cota_min': 1000, 'cota_max': 3400, 'area': 2640,
+        'enllacos': enllacos_oficials(
+            ('https://aludes.aragon.es/', 'Butlletí oficial', "Govern d'Aragó, amb 20 zones i en castellà"),
+            ('https://www.aemet.es/es/eltiempo/prediccion/montana', 'AEMET', 'Predicció oficial de muntanya, en castellà')),
+        'allaus': '<a href="https://aludes.aragon.es/" target="_blank" rel="noopener">Butlletí d\'allaus del Govern d\'Aragó</a>',
+        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; mapes de fons, ICGC",
+        'limits': {'ca': "les quatre comarques del butlletí d'allaus fins al 2025", 'es': 'las cuatro comarcas del boletín de aludes hasta 2025',
+                   'en': 'the four districts of the avalanche bulletin until 2025'},
+    },
+    'catalunya-nord-arieja': {
+        'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
+        'el': "la Catalunya Nord i l'Arieja", 'tot': "ota la Catalunya Nord i l'Arieja",
+        'titol': "Hi ha neu a la Catalunya Nord i l'Arieja? Superfície nevada, cota i mapa · La neu en xifres",
+        'descripcio': "Superfície nevada, cota de neu i orientació als massissos de la Catalunya Nord i l'Arieja, del Canigó al Coserans, amb cada imatge nova del satèl·lit Sentinel-2.",
+        'cota_min': 1000, 'cota_max': 3200, 'area': 3650,
+        'enllacos': enllacos_oficials(
+            ('https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche', 'Butlletí oficial', 'Météo-France, per massissos i en francès'),
+            ('https://meteofrance.com/pyrenees', 'Météo-France', 'Predicció oficial del Pirineu francès')),
+        'allaus': '<a href="https://meteofrance.com/meteo-montagne/pyrenees/risques-avalanche" target="_blank" rel="noopener">Butlletí d\'allaus de Météo-France</a>',
+        'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover, zones d'EAWS i OpenStreetMap; gruix als punts, Météo-France; mapes de fons, ICGC",
+        'limits': {'ca': "els massissos del butlletí d'allaus de Météo-France", 'es': 'los macizos del boletín de aludes de Météo-France',
+                   'en': "the massifs of Météo-France's avalanche bulletin"},
+    },
+}
+# Avís de dalt de la pàgina mentre es corregeix una regió («en_revisio»); la regió tampoc surt al mapa de la portada (contorns_regions.py)
+EN_REVISIO = "  <p class=\"avis-revisio\" style=\"margin:14px 0;padding:10px 14px;border-left:4px solid #d9660a;background:rgba(217,102,10,.12);border-radius:0 8px 8px 0\">Estem corregint els límits d'aquesta regió. Ara hi falta terreny a la frontera i les xifres poden ser més baixes del compte.</p>\n"
+MENU = [('./', 'Pirineu català')] + [(k + '/', x['nom']) for k, x in REGIONS.items()]
+
+
+def menu(actual):
+    """Els enllaços del botó «Altres regions»; index.html porta el de menu('./')."""
+    return ''.join('<a href="%s"%s>%s</a>' % (h, ' aria-current="true"' if h == actual else '', n) for h, n in MENU)
+
 
 # Fins que la regió no respon, res no ha de caure a les dades de Catalunya: per això el canvi es fa a cada petició
 SCRIPT = '''<script>/* Regió: les peticions de «dades/…» van a %(carpeta)s/dades/ (el relleu és el mateix per a tot el Pirineu) */
@@ -127,8 +214,9 @@ def xifres(r, p):
     p.h = xifra_portada._posa(p.h, x or xifra_portada.BUIT)
 
 
-def genera_andorra(html):
-    r = ANDORRA
+def genera(html, carpeta):
+    r = REGIONS[carpeta]
+    parroquies, unitat = r.get('parroquies'), 'parròquia' if r.get('parroquies') else 'zona'
     base, c0, c1 = URL + r['carpeta'] + '/', r['cota_min'], r['cota_max']
     p = Pagina(html)
     xifres(r, p)
@@ -138,9 +226,9 @@ def genera_andorra(html):
     p.canvia('  <meta charset="utf-8">\n', '  <meta charset="utf-8">\n  <base href="../">\n' + SCRIPT % dict(r, allaus=json.dumps(r['allaus'], ensure_ascii=False)))
     p.patro(r'<title>.*?</title>', '<title>%s</title>' % r['titol'])
     p.patro(r'(<meta (?:property|name)="(?:og|twitter):description" content=")[^"]*', lambda m: m[1] + r['descripcio'], 2)
-    p.patro(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m[1] + 'La neu a Andorra en xifres', 2)
-    p.patro(r'(<meta (?:property|name)="(?:og|twitter):image" content=")[^"]*', lambda m: m[1] + URL + 'img/og/%s.jpg' % r['carpeta'], 2)     # xarxes/targeta_andorra.py
-    p.patro(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m[1] + "La neu a Andorra: superfície nevada, posició entre temporades i comparació amb l'habitual, al costat de l'última imatge clara de Sentinel-2")
+    p.patro(r'(<meta (?:property|name)="(?:og|twitter):title" content=")[^"]*', lambda m: m[1] + 'La neu %s en xifres' % r['a'], 2)
+    p.patro(r'(<meta (?:property|name)="(?:og|twitter):image" content=")[^"]*', lambda m: m[1] + URL + 'img/og/%s.jpg' % r['carpeta'], 2)     # xarxes/targeta_regio.py
+    p.patro(r'(<meta property="og:image:alt" content=")[^"]*', lambda m: m[1] + "La neu %s: superfície nevada, posició entre temporades i comparació amb l'habitual, al costat de l'última imatge clara de Sentinel-2" % r['a'])
     p.canvia('<link rel="canonical" href="%s">' % URL, '<link rel="canonical" href="%s">' % base)
     p.canvia('<meta property="og:url" content="%s">' % URL, '<meta property="og:url" content="%s">' % base)
     p.patro(r'  <script type="application/ld\+json">.*?</script>\n', '')
@@ -152,25 +240,31 @@ def genera_andorra(html):
     p.canvia('<a class="pag" href="./" aria-current="page">', '<a class="pag" href="./">')
     p.patro(r'\s*<a href="#(?:visor|observacio)">[^<]*</a>', '', 2)
     # Andorra és gairebé quadrada: a l'ordinador, els mapes de sota no han de fer més d'una pantalla d'alt
-    p.canvia("  </style>\n  <script>\n  // Les dades d'avui", "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
-             "    /* La fitxa del punt i la targeta per compartir són només de les zones del Pirineu català */\n"
-             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
-    p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha a Andorra, on és i a quina cota')
+    estret = "    @media (min-width: 701px) { #comp-bloc .comparador, #tl-bloc .tl-marc { max-width: 860px; margin-left: auto; margin-right: auto; } }\n"
+    p.canvia("  </style>\n  <script>\n  // Les dades d'avui", (estret if parroquies else '') +
+             "    /* La fitxa del punt, la targeta per compartir i el full de la zona són només de les zones del Pirineu català */\n"
+             "    a[href*=\"muntanya.html#punt=\"], #fz-comparteix, #fz-full { display: none !important; }\n  </style>\n  <script>\n  // Les dades d'avui")
+    p.canvia('Quanta neu hi ha al Pirineu, on és i a quina cota', 'Quanta neu hi ha %s, on és i a quina cota' % r['a'])
     p.canvia(" · s'actualitza amb cada imatge nova · contrastat amb les estacions XEMA", " · s'actualitza amb cada imatge nova")
 
     # ---- selector de regió i textos del primer bloc
-    p.canvia('<a href="./" aria-current="true">Pirineu català</a><a href="andorra/">Andorra</a>', '<a href="./">Pirineu català</a><a href="andorra/" aria-current="true">Andorra</a>')
-    p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu a Andorra?</h2>')
-    p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
-    p.canvia('Zona nivoclimàtica</span>', 'Parròquia</span>')
-    p.canvia('Estació (XEMA o Andorra): gruix ara (cm)', 'Estació: gruix ara (cm)')
-    p.canvia(' <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punt amb una lectura al dia (cm)</span>', '')
+    p.canvia(menu('./'), menu(r['carpeta'] + '/'))
+    p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu %s?</h2>' % r['a'])
+    if r.get('en_revisio'):     # els límits o les xifres s'estan corregint: es diu a dalt de tot
+        p.canvia('  <p class="resposta-curta" id="resposta-curta"', EN_REVISIO + '  <p class="resposta-curta" id="resposta-curta"')
+    p.canvia('Zona nivoclimàtica</span>', unitat.capitalize() + '</span>')
+    if parroquies:
+        p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
+        p.canvia('Fitxa de la zona"', 'Fitxa de la parròquia"')
+        p.canvia('Estació (XEMA o Andorra): gruix ara (cm)', 'Estació: gruix ara (cm)')
+        p.canvia(' <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Punt amb una lectura al dia (cm)</span>', '')
+    else:       # el gruix estimat (gruix.js) només està calibrat i contrastat al Pirineu català i a Andorra
+        p.treu('<button type="button" class="boto-gruix"')
     p.canvia('<a id="fz-clima" href="clima.html">', '<a id="fz-clima" style="display:none" href="clima.html">')     # el codi hi escriu
-    p.canvia('Fitxa de la zona"', 'Fitxa de la parròquia"')
     p.patro(r'  <div class="resposta-dia espera" id="resposta-dia".*?(?=  <script src="resposta\.js)', '  <div class="resposta-dia" id="resposta-dia">\n    ' + r['enllacos'] + '\n  </div>\n')
     p.patro(r'  <script src="(?:resposta|raco)\.js\?v=\d+" async></script>\n', '', 2)
     p.patro(r'<p class="procedencia">.*?</p>', procedencia(r['carpeta'], 'ca'))
-    p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="andorra/#t-comp"')
+    p.patro(r'<a class="avanc-clima" id="avanc-clima" href="clima.html"', '<a class="avanc-clima" id="avanc-clima" href="%s/#t-comp"' % r['carpeta'])
     p.canvia('Com ha canviat la neu des del 2000?', "La neu d'ara i la d'altres anys")
     p.canvia("Tendència, temporades rècord, aigua a la neu i isoterma de 0 °C · a la pàgina Clima i tendències", 'Superfície nevada comparada amb la dels altres hiverns')
 
@@ -197,42 +291,55 @@ def genera_andorra(html):
   </a>
 </section>''')
     p.patro(r'\n  Visor fet amb <a href="https://earthengine\.google\.com/"[^>]*>Google Earth Engine</a>', '\n  <a href="./">La neu al Pirineu català</a>')
-    p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', "Fonts: Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC")
-    # El mapa 3D també té Andorra: sense apropar-se, s'obre amb tot el país
-    p.canvia("(mapaL.getZoom() >= 11 ? ", "(mapaL.getZoom() >= 12 ? ")
-    p.canvia("'#z=' + encodeURIComponent(zona)", "'#z=Andorra'")
+    p.canvia('Fonts: Copernicus Sentinel-2 (ESA), NASA MODIS, ECMWF ERA5-Land, Meteocat (XEMA) i ICGC', 'Fonts: ' + r['fonts'])
+    # El mapa 3D també té la regió: sense apropar-se, s'obre amb tot l'àmbit
+    if parroquies:
+        p.canvia("(mapaL.getZoom() >= 11 ? ", "(mapaL.getZoom() >= 12 ? ")
+    p.canvia("'#z=' + encodeURIComponent(zona)", "'#z=%s'" % quote(r['nom']))
     p.patro(r"'camp\.js\?v=\d+', ", '')
-    # Al mapa, només les estacions d'Andorra (xema-mapa.js, capaAndorra)
+    # Al mapa, només les estacions de la regió (xema-mapa.js): a Andorra, les seves; a les altres, els punts amb una lectura al dia
     p.patro(r"var gXema = window\.XemaMapa\.capa\(mapaL, ctrlCapes, \{ data: m\.data \}\), llXema = ", 'var llXema = ')
-    p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
-    p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')
-    p.patro(r"      var gVeines = window\.XemaMapa\.capaVeines\(.*?pintaVeines\(\);\n", '      var gVeines = null;\n')
-    p.canvia("'Tot el Pirineu català: '", "'Tot Andorra: '")
+    if parroquies:
+        p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = !mapaL.hasLayer(gAndorra);')
+        p.canvia('[gXema, gAndorra].forEach', '[gAndorra].forEach')
+        p.patro(r"      var gVeines = window\.XemaMapa\.capaVeines\(.*?pintaVeines\(\);\n", '      var gVeines = null;\n')
+    else:
+        p.patro(r"      var gAndorra = [^\n]*\n", '')
+        p.canvia('llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra);', 'llXema.hidden = true;')
+        p.canvia('[gXema, gAndorra].forEach', '[].forEach')
+    p.canvia("'Tot el Pirineu català: '", "'T%s: '" % r['tot'])
     p.patro(r", 'bpa\.js\?v=\d+', 'observacio\.js\?v=\d+'", '')
     p.patro(r'<script src="diari\.js\?v=\d+" defer></script>\n', '')
 
     # ---- codi de la pàgina: noms, denominador i límits de cota
-    p.canvia("return 'Tot el Pirineu català';", "return 'Tot Andorra';")
-    p.canvia("var AREA_TOTA_KM2 = 3740;", 'var AREA_TOTA_KM2 = 470;')
-    p.canvia("'\\u00a0% de ' + num(AREA_TOTA_KM2) + '\\u00a0km² per sobre de ' + num(1000) + '\\u00a0m'", "'\\u00a0% del país'")
-    p.canvia("'\\u00a0% de la zona')", "'\\u00a0% de la parròquia')")
-    p.canvia("la zona més nevada, amb el ' + p + ' del terreny cobert.", "la parròquia més nevada, amb el ' + p + ' del terreny cobert.")
-    p.canvia('no només de la zona triada.', 'no només de la parròquia triada.')
+    p.canvia("return 'Tot el Pirineu català';", "return 'T%s';" % r['tot'].replace("'", "\\'"))
+    p.canvia("var AREA_TOTA_KM2 = 3740;", 'var AREA_TOTA_KM2 = %d;' % r['area'])
+    if parroquies:
+        p.canvia("'\\u00a0% de ' + num(AREA_TOTA_KM2) + '\\u00a0km² per sobre de ' + num(1000) + '\\u00a0m'", "'\\u00a0% del país'")
+        p.canvia("'\\u00a0% de la zona')", "'\\u00a0% de la parròquia')")
+        p.canvia("la zona més nevada, amb el ' + p + ' del terreny cobert.", "la parròquia més nevada, amb el ' + p + ' del terreny cobert.")
+        p.canvia('no només de la zona triada.', 'no només de la parròquia triada.')
     p.canvia('. Mira com ha canviat la neu des del 2000 a Clima i tendències', '. Mira-ho al gràfic amb els altres hiverns')
     p.canvia('Càlcul automàtic diari amb Google Earth Engine, quan', 'Càlcul automàtic diari, quan')
     # El laboratori només té les zones del Pirineu català
     p.patro(r'<a class="boto-lab".*?</a>', '', p.h.count('<a class="boto-lab"'))
-    p.canvia("'del terreny per sobre de ' + num(1000) + '\\u00a0m' : 'de la zona'", "'del país' : 'de la parròquia'")
-    p.canvia("(per sobre de ' + num(1000) + '\\u00a0m) ", "' + '", 2)
+    if parroquies:
+        p.canvia("'del terreny per sobre de ' + num(1000) + '\\u00a0m' : 'de la zona'", "'del país' : 'de la parròquia'")
+        p.canvia("(per sobre de ' + num(1000) + '\\u00a0m) ", "' + '", 2)
     p.patro(r'\b3100\b', str(c1), html.count('3100'))
-    p.canvia('3.100', '3.000', None)
-    p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
-    p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)
+    p.canvia('3.100', '%d.%03d' % divmod(c1, 1000), None)
+    if c0 != 1000:
+        p.canvia('m(1000)', 'm(%d)' % c0, None)      # «< 800 m»: neu fins a l'altitud més baixa que s'analitza
+        p.canvia('Math.max(1000, Math.min(', 'Math.max(%d, Math.min(' % c0)
     # Sense estacions ni sèrie MODIS, els seus gràfics no es pinten
     p.patro(r'function pintaEstacio\([^)]*\) \{', lambda m: m[0] + ' return;')
     p.canvia("var mesCtx = document.getElementById('mes-context');", 'var mesCtx = null; resumAra = function () {};')
-    p.canvia("return { y: 1000, nota:", 'return { y: %d, nota:' % c0)
-    p.canvia('Math.max(1000, Math.floor((cotaMin - 200) / 200) * 200)) : 1000;', 'Math.max(%d, Math.floor((cotaMin - 200) / 200) * 200)) : %d;' % (c0, c0))
+    if c0 != 1000:
+        p.canvia("return { y: 1000, nota:", 'return { y: %d, nota:' % c0)
+        p.canvia('Math.max(1000, Math.floor((cotaMin - 200) / 200) * 200)) : 1000;', 'Math.max(%d, Math.floor((cotaMin - 200) / 200) * 200)) : %d;' % (c0, c0))
+
+    # La correlació és la del conjunt del Pirineu català: no s'ha calculat a les altres regions
+    p.canvia(' Al conjunt del Pirineu, la diferència sol créixer com més dies fa que no neva (correlació de Spearman 0,29): el sol fon abans les solanes.', '')
 
     # ---- la resta de textos (el botó de regions i la targeta del Pirineu es guarden)
     guardats = []
@@ -241,24 +348,33 @@ def genera_andorra(html):
         guardats.append(m[0])
         return '\x00%d\x00' % (len(guardats) - 1)
     p.h = re.sub(r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<a href="\./">La neu al Pirineu català</a>|<nav>.*?</nav>', guarda, p.h, flags=re.S)
-    for vell, nou in (
-            ('del terreny per sobre de 1.000\u00a0m', 'del país'), ('del terreny per sobre de 1.000 m', 'del país'),
-            (r"[Tt]ot el Pirineu(?: català| de Catalunya)?", lambda m: m[0][0] + 'ot Andorra'),
-            (r"\bdel Pirineu(?: català| de Catalunya)?\b", "d'Andorra"), (r"\bal Pirineu(?: català| de Catalunya)?\b", 'a Andorra'),
-            (r"\bel Pirineu(?: català| de Catalunya)?\b", 'Andorra')):
+    pirineu = r"\bPirineu(?: català| de Catalunya)?\b(?! aragonès| francès)"
+    canvis = [(r"\b([Tt])ot el " + pirineu, lambda m: m[1] + r['tot']), (r"\bdel " + pirineu, r['de']), (r"\bal " + pirineu, r['a']), (r"(?<!Tot )(?<!tot )\bel " + pirineu, r['el'])]
+    if parroquies:
+        canvis[:0] = [('del terreny per sobre de 1.000\u00a0m', 'del país'), ('del terreny per sobre de 1.000 m', 'del país')]
+    for vell, nou in canvis:
         p.h = re.sub(vell, nou, p.h)
     # Dins del codi, l'apòstrof trencaria els textos entre cometes simples
-    p.h = re.sub(r'<script>.*?</script>', lambda m: re.sub(r"(?<!\\)d'Andorra", lambda _: "d\\'Andorra", m[0]), p.h, flags=re.S)
+    noms = {x for x in (r['a'], r['de'], r['el'], r['tot']) if "'" in x}
+    for x in sorted(noms, key=len, reverse=True):
+        p.h = re.sub(r'<script(?![^>]*ld\+json)[^>]*>.*?</script>', lambda m: re.sub(r"(?<!\\)" + re.escape(x), lambda _: x.replace("'", "\\'"), m[0]), p.h, flags=re.S)
     p.h = re.sub('\x00(\\d+)\x00', lambda m: guardats[int(m[1])], p.h)
     return idiomes.posa_blocs(p.h, r['carpeta'] + '/', 'ca')
 
 
 # Les frases de la portada que ja venen en castellà i en anglès (xifra_portada.py i RESUM_TXT) parlen del Pirineu català
 CANVIS = {'andorra': {
-    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán)?|Andorra)\b', r'\1oda Andorra'),
-           (r'\b[Ee]l Pirineo(?: catalán)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
+    'es': ((r'del terreno por encima de 1\.000[ \u00a0]m', 'del país'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de Andorra'), (r'\b([Tt])odo (?:el Pirineo(?: catalán| de Cataluña)?|Andorra)\b', r'\1oda Andorra'),
+           (r'\b[Ee]l Pirineo(?: catalán| de Cataluña)?\b', 'Andorra'), ('la zona más nevada', 'la parroquia más nevada')),
     'en': ((r'of (?:the )?terrain above 1,000[ \u00a0]m', 'of the country'), (r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Andorra'),
            (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Andorra'), ('the snowiest zone', 'the snowiest parish')),
+}, 'arago': {
+    'es': ((r'\b([Ee]l|[Dd]el|[Aa]l) Pirineo(?: catalán| de Cataluña)?\b(?! aragonés)', r'\1 Pirineo aragonés'),),
+    'en': ((r'\b([Tt]he (?:whole )?)(?:Catalan )?Pyrenees\b', r'\1Aragonese Pyrenees'),),
+}, 'catalunya-nord-arieja': {
+    'es': ((r'\b([Tt])odo el Pirineo(?: catalán| de Cataluña)?\b', r'\1oda la Cataluña Norte y el Ariège'), (r'\bdel Pirineo(?: catalán| de Cataluña)?\b', 'de la Cataluña Norte y el Ariège'),
+           (r'\bal Pirineo(?: catalán| de Cataluña)?\b', 'a la Cataluña Norte y el Ariège'), (r'\bel Pirineo(?: catalán| de Cataluña)?\b', 'la Cataluña Norte y el Ariège')),
+    'en': ((r'\bthe whole (?:Catalan )?Pyrenees\b', 'all of Northern Catalonia and Ariège'), (r'\b[Tt]he (?:Catalan )?Pyrenees\b', 'Northern Catalonia and Ariège')),
 }}
 # Trossos que sí que parlen del Pirineu català: el selector de regió, el menú, la targeta per tornar-hi, les fonts i el peu
 INTACTES = r'<details class="regions".*?</details>|<section class="bloc-main ample.*?</section>|<p class="procedencia">.*?</p>|<nav>.*?</nav>|<footer\b.*?</footer>|<head>.*?</title>'
@@ -300,21 +416,23 @@ def tradueix(ca, carpeta, idioma):
     return idiomes.posa_blocs(h, pag, idioma), tr.falten
 
 
-REGIONS = {'andorra': genera_andorra}
-
-
 def main():
     with open(os.path.join(ARREL, 'index.html'), encoding='utf-8') as f:
         html = f.read()
-    mal, pagines = 0, {}
-    for carpeta, genera in REGIONS.items():
-        ca = genera(html)
+    mal, pagines, demanades = 0, {}, [x for x in sys.argv[1:] if not x.startswith('-')]
+    if set(demanades) - set(REGIONS):
+        raise SystemExit('regions.py: no és cap regió: ' + ' '.join(sorted(set(demanades) - set(REGIONS))))
+    for carpeta in demanades or REGIONS:
+        ca = genera(html, carpeta)
         pagines[carpeta] = ca
         for idioma in idiomes.IDIOMES:
             pagines[idioma + '/' + carpeta], falten = tradueix(ca, carpeta, idioma)
             for x in falten:
                 print('%s/%s, sense traduir: %s' % (idioma, carpeta, x[:300]))
     for carpeta, nou in pagines.items():
+        cua = re.search(r"Andorra (?:de Catalu[nñ]\w+|catalán?a?\b)", nou)      # «Pirineu de Catalunya» canviat només a mitges
+        if cua:
+            raise SystemExit('regions.py: %s/index.html diu «%s»' % (carpeta, cua[0]))
         cami = os.path.join(ARREL, carpeta, 'index.html')
         try:
             with open(cami, encoding='utf-8') as f:

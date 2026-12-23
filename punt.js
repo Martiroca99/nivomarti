@@ -32,39 +32,43 @@
   function un(u) { return memo[u] || (memo[u] = json(u).catch(function () { delete memo[u]; return null; })); }
 
   // =================== RELLEU (peces de 512 x 512, ~30 m) ===================
-  var R = { idx: null, peces: {}, pendents: {} };
-  function peca(k) {
+  // El del Pirineu català i Andorra i, on aquest no arriba, el de les altres regions (scripts/relleu_regions.py)
+  var RELLEUS = ['dades/relleu/', 'dades/relleu/regions/'].map(function (dir) { return { dir: dir, idx: null, peces: {}, pendents: {} }; });
+  function peca(R, k) {
     if (R.peces[k] !== undefined) { return Promise.resolve(R.peces[k]); }
     if (R.pendents[k]) { return R.pendents[k]; }
     if (R.idx.peces.indexOf(k) < 0) { R.peces[k] = null; return Promise.resolve(null); }
-    return (R.pendents[k] = carregaImatge('dades/relleu/r_' + k + '.webp').then(function (im) {
+    return (R.pendents[k] = carregaImatge(R.dir + 'r_' + k + '.webp').then(function (im) {
       var p = pixelsDe(im), alt = new Int16Array(p.w * p.h);
       for (var i = 0; i < alt.length; i++) { alt[i] = p.d[i * 4] * 256 + p.d[i * 4 + 1]; }
       return (R.peces[k] = { w: p.w, alt: alt });
     }, function () { delete R.pendents[k]; return null; }));
   }
-  function altPix(x, y) {
+  function altPix(R, x, y) {
     if (x < 0 || y < 0 || x >= R.idx.ample || y >= R.idx.alt) { return null; }
     var P = R.idx.peca, p = R.peces[Math.floor(y / P) + '_' + Math.floor(x / P)]; if (!p) { return null; }
     var v = p.alt[(y % P) * p.w + (x % P)];
     return v > 0 ? v : null;
   }
   function relleu(lat, lon) {
-    return un('dades/relleu/index.json').then(function (idx) {
+    return relleuDe(RELLEUS[0], lat, lon).then(function (r) { return r || relleuDe(RELLEUS[1], lat, lon); });
+  }
+  function relleuDe(R, lat, lon) {
+    return un(R.dir + 'index.json').then(function (idx) {
       if (!idx) { return null; }
       R.idx = idx;
       var x = (lon - idx.oest) / idx.pas_lon, y = (idx.nord - lat) / idx.pas_lat, P = idx.peca, cl = {};
       if (x < 2 || y < 2 || x >= idx.ample - 2 || y >= idx.alt - 2) { return null; }
       [-2, 2].forEach(function (dy) { [-2, 2].forEach(function (dx) { cl[Math.floor((y + dy) / P) + '_' + Math.floor((x + dx) / P)] = 1; }); });
-      return Promise.all(Object.keys(cl).map(peca)).then(function () {
+      return Promise.all(Object.keys(cl).map(function (k) { return peca(R, k); })).then(function () {
         // Altitud bilineal
         var xa = x - 0.5, ya = y - 0.5, x0 = Math.floor(xa), y0 = Math.floor(ya), fx = xa - x0, fy = ya - y0;
-        var a = altPix(x0, y0), b = altPix(x0 + 1, y0), c = altPix(x0, y0 + 1), d = altPix(x0 + 1, y0 + 1);
+        var a = altPix(R, x0, y0), b = altPix(R, x0 + 1, y0), c = altPix(R, x0, y0 + 1), d = altPix(R, x0 + 1, y0 + 1);
         if (a == null) { return null; }
         var alt = (b == null || c == null || d == null) ? a : a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + d * fx * fy;
         // Pendent i orientació (Horn) al píxel tocat
         var X = Math.floor(x), Y = Math.floor(y), z = [];
-        for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) { var v = altPix(X + i, Y + j); if (v == null) { return { alt: alt }; } z.push(v); } }
+        for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) { var v = altPix(R, X + i, Y + j); if (v == null) { return { alt: alt }; } z.push(v); } }
         var ddx = idx.pas_lon * 111320 * Math.cos(lat * Math.PI / 180), ddy = idx.pas_lat * 110574;
         var gx = ((z[2] + 2 * z[5] + z[8]) - (z[0] + 2 * z[3] + z[6])) / (8 * ddx);
         var gn = ((z[0] + 2 * z[1] + z[2]) - (z[6] + 2 * z[7] + z[8])) / (8 * ddy);
@@ -73,7 +77,7 @@
         for (j = -1; j <= 1; j++) {
           for (i = -1; i <= 1; i++) {
             var w = [];
-            for (var q = -1; q <= 1; q++) { for (var r = -1; r <= 1; r++) { var u = altPix(X + i + r, Y + j + q); w.push(u); } }
+            for (var q = -1; q <= 1; q++) { for (var r = -1; r <= 1; r++) { var u = altPix(R, X + i + r, Y + j + q); w.push(u); } }
             if (w.some(function (k) { return k == null; })) { continue; }
             var hx = ((w[2] + 2 * w[5] + w[8]) - (w[0] + 2 * w[3] + w[6])) / (8 * ddx), hn = ((w[0] + 2 * w[1] + w[2]) - (w[6] + 2 * w[7] + w[8])) / (8 * ddy);
             pmax = Math.max(pmax, Math.atan(Math.sqrt(hx * hx + hn * hn)) * 180 / Math.PI);
@@ -90,17 +94,18 @@
   }
 
   // =================== NEU D'AVUI (capa del mapa) ===================
-  var N = null;
+  var N = {};   // les peces de cada capa, per l'enllaç de la seva imatge general (la del Pirineu català i les de les altres regions)
   function mercY(lat) { var r = lat * Math.PI / 180; return Math.log(Math.tan(Math.PI / 4 + r / 2)); }
   function neu(actual, lat, lon) {
     var m = actual && actual.mapa;
     if (!m || !m.capes) { return Promise.resolve(null); }
-    if (!N) {
+    var clau = m.capes.neu;
+    if (!N[clau]) {
       var v = '?v=' + encodeURIComponent(m.data);
       var parts = (m.capes.neu_parts && m.capes.neu_parts.length) ? m.capes.neu_parts : [{ fitxer: m.capes.neu, limits: m.limits }];
-      N = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
+      N[clau] = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     }
-    var q = N.filter(function (p) { var l = p.lim; return lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]; })[0];
+    var q = N[clau].filter(function (p) { var l = p.lim; return lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]; })[0];
     if (!q) { return Promise.resolve(null); }
     if (!q.px) { q.px = carregaImatge(q.url).then(pixelsDe, function () { q.px = null; return null; }); }
     return Promise.resolve(q.px).then(function (px) {
@@ -258,6 +263,11 @@
     return Promise.all([un('dades/actual.json'), un('dades/zones.geojson'), relleu(lat, lon)]).then(function (r) {
       var actual = r[0], rel = r[2];
       var o = { lat: lat, lon: lon, zona: zonaDe(r[1], lat, lon), data: actual && actual.mapa ? actual.mapa.data : actual && actual.data };
+      // Mapa de la portada: en un punt d'una altra regió, la neu és la de la seva imatge (window.regionsNeu, comu.js neuRegions)
+      if (!o.zona && window.regionsNeu) {
+        o.regio = window.regionsNeu.filter(function (g) { return zonaDe({ features: [{ geometry: g.geometry, properties: g }] }, lat, lon); })[0] || null;
+        if (o.regio) { actual = o.regio.actual; o.data = actual.mapa.data; }
+      }
       if (rel) {
         o.alt = Math.round(rel.alt);
         if (rel.pend != null) {
@@ -269,7 +279,7 @@
       var sol = window.Terreny && o.alt != null ? window.Terreny.valor(lat, lon).catch(function () { return null; }) : null;
       return Promise.all([neu(actual, lat, lon), sol]).then(function (q) { 
         // Fora de les zones la capa és buida perquè no s'hi ha mirat, no perquè no hi hagi neu: null = «Fora del mapa de neu»
-        o.neu = !o.zona && q[0] === 'sense' ? null : q[0]; if (q[1]) { o.sol = q[1].sol; }
+        o.neu = !o.zona && !o.regio && q[0] === 'sense' ? null : q[0]; if (q[1]) { o.sol = q[1].sol; }
         if (o.zona && o.alt != null) {
           o.pct = pctFranja(actual, o.zona, o.alt, o.or4, o.neu === 'nuvol');
           o.pctTapat = o.pct == null && o.neu === 'nuvol';
@@ -294,7 +304,7 @@
         if (o.pmax >= 30) { t += '<div class="punt-pend-info"><span>Pendent de ' + nf(o.pmax) + '° a prop (30° o més). Per al perill d\'allaus:</span></div>' +
           // Qualsevol cosa sobre allaus remet a les fonts oficials (ICGC): el butlletí de perill i el Geoíndex d'allaus.
           // Una altra regió porta la seva font oficial (window.regioAllaus): les de l'ICGC només cobreixen Catalunya
-          '<div class="punt-pend-ref">' + (window.regioAllaus || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
+          '<div class="punt-pend-ref">' + ((o.regio && o.regio.allaus) || window.regioAllaus || '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">Butlletí d\'allaus (BPA)</a> · <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">Geoíndex d\'allaus de l\'ICGC</a>') + '</div>'; }
       }
     } else {
       t += '<div class="punt-rel"><span>Fora del relleu d\'alta muntanya (sense altitud)</span></div>';
@@ -302,7 +312,7 @@
     if (o.sol != null) {
       t += '<div class="punt-sol"><span aria-hidden="true">☀</span> <span>Sol el 21 de desembre:</span> <span>' + (Math.round(o.sol * 2) / 2).toLocaleString('ca-ES') + ' h</span></div>';
     }
-    if (o.zona) { t += '<div class="punt-zona">' + esc(o.zona) + '</div>'; }
+    if (o.zona || o.regio) { t += '<div class="punt-zona">' + esc(o.zona || o.regio.nom) + '</div>'; }
     if (o.neu) {
       var e = EST[o.neu];
       t += '<div class="punt-neu ' + e[2] + '"><span class="punt-ic" aria-hidden="true">' + e[0] + '</span> <span>' + e[1] + '</span> <small>(Sentinel-2, ' + dataCat(o.data) + ')</small> <small class="punt-edat">' + faDies(o.data) + '</small></div>';
@@ -310,7 +320,7 @@
       if (o.vist) { t += '<div class="punt-vist"><span>Vist per última vegada el ' + dataCat(o.vist.data) + '</span> (<span>' + faDies(o.vist.data) + '</span>), <span>' + VIST_TXT[o.vist.neu] + '</span></div>'; }
       if (o.bosc) { t += '<div class="punt-bosc"><span>Bosc dens: sota els arbres hi pot haver neu que des de dalt no es veu.</span></div>'; }
     } else if (o.data) {
-      t += '<div class="punt-neu p-fora"><span>' + (o.zona ? 'Sense dades de neu en aquest punt' : 'Fora del mapa de neu') + '</span></div>';
+      t += '<div class="punt-neu p-fora"><span>' + (o.zona || o.regio ? 'Sense dades de neu en aquest punt' : 'Fora del mapa de neu') + '</span></div>';
     }
     if (o.cal) { t += htmlCal(o.cal); }
     if (o.pct != null) {
@@ -324,6 +334,7 @@
     var enllacos = [];
     if (o.alt != null) { enllacos.push('<button type="button" class="punt-3d">⛰ Mira-ho en 3D</button>'); }
     if (op.zonaBoto && o.zona) { enllacos.push('<button type="button" class="punt-zbtn">Fitxa de la zona →</button>'); }
+    if (o.regio) { enllacos.push('<a href="' + (window.I18N ? I18N.idioma + '/' : '') + o.regio.href + '">' + o.regio.frase + ' →</a>'); }
     if (op.fitxa !== false) {
       enllacos.push('<a href="muntanya.html#punt=' + o.lat.toFixed(4) + ',' + o.lon.toFixed(4) + '">Fitxa completa del punt →</a>');
     }

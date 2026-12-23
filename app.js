@@ -16,9 +16,9 @@
   if (window.appMobil || !html.classList.contains('app-mobil')) { return; }
   var LANG = (html.lang || 'ca').slice(0, 2);
   var T = {
-    ca: { cim: 'cim', estacio: 'estació', ruta: 'ruta', pista: 'Llisca per canviar de {0}', raco: 'El meu racó', obre: 'Obre el teu racó' },
-    es: { cim: 'cima', estacio: 'estación', ruta: 'ruta', pista: 'Desliza para cambiar de {0}', raco: 'Mi rincón', obre: 'Abre tu rincón' },
-    en: { cim: 'peak', estacio: 'resort', ruta: 'route', pista: 'Swipe to change {0}', raco: 'My spot', obre: 'Open your spot' }
+    ca: { cim: 'cim', estacio: 'estació', ruta: 'ruta', refugi: 'refugi', lloc: 'lloc', pista: 'Llisca per canviar de {0}', raco: 'El meu racó', obre: 'Obre el teu racó' },
+    es: { cim: 'cima', estacio: 'estación', ruta: 'ruta', refugi: 'refugio', lloc: 'lugar', pista: 'Desliza para cambiar de {0}', raco: 'Mi rincón', obre: 'Abre tu rincón' },
+    en: { cim: 'peak', estacio: 'resort', ruta: 'route', refugi: 'hut', lloc: 'place', pista: 'Swipe to change {0}', raco: 'My spot', obre: 'Open your spot' }
   }[LANG] || null;
   if (!T) { return; }
   var quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,11 +131,11 @@
     } });
   });
 
-  // Cims, estacions i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes «Altres…» de la pàgina
+  // Cims, estacions, refugis i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes «Altres…» de la pàgina
   // (scripts/llocs_pagines.py: cims d'alt a baix; estacions i rutes per nom). La pàgina es mou una mica amb el dit.
   var L0 = window.LLOC;
-  if (L0 && L0.id && /^(cim|estacio|ruta)$/.test(L0.tipus)) {
-    var CLAUS = { cim: 'cims', estacio: 'estacions', ruta: 'rutes' }, clau = CLAUS[L0.tipus], ordre = null;
+  if (L0 && L0.id && /^(cim|estacio|refugi|ruta)$/.test(L0.tipus)) {
+    var CLAUS = { cim: 'cims', estacio: 'estacions', refugi: 'refugis', ruta: 'rutes' }, clau = CLAUS[L0.tipus], idL = String(L0.id).replace(/^ref-/, ''), ordre = null;
     var main = document.querySelector('main') || document.body, pista = null;
     var llista = fetch('dades/llocs.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
       var c = d[clau] || {};
@@ -155,7 +155,7 @@
     function vei(dir) {
       if (!ordre) { return null; }
       var i = -1;
-      for (var k = 0; k < ordre.length; k++) { if (ordre[k].id === L0.id) { i = k; } }
+      for (var k = 0; k < ordre.length; k++) { if (ordre[k].id === idL) { i = k; } }
       if (i < 0) { return null; }
       return ordre[(i + dir + ordre.length) % ordre.length];
     }
@@ -200,7 +200,7 @@
       if (!o || o.length < 2) { return; }
       try { if (localStorage.getItem('app-llisca-vist')) { return; } localStorage.setItem('app-llisca-vist', '1'); } catch (e) { return; }
       var p = document.createElement('div'); p.className = 'app-pista'; p.setAttribute('role', 'status');
-      p.innerHTML = '<span aria-hidden="true">‹</span> ' + T.pista.replace('{0}', T[L0.tipus]) + ' <span aria-hidden="true">›</span>';
+      p.innerHTML = '<span aria-hidden="true">‹</span> ' + T.pista.replace('{0}', T[L0.tipus] || T.lloc) + ' <span aria-hidden="true">›</span>';
       setTimeout(function () {
         document.body.appendChild(p);
         requestAnimationFrame(function () { p.classList.add('veu'); });

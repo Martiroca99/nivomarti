@@ -1,4 +1,4 @@
-// Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, generades per scripts/llocs.py):
+// Pàgines dels cims, les estacions i els refugis (cims/*.html, estacions/*.html, refugis/*.html, generades per scripts/llocs.py):
 // el mapa petit amb la neu de l'última imatge Sentinel-2 (la mateixa capa que la resta del web) i, a les estacions, les pistes;
 // l'estrella «El meu racó»; el gràfic de la temporada (es dibuixa en aparèixer, apropat a principi de temporada, etiqueta a cada punt);
 // l'indicador que s'omple i les barres per altitud que creixen. Les animacions no canvien cap xifra: la pàgina ja les porta escrites.
@@ -72,12 +72,40 @@
   quanEsVegi(tall, function () { tall.classList.add('vista'); }, 0.15);
 
   // ---------- Gruix estimat ara (gruix.js, la mateixa regla que el mapa «Gruix de neu» de la portada) ----------
+  // La pàgina ja porta escrit el de l'últim migdia desat, amb la data (scripts/llocs_pagines.py); si el d'ara no es pot calcular, es queda aquell.
   // Es demana quan la xifra s'acosta a la pantalla. És una estimació amb un error gran: sempre amb el marge al costat.
   var gx = document.getElementById('ll-gruix');
+  // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»). A sota, el que
+  // ha mesurat l'estació alta més propera, que és una mesura i no una estimació.
+  function canviGruix(c, t) {
+    function el(nom, classe, text) { var x = document.createElement(nom); if (classe) { x.className = classe; } if (text) { x.textContent = text; } return x; }
+    function omple(s, l) { return s.replace(/\{(\d)\}/g, function (m, i) { return l[i]; }); }
+    function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+    function mesurat(v) { return v ? signe(v) + '\u00a0cm' : t.zero; }
+    var caixa = el('div', 'll-canvi');
+    ['dia', 'set'].forEach(function (q) {
+      var x = c[q], d = el('div');
+      d.appendChild(el('span', 'll-canvi-et', t[q]));
+      d.appendChild(el('b', x && x.v ? (x.v > 0 ? 'puja' : 'baixa') : '', !x ? '–' : x.v ? '≈ ' + signe(x.v) + '\u00a0cm' : t.clar));
+      d.appendChild(el('small', '', !x ? t.falta : x.v ? omple(t.marge, [signe(x.p10), signe(x.p90)]) : omple(t.poc, [x.llindar])));
+      caixa.appendChild(d);
+    });
+    var m = c.mes, l = document.documentElement.lang, peu = el('p');
+    if (m) {
+      var alt = Math.round(m.alt).toString().replace(/(\d)(?=\d{3}$)/, '$1' + (l === 'en' ? ',' : '.'));
+      peu.textContent = omple(t.mes, [m.nom, alt, Math.max(1, Math.round(m.km)), mesurat(m.dia)]) + (m.set == null ? '' : omple(t.mes7, [mesurat(m.set)])) + '. ';
+    }
+    if (L0.tipus === 'cim') {   // els refugis no són al laboratori
+      var a = el('a', '', t.compara); a.href = (l === 'ca' ? '' : l + '/') + 'laboratori.html#m=z&la=' + L0.id;
+      peu.appendChild(a);
+    }
+    if (peu.childNodes.length) { caixa.appendChild(peu); }
+    return caixa;
+  }
   if (gx && L0 && L0.gx) {
     var vaGruix = function () {
       var t = L0.gx.t, val = gx.querySelector('.valor'), det = gx.querySelector('.detall');
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p); }).then(function (r) {
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
         val.textContent = tot ? t.gens : '≈ ' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + ' cm';
@@ -85,7 +113,10 @@
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
-      }).catch(function () { det.textContent = t.falla; });
+        // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
+        if (t.nova && L0.pct != null && L0.pct < 5 && v[v.length - 1] >= 10) { det.appendChild(document.createTextNode('. ' + t.nova.trim())); }
+        if (r.canvi && L0.gx.canvi) { gx.appendChild(canviGruix(r.canvi, L0.gx.canvi)); }
+      }).catch(function () { if (!gx.dataset.dia) { det.textContent = t.falla; } });
     };
     if ('IntersectionObserver' in window) {
       var ioGx = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { ioGx.disconnect(); vaGruix(); } }, { rootMargin: '300px' });
@@ -330,8 +361,13 @@
       }
       L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
       L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
-    } else if (L0.tipus === 'cim') {
-      // El cim i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
+      // On es calçarien els esquís: la mateixa icona que al planificador
+      if (L0.calca && L0.calca.d > 100) {
+        var on = L0.pas.findIndex(function (d) { return d >= L0.calca.d; });
+        if (on > 0) { L.marker(L0.m[on], { icon: L.divIcon({ className: 'ruta-calca', html: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#12345f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15.5" cy="4.5" r="1.7"/><path d="M3 16.5l17.5 5M7.5 11.5l3.5-3 3.5 1.5-2 4 3.5 3M11 8.5l-.5-2.5"/><path d="M14.5 10l3 1.5"/></svg>', iconSize: [26, 26] }), interactive: false, keyboard: false }).addTo(mapa); }
+      }
+    } else if (L0.tipus === 'cim' || L0.tipus === 'refugi') {
+      // El cim (o el refugi) i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
       L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
       L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
     } else {

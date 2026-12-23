@@ -30,6 +30,14 @@
   // Estacions de gruix de neu que sempre han de sortir al mapa (les mateixes que les d'InfoGruixNEU a observacio.js).
   // Si el Meteocat no n'ha publicat cap lectura bona en 12 h, surten en gris, «sense dades recents», en lloc de desaparèixer.
   var FIXES = ['Z6', 'Z2', 'Z1', 'Z5', 'Z9', 'Z3', 'DG'];
+  // Pàgina de cada estació: gruix/NOM.html (scripts/fitxes_gruix.py llegeix la llista d'aquí). En posar una estació nova al mapa, afegeix-la-hi
+  var FITXES = {
+    Z1: 'bonaigua', Z2: 'boi', Z3: 'malniu', Z5: 'certascan', Z6: 'sasseuva', Z7: 'espot', Z9: 'cadi-nord', ZB: 'saloria', ZC: 'ulldeter',
+    ZE: 'port-del-comte', DG: 'nuria', VS: 'lac-redon', YT: 'bonabe', CG: 'mollo-fabert',
+    '99130010': 'perafita', '99130011': 'aixas', '99130012': 'bony-de-les-neres', '99130013': 'fonts-d-arinsal', '99130014': 'sorteny',
+    '99130019': 'tossa-espiolets', '99130020': 'grau-roig', '99130022': 'coll-ordino', '99130023': 'la-solana', '99130024': 'caborreu',
+    '99130025': 'coll-pa', '99130026': 'seturia', '99130027': 'envalira'
+  };
   var MESOS = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
   var DIRS = ['del nord', 'del nord-est', "de l'est", 'del sud-est', 'del sud', 'del sud-oest', "de l'oest", 'del nord-oest'];
 
@@ -93,16 +101,18 @@
     }
   }
   // altMin: per defecte, les de 1.400 m o més (els punts); gruix.js en demana també de més baixes per ajustar l'altitud
-  function carrega(dataImatge, altMin) {
+  // codi: només aquesta estació (fitxa-gruix.js)
+  function carrega(dataImatge, altMin, codi) {
     var ara = Date.now(), ini24 = ara - 96 * 3600000, iniImg = iniciImatge(dataImatge);
     var desde = iso(new Date(iniImg ? Math.min(ini24, iniImg) : ini24));
     return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
-      $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'", $order: 'data_lectura', $limit: 50000 }).then(function (r) {
+      $where: "codi_variable='" + V_GRUIX + "' AND data_lectura >= '" + desde + "'" + (codi ? " AND codi_estacio='" + codi + "'" : ''), $order: 'data_lectura', $limit: 50000 }).then(function (r) {
       var per = {};
       r.forEach(function (l) { (per[l.codi_estacio] = per[l.codi_estacio] || []).push({ x: dataXema(l.data_lectura).getTime(), y: Number(l.valor_lectura), v: l.codi_estat === 'V' }); });
       var codis = Object.keys(per);
+      if (codi) { codis = [codi]; }
       if (!codis.length) { throw new Error('buit'); }
-      FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } });
+      if (!codi) { FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } }); }
       var llista = "('" + codis.join("','") + "')", vars = [V_TEMP];
       VENTS.forEach(function (v) { vars.push(v[0], v[1], v[2]); });
       return Promise.all([
@@ -123,7 +133,7 @@
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];
           if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
-            if (FIXES.indexOf(e.codi_estacio) < 0) { return null; }
+            if (!codi && FIXES.indexOf(e.codi_estacio) < 0) { return null; }
             return { codi: e.codi_estacio, nom: String(e.nom_estacio).replace(/\s*\([\d.]+ m\)/, ''), alt: alt, lat: lat, lon: lon,
               senseDades: true, gruix: -1, darrera: u ? { v: Math.max(0, Math.round(u.y)), t: u.x } : null };
           }
@@ -223,6 +233,13 @@
     });
   }
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
+  // Enllaç a la pàgina de l'estació, en l'idioma de la pàgina i des de qualsevol carpeta (la portada d'Andorra també fa servir aquest mapa)
+  var script = typeof document === 'undefined' ? null : document.currentScript, ARREL = script && script.src ? script.src.replace(/[^\/]*$/, '') : '';
+  function fitxa(codi) {
+    var l = (document.documentElement.lang || 'ca').slice(0, 2);
+    return FITXES[codi] ? ARREL + (l === 'es' || l === 'en' ? l + '/' : '') + 'gruix/' + FITXES[codi] + '.html' : null;
+  }
+  function enllac(e) { var u = fitxa(e.codi); return u ? '<a class="xm-mes xm-fitxa" href="' + u + '">Historial i fiabilitat</a>' : ''; }
   function popup(e, dataImatge) {
     var h = '<div class="xm-pop"><div class="xm-cap"><b translate="no">' + esc(e.nom) + '</b> <span class="xm-alt">' + nf(e.alt) + ' m</span></div>';
     if (e.senseDades) {
@@ -235,7 +252,7 @@
       return h + '<p class="xm-peu"><span>El Meteocat no n\'ha publicat cap lectura de gruix en les últimes 12 hores' +
         (e.darrera ? '' : ' ni abans') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
         '<br><span>XEMA, Servei Meteorològic de Catalunya.</span></p>' +
-        '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
+        '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>' + enllac(e) + '</div>';
     }
     if (e.dia) {
       h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
@@ -243,7 +260,7 @@
       if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
       var q = e.dia.split('-');
       return h + '<p class="xm-peu"><span>Gruix del migdia del ' + Number(q[2]) + ' ' + MESOS[Number(q[1]) - 1] + ' ' + q[0] + '</span><br>' +
-        (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span>' : '<span>XEMA, Servei Meteorològic de Catalunya.</span>') + '</p></div>';
+        (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span>' : '<span>XEMA, Servei Meteorològic de Catalunya.</span>') + '</p>' + enllac(e) + '</div>';
     }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
     if (mode === 'nova' && valor24(e) != null) { h += fila('Neu nova en 24 h', nf(e.nova24) + ' cm'); }
@@ -268,7 +285,7 @@
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
       (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span> ' : '<span>XEMA, Servei Meteorològic de Catalunya.</span> ') +
       (e.valid ? '<span>Lectura validada.</span>' : e.b ? '<span>Lectura en brut, corregida amb les que el Meteocat ja ha validat:</span> ' + signe(-e.b) + ' cm.' : '<span>Dades sense validar.</span>') + '</p>' +
-      (e.andorra ? '' : '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>') + '</div>';
+      (e.andorra ? '' : '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button>') + enllac(e) + '</div>';
     return h;
   }
   // «Mira els últims 15 dies»: obre la pestanya d'estacions de la secció d'observació i hi tria l'estació
@@ -408,7 +425,7 @@
       }).catch(function () { estat = 'res'; });
     }
     mapa.on('popupopen', function (ev) {
-      var b = ev.popup.getElement() && ev.popup.getElement().querySelector('.xm-mes');
+      var b = ev.popup.getElement() && ev.popup.getElement().querySelector('button.xm-mes');
       if (b) { b.addEventListener('click', function () { mapa.closePopup(); obreSerie(b.getAttribute('data-codi')); }); }
     });
     g.on('add', omple);
@@ -421,5 +438,5 @@
 
   function passat(llista) { if (llista !== antigues) { antigues = llista && llista.slice().sort(function (a, b) { return a.alt - b.alt; }); capes.forEach(function (f) { f(); }); } }
 
-  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, carregaVeines: carregaVeines, aparta: aparta, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, capaVeines: capaVeines, carrega: carrega, carregaAndorra: carregaAndorra, carregaVeines: carregaVeines, aparta: aparta, fitxa: fitxa, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();

@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=e359396e"></script>
-  <script src="i18n/idioma.js?v=12"></script>
+  <script src="i18n/en.js?v=b318a336"></script>
+  <script src="i18n/idioma.js?v=13"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
   window.revelaJa=function(){var h=innerHeight;document.querySelectorAll('.revela:not(.visible)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top>=h||r.bottom<=0)return;el.style.transition='none';el.classList.add('visible');requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.transition='';});});});};
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Is there snow in the Pyrenees? Map and snow line · Snow in Numbers</title>
-  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map and snow line from Sentinel-2.">
+  <meta name="description" content="Snow conditions in the Catalan Pyrenees, image from 15 December 2026: 532 km² of snow (14.2 % of the terrain above 1,000 m), 8th of 8 seasons from most to least snow and 31 % of normal. Snow map, snow line and estimated snow depth.">
   <link rel="canonical" href="https://laneuenxifres.cat/en/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -41,6 +41,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script>/* Les dades del dia es demanen ABANS dels fulls d'estil: un script de darrere no s'executa fins que han arribat tots (~1 s al
+     mòbil). La capa de neu no: és grossa i trauria amplada de banda als estils; la demana l'script de més avall. */
+  if (window.fetch) { window.preActual = fetch('dades/actual.json', { cache: 'no-cache' }); window.preActual.catch(function () {}); }</script>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <style>/* Animacions sense fi aturades mentre el seu bloc és fora de la pantalla (pausaFora) */
   .pausa-fora .batec::before, .pausa-fora .batec::after, .pausa-fora .xm-pols { animation-play-state: paused; }
@@ -52,7 +55,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=a90573e1">
+  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -133,7 +136,7 @@
     @media (min-width: 701px) and (max-width: 1000px) { #estat .estat .xifra:nth-child(3) { grid-column: 1 / -1; } }
     /* La resposta a «Hi ha neu al Pirineu?» en una frase, abans del mapa. L'alçada reservada evita que el mapa salti quan arriben les dades */
     .resposta-curta { margin: var(--esp-2) 0 var(--esp-3); font-size: var(--t-titol); line-height: 1.4; color: var(--text); text-align: justify; min-height: 3.5em; }
-    .resposta-curta .rc-v { display: block; margin-bottom: 2px; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.6rem); line-height: 1.2; letter-spacing: -.01em; text-align: start; text-wrap: balance; }
+    .resposta-curta .rc-v { display: block; margin-bottom: 2px; font-size: clamp(1.25rem, 1.05rem + 1vw, 1.6rem); line-height: 1.2; letter-spacing: -.01em; }
     .resposta-curta[hidden], .nota-cota[hidden] { display: none; }
     .nota-cota { margin: 6px 0 0; font-size: var(--t-s, .8rem); color: var(--suau); text-align: justify; }
     @media (max-width: 480px) {
@@ -156,10 +159,12 @@
     .regions-menu a[aria-current] { font-weight: 700; }
     /* Una altra regió al mapa: contorn blanc sense omplir (les zones analitzades el tenen taronja) i tota la forma es pot clicar; en
        passar-hi, s'aclareix una mica. Andorra no porta cap rètol (Martí, 22-XII-2026: es notava massa); el botó de tornada, sí. */
-    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s, stroke-width .2s; }
-    .regio-contorn.destaca { stroke-width: 2.6; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-contorn { stroke: none; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s; }
     .regio-sobre .regio-contorn { fill-opacity: .15; }
-    .regio-sobre .regio-contorn.destaca { stroke-width: 3.6; }
+    /* La línia va a part de la forma: a cada frontera n'hi ha una de sola (scripts/contorns_regions.py) */
+    .regio-linia { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: none; transition: stroke-width .2s; filter: drop-shadow(0 0 1.5px rgba(10, 25, 50, .9)); }   /* l'ombra: que es vegi també sobre la neu */
+    .regio-linia.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-sobre .regio-linia.destaca { stroke-width: 3; }
     .regio-nom { width: 0 !important; height: 0 !important; }
     .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
       box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
@@ -184,7 +189,7 @@
     var pre = {}, cua = [], fet = false, comencat = false;
     function demana(f, cau) {
       if (!pre[f] && window.fetch) {
-        pre[f] = fetch(f, { cache: cau || 'no-cache' }).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
+        pre[f] = (f === 'dades/actual.json' && window.preActual || fetch(f, { cache: cau || 'no-cache' })).then(function (r) { if (!r.ok) { throw new Error(f); } return r.text(); });
         pre[f].catch(function () {});
       }
     }
@@ -198,7 +203,7 @@
         if (!m || !m.capes) { return; }
         var v = '?v=' + encodeURIComponent(m.data);
         if (m.capes.neu_blanc) {   // capa blanca ja feta (scripts/neu_blanca.py): es precarrega com a imatge
-          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.fetchPriority = 'high'; l.href = m.capes.neu_blanc + v; document.head.appendChild(l);
           // Vista prèvia: la mateixa capa, encaixada com la deixarà el mapa, mentre es carrega Leaflet (creaMapa la treu)
           var previa = window.posaPrevia = function () {
             var c = document.getElementById('mapa-int'); if (!c) { return; }   // encara no s'ha llegit: ho crida el script de just després del mapa
@@ -932,7 +937,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <button type="button" class="boto-gruix" id="boto-gruix" aria-pressed="false" title="Shows on the map how many centimetres of snow there are, from the stations, altitude, aspect and satellite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M7 5h4M7 9h3M7 13h4M7 17h3"/><path d="M13 21h8M13 17.5c1.4-2 2.7-2 4 0s2.6 1.5 4 0"/></svg><span>Snow depth</span></button>
     <label>Zone: <select id="sel-zona"></select></label>
     <!-- Regions (scripts/regions.py): el web s'obre sempre amb les zones nivoclimàtiques; les altres són pàgines a part -->
-    <details class="regions" id="regions"><summary>Other regions</summary><div class="regions-menu"><a href="en/" aria-current="true">Catalan Pyrenees</a><a href="en/andorra/">Andorra</a></div></details>
+    <details class="regions" id="regions"><summary>Other regions</summary><div class="regions-menu"><a href="en/" aria-current="true">Catalan Pyrenees</a><a href="en/andorra/">Andorra</a><a href="en/arago/">Aragon</a><a href="en/catalunya-nord-arieja/">Northern Catalonia and Ariège</a></div></details>
     <script>(function () {   // es tanca tocant fora o amb Esc
       var d = document.getElementById('regions');
       document.addEventListener('click', function (e) { if (d.open && !d.contains(e.target)) { d.open = false; } });
@@ -961,12 +966,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
           <div class="fz-mesos" id="fz-mesos" aria-hidden="true"></div>
           <div class="fz-llegenda"><span><i class="l-ara"></i>This season</span><span><i class="l-mitj"></i>Mean</span><span><i class="l-rang"></i>Min–max range</span></div>
         </div>
-        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-fons">Wallpaper</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
+        <div class="fz-accions"><button type="button" id="fz-grafics">All charts for this zone ↓</button><a id="fz-full" href="panell.html?zona=tot">How winter is going, on one sheet →</a><a id="fz-clima" href="en/clima.html">This zone since 2000 →</a><button type="button" id="fz-comparteix">Share this zone</button><button type="button" id="fz-fons">Wallpaper</button><button type="button" id="fz-raco" class="fz-raco" hidden></button></div>
       </div>
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Map of the snow detected in the latest satellite image" loading="lazy"></a>
     <figcaption><b>Snow map · <span id="mapa-data"></span></b>
-      <span class="peu-mapa" id="mapa-cercles" hidden>The numbers are centimetres of snow. <span>Circles: the current depth at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
+      <span class="peu-mapa" id="mapa-regions" hidden></span>
+      <span class="peu-mapa" id="mapa-cercles" hidden>The numbers are centimetres of snow. <span>Circles: the depth measured at each station.</span> <span id="mapa-quadrats" hidden>Squares: sites with one reading a day.</span></span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Legend</summary><span class="llegenda-mapa"><i class="m-neu"></i> Snow <span><i class="m-clapes"></i> Patchy snow</span> <span title="The ground is visible and snow-free"><i class="m-sense"></i> No snow</span> <span id="ll-dubte"><i class="m-dubte"></i> Cloud: not visible</span> <span class="ll-int"><i class="m-zona"></i> Snow-climate zone</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Outside the study area</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Station (XEMA or Andorra): depth now (cm) <span>➤ where the wind is blowing to (from 5 km/h)</span></span> <span class="ll-int" id="ll-veines" hidden><i class="m-veina"></i> Site with one reading a day (cm)</span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>How to use the map</summary><span class="peu-mapa">Drag to move around and, to zoom, pinch with two fingers or use + / − (on a phone they appear with the map in full screen). Tap any point to see its altitude, slope, aspect and whether there was snow in the latest clear image, and from there open the zone summary or see it in 3D. With the layers button (top right) you can change the basemap, add the satellite image and adjust its transparency.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Sentinel-2 true-colour image. Clouds look white or grey but are not counted as snow.</span></figcaption>
@@ -1028,8 +1034,8 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=37" async></script>
-  <script src="raco.js?v=16" async></script>
+  <script src="resposta.js?v=39" async></script>
+  <script src="raco.js?v=17" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Latest clear image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
     <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Snow line (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
@@ -1192,7 +1198,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <tbody id="x-files"><tr><td colspan="6" class="carregant">Loading data…</td></tr></tbody>
     </table></div>
     <div class="grafics">
-      <div class="grafic ample"><h3 id="x-titol">Last 15 days</h3><div class="lloc"><canvas id="x-graf"></canvas></div></div>
+      <div class="grafic ample"><h3 id="x-titol">Last 15 days</h3><div class="lloc"><canvas id="x-graf"></canvas></div><p class="peu" id="x-fitxa"><a href="en/gruix/bonaigua.html">History and reliability of this station →</a></p></div>
     </div>
     <details class="plec"><summary>Sources and details</summary>
   <p class="obs-peu">Source: Catalan Meteorological Service, via the Generalitat Open Data Portal (Open Information Use Licence – Catalonia). The latest readings are provisional: Meteocat validates a stretch of them every day. The site shows snow depth exactly as Meteocat publishes it (the same reading as on meteo.cat) and only discards isolated impossible sensor spikes.</p>
@@ -1307,14 +1313,14 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=176" defer></script>
+<script src="comu.js?v=184" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=30',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=28', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=31',
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=21'];
 </script>
 <script>
 quanScripts(function () {
@@ -2627,7 +2633,8 @@ quanScripts(function () {
     if (valor && [].some.call(sel.options, function (o) { return o.value === valor; })) { sel.value = valor; }
     // La dreta: «ara» o qualsevol altre mapa setmanal (el darrer no hi surt: ja és l'«ara»)
     var selB = document.getElementById('comp-tria-b'), vb = selB.value, ara = araSetmanal();
-    var hb = '<option value="">' + etAra(actual && actual.data, true) + '</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
+    var mAra = actual && actual.mapa, dAra = mAra && mAra.clara && visibleDia(mAra.data) < ABANS_MIN_VISIBLE ? mAra.clara.data : actual && actual.data;   // la mateixa imatge que es compara
+    var hb = '<option value="">' + etAra(dAra, true) + '</option>' + h.replace(/<option value="">[^<]*<\/option>/, '');
     if (selB.innerHTML !== hb) { selB.innerHTML = hb; }
     if (vb && [].some.call(selB.options, function (o) { return o.value === vb; })) { selB.value = vb; }
     if (selB.value && !sel.value) { selB.value = ''; }
@@ -3003,9 +3010,10 @@ quanScripts(function () {
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
+    if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
-    var neu = capaNeu(m, { opacity: 0.9, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    var neu = capaNeu(m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
@@ -3152,7 +3160,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=12'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=16'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3193,17 +3201,41 @@ quanScripts(function () {
       new Boto3d().addTo(mapaL);
     }
     mapaL.fitBounds(m.limits);
-    // App al mòbil: el Pirineu no es pot treure de la pantalla arrossegant ni allunyant (a l'ordinador, com sempre)
+    // App al mòbil: qualsevol lloc del Pirineu, amb l'Aragó, França i Andorra, es pot portar al mig de la pantalla a qualsevol
+    // zoom, però el Pirineu no se'n pot treure del tot arrossegant ni allunyant (a l'ordinador, sense límit)
+    var limRegions = L.latLngBounds(m.limits);   // amb les altres regions que es dibuixen al mapa
     var limitaMobil = function () {
       var app = document.documentElement.classList.contains('app-mobil');
       if (!app) { if (mapaL.options.maxBounds) { mapaL.setMaxBounds(null); mapaL.setMinZoom(undefined); } return; }
-      var lim = L.latLngBounds(m.limits);
+      var lim = limRegions;
       mapaL.options.maxBoundsViscosity = 0.85;
       mapaL.setMinZoom(Math.floor((mapaL.getBoundsZoom(lim) - 0.5) * 4) / 4);
-      mapaL.setMaxBounds(lim.pad(0.2));
+      limitaVista();
+    };
+    // El límit és el de les regions més mitja pantalla per banda. A pantalla completa s'hi afegeix el que tapen els controls:
+    // així el Pirineu queda centrat a la part lliure
+    var limitaVista = function () {
+      if (!document.documentElement.classList.contains('app-mobil')) { return; }
+      var b = limRegions, g = window.mapaGran ? window.mapaGran.marges(mapaL) : [0, 0, 0, 0], mig = mapaL.getSize().divideBy(2);
+      mapaL.mgAmbit = b.pad(0.1);
+      mapaL.setMaxBounds(L.latLngBounds(mapaL.unproject(mapaL.project(b.getNorthWest()).subtract([g[0] + mig.x, g[1] + mig.y])), mapaL.unproject(mapaL.project(b.getSouthEast()).add([g[2] + mig.x, g[3] + mig.y]))));
     };
     limitaMobil();
     mapaL.on('resize', limitaMobil);
+    mapaL.on('zoomend', limitaVista);
+    // En obrir i tancar la pantalla completa (comu.js mapaGran): si es veia sencera la zona triada (o tot el Pirineu), es torna a enquadrar
+    mapaL.mgEnquadra = function () {
+      var tria = document.getElementById('sel-zona').value, on = null;
+      if (capaZones) { capaZones.eachLayer(function (l) { if (l.feature.properties.nom === tria) { on = l.getBounds(); } }); on = on || capaZones.getBounds(); }
+      on = on && on.isValid() ? on : L.latLngBounds(m.limits);
+      if (!mapaL.getBounds().contains(on)) { return null; }
+      return function () {
+        var g = window.mapaGran.marges(mapaL), gran = window.mapaGran.obert();
+        mapaL.setMaxBounds(null); mapaL.stop();   // en aquest ordre: si no, el límit antic engega un altre moviment que descentra el mapa
+        mapaL.fitBounds(gran ? on : tria === ZONA_TOTA || !tria ? m.limits : on, { animate: false, paddingTopLeft: gran ? [g[0], g[1]] : [12, 12], paddingBottomRight: gran ? [g[2], g[3]] : [12, 12] });
+        limitaVista();
+      };
+    };
     mapaL.on('focus click', function () { mapaL.scrollWheelZoom.enable(); });
     // Toca qualsevol punt: altitud, pendent, orientació i neu d'avui (punt.js). Al mòbil, des d'aquí s'obre la fitxa de la zona.
     if (window.Punt) {
@@ -3222,10 +3254,23 @@ quanScripts(function () {
     // zoom no compta com a clic, i el clic no arriba al mapa: no obre la fitxa del punt. El botó «Altres regions» hi porta igual.
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
-      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
+      limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
+      // La neu de les altres regions, quan el mapa ja té la del Pirineu català. Si la seva imatge és d'un altre dia, es diu al peu
+      var posaNeu = function () {
+        window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
+          if (!rs.length) { return; }
+          rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
+          if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
+          var altres = rs.filter(function (r) { return r.actual.mapa.data !== m.data; }), peu = document.getElementById('mapa-regions');
+          peu.hidden = !altres.length;
+          peu.innerHTML = '<span>Imatge de les altres regions:</span> ' + altres.map(function (r) { return '<span>' + r.nom + '</span>, <span>' + dataLlarga(r.actual.mapa.data) + '</span>'; }).join(' · ');
+        });
+      };
+      if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
+      L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
         var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
-        // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió
-        var entra = function () { return mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
+        // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
+        var entra = function () { return (r.retol === false && mapaL.getZoom() <= 9.5) || mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
         var sobre = function (si) { return function () { caixa.classList.toggle('regio-sobre', si && entra()); }; };
         capa.on('click', function (e) { if (entra()) { L.DomEvent.stopPropagation(e); location.href = new URL(cap, document.baseURI).href; } });
         capa.on('mouseover', sobre(true)); capa.on('mouseout', sobre(false));
@@ -3237,11 +3282,19 @@ quanScripts(function () {
           return;
         }
         var a = document.createElement('a');
-        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase;   // el nom accessible és el text que es veu
+        a.href = cap; a.innerHTML = '<span></span>'; a.firstChild.textContent = r.nom; a.title = r.frase; if (r.punta) { a.style.setProperty('--punta', r.punta); }   // el nom accessible és el text que es veu
         a.addEventListener('mouseenter', sobre(true)); a.addEventListener('mouseleave', sobre(false));
         L.DomEvent.disableClickPropagation(a);
-        L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
+        var boto = L.marker(r.punt, { icon: L.divIcon({ className: 'regio-nom', html: a, iconSize: null }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(mapaL);
+        // Si amb aquesta mida de mapa el lloc cau fora, o tan a la vora que el botó es tallaria o toparia amb els de dalt, el botó entra el que cal
+        var mida = mapaL.getSize(), ample = a.offsetWidth, lloc = mapaL.latLngToContainerPoint(r.punt);
+        if (ample && mida.x > ample + 20) {
+          var part = ample * (parseFloat(getComputedStyle(a).getPropertyValue('--punta')) || 50) / 100;
+          var dins = L.point(Math.max(part + 8, Math.min(mida.x - (ample - part) - 8, lloc.x)), Math.max(a.offsetHeight + 68, Math.min(mida.y - 34, lloc.y)));
+          if (!dins.equals(lloc)) { boto.setLatLng(mapaL.containerPointToLatLng(dins)); }
+        }
       } }).addTo(mapaL).bringToBack();
+      L.geoJSON(gj.linies || [], { interactive: false, style: function (f) { return { className: 'regio-linia' + (f.properties.retol ? '' : ' destaca') }; } }).addTo(mapaL);
     }).catch(function () {});   // sense el contorn, queda el botó
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
@@ -3716,6 +3769,7 @@ quanScripts(function () {
     }
     document.getElementById('fz-graf-t').textContent = 'Superfície nevada vs. temporades ' + h.rang;
     miniGrafic(h);
+    document.getElementById('fz-full').href = 'panell.html?zona=' + encodeURIComponent(zona) + '&idioma=' + (document.documentElement.lang || 'ca').slice(0, 2);
     document.getElementById('fz-clima').href = 'clima.html#zona=' + encodeURIComponent(zona);
     // Estrella «El meu racó» (raco.js, async: pot arribar després)
     if (!pintaRacoZona && window.Raco) {
@@ -3965,7 +4019,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=9" defer></script>
-<script src="diari.js?v=10" defer></script>
-<script src="targeta.js?v=18" defer></script>
+<script src="diari.js?v=12" defer></script>
+<script src="targeta.js?v=21" defer></script>
 </body>
 </html>

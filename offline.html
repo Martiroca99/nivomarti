@@ -160,7 +160,7 @@
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + '</svg>'; };
   var arrel = l ? '/' + l + '/' : '/', cami = location.pathname, fitxer = cami.split('/').pop() || 'index.html';
-  var actual = /\/(cims|estacions|rutes)\/[^/]+$/.test(cami) ? 'munt'
+  var actual = /\/(cims|estacions|refugis|rutes)\/[^/]+$/.test(cami) ? 'munt'
     : ({ 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' }[fitxer] || 'mes');
   var barra = document.getElementById('barra'), mes = document.getElementById('mes');
   barra.setAttribute('aria-label', B.nav);

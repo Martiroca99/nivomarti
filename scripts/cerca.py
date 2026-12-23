@@ -5,6 +5,7 @@ Hi posa, en català, castellà i anglès:
   - els cims, estacions i refugis de muntanya.js (LLOCS, la mateixa llista de tot el web), amb l'enllaç a la seva
     pàgina (cims/, estacions/) o a la fitxa de A la muntanya (muntanya.html#id);
   - les rutes d'esquí de muntanya (dades/llocs.json, pàgines rutes/);
+  - les estacions automàtiques que mesuren el gruix de neu (pàgines gruix/);
   - els altres refugis i cabanes d'OpenStreetMap (dades/refugis.json) dins les zones que no són a LLOCS: obren la fitxa del punt;
   - les 7 zones nivoclimàtiques (obren la fitxa de la zona a la portada);
   - les pàgines del menú, les seccions de cada pàgina («En aquesta pàgina») i els termes del glossari,
@@ -15,6 +16,8 @@ rutes o de seccions, el cercador la segueix. El % nevat d'avui no hi és: cerca.
 sola veritat amb les fitxes).
 """
 import html, json, math, os, re
+
+import fitxes_gruix
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDIOMES = ('ca', 'es', 'en')
@@ -103,9 +106,9 @@ def nom_ruta(nom, l):
     if l == 'ca':
         return nom
     parells = {'es': ((" des de l'", ' desde el '), (' des dels ', ' desde los '), (' des del ', ' desde el '), (' des de la ', ' desde la '),
-                      (' des de ', ' desde '), (' per la ', ' por la '), (' per ', ' por ')),
+                      (' des de ', ' desde '), (" des d'", ' desde '), (' per la ', ' por la '), (' per ', ' por ')),
                'en': ((" des de l'", ' from '), (' des dels ', ' from '), (' des del ', ' from '), (' des de la ', ' from '),
-                      (' des de ', ' from '), (' per la ', ' via '), (' per ', ' via '))}[l]
+                      (' des de ', ' from '), (" des d'", ' from '), (' per la ', ' via '), (' per ', ' via '))}[l]
     for a, b in parells:
         if a in nom:
             return nom.replace(a, b)
@@ -127,18 +130,26 @@ def main():
 
     llocs = []   # [tipus, nom, alt, zona, url, id]
     for x in llocs_muntanya():
-        carpeta = {'cim': 'cims', 'estacio': 'estacions'}.get(x['tipus'])
-        te_pagina = carpeta and os.path.exists(ruta(carpeta, x['id'] + '.html'))
-        url = '%s/%s.html' % (carpeta, x['id']) if te_pagina else 'muntanya.html#' + x['id']
-        dades = ll.get({'cim': 'cims', 'estacio': 'estacions'}.get(x['tipus'], ''), {}).get(x['id'], {})
+        carpeta = {'cim': 'cims', 'estacio': 'estacions', 'refugi': 'refugis'}[x['tipus']]
+        idp = x['id'].replace('ref-', '', 1) if x['tipus'] == 'refugi' else x['id']
+        te_pagina = os.path.exists(ruta(carpeta, idp + '.html'))
+        url = '%s/%s.html' % (carpeta, idp) if te_pagina else 'muntanya.html#' + x['id']
+        dades = ll.get(carpeta, {}).get(idp, {})
         z = zona_idx.get(dades.get('zona')) if dades.get('zona') else zona_de(zones, x['lat'], x['lon'])
-        llocs.append([x['tipus'], x['nom'], x['alt'], z, url, x['id'] if (x['tipus'] in ('cim', 'estacio') and te_pagina) else None])
+        llocs.append([x['tipus'], x['nom'], x['alt'], z, url, idp if te_pagina else None])
 
     for rid, r in ll.get('rutes', {}).items():
         if not os.path.exists(ruta('rutes', rid + '.html')):
             continue
         llocs.append(['ruta', noms(r['nom'], nom_ruta(r['nom'], 'es'), nom_ruta(r['nom'], 'en')), r.get('cim_alt'),
                       zona_idx.get(r.get('zona')), 'rutes/%s.html' % rid, rid])
+
+    # Estacions que mesuren el gruix (scripts/fitxes_gruix.py)
+    est, _ = fitxes_gruix.hiverns()
+    for codi, nom in fitxes_gruix.fitxes().items():
+        if os.path.exists(ruta('gruix', nom + '.html')):
+            x = est[codi]
+            llocs.append(['gruix', noms(*(fitxes_gruix.nom_l(x['nom'], l) for l in IDIOMES)), x['z'], zona_de(zones, x['lat'], x['lon']), 'gruix/%s.html' % nom, None])
 
     # Refugis i cabanes d'OSM que no són a LLOCS (a menys de 400 m d'un refugi de LLOCS, o amb el mateix nom a menys de 3 km = el mateix)
     propis = [x for x in llocs_muntanya() if x['tipus'] == 'refugi']

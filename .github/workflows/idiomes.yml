@@ -50,14 +50,14 @@ jobs:
           PY
           rm -f i18n/falten.json
 
-      - name: Genera la portada de les altres regions (andorra/)
-        run: python scripts/regions.py || echo "::error::La pàgina d'Andorra no s'ha pogut regenerar i queda com estava"
+      - name: Genera la portada de les altres regions (andorra/, arago/ i catalunya-nord-arieja/)
+        run: python scripts/regions.py || echo "::error::Les pàgines de les altres regions no s'han pogut regenerar i queden com estaven"
 
       - name: Desa els canvis
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A es en andorra/index.html i18n sitemap.xml *.html cims estacions rutes estil.min.css
+          git add -A es en andorra/index.html arago/index.html catalunya-nord-arieja/index.html i18n sitemap.xml *.html cims estacions refugis rutes gruix estil.min.css
           if git diff --cached --quiet; then echo "Res a canviar"; exit 0; fi
           git commit -q -m "Versions es/en regenerades"
           for i in 1 2 3 4; do
