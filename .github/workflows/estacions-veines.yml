@@ -1,0 +1,46 @@
+name: Punts amb una lectura al dia
+
+# Gruix de neu de Pastuïra (ICGC), de la Confederació de l'Ebre i de Météo-France per al mapa de la portada. Com les
+# estacions d'Andorra: un sol fitxer a la branca «veines-ara», amb un sol commit, fora de main i de la publicació del web.
+# Les fonts publiquen un cop al dia (Météo-France cap a les 7 h UTC; l'ICGC cap a les 11 h UTC).
+on:
+  schedule:
+    - cron: '17 1,4,7,9,11,13,16,19 * * *'
+  workflow_run:                 # GitHub se salta moltes hores programades
+    workflows: ["Publica el web"]
+    types: [completed]
+  workflow_dispatch:
+  push:                         # en publicar-se un canvi del robot
+    branches: [main]
+    paths: ['scripts/estacions_veines.py', 'scripts/gruix_pastuira.py', '.github/workflows/estacions-veines.yml']
+  pull_request:                 # prova: llegeix les fonts però no desa res
+    paths: ['scripts/estacions_veines.py', 'scripts/gruix_pastuira.py', '.github/scripts/prova_estacions_veines.py', '.github/workflows/estacions-veines.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: estacions-veines-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  estacions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet pillow
+      - run: python3 .github/scripts/prova_estacions_veines.py
+      - run: python3 scripts/estacions_veines.py "$RUNNER_TEMP/estacions.json"
+      - name: Desa a la branca veines-ara
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q --orphan veines-ara
+          cp "$RUNNER_TEMP/estacions.json" estacions.json
+          git add estacions.json
+          git commit -qm "Punts amb una lectura al dia ($(date -u +'%F %H:%M') UTC)"
+          git push -qf origin veines-ara
