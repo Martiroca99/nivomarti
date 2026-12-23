@@ -26,4 +26,7 @@ assert e['meteo'] == {'t': t(19), 'temp': 0, 'vent': 0, 'ratxa': 2.5}, e['meteo'
 assert E.treu_perdudes([(t(1), 0), (t(2), 0), (t(3), 1)]) == [(t(1), 0), (t(2), 0), (t(3), 1)]   # sense neu de debò: es queda
 assert E.treu_perdudes([(t(1), 999), (t(2), -5)]) == []
 assert E.estacio('99130020', {}, []) is None
+hores = lambda *vr: [{'t': t(i), 'g': 40, 'temp': -5, 'vent': v, 'dir': 90, 'ratxa': r} for i, (v, r) in enumerate(vr)]   # noqa: E731
+assert E.estacio('99130027', {}, hores((3, 5), (0, 0), (0, 0), (0, 0), (0, 0)))['meteo'] == {'t': t(4), 'temp': -5, 'glacat': True}
+assert E.estacio('99130027', {}, hores((0, 0), (0, 0), (0, 0), (0, 1.2)))['meteo']['vent'] == 0    # amb ratxa, és vent fluix
 print("Estacions d'Andorra: lectures perdudes, hores buides i lectura d'ara, bé.")

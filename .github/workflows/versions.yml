@@ -72,6 +72,9 @@ jobs:
       # Un canvi de codi fusionat de matinada no pot passar per l'actualització de la neu del dia
       - name: Guardià (què compta com la feina del dia)
         run: python3 .github/scripts/prova_guardia.py
+      # Un anemòmetre glaçat no és calma, i un sensor espatllat s'ha de detectar sense avisar per una nevada
+      - name: Lectures estranyes de les estacions
+        run: python3 .github/scripts/prova_estacions_xema.py
 
   # Les xifres: fitxers sencers, dins de rang i iguals a tot arreu. Aquí per a les propostes de canvi;
   # publica.yml ho torna a mirar abans de cada publicació, amb les dades del moment
