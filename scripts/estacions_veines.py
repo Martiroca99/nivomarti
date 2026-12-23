@@ -10,7 +10,8 @@ python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per 
   AEMET_API_KEY; sense clau se la salta. Se n'ha de citar l'autoria.
 - Confederació Hidrogràfica de l'Ebre (API Open Data del SAIH): telenivòmetres. Cal la clau, a la variable SAIH_API_KEY;
   sense clau se'ls salta. Dades provisionals; l'avís legal en permet la reproducció citant l'origen. Només dona l'última
-  lectura: les anteriors surten del fitxer que ja teníem desat.
+  lectura: les anteriors surten del fitxer que ja teníem desat. El 23-12-2026 el seu servidor no acceptava connexions des de
+  GitHub, ni amb la clau: per això es prova un sol cop, i els punts sortiran sols el dia que les accepti.
 El robot (.github/workflows/estacions-veines.yml) ho desa a la branca «veines-ara». Si una font falla, es conserven les
 seves lectures anteriors mentre no caduquin.
 """
@@ -62,16 +63,16 @@ NOMS = {'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères', 'CAM
         'STATION FORMIGUERES': "Formiguères · estació d'esquí", 'Superbagneres': 'Superbagnères'}
 
 
-def baixa(url, **capcaleres):
+def baixa(url, intents=3, temps=45, **capcaleres):
     """(contingut, data de modificació) d'un fitxer."""
-    for intent in range(3):
+    for intent in range(intents):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)', **capcaleres})
-            with urllib.request.urlopen(r, timeout=45) as f:
+            with urllib.request.urlopen(r, timeout=temps) as f:
                 m = f.headers.get('Last-Modified')
                 return f.read(), parsedate_to_datetime(m) if m else None
         except OSError:
-            if intent == 2:
+            if intent == intents - 1:
                 raise
             time.sleep(5 * (intent + 1))
 
@@ -192,7 +193,7 @@ def main(sortida):
     clau_saih = os.environ.get('SAIH_API_KEY', '').strip()
     if clau_saih:
         senyals = ','.join(c + 'Z02NIEVE' for c in TELENIVOMETRES)
-        fonts["Confederació de l'Ebre"] = lambda: saih(baixa(SAIH + '?' + urllib.parse.urlencode({'senal': senyals, 'inicio': '', 'apikey': clau_saih}))[0])
+        fonts["Confederació de l'Ebre"] = lambda: saih(baixa(SAIH + '?' + urllib.parse.urlencode({'senal': senyals, 'inicio': '', 'apikey': clau_saih}), 1, 20)[0])
     else:
         print("Confederació de l'Ebre: sense clau, no es llegeix")
     for dep, noms in AUTOMATIQUES.items():
