@@ -33,6 +33,7 @@ PUNTA = {'arago': {'punta': '88%'}, 'catalunya-nord-arieja': {'punta': '64%'}}
 # Les fronteres ja venen encaixades de zones_regions.py: aquí no se simplifiquen ni es tornen a tancar, perquè cada tros de línia
 # es dibuixi una sola vegada (prova_limits.py). La forma per tocar, invisible, sí que va una mica simplificada.
 JUNTS = 5e-5        # graus (uns 4 m): dues línies més juntes que això són la mateixa
+ESCLETXA = 4e-4     # graus (uns 40 m)
 _cossos = {}
 
 
@@ -61,6 +62,7 @@ def linies(propia, altres):
     for k in altres:
         vora = cos(k).boundary
         g = vora.difference(fet.buffer(JUNTS))
+        g = g.difference(cos(k).buffer(ESCLETXA).buffer(-1.1 * ESCLETXA))      # les dues vores d'una escletxa entre zones no són cap frontera
         g = linemerge(g) if g.geom_type == 'MultiLineString' else g
         trossos = [t for t in getattr(g, 'geoms', [g]) if t.length > 5e-4]
         features.append({'type': 'Feature', 'properties': {'retol': k == '.'}, 'geometry': {
