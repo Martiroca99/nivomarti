@@ -23,15 +23,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.63.0 axe-core@4.14.1 && npx playwright install --with-deps chromium
-      - run: node .github/scripts/prova_lectura.js
-
-  justificat:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-      - run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
-      - run: node .github/scripts/prova_justificat.js
+      # Totes dues alhora i a la mateixa màquina: n'hi ha 20 per a tot el repositori
+      - name: Lectura i textos justificats
+        run: |
+          node .github/scripts/prova_justificat.js > justificat.txt 2>&1 & justificat=$!
+          estat=0
+          node .github/scripts/prova_lectura.js || estat=1
+          wait $justificat || estat=1
+          echo; echo '=== Textos justificats'; cat justificat.txt
+          exit $estat

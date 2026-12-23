@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: compara-${{ github.ref }}
@@ -26,17 +27,29 @@ jobs:
       - uses: actions/checkout@v5      # en una PR, el resultat de fusionar-la: el primer pare és main
         with:
           fetch-depth: 2
+      # Si l'únic que ha canviat des de l'última prova bona és que s'hi ha portat main, no es torna a provar: publica.yml ja prova la suma
+      - name: Ja provat?
+        id: provat
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAP: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/ja_provat.py "$CAP" "$GITHUB_WORKFLOW_REF"
       - uses: actions/setup-python@v6
+        if: '!steps.provat.outputs.si'
         with:
           python-version: '3.12'
       - run: bash .github/scripts/navegador.sh && pip install -q -c requirements.txt pillow numpy
-      - run: |
+        if: '!steps.provat.outputs.si'
+      - if: '!steps.provat.outputs.si'
+        run: |
           if [ -n "$ABANS" ]; then git fetch -q --depth=1 origin "$ABANS" && ABANS=FETCH_HEAD; fi
           python3 .github/scripts/compara_captures.py --abans "${ABANS:-HEAD^1}"
           cat comparacio/resum.md >> "$GITHUB_STEP_SUMMARY"
         env:
           ABANS: ${{ inputs.abans }}
       - uses: actions/upload-artifact@v4
+        if: '!steps.provat.outputs.si'
         with:
           name: abans-i-despres
           path: comparacio/
