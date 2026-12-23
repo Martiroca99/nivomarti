@@ -127,6 +127,15 @@ def mapes_de_nit(br, base, problemes):
                 f = p.evaluate(FILTRE, sel)
                 if f is None or ('invert' in f) != fosc:
                     problemes.append('%s %s (sistema %s, tema «%s», %s): filtre del topogràfic «%s»' % (pagina, sel, esquema, tema, mitja, f))
+                if sel == '#ll-mapa':   # els noms sota la neu: es barreja amb el fons, i no el tapa
+                    try:
+                        p.evaluate("document.getElementById('ll-mapa').scrollIntoView()")
+                        p.wait_for_selector('#ll-mapa .leaflet-neu-noms-pane', state='attached', timeout=15000)
+                        b = p.evaluate("getComputedStyle(document.querySelector('#ll-mapa .leaflet-neu-noms-pane')).mixBlendMode")
+                    except Exception:
+                        b = 'no hi és'
+                    if b != ('screen' if fosc else 'multiply'):
+                        problemes.append('%s (sistema %s, tema «%s», %s): barreja de la neu amb el mapa «%s»' % (pagina, esquema, tema, mitja, b))
             p.emulate_media(media='screen')
         p.goto(base + 'sortida.html', wait_until='load')
         p.evaluate("""() => { const d = document.createElement('div'); d.className = 'ms-mapa'; d.innerHTML = '<div class="leaflet-container"><div class="leaflet-tile-pane"></div></div>';

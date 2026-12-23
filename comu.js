@@ -652,7 +652,15 @@ window.fonsNitid = function (url, op) {
   var hd = !/\/topografic/.test(url) && (window.devicePixelRatio || 1) > 1.2 && !c.saveData && !/(^|-)2g|3g/.test(c.effectiveType || '');
   return hd ? window.fonsHD(url, op) : L.tileLayer(url, op);
 };
+// Als mapes de prop, els noms del mapa es llegeixen a través de la neu: la capa va en un pla propi que es barreja amb el
+// fons (estil.css, .leaflet-neu-noms-pane) en lloc de tapar-lo. Sota les línies i els punts. Torna el nom del pla.
+window.planolNeu = function (mapa) {
+  if (!mapa.getPane('neu-noms')) { var p = mapa.createPane('neu-noms'); p.style.zIndex = 390; p.style.pointerEvents = 'none'; }
+  return 'neu-noms';
+};
+// op.noms: posa la neu en aquest pla (planolNeu)
 window.capaNeu = function (m, op) {
+  if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
   var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau';
@@ -696,7 +704,7 @@ window.capaNeu = function (m, op) {
     else if (gOk && !grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
   }
   function marca() { if (grup._map) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
-  grup.onAdd = function (mapa) { L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); };
+  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); };
   grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); mapa.getContainer().classList.remove('neu-blanca'); L.FeatureGroup.prototype.onRemove.call(grup, mapa); };
   grup.setOpacity = function (o) { general.setOpacity(o); peces.forEach(function (l) { l.setOpacity(o); }); return grup; };
   grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map) { prepara(general); } return grup; };
