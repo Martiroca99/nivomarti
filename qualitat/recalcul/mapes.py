@@ -166,7 +166,7 @@ def peces(w, e, s, n):
 
 def fes_mapes(data, im, vist, neu, c, surt, f_zones=None, color=None):
     """Escriu tots els mapes d'un dia a <surt>/dades/ i retorna el bloc `mapa` com el de dades/actual.json.
-    f_zones: les zones d'una altra regió (scripts/andorra.py). color: el color real, si ja es té a més resolució."""
+    f_zones: les zones d'una altra regió (scripts/neu_regio.py). color: el color real, si ja es té a més resolució."""
     with open(f_zones or os.path.join(motor.ARREL, 'dades', 'zones.geojson'), encoding='utf-8') as f:
         geoms = [x['geometry'] for x in json.load(f)['features']]
     # Els límits exactes de l'àrea són els del mapa publicat; el geojson els té arrodonits (uns 30 m)

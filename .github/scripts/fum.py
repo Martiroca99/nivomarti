@@ -15,7 +15,8 @@ ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 PAGINES = os.environ.get('FUM_PAGINES', '').split(',') if os.environ.get('FUM_PAGINES') else ['index.html', 'index.html#presenta', 'muntanya.html#pica-estats', 'muntanya.html#punt=42.6000,1.0000', 'clima.html',
            'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html',
            'postals.html', 'premsa.html', 'sobre.html', 'sortida.html', 'cims/pica-estats.html', 'estacions/baqueira.html',
-           'rutes/pica-estats-vallferrera.html', 'andorra/index.html']
+           'rutes/pica-estats-vallferrera.html', 'andorra/index.html', 'arago/index.html',
+           'catalunya-nord-arieja/index.html']
 # FUM_IDIOMA (ca, es o en): només aquell idioma, per repartir la prova en tres màquines
 IDIOMES = {'ca': '', 'es': 'es/', 'en': 'en/'}
 if os.environ.get('FUM_IDIOMA'):
