@@ -6,6 +6,8 @@ pàgina el continua demanant amb el mateix ?v=, els mòbils que ja l'havien vist
 instal·lada) no veuen mai el canvi. Per a cada referència «fitxer?v=X» de les pàgines HTML,
 busca el commit on va aparèixer i mira si el fitxer ha canviat després. Necessita l'historial
 sencer (fetch-depth: 0). Surt amb error si en troba cap.
+
+python3 scripts/comprova_versions.py [COMMIT]     (per defecte, HEAD; scripts/fusiona.py hi passa la fusió encara no desada)
 """
 import os, re, subprocess, sys
 from collections import defaultdict
@@ -19,7 +21,7 @@ def git(*a):
     return subprocess.run(['git', *a], cwd=ARREL, capture_output=True, text=True, check=True).stdout
 
 
-def main():
+def main(rev='HEAD'):
     refs = defaultdict(set)   # (fitxer, versió) -> pàgines
     for d, _, fs in os.walk(ARREL):
         if '/.git' in d or '/vendor' in d or '/node_modules' in d:
@@ -34,7 +36,7 @@ def main():
     for (fit, v), pags in sorted(refs.items()):
         if not os.path.exists(os.path.join(ARREL, fit)):
             continue
-        ultim = git('log', '-1', '--first-parent', '--format=%H %h %s', '--', fit).strip()
+        ultim = git('log', '-1', '--first-parent', '--format=%H %h %s', rev, '--', fit).strip()
         if not ultim:
             continue
         h, resum = ultim.split(' ', 1)
@@ -84,5 +86,5 @@ def marques_conflicte():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:2]))
 

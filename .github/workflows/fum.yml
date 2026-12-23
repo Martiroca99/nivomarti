@@ -39,7 +39,7 @@ jobs:
         env:
           FUM_IDIOMA: ${{ matrix.idioma }}
 
-  allaus:
+  estats:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -52,18 +52,6 @@ jobs:
       - run: bash .github/scripts/navegador.sh
       - name: Perill d'allaus i avisos (graus dobles, butlletí caducat, enllaços)
         run: python3 .github/scripts/prova_bpa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_bpa.py; }
-
-  estats:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ inputs.ref }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: bash .github/scripts/navegador.sh
       - name: Dades velles, errors de càrrega i pantalla d'entrada
         run: python3 .github/scripts/prova_estats.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_estats.py; }
       - name: Posició entre temporades
