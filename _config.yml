@@ -1,2 +1,7 @@
-# Només perquè GitHub Pages publiqui la carpeta .well-known (enllaç amb l'app d'Android)
+# Perquè GitHub Pages publiqui la carpeta .well-known (enllaç amb l'app d'Android)
 include: [".well-known"]
+# Fitxers del repositori que cap pàgina no baixa: no es publiquen, perquè el web no pot passar d'1 GB (docs/pes-repositori.md)
+exclude:
+  - xarxes/reels-marti
+  - qualitat
+  - android
