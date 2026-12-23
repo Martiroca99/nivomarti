@@ -1888,7 +1888,7 @@ quanScripts(function () {
                   borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, spanGaps: true, order: 0 });
     }
     // El punt buit del sostre s'explica a la vista quan n'hi ha: si no, sembla que la neu comenci a 3.100 m i contradiu la targeta
-    document.getElementById('cota-nota').hidden = !sets.some(function (d) { return !d.hidden && d.data.some(function (p) { return p && p.y === 3100 && p.nota && p.nota !== 'Inici de temporada'; }); });
+    document.getElementById('cota-nota').hidden = !sets[0].data.some(function (p) { return p && p.y === 3100 && p.nota && p.nota !== 'Inici de temporada'; });
     document.getElementById('cota-buit').hidden = dies.length > 0 || diesB.length > 0;
     // Eix vertical ajustat a les dades (també les orientacions amagades, perquè no salti en tocar N/E/S/O):
     // 200 m de marge per sota del valor més baix, mai per sota de 1.000 m ni per sobre de 2.400 m
@@ -2240,7 +2240,7 @@ quanScripts(function () {
       et.textContent = 'On comença la neu';
       val.textContent = '≈ ' + m(iniciNeu(pf.total, fr)) + ' m';
       var meitat = totesMeitat(pf.total, fr);
-      if (meitat != null) {
+      if (meitat != null && meitat > 1000) {
         det.textContent = 'Primera altitud on la neu cobreix almenys el 20\u00a0% del terreny; més avall n\'hi pot haver a clapes. No es dona cota de neu (50\u00a0%) perquè no se\'n pot ajustar una de fiable: fins als ' + m(meitat) + '\u00a0m hi ha altituds on la neu no arriba a la meitat del terreny';
       } else {
         det.textContent = 'Primera altitud on la neu cobreix almenys el 20\u00a0% del terreny. No es dona cota de neu (50\u00a0%) perquè la neu és a clapes: no hi ha una altitud clara a partir de la qual cobreixi més de la meitat del terreny';
@@ -3355,8 +3355,10 @@ quanScripts(function () {
     var jud = h.r != null && !h.poca && h.darrer && h.nAltres >= 5 ? L.judici[judiciHabitual(h.r, h.terc)] : null;
     var dia = L.elDia(L.data(actual.data)), t = [jud ? ': ' + km + ' ' + dia + '.' : L.kmSols(km, dia)];
     var mode = pintaCotes.mode, c50 = cota50(z, z);
+    // Mig tapada pels núvols (MAX_TAPAT): l'estimació tendeix a sortir alta. No es dona cap xifra com a resposta, només el motiu
+    if (z.pct_sense_dades > MAX_TAPAT) { jud = null; t = [L.pocVista(num(z.pct_sense_dades) + '\u00a0%')]; mode = null; }
     if (mode === '50' && c50 <= COTA_TOP) { t.push(L.cotaCurta(mc(c50) + '\u00a0m')); }
-    else if (mode === 'inici') { t.push(L.iniciCurt(m(iniciNeu(z.perfil.total, z.perfil.franges)) + '\u00a0m')); }
+    else if (mode === 'inici' && iniciNeu(z.perfil.total, z.perfil.franges) > 1000) { t.push(L.iniciCurt(m(iniciNeu(z.perfil.total, z.perfil.franges)) + '\u00a0m')); }
     p.textContent = '';
     if (zona !== ZONA_TOTA) { var b = document.createElement('b'); b.textContent = nomZona(zona) + '. '; p.appendChild(b); }
     if (jud) { var j = document.createElement('b'); j.textContent = jud; p.appendChild(j); }
