@@ -7,12 +7,14 @@ L'indicador (comu.js, window.confianca) mira dues coses de la xifra d'una zona:
   2. Quina part de la zona es veia. Prova: per a cada dia amb dies clars a banda i banda (a 6 dies o menys),
      es compara el % nevat del dia amb la interpolació lineal entre els dos dies clars, segons la part visible
      de la zona. Si l'estimació sota núvols falla, l'error creix quan la zona està més tapada.
+  3. El mateix contra una font a part: el % nevat MODIS del mateix dia, passat a l'escala de Sentinel-2 amb la recta dels
+     dies clars de cada zona. La prova 2 només té els dies ennuvolats amb imatges clares a banda i banda; aquesta, tots.
 
 Ús: python qualitat/proves/confianca.py   (uns segons; no es fa servir a cap workflow)
 """
-import json, os, statistics as st
+import glob, json, os, statistics as st
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 ARREL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 serie = json.load(open(os.path.join(ARREL, 'dades', 'serie.json'), encoding='utf-8'))
@@ -71,12 +73,35 @@ for zona in ZONES:
             if c[0] <= vis < c[1]:
                 error['%d-%d' % (c[0], min(c[1], 100))].append(abs(v['pct_nevat'] - interp))
 
+# 3. Diferència amb MODIS segons la part visible de la zona
+modis = {}
+for f in glob.glob(os.path.join(ARREL, 'dades', 'clima', 'temporada_*.json')):
+    t = json.load(open(f, encoding='utf-8'))
+    ini = date(int(os.path.basename(f)[10:14]), 10, 1)
+    for zona, v in t['modis']['zones'].items():
+        for i, x in enumerate(v['total']):
+            if x is not None:
+                modis[zona, (ini + timedelta(days=i)).isoformat()] = x
+contra = defaultdict(list)
+for zona in ZONES:
+    pts = [(100 - sense(d['zones'][zona]), d['zones'][zona]['pct_nevat'], modis[zona, d['data']]) for d in DIES
+           if zona in d['zones'] and d['zones'][zona].get('pct_nevat') is not None and (zona, d['data']) in modis]
+    clars = [q for q in pts if q[0] >= 100 - CLAR]
+    pendent, terme = st.linear_regression([q[2] for q in clars], [q[1] for q in clars])
+    for vis, s2, m in pts:
+        for c in CLASSES:
+            if c[0] <= vis < c[1]:
+                contra['%d-%d' % (c[0], min(c[1], 100))].append(s2 - terme - pendent * m)
+
 sortida = {
     'generat': date.today().isoformat(),
     'serie_actualitzada': serie.get('actualitzat'),
     'dia_clar_max_sense_dades_pct': CLAR,
     'canvi_pct_nevat_segons_dies': {k: resum(canvi[k]) for k in ('%d-%d' % t for t in TRAMS)},
     'error_sota_nuvols_segons_visible': {k: resum(error[k]) for k in ('%d-%d' % (c[0], min(c[1], 100)) for c in CLASSES)},
+    'diferencia_amb_modis_segons_visible': {k: dict(resum([abs(x) for x in contra[k]]), mitjana=round(st.mean([abs(x) for x in contra[k]]), 1),
+                                                    biaix=round(st.mean(contra[k]), 1))
+                                            for k in ('%d-%d' % (c[0], min(c[1], 100)) for c in CLASSES)},
 }
 json.dump(sortida, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'confianca.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
