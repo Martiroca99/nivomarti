@@ -26,7 +26,8 @@
   // vegin sobre el mapa fosc sense canviar-ne els colors
   function fosc(arrel) {
     return arrel + ' .capes-llegenda{background:rgba(18,32,54,.92);color:#e5edf7}' +
-      arrel + ' .capa-camins canvas,' + arrel + ' .capes-llegenda i{filter:drop-shadow(0 0 .7px rgba(255,255,255,.85))}';
+      arrel + ' .capa-camins canvas{filter:drop-shadow(0 0 .7px rgba(255,255,255,.85))}' +
+      arrel + ' .capes-llegenda i{filter:drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff)}';
   }
   function estil() {
     if (document.getElementById('ruta-capes-estil')) { return; }
