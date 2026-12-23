@@ -12,6 +12,7 @@ Les lectures de les estacions són inventades i les fonts externes es tallen.
 
 python3 .github/scripts/prova_mapa_gran.py   (cal: pip install playwright && playwright install chromium)
 """
+import base64
 import concurrent.futures
 import datetime as dt
 import functools
@@ -82,13 +83,18 @@ def estacions():
     return lect, [{'codi_estacio': c, 'nom_estacio': 'Estació ' + c, 'altitud': str(e['z']), 'latitud': str(e['lat']), 'longitud': str(e['lon'])} for c, e in est.items()]
 
 
+TESELA = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')     # un píxel
+
+
 def pagina(pw, base, dades, w, h, errors, nom):
     lect, est = dades
 
     def fora(r):
         u = r.request.url
         cos = lect if 'nzvn-apee' in u and '38' in u.split('codi_variable')[-1][:12] else est if 'yqwd-vj5e' in u else [] if 'nzvn-apee' in u else None
-        if cos is None:
+        if r.request.resource_type == 'image':      # el mapa de fons hi és: sense, hi surt l'avís «Torna-ho a provar» (el mira prova_estats.py)
+            r.fulfill(status=200, content_type='image/png', body=TESELA)
+        elif cos is None:
             r.abort()
         else:
             r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
