@@ -9,7 +9,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hi ha neu al Pirineu? Neu avui, cota i mapa · La neu en xifres</title>
-  <meta name="description" content="Estat de la neu al Pirineu de Catalunya, imatge del 15 de desembre de 2026: 532 km² de neu (14,2 % del terreny per sobre de 1.000 m), 8a de 8 temporades de més a menys neu i el 31 % de l'habitual. Mapa i cota de neu amb Sentinel-2.">
+  <meta name="description" content="Estat de la neu al Pirineu de Catalunya, imatge del 15 de desembre de 2026: 532 km² de neu (14,2 % del terreny per sobre de 1.000 m), 8a de 8 temporades de més a menys neu i el 31 % de l'habitual. Mapa, cota i gruix de neu estimat.">
   <link rel="canonical" href="https://laneuenxifres.cat/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ca_ES">
@@ -51,7 +51,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=d81d4855">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans

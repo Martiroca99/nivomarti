@@ -2,7 +2,7 @@
 a partir de dades/llocs.json (scripts/llocs.py). Capçalera, menú i peu: els de muntanya.html de cada idioma, perquè
 les pàgines tinguin exactament el mateix aspecte que la resta del web. El text ja surt traduït (Google l'indexa tal qual).
 """
-import datetime as dt, html, json, math, os, re
+import datetime as dt, html, json, math, os, re, subprocess
 
 ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=34" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=35" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -460,28 +460,81 @@ def xifra(et, val, det):
     return '<div class="xifra%s"><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (' ll-ample' if ample else '', e(et), v, det)
 
 
-# Gruix estimat ara: el calcula el navegador amb les estacions (llocs.js i gruix.js); aquí hi va el lloc on surt i els textos
+# Gruix estimat: la pàgina porta escrit el de l'últim migdia desat, amb la data (gruix_desat; és el que llegeix Google), i el navegador
+# hi posa a sobre el d'ara (llocs.js i gruix.js). Els títols i les descripcions amb «gruix de neu» només es fan servir si hi ha la xifra
 TGX = {
     'ca': {'et': 'Gruix de neu estimat', 'espera': "es calcula amb les lectures d'ara de les estacions", 'falla': 'ara no es pot calcular: falten lectures de les estacions',
            'cim': 'de mitjana al voltant del cim (500\u00a0m)', 'estacio': 'de neu natural, de baix a dalt de les pistes', 'ruta': 'de la part baixa a la part alta de la ruta',
            'marge': '. En un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'marge2': '. A dalt, en un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'gens': 'Quasi gens', 'com': 'estimació, no mesura',
-           'canvi': {'dia': 'Canvi en 24 h', 'set': 'Canvi en 7 dies', 'clar': 'sense canvi clar', 'poc': 'menys de {0}\u00a0cm: no se sap si puja o baixa', 'marge': '8 de cada 10 vegades, entre {0} i {1}\u00a0cm',
-                     'falta': 'falten lectures', 'mes': 'Mesurat a {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' i {0} en 7 dies', 'zero': 'cap canvi', 'compara': 'Compara\'l amb un altre lloc'}},
+           'dia': '. Amb les lectures de les estacions del {0} al migdia ',
+           'uns': 'uns {0}\u00a0cm', 'rang': 'de {0} a {1}\u00a0cm de baix a dalt',
+           'title_cim': 'Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu i mapa', 'title_estacio': 'Hi ha neu a {0}? Gruix de neu i pistes nevades',
+           'desc_cim': "Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu estimat al voltant del cim: {G} ({D}). {P} de terreny nevat a l'altitud del cim segons el Sentinel-2 el {2}.",
+           'desc_estacio': 'Hi ha neu a {0}? Gruix de neu natural estimat: {G} ({D}). {P} de les pistes amb neu segons el Sentinel-2 el {1}.',
+           'desc_ruta': 'Hi ha neu a la ruta {0}? Gruix de neu estimat: {G} ({D}). {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.'},
     'es': {'et': 'Espesor de nieve estimado', 'espera': 'se calcula con las lecturas de ahora de las estaciones', 'falla': 'ahora no se puede calcular: faltan lecturas de las estaciones',
            'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
            'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida',
-           'canvi': {'dia': 'Cambio en 24 h', 'set': 'Cambio en 7 días', 'clar': 'sin cambio claro', 'poc': 'menos de {0}\u00a0cm: no se sabe si sube o baja', 'marge': '8 de cada 10 veces, entre {0} y {1}\u00a0cm',
-                     'falta': 'faltan lecturas', 'mes': 'Medido en {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' y {0} en 7 días', 'zero': 'ningún cambio', 'compara': 'Compáralo con otro lugar'}},
+           'dia': '. Con las lecturas de las estaciones del {0} al mediodía ',
+           'uns': 'unos {0}\u00a0cm', 'rang': 'de {0} a {1}\u00a0cm de abajo arriba',
+           'title_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve y mapa', 'title_estacio': '¿Hay nieve en {0}? Espesor de nieve y pistas nevadas',
+           'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve estimado alrededor de la cumbre: {G} ({D}). {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}.',
+           'desc_estacio': '¿Hay nieve en {0}? Espesor de nieve natural estimado: {G} ({D}). {P} de las pistas con nieve según el Sentinel-2 el {1}.',
+           'desc_ruta': '¿Hay nieve en la ruta {0}? Espesor de nieve estimado: {G} ({D}). {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.'},
     'en': {'et': 'Estimated snow depth', 'espera': 'computed from current station readings', 'falla': 'cannot be computed right now: station readings are missing',
            'cim': 'on average around the summit (500\u00a0m)', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
            'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement',
-           'canvi': {'dia': 'Change in 24 h', 'set': 'Change in 7 days', 'clar': 'no clear change', 'poc': 'less than {0}\u00a0cm: too small to tell up from down', 'marge': '8 times out of 10, between {0} and {1}\u00a0cm',
-                     'falta': 'readings missing', 'mes': 'Measured at {0} ({1}\u00a0m, {2}\u00a0km away): {3} in 24\u00a0h', 'mes7': ' and {0} in 7 days', 'zero': 'no change', 'compara': 'Compare it with another place'}}}
+           'dia': '. From station readings at midday on {0} ',
+           'uns': 'about {0}\u00a0cm', 'rang': '{0} to {1}\u00a0cm from bottom to top',
+           'title_cim': 'Is there snow on {0} ({1}\u00a0m)? Snow depth and map', 'title_estacio': 'Is there snow at {0}? Snow depth and snowy pistes',
+           'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? Estimated snow depth around the summit: {G} ({D}). {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}.',
+           'desc_estacio': 'Is there snow at {0}? Estimated natural snow depth: {G} ({D}). {P} of the pistes with snow on Sentinel-2 on {1}.',
+           'desc_ruta': 'Is there snow to ski tour {0}? Estimated snow depth: {G} ({D}). {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.'}}
 
 
-def xifra_gruix(c, l):
-    return '' if not c.get('_gx') else '<div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
-        e(TGX[l]['et']), e(TGX[l]['espera']))
+def gruix_desat(r, traces):
+    """Posa a cada lloc '_gd' = {'dia', 'grups'}: el gruix de l'últim migdia desat, calculat pel mateix gruix.js del navegador
+    (scripts/gruix_llocs.js). Si no es pot calcular, les fitxes surten sense xifra escrita, i el navegador la calcula igualment."""
+    tots = [('%s/%s' % (k, i), c) for k in ('cims', 'estacions', 'rutes') for i, c in (r.get(k) or {}).items() if c.get('_gx')]
+    try:
+        centre = lambda k, c: traces[k[6:]]['mostres'][-1][1:3] if k.startswith('rutes/') else (c['lat'], c['lon'])     # el mateix que LLOC.lat i lon
+        entrada = {'data': r['data'], 'llocs': {k: dict(zip(('lat', 'lon'), centre(k, c)), p=c['_gx']) for k, c in tots}}
+        p = subprocess.run(['node', os.path.join(ARREL, 'scripts', 'gruix_llocs.js')], input=json.dumps(entrada), capture_output=True, text=True, timeout=300, check=True)
+        s = json.loads(p.stdout)
+        for k, c in tots:
+            if s.get('llocs', {}).get(k):
+                c['_gd'] = {'dia': s['dia'], 'grups': s['llocs'][k]}
+        print('Gruix escrit a les fitxes:', s.get('dia') or 'cap (falten lectures recents)')
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as x:
+        print('::warning::Fitxes sense el gruix escrit: %s %s' % (x, (getattr(x, 'stderr', '') or '')[-400:]))
+
+
+def cm_gruix(c):
+    """Els cm de cada grup, arrodonits de 5 en 5 com a llocs.js; un de sol si no canvia de baix a dalt."""
+    v = [0 if q['g'] < 5 else math.floor(q['g'] / 5 + 0.5) * 5 for q in c['_gd']['grups']]
+    return v if len(v) > 1 and v[0] != v[1] else v[-1:]
+
+
+def xifra_gruix(c, l, tipus):
+    if not c.get('_gx'):
+        return ''
+    t, val, det = TGX[l], '<span>–</span>', e(TGX[l]['espera'])
+    if c.get('_gd'):
+        v, dalt = cm_gruix(c), c['_gd']['grups'][-1]
+        val = e(t['gens'] if v == [0] else '≈ %s cm' % ' → '.join(map(str, v)))
+        det = '%s<a href="%scom-funciona.html#gruix-estimat">(%s)</a>' % (
+            e(t[tipus] + f(t['marge' if tipus == 'cim' else 'marge2'], dalt['p10'], dalt['p90']) + f(t['dia'], data_curta(c['_gd']['dia'], l))), pre(l), e(t['com']))
+    return '<div class="xifra ll-ample" id="ll-gruix"%s><span class="etiqueta">%s</span><span class="valor">%s</span><span class="detall">%s</span></div>' % (
+        ' data-dia="%s"' % c['_gd']['dia'] if c.get('_gd') else '', e(t['et']), val, det)
+
+
+def text_gruix(c, l, clau, si_no):
+    """El títol o la descripció amb el gruix (TGX) si la pàgina en porta la xifra; si no, el de sempre."""
+    if not c.get('_gd'):
+        return si_no
+    t, v = TGX[l], cm_gruix(c)
+    g = t['gens'].lower() if v == [0] else f(t['uns' if len(v) == 1 else 'rang'], *v)
+    return t[clau].replace('{G}', g).replace('{D}', data_curta(c['_gd']['dia'], l))
 
 
 def dades_gruix(c, l, tipus):
@@ -868,7 +921,7 @@ def pagina_cim(P, r, l, idd, c):
     if h:
         ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
-    ks.append(xifra_gruix(c, l))
+    ks.append(xifra_gruix(c, l, 'cim'))
     h2 = fa(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
     cos = ('<section class="dades ll-pag" id="neu">\n  %s\n  <div class="ll-cap"><h2>%s %s</h2><button type="button" class="m-comparteix m-raco" id="ll-raco" hidden aria-pressed="false"></button></div>\n  %s\n  %s<div class="estat" data-xifres>%s</div>\n  %s'
@@ -884,11 +937,11 @@ def pagina_cim(P, r, l, idd, c):
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'Mountain', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon'], 'elevation': c['alt']},
          'containedInPlace': {'@type': 'Place', 'name': {'ca': 'Pirineu', 'es': 'Pirineo', 'en': 'Pyrenees'}[l]}},
-        {'@type': 'WebPage', 'name': fa(t['title_cim'], c['nom'], nf(c['alt'], l)), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
+        {'@type': 'WebPage', 'name': fa(text_gruix(c, l, 'title_cim', t['title_cim']), c['nom'], nf(c['alt'], l)), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'Mountain', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'cims', c['nom'], url)]}
-    html = pagina(P, l, 'cims', idd, fa(t['title_cim'], c['nom'], nf(c['alt'], l)),
-                  fa(t['desc_cim'] if c['cota_or'] else t['desc_cim'].replace(t['desc_treu'], ''), c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
+    html = pagina(P, l, 'cims', idd, fa(text_gruix(c, l, 'title_cim', t['title_cim']), c['nom'], nf(c['alt'], l)),
+                  fa(text_gruix(c, l, 'desc_cim', t['desc_cim'] if c['cota_or'] else t['desc_cim'].replace(t['desc_treu'], '')), c['nom'], nf(c['alt'], l), data_llarga(data, l), cara),
                   c['nom'], f(t['sub_cim'], nf(c['alt'], l), z), t['tec'], cos, ld,
                   dict({'tipus': 'cim', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon']}, **dades_gruix(c, l, 'cim')))
     heroi = foto_cim(r, l, idd, c, pct, fr, a0, a1, cara)
@@ -996,7 +1049,7 @@ def pagina_est(P, r, l, idd, c):
         ks.append(xifra(t['k_hab_est'], t['hab_curt'][h['judici']], e(f(t['k_hab_est_d'], h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
     if c.get('cota_zona'):
         ks.append(xifra(t['k_cota_zona'], '≈\u00a0' + nf(cota50(c['cota_zona']), l) + '\u00a0m', e(f(t['k_cota_d'], z))))
-    ks.append(xifra_gruix(c, l))
+    ks.append(xifra_gruix(c, l, 'estacio'))
     barres = []
     for lo, hi, p in c['bandes']:
         barres.append('<div class="ll-barra"><span>%s–%s m</span><div><i style="width:%d%%;background:%s"></i></div><b>%s</b></div>' % (
@@ -1007,6 +1060,9 @@ def pagina_est(P, r, l, idd, c):
         '    <div class="grafic"><h3>%s</h3>%s<details class="plec"><summary>%s</summary><p class="peu">%s</p></details></div>\n') % (
         e(t['g_alt']), ''.join(barres), e(f(t['g_alt_peu'], data_curta(data, l))),
         e(t['k_hab_est'] + ': ' + t['g_temp'][0].lower() + t['g_temp'][1:]), grafic_temporada(c['corba'], l, data, h), e(t['llegir']), e(f(t['g_temp_peu_est'], anys_txt(h, l))))
+    titol, desc = (sp['title'], sp['desc']) if sp else (text_gruix(c, l, 'title_estacio', t['title_est']), text_gruix(c, l, 'desc_estacio', t['desc_est']))
+    if l == 'en' and c['mena'] == 'nordic':
+        titol, desc = en_circuits(titol), en_circuits(desc)
     com = [] if sp else [f(x, t[c['mena']]) if k == 0 else x for k, x in enumerate(t['com_est'])]
     if of_km:
         com.append(t['com_of'])
@@ -1024,10 +1080,10 @@ def pagina_est(P, r, l, idd, c):
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'SkiResort', 'name': c['nom'], 'url': url, 'geo': {'@type': 'GeoCoordinates', 'latitude': c['lat'], 'longitude': c['lon']},
          'containedInPlace': {'@type': 'Place', 'name': {'ca': 'Pirineu', 'es': 'Pirineo', 'en': 'Pyrenees'}[l]}},
-        {'@type': 'WebPage', 'name': de_nom(sp['title'] if sp else t['title_est'], c['nom'], l), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
+        {'@type': 'WebPage', 'name': de_nom(titol, c['nom'], l), 'url': url, 'inLanguage': l, 'dateModified': r['generat'][:10],
          'about': {'@type': 'SkiResort', 'name': c['nom']}, 'isPartOf': {'@type': 'WebSite', 'name': SITE[l], 'url': URL + pre(l)}},
         jsonld_breadcrumb(l, 'estacions', c['nom'], url)]}
-    return pagina(P, l, 'estacions', idd, de_nom(sp['title'] if sp else t['title_est'], c['nom'], l), de_nom(sp['desc'] if sp else t['desc_est'], c['nom'], l).replace('{1}', data_llarga(data, l)),
+    return pagina(P, l, 'estacions', idd, de_nom(titol, c['nom'], l), de_nom(desc, c['nom'], l).replace('{1}', data_llarga(data, l)),
                   c['nom'], sub, t['tec'], cos, ld,
                   dict({'tipus': 'estacio', 'id': idd, 'nom': c['nom'], 'pct': pct, 'data': data, 'lat': c['lat'], 'lon': c['lon'], 'caixa': c['contorn']}, **dades_gruix(c, l, 'estacio')))
 
@@ -1269,7 +1325,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
                 e(f(t['k_dret_d'], km_txt(c['dret_m'], l), c['dret_pct'] if c['dret_pct'] is not None else '–', km_txt(c['dist'], l)) + orient_dret(rt, l) if c['dret_m'] else t['k_dret_cap'])),
           '<div class="xifra ll-ample" id="rt-bpa" data-zona="%s"><span class="etiqueta">%s</span><span class="valor"><span>–</span></span><span class="detall">%s</span></div>' % (
               e('|'.join(zs)), e(t['k_bpa']), e(f(t['k_bpa_dn' if len(zs) > 1 else 'k_bpa_d'], llista_i([zona_nom(x, l) for x in zs], l) or z)))]
-    ks.append(xifra_gruix(c, l))
+    ks.append(xifra_gruix(c, l, 'ruta'))
     llegenda = ''.join('<span><i style="background:%s"></i>%s</span>' % (COLORS_RUTA[k], e(t[NOM_CLASSE[k]])) for k in ('ncsvf' if c['parts']['fora'] else 'ncsv')) + \
         '<span><i class="rt-q-dret"></i>%s</span>' % e(t['dret'])
     pas = llista_i(rt['pas'], l)
@@ -1312,7 +1368,7 @@ def pagina_ruta(P, r, l, idd, c, rt):
              'caixa': [[min(la_), min(lo_)], [max(la_), max(lo_)]],
              'm': [[m[1], m[2]] for m in ms], 'e': c['estat'], 'a': [round(m[3]) for m in ms], 'p': [round(m[4]) for m in ms], 'pas': [m[0] for m in ms],
              'calca': c['calca'], 'colors': COLORS_RUTA, 'graus': t['graus'], 'sense_grau': t['sense_grau'], 'no_bpa': t['no_bpa'], **dades_gruix(c, l, 'ruta')}
-    return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(t['desc'], nom, data_llarga(data, l)), nom,
+    return pagina(P, l, 'rutes', idd, f(t['title'], nom), f(text_gruix(c, l, 'desc_ruta', t['desc']), nom, data_llarga(data, l)), nom,
                   f(t['sub'], nf(c['alt_ini'], l), nf(c['cim_alt'], l), z), t['tec'], cos, ld, dades)
 
 
@@ -1535,6 +1591,7 @@ def escriu(r, pistes=None):
     traces = {}
     if r.get('rutes'):
         traces = {x['id']: x for x in json.load(open(os.path.join(ARREL, 'dades', 'rutes', 'rutes.json'), encoding='utf-8'))['rutes']}
+    gruix_desat(r, traces)
     r['_rutes_cim'] = {}
     try:   # scripts/bosc.py: % del traçat de cada ruta dins del bosc dens (la neu sota els arbres sovint no es veu)
         r['_bosc'] = json.load(open(os.path.join(ARREL, 'dades', 'bosc', 'index.json'), encoding='utf-8'))['rutes']

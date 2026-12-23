@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=d46cc832"></script>
+  <script src="i18n/es.js?v=77055c3c"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -13,7 +13,7 @@
   addEventListener('pagereveal',function(e){var v=e.viewTransition;if(!v)return;window.revelaJa();if(document.querySelector('.barra-app'))return;v.ready.then(function(){try{window.vtBarra=document.documentElement.animate({opacity:[1,1]},{duration:1200,pseudoElement:'::view-transition-old(barra-app)'});}catch(x){}}).catch(function(){});});</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>¿Hay nieve en el Pirineo? Nieve hoy, cota y mapa · La nieve en cifras</title>
-  <meta name="description" content="Estado de la nieve en el Pirineo de Cataluña, imagen del 15 de diciembre de 2026: 532 km² de nieve (14,2 % del terreno por encima de 1.000 m), 8.ª de 8 temporadas de más a menos nieve y el 31 % de lo habitual. Mapa y cota de nieve con Sentinel-2.">
+  <meta name="description" content="Estado de la nieve en el Pirineo de Cataluña, imagen del 15 de diciembre de 2026: 532 km² de nieve (14,2 % del terreno por encima de 1.000 m), 8.ª de 8 temporadas de más a menos nieve y el 31 % de lo habitual. Mapa, cota y espesor de nieve estimado.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=d81d4855">
+  <link rel="stylesheet" href="estil.min.css?v=f667d2e0">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
