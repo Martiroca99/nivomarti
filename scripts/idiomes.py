@@ -462,6 +462,9 @@ def sitemap():
         if any(loc.startswith(URL + i + '/') for i in IDIOMES):
             continue
         pag = loc[len(URL):] or 'index.html'
+        if pag.endswith('/'):       # una altra regió (andorra/): només en català, sense versions es/ i en/
+            nous.append('  ' + u)
+            continue
         resta = re.sub(r'<loc>.*?</loc>|<xhtml:link[^>]*/>', '', u)
         resta = re.sub(r'^<url>\s*|\s*</url>$', '', resta.strip()).strip()
         alt = ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (i, url_pagina(pag, i)) for i in ['ca'] + list(IDIOMES))
