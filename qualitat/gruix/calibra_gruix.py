@@ -20,6 +20,11 @@ ORIENTACIÓ  n = cos(orientació) · sin(pendent) / sin(30°), entre -1 (solana 
         neu. Entre els dos trams el canvi és gradual (funció orienta).
 VENT    Queden fora de l'ajust les estacions de 2.000 m o més que, calculades a partir de les veïnes, tenen de mitjana menys de la meitat
         del gruix que els tocaria: són carenes on el vent s'emporta la neu i no representen el voltant.
+MARGE   On cauen 8 de cada 10 mesures: arrel(gruix / f) + q10 · sd i + q90 · sd, amb sd² = v · (s² + S0). v és la variància del krigatge al punt
+        (creix lluny de les estacions) i s², la que surt de les lectures d'aquell dia (creix els dies que les estacions s'assemblen poc).
+        q10 i q90 surten de la prova. Comparat amb un marge fix per a cada classe de gruix, encerta igual (8 de cada 10) i s'ajusta més
+        («pinball», més baix és millor). La distància hi compta poc: sense cap estació a 30 km, l'error mitjà puja de 23,6 a 24,8 cm.
+FRANÇA  valida_franca.py el contrasta amb estacions de Météo-France que no hi entren.
 PROVA   Cada estació es calcula sense fer servir les seves dades (LOSO) i es compara amb el que va mesurar. També les excloses.
 """
 import datetime as dt
@@ -46,6 +51,7 @@ Z_MIN, LAT_MIN = 1000, 42.0
 CAP, ABAST_KM, PEPITA = 2200, 60, 0.5
 OBAGA, SOLANA = 0.10, 0.20
 LAT_0 = 42.5
+S0 = 5          # variància que se suma a la del dia (cm): amb 0, el marge és massa estret els dies que les estacions s'assemblen molt
 Z_VENT = 2000   # les carenes escombrades pel vent són altes: una estació de vall amb poca neu no ho és
 LIMITS_AND = ((42.42882, 1.4078), (42.6559, 1.78665))   # els del mapa d'Andorra (andorra/dades/actual.json)
 MESOS = (12, 1, 2, 3, 4)
@@ -220,7 +226,7 @@ def orienta(z, n, salt, cap=CAP):
 class Model:
     def __init__(self, est, codis, nord, salt, cap=CAP, abast=ABAST_KM, pepita=PEPITA, latitud=True, orientacio=1):
         z, la = np.array([est[c][1] for c in codis], float), np.array([est[c][2] for c in codis])
-        self.codis, self.z, self.pepita = codis, z, pepita
+        self.codis, self.z, self.pepita, self.abast = codis, z, pepita, abast
         zef, self.f = orienta(z, orientacio * np.array([nord[c] for c in codis]), salt, cap)
         self.F = np.c_[(np.ones(len(z)), zef / 1000) + ((la - LAT_0,) if latitud else ())]
         x = np.array([[est[c][3] * 111.32 * np.cos(np.radians(42.5)), est[c][2] * 111.32] for c in codis])
@@ -234,6 +240,18 @@ class Model:
         A, f, y = np.linalg.inv(self.C[np.ix_(o, o)] + self.pepita * np.eye(len(o))), self.F[o], np.sqrt(g[o] / self.f[o])
         b = np.linalg.solve(f.T @ A @ f, f.T @ A @ y)
         return max(self.F[t] @ b + self.C[t, o] @ A @ (y - f @ b), 0) ** 2 * self.f[t]
+
+    def banda(self, g, t, fora, lluny=0):
+        """Arrel del gruix a l'estació t a partir de les que són a «lluny» km o més, i la seva desviació (sd)."""
+        o = np.array([i for i in range(len(g)) if i != t and np.isfinite(g[i]) and i not in fora and self.C[t, i] <= np.exp(-lluny / self.abast)])
+        if len(o) < 12:
+            return np.nan, np.nan
+        A, f, y = np.linalg.inv(self.C[np.ix_(o, o)] + self.pepita * np.eye(len(o))), self.F[o], np.sqrt(g[o] / self.f[o])
+        Q = np.linalg.inv(f.T @ A @ f)
+        b, c = Q @ (f.T @ A @ y), self.C[t, o]
+        e, u = y - f @ b, self.F[t] - c @ A @ f
+        v = 1 + self.pepita - c @ A @ c + u @ Q @ u
+        return max(self.F[t] @ b + c @ A @ e, 0), np.sqrt(v * (e @ A @ e / (len(o) - f.shape[1]) + S0))
 
     def loso(self, p, fora=()):
         fora = {self.codis.index(c) for c in fora}
@@ -251,6 +269,39 @@ def ventades(r, est):
     m = r.groupby('c')[['obs', 'est']].mean()
     m = m[(m.est >= 10) & (m.index.map(lambda c: est[c][1]) >= Z_VENT)]
     return sorted(m.index[m.obs < 0.5 * m.est])
+
+
+def marge(mo, p, fora, est):
+    """Quantils q10 i q90 del marge, i la prova: cada hivern amb els quantils dels altres."""
+    fora = {mo.codis.index(c) for c in fora}
+
+    def taula(lluny):
+        x = [(d, mo.codis[t], g[t], mo.f[t], *mo.banda(g, t, fora, lluny)) for d, g in zip(p.index, p.values)
+             for t, c in enumerate(mo.codis) if np.isfinite(g[t]) and est[c][1] >= 1400]
+        x = pd.DataFrame(x, columns=['d', 'c', 'obs', 'f', 'm', 'sd']).dropna()
+        return x.assign(h=x.d.map(lambda d: d.year - (d.month < 8)), k=(np.sqrt(x.obs / x.f) - x.m) / x.sd, est=x.m ** 2 * x.f)
+
+    def nota(x, lo, hi):
+        pin = lambda q, t: np.where(x.obs >= q, t * (x.obs - q), (1 - t) * (q - x.obs))
+        return {'dins': round(float(((x.obs >= lo) & (x.obs <= hi)).mean()), 2), 'pinball': round(float((pin(lo, .1) + pin(hi, .9)).mean()), 2)}
+
+    def limits(x, q):
+        return [np.maximum(x.m + k * x.sd, 0) ** 2 * x.f for k in q]
+    x, y = taula(0), taula(30)
+    quantils = lambda a: [round(float(a.k[a.est >= 10].quantile(k)), 3) for k in (.1, .9)]   # amb menys de 10 cm, el límit de baix sempre és 0
+    q = quantils(x)
+    parts = []
+    for h, b in x.groupby('h'):
+        a = x[x.h != h]
+        g = a.groupby(pd.cut(a.est, CLASSES, right=False), observed=False).obs
+        i = pd.cut(b.est, CLASSES, right=False)
+        lo, hi = limits(b, quantils(a))
+        parts.append(b.assign(lo=lo, hi=hi, lo0=i.map(g.quantile(.1)).astype(float), hi0=i.map(g.quantile(.9)).astype(float)))
+    b = pd.concat(parts)
+    j = y.merge(x[['d', 'c', 'est']], on=['d', 'c'], suffixes=('', '_0'))
+    return {'q10': q[0], 'q90': q[1], 's0': S0, 'z_max': max(est[c][1] for c in mo.codis), 'proves': {
+        'per classes': nota(b, b.lo0, b.hi0), 'marge': nota(b, b.lo, b.hi), 'marge, 25 cm o més': nota(b[b.est >= 25], b.lo[b.est >= 25], b.hi[b.est >= 25]), 'estacions a 30 km o més': nota(y, *limits(y, q)),
+        'mae a 30 km o més': [round(float((j[k] - j.obs).abs().mean()), 1) for k in ('est_0', 'est')]}}
 
 
 def satellit(mo, p, fora):
@@ -315,6 +366,8 @@ def main(cau):
         x = a[(a.est >= lo) & (a.est < hi)]
         marges.append({'de': lo, 'a': hi, 'n': len(x), 'est': round(x.est.mean()), 'obs': round(x.obs.mean()), 'p10': round(x.obs.quantile(.1)), 'p90': round(x.obs.quantile(.9))})
         print(marges[-1])
+    mrg = marge(mo, hiv, fora, est)
+    print('marge', mrg)
     sat = satellit(mo, p, fora)
     print(sat)
     fitxer = os.path.join(ARREL, 'dades/gruix_model.json')
@@ -322,12 +375,13 @@ def main(cau):
     json.dump({'versio': 2, 'calibrat': dt.date.today().isoformat(), 'des_de': INICI.isoformat(), 'cap_m': CAP, 'abast_km': ABAST_KM, 'pepita': PEPITA,
                'desnivell_m': desn, 'salt_m': salt, 'obaga': OBAGA, 'solana': SOLANA, 'lat_0': LAT_0, 'z_min': Z_MIN, 'min_estacions': 12,
                'nord': {c: v for c, v in nord.items() if v}, 'vent': fora,
-               'marges': marges, 'proves': proves, 'satellit': sat, 'dia': dia},
+               'marges': marges, 'marge': mrg, 'proves': proves, 'satellit': sat, 'dia': dia},
               open(fitxer, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     casos = []
     for dia in ('2022-02-10', '2024-03-15', '2025-04-10'):
         g = p.loc[dia].values
         casos.append({'dia': dia, 'estacions': [{'codi': c, 'alt': est[c][1], 'lat': est[c][2], 'lon': est[c][3], 'gruix': float(g[i])} for i, c in enumerate(codis) if np.isfinite(g[i])],
+                      'sd': {c: round(float(mo.banda(g, i, {codis.index(x) for x in fora})[1]), 4) for i, c in enumerate(codis) if np.isfinite(g[i])},
                       'esperat': {c: round(float(mo.sense(g, i, {codis.index(x) for x in fora})), 2) for i, c in enumerate(codis) if np.isfinite(g[i])}})
     json.dump(casos, open(os.path.join(ARREL, 'qualitat/gruix/proves.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
