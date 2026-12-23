@@ -103,23 +103,33 @@
     N.peces = parts.map(function (p) { return { lim: p.limits, url: p.fitxer + v, px: null }; });
     return Promise.resolve();
   }
-  function pecaNeu(lat, lon) {
-    for (var i = 0; i < N.peces.length; i++) {
-      var l = N.peces[i].lim;
-      if (lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]) { return N.peces[i]; }
+  // Fora de les zones la capa és buida. Els trossos francesos de les rutes clàssiques es calculen a part (scripts/neu_rutes.py):
+  // només es demanen si la ruta surt de les zones, i només valen si són del mateix dia que el mapa
+  var pecesFora = null;
+  function carregaNeuFora(punts) {
+    punts = punts.filter(function (p) { return !zonaDe(p.lat, p.lon); });
+    if (!zones || !punts.length || !N.data) { return Promise.resolve(); }
+    return (pecesFora ? Promise.resolve(pecesFora) : json('dades/rutes/neu_fora.json').then(function (d) {
+      return (pecesFora = d.data !== N.data ? [] : d.peces.map(function (p) { return { lim: p.limits, url: p.fitxer + '?v=' + encodeURIComponent(d.data), px: null }; }));
+    })).then(function (l) { return carregaPecesNeu(punts, l); }).catch(function () { });   // sense aquest fitxer, «sense dades de neu»
+  }
+  function pecaNeu(peces, lat, lon) {
+    for (var i = 0; i < peces.length; i++) {
+      var l = peces[i].lim;
+      if (lat >= l[0][0] && lat <= l[1][0] && lon >= l[0][1] && lon <= l[1][1]) { return peces[i]; }
     }
     return null;
   }
-  function carregaPecesNeu(punts) {
+  function carregaPecesNeu(punts, peces) {
     var cal = [];
-    punts.forEach(function (p) { var q = pecaNeu(p.lat, p.lon); if (q && !q.px && cal.indexOf(q) < 0) { cal.push(q); } });
+    punts.forEach(function (p) { var q = pecaNeu(peces, p.lat, p.lon); if (q && !q.px && cal.indexOf(q) < 0) { cal.push(q); } });
     return Promise.all(cal.map(function (q) {
       return carregaImatge(q.url).then(function (im) { q.px = pixelsDe(im); return true; }, function () { q.px = false; return false; });
     }));
   }
   // Estat de la neu en un punt: mira una finestra de 3 x 3 píxels (~60 m)
-  function neuA(lat, lon) {
-    var q = pecaNeu(lat, lon); if (!q || !q.px) { return null; }
+  function neuA(peces, lat, lon) {
+    var q = pecaNeu(peces, lat, lon); if (!q || !q.px) { return null; }
     var l = q.lim, x = (lon - l[0][1]) / (l[1][1] - l[0][1]) * q.px.w;
     var y = (mercY(l[1][0]) - mercY(lat)) / (mercY(l[1][0]) - mercY(l[0][0])) * q.px.h;
     var neu = 0, clapes = 0, nuvol = 0, tot = 0;
@@ -203,7 +213,8 @@
     var marge = RADI_PENDENT + 2;
     return Promise.all([
       carregaZona(Math.min.apply(null, xs) - marge, Math.min.apply(null, ys) - marge, Math.max.apply(null, xs) + marge, Math.max.apply(null, ys) + marge),
-      carregaPecesNeu(mostres)
+      carregaPecesNeu(mostres, N.peces),
+      carregaNeuFora(mostres)
     ]).then(function (c) {
       var falla = function (l) { return l.indexOf(false) >= 0; }, relleuFalla = falla(c[0]);
       mostres.forEach(function (p) {
@@ -221,7 +232,7 @@
         if (buit && !(pmax >= 30)) { pmax = omax = null; }
         p.pmax = pmax; p.omax = omax;
         p.zona = zonaDe(p.lat, p.lon);
-        p.neu = p.zona ? (neuA(p.lat, p.lon) || 'fora') : 'fora';
+        p.neu = neuA(p.zona ? N.peces : pecesFora || [], p.lat, p.lon) || 'fora';
       });
       if (!mostres.some(function (p) { return p.alt != null; })) { var e = new Error('relleu'); e.relleu = relleuFalla ? 'falla' : 'buit'; throw e; }
       var r = resumeix(mostres);
@@ -402,7 +413,7 @@
     mapa.capes = L.control.layers({ 'Topogràfic': topo, 'Ortofoto': orto }, {}, { collapsed: true }).addTo(mapa);
     if (window.RutaCapes) { window.RutaCapes.afegeix(mapa, mapa.capes, { base: '' }); }   // traces GPS, senders, pistes, camins
     if (actual && actual.mapa && actual.mapa.capes && window.capaNeu) {
-      capaNeuMapa = window.capaNeu(actual.mapa, { opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+      capaNeuMapa = window.capaNeu(actual.mapa, { noms: true, opacity: 0.55, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
       mapa.capes.addOverlay(capaNeuMapa, 'Neu detectada (' + dataCurta(actual.mapa.data) + ')');
     }
     capaRuta = L.layerGroup().addTo(mapa);
@@ -579,6 +590,7 @@
     $('ruta-dret-d').innerHTML = trossos(dl);
 
     pintaPerfil(r);
+    pintaGruix(r);
     pintaTrams(r);
     pintaBpa(r);
   }
@@ -601,6 +613,7 @@
     } };
   }
 
+  function eixIgual(e) { e.width = 60; }   // els dos gràfics comencen al mateix lloc: el km coincideix de l'un a l'altre
   function pintaPerfil(r) {
     if (typeof Chart === 'undefined') { return; }
     var f = fosc(), c = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)';
@@ -628,13 +641,83 @@
               } } } },
         scales: {
           x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },   // 4,8 i no 4.8
-          y: { min: minY, max: maxY, title: { display: true, text: 'm', color: c }, ticks: { color: c, stepSize: pasY, callback: function (v) { return nf(v); } }, grid: { color: gr } }
+          y: { min: minY, max: maxY, title: { display: true, text: 'm', color: c }, ticks: { color: c, stepSize: pasY, callback: function (v) { return nf(v); } }, grid: { color: gr }, afterFit: eixIgual }
         }
       }
     });
   }
 
   var A_BPA = '<a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">';
+  // Gruix de neu estimat al llarg de la ruta: el mateix càlcul que el mapa «Gruix de neu» de la portada (gruix.js, funció ruta).
+  // Es baixa quan ja hi ha una ruta. La línia és la mitjana de 250 m al voltant de cada punt: el model no dona més detall.
+  var GX_JS = ['xema-mapa.js?v=25', 'gruix.js?v=9'], gxCodi = null, grafGruix = null;   // les versions, les mateixes que a index.html (prova_gruix.js)
+  function codiGruix() {
+    return gxCodi || (gxCodi = GX_JS.reduce(function (p, u) {
+      return p.then(function () { return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); });
+    }, Promise.resolve()).catch(function (e) { gxCodi = null; throw e; }));
+  }
+  function suavitza(g) {
+    return g.map(function (v, i) {
+      if (v == null) { return null; }
+      var s = 0, n = 0; for (var j = Math.max(0, i - 5); j <= Math.min(g.length - 1, i + 5); j++) { if (g[j] != null) { s += g[j]; n++; } }
+      return s / n;
+    });
+  }
+  function pintaGruix(r) {
+    var caixa = $('ruta-gruix'), txt = $('ruta-gruix-t'), lloc = caixa.querySelector('.lloc');
+    if (!N.data || !r.m.some(function (p) { return p.neu !== 'fora'; })) { caixa.hidden = true; return; }
+    caixa.hidden = false;
+    if (r.gx) { dibuixaGruix(r); return; }
+    lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>Es calcula amb les lectures d\'ara de les estacions…</span>';
+    codiGruix().then(function () {
+      return window.Gruix.ruta(N.data, r.m.map(function (p) {
+        return { lat: p.lat, lon: p.lon, alt: p.neu === 'fora' ? null : p.alt, neu: p.neu === 'nuvol' ? null : p.neu === 'sense' ? 0 : 1 };
+      }));
+    }).then(function (x) {
+      r.gx = x; x.s = suavitza(x.g); x.nova = !x.vella && r.m.some(function (p, i) { return p.neu === 'sense' && x.g[i] >= 1; });
+      if (ruta === r) { dibuixaGruix(r); }
+    }).catch(function (e) {
+      if (window.console) { console.warn('gruix de la ruta', e); }
+      if (ruta === r) { txt.innerHTML = '<span>Ara no es pot calcular: falten lectures de les estacions.</span>'; }
+    });
+  }
+  function dibuixaGruix(r) {
+    var x = r.gx, txt = $('ruta-gruix-t'), lloc = $('ruta-gruix').querySelector('.lloc');
+    var amb = x.g.filter(function (v) { return v != null && v >= 1; });
+    // A cada punt, on cauen 8 de cada 10 mesures segons el gruix, les estacions del voltant i com s'assemblen avui les lectures
+    var L = x.L = x.L || x.s.map(function (v, i) { return v == null ? null : v < 1 ? { p10: 0, p90: 0 } : x.interval(i, v); });
+    if (!amb.length) { lloc.hidden = lloc.nextElementSibling.hidden = true; txt.innerHTML = '<span>' + (x.g.some(function (v) { return v != null; }) ? 'A la ruta no hi ha neu, o quasi gens.' : 'La ruta passa per sota de 1.000 m, on no s\'estima el gruix.') + '</span>'; return; }
+    var LA = L.filter(function (q, i) { return q && x.g[i] >= 1; }), m = { p10: 0, p90: 0 };
+    LA.forEach(function (q) { m.p10 += q.p10 / LA.length; m.p90 += q.p90 / LA.length; });
+    var mitj = amb.reduce(function (a, b) { return a + b; }, 0) / amb.length, n5 = function (v) { return v < 10 ? 'menys de 10' : 'uns ' + Math.round(v / 5) * 5; };
+    txt.innerHTML = '<span>On hi ha neu, ' + n5(mitj) + ' cm de mitjana.</span> <span>En un punt concret, 8 de cada 10 vegades n\'hi ha entre ' + nf(Math.round(m.p10 / 5) * 5) + ' i ' + nf(Math.round(m.p90 / 5) * 5) + ' cm.</span> ' +
+      (x.nova ? '<span>Inclou la neu que ha caigut des de la imatge del ' + dataCurta(N.data) + ', quan una part de la ruta encara no en tenia.</span> ' : '') +
+      '<span>Surt de les estacions, no s\'ha mesurat a la ruta, i no diu res del perill d\'allaus.</span>';
+    if (typeof Chart === 'undefined') { return; }
+    lloc.hidden = false; lloc.nextElementSibling.hidden = false;
+    var f = fosc(), c = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', color = f ? '#5b8def' : '#2560cc';
+    function serie(k) { return x.s.map(function (v, i) { return { x: r.m[i].d / 1000, y: v == null ? null : k ? L[i][k] : v }; }); }
+    var dal = serie('p90'), maxY = Math.max.apply(null, dal.map(function (p) { return p.y || 0; })), pas = maxY > 160 ? 100 : maxY > 60 ? 50 : 20;
+    if (grafGruix) { grafGruix.destroy(); }
+    grafGruix = new Chart($('ruta-gruix-g'), {
+      type: 'line',
+      data: { datasets: [
+        { data: serie(), borderColor: color, borderWidth: 2.5, pointRadius: 0, tension: 0.2, order: 1 },
+        { data: dal, borderWidth: 0, pointRadius: 0, tension: 0.2, fill: '+1', backgroundColor: f ? 'rgba(143,180,255,.20)' : 'rgba(37,96,204,.14)', order: 2 },
+        { data: serie('p10'), borderWidth: 0, pointRadius: 0, tension: 0.2, order: 3 }
+      ] },
+      options: {
+        maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { filter: function (it) { return it.datasetIndex === 0; },
+          callbacks: { title: function (it) { return it.length ? 'Km ' + nf(it[0].parsed.x, 2) : ''; }, label: function (it) { return 'Gruix estimat: ' + (it.parsed.y < 1 ? 'sense neu' : n5(it.parsed.y) + ' cm'); } } } },
+        scales: {
+          x: { type: 'linear', min: 0, max: r.dist / 1000, title: { display: true, text: 'km', color: c }, ticks: { color: c, callback: function (v) { return nf(v, v % 1 ? 1 : 0); } }, grid: { color: gr } },
+          y: { min: 0, max: Math.max(20, Math.ceil(maxY / pas) * pas), title: { display: true, text: 'cm', color: c }, ticks: { color: c, stepSize: pas }, grid: { color: gr }, afterFit: eixIgual }
+        }
+      }
+    });
+  }
+
   function pintaTrams(r) {
     // Mai un «✓»: que el relleu de 30 m no marqui cap tram no vol dir que la ruta sigui segura
     var falta = r.senseRel > 0 ? '<p><b>No hi ha dades de pendent en ' + km(Math.max(10, r.senseRel)) + '\u00a0km de la ruta: no se sap si hi ha terreny de 30° o més.</b></p>' : '';
@@ -751,7 +834,7 @@
           .then(function (t) { var g = llegeixGpx(t); if (g.punts.length > 1) { processa(g.nom, g.punts); } })
           .catch(function () { /* sense la ruta: el planificador queda buit, com sempre */ });
       }
-      new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+      new MutationObserver(function () { if (ruta) { pintaPerfil(ruta); pintaGruix(ruta); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
       if (window.RutaDesti && $('ruta-desti')) {
         window.RutaDesti.activa($('ruta-desti'), { onTria: triaDesti,
           // en esborrar un dels dos punts, el resultat de la ruta d'abans ja no val

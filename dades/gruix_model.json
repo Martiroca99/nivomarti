@@ -123,6 +123,34 @@
    "p90": 215
   }
  ],
+ "marge": {
+  "q10": -1.458,
+  "q90": 0.817,
+  "s0": 5,
+  "z_max": 2681,
+  "proves": {
+   "per classes": {
+    "dins": 0.83,
+    "pinball": 10.17
+   },
+   "marge": {
+    "dins": 0.83,
+    "pinball": 9.26
+   },
+   "marge, 25 cm o més": {
+    "dins": 0.78,
+    "pinball": 13.16
+   },
+   "estacions a 30 km o més": {
+    "dins": 0.89,
+    "pinball": 10.19
+   },
+   "mae a 30 km o més": [
+    23.6,
+    24.8
+   ]
+  }
+ },
  "proves": {
   "final": {
    "n": 4941,
@@ -350,6 +378,13 @@
    "mae_20": 11.7,
    "detecta_5": 0.75,
    "falsa_5": 0.08,
+   "grossos": {
+    "dies": 30,
+    "obs": 16.9,
+    "est": 17.8,
+    "mae": 7.7
+   },
+   "est_20": 18.3,
    "marges": [
     {
      "de": 3,

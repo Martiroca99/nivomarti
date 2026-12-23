@@ -3,7 +3,9 @@ name: Revisió diària del web
 on:
   schedule:
     - cron: '41 5 * * *'       # cada dia a les 05:41 UTC (06:41 a Catalunya a l'hivern; minut no rodó)
-  push:
+  # Una proposta que canvia la revisió la prova abans de fusionar-se. Abans era a cada «push»: en portar main a una branca hi
+  # arribaven els canvis dels altres i es llançava sencera (dues màquines, 20 minuts); el 23-XII-2026 en van córrer nou alhora
+  pull_request:
     paths:
       - 'revisio/**'
       - '.github/workflows/revisio.yml'
@@ -18,10 +20,10 @@ permissions:
   actions: read
 
 concurrency:
-  # Un grup per branca, i només els «push» es cancel·len entre ells: així una prova en una
-  # branca ja no mata l'execució programada de main (el 9 de desembre va passar això).
-  group: revisio-web-${{ github.ref_name }}
-  cancel-in-progress: ${{ github.event_name == 'push' }}
+  # Un grup per branca, i només es cancel·len entre elles les proves d'una mateixa proposta: res no mata la revisió
+  # programada de main (va passar el 9 i el 23 de desembre).
+  group: revisio-web-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   revisio:
@@ -65,8 +67,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PYTHONUNBUFFERED: '1'
-          # En una branca, el «push» només prova que la revisió funciona (el web publicat és el de main)
-          REVISIO_PROVA: ${{ github.event_name == 'push' && github.ref_name != 'main' }}
+          # En una proposta només es prova que la revisió funciona (el web publicat és el de main)
+          REVISIO_PROVA: ${{ github.event_name == 'pull_request' }}
         run: python revisio/revisio.py
 
       - name: Desa l'informe
@@ -87,21 +89,34 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: revisio
+          fetch-depth: 2
+      # Les captures són del web publicat: en una proposta només diuen res si canvia el mateix programa que les fa
+      - name: Cal fer les captures?
+        id: cal
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- revisio/captures.py; then
+            echo "::notice::La proposta no toca captures.py: no cal tornar-les a fer"
+          else
+            echo "si=si" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v6
+        if: steps.cal.outputs.si
         with:
           python-version: '3.12'
       - name: Instal·la dependències
+        if: steps.cal.outputs.si
         run: |
           pip install -q pillow playwright
           # Un repositori d'apt del runner de vegades respon 403 (14 des.): es torna a provar i, si cal, s'instal·la
           # el navegador sense les dependències del sistema (la imatge d'Ubuntu ja en porta la majoria)
           python -m playwright install --with-deps chromium || { sleep 30; python -m playwright install --with-deps chromium; } || python -m playwright install chromium
       - name: Fes les captures
+        if: steps.cal.outputs.si
         env:
           PYTHONUNBUFFERED: '1'
         run: python revisio/captures.py
       - name: Desa les captures
-        if: always()
+        if: always() && steps.cal.outputs.si
         uses: actions/upload-artifact@v4
         with:
           name: captures

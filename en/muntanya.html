@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7d86297b"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/en.js?v=06bab8f3"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Where there is snow in the Pyrenees: peaks, routes and resorts</title>
   <meta name="description" content="Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.">
@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=5184a1cc">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/en/muntanya.html#pagina", "url": "https://laneuenxifres.cat/en/muntanya.html", "name": "In the mountains", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "Snow in Numbers", "url": "https://laneuenxifres.cat/en/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/en/muntanya.html#molla"}, "description": "Pick a peak, a ski resort or a hut in the Pyrenees and see if there is snow: Sentinel-2 satellite, snow line by aspect, nearest snow depth, avalanche danger and webcam.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/muntanya_en.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/en/muntanya.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://laneuenxifres.cat/en/"}, {"@type": "ListItem", "position": 2, "name": "In the mountains", "item": "https://laneuenxifres.cat/en/muntanya.html"}]}]}</script>
@@ -685,7 +685,11 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="ruta-full"><button type="button" class="m-comparteix" id="ruta-gpx"><svg class="ic-linia" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> GPX with the snow</button><span>The track with the snow and 30°+ stretches marked, and where continuous snow starts, to open on your phone or GPS.</span></p>
     <div class="grafics">
       <div class="grafic ample"><h3>Route profile</h3><div class="lloc"><canvas id="ruta-perfil" role="img" aria-label="Elevation profile of the route, coloured by snow"></canvas></div>
-        <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Snow</span><span><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span><i style="background:#f4d561"></i>Cloud: not visible</span><span><i style="background:#8a94a6"></i>Outside the study area</span><span><i class="fr"></i>Slope of 30° or more</span></div></div>
+        <div class="ruta-llegenda"><span><i style="background:#1d4ed8"></i>Snow</span><span><i style="background:#93c5fd"></i>Patchy snow</span><span><i style="background:#b08560"></i>No snow</span><span><i style="background:#f4d561"></i>Cloud: not visible</span><span><i style="background:#8a94a6"></i>Outside the study area</span><span><i class="fr"></i>Slope of 30° or more</span></div>
+        <div id="ruta-gruix" class="ruta-gruix" hidden><h4>Gruix de neu estimat <a class="beta" href="en/com-funciona.html#gruix-estimat" title="An estimate with a large error, not a measurement. See how it is computed.">BETA</a></h4>
+          <p id="ruta-gruix-t" aria-live="polite"></p>
+          <div class="lloc" hidden><canvas id="ruta-gruix-g" role="img" aria-label="Estimated snow depth along the route, with the margin of error"></canvas></div>
+          <div class="ruta-llegenda" hidden><span><i style="background:#2560cc"></i>Gruix estimat</span><span><i class="mg"></i>On cauen 8 de cada 10 casos</span></div></div></div>
       <div class="grafic"><div id="ruta-trams" class="ruta-trams"></div></div>
       <div class="grafic"><h3>Avalanche danger on the route</h3><div id="ruta-bpa" class="ruta-bpa"></div></div>
     </div>
@@ -839,7 +843,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
@@ -849,19 +853,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="raco.js?v=16" defer></script>
 <script src="dades-web.js?v=2" defer></script>
 <script src="bpa.js?v=1" defer></script>
-<script src="muntanya.js?v=86" defer></script>
+<script src="muntanya.js?v=88" defer></script>
 <script src="muntanya-seccions.js?v=38" defer></script>
 <script src="simulador.js?v=12" defer></script>
 <script src="ruta-analisi.js?v=2" defer></script>
 <script src="ruta-traca.js?v=6" defer></script>
 <script src="ruta-desti.js?v=9" defer></script>
 <script src="ruta-capes.js?v=3" defer></script>
-<script src="ruta.js?v=34" defer></script>
+<script src="ruta.js?v=37" defer></script>
 <script src="fusio.js?v=11" defer></script>
 <script src="parcs.js?v=1" defer></script>
-<script src="sortida.js?v=19" defer></script>
+<script src="sortida.js?v=20" defer></script>
 <script src="assistent.js?v=13" defer></script>
 <script src="camp.js?v=8" defer></script>
-<script src="targeta.js?v=16" defer></script>
+<script src="targeta.js?v=17" defer></script>
 </body>
 </html>

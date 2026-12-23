@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=78ebd140"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/es.js?v=533e83d5"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Clima y tendencias de la nieve desde 2000 · La nieve en cifras</title>
   <meta name="description" content="Más de 25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=5184a1cc">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
   <script>(function () {
@@ -44,7 +44,7 @@
     demana('dades/web/resum_ara.json', 'no-cache').then(function (t) { return demana(JSON.parse(t).passat, 'force-cache'); }).catch(function () {});
   })();</script>
   <script type="application/ld+json">
-  {"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La nieve en cifras: clima de la nieve en el Pirineo de Cataluña desde 2000", "description": "Superficie nevada diaria por zona y orientación desde 2000 (MODIS), agua en la nieve, nieve caída y fusión (ERA5-Land), isoterma de 0 °C (XEMA) e indicadores de cada temporada en el Pirineo de Cataluña.", "url": "https://laneuenxifres.cat/es/clima.html", "inLanguage": "es", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["nieve", "Pirineo", "Cataluña", "clima", "MODIS", "ERA5-Land", "tendencia"], "spatialCoverage": {"@type": "Place", "name": "Pirineo de Cataluña", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetección MODIS (índice NDSI)", "Reanálisis ERA5-Land", "Estaciones XEMA"], "variableMeasured": ["Superficie nevada", "Agua en la nieve", "Nieve caída", "Isoterma de 0 °C", "Albedo de la nieve"], "creator": {"@id": "https://laneuenxifres.cat/sobre.html#autor"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-22", "distribution": [{"@type": "DataDownload", "name": "Indicadores por temporada desde 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadores por temporada desde 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Lista de archivos CSV, con la serie diaria de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}
+  {"@context": "https://schema.org", "@type": "Dataset", "@id": "https://laneuenxifres.cat/clima.html#dataset", "name": "La nieve en cifras: clima de la nieve en el Pirineo de Cataluña desde 2000", "description": "Superficie nevada diaria por zona y orientación desde 2000 (MODIS), agua en la nieve, nieve caída y fusión (ERA5-Land), isoterma de 0 °C (XEMA) e indicadores de cada temporada en el Pirineo de Cataluña.", "url": "https://laneuenxifres.cat/es/clima.html", "inLanguage": "es", "isAccessibleForFree": true, "isPartOf": {"@id": "https://laneuenxifres.cat/#dataset"}, "keywords": ["nieve", "Pirineo", "Cataluña", "clima", "MODIS", "ERA5-Land", "tendencia"], "spatialCoverage": {"@type": "Place", "name": "Pirineo de Cataluña", "geo": {"@type": "GeoShape", "box": "42.11 0.64 42.87 2.41"}}, "temporalCoverage": "2000-10-01/..", "measurementTechnique": ["Teledetección MODIS (índice NDSI)", "Reanálisis ERA5-Land", "Estaciones XEMA"], "variableMeasured": ["Superficie nevada", "Agua en la nieve", "Nieve caída", "Isoterma de 0 °C", "Albedo de la nieve"], "creator": {"@type": "Person", "@id": "https://laneuenxifres.cat/sobre.html#autor", "name": "Martí Roca Camps", "url": "https://laneuenxifres.cat/es/sobre.html"}, "license": "https://creativecommons.org/licenses/by/4.0/", "version": "2.0", "dateModified": "2026-12-22", "distribution": [{"@type": "DataDownload", "name": "Indicadores por temporada desde 2000", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/clima/resum.json"}, {"@type": "DataDownload", "name": "Indicadores por temporada desde 2000 (CSV)", "encodingFormat": "text/csv", "contentUrl": "https://laneuenxifres.cat/dades/csv/es/indicadors_temporada.csv"}, {"@type": "DataDownload", "name": "Lista de archivos CSV, con la serie diaria de cada temporada", "encodingFormat": "application/json", "contentUrl": "https://laneuenxifres.cat/dades/csv/index.json"}], "isBasedOn": [{"@type": "CreativeWork", "name": "MODIS MOD10A1/MYD10A1 Snow Cover (NASA)", "url": "https://nsidc.org/data/mod10a1"}, {"@type": "CreativeWork", "name": "ERA5-Land (ECMWF / Copernicus Climate Change Service)", "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"}, {"@type": "CreativeWork", "name": "XEMA, Servei Meteorològic de Catalunya", "url": "https://analisi.transparenciacatalunya.cat/"}]}
   </script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://laneuenxifres.cat/es/clima.html#pagina", "url": "https://laneuenxifres.cat/es/clima.html", "name": "Clima y tendencias", "inLanguage": "es", "isPartOf": {"@type": "WebSite", "@id": "https://laneuenxifres.cat/#web", "name": "La nieve en cifras", "url": "https://laneuenxifres.cat/es/"}, "breadcrumb": {"@id": "https://laneuenxifres.cat/es/clima.html#molla"}, "description": "Más de 25 años de nieve en el Pirineo de Cataluña: superficie nevada desde 2000 (MODIS), agua acumulada en la nieve (ERA5-Land), isoterma de 0 °C (XEMA), fusión, albedo y ranking de temporadas.", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://laneuenxifres.cat/img/og/clima_es.jpg", "width": 2400, "height": 1260}}, {"@type": "BreadcrumbList", "@id": "https://laneuenxifres.cat/es/clima.html#molla", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://laneuenxifres.cat/es/"}, {"@type": "ListItem", "position": 2, "name": "Clima y tendencias", "item": "https://laneuenxifres.cat/es/clima.html"}]}]}</script>
@@ -795,13 +795,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
 <script src="vendor/chartjs-adapter-date-fns.bundle.min.js" defer></script>
 <script src="serie-s2.js?v=2" defer></script>
 <script src="dades-web.js?v=2" defer></script>
-<script src="clima.js?v=59" defer></script>
+<script src="clima.js?v=60" defer></script>
 <script src="landsat-fotos.js?v=7" defer></script>
 <script src="atles.js?v=12" defer></script>
 <script src="grans-nevades.js?v=4" defer></script>

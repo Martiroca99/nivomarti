@@ -1,4 +1,4 @@
-"""Lectures estranyes de la XEMA: les regles de revisio/estacions.py i l'anemòmetre glaçat del mapa (xema-mapa.js). Sense xarxa.
+"""Lectures estranyes de les estacions (XEMA i Andorra): les regles de revisio/estacions.py i l'anemòmetre glaçat i les ratxes del mapa (xema-mapa.js). Sense xarxa.
 
 python3 .github/scripts/prova_estacions_xema.py     (cal node)
 """
@@ -46,9 +46,37 @@ for nom, esperat, canvis in CASOS:
 # El mateix episodi, l'endemà, ja no és nou; el dia abans encara no hi era
 assert regles(ARA - 24 * 3600, vent=lambda i: 0 if i < 120 else 4) == [] and regles(ARA - 24 * 3600, vent=lambda i: 0 if i < 160 else 4) == ['vent']
 
+# Sensor de gruix encallat: només si a tres veïnes o més el gruix canvia
+nevada, quieta = serie(lambda i: 40 + max(0, 60 - i) * 0.4), serie(lambda i: 40)
+encallada = {'38': serie(lambda i: 77 if i < 110 else 60 + i % 3)}
+te = lambda altres, s=encallada: 'encallat' in E.mira(s, ARA, altres)   # noqa: E731
+assert te([nevada] * 3) and te([nevada, nevada, quieta])
+assert not te([quieta] * 3) and not te([nevada] * 2) and not te([nevada, quieta, quieta])
+assert not te([nevada] * 3, {'38': serie(lambda i: 0 if i < 110 else 5)}), 'un 0 cm és terra escombrada'
+assert not te([nevada] * 3, {'38': serie(lambda i: 77 if i < 80 else 60)}), 'encara no fa 48 hores'
+assert E.veines({'a': ('', 2200, 42.5, 1), 'b': ('', 2300, 42.6, 1.1), 'c': ('', 1500, 42.5, 1), 'd': ('', 2200, 42.5, 2)}) == {'a': ['b'], 'b': ['a'], 'c': [], 'd': []}
+
+
+# Andorra: una lectura cada hora
+def andorra(soroll=False, **canvis):
+    sa = {'gruix': lambda i: 40, 'temp': lambda i: -5 + (i % 7) / 10, 'vent': lambda i: 3 + i % 4, 'ratxa': lambda i: 8}
+    s = {k: [(ARA - i * 3600, float(canvis.get(k, f)(i))) for i in range(120, -1, -1)] for k, f in sa.items()}
+    return sorted(E.mira({'38': s['gruix'], '32': s['temp'], '30': s['vent'], '50': s['ratxa']}, ARA, (), 3600, soroll))
+
+
+SALT = {'gruix': lambda i: 6 if i > 10 else 53}
+assert andorra() == [] and andorra(**SALT) == ['salt'] and andorra(True, **SALT) == []
+assert andorra(vent=lambda i: 0) == [], 'vent fluix: la mitjana és zero però la ratxa no'
+assert andorra(vent=lambda i: 0, ratxa=lambda i: 0) == ['vent']
+assert all(any(e[0] == n for e in E.estacions_andorra.ESTACIONS.values()) for n in E.SOROLL)
+
+# Al mapa, cada altura de vent amb la seva ratxa
+mapa = (ARREL / 'xema-mapa.js').read_text(encoding='utf-8')
+assert "VENTS = [['30', '31', '50'], ['48', '49', '53'], ['46', '47', '56']]" in mapa
+
 js = ("const fs=require('fs'),vm=require('vm'),w={};vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),{window:w,console});"
       "console.log(JSON.stringify(JSON.parse(process.argv[2]).map(v=>w.XemaMapa.glacat(v))))")
 VENTS = [([0, 0, 0, 0, 3], True), ([0, 0, 0, 3, 0], False), ([0.1, 0, 0, 0, 0, 0], False), ([0, 0, 0], False), ([], False), ([5, 4], False)]
 surt = json.loads(subprocess.run(['node', '-e', js, str(ARREL / 'xema-mapa.js'), json.dumps([v for v, _ in VENTS])], check=True, capture_output=True, text=True).stdout)
 assert surt == [x for _, x in VENTS], surt
-print('Lectures estranyes de les estacions: %d casos, i l\'anemòmetre glaçat del mapa, bé.' % len(CASOS))
+print('Lectures estranyes de les estacions: %d casos, sensors encallats, Andorra, i l\'anemòmetre glaçat del mapa, bé.' % len(CASOS))

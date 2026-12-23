@@ -5,8 +5,8 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=7d86297b"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/en.js?v=06bab8f3"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
   <meta name="description" content="How Snow in Numbers is calculated: NDSI index from Sentinel-2 images and Google Earth Engine, snow line by aspect, clouds, data sources and limitations.">
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=379a89e3">
+  <link rel="stylesheet" href="estil.min.css?v=5184a1cc">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -797,7 +797,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Satellite:</b> where the latest image sees snow, the map shows the computed depth. Where it sees none, only what has fallen since then, according to the stations, from 5&nbsp;cm up. If the image is more than 20 days old, no clipping is applied. Andorra is clipped with its own image.</li>
     <li><b>Windy stations:</b> at Espot, Salòria, Tossa Espiolets and Caborreu the wind blows the snow away, and they measure less than half of what their surroundings suggest. Their reading is shown, but they are left out of the calculation. They do count in the validation.</li>
     <li><b>Validation:</b> each station is hidden and estimated from the others. In 4,941 cases from December to April (2021 to 2026, 28 stations above 1,400&nbsp;m), the average error is 21&nbsp;cm for an average depth of 43&nbsp;cm, and r = 0.77. Simply averaging the other stations would give an error of 29&nbsp;cm. By altitude, the error is 5&nbsp;cm between 1,400 and 1,800&nbsp;m, 12 up to 2,100, 29 up to 2,300 and 23 higher up. In Andorra alone, it is 20&nbsp;cm. Where the image sees no snow, clipping lowers the error from 5 to 2&nbsp;cm on the same day and from 5 to 3&nbsp;cm after 10 days.</li>
-    <li><b>Limitations:</b> it does not show wind drifts or wind-scoured ground, nor that very steep slopes hold less snow. We tried adding whether the place is a ridge or a valley, but at our stations there is no relation. One particular spot can have much more or much less snow: when the map says between 25 and 50&nbsp;cm, 8 times out of 10 there are between 2 and 77.</li>
+    <li><b>Limitations:</b> it does not show wind drifts or wind-scoured ground, nor that very steep slopes hold less snow. We tried adding whether the place is a ridge or a valley, but at our stations there is no relation. One particular spot can have much more or much less snow.</li>
+    <li><b>Range at each point:</b> 8 out of 10 measurements fall within the range shown when you tap the map. It is wider the more snow there is, on days when the stations differ a lot, and where there are fewer of them nearby. Distance matters little: if all stations within 30&nbsp;km are removed, the mean error goes from 24 to 25&nbsp;cm. What probably matters most is how the snow changes from one slope to the next, which the stations cannot see. Above 2,700&nbsp;m there is no station to check it against.</li>
+    <li><b>Check against France:</b> we compared the model with 25 French stations at 1,400&nbsp;m or higher, close to the border, that are not used in the calculation (Météo-France, 10,286 days from 2021 to 2026). The mean error is 24&nbsp;cm for a mean depth of 49. Below 2,000&nbsp;m it leans neither way. Above that it falls short: it gives 56&nbsp;cm on average where there are 82. Adding the automatic French stations does not lower the error at our stations, so they are not used.</li>
+    <li><b>On the peak, resort and route pages:</b> it is the same calculation, done at several points of the place. On peaks, the average within 500&nbsp;m. On slopes and routes, the lowest and the highest quarter. On ski slopes, artificial and groomed snow are not included.</li>
+    <li><b>On the 3D map:</b> the same image as on the home page, draped over the relief, now or for one of the weeks you can choose.</li>
+    <li><b>In the route planner:</b> the same calculation every 25&nbsp;m along the route. The line is the 250&nbsp;m mean and the band is where 8 out of 10 measurements fall.</li>
+    <li><b>A past day:</b> the same calculation with the midday depth at each station, from November to May, since November 2021. It is clipped with the weekly satellite map, which combines the images of the previous 14 days. Where the satellite saw no snow, the map shows what has fallen since the lowest depth of those days.</li>
     <li><b>Why this method:</b> it is the same kind as the one described by <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> in the Alps (Switzerland and South Tyrol), with stations, altitude and satellite. In the Pyrenees, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno and Nogués-Bravo (2006)</a> found that linear regression and generalised additive models (GAMs) are more robust than regression trees. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> measured that depth grows with altitude up to a level and decreases at the very top. Systems with many more stations do not go much below 30&nbsp;cm of error either (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), though in places with more snow. Full calculation: <code>qualitat/gruix/calibra_gruix.py</code>.</li>
   </ul>
   </details>
@@ -810,7 +816,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Change:</b> the depth now minus the depth 24 hours ago. It drops when snow melts, settles or is blown away.</li>
     <li><b>Calculation:</b> the same spread by altitude and distance as the estimated depth, without aspect or the satellite clip. It is only drawn from 3&nbsp;cm: below that, it can be sensor noise.</li>
     <li><b>Readings left out:</b> stations where the wind strips the snow and those that jumped more than 20&nbsp;cm from one hour to the next, which is a sensor error.</li>
-    <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Snowfalls of 20&nbsp;cm or more come out too small, with an error of 12&nbsp;cm. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
+    <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Overall, big snowfalls come out right: on the 30 snowiest days, the map gives an average of 18&nbsp;cm at the stations and they measure 17. What it misses is the spot where most snow falls: when a station measures 20&nbsp;cm or more (29 on average), the map gives 18 there, because it cannot know where the peak will be. Adding precipitation from 40 stations does not fix it, so it is not used. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
     <li><b>Why 60 km:</b> in the Swiss Alps, one day's new snow is similar between stations up to about 50 or 60&nbsp;km apart, but at 5 or 10&nbsp;km it can already be quite different (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Full calculation: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
   </details>
@@ -1123,7 +1129,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   <script>document.getElementById('any').textContent = new Date().getFullYear();</script>
 </footer>
 
-<script src="comu.js?v=174"></script><i id="comu-llest" hidden></i>
+<script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script>
 (function () {
   var s = document.getElementById('csv-temporada'); if (!s) { return; }

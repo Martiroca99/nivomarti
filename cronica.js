@@ -278,15 +278,15 @@
   // text (una sola veritat). El mapa és el de la imatge de la crònica. Sense dades noves ni Earth Engine.
   var ST = {
     ca: { obre: 'Mira-la en stories', tanca: 'Tanca', km2: 'km² nevats', terr: 'del terreny per sobre de 1.000 m', hab: 'de l\'habitual per aquestes dates',
-          zones: 'Terreny nevat per zones', cota: 'Cota de neu', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
+          zones: 'Terreny nevat per zones', cota: 'Cota de neu', gruix: 'Gruix a les estacions', gruixD: 'de mitjana a {0} estacions de 2.000 m o més', cims: 'Els cims', aigua: 'Aigua a la neu', temp: 'La superfície nevada aquesta temporada (Sentinel-2)',
           sencera: 'Llegeix-la sencera', ant: '← Setmana anterior', toca: 'Toca per continuar', normal: 'normal', img: 'Imatge Sentinel-2 · {0}', story: 'Història {0} de {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineu'] },
     es: { obre: 'Mírala en stories', tanca: 'Cerrar', km2: 'km² nevados', terr: 'del terreno por encima de 1.000 m', hab: 'de lo habitual para estas fechas',
-          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
+          zones: 'Terreno nevado por zonas', cota: 'Cota de nieve', gruix: 'Espesor en las estaciones', gruixD: 'de media en {0} estaciones de 2.000 m o más', cims: 'Las cimas', aigua: 'Agua en la nieve', temp: 'La superficie nevada esta temporada (Sentinel-2)',
           sencera: 'Léela entera', ant: '← Semana anterior', toca: 'Toca para continuar', normal: 'normal', img: 'Imagen Sentinel-2 · {0}', story: 'Historia {0} de {1}',
           ZN: ['Arán', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Prepirineo'] },
     en: { obre: 'View as stories', tanca: 'Close', km2: 'km² of snow', terr: 'of the ground above 1,000 m', hab: 'of normal for the date',
-          zones: 'Snow-covered ground by zone', cota: 'Snow line', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
+          zones: 'Snow-covered ground by zone', cota: 'Snow line', gruix: 'Depth at the stations', gruixD: 'on average at {0} stations at 2,000 m or higher', cims: 'The peaks', aigua: 'Water in the snow', temp: 'Snow-covered area this season (Sentinel-2)',
           sencera: 'Read it in full', ant: '← Previous week', toca: 'Tap to continue', normal: 'normal', img: 'Sentinel-2 image · {0}', story: 'Story {0} of {1}',
           ZN: ['Aran', 'Ribagorçana', 'Pallaresa', 'Perafita', 'Cadí-Moixeró', 'Ter-Freser', 'Pre-Pyrenees'] }
   }[LANG] || null;
@@ -396,6 +396,9 @@
         vis = (pT ? '<div class="cr-st-gran">' + esc(pT.curt) + '</div><div class="cr-st-sub">' + esc(pT.que) + '</div><div class="cr-st-sub">' + hT + ' ' + esc(ST.hab) + '</div>'
           : '<div class="cr-st-gran">' + hT + '</div><div class="cr-st-sub">' + esc(ST.hab) + '</div>') +
           '<div class="cr-st-hb"><b style="width:' + Math.min(100, h / 2).toFixed(1) + '%"></b><i></i></div><small><span>0\u00a0%</span><span>100\u00a0% · ' + esc(ST.normal) + '</span><span>200\u00a0%</span></small>';
+      } else if (t === 'gruix' && x.gruix) {
+        et = ST.gruix;
+        vis = '<div class="cr-st-gran">' + esc(nf(x.gruix.cm)) + '<small>cm</small></div><div class="cr-st-sub">' + esc(ST.gruixD.replace('{0}', x.gruix.n)) + '</div>';
       } else if (t === 'cota') { et = ST.cota; vis = SVG.cota; }
       else if (t === 'cims') { et = ST.cims; vis = SVG.cims; }
       else if (t === 'aigua') { et = ST.aigua; vis = SVG.aigua; }

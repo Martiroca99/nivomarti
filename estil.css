@@ -1201,11 +1201,6 @@ html:not(.app-mobil):has(.salt-fix) { scroll-padding-top: 56px; }   /* la barra 
   :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.2); }
 }
 @media screen { :root[data-tema="fosc"] .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.2); } }
-/* De prop, la neu era tan transparent (55-62 %) que al sol les clapes es confonien amb el terreny clar: una mica més de cos i de blau */
-.leaflet-container:is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile[src*="topografic"]) .capa-neu { opacity: .72 !important; filter: brightness(.9) saturate(1.2); }
-/* De prop (fitxes), la neu va al 62 %: sobre el mapa fosc les clapes es tornaven grises i no s'assemblaven a la llegenda */
-@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) :is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { opacity: .75 !important; filter: brightness(1.2); } }
-@media screen { :root[data-tema="fosc"] :is(#f-mapa, #ll-mapa, #s-mapa):has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"])) .capa-neu { opacity: .75 !important; filter: brightness(1.2); } }
 
 /* Pàgina principal: el bloc final d'enllaços fa la mateixa amplada que la resta de seccions */
 :is(main:where(:not(.cos-pagina)), section:where(.bloc-main)).ample { max-width: 1200px; padding: 18px 32px 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
@@ -1424,6 +1419,12 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
 .ruta-llegenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .ruta-llegenda i.fr { height: 10px; background: rgba(225,29,72,.3); }
+.ruta-gruix { margin-top: 18px; }
+.ruta-gruix h4 { margin: 0 0 6px; font-size: 1rem; }
+.grafic .ruta-gruix p { margin: 0 0 8px; font-size: .9rem; color: var(--suau); }
+.grafic .ruta-gruix .lloc { height: 170px; }
+.ruta-gruix [hidden] { display: none; }
+.ruta-llegenda i.mg { height: 10px; background: rgba(37,96,204,.25); }
 .ruta-trams h4 { margin: 0 0 8px; font-size: 1rem; }
 .ruta-trams ol { margin: 0; padding-left: 1.3em; font-size: .9rem; }
 .ruta-trams li { margin: 4px 0; }
@@ -4144,7 +4145,6 @@ html.ms-obert .barra-app { display: none; }
 /* «Mode sortida» és fosc sempre: el filtre va al conjunt del mapa i les rajoles no en porten cap de seu (dos es desfarien) */
 .ms-mapa .leaflet-tile-pane .leaflet-tile.leaflet-tile { filter: none !important; }
 .ms-mapa .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.78) contrast(.92); }
-.ms-mapa .leaflet-container .capa-neu.capa-neu { filter: brightness(1.2) !important; opacity: .75 !important; }
 .ms-mapa .leaflet-container { background: #000; }
 .ms-peu { margin: 0; font-size: .76rem; color: #7f93ac; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -4806,11 +4806,43 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 .gx-escala { display: flex; margin: 5px 0 4px; font-variant-numeric: tabular-nums; }
 .gx-escala span { flex: 1 1 0; min-width: 0; }
 @media (max-width: 480px) { .gx-escala span:nth-child(10):nth-last-child(3) { font-size: 0; } .gx-escala span:nth-child(10):nth-last-child(3) i { margin-bottom: 0; } }   /* «150» no hi cap */
+#ll-gruix { grid-column: 1 / -1; }   /* fitxes: el marge d'error s'ha de poder llegir de seguida */
 .gx-modes { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
 .gx-modes button { min-height: 36px; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }
 .gx-modes button:hover { border-color: var(--neu); }
 .gx-modes button[aria-pressed="true"] { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
 @media (max-width: 800px) { .gx-modes button { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; } }
+.gx-dia { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.gruix-passat figcaption > b:first-child { display: none; }
+.gx-dia label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.gx-dia input { min-height: 36px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; }
+.gx-dia button { min-height: 36px; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }
+.gx-dia button:hover { border-color: var(--neu); }
+@media (max-width: 800px) { .gx-dia input { min-height: 44px; font-size: 16px; } .gx-dia button { min-height: 44px; } }   /* 16 px: l'iPhone no amplia la pàgina en tocar-lo */
 .gx-escala i { display: block; height: 11px; margin-bottom: 2px; }
 .gx-escala .gx-u { flex: none; align-self: flex-end; padding-left: 6px; }
 :root .anom-caixa.gx-caixa p b, :root[data-tema] .anom-caixa.gx-caixa p b, :root:not([data-tema="clar"]) .anom-caixa.gx-caixa p b { color: inherit; }
+
+/* % de neu (70 o més, 40-70, 15-40, menys de 15) a barres, llistes i indicadors: els colors dels punts del mapa (muntanya.js
+   colorsPunt). La vora fina fa que el to clar es vegi sobre el blanc. De nit, tot un to més clar: el blau fosc semblava una
+   barra buida sobre la targeta fosca (als punts del mapa no cal, que porten un contorn blanc) */
+:root { --neu-p70: #172f7a; --neu-p40: #2f86f6; --neu-p15: #a9dcff; --neu-p0: #c9a27a; --neu-vora: rgba(23, 47, 122, .5); }
+@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) { --neu-p70: #2559e6; --neu-p40: #5aa9ff; --neu-p15: #bfe6ff; --neu-vora: transparent; } }
+@media screen { :root[data-tema="fosc"] { --neu-p70: #2559e6; --neu-p40: #5aa9ff; --neu-p15: #bfe6ff; --neu-vora: transparent; } }
+:is(#r-llista .m-barra, .ll-barra) i, .ll-altres b::before { box-shadow: inset 0 0 0 1px var(--neu-vora); }
+@media (prefers-color-scheme: light) { :root:not([data-tema="fosc"]) .m-indicador :is(.m-arc, #f-arc) { filter: drop-shadow(0 0 .7px var(--neu-vora)); } }
+
+/* Mapes de prop: la neu es barreja amb el fons en lloc de tapar-lo, i els noms, els cims i les corbes es llegeixen a sota.
+   De dia enfosqueix el mapa clar; de nit aclareix el fosc. El filtre compensa la barreja, perquè la neu i les clapes facin
+   els colors de la llegenda. Sobre l'ortofoto, sense barreja (comu.js planolNeu) */
+.leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane { mix-blend-mode: multiply; }
+.leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane .capa-neu.capa-neu.capa-neu { filter: brightness(1.05) saturate(1.25); }
+:is(#f-mapa, #ll-mapa, #s-mapa):not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane .capa-neu { opacity: .8 !important; }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-tema="clar"]) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane { mix-blend-mode: screen; }
+  :root:not([data-tema="clar"]) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane .capa-neu.capa-neu.capa-neu { filter: brightness(.85) saturate(1.3); }
+}
+@media screen {
+  :is(:root[data-tema="fosc"], .ms-mapa) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane { mix-blend-mode: screen; }
+  :is(:root[data-tema="fosc"], .ms-mapa) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane .capa-neu.capa-neu.capa-neu { filter: brightness(.85) saturate(1.3); }
+}

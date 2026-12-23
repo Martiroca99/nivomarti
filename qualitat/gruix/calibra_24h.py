@@ -14,6 +14,11 @@ MODEL   canvi o neu nova = a + b · min(z, 2.200) + c · latitud + S(x, y): el m
 FORA    Les estacions escombrades pel vent (gruix_model.json, «vent») i les irregulars: les que els dies sense neu nova enlloc
         canvien més de SOROLL cm (desviació típica). Les irregulars tampoc no entren a la validació: no hi ha res fiable per comparar.
 PROVA   Cada estació de 1.400 m o més, calculada sense les seves dades, a les 7 h UTC de cada dia en què almenys 2 estacions es mouen 3 cm.
+GROSSES Quan una estació mesura 20 cm o més, el model n'hi posa menys: no sap on serà el pic, i cap mitjana de les altres no ho pot saber.
+        En conjunt no surten curtes («grossos»: els dies en què les estacions en mesuren 12 cm o més de mitjana). Provat el 23-12-2026 i
+        descartat: abast de 15, 30 i 120 km, pepita de 0,1 a 1, arrel quadrada, inflar l'estimació i afegir-hi la precipitació de 24 h de
+        40 estacions de la XEMA amb la temperatura. Amb la precipitació, l'error de tots els casos baixa de 2,25 a 2,09 cm, però el dels
+        casos de 5 cm o més puja de 5,5 a 5,6 (guany als dies grossos: 0,2 cm, interval del 95 % de 0 a 0,4).
 """
 import calendar
 import datetime as dt
@@ -118,20 +123,24 @@ def main(cau):
     out = {}
     for nom, P in (('nova', nova), ('canvi', canvi)):
         x = []
-        for v in P.values:
+        for i, v in enumerate(P.values):
             if np.nansum(np.abs(v) >= LLINDAR) < 2:
                 continue
             for t in jutges:
                 if np.isfinite(v[t]):
                     o = alts & np.isfinite(v) & (np.arange(len(v)) != t)
                     e = mo.sense(v, t)
-                    x.append((v[t], max(e, 0) if nom == 'nova' else e, v[o].mean()))
-        x = pd.DataFrame(x, columns=['obs', 'est', 'mitj']).dropna()
+                    x.append((v[t], max(e, 0) if nom == 'nova' else e, v[o].mean(), i))
+        x = pd.DataFrame(x, columns=['obs', 'est', 'mitj', 'dia']).dropna()
         g, e = x.obs.abs() >= 5, x.est - x.obs
         r = {'n': len(x), 'mae': round(e.abs().mean(), 1), 'n_5': int(g.sum()), 'obs_5': round(x.obs[g].abs().mean(), 1), 'mae_5': round(e[g].abs().mean(), 1),
              'mae_5_mitjana': round((x.mitj - x.obs)[g].abs().mean(), 1), 'biaix_5': round((e * np.sign(x.obs))[g].mean(), 1), 'r': round(float(np.corrcoef(x.est, x.obs)[0, 1]), 2),
              'n_20': int((x.obs.abs() >= 20).sum()), 'obs_20': round(x.obs[x.obs.abs() >= 20].abs().mean(), 1), 'mae_20': round(e[x.obs.abs() >= 20].abs().mean(), 1),
              'detecta_5': round(float((x.est.abs() >= LLINDAR)[g].mean()), 2), 'falsa_5': round(float((x.obs.abs() < 1)[x.est.abs() >= 5].mean()), 2)}
+        if nom == 'nova':
+            q = x[x.groupby('dia').obs.transform('mean') >= 12]
+            r['grossos'] = {'dies': int(q.dia.nunique()), 'obs': round(q.obs.mean(), 1), 'est': round(q.est.mean(), 1), 'mae': round((q.est - q.obs).abs().mean(), 1)}
+            r['est_20'] = round(x.est[x.obs >= 20].mean(), 1)
         talls = [3, 5, 10, 20, 400] if nom == 'nova' else [-400, -10, -5, -3, 3, 5, 10, 20, 400]
         marges = []
         for lo, hi in zip(talls, talls[1:]):

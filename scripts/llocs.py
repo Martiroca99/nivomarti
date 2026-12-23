@@ -213,6 +213,57 @@ class NeuGeneral:
         return {'neu': 100 * neu / (tot - dubte) if tot > dubte else 0, 'dubte': 100 * dubte / tot} if tot else None
 
 
+class Gruix:
+    """Punts per al gruix estimat de cada fitxa (gruix.js, funció llocs): altitud, índex d'orientació x 100 i si la imatge hi veia
+    neu, de la mateixa graella i amb la mateixa lectura que el mapa «Gruix de neu» de la portada."""
+
+    MAX = 36     # punts per grup: prou per a la mitjana d'uns 500 m
+
+    def __init__(self, mapa):
+        self.rel = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).convert('RGB').load()
+        self.w, self.h = Image.open(ruta('dades', 'gruix', 'relleu_2000.webp')).size
+        self.lim = llegeix('dades', 'cota', 'hipsometria.json')['limits']
+        im = Image.open(ruta(mapa['capes']['neu'])).convert('RGBA')
+        self.neu, self.nw, self.nh, self.nl = im.load(), im.size[0], im.size[1], mapa['limits']
+
+    def xy(self, lat, lon, l, w, h):
+        return int((lon - l[0][1]) / (l[1][1] - l[0][1]) * w), int((merc(l[1][0]) - merc(lat)) / (merc(l[1][0]) - merc(l[0][0])) * h)
+
+    def punt(self, x, y):
+        r, g, b = self.rel[x, y]
+        if not 1 <= b <= 7:
+            return None
+        l = self.lim
+        lon = l[0][1] + (x + .5) / self.w * (l[1][1] - l[0][1])
+        my = merc(l[1][0]) - (y + .5) / self.h * (merc(l[1][0]) - merc(l[0][0]))
+        X, Y = self.xy(math.degrees(2 * math.atan(math.exp(my)) - math.pi / 2), lon, self.nl, self.nw, self.nh)
+        dins = 0 <= X < self.nw and 0 <= Y < self.nh
+        return [570 + 10 * (r - 1), g - 128, int(dins and self.neu[X, Y][3] > 40)]
+
+    def tria(self, claus):
+        """Punts únics de la graella, repartits si n'hi ha massa."""
+        ps = [p for p in (self.punt(x, y) for x, y in dict.fromkeys(claus) if 0 <= x < self.w and 0 <= y < self.h) if p]
+        if len(ps) > self.MAX:
+            ps = [ps[int((k + .5) * len(ps) / self.MAX)] for k in range(self.MAX)]
+        return ps
+
+    def voltant(self, lat, lon, radi=500):
+        x0, y0 = self.xy(lat, lon, self.lim, self.w, self.h)
+        m = (self.lim[1][1] - self.lim[0][1]) / self.w * 111320 * math.cos(math.radians(lat))      # metres per píxel
+        k = int(radi / m) + 1
+        g = self.tria([(x0 + i, y0 + j) for j in range(-k, k + 1) for i in range(-k, k + 1) if math.hypot(i, j) * m <= radi])
+        return [g] if g else None
+
+    def baix_dalt(self, punts):
+        """punts: [(alt, lat, lon)]. El quart més baix i el quart més alt."""
+        p = sorted(q for q in punts if q[0])
+        n = len(p) // 4
+        if n < 3:
+            return None
+        g = [self.tria([self.xy(la, lo, self.lim, self.w, self.h) for _, la, lo in q]) for q in (p[:n], p[-n:])]
+        return g if all(g) else None
+
+
 # =============================== RELLEU ===============================
 class Relleu:
     def __init__(self):
@@ -453,7 +504,7 @@ def calcula():
     mapa = actual['mapa']
     data = dt.date.fromisoformat(mapa['data'])
     zones, rel, hab = Zones(), Relleu(), Habitual()
-    neu, gen = Neu20(mapa), NeuGeneral(mapa)
+    neu, gen, gx = Neu20(mapa), NeuGeneral(mapa), Gruix(mapa)
     L = llocs()
     res = {'data': mapa['data'], 'generat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cims': {}, 'estacions': {}}
 
@@ -477,6 +528,7 @@ def calcula():
              'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data)}
         if tapat:       # només hi és si passa
             c['tapat'] = js_round(tapat)
+        c['_gx'] = gx.voltant(lat, lon)
         res['cims'][ll['id']] = c
 
     osm = llegeix('dades', 'pistes_osm.json')
@@ -538,8 +590,8 @@ def calcula():
             'ha_pistes': round(len(mostres) * 0.04),     # píxels de 20 m (0,04 ha) que toquen una pista
             'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
-            'contorn': contorn(mostres)}
-    res['rutes'] = calcula_rutes(neu, zones)
+            'contorn': contorn(mostres), '_gx': gx.baix_dalt([(m['alt'], m['lat'], m['lon']) for m in mostres])}
+    res['rutes'] = calcula_rutes(neu, zones, gx, mapa['data'])
     # Un sol valor per cim: si la ruta acaba en un cim amb pàgina, l'altitud és la de la pàgina del cim
     # (rutes.json la treu de l'OSM i a vegades difereix 1 m: Puigmal 2909/2910, Puigpedrós, Maubèrme)
     for rid, rr in res['rutes'].items():
@@ -549,21 +601,32 @@ def calcula():
     return res
 
 
-def calcula_rutes(neu, zones):
+def neu_de_fora(data):
+    """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). Buit si és d'un altre dia que el mapa."""
+    if not os.path.exists(ruta('dades', 'rutes', 'neu_fora.json')):
+        return {}
+    d = llegeix('dades', 'rutes', 'neu_fora.json')
+    return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
+
+
+def calcula_rutes(neu, zones, gx, data=None):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
     terreny de 30° o més a ~60 m, i «neu continuada» des del primer punt on almenys el 70 % dels 400 m següents és neu."""
     p = ruta('dades', 'rutes', 'rutes.json')
     if not os.path.exists(p):
         return {}
-    out = {}
+    out, capes_fora = {}, neu_de_fora(data)
     for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
         ms = r['mostres']
-        cl = []
+        cl, n_apart = [], 0
         for d, lat, lon, alt, pm, om, zona in ms:
-            # Com el planificador (ruta.js): fora de les zones no hi ha mapa de neu, i un píxel buit no vol dir «sense neu»
-            # (vessant francès de la Pica d'Estats, últims metres de Molières i Finestrelles)
-            cl.append((neu.estat(lat, lon) or 'fora') if zona and zones.de(lat, lon)['dins'] else 'fora')
+            # Com el planificador (ruta.js): fora de les zones el mapa de neu és buit, i un píxel buit no vol dir «sense neu».
+            # Allà (vessant francès de la Pica d'Estats, últims metres de Molières…) mana la capa de scripts/neu_rutes.py, si n'hi ha
+            dins = bool(zona and zones.de(lat, lon)['dins'])
+            capa = neu if dins else capes_fora.get(r['id'])
+            cl.append((capa and capa.estat(lat, lon)) or 'fora')
+            n_apart += not dins and cl[-1] != 'fora'
         n = len(ms)
         compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}
         for k in cl:
@@ -592,10 +655,11 @@ def calcula_rutes(neu, zones):
         out[r['id']] = {
             'nom': r['nom'], 'zona': r['zona'], 'zones': sorted(zc, key=lambda k: -zc[k]), 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'], '_cim': r.get('cim_id'),
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
-            'parts': {k: round(100 * v / n) for k, v in compta.items()},
+            'parts': {k: round(100 * v / n) for k, v in compta.items()}, 'apart': round(100 * n_apart / n),
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
+            '_gx': gx.baix_dalt([(m[3], m[1], m[2]) for m in ms if m[6]]),
             'estat': ''.join({'neu': 'n', 'clapes': 'c', 'sense': 's', 'nuvol': 'v', 'fora': 'f'}[k] for k in cl)}
     return out
 
@@ -633,6 +697,8 @@ def lleuger(r):
     for k in ('cims', 'estacions', 'rutes'):
         for l in (q.get(k) or {}).values():
             c = l.get('corba') if isinstance(l, dict) else None
+            if isinstance(l, dict):
+                l.pop('_gx', None)      # només el fan servir les fitxes
             if isinstance(c, dict):
                 c.pop('anys', None)
                 c.pop('rang', None)

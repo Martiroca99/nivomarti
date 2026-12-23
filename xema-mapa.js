@@ -13,8 +13,8 @@
 (function () {
   'use strict';
   var SOCRATA = 'https://analisi.transparenciacatalunya.cat/resource/';
-  var V_GRUIX = '38', V_TEMP = '32', V_RATXA = '50';
-  var VENTS = [['30', '31'], ['48', '49'], ['46', '47']];   // [velocitat, direcció] a 10 m, 6 m i 2 m (el primer que hi hagi)
+  var V_GRUIX = '38', V_TEMP = '32';
+  var VENTS = [['30', '31', '50'], ['48', '49', '53'], ['46', '47', '56']];   // [velocitat, direcció, ratxa] a 10 m, 6 m i 2 m (el primer que hi hagi)
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
@@ -96,8 +96,8 @@
       var codis = Object.keys(per);
       if (!codis.length) { throw new Error('buit'); }
       FIXES.forEach(function (c) { if (codis.indexOf(c) < 0) { codis.push(c); } });
-      var llista = "('" + codis.join("','") + "')", vars = [V_TEMP, V_RATXA];
-      VENTS.forEach(function (v) { vars.push(v[0], v[1]); });
+      var llista = "('" + codis.join("','") + "')", vars = [V_TEMP];
+      VENTS.forEach(function (v) { vars.push(v[0], v[1], v[2]); });
       return Promise.all([
         socrata('yqwd-vj5e', { $select: 'codi_estacio, nom_estacio, altitud, latitud, longitud', $where: 'codi_estacio in ' + llista, $limit: 500 }),
         socrata('nzvn-apee', { $select: 'codi_estacio, codi_variable, valor_lectura, data_lectura',
@@ -129,9 +129,9 @@
             if (glacat(w[v[0]].tot)) { est.glacat = true; return true; }
             est.vent = Math.round(w[v[0]].v * 3.6);
             if (w[v[1]]) { est.dir = w[v[1]].v; }
+            if (w[v[2]]) { est.ratxa = Math.round(w[v[2]].v * 3.6); }
             return true;
           });
-          if (w[V_RATXA] && !est.glacat) { est.ratxa = Math.round(w[V_RATXA].v * 3.6); }
           if (w[V_TEMP]) { est.temp = w[V_TEMP].v; }
           return est;
         }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
@@ -174,6 +174,8 @@
   function colorGruix(g) { return g < 1 ? '#64748b' : g < 20 ? '#2563eb' : g < 50 ? '#1d4ed8' : g < 100 ? '#1e3a8a' : '#581c87'; }
   // Què diu el número dels punts: el gruix d'ara o, amb el mapa de les 24 h engegat (gruix.js), la neu nova o el canvi
   var mode = 'total', capes = [];
+  // Dia passat (gruix.js): les lectures d'aquell dia en lloc de les d'ara; null, les d'ara
+  var antigues = null;
   function valor24(e) { return e.senseDades || e.vell || e.salt || e.d24 == null ? null : mode === 'nova' ? e.nova24 : e.d24; }
   function icona24(e) {
     var v = valor24(e), zero = Math.abs(v) < 1, t = mode === 'canvi' ? signe(v) : nf(v), mida = zero ? 18 : t.length > 2 ? 30 : 26;
@@ -195,7 +197,7 @@
       className: 'xm-marca' + (neu ? ' xm-neu' : ' xm-seca') + (e.vell ? ' xm-vella' : ''),
       iconSize: [mida, mida], iconAnchor: [mida / 2, mida / 2], popupAnchor: [0, -mida / 2],
       html: '<span class="xm-punt" style="--c:' + colorGruix(e.gruix) + ';--t:' + dur.toFixed(1) + 's;--r:' + (Math.random() * 2).toFixed(2) + 's">' +
-        (neu && !e.vell ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
+        (neu && !e.vell && !e.dia ? '<i class="xm-pols"></i>' : '') + fletxa + '<b>' + (neu ? nf(e.gruix) : '<span class="xm-zero">0</span>') + '</b></span>'
     });
   }
   function fila(et, val, cls) { return '<div class="xm-f' + (cls ? ' ' + cls : '') + '"><span>' + et + '</span><b>' + val + '</b></div>'; }
@@ -212,6 +214,14 @@
         (e.darrera ? '' : ' ni abans') + '.</span> <span>Pot ser una avaria del sensor o de la transmissió.</span>' +
         '<br><span>XEMA, Servei Meteorològic de Catalunya.</span></p>' +
         '<button type="button" class="xm-mes" data-codi="' + esc(e.codi) + '">Mira els últims 15 dies</button></div>';
+    }
+    if (e.dia) {
+      h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
+      if (e.nova24 != null) { h += fila('Neu nova en 24 h', nf(e.nova24) + ' cm'); }
+      if (e.d24 != null) { h += fila('Canvi en 24 h', e.d24 === 0 ? '<span>igual</span>' : signe(e.d24) + ' cm', e.d24 > 0 ? 'xm-puja' : e.d24 < 0 ? 'xm-baixa' : ''); }
+      var q = e.dia.split('-');
+      return h + '<p class="xm-peu"><span>Gruix del migdia del ' + Number(q[2]) + ' ' + MESOS[Number(q[1]) - 1] + ' ' + q[0] + '</span><br>' +
+        (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span>' : '<span>XEMA, Servei Meteorològic de Catalunya.</span>') + '</p></div>';
     }
     h += fila('Gruix de neu', e.gruix >= 1 ? nf(e.gruix) + ' cm' : '<span>sense neu</span>');
     if (mode === 'nova' && valor24(e) != null) { h += fila('Neu nova en 24 h', nf(e.nova24) + ' cm'); }
@@ -295,6 +305,7 @@
     capes.push(function () { if (darrera) { pinta(darrera); } });
     function pinta(llista) {
       darrera = llista;
+      if (antigues) { llista = antigues.filter(function (e) { return e.alt >= ALT_MIN && !!e.andorra === (carrega === carregaAndorra); }); }
       g.clearLayers();
       llista.forEach(function (e) {
         if (mode !== 'total' && valor24(e) == null) { return; }
@@ -337,5 +348,7 @@
 
   function mostra(m) { if (m !== mode) { mode = m; capes.forEach(function (f) { f(); }); } }   // 'total', 'nova' o 'canvi'
 
-  window.XemaMapa = { mostra: mostra, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
+  function passat(llista) { if (llista !== antigues) { antigues = llista && llista.slice().sort(function (a, b) { return a.alt - b.alt; }); capes.forEach(function (f) { f(); }); } }
+
+  window.XemaMapa = { mostra: mostra, passat: passat, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();
