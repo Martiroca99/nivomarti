@@ -3077,9 +3077,25 @@ document.addEventListener('click', function (e) {
     }
   }
 
+  // Part del mapa que els controls deixen lliure: [esquerra, dalt, dreta, baix], en píxels des de cada vora.
+  // Dret, els botons de baix treuen alçada; girat, són dues columnes i treuen amplada. A dalt hi pot haver la tira del gruix (.gx-tira)
+  function marges(m) {
+    var c = m.getContainer(), q = c.getBoundingClientRect(), M = [10, 10, 10, 10];
+    if (!c.classList.contains('mapa-gran')) { return [0, 0, 0, 0]; }
+    [].forEach.call(c.querySelectorAll('.gx-tira, .mg-tanca, .leaflet-top .leaflet-control'), function (e) {
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height || e.classList.contains('leaflet-control-layers-expanded')) { return; }
+      if (e.classList.contains('gx-tira')) { M[1] = Math.max(M[1], r.bottom - q.top + 10); }
+      else if (q.height >= q.width) { M[3] = Math.max(M[3], q.bottom - r.top + 10); }
+      else if (r.left - q.left < q.width / 2) { M[0] = Math.max(M[0], r.right - q.left + 8); }
+      else { M[2] = Math.max(M[2], q.right - r.left + 8); }
+    });
+    return M;
+  }
+
+  // m.mgEnquadra (opcional, el mapa de la portada): torna la funció que enquadra el que es mirava, o null si l'usuari s'havia apropat
   function obre(m) {
     if (obert) { return; }
-    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom(), enquadra = m.mgEnquadra && m.mgEnquadra();
     obert = m; m._mgObert = true; scrollY0 = window.scrollY;
     alliberaPares(c);
     document.documentElement.classList.add('mapa-gran-obert');
@@ -3087,14 +3103,14 @@ document.addEventListener('click', function (e) {
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
     if (m.dragging && !m.dragging.enabled() && m.options.dragging !== false) { m.dragging.enable(); }
     history.pushState({ mg: 1 }, '');
-    requestAnimationFrame(function () { m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false }); });
+    requestAnimationFrame(function () { m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); } });
     var t = c.querySelector('.mg-tanca'); if (t) { t.focus({ preventScroll: true }); }
   }
   // fet: el que s'ha de fer amb el mapa ja petit (p. ex. mostrar la fitxa de sota), un cop l'historial ha tornat enrere
   function tanca(desHistorial, fet) {
     var m = obert;
     if (!m) { if (typeof fet === 'function') { fet(); } return; }
-    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom();
+    var c = m.getContainer(), centre = m.getCenter(), zoom = m.getZoom(), enquadra = m.mgEnquadra && m.mgEnquadra();
     obert = null; m._mgObert = false;
     paraGps();
     amagaAvis(m);
@@ -3103,7 +3119,7 @@ document.addEventListener('click', function (e) {
     pares.forEach(function (e) { e.classList.remove('mg-pare'); }); pares = [];
     m.closePopup();
     if (window.mapaDosDitsAplica) { window.mapaDosDitsAplica(m); }
-    m.invalidateSize({ animate: false }); m.setView(centre, zoom, { animate: false });
+    m.invalidateSize({ animate: false }); if (enquadra) { enquadra(); } else { m.setView(centre, zoom, { animate: false }); }
     window.scrollTo(0, scrollY0);
     var b = c.querySelector('.mg-obre'); if (b) { b.focus({ preventScroll: true }); }
     if (!desHistorial && history.state && history.state.mg) { despres = typeof fet === 'function' ? fet : null; history.back(); }
@@ -3140,7 +3156,7 @@ document.addEventListener('click', function (e) {
       L.circleMarker(ll, { radius: 8, weight: 3, color: '#fff', fillColor: '#2563eb', fillOpacity: 1, interactive: false, className: 'mg-jo' }).addTo(g.capa);
       if (g.primer) {
         g.primer = false;
-        var lim = m.options.maxBounds;
+        var lim = m.mgAmbit || m.options.maxBounds;
         if (lim && !L.latLngBounds(lim).contains(ll)) { avisa(m, T.fora, 3000); }
         else { amagaAvis(m); m.setView(ll, Math.max(m.getZoom(), 13)); }
       }
@@ -3182,6 +3198,7 @@ document.addEventListener('click', function (e) {
     // Mapes que no passen per «dos dits» (el de la portada es mou amb un dit i es crea abans que arribi comu.js)
     afegeix: function (m) { controls(m); m.getContainer().classList.add('mg-pot'); },
     obre: obre,
+    marges: marges,
     // Tanca el mapa gran (si n'hi ha) i després fa fet()
     tanca: function (fet) { tanca(false, fet); },
     obert: function () { return !!obert; }
