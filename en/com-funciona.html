@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=74b5e1e8"></script>
+  <script src="i18n/en.js?v=3ad36d35"></script>
   <script src="i18n/idioma.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>How the Sentinel-2 snow map works · Snow in Numbers</title>
@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Snow in Numbers">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=de6a5462">
+  <link rel="stylesheet" href="estil.min.css?v=07a2ba79">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -799,6 +799,19 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Validation:</b> each station is hidden and estimated from the others. In 4,941 cases from December to April (2021 to 2026, 28 stations above 1,400&nbsp;m), the average error is 21&nbsp;cm for an average depth of 43&nbsp;cm, and r = 0.77. Simply averaging the other stations would give an error of 29&nbsp;cm. By altitude, the error is 5&nbsp;cm between 1,400 and 1,800&nbsp;m, 12 up to 2,100, 29 up to 2,300 and 23 higher up. In Andorra alone, it is 20&nbsp;cm. Where the image sees no snow, clipping lowers the error from 5 to 2&nbsp;cm on the same day and from 5 to 3&nbsp;cm after 10 days.</li>
     <li><b>Limitations:</b> it does not show wind drifts or wind-scoured ground, nor that very steep slopes hold less snow. We tried adding whether the place is a ridge or a valley, but at our stations there is no relation. One particular spot can have much more or much less snow: when the map says between 25 and 50&nbsp;cm, 8 times out of 10 there are between 2 and 77.</li>
     <li><b>Why this method:</b> it is the same kind as the one described by <a href="https://arc.lib.montana.edu/snow-science/item/943" target="_blank" rel="noopener">Foppa et al. (2006)</a> in the Swiss Alps, with stations, altitude and satellite. In the Pyrenees, <a href="https://digital.csic.es/handle/10261/35458" target="_blank" rel="noopener">López-Moreno and Nogués-Bravo (2006)</a> found that simple models hold up better than regression trees. <a href="https://tc.copernicus.org/articles/8/2381/2014/" target="_blank" rel="noopener">Grünewald et al. (2014)</a> measured that depth grows with altitude up to a level and decreases at the very top. Systems with many more stations do not go much below 30&nbsp;cm of error either (<a href="https://tc.copernicus.org/articles/20/3187/2026/" target="_blank" rel="noopener">Alps, 2026</a>), though in places with more snow. Full calculation: <code>qualitat/gruix/calibra_gruix.py</code>.</li>
+  </ul>
+  </details>
+
+  <h3 id="gruix-24h">New snow and change in 24 h <span class="beta">BETA</span></h3>
+  <p>With the button on, below the map you can also choose how much snow has fallen and how much the depth has changed in the last 24 hours. When 5&nbsp;cm or more falls, the average error at one point is about 6&nbsp;cm.</p>
+  <details class="plec"><summary>More details</summary>
+  <ul>
+    <li><b>New snow:</b> the largest rise in depth within the 24 hours, using 3-hour medians. Settling during the snowfall is not added back, so it can fall short. Snow brought by the wind counts as if it were new.</li>
+    <li><b>Change:</b> the depth now minus the depth 24 hours ago. It drops when snow melts, settles or is blown away.</li>
+    <li><b>Calculation:</b> the same spread by altitude and distance as the estimated depth, without aspect or the satellite clip. It is only drawn from 3&nbsp;cm: below that, it can be sensor noise.</li>
+    <li><b>Readings left out:</b> stations where the wind strips the snow and those that jumped more than 20&nbsp;cm from one hour to the next, which is a sensor error.</li>
+    <li><b>Validation:</b> hiding each station, December to April from 2021 to 2026. In the 3,029 cases with 5&nbsp;cm of new snow or more (12&nbsp;cm on average), the error is 5.5&nbsp;cm; with the average of the other stations it would be 6.1. Snowfalls of 20&nbsp;cm or more come out too small, with an error of 12&nbsp;cm. For the change in depth, the error is 5.9&nbsp;cm when it changes by 5&nbsp;cm or more.</li>
+    <li><b>Why 60 km:</b> in the Swiss Alps, one day's new snow is similar between stations up to about 50 or 60&nbsp;km apart, but at 5 or 10&nbsp;km it can already be quite different (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Full calculation: <code>qualitat/gruix/calibra_24h.py</code>.</li>
   </ul>
   </details>
 
