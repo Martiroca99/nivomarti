@@ -29,7 +29,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Neu en xifres">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="estil.min.css?v=42a935b0">
+  <link rel="stylesheet" href="estil.min.css?v=831e682f">
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
 <!-- idiomes:inici (generat per scripts/idiomes.py) -->
@@ -814,6 +814,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Lectures que no hi entren:</b> les estacions on el vent s'emporta la neu i les que han saltat més de 20&nbsp;cm d'una hora a l'altra, que és un error del sensor.</li>
     <li><b>Validació:</b> amagant cada estació, de desembre a abril del 2021 al 2026. En els 3.029 casos amb 5&nbsp;cm de neu nova o més (de mitjana, 12&nbsp;cm), l'error és de 5,5&nbsp;cm; amb la mitjana de les altres estacions seria de 6,1. En conjunt, les nevades grosses surten bé: els 30 dies amb més neu, el mapa dona 18&nbsp;cm de mitjana a les estacions i elles en mesuren 17. El que falla és el punt on més en cau: quan una estació en mesura 20&nbsp;cm o més (29 de mitjana), el mapa n'hi posa 18, perquè no pot saber on serà el pic. Afegir-hi la precipitació de 40 estacions no ho arregla, i no es fa servir. Per al canvi de gruix, l'error és de 5,9&nbsp;cm quan canvia 5&nbsp;cm o més.</li>
     <li><b>Per què 60 km:</b> als Alps suïssos, la neu nova d'un dia s'assembla entre estacions fins a uns 50 o 60&nbsp;km, però a 5 o 10&nbsp;km ja pot ser força diferent (<a href="https://cambridge.org/core/services/aop-cambridge-core/content/view/AF6A666D6EED55EB93F2EE4AF8014941/S0260305500252749a.pdf/spatial-variability-of-new-snow-amounts-derived-from-a-dense-network-of-alpine-automatic-stations.pdf" target="_blank" rel="noopener">Egli, 2008</a>). Càlcul complet: <code>qualitat/gruix/calibra_24h.py</code>.</li>
+  </ul>
+  </details>
+
+  <h4 id="gruix-canvi">Quant ha canviat el gruix en un cim <span class="beta">BETA</span></h4>
+  <p>A la fitxa de cada cim hi ha també quants centímetres ha guanyat o perdut en 24 hores i en 7 dies. Només hi surt un número quan el canvi és prou gran per saber si el gruix puja o baixa: 5&nbsp;cm en 24 hores i 10&nbsp;cm en 7 dies. Per sota, la fitxa diu «sense canvi clar».</p>
+  <details class="plec"><summary>Més detalls</summary>
+  <ul>
+    <li><b>Càlcul:</b> el mateix del mapa de canvi en 24 h, aplicat al cim. Per als 7 dies es fa servir el gruix d'ara menys el de fa una setmana a cada estació. Un cim no pot haver guanyat més neu de la que s'hi estima ara.</li>
+    <li><b>Per què aquests llindars:</b> amagant cada estació, de desembre a abril del 2021 al 2026, l'error mitjà és de 2,5&nbsp;cm en 24 hores i de 7,9&nbsp;cm en 7 dies. Quan el càlcul dona 5 i 10&nbsp;cm o més, l'estació ha anat cap al mateix costat unes 8 de cada 10 vegades, i cap al contrari, 1 de cada 10.</li>
+    <li><b>Marge:</b> on ha quedat el canvi mesurat 8 de cada 10 vegades. És ample: el dia que una estació canvia 5&nbsp;cm o més, l'error mitjà és de 6&nbsp;cm en 24 hores i de 10&nbsp;cm en 7 dies.</li>
+    <li><b>Què no sabem:</b> no hi ha cap estació per sobre dels 2.700&nbsp;m, i als cims el vent hi mou molta neu. Per això la fitxa ensenya al costat el canvi mesurat a l'estació alta més propera.</li>
+    <li><b>Comparar dos llocs:</b> al <a href="laboratori.html#m=z&amp;la=pica-estats&amp;lb=puigmal">laboratori</a>, si la diferència entre dos llocs és més petita que l'error mitjà del gruix (uns 26&nbsp;cm), no es diu quin en té més. Quan és més gran, el càlcul encerta quin en té més en el 83&nbsp;% de 7.997 parelles d'estacions.</li>
+    <li><b>La temporada en moviment:</b> el botó «Reprodueix la temporada» repeteix, dia a dia, el càlcul dels dies passats, amb la meitat de resolució perquè vagi seguit. Una temporada sencera va de tres en tres dies. En aturar-la, aquell dia es torna a calcular amb tot el detall.</li>
+    <li><b>Càlcul complet:</b> <code>qualitat/gruix/valida_canvi.js</code>.</li>
   </ul>
   </details>
 

@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=32" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=33" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -464,13 +464,19 @@ def xifra(et, val, det):
 TGX = {
     'ca': {'et': 'Gruix de neu estimat', 'espera': "es calcula amb les lectures d'ara de les estacions", 'falla': 'ara no es pot calcular: falten lectures de les estacions',
            'cim': 'de mitjana al voltant del cim (500\u00a0m)', 'estacio': 'de neu natural, de baix a dalt de les pistes', 'ruta': 'de la part baixa a la part alta de la ruta',
-           'marge': '. En un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'marge2': '. A dalt, en un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'gens': 'Quasi gens', 'com': 'estimació, no mesura'},
+           'marge': '. En un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'marge2': '. A dalt, en un punt concret, 8 de cada 10 vegades són entre {0} i {1}\u00a0cm', 'gens': 'Quasi gens', 'com': 'estimació, no mesura',
+           'canvi': {'dia': 'Canvi en 24 h', 'set': 'Canvi en 7 dies', 'clar': 'sense canvi clar', 'poc': 'menys de {0}\u00a0cm: no se sap si puja o baixa', 'marge': '8 de cada 10 vegades, entre {0} i {1}\u00a0cm',
+                     'falta': 'falten lectures', 'mes': 'Mesurat a {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' i {0} en 7 dies', 'zero': 'cap canvi', 'compara': 'Compara\'l amb un altre lloc'}},
     'es': {'et': 'Espesor de nieve estimado', 'espera': 'se calcula con las lecturas de ahora de las estaciones', 'falla': 'ahora no se puede calcular: faltan lecturas de las estaciones',
            'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
-           'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida'},
+           'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida',
+           'canvi': {'dia': 'Cambio en 24 h', 'set': 'Cambio en 7 días', 'clar': 'sin cambio claro', 'poc': 'menos de {0}\u00a0cm: no se sabe si sube o baja', 'marge': '8 de cada 10 veces, entre {0} y {1}\u00a0cm',
+                     'falta': 'faltan lecturas', 'mes': 'Medido en {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' y {0} en 7 días', 'zero': 'ningún cambio', 'compara': 'Compáralo con otro lugar'}},
     'en': {'et': 'Estimated snow depth', 'espera': 'computed from current station readings', 'falla': 'cannot be computed right now: station readings are missing',
            'cim': 'on average around the summit (500\u00a0m)', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
-           'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement'}}
+           'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement',
+           'canvi': {'dia': 'Change in 24 h', 'set': 'Change in 7 days', 'clar': 'no clear change', 'poc': 'less than {0}\u00a0cm: too small to tell up from down', 'marge': '8 times out of 10, between {0} and {1}\u00a0cm',
+                     'falta': 'readings missing', 'mes': 'Measured at {0} ({1}\u00a0m, {2}\u00a0km away): {3} in 24\u00a0h', 'mes7': ' and {0} in 7 days', 'zero': 'no change', 'compara': 'Compare it with another place'}}}
 
 
 def xifra_gruix(c, l):
@@ -483,7 +489,8 @@ def dades_gruix(c, l, tipus):
         return {}
     src = open(os.path.join(ARREL, 'index.html'), encoding='utf-8').read()
     t = TGX[l]
-    return {'gx': {'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
+    canvi = {'alt': c['alt'], 'canvi': t['canvi']} if tipus == 'cim' else {}      # el canvi en 24 h i en 7 dies, només als cims
+    return {'gx': {**canvi, 'p': c['_gx'], 'js': [re.search(x + r'\.js\?v=\d+', src).group(0) for x in ('xema-mapa', 'gruix')],
                    't': {'que': t[tipus], 'marge': t['marge' if tipus == 'cim' else 'marge2'], 'gens': t['gens'], 'com': t['com'], 'falla': t['falla']}}}
 
 

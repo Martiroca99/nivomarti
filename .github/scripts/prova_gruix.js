@@ -50,7 +50,7 @@ for (const f of fs.readdirSync(dies)) {
 const portada = fs.readFileSync(path.join(arrel, 'index.html'), 'utf8');
 for (const f of ['xema-mapa', 'gruix']) {
   const v = portada.match(new RegExp('\\b' + f + '\\.js\\?v=\\d+'))[0];
-  for (const q of ['ruta.js', 'neu3d.js']) { if (!fs.readFileSync(path.join(arrel, q), 'utf8').includes("'" + v + "'")) { mal++; console.error(q + ' no fa servir ' + v); } }
+  for (const q of ['ruta.js', 'neu3d.js', 'laboratori.js']) { if (!fs.readFileSync(path.join(arrel, q), 'utf8').includes("'" + v + "'")) { mal++; console.error(q + ' no fa servir ' + v); } }
 }
 if (!n || mal) { process.exit(1); }
 console.log(`Gruix estimat: ${n} casos iguals (diferència màxima ${pitjor.toFixed(3)} cm).`);

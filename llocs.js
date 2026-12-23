@@ -74,10 +74,34 @@
   // ---------- Gruix estimat ara (gruix.js, la mateixa regla que el mapa «Gruix de neu» de la portada) ----------
   // Es demana quan la xifra s'acosta a la pantalla. És una estimació amb un error gran: sempre amb el marge al costat.
   var gx = document.getElementById('ll-gruix');
+  // Canvi en 24 h i en 7 dies: el número només surt quan és prou gran per saber si puja o baixa (gruix.js «canvis»). A sota, el que
+  // ha mesurat l'estació alta més propera, que és una mesura i no una estimació.
+  function canviGruix(c, t) {
+    function el(nom, classe, text) { var x = document.createElement(nom); if (classe) { x.className = classe; } if (text) { x.textContent = text; } return x; }
+    function omple(s, l) { return s.replace(/\{(\d)\}/g, function (m, i) { return l[i]; }); }
+    function signe(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v); }
+    function mesurat(v) { return v ? signe(v) + '\u00a0cm' : t.zero; }
+    var caixa = el('div', 'll-canvi');
+    ['dia', 'set'].forEach(function (q) {
+      var x = c[q], d = el('div');
+      d.appendChild(el('span', 'll-canvi-et', t[q]));
+      d.appendChild(el('b', x && x.v ? (x.v > 0 ? 'puja' : 'baixa') : '', !x ? '–' : x.v ? '≈ ' + signe(x.v) + '\u00a0cm' : t.clar));
+      d.appendChild(el('small', '', !x ? t.falta : x.v ? omple(t.marge, [signe(x.p10), signe(x.p90)]) : omple(t.poc, [x.llindar])));
+      caixa.appendChild(d);
+    });
+    var m = c.mes, l = document.documentElement.lang, peu = el('p');
+    if (m) {
+      var alt = Math.round(m.alt).toString().replace(/(\d)(?=\d{3}$)/, '$1' + (l === 'en' ? ',' : '.'));
+      peu.textContent = omple(t.mes, [m.nom, alt, Math.max(1, Math.round(m.km)), mesurat(m.dia)]) + (m.set == null ? '' : omple(t.mes7, [mesurat(m.set)])) + '. ';
+    }
+    var a = el('a', '', t.compara); a.href = (l === 'ca' ? '' : l + '/') + 'laboratori.html#m=z&la=' + L0.id;
+    peu.appendChild(a); caixa.appendChild(peu);
+    return caixa;
+  }
   if (gx && L0 && L0.gx) {
     var vaGruix = function () {
       var t = L0.gx.t, val = gx.querySelector('.valor'), det = gx.querySelector('.detall');
-      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p); }).then(function (r) {
+      carrega(L0.gx.js).then(function () { return window.Gruix.llocs(L0.data, L0.lat, L0.lon, L0.gx.p, L0.gx.alt); }).then(function (r) {
         var v = r.grups.map(function (q) { return q.g < 5 ? 0 : Math.round(q.g / 5) * 5; }), dalt = r.grups[r.grups.length - 1];
         var tot = v[v.length - 1] === 0 && v[0] === 0;
         val.textContent = tot ? t.gens : '≈ ' + (v.length > 1 && v[0] !== v[1] ? v[0] + ' → ' + v[1] : v[v.length - 1]) + ' cm';
@@ -85,6 +109,7 @@
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
+        if (r.canvi && L0.gx.canvi) { gx.appendChild(canviGruix(r.canvi, L0.gx.canvi)); }
       }).catch(function () { det.textContent = t.falla; });
     };
     if ('IntersectionObserver' in window) {

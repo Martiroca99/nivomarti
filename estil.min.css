@@ -1312,6 +1312,7 @@ html.v3d-obert,html.v3d-obert body{overflow: hidden}
 .lab-zona-lletra{flex: none;width: 22px;height: 22px;border-radius: 50%;background: var(--zc);color: #fff;font-size: .78rem;font-weight: 700;display: grid;place-items: center}
 .lab-zona-gran{font-size: 2.1rem;font-weight: 700;color: var(--zc);line-height: 1.1;margin-top: 8px;font-variant-numeric: tabular-nums}
 .lab-zona-gran small{font-size: 1.1rem}
+.lab-zona-text{font-size: 1.5rem;line-height: 1.54}
 .lab-zona-sub{font-size: .8rem;color: var(--suau);margin-bottom: 6px}
 .lab-zona dl{margin: 0;display: grid;gap: 3px}
 .lab-zona dl div{display: flex;justify-content: space-between;gap: 8px;font-size: .86rem;border-top: 1px dashed var(--targeta-vora);padding-top: 3px}
@@ -3011,6 +3012,11 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .gx-escala span{flex: 1 1 0;min-width: 0}
 @media (max-width: 480px){.gx-escala span:nth-child(10):nth-last-child(3){font-size: 0}.gx-escala span:nth-child(10):nth-last-child(3) i{margin-bottom: 0}}
 #ll-gruix{grid-column: 1 / -1}
+.ll-canvi{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(200px,100%),1fr));gap: 10px 22px;margin-top: 12px;padding-top: 10px;border-top: 1px solid var(--targeta-vora)}
+.ll-canvi-et{display: block;font-size: .85rem;color: var(--suau)}
+.ll-canvi b{display: block;font-size: 1.15rem;line-height: 1.3;color: var(--text)}
+.ll-canvi small{display: block;font-size: .8rem;line-height: 1.4;color: var(--suau)}
+.ll-canvi p{grid-column: 1 / -1;margin: 0;font-size: .85rem;line-height: 1.5;color: var(--suau)}
 .gx-modes{position: relative;z-index: 2;display: flex;flex-wrap: wrap;gap: 6px;margin: 2px 0 10px}
 .gx-modes button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
 .gx-modes button:hover{border-color: var(--neu)}
@@ -3022,6 +3028,9 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .gx-dia input{min-height: 36px;padding: 4px 8px;font: inherit;color: var(--text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px}
 .gx-dia button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
 .gx-dia button:hover{border-color: var(--neu)}
+.gx-dia button svg{width: 1em;height: 1em;margin-right: 6px;vertical-align: -.12em;fill: none;stroke: currentColor;stroke-width: 2.2;stroke-linejoin: round;stroke-linecap: round}
+.gx-film b{min-width: 8.5em;font-variant-numeric: tabular-nums}
+.gx-film input[type="range"]{flex: 1 1 100%;min-width: 0;padding: 0;border: 0;background: transparent;accent-color: #1f5fd1;touch-action: pan-y}
 @media (max-width: 800px){.gx-dia input{min-height: 44px;font-size: 16px}.gx-dia button{min-height: 44px}}
 .gx-escala i{display: block;height: 11px;margin-bottom: 2px}
 .gx-escala .gx-u{flex: none;align-self: flex-end;padding-left: 6px}
