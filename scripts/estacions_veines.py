@@ -59,7 +59,7 @@ def baixa(url):
     for intent in range(3):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)'})
-            with urllib.request.urlopen(r, timeout=90) as f:
+            with urllib.request.urlopen(r, timeout=45) as f:
                 m = f.headers.get('Last-Modified')
                 return f.read(), parsedate_to_datetime(m) if m else None
         except OSError:
