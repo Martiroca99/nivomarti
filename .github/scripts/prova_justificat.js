@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 const ARREL = path.resolve(__dirname, '..', '..');
 const PAGINES = process.env.JUST_PAGINES ? process.env.JUST_PAGINES.split(',') : ['index.html', 'muntanya.html#pica-estats', 'clima.html',
   'hidrologia.html', 'neu3d.html', 'laboratori.html', 'validacio.html', 'cronica.html', 'com-funciona.html', 'postals.html', 'premsa.html',
-  'sobre.html', 'sortida.html', '404.html', 'offline.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html',
+  'sobre.html', 'sortida.html', '404.html', 'offline.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html',
   'panell.html', 'panell.html?zona=ribagorcana', 'butlleti.html', 'full-sortida.html'];
 const IDIOMES = (process.env.JUST_IDIOMES || 'ca,es,en').split(',');
 const FORA = 'button, nav, h1, h2, h3, h4, h5, h6, th, td, dt, label, summary, pre, .formula:not(.cita), .subtitol, .etiqueta, .et, .valor, ' +

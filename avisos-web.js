@@ -159,10 +159,10 @@
     var r = null;
     try { r = JSON.parse(localStorage.getItem('raco')); } catch (e) { r = null; }
     if (!r || !r.t || !r.nom) { return Promise.resolve(null); }
-    var k = r.tipus === 'cim' ? 'cims' : r.tipus === 'estacio' ? 'estacions' : null;
+    var k = { cim: 'cims', estacio: 'estacions', refugi: 'refugis' }[r.tipus];
     var zP = r.t === 'zona' ? Promise.resolve(r.id) : r.zona ? Promise.resolve(r.zona)
       : !k || !r.id ? Promise.resolve(null)
-      : fetch('dades/llocs.json').then(function (x) { return x.json(); }).then(function (ll) { return (ll[k] && ll[k][r.id] && ll[k][r.id].zona) || null; }).catch(function () { return null; });
+      : fetch('dades/llocs.json').then(function (x) { return x.json(); }).then(function (ll) { return (ll[k] && ll[k][String(r.id).replace(/^ref-/, '')] && ll[k][String(r.id).replace(/^ref-/, '')].zona) || null; }).catch(function () { return null; });
     return zP.then(function (z) {
       var i = ZONES.indexOf(z);
       return { nom: r.t === 'zona' && i === 0 ? FRASE[0] : r.nom, zona: z, frase: i < 0 ? null : FRASE[i], tema: i < 0 ? null : 'neu-en-xifres-z' + i + '-' + LANG };

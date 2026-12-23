@@ -131,11 +131,11 @@
     } });
   });
 
-  // Cims, estacions i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes «Altres…» de la pàgina
+  // Cims, estacions, refugis i rutes: lliscar canvia de lloc, en el mateix ordre que les llistes «Altres…» de la pàgina
   // (scripts/llocs_pagines.py: cims d'alt a baix; estacions i rutes per nom). La pàgina es mou una mica amb el dit.
   var L0 = window.LLOC;
-  if (L0 && L0.id && /^(cim|estacio|ruta)$/.test(L0.tipus)) {
-    var CLAUS = { cim: 'cims', estacio: 'estacions', ruta: 'rutes' }, clau = CLAUS[L0.tipus], ordre = null;
+  if (L0 && L0.id && /^(cim|estacio|refugi|ruta)$/.test(L0.tipus)) {
+    var CLAUS = { cim: 'cims', estacio: 'estacions', refugi: 'refugis', ruta: 'rutes' }, clau = CLAUS[L0.tipus], idL = String(L0.id).replace(/^ref-/, ''), ordre = null;
     var main = document.querySelector('main') || document.body, pista = null;
     var llista = fetch('dades/llocs.json').then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }).then(function (d) {
       var c = d[clau] || {};
@@ -155,7 +155,7 @@
     function vei(dir) {
       if (!ordre) { return null; }
       var i = -1;
-      for (var k = 0; k < ordre.length; k++) { if (ordre[k].id === L0.id) { i = k; } }
+      for (var k = 0; k < ordre.length; k++) { if (ordre[k].id === idL) { i = k; } }
       if (i < 0) { return null; }
       return ordre[(i + dir + ordre.length) % ordre.length];
     }
