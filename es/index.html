@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=664de8d4"></script>
+  <script src="i18n/es.js?v=21abeaa8"></script>
   <script src="i18n/idioma.js?v=13"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=8adacc8a">
+  <link rel="stylesheet" href="estil.min.css?v=152c75bd">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -156,10 +156,12 @@
     .regions-menu a[aria-current] { font-weight: 700; }
     /* Una altra regió al mapa: contorn blanc sense omplir (les zones analitzades el tenen taronja) i tota la forma es pot clicar; en
        passar-hi, s'aclareix una mica. Andorra no porta cap rètol (Martí, 22-XII-2026: es notava massa); el botó de tornada, sí. */
-    .regio-contorn { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s, stroke-width .2s; }
-    .regio-contorn.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-contorn { stroke: none; fill: #fff; fill-opacity: 0; transition: fill-opacity .2s; }
     .regio-sobre .regio-contorn { fill-opacity: .15; }
-    .regio-sobre .regio-contorn.destaca { stroke-width: 3; }
+    /* La línia va a part de la forma: a cada frontera n'hi ha una de sola (scripts/contorns_regions.py) */
+    .regio-linia { stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4; stroke-opacity: .85; fill: none; transition: stroke-width .2s; filter: drop-shadow(0 0 1.5px rgba(10, 25, 50, .9)); }   /* l'ombra: que es vegi també sobre la neu */
+    .regio-linia.destaca { stroke-width: 2; stroke-dasharray: none; stroke-opacity: 1; }
+    .regio-sobre .regio-linia.destaca { stroke-width: 3; }
     .regio-nom { width: 0 !important; height: 0 !important; }
     .regio-nom a { position: absolute; pointer-events: auto; --punta: 50%; left: 0; bottom: 7px; transform: translateX(calc(-1 * var(--punta))); transform-origin: var(--punta) 100%; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 9px;
       box-sizing: border-box; min-height: 44px; padding: 6px 13px; border: 2px solid #fff; border-radius: 14px; white-space: nowrap; background: linear-gradient(135deg, #12345f, #1f6feb);
@@ -1308,7 +1310,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=181" defer></script>
+<script src="comu.js?v=183" defer></script>
 <script src="origen.js?v=8" defer></script>
 
 <script>
@@ -3005,9 +3007,10 @@ quanScripts(function () {
     var topo = fons('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17,
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA)' });
     orto.addTo(mapaL);   // de fons, l'ortofoto: la neu es pinta en blanc a sobre (comu.js colorNeuSegonsFons)
+    if (window.fonsRegions) { window.fonsRegions(mapaL, orto); }
     var rgb = L.imageOverlay(m.capes.rgb + v, m.limits, { opacity: 1, attribution: 'Sentinel-2 © Copernicus' });   // opcional, apagada per defecte
     // Neu: peces a resolució completa (20 m) si n'hi ha; si no, la imatge general
-    var neu = capaNeu(m, { opacity: 0.9, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
+    var neu = capaNeu(m, { opacity: 0.9, grup: true, className: 'capa-neu', attribution: 'Neu: Sentinel-2 © Copernicus' });
     neu.color('blanc').addTo(mapaL);
     var previa = document.querySelector('#mapa-int .mapa-previa');
     if (previa) { setTimeout(function () { previa.classList.add('fora'); setTimeout(function () { previa.remove(); }, 400); }, 700); }
@@ -3248,7 +3251,7 @@ quanScripts(function () {
       var caixa = mapaL.getContainer();
       // La neu de les altres regions, quan el mapa ja té la del Pirineu català. Si la seva imatge és d'un altre dia, es diu al peu
       var posaNeu = function () {
-        window.neuRegions(neu, gj, { opacity: 0.9, className: 'capa-neu' }).then(function (rs) {
+        window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
           if (!rs.length) { return; }
           rs.forEach(function (r) { limRegions.extend(r.actual.mapa.limits); }); limitaMobil();
           if (rs.some(function (r) { return r.actual.visible < 100; })) { document.getElementById('ll-dubte').hidden = false; }
@@ -3258,7 +3261,7 @@ quanScripts(function () {
         });
       };
       if (window.neuRegions && gj.features.some(function (f) { return f.properties.neu; })) { if (window.requestIdleCallback) { requestIdleCallback(posaNeu, { timeout: 2500 }); } else { setTimeout(posaNeu, 800); } }
-      L.geoJSON(gj, { style: function (f) { return { className: 'regio-contorn' + (f.properties.retol === false ? ' destaca' : '') }; }, onEachFeature: function (f, capa) {
+      L.geoJSON(gj, { style: { className: 'regio-contorn' }, onEachFeature: function (f, capa) {
         var r = f.properties, cap = window.I18N ? I18N.idioma + '/' + r.href.replace('./', '') : r.href;   // a es/ i en/, la regió en el mateix idioma
         // Amb el mapa molt apropat, un clic no ha de canviar de pàgina: cal que es vegi el botó o, si no en té, tota la regió (o que el mapa sigui lluny: n'hi ha que no hi caben)
         var entra = function () { return (r.retol === false && mapaL.getZoom() <= 9.5) || mapaL.getBounds().contains(r.retol === false ? capa.getBounds() : r.punt); };
@@ -3285,6 +3288,7 @@ quanScripts(function () {
           if (!dins.equals(lloc)) { boto.setLatLng(mapaL.containerPointToLatLng(dins)); }
         }
       } }).addTo(mapaL).bringToBack();
+      L.geoJSON(gj.linies || [], { interactive: false, style: function (f) { return { className: 'regio-linia' + (f.properties.retol ? '' : ' destaca') }; } }).addTo(mapaL);
     }).catch(function () {});   // sense el contorn, queda el botó
     carrega('dades/zones.geojson').then(function (gj) {
       zonesGeo = gj;
@@ -4009,7 +4013,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=9" defer></script>
-<script src="diari.js?v=10" defer></script>
+<script src="diari.js?v=11" defer></script>
 <script src="targeta.js?v=20" defer></script>
 </body>
 </html>
