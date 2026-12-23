@@ -1,0 +1,43 @@
+name: Rellotge
+
+# Llegeix les estacions d'Andorra cada 20 minuts. Els horaris de GitHub («schedule») no serveixen: el 23-XII-2026 va fer 1 de les
+# 30 lectures programades en 10 hores. Aquí l'espera la fa el temporitzador de l'entorn «rellotge» (Settings > Environments >
+# rellotge > Wait timer: 20 minutes), que no ocupa cap màquina. En acabar, demana la lectura i es torna a engegar.
+# Si la cadena es trenca, la reprèn la propera publicació del web o l'horari. Per aturar-la: Actions > Rellotge > Disable workflow.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publica el web"]
+    types: [completed]
+  schedule:
+    - cron: '53 * * * *'
+
+permissions:
+  actions: write
+
+concurrency:                    # un sol rellotge: els que arriben mentre n'hi ha un d'esperant fan cua i se substitueixen
+  group: rellotge
+  cancel-in-progress: false
+
+jobs:
+  tic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: rellotge
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Demana la lectura i torna a engegar el rellotge
+        run: |
+          # Sense el temporitzador, la cadena giraria sense parar: només es torna a engegar si de debò ha esperat
+          creat=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          espera=$(( $(date +%s) - $(date -d "$creat" +%s) ))
+          echo "Ha esperat $espera s"
+          if [ "$espera" -lt 600 ]; then
+            echo "::notice::L'entorn «rellotge» no té el temporitzador posat: no es torna a engegar."
+            exit 0
+          fi
+          gh workflow run estacions-andorra.yml --ref main || echo "::warning::No s'ha pogut demanar la lectura"
+          gh workflow run rellotge.yml --ref main

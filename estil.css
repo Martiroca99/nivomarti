@@ -1196,6 +1196,9 @@ html:not(.app-mobil):has(.salt-fix) { scroll-padding-top: 56px; }   /* la barra 
 /* Mode fosc: el mapa topogràfic en color de l'ICGC s'apaga una mica (el vel fosc fa la resta) */
 @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); } }
 :root[data-tema="fosc"] .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: brightness(.94); }
+/* Planificador de rutes: el topogràfic en color es torna fosc de debò (a la nit enlluernava). En imprimir, el mapa clar */
+@media screen and (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) #ruta-mapa .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
+@media screen { :root[data-tema="fosc"] #ruta-mapa .leaflet-tile:is([src*="/topografic/"], .topo-net) { filter: invert(1) hue-rotate(180deg) brightness(1.12) contrast(.8) saturate(.7); } }
 /* Sobre el fons fosc, la capa de neu s'aclareix una mica perquè ressalti igual que en mode clar */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="clar"]) .leaflet-container:has(.leaflet-tile:is([src*="topografic-gris"], [src*="/topografic/"], .topo-net)) .capa-neu { filter: brightness(1.45) saturate(1.15); }
@@ -4792,7 +4795,12 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 .gx-caixa[hidden] { display: none !important; }
 .gx-escala { display: flex; margin: 5px 0 4px; font-variant-numeric: tabular-nums; }
 .gx-escala span { flex: 1 1 0; min-width: 0; }
-@media (max-width: 480px) { .gx-escala span:nth-child(10) { font-size: 0; } .gx-escala span:nth-child(10) i { margin-bottom: 0; } }   /* «150» no hi cap */
+@media (max-width: 480px) { .gx-escala span:nth-child(10):nth-last-child(3) { font-size: 0; } .gx-escala span:nth-child(10):nth-last-child(3) i { margin-bottom: 0; } }   /* «150» no hi cap */
+.gx-modes { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.gx-modes button { min-height: 36px; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }
+.gx-modes button:hover { border-color: var(--neu); }
+.gx-modes button[aria-pressed="true"] { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
+@media (max-width: 800px) { .gx-modes button { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; } }
 .gx-escala i { display: block; height: 11px; margin-bottom: 2px; }
 .gx-escala .gx-u { flex: none; align-self: flex-end; padding-left: 6px; }
 :root .anom-caixa.gx-caixa p b, :root[data-tema] .anom-caixa.gx-caixa p b, :root:not([data-tema="clar"]) .anom-caixa.gx-caixa p b { color: inherit; }

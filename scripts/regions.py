@@ -25,6 +25,18 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'https://laneuenxifres.cat/'
 AVIS = '<!-- Generat per scripts/regions.py a partir d\'index.html: no l\'editis a mà -->'
 
+
+def validacio(carpeta):
+    """Una frase amb el resultat de comparar el mapa amb les estacions de la regió (qualitat/valida_andorra.py)."""
+    with open(os.path.join(ARREL, carpeta, 'dades', 'validacio.json'), encoding='utf-8') as f:
+        v = json.load(f)
+    f, g = v['fiables'], v['neu_10cm']
+    return ('contrastat amb %d estacions d\'Andorra: el mapa i l\'estació coincideixen el %d %% de les vegades i, quan hi ha %d cm de neu o més, '
+            'el mapa la veu el %d %% (<a href="%s/dades/validacio_parelles.csv" download>%s comparacions</a>)' % (
+                f['estacions'], round(100 * f['exactitud']), v['parametres']['gruix_min_cm'], round(100 * g['vista'] / g['n']),
+                carpeta, format(f['n'], ',').replace(',', '.')))
+
+
 ANDORRA = {
     'carpeta': 'andorra',
     'titol': 'Hi ha neu a Andorra? Superfície nevada, cota i mapa · La neu en xifres',
@@ -38,8 +50,8 @@ ANDORRA = {
     # Al globus d'un punt amb pendent: l'ICGC no cobreix Andorra
     'allaus': '<a href="https://www.meteo.ad/estatneu" target="_blank" rel="noopener">Butlletí d\'allaus d\'Andorra (meteo.ad)</a>',
     'procedencia': '<p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) '
-                   'però amb una altra màscara de núvols · encara no contrastat amb estacions d\'Andorra · límits de les parròquies: '
-                   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>',
+                   'però amb una altra màscara de núvols · %s · límits de les parròquies: '
+                   '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>' % validacio('andorra'),
 }
 
 # Fins que la regió no respon, res no ha de caure a les dades de Catalunya: per això el canvi es fa a cada petició

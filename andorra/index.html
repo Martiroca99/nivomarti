@@ -63,7 +63,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=9799caff">
+  <link rel="stylesheet" href="estil.min.css?v=07a2ba79">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -823,7 +823,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Cota de neu per orientació</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="com-funciona.html#ind-solana" title="Quants metres més amunt comença la neu a les solanes (sud) que a les obagues (nord), comparat amb totes les imatges Sentinel-2 des del 2017. Al conjunt d'Andorra, la diferència sol créixer com més dies fa que no neva (correlació de Spearman 0,29): el sol fon abans les solanes." aria-label="Com es calcula la diferència entre solana i obaga"></a></span></div>
   </div>
-  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) però amb una altra màscara de núvols · encara no contrastat amb estacions d'Andorra · límits de les parròquies: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>
+  <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mateix mètode que al Pirineu català (<a href="com-funciona.html#parametres">tots els paràmetres</a>) però amb una altra màscara de núvols · contrastat amb 12 estacions d'Andorra: el mapa i l'estació coincideixen el 83 % de les vegades i, quan hi ha 10 cm de neu o més, el mapa la veu el 97 % (<a href="andorra/dades/validacio_parelles.csv" download>1.392 comparacions</a>) · límits de les parròquies: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, no oficials · <a href="sobre.html#citar">com citar-ho</a></p>
   <div class="avanc-emb"><a class="avanc-clima" id="avanc-clima" href="andorra/#t-comp" data-origen="habitual">
     <span class="ic" id="avanc-ic" data-dir="puja" aria-hidden="true"></span>
     <b id="avanc-t">La neu d'ara i la d'altres anys</b>
@@ -934,7 +934,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=20',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=21',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2750,7 +2750,7 @@ quanScripts(function () {
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=2'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=3'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
@@ -3298,7 +3298,9 @@ quanScripts(function () {
     var mn = document.getElementById('mapa-neu'); if (mn && !mn.hidden) { mn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     return true;
   };
-  function vesAFitxa() {     // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
+  function vesAFitxa() {
+    if (window.Gruix) { window.Gruix.zona(); }   // la mitjana del gruix és la de la zona triada
+    // al mòbil la fitxa va sota el mapa: s'hi baixa una mica perquè es vegi
     var fz = document.getElementById('fitxa-zona');
     if (!fz.hidden && !window.matchMedia('(min-width: 701px)').matches) { fz.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
