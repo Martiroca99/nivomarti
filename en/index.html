@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=6485e968"></script>
+  <script src="i18n/en.js?v=08ffca9b"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -52,7 +52,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
+  <link rel="stylesheet" href="estil.min.css?v=5184a1cc">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -121,6 +121,16 @@
     @media (max-width: 360px) { .comp-tria-camp { grid-template-columns: 1fr; } }
     /* La frase de l'habitual es llegeix sencera: tallada a 3 línies perdia la xifra */
     html.app-mobil #avanc-s { display: block; -webkit-line-clamp: none; line-clamp: none; }
+    /* La superfície nevada surt un sol cop, al resum: la «i» queda a la cantonada del bloc */
+    .resum-ara { position: relative; }
+    .ra-repe { display: contents; }
+    .ra-repe > .etiqueta, .ra-repe > .valor, .ra-repe > .detall { display: none; }
+    .ra-xifres { padding-right: 34px; }
+    /* El que ja diu el resum no es torna a escriure al rècord (la veu i la presentació sí que ho fan servir) */
+    #resposta-dia .rd-rep { display: none; }
+    #resposta-dia .rd-record.rv .rd-t:has(.rd-rep) { flex: 0 1 auto; }
+    #rd-nadal { margin: var(--esp-3); }
+    @media (min-width: 701px) and (max-width: 1000px) { #estat .estat .xifra:nth-child(3) { grid-column: 1 / -1; } }
     /* La resposta a «Hi ha neu al Pirineu?» en una frase, abans del mapa. L'alçada reservada evita que el mapa salti quan arriben les dades */
     .resposta-curta { margin: var(--esp-2) 0 var(--esp-2); font-size: var(--t-titol); line-height: 1.4; color: var(--text); text-align: justify; min-height: 1.4em; }
     .resposta-curta[hidden], .nota-cota[hidden] { display: none; }
@@ -964,6 +974,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <p class="ra-quan" id="ra-quan" translate="no" hidden></p>
     <p class="ra-xifres"><span class="ra-x"><b id="ra-km">532</b> <span>km² of snow</span></span><span class="ra-x" id="ra-pos-x" translate="no"><b id="ra-pos">8th of 8</b> <span id="ra-pos-t">seasons, most to least snow</span></span></p>
     <p class="ra-xifres ra-segona"><span class="ra-x"><b id="ra-pct">14.2 %</b> <span id="ra-pct-t">of terrain above 1,000 m</span></span><span class="ra-x"><b id="ra-hab">31 %</b> <span id="ra-hab-t">of normal</span></span></p>
+    <!-- La targeta «Superfície nevada estimada» repetia aquestes xifres: d'aquí només es veuen la «i» i el canvi des de l'última visita (origen.js, app.js).
+         La presentació i les proves en llegeixen el text -->
+    <div class="ra-repe" data-origen="sup"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <p class="ra-frase" id="ra-frase" translate="no">In the latest clear Sentinel-2 satellite image, from 15 December 2026, there are 532 km² of snow in the Catalan Pyrenees: 14.2 % of the terrain above 1,000 m and 31 % of the normal snow-covered area for this date. For this date, it is the least snowy of 8 seasons.</p>
     <p class="ra-detall" id="ra-detall" translate="no"></p>
   </div>
@@ -980,7 +993,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <p class="rd-l" id="rd-desfas" hidden><span class="rd-ic" aria-hidden="true">❄</span><span class="rd-t"></span></p>
     <p class="rd-l rd-record" id="rd-record" hidden><span class="rd-ic" aria-hidden="true">📊</span><span class="rd-t"></span></p>
-    <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
     <div class="rd-accions"><a class="rd-boto" href="en/muntanya.html#ruta" title="Plan a trip: snow and slope on every stretch of the route" data-b="sortida">Plan a route</a><a class="rd-boto" href="en/muntanya.html#avui" title="Snow at every peak, ski resort and hut" data-b="lloc">Peaks and pistes</a><a class="rd-boto" id="rd-story" href="img/story_en.jpg" download="snow-pyrenees-story.jpg" title="Vertical picture with today's figures and map, ready for Instagram" data-b="story">Story</a><button type="button" class="rd-boto" id="rd-presenta" title="Today's figures and maps in full screen, for a meeting or a big screen" data-b="presenta">Full screen</button></div>
     <script>
     // Mode presentació: presenta.js i presenta.css només es baixen en tocar el botó (o amb l'adreça #presenta)
@@ -1001,11 +1013,10 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     })();
     </script>
   </div>
-  <script src="resposta.js?v=33" async></script>
+  <script src="resposta.js?v=35" async></script>
   <script src="raco.js?v=16" async></script>
   <div class="estat" data-xifres>
     <div class="xifra" data-origen="data"><span class="etiqueta">Latest clear image</span><span class="valor" id="e-data">–</span><span class="detall" id="e-vis"></span><span class="detall" id="e-propera" translate="no" hidden></span></div>
-    <div class="xifra" data-origen="sup"><span class="etiqueta">Estimated snow-covered area</span><span class="valor" id="e-sup">–</span><span class="detall" id="e-pct"></span></div>
     <div class="xifra" data-origen="cota"><span class="etiqueta" id="e-cota-et">Snow line (50 %)</span><span class="valor" id="e-cota">–</span><span class="detall" id="e-r2"></span></div>
     <div class="xifra" data-origen="orient"><span class="etiqueta" id="e-orient-et">Snow line by aspect</span>
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="en/com-funciona.html#ind-solana" title="How many metres higher the snow starts on south-facing slopes than on north-facing ones, compared with all Sentinel-2 images since 2017. Across the Pyrenees as a whole, the difference tends to grow the longer it has gone without snowing (Spearman correlation 0.29): the sun melts south-facing slopes first." aria-label="How the south–north difference is calculated"></a></span></div>
@@ -1101,6 +1112,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Season ranking</h3><div class="xips" id="rank-xips"><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="true" data-rank="mitjana">Mean</button><button type="button" class="xip" style="--c: var(--neu)" aria-pressed="false" data-rank="maxim">Maximum</button></div><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=s2_mitjana&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><ol class="ranking" id="ranking"></ol><p class="nota-grafic" id="rank-nota"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>Satellite vs. depth at the station</h3><div class="ajuda" id="aj-estacio" hidden><p><b>What it shows.</b> For a weather station, the % of snow-covered ground the satellite sees in the station's elevation band (blue) and the snow depth measured at the station (grey).</p><p><b>How to read it.</b> If both curves rise and fall together, the satellite and the station tell the same story.</p><p><b>Keep in mind.</b> They don't measure the same thing: the satellite looks at a whole band of the zone, the station at a single point, where wind can strip or pile up snow.</p><p class="ajuda-mes"><a href="en/validacio.html">More on the validation page →</a></p></div><label class="sel-dia">Station: <select id="sel-est" style="max-width:15em"></select></label><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~est.Z1.t.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-est"></canvas><div class="sense-dades" id="est-buit" hidden><span id="est-buit-t">Loading…</span></div></div><p class="nota-grafic" id="est-nota"></p></div>
   </div>
+  <p class="rd-l" id="rd-nadal" hidden><span class="rd-ic" aria-hidden="true">🎄</span><span class="rd-t"></span></p>
   <div class="grafic tendencia-portada" id="tend-bloc" hidden>
     <div class="cap-grafic"><h3>Snow since 2000 · snow days per season</h3><div class="ajuda" id="aj-tend" hidden><p><b>What it shows.</b> For each season (1 October to 31 July), how many days, on average, a point in the Catalan Pyrenees was snow-covered, according to the MODIS satellite.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the trend (Sen's slope): if it goes down, snow days tend to decrease over the years, even if some years go up.</p><p><b>Keep in mind.</b> Years differ a lot, and with 26 seasons the trend is only indicative. The current season is not complete yet and doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div><a class="tend-enllac" href="en/clima.html#historia">More indicators and zones →</a><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
     <p class="tend-xifra"><b id="tend-xifra"></b> <span id="tend-sub"></span></p>
@@ -1288,13 +1300,13 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=174" defer></script>
+<script src="comu.js?v=175" defer></script>
 <script src="origen.js?v=7" defer></script>
 
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=23',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=25',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
 </script>
 <script>
@@ -1621,6 +1633,7 @@ quanScripts(function () {
       ((serie.parametres || {}).escala_m || 30) + ' m; el mapa es dibuixa a 20 m. Només dies amb almenys un ' + Math.round(((serie.parametres || {}).min_visible || 0.5) * 100) +
       ' % de l\'àrea visible). La cota de neu només es mostra quan hi ha almenys un 2 % de superfície nevada i l\'ajust té R² ≥ 0,7. Darrera actualització: ' + (serie.actualitzat || '–').replace('T', ' ').replace('Z', ' UTC') + '.';
     document.getElementById('sel-dia').addEventListener('change', function (e) { diaTriat = e.target.value; pintaPerfil(); });
+    if (/^#gruix/.test(location.hash)) { setTimeout(function () { var mg = document.getElementById('mapa-neu'); if (mg) { mg.scrollIntoView({ block: 'start' }); } }, 400); }   // el mapa del gruix, compartit
     // Enllaç compartit a una zona (#zona=...): obre'n la fitxa al mapa
     var zh = zonaHash();
     if (zh && actual.zones && actual.zones[zh] && [].some.call(document.getElementById('sel-zona').options, function (o) { return o.value === zh; })) {
@@ -1782,6 +1795,7 @@ quanScripts(function () {
       pintaCotes(z);
     }
     pintaResum(zona, z);
+    document.dispatchEvent(new CustomEvent('zona-triada', { detail: zona }));   // «Avui al Pirineu» (resposta.js)
 
     if (typeof Chart === 'undefined') { return; }
     var llista = [];   // un pas per gràfic o taula
@@ -3117,16 +3131,20 @@ quanScripts(function () {
       var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };
       var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
+      // Enllaç compartit: #gruix obre el mapa del gruix d'ara; #gruix=AAAA-MM-DD, el d'aquell dia
+      var gruixDia = (location.hash.match(/^#gruix(?:=(\d{4}-\d\d-\d\d))?$/) || [])[1];
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
+        var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=5'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=9'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
-          return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
+          return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
             amaga: function () { neuAbansSol = false; [tSol, gAnom, neu].forEach(function (c) { if (c && mapaL.hasLayer(c)) { mapaL.removeLayer(c); } }); } });
         }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function () { gruixFora(true); if (window.Gruix) { window.Gruix.falla(); } });
       });
+      if (/^#gruix/.test(location.hash)) { setTimeout(function () { if (!gruixOn) { botoGruix.click(); } }, 0); }   // quan el mapa ja té totes les capes
       mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) {
         gruixFora(false);
         // En treure després aquesta capa ha de tornar la neu, com quan no s'ha passat pel gruix
@@ -3387,6 +3405,9 @@ quanScripts(function () {
     document.getElementById('ra-pct').textContent = pctNevat(z) + '\u00a0%';
     document.getElementById('ra-pct-t').textContent = zona === ZONA_TOTA ? 'del terreny per sobre de ' + num(1000) + '\u00a0m' : 'de la zona';
     afegeixZona(document.getElementById('ra-pct-t'), zona);
+    // Part estimada sota els núvols: es diu a part (la mateixa regla que «e-pct»)
+    var sota = z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
+    if (sota >= 1) { document.getElementById('ra-pct-t').appendChild(document.createTextNode(' · ' + num(sota) + ' km² estimats sota núvols')); }
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
     bH.className = '';
     // Primer els km² i la posició entre temporades; el % del terreny i el % de l'habitual, a la segona fila
@@ -3833,11 +3854,9 @@ quanScripts(function () {
     a.classList.remove('deficit', 'superavit');
     a.classList.add(dif < 0 ? 'deficit' : 'superavit');
     document.getElementById('avanc-ic').dataset.dir = dif < 0 ? 'baixa' : 'puja';
-    // El titular diu els km² i la posició entre temporades (text ja en la llengua de la pàgina); el % va a la frase i a la barra
-    var tit = document.getElementById('avanc-t'), pT = window.posicioText && window.posicioText(posicio);
-    if (pT && km != null) { tit.setAttribute('translate', 'no'); tit.textContent = pT.frase(num(km), dataImg); }
-    else { tit.removeAttribute('translate'); tit.textContent = t; }
-    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data (mitjana de ' + n + ' de les ' + nTot + ' temporades ' +
+    // El titular diu quant se separa de l'habitual; els km² i la posició entre temporades ja són al resum de sota el mapa, que va primer
+    document.getElementById('avanc-t').textContent = t;
+    document.getElementById('avanc-s').textContent = (antiga ? 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data (mitjana de ' + n + ' de les ' + nTot + ' temporades ' +
       rang + '; Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');
@@ -3928,6 +3947,6 @@ quanScripts(function () {
 </script>
 <script src="timelapse.js?v=9" defer></script>
 <script src="diari.js?v=10" defer></script>
-<script src="targeta.js?v=16" defer></script>
+<script src="targeta.js?v=17" defer></script>
 </body>
 </html>

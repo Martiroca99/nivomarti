@@ -790,6 +790,10 @@
       aBaixa.classList.add('tg-principal'); bComp.classList.remove('tg-principal');
       acc.appendChild(aBaixa); acc.appendChild(bComp);
     } else { acc.appendChild(bComp); acc.appendChild(aBaixa); acc.appendChild(aWa); acc.appendChild(bCopia); }
+    if (d.altre) {   // la mateixa imatge en un altre format (gruix-imatge.js)
+      var bAltre = document.createElement('button'); bAltre.type = 'button'; bAltre.textContent = d.altre.text;
+      bAltre.addEventListener('click', function () { tanca(); d.altre.fes(); }); acc.appendChild(bAltre);
+    }
 
     (d.fes ? d.fes() : fes(d)).then(function (canvas) {   // d.fes: una altra imatge (p. ex. la galeria de postals)
       if (!document.body.contains(f)) { return; }

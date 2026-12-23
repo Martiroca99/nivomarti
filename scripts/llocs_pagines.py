@@ -283,7 +283,7 @@ def llegenda_neu(l):
 def color(p):
     if p is None:
         return '#8a94a6'
-    return '#1d4ed8' if p >= 70 else '#3b82f6' if p >= 40 else '#93c5fd' if p >= 15 else '#c9a27a'
+    return 'var(--neu-%s)' % ('p70' if p >= 70 else 'p40' if p >= 40 else 'p15' if p >= 15 else 'p0')   # els blaus, a estil.css
 
 
 def omple(p):
@@ -362,7 +362,7 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=31" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=32" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
         P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
@@ -436,7 +436,7 @@ def vista_cim(r, l, idd, c):
 def veredicte(pct, frase, explica):
     return ('<div class="m-veredicte" style="--c:%s">\n    <svg viewBox="0 0 120 70" class="m-indicador" role="img" aria-label="%s %%">'
             '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--targeta-vora)" stroke-width="12" stroke-linecap="round"/>'
-            '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="%s" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="%s 100" class="m-arc"/>'
+            '<path d="M10 62 A50 50 0 0 1 110 62" fill="none" style="stroke:%s" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="%s 100" class="m-arc"/>'
             '<text x="60" y="58" text-anchor="middle" class="m-pct">%s</text></svg>\n'
             '    <div>%s%s</div>\n  </div>') % (
         color(pct), '–' if pct is None else pct, color(pct), pct or 0, '–' if pct is None else '%d %%' % pct,
@@ -1387,7 +1387,8 @@ TH = {
            'det_ruta': 'The share of the samples of the approximate track (one every 25\u00a0m) that the satellite sees with snow, in each weekly timelapse frame (the latest clear observation in the 14 days before the Sunday; two consecutive weeks share days). Pixels are ~75\u00a0m: a narrow gully or a forest may not show snow even if you can get through on skis, and vice versa. Stretches hidden by clouds do not count; if more than half the route was hidden, the week shows as “no data” (grey). The “typical window” is the calendar weeks with at least 90\u00a0% of the route snow-covered in at least 5 of the 9 complete seasons; it is only given if there are 4 or more and they are nearly consecutive (at least 60\u00a0% of the period).',
            'metode': 'How it is calculated'},
 }
-HIST_COLORS = ['#1d4ed8', '#3b82f6', '#93c5fd', '#c9a27a', '#8a94a6']
+HIST_COLORS = ['var(--neu-p70)', 'var(--neu-p40)', 'var(--neu-p15)', 'var(--neu-p0)', '#8a94a6']   # estacions: la mateixa escala que color()
+HIST_COLORS_RUTA = ['#1d4ed8', '#93c5fd', '#d4e3fb', '#c9a27a', '#8a94a6']   # rutes: una altra escala (seguida, a trossos, poca)
 HIST_CSS = ('<style>'
             '.lh-bloc{margin-top:16px;position:relative}.lh-tip{white-space:normal;max-width:min(330px,100%);box-sizing:border-box}'
             '.lh-bloc h3 .beta{margin-left:6px;vertical-align:middle}'
@@ -1397,10 +1398,10 @@ HIST_CSS = ('<style>'
             '.lh-g .lh-a{grid-column:1;color:var(--suau);white-space:nowrap}.lh-g .lh-a.ara{color:var(--text);font-weight:700}'
             '.lh-g .lh-n{text-align:right;font-weight:700;color:var(--xifra)}.lh-g .lh-cap{grid-row:1;grid-column:32;text-align:right;color:var(--suau);font-size:.7rem}'
             '.lh-c{display:block;height:16px;border-radius:2px;background:var(--c);cursor:default}'
+            '#historia:not(.lh-ruta) :is(.lh-c:not(.k4,.buit),.lh-ll i){box-shadow:inset 0 0 0 1px var(--neu-vora)}'
             '.lh-c.k4{background:repeating-linear-gradient(135deg,#8a94a6 0 2px,#b6bdca 2px 4px)}'
             '.lh-c.buit{background:none;box-shadow:inset 0 0 0 1px var(--targeta-vora)}'
             '.lh-c.sel{outline:2px solid var(--text);outline-offset:1px}'
-            '.lh-ruta .lh-c.k1{background:#93c5fd}.lh-ruta .lh-c.k2{background:#d4e3fb}'
             '.lh-ll{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 2px;font-size:.8rem;color:var(--suau)}'
             '.lh-ll span{display:inline-flex;align-items:center;gap:5px}.lh-ll i{width:12px;height:12px;border-radius:2px;display:inline-block}'
             '.lh-nota{font-size:.85rem}'
@@ -1477,7 +1478,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
                 if not es_est and len(x) > 2 and x[2] is not None and p > 0 and H.get('cim_alt', 9999) - x[2] >= 50:      # més amunt, la neu ja es talla sota mateix del cim
                     tip += f(t['tip_cota'], nf(x[2], l))
             c = hist_classe(p)
-            cel.append('<i class="lh-c k%d" style="--c:%s" data-t="%s"></i>' % (c, HIST_COLORS[c], e(tip)))
+            cel.append('<i class="lh-c k%d" style="--c:%s" data-t="%s"></i>' % (c, (HIST_COLORS if es_est else HIST_COLORS_RUTA)[c], e(tip)))
         n = H['resum'][tt]['n']
         lab = temp_txt(tt)
         files.append('<span class="lh-a%s"%s>%s</span>%s<b class="lh-n">%d</b>' % (
@@ -1500,7 +1501,7 @@ def bloc_historia(r, l, tipus, idd, mena=None):
     else:
         fin = f(t['fin_no_ruta'], max(int(v) for v in cal['per_setmana'].values()), nt)
     fin = fin[0].upper() + fin[1:]
-    cols = HIST_COLORS if es_est else [HIST_COLORS[0], '#93c5fd', '#d4e3fb'] + HIST_COLORS[3:]
+    cols = HIST_COLORS if es_est else HIST_COLORS_RUTA
     ll = ''.join('<span><i style="background:%s"></i>%s</span>' % (cols[i] if i < 4 else 'repeating-linear-gradient(135deg,#8a94a6 0 2px,#b6bdca 2px 4px)', e(x)) for i, x in enumerate(t['ll']))
     nota = ''
     if not es_est:

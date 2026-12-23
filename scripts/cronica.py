@@ -14,6 +14,7 @@ Sentinel-2 sempre per davant (com a tot el web):
   - aigua a la neu: estimació experimental (Sentinel-2 + estacions, dades/swe_alta.json), només l'ordre de magnitud
     (fmt_aprox), la mateixa xifra que hidrologia.html; sense % d'ERA5-Land (no validat, mètode en revisió);
   - MODIS (dades/clima/) només com a context històric des del 2000: posició entre els hiverns acabats;
+  - gruix mesurat a les estacions de 2.000 m o més (dades/gruix/dies/, scripts/gruix_estacions.py);
   - fusió (dades/fusio.json).
 """
 import datetime as dt
@@ -24,6 +25,7 @@ import os
 import sys
 from xml.sax.saxutils import escape
 
+import gruix_estacions
 import serie_s2
 from serie_s2 import MAX_FORAT as MAX_FORAT_S2, MAX_TAPAT, N_DIES as N_S2, dins_temporada as dins_temporada_s2, js_round, km2 as km2_sencers, temporada as temporada_s2
 
@@ -33,6 +35,7 @@ TOT = "Tota l'àrea"
 VISIBLE_MIN = 90      # % visible perquè una imatge Sentinel-2 compti (les ennuvolades enganyen)
 DIES_MIN = 5          # la imatge de comparació ha de ser com a mínim 5 dies més antiga
 CANVI = 100           # km²: per sota, la setmana es considera estable (soroll entre imatges: mediana 68, p80 104 km²; dades/validacio_productes.json)
+PRIMERA_GRUIX = '2026-12-21'      # les cròniques anteriors, sense el paràgraf del gruix de les estacions, es queden com estaven
 MIN_NORMAL = 5        # % nevat habitual mínim per comparar amb l'habitual (a la tardor és massa soroll)
 
 MESOS = {
@@ -601,6 +604,10 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
     if s:
         x['swe'] = s
     area = km * 100 / z1['pct_nevat'] if z1.get('pct_nevat') else None
+    # Gruix mesurat a les estacions altes: de diumenge a diumenge (dades/gruix/dies/, ja refet pel mateix workflow)
+    g = gruix_estacions.compara(dilluns - dt.timedelta(days=8), dilluns - dt.timedelta(days=1)) if dilluns.isoformat() >= PRIMERA_GRUIX else None
+    if g:
+        x['gruix'] = g
     ep = episodi_setmana(D.episodis, dilluns) if amb_episodi else None
     if ep:
         x['episodi'] = {k: ep.get(k) for k in ('id', 'tipus', 'inici', 'fi', 'km2', 'classe', 'rang', 'rang_temporada')}
@@ -680,6 +687,9 @@ def cronica(D, dilluns, darrera, previ=None, amb_episodi=False):
             t2 += f(L['cota_s'], nf(cota50(x['cota_s']), l)) if x['cota_s'] else L[sense_s]
             p.append(t2 + L['punt'])
             tipus.append('cota')
+        if g:
+            p.append(gruix_estacions.frase(g, l, data_txt))
+            tipus.append('gruix')
         # 3. Respecte a l'habitual: Sentinel-2 (la xifra de la portada); MODIS només per situar-ho entre els 25 hiverns
         if h and area and 100 * h['mitjana'] / area >= MIN_NORMAL:
             t3 = f(L['pos1' if h['lloc'] == 1 else 'posn' if h['lloc'] == h['de'] else 'pos'], data_txt(h['dia'], l), rang(h['lloc'], l), h['de']) if h.get('lloc') else ''

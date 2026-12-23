@@ -6,8 +6,10 @@ earthengine-api==1.7.57
 numpy==2.5.5
 pillow==13.0.0
 rasterio==1.5.2
+pandas==3.0.5
+scipy==1.18.1
 
-# Dependències d'aquestes quatre
+# Dependències d'aquestes sis
 affine==3.0.1
 attrs==26.1.0
 certifi==2026.11.20
@@ -33,7 +35,9 @@ pyasn1==0.6.5
 pyasn1-modules==0.4.2
 pycparser==3.12
 pyparsing==3.3.4
+python-dateutil==2.9.0.post0
 requests==2.34.2
+six==1.17.0
 typing-extensions==4.16.0
 uritemplate==4.2.0
 urllib3==2.8.1

@@ -32,6 +32,7 @@ import re
 import sys
 
 import cronica as C
+import gruix_estacions
 
 ARREL = C.ARREL
 TOT = C.TOT
@@ -277,6 +278,9 @@ def xifres(D, perfils, mes):
         x['zones'][z] = {'km2': C.js_round(km(ul, z)), 'pct': v['pct_nevat'], 'max': [C.js_round(km(mx, z)), mx['data']],
                          'habitual': (h and h['pct']) if z == TOT else (cx['zones'].get(z) or {}).get('hab') if h else None, 'cotes': cotes(v, pf)}
     x['ndsi'] = D.ndsi
+    g = gruix_estacions.compara(ini, fi)      # gruix mesurat a les estacions altes, del primer a l'últim dia del mes
+    if g and mes >= '2026-12':
+        x['gruix'] = g
     x['episodis'] = [{k: e.get(k) for k in ('tipus', 'inici', 'fi', 'km2', 'classe', 'confirmat')} for e in
                      sorted(sorted([e for e in D.episodis if ini.isoformat() <= e['inici'] <= fi.isoformat() and e.get('confirmat') != 'no'],
                                    key=lambda e: -e['km2'])[:MAX_EPISODIS], key=lambda e: e['inici'])]
@@ -560,6 +564,7 @@ def pagina(D, perfils, x, l, imatges, val):
             % (imatges['cap'], imatges['icona'], L['marca'], L['sub'], C.cap(mes_any(x['mes'], l)), data_pub) +
             '<div class="cos"><h1>%s</h1><p class="lead">%s</p><div class="xifres">%s</div>' % (P(tit), P(lead), tiles) +
             '<div class="dues a"><div>%s</div><div><h2>%s</h2>%s</div></div>' % (mp, L['h_mes'], ''.join('<p>%s</p>' % P(p) for p in pars[:2])) +
+            ('<p style="margin-top:3mm">%s</p>' % P(el_dia(gruix_estacions.frase(x['gruix'], l, dia), l)) if x.get('gruix') else '') +
             '<h2>%s</h2>%s%s<p class="nota">%s</p></div>%s</section>' % (L['h_temp'], ''.join('<p>%s</p>' % P(p) for p in pars[2:]) if len(pars) > 2 else '', grafic_temporada(D, x['mes'], l), P(L['eix']), peu(1)) +
             '<section class="full d"><div class="cos"><div class="cap2"><b>%s</b><span>%s</span></div>' % (L['marca'], '%s · %s' % (L['sub'], mes_any(x['mes'], l))) +
             '<h2>%s</h2>%s<p class="nota">%s</p>' % (el_dia(f(L['h_zones'], dia(x['imatge'], l)), l), taula, P(el_dia(f(L['zn'], dia(h['dia'], l)), l) if h else L['zn0'])) +
