@@ -117,7 +117,7 @@ REGIONS = {
         'fonts': "Copernicus Sentinel-2 i DEM (ESA), ESA WorldCover i OpenStreetMap; gruix a les estacions, Servei Meteorològic Nacional d'Andorra; mapes de fons, ICGC",
     },
     'arago': {
-        'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
+        'en_revisio': True, 'carpeta': 'arago', 'nom': 'Aragó', 'a': 'al Pirineu aragonès', 'de': 'del Pirineu aragonès', 'el': 'el Pirineu aragonès', 'tot': 'ot el Pirineu aragonès',
         'titol': 'Hi ha neu al Pirineu aragonès? Superfície nevada, cota i mapa · La neu en xifres',
         'descripcio': "Superfície nevada, cota de neu i orientació al Pirineu aragonès: Jacetània, Alt Gàllego, Sobrarb i Ribagorça, amb cada imatge nova del satèl·lit Sentinel-2.",
         'cota_min': 1000, 'cota_max': 3400, 'area': 2570,
@@ -130,7 +130,7 @@ REGIONS = {
                    'en': 'the four districts of the avalanche bulletin until 2025'},
     },
     'catalunya-nord-arieja': {
-        'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
+        'en_revisio': True, 'carpeta': 'catalunya-nord-arieja', 'nom': "Catalunya Nord i Arieja", 'a': "a la Catalunya Nord i l'Arieja", 'de': "de la Catalunya Nord i l'Arieja",
         'el': "la Catalunya Nord i l'Arieja", 'tot': "ota la Catalunya Nord i l'Arieja",
         'titol': "Hi ha neu a la Catalunya Nord i l'Arieja? Superfície nevada, cota i mapa · La neu en xifres",
         'descripcio': "Superfície nevada, cota de neu i orientació als massissos de la Catalunya Nord i l'Arieja, del Canigó al Coserans, amb cada imatge nova del satèl·lit Sentinel-2.",
@@ -144,6 +144,8 @@ REGIONS = {
                    'en': "the massifs of Météo-France's avalanche bulletin"},
     },
 }
+# Avís de dalt de la pàgina mentre es corregeix una regió («en_revisio»); la regió tampoc surt al mapa de la portada (contorns_regions.py)
+EN_REVISIO = "  <p class=\"avis-revisio\" style=\"margin:14px 0;padding:10px 14px;border-left:4px solid #d9660a;background:rgba(217,102,10,.12);border-radius:0 8px 8px 0\">Estem corregint els límits d'aquesta regió. Ara hi falta terreny a la frontera i les xifres poden ser més baixes del compte.</p>\n"
 MENU = [('./', 'Pirineu català')] + [(k + '/', x['nom']) for k, x in REGIONS.items()]
 
 
@@ -248,6 +250,8 @@ def genera(html, carpeta):
     # ---- selector de regió i textos del primer bloc
     p.canvia(menu('./'), menu(r['carpeta'] + '/'))
     p.canvia('Hi ha neu al Pirineu?</h2>', 'Hi ha neu %s?</h2>' % r['a'])
+    if r.get('en_revisio'):     # els límits o les xifres s'estan corregint: es diu a dalt de tot
+        p.canvia('  <p class="resposta-curta" id="resposta-curta"', EN_REVISIO + '  <p class="resposta-curta" id="resposta-curta"')
     p.canvia('Zona nivoclimàtica</span>', unitat.capitalize() + '</span>')
     if parroquies:
         p.canvia('<label>Zona: <select id="sel-zona">', '<label>Parròquia: <select id="sel-zona">')
