@@ -51,8 +51,9 @@ TASQUES = [
     ('validacio.yml', 'mensual-4', (8, 13)),
     ('qualitat.yml', 'mensual-5', (9, 29)),
 ]
-# En aquests, una execució per «push» és una prova d'un canvi, no la feina del dia.
-NOMES_PROGRAMADES = {'revisio.yml'}
+# En aquests, una execució per «push» és una prova d'un canvi, no la feina del dia. L'actualització, quan ve
+# d'un «push», gairebé mai no mira si hi ha imatge nova (no fa servir Earth Engine): va passar el 23-12-2026.
+NOMES_PROGRAMADES = {'actualitza.yml', 'revisio.yml'}
 MARGE = dt.timedelta(minutes=40)   # temps que deixem a GitHub per si arriba tard
 ESPERA_MAX = 30 * 60               # segons màxims que esperem que acabi una execució
 
@@ -195,6 +196,8 @@ def main():
         except RuntimeError as e:
             informe['errors'].append(f'{fitxer}: no puc llegir l\'historial ({e})')
             continue
+        if fitxer == 'revisio.yml' and encadena_desde:
+            runs = []   # una revisió d'abans de l'actualització no ha vist les dades d'avui: esperem l'encadenada
         if runs:
             ult = runs[0]
             if ult['status'] != 'completed':
