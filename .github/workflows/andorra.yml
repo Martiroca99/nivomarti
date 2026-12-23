@@ -1,6 +1,8 @@
 name: Neu d'Andorra
 
-# Andorra (laneuenxifres.cat/andorra): busca imatges noves de Sentinel-2 i calcula la neu sense Google Earth Engine.
+# Les altres regions (/andorra, /arago i /catalunya-nord-arieja): busca imatges noves de Sentinel-2 i calcula la neu sense
+# Google Earth Engine. Una feina per regió: si una falla, les altres es publiquen igual. El nom és el que esperen publica.yml
+# i rellotge.yml.
 # Les imatges arriben als arxius públics unes 3 hores després del pas del satèl·lit (cap a les 11 UTC).
 on:
   schedule:
@@ -9,6 +11,9 @@ on:
     inputs:
       dies:
         description: 'Torna a calcular aquests dies (AAAA-MM-DD, separats per espais). Buit: els nous'
+        default: ''
+      regio:
+        description: 'Només aquesta regió. Buit: totes'
         default: ''
 
 permissions:
@@ -19,9 +24,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  andorra:
+  regio:
+    strategy:
+      fail-fast: false
+      matrix:
+        regio: ${{ fromJSON(inputs.regio && format('["{0}"]', inputs.regio) || '["andorra", "arago", "catalunya-nord-arieja"]') }}
+    env:
+      REGIO: ${{ matrix.regio }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,28 +42,28 @@ jobs:
       - run: pip install -c requirements.txt numpy pillow rasterio
       - uses: actions/cache@v5
         with:
-          path: ~/andorra-cau
-          key: andorra-capes-${{ hashFiles('andorra/dades/zones.geojson', 'qualitat/recalcul/motor.py', 'scripts/andorra.py') }}
-      - run: python .github/scripts/prova_andorra.py
+          path: ~/regio-cau
+          key: ${{ matrix.regio }}-capes-${{ hashFiles(format('{0}/dades/zones.geojson', matrix.regio), 'qualitat/recalcul/motor.py', 'scripts/neu_regio.py') }}
+      - run: python .github/scripts/prova_regions.py "$REGIO"
       - name: Dies nous
         env:
           DIES: ${{ inputs.dies }}
         run: |
           read -ra d <<< "$DIES"
-          python scripts/andorra.py --cau ~/andorra-cau ${d:+--refes --dies "${d[@]}"}
-          python scripts/regions.py
+          python scripts/neu_regio.py "$REGIO" --cau ~/regio-cau ${d:+--refes --dies "${d[@]}"}
+          python scripts/regions.py "$REGIO"
       - name: Targeta per compartir
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter > /dev/null || true
-          python xarxes/targeta_andorra.py --prova
-          python xarxes/targeta_andorra.py
-      - run: python .github/scripts/prova_andorra.py --pagina
+          python xarxes/targeta_regio.py "$REGIO" --prova
+          python xarxes/targeta_regio.py "$REGIO"
+      - run: python .github/scripts/prova_regions.py "$REGIO" --pagina
       - name: Desa
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add andorra es/andorra en/andorra img/og/andorra*.jpg
+          git add "$REGIO" "es/$REGIO" "en/$REGIO" img/og/"$REGIO"*.jpg
           git diff --cached --quiet && exit 0
-          git commit -m "Neu d'Andorra ($(date -u +%F))"
-          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          git commit -m "Neu de la regió $REGIO ($(date -u +%F))"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 10; done
           exit 1
