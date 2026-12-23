@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/es.js?v=73254f46"></script>
+  <script src="i18n/es.js?v=18a27722"></script>
   <script src="i18n/idioma.js?v=12"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -67,7 +67,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=42a935b0">
+  <link rel="stylesheet" href="estil.min.css?v=dfbac684">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -828,7 +828,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la nieve detectada en la última imagen de satélite" loading="lazy"></a>
     <figcaption><b>Mapa de nieve · <span id="mapa-data"></span></b>
-      <span class="peu-mapa" id="mapa-cercles" hidden>Los números dentro de los círculos son los centímetros de nieve que hay ahora en cada estación.</span>
+      <span class="peu-mapa" id="mapa-cercles" hidden>Los números dentro de los círculos son los centímetros de nieve medidos en cada estación.</span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Leyenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Nieve <span><i class="m-clapes"></i> Manchas de nieve</span> <span title="El terreno se ve y no hay nieve"><i class="m-sense"></i> Sin nieve</span> <span id="ll-dubte"><i class="m-dubte"></i> Nube: no se ve</span> <span class="ll-int"><i class="m-zona"></i> Parroquia</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fuera del ámbito</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estación: espesor ahora (cm) <span>➤ hacia dónde va el viento (a partir de 5 km/h)</span></span></span></details>
       <details class="plec plec-mapa" id="mapa-ajuda"><summary>Cómo usar el mapa</summary><span class="peu-mapa">Arrastra para moverte y, para acercarte, pellizca con dos dedos o usa + / − (en el móvil salen con el mapa a pantalla completa). Toca cualquier punto para saber su altitud, pendiente, orientación y si había nieve en la última imagen clara, y desde allí abre la ficha de la zona o míralo en 3D. Con el botón de capas (arriba a la derecha) puedes cambiar el fondo, añadir la imagen del satélite y ajustar su transparencia.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imagen Sentinel-2 en color real. Las nubes se ven blancas o grises pero no se cuentan como nieve.</span></figcaption>
@@ -966,7 +966,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=28',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=29',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -2797,7 +2797,7 @@ quanScripts(function () {
         if (gruixOn) { gruixFora(true); return; }
         var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=12'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=13'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
           return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),

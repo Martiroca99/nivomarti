@@ -95,7 +95,7 @@ header {
   overflow: hidden;
   /* Colors del cel: scripts/cel.js els canvia segons l'hora real (alba, dia, posta, nit) */
   background:
-    radial-gradient(ellipse at var(--astre-x, 80%) calc(100% - 145px - var(--astre-alt, .6) * 55px), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
+    radial-gradient(ellipse at var(--astre-x, 80%) var(--astre-y, calc(100% - 145px - var(--astre-alt, .6) * 55px)), var(--brillantor, rgba(190, 220, 255, .22)) 0%, rgba(190, 220, 255, 0) 40%),
     linear-gradient(180deg, var(--cel0, #08162e) 0%, var(--cel1, #12345f) 45%, var(--cel2, #2f6aa8) 80%, var(--cel3, #7fb0de) 100%);
   color: #fff;
   padding: calc(30px + env(safe-area-inset-top, 0px)) 24px 190px;
@@ -186,16 +186,7 @@ header .sc-hores i { width: 0; height: 0; border-left: 3.5px solid transparent; 
 header .sc-hores .sc-amunt { border-bottom: 5px solid #ffc27a; }
 header .sc-hores .sc-avall { margin-left: 7px; border-top: 5px solid #ff9a6a; }
 header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
-@media (max-width: 1320px) { header .sc-tit { display: none; } header .sol-cims { padding-left: 4px; } }
-@media (min-width: 1680px) {
-  header .sol-cims { position: absolute; margin: 0; top: 0; width: 184px; left: calc((1200px - 100vw) / 2 + 30px);
-    flex-direction: column; padding: 10px 6px 6px; border-radius: 16px; }
-  header .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 8px 8px; margin: 0 0 4px;
-    border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
-  header .sc-cim { padding: 5px 8px; gap: 10px; }
-  header .sc-cim + .sc-cim { box-shadow: 0 -1px 0 rgba(255, 255, 255, .08); }
-  header .sc-arc { width: 40px; height: 19px; }
-}
+@media (max-width: 1399px) { header .sc-tit { display: none; } header .sol-cims { padding-left: 4px; } }
 /* Mòbil: una sola càpsula petita que va passant els tres cims (cel.js posa .actiu; tocar-la passa al següent) */
 @media (max-width: 600px) {
   header .sol-cims { display: inline-grid; margin-top: 10px; padding: 4px 11px 4px 8px; border-radius: 999px; cursor: pointer;
@@ -218,8 +209,6 @@ header .sc-cim:not(.de-dia) .sc-fet { opacity: .5; }
 @media (max-width: 600px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 132px; } }
 @media (min-width: 601px) and (max-width: 700px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 166px; } }
 @media (min-width: 701px) and (max-width: 1099px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
-/* Amb la franja dins del contingut, una mica més d'aire perquè no toqui els noms dels cims */
-@media (min-width: 1100px) and (max-width: 1679px) { header:has(.sol-cims:not(:empty)) { padding-bottom: 208px; } }
 @keyframes nuvol-passa { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
 header.cel-fora .nuvols i, header.cel-fora .boira i { animation-play-state: paused; }
 @media (max-width: 700px) {
@@ -4456,8 +4445,7 @@ header .cims-sk span.tapat-sol ~ .estel-nadal { visibility: hidden; }
 /* Una mica més d'aire sota «Sol als cims» perquè l'estel no hi toqui (només mentre hi és) */
 @media (max-width: 600px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 142px; } }
 @media (min-width: 601px) and (max-width: 700px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 184px; } }
-@media (min-width: 701px) and (max-width: 1679px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 224px; } }
-@media (min-width: 1680px) { header.nadal { padding-bottom: 222px; } }
+@media (min-width: 701px) and (max-width: 1099px) { header.nadal:has(.sol-cims:not(:empty)) { padding-bottom: 224px; } }
 
 /* Planifica la sortida al mòbil: les dues maneres d'entrar una ruta, del mateix alt i una al costat de l'altra; l'exemple, com a enllaç a sota */
 html.app-mobil .ruta-entrada { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
@@ -4742,7 +4730,7 @@ header .boira { display: none; }
 header.amb-boira .boira { display: block; opacity: calc(var(--nuvol-op, .4) * 1.15 * var(--boira-op, 1)); }
 header .sc-ico { width: 22px; height: 22px; flex: none; fill: none; stroke: #ffd27a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 header .sc-efem .sc-hores { color: rgba(255, 255, 255, .86); }
-@media (min-width: 1680px) { header .sc-efem .sc-hores { white-space: normal; } header .sc-ico { width: 19px; height: 19px; margin: 0 10px 0 11px; } }
+@media (min-width: 1760px) { header .sc-ico { width: 14px; height: 14px; margin: 0 6px; } }
 @media (max-width: 600px) { header .sc-ico { width: 14px; height: 14px; } }
 header .cims-sk .flama-canigo { position: absolute; width: 5px; height: 6px; margin: -7px 0 0 -2.5px; pointer-events: none; border-radius: 50% 50% 45% 45%;
   background: radial-gradient(circle at 50% 65%, #fff6c8 0 30%, #ffb347 60%, #ff6a2b 100%);
@@ -4859,4 +4847,42 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 @media screen {
   :is(:root[data-tema="fosc"], .ms-mapa) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane { mix-blend-mode: screen; }
   :is(:root[data-tema="fosc"], .ms-mapa) .leaflet-container:not(.neu-blanca, :has(.leaflet-tile[src*="/orto/"])) .leaflet-neu-noms-pane .capa-neu.capa-neu.capa-neu { filter: brightness(.85) saturate(1.3); }
+}
+
+/* Capçalera baixa a l'ordinador: el mapa es veu en entrar. Dues columnes a dalt (títol | «Sol als cims»), menú i seccions a
+   sota, i el paisatge sencer al peu. --serra és l'alçada de la silueta (les etiquetes hi van en %); --aire, el que ocupen
+   per sobre seu el nom de la Pica d'Estats i, per Nadal, l'estel. Al mòbil i la tauleta no canvia res. */
+@media screen and (min-width: 1100px) {
+  header { --serra: clamp(164px, calc(80px + 6.25vw), 212px); --aire: 27px;
+    padding-top: 16px; padding-bottom: calc(var(--serra) * .782 + var(--aire) + 8px); }
+  header { --astre-y: calc(100% - var(--serra) * .7 - var(--astre-alt, .6) * 46px); }
+  header.nadal { --aire: 51px; }
+  header .muntanyes, header .cims-sk { height: var(--serra); }
+  header .contingut { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; }
+  header .contingut > * { grid-column: 1 / -1; }
+  header .contingut > h1 { grid-area: 1 / 1; margin: 0; font-size: 1.8rem; line-height: 1.2; }
+  header .contingut > .subtitol { grid-area: 2 / 1; margin: 2px 0 0; font-size: 1.05rem; line-height: 1.35; }
+  /* La línia tècnica es llegeix amb lector de pantalla, però no ocupa: les fonts ja són al costat de cada dada */
+  header .contingut > .tecnic { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header nav { margin-top: 13px; gap: 10px; }
+  /* A l'esquerra del selector d'idioma (uns 176 px), que va arrambat a la vora de la pantalla */
+  header .sol-cims { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; margin-right: calc(196px + min(0px, (1200px - 100vw) / 2 + 24px)); }
+  header .astre { top: var(--astre-y); }
+  header .nuvols { bottom: calc(var(--serra) * .3); height: calc(var(--serra) * .72); }
+  header .cims-sk .estel-nadal { width: 88px; height: 88px; transform: translate(-50%, calc(-50% - 36px)); background-size: 28px, auto; }
+}
+@media screen and (min-width: 1100px) and (max-width: 1239px) { header .sc-arc { display: none; } }
+/* Els pocs dies amb efemèride hi ha una quarta casella: sense arcs ni títol perquè el nom de la pàgina no quedi estret */
+@media screen and (min-width: 1100px) and (max-width: 1759px) { header .sol-cims:has(.sc-efem) :is(.sc-arc, .sc-tit) { display: none; } }
+/* A les pantalles amples «Sol als cims» torna al racó de dalt a l'esquerra, amb una línia per cim perquè no arribi a l'Aneto */
+@media screen and (min-width: 1760px) {
+  header .sol-cims { grid-area: auto; position: absolute; top: 0; left: calc((1200px - 100vw) / 2 + 24px); width: 242px; margin: 0; flex-direction: column; padding: 7px 6px 5px; }
+  header .sc-tit { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0 8px 5px; margin: 0 0 2px;
+    border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  header .sc-cim { padding: 3px 8px; gap: 8px; }
+  header .sc-cim + .sc-cim { box-shadow: none; }
+  header .sc-arc { width: 26px; height: 13px; }
+  header .sc-txt { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  header .sc-efem .sc-txt { flex-direction: column; align-items: flex-start; gap: 1px; }
+  header .sc-efem .sc-hores { white-space: normal; }
 }
