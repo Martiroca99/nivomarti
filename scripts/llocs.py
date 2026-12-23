@@ -591,7 +591,7 @@ def calcula():
             'n_pistes': len(noms), 'orient': {k: round(100 * v / sum(ors.values())) for k, v in ors.items()} if ors else {},
             'bandes': bandes, 'habitual': hab.compara(serie, data), 'corba': hab.corba(serie, data),
             'contorn': contorn(mostres), '_gx': gx.baix_dalt([(m['alt'], m['lat'], m['lon']) for m in mostres])}
-    res['rutes'] = calcula_rutes(neu, zones, gx)
+    res['rutes'] = calcula_rutes(neu, zones, gx, mapa['data'])
     # Un sol valor per cim: si la ruta acaba en un cim amb pàgina, l'altitud és la de la pàgina del cim
     # (rutes.json la treu de l'OSM i a vegades difereix 1 m: Puigmal 2909/2910, Puigpedrós, Maubèrme)
     for rid, rr in res['rutes'].items():
@@ -601,21 +601,32 @@ def calcula():
     return res
 
 
-def calcula_rutes(neu, zones, gx):
+def neu_de_fora(data):
+    """{id de ruta: capa} de la neu dels trossos que surten de les zones (scripts/neu_rutes.py). Buit si és d'un altre dia que el mapa."""
+    if not os.path.exists(ruta('dades', 'rutes', 'neu_fora.json')):
+        return {}
+    d = llegeix('dades', 'rutes', 'neu_fora.json')
+    return {p['ruta']: Neu20({'capes': {'neu_parts': [p]}}) for p in d['peces']} if d['data'] == data else {}
+
+
+def calcula_rutes(neu, zones, gx, data=None):
     """Rutes clàssiques d'esquí de muntanya (dades/rutes/rutes.json, scripts/rutes_traca.py): la neu d'avui a cada mostra
     de 25 m, amb les mateixes regles que el planificador de muntanya.html#ruta (ruta.js): estat de 3 x 3 píxels de 20 m,
     terreny de 30° o més a ~60 m, i «neu continuada» des del primer punt on almenys el 70 % dels 400 m següents és neu."""
     p = ruta('dades', 'rutes', 'rutes.json')
     if not os.path.exists(p):
         return {}
-    out = {}
+    out, capes_fora = {}, neu_de_fora(data)
     for r in llegeix('dades', 'rutes', 'rutes.json')['rutes']:
         ms = r['mostres']
-        cl = []
+        cl, n_apart = [], 0
         for d, lat, lon, alt, pm, om, zona in ms:
-            # Com el planificador (ruta.js): fora de les zones no hi ha mapa de neu, i un píxel buit no vol dir «sense neu»
-            # (vessant francès de la Pica d'Estats, últims metres de Molières i Finestrelles)
-            cl.append((neu.estat(lat, lon) or 'fora') if zona and zones.de(lat, lon)['dins'] else 'fora')
+            # Com el planificador (ruta.js): fora de les zones el mapa de neu és buit, i un píxel buit no vol dir «sense neu».
+            # Allà (vessant francès de la Pica d'Estats, últims metres de Molières…) mana la capa de scripts/neu_rutes.py, si n'hi ha
+            dins = bool(zona and zones.de(lat, lon)['dins'])
+            capa = neu if dins else capes_fora.get(r['id'])
+            cl.append((capa and capa.estat(lat, lon)) or 'fora')
+            n_apart += not dins and cl[-1] != 'fora'
         n = len(ms)
         compta = {k: 0 for k in ('neu', 'clapes', 'sense', 'nuvol', 'fora')}
         for k in cl:
@@ -644,7 +655,7 @@ def calcula_rutes(neu, zones, gx):
         out[r['id']] = {
             'nom': r['nom'], 'zona': r['zona'], 'zones': sorted(zc, key=lambda k: -zc[k]), 'alt_ini': r['alt_ini'], 'cim_alt': r['cim_alt'], 'dist': r['dist'], '_cim': r.get('cim_id'),
             'pct': js_round(100 * (compta['neu'] + 0.5 * compta['clapes']) / vis) if vis >= 0.3 * n else None,
-            'parts': {k: round(100 * v / n) for k, v in compta.items()},
+            'parts': {k: round(100 * v / n) for k, v in compta.items()}, 'apart': round(100 * n_apart / n),
             'calca': None if calca is None else {'d': ms[calca][0], 'alt': ms[calca][3], 'nu_pct': js_round(nu), 'tall_m': tall},
             'dret_m': len(dret) * 25, 'dret_neu_m': len(dret_neu) * 25,
             'dret_pct': js_round(100 * len(dret_neu) / len(dret_vis)) if dret_vis and len(dret_vis) >= 0.3 * len(dret) else None,
