@@ -3040,6 +3040,8 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
 .ll-botons .v3d-obre.tg-obre { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7.5h3l1.5-2h7l1.5 2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13' r='3.4'/%3E%3C/svg%3E"); }
 .ll-sortir .ll-ic { width: 20px; height: 20px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (prefers-reduced-motion: reduce) { .ll-botons .v3d-obre:hover { transform: none; } }
+/* Fitxes de cims, refugis i estacions a l'ordinador: les targetes omplen la fila (el gruix, que l'ocupa tota, deixava una columna buida) */
+@media (min-width: 701px) { .ll-pag .estat { display: flex; flex-wrap: wrap; } .ll-pag .estat > .xifra { flex: 1 1 170px; } .ll-pag .estat > #ll-gruix { flex-basis: 100%; } }
 /* Fitxes: una xifra sense valor o amb una explicació llarga ocupa tota la fila al mòbil; les altres, en parelles de la mateixa alçada */
 @media (max-width: 700px) { .ll-pag .estat { grid-auto-flow: row dense; } .ll-pag .estat .xifra:not(.ll-ample) { grid-column: auto; } .ll-pag .estat .xifra.ll-ample { grid-column: 1 / -1; } .ll-pag .estat .xifra.ll-ample .valor { font-size: 1.35rem; } }
 @media (max-width: 700px) {
@@ -3050,6 +3052,7 @@ header :where(a, button, select, summary, [tabindex]):focus-visible { outline-co
   #fitxa .m-cap-botons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #fitxa .m-cap-botons > .m-comparteix, #fitxa .m-cap-botons .sortida-boto { width: 100%; justify-content: center; text-align: center; margin: 0; }
   #fitxa .m-cap-botons > [hidden] { display: none; }
+  #fitxa .m-cap-botons .sortida-boto { order: 1; grid-column: 1 / -1; }
   #fitxa .m-cap-botons .sortida-llista { grid-column: 1 / -1; justify-self: start; }
 }
 
