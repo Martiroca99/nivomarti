@@ -2,6 +2,7 @@
 
   - text dels gràfics SVG fora de la targeta (altituds del perfil d'una ruta);
   - desplegables tan estrets que no es llegeix què hi ha triat (temporada, a la portada);
+  - «undefined» o «NaN» en un text;
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
   - pàgina més ampla que la pantalla.
 
@@ -38,6 +39,10 @@ MIRA = r"""() => {
 }"""
 
 
+# Es mira en obrir la pàgina, quan encara hi ha la pista «Llisca per canviar de…» (el 23-12-2026 als refugis deia «undefined»)
+TRENCAT = r"() => (document.body.innerText.match(/.{0,30}\b(undefined|NaN|\[object Object\]).{0,10}/) || [])[0]"
+
+
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -51,12 +56,14 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None)
         ctx = br.new_context(viewport={'width': 360, 'height': 800}, is_mobile=True, has_touch=True, service_workers='block')
-        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); } catch (e) {}")
+        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.removeItem('app-llisca-vist'); } catch (e) {}")
         ctx.route(lambda u: not u.startswith(base), lambda r: r.abort())
         pg = ctx.new_page()
         for nom in PAGINES:
             pg.goto(base + nom, wait_until='load', timeout=45000)
-            pg.wait_for_timeout(600)
+            pg.wait_for_timeout(1700)
+            if pg.evaluate(TRENCAT):
+                errors.append('%s: text trencat: «%s»' % (nom, pg.evaluate(TRENCAT)))
             pg.evaluate("document.querySelectorAll('main details').forEach(d => { d.open = true; })")
             for y in range(0, pg.evaluate('document.documentElement.scrollHeight'), 1500):   # els gràfics es dibuixen en acostar-s'hi
                 pg.evaluate('window.scrollTo(0, %d)' % y)

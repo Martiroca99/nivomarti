@@ -1758,6 +1758,8 @@ html.ll-anima .ll-postal-tall.vista .ll-postal-mou{animation: ll-postal-apropa 2
 .xm-baixa > b{color: #c2410c}
 .xm-peu{margin: 6px 0 4px;font-size: .7rem;color: var(--suau);line-height: 1.35}
 .xm-mes{font: inherit;font-size: .76rem;padding: 4px 9px;border-radius: 999px;border: 1px solid var(--neu);background: none;color: var(--neu);cursor: pointer}
+.xm-fitxa{display: inline-flex;align-items: center;margin-top: 6px;text-decoration: none}
+button.xm-mes + .xm-fitxa{margin-left: 6px}
 .xm-etiq{display: inline-flex;align-items: center;gap: 5px}
 .xm-mostra{display: inline-block;width: 10px;height: 10px;border-radius: 50%;background: #2563eb;border: 1.5px solid #fff;box-shadow: 0 0 0 1px rgba(0,0,0,.3)}
 :root[data-tema="fosc"] .xm-baixa > b{color: #f0a53a}
@@ -1822,7 +1824,7 @@ header.nevant .estels{visibility: hidden}
 .cap-grafic .cap-titol > .boto-ajuda,.cap-grafic .cap-titol > .boto-comparteix{margin: 0 0 0 6px;flex: none}
 .cap-grafic .cap-titol > .boto-ajuda + .boto-comparteix{margin-left: 2px}
 :is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > h2:first-child,:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > [hidden]:first-child + h2,:is(main:where(:not(.cos-pagina)),section:where(.bloc-main)) > .avis:empty:first-child + h2{margin-top: .5em}
-@media (max-width: 700px){header .contingut > h1{padding-right: 136px}}
+@media (max-width: 700px){header .contingut > h1{padding-right: 148px}}
 details.parametres > summary{list-style: none;display: flex;align-items: center;gap: 9px}
 details.parametres > summary::-webkit-details-marker{display: none}
 details.parametres > summary::before{content: '';flex: none;width: 7px;height: 7px;border: solid currentColor;border-width: 0 2px 2px 0;transform: rotate(-45deg);transition: transform .2s}

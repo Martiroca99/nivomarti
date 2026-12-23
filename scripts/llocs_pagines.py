@@ -331,7 +331,8 @@ def capcalera(P, l, carpeta, idd, h1, sub, tec):
     return h
 
 
-def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js):
+def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js, scripts=None):
+    # scripts: les pàgines que no són d'un lloc de muntanya.js (gruix/) porten els seus, sense mapa ni llocs.js
     # A la descripció (el text que Google mostra sota el títol) va la xifra d'avui, la mateixa que el titular de la pàgina
     pct = dades_js.get('pct')
     desc = desc.replace('{P}', ('%d\u00a0%%' % pct) if pct is not None else ('Share' if l == 'en' else '%'))
@@ -351,8 +352,11 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
     fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
     if cim:
         dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
+    cua = '%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=36" defer></script>\n%s' % (
+        '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
+        json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
-    return ('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per scripts/llocs.py (dades de dades/llocs.json). No l\'editis a mà. -->\n'
+    return ('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per %s. No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '  <base href="%s">\n  %s<title>%s</title>\n  <meta name="description" content="%s">\n  <link rel="canonical" href="%s">\n'
             '  <meta property="og:type" content="website">\n  <meta property="og:locale" content="%s">\n  <meta property="og:site_name" content="%s">\n'
@@ -362,12 +366,12 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta name="twitter:image" content="%s%s">\n  %s'
             '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=36" defer></script>\n%s</body>\n</html>\n') % (
+            '%s\n%s</body>\n</html>\n') % (
+        'scripts/llocs.py (dades de dades/llocs.json)' if scripts is None else 'scripts/fitxes_gruix.py',
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
-        P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
+        P['cap'], '' if cim or scripts is not None else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
         capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
-        '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
-        json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
+        cua if scripts is None else scripts)
 
 
 # =============================== VISTA DES DEL CIM ===============================

@@ -2307,7 +2307,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=5', src).href : 'cerca.js?v=5';
+  var url = src ? new URL('cerca.js?v=6', src).href : 'cerca.js?v=6';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -3848,7 +3848,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=6'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=7'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }
