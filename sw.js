@@ -16,7 +16,7 @@
  *   per neu-) guarda els temes per renovar la subscripció quan ntfy avisa que caducarà.
  *
  * - Últim estat sencer (app al mòbil, comu.js → app.js): un cop per imatge nova, la pàgina demana 'desa-estat' i aquí es
- *   desen la portada, A la muntanya, la crònica i les sortides (amb els seus fitxers) i totes les dades que fan servir
+ *   desen la portada, A la muntanya, la crònica, les sortides, Clima i Hidrologia (amb els seus fitxers) i totes les dades que fan servir
  *   (JSON i la capa de neu sencera, també les peces de 20 m). Aquestes entrades no es retallen mai: sense cobertura
  *   l'app mostra sempre l'última imatge completa, no només les pàgines que s'havien obert.
  *
@@ -36,7 +36,7 @@
  * Quan canviïs aquest fitxer, puja VERSIO: en activar-se la versió nova s'esborren les
  * memòries cau antigues i les pàgines obertes passen a la nova sense fer res.
  */
-var VERSIO = 'v19';
+var VERSIO = 'v20';
 var CAU_SORTIDES = 'sortides';   // la gestiona sortida.js; no comença per neu-, així que no s'esborra
 var CAU_ESTATIC = 'neu-estatic-' + VERSIO;
 var CAU_PAGINES = 'neu-pagines-' + VERSIO;
@@ -100,7 +100,7 @@ var ESTAT_DADES = ['dades/actual.json', 'dades/avui.json', 'dades/llocs.json', '
   'dades/records.json', 'dades/refugis.json', 'dades/fusio.json', 'dades/timelapse/index.json', 'dades/web/perfils_ara.json',
   'dades/web/resum_ara.json', 'dades/clima/nadal.json', 'dades/validacio_productes.json', 'dades/avisos.json', 'dades/postal.json',
   'dades/cota/hipsometria.json', 'dades/relleu/index.json', 'dades/swe_alta.json',
-  'dades/croniques/index.json'].concat((function (d) {
+  'dades/croniques/index.json', 'dades/clima/indicadors.json', 'dades/episodis.json', 'dades/web/atles_ara.json'].concat((function (d) {
   // la temporada en curs de Clima i Aigua (comença l'octubre) i l'anterior, que Hidrologia demana juntes
   var a = d.getMonth() >= 9 ? d.getFullYear() : d.getFullYear() - 1;
   return ['dades/clima/temporada_' + a + '.json', 'dades/clima/temporada_' + (a - 1) + '.json'];

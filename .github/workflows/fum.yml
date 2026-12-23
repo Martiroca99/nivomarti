@@ -4,7 +4,7 @@ name: Prova de fum (errors JS i 404)
 # del web que no hi és. Les fonts externes (ICGC, XEMA, Open-Meteo…) es tallen: es prova només el codi.
 on:
   pull_request:
-    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
+    paths: ['**.js', '**.css', '**.html', 'i18n/**', '.github/scripts/fum.py', '.github/scripts/prova_bpa.py', '.github/scripts/prova_estats.py', '.github/scripts/prova_canvi_zona.py', '.github/scripts/prova_sense_xarxa.py', '.github/scripts/navegador.sh', 'scripts/avisos.py', '.github/workflows/fum.yml']
   workflow_call:          # publica.yml la passa abans de cada publicació, sobre el commit que es publicarà
     inputs:
       ref:
@@ -72,3 +72,5 @@ jobs:
         run: python3 .github/scripts/prova_correccions.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_correccions.py; }
       - name: Canviar de zona de pressa a la portada
         run: python3 .github/scripts/prova_canvi_zona.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_canvi_zona.py; }
+      - name: App sense cobertura i planificador de nit
+        run: python3 .github/scripts/prova_sense_xarxa.py || { echo "::warning::Ha fallat i es torna a provar"; python3 .github/scripts/prova_sense_xarxa.py; }
