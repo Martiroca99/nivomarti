@@ -471,7 +471,9 @@ TGX = {
            'title_cim': 'Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu i mapa', 'title_estacio': 'Hi ha neu a {0}? Gruix de neu i pistes nevades',
            'desc_cim': "Hi ha neu al {0} ({1}\u00a0m)? Gruix de neu estimat al voltant del cim: {G} ({D}). {P} de terreny nevat a l'altitud del cim segons el Sentinel-2 el {2}.",
            'desc_estacio': 'Hi ha neu a {0}? Gruix de neu natural estimat: {G} ({D}). {P} de les pistes amb neu segons el Sentinel-2 el {1}.',
-           'desc_ruta': 'Hi ha neu a la ruta {0}? Gruix de neu estimat: {G} ({D}). {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.'},
+           'desc_ruta': 'Hi ha neu a la ruta {0}? Gruix de neu estimat: {G} ({D}). {P} del recorregut nevat segons el Sentinel-2 el {1}, i on es calcen els esquís.',
+           'canvi': {'dia': 'Canvi en 24 h', 'set': 'Canvi en 7 dies', 'clar': 'sense canvi clar', 'poc': 'menys de {0}\u00a0cm: no se sap si puja o baixa', 'marge': '8 de cada 10 vegades, entre {0} i {1}\u00a0cm',
+                     'falta': 'falten lectures', 'mes': 'Mesurat a {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' i {0} en 7 dies', 'zero': 'cap canvi', 'compara': 'Compara\'l amb un altre lloc'}},
     'es': {'et': 'Espesor de nieve estimado', 'espera': 'se calcula con las lecturas de ahora de las estaciones', 'falla': 'ahora no se puede calcular: faltan lecturas de las estaciones',
            'cim': 'de media alrededor de la cumbre (500\u00a0m)', 'estacio': 'de nieve natural, de abajo arriba de las pistas', 'ruta': 'de la parte baja a la parte alta de la ruta',
            'marge': '. En un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'marge2': '. Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1}\u00a0cm', 'gens': 'Casi nada', 'com': 'estimación, no medida',
@@ -480,7 +482,9 @@ TGX = {
            'title_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve y mapa', 'title_estacio': '¿Hay nieve en {0}? Espesor de nieve y pistas nevadas',
            'desc_cim': '¿Hay nieve en el {0} ({1}\u00a0m)? Espesor de nieve estimado alrededor de la cumbre: {G} ({D}). {P} de terreno nevado a la altitud de la cima según el Sentinel-2 el {2}.',
            'desc_estacio': '¿Hay nieve en {0}? Espesor de nieve natural estimado: {G} ({D}). {P} de las pistas con nieve según el Sentinel-2 el {1}.',
-           'desc_ruta': '¿Hay nieve en la ruta {0}? Espesor de nieve estimado: {G} ({D}). {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.'},
+           'desc_ruta': '¿Hay nieve en la ruta {0}? Espesor de nieve estimado: {G} ({D}). {P} del recorrido nevado según el Sentinel-2 el {1}, y dónde se calzan los esquís.',
+           'canvi': {'dia': 'Cambio en 24 h', 'set': 'Cambio en 7 días', 'clar': 'sin cambio claro', 'poc': 'menos de {0}\u00a0cm: no se sabe si sube o baja', 'marge': '8 de cada 10 veces, entre {0} y {1}\u00a0cm',
+                     'falta': 'faltan lecturas', 'mes': 'Medido en {0} ({1}\u00a0m, a {2}\u00a0km): {3} en 24\u00a0h', 'mes7': ' y {0} en 7 días', 'zero': 'ningún cambio', 'compara': 'Compáralo con otro lugar'}},
     'en': {'et': 'Estimated snow depth', 'espera': 'computed from current station readings', 'falla': 'cannot be computed right now: station readings are missing',
            'cim': 'on average around the summit (500\u00a0m)', 'estacio': 'of natural snow, from the bottom to the top of the slopes', 'ruta': 'from the lower to the upper part of the route',
            'marge': '. At any one point, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'marge2': '. At any one point on the upper part, 8 times out of 10 it is between {0} and {1}\u00a0cm', 'gens': 'Hardly any', 'com': 'an estimate, not a measurement',
@@ -489,7 +493,9 @@ TGX = {
            'title_cim': 'Is there snow on {0} ({1}\u00a0m)? Snow depth and map', 'title_estacio': 'Is there snow at {0}? Snow depth and snowy pistes',
            'desc_cim': 'Is there snow on {0} ({1}\u00a0m)? Estimated snow depth around the summit: {G} ({D}). {P} of the ground snow-covered at summit altitude on Sentinel-2 on {2}.',
            'desc_estacio': 'Is there snow at {0}? Estimated natural snow depth: {G} ({D}). {P} of the pistes with snow on Sentinel-2 on {1}.',
-           'desc_ruta': 'Is there snow to ski tour {0}? Estimated snow depth: {G} ({D}). {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.'}}
+           'desc_ruta': 'Is there snow to ski tour {0}? Estimated snow depth: {G} ({D}). {P} of the route snow-covered on Sentinel-2 on {1}, and where to put skis on.',
+           'canvi': {'dia': 'Change in 24 h', 'set': 'Change in 7 days', 'clar': 'no clear change', 'poc': 'less than {0}\u00a0cm: too small to tell up from down', 'marge': '8 times out of 10, between {0} and {1}\u00a0cm',
+                     'falta': 'readings missing', 'mes': 'Measured at {0} ({1}\u00a0m, {2}\u00a0km away): {3} in 24\u00a0h', 'mes7': ' and {0} in 7 days', 'zero': 'no change', 'compara': 'Compare it with another place'}}}
 
 
 def gruix_desat(r, traces):
