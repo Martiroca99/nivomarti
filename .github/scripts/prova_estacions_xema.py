@@ -79,4 +79,15 @@ js = ("const fs=require('fs'),vm=require('vm'),w={};vm.runInNewContext(fs.readFi
 VENTS = [([0, 0, 0, 0, 3], True), ([0, 0, 0, 3, 0], False), ([0.1, 0, 0, 0, 0, 0], False), ([0, 0, 0], False), ([], False), ([5, 4], False)]
 surt = json.loads(subprocess.run(['node', '-e', js, str(ARREL / 'xema-mapa.js'), json.dumps([v for v, _ in VENTS])], check=True, capture_output=True, text=True).stdout)
 assert surt == [x for _, x in VENTS], surt
+
+# El Puigmal no s'amaga mai (SEMPRE): si Núria el tapa, s'aparta prou i cap a fora; si hi cap, no es mou
+assert "SEMPRE = ['66067402']" in mapa
+js = js.replace('w.XemaMapa.glacat(v)', 'w.XemaMapa.aparta(v[0],v[1])')
+P = {'x': 100, 'y': 100}
+LLOCS = [[P, [{'x': 111, 'y': 95}]], [P, [P]], [P, [{'x': 111, 'y': 95}, {'x': 78, 'y': 100}]], [P, [{'x': 126.5, 'y': 100}]], [P, []]]
+surt = json.loads(subprocess.run(['node', '-e', js, str(ARREL / 'xema-mapa.js'), json.dumps(LLOCS)], check=True, capture_output=True, text=True).stdout)
+for (p, veins), r in zip(LLOCS, surt):
+    assert all(((r['x'] - q['x']) ** 2 + (r['y'] - q['y']) ** 2) ** .5 >= 25.9 for q in veins), (veins, r)
+    assert ((r['x'] - p['x']) ** 2 + (r['y'] - p['y']) ** 2) ** .5 < 40, r
+assert surt[3:] == [P, P], surt
 print('Lectures estranyes de les estacions: %d casos, sensors encallats, Andorra, i l\'anemòmetre glaçat del mapa, bé.' % len(CASOS))
