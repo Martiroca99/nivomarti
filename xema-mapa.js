@@ -37,6 +37,11 @@
     return fetch(SOCRATA + t + '.json?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&'))
       .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); });
   }
+  // Un anemòmetre glaçat o colgat marca zero durant hores, i no és calma. Quatre lectures seguides (dues hores) de zero
+  // exacte compten com a dada que falta. La mitjana diària oficial del Meteocat tampoc no les hi compta (108 de 118 dies
+  // comprovats, 15 estacions, hiverns 2025 i 2026). vels: velocitats, de la més nova a la més antiga.
+  var ZEROS_GLACAT = 4, TXT_GLACAT = 'Anemòmetre possiblement glaçat';
+  function glacat(vels) { return vels.length >= ZEROS_GLACAT && vels.slice(0, ZEROS_GLACAT).every(function (v) { return v === 0; }); }
   function fa(ms) {
     var m = Math.round(ms / 60000);
     if (m < 60) { return 'fa ' + Math.max(1, m) + ' min'; }
@@ -102,7 +107,8 @@
         var ult = {};   // última lectura de cada variable per estació (la llista ve de més nova a més antiga)
         res[1].forEach(function (l) {
           var u = ult[l.codi_estacio] = ult[l.codi_estacio] || {};
-          if (!u[l.codi_variable]) { u[l.codi_variable] = { v: Number(l.valor_lectura), t: dataXema(l.data_lectura).getTime() }; }
+          if (!u[l.codi_variable]) { u[l.codi_variable] = { v: Number(l.valor_lectura), t: dataXema(l.data_lectura).getTime(), tot: [] }; }
+          u[l.codi_variable].tot.push(Number(l.valor_lectura));
         });
         return res[0].map(function (e) {
           var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
@@ -120,11 +126,12 @@
           var w = ult[e.codi_estacio] || {};
           VENTS.some(function (v) {
             if (!w[v[0]]) { return false; }
+            if (glacat(w[v[0]].tot)) { est.glacat = true; return true; }
             est.vent = Math.round(w[v[0]].v * 3.6);
             if (w[v[1]]) { est.dir = w[v[1]].v; }
             return true;
           });
-          if (w[V_RATXA]) { est.ratxa = Math.round(w[V_RATXA].v * 3.6); }
+          if (w[V_RATXA] && !est.glacat) { est.ratxa = Math.round(w[V_RATXA].v * 3.6); }
           if (w[V_TEMP]) { est.temp = w[V_TEMP].v; }
           return est;
         }).filter(Boolean).sort(function (a, b) { return a.alt - b.alt; });   // les més altes, a sobre
@@ -152,6 +159,7 @@
           gruix: Math.max(0, Math.round(u.y)), t: u.x, vell: ara - u.x > VELL_H * 3600000 };
         canvis(est, s, u, iniImg);
         if (m && ara - m.t * 1000 <= VELL_H * 3600000) {
+          if (m.glacat) { est.glacat = true; }   // ho decideix scripts/estacions_andorra.py, que veu totes les hores
           if (m.vent != null) { est.vent = Math.round(m.vent * 3.6); if (m.dir != null) { est.dir = m.dir; } }
           if (m.ratxa != null) { est.ratxa = Math.round(m.ratxa * 3.6); }
           if (m.temp != null) { est.temp = m.temp; }
@@ -216,6 +224,7 @@
       h += fila('Vent', nf(e.vent) + ' km/h' + (e.dir != null && e.vent >= 5 ? ' <span>' + DIRS[Math.round(e.dir / 45) % 8] + '</span>' : '') +
         (e.ratxa != null && e.ratxa > e.vent ? '<br><small><span>ratxa</span> ' + nf(e.ratxa) + ' km/h</small>' : ''));
     }
+    if (e.glacat) { h += fila('Vent', '<span>sense dada</span><br><small>' + TXT_GLACAT + '</small>'); }
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
       (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span> ' : '<span>XEMA, Servei Meteorològic de Catalunya.</span> ') +
@@ -327,5 +336,5 @@
 
   function mostra(m) { if (m !== mode) { mode = m; capes.forEach(function (f) { f(); }); } }   // 'total', 'nova' o 'canvi'
 
-  window.XemaMapa = { mostra: mostra, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra };
+  window.XemaMapa = { mostra: mostra, capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra, glacat: glacat, TXT_GLACAT: TXT_GLACAT };
 })();
