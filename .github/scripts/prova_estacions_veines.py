@@ -50,12 +50,6 @@ for dolent in (grafic(barres, 3), grafic({}, 0)):
     except ValueError:
         pass
 
-senyal = lambda tipus, valor, unitat: {'LS_TIPO_SENAL': tipus, 'VALOR': valor, 'LS_UNID_ING': unitat, 'ULTIMA_FECHA': '2026-12-22 12:45:00'}   # noqa: E731
-r = V.ebre(json.dumps({'DATOS': [
-    {'CW_REMOTA_TXT': 'N011', 'TAGS': [senyal('NAGUA', '75,70', 'mm'), senyal('NIEVE', '37', 'cm')]},
-    {'CW_REMOTA_TXT': 'N015', 'TAGS': [senyal('NIEVE', '', '')]}, {'CW_REMOTA_TXT': 'N001', 'TAGS': [senyal('NIEVE', '144', 'cm')]}]}))
-assert [(e['nom'], e['gruix']) for e in r] == [('Aixeus', [[ts(22, 11) + 45 * 60, 37]])], r     # hora de Madrid; sense valor o fora del marc, no hi és
-
 hor = 'NUM_POSTE;LAT;LON;ALTI;AAAAMMJJHH;NEIGETOT;QNEIGETOT\n' + ''.join(f'09285400;42.77;1.114333;2140;{h};{g};{q}\n' for h, g, q in (
     ('2026121003', 50, 9), ('2026122302', 98, 9), ('2026122303', 300, 2), ('2026122304', '', '')))
 r = V.automatiques(gzip.compress(hor.encode()), {'09285400': "Port d'Aula"}, ara)

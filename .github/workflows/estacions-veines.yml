@@ -1,6 +1,6 @@
 name: Punts amb una lectura al dia
 
-# Gruix de neu de Pastuïra (ICGC), de la Confederació de l'Ebre i de Météo-France per al mapa de la portada. Com les
+# Gruix de neu de Pastuïra (ICGC) i de Météo-France per al mapa de la portada. Com les
 # estacions d'Andorra: un sol fitxer a la branca «veines-ara», amb un sol commit, fora de main i de la publicació del web.
 # Les fonts publiquen un cop al dia (Météo-France cap a les 7 h UTC; l'ICGC cap a les 11 h UTC).
 on:

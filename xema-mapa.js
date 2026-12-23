@@ -10,7 +10,7 @@
 // - Res es demana fins que la capa és al mapa, i el mapa ja es crea només quan s'hi arriba.
 // - Andorra (capaAndorra): els mateixos punts amb les estacions del Servei Meteorològic Nacional d'Andorra. El navegador no
 //   pot llegir meteo.ad directament: les llegeix scripts/estacions_andorra.py i en desa un JSON a la branca «andorra-ara».
-// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC), Confederació de l'Ebre i Météo-France. Els llegeix
+// - Punts amb una lectura al dia (capaVeines): Pastuïra (ICGC) i Météo-France. Els llegeix
 //   scripts/estacions_veines.py (branca «veines-ara»). Són quadrats perquè no són lectures d'ara, i no entren al càlcul del
 //   gruix estimat: gruix.js només fa servir carrega i carregaAndorra.
 (function () {
@@ -21,7 +21,7 @@
   var ANDORRA = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/andorra-ara/estacions.json';
   var VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json';
   var VEINES_VELL_H = 36, VEINES_MASSA_VELL_H = 72;   // les dades arriben un cop al dia: esvaïdes a partir de 36 h i fora a partir de 72
-  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', che: 'Confederació Hidrogràfica de l\'Ebre (SAIH).', mf: 'Météo-France.' };
+  var FONTS = { icgc: 'Institut Cartogràfic i Geològic de Catalunya (InfoGruixNEU).', mf: 'Météo-France.' };
   var IRREGULARS = ['99130024', '99130026'];   // Caborreu i Setúria: salts de 10 cm o més d'una hora a l'altra
   var ALT_MIN = 1400, VELL_H = 3, MASSA_VELL_H = 12;
   // Només el Pirineu i el Prepirineu (l'àmbit comença a 42,1° N): el Montseny (Puig Sesolles, 41,77° N) també passa de 1.400 m
@@ -326,7 +326,7 @@
     return g;
   }
   // Els punts amb una lectura al dia deixen passar davant les estacions en directe: només es pinten els que caben entre elles.
-  // Entre dos que es tapen, primer les de Catalunya i l'Aragó, després les automàtiques i després el més alt
+  // Entre dos que es tapen, primer les de Catalunya, després les automàtiques i després el més alt
   function capaVeines(mapa, ctrl, op) {
     var g = crea(mapa, ctrl, op, carregaVeines, 'Punts amb una lectura al dia', 'xm-mostra xm-mostra-veina');
     function tria() {

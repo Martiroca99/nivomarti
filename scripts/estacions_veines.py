@@ -3,19 +3,18 @@
 python3 scripts/estacions_veines.py sortida.json     (dependència: pillow, per al gràfic de Pastuïra)
 
 - ICGC: Pastuïra, estació manual. Només en publica el gràfic: vegeu gruix_pastuira.py.
-- Confederació Hidrogràfica de l'Ebre (saihebro.com): telenivòmetres. Dades provisionals; l'avís legal en permet la
-  reproducció citant l'origen. Només dona l'última lectura: les anteriors surten del fitxer que ja teníem desat.
 - Météo-France (llicència oberta Etalab 2.0): estacions automàtiques, amb lectures cada hora però publicades un cop al dia, i
   la xarxa nivometeorològica, amb lectures fetes a mà, sobretot a les estacions d'esquí.
   Alguns punts només tenen lectures de la primavera passada: no es dona res de més de DIES dies.
 El robot (.github/workflows/estacions-veines.yml) ho desa a la branca «veines-ara». Si una font falla, es conserven les
 seves lectures anteriors mentre no caduquin.
+Els telenivòmetres de la Confederació de l'Ebre (Airoto, Aixeus, Ordiceto, la Besurta) no hi són: saihebro.com no respon a
+les màquines de GitHub (comprovat el 23-12-2026), que és on corre el robot.
 """
 import csv
 import gzip
 import io
 import json
-import re
 import sys
 import time
 import urllib.error
@@ -29,20 +28,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gruix_pastuira  # noqa: E402
 
 ANTERIOR = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'
-EBRE = 'https://www.saihebro.com/api/mapa/getDatosMapa?slug=mapa-telenivometros-TNG-telenivometros-general'
 FRANCA = 'https://meteofrance.s3.sbg.io.cloud.ovh.net/data/'
 MADRID = ZoneInfo('Europe/Madrid')
 DIES, MAX, ALT_MIN = 4, 600, 1400
 MARC = (42.08, 42.90, 0.22, 2.83)          # latituds i longituds del marc del mapa de la portada
 
 PASTUIRA = {'codi': 'pastuira', 'nom': 'Pastuïra', 'alt': 2000, 'lat': 42.4209, 'lon': 2.2697, 'font': 'icgc', 'manual': True}
-# Coordenades i altitud de la fitxa de cada telenivòmetre
-TELENIVOMETRES = {
-    'N006': ('Ordiceto', 2380, 42.6685, 0.2768),
-    'N010': ('Airoto', 2380, 42.7032, 1.0255),
-    'N011': ('Aixeus', 2400, 42.6100, 1.3676),
-    'N015': ('La Besurta', 1930, 42.6767, 0.6542),
-}
 AUTOMATIQUES = {
     '09': {'09024004': 'Aston', '09285400': "Port d'Aula"},
     '65': {'65283001': 'Loudervielle'},
@@ -54,16 +45,16 @@ NOMS = {'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères', 'CAM
         'STATION FORMIGUERES': "Formiguères · estació d'esquí", 'Superbagneres': 'Superbagnères'}
 
 
-def baixa(url, intents=3, temps=45):
+def baixa(url):
     """(contingut, data de modificació) d'un fitxer."""
-    for intent in range(intents):
+    for intent in range(3):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)'})
-            with urllib.request.urlopen(r, timeout=temps) as f:
+            with urllib.request.urlopen(r, timeout=45) as f:
                 m = f.headers.get('Last-Modified')
                 return f.read(), parsedate_to_datetime(m) if m else None
         except OSError:
-            if intent == intents - 1:
+            if intent == 2:
                 raise
             time.sleep(5 * (intent + 1))
 
@@ -76,20 +67,6 @@ def icgc(ara):
     dades, modificat = baixa(gruix_pastuira.URL % (gruix_pastuira.temporada(ara.astimezone(MADRID).date())[1], 'pastuira'))
     u = gruix_pastuira.ultima(dades, modificat)
     return [dict(PASTUIRA, gruix=[list(u)])] if u else []
-
-
-def ebre(js):
-    llista = []
-    for e in json.loads(js)['DATOS']:
-        if e['CW_REMOTA_TXT'] not in TELENIVOMETRES:
-            continue
-        for s in e['TAGS']:
-            if s['LS_TIPO_SENAL'] != 'NIEVE' or not re.fullmatch(r'\d+(,\d+)?', s['VALOR'] or '') or s['LS_UNID_ING'] != 'cm':
-                continue
-            t = datetime.strptime(s['ULTIMA_FECHA'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=MADRID)
-            nom, alt, lat, lon = TELENIVOMETRES[e['CW_REMOTA_TXT']]
-            llista.append(estacio(e['CW_REMOTA_TXT'], nom, alt, lat, lon, 'che', False, [[int(t.timestamp()), round(float(s['VALOR'].replace(',', '.')))]]))
-    return llista
 
 
 def automatiques(dades, noms, ara):
@@ -142,7 +119,6 @@ def main(sortida):
         anteriors = []
     fonts = {
         'ICGC': lambda: icgc(ara),
-        "Confederació de l'Ebre": lambda: ebre(baixa(EBRE, 1, 20)[0]),
         'Météo-France, manuals': lambda: [e for a in sorted({ara.year, (ara - timedelta(days=DIES)).year})
                                           for e in manuals(baixa(FRANCA + f'OBS/NIVOSE/nivo_{a}.csv.gz')[0], ara)],
     }
