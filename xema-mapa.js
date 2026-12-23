@@ -65,7 +65,8 @@
       }
     }
   }
-  function carrega(dataImatge) {
+  // altMin: per defecte, les de 1.400 m o més (els punts); gruix.js en demana també de més baixes per ajustar l'altitud
+  function carrega(dataImatge, altMin) {
     var ara = Date.now(), ini24 = ara - 96 * 3600000, iniImg = iniciImatge(dataImatge);
     var desde = iso(new Date(iniImg ? Math.min(ini24, iniImg) : ini24));
     return socrata('nzvn-apee', { $select: 'codi_estacio, valor_lectura, data_lectura, codi_estat',
@@ -90,7 +91,7 @@
         });
         return res[0].map(function (e) {
           var alt = Number(e.altitud), lat = Number(e.latitud), lon = Number(e.longitud);
-          if (!(alt >= ALT_MIN) || !(lat >= LAT_MIN) || !isFinite(lon)) { return null; }
+          if (!(alt >= (altMin || ALT_MIN)) || !(lat >= LAT_MIN) || !isFinite(lon)) { return null; }
           var s = window.netejaGruix ? netejaGruix(per[e.codi_estacio] || []) : (per[e.codi_estacio] || []);
           var u = window.gruixAra ? gruixAra(s) : s[s.length - 1];
           if (!u || ara - u.x > MASSA_VELL_H * 3600000) {
@@ -296,5 +297,5 @@
     return g;
   }
 
-  window.XemaMapa = { capa: capa, capaAndorra: capaAndorra, carrega: carrega };
+  window.XemaMapa = { capa: capa, capaAndorra: capaAndorra, carrega: carrega, carregaAndorra: carregaAndorra };
 })();
