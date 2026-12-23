@@ -11,17 +11,17 @@
   var TXT = {
     ca: { neu: 'Neu i clapes (Sentinel-2, {0})', dret: 'Terreny de 30° o més', ini: 'Sortida', fi: 'Final', calca: 'Neu continuada ({0} m)',
       calca_d: 'A partir d\'aquí, almenys el 70 % dels 400 m següents són neu o clapes segons la imatge Sentinel-2 del {0}.',
-      tram: 'Pendent {0}° {1}', tram_neu: 'amb neu', tram_sec: 'sense neu a la imatge', tram_poc: 'neu al {0} % del tram', tram_nd: 'sense dades de neu', tram_ndp: 'sense dades de neu al {0} %', tram_d: 'Tram de terreny de 30° o més (a ~60 m del traçat), fins a {0}°. Consulta el butlletí d\'allaus de l\'ICGC.',
+      tram: 'Pendent {0}° {1}', tram_neu: 'amb neu', tram_sec: 'sense neu a la imatge', tram_poc: 'neu al {0} % del tram', tram_nd: 'sense dades de neu', tram_ndp: 'sense dades de neu al {0} %', tram_d: 'Tram de terreny de 30° o més (a ~60 m del traçat), fins a {0}°. Només és el pendent, no el perill: consulta el BPA (bpa.icgc.cat) i el Geoíndex d\'allaus de l\'ICGC.',
       desc: 'Neu segons la imatge Sentinel-2 del {0} (La neu en xifres). Traçat aproximat: no substitueix el teu criteri ni el butlletí d\'allaus.',
       nd: 'Sense dades de neu en {0} km de la ruta.', ndp: 'Sense dades de pendent en {0} km de la ruta.', recta: 'Trams en línia recta perquè no s\'hi ha trobat camí: {0}. No és un itinerari.' },
     es: { neu: 'Nieve y manchas (Sentinel-2, {0})', dret: 'Terreno de 30° o más', ini: 'Salida', fi: 'Final', calca: 'Nieve continua ({0} m)',
       calca_d: 'A partir de aquí, al menos el 70 % de los 400 m siguientes son nieve o manchas según la imagen Sentinel-2 del {0}.',
-      tram: 'Pendiente {0}° {1}', tram_neu: 'con nieve', tram_sec: 'sin nieve en la imagen', tram_poc: 'nieve en el {0} % del tramo', tram_nd: 'sin datos de nieve', tram_ndp: 'sin datos de nieve en el {0} %', tram_d: 'Tramo de terreno de 30° o más (a ~60 m del trazado), hasta {0}°. Consulta el boletín de aludes del ICGC.',
+      tram: 'Pendiente {0}° {1}', tram_neu: 'con nieve', tram_sec: 'sin nieve en la imagen', tram_poc: 'nieve en el {0} % del tramo', tram_nd: 'sin datos de nieve', tram_ndp: 'sin datos de nieve en el {0} %', tram_d: 'Tramo de terreno de 30° o más (a ~60 m del trazado), hasta {0}°. Es solo la pendiente, no el peligro: consulta el BPA (bpa.icgc.cat) y el Geoíndex de aludes del ICGC.',
       desc: 'Nieve según la imagen Sentinel-2 del {0} (La nieve en cifras). Trazado aproximado: no sustituye tu criterio ni el boletín de aludes.',
       nd: 'Sin datos de nieve en {0} km de la ruta.', ndp: 'Sin datos de pendiente en {0} km de la ruta.', recta: 'Tramos en línea recta porque no se ha encontrado camino: {0}. No es un itinerario.' },
     en: { neu: 'Snow and patches (Sentinel-2, {0})', dret: 'Terrain of 30° or steeper', ini: 'Start', fi: 'End', calca: 'Continuous snow ({0} m)',
       calca_d: 'From here, at least 70 % of the next 400 m is snow or patchy snow according to the Sentinel-2 image of {0}.',
-      tram: '{0}° slope {1}', tram_neu: 'with snow', tram_sec: 'no snow in the image', tram_poc: 'snow on {0} % of it', tram_nd: 'no snow data', tram_ndp: 'no snow data for {0} %', tram_d: 'Stretch of 30° or steeper terrain (within ~60 m of the track), up to {0}°. Check the ICGC avalanche bulletin.',
+      tram: '{0}° slope {1}', tram_neu: 'with snow', tram_sec: 'no snow in the image', tram_poc: 'snow on {0} % of it', tram_nd: 'no snow data', tram_ndp: 'no snow data for {0} %', tram_d: 'Stretch of 30° or steeper terrain (within ~60 m of the track), up to {0}°. This is only the slope, not the danger: check the BPA (bpa.icgc.cat) and the ICGC avalanche Geoíndex.',
       desc: 'Snow from the Sentinel-2 image of {0} (Snow in Numbers). Approximate track: it does not replace your judgement or the avalanche bulletin.',
       nd: 'No snow data for {0} km of the route.', ndp: 'No slope data for {0} km of the route.', recta: 'Straight-line legs because no path was found: {0}. This is not an itinerary.' }
   };

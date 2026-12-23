@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=70a3d567"></script>
+  <script src="i18n/en.js?v=b0c506e6"></script>
   <script src="i18n/idioma.js?v=11"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -1102,7 +1102,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="grafic ample"><div class="cap-grafic"><h3>Satellite vs. depth at the station</h3><div class="ajuda" id="aj-estacio" hidden><p><b>What it shows.</b> For a weather station, the % of snow-covered ground the satellite sees in the station's elevation band (blue) and the snow depth measured at the station (grey).</p><p><b>How to read it.</b> If both curves rise and fall together, the satellite and the station tell the same story.</p><p><b>Keep in mind.</b> They don't measure the same thing: the satellite looks at a whole band of the zone, the station at a single point, where wind can strip or pile up snow.</p><p class="ajuda-mes"><a href="en/validacio.html">More on the validation page →</a></p></div><label class="sel-dia">Station: <select id="sel-est" style="max-width:15em"></select></label><a class="boto-lab" href="en/laboratori.html#m=s&amp;c=s2_pct.0.t.a~est.Z1.t.a" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div><div class="lloc"><canvas id="g-est"></canvas><div class="sense-dades" id="est-buit" hidden><span id="est-buit-t">Loading…</span></div></div><p class="nota-grafic" id="est-nota"></p></div>
   </div>
   <div class="grafic tendencia-portada" id="tend-bloc" hidden>
-    <div class="cap-grafic"><h3>Snow since 2000 · snow days per season</h3><div class="ajuda" id="aj-tend" hidden><p><b>What it shows.</b> For each season (1 October to 31 July), how many days, on average, a point in the Catalan Pyrenees was snow-covered, according to the MODIS satellite.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the trend (Sen's slope): if it goes down, there are fewer snow days every year.</p><p><b>Keep in mind.</b> Years differ a lot, and with 25 seasons the trend is only indicative. The current season is not complete yet and doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div><a class="tend-enllac" href="en/clima.html#historia">More indicators and zones →</a><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
+    <div class="cap-grafic"><h3>Snow since 2000 · snow days per season</h3><div class="ajuda" id="aj-tend" hidden><p><b>What it shows.</b> For each season (1 October to 31 July), how many days, on average, a point in the Catalan Pyrenees was snow-covered, according to the MODIS satellite.</p><p><b>How to read it.</b> Each bar is a season. The dashed line is the trend (Sen's slope): if it goes down, snow days tend to decrease over the years, even if some years go up.</p><p><b>Keep in mind.</b> Years differ a lot, and with 26 seasons the trend is only indicative. The current season is not complete yet and doesn't count towards the trend.</p><p class="ajuda-mes"><a href="en/com-funciona.html#glossari-tendencia">More in the glossary →</a></p></div><a class="tend-enllac" href="en/clima.html#historia">More indicators and zones →</a><a class="boto-lab" href="en/laboratori.html#m=t&amp;x=any&amp;y=dies_neu&amp;z=0" data-zona="sel-zona" title="Open this chart in the data lab to compare it with other zones, seasons or sources">Compare</a></div>
     <p class="tend-xifra"><b id="tend-xifra"></b> <span id="tend-sub"></span></p>
     <div class="lloc"><canvas id="g-tend" role="img" aria-label="Snow days per season since 2000, with the trend"></canvas></div>
     <p class="nota-grafic" id="tend-text"></p>
@@ -1187,7 +1187,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="bpa-escala">
       <span><i style="background:#ccff66"></i>1 Low</span><span><i style="background:#ffff00"></i>2 Moderate</span><span><i style="background:#ff9900"></i>3 Considerable</span><span><i style="background:#ff0000"></i>4 High</span><span><i style="background:repeating-conic-gradient(#000 0 25%,#e00 0 50%) 0 0/6px 6px"></i>5 Very high</span>
     </div>
-    <p class="obs-peu">Source: Institut Cartogràfic i Geològic de Catalunya (ICGC). Always check the full official bulletin before going into the mountains. The Val d'Aran has its own bulletin (Conselh Generau d'Aran). Areas reached by avalanches and the slopes where they can release are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>.</p>
+    <p class="obs-peu">Source: Institut Cartogràfic i Geològic de Catalunya (ICGC). Always check the full official bulletin before going into the mountains. The Val d'Aran also has <a href="https://en.lauegi.report" target="_blank" rel="noopener">its own bulletin</a> (Conselh Generau d'Aran). Areas reached by avalanches and the slopes where they can release are in the <a href="https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus" target="_blank" rel="noopener">ICGC avalanche Geoíndex</a>.</p>
   </div>
 
   <div class="panell" role="tabpanel" id="p-cams" aria-labelledby="tab-cams" hidden>
@@ -1295,7 +1295,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
 window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'camp.js?v=8', 'xema-mapa.js?v=23',
-  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=18'];
+  'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'bpa.js?v=1', 'observacio.js?v=20'];
 </script>
 <script>
 quanScripts(function () {

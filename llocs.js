@@ -121,7 +121,7 @@
       if (L0.calca) { punts.forEach(function (p) { if (!calca && p.d >= L0.calca.d) { calca = { lat: p.lat, lon: p.lon, alt: L0.calca.alt }; } }); }
       var fes = function () { window.GpxNeu.desa({ nom: L0.nom, data: L0.data, punts: punts, calca: calca, fitxer: bg.getAttribute('data-gpx-neu') }); };
       if (window.GpxNeu) { fes(); return; }
-      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=3'; sc.onload = fes;
+      var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes;
       sc.onerror = function () { location.href = bg.getAttribute('href'); };
       document.head.appendChild(sc);
     });
