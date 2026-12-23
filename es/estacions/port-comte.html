@@ -6,8 +6,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="../../">
-  <script src="i18n/es.js?v=ee034305"></script>
-  <script src="i18n/idioma.js?v=11"></script>
+  <script src="i18n/es.js?v=5fbadbf8"></script>
+  <script src="i18n/idioma.js?v=12"></script>
   <title>¿Hay nieve en Port del Comte? Pistas nevadas y mapa</title>
   <meta name="description" content="¿Hay nieve en Port del Comte? 52 % de las pistas con nieve según el Sentinel-2 el 15 de diciembre de 2026, nieve por altitud y comparación con lo habitual.">
   <link rel="canonical" href="https://laneuenxifres.cat/es/estacions/port-comte.html">
@@ -33,7 +33,7 @@
   <meta name="apple-mobile-web-app-title" content="Nieve en cifras">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="estil.min.css?v=e2c5118c">
+  <link rel="stylesheet" href="estil.min.css?v=52a5cf0d">
   <link rel="alternate" hreflang="ca" href="https://laneuenxifres.cat/estacions/port-comte.html">
   <link rel="alternate" hreflang="es" href="https://laneuenxifres.cat/es/estacions/port-comte.html">
   <link rel="alternate" hreflang="en" href="https://laneuenxifres.cat/en/estacions/port-comte.html">
@@ -566,7 +566,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div><p class="m-frase">Nieve en buena parte de las pistas</p><p class="m-explica">Parte de las pistas con nieve (píxeles de 20 m que tocan una pista), según la imagen Sentinel-2 del 15 de diciembre de 2026.</p><p class="m-explica">El satélite no distingue la nieve natural de la artificial ni sabe qué pistas están abiertas: para esquiar, mira el <a href="https://www.portdelcomte.net/" target="_blank" rel="noopener">parte de la estación</a>.</p></div>
   </div>
   <p class="ll-sortir"><a href="es/muntanya.html#port-comte"><i class="ll-ic" aria-hidden="true"></i>Peligro de aludes para tu día de salida y dónde mirar la previsión oficial →</a></p>
-  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">51 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">50 km</span><span class="detall">38 pistas · <a href="https://www.portdelcomte.net/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Norte</span><span class="detall">73 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Muy por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 10 %, habitual 39 % (temporadas 2018-19 a 2024-25)</span></div></div>
+  <div class="estat" data-xifres><div class="xifra"><span class="etiqueta">Nieve continua</span><span class="valor">51 %</span><span class="detall">y un 2 % más con manchas</span></div><div class="xifra"><span class="etiqueta">Kilómetros de pistas</span><span class="valor">50 km</span><span class="detall">38 pistas · <a href="https://www.portdelcomte.net/" target="_blank" rel="noopener">web oficial</a></span></div><div class="xifra ll-ample"><span class="etiqueta">Hacia dónde miran las pistas</span><span class="valor">Norte</span><span class="detall">73 % de las pistas</span></div><div class="xifra ll-ample"><span class="etiqueta">Nieve natural alrededor</span><span class="valor">Muy por debajo</span><span class="detall">terreno de la zona a la altitud y orientación de las pistas: el 15 de diciembre, 10 %, habitual 39 % (temporadas 2018-19 a 2024-25)</span></div><div class="xifra ll-ample" id="ll-gruix"><span class="etiqueta">Espesor de nieve estimado</span><span class="valor"><span>–</span></span><span class="detall">se calcula con las lecturas de ahora de las estaciones</span></div></div>
     <div class="grafics">
     <div class="grafic"><h3>Visto por el satélite</h3><div class="m-mapa-lloc espera" id="ll-mapa"></div><p class="llegenda-neu"><span><i class="ln-neu"></i>Nieve</span><span><i class="ln-clapes"></i>Manchas de nieve</span><span><i class="ln-nuvol"></i>Nube: no se ve</span></p><p class="peu">En azul, la nieve detectada el 15 de diciembre. Las líneas rojas son las pistas (OpenStreetMap).</p></div>
     <div class="grafic"><h3>Nieve por altitud en las pistas</h3><div class="ll-barres"><div class="ll-barra"><span>1.700–1.900 m</span><div><i style="width:42%;background:var(--neu-p40)"></i></div><b>42 %</b></div><div class="ll-barra"><span>1.900–2.100 m</span><div><i style="width:56%;background:var(--neu-p40)"></i></div><b>56 %</b></div><div class="ll-barra"><span>2.100–2.300 m</span><div><i style="width:89%;background:var(--neu-p70)"></i></div><b>89 %</b></div></div><p class="peu">Parte de las pistas con nieve en cada franja de 200 m (imagen del 15 de diciembre).</p></div>
@@ -595,9 +595,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/leaflet/leaflet.js" defer></script>
 <script src="punt.js?v=27" defer></script>
-<script>window.LLOC = {"tipus": "estacio", "id": "port-comte", "nom": "Port del Comte", "pct": 52, "data": "2026-12-15", "lat": 42.1638, "lon": 1.5535, "caixa": [[42.1596, 1.5326], [42.1778, 1.5633]]};</script>
+<script>window.LLOC = {"tipus": "estacio", "id": "port-comte", "nom": "Port del Comte", "pct": 52, "data": "2026-12-15", "lat": 42.1638, "lon": 1.5535, "caixa": [[42.1596, 1.5326], [42.1778, 1.5633]], "gx": {"p": [[[1750, 30, 0], [1760, 30, 0], [1760, 30, 0], [1760, 30, 0], [1760, 40, 0], [1770, 30, 0], [1780, 40, 0], [1780, 20, 0], [1770, 40, 0], [1790, 30, 0], [1770, 40, 0], [1800, 50, 1], [1780, 40, 0], [1800, 40, 0], [1800, 40, 0], [1790, 40, 0], [1790, 50, 0], [1800, 50, 0], [1810, 50, 0], [1800, 20, 0], [1800, 40, 1], [1800, 40, 1], [1810, 40, 0], [1820, 50, 0], [1820, 0, 0], [1820, 40, 1], [1830, 40, 0], [1830, 40, 1], [1870, 60, 0], [1840, 40, 1], [1830, 50, 1], [1850, 40, 1], [1850, 30, 0], [1860, 60, 0], [1840, 60, 0], [1860, 60, 1]], [[2030, 40, 1], [2030, 40, 1], [2040, 60, 0], [2030, 60, 0], [2030, 40, 0], [2040, 50, 1], [2050, 50, 0], [2040, 10, 1], [2040, 40, 0], [2050, 60, 1], [2050, 60, 1], [2040, 50, 0], [2050, 10, 0], [2050, 30, 1], [2040, 20, 0], [2050, 40, 1], [2060, 30, 0], [2060, 40, 1], [2060, 50, 1], [2060, 30, 0], [2070, 50, 1], [2070, 20, 0], [2070, 30, 0], [2080, 50, 0], [2070, 30, 1], [2070, 50, 0], [2080, 30, 0], [2090, 30, 1], [2090, 30, 0], [2090, 40, 1], [2100, 40, 1], [2100, 30, 1], [2110, 20, 0], [2100, 20, 1], [2110, 30, 1], [2120, 30, 1]]], "js": ["xema-mapa.js?v=23", "gruix.js?v=5"], "t": {"que": "de nieve natural, de abajo arriba de las pistas", "marge": ". Arriba, en un punto concreto, 8 de cada 10 veces son entre {0} y {1} cm", "gens": "Casi nada", "com": "estimación, no medida", "falla": "ahora no se puede calcular: faltan lecturas de las estaciones"}}};</script>
 <script src="raco.js?v=16" defer></script>
-<script src="llocs.js?v=31" defer></script>
+<script src="llocs.js?v=32" defer></script>
 <script src="targeta.js?v=16" defer></script>
 </body>
 </html>

@@ -26,6 +26,22 @@ A cada proposta de canvi, a més, hi ha dues proves informatives, i una altra ca
   el Chrome i el Safari de cada sistema. Troben errors de codi i de disseny propis d'aquells navegadors; no diuen res de la
   velocitat, la memòria ni la pantalla d'un mòbil físic.
 
+## Posar una proposta al dia amb `main`
+
+Quan una altra proposta es publica abans, la teva xoca en 100 o 200 fitxers, gairebé tots generats. No els resolguis a mà:
+
+```
+python3 scripts/fusiona.py
+git push origin HEAD
+```
+
+L'script porta `main` a la branca, torna a generar `es/`, `en/` i la resta, tria els números `?v=` i ho comprova. Només demana
+ajuda si dues persones han canviat el mateix de debò. Si no s'hi ha tocat res a mà, les dues proves que només miren (Android i
+abans i després) no es repeteixen; les que aturen la publicació, sempre.
+
+GitHub deixa córrer 20 màquines alhora per a tot el repositori, i cada `push` a una proposta n'ocupa fins a 7. Val més
+pujar un sol cop, amb tot a punt, que anar pujant commits petits.
+
 ## Tornar a la versió anterior
 
 Si s'ha publicat una cosa que no està bé:

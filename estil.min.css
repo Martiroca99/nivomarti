@@ -3001,6 +3001,7 @@ html.app-mobil .mapa-gran .gx-caixa{top: calc(10px + env(safe-area-inset-top));b
 .gx-escala{display: flex;margin: 5px 0 4px;font-variant-numeric: tabular-nums}
 .gx-escala span{flex: 1 1 0;min-width: 0}
 @media (max-width: 480px){.gx-escala span:nth-child(10):nth-last-child(3){font-size: 0}.gx-escala span:nth-child(10):nth-last-child(3) i{margin-bottom: 0}}
+#ll-gruix{grid-column: 1 / -1}
 .gx-modes{position: relative;z-index: 2;display: flex;flex-wrap: wrap;gap: 6px;margin: 2px 0 10px}
 .gx-modes button{min-height: 36px;padding: 5px 12px;font: inherit;font-weight: 600;color: var(--neu-text);background: var(--targeta-b);border: 1.5px solid var(--vora);border-radius: 9px;cursor: pointer}
 .gx-modes button:hover{border-color: var(--neu)}

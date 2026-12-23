@@ -385,8 +385,10 @@
     var sub = ll.sensealt ? [] : [(LANG === 'ca' ? nf : nfl)(ll.alt) + '\u00a0m'];
     if (ll.or) { sub.push(fw(ll.tipus === 'punt' ? LW.vessant : LW.orientacio, LW.or[ll.or])); } else if (ll.tipus === 'punt' && !ll.sensealt) { sub.push(LW.pla); }
     if (ll.pendent != null) {
-      var TP = { ca: ['pendent', 'pendent típic d\'allaus'], es: ['pendiente', 'pendiente típica de aludes'], en: ['slope', 'typical avalanche slope'] }[LANG] || ['pendent', 'pendent típic d\'allaus'];
-      sub.push(TP[0] + ' ~' + Math.round(ll.pendent) + '°' + (ll.pendent >= 30 && ll.pendent <= 45 ? ' (' + TP[1] + ')' : ''));
+      // Sense límit per dalt: per sobre de 45° també hi ha allaus. Es mira el valor arrodonit, el mateix que es llegeix
+      var TP = { ca: ['pendent', '30° o més: terreny d\'allaus'], es: ['pendiente', '30° o más: terreno de aludes'], en: ['slope', '30° or more: avalanche terrain'] }[LANG] || ['pendent', '30° o més: terreny d\'allaus'];
+      var graus = Math.round(ll.pendent);
+      sub.push(TP[0] + ' ~' + graus + '°' + (graus >= 30 ? ' (' + TP[1] + ')' : ''));
     }
     // Els cims de carena a tocar del límit (Pica d'Estats, Molières, Puigpedrós) no són «fora de l'àmbit»
     sub.push(fw(z.dins ? LW.zona : z.km <= 0.3 ? LW.ratlla : LW.fora, LANG !== 'ca' && window.tradueix ? window.tradueix(z.nom) : z.nom));
