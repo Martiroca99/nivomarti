@@ -12,6 +12,8 @@ sense canviar-ne l'adreça, amb la cau HTTP de 10 minuts de GitHub Pages, i es t
   - qui ve de la versió anterior de sw.js, amb la còpia vella a neu-estatic-…, també acaba amb la nova;
   - si un servidor de GitHub Pages encara té la publicació anterior (Last-Modified més antiga), el seu CSS o JS no es desa
     per sempre amb el ?v= nou, i les seves dades no substitueixen les desades, que són més noves;
+  - just després d'una publicació ja es tenen tots els fitxers menys comu.js: encara que arribi l'últim, la portada surt sencera
+    (el 23-12-2026 deia «No s'han pogut carregar les dades d'avui» fins que es tornava a obrir);
   - si la versió nova de sw.js entra mentre la pàgina és oberta, la recàrrega ja ho porta tot de la xarxa.
 
 python3 .github/scripts/prova_cau_ahir.py   (cal: pip install playwright && playwright install chromium)
@@ -31,6 +33,8 @@ CARPETES = ['dades'] + sorted(os.path.relpath(d, ARREL) for d in glob.glob(os.pa
 FITXERS = ['%s/%s?v=2026-12-20' % (d, f) for d in CARPETES for f in ('mapa_neu.jpg', 'mapa_neu_capa.png', 'actual.json')]
 FITXERS += [d + '/timelapse/setmana.webp' for d in CARPETES]   # timelapse.js demana els mapes setmanals sense ?v=
 ESTAT = {'cos': b'"vell"', 'js': None, 'sw': ''}   # js: (cos, publicació); sw: text afegit a sw.js perquè sembli una versió nova
+COMU = threading.Event()   # tancat, el servidor reté comu.js
+COMU.set()
 VELLA, NOVA = 'Tue, 22 Dec 2026 20:00:00 GMT', 'Wed, 23 Dec 2026 20:00:00 GMT'
 PAGINA = b'<!doctype html><title>prova</title><script>window.rebuts = []; navigator.serviceWorker.addEventListener("message", (e) => rebuts.push(e.data.tipus)); navigator.serviceWorker.startMessages();</script>'
 REGISTRA = """() => new Promise((ok) => {
@@ -50,6 +54,8 @@ class Servidor(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         cami = self.path.split('?')[0].lstrip('/')
         cos = PAGINA if cami == 'prova-cau.html' else ESTAT['cos'] if any(cami == f.split('?')[0] for f in FITXERS) else None
+        if cami.endswith('comu.js'):
+            COMU.wait(20)
         pub = ESTAT.get('pub')
         if cami == 'prova-cau.js':
             cos, pub = ESTAT['js']
@@ -149,6 +155,35 @@ def versio_nova_oberta(br, base):
     return ['versió nova de sw.js amb la pàgina oberta: la recàrrega barreja dades desades (%s)' % ', '.join(velles[:3])] if velles else []
 
 
+def comu_tard(br, base):
+    problemes = []
+    ESTAT.update(cos=None, pub=None)   # les dades de debò
+    ctx = br.new_context(service_workers='block', viewport={'width': 390, 'height': 800})
+    for pag in ['index.html'] + [os.path.dirname(d) + '/index.html' for d in CARPETES if '/' in d]:
+        p, errors = ctx.new_page(), []
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        COMU.clear()   # el servidor reté comu.js
+        try:
+            p.goto(base + pag, wait_until='commit')
+            try:
+                p.wait_for_function('window.Chart && window.L', timeout=6000)   # tota la resta ja hi és
+            except Exception:
+                pass   # les regions esperen comu.js abans de demanar el mapa i els gràfics
+            p.wait_for_timeout(1500)
+        finally:
+            COMU.set()
+        try:
+            p.wait_for_selector('#mapa-int .leaflet-pane', state='attached', timeout=15000)
+        except Exception:
+            errors.append('no surt el mapa')
+        p.wait_for_timeout(500)
+        if errors or p.query_selector('.estat-error'):
+            problemes.append('%s amb comu.js arribant l\'últim: %s' % (pag, '; '.join(errors) or 'avís d\'error a la portada'))
+        p.close()
+    ctx.close()
+    return problemes
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Servidor, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -159,7 +194,7 @@ def main():
         for nom, app, sembra in (('ordinador', False, False), ('app', True, False),
                                  ('ordinador amb el sw.js anterior', False, True), ('app amb el sw.js anterior', True, True)):
             problemes += cas(br, base, nom, app, sembra)
-        problemes += servidor_endarrerit(br, base) + versio_nova_oberta(br, base)
+        problemes += servidor_endarrerit(br, base) + versio_nova_oberta(br, base) + comu_tard(br, base)
         br.close()
     if problemes:
         print('\n'.join('ERROR  ' + x for x in problemes))

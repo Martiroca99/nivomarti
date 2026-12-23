@@ -233,7 +233,12 @@
       }).catch(function () {});
     }
     window.dadesPrecarregades = function (f) { return pre[f] ? pre[f].then(function (t) { return JSON.parse(t); }) : null; };
+    // comu.js (defer) pot arribar l'últim: qui torna just després d'una publicació ja té desats tots els altres i només ha de baixar
+    // aquest. Sense ell, el mapa fallava i sortia «No s'han pogut carregar les dades d'avui». DOMContentLoaded espera els defer
+    var llegida = false;
+    document.addEventListener('DOMContentLoaded', function () { llegida = true; });
     function acaba() {
+      if (!llegida && !window.capaNeu) { document.addEventListener('DOMContentLoaded', acaba); return; }
       fet = true;
       cua.splice(0).forEach(function (fn) { try { fn(); } catch (e) { setTimeout(function () { throw e; }); } });
     }

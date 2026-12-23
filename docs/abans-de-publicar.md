@@ -33,6 +33,7 @@ cap dels de la taula, però no veuen els errors nous: per això hi ha la llista.
 | Botons que tapaven el mapa | `prova_mapa_gran.py` |
 | Text sense justificar | `prova_justificat.js` (des de la PR 697 també atura la publicació, amb `fum.yml`) |
 | Imatges velles al mòbil | `prova_cau_ahir.py` (també un servidor de GitHub endarrerit i una versió nova de `sw.js` amb la pàgina oberta) |
+| «No s'han pogut carregar les dades d'avui» a la portada, just després d'una publicació | `prova_cau_ahir.py` (`comu.js` arriba l'últim) |
 | Porteig massa llarg i històries massa curtes a la ratlla de França | `prova_ratlla.py` |
 | Sense la foto de l'ICGC, tot Catalunya semblava nevat | `prova_estats.py` |
 | «La zona més nevada», amb una altra zona tapada pels núvols | `prova_estats.py` |
