@@ -345,6 +345,12 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
         if n.get('@type') == 'WebPage':
             n.setdefault('description', desc)
             n['primaryImageOfPage'] = {'@type': 'ImageObject', 'url': URL + ('img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l), 'width': 2400, 'height': 1260}
+    # Als cims, al mòbil la primera pantalla és la foto: Leaflet (mapa, més avall) i el botó de compartir els demana
+    # llocs.js quan la foto ja hi és (LLOC.js), perquè no li prenguin la connexió. A la resta de pàgines, com sempre
+    cim = carpeta == 'cims'
+    fitxers = {k: re.search(r'src="([^"]+)"', P[k]).group(1) for k in ('punt', 'targeta')}
+    if cim:
+        dades_js = dict(dades_js, js={'mapa': ['vendor/leaflet/leaflet.js', fitxers['punt']], 'targeta': [fitxers['targeta']]})
     og = 'img/og/muntanya.jpg' if l == 'ca' else 'img/og/muntanya_%s.jpg' % l   # targeta de «A la muntanya»
     return ('<!DOCTYPE html>\n<!-- Pàgina generada cada dia per scripts/llocs.py (dades de dades/llocs.json). No l\'editis a mà. -->\n'
             '<html lang="%s">\n%s\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -354,12 +360,14 @@ def pagina(P, l, carpeta, idd, titol, desc, h1, sub, tec, cos, jsonld, dades_js)
             '  <meta property="og:image" content="%s%s">\n  <meta property="og:image:width" content="2400">\n  <meta property="og:image:height" content="1260">\n'
             '  <meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:title" content="%s">\n  <meta name="twitter:description" content="%s">\n'
             '  <meta name="twitter:image" content="%s%s">\n  %s'
-            '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n  %s\n%s  %s\n'
+            '%s  %s\n%s  %s\n'
             '  <script type="application/ld+json">%s</script>\n  <script>(function(){var l=document.createElement(\'link\');l.rel=\'expect\';l.href=location.href.split(\'#\')[0]+\'#comu-llest\';l.setAttribute(\'blocking\',\'render\');document.head.appendChild(l);})();</script>\n</head>\n<body>\n\n%s\n\n<main class="cos-pagina" id="contingut">\n%s\n</main>\n\n%s\n\n'
-            '%s\n<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=28" defer></script>\n%s\n</body>\n</html>\n') % (
+            '%s\n%s<script>window.LLOC = %s;</script>\n%s\n<script src="llocs.js?v=29" defer></script>\n%s</body>\n</html>\n') % (
         l, P['tema'], base, P['i18n'], e(tt), e(desc), url, LOCALE[l], SITE[l], e(tt), e(desc), url, URL, og, e(tt), e(desc), URL, og,
-        P['cap'], P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
-        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'], P['punt'], json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], P['targeta'])
+        P['cap'], '' if cim else '  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">\n', P['estil'], alt, P['bloc_idi'], json.dumps(jsonld, ensure_ascii=False).replace('</', '<\\/'),
+        capcalera(P, l, carpeta, idd, h1, sub, tec), cos, P['footer'], P['comu'],
+        '' if cim else '<script src="vendor/leaflet/leaflet.js" defer></script>\n%s\n' % P['punt'],
+        json.dumps(dades_js, ensure_ascii=False).replace('</', '<\\/'), P['raco'], '' if cim else P['targeta'] + '\n')
 
 
 # =============================== VISTA DES DEL CIM ===============================
@@ -730,8 +738,9 @@ FOTO_CSS = ('<style>header .ll-foto,header .ll-heroi{display:none}'
             'html.app-mobil header.cap-foto>.contingut{position:relative;z-index:2}'
             'html.app-mobil header.cap-foto h1,html.app-mobil header.cap-foto .subtitol{text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}'
             'html.app-mobil header.cap-foto .ll-foto{display:block;position:absolute;inset:0;z-index:0;overflow:hidden;background:#0e2238}'
-            'header .ll-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;opacity:0;transition:opacity .5s ease}'
-            'header .ll-foto.ok img{opacity:1}'
+            'header .ll-foto img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:block;position:absolute;inset:0}'
+            'header .ll-foto .lf-bona{opacity:0;transition:opacity .3s ease}'
+            'header .ll-foto.ok .lf-bona,header .ll-foto>.lf-bona:first-child{opacity:1}'
             'header .ll-foto::before,header .ll-foto::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}'
             'header .ll-foto::before{top:0;height:34%;background:linear-gradient(rgba(6,16,32,.72),rgba(6,16,32,.28) 60%,transparent)}'
             'header .ll-foto::after{bottom:0;height:52%;background:linear-gradient(transparent,rgba(6,16,32,.5) 38%,rgba(6,16,32,.88))}'
@@ -762,13 +771,21 @@ def foto_cim(r, l, idd, c, pct, frase, a0, a1, cara):
     pct_h = '–' if pct is None else '%d<small>\u00a0%%</small>' % pct
     # La foto és la imatge gran del mòbil (LCP) però va amb loading="lazy" perquè l'ordinador no la baixi (allà no es veu):
     # el preload només al mòbil vertical la demana des del principi, i la <img> la troba ja baixada. Sense fetchpriority:
-    # amb prioritat alta competia amb l'estil i endarreria la primera pintada mig segon (FCP 1,8 → 2,3 s amb 4G lent)
-    return ('%s<link rel="preload" as="image" href="dades/cims_foto/%s.webp?v=%s" media="(max-width: 700px) and (orientation: portrait)">'
-            '<div class="ll-foto"><img src="dades/cims_foto/%s.webp?v=%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
+    # amb prioritat alta competia amb l'estil i endarreria la primera pintada mig segon (FCP 1,8 → 2,3 s amb 4G lent).
+    # Mentre arriba (uns 280 kB) es veu la prèvia, la mateixa foto en uns 30 kB; la bona s'hi posa a sobre amb una fosa.
+    # Sense prèvia (o si el navegador no llegeix AVIF) la bona surt tan bon punt arriba.
+    media = 'media="(max-width: 700px) and (orientation: portrait)"'
+    bona, prev = 'dades/cims_foto/%s.webp?v=%s' % (idd, d), 'dades/cims_foto/%s_p.avif?v=%s' % (idd, d)
+    amb_previa = os.path.exists(os.path.join(ARREL, 'dades', 'cims_foto', idd + '_p.avif'))
+    baixa = '<link rel="preload" as="image" href="%s" %s>' % (bona, media)
+    if amb_previa:
+        baixa = '<link rel="preload" as="image" type="image/avif" href="%s" %s>' % (prev, media) + baixa
+    foto_p = '<img src="%s" alt="" width="540" height="900" loading="lazy" decoding="async" onerror="this.remove()">' % prev if amb_previa else ''
+    return ('%s%s<div class="ll-foto">%s<img class="lf-bona" src="%s" alt="%s" width="1080" height="1800" loading="lazy" decoding="async" fetchpriority="high" '
             'onload="this.parentNode.classList.add(\'ok\')"><i class="ll-foto-pin" aria-hidden="true"></i></div>'
             '<div class="ll-heroi" style="--c:%s"><p class="lh-pct">%s</p><p class="lh-frase">%s</p><p class="lh-expl">%s</p><p class="lh-font">%s</p>'
             '<a class="lh-baixa" href="%scims/%s.html#neu">%s<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>\n') % (
-        FOTO_CSS, idd, d, idd, d, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
+        FOTO_CSS, baixa, foto_p, bona, e(f(t['alt'], c['nom'], data_llarga(d, l))), color(pct), pct_h, e(frase),
         e(T[l]['expl_tot_tapat'].format(data_llarga(r['data'], l), c['tapat']) if pct is None and c.get('tapat') else f(t['expl'], nf(a0, l), nf(a1, l), cara) + (t['local'] if c.get('local') is not None else '')), e(font), pre(l), idd, e(t['mes']))
 
 

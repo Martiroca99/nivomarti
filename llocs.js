@@ -8,6 +8,27 @@
   var mou = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window;
   if (mou) { document.documentElement.classList.add('ll-anima'); }
 
+  // Als cims, els fitxers grossos (LLOC.js, de llocs_pagines.py) es demanen quan fan falta: Leaflet i punt.js en acostar-se
+  // al mapa, i targeta.js quan la foto de la capçalera (només al mòbil vertical) ja hi és, perquè no li prenguin la connexió.
+  function carrega(llista) {
+    return (llista || []).reduce(function (p, src) {
+      return p.then(function () {
+        return new Promise(function (ok, ko) {
+          var sc = document.createElement('script'); sc.src = src; sc.onload = ok;
+          sc.onerror = function () { sc.remove(); ko(new Error(src)); };
+          document.head.appendChild(sc);
+        });
+      });
+    }, Promise.resolve());
+  }
+  function quanFoto(fn) {
+    var im = document.querySelector('.ll-foto .lf-bona'), fet = false;
+    function va() { if (!fet) { fet = true; fn(); } }
+    if (!im || !im.offsetParent || (im.complete && im.naturalWidth)) { va(); return; }
+    im.addEventListener('load', va); im.addEventListener('error', va); setTimeout(va, 6000);
+  }
+  if (L0 && L0.js) { quanFoto(function () { carrega(L0.js.targeta).catch(function () {}); }); }
+
   // ---------- El meu racó (raco.js): la mateixa estrella que la fitxa d'A la muntanya ----------
   if (L0 && window.Raco && L0.id) {
     window.Raco.boto(document.getElementById('ll-raco'), function () {
@@ -235,12 +256,20 @@
   });
 
   // ---------- Mapa ----------
-  var el =document.getElementById('ll-mapa');
-  if (!L0 || !el || !window.L) { if (el) { el.classList.remove('espera'); } return; }
+  var el = document.getElementById('ll-mapa');
+  if (!L0 || !el || !(window.L || L0.js)) { if (el) { el.classList.remove('espera'); } return; }
   // El mapa es fa quan t'hi acostes: les rajoles de l'ICGC pesen, i al mòbil, amb el mapa més avall que la primera
   // pantalla, feien esperar uns quants segons la foto del cim.
   var fet = false;
-  function vesMapa() { if (!fet) { fet = true; fesMapa(); } }
+  function vesMapa() {
+    if (fet) { return; }
+    fet = true;
+    if (window.L) { fesMapa(); return; }
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css';
+    var estil = new Promise(function (ok) { css.onload = css.onerror = ok; });
+    document.head.insertBefore(css, document.head.querySelector('link[rel="stylesheet"]'));   // abans d'estil.min.css, que en canvia coses
+    Promise.all([carrega(L0.js.mapa), estil]).then(fesMapa).catch(function () { el.classList.remove('espera'); });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); vesMapa(); } }, { rootMargin: '400px 0px' });
     io.observe(el);
