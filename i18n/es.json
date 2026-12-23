@@ -4254,5 +4254,11 @@
  "Opcions": "Opciones",
  "Opcions del mapa de gruix": "Opciones del mapa de espesor",
  "La neu als refugis": "La nieve en los refugios",
- "Cada refugi té la seva pàgina amb la neu de l'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.": "Cada refugio tiene su página con la nieve de la última imagen clara, el espesor estimado alrededor y la temporada comparada con otros años."
+ "Cada refugi té la seva pàgina amb la neu de l'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.": "Cada refugio tiene su página con la nieve de la última imagen clara, el espesor estimado alrededor y la temporada comparada con otros años.",
+ "Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>.": "Elige una cima, una estación de esquí o un refugio, o <b>toca cualquier punto del mapa</b>.",
+ "Aquí no fem previsió pròpia: mira la predicció oficial del Servei Meteorològic de Catalunya.": "Aquí no hacemos previsión propia: mira la predicción oficial del Servei Meteorològic de Catalunya.",
+ "Part de les pistes amb neu a l'última imatge clara, sobre el traçat d'OpenStreetMap.": "Parte de las pistas con nieve en la última imagen clara, sobre el trazado de OpenStreetMap.",
+ "Part del terreny amb neu a cada cim, a l'última imatge clara.": "Parte del terreno con nieve en cada cima, en la última imagen clara.",
+ "Part del terreny amb neu a cada refugi, a l'última imatge clara.": "Parte del terreno con nieve en cada refugio, en la última imagen clara.",
+ "El perill d'allaus d'avui per zones i el gruix de neu dels últims 10 dies. Les zones d'allaus són al <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a>.": "Peligro de aludes de hoy por zonas y espesor de nieve de los últimos 10 días. Las zonas de aludes, en el <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex de aludes del ICGC</a>."
 }

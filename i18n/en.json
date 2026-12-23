@@ -4264,5 +4264,11 @@
  "Opcions": "Options",
  "Opcions del mapa de gruix": "Snow depth map options",
  "La neu als refugis": "Snow at the mountain huts",
- "Cada refugi té la seva pàgina amb la neu de l'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.": "Each hut has its own page with the snow from the latest clear image, the estimated depth around it and this season compared with other years."
+ "Cada refugi té la seva pàgina amb la neu de l'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.": "Each hut has its own page with the snow from the latest clear image, the estimated depth around it and this season compared with other years.",
+ "Tria un cim, una estació d'esquí o un refugi, o <b>toca qualsevol punt del mapa</b>.": "Pick a peak, a ski resort or a hut, or <b>tap any point on the map</b>.",
+ "Aquí no fem previsió pròpia: mira la predicció oficial del Servei Meteorològic de Catalunya.": "We do not make our own forecast here: check the official one from the Catalan Meteorological Service.",
+ "Part de les pistes amb neu a l'última imatge clara, sobre el traçat d'OpenStreetMap.": "Share of the pistes with snow in the latest clear image, on OpenStreetMap tracks.",
+ "Part del terreny amb neu a cada cim, a l'última imatge clara.": "Share of the ground with snow at each peak, in the latest clear image.",
+ "Part del terreny amb neu a cada refugi, a l'última imatge clara.": "Share of the ground with snow at each hut, in the latest clear image.",
+ "El perill d'allaus d'avui per zones i el gruix de neu dels últims 10 dies. Les zones d'allaus són al <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">Geoíndex d'allaus de l'ICGC</a>.": "Today's avalanche danger by zone and snow depth over the last 10 days. Avalanche areas: <a href=\"https://www.icgc.cat/ca/Eines-i-visors/Visors/Visualitzadors-Geoindex/Geoindex-Allaus\" target=\"_blank\" rel=\"noopener\">ICGC avalanche Geoíndex</a>."
 }

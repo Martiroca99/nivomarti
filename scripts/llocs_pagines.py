@@ -40,7 +40,7 @@ T = {
         'estat': {'neu': 'Neu', 'clapes': 'Clapes', 'sense': 'Sense neu', 'nuvol': 'Núvol'},
         'k_cota': 'Cota de neu a la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecte a l\'habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Neu natural al voltant', 'k_hab_est_d': 'terreny de la zona a l\'altitud i orientació de les pistes: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual per la {0}', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes', 'k_neu_d0': 'i cap tros amb clapes',
+        'k_cota_lloc': 'la cara de la ruta habitual, a tota la zona', 'k_hab_curt': 'habitual {0}\u00a0% ({1})', 'k_neu': 'Neu contínua', 'k_neu_d': 'i un {0}\u00a0% més amb clapes', 'k_neu_d0': 'i cap tros amb clapes',
         'k_pistes': 'On miren les pistes', 'k_pistes_d': '{0}\u00a0% de les pistes', 'k_cota_zona': 'Cota de neu a la zona',
         'hab': {'molt_mes': 'molta més neu que de costum', 'mes': 'més neu que de costum', 'normal': 'una quantitat normal', 'menys': 'menys neu que de costum',
                 'molt_menys': 'molta menys neu que de costum', 'poca_base': 'normalment encara no n\'hi ha'},
@@ -96,7 +96,7 @@ T = {
         'estat': {'neu': 'Nieve', 'clapes': 'Manchas', 'sense': 'Sin nieve', 'nuvol': 'Nube'},
         'k_cota': 'Cota de nieve en la {0}', 'k_cota_d': 'zona {0}', 'k_hab': 'Respecto a lo habitual', 'k_hab_d': 'a {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, habitual {4}\u00a0% ({5})',
         'k_hab_est': 'Nieve natural alrededor', 'k_hab_est_d': 'terreno de la zona a la altitud y orientación de las pistas: {3}, {0}\u00a0%, habitual {1}\u00a0% ({2})',
-        'k_alt': 'Altitud', 'k_alt_d': 'ruta habitual por la {0}', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas', 'k_neu_d0': 'y ningún tramo con manchas',
+        'k_cota_lloc': 'la cara de la ruta habitual, en toda la zona', 'k_hab_curt': 'habitual {0}\u00a0% ({1})', 'k_neu': 'Nieve continua', 'k_neu_d': 'y un {0}\u00a0% más con manchas', 'k_neu_d0': 'y ningún tramo con manchas',
         'k_pistes': 'Hacia dónde miran las pistas', 'k_pistes_d': '{0}\u00a0% de las pistas', 'k_cota_zona': 'Cota de nieve en la zona',
         'hab': {'molt_mes': 'mucha más nieve de lo habitual', 'mes': 'más nieve de lo habitual', 'normal': 'una cantidad normal', 'menys': 'menos nieve de lo habitual',
                 'molt_menys': 'mucha menos nieve de lo habitual', 'poca_base': 'normalmente aún no hay'},
@@ -152,7 +152,7 @@ T = {
         'estat': {'neu': 'Snow', 'clapes': 'Patches', 'sense': 'No snow', 'nuvol': 'Cloud'},
         'k_cota': 'Snow line on the {0}', 'k_cota_d': '{0} zone', 'k_hab': 'Compared with normal', 'k_hab_d': 'at {0}–{1}\u00a0m, {2}: {6}, {3}\u00a0%, normal {4}\u00a0% ({5})',
         'k_hab_est': 'Natural snow around', 'k_hab_est_d': 'ground in the zone at the altitude and aspect of the pistes: {3}, {0}\u00a0%, normal {1}\u00a0% ({2})',
-        'k_alt': 'Altitude', 'k_alt_d': 'usual route on the {0}', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches', 'k_neu_d0': 'and no patchy snow',
+        'k_cota_lloc': 'the side of the usual route, across the zone', 'k_hab_curt': 'normal {0}\u00a0% ({1})', 'k_neu': 'Continuous snow', 'k_neu_d': 'plus {0}\u00a0% in patches', 'k_neu_d0': 'and no patchy snow',
         'k_pistes': 'Where the pistes face', 'k_pistes_d': '{0}\u00a0% of the pistes', 'k_cota_zona': 'Snow line in the zone',
         'hab': {'molt_mes': 'much more snow than usual', 'mes': 'more snow than usual', 'normal': 'about the usual amount', 'menys': 'less snow than usual',
                 'molt_menys': 'much less snow than usual', 'poca_base': 'usually still no snow'},
@@ -905,7 +905,7 @@ def xifra_cota(c, l, z, cara, t):
     cota = c['cota_or_text']
     cota_v = '≈\u00a0' + nf(cota50(c['cota_or']), l) + '\u00a0m' if c['cota_or'] else '–'
     if c['cota_or']:
-        cota_d = e(f(t['k_cota_d'], z))
+        cota_d = e(t['k_cota_lloc'])
     elif 'fiable' in (cota or '') or (c.get('franja') or 0) >= 50:
         # Alguna franja sí que passa del 50 %, però la corba no (scripts/actualitza_neu.py, cota_buida)
         cota_d = e({'ca': 'a la zona {0} només passa del 50\u00a0% en algunes franges: no es pot calcular una cota fiable',
@@ -914,6 +914,16 @@ def xifra_cota(c, l, z, cara, t):
     else:
         cota_d = e({'ca': 'el % nevat no arriba al 50\u00a0%', 'es': 'el % nevado no llega al 50\u00a0%', 'en': 'less than 50\u00a0% is snow-covered'}[l]) + ' · ' + e(f(t['k_cota_d'], z))
     return xifra(f(t['k_cota'], cara), cota_v, cota_d)
+
+
+def xifra_habitual(t, h, pct, a0, cara, data, l):
+    """Com va respecte a l'habitual (cims i refugis). Si la xifra d'avui és la del veredicte (mateixa franja i cara), no es repeteix;
+    si no ho és, s'ha de dir quina es compara."""
+    if h['avui'] == pct:
+        det = f(t['k_hab_curt'], h['mitjana'], anys_txt(h, l))
+    else:
+        det = f(t['k_hab_d'], nf(a0, l), nf(a0 + 100, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l))
+    return xifra(t['k_hab'], t['hab_curt'][h['judici']], e(det))
 
 
 def pagina_cim(P, r, l, idd, c):
@@ -936,8 +946,7 @@ def pagina_cim(P, r, l, idd, c):
         ks.append(xifra(t['k_cim'], t['estat'].get(c['cim'], '–'), e(t['k_cim_d'])))
     ks.append(xifra_cota(c, l, z, cara, t))
     if h:
-        ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a1, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
-    ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
+        ks.append(xifra_habitual(t, h, pct, a0, cara, data, l))
     ks.append(xifra_gruix(c, l, 'cim'))
     h2 = fa(t['q_cim'], c['nom'])
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a1, l), ', ' + cara, anys_txt(h, l))
@@ -974,7 +983,7 @@ TF = {
            'q': 'Hi ha neu {0}?', 'expl_cim': 'Part del terreny amb neu a la zona entre {0} i {1}\u00a0m als {2}{3}, segons la imatge Sentinel-2 del {4}.', 'expl_local': ', i al voltant del refugi (500\u00a0m)',
            'expl_franja': ' A l\'altitud del refugi no hi ha dades d\'aquests vessants: és la franja més alta que en té.', 'expl_tapat': ' Al voltant del refugi (500\u00a0m) no se sap: els núvols en tapaven el {0}\u00a0%.',
            'expl_tot_tapat': "Els núvols tapaven el {1}\u00a0% de l'entorn del refugi i el terreny de la mateixa altitud i orientació de la zona a la imatge Sentinel-2 del {0}: no es pot dir si hi ha neu.",
-           'k_punt': 'Al refugi', 'k_punt_d': 'el que veu el satèl·lit just on és el refugi', 'k_cota': 'Cota de neu als {0}', 'k_alt_d': 'terreny de referència: {0}',
+           'k_punt': 'Al refugi', 'k_punt_d': 'el que veu el satèl·lit just on és el refugi', 'k_cota': 'Cota de neu als {0}', 'k_cota_lloc': 'a tota la zona',
            'bosc': ' Un {0}\u00a0% del voltant és bosc dens: sota els arbres hi pot haver neu que el satèl·lit no veu.',
            'g_mapa_peu': 'En blau, la neu detectada el {0}. El cercle marca els 500\u00a0m al voltant del refugi.',
            'b_web': 'Web del refugi', 'b_web_d': 'reserves, guarda i accessos', 'b_met': 'Predicció del Meteocat', 'b_met_d': 'el temps previst en aquest refugi',
@@ -985,7 +994,7 @@ TF = {
            'q': '¿Hay nieve {0}?', 'expl_cim': 'Parte del terreno con nieve en la zona entre {0} y {1}\u00a0m en las {2}{3}, según la imagen Sentinel-2 del {4}.', 'expl_local': ', y alrededor del refugio (500\u00a0m)',
            'expl_franja': ' A la altitud del refugio no hay datos de estas vertientes: es la franja más alta que los tiene.', 'expl_tapat': ' Alrededor del refugio (500\u00a0m) no se sabe: las nubes tapaban el {0}\u00a0%.',
            'expl_tot_tapat': 'Las nubes tapaban el {1}\u00a0% del entorno del refugio y el terreno de la misma altitud y orientación de la zona en la imagen Sentinel-2 del {0}: no se puede decir si hay nieve.',
-           'k_punt': 'En el refugio', 'k_punt_d': 'lo que ve el satélite justo donde está el refugio', 'k_cota': 'Cota de nieve en las {0}', 'k_alt_d': 'terreno de referencia: {0}',
+           'k_punt': 'En el refugio', 'k_punt_d': 'lo que ve el satélite justo donde está el refugio', 'k_cota': 'Cota de nieve en las {0}', 'k_cota_lloc': 'en toda la zona',
            'bosc': ' Un {0}\u00a0% del entorno es bosque denso: bajo los árboles puede haber nieve que el satélite no ve.',
            'g_mapa_peu': 'En azul, la nieve detectada el {0}. El círculo marca los 500\u00a0m alrededor del refugio.',
            'b_web': 'Web del refugio', 'b_web_d': 'reservas, guarda y accesos', 'b_met': 'Predicción del Meteocat', 'b_met_d': 'el tiempo previsto en este refugio',
@@ -996,7 +1005,7 @@ TF = {
            'q': 'Is there snow {0}?', 'expl_cim': 'Share of the ground under snow in the zone between {0} and {1}\u00a0m on {2}{3}, from the Sentinel-2 image of {4}.', 'expl_local': ', and around the hut (500\u00a0m)',
            'expl_franja': ' There are no data for these slopes at the altitude of the hut: this is the highest band that has any.', 'expl_tapat': ' Around the hut (500\u00a0m) it is unknown: clouds hid {0}\u00a0% of it.',
            'expl_tot_tapat': 'Clouds hid {1}\u00a0% of the hut\'s surroundings and the ground at the same altitude and aspect in the zone in the Sentinel-2 image of {0}, so we cannot tell whether there is snow.',
-           'k_punt': 'At the hut', 'k_punt_d': 'what the satellite sees right where the hut stands', 'k_cota': 'Snow line on {0}', 'k_alt_d': 'reference ground: {0}',
+           'k_punt': 'At the hut', 'k_punt_d': 'what the satellite sees right where the hut stands', 'k_cota': 'Snow line on {0}', 'k_cota_lloc': 'across the zone',
            'bosc': ' {0}\u00a0% of the surroundings is dense forest: there may be snow under the trees that the satellite cannot see.',
            'g_mapa_peu': 'In blue, snow detected on {0}. The circle marks 500\u00a0m around the hut.',
            'b_web': 'Hut website', 'b_web_d': 'bookings, warden and access', 'b_met': 'Meteocat forecast', 'b_met_d': 'the weather forecast for this hut',
@@ -1028,8 +1037,7 @@ def pagina_refugi(P, r, l, idd, c):
     expl = e(explica_cim(r, l, c, cara, t)) + (e(f(t['bosc'], c['bosc'])) if c['bosc'] >= 10 else '')
     ks = [xifra(t['k_punt'], t['estat'].get(c['cim'], '–'), e(t['k_punt_d'])), xifra_cota(c, l, z, cara, t)]
     if h:
-        ks.append(xifra(t['k_hab'], t['hab_curt'][h['judici']], e(f(t['k_hab_d'], nf(a0, l), nf(a0 + 100, l), cara, h['avui'], h['mitjana'], anys_txt(h, l), data_el(data, l)))))
-    ks.append(xifra(t['k_alt'], nf(c['alt'], l) + '\u00a0m', e(f(t['k_alt_d'], cara))))
+        ks.append(xifra_habitual(t, h, pct, a0, cara, data, l))
     ks.append(xifra_gruix(c, l, 'refugi'))
     peu_g = f(t['g_temp_peu'], nf(a0, l), nf(a0 + 100, l), ', ' + cara, anys_txt(h, l))
     boto = '<a class="v3d-obre" href="%s" target="_blank" rel="noopener">%s →<small>%s</small></a>'
@@ -1747,13 +1755,13 @@ def bloc_muntanya(r):
                        for k, c in sorted(r.get(carpeta, {}).items(), key=ordre))
     bloc = ('<!-- llocs:inici (generat per scripts/llocs.py) -->\n'
             '  <h3 class="m-h3" id="llocs-estacions">Les estacions d\'esquí %s</h3>\n'
-            '  <p class="peu">Part de les pistes amb neu segons l\'última imatge del satèl·lit, sobre el traçat de les pistes d\'OpenStreetMap. Toca\'n una per veure la neu per altitud i com va respecte a l\'habitual.</p>\n'
+            '  <p class="peu">Part de les pistes amb neu a l\'última imatge clara, sobre el traçat d\'OpenStreetMap.</p>\n'
             '  <div class="ll-altres ll-munt">%s</div>\n'
             '  <h3 class="m-h3" id="llocs-cims">La neu als cims</h3>\n'
-            '  <p class="peu">Cada cim té la seva pàgina amb la neu de l\'última imatge clara, la cota a la cara de la ruta habitual i la temporada comparada amb altres anys.</p>\n'
+            '  <p class="peu">Part del terreny amb neu a cada cim, a l\'última imatge clara.</p>\n'
             '  <div class="ll-altres ll-munt">%s</div>\n'
             '  <h3 class="m-h3" id="llocs-refugis">La neu als refugis</h3>\n'
-            '  <p class="peu">Cada refugi té la seva pàgina amb la neu de l\'última imatge clara, el gruix estimat al voltant i la temporada comparada amb altres anys.</p>\n'
+            '  <p class="peu">Part del terreny amb neu a cada refugi, a l\'última imatge clara.</p>\n'
             '  <div class="ll-altres ll-munt">%s</div>\n'
             '  <h3 class="m-h3" id="llocs-rutes">%s</h3>\n'
             '  <p class="peu">%s</p>\n'
