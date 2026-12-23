@@ -55,6 +55,12 @@ hor = 'NUM_POSTE;LAT;LON;ALTI;AAAAMMJJHH;NEIGETOT;QNEIGETOT\n' + ''.join(f'09285
 r = V.automatiques(gzip.compress(hor.encode()), {'09285400': "Port d'Aula"}, ara)
 assert len(r) == 1 and r[0]['gruix'] == [[ts(23, 2), 98]] and not r[0]['manual'], r
 
+obs = [{'idema': '9839V', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 23.8}, {'idema': '9839V', 'fint': '2026-12-23T09:00:00', 'ta': -4.5},
+       {'idema': '9838B', 'fint': '2026-12-23T08:00:00+0000', 'nieve': 3.0}]
+r = V.aemet(json.dumps(obs).encode(), '9839V')
+assert [(e['nom'], e['font'], e['gruix']) for e in r] == [('Cerler-Cogulla', 'aemet', [[ts(23, 8), 24]])], r     # sense «nieve» no és un 0
+assert V.aemet(json.dumps(obs[1:]).encode(), '9839V') == []
+
 niv = 'lat;lon;geo_id_wmo;Altitude;name;validity_time;ht_neige\n' + '\n'.join((
     '42.674167;1.791333;07972;1997;AX SAQUET;2026-12-22T10:10:00Z;0.75', '42.535167;2.021;07980;2144;FONT-ROMEU-GALINERA;2026-04-11T08:00:00Z;1.73',
     '42.778833;1.300833;07971;1384;Guzet;2026-12-22T07:32:00Z;0.34', '45.0255;6.288667;7915;2420;La Grave;2026-12-22T08:58:00Z;0.8',
