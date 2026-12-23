@@ -94,8 +94,11 @@
       var alt = Math.round(m.alt).toString().replace(/(\d)(?=\d{3}$)/, '$1' + (l === 'en' ? ',' : '.'));
       peu.textContent = omple(t.mes, [m.nom, alt, Math.max(1, Math.round(m.km)), mesurat(m.dia)]) + (m.set == null ? '' : omple(t.mes7, [mesurat(m.set)])) + '. ';
     }
-    var a = el('a', '', t.compara); a.href = (l === 'ca' ? '' : l + '/') + 'laboratori.html#m=z&la=' + L0.id;
-    peu.appendChild(a); caixa.appendChild(peu);
+    if (L0.tipus === 'cim') {   // els refugis no són al laboratori
+      var a = el('a', '', t.compara); a.href = (l === 'ca' ? '' : l + '/') + 'laboratori.html#m=z&la=' + L0.id;
+      peu.appendChild(a);
+    }
+    if (peu.childNodes.length) { caixa.appendChild(peu); }
     return caixa;
   }
   if (gx && L0 && L0.gx) {

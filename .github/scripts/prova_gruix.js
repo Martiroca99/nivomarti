@@ -46,6 +46,15 @@ for (const f of fs.readdirSync(dies)) {
     if (!V.est[c] || !V.est[c].fr || g.length > llarg || !g.every(v => v === null || (v >= 0 && v <= 500))) { mal++; console.error(f, c, 'dades franceses impossibles'); }
   }
 }
+// Cims i estacions d'esquí del laboratori (scripts/llocs.py): les coordenades, la zona i la neu vista a cada imatge setmanal
+const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))), llocs = Object.entries(L.llocs);
+if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
+for (const [id, l] of llocs) {
+  if (!l.p.length || l.v.length !== L.imatges.length || !l.v.every(v => v.length === l.p.length) || !(l.lat > 42 && l.lat < 43 && l.alt > 1000)) { mal++; console.error('llocs.json', id, 'dades impossibles'); }
+}
+// Canvi als cims (valida_canvi.js): sota el llindar no es dona cap número, i el llindar és més gran que l'error mitjà
+const K = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix_canvi.json')));
+for (const q of [K.dia, K.set]) { if (!(q.llindar > q.mae && q.encert >= 0.79 && q.contrari < 0.15)) { mal++; console.error('llindar del canvi sense prou suport', q); } }
 // ruta.js i neu3d.js baixen els mateixos fitxers que la portada: si es canvia la versió d'un, s'ha de canviar a tot arreu
 const portada = fs.readFileSync(path.join(arrel, 'index.html'), 'utf8');
 for (const f of ['xema-mapa', 'gruix']) {

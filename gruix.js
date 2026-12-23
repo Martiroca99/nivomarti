@@ -603,7 +603,7 @@
     var ahir = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
     if (film) { return tria + filaFilm() + (error ? '<p role="status"><span>' + error + '</span></p>' : llegendaTotal()); }
     tria += '<div class="gx-dia"><label><span>Dia:</span> <input type="date" data-dia min="' + PRIMER + '" max="' + ahir + '" value="' + (passat || '') + '"></label>' +
-      (passat ? '<button type="button" data-ara>Torna a avui</button>' : '<span>o tria un dia passat</span>') + (res && !error && window.TargetaNeu ? '<button type="button" data-envia>Comparteix</button>' : '') + (AND || mode !== 'total' ? '' : '<button type="button" data-film>' + ICONA.play + '<span>Reprodueix la temporada</span></button>') + '</div>';
+      (passat ? '<button type="button" data-ara>Torna a avui</button>' : '<span>o tria un dia passat</span>') + (res && !error && window.TargetaNeu ? '<button type="button" data-envia>Comparteix</button>' : '') + (AND || mode !== 'total' || !res ? '' : '<button type="button" data-film>' + ICONA.play + '<span>Reprodueix la temporada</span></button>') + '</div>';
     if (error) { return tria + '<p role="status"><span>' + error + '</span></p>'; }
     return tria + (mode === 'total' ? llegendaTotal() : llegenda24());
   }
