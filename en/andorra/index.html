@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../../">
-  <script src="i18n/en.js?v=b0c506e6"></script>
+  <script src="i18n/en.js?v=0a8c141b"></script>
   <script src="i18n/idioma.js?v=11"></script>
 <script>/* Regió: les peticions de «dades/…» van a andorra/dades/ (el relleu és el mateix per a tot Andorra) */
   (function () {
@@ -67,7 +67,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=4c1855fa">
+  <link rel="stylesheet" href="estil.min.css?v=e67050e5">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui a Andorra» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -954,7 +954,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script>
 // Scripts que no calen per al primer cop d'ull: es carreguen en aquest ordre just després que surti la línia d'avui
 // (carregaScripts, a la capçalera). El codi d'aquesta pàgina que els fa servir corre amb quanScripts.
-window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=23',
+window.scriptsDiferits = ['serie-s2.js?v=2', 'dades-web.js?v=2', 'vendor/leaflet/leaflet.js', 'punt.js?v=27', 'terreny.js?v=2', 'xema-mapa.js?v=24',
   'vendor/chart.umd.js', 'grafics.js?v=17', 'llisca-temporades.js?v=3', 'dues-dates.js?v=2', 'vendor/chartjs-adapter-date-fns.bundle.min.js'];
 </script>
 <script>
@@ -1281,6 +1281,7 @@ quanScripts(function () {
       ((serie.parametres || {}).escala_m || 30) + ' m; el mapa es dibuixa a 20 m. Només dies amb almenys un ' + Math.round(((serie.parametres || {}).min_visible || 0.5) * 100) +
       ' % de l\'àrea visible). La cota de neu només es mostra quan hi ha almenys un 2 % de superfície nevada i l\'ajust té R² ≥ 0,7. Darrera actualització: ' + (serie.actualitzat || '–').replace('T', ' ').replace('Z', ' UTC') + '.';
     document.getElementById('sel-dia').addEventListener('change', function (e) { diaTriat = e.target.value; pintaPerfil(); });
+    if (/^#gruix/.test(location.hash)) { setTimeout(function () { var mg = document.getElementById('mapa-neu'); if (mg) { mg.scrollIntoView({ block: 'start' }); } }, 400); }   // el mapa del gruix, compartit
     // Enllaç compartit a una zona (#zona=...): obre'n la fitxa al mapa
     var zh = zonaHash();
     if (zh && actual.zones && actual.zones[zh] && [].some.call(document.getElementById('sel-zona').options, function (o) { return o.value === zh; })) {
@@ -2777,16 +2778,20 @@ quanScripts(function () {
       var gruixJs = null, gruixOn = false, neuDespres = false;
       var gruixBoto = function (on) { gruixOn = on; botoGruix.setAttribute('aria-pressed', String(on)); document.getElementById('mapa-neu').classList.toggle('mapa-gruix', on); };
       var gruixFora = function (torna) { gruixBoto(false); botoGruix.removeAttribute('aria-busy'); if (window.Gruix) { window.Gruix.atura(); } if (torna && !mapaL.hasLayer(neu)) { mapaL.addLayer(neu); } };
+      // Enllaç compartit: #gruix obre el mapa del gruix d'ara; #gruix=AAAA-MM-DD, el d'aquell dia
+      var gruixDia = (location.hash.match(/^#gruix(?:=(\d{4}-\d\d-\d\d))?$/) || [])[1];
       botoGruix.addEventListener('click', function () {
         if (gruixOn) { gruixFora(true); return; }
+        var diaTriat = gruixDia; gruixDia = null;
         gruixBoto(true); botoGruix.setAttribute('aria-busy', 'true');
-        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=5'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
+        gruixJs = gruixJs || new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'gruix.js?v=8'; sc.onload = ok; sc.onerror = function () { gruixJs = null; ko(); }; document.head.appendChild(sc); });
         gruixJs.then(function () {
           if (!gruixOn) { return; }
-          return window.Gruix.engega({ leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
+          return window.Gruix.engega({ dia: diaTriat, leaflet: mapaL, mapa: m, petit: window.matchMedia('(max-width: 700px)').matches || document.documentElement.classList.contains('app-mobil'),
             amaga: function () { neuAbansSol = false; [tSol, gAnom, neu].forEach(function (c) { if (c && mapaL.hasLayer(c)) { mapaL.removeLayer(c); } }); } });
         }).then(function () { botoGruix.removeAttribute('aria-busy'); }, function () { gruixFora(true); if (window.Gruix) { window.Gruix.falla(); } });
       });
+      if (/^#gruix/.test(location.hash)) { setTimeout(function () { if (!gruixOn) { botoGruix.click(); } }, 0); }   // quan el mapa ja té totes les capes
       mapaL.on('overlayadd', function (e) { if (gruixOn && [tSol, gAnom, neu].indexOf(e.layer) >= 0) {
         gruixFora(false);
         // En treure després aquesta capa ha de tornar la neu, com quan no s'ha passat pel gruix
@@ -3587,6 +3592,6 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=9" defer></script>
-<script src="targeta.js?v=16" defer></script>
+<script src="targeta.js?v=17" defer></script>
 </body>
 </html>

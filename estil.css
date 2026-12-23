@@ -1424,6 +1424,12 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 .ruta-llegenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: .82rem; color: var(--suau); }
 .ruta-llegenda i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 .ruta-llegenda i.fr { height: 10px; background: rgba(225,29,72,.3); }
+.ruta-gruix { margin-top: 18px; }
+.ruta-gruix h4 { margin: 0 0 6px; font-size: 1rem; }
+.grafic .ruta-gruix p { margin: 0 0 8px; font-size: .9rem; color: var(--suau); }
+.grafic .ruta-gruix .lloc { height: 170px; }
+.ruta-gruix [hidden] { display: none; }
+.ruta-llegenda i.mg { height: 10px; background: rgba(37,96,204,.25); }
 .ruta-trams h4 { margin: 0 0 8px; font-size: 1rem; }
 .ruta-trams ol { margin: 0; padding-left: 1.3em; font-size: .9rem; }
 .ruta-trams li { margin: 4px 0; }
@@ -4812,6 +4818,13 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 .gx-modes button:hover { border-color: var(--neu); }
 .gx-modes button[aria-pressed="true"] { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
 @media (max-width: 800px) { .gx-modes button { flex: 1 1 auto; min-height: 44px; padding: 5px 8px; } }
+.gx-dia { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.gruix-passat figcaption > b:first-child { display: none; }
+.gx-dia label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.gx-dia input { min-height: 36px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; }
+.gx-dia button { min-height: 36px; padding: 5px 12px; font: inherit; font-weight: 600; color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--vora); border-radius: 9px; cursor: pointer; }
+.gx-dia button:hover { border-color: var(--neu); }
+@media (max-width: 800px) { .gx-dia input { min-height: 44px; font-size: 16px; } .gx-dia button { min-height: 44px; } }   /* 16 px: l'iPhone no amplia la pàgina en tocar-lo */
 .gx-escala i { display: block; height: 11px; margin-bottom: 2px; }
 .gx-escala .gx-u { flex: none; align-self: flex-end; padding-left: 6px; }
 :root .anom-caixa.gx-caixa p b, :root[data-tema] .anom-caixa.gx-caixa p b, :root:not([data-tema="clar"]) .anom-caixa.gx-caixa p b { color: inherit; }
