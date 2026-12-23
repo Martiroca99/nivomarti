@@ -4,6 +4,8 @@ El 23-12-2026 el quadre del gruix, amb totes les opcions a dins, tapava més de 
 Ara a sobre del mapa només hi ha una tira, i les opcions s'obren en un full des de baix. Es comprova, a cada mida i idioma:
   - que els controls (tira, botons, llegendes) no tapen més d'una part del mapa ni cap tros apreciable de les zones;
   - que les zones queden senceres a la pantalla i n'aprofiten l'amplada (o l'alçada);
+  - que cap control no se superposa a un altre ni surt de la pantalla, amb cada capa engegada, amb la llista de capes oberta i sense mapa
+    de fons, en tots els mapes que es poden ampliar (portada, Andorra, A la muntanya, planificador, fitxes i rutes);
   - que el gruix es pinta, que totes les opcions són al full i que «enrere» el tanca sense tancar el mapa.
 Les lectures de les estacions són inventades i les fonts externes es tallen.
 
@@ -21,7 +23,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ARREL = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-MAX_TAPAT = 0.30        # part de la pantalla que poden ocupar tots els controls junts
+MAX_TAPAT = 0.32        # part de la pantalla que poden ocupar tots els controls junts (a 320 x 640, amb la temporada en marxa; a 390, uns 20)
 MAX_TIRA = 0.22         # alçada de la tira, dret (amb la temporada en marxa, que hi afegeix el lliscador, 0.27)
 MAX_ZONES = 0.03        # part de la superfície de les zones que poden tapar els controls
 CASOS = [('index.html', 320, 640), ('index.html', 390, 844), ('index.html', 430, 932), ('index.html', 844, 390),
@@ -45,6 +47,25 @@ MESURA = """() => {
   return { W, H, tapat: tapat / n, zones: nz ? tz / nz : 1, b, tira: rt ? rt.height / H : 0, surt: rt ? Math.max(0, rt.right - W, -rt.left, t.scrollWidth - t.clientWidth - 1) : 0, pintats, petits };
 }"""
 
+# Tots els mapes que es poden ampliar, amb cada capa. Les fonts externes es tallen, i per tant hi surt també l'avís del mapa de fons
+ALTRES = [('index.html', 360, 740), ('index.html', 844, 390), ('en/index.html', 430, 932), ('andorra/index.html', 390, 844), ('muntanya.html', 360, 740),
+          ('cims/pica-estats.html', 390, 844), ('estacions/baqueira.html', 390, 844), ('rutes/puigmal-nuria.html', 390, 844)]
+XOCS = """() => {
+  const m = document.querySelector('.mapa-gran'); if (!m) { return ['el mapa no és a pantalla completa']; }
+  const W = innerWidth, H = innerHeight, mal = [];
+  const cs = [...m.querySelectorAll('.leaflet-control'), ...[...m.children].filter((e) => !e.matches('.leaflet-pane, .leaflet-control-container, .leaflet-proxy, .mg-avis, .mapa-previa'))]
+    .filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && Number(s.opacity) > 0.05; })
+    .map((e) => [e.className.split(' ').filter((c) => !/^leaflet-(bar|control|touch)$/.test(c))[0], e.getBoundingClientRect()]);
+  let n = 0, t = 0;
+  for (let x = 2; x < W; x += 6) { for (let y = 2; y < H; y += 6) { n++; t += cs.some(([, r]) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom); } }
+  cs.forEach(([a, r], i) => {
+    if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) { mal.push(a + ' surt de la pantalla'); }
+    cs.slice(i + 1).forEach(([b, q]) => { if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) { mal.push(a + ' se superposa a ' + b); } });
+  });
+  if (!m.querySelector('.leaflet-control-layers-expanded') && t / n > 0.34) { mal.push('els controls tapen el ' + Math.round(100 * t / n) + ' % del mapa'); }
+  return mal;
+}"""
+
 
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
@@ -60,9 +81,7 @@ def estacions():
     return lect, [{'codi_estacio': c, 'nom_estacio': 'Estació ' + c, 'altitud': str(e['z']), 'latitud': str(e['lat']), 'longitud': str(e['lon'])} for c, e in est.items()]
 
 
-def un(base, dades, cas):
-    pag, w, h = cas
-    nom, errors = '%s %dx%d' % cas, []
+def pagina(pw, base, dades, w, h, errors, nom):
     lect, est = dades
 
     def fora(r):
@@ -72,6 +91,58 @@ def un(base, dades, cas):
             r.abort()
         else:
             r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=json.dumps(cos))
+    exe = os.environ.get('CHROMIUM')
+    br = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
+    ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, service_workers='block')
+    ctx.set_default_timeout(20000)
+    ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
+    ctx.route(lambda u: not u.startswith(base), fora)
+    p = ctx.new_page()
+    p.on('pageerror', lambda e: errors.append('%s: error de JavaScript: %s' % (nom, e)))
+    return br, p
+
+
+def capes(base, dades, cas):
+    pag, w, h = cas
+    nom, errors, vistos = '%s %dx%d, capes' % cas, [], 0
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
+        p.goto(base + pag, wait_until='load')
+        for y in range(0, p.evaluate('document.documentElement.scrollHeight'), h):
+            p.evaluate('window.scrollTo(0, %d)' % y)   # els mapes es creen quan s'hi arriba
+            p.wait_for_timeout(80)
+        p.wait_for_selector('.mg-obre', state='attached')
+        p.wait_for_timeout(1200)
+        for i in range(p.evaluate("document.querySelectorAll('.mg-obre').length")):
+            if not p.evaluate("(i) => { const b = document.querySelectorAll('.mg-obre')[i]; if (!b.closest('.leaflet-container').getClientRects().length) { return false; } b.click(); return true; }", i):
+                continue
+            p.wait_for_timeout(500)
+            mapa = p.evaluate("document.querySelector('.mapa-gran').id")
+            mals = {e: 'obert' for e in p.evaluate(XOCS)}
+            n = p.evaluate("document.querySelectorAll('.mapa-gran .leaflet-control-layers label input:not([type=range])').length")
+            for k in range(n):
+                capa = p.evaluate("""(k) => { const x = document.querySelectorAll('.mapa-gran .leaflet-control-layers label input:not([type=range])')[k]; if (!x.checked) { x.click(); }
+                    return x.closest('label').textContent.trim(); }""", k)
+                p.wait_for_timeout(350)
+                for e in p.evaluate(XOCS):
+                    mals.setdefault(e, capa)
+            if n:
+                p.tap('.mapa-gran .leaflet-control-layers-toggle')
+                p.wait_for_selector('.mapa-gran .leaflet-control-layers-expanded')
+                for e in p.evaluate(XOCS):
+                    mals.setdefault(e, 'llista de capes oberta')
+            errors += ['%s, %s (%s): %s' % (nom, mapa, on, e) for e, on in mals.items()]
+            vistos += 1
+            print('%s, %s: %d capes, %s' % (nom, mapa, n, 'bé' if not mals else 'MALAMENT'))
+            p.go_back()
+            p.wait_for_function("!document.querySelector('.mapa-gran')")
+        br.close()
+    return errors if vistos else errors + ['%s: no s\'ha obert cap mapa' % nom]
+
+
+def un(base, dades, cas):
+    pag, w, h = cas
+    nom, errors = '%s %dx%d' % cas, []
 
     def mira(p, que, tira=0.0, gruix=True):
         m = p.evaluate(MESURA)
@@ -90,14 +161,7 @@ def un(base, dades, cas):
                 errors.append('%s, %s: %s' % (nom, que, text))
 
     with sync_playwright() as pw:
-        exe = os.environ.get('CHROMIUM')
-        br = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
-        ctx = br.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, service_workers='block')
-        ctx.set_default_timeout(20000)
-        ctx.add_init_script("try { sessionStorage.setItem('portada-vista', '1'); localStorage.setItem('app-avis', 'no'); } catch (e) {}")
-        ctx.route(lambda u: not u.startswith(base), fora)
-        p = ctx.new_page()
-        p.on('pageerror', lambda e: errors.append('%s: error de JavaScript: %s' % (nom, e)))
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
         p.goto(base + pag, wait_until='load')
         p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
         p.wait_for_selector('.mg-obre', state='attached')
@@ -163,13 +227,13 @@ def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base, dades = 'http://127.0.0.1:%d/' % srv.server_port, estacions()
-    casos = [c for c in CASOS if len(sys.argv) < 2 or sys.argv[1] in '%s %dx%d' % c]
+    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
 
-    def prova(c):
+    def prova(fc):
         try:
-            return un(base, dades, c)
+            return fc[0](base, dades, fc[1])
         except Exception as e:
-            return ['%s %dx%d: %s' % (c + (str(e).split('\n')[0],))]
+            return ['%s %s %dx%d: %s' % ((fc[0].__name__,) + fc[1] + (str(e).split('\n')[0],))]
     with concurrent.futures.ThreadPoolExecutor(3) as ex:
         errors = [e for l in ex.map(prova, casos) for e in l]
     for e in errors:

@@ -4766,6 +4766,12 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
 /* Mapa a pantalla completa: a sobre del mapa, només una tira; la resta va a un full des de baix (gruix.js htmlTira i obreFull).
    .github/scripts/prova_mapa_gran.py falla si els controls tapen massa mapa */
 .mapa-gran .gx-tira.gx-caixa { right: calc(10px + env(safe-area-inset-right)); max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 8px 5px 11px; font-size: .78rem; }
+/* Res no es posa sobre res: amb la llista de capes oberta, les llegendes i els avisos s'aparten; l'avís del mapa de fons va a dalt */
+html.app-mobil .mapa-gran:has(.leaflet-control-layers-expanded) :is(.anom-caixa, .terreny-caixa, .fons-ko):not(.gx-caixa) { visibility: hidden; }
+html.app-mobil .mapa-gran .leaflet-control-layers-expanded { max-width: calc(100vw - 80px - env(safe-area-inset-left) - env(safe-area-inset-right)); box-sizing: border-box; }
+html.app-mobil .mapa-gran > .fons-ko { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
+html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(165px + env(safe-area-inset-top)); }
+@media (orientation: landscape) and (max-height: 500px) { html.app-mobil .mapa-gran:has(> .gx-tira:not([hidden])) > .fons-ko { top: calc(92px + env(safe-area-inset-top)); } }
 .gx-tira .gx-text { flex: 1 1 0; min-width: 0; }
 .gx-tira .gx-text > p { margin: 1px 0 0; }
 .gx-tira .gx-escala { flex: 1 1 100%; margin: 2px 0 1px; }
@@ -4778,6 +4784,7 @@ html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top))
   .gx-tira .gx-escala { flex-grow: 1.4; min-width: 290px; }
   .gx-tira .gx-obre { order: 1; }
 }
+@media (max-width: 345px) { .gx-tira .gx-obre { padding: 4px; } .gx-tira .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }   /* només la icona */
 @media (max-width: 480px) { .gx-tira:has([data-film-i]) .gx-obre { padding: 4px; } .gx-tira:has([data-film-i]) .gx-obre span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .gx-full.gx-caixa { max-width: none; padding: 4px 0 0; font-size: .9rem; line-height: 1.4; }
 .gx-full .gx-modes { margin: 0 44px 14px 0; }
