@@ -125,6 +125,7 @@ def main():
             pg = full(br, B, slug, 'ca', FA3)
             t = net(pg, slug)
             x = [e.replace('\u00a0', ' ') for e in pg.p.eval_on_selector_all('.xifra', '(v) => v.map((e) => e.textContent)')]
+            ok('En ocre' in t and 'en negre' in t, slug + ': el peu del mapa diu què són l\'ocre i el negre')
             km = AVUI['zones'][z]['km2']
             ha = ACTUAL['zones'][z]['neu_est_ha']
             vol = '< 1 km²' if 0 < ha < 100 else '{:,} km²'.format(km).replace(',', '.')
