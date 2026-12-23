@@ -26,7 +26,7 @@ from selenium.common.exceptions import InvalidSessionIdException, WebDriverExcep
 ARREL = Path(__file__).resolve().parents[2]
 SORTIDA = ARREL / 'mobils'
 PAGINES = ['index.html', 'muntanya.html#pica-estats', 'clima.html', 'hidrologia.html', 'laboratori.html', 'cronica.html', 'validacio.html', 'com-funciona.html',
-           'postals.html', 'sortida.html', 'panell.html', 'cims/pica-estats.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'es/index.html', 'en/muntanya.html']
+           'postals.html', 'sortida.html', 'panell.html', 'cims/pica-estats.html', 'refugis/colomers.html', 'estacions/baqueira.html', 'rutes/pica-estats-vallferrera.html', 'es/index.html', 'en/muntanya.html']
 IPHONE, IOS = 'iPhone SE (3rd generation)', '18'
 CAPTURA = []          # l'ordre que treu una captura de la pantalla per la sortida: la posa cada sistema
 IGNORA = ('ViewTransition', 'Transition was', 'ResizeObserver loop', 'Script error', 'Failed to fetch', 'Load failed', 'AbortError', 'NetworkError')

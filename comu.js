@@ -880,7 +880,7 @@ window.gruixAra = function (s) {
   var parts = location.pathname.replace(/^\/(es|en)\//, '/').split('/').filter(Boolean), ua = navigator.userAgent;
   var pag = parts.length > 1 ? parts[0] : (parts[0] || 'index').replace(/\.html$/, '');
   if (['index', 'muntanya', 'clima', 'hidrologia', 'neu3d', 'laboratori', 'validacio', 'cronica', 'com-funciona', 'postals', 'premsa', 'sobre', 'sortida',
-    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
+    'full-sortida', 'panell', 'butlleti', 'widget', 'cims', 'estacions', 'refugis', 'rutes'].indexOf(pag) < 0) { pag = 'altres'; }
   var sis = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(ua) ? 'android' : 'ordinador';
   function envia(o) { o.p = pag; o.s = sis; try { navigator.sendBeacon(SALUT, JSON.stringify(o)); } catch (e) { /* mesurar no ha de fer fallar res */ } }
 
@@ -2307,7 +2307,7 @@ window.avisError = function (cont, text) {
   var TXT = { ca: 'Cerca cims, estacions, refugis, rutes i pàgines (tecla /)', es: 'Busca cimas, estaciones, refugios, rutas y páginas (tecla /)',
     en: 'Search peaks, ski resorts, huts, routes and pages (key /)' }[lang] || 'Cerca';
   var src = document.currentScript && document.currentScript.src;
-  var url = src ? new URL('cerca.js?v=4', src).href : 'cerca.js?v=4';
+  var url = src ? new URL('cerca.js?v=5', src).href : 'cerca.js?v=5';
   var carrega = null;
   function script() {
     if (window.Cerca) { return Promise.resolve(); }
@@ -2408,7 +2408,7 @@ window.avisError = function (cont, text) {
   };
   var fitxer = (location.pathname.split('/').pop() || 'index.html').replace(/^$/, 'index.html');
   var base = document.querySelector('base') ? document.querySelector('base').getAttribute('href') : '';
-  var esLloc = /\/(cims|estacions|rutes)\/[^/]+$/.test(location.pathname);
+  var esLloc = /\/(cims|estacions|refugis|rutes)\/[^/]+$/.test(location.pathname);
   var GRUP = { 'index.html': 'avui', 'neu3d.html': 'mapa', 'muntanya.html': 'munt', 'sortida.html': 'munt', 'clima.html': 'dades', 'hidrologia.html': 'dades', 'laboratori.html': 'dades' };
   var actual = esLloc ? 'munt' : (GRUP[fitxer] || 'mes');
   var PEST = [['avui', inici ? inici.getAttribute('href') : './'], ['mapa', href('neu3d.html')], ['munt', href('muntanya.html')], ['dades', href('clima.html')], ['mes', null]];
@@ -3310,7 +3310,7 @@ document.addEventListener('click', function (e) {
 // estil que la resta de plecs) els obre sencers. No s'amaga ni es treu cap text; els avisos de seguretat no es pleguen.
 // A l'ordinador no canvia res.
 (function () {
-  if (!/(muntanya|sortida)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  if (!/(muntanya|sortida)\.html$|\/(cims|estacions|refugis|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
   var SEL = '.intro-clima, p.peu, figcaption.peu, .m-explica';
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var MES = { ca: 'Més detalls', es: 'Más detalles', en: 'More details' }[lang] || 'Més detalls';
@@ -3363,7 +3363,7 @@ document.addEventListener('click', function (e) {
 // (4 files de dues o 6 rutes) i, a sota, «Mostra'ls tots (N)». Menys scroll i menys feina per pintar.
 // A l'ordinador no canvia res.
 (function () {
-  if (!/(muntanya)\.html$|\/(cims|estacions|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
+  if (!/(muntanya)\.html$|\/(cims|estacions|refugis|rutes)\/[^/]+\.html$/.test(location.pathname)) { return; }
   var lang = (document.documentElement.lang || 'ca').slice(0, 2);
   var TOTS = { ca: 'Mostra\'ls tots', es: 'Mostrarlos todos', en: 'Show all' }[lang] || 'Mostra\'ls tots';
   var arrel = document.documentElement;
@@ -3848,7 +3848,7 @@ document.addEventListener('click', function (e) {
   function mira() {
     if (fet || !document.documentElement.classList.contains('app-mobil')) { return; }
     fet = true;
-    var s = document.createElement('script'); s.src = 'app.js?v=5'; s.async = true;
+    var s = document.createElement('script'); s.src = 'app.js?v=6'; s.async = true;
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', mira); } else { mira(); }

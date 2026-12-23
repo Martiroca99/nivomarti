@@ -127,12 +127,13 @@ def main():
 
     llocs = []   # [tipus, nom, alt, zona, url, id]
     for x in llocs_muntanya():
-        carpeta = {'cim': 'cims', 'estacio': 'estacions'}.get(x['tipus'])
-        te_pagina = carpeta and os.path.exists(ruta(carpeta, x['id'] + '.html'))
-        url = '%s/%s.html' % (carpeta, x['id']) if te_pagina else 'muntanya.html#' + x['id']
-        dades = ll.get({'cim': 'cims', 'estacio': 'estacions'}.get(x['tipus'], ''), {}).get(x['id'], {})
+        carpeta = {'cim': 'cims', 'estacio': 'estacions', 'refugi': 'refugis'}[x['tipus']]
+        idp = x['id'].replace('ref-', '', 1) if x['tipus'] == 'refugi' else x['id']
+        te_pagina = os.path.exists(ruta(carpeta, idp + '.html'))
+        url = '%s/%s.html' % (carpeta, idp) if te_pagina else 'muntanya.html#' + x['id']
+        dades = ll.get(carpeta, {}).get(idp, {})
         z = zona_idx.get(dades.get('zona')) if dades.get('zona') else zona_de(zones, x['lat'], x['lon'])
-        llocs.append([x['tipus'], x['nom'], x['alt'], z, url, x['id'] if (x['tipus'] in ('cim', 'estacio') and te_pagina) else None])
+        llocs.append([x['tipus'], x['nom'], x['alt'], z, url, idp if te_pagina else None])
 
     for rid, r in ll.get('rutes', {}).items():
         if not os.path.exists(ruta('rutes', rid + '.html')):

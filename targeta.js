@@ -857,13 +857,13 @@
     var km = 1 / 111.32, kl = km / Math.cos(L.lat * Math.PI / 180), nom = txt(document.querySelector('header h1'));
     var d = {
       nom: nom, sub: txt(document.querySelector('header .subtitol')), gran: gran, pct: isNaN(pct) ? null : pct,
-      granD: L.tipus === 'cim' ? T.gCim : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
+      granD: L.tipus === 'cim' ? T.gCim : L.tipus === 'refugi' ? T.gLloc : T.gPistes, frase: txt(sec.querySelector('.m-frase')), xifres: xifres, url: canonica()
     };
-    if (L.tipus === 'cim') {
+    if (L.tipus === 'cim' || L.tipus === 'refugi') {
       d.caixa = { oest: L.lon - 5.5 * kl, est: L.lon + 5.5 * kl, sud: L.lat - 9 * km, nord: L.lat + 14 * km };
       d.mig = L.lat; d.gruix = 1.2 * km; d.prop = 7 * km;
       var alt = (d.sub.match(/^[\d.,\s]+m/) || [''])[0].trim();
-      d.marca = { lat: L.lat, lon: L.lon, cim: true, text: nom + (alt ? ' · ' + alt : '') };
+      d.marca = { lat: L.lat, lon: L.lon, cim: L.tipus === 'cim', text: nom + (alt ? ' · ' + alt : '') };
     } else {
       var c = L.caixa || [[L.lat - 0.03, L.lon - 0.04], [L.lat + 0.03, L.lon + 0.04]];
       var mx = (c[0][1] + c[1][1]) / 2, half = Math.max(5.5 * kl, (c[1][1] - c[0][1]) * 0.75);

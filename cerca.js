@@ -49,7 +49,7 @@
   };
   // Ordre dels grups quan empaten
   var ORDRE = { cim: 0, estacio: 1, ruta: 2, refugi: 3, zona: 4, pagina: 5, seccio: 6, glossari: 7 };
-  var POPULARS = ['cims/pica-estats.html', 'cims/puigmal.html', 'estacions/baqueira.html', 'cims/montardo.html', 'rutes/bastiments-vallter.html', 'muntanya.html#ref-colomers'];
+  var POPULARS = ['cims/pica-estats.html', 'cims/puigmal.html', 'estacions/baqueira.html', 'cims/montardo.html', 'rutes/bastiments-vallter.html', 'refugis/colomers.html'];
 
   // Text sense accents ni majúscules, lletra a lletra (per saber on marcar la coincidència al nom original)
   function plana(c) {
@@ -100,7 +100,7 @@
     var json = function (u) { return fetch(ARREL + u).then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.json(); }); };
     // El % d'avui no ha de frenar el cercador: si arriba més tard, es pinta quan arriba
     json('dades/llocs.json').then(function (d) {
-      pct = { cim: d.cims || {}, estacio: d.estacions || {}, ruta: d.rutes || {}, data: d.data };
+      pct = { cim: d.cims || {}, estacio: d.estacions || {}, refugi: d.refugis || {}, ruta: d.rutes || {}, data: d.data };
       if (ui && ui.obert) { pinta(); }
     }).catch(function () {});
     carregant = json('dades/cerca.json').then(function (d) {

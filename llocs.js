@@ -1,4 +1,4 @@
-// Pàgines dels cims i de les estacions (cims/*.html, estacions/*.html, generades per scripts/llocs.py):
+// Pàgines dels cims, les estacions i els refugis (cims/*.html, estacions/*.html, refugis/*.html, generades per scripts/llocs.py):
 // el mapa petit amb la neu de l'última imatge Sentinel-2 (la mateixa capa que la resta del web) i, a les estacions, les pistes;
 // l'estrella «El meu racó»; el gràfic de la temporada (es dibuixa en aparèixer, apropat a principi de temporada, etiqueta a cada punt);
 // l'indicador que s'omple i les barres per altitud que creixen. Les animacions no canvien cap xifra: la pàgina ja les porta escrites.
@@ -113,6 +113,8 @@
         var a = document.createElement('a');
         a.href = (document.documentElement.lang === 'ca' ? '' : document.documentElement.lang + '/') + 'com-funciona.html#gruix-estimat'; a.textContent = '(' + t.com + ')';
         det.appendChild(a);
+        // La imatge no hi veia neu i ara surt gruix: al model només pot ser neu caiguda després. Cal dir-ho, o les dues xifres semblen contradir-se.
+        if (t.nova && L0.pct != null && L0.pct < 5 && v[v.length - 1] >= 10) { det.appendChild(document.createTextNode('. ' + t.nova.trim())); }
         if (r.canvi && L0.gx.canvi) { gx.appendChild(canviGruix(r.canvi, L0.gx.canvi)); }
       }).catch(function () { if (!gx.dataset.dia) { det.textContent = t.falla; } });
     };
@@ -359,8 +361,8 @@
       }
       L.circleMarker(L0.m[0], { radius: 6, weight: 2, color: '#fff', fillColor: '#16a34a', fillOpacity: 1 }).addTo(mapa);
       L.circleMarker(L0.m[L0.m.length - 1], { radius: 6, weight: 2, color: '#fff', fillColor: '#12345f', fillOpacity: 1 }).addTo(mapa);
-    } else if (L0.tipus === 'cim') {
-      // El cim i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
+    } else if (L0.tipus === 'cim' || L0.tipus === 'refugi') {
+      // El cim (o el refugi) i el seu radi de 500 m en taronja, com a la fitxa d'A la muntanya (el blau marí no es veia en mode fosc ni sobre la neu)
       L.circle([L0.lat, L0.lon], { radius: 500, color: '#f97316', weight: 2, fill: false, dashArray: '5 5', className: 'll-radi' }).addTo(mapa);
       L.circleMarker([L0.lat, L0.lon], { radius: 7, weight: 2, color: '#fff', fillColor: '#f97316', fillOpacity: 1 }).addTo(mapa);
     } else {
