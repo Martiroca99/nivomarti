@@ -104,6 +104,7 @@ jobs:
             pas fusio || echo "::warning::No s'ha pogut calcular dades/fusio.json"
             pas episodis || echo "::warning::No s'ha pogut fer el catàleg de nevades (dades/episodis.json)"
             pas cronica || echo "::warning::No s'ha pogut escriure la crònica setmanal"
+            pas cronica_portada || echo "::warning::No s'ha pogut escriure l'última crònica a cronica.html"
             pas neu_punt || echo "::warning::No s'ha pogut calcular la neu habitual per píxel (dades/neu_punt/)"
             pas persistencia || echo "::warning::No s'han pogut calcular els dies seguits amb neu (dades/persistencia.json)"
             pas parcs || echo "::warning::No s'ha pogut calcular la neu dels parcs naturals (dades/parcs.json)"
@@ -120,6 +121,7 @@ jobs:
             git reset -q                      # es publica només el que hi ha a la llista de sota
             git add cronica.xml cims estacions rutes es/cims es/estacions es/rutes en/cims en/estacions en/rutes sitemap.xml muntanya.html
             git add index.html es/index.html en/index.html clima.html es/clima.html en/clima.html   # només la data del Dataset (dades_csv.py)
+            git add cronica.html es/cronica.html en/cronica.html   # l'última crònica ja escrita (cronica_portada.py)
             git add dades/ img/postals/
             if git diff --cached --quiet; then echo "Cap canvi."; exit 0; fi
             git commit -q -m "Dades de neu actualitzades ($(date -u +%Y-%m-%d))"

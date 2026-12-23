@@ -1,6 +1,7 @@
 // Crònica setmanal (cronica.html). Els textos ja venen escrits en ca/es/en des de scripts/cronica.py:
 //   dades/croniques/index.json        [{data, titol:{ca,es,en}}], la més nova primer
 //   dades/croniques/AAAA-MM-DD.json   {data, titol, paragrafs:{ca:[...]}, xifres, serie:[[data, km²]]}
+// La data, el títol i el mapa de l'última ja vénen escrits a la pàgina (scripts/cronica_portada.py), perquè surtin de seguida.
 // #AAAA-MM-DD a l'adreça obre una crònica concreta.
 (function () {
   'use strict';
@@ -32,9 +33,18 @@
 
   var index = [], graf = null, torn = 0;
 
+  // La crònica que ja ve escrita a la pàgina: el seu JSON es demana alhora que l'índex, sense esperar-lo
+  var DE_PAG = $('cr-data').getAttribute('data-dia'), avancada = null;
+  if (DE_PAG && !location.hash) { avancada = json('dades/croniques/' + DE_PAG + '.json'); avancada.catch(function () {}); }
+  function llegeix(dia) {
+    var p = dia === DE_PAG && avancada;
+    avancada = null;       // només per a la primera; després, sempre la del servidor
+    return p || json('dades/croniques/' + dia + '.json');
+  }
+
   function obre(dia, desplaca, llest) {
     var meu = ++torn;      // si mentrestant se n'ha triat una altra, aquesta ja no es pinta
-    json('dades/croniques/' + dia + '.json').then(function (c) {
+    llegeix(dia).then(function (c) {
       if (meu !== torn) { return; }
       ['cr-data', 'cr-titol', 'cr-pdf'].forEach(function (id) { $(id).hidden = false; });   // errada() els amaga
       $('cr-data').innerHTML = '<span translate="no">' + esc(L.setmana.replace('{0}', data(c.data, true))) + '</span>';
@@ -64,6 +74,7 @@
   // No s'ha pogut baixar: fora l'esquelet del mapa i un avís amb «Torna-ho a provar»
   function errada() {
     $('cr-film').hidden = true; $('cr-records').hidden = true; $('cr-data').hidden = true; $('cr-titol').hidden = true; $('cr-pdf').hidden = true; $('cr-correccio').hidden = true;
+    if ($('cr-st-obre')) { $('cr-st-obre').hidden = true; }
     var cos = $('cr-cos'); cos.textContent = '';
     if (window.avisError) { window.avisError(cos, L.error); } else { cos.textContent = L.error; }
   }
@@ -116,6 +127,9 @@
       // Fons de relleu: el de 3.000 px només quan la pantalla en pot mostrar més de 1.600 (ordinador retina)
       var ample = Math.min(window.innerWidth || 800, 800) * (window.devicePixelRatio || 1);
       var fons = ample > 1600 && ix.fons_hd ? ix.fons_hd : (ix.fons || 'dades/timelapse/fons.jpg');
+      // Si la pàgina ja en porta un de triat per a aquesta pantalla (srcset), el mateix
+      var fp = document.querySelector('.cr-film-fons');
+      if (fp && fp.currentSrc) { fons = fp.currentSrc; }
       return { fotos: fotos, ratio: (ix.mida || [1000, 573]).join(' / '), fons: fons };
     });
     return FILM.cat;
@@ -143,6 +157,7 @@
       }
       FILM.dies = dies; FILM.area = area; FILM.ref = fotos[0];
       var mou = fotos.length > 1;
+      var fonsVell = fig.querySelector('.cr-film-fons'), capaVella = fig.querySelector('.cr-film-capa.vis');
       fig.innerHTML =
         '<div class="cr-film-marc" style="--ratio:' + cat.ratio + '">' +
           '<img class="cr-film-fons" src="' + esc(cat.fons) + '" alt="" decoding="async">' +
@@ -161,9 +176,13 @@
             return '<li style="--j:' + j + '" class="' + (e.nova ? 'nova' : '') + '">' + esc(diaSet(e.d)) + '</li>';
           }).join('') + '</ol></div></div>' : '') +
         '<figcaption class="peu">' + esc(mou || !abans ? L.peu : L.peu1) + '</figcaption>';
+      // Les imatges que ja es veuen es queden (les de la pàgina, o el relleu de la crònica anterior): ni es tornen a baixar ni parpellegen
+      if (fonsVell) { fig.querySelector('.cr-film-fons').replaceWith(fonsVell); }
+      var ultim = dies[dies.length - 1].f.f, queda = capaVella && capaVella.getAttribute('src') === ultim;
+      if (queda) { fig.querySelector('.cr-film-capa').replaceWith(capaVella); }
       fig.hidden = false; fig.classList.remove('espera');
       fotos.forEach(function (f) { var im = new Image(); im.src = f.f; });
-      FILM.capes = fig.querySelectorAll('.cr-film-capa'); FILM.capa = 0; FILM.num = null; FILM.fCap = null;
+      FILM.capes = fig.querySelectorAll('.cr-film-capa'); FILM.capa = 0; FILM.num = null; FILM.fCap = queda ? ultim : null;
       if (!mou) { pinta(dies.length - 1, true); return; }
       var ll = $('cf-ll');
       ll.addEventListener('input', function () { aturaFilm(); pinta(+ll.value); });
@@ -283,7 +302,6 @@
     if ($('cr-st-css')) { return; }
     var s = document.createElement('style'); s.id = 'cr-st-css';
     s.textContent =
-      '.cr-st-obre{display:inline-flex;align-items:center;gap:8px;margin:-.3rem 0 1rem}.cr-st-obre svg{width:20px;height:20px}' +
       '.cr-st{position:fixed;inset:0;z-index:3000;background:#06101f;color:#f2f6fb;display:flex;flex-direction:column;touch-action:none;-webkit-user-select:none;user-select:none;' +
         'padding:calc(env(safe-area-inset-top) + 8px) 0 env(safe-area-inset-bottom);transition:transform .25s ease,opacity .25s ease;overscroll-behavior:contain}' +
       '.cr-st.surt{opacity:0;transform:translateY(40px)}' +
@@ -328,9 +346,10 @@
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.id = 'cr-st-obre'; b.className = 'm-comparteix cr-st-obre';
       b.innerHTML = SVG.play + '<span>' + esc(ST.obre) + '</span>';
-      b.addEventListener('click', function () { obreStories(ACT, true); });
       var r = $('cr-records'); r.parentNode.insertBefore(b, r);
     }
+    b.hidden = false;
+    b.onclick = function () { obreStories(ACT, true); };
   }
   function frameDe(dia) {
     return cataleg().then(function (cat) {
@@ -482,10 +501,33 @@
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
 
+  // Chart.js i grafics.js (les etiquetes text/tard de la pàgina) s'executen en acostar-se al gràfic, o quan la pàgina ja fa
+  // una estona que és tranquil·la (per si s'imprimeix sense haver baixat): al principi prenien la connexió al mapa
+  var GRAF = null;
+  (function () {
+    var fet = false, el = $('cr-grafic');
+    function va() {
+      if (fet) { return; }
+      fet = true;
+      Array.prototype.reduce.call(document.querySelectorAll('script[type="text/tard"]'), function (p, t) {
+        return p.then(function () {
+          return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = t.getAttribute('src'); s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+        });
+      }, Promise.resolve()).catch(function () {}).then(function () { if (GRAF && window.Chart) { var c = GRAF; GRAF = null; grafic(c); } });
+    }
+    if (window.Chart) { return; }
+    if (!('IntersectionObserver' in window)) { va(); return; }
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); va(); } }, { rootMargin: '600px 0px' });
+    io.observe(el);
+    var tard = function () { setTimeout(function () { (window.requestIdleCallback || setTimeout)(va, { timeout: 4000 }); }, 2500); };
+    if (document.readyState === 'complete') { tard(); } else { window.addEventListener('load', tard); }
+    window.addEventListener('beforeprint', va);
+  })();
   function grafic(c) {
     var s = c.serie || [];
     $('cr-grafic').hidden = s.length < 2;
-    if (s.length < 2 || !window.Chart) { return; }
+    if (s.length < 2) { return; }
+    if (!window.Chart) { GRAF = c; return; }
     var f = fosc(), col = f ? '#9aabc2' : '#5b6475', gr = f ? 'rgba(154,171,194,.15)' : 'rgba(91,100,117,.12)', blau = f ? '#5aa2ff' : '#1f6feb';
     var im = c.xifres && c.xifres.imatge;
     // Eix x en dies reals (no categories): entre imatges hi pot haver 3 dies o 2 setmanes, i la corba ho ha de mostrar
