@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=9bb996da"></script>
+  <script src="i18n/es.js?v=60589c91"></script>
   <script src="i18n/idioma.js?v=12"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Validación del mapa de nieve con estaciones XEMA · La nieve en cifras</title>
@@ -35,6 +35,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=42a935b0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -636,6 +637,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Cada uno se compara con un «normal» distinto.</b> La portada compara la nieve de hoy con las temporadas de Sentinel-2 (desde 2017); Clima y tendencias sitúa la temporada entre las de MODIS (desde 2000). Con períodos de referencia distintos, el «más o menos de lo habitual» de una página y de la otra puede no coincidir.</li>
   </ul>
   </details>
+  <div id="modis-hiverns" hidden>
+  <p><b>Los inviernos de MODIS desde 2024-25, aparte</b></p>
+  <p id="mh-resum"></p>
+  <p id="mh-causa">La causa más probable es que los satélites de MODIS han cambiado de hora: en invierno pasan con el sol más bajo y en la sombra ven nieve donde no la hay.</p>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-hiverns">
+    <thead><tr><th>De noviembre a febrero</th><th class="n">Toda el área</th><th class="n">Vertiente norte del Cadí</th><th class="n">Acierto de MODIS</th><th class="n">Acierto de Sentinel-2</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <details class="plec"><summary>Cómo leer la tabla</summary>
+  <p class="nota-grafic"><b>Toda el área y vertiente norte del Cadí:</b> puntos de superficie nevada que MODIS (Terra y Aqua, la serie de Clima y tendencias) da de más respecto a Sentinel-2. Solo cuentan los días en que ambos ven al menos la mitad del terreno.</p>
+  <p class="nota-grafic"><b>Acierto:</b> % de días en que cada satélite coincide con las estaciones, los mismos días y en los mismos lugares. Aquí MODIS es solo Terra.</p>
+  <p class="nota-grafic"><span id="mh-estacions"></span> <span id="mh-2024"></span></p>
+  </details>
+  </div>
 
   <div class="grafics duo">
     <div class="grafic"><h3>Por altitud de la estación</h3>
@@ -768,6 +783,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=33" defer></script>
+<script src="validacio.js?v=34" defer></script>
 </body>
 </html>

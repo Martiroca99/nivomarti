@@ -31,6 +31,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="estil.min.css?v=42a935b0">
   <style>/* Lloc reservat per al veredicte mentre arriben les dades (abans empenyia les xifres avall en arribar) */
+  @media (max-width: 700px) { .taula.taula-targetes#t-hiverns tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 4 xifres: 2 i 2 */
   .v-veredicte.espera { min-height: 102px; } @media (max-width: 600px) { .v-veredicte.espera { min-height: 232px; } }</style>
   <link rel="stylesheet" href="dades.css?v=30">
   <script>(function(){var l=document.createElement('link');l.rel='expect';l.href=location.href.split('#')[0]+'#comu-llest';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
@@ -632,6 +633,20 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <li><b>Cada un es compara amb un «normal» diferent.</b> La portada compara la neu d'avui amb les temporades de Sentinel-2 (des del 2017); Clima i tendències situa la temporada entre les de MODIS (des del 2000). Amb períodes de referència diferents, el «més o menys que l'habitual» d'una pàgina i de l'altra pot no coincidir.</li>
   </ul>
   </details>
+  <div id="modis-hiverns" hidden>
+  <p><b>Els hiverns de MODIS des del 2024-25, a part</b></p>
+  <p id="mh-resum"></p>
+  <p id="mh-causa">La causa més probable és que els satèl·lits de MODIS han canviat d'hora: a l'hivern passen amb el sol més baix i a l'ombra veuen neu on no n'hi ha.</p>
+  <div class="taula-wrap"><table class="taula v-taula taula-targetes" id="t-hiverns">
+    <thead><tr><th>De novembre a febrer</th><th class="n">Tota l'àrea</th><th class="n">Vessant nord del Cadí</th><th class="n">Encert de MODIS</th><th class="n">Encert de Sentinel-2</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <details class="plec"><summary>Com llegir la taula</summary>
+  <p class="nota-grafic"><b>Tota l'àrea i vessant nord del Cadí:</b> punts de superfície nevada que MODIS (Terra i Aqua, la sèrie de Clima i tendències) dona de més que Sentinel-2. Només hi compten els dies que tots dos veuen almenys la meitat del terreny.</p>
+  <p class="nota-grafic"><b>Encert:</b> % de dies que cada satèl·lit coincideix amb les estacions, els mateixos dies i als mateixos llocs. Aquí MODIS és només Terra.</p>
+  <p class="nota-grafic"><span id="mh-estacions"></span> <span id="mh-2024"></span></p>
+  </details>
+  </div>
 
   <div class="grafics duo">
     <div class="grafic"><h3>Per altitud de l'estació</h3>
@@ -764,6 +779,6 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 <script src="comu.js?v=175"></script><i id="comu-llest" hidden></i>
 <script src="vendor/chart.umd.js" defer></script>
 <script src="grafics.js?v=17" defer></script>
-<script src="validacio.js?v=33" defer></script>
+<script src="validacio.js?v=34" defer></script>
 </body>
 </html>
