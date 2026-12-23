@@ -3,6 +3,35 @@
  "nota": "Xifres publicades que s'han corregit. La més nova, a dalt. tipus: error (la xifra era equivocada) o metode (ha canviat la manera de calcular-la). com-funciona.html#correccions (transparencia.js) ho mostra; .github/scripts/prova_correccions.py en comprova el format.",
  "correccions": [
   {
+   "data": "2026-12-23",
+   "tipus": "error",
+   "titol": {
+    "ca": "Gruix de dies passats: lectures que no eren neu",
+    "es": "Espesor de días pasados: lecturas que no eran nieve",
+    "en": "Depth on past days: readings that were not snow"
+   },
+   "abans": {
+    "ca": "Estacions catalanes, de l'1 al 14 de novembre de 2021: deu vegades massa alt (Bonaigua, 110 cm el dia 8). Sorteny, Coll Pa i Tossa Espiolets: 0 cm amb neu a terra. Molló: herba comptada com a neu.",
+    "es": "Estaciones catalanas, del 1 al 14 de noviembre de 2021: diez veces demasiado alto (Bonaigua, 110 cm el día 8). Sorteny, Coll Pa y Tossa Espiolets: 0 cm con nieve en el suelo. Molló: hierba contada como nieve.",
+    "en": "Catalan stations, 1 to 14 November 2021: ten times too high (Bonaigua, 110 cm on the 8th). Sorteny, Coll Pa and Tossa Espiolets: 0 cm with snow on the ground. Molló: grass counted as snow."
+   },
+   "ara": {
+    "ca": "Bonaigua, 11 cm. Els trams en què el sensor no mesurava neu surten sense dada.",
+    "es": "Bonaigua, 11 cm. Los tramos en que el sensor no medía nieve salen sin dato.",
+    "en": "Bonaigua, 11 cm. Stretches when the sensor was not measuring snow now show no data."
+   },
+   "motiu": {
+    "ca": "Fins al 14 de novembre de 2021 les dades obertes donen el gruix en mil·límetres, i el llegíem com a centímetres. La resta són sensors encallats que hem trobat en fer les fitxes de les estacions.",
+    "es": "Hasta el 14 de noviembre de 2021 los datos abiertos dan el espesor en milímetros, y lo leíamos como centímetros. El resto son sensores atascados que hemos encontrado al hacer las fichas de las estaciones.",
+    "en": "Up to 14 November 2021 the open data give depth in millimetres, and we read it as centimetres. The rest are stuck sensors found while making the station pages."
+   },
+   "abast": {
+    "ca": "El mapa «Gruix de neu» quan es tria un d'aquests dies. No canvia el gruix d'avui.",
+    "es": "El mapa «Espesor de nieve» cuando se elige uno de esos días. No cambia el espesor de hoy.",
+    "en": "The «Snow depth» map when one of those days is chosen. Today's depth does not change."
+   }
+  },
+  {
    "data": "2026-12-22",
    "tipus": "error",
    "titol": {
