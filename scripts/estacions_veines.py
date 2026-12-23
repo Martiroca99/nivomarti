@@ -54,16 +54,16 @@ NOMS = {'AX SAQUET': 'Ax · Saquet', 'Ascou Pailheres': 'Ascou-Pailhères', 'CAM
         'STATION FORMIGUERES': "Formiguères · estació d'esquí", 'Superbagneres': 'Superbagnères'}
 
 
-def baixa(url):
+def baixa(url, intents=3, temps=45):
     """(contingut, data de modificació) d'un fitxer."""
-    for intent in range(3):
+    for intent in range(intents):
         try:
             r = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; open-data-reader)'})
-            with urllib.request.urlopen(r, timeout=45) as f:
+            with urllib.request.urlopen(r, timeout=temps) as f:
                 m = f.headers.get('Last-Modified')
                 return f.read(), parsedate_to_datetime(m) if m else None
         except OSError:
-            if intent == 2:
+            if intent == intents - 1:
                 raise
             time.sleep(5 * (intent + 1))
 
@@ -142,7 +142,7 @@ def main(sortida):
         anteriors = []
     fonts = {
         'ICGC': lambda: icgc(ara),
-        "Confederació de l'Ebre": lambda: ebre(baixa(EBRE)[0]),
+        "Confederació de l'Ebre": lambda: ebre(baixa(EBRE, 1, 20)[0]),
         'Météo-France, manuals': lambda: [e for a in sorted({ara.year, (ara - timedelta(days=DIES)).year})
                                           for e in manuals(baixa(FRANCA + f'OBS/NIVOSE/nivo_{a}.csv.gz')[0], ara)],
     }
@@ -165,9 +165,9 @@ def main(sortida):
             r = f()
             bones += 1
             noves += r
-            print(f'{nom}: {len(r)} punts')
+            print(f'{nom}: {len(r)} punts', flush=True)
         except Exception as err:      # una font que falla no ha de deixar el mapa sense les altres
-            print(f'::warning::{nom}: {type(err).__name__} {err}')
+            print(f'::warning::{nom}: {type(err).__name__} {err}', flush=True)
     if not bones:
         sys.exit('Cap font no ha respost')
     llista = ajunta(anteriors, noves, ara)
