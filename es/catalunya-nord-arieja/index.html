@@ -2856,7 +2856,8 @@ quanScripts(function () {
       new Boto3d().addTo(mapaL);
     }
     mapaL.fitBounds(m.limits);
-    // App al mòbil: la Catalunya Nord i l\'Arieja no es pot treure de la pantalla arrossegant ni allunyant (a l'ordinador, com sempre)
+    // App al mòbil: qualsevol lloc de la Catalunya Nord i l\'Arieja, amb l'Aragó, França i Andorra, es pot portar al mig de la pantalla a qualsevol
+    // zoom, però la Catalunya Nord i l\'Arieja no se'n pot treure del tot arrossegant ni allunyant (a l'ordinador, sense límit)
     var limRegions = L.latLngBounds(m.limits);   // amb les altres regions que es dibuixen al mapa
     var limitaMobil = function () {
       var app = document.documentElement.classList.contains('app-mobil');
@@ -2866,12 +2867,13 @@ quanScripts(function () {
       mapaL.setMinZoom(Math.floor((mapaL.getBoundsZoom(lim) - 0.5) * 4) / 4);
       limitaVista();
     };
-    // A pantalla completa, el límit s'eixampla amb el que tapen els controls: així la Catalunya Nord i l\'Arieja queda centrat a la part lliure
+    // El límit és el de les regions més mitja pantalla per banda. A pantalla completa s'hi afegeix el que tapen els controls:
+    // així la Catalunya Nord i l\'Arieja queda centrat a la part lliure
     var limitaVista = function () {
       if (!document.documentElement.classList.contains('app-mobil')) { return; }
-      var b = L.latLngBounds(m.limits).pad(0.2), g = window.mapaGran ? window.mapaGran.marges(mapaL) : [0, 0, 0, 0];
-      mapaL.mgAmbit = b;
-      mapaL.setMaxBounds(L.latLngBounds(mapaL.unproject(mapaL.project(b.getNorthWest()).subtract([g[0], g[1]])), mapaL.unproject(mapaL.project(b.getSouthEast()).add([g[2], g[3]]))));
+      var b = limRegions, g = window.mapaGran ? window.mapaGran.marges(mapaL) : [0, 0, 0, 0], mig = mapaL.getSize().divideBy(2);
+      mapaL.mgAmbit = b.pad(0.1);
+      mapaL.setMaxBounds(L.latLngBounds(mapaL.unproject(mapaL.project(b.getNorthWest()).subtract([g[0] + mig.x, g[1] + mig.y])), mapaL.unproject(mapaL.project(b.getSouthEast()).add([g[2] + mig.x, g[3] + mig.y]))));
     };
     limitaMobil();
     mapaL.on('resize', limitaMobil);
@@ -2907,6 +2909,7 @@ quanScripts(function () {
     // zoom no compta com a clic, i el clic no arriba al mapa: no obre la fitxa del punt. El botó «Altres regions» hi porta igual.
     carrega('dades/regions.geojson').then(function (gj) {
       var caixa = mapaL.getContainer();
+      limRegions.extend(L.geoJSON(gj).getBounds()); limitaMobil();   // de seguida, sense esperar la seva neu
       // La neu de les altres regions, quan el mapa ja té la de la Catalunya Nord i l\'Arieja. Si la seva imatge és d'un altre dia, es diu al peu
       var posaNeu = function () {
         window.neuRegions(neu, gj, { opacity: 0.9, grup: true, className: 'capa-neu' }).then(function (rs) {
