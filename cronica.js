@@ -573,6 +573,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('#cr-arxiu a'), function (a) {
       a.addEventListener('click', function (ev) { ev.preventDefault(); obre(a.getAttribute('data-dia'), true); });
     });
+    window.addEventListener('hashchange', function () {   // enllaç d'una altra setmana amb la pàgina ja oberta
+      var d = location.hash.slice(1); if (ix.some(function (e) { return e.data === d; })) { obre(d, true); }
+    });
     var h = location.hash.slice(1);
     obre(ix.some(function (e) { return e.data === h; }) ? h : ix[0].data, false);
   }).catch(function () { errada(); $('cr-arxiu').innerHTML = ''; });

@@ -575,7 +575,7 @@ $('n3-comparteix').addEventListener('click', () => {
   if (navigator.clipboard) { navigator.clipboard.writeText(url).then(fet, fet); } else { fet(); }
 });
 function llegeixURL() {
-  const p = {}; location.hash.slice(1).split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } });
+  const p = {}; location.hash.slice(1).split('&').forEach((kv) => { const i = kv.indexOf('='); if (i > 0) { try { p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) { /* enllaç tallat */ } } });
   const out = { zm: MOBIL ? 11.8 : 12.2, b: 0, p: 62 };
   if (p.ll) { const a = p.ll.split(',').map(Number); if (a.length === 2 && a.every(isFinite)) { out.lat = a[0]; out.lon = a[1]; } }
   if (p.z) {

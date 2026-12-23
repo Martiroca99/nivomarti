@@ -252,7 +252,7 @@
   var pendents = 2;
   function carregat() {
     if (--pendents > 0 || tocada) { return; }
-    var id = location.hash.slice(1), el = id && document.getElementById(decodeURIComponent(id));
+    var id = location.hash.slice(1), el = null; try { el = id && document.getElementById(decodeURIComponent(id)); } catch (e) { /* enllaç tallat */ }
     if (el) { requestAnimationFrame(function () { if (!tocada) { el.scrollIntoView({ behavior: 'instant', block: 'start' }); } }); }
   }
 

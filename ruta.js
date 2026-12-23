@@ -687,7 +687,7 @@
   // Traces de Strava, Wikiloc, Komoot, Garmin…: GPX, KML/KMZ, TCX, FIT, GeoJSON (ruta-importa.js, es baixa quan cal)
   function importa() {
     if (window.RutaImporta) { return Promise.resolve(window.RutaImporta); }
-    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=4i'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = ko; document.head.appendChild(sc); });
+    return new Promise(function (ok, ko) { var sc = document.createElement('script'); sc.src = 'ruta-importa.js?v=5'; sc.onload = function () { ok(window.RutaImporta); }; sc.onerror = function () { ko({ importa: true, message: 'No s\'ha pogut carregar el lector de fitxers. Comprova la connexió i torna-ho a provar.' }); }; document.head.appendChild(sc); });
   }
   function llegeixFitxer(f) {
     if (!f) { return; }
