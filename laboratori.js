@@ -24,6 +24,7 @@
     "molt per sobre de l'habitual": ["muy por encima de lo habitual", "well above usual"],
     "per sota de l'habitual": ["por debajo de lo habitual", "below usual"],
     "per sobre de l'habitual": ["por encima de lo habitual", "above usual"],
+    'només {0} temporades': ['solo {0} temporadas', 'only {0} seasons'],
     'dins del que és habitual': ["dentro de lo habitual", "within the usual range"],
     'Superfície nevada': ["Superficie nevada", "Snow-covered area"],
     'Posició entre temporades': ["Posición entre temporadas", "Rank among seasons"],
@@ -979,7 +980,7 @@
   function pctHabitual(z) {
     // Només si l'últim dia amb valor es pot comparar. Franja «normal» = terç central de les altres temporades (com la portada); si n'hi ha menys de 5, 85–115 %
     var h = neuS2.habitual(D.serie.dies, z, tempTxt(actualS2()));
-    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio } : null;
+    return h && h.darrer ? { r: h.r, terc: h.terc || [85, 115], pos: h.posicio, n: h.vals.length } : null;
   }
   function judici(h) { var r = h && h.r; return r == null ? '' : r <= 50 ? F('molt per sota de l\'habitual') : r >= 150 ? F('molt per sobre de l\'habitual') : r < h.terc[0] ? F('per sota de l\'habitual') : r > h.terc[1] ? F('per sobre de l\'habitual') : F('dins del que és habitual'); }
   function cotaTxt(c) { return '≈ ' + num(window.cota50(c)) + ' m'; }
@@ -1005,7 +1006,7 @@
       var q = x.q || {}, files = [
         [F('Superfície nevada'), q.neu_est_ha == null ? '–' : num(q.neu_est_ha / 100) + ' km²'],
         [F('Posició entre temporades'), x.hab == null || !x.hab.pos ? '–' : window.posicioText(x.hab.pos).curt],
-        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %'],
+        [F('Respecte a l\'habitual'), x.hab == null ? '–' : (window.pctPetit(x.hab.r, q.neu_est_ha) || num(x.hab.r)) + ' %' + (x.hab.n < 5 ? ' (' + F('només {0} temporades', x.hab.n) + ')' : '')],
         [F('Cota de neu'), x.cota != null ? cotaTxt(x.cota) : senseCota(q)],
         [F('Cota a les obagues (N)'), cotaOr(x.cN, x.cota)],
         [F('Cota a les solanes (S)'), cotaOr(x.cS, x.cota)]
