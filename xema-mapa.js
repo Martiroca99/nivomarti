@@ -40,7 +40,7 @@
   // Un anemòmetre glaçat o colgat marca zero durant hores, i no és calma. Quatre lectures seguides (dues hores) de zero
   // exacte compten com a dada que falta. La mitjana diària oficial del Meteocat tampoc no les hi compta (108 de 118 dies
   // comprovats, 15 estacions, hiverns 2025 i 2026). vels: velocitats, de la més nova a la més antiga.
-  var ZEROS_GLACAT = 4, TXT_GLACAT = 'L\'anemòmetre marca zero seguit: pot estar glaçat o aturat.';
+  var ZEROS_GLACAT = 4, TXT_GLACAT = 'Anemòmetre possiblement glaçat';
   function glacat(vels) { return vels.length >= ZEROS_GLACAT && vels.slice(0, ZEROS_GLACAT).every(function (v) { return v === 0; }); }
   function fa(ms) {
     var m = Math.round(ms / 60000);
@@ -200,7 +200,7 @@
       h += fila('Vent', nf(e.vent) + ' km/h' + (e.dir != null && e.vent >= 5 ? ' <span>' + DIRS[Math.round(e.dir / 45) % 8] + '</span>' : '') +
         (e.ratxa != null && e.ratxa > e.vent ? '<br><small><span>ratxa</span> ' + nf(e.ratxa) + ' km/h</small>' : ''));
     }
-    if (e.glacat) { h += fila('Vent', '<span>sense dada</span>') + '<p class="xm-peu">' + TXT_GLACAT + '</p>'; }
+    if (e.glacat) { h += fila('Vent', '<span>sense dada</span><br><small>' + TXT_GLACAT + '</small>'); }
     if (e.temp != null) { h += fila('Temperatura', (e.temp < 0 ? '−' + nf(-e.temp, 1) : nf(e.temp, 1)) + ' °C'); }
     h += '<p class="xm-peu"><span>Lectura de les ' + hora(new Date(e.t)) + '</span> · <span>' + fa(Date.now() - e.t) + '</span>' +
       (e.vell ? ' · <span>sense dades noves</span>' : '') + '<br>' + (e.andorra ? '<span>Servei Meteorològic Nacional d\'Andorra.</span> ' : '<span>XEMA, Servei Meteorològic de Catalunya.</span> ') +
