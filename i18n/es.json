@@ -2737,7 +2737,7 @@
  "<strong>Visites.</strong> El comptador GoatCounter compta les visites de manera anònima, sense galetes i sense guardar dades personals.": "<strong>Visitas.</strong> El contador GoatCounter cuenta las visitas de forma anónima, sin cookies y sin guardar datos personales.",
  "<strong>Ubicació.</strong> Només es fa servir si la demanes («On soc», mode sortida o una observació de camp) i es queda al teu dispositiu, tret que tu mateix l'afegeixis a una observació.": "<strong>Ubicación.</strong> Solo se usa si la pides («Dónde estoy», modo salida o una observación de campo) y se queda en tu dispositivo, salvo que tú mismo la añadas a una observación.",
  "<strong>Avisos al mòbil.</strong> Si actives «Avisa'm al mòbil», el servei ntfy.sh guarda la subscripció per poder-te enviar els avisos. Els pots desactivar quan vulguis.": "<strong>Avisos en el móvil.</strong> Si activas «Avísame en el móvil», el servicio ntfy.sh guarda la suscripción para poder enviarte los avisos. Puedes desactivarlos cuando quieras.",
- "<strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub.": "<strong>Observaciones de campo.</strong> Se envían como incidencias públicas de GitHub con tu propia cuenta de GitHub.",
+ "<strong>Observacions de camp.</strong> S'envien com a incidències públiques de GitHub amb el teu propi compte de GitHub. El teu nom d'usuari hi queda a la vista i, si l'observació es publica, també surt al web.": "<strong>Observaciones de campo.</strong> Se envían como incidencias públicas de GitHub con tu propia cuenta de GitHub. Tu nombre de usuario queda a la vista y, si la observación se publica, también sale en la web.",
  "<strong>Mapes i dades externes.</strong> El navegador baixa els mapes i les dades directament dels seus proveïdors (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), que, com qualsevol web, en reben l'adreça IP.": "<strong>Mapas y datos externos.</strong> El navegador descarga los mapas y los datos directamente de sus proveedores (ICGC, OpenStreetMap, Meteocat, Open-Meteo, Google Earth Engine), que, como cualquier web, reciben la dirección IP.",
  "Per a qualsevol dubte, o per demanar que s'esborri alguna dada, escriu-me a l'adreça de <a href=\"sobre.html#autor\">l'autor</a>.": "Para cualquier duda, o para pedir que se borre algún dato, escríbeme a la dirección que encontrarás en <a href=\"sobre.html#autor\">El autor</a>.",
  "Mètode Munter": "Método Munter",
@@ -3909,5 +3909,7 @@
  "En llocs així, 8 de cada 10 vegades n'hi ha entre 2 i 80 cm": "En lugares así, 8 de cada 10 veces hay entre 2 y 80 cm",
  "És el que hi ha nevat després de la imatge del 15 des.": "Es lo que ha nevado después de la imagen del 15 dic.",
  "a Andorra, uns 45 cm": "en Andorra, unos 45 cm",
- "a Andorra, menys de 10 cm": "en Andorra, menos de 10 cm"
+ "a Andorra, menys de 10 cm": "en Andorra, menos de 10 cm",
+ "<b>És públic i hi surt el teu nom.</b> El formulari s'envia amb el teu compte de GitHub: el nom d'usuari i tot el que hi posis es veuen a GitHub des del primer moment i, si es publica, el nom també surt aquí.": "<b>Es público y sale tu nombre.</b> El formulario se envía con tu cuenta de GitHub: el nombre de usuario y todo lo que pongas se ven en GitHub desde el primer momento y, si se publica, el nombre también sale aquí.",
+ "S'envia amb el teu compte de GitHub i hi surt el teu nom d'usuari.": "Se envía con tu cuenta de GitHub y sale tu nombre de usuario."
 }

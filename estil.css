@@ -1628,6 +1628,8 @@ a.rd-k::after { top: 6px; right: 9px; color: var(--suau); font-size: 1rem; line-
 /* ===== Observacions de camp (camp.js) ===== */
 .camp-envia { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .4rem 0 .8rem; }
 .camp-envia a.m-comparteix { text-decoration: none; }
+.camp-avis { flex-basis: 100%; margin: 0; font-size: .86rem; color: var(--suau); }
+.camp-pop .camp-avis { margin-top: .45rem; font-size: .8rem; line-height: 1.4; }
 .camp-estat { flex-basis: 100%; margin: 0; font-size: .9rem; color: var(--suau); }
 .camp-aviat { color: var(--suau); font-style: italic; }
 .camp-mapa { height: 420px; border-radius: 12px; border: 1px solid var(--targeta-vora); overflow: hidden; }
@@ -3982,8 +3984,10 @@ a.beta, a.beta:visited { color: #a14c07; }
 .llegenda-neu .ln-tit { font-weight: 600; color: var(--text); }
 .llegenda-neu .ln-sep { flex-basis: 100%; height: 0; }
 /* Punts del mapa de muntanya.js (color(p)): % de terreny nevat al voltant */
-.llegenda-neu .ln-p70 { background: #1d4ed8; } .llegenda-neu .ln-p40 { background: #3b82f6; }
-.llegenda-neu .ln-p15 { background: #93c5fd; } .llegenda-neu .ln-p0 { background: #c9a27a; }
+/* Els mateixos colors i contorns que els punts del mapa (muntanya.js, colorsPunt) */
+.llegenda-neu .ln-p70 { background: #172f7a; } .llegenda-neu .ln-p40 { background: #2f86f6; }
+.llegenda-neu .ln-p15 { background: #a9dcff; box-shadow: 0 0 0 1.5px #172f7a, 0 0 0 2.5px rgba(255, 255, 255, .5); }
+.llegenda-neu .ln-p0 { background: #c9a27a; box-shadow: 0 0 0 1.5px #5b3a12, 0 0 0 2.5px rgba(255, 255, 255, .5); }
 .mapa-neu.interactiu .llegenda-mapa .m-fora { background: #5f6670; }
 .llegenda-mapa .m-dubte { background: #f4d561; }   /* opac: amb transparència es tornava verd oliva sobre el fons fosc */
 
