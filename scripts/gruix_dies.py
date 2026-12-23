@@ -26,6 +26,7 @@ ARREL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ARREL, 'qualitat', 'gruix'))
 import calibra_24h as c24  # noqa: E402
 import calibra_gruix as cg  # noqa: E402
+from gruix_sensors import treu_no_neu  # noqa: E402
 
 VEINES = 'https://raw.githubusercontent.com/Martiroca99/nivomarti/veines-ara/estacions.json'      # estacions-veines.yml
 SORTIDA = os.path.join(ARREL, 'dades', 'gruix', 'dies')
@@ -120,6 +121,7 @@ def desa(any_, est, G, P, C, F=None):
     fitxer = os.path.join(SORTIDA, '%d.json' % any_)
     if os.path.exists(fitxer):
         d['fr'] = json.load(open(fitxer, encoding='utf-8')).get('fr', {})
+    treu_no_neu(d)
     posa_franca(d, F if F is not None else pd.DataFrame())
     escriu(fitxer, d)
     print(any_, len(d['est']), 'estacions,', len(dies), 'dies')

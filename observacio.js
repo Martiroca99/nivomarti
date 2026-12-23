@@ -240,6 +240,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('#x-files tr'), function (tr) { tr.classList.toggle('triada', tr.getAttribute('data-codi') === codi); });
     // La frase, en un node a part: amb el nom i l'altitud davant, idioma.js no la trobava al diccionari
     $('x-titol').innerHTML = esc(e.nom.replace(/\s*\([\d.]+ m\)/, '')) + ' (' + nf(e.alt) + ' m) · <span>gruix de neu i temperatura dels últims 15 dies</span>';
+    var fitxa = window.XemaMapa && XemaMapa.fitxa(codi), enllac = $('x-fitxa');
+    if (enllac) { enllac.hidden = !fitxa; if (fitxa) { enllac.querySelector('a').href = fitxa; } }
     socrata(XEMA_DADES, {
       $select: 'codi_variable, valor_lectura, data_lectura, codi_estat',
       $where: "codi_estacio='" + codi + "' AND codi_variable in ('" + V_GRUIX + "','" + V_TEMP + "') AND data_lectura > '" + isoUTC(new Date(Date.now() - 15 * 86400000)) + "'",
