@@ -4765,3 +4765,33 @@ header .estel-fugac.passa { animation: estel-fugac .85s cubic-bezier(.3, .6, .4,
 .correccions dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px var(--esp-3); margin: 0; }
 .correccions dt { color: var(--suau); font-size: var(--t-sm); }
 .correccions dd { margin: 0; }
+/* Botó «Gruix de neu» al costat del títol del mapa, i la seva llegenda (gruix.js) */
+#estat .barra > h2:has(+ .boto-gruix) { flex: 0 1 auto; }
+.boto-gruix { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; box-sizing: border-box; margin-right: auto; padding: 6px 14px; font: inherit; font-size: .92rem; font-weight: 600;
+  color: var(--neu-text); background: var(--targeta-b); border: 1.5px solid var(--neu); border-radius: 10px; cursor: pointer; }
+.boto-gruix svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.boto-gruix:hover { background: color-mix(in srgb, var(--neu) 10%, var(--targeta-b)); }
+.boto-gruix[aria-pressed="true"] { color: #fff; background: #1f5fd1; border-color: #1f5fd1; }
+.boto-gruix[aria-busy="true"] { cursor: progress; }
+.boto-gruix[aria-busy="true"] svg { animation: gx-espera 1s ease-in-out infinite alternate; }
+@keyframes gx-espera { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .boto-gruix[aria-busy="true"] svg { animation: none; } }
+@media (max-width: 700px) { .boto-gruix { min-height: 44px; } }
+/* On no cap al costat del títol, comparteix fila amb «Altres regions» en lloc d'ocupar-ne una de sola */
+@media (max-width: 380px) { .boto-gruix { order: 1; margin-right: 0; } #estat .barra .regions { order: 2; } }
+@media (max-width: 480px) { html:not([lang="ca"]) .boto-gruix { order: 1; margin-right: 0; } html:not([lang="ca"]) #estat .barra .regions { order: 2; } }
+/* La llegenda va sempre sota el mapa, perquè no tapi cap zona ni la fitxa d'un punt; a pantalla completa, a dins */
+.gx-caixa { max-width: min(330px, calc(100vw - 40px)); }
+.leaflet-container:not(.mapa-gran) .gx-caixa { display: none; }
+.mapa-gran .gx-caixa { position: absolute; z-index: 1000; left: calc(10px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); }
+html.app-mobil .mapa-gran .gx-caixa { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }   /* a l'app els botons són a baix */
+.anom-fora.gx-caixa { display: block; max-width: none; margin: 8px 0 0; box-shadow: none; padding: 4px 12px 0; background: transparent; color: var(--text); font-size: .8rem; }
+:root .anom-fora.gx-caixa, :root[data-tema] .anom-fora.gx-caixa, :root:not([data-tema="clar"]) .anom-fora.gx-caixa { background: transparent; }
+.anom-fora.gx-caixa .gx-escala { max-width: 460px; }
+.leaflet-gruix-pane canvas { max-width: none !important; max-height: none !important; }
+.gx-caixa[hidden] { display: none !important; }
+.gx-escala { display: flex; margin: 5px 0 4px; font-variant-numeric: tabular-nums; }
+.gx-escala span { flex: 1 1 0; min-width: 0; }
+.gx-escala i { display: block; height: 11px; margin-bottom: 2px; }
+.gx-escala .gx-u { flex: none; align-self: flex-end; padding-left: 6px; }
+:root .anom-caixa.gx-caixa p b, :root[data-tema] .anom-caixa.gx-caixa p b, :root:not([data-tema="clar"]) .anom-caixa.gx-caixa p b { color: inherit; }
