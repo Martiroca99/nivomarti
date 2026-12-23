@@ -111,6 +111,8 @@ def capes(base, dades, cas):
         for y in range(0, p.evaluate('document.documentElement.scrollHeight'), h):
             p.evaluate('window.scrollTo(0, %d)' % y)   # els mapes es creen quan s'hi arriba
             p.wait_for_timeout(80)
+        # El mapa de la portada només es crea si és a prop de la pantalla quan arriben les zones: a Andorra, la passada de dalt pot fer tard
+        p.evaluate("(document.getElementById('mapa-neu') || document.body).scrollIntoView()")
         p.wait_for_selector('.mg-obre', state='attached')
         p.wait_for_timeout(1200)
         for i in range(p.evaluate("document.querySelectorAll('.mg-obre').length")):
