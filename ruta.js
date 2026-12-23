@@ -470,7 +470,7 @@
         punts: r.m.map(function (p) { return { lat: p.lat, lon: p.lon, alt: p.alt, d: p.d, neu: p.neu, pmax: p.pmax }; }) });
     };
     if (window.GpxNeu) { fes(); return; }
-    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=3'; sc.onload = fes; document.head.appendChild(sc);
+    var sc = document.createElement('script'); sc.src = 'gpx-neu.js?v=4'; sc.onload = fes; document.head.appendChild(sc);
   }
   function estat(t) { $('ruta-estat').textContent = t || ''; $('ruta-estat').hidden = !t; }
 
