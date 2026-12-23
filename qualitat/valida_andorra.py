@@ -101,8 +101,9 @@ def gruix_dia(hivern):
 # ---------------------------------------------------------------- satèl·lit
 def pixels(cau):
     """{data: {codi: 0/1}}: el píxel de 20 m de cada estació, els dies que es veu sense núvols."""
-    import andorra as a
+    import neu_regio as a
     from rasterio.warp import transform
+    a.configura('andorra')
     c = a.motor.capes_fixes(cau)
     xs, ys = transform('EPSG:4326', a.motor.CRS, [e[3] for e in est.ESTACIONS.values()], [e[2] for e in est.ESTACIONS.values()])
     rc = [(int((c['T'].f - y) / a.motor.RES), int((x - c['T'].c) / a.motor.RES)) for x, y in zip(xs, ys)]

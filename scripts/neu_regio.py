@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""La neu d'Andorra (laneuenxifres.cat/andorra), calculada amb Sentinel-2 i sense Google Earth Engine.
+"""La neu de les altres regions (Andorra, l'Aragó, i la Catalunya Nord i l'Arieja), amb Sentinel-2 i sense Google Earth Engine.
 
 Fa servir el motor de qualitat/recalcul/motor.py, amb la mateixa regla de neu que la resta del web (els llindars es llegeixen
-de scripts/actualitza_neu.py): si allà canvien, aquí també. Només canvien les zones (les set parròquies), la tessel·la (31TCH,
-que cobreix tot Andorra) i les cotes, que comencen a 800 m perquè el punt més baix del país és a uns 840 m.
+de scripts/actualitza_neu.py): si allà canvien, aquí també. De cada regió només canvien les zones, les tessel·les i òrbites de
+Sentinel-2 que la cobreixen i les cotes: és el diccionari REGIONS.
 
-  python scripts/andorra.py                    # els dies nous i els dels últims DIES_REVISIO dies
-  python scripts/andorra.py --temporada 2023   # de l'1-XI-2023 a l'1-VI-2024
-  python scripts/andorra.py --mapes            # refà els mapes de l'última imatge
-  python scripts/andorra.py --fons 2025-08-01  # refà el fons d'estiu del timelapse amb la imatge d'aquest dia
+  python scripts/neu_regio.py andorra                    # els dies nous i els dels últims DIES_REVISIO dies
+  python scripts/neu_regio.py arago --temporada 2023     # de l'1-XI-2023 a l'1-VI-2024
+  python scripts/neu_regio.py arago --mapes              # refà els mapes de l'última imatge
+  python scripts/neu_regio.py arago --fons 2025-08-01    # refà el fons d'estiu del timelapse amb la imatge d'aquest dia
 
-Escriu a andorra/dades/ els mateixos fitxers, amb el mateix format, que la portada llegeix de dades/: serie.json, perfils.json,
+Escriu a <regió>/dades/ els mateixos fitxers, amb el mateix format, que la portada llegeix de dades/: serie.json, perfils.json,
 web/, actual.json i els seus mapes, avui.json, timelapse/ i neu_punt/. Els camins de dins dels JSON també són «dades/…»: la
 pàgina (scripts/regions.py) hi posa la regió al davant. Els fotogrames, el calendari i les capes blanques els fan els mateixos
-scripts que a la portada, executats des d'una carpeta on «dades» és la d'Andorra.
+scripts que a la portada, executats des d'una carpeta on «dades» és la de la regió.
 """
 import argparse
 import datetime as dt
@@ -42,54 +42,73 @@ import neu_punt  # noqa: E402
 import serie_s2  # noqa: E402
 from motor import web  # noqa: E402
 
-REGIO = os.path.join(ARREL, 'andorra')
-DADES = os.path.join(REGIO, 'dades')
-F_ZONES = os.path.join(DADES, 'zones.geojson')
-F_SERIE = os.path.join(DADES, 'serie.json')
-F_PERFILS = os.path.join(DADES, 'perfils.json')
-F_ACTUAL = os.path.join(DADES, 'actual.json')
-F_AVUI = os.path.join(DADES, 'avui.json')
-F_DESCARTATS = os.path.join(DADES, 'descartats.json')
-D_TL = os.path.join(DADES, 'timelapse')
-F_TL = os.path.join(D_TL, 'index.json')
-D_DIES = os.path.join(D_TL, 'dies')     # classes de cada imatge recent: d'aquí surten els fotogrames setmanals
+# mida_tl: px d'ample dels fotogrames del timelapse; els HD fan el doble (a Andorra, uns 21 m per píxel: la banda B11 és de 20 m)
+# px: ample dels mapes estàtics i d'«Abans i ara». A les regions grans, 1.800 en lloc de 2.400: cada imatge nova pesa la meitat al repositori
+REGIONS = {
+    # La tessel·la 31TCH cobreix tot Andorra, i totes les òrbites la veuen sencera. El punt més baix del país és a uns 840 m
+    'andorra': {'fus': '31', 'tesseles': ('CH',), 'orbites': None, 'cotes': (800, 3000), 'mida_tl': 800, 'px': 2400},
+    # L'òrbita R051 la veu sencera; la R094 només en veu la meitat oest i no es fa servir
+    'arago': {'fus': '30', 'tesseles': ('XN', 'YN'), 'orbites': ('R051',), 'cotes': (1000, 3400), 'mida_tl': 1000, 'px': 1800},
+    # Cap òrbita la veu sencera: a la R051 li falta l'est de Cerdanya-Canigó i a la R008, l'oest del Coserans. Cada zona compta
+    # els dies que se'n veu almenys la meitat, com a la resta del web (scripts/serie_s2.py)
+    'catalunya-nord-arieja': {'fus': '31', 'tesseles': ('CH', 'DH', 'DG'), 'orbites': None, 'cotes': (1000, 3200), 'mida_tl': 1000, 'px': 1800},
+}
 TOTA = "Tota l'àrea"                    # mateix nom que a dades/serie.json
-MIDA_TL = 800                           # px d'ample dels fotogrames; els HD fan el doble (uns 21 m per píxel: la banda B11 és de 20 m)
 FINESTRA = 14                           # com scripts/timelapse_neu.py: dies enrere on es busca l'última observació clara
 DIES_CLASSES = FINESTRA + 8             # dies que es guarden a D_DIES
 DIES_FORA = 400                         # dies ennuvolats que es recorden per no tornar-los a mirar
 MIN_SENSE_NUVOL = 0.25                  # per sota, no val la pena baixar la imatge (cal veure'n MIN_VISIBLE)
 
-motor.TESSELES = ('CH',)
-motor.F_ZONES = F_ZONES
-motor.SATELLIT_SENSE_L1C = True
-web.COTA_MIN, web.COTA_MAX = 800, 3000
-web.N_FRANGES = round((web.COTA_MAX - web.COTA_MIN) / web.PAS)
+def configura(regio):
+    """Tria la regió: on s'escriu, quines zones es miren i quines imatges es baixen."""
+    global REGIO, DADES, F_ZONES, F_SERIE, F_PERFILS, F_ACTUAL, F_AVUI, F_DESCARTATS, D_TL, F_TL, D_DIES, MIDA_TL
+    r = REGIONS[regio]
+    MIDA_TL = r['mida_tl']
+    REGIO = os.path.join(ARREL, regio)
+    DADES = os.path.join(REGIO, 'dades')
+    F_ZONES, F_SERIE, F_PERFILS, F_ACTUAL, F_AVUI, F_DESCARTATS = (
+        os.path.join(DADES, f) for f in ('zones.geojson', 'serie.json', 'perfils.json', 'actual.json', 'avui.json', 'descartats.json'))
+    D_TL = os.path.join(DADES, 'timelapse')
+    F_TL = os.path.join(D_TL, 'index.json')
+    D_DIES = os.path.join(D_TL, 'dies')     # classes de cada imatge recent: d'aquí surten els fotogrames setmanals
+    motor.FUS, motor.CRS = r['fus'], 'EPSG:326' + r['fus']
+    motor.TESSELES, motor.ORBITES = r['tesseles'], r['orbites']
+    motor.F_ZONES = F_ZONES
+    motor.SATELLIT_SENSE_L1C = True
+    web.MAPA_PX = r['px']
+    web.COTA_MIN, web.COTA_MAX = r['cotes']
+    web.N_FRANGES = round((web.COTA_MAX - web.COTA_MIN) / web.PAS)
 
 
 def dates_disponibles(des, fins, totes=False):
     """Dies amb imatge L2A a l'arxiu públic entre dues dates (incloses). totes: també fora de la temporada de neu."""
-    dies, (a, m) = set(), (int(des[:4]), int(des[5:7]))
+    dies, (a, m), t = set(), (int(des[:4]), int(des[5:7])), motor.TESSELES[-1]
     while '%d-%02d' % (a, m) <= fins[:7]:
-        p = 'sentinel-s2-l2a-cogs/31/T/CH/%d/%d/' % (a, m)
-        xml = motor.baixa(motor.AWS + '?list-type=2&delimiter=/&prefix=' + urllib.parse.quote(p)).decode()
-        dies |= {'%s-%s-%s' % (d[:4], d[4:6], d[6:]) for d in re.findall(r'/S2[A-Z]_31TCH_(\d{8})_\d+_L2A/', xml)}
+        if motor.ORBITES:                   # l'òrbita només surt al nom de l'L1C
+            noms = [n for sat in 'ABCD' for n in motor.llista_gcs(prefix='tiles/%s/T/%s/S2%s_MSIL1C_%d%02d' % (motor.FUS, t, sat, a, m), delimiter='/')[0]]
+            trobats = [re.search(r'_MSIL1C_(\d{8})T', n)[1] for n in noms if n.split('_')[4] in motor.ORBITES]
+        else:
+            p = 'sentinel-s2-l2a-cogs/%s/T/%s/%d/%d/' % (motor.FUS, t, a, m)
+            xml = motor.baixa(motor.AWS + '?list-type=2&delimiter=/&prefix=' + urllib.parse.quote(p)).decode()
+            trobats = re.findall(r'/S2[A-Z]_%sT%s_(\d{8})_\d+_L2A/' % (motor.FUS, t), xml)
+        dies |= {'%s-%s-%s' % (d[:4], d[4:6], d[6:]) for d in trobats}
         a, m = (a + 1, 1) if m == 12 else (a, m + 1)
     return sorted(d for d in dies if des <= d <= fins and (totes or web.dins_temporada(d)))
 
 
 def fraccio_sense_nuvol(data, c):
-    """Fracció d'Andorra amb imatge i sense núvol segons SCL: decideix si cal baixar les bandes."""
+    """Fracció de la regió amb imatge i sense núvol segons SCL: decideix si cal baixar les bandes."""
     dins, vist = c['zona'] > 0, np.zeros(c['forma'], bool)
-    for _, u in motor.escenes_l2a(data, 'CH'):
-        try:
-            scl, (r0, r1, q0, q1) = motor.llegeix_banda(u + 'SCL.tif', c['T'], c['forma'])
-        except urllib.error.HTTPError as e:     # a l'arxiu públic, algun dia li falta el mapa de núvols: sense, no es pot jutjar
-            if e.code != 404:
-                raise
-            raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
-        if scl is not None:
-            vist[r0:r1, q0:q1] |= (scl > 0) & ~np.isin(scl, motor.SCL_NUVOL)
+    for t in motor.TESSELES:
+        for _, u in motor.escenes_l2a(data, t):
+            try:
+                scl, (r0, r1, q0, q1) = motor.llegeix_banda(u + 'SCL.tif', c['T'], c['forma'])
+            except urllib.error.HTTPError as e:     # a l'arxiu públic, algun dia li falta el mapa de núvols: sense, no es pot jutjar
+                if e.code != 404:
+                    raise
+                raise motor.SenseImatge("sense el mapa de núvols de l'arxiu") from e
+            if scl is not None:
+                vist[r0:r1, q0:q1] |= (scl > 0) & ~np.isin(scl, motor.SCL_NUVOL)
     return float(vist[dins].mean())
 
 
@@ -106,7 +125,8 @@ def limits():
         return mapes._limits([a for x in json.load(f)['features'] for a in mapes._anells(x['geometry'])])
 
 
-def marc_timelapse(ample=2 * MIDA_TL):
+def marc_timelapse(ample=None):
+    ample = ample or 2 * MIDA_TL
     m = mapes.Marc(*limits(), ample, mercator=True)
     if m.forma[0] % 2:                      # l'alçada HD ha de ser el doble exacte de la petita
         m = mapes.Marc(*limits(), ample, m.forma[0] + 1, mercator=True)
@@ -146,7 +166,7 @@ def desa_series(fets, perfils, fora, noms):
 
 
 def properes_passades(avui):
-    """Cada satèl·lit repeteix l'òrbita als 10 dies i totes les que passen per 31TCH veuen Andorra sencera."""
+    """Cada satèl·lit repeteix l'òrbita als 10 dies."""
     fa10 = (dt.date.fromisoformat(avui) - dt.timedelta(10)).isoformat()
     passades = [dt.date.fromisoformat(d) for d in dates_disponibles(fa10, avui, totes=True) if d < avui]
     return sorted({(d + dt.timedelta(10 * k)).isoformat() for d in passades for k in (1, 2)})
@@ -157,13 +177,21 @@ def bandes_10m(data, c):
     """Vermell, verd i blau a 10 m de cada passada, a la graella de `c` partida per dos."""
     T, forma, out = c['T'] * Affine.scale(.5), (c['forma'][0] * 2, c['forma'][1] * 2), {}
     caixa = rasterio.transform.array_bounds(*forma, T)
-    for sat, urls, menys in motor.escenes_l1c(data, 'CH'):
-        im = out.setdefault(sat, {b: np.zeros(forma, 'uint16') for b in ('B04', 'B03', 'B02')})
-        for b in ('B04', 'B03', 'B02'):
-            with rasterio.MemoryFile(motor.baixa(urls[b])) as f, f.open() as s:
-                a = s.read(1, window=rasterio.windows.from_bounds(*caixa, s.transform), out_shape=forma, boundless=True, fill_value=0)
-            m = (im[b] == 0) & (a > 0)          # si la passada ve en dos trossos, cadascun omple el que falta
-            im[b][m] = np.maximum(a[m].astype('int32') - menys, 1)
+    for t in motor.TESSELES:
+        for sat, urls, menys in motor.escenes_l1c(data, t):
+            im = out.setdefault(sat, {b: np.zeros(forma, 'uint16') for b in ('B04', 'B03', 'B02')})
+            for b in ('B04', 'B03', 'B02'):
+                with rasterio.MemoryFile(motor.baixa(urls[b])) as f, f.open() as s:
+                    w = rasterio.windows.from_bounds(*caixa, s.transform)
+                    # Només el tros de la graella que toca la tessel·la: a les regions grans, la graella sencera no cap a la memòria
+                    q0, r0 = max(0, -round(w.col_off)), max(0, -round(w.row_off))
+                    q1, r1 = min(forma[1], s.width - round(w.col_off)), min(forma[0], s.height - round(w.row_off))
+                    if q0 >= q1 or r0 >= r1:
+                        continue
+                    a = s.read(1, window=rasterio.windows.Window(round(w.col_off) + q0, round(w.row_off) + r0, q1 - q0, r1 - r0))
+                dst = im[b][r0:r1, q0:q1]
+                m = (dst == 0) & (a > 0)        # les tessel·les es toquen, i si la passada ve en dos trossos, cadascun omple el que falta
+                dst[m] = np.maximum(a[m].astype('int32') - menys, 1)
     return out
 
 
@@ -258,7 +286,7 @@ def timelapse(anys, avui, serie):
 
 
 def fons(data, c):
-    """Fons del timelapse: color real d'un dia clar d'estiu, enfosquit fora d'Andorra i amb les vores de les parròquies."""
+    """Fons del timelapse: color real d'un dia clar d'estiu, enfosquit fora de la regió i amb les vores de les zones."""
     with open(F_ZONES, encoding='utf-8') as f:
         geoms = [x['geometry'] for x in json.load(f)['features']]
     m = marc_timelapse(3000)
@@ -273,7 +301,7 @@ def fons(data, c):
 
 # ---------------------------------------------------------------- la resta de fitxers de la portada
 def scripts_del_web(*noms):
-    """Executa scripts de la portada amb «dades» = andorra/dades: cadascun busca les dades a partir de la seva carpeta."""
+    """Executa scripts de la portada amb «dades» = <regió>/dades: cadascun busca les dades a partir de la seva carpeta."""
     with tempfile.TemporaryDirectory() as t:
         for carpeta in ('scripts', 'qualitat', 'xarxes'):
             os.symlink(os.path.join(ARREL, carpeta), os.path.join(t, carpeta))
@@ -352,6 +380,7 @@ def actualitza(dies, c, avui, refes=False, refes_mapes=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('regio', choices=REGIONS)
     ap.add_argument('--temporada', type=int, nargs='+', help="any d'inici de cada temporada")
     ap.add_argument('--dies', nargs='+', help='dies AAAA-MM-DD')
     ap.add_argument('--cau', help='carpeta on es guarden les capes que no canvien')
@@ -359,6 +388,7 @@ def main():
     ap.add_argument('--fons', metavar='AAAA-MM-DD', help="refà el fons d'estiu del timelapse amb la imatge d'aquest dia")
     ap.add_argument('--refes', action='store_true')
     args = ap.parse_args()
+    configura(args.regio)
     c = motor.capes_fixes(args.cau)
     avui = dt.datetime.now(dt.timezone.utc).date().isoformat()
     if args.fons:

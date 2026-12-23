@@ -68,7 +68,7 @@ def km2_sencers():
     nav = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
     err = ['%d ha: Python %d km², navegador %s' % (h, serie_s2.km2(h), n) for h, n in zip(ha, nav) if n != [serie_s2.km2(h)] * 2]
     # Cap script que escriu superfícies no ha de tornar a fer servir round() per passar d'hectàrees a km²
-    for f in ('scripts/andorra.py', 'scripts/cronica.py', 'scripts/informe_mensual.py', 'xarxes/targeta.py', 'xarxes/story.py', 'xarxes/records.py', 'xarxes/tuit.py', 'revisio/revisio.py'):
+    for f in ('scripts/neu_regio.py', 'scripts/cronica.py', 'scripts/informe_mensual.py', 'xarxes/targeta.py', 'xarxes/story.py', 'xarxes/records.py', 'xarxes/tuit.py', 'revisio/revisio.py'):
         for n, linia in enumerate(open(os.path.join(ARREL, f), encoding='utf-8'), 1):
             if re.search(r"(?<!js_)\bround\((?:km\(|[\w\[\]']*\['neu_est_ha'\] / 100\))", linia):
                 err.append('%s:%d: round() per a km²; fes servir serie_s2.km2 o js_round' % (f, n))

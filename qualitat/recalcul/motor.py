@@ -22,6 +22,7 @@ import urllib.request
 
 import numpy as np
 import rasterio
+import rasterio.warp
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject, transform_geom
@@ -33,18 +34,20 @@ sys.modules['ee'] = types.ModuleType('ee')
 import actualitza_neu as web  # noqa: E402
 
 CRS, RES = 'EPSG:32631', 20
-F_ZONES = os.path.join(ARREL, 'dades', 'zones.geojson')     # scripts/andorra.py hi posa les parròquies
+F_ZONES = os.path.join(ARREL, 'dades', 'zones.geojson')     # scripts/neu_regio.py hi posa les d'una altra regió
 MARGE = 4000                # m que la graella s'estén al voltant de les zones
+FUS = '31'                                          # fus UTM de les tessel·les; CRS ha de ser el mateix
 TESSELES = ('CH', 'DH', 'CG', 'DG')                 # tessel·les 31T que cobreixen totes les zones
+ORBITES = None              # òrbites relatives que es fan servir ('R051', …); None: totes
 AWS = 'https://sentinel-cogs.s3.us-west-2.amazonaws.com/'
 GCS = 'https://storage.googleapis.com/gcp-public-data-sentinel-2/'
 GCS_LLISTA = 'https://storage.googleapis.com/storage/v1/b/gcp-public-data-sentinel-2/o?'
 SCL_NUVOL = (8, 9, 10)                              # núvol probable, núvol segur i cirrus
 SCL_OMBRA = 3
 SATELLIT_SENSE_L1C = False   # True: si d'un satèl·lit no n'hi ha l'L1C (Sentinel-2C, tardor del 2024), es calcula amb els altres
-DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_E{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_E{0}_00_DEM.tif'
-WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42E000_Map.tif'
-AIGUA = 'https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_0E_50Nv1_4_2021.tif'
+DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM/Copernicus_DSM_COG_10_N42_00_{0}_00_DEM.tif'
+WORLDCOVER = 'https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N42{0}_Map.tif'
+AIGUA = 'https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_{0}_50Nv1_4_2021.tif'
 
 os.environ.setdefault('GDAL_DISABLE_READDIR_ON_OPEN', 'EMPTY_DIR')
 os.environ.setdefault('GDAL_HTTP_MAX_RETRY', '5')
@@ -105,8 +108,9 @@ def capes_fixes(cau=None):
     else:
         zona = rasterize([(g, i) for i, g in enumerate(geoms, 1)], out_shape=forma, transform=T, dtype='uint8')
         dem = np.zeros(forma, 'float32')
-        for e in ('000', '001', '002'):
-            d = capa(DEM.format(e), T, forma, Resampling.bilinear, 'float32')
+        w, _, e, _ = rasterio.warp.transform_bounds(CRS, 'EPSG:4326', *rasterio.transform.array_bounds(*forma, T))
+        for g in range(int(np.floor(w)), int(np.floor(e)) + 1):
+            d = capa(DEM.format('%s%03d' % ('W' if g < 0 else 'E', abs(g))), T, forma, Resampling.bilinear, 'float32')
             dem = np.where(d > 0, d, dem)
         gy, gx = np.gradient(dem, RES)
         pendent = np.degrees(np.arctan(np.hypot(gx, gy)))
@@ -114,9 +118,11 @@ def capes_fixes(cau=None):
         orient = (((aspecte + 45) % 360) // 90 + 1).astype('uint8')
         orient[pendent < web.PENDENT_PLA] = 0
         c = {'zona': zona, 'dem': dem, 'orient': orient,
-             'bosc': capa(WORLDCOVER, T, forma, Resampling.mode, 'uint8') == 10}
-        oc = capa(AIGUA, T, forma, Resampling.nearest, 'uint8')
-        c['aigua'] = (oc > 50) & (oc <= 100)
+             'bosc': np.zeros(forma, bool), 'aigua': np.zeros(forma, bool)}
+        for bosc, aigua in ([('W003', '10W')] if w < 0 else []) + ([('E000', '0E')] if e > 0 else []):     # fulls a banda i banda de Greenwich
+            c['bosc'] |= capa(WORLDCOVER.format(bosc), T, forma, Resampling.mode, 'uint8') == 10
+            oc = capa(AIGUA.format(aigua), T, forma, Resampling.nearest, 'uint8')
+            c['aigua'] |= (oc > 50) & (oc <= 100)
         if fitxer:
             os.makedirs(cau, exist_ok=True)
             np.savez(fitxer, **c)
@@ -129,9 +135,9 @@ def capes_fixes(cau=None):
 # ---------------------------------------------------------------- imatges
 def escenes_l2a(data, tessela):
     a, m, d = data.split('-')
-    prefix = 'sentinel-s2-l2a-cogs/31/T/%s/%s/%d/' % (tessela, a, int(m))
+    prefix = 'sentinel-s2-l2a-cogs/%s/T/%s/%s/%d/' % (FUS, tessela, a, int(m))
     xml = baixa(AWS + '?list-type=2&delimiter=/&prefix=' + urllib.parse.quote(prefix)).decode()
-    ids = sorted(set(re.findall(r'/(S2[A-Z]_31T%s_%s%s%s_\d+_L2A)/' % (tessela, a, m, d), xml)))
+    ids = sorted(set(re.findall(r'/(S2[A-Z]_%sT%s_%s%s%s_\d+_L2A)/' % (FUS, tessela, a, m, d), xml)))
     return [(i[2], AWS + prefix + i + '/') for i in ids]
 
 
@@ -165,8 +171,9 @@ def escenes_l1c(data, tessela):
     Un satèl·lit hi surt més d'una vegada si la seva passada està repartida en trossos: qui ho llegeix els ha d'ajuntar."""
     dia, r = data.replace('-', ''), []
     for sat in 'ABCD':
-        p = 'tiles/31/T/%s/S2%s_MSIL1C_%sT' % (tessela, sat, dia)
-        for safe, versio in primera_versio(llista_gcs(prefix=p, delimiter='/')[0]):
+        p = 'tiles/%s/T/%s/S2%s_MSIL1C_%sT' % (FUS, tessela, sat, dia)
+        carpetes = [x for x in llista_gcs(prefix=p, delimiter='/')[0] if not ORBITES or x.split('_')[4] in ORBITES]
+        for safe, versio in primera_versio(carpetes):
             for g in llista_gcs(prefix=safe + 'GRANULE/', delimiter='/')[0]:
                 noms = llista_gcs(prefix=g + 'IMG_DATA/', fields='items(name)')[1]
                 r.append((sat, {n[-7:-4]: GCS + n for n in noms if n.endswith('.jp2')}, 1000 if versio >= 400 else 0))
@@ -215,7 +222,7 @@ def imatge(data, font, c, extres=(), fils=6):
         if SATELLIT_SENSE_L1C and l1c:
             l2a = [x for x in l2a if x[0] in {y[0] for y in l1c}]
         if not l2a or (font == 'l1c' and {x[0] for x in l1c} != {x[0] for x in l2a}):
-            raise SenseImatge('31T%s del %s: L2A %s, L1C %s' % (t, data, [x[0] for x in l2a], [x[0] for x in l1c]))
+            raise SenseImatge('%sT%s del %s: L2A %s, L1C %s' % (FUS, t, data, [x[0] for x in l2a], [x[0] for x in l1c]))
         passades.update(l2a)
         for sat, u in l2a:
             feines.append((sat, 'SCL', u + 'SCL.tif', 0))

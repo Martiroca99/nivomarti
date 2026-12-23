@@ -659,11 +659,12 @@ window.planolNeu = function (mapa) {
   return 'neu-noms';
 };
 // op.noms: posa la neu en aquest pla (planolNeu)
+// op.segueix: capa secundària, que va lligada a una altra amb afegeix() (la neu de les altres regions, neuRegions)
 window.capaNeu = function (m, op) {
   if (op && op.noms) { op = L.extend({}, op, { pane: 'neu-noms' }); }
   var v = '?v=' + encodeURIComponent(m.data);
   var general = L.imageOverlay(m.capes.neu + v, m.limits, op);
-  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau';
+  var grup = L.featureGroup(), llest = {}, limits = L.latLngBounds(m.limits), mode = 'blau', segueix = !!(op && op.segueix), lligades = [], opacitat = null;
   var peces = (m.capes.neu_parts || []).map(function (p, i) {
     var l = L.imageOverlay(p.fitxer + v, p.limits, op);
     l.once('load', function () { llest[i] = true; actualitza(); });
@@ -687,6 +688,7 @@ window.capaNeu = function (m, op) {
     var mapa = grup._map;
     if (!mapa) { return; }
     var z = mapa.getZoom(), vista = mapa.getBounds();
+    if (segueix && !vista.intersects(limits)) { return; }   // fora de la vista, no es baixa
     var ample = mapa.project(limits.getNorthEast(), z).x - mapa.project(limits.getSouthWest(), z).x;
     var ampleGeneral = (general.getElement() && general.getElement().naturalWidth) || 3000;
     var detall = peces.length && ample * Math.min(window.devicePixelRatio || 1, 2) > ampleGeneral * 1.2;
@@ -703,13 +705,34 @@ window.capaNeu = function (m, op) {
     if (detall && totes) { if (grup.hasLayer(general)) { grup.removeLayer(general); } }
     else if (gOk && !grup.hasLayer(general)) { grup.addLayer(general); general.bringToBack(); }
   }
-  function marca() { if (grup._map) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
-  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); };
-  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); mapa.getContainer().classList.remove('neu-blanca'); L.FeatureGroup.prototype.onRemove.call(grup, mapa); };
-  grup.setOpacity = function (o) { general.setOpacity(o); peces.forEach(function (l) { l.setOpacity(o); }); return grup; };
-  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map) { prepara(general); } return grup; };
+  function marca() { if (grup._map && !segueix) { grup._map.getContainer().classList.toggle('neu-blanca', mode === 'blanc'); } }
+  grup.onAdd = function (mapa) { if (op && op.noms) { window.planolNeu(mapa); } L.FeatureGroup.prototype.onAdd.call(grup, mapa); mapa.on('zoomend moveend', actualitza); marca(); actualitza(); lligades.forEach(function (l) { l.addTo(mapa); }); };
+  grup.onRemove = function (mapa) { mapa.off('zoomend moveend', actualitza); if (!segueix) { mapa.getContainer().classList.remove('neu-blanca'); } L.FeatureGroup.prototype.onRemove.call(grup, mapa); lligades.forEach(function (l) { l.remove(); }); };
+  grup.setOpacity = function (o) { opacitat = o; general.setOpacity(o); peces.concat(lligades).forEach(function (l) { l.setOpacity(o); }); return grup; };
+  grup.color = function (c) { mode = c === 'blanc' ? 'blanc' : 'blau'; marca(); actualitza(); if (!grup._map && !segueix) { prepara(general); } lligades.forEach(function (l) { l.color(mode); }); return grup; };
   grup.colorActual = function () { return mode; };
+  // Lliga una altra capa de neu a aquesta: es veu, s'amaga i canvia de color i d'opacitat alhora
+  grup.afegeix = function (l) {
+    lligades.push(l); l.color(mode);
+    if (opacitat != null) { l.setOpacity(opacitat); }
+    if (grup._map) { l.addTo(grup._map); }
+    return grup;
+  };
   return grup;
+};
+// Neu de les altres regions (Andorra, Aragó, Catalunya Nord i Arieja) al mapa de la portada, lligada a la capa de neu del
+// Pirineu català. Només es dibuixa: cap xifra de la portada no les compta. gj: dades/regions.geojson, on «neu» diu quines en porten.
+// Si les dades d'una regió no arriben, en queda el contorn. Promesa: les regions dibuixades, [{ nom, href, allaus, geometry, actual }].
+window.neuRegions = function (neu, gj, op) {
+  return Promise.all((gj && gj.features || []).filter(function (f) { return f.properties.neu; }).map(function (f) {
+    var r = f.properties;
+    return fetch(r.href + 'dades/actual.json').then(function (x) { if (!x.ok) { throw new Error(x.status); } return x.text(); }).then(function (t) {
+      var a = JSON.parse(t.replace(/"dades\//g, '"' + r.href + 'dades/')), m = a.mapa;   // els camins són relatius a la regió
+      if (!m || !m.capes || !m.limits) { return null; }
+      neu.afegeix(window.capaNeu(m, L.extend({}, op, { segueix: true })));
+      return { nom: r.nom, href: r.href, frase: r.frase, allaus: r.allaus, geometry: f.geometry, actual: a };
+    }).catch(function () { return null; });
+  })).then(function (l) { window.regionsNeu = l.filter(Boolean); return window.regionsNeu; });
 };
 // Regla única del color de la neu: blanca sobre una foto (l'ortofoto) i blava sobre els mapes. Si hi ha una imatge
 // Sentinel-2 en color real a sobre (on la neu de debò ja es veu blanca), torna a ser blava perquè es distingeixi.

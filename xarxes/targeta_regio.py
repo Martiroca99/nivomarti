@@ -1,11 +1,11 @@
-"""Targeta per compartir la pàgina d'Andorra (og:image): img/og/andorra.jpg, _es i _en.
+"""Targeta per compartir la pàgina d'una altra regió (og:image): img/og/<regió>.jpg, _es i _en.
 
-A l'esquerra, les mateixes xifres que la portada de /andorra (andorra/dades/avui.json); a la dreta, Andorra tal com la
-veia Sentinel-2 aquell dia, retallada pel límit de les parròquies. La lletra i les comprovacions són les de
+A l'esquerra, les mateixes xifres que la portada de la regió (<regió>/dades/avui.json); a la dreta, la regió tal com la
+veia Sentinel-2 aquell dia, retallada pel límit de les zones. La lletra i les comprovacions són les de
 targeta.py: si dos textos es trepitgen o surten del lloc, la targeta no es desa i el programa acaba amb error.
 
-Ús: python xarxes/targeta_andorra.py            (la fa .github/workflows/andorra.yml)
-     python xarxes/targeta_andorra.py --prova [carpeta]   (casos extrems, sense tocar res del web)
+Ús: python xarxes/targeta_regio.py arago            (la fa .github/workflows/andorra.yml)
+     python xarxes/targeta_regio.py arago --prova [carpeta]   (casos extrems, sense tocar res del web)
 """
 import json
 import math
@@ -18,38 +18,47 @@ from PIL import Image, ImageDraw, ImageFilter
 import targeta as T
 from targeta import ALT, AMPLE, E, MARGE, e, font
 
-DADES = os.path.join(T.ARREL, 'andorra', 'dades')
 TXT = {
-    'ca': {'titol': 'La neu a Andorra', 'img': 'Imatge Sentinel-2 del {d}', 'neu': 'de neu · {p} % del país',
-           'temp': 'temporades, de més a menys neu', 'hab': "de l'habitual per aquesta data", 'cota': 'cota de neu', 'web': 'laneuenxifres.cat/andorra'},
-    'es': {'titol': 'La nieve en Andorra', 'img': 'Imagen Sentinel-2 del {d}', 'neu': 'de nieve · {p} % del país',
-           'temp': 'temporadas, de más a menos nieve', 'hab': 'de lo habitual para esta fecha', 'cota': 'cota de nieve', 'web': 'laneuenxifres.cat/es/andorra'},
-    'en': {'titol': 'Snow in Andorra', 'img': 'Sentinel-2 image from {d}', 'neu': 'of snow · {p} % of the country',
-           'temp': 'seasons, most to least snow', 'hab': 'of normal for this date', 'cota': 'snow line', 'web': 'laneuenxifres.cat/en/andorra'},
+    'ca': {'img': 'Imatge Sentinel-2 del {d}', 'temp': 'temporades, de més a menys neu', 'hab': "de l'habitual per aquesta data", 'cota': 'cota de neu', 'web': 'laneuenxifres.cat/'},
+    'es': {'img': 'Imagen Sentinel-2 del {d}', 'temp': 'temporadas, de más a menos nieve', 'hab': 'de lo habitual para esta fecha', 'cota': 'cota de nieve', 'web': 'laneuenxifres.cat/es/'},
+    'en': {'img': 'Sentinel-2 image from {d}', 'temp': 'seasons, most to least snow', 'hab': 'of normal for this date', 'cota': 'snow line', 'web': 'laneuenxifres.cat/en/'},
 }
+PER_SOBRE = {'ca': 'de neu · {p} % per sobre de 1.000 m', 'es': 'de nieve · {p} % por encima de 1.000 m', 'en': 'of snow · {p} % above 1,000 m'}
+# De cada regió: el títol, el que diu el % i la superfície total (km²), per als casos extrems
+REGIONS = {
+    'andorra': ({'ca': 'La neu a Andorra', 'es': 'La nieve en Andorra', 'en': 'Snow in Andorra'},
+                {'ca': 'de neu · {p} % del país', 'es': 'de nieve · {p} % del país', 'en': 'of snow · {p} % of the country'}, 467),
+    'arago': ({'ca': 'La neu al Pirineu aragonès', 'es': 'La nieve en el Pirineo aragonés', 'en': 'Snow in the Aragonese Pyrenees'}, PER_SOBRE, 2567),
+    'catalunya-nord-arieja': ({'ca': 'La neu a la Catalunya Nord i l\'Arieja', 'es': 'La nieve en la Cataluña Norte y el Ariège', 'en': 'Snow in Northern Catalonia and Ariège'}, PER_SOBRE, 3587),
+}
+REGIO = None                   # la tria main()
 MAPA = (640, 40, 1120, 530)    # caixa del mapa (punts)
 TEXT_MAX = 610                 # els textos no passen d'aquí cap a la dreta (punts)
 
 
+def dades(*f):
+    return os.path.join(T.ARREL, REGIO, 'dades', *f)
+
+
 def llegeix():
-    with open(os.path.join(DADES, 'avui.json'), encoding='utf-8') as f:
+    with open(dades('avui.json'), encoding='utf-8') as f:
         avui = json.load(f)
-    with open(os.path.join(DADES, 'actual.json'), encoding='utf-8') as f:
+    with open(dades('actual.json'), encoding='utf-8') as f:
         mapa = json.load(f)['mapa']
     if mapa['data'] != avui['data']:
-        raise SystemExit("targeta_andorra.py: el mapa és del %s i les xifres del %s" % (mapa['data'], avui['data']))
+        raise SystemExit("targeta_regio.py: el mapa és del %s i les xifres del %s" % (mapa['data'], avui['data']))
     return avui, mapa
 
 
 def fons(mapa):
-    """Cel de nit amb Andorra a la dreta, vista pel satèl·lit i amb el contorn blanc."""
+    """Cel de nit amb la regió a la dreta, vista pel satèl·lit i amb el contorn blanc."""
     dalt, baix = (9, 24, 52), (30, 68, 120)
     im = Image.new('RGB', (1, ALT))
     for y in range(ALT):
         im.putpixel((0, y), tuple(round(a + (b - a) * y / ALT) for a, b in zip(dalt, baix)))
     im = im.resize((AMPLE, ALT))
-    foto = Image.open(os.path.join(T.ARREL, 'andorra', mapa['capes']['rgb'])).convert('RGB')
-    with open(os.path.join(DADES, 'zones.geojson'), encoding='utf-8') as f:
+    foto = Image.open(os.path.join(T.ARREL, REGIO, mapa['capes']['rgb'])).convert('RGB')
+    with open(dades('zones.geojson'), encoding='utf-8') as f:
         zones = json.load(f)['features']
     (lat0, lon0), (lat1, lon1) = mapa['limits']
     merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))  # noqa: E731  (els mapes del web són en Mercator)
@@ -62,7 +71,7 @@ def fons(mapa):
         g = z['geometry']
         for poli in ([g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']):
             dm.polygon([px(p) for p in poli[0]], fill=255)
-            dm.line([px(p) for p in poli[0]], fill=255, width=5)      # sense escletxes entre parròquies
+            dm.line([px(p) for p in poli[0]], fill=255, width=5)      # sense escletxes entre zones
     caixa = masc.getbbox()
     foto, masc = foto.crop(caixa), masc.crop(caixa)
     x0, y0, x1, y1 = (e(v) for v in MAPA)
@@ -79,16 +88,17 @@ def fons(mapa):
 
 def pinta(ll, avui, base):
     t, z = TXT[ll], avui['zones'][T.ZONA]
+    titol, neu_txt = REGIONS[REGIO][0][ll], REGIONS[REGIO][1][ll]
     im = base.copy()
     dr = ImageDraw.Draw(im)
     reg, x, ample = [], e(MARGE), e(TEXT_MAX - MARGE)
     blanc, suau, neu = (255, 255, 255), (198, 216, 240), (143, 193, 255)
     T.escriu(dr, reg, (x + e(2), e(50)), T.TITOL[ll].upper(), font('b', e(22)), neu)
-    T.escriu(dr, reg, (x - e(2), e(84)), t['titol'], T.encongeix(dr, t['titol'], 'b', 62, ample), blanc)
+    T.escriu(dr, reg, (x - e(2), e(84)), titol, T.encongeix(dr, titol, 'b', 62, ample), blanc)
     sub = t['img'].format(d=T.data_llarga(avui['data'], ll))
     T.escriu(dr, reg, (x + e(2), e(166)), sub, T.encongeix(dr, sub, 'm', 25, ample), suau)
     pct = str(z['pct_nevat']) if ll == 'en' else str(z['pct_nevat']).replace('.', ',')
-    files = [(T.num(z['km2'], ll) + ' km²', t['neu'].format(p=pct))]
+    files = [(T.num(z['km2'], ll) + ' km²', neu_txt.format(p=pct))]
     if z.get('posicio'):
         files.append((T.text_posicio(z['posicio'], ll), t['temp']))
     if avui.get('habitual') is not None:
@@ -102,7 +112,7 @@ def pinta(ll, avui, base):
         y += e(106)
     err = ['fora del lloc: «%s»' % s for s, (_, _, x1, y1) in reg if x1 > e(TEXT_MAX) + e(6) or y1 > ALT - e(70)]
     err += [x for x in T.comprova(reg) if not x.startswith('sobre les muntanyes')]    # aquí no n'hi ha
-    return T.web(im, t['web']), err
+    return T.web(im, t['web'] + REGIO), err
 
 
 def desa(avui, base, carpeta):
@@ -110,7 +120,7 @@ def desa(avui, base, carpeta):
     errors = []
     for ll in TXT:
         im, err = pinta(ll, avui, base)
-        nom = 'andorra%s.jpg' % ('' if ll == 'ca' else '_' + ll)
+        nom = '%s%s.jpg' % (REGIO, '' if ll == 'ca' else '_' + ll)
         errors += [nom + ': ' + x for x in err]
         if not err:
             im.save(os.path.join(carpeta, nom), quality=84, optimize=True, progressive=True)
@@ -118,20 +128,24 @@ def desa(avui, base, carpeta):
 
 
 def main():
+    global REGIO
+    if len(sys.argv) < 2 or sys.argv[1] not in REGIONS:
+        raise SystemExit('Digues una regió: ' + ', '.join(REGIONS))
+    REGIO = sys.argv[1]
     avui, mapa = llegeix()
     base = fons(mapa)
     if '--prova' in sys.argv:
         i = sys.argv.index('--prova')
-        carpeta = sys.argv[i + 1] if len(sys.argv) > i + 1 else tempfile.mkdtemp(prefix='targetes-andorra-')
+        carpeta = sys.argv[i + 1] if len(sys.argv) > i + 1 else tempfile.mkdtemp(prefix='targetes-regio-')
         errors = []
-        for nom, hab, canvis in (('avui', avui['habitual'], {}), ('maxims', 1250, {'km2': 467, 'pct_nevat': 100.0, 'posicio': {'lloc': 28, 'de': 30}}),
+        for nom, hab, canvis in (('avui', avui['habitual'], {}), ('maxims', 1250, {'km2': REGIONS[REGIO][2], 'pct_nevat': 100.0, 'posicio': {'lloc': 28, 'de': 30}}),
                                  ('sense-neu', None, {'km2': 0, 'pct_nevat': 0.0, 'posicio': None}), ('cota', None, {'cota': 2125, 'posicio': None})):
             cas = dict(avui, habitual=hab, zones={T.ZONA: dict(avui['zones'][T.ZONA], **canvis)}, data=avui['data'] if nom == 'avui' else '2027-09-30')
             errors += [nom + ' · ' + x for x in desa(cas, base, os.path.join(carpeta, nom))]
-        print('\n'.join(errors) or 'Targeta d\'Andorra: cap text trepitjat (%s)' % carpeta)
+        print('\n'.join(errors) or 'Targeta de %s: cap text trepitjat (%s)' % (REGIO, carpeta))
     else:
         errors = desa(avui, base, os.path.join(T.ARREL, 'img', 'og'))
-        print('\n'.join('ERROR (no desada): ' + x for x in errors) or 'Targeta d\'Andorra feta: ' + avui['data'])
+        print('\n'.join('ERROR (no desada): ' + x for x in errors) or 'Targeta de %s feta: %s' % (REGIO, avui['data']))
     return 1 if errors else 0
 
 
