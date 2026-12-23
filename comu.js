@@ -3957,7 +3957,9 @@ document.addEventListener('click', function (e) {
     else if (n.firstElementChild) { [].forEach.call(n.querySelectorAll('.carregant.error'), ambBoto); }
   }
 
-  // 3) Mapa de fons de Leaflet que no arriba
+  // 3) Mapa de fons de Leaflet que no arriba. La foto pròpia de les altres regions (fonsRegions) surt del mateix web i no compta:
+  // amb l'ortofoto de l'ICGC caiguda, sí que arribava, i ningú no avisava que Catalunya era sense fons
+  var PROPIA = /\/fons-regions\//, TESEL = 'img.leaflet-tile:not([src*="/fons-regions/"])';
   var errs = new WeakMap();
   function pindola(cont, text) {
     var p = cont.querySelector(':scope > .fons-ko');
@@ -3973,21 +3975,23 @@ document.addEventListener('click', function (e) {
   function reprova(cont) {
     errs.set(cont, 0);
     var p = cont.querySelector(':scope > .fons-ko'); if (p) { p.remove(); }
-    [].forEach.call(cont.querySelectorAll('img.leaflet-tile:not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
+    [].forEach.call(cont.querySelectorAll(TESEL + ':not(.leaflet-tile-loaded)'), function (im) { var s = im.src; im.removeAttribute('src'); im.src = s; });
   }
   document.addEventListener('error', function (e) {
     var im = e.target;
     if (!im || im.tagName !== 'IMG') { return; }
     if (im.classList.contains('leaflet-tile')) {
+      if (PROPIA.test(im.src)) { return; }
       var cont = im.closest('.leaflet-container'); if (!cont) { return; }
       var n = (errs.get(cont) || 0) + 1; errs.set(cont, n);
-      if (n >= 4 && !cont.querySelector('img.leaflet-tile-loaded')) { pindola(cont, TX.fonsKo); }
+      if (n >= 4 && !cont.querySelector(TESEL + '.leaflet-tile-loaded')) { pindola(cont, TX.fonsKo); }
     }
   }, true);
   document.addEventListener('load', function (e) {
     var im = e.target;
     if (!im || im.tagName !== 'IMG') { return; }
     if (im.classList.contains('leaflet-tile')) {
+      if (PROPIA.test(im.src)) { return; }
       var cont = im.closest('.leaflet-container'), p = cont && cont.querySelector(':scope > .fons-ko');
       if (p) { p.remove(); errs.set(cont, 0); }
     } else if (im.parentNode && im.parentNode.classList && (im.parentNode.classList.contains('webcam') || im.parentNode.classList.contains('n3-cam-img'))) {
@@ -4000,7 +4004,7 @@ document.addEventListener('click', function (e) {
     if (document.hidden) { return; }
     if (++voltes > 45) { clearInterval(rellotge); return; }   // 3 minuts: prou
     [].forEach.call(document.querySelectorAll('.leaflet-container'), function (cont) {
-      var pend = cont.querySelector('img.leaflet-tile:not(.leaflet-tile-loaded)'), fet = cont.querySelector('img.leaflet-tile-loaded');
+      var pend = cont.querySelector(TESEL + ':not(.leaflet-tile-loaded)'), fet = cont.querySelector(TESEL + '.leaflet-tile-loaded');
       if (fet || !pend) { lents.set(cont, 0); return; }
       var n = (lents.get(cont) || 0) + 1; lents.set(cont, n);
       if (n >= 4 && !cont.querySelector(':scope > .fons-ko')) { pindola(cont, TX.fonsLent); }

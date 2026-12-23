@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/es.js?v=835ed325"></script>
+  <script src="i18n/es.js?v=64649b3a"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -55,7 +55,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=468e6696">
+  <link rel="stylesheet" href="estil.min.css?v=29aa336f">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1318,7 +1318,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=187" defer></script>
+<script src="comu.js?v=188" defer></script>
 <script src="origen.js?v=9" defer></script>
 
 <script>
@@ -3516,9 +3516,14 @@ quanScripts(function () {
     }
     else if (h.r != null && !h.poca && h.nAltres < 5) { frase.push(L.poques((window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%', h.nAltres)); }
     if (zona === ZONA_TOTA) {
-      var mx = null;
-      Object.keys(actual.zones || {}).forEach(function (k) { var v = actual.zones[k]; if (k !== ZONA_TOTA && v && v.pct_nevat != null && vista(v) && (!mx || v.pct_nevat > mx.v)) { mx = { k: k, v: v.pct_nevat }; } });
-      if (mx && mx.v > 0) {
+      // Amb una zona més de mig tapada no se sap quina és la més nevada: amb el núvol sobre l'Aran sortia la Pallaresa
+      var mx = null, tapada = false;
+      Object.keys(actual.zones || {}).forEach(function (k) {
+        var v = actual.zones[k];
+        if (k === ZONA_TOTA || !v || v.pct_nevat == null) { return; }
+        if (!vista(v)) { tapada = true; } else if (!mx || v.pct_nevat > mx.v) { mx = { k: k, v: v.pct_nevat }; }
+      });
+      if (mx && mx.v > 0 && !tapada) {
         var nomMx = netejaNom(mx.k).split(/\s[-–]\s/)[0];
         frase.push(L.mesNevada(window.tradueix ? window.tradueix(nomMx) : nomMx, mx.v.toLocaleString('ca-ES') + '\u00a0%', passat));
       }

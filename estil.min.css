@@ -658,6 +658,7 @@ html{scroll-padding-top: 12px}
 html:not(.app-mobil):has(.salt-fix){scroll-padding-top: 56px}
 @media (prefers-reduced-motion: no-preference){html{scroll-behavior: smooth}}
 .leaflet-container{background: var(--terra);font-family: inherit}
+.leaflet-container.neu-blanca{background: #46513f}
 .leaflet-bar{border: 1px solid var(--targeta-vora) !important;border-radius: 10px !important;box-shadow: var(--ombra-targeta) !important;overflow: hidden}
 .leaflet-bar a{background: var(--targeta-b);color: var(--text);border-bottom-color: var(--targeta-vora);transition: background .15s}
 .leaflet-bar a:hover{background: var(--targeta-a);color: var(--neu)}
@@ -2592,8 +2593,8 @@ footer .peu-llicencia{font-size: var(--t-s);line-height: var(--lh-nota)}
 .reintenta:hover,.reintenta:focus-visible{background: var(--neu);color: #fff}
 .carregant.error .reintenta{display: flex;width: max-content}
 .grafic .lloc:has(> .carregant.error){height: auto}
-.fons-ko{position: absolute;left: 50%;bottom: 26px;transform: translateX(-50%);z-index: 1000;display: flex;align-items: center;gap: 10px;flex-wrap: wrap;justify-content: center;max-width: calc(100% - 24px);width: max-content;padding: 8px 10px 8px 14px;border-radius: 14px;background: rgba(13,30,52,.88);color: #e8f0fb;font-size: .84rem;line-height: 1.35;box-shadow: 0 4px 16px rgba(0,0,0,.25);cursor: default}
-.fons-ko .reintenta{margin: 0;border-color: #8cc0ff;color: #cfe4ff}
+.fons-ko{position: absolute;left: 50%;bottom: 26px;transform: translateX(-50%);z-index: 1000;display: flex;align-items: center;gap: 10px;flex-wrap: wrap;justify-content: center;max-width: calc(100% - 24px);width: max-content;padding: 8px 10px 8px 14px;border-radius: 14px;background: rgba(13,30,52,.88);color: #e8f0fb;font-size: .84rem;line-height: 1.35;box-shadow: 0 4px 16px rgba(0,0,0,.25);pointer-events: none}
+.fons-ko .reintenta{pointer-events: auto;margin: 0;border-color: #8cc0ff;color: #cfe4ff}
 .fons-ko .reintenta:hover,.fons-ko .reintenta:focus-visible{background: #8cc0ff;color: #0d1e34}
 @media (max-width: 480px){.fons-ko{font-size: .78rem;bottom: 22px;padding: 7px 8px 7px 12px;gap: 6px}}
 .webcam img:not(.ok),.n3-cam-img img:not(.ok){background: linear-gradient(90deg,var(--targeta-vora) 30%,color-mix(in srgb,var(--targeta-vora) 35%,transparent) 50%,var(--targeta-vora) 70%) 0 0 / 200% 100%;animation: esq-brilla 1.3s linear infinite}
