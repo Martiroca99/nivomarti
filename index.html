@@ -120,6 +120,15 @@
     @media (max-width: 360px) { .comp-tria-camp { grid-template-columns: 1fr; } }
     /* La frase de l'habitual es llegeix sencera: tallada a 3 línies perdia la xifra */
     html.app-mobil #avanc-s { display: block; -webkit-line-clamp: none; line-clamp: none; }
+    /* La resposta a «Hi ha neu al Pirineu?» en una frase, abans del mapa. L'alçada reservada evita que el mapa salti quan arriben les dades */
+    .resposta-curta { margin: var(--esp-2) 0 var(--esp-2); font-size: var(--t-titol); line-height: 1.4; color: var(--text); text-align: justify; min-height: 1.4em; }
+    .resposta-curta[hidden], .nota-cota[hidden] { display: none; }
+    .nota-cota { margin: 6px 0 0; font-size: var(--t-s, .8rem); color: var(--suau); text-align: justify; }
+    @media (max-width: 480px) {
+      .resposta-curta { font-size: 1rem; min-height: 4.2em; }
+      /* Data i superfície, a tota l'amplada: a mitja columna les frases quedaven a dues paraules per línia */
+      #estat .estat .xifra { grid-column: 1 / -1; }
+    }
     /* Botó «Altres regions», al costat del selector de zona */
     .regions { position: relative; }
     .regions summary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 14px; cursor: pointer; list-style: none;
@@ -918,6 +927,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
     })();</script>
   </div>
+  <p class="resposta-curta" id="resposta-curta" translate="no"></p>
   <div class="avis" id="avis-exemple" hidden></div>
   <div class="avis" data-avis-dada hidden></div>
   <figure class="mapa-neu espera interactiu neu-blanca" id="mapa-neu">
@@ -944,8 +954,9 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     </div>
     <a id="mapa-enllac" target="_blank" rel="noopener" hidden><img id="mapa-img" alt="Mapa de la neu detectada a l'última imatge de satèl·lit" loading="lazy"></a>
     <figcaption><b>Mapa de neu · <span id="mapa-data"></span></b>
+      <span class="peu-mapa" id="mapa-cercles" hidden>Els números dins dels cercles són els centímetres de neu que hi ha ara a cada estació.</span>
       <details class="plec plec-mapa plec-llegenda" id="mapa-llegenda"><summary>Llegenda</summary><span class="llegenda-mapa"><i class="m-neu"></i> Neu <span><i class="m-clapes"></i> Clapes de neu</span> <span title="El terreny es veu i no hi ha neu"><i class="m-sense"></i> Sense neu</span> <span id="ll-dubte"><i class="m-dubte"></i> Núvol: no es veu</span> <span class="ll-int"><i class="m-zona"></i> Zona nivoclimàtica</span> <span hidden><i class="m-fora"></i> <span id="mapa-fora">Fora de l'àmbit</span></span> <span class="ll-int" id="ll-xema" hidden><i class="m-xema"></i> Estació (XEMA o Andorra): gruix ara (cm) <span>➤ cap on va el vent (a partir de 5 km/h)</span></span></span></details>
-      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i fes servir + / − per apropar-te. Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
+      <details class="plec plec-mapa" id="mapa-ajuda"><summary>Com fer servir el mapa</summary><span class="peu-mapa">Arrossega per moure't i, per apropar-te, pessiga amb dos dits o fes servir + / − (al mòbil surten amb el mapa a pantalla completa). Toca qualsevol punt per saber-ne l'altitud, el pendent, l'orientació i si hi havia neu a l'última imatge clara, i des d'allà obre la fitxa de la zona o mira-ho en 3D. Amb el botó de capes (a dalt a la dreta) pots canviar el fons, afegir la imatge del satèl·lit i ajustar-ne la transparència.</span></details>
       <span class="peu-mapa" id="mapa-peu-estatic" hidden>Imatge Sentinel-2 en color real. Els núvols es veuen blancs o grisos però no es compten com a neu.</span></figcaption>
   </figure>
   <div class="resum-ara espera" id="resum-ara" aria-live="polite">
@@ -1058,7 +1069,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
     <div class="tl-marc" id="tl-marc">
       <img class="tl-fons" id="tl-fons" alt="" decoding="async">
       <img class="tl-capa" id="tl-capa" alt="Neu detectada la setmana triada" decoding="async">
-      <span class="tl-rotul" id="tl-rotul"><b id="tl-data">–</b> <span id="tl-ara" hidden>(última imatge)</span> <span id="tl-xifra"></span></span>
+      <span class="tl-rotul" id="tl-rotul"><b id="tl-data">–</b> <span id="tl-ambit">· Tot el Pirineu</span> <span id="tl-ara" hidden>(última imatge)</span> <span id="tl-xifra"></span></span>
       <span class="tl-carrega" id="tl-carrega" hidden>Carregant…</span>
     </div>
     <div class="tl-control">
@@ -1078,7 +1089,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
   </div>
   <div class="grafics">
     <div class="grafic"><div class="cap-grafic"><h3>Superfície nevada estimada (km²)</h3><div class="ajuda" id="aj-sup" hidden><p><b>Què mostra.</b> La superfície nevada de la zona (km²) amb cada imatge Sentinel-2 de la temporada, i les pujades i baixades principals marcades a sobre.</p><p><b>Com llegir-lo.</b> Les franges blaves són pujades amb nevada i les taronges, baixades amb fusió: períodes entre dues imatges en què la neu ha guanyat o perdut més superfície que el soroll normal entre imatges. Els números porten a la llista de sota el gràfic; toca'n un per veure el perfil d'aquell dia.</p><p><b>Regla (BETA).</b> Es comparen imatges seguides amb almenys la meitat de la zona visible. És nevada si la superfície creix més que el percentil 90 del soroll de la zona (canvis entre imatges seguides sense nevada ni fusió) i ERA5-Land hi veu neu caiguda (≥ 0,5 mm en algun dia); és fusió si baixa el mateix i ERA5-Land hi veu fusió. Quan la zona té estació XEMA, s'hi afegeix el canvi de gruix mesurat. La nevada o la fusió són les del model ERA5-Land: no vol dir que siguin l'única causa del canvi de superfície, que també pot venir del vent o de la llum de cada imatge.</p><p><b>Compte.</b> Entre dues imatges poden passar coses que no es veuen: una nevada i una fusió seguides es compensen. La franja marca el període entre imatges, no el dia exacte.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#parametres">Tots els paràmetres →</a></p></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_km2.0.t.a~s2_km2.0.t.a1&amp;h=1" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-sup"></canvas></div><p class="dd-pista" id="dd-pista" hidden></p><div class="ep-llista" id="sup-ep" hidden></div></div>
-    <div class="grafic"><div class="cap-grafic"><h3>Cota de neu (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Què mostra.</b> L'altitud a partir de la qual més de la meitat del terreny és nevat, calculada amb cada imatge Sentinel-2 de la temporada.</p><p><b>Com llegir-lo.</b> Com més avall és la línia, més avall arriba la neu. Els botons N, E, S i O mostren cada orientació: a les obagues (nord) la cota sol ser més baixa que a les solanes (sud).</p><p><b>Compte.</b> Només surt quan hi ha prou neu i la corba s'ajusta bé (R² ≥ 0,7). La línia se suavitza una mica perquè es llegeixi millor; si el valor mesurat és diferent, surt al quadre de cada punt. Els punts buits de dalt de tot són dies sense cota mesurable. Entre dues imatges no se sap què ha passat.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Encara no hi ha dades d'aquesta temporada.</span></div></div></div>
+    <div class="grafic"><div class="cap-grafic"><h3>Cota de neu (50 %)</h3><div class="ajuda" id="aj-cota" hidden><p><b>Què mostra.</b> L'altitud a partir de la qual més de la meitat del terreny és nevat, calculada amb cada imatge Sentinel-2 de la temporada.</p><p><b>Com llegir-lo.</b> Com més avall és la línia, més avall arriba la neu. Els botons N, E, S i O mostren cada orientació: a les obagues (nord) la cota sol ser més baixa que a les solanes (sud).</p><p><b>Compte.</b> Només surt quan hi ha prou neu i la corba s'ajusta bé (R² ≥ 0,7). La línia se suavitza una mica perquè es llegeixi millor; si el valor mesurat és diferent, surt al quadre de cada punt. Els punts buits de dalt de tot són dies sense cota mesurable. Entre dues imatges no se sap què ha passat.</p><p><b>Dues dates.</b> Posa dos dits sobre el gràfic (o arrossega-hi el ratolí) i veuràs la diferència entre les dues imatges més properes.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-cota-de-neu">Més al glossari →</a></p></div><div class="xips" data-xips></div><a class="boto-lab" href="laboratori.html#m=s&amp;c=s2_cota.0.N.a~s2_cota.0.S.a" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-cota"></canvas><div class="sense-dades" id="cota-buit" hidden><span>Encara no hi ha dades d'aquesta temporada.</span></div></div><p class="nota-cota" id="cota-nota" hidden>Punt buit a dalt de tot: aquell dia no es pot donar una cota de neu. No vol dir que la neu comenci a 3.100 m.</p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3 id="t-comp">Superfície nevada vs. altres temporades</h3><div class="ajuda" id="aj-comp" hidden><p><b>Què mostra.</b> La superfície nevada de la temporada (km²), dia a dia, comparada amb les altres temporades vistes per Sentinel-2.</p><p><b>Com llegir-lo.</b> La línia de color és aquesta temporada; la discontínua grisa, la mitjana; la franja grisa va del mínim al màxim de cada data. Si la línia de color és per sobre de la mitjana, hi ha més neu de l'habitual.</p><p><b>Compte.</b> Sentinel-2 només té temporades des del 2017, així que «habitual» vol dir «habitual en els últims anys». Per al llarg termini, mira Clima i tendències (MODIS, des del 2000).</p><p>Si una temporada passa més de 15 dies sense cap imatge clara, la seva línia hi és puntejada: aquells dies no compten per a la mitjana ni per a les franges.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-habitual">Més al glossari →</a></p></div><a class="boto-lab" href="laboratori.html#m=p&amp;z=0&amp;f=s2" data-zona="sel-zona" title="Obre aquest gràfic al laboratori per comparar-lo amb altres zones, temporades o fonts">Compara</a></div><div class="lloc"><canvas id="g-comp"></canvas></div><div class="llisca-temp" id="llisca-temp" hidden><p class="llisca-ajuda">Llisca per sobre de les temporades per veure-les al gràfic</p><div class="llisca-pista" id="llisca-pista" role="slider" tabindex="0" aria-label="Temporada per comparar"></div><p class="llisca-xifra" id="llisca-xifra" aria-live="polite"></p></div><p class="nota-grafic" id="comp-text"></p></div>
     <div class="grafic ample"><div class="cap-grafic"><h3>% nevat per franja altitudinal</h3><div class="ajuda" id="aj-perfil" hidden><p><b>Què mostra.</b> Per a un dia concret, quin percentatge del terreny és nevat a cada franja de 100 m d'altitud.</p><p><b>Com llegir-lo.</b> Les barres creixen amb l'altitud. On la barra passa del 50 % hi ha la cota de neu. Els botons N, E, S i O separen les orientacions.</p><p><b>Compte.</b> A les franges baixes hi ha molt bosc, que amaga part de la neu. A les franges més altes hi ha poca superfície, i el % pot saltar molt d'un dia a l'altre.</p><p class="ajuda-mes"><a href="com-funciona.html#glossari-franja">Més al glossari →</a></p></div><label class="sel-dia">Dia: <select id="sel-dia"></select></label><div class="xips" data-xips></div></div><div class="lloc lloc-alt"><canvas id="g-perfil"></canvas><div class="sense-dades" id="perfil-buit" hidden><span>El perfil d'aquesta temporada encara s'està calculant.</span></div></div><p class="nota-grafic">Tria el dia al desplegable o toca un punt dels gràfics de temporada.</p></div>
   </div>
@@ -1764,6 +1775,7 @@ quanScripts(function () {
     if (z) {
       compta(document.getElementById('e-sup'), z.neu_est_ha == null ? null : z.neu_est_ha / 100, ' km²');
       document.getElementById('e-pct').textContent = pctNevat(z) + (zona === ZONA_TOTA ? '\u00a0% de ' + num(AREA_TOTA_KM2) + '\u00a0km² per sobre de ' + num(1000) + '\u00a0m' : '\u00a0% de la zona');
+      afegeixZona(document.getElementById('e-pct'), zona);
       // Part estimada sota núvols (la part tapada de cada franja es suposa com la vista): es diu a part
       var sotaNuvols = z.neu_est_ha != null && z.neu_obs_ha != null ? Math.round((z.neu_est_ha - z.neu_obs_ha) / 100) : 0;
       if (sotaNuvols >= 1) { document.getElementById('e-pct').appendChild(document.createTextNode(' · ' + num(sotaNuvols) + ' km² estimats sota núvols')); }
@@ -1875,6 +1887,8 @@ quanScripts(function () {
       sets.push({ label: tempB, data: suavitza(ambInici(puntsB(function (r) { return valorCota(r, r); }), 3100)),
                   borderColor: colorB, backgroundColor: colorB, borderWidth: 2.2, spanGaps: true, order: 0 });
     }
+    // El punt buit del sostre s'explica a la vista quan n'hi ha: si no, sembla que la neu comenci a 3.100 m i contradiu la targeta
+    document.getElementById('cota-nota').hidden = !sets[0].data.some(function (p) { return p && p.y === 3100 && p.nota && p.nota !== 'Inici de temporada'; });
     document.getElementById('cota-buit').hidden = dies.length > 0 || diesB.length > 0;
     // Eix vertical ajustat a les dades (també les orientacions amagades, perquè no salti en tocar N/E/S/O):
     // 200 m de marge per sota del valor més baix, mai per sota de 1.000 m ni per sobre de 2.400 m
@@ -2226,10 +2240,10 @@ quanScripts(function () {
       et.textContent = 'On comença la neu';
       val.textContent = '≈ ' + m(iniciNeu(pf.total, fr)) + ' m';
       var meitat = totesMeitat(pf.total, fr);
-      if (meitat != null) {
-        det.textContent = 'Primera franja amb un 20\u00a0% de terreny nevat. No es dona cota de neu (50\u00a0%) perquè no se\'n pot ajustar una de fiable: la neu cobreix més de la meitat del terreny a totes les franges només a partir de ' + m(meitat) + '\u00a0m';
+      if (meitat != null && meitat > 1000) {
+        det.textContent = 'Primera altitud on la neu cobreix almenys el 20\u00a0% del terreny; més avall n\'hi pot haver a clapes. No es dona cota de neu (50\u00a0%) perquè no se\'n pot ajustar una de fiable: fins als ' + m(meitat) + '\u00a0m hi ha altituds on la neu no arriba a la meitat del terreny';
       } else {
-        det.textContent = 'Primera franja amb un 20\u00a0% de terreny nevat. No es dona cota de neu (50\u00a0%) perquè la neu és a clapes: no hi ha una altitud clara a partir de la qual cobreixi més de la meitat del terreny';
+        det.textContent = 'Primera altitud on la neu cobreix almenys el 20\u00a0% del terreny. No es dona cota de neu (50\u00a0%) perquè la neu és a clapes: no hi ha una altitud clara a partir de la qual cobreixi més de la meitat del terreny';
         afegeixMax();
       }
     } else if (mode === 'dispersa') {
@@ -2636,7 +2650,10 @@ quanScripts(function () {
   // La frase de sota el títol, un node de text per frase: així idioma.js les tradueix d'una en una
   function diuComp(frases) {
     var e = document.getElementById('comp-explica'); e.textContent = '';
-    frases.filter(Boolean).forEach(function (t, i) { e.appendChild(document.createTextNode((i ? ' ' : '') + t)); });
+    frases.filter(Boolean).forEach(function (t, i) {
+      if (i) { e.appendChild(document.createTextNode(' ')); }
+      if (t === COMP_AMBIT) { var b = document.createElement('b'); b.textContent = t; e.appendChild(b); } else { e.appendChild(document.createTextNode(t)); }
+    });
   }
   function altComp(da, db) {
     document.getElementById('comp-img-abans').alt = 'Mapa de neu, ' + dataLlarga(da);
@@ -2644,7 +2661,7 @@ quanScripts(function () {
   }
   function xifresComp(fa, fb) {
     if (fa.neu_ha == null || fb.neu_ha == null) { return []; }
-    var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); }, t = ['Superfície nevada: ' + km(fa.neu_ha) + ' km² a l\'esquerra i ' + km(fb.neu_ha) + ' km² a la dreta.'];
+    var km = function (ha) { return Math.round(ha / 100).toLocaleString('ca-ES'); }, t = ['Superfície nevada de tot el Pirineu català: ' + km(fa.neu_ha) + ' km² a l\'esquerra i ' + km(fb.neu_ha) + ' km² a la dreta.'];
     if (fa.neu_ha > 0) {
       var q = fb.neu_ha / fa.neu_ha, r = Math.round((q - 1) * 100);
       t.push(Math.abs(r) < 5 ? 'Gairebé la mateixa neu a les dues bandes.'
@@ -2653,6 +2670,7 @@ quanScripts(function () {
     }
     return t;
   }
+  var COMP_AMBIT = 'Aquests mapes són de tot el Pirineu català, no només de la zona triada.';
   var COMP_COLORS = 'Tot el Pirineu: en blau, la neu detectada per Sentinel-2; en ocre, on no hi ha cap imatge clara.';
   var COMP_SETM = 'Els mapes setmanals agafen, a cada punt, l\'última observació sense núvols dels 14 dies anteriors i tenen menys detall que les imatges del dia.';
   // Dos mapes setmanals qualssevol (de la mateixa temporada o de dues de diferents), l'esquerra i la dreta triades
@@ -2667,7 +2685,7 @@ quanScripts(function () {
     document.getElementById('comp-et-abans').textContent = '◀ ' + dataLlarga(fa.d);
     document.getElementById('comp-et-ara').textContent = dataLlarga(fb.d) + ' ▶';
     altComp(fa.d, fb.d);
-    diuComp(['Esquerra: mapa setmanal, ' + dataLlarga(fa.d) + '.', 'Dreta: mapa setmanal, ' + dataLlarga(fb.d) + '.', COMP_COLORS].concat(xifresComp(fa, fb), COMP_SETM));
+    diuComp([document.getElementById('sel-zona').value !== ZONA_TOTA ? COMP_AMBIT : '', 'Esquerra: mapa setmanal, ' + dataLlarga(fa.d) + '.', 'Dreta: mapa setmanal, ' + dataLlarga(fb.d) + '.', COMP_COLORS].concat(xifresComp(fa, fb), COMP_SETM));
     document.getElementById('comparador-neu').classList.add('comp-setmanal');
     return true;
   }
@@ -2688,7 +2706,7 @@ quanScripts(function () {
     document.getElementById('comp-et-ara').textContent = etAra(ara.d) + ' · ' + dataLlarga(ara.d) + ' ▶';
     altComp(w.f.d, ara.d);
     var tw = tempComp(w.f.d), nomT = tw < tempComp(ara.d) ? ' (temporada ' + tw + '-' + String(tw + 1).slice(2) + ')' : '';
-    diuComp(['Esquerra: mapa setmanal, ' + dataLlarga(w.f.d) + nomT + '.', 'Dreta: última imatge, ' + dataLlarga(ara.d) + '.', COMP_COLORS].concat(xifresComp(w.f, ara), COMP_SETM));
+    diuComp([document.getElementById('sel-zona').value !== ZONA_TOTA ? COMP_AMBIT : '', 'Esquerra: mapa setmanal, ' + dataLlarga(w.f.d) + nomT + '.', 'Dreta: última imatge, ' + dataLlarga(ara.d) + '.', COMP_COLORS].concat(xifresComp(w.f, ara), COMP_SETM));
     document.getElementById('comparador-neu').classList.add('comp-setmanal');
     return true;
   }
@@ -3025,7 +3043,7 @@ quanScripts(function () {
     if (window.XemaMapa) {   // estacions XEMA en directe: gruix i vent d'ara (xema-mapa.js); a la llegenda només mentre la capa és visible
       var gXema = window.XemaMapa.capa(mapaL, ctrlCapes, { data: m.data }), llXema = document.getElementById('ll-xema');
       var gAndorra = window.XemaMapa.capaAndorra(mapaL, ctrlCapes, { data: m.data });   // les d'Andorra, amb el mateix dibuix
-      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra); };
+      var pintaLlXema = function () { llXema.hidden = !mapaL.hasLayer(gXema) && !mapaL.hasLayer(gAndorra); document.getElementById('mapa-cercles').hidden = llXema.hidden; };
       [gXema, gAndorra].forEach(function (g) { g.on('add remove', function () { setTimeout(pintaLlXema, 0); }); }); pintaLlXema();
     }
     // Capa de relleu (terreny.js): hores de sol al solstici d'hivern. El terreny d'allaus no és una capa del mapa:
@@ -3326,16 +3344,38 @@ quanScripts(function () {
   var tercilsPct = neuS2.tercilsPct;      // terç central (com la franja «Normal per aquesta data» de la portada)
   // Resum de dalt del mapa: les xifres d'avui en una línia, amb els canvis i la posició dins les temporades anteriors.
   // Tot surt de serie.json / actual.json (les mateixes xifres que la resta de la portada).
+  // Amb una zona triada, el nom surt al costat de la xifra (en un node a part, perquè idioma.js tradueixi la resta sola)
+  function nomZona(zona) { var n = netejaNom(zona); return window.tradueix ? window.tradueix(n) : n; }
+  function afegeixZona(el, zona) { if (zona !== ZONA_TOTA) { el.appendChild(document.createTextNode(' · ' + nomZona(zona))); } }
+  // La resposta al títol «Hi ha neu al Pirineu?» en una frase, amb les mateixes xifres i regles que les targetes de sota:
+  // si és molta o poca (judici), quanta (km²), de quin dia i a partir de quina altitud. El que no es pot dir, no es diu.
+  function pintaRespostaCurta(zona, z, h, L) {
+    var p = document.getElementById('resposta-curta'), km = num(z.neu_est_ha / 100) + '\u00a0km²';
+    if (z.neu_est_ha > 0 && z.neu_est_ha < 100) { km = '< 1\u00a0km²'; }
+    var jud = h.r != null && !h.poca && h.darrer && h.nAltres >= 5 ? L.judici[judiciHabitual(h.r, h.terc)] : null;
+    var dia = L.elDia(L.data(actual.data)), t = [jud ? ': ' + km + ' ' + dia + '.' : L.kmSols(km, dia)];
+    var mode = pintaCotes.mode, c50 = cota50(z, z);
+    // Mig tapada pels núvols (MAX_TAPAT): l'estimació tendeix a sortir alta. No es dona cap xifra com a resposta, només el motiu
+    if (z.pct_sense_dades > MAX_TAPAT) { jud = null; t = [L.pocVista(num(z.pct_sense_dades) + '\u00a0%')]; mode = null; }
+    if (mode === '50' && c50 <= COTA_TOP) { t.push(L.cotaCurta(mc(c50) + '\u00a0m')); }
+    else if (mode === 'inici' && iniciNeu(z.perfil.total, z.perfil.franges) > 1000) { t.push(L.iniciCurt(m(iniciNeu(z.perfil.total, z.perfil.franges)) + '\u00a0m')); }
+    p.textContent = '';
+    if (zona !== ZONA_TOTA) { var b = document.createElement('b'); b.textContent = nomZona(zona) + '. '; p.appendChild(b); }
+    if (jud) { var j = document.createElement('b'); j.textContent = jud; p.appendChild(j); }
+    p.appendChild(document.createTextNode(t.join(' ')));
+    p.hidden = false;
+  }
   function pintaResum(zona, z) {
     var caixa = document.getElementById('resum-ara');
     if (!caixa) { return; }
     caixa.classList.remove('espera');
-    if (!z || z.neu_est_ha == null) { caixa.hidden = true; return; }
+    if (!z || z.neu_est_ha == null) { caixa.hidden = true; document.getElementById('resposta-curta').hidden = true; return; }
     caixa.hidden = false;
     var km = z.neu_est_ha / 100;
     document.getElementById('ra-km').textContent = num(km);
     document.getElementById('ra-pct').textContent = pctNevat(z) + '\u00a0%';
     document.getElementById('ra-pct-t').textContent = zona === ZONA_TOTA ? 'del terreny per sobre de ' + num(1000) + '\u00a0m' : 'de la zona';
+    afegeixZona(document.getElementById('ra-pct-t'), zona);
     var h = habitualZona(zona), bH = document.getElementById('ra-hab'), tH = document.getElementById('ra-hab-t');
     bH.className = '';
     // Primer els km² i la posició entre temporades; el % del terreny i el % de l'habitual, a la segona fila
@@ -3353,14 +3393,17 @@ quanScripts(function () {
     // els canvis respecte a les imatges anteriors i les passades del satèl·lit massa tapades. Els textos es fan aquí
     // en els tres idiomes (frases senceres, sense abreviatures); per això les dues línies porten translate="no".
     var L = RESUM_TXT[(document.documentElement.lang || 'ca').slice(0, 2)] || RESUM_TXT.ca;
+    pintaRespostaCurta(zona, z, h, L);
     // Dada de més de 10 dies (comu.js estatDada): el resum comença per la data i les frases van en passat
     var ed = window.estatDada ? window.estatDada(actual.data) : null, vell = ed && ed.estat !== 'recent' ? L.data(actual.data) : null;
+    // La frase diu el dia i va en passat sempre que la imatge no sigui d'avui: pot haver nevat després
+    var passat = vell || (ed && ed.dies > 0 ? L.data(actual.data) : null);
     var pQ = document.getElementById('ra-quan'); pQ.hidden = !vell; pQ.textContent = vell ? L.quan(vell, ed.dies) : '';
     // Una zona amb més de la meitat del terreny sense veure no es compara amb altres dies ni amb altres zones (MAX_TAPAT)
     var vista = function (v) { return v.pct_sense_dades == null || v.pct_sense_dades <= MAX_TAPAT; };
     var pF = document.getElementById('ra-frase'), frase = [];
     if (h.menys != null && h.nAltres >= 5 && !h.poca && vista(z)) {
-      frase.push(h.menys === 0 ? L.menysQueCap(h.nAltres, h.rang, vell) : h.menys === h.nAltres ? L.mesQueCap(h.nAltres, h.rang, vell) : L.entre(h.menys, h.nAltres, h.rang, vell));
+      frase.push(h.menys === 0 ? L.menysQueCap(h.nAltres, h.rang, passat) : h.menys === h.nAltres ? L.mesQueCap(h.nAltres, h.rang, passat) : L.entre(h.menys, h.nAltres, h.rang, passat));
     }
     else if (h.r != null && !h.poca && h.nAltres < 5) { frase.push(L.poques((window.pctPetit(h.r, h.kmAra) || h.r) + '\u00a0%', h.nAltres)); }
     if (zona === ZONA_TOTA) {
@@ -3368,7 +3411,7 @@ quanScripts(function () {
       Object.keys(actual.zones || {}).forEach(function (k) { var v = actual.zones[k]; if (k !== ZONA_TOTA && v && v.pct_nevat != null && vista(v) && (!mx || v.pct_nevat > mx.v)) { mx = { k: k, v: v.pct_nevat }; } });
       if (mx && mx.v > 0) {
         var nomMx = netejaNom(mx.k).split(/\s[-–]\s/)[0];
-        frase.push(L.mesNevada(window.tradueix ? window.tradueix(nomMx) : nomMx, mx.v.toLocaleString('ca-ES') + '\u00a0%', vell));
+        frase.push(L.mesNevada(window.tradueix ? window.tradueix(nomMx) : nomMx, mx.v.toLocaleString('ca-ES') + '\u00a0%', passat));
       }
     }
     pF.textContent = frase.join(' '); pF.hidden = !frase.length;
@@ -3389,7 +3432,7 @@ quanScripts(function () {
     var prop = properaPassada(), eP = document.getElementById('e-propera');
     eP.hidden = !prop;
     if (prop) { eP.textContent = L.propera(prop.quan === 'data' ? L.data(prop.data) : L[prop.quan]); }
-    var det = [L.imatge(L.data(actual.data)) + (canvis.length ? ' ' + L.canvis(canvis, vell) : !araVista ? ' ' + L.pocVista(num(z.pct_sense_dades) + '\u00a0%') : '')];
+    var det = [L.imatge(L.data(actual.data)) + (canvis.length ? ' ' + L.canvis(canvis, passat) : !araVista ? ' ' + L.pocVista(num(z.pct_sense_dades) + '\u00a0%') : '')];
     // Passades de Sentinel-2 posteriors a la imatge, descartades perquè la major part de l'àrea quedava tapada
     var pas = serie.passades || {}, desc = Object.keys(pas).filter(function (d) { return d > actual.data; }).sort();
     // Els dies que només hi passa l'òrbita que veu la part est (actual.parcials, scripts/passades.py) no es donen per ennuvolats
@@ -3442,6 +3485,9 @@ quanScripts(function () {
         plec: 'Canvis i passades del satèl·lit',
         quan: function (d, n) { return d + ', fa ' + n + ' dies'; },
         pocVista: function (p) { return 'En aquesta imatge no es veia el ' + p + ' de la zona: per això no es compara amb altres dies.'; },
+        judici: { molt_menys: 'Molt menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
+        kmSols: function (k, d) { return k + ' de neu ' + d + '.'; },
+        cotaCurta: function (c) { return 'La cota de neu era cap als ' + c + '.'; }, iniciCurt: function (c) { return 'La neu començava cap als ' + c + '.'; },
         avui: 'avui', dema: 'demà', elDia: el,
         propera: function (d) { return 'Propera imatge possible: ' + d + ', si no hi ha núvols.'; },
         properaLlarga: function (d) { return 'La propera passada del satèl·lit que cobreix tot el Pirineu català és ' + d + '; si hi ha massa núvols, no donarà cap imatge nova.'; },
@@ -3463,6 +3509,9 @@ quanScripts(function () {
         plec: 'Cambios y pasos del satélite',
         quan: function (d, n) { return d + ', hace ' + n + ' días'; },
         pocVista: function (p) { return 'En esta imagen no se veía el ' + p + ' de la zona: por eso no se compara con otros días.'; },
+        judici: { molt_menys: 'Mucha menos nieve de lo habitual para la época', menys: 'Menos nieve de lo habitual para la época', normal: 'La nieve habitual para la época', mes: 'Más nieve de lo habitual para la época', molt_mes: 'Mucha más nieve de lo habitual para la época' },
+        kmSols: function (k, d) { return k + ' de nieve ' + d + '.'; },
+        cotaCurta: function (c) { return 'La cota de nieve estaba hacia los ' + c + '.'; }, iniciCurt: function (c) { return 'La nieve empezaba hacia los ' + c + '.'; },
         avui: 'hoy', dema: 'mañana', elDia: function (d) { return 'el ' + d; },
         propera: function (d) { return 'Próxima imagen posible: ' + d + ', si no hay nubes.'; },
         properaLlarga: function (d) { return 'El próximo paso del satélite que cubre todo el Pirineo catalán es ' + d + '; si hay demasiadas nubes, no dará ninguna imagen nueva.'; },
@@ -3484,6 +3533,9 @@ quanScripts(function () {
         plec: 'Changes and satellite passes',
         quan: function (d, n) { return d + ', ' + n + ' days ago'; },
         pocVista: function (p) { return p + ' of the zone could not be seen in this image, so it is not compared with other days.'; },
+        judici: { molt_menys: 'Much less snow than normal for the time of year', menys: 'Less snow than normal for the time of year', normal: 'A normal amount of snow for the time of year', mes: 'More snow than normal for the time of year', molt_mes: 'Much more snow than normal for the time of year' },
+        kmSols: function (k, d) { return k + ' of snow ' + d + '.'; },
+        cotaCurta: function (c) { return 'The snow line was at around ' + c + '.'; }, iniciCurt: function (c) { return 'Snow started at around ' + c + '.'; },
         avui: 'today', dema: 'tomorrow', elDia: function (d) { return 'on ' + d; },
         propera: function (d) { return 'Next possible image: ' + d + ', if skies are clear.'; },
         properaLlarga: function (d) { return 'The next satellite pass covering the whole Catalan Pyrenees is ' + d + '; if there is too much cloud, there will be no new image.'; },
@@ -3509,19 +3561,19 @@ quanScripts(function () {
       minim.push(ok ? Math.min.apply(null, v) : null);
       maxim.push(ok ? Math.max.apply(null, v) : null);
     }
-    var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, posicio = null, nAltres = 0, fora = [];
+    var r = null, terc = null, kmAra = null, kmMitj = null, menys = null, posicio = null, nAltres = 0, fora = [], darrer = false;
     // Amb més de la meitat de la zona tapada a l'última imatge no es compara (MAX_TAPAT, la mateixa regla que la posició i els canvis)
     var za = (actual.zones || {})[zona], tapada = !!za && za.pct_sense_dades > MAX_TAPAT;
     var ara = tapada ? null : neuS2.compara(meva, altres);
     if (ara) {
-      r = ara.r; terc = ara.terc; kmAra = ara.valor; kmMitj = ara.mitjana; posicio = neuS2.posicio(serie.dies, zona, ara);
+      r = ara.r; terc = ara.terc; darrer = ara.darrer; kmAra = ara.valor; kmMitj = ara.mitjana; posicio = neuS2.posicio(serie.dies, zona, ara);
       nAltres = ara.vals.length; menys = ara.vals.filter(function (x) { return x < kmAra; }).length;   // temporades amb menys neu per aquesta data
       fora = anys.filter(function (t) { var s = serieInterpolada(zona, t); return !s || s[ara.k] == null; });   // sense valor per aquesta data: no compten
     }
     // Si per aquesta data la zona sol tenir molt poca neu (mitjana < 5 % de la zona), el % de l'habitual salta molt
     // d'una imatge a l'altra: es donen els km² en lloc del %
     var area = areaDe(serie.dies, zona), poca = r != null && area && kmMitj < 0.05 * area;
-    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora, tapada: tapada,
+    return { meva: meva, mitjana: mitjana, minim: minim, maxim: maxim, r: r, terc: terc, temp: actualT, poca: !!poca, kmAra: kmAra, kmMitj: kmMitj, menys: menys, posicio: posicio, nAltres: nAltres, fora: fora, tapada: tapada, darrer: darrer,
              rang: anys.length ? anys[0].slice(0, 4) + '–' + anys[anys.length - 1].slice(-4) : '' };
   }
   // La línia «El meu racó» (raco.js) hi dibuixa el mateix mini-gràfic de temporada que aquesta fitxa
@@ -3771,8 +3823,8 @@ quanScripts(function () {
     var tit = document.getElementById('avanc-t'), pT = window.posicioText && window.posicioText(posicio);
     if (pT && km != null) { tit.setAttribute('translate', 'no'); tit.textContent = pT.frase(num(km), dataImg); }
     else { tit.removeAttribute('translate'); tit.textContent = t; }
-    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data a ' + n + ' de les ' + nTot + ' temporades ' +
-      rang + ' (Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
+    document.getElementById('avanc-s').textContent = (antiga ? 'A l\'última imatge clara (' + q.curta + '), a tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi havia un ' : 'A tot el Pirineu català (per sobre de ' + num(1000) + '\u00a0m) hi ha ara un ') + pct + '\u00a0% de la superfície nevada mitjana d\'aquesta data (mitjana de ' + n + ' de les ' + nTot + ' temporades ' +
+      rang + '; Sentinel-2). Mira com ha canviat la neu des del 2000 a Clima i tendències';
     // Franja normal d'aquesta data (terç central de les altres temporades): diu si la diferència és gran o normal
     var r = document.getElementById('avanc-r');
     if (r && terc) { r.textContent = 'Normal per aquesta data: entre el ' + terc[0] + '\u00a0% i el ' + terc[1] + '\u00a0% (el terç central dels anys ' + rang + ')'; r.hidden = false; }
