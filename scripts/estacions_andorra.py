@@ -105,6 +105,12 @@ def treu_perdudes(serie):
             (g > 0 or not any(h >= 3 and abs(u - t) <= 3 * HORA for u, h in serie))]
 
 
+def glacat(files):
+    """Anemòmetre glaçat: les quatre últimes hores a zero, també la ratxa. Aquí la mitjana sola no serveix: amb vent fluix
+    marca zero sovint (Aixàs, 30 hores seguides el desembre del 2026) i la ratxa de la mateixa hora diu que n'hi havia."""
+    return len(files) >= 4 and all(f.get('vent') == 0 and f.get('ratxa') == 0 for f in files[-4:])
+
+
 def estacio(codi, ara, files):
     nom, alt, lat, lon = ESTACIONS[codi]
     serie = [(f['t'], f['g']) for f in files]
@@ -116,7 +122,10 @@ def estacio(codi, ara, files):
     e = {'codi': codi, 'nom': nom, 'alt': alt, 'lat': lat, 'lon': lon, 'gruix': [[t, round(g)] for t, g in serie]}
     if files:
         u = files[-1]
-        e['meteo'] = {'t': u['t'], **{n: u[n] for n in ('temp', 'vent', 'dir', 'ratxa') if u.get(n) is not None}}   # vent en m/s
+        parat = glacat(files)
+        e['meteo'] = {'t': u['t'], **{n: u[n] for n in ('temp', 'vent', 'dir', 'ratxa') if u.get(n) is not None and (n == 'temp' or not parat)}}   # vent en m/s
+        if parat:
+            e['meteo']['glacat'] = True
     return e
 
 
