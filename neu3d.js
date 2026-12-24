@@ -150,21 +150,49 @@ const ATR_OSM = 'Cims: © <a href="https://www.openstreetmap.org/copyright" targ
 
 const E = { capa: 'cap', actual: null, regions: [], clau: 'avui', dates: [], play: null, avuiData: null, mode: 'real', fons: 'orto', gira: null };
 
-// =================== TESSEL·LES DE NEU I DE RELLEU (en un treballador, neu3d-tesseles.js) ===================
-// Les fa un Worker perquè el fil principal quedi lliure per dibuixar el mapa mentre gires o t'apropes.
+// =================== TESSEL·LES DE NEU I DE RELLEU (en treballadors, neu3d-tesseles.js) ===================
+// Les fan uns quants Workers alhora (2 al mòbil, 3 a l'ordinador), perquè el fil principal quedi lliure per dibuixar el
+// mapa mentre gires o t'apropes i perquè no calgui esperar que s'acabi una peça per començar la següent.
 const capes = {};   // clau -> { parts: [{url, limits}], suau }
-const treballador = new Worker(new URL('neu3d-tesseles.js?v=8', import.meta.url));
+const NUCLIS = navigator.hardwareConcurrency || 4, N_TREB = NUCLIS <= 2 ? 1 : MOBIL || NUCLIS < 6 ? 2 : 3;
+const A_LA_VEGADA = 8;   // peces en marxa per treballador (moltes estan esperant la xarxa); la resta fa cua aquí
 const pendents = new Map();
 let idTessela = 0;
-treballador.onmessage = (e) => { const p = pendents.get(e.data.id); if (!p) { return; } pendents.delete(e.data.id); if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } };
+const treballadors = Array.from({ length: N_TREB }, () => {
+  const T = { w: new Worker(new URL('neu3d-tesseles.js?v=9', import.meta.url)), cua: [], marxa: 0 };
+  const acaba = (id, fes) => { const p = pendents.get(id); if (p && p.tessela) { T.marxa--; } pendents.delete(id); if (p && !p.anullada) { fes(p); } seguent(T); };
+  T.w.onmessage = (e) => acaba(e.data.id, (p) => { if (e.data.error) { p.ko(new Error(e.data.error)); } else { p.ok(e.data.perfil || { data: e.data.bm }); } });
+  return T;
+});
+const avisaTots = (m) => treballadors.forEach((T) => T.w.postMessage(m));
+function seguent(T) {
+  while (T.marxa < A_LA_VEGADA && T.cua.length) {
+    // Primer el relleu: sense ell no es dibuixa res, i la neu també el necessita per a la llum
+    const i = T.cua.findIndex((q) => q.url.startsWith('dem:')), q = T.cua.splice(Math.max(0, i), 1)[0];
+    T.marxa++; pendents.set(q.id, q); T.w.postMessage({ tipus: 'tessel·la', id: q.id, url: q.url });
+  }
+}
+// La neu i el relleu d'un mateix lloc, sempre al mateix treballador (la neu aprofita el relleu ja calculat). Les vistes de
+// lluny, totes al primer: necessiten les imatges senceres de totes les peces i només cal tenir-les un cop a la memòria
+function treballadorDe(url) {
+  const m = /\/(\d+)\/(\d+)\/(\d+)$/.exec(url), z = Number(m[1]);
+  if (z < 12) { return treballadors[0]; }
+  const k = Math.max(0, z - 13);
+  return treballadors[((Number(m[2]) >> k) + (Number(m[3]) >> k)) % N_TREB];
+}
 function demanaTessela(params, abort) {
   return new Promise((ok, ko) => {
-    const id = ++idTessela; pendents.set(id, { ok, ko });
-    treballador.postMessage({ tipus: 'tessel·la', id, url: params.url });
-    abort.signal.addEventListener('abort', () => { if (pendents.delete(id)) { ko(new DOMException('Aborted', 'AbortError')); } });
+    const T = treballadorDe(params.url), q = { id: ++idTessela, url: params.url, ok, ko, tessela: true };
+    abort.signal.addEventListener('abort', () => {
+      // La que encara fa cua ja no es calcula; la que ja està en marxa s'acaba, però ningú no l'espera
+      const i = T.cua.indexOf(q); if (i >= 0) { T.cua.splice(i, 1); } else if (!pendents.has(q.id)) { return; }
+      q.anullada = true; ko(new DOMException('Aborted', 'AbortError'));
+    });
+    T.cua.push(q); seguent(T);
   });
 }
-function enviaCapa(clau) { const c = capes[clau]; if (c) { treballador.postMessage({ tipus: 'capa', clau, parts: c.parts, suau: c.suau }); } }
+const demanaPerfil = (punts, clau) => new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballadors[0].w.postMessage({ tipus: 'perfil', id, punts, clau }); });
+function enviaCapa(clau) { const c = capes[clau]; if (c) { avisaTots({ tipus: 'capa', clau, parts: c.parts, suau: c.suau }); } }
 ml.addProtocol('neu', demanaTessela);
 ml.addProtocol('dem', demanaTessela);
 // Foto de fons pròpia de fora de Catalunya (scripts/fons_regions.py), la mateixa que al mapa de la portada: tapa els graons
@@ -340,14 +368,25 @@ function creaMapa(inici) {
     const fila = document.createElement('span'); fila.className = 'n3-lent-botons'; fila.append(ok, re);
     c.append(p, fila);
   }, 20000);
-  mapa.on('load', () => {
-    clearTimeout(lentitud);
+  // El mapa s'ensenya quan ja hi ha el relleu i la neu del que es veu; la foto de fons es demana llavors i va
+  // caient a sobre dels colors d'altitud. Demanar-la alhora que el relleu era pitjor: cada rajola fa repintar el terreny, i
+  // l'obertura trigava gairebé el doble
+  let obert = false; const vistes = {};
+  const obre = () => {
+    if (obert) { return; }
+    obert = true; clearTimeout(lentitud);
     $('n3-carrega').hidden = true;
     // Atribució plegada (es desplega amb la «i») perquè no tapi el mapa al mòbil
     const at = caixa.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.classList.remove('maplibregl-compact-show'); at.removeAttribute('open'); }
     json('dades/cims.json').then((d) => { cimsLlista = d.cims || []; mapa.getSource('cims').setData(cimsGeo(cimsLlista)); }).catch(() => {});
     aplicaFons(); aplicaCims(); activaCams(); activaTocCims(); aplicaCapa();
-  });
+  };
+  const mira = (e) => { if (e.tile) { vistes[e.sourceId] = true; } };
+  const prou = () => { if (['dem', 'demo', 'neu'].every((x) => vistes[x] && mapa.isSourceLoaded(x))) { obre(); } };
+  mapa.on('sourcedata', mira); mapa.on('render', prou);
+  mapa.once('load', obre);
+  // Els colors d'altitud ja no calen quan el fons és sencer
+  mapa.once('idle', () => { mapa.off('sourcedata', mira); mapa.off('render', prou); obre(); fonsSencer = true; aplicaFons(); });
   mapa.on('moveend', desaURL);
   vigilaFluidesa();
   ['dragstart', 'wheel', 'touchstart', 'mousedown'].forEach((ev) => mapa.on(ev, (e) => { if (e.originalEvent) { aturaGir(); } }));
@@ -403,12 +442,13 @@ let avisat = false;
 function avisRelleu() { if (avisat) { return; } avisat = true; $('n3-avis').hidden = false; }
 
 // ---------- Opcions ----------
+let fonsSencer = false;
 function aplicaFons() {
   if (!mapa || !mapa.getLayer('orto')) { return; }
   const f = E.fons;
   ['orto', ...IDS_FOTO].forEach((id) => mapa.setLayoutProperty(id, 'visibility', f === 'orto' ? 'visible' : 'none'));
   mapa.setLayoutProperty('topo', 'visibility', f === 'topo' ? 'visible' : 'none');
-  mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' ? 'visible' : 'none');
+  mapa.setLayoutProperty('altitud', 'visibility', f === 'relleu' || !fonsSencer ? 'visible' : 'none');
   // Sobre l'ortofoto (que ja té ombres) l'ombrejat va molt fluix
   mapa.setPaintProperty('ombra', 'hillshade-exaggeration', f === 'orto' ? 0.12 : f === 'topo' ? 0.35 : 0.5);
   aplicaLlum();
@@ -450,7 +490,7 @@ document.addEventListener('visibilitychange', () => {
 document.querySelectorAll('input[name="n3-fons"]').forEach((r) => r.addEventListener('change', () => { if (r.checked) { E.fons = r.value; aplicaFons(); desaURL(); } }));
 $('n3-exag').addEventListener('change', (e) => { if (mapa) { mapa.setTerrain({ source: 'dem', exaggeration: e.target.checked ? 1.5 : 1 }); } });
 $('n3-mode').addEventListener('change', (e) => { E.mode = e.target.checked ? 'mapa' : 'real'; refesNeu(); llegenda(); aplicaLlum(); });
-function aplicaCims() { if (mapa && mapa.isStyleLoaded()) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
+function aplicaCims() { if (mapa && mapa.getLayer('cims0')) { NIVELLS.forEach((n, k) => mapa.setLayoutProperty('cims' + k, 'visibility', $('n3-cims').checked ? 'visible' : 'none')); } }
 $('n3-cims').addEventListener('change', aplicaCims);
 // ---------- Capa de relleu: cap / hores de sol ----------
 function aplicaCapa() {
@@ -736,8 +776,8 @@ function remostreja(l) {
   const u = l[l.length - 1]; if (acum - out[out.length - 1].d > 1) { out.push({ lat: u.lat, lon: u.lon, d: acum }); }
   return out;
 }
-function demanaPerfil(punts) {
-  return new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballador.postMessage({ tipus: 'perfil', id, punts: punts.map((p) => ({ lat: p.lat, lon: p.lon })), clau: E.clau }); });
+function perfilRuta(punts) {
+  return demanaPerfil(punts.map((p) => ({ lat: p.lat, lon: p.lon })), E.clau);
 }
 const kmTxt = (m) => (m >= 10000 ? nf(m / 1000, 1) : nf(m / 1000, 2)) + '\u00a0km';
 async function carregaRuta(text, quiet) {
@@ -745,7 +785,7 @@ async function carregaRuta(text, quiet) {
   let g; try { g = llegeixGpx(text); } catch (e) { est.textContent = e.message; return; }
   const m = remostreja(g.punts);
   if (m.length > 4000) { est.textContent = t('La ruta és massa llarga (més de 100\u00a0km).'); return; }
-  let pf; try { pf = await demanaPerfil(m); } catch (e) { est.textContent = t('No s\'ha pogut analitzar la ruta.'); return; }
+  let pf; try { pf = await perfilRuta(m); } catch (e) { est.textContent = t('No s\'ha pogut analitzar la ruta.'); return; }
   m.forEach((p, i) => { Object.assign(p, pf[i]); if (p.alt == null && mapa) { const a = mapa.queryTerrainElevation([p.lon, p.lat]); p.alt = a != null ? a : null; } p.neu = p.neu || 'fora'; });
   ruta = { nom: g.nom, m, clau: E.clau, text };
   if (!quiet) { $('n3-nom').textContent = g.nom || t('La teva ruta'); }
@@ -1012,7 +1052,7 @@ async function obreCim(f) {
   }
   if (!L) {
     // Sense pàgina: l'estat al cim de la imatge d'avui, amb la mateixa regla que les fitxes (3 × 3 píxels de 20 m)
-    try { const r = await new Promise((ok, ko) => { const id = ++idTessela; pendents.set(id, { ok, ko }); treballador.postMessage({ tipus: 'perfil', id, punts: [{ lat, lon }], clau: 'avui' }); }); estat = r && r[0] ? r[0].neu : null; } catch (e) { estat = null; }
+    try { const r = await demanaPerfil([{ lat, lon }], 'avui'); estat = r && r[0] ? r[0].neu : null; } catch (e) { estat = null; }
     if (toc === tocCim) { pinta(); }
   }
 }
@@ -1054,7 +1094,7 @@ if (!suportaWebGL()) {
   if (u.fons) { E.fons = u.fons; const r = document.querySelector('input[name="n3-fons"][value="' + u.fons + '"]'); if (r) { r.checked = true; } }
   $('n3-nom').textContent = u.nom || tx('Pirineu català');
   Promise.all([json('dades/actual.json'), carregaDates(), json('dades/relleu/index.json').catch(() => null), Promise.all(REGIONS.map(carregaRegio))]).then(([actual, dates, ir, regions]) => {
-    treballador.postMessage({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir });
+    avisaTots({ tipus: 'config', base: document.baseURI, dem: DEM, orto: ICGC + 'orto/MON3857NW/{z}/{x}/{y}.png', idxRel: ir, cau: Math.round(400 / N_TREB), espera: 2500 });
     E.actual = actual; E.regions = regions.filter(Boolean);
     const m = actual.mapa, v = '?v=' + encodeURIComponent(m.v || m.data);
     E.avuiData = m.data;
