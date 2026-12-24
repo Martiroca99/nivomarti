@@ -150,13 +150,14 @@ export function crea(ctx) {
 
   // =================== L'HIVERN EN MOVIMENT ===================
   // Dues capes de neu, «neu» i «neu2» (a sobre): la imatge següent es prepara a la que no es veu i, quan és sencera, es canvien.
-  // Així mai no es veu mig mapa d'un dia i mig d'un altre.
-  const RITME = 1300, LIMIT = 30000, FOSA = reduit ? 0 : 280;
+  // Així mai no es veu mig mapa d'un dia i mig d'un altre. El canvi és de cop, com el de la data: MapLibre pinta la neu a la
+  // textura del terreny un sol cop per canvi d'estil, i amb una transició d'opacitat s'hi quedaria pintat el dia d'abans.
+  const RITME = 1300, LIMIT = 30000;
   async function hivern(llista, llancador) {
     if (actiu) { actiu.tanca(); }
     await tancant;
     const mapa = ctx.mapa(), d0 = llista[0].d, D = Math.max(1, dies(d0, llista[llista.length - 1].d)), pos = llista.map((x) => dies(d0, x.d));
-    const F = { i: -1, juga: false, torn: 0, davant: 'neu', prep: null, fosa: Promise.resolve(), velles: [], tancat: false };
+    const F = { i: -1, juga: false, torn: 0, davant: 'neu', prep: null, velles: [], tancat: false };
     const clau = (k) => (llista[k].ara ? 'avui' : llista[k].d);
     E.film = true; ctx.nomesNeu();   // amb una altra capa a sobre (gruix, hores de sol) no es veuria
     const B = barra({ nom: T.film, etiqueta: T.data, max: D, para, tanca, mida: eix, clic: () => (F.juga ? para() : juga()),
@@ -184,7 +185,7 @@ export function crea(ctx) {
     dada.classList.add('gran'); B.obre(llancador); eix();
 
     const viu = () => !F.tancat && mapa.getLayer('neu2');
-    const opaca = (id, v, ms) => { mapa.setPaintProperty(id, 'raster-opacity-transition', { duration: ms, delay: 0 }); mapa.setPaintProperty(id, 'raster-opacity', v); };
+    const opaca = (id, v) => { mapa.setPaintProperty(id, 'raster-opacity-transition', { duration: 0, delay: 0 }); mapa.setPaintProperty(id, 'raster-opacity', v); };
     // La neu d'aquest dia, sencera, a la capa que no es veu
     function prepara(k) {
       if (F.prep && F.prep.k === k) { return F.prep.p; }
@@ -192,18 +193,18 @@ export function crea(ctx) {
       const fes = async () => {
         const x = llista[k], c = clau(k);
         if (!x.ara) { const r = await fetch(x.url); if (!r.ok) { throw new Error(r.status); } }   // sense la imatge, el mapa sortiria sense neu: abans, un avís
-        await F.fosa;
         const meva = () => viu() && F.prep === jo;
         if (!meva()) { return false; }
         ctx.posaDia(x);
-        const id = F.davant === 'neu' ? 'neu2' : 'neu', t0 = performance.now();
+        const id = F.davant === 'neu' ? 'neu2' : 'neu'; let t0 = performance.now();
         mapa.getSource(id).setTiles([ctx.urlNeu(c)]);
         // Mai a mitges: un tros que no ha arribat semblaria terra sense neu, i amb la data d'una imatge de veritat
         let trencada = false; const falla = (e) => { if (e.sourceId === id) { trencada = true; console.warn('neu 3D', e.error); } };
         mapa.on('error', falla);
         try {
           for (let be = 0; be < 2 && meva();) {
-            await espera(50); if (trencada || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
+            await espera(50); if (mapa.isMoving()) { t0 = Math.max(t0, performance.now() - 1000); }   // amb el mapa en moviment, cada cop calen trossos nous: no és que fallin
+            if (trencada || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
             be = performance.now() - t0 > 100 && !ctx.pendents(c) && mapa.isSourceLoaded(id) ? be + 1 : 0;
           }
         } finally { mapa.off('error', falla); }
@@ -214,9 +215,7 @@ export function crea(ctx) {
     }
     function canvia(k) {
       const nou = F.davant === 'neu' ? 'neu2' : 'neu', x = llista[k];
-      // «neu2» és a sobre: si hi entra, s'aclareix ella; si en surt, «neu» ja és sencera a sota
-      if (nou === 'neu2') { opaca('neu2', 1, FOSA); F.fosa = espera(FOSA + 40).then(() => { if (viu() && F.davant === 'neu2') { opaca('neu', 0, 0); } }); }
-      else { opaca('neu', 1, 0); opaca('neu2', 0, FOSA); F.fosa = espera(FOSA + 40); }
+      opaca(nou, 1); opaca(F.davant, 0);
       F.davant = nou; F.prep = null; F.i = k; E.clau = clau(k);
       dada.innerHTML = '<b>' + ctx.dataAny(x.d) + '</b><span>' + (x.km2 != null ? nf(x.km2) + '\u00a0km² ' + T.nevats + '<span class="n3-on">' + T.on + '</span><span class="n3-font"> · </span>' : '') + '<span class="n3-font">Sentinel-2</span></span>';
       B.rang.value = pos[k]; B.rang.setAttribute('aria-valuetext', ctx.dataAny(x.d) + (x.km2 != null ? ', ' + nf(x.km2) + '\u00a0km²' : ''));
@@ -246,11 +245,16 @@ export function crea(ctx) {
     function para(fi) { if (F.juga) { F.juga = false; F.torn++; } B.icona(fi === true || F.i === llista.length - 1 ? 'torna' : 'play'); if (!F.tancat && F.i >= 0) { ctx.desaURL(); } }
     function tanca() { return F.tancat ? tancant : (tancant = treu()); }
     async function treu() {
-      para(); F.torn++; F.prep = null; F.tancat = true; E.film = false; actiu = null; B.treu(); dada.classList.remove('gran');
+      para(); F.torn++; F.prep = null; F.tancat = true; actiu = null; B.treu(); dada.classList.remove('gran');
       // Es torna a la neu de l'última imatge: ningú no es queda mirant un dia vell sense saber-ho
-      ctx.triaAra();
-      if (F.davant === 'neu2') { const t0 = performance.now(); while (performance.now() - t0 < 6000 && (performance.now() - t0 < 150 || ctx.pendents('avui') || !mapa.isSourceLoaded('neu'))) { await espera(50); } }
-      opaca('neu', 1, 0); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
+      const vell = dada.innerHTML; ctx.triaAra();
+      if (F.davant === 'neu2') {   // fins que no és sencera es continua veient el dia d'abans, i la data ho ha de dir
+        const nou = dada.innerHTML, t0 = performance.now(); dada.innerHTML = vell;
+        while (performance.now() - t0 < 6000 && (performance.now() - t0 < 150 || ctx.pendents('avui') || !mapa.isSourceLoaded('neu'))) { await espera(50); }
+        if (dada.innerHTML === vell) { dada.innerHTML = nou; }
+      }
+      opaca('neu', 1); if (mapa.getLayer('neu2')) { mapa.removeLayer('neu2'); mapa.removeSource('neu2'); }
+      E.film = false;   // ara sí que s'hi pot posar el gra: abans, tornaria a demanar la neu a mig canvi
       F.velles.forEach((c) => { if (c !== 'avui' && c !== E.clau) { ctx.oblida(c); } });
     }
     actiu = { tipus: 'hivern', para, tanca, ves: (k) => { para(); ves(k); }, llista, refes: () => { F.prep = null; mapa.getSource(F.davant).setTiles([ctx.urlNeu(E.clau)]); }, estat: () => ({ i: F.i, juga: F.juga, davant: F.davant }) };

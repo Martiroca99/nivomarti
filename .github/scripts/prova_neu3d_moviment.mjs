@@ -67,4 +67,7 @@ for (const [nom, xy] of Object.entries(rutes)) {
   console.log(nom.padEnd(16), Math.round(durada((m.length - 1) * PAS)) + ' s,', 'gir màxim ' + gir.toFixed(0) + '°/s,', 'puja ' + puja.toFixed(0) + ' m/s,', 'aire sota la càmera ' + aire.toFixed(0) + ' m,', 'mirada ' + mira.toFixed(0) + ' m');
   assert(gir < 35, nom + ': la càmera gira massa de pressa'); assert(aire > 120, nom + ': la càmera toca a terra'); assert(mira > 0, nom + ': una muntanya tapa el punt');
 }
+// El canvi de dia, de cop: MapLibre no repinta el terreny durant una transició d'opacitat, i el dia vell hi quedaria amb la data nova
+const transicions = [...fs.readFileSync(new URL('../../neu3d-moviment.js', import.meta.url), 'utf8').matchAll(/'raster-opacity-transition'(?:,|:) \{ duration: ([^,} ]+)/g)].map((x) => x[1]);
+assert(transicions.length >= 2 && transicions.every((x) => x === '0'), "la neu en moviment no pot tenir transició d'opacitat: " + transicions);
 console.log('Mapa 3D en moviment, ' + quants + ' dies i càmera del vol: correcte');
