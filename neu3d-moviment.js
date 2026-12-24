@@ -55,7 +55,7 @@ const ESTIL = `
 .amb-mou .maplibregl-ctrl-bottom-right,.amb-mou .maplibregl-ctrl-bottom-left{bottom:var(--mou-h,7rem)!important}
 .n3-data.gran span{font-size:.82rem}
 .n3-data.gran b{display:block;white-space:nowrap;font-size:1.75rem;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.amb-mou .n3-sobre{padding-right:3.6rem}}
+@media(max-width:600px){.amb-mou .n3-sobre{padding-right:3.6rem}.amb-mou .n3-data:not(.gran){font-size:.74rem}}
 .n3-vol{display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;margin:.25rem 0 .1rem;text-shadow:0 1px 3px rgba(4,10,20,.85)}
 .n3-vol div{display:flex;flex-direction:column}
 .n3-vol span{font-size:.78rem;color:#c7d6e8}
@@ -151,7 +151,7 @@ export function crea(ctx) {
   // =================== L'HIVERN EN MOVIMENT ===================
   // Dues capes de neu, «neu» i «neu2» (a sobre): la imatge següent es prepara a la que no es veu i, quan és sencera, es canvien.
   // Així mai no es veu mig mapa d'un dia i mig d'un altre.
-  const RITME = 1300, FOSA = reduit ? 0 : 280;
+  const RITME = 1300, LIMIT = 30000, FOSA = reduit ? 0 : 280;
   async function hivern(llista, llancador) {
     if (actiu) { actiu.tanca(); }
     await tancant;
@@ -198,7 +198,15 @@ export function crea(ctx) {
         ctx.posaDia(x);
         const id = F.davant === 'neu' ? 'neu2' : 'neu', t0 = performance.now();
         mapa.getSource(id).setTiles([ctx.urlNeu(c)]);
-        for (let be = 0; be < 2 && meva() && performance.now() - t0 < 12000;) { await espera(50); be = performance.now() - t0 > 100 && !ctx.pendents(c) && mapa.isSourceLoaded(id) ? be + 1 : 0; }
+        // Mai a mitges: un tros que no ha arribat semblaria terra sense neu, i amb la data d'una imatge de veritat
+        let trencada = false; const falla = (e) => { if (e.sourceId === id) { trencada = true; console.warn('neu 3D', e.error); } };
+        mapa.on('error', falla);
+        try {
+          for (let be = 0; be < 2 && meva();) {
+            await espera(50); if (trencada || performance.now() - t0 > LIMIT) { throw new Error('incompleta'); }
+            be = performance.now() - t0 > 100 && !ctx.pendents(c) && mapa.isSourceLoaded(id) ? be + 1 : 0;
+          }
+        } finally { mapa.off('error', falla); }
         return meva();   // fals si, mentrestant, se n'ha demanat una altra o ha canviat la llum o els colors
       };
       jo.p = fes(); jo.p.catch(() => {});
