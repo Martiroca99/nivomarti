@@ -4386,5 +4386,9 @@
  "És una imatge real, en color natural, de l'instrument VIIRS dels satèl·lits Suomi NPP, NOAA-20 i NOAA-21. La NASA la publica poques hores després de cada passada (<a href=\"https://earthdata.nasa.gov/gibs\" target=\"_blank\" rel=\"noopener\">GIBS</a>), i de cada dia n'ensenyem una de sola. Té uns 375 m de detall, i Sentinel-2, entre 10 i 20: les clapes petites no s'hi veuen.": "It is a real image, in natural colour, from the VIIRS instrument on the Suomi NPP, NOAA-20 and NOAA-21 satellites. NASA publishes it a few hours after each pass (<a href=\"https://earthdata.nasa.gov/gibs\" target=\"_blank\" rel=\"noopener\">GIBS</a>), and we show just one for each day. Its detail is about 375 m, against 10 to 20 for Sentinel-2: small snow patches cannot be seen.",
  "Per distingir la neu dels núvols, compara dies seguits: la neu dibuixa les valls i les carenes i es queda al mateix lloc; els núvols canvien de forma i tapen el relleu.": "To tell snow from clouds, compare consecutive days: snow traces the valleys and ridges and stays in place; clouds change shape and hide the terrain.",
  "Ara mateix no es poden carregar les imatges diàries de VIIRS.": "The daily VIIRS images cannot be loaded right now.",
- "Aquestes imatges són només per mirar: les xifres de neu de la portada surten de Sentinel-2 (última imatge clara: <b id=\"dd-s2\">–</b>).": "These images are just for viewing: the snow figures on the home page come from Sentinel-2 (latest clear image: <b id=\"dd-s2\">–</b>)."
+ "Aquestes imatges són només per mirar: les xifres de neu de la portada surten de Sentinel-2 (última imatge clara: <b id=\"dd-s2\">–</b>).": "These images are just for viewing: the snow figures on the home page come from Sentinel-2 (latest clear image: <b id=\"dd-s2\">–</b>).",
+ "Zona Pro": "Pro area",
+ "Accés privat, amb contrasenya": "Private access, password required",
+ "Connectant…": "Connecting…",
+ "Ara mateix no està disponible. Torna-ho a provar més tard.": "Not available right now. Please try again later."
 }
