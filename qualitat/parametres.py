@@ -12,6 +12,7 @@ Després d'executar-lo, cal tornar a generar les traduccions: python scripts/idi
 import ast
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -77,6 +78,12 @@ BETA = '<a class="beta" href="com-funciona.html#estat-validacio" title="Estimaci
 ESTATS = {'ok': '<span class="estat-ok">Validat</span>', 'propi': '<span class="estat-ok">Validació pròpia</span>',
           'pub': 'Publicat', 'oficial': 'Font oficial', 'conv': 'Convenció', 'triat': 'Valor triat, sense prova pròpia', 'glob': 'Dins la validació global', 'beta': BETA,
           'contrast': '<span class="estat-ok">Contrast propi</span>'}   # comparat amb les nostres pròpies imatges, no amb mesures independents
+
+
+def llindars_viirs():
+    with open(os.path.join(ARREL, 'qualitat', 'viirs', 'llindars.json'), encoding='utf-8') as fh:
+        v = [math.ceil(x) for sat in json.load(fh)['llindars'].values() for mes in sat.values() for x in mes.values()]
+    return n(min(v)), n(max(v))
 
 
 def files():
@@ -167,6 +174,8 @@ def files():
              n(ep['alt_min']), ep['nevades']['amb_neu_nova_pct'], ep['gruix_cm'], ep['sense_marca']['amb_neu_nova_pct'],
              ep['fusions']['amb_baixada_pct'], ep['gruix_cm'], ep['sense_marca']['amb_baixada_pct'])) if ep else 'Sense validar', 'beta'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Neu MODIS', 'NDSI_Snow_Cover ≥ %s' % py('scripts/clima_neu.py', 'NDSI_MODIS'), 'scripts/clima_neu.py', 'Hall et al. (2002). Validació amb les estacions: 86,8 % d\'encert, kappa 0,74', 'ok'),
+        ('Clima (MODIS, ERA5-Land, estacions)', 'Neu als hiverns des del 2024-25 (VIIRS)', 'NDSI Snow Cover ≥ %s–%s %%, segons la zona i el mes' % llindars_viirs(), 'scripts/clima_viirs.py',
+         'Ajust nostre perquè doni la mateixa superfície que MODIS del 2017-18 al 2021-22. Comparat amb Sentinel-2, millora al novembre i al desembre i queda gairebé igual al gener i al febrer', 'contrast'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Dia MODIS vàlid', '≥ %s %% sense núvols' % n(round(100 * py('scripts/clima_neu.py', 'MIN_CLAR'))), 'scripts/clima_neu.py', 'Els dies que la compleixen s\'assemblen més a Sentinel-2 (error quadràtic de 8,6 a 7,1 punts)', 'triat'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Albedo de la neu', 'Només píxels amb NDSI ≥ %s' % n(py('scripts/clima_neu.py', 'NDSI_ALBEDO') / 100), 'scripts/clima_neu.py', 'Filtre nostre per treure bosc i clapes, sense prova separada', 'beta'),
         ('Clima (MODIS, ERA5-Land, estacions)', 'Isoterma de 0 °C', 'Recta temperatura–altitud, %s estacions XEMA fixes ≥ %s m, des del 2002-03' % (len(py('scripts/clima_neu.py', 'XEMA_FIXES')), n(py('scripts/clima_neu.py', 'XEMA_ALT_MIN'))), 'scripts/clima_neu.py', 'Gradient lineal, mètode estàndard. Sempre les mateixes estacions, perquè els canvis de la xarxa no alterin la sèrie. Correlació de 0,96 amb la isoterma d\'hivern d\'ERA5 (Hersbach et al., 2020). Sense comparar amb sondejos', 'pub'),

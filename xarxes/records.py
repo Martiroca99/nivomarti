@@ -227,6 +227,10 @@ def records_modis(temp, actual=None, i=None):
     if i is None:
         return []
     d = date(actual, 10, 1) + timedelta(days=i)
+    # Els hiverns des del 2024-25 són de VIIRS (scripts/clima_viirs.py): amb un altre satèl·lit, un rècord just no es pot donar per segur
+    c = t['modis'].get('correccio')
+    if c and c['des_de'] <= d.isoformat() <= c['fins']:
+        return []
     dia = (d.month, d.day)
     out = []
     r = record_nivell(temp, actual, ZONA, dia, absolut=False)

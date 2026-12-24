@@ -1018,7 +1018,11 @@
         var cl = tA.modis.clar, i = cl ? Math.round((parseData(ez.data) - parseData(tA.inici)) / 86400000) : -1;
         if (i >= 0 && cl[i] != null && cl[i] < 50) { span(tit, ' '); span(tit, textNuvols(tA, i), 'sem-font sem-avis'); }
         if (contradiu(tA, zona)) { span(tit, ' '); span(tit, 'En aquesta zona MODIS i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
-        else if (ind.zones.some(function (z) { return contradiu(tA, z); })) { span(tit, ' '); span(tit, 'Aquesta temporada MODIS dona força més neu que Sentinel-2 en algunes zones: ho estem revisant.', 'sem-font sem-avis'); }
+        else if (ind.zones.some(function (z) { return contradiu(tA, z); })) { span(tit, ' '); span(tit, 'Aquesta temporada MODIS dona força més neu que Sentinel-2 en algunes zones: hi val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
+        // Amb VIIRS contra una referència de MODIS, un rècord just no és segur: indicadors_neu.py el deixa en «extrema»
+        if (tA.modis.correccio && ind.zones.some(function (z) { return av[z] && av[z].classe === '3' && av[z].percentil === 0; })) {
+          span(tit, ' '); span(tit, 'De novembre a febrer les dades són de VIIRS i no de MODIS: per això no es donen rècords de poca neu.', 'sem-font sem-avis');
+        }
       }, function () {});
     }
     // Franja: una fila per zona (la de dalt, tot el Pirineu), un color per dia
@@ -1126,7 +1130,7 @@
     if (da.prediu) {
       frases(fr, [netejaNom(zona) + ':', 'els desembres amb poca neu solen anar seguits d\'abrils amb poca neu (correlació ' + r2d(da.r) + ', p ' + pv(da.p) + ').']);
     } else {
-      frases(fr, [netejaNom(zona) + ':', 'de ' + nb + ' desembres amb poca neu, ' + (b.baix < nb / 3 ? 'només ' : '') + b.baix + ' van acabar amb un abril pobre i ' + b.alt + ' amb un abril dels més nevats.']);
+      frases(fr, [netejaNom(zona) + ':', 'de ' + nb + ' desembres amb poca neu, ' + (b.baix < nb / 3 ? 'només ' : '') + b.baix + (b.baix === 1 ? ' va' : ' van') + ' acabar amb un abril pobre i ' + b.alt + ' amb un abril dels més nevats.']);
     }
     // Mapa de calor: una barra apilada per casella (u = 1); y guarda la correlació per al CSV
     var sets = [];

@@ -237,6 +237,7 @@ def un(base, dades, cas):
 EXTREMS = [("l'oest de l'Aragó", 1, 0, 'c.lng < -0.8', [42.6, -0.4]), ('dalt de tot de França', 0, 1, 'c.lat > 42.97', [42.75, 1.3]),
            ("l'est de França", -1, 0, 'c.lng > 2.65', [42.55, 2.3]), ('el sud del Pirineu', 0, -1, 'c.lat < 42.15', [42.4, 1.5])]
 MOU = [('index.html', 360, 740), ('index.html', 412, 915), ('index.html', 844, 390)]
+TARD = [('index.html', 390, 844), ('en/index.html', 360, 740)]    # a les pàgines de les regions, Leaflet sempre espera comu.js
 
 
 def mou(base, dades, cas):
@@ -306,11 +307,44 @@ def mou(base, dades, cas):
     return errors
 
 
+def tard(base, dades, cas):
+    """El 24-12-2026, si comu.js arribava just abans de crear-se el mapa de la portada (acabat de publicar, o amb poca cobertura),
+    li posava els dos dits: un dit ja no el movia. Aquí comu.js arriba tard, i també abans que Leaflet, a posta."""
+    pag, w, h = cas
+    nom, errors = '%s %dx%d, comu.js tard' % cas, []
+    with sync_playwright() as pw:
+        br, p = pagina(pw, base, dades, w, h, errors, nom)
+        p.add_init_script("""(() => { let l; Object.defineProperty(window, 'L', { configurable: true, get: () => l, set: (v) => { l = v; const f = v.map;
+            v.map = function (a, b) { const m = f.call(this, a, b); if (a === 'mapa-int') { window.__mapa = m; window.__ganxo = !!v.Map._qaDosDits; } return m; }; } }); })()""")
+
+        aturats = []
+        p.route('**/comu.js*', aturats.append)
+        p.goto(base + pag, wait_until='commit')
+        p.wait_for_function('!!(window.L && window.L.map)')
+        p.wait_for_timeout(300)
+        for r in aturats:
+            r.continue_()
+        p.wait_for_load_state('load')
+        p.evaluate("document.getElementById('mapa-neu').scrollIntoView()")
+        p.wait_for_function('!!window.__mapa')
+        p.wait_for_timeout(1500)
+        r = p.evaluate("""({ ganxo: __ganxo, unDit: __mapa.dragging.enabled(), amplia: !!document.querySelector('#mapa-int.mg-pot .mg-obre') })""")
+        if not r['ganxo']:
+            errors.append('%s: la prova ja no fa arribar comu.js abans que el mapa' % nom)
+        if not r['unDit']:
+            errors.append('%s: el mapa no es mou amb un dit' % nom)
+        if not r['amplia']:
+            errors.append("%s: falta el botó d'ampliar" % nom)
+        print('%s: %s' % (nom, 'MALAMENT' if errors else 'bé'))
+        br.close()
+    return errors
+
+
 def main():
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Silenci, directory=ARREL))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base, dades = 'http://127.0.0.1:%d/' % srv.server_port, estacions()
-    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES), (mou, MOU)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
+    casos = [(f, c) for f, l in ((un, CASOS), (capes, ALTRES), (mou, MOU), (tard, TARD)) for c in l if len(sys.argv) < 2 or sys.argv[1] in '%s %s %dx%d' % ((f.__name__,) + c)]
 
     def prova(fc):
         try:
