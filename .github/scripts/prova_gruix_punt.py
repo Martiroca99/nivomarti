@@ -5,6 +5,7 @@ mateix punt i el mateix dia el mòbil en podia dir 140 cm i l'ordinador, 170. Ar
 gruix.js). Es comprova amb els mapes d'aquí i lectures inventades (les de prova_mapa_gran.py):
   - Gruix.imatge().punt (el mapa sol, sense la pàgina): el mateix a uns quants milers de punts, a Catalunya i a Andorra, i també a la seva pàgina;
   - Gruix.htmlPunt (la fitxa del mapa): el mateix text avui i en dies passats, en gruix total, canvi i neu nova;
+  - Gruix.punt (d'on surt «Com ha evolucionat», gruix-evolucio.js): el mateix gruix, altitud, orientació i patró, i el botó a la fitxa;
   - Gruix.ruta (el gràfic del planificador): el mateix a cada punt de les rutes publicades, que hi podien diferir fins a 42 cm;
   - que la fitxa oberta amb un toc no torna a dir «Calculant…» quan el mapa es recol·loca (Leaflet hi reescriu el text del principi);
   - que sense xarxa el mòbil diu el valor del píxel pintat i no es queda «Calculant…».
@@ -58,6 +59,16 @@ PINTAT = """() => {
   return q && [q[1], q[2]];
 }"""
 FITXES = "() => [...document.querySelectorAll('.punt-pop')].map((e) => e.textContent)"
+
+# El que fa servir l'evolució d'un punt per refer-ne els altres dies
+PUNT = """async () => {
+  const surt = [];
+  for (let i = 0; i < 60; i++) {
+    const o = Gruix.punt(42.3 + (i * 7 % 40) * 0.0125, 0.7 + i * 0.03);
+    surt.push(o && [o.lat.toFixed(9), o.lon.toFixed(9), o.d, o.passat, await o.valor().catch(() => null)]);
+  }
+  return surt;
+}"""
 
 RUTES = """async (rutes) => {
   const d = (await (await fetch('dades/actual.json')).json()).mapa.data, surt = {};
@@ -149,6 +160,12 @@ def main():
                 mal.append('fitxa, %s, %s: gairebé no hi ha res per comparar (%s)' % (dia or 'avui', mode, plens[:2]))
             if dif:
                 mal.append('fitxa, %s, %s: %d textos diferents: %s' % (dia or 'avui', mode, len(dif), dif[:2]))
+            punts = [pg.evaluate(PUNT) for pg in (ordinador, mobil)]
+            plens = sum(1 for x in punts[0] if x and x[4] and x[4]['g'])
+            dif = [(a, b) for a, b in zip(*punts) if a != b]
+            print('evolució, %s: %d punts amb neu, %d de diferents' % (dia or 'avui', plens, len(dif)))
+            if plens < 5 or dif:
+                mal.append('evolució, %s: %d punts amb neu i %d de diferents: %s' % (dia or 'avui', plens, len(dif), dif[:2]))
         br1.close()
         br2.close()
 

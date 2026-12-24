@@ -3,5 +3,7 @@ include: [".well-known"]
 # Fitxers del repositori que cap pàgina no baixa: no es publiquen, perquè el web no pot passar d'1 GB (docs/pes-repositori.md)
 exclude:
   - xarxes/reels-marti
+  - xarxes/reels-dia
+  - xarxes/hf
   - qualitat
   - android

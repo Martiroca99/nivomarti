@@ -6,7 +6,8 @@
   - xips amb el text descentrat («Total»); botons de la crònica en dues ratlles; franges buides; fórmules partides;
   - pàgina més ampla que la pantalla;
   - fitxa de lloc d'«A la muntanya»: targetes i filtres dins de la pantalla, també amb el grau més llarg («Considerable»);
-  - menú «Altres regions» sencer, dret, girat i a l'ordinador.
+  - menú «Altres regions» sencer, dret, girat i a l'ordinador;
+  - la fletxa de les rajoles d'«Avui al Pirineu» no trepitja l'etiqueta; la temporada d'Hidrologia, traduïda.
 
 python3 .github/scripts/prova_talls_mobil.py   (cal: pip install playwright && playwright install chromium)
 """
@@ -60,6 +61,11 @@ MENU = r"""() => { const d = document.getElementById('regions'); d.open = false;
     ok(b.width && b.left >= 0 && b.right <= document.documentElement.clientWidth ? null : 'el menú «Altres regions» surt de la pantalla: ' + Math.round(b.left) + '-' + Math.round(b.right)); }, 200)); }"""
 
 
+# «Avui al Pirineu»: la fletxa › de cada rajola no trepitja l'etiqueta («Avalanche danger», 24-12-2026)
+FLETXA = r"""() => [...document.querySelectorAll('a.rd-k')].filter(k => k.checkVisibility()).map(k => { const c = k.getBoundingClientRect(), g = document.createRange(), et = k.querySelector('.rd-et');
+  g.selectNodeContents(et); return [...g.getClientRects()].some(t => t.top < c.top + 20 && t.right > c.right - 16) ? 'la fletxa trepitja «' + et.textContent.trim() + '»' : null; }).filter(Boolean)"""
+
+
 class Silenci(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -98,7 +104,7 @@ def main():
                 pg.set_viewport_size({'width': w, 'height': 800})
                 pg.wait_for_timeout(350)
                 errors += ['%s, fitxa, a %d px: %s' % (nom, w, e) for e in pg.evaluate(FITXA, grau)]
-        for nom in ('index.html', 'en/index.html', 'arago/index.html'):
+        for nom in ('index.html', 'es/index.html', 'en/index.html', 'arago/index.html'):
             pg.goto(base + nom, wait_until='load', timeout=45000)
             for w, h in ((320, 700), (390, 844), (667, 375), (844, 390), (1024, 768), (1440, 900)):
                 pg.set_viewport_size({'width': w, 'height': h})
@@ -106,6 +112,13 @@ def main():
                 e = pg.evaluate(MENU)
                 if e:
                     errors.append('%s a %dx%d: %s' % (nom, w, h, e))
+                errors += ['%s a %dx%d: %s' % (nom, w, h, x) for x in pg.evaluate(FLETXA)]
+        # Els desplegables que omple el codi, traduïts també (a Hidrologia, en anglès, deia «2026-27 (actual)»)
+        pg.goto(base + 'en/hidrologia.html', wait_until='load', timeout=45000)
+        pg.wait_for_function("document.querySelectorAll('#h-temp option').length > 1", timeout=15000)
+        pg.wait_for_timeout(1000)
+        if '(actual)' in pg.evaluate("document.getElementById('h-temp').innerText"):
+            errors.append('en/hidrologia.html: «(actual)» sense traduir')
         br.close()
     srv.shutdown()
     for e in errors:
