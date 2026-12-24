@@ -1,19 +1,25 @@
 name: Tuits a X
 
-# Publica a X (Twitter) les xifres d'una imatge clara nova de Sentinel-2 i la crònica setmanal de cada dilluns
-# (xarxes/tuit.py). Només llegeix el que el web ja ha calculat: no fa servir Earth Engine.
-# S'engega quan s'acaba «Targeta per a xarxes» (la targeta img/og.jpg ja és la del dia).
-# Publica a través de Buffer (pla gratuït): cal el secret BUFFER_API_KEY i la variable del repositori X_ACTIU = «si».
-# (Alternativa de pagament: els quatre secrets X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN i X_ACCESS_SECRET de l'API d'X.)
-# Sense això, només escriu al registre els tuits que tocarien.
+# Publica a X (Twitter), a través de Buffer (pla gratuït):
+#   - els cinc tuits de cada dia, a les 9.00, 11.30, 14.00, 17.30 i 20.30 h (xarxes/x_dia.py els escriu i en fa la imatge;
+#     xarxes/x_publica.py els programa a Buffer, que fa de rellotge perquè GitHub executa tard les tasques);
+#   - a part, una imatge clara nova de Sentinel-2 i la crònica de cada dilluns (xarxes/tuit.py).
+# Només llegeix el que el web ja ha calculat i el gruix de neu de les estacions XEMA: no fa servir Earth Engine.
+# La primera execució del matí programa tot el dia; les altres no troben res pendent i acaben en segons.
+# Cal el secret BUFFER_API_KEY i la variable del repositori X_ACTIU = «si». Sense això només ensenya els tuits que tocarien.
+# Per aturar-ho: X_ACTIU = «no» (els ja programats s'han d'esborrar a Buffer).
+# (Alternativa de pagament per als tuits de novetat: els quatre secrets X_* de l'API d'X.)
 on:
+  schedule:
+    - cron: '40 6 * * *'
+    - cron: '10 9 * * *'
   workflow_run:
     workflows: ['Targeta per a xarxes']
     types: [completed]
   workflow_dispatch:
     inputs:
       mode:
-        description: 'mostra = només ensenya els tuits; comprova = prova la clau de Buffer; publica = publica els que toquin'
+        description: 'mostra = només ensenya els tuits (queden com a artefacte); comprova = prova la clau de Buffer; publica = publica els que toquin'
         default: mostra
         type: choice
         options: [mostra, comprova, publica]
@@ -27,9 +33,16 @@ concurrency:
 
 jobs:
   tuit:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_CANAL: ${{ vars.BUFFER_CANAL }}
+      X_API_KEY: ${{ secrets.X_API_KEY }}
+      X_API_SECRET: ${{ secrets.X_API_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,39 +55,103 @@ jobs:
       - name: Instal·la les biblioteques
         run: pip install -c requirements.txt pillow requests requests-oauthlib
 
+      - name: Prova la clau de Buffer
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'comprova'
+        run: |
+          python xarxes/tuit.py --comprova
+          python xarxes/x_publica.py --cua
+
       - name: Les dades han de passar la mateixa prova que el web
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'comprova'
         run: bash .github/scripts/espera_dades.sh
 
-      - name: Publica els tuits que toquin
+      - name: Què toca fer
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'comprova'
         env:
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_CANAL: ${{ vars.BUFFER_CANAL }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           ACTIU: ${{ vars.X_ACTIU }}
           MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'publica' }}
         run: |
-          if [ "$MODE" = "comprova" ]; then
-            python xarxes/tuit.py --comprova
-            exit $?
-          fi
-          if [ "$MODE" = "publica" ] && [ "$ACTIU" = "si" ] && { [ -n "$BUFFER_API_KEY" ] || { [ -n "$X_API_KEY" ] && [ -n "$X_ACCESS_SECRET" ]; }; }; then
-            fallat=0
-            python xarxes/tuit.py --publica || fallat=1
+          PUBLICA=no
+          if [ "$MODE" = "publica" ] && [ "$ACTIU" = "si" ] && { [ -n "$BUFFER_API_KEY" ] || { [ -n "$X_API_KEY" ] && [ -n "$X_ACCESS_SECRET" ]; }; }; then PUBLICA=si; fi
+          HORES=$(python xarxes/x_publica.py --pendents)
+          if [ "$MODE" = "mostra" ]; then HORES=09:00,11:30,14:00,17:30,20:30; fi
+          # Els cinc del dia només surten per Buffer
+          if [ "$PUBLICA" = "si" ] && [ -z "$BUFFER_API_KEY" ]; then HORES=; fi
+          echo "PUBLICA=$PUBLICA" >> "$GITHUB_ENV"
+          echo "HORES=$HORES" >> "$GITHUB_ENV"
+          echo "Publica: $PUBLICA. Franges pendents: ${HORES:-cap}."
+
+      - name: Tuits de novetat (imatge nova o crònica)
+        if: env.PUBLICA != ''
+        run: |
+          if [ "$PUBLICA" = "si" ]; then
+            python xarxes/tuit.py --publica || echo "FALLAT=1" >> "$GITHUB_ENV"
           else
-            echo "Mode de prova (X_ACTIU=${ACTIU:-buit}): no es publica res."
+            echo "Mode de prova: no es publica res."
             python xarxes/tuit.py
-            exit 0
           fi
+
+      - name: Instal·la les fonts, el diccionari català i les biblioteques d'imatge
+        if: env.HORES != ''
+        run: |
+          pip install -c requirements.txt numpy rasterio
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca > /dev/null
+
+      - name: Gruix de neu de les estacions (XEMA)
+        if: env.HORES != ''
+        continue-on-error: true                     # sense gruixos, la franja de les 9 h surt de la reserva
+        run: |
+          B=https://analisi.transparenciacatalunya.cat/resource
+          D=$(date -u -d '96 hours ago' +%Y-%m-%dT%H:%M:%S)
+          curl -sS --fail -m 90 -G "$B/nzvn-apee.json" \
+            --data-urlencode "\$select=codi_estacio, valor_lectura, data_lectura, codi_estat" \
+            --data-urlencode "\$where=codi_variable='38' AND data_lectura >= '$D'" \
+            --data-urlencode "\$order=data_lectura" --data-urlencode "\$limit=50000" -o /tmp/lectures.json
+          curl -sS --fail -m 90 -G "$B/yqwd-vj5e.json" \
+            --data-urlencode "\$select=codi_estacio, nom_estacio, altitud, nom_comarca" \
+            --data-urlencode "\$limit=1000" -o /tmp/estacions.json
+          node xarxes/instagram_xema.js /tmp/lectures.json /tmp/estacions.json /tmp/xema.json
+
+      - name: Fa els tuits del dia
+        if: env.HORES != ''
+        run: python xarxes/x_dia.py --hores "$HORES" --out /tmp/x --xema /tmp/xema.json
+
+      - uses: actions/upload-artifact@v4
+        if: env.HORES != ''
+        with:
+          name: tuits-del-dia
+          path: /tmp/x
+          retention-days: 7
+
+      # Buffer agafa les imatges per adreça pública: van a la branca «x-diari», sense historial
+      - name: Programa els tuits del dia a Buffer
+        if: env.HORES != '' && env.PUBLICA == 'si'
+        run: |
+          cd /tmp/x
+          git init -q -b x-diari
           git config user.name "actualitzacio-neu[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dades/xarxes_x.json 2>/dev/null || true
-          if git diff --cached --quiet; then echo "Cap canvi d'estat."; exit $fallat; fi
+          git add -A
+          git commit -q -m "Tuits del $(TZ=Europe/Madrid date +%Y-%m-%d)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x-diari
+          export X_IMATGES="https://raw.githubusercontent.com/${{ github.repository }}/$(git rev-parse HEAD)"
+          cd "$GITHUB_WORKSPACE"
+          python xarxes/x_publica.py --programa /tmp/x || echo "FALLAT=1" >> "$GITHUB_ENV"
+
+      - name: Desa què s'ha publicat
+        if: env.PUBLICA == 'si'
+        run: |
+          git config user.name "actualitzacio-neu[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dades/xarxes_x.json
+          if git diff --cached --quiet; then echo "Cap canvi d'estat."; exit 0; fi
           git commit -q -m "Tuits publicats a X ($(date -u +%Y-%m-%d)) [skip ci]"
           for intent in 1 2 3; do
-            if git push origin HEAD:main; then exit $fallat; fi
+            if git push origin HEAD:main; then exit 0; fi
             git pull -q --rebase origin main
           done
           exit 1
+
+      - name: Avisa si algun tuit no ha sortit
+        if: env.FALLAT == '1'
+        run: exit 1

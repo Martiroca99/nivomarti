@@ -54,7 +54,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=849e649e">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1060,24 +1060,34 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="com-funciona.html#ind-solana" title="Quants metres més amunt comença la neu a les solanes (sud) que a les obagues (nord), comparat amb totes les imatges Sentinel-2 des del 2017. Al conjunt del Pirineu, la diferència sol créixer com més dies fa que no neva (correlació de Spearman 0,29): el sol fon abans les solanes." aria-label="Com es calcula la diferència entre solana i obaga"></a></span></div>
   </div>
   <p class="procedencia">Font: Sentinel-2 (ESA/Copernicus), mètode v2.0 · contrastat amb 18 estacions XEMA (<a href="validacio.html">validació</a>) · <a href="com-funciona.html#parametres">tots els paràmetres</a> · <a href="sobre.html#citar">com citar-ho</a></p>
-  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
+  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, imatge original i NDSI de costat (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>La cota dia a dia, entre imatges Sentinel-2</b><span>Com puja i baixa la cota cada dia, amb un satèl·lit menys detallat (VIIRS, 500 m)</span></summary>
+    <summary><b>La neu dia a dia, entre imatges Sentinel-2</b><span>La imatge original de cada dia i la neu que s'hi detecta, amb un satèl·lit menys detallat (VIIRS, 500 m)</span></summary>
     <div class="dd-cos">
-      <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies (més sovint a la meitat est, on se solapen dues òrbites) i sovint troba núvols. Els satèl·lits VIIRS de la NASA, successors de MODIS, passen cada dia amb píxels de 500 m: en calculem la cota de neu i la pintem sobre el relleu. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
-      <div class="dd-dies xips" id="dd-dies" aria-label="Dia"></div>
+      <p class="dd-intro">Sentinel-2 és la referència (20 m), però passa cada 5 dies i sovint troba núvols. VIIRS, de la NASA, passa cada dia amb menys detall. Tria un dia i compara el que es veia des de l'espai amb la neu que hi detecta l'índex NDSI. <a class="beta" href="com-funciona.html#estat-validacio" title="Estimació encara no validada. Mira l'estat de validació de cada dada.">BETA</a></p>
+      <div class="dd-dies xips" id="dd-dies" role="group" aria-label="Dia"></div>
+      <div class="dd-parell">
+        <figure class="dd-fig">
+          <figcaption><b>Imatge original</b> <span>color real</span></figcaption>
+          <div class="dd-mapa dd-mapa-foto" id="dd-foto"><p class="carregant">Carregant…</p></div>
+          <p class="dd-clau">Compte: aquí la neu i els núvols es veuen igual de blancs.</p>
+        </figure>
+        <figure class="dd-fig">
+          <figcaption><b>Neu detectada</b> <span>índex NDSI</span></figcaption>
+          <div class="dd-mapa" id="dd-mapa"><p class="carregant">Carregant…</p></div>
+          <p class="dd-clau dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> <span>neu (NDSI de 0,4 a 1)</span></span> <span class="dd-ll"><i class="dd-q-nuvol"></i> <span>núvol: no es veu</span></span> <span class="dd-ll"><i class="dd-q-res"></i> <span>sense neu</span></span></p>
+        </figure>
+      </div>
+      <p class="dd-punt" id="dd-punt" aria-live="polite">Toca un punt de qualsevol dels dos mapes per veure'l a l'altre.</p>
       <div class="dd-xifres">
         <div class="xifra" data-origen="viirs"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
         <div class="xifra"><span class="etiqueta">Terreny nevat (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
       </div>
-      <div class="dd-mapa" id="dd-mapa"><p class="carregant">Carregant…</p></div>
-      <p class="nota-grafic dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> per sobre de la cota del dia <span><i class="dd-q-nuvol"></i> núvols o dia dubtós</span></span>
-        <label class="dd-orig-et"><input type="checkbox" id="dd-orig"> Mostra la imatge original de VIIRS (500 m)</label></p>
       <p class="nota-grafic">Última imatge Sentinel-2: <b id="dd-s2">–</b> · si les xifres no coincideixen, mana Sentinel-2.</p>
       <details class="plec"><summary>Com es calcula</summary>
-        <p>Cada dia baixem el producte de neu de VIIRS (satèl·lits SNPP, NOAA-20 i NOAA-21, NDSI Snow Cover) que la NASA publica poques hores després de cada passada (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). Un píxel és neu si l'NDSI és de 0,4 o més, el mateix llindar que la sèrie MODIS de Clima i tendències; si algun satèl·lit el veu sense núvols, compta. Un dia és dubtós (no es pinta) si més del 15 % del terreny vist té un NDSI entre 0,1 i 0,4, senyal típic de boira o de núvol prim.</p>
-        <p>Amb els píxels vistos calculem el % nevat per franja de 100 m i la cota de neu (on la corba passa del 50 %) de cada zona i orientació, amb el mateix ajust que Sentinel-2 (cota regional de neu, Krajčí et al. 2014). El mapa pinta el terreny que queda per sobre d'aquesta cota en el relleu de 30 m (Copernicus DEM): és un mapa modelat, no observat píxel a píxel. Les zones amb més de la meitat tapada per núvols surten en gris.</p>
-        <p>Validació (sense Earth Engine): la regla del dia dubtós es va triar amb les temporades 2017-18 a 2020-21. Comprovada amb les de 2021-22 en endavant (83 dies en què Sentinel-2 i VIIRS veien la mateixa zona), la cota de VIIRS va quedar de mitjana a 66 m de la de Sentinel-2, i el 96 % de les vegades a menys de 200 m. Els píxels de 500 m barregen terreny de centenars de metres de desnivell (<a href="validacio.html#s2-modis">per què</a>): per a un punt concret, mana Sentinel-2.</p>
+        <p>L'NDSI compara la llum verda, que la neu reflecteix molt, amb la infraroja d'ona curta, que gairebé no reflecteix. Els núvols, en canvi, reflecteixen totes dues: per això l'índex els pot separar. Fem servir el producte de neu de VIIRS (satèl·lits SNPP, NOAA-20 i NOAA-21, NDSI Snow Cover) que la NASA publica poques hores després de cada passada (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). Un píxel és neu si l'NDSI és de 0,4 o més, el mateix llindar que la sèrie MODIS de Clima i tendències; si algun satèl·lit el veu sense núvols, compta. La imatge original és la del satèl·lit que aquell dia veia més bé les zones; el mapa de neu combina tots els que van passar, i per això els núvols poden no coincidir del tot. Alguns núvols, sobretot els de gel, encara es poden confondre amb neu: la imatge original serveix per comprovar-ho.</p>
+        <p>Amb els píxels vistos calculem el % nevat per franja de 100 m i la cota de neu (on la corba passa del 50 %) de cada zona, amb el mateix ajust que Sentinel-2 (cota regional de neu, Krajčí et al. 2014). El % de terreny nevat suposa que la part tapada té la mateixa neu que la part vista de la mateixa altitud. No donem cap xifra si més de la meitat de la zona és tapada, ni els dies dubtosos: quan més del 15 % del terreny vist té un NDSI entre 0,1 i 0,4, senyal típic de boira o de núvol prim.</p>
+        <p>Validació (sense Earth Engine): la regla del dia dubtós es va triar amb les temporades 2017-18 a 2020-21. Comprovada amb les de 2021-22 en endavant (83 dies en què Sentinel-2 i VIIRS veien la mateixa zona), la cota de VIIRS va quedar de mitjana a 66 m de la de Sentinel-2, i el 96 % de les vegades a menys de 200 m. No donem la cota per orientacions: un píxel de 500 m barreja obaga i solana. En 106 dies comparats amb Sentinel-2, la cota de la solana era uns 250 m més amunt que la de l'obaga, i VIIRS en donava només 50 (<a href="validacio.html#s2-modis">per què</a>). Per a un punt concret, mana Sentinel-2.</p>
       </details>
     </div>
   </details>
@@ -3613,7 +3623,7 @@ quanScripts(function () {
         poques: function (p, n) { return (/^1(1|\D)/.test(p) ? 'L\'' : 'El ') + p + ' de l\'habitual surt de comparar només ' + n + ' temporades anteriors; en calen 5 per donar la posició.'; },
         quan: function (d, n) { return d + ', fa ' + n + ' dies'; },
         pocVista: function (p) { return 'En aquesta imatge no es veia el ' + p + ' de la zona: per això no es compara amb altres dies.'; },
-        judici: { molt_menys: 'Molt menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
+        judici: { molt_menys: 'Molta menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
         kmSols: function (k, d) { return k + ' de neu ' + d + '.'; },
         cotaCurta: function (c) { return 'La cota de neu era cap als ' + c + '.'; }, iniciCurt: function (c) { return 'La neu començava cap als ' + c + '.'; },
         avui: 'avui', dema: 'demà', elDia: el,
@@ -4047,7 +4057,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=10" defer></script>
-<script src="diari.js?v=13" defer></script>
+<script src="diari.js?v=14" defer></script>
 <script src="targeta.js?v=23" defer></script>
 </body>
 </html>

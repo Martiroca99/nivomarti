@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <base href="../">
-  <script src="i18n/en.js?v=5717ad6d"></script>
+  <script src="i18n/en.js?v=8e68d2f9"></script>
   <script src="i18n/idioma.js?v=14"></script>
   <script>/* Transició entre pàgines (app al mòbil): aquí comu.js arriba al final, així que la barra de pestanyes encara no hi és
      quan la pàgina es mostra. Es manté quieta la de la pàgina d'abans fins que surt la nova (com a màxim 1,2 s). */
@@ -55,7 +55,7 @@
   @media (prefers-color-scheme: dark) { :root:not([data-tema="clar"]) .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; } }
   :root[data-tema="fosc"] .leaflet-container path.focus-vel { fill: #020617; fill-opacity: .5; }
   @media (prefers-reduced-motion: reduce) { .leaflet-pane.focus-zona { transition: none; } }</style>
-  <link rel="stylesheet" href="estil.min.css?v=849e649e">
+  <link rel="stylesheet" href="estil.min.css?v=b6a1cea5">
   <style>
     /* Portada (des. 2026): les frases curtes d'«Avui al Pirineu» (rècord, Nadal) no es justifiquen (en línies
        curtes feien forats grans entre paraules) i el peu reparteix els enllaços en línies iguals (abans
@@ -1061,24 +1061,34 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
       <div class="orients" id="e-orient"><div><b>–</b>N</div><div><b>–</b>E</div><div><b>–</b>S</div><div><b>–</b>O</div></div><span class="detall" id="e-orient-nota"></span><span class="detall" id="e-solana" hidden><span id="e-solana-t"></span> <a class="boto-ajuda" href="en/com-funciona.html#ind-solana" title="How many metres higher the snow starts on south-facing slopes than on north-facing ones, compared with all Sentinel-2 images since 2017. Across the Pyrenees as a whole, the difference tends to grow the longer it has gone without snowing (Spearman correlation 0.29): the sun melts south-facing slopes first." aria-label="How the south–north difference is calculated"></a></span></div>
   </div>
   <p class="procedencia">Source: Sentinel-2 (ESA/Copernicus), method v2.0 · checked against 18 XEMA stations (<a href="en/validacio.html">validation</a>) · <a href="en/com-funciona.html#parametres">all parameters</a> · <a href="en/sobre.html#citar">how to cite</a></p>
-  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, cota sobre el relleu de 30 m (diari.js) -->
+  <!-- Dia a dia entre imatges Sentinel-2 (BETA): VIIRS diari de NASA GIBS, imatge original i NDSI de costat (diari.js) -->
   <details class="mes-context dia-a-dia" id="dia-a-dia">
-    <summary><b>The snow line day by day, between Sentinel-2 images</b><span>How the snow line rises and falls each day, from a less detailed satellite (VIIRS, 500 m)</span></summary>
+    <summary><b>Snow day by day, between Sentinel-2 images</b><span>Each day's original image and the snow detected in it, from a less detailed satellite (VIIRS, 500 m)</span></summary>
     <div class="dd-cos">
-      <p class="dd-intro">Sentinel-2 is the reference (20 m), but it passes every 5 days (more often over the eastern half, where two orbits overlap) and often meets clouds. NASA's VIIRS satellites, the successors of MODIS, pass every day with 500 m pixels: we compute their snow line and draw it on the terrain. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
-      <div class="dd-dies xips" id="dd-dies" aria-label="Day"></div>
+      <p class="dd-intro">Sentinel-2 is the reference (20 m), but it passes every 5 days and often meets clouds. NASA's VIIRS passes every day with less detail. Pick a day and compare what could be seen from space with the snow detected by the NDSI index. <a class="beta" href="en/com-funciona.html#estat-validacio" title="Estimate not yet validated. See the validation status of each figure.">BETA</a></p>
+      <div class="dd-dies xips" id="dd-dies" role="group" aria-label="Day"></div>
+      <div class="dd-parell">
+        <figure class="dd-fig">
+          <figcaption><b>Original image</b> <span>true colour</span></figcaption>
+          <div class="dd-mapa dd-mapa-foto" id="dd-foto"><p class="carregant">Loading…</p></div>
+          <p class="dd-clau">Note: snow and clouds look equally white here.</p>
+        </figure>
+        <figure class="dd-fig">
+          <figcaption><b>Detected snow</b> <span>NDSI index</span></figcaption>
+          <div class="dd-mapa" id="dd-mapa"><p class="carregant">Loading…</p></div>
+          <p class="dd-clau dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> <span>snow (NDSI 0.4 to 1)</span></span> <span class="dd-ll"><i class="dd-q-nuvol"></i> <span>cloud: not visible</span></span> <span class="dd-ll"><i class="dd-q-res"></i> <span>no snow</span></span></p>
+        </figure>
+      </div>
+      <p class="dd-punt" id="dd-punt" aria-live="polite">Tap any point on either map to see it on the other.</p>
       <div class="dd-xifres">
         <div class="xifra" data-origen="viirs"><span class="etiqueta"><span id="dd-dia-t">–</span> · <span id="dd-zona-t"></span></span><span class="valor" id="dd-cota">–</span><span class="detall" id="dd-cota-d"></span></div>
         <div class="xifra"><span class="etiqueta">Snow-covered ground (VIIRS)</span><span class="valor" id="dd-pct">–</span><span class="detall" id="dd-pct-d"></span></div>
       </div>
-      <div class="dd-mapa" id="dd-mapa"><p class="carregant">Loading…</p></div>
-      <p class="nota-grafic dd-llegenda"><span class="dd-ll"><i class="dd-q-neu"></i> above the day's snow line <span><i class="dd-q-nuvol"></i> cloud or doubtful day</span></span>
-        <label class="dd-orig-et"><input type="checkbox" id="dd-orig"> Show the original VIIRS image (500 m)</label></p>
       <p class="nota-grafic">Latest Sentinel-2 image: <b id="dd-s2">–</b> · if the figures disagree, Sentinel-2 prevails.</p>
       <details class="plec"><summary>How it is computed</summary>
-        <p>Every day we download the VIIRS snow product (SNPP, NOAA-20 and NOAA-21 satellites, NDSI Snow Cover) that NASA publishes a few hours after each pass (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). A pixel is snow if its NDSI is 0.4 or more, the same threshold as the MODIS series in Climate and trends; if any satellite sees it cloud-free, it counts. A day is doubtful (not painted) if more than 15 % of the visible ground has an NDSI between 0.1 and 0.4, the signature of fog or thin cloud.</p>
-        <p>From the visible pixels we compute the % snow-covered per 100 m band and the snow line (where the curve crosses 50 %) for each zone and aspect, with the same fit as Sentinel-2 (regional snow line elevation, Krajčí et al. 2014). The map paints the ground above that line on the 30 m terrain model (Copernicus DEM): it is a modelled map, not observed pixel by pixel. Zones more than half hidden by cloud are shown in grey.</p>
-        <p>Validation (without Earth Engine): the doubtful-day rule was chosen with the 2017-18 to 2020-21 seasons. Checked against 2021-22 onwards (83 days when Sentinel-2 and VIIRS saw the same zone), the VIIRS snow line was on average 66 m from the Sentinel-2 one, and within 200 m 96 % of the time. 500 m pixels mix ground spanning hundreds of metres of relief (<a href="en/validacio.html#s2-modis">why</a>): for a specific spot, Sentinel-2 prevails.</p>
+        <p>NDSI compares green light, which snow reflects strongly, with shortwave infrared, which it barely reflects. Clouds reflect both, so the index can tell them apart. We use the VIIRS snow product (SNPP, NOAA-20 and NOAA-21 satellites, NDSI Snow Cover) that NASA publishes a few hours after each pass (<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">GIBS</a>). A pixel is snow if its NDSI is 0.4 or more, the same threshold as the MODIS series in Climate and trends; if any satellite sees it cloud-free, it counts. The original image comes from the satellite with the clearest view of the zones that day; the snow map combines all the satellites that passed, so the clouds may not match exactly. Some clouds, especially ice clouds, can still be mistaken for snow: the original image lets you check.</p>
+        <p>From the visible pixels we compute the % snow-covered per 100 m band and the snow line (where the curve crosses 50 %) for each zone, with the same fit as Sentinel-2 (regional snow line elevation, Krajčí et al. 2014). The % of snow-covered ground assumes that the hidden part has the same snow as the visible part at the same altitude. We give no figure if more than half of the zone is hidden, nor on doubtful days: when more than 15 % of the visible ground has an NDSI between 0.1 and 0.4, a typical sign of fog or thin cloud.</p>
+        <p>Validation (without Earth Engine): the doubtful-day rule was chosen with the 2017-18 to 2020-21 seasons. Checked against 2021-22 onwards (83 days when Sentinel-2 and VIIRS saw the same zone), the VIIRS snow line was on average 66 m from the Sentinel-2 one, and within 200 m 96 % of the time. We do not give the snow line by aspect: a 500 m pixel blends shady and sunny slopes. On 106 days compared with Sentinel-2, the snow line on sunny slopes was about 250 m higher than on shady ones, and VIIRS gave only 50 (<a href="en/validacio.html#s2-modis">why</a>). For a specific spot, Sentinel-2 prevails.</p>
       </details>
     </div>
   </details>
@@ -3613,7 +3623,7 @@ quanScripts(function () {
         poques: function (p, n) { return (/^1(1|\D)/.test(p) ? 'L\'' : 'El ') + p + ' de l\'habitual surt de comparar només ' + n + ' temporades anteriors; en calen 5 per donar la posició.'; },
         quan: function (d, n) { return d + ', fa ' + n + ' dies'; },
         pocVista: function (p) { return 'En aquesta imatge no es veia el ' + p + ' de la zona: per això no es compara amb altres dies.'; },
-        judici: { molt_menys: 'Molt menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
+        judici: { molt_menys: 'Molta menys neu de l\'habitual per l\'època', menys: 'Menys neu de l\'habitual per l\'època', normal: 'La neu habitual per l\'època', mes: 'Més neu de l\'habitual per l\'època', molt_mes: 'Molta més neu de l\'habitual per l\'època' },
         kmSols: function (k, d) { return k + ' de neu ' + d + '.'; },
         cotaCurta: function (c) { return 'La cota de neu era cap als ' + c + '.'; }, iniciCurt: function (c) { return 'La neu començava cap als ' + c + '.'; },
         avui: 'avui', dema: 'demà', elDia: el,
@@ -4047,7 +4057,7 @@ quanScripts(function () {
 });
 </script>
 <script src="timelapse.js?v=10" defer></script>
-<script src="diari.js?v=13" defer></script>
+<script src="diari.js?v=14" defer></script>
 <script src="targeta.js?v=23" defer></script>
 </body>
 </html>

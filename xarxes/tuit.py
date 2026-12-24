@@ -1,4 +1,4 @@
-"""Tuits automàtics per al compte d'X de La neu en xifres.
+"""Tuits de novetat per al compte d'X de La neu en xifres. Els cinc de cada dia els fan x_dia.py i x_publica.py.
 
 Dos tipus de tuit, tots dos en català i fets només amb les dades que el web ja ha calculat (cap crida a Earth Engine):
   - «imatge»: quan arriba una imatge clara nova de Sentinel-2 (dades/actual.json). Mateixes xifres que la portada i la
@@ -184,11 +184,13 @@ def url_publica(cami):
     return f'https://raw.githubusercontent.com/{REPO}/{sha or "main"}/{rel}'
 
 
-def buffer_puja(org, cami):
+def buffer_puja(org, cami, url=None):
+    """Passa una imatge a Buffer per adreça pública: la del repositori o, si es dona, «url»."""
     import requests
+    cami = cami or url
     r = requests.post(BUFFER_PUJADES, timeout=120,
                       headers={'Authorization': f'Bearer {os.environ["BUFFER_API_KEY"]}'},
-                      json={'url': url_publica(cami), 'metadata': {'name': os.path.basename(cami), 'organizationId': org}})
+                      json={'url': url or url_publica(cami), 'metadata': {'name': os.path.basename(cami), 'organizationId': org}})
     if r.status_code >= 300:
         raise SystemExit(f'Error en passar {os.path.basename(cami)} a Buffer: {r.status_code} {r.text[:500]}')
     cos = r.json()
@@ -201,19 +203,29 @@ def buffer_puja(org, cami):
     return actiu['id']
 
 
-def publica_buffer(text, imatges):
-    org, canal = buffer_canal()
-    actius = [{'image': {'id': buffer_puja(org, cami)}} for cami in imatges[:4]]
-    entrada = {'text': text, 'channelId': canal['id'], 'schedulingType': Enum('automatic'), 'mode': Enum('shareNow')}
+def crea_buffer(canal, text, actius, quan=None):
+    """Crea el tuit a Buffer: ara mateix o, si «quan» és una data amb fus horari, programat."""
+    entrada = {'text': text, 'channelId': canal, 'schedulingType': Enum('automatic'),
+               'mode': Enum('customScheduled' if quan else 'shareNow')}
+    if quan:
+        entrada['dueAt'] = quan.astimezone(ZoneInfo('UTC')).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     if actius:
-        entrada['assets'] = actius
+        entrada['assets'] = [{'image': {'id': i}} for i in actius]
     # L'entrada va escrita dins la consulta (no com a variable) per no dependre del nom intern del tipus d'entrada.
     mutacio = ('mutation { createPost(input: %s) { __typename '
                '... on PostActionSuccess { post { id } } ... on MutationError { message } } }' % gql(entrada))
     res = buffer_gql(mutacio)['createPost']
     if res.get('__typename') != 'PostActionSuccess':
         raise SystemExit(f'Buffer no ha publicat: {res.get("message") or res}')
-    return 'buffer:' + res['post']['id']
+    return res['post']['id']
+
+
+def publica_buffer(text, imatges):
+    org, canal = buffer_canal()
+    actius = [buffer_puja(org, cami) for cami in imatges[:4]]
+    ara = datetime.now(ZoneInfo('Europe/Madrid'))
+    # De matinada no el llegeix ningú: espera a les 8 h
+    return 'buffer:' + crea_buffer(canal['id'], text, actius, ara.replace(hour=8, minute=0, second=0) if ara.hour < 8 else None)
 
 
 def publica(text, imatges):
@@ -272,7 +284,7 @@ def main():
                 print(f'::error::No s\'ha pogut publicar el tuit «{tipus}»: {err}')
                 fallat = True
                 continue
-            print(f'Publicat a Buffer (id {idt[7:]}): surt al compte d\'X en pocs segons.' if idt.startswith('buffer:')
+            print(f'Publicat a Buffer (id {idt[7:]}): surt al compte d\'X en pocs segons (de matinada, a les 8 h).' if idt.startswith('buffer:')
                   else f'Publicat: https://x.com/i/status/{idt}')
             estat[tipus] = t['clau']
             with open(ESTAT, 'w', encoding='utf-8') as f:
