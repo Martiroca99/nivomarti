@@ -59,11 +59,11 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira posaMalla i aprimaTerreny a neu3d.js'); });
     const a = s.indexOf('const DPR = '), b = s.indexOf('const mediana = '); assert(a > 0 && b > a, 'no trobo la fluïdesa a neu3d.js');
     let mou = true, ara = 1000, dif = 'sourceTiles'; const soltes = [], peces = {};
-    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k) }; }
+    for (const k of ['p', 'q']) { peces[k] = { tileID: { equals: () => k === 'p', isChildOf: () => false }, releaseRTT: () => soltes.push(k), rttObjects: [] }; }
     const tm = { _tiles: peces, releaseRTT: () => soltes.push('totes') }, T = { meshSize: 128, _meshCache: { m: 1 }, tileManager: tm }, rt = { _stackDifference: () => dif };
     const mapa = { terrain: T, painter: { renderToTexture: rt }, isMoving: () => mou, triggerRepaint() {}, redraw() {}, setPixelRatio() {} };
-    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false } });
-    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros };', f);
+    const f = vm.createContext({ mapa, MOBIL: false, window: { devicePixelRatio: 1.25 }, localStorage: { getItem: () => null }, requestAnimationFrame() {}, performance: { now: () => ara }, Math, Set, navigator: { deviceMemory: 8 }, clearTimeout() {}, clearInterval() {}, setTimeout() {}, setInterval() {}, document: { hidden: false }, E: { fons: 'orto' }, fonsSencer: true });
+    vm.runInContext(s.slice(a, b) + '\nglobalThis.x = { posaNivell, buidaRepinta, repinta, NIVELLS_MOU, detall, zoomHD, pintaDetall, aturaDetall, midaTros, senseFoto };', f);
     const id = { isChildOf: () => false };
     assert.strictEqual(f.x.NIVELLS_MOU.at(-1).pr, 0.75);
     f.x.posaNivell(1); assert.strictEqual(T.meshSize, 64); assert(!T._meshCache.m);
@@ -75,6 +75,14 @@ vm.runInContext(s.slice(ini, fi).replace('import.meta.url', '"http://x/"') + '\n
     assert.deepStrictEqual(soltes, ['p', 'p']); assert.strictEqual(f.x.repinta.cua.size, 0);
     assert.strictEqual(T.meshSize, 128); assert.strictEqual(T._meshCache.m, 1); assert.strictEqual(rt._stackDifference(), 'sourceTiles');
     tm.releaseRTT(id); assert.strictEqual(soltes.at(-1), 'totes');
+    // La foto no desapareix mai: n'hi ha una de tot el Pirineu a sota, i un tros pintat sense cap foto es repinta sense fer cua
+    { mou = true; f.x.posaNivell(1); const pintat = (k) => ({ fingerprint: { _tileKeys: k } }), nu = pintat('neu:a;orto:b'), vestit = pintat('neu:a;orto:b;orto-lluny:c');
+      assert(lib.includes('this._tileKeys=Object.keys(e).sort().map(t=>`${t}:'), 'MapLibre ha canviat per dins: mira senseFoto a neu3d.js');
+      assert(f.x.senseFoto([nu]) && !f.x.senseFoto([vestit]) && !f.x.senseFoto([]));
+      f.x.repinta.seguent = ara + 100; assert.strictEqual(rt._stackDifference(0, vestit), 'none'); assert.strictEqual(rt._stackDifference(0, nu), 'sourceTiles');
+      peces.p.rttObjects = [nu]; soltes.length = 0; f.x.repinta.cua.clear(); tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 0);
+      peces.p.rttObjects = [vestit]; tm.releaseRTT(id); assert.deepStrictEqual(soltes, ['p']); assert.strictEqual(f.x.repinta.cua.size, 1);
+      const w = fs.readFileSync('img/fons-regions/pirineu.webp'); assert(w.length > 1e5 && w.length < 5e5); mou = false; f.x.repinta.cua.clear(); }
     // Detall amb el mapa quiet: en una pantalla normal no es fa mai; en una de densa, textures grans d'una en una, amb límit, i res en moure's
     ['this.rttSize=t.tileManager.tileSize*t.qualityFactor', 'r.acquireRTT(i,e,this.rttSize)', '_rttObjectRecyclePool=[]', 'calculateTileZoom:this._source.calculateTileZoom', 'pause(){this._paused=!0}', 'this._source.hasTile&&(r=r.filter(e=>this._source.hasTile(e)))'].forEach((x) => {
       assert(lib.includes(x), 'MapLibre ha canviat per dins (' + x + '): mira el detall en repòs a neu3d.js'); });
