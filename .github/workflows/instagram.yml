@@ -15,7 +15,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ['xarxes/instagram*', 'xarxes/reels-marti/**', '.github/workflows/instagram.yml']
+    paths: ['xarxes/instagram*', 'xarxes/lletra/**', 'xarxes/reels-marti/**', '.github/workflows/instagram.yml']
   workflow_dispatch:
     inputs:
       dia:
@@ -44,7 +44,7 @@ jobs:
 
       - name: Instal·la Pillow, la font Inter, el diccionari català i ffmpeg
         run: |
-          pip install -c requirements.txt pillow numpy
+          pip install -c requirements.txt pillow numpy rasterio   # rasterio: les fotos dels cims (xarxes/instagram_cims.py)
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter hunspell hunspell-ca ffmpeg > /dev/null
           echo "neu satèl·lit" | hunspell -i utf-8 -d ca -l   # ha de sortir buit: el diccionari funciona
 
