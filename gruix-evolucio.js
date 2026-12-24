@@ -318,14 +318,19 @@
     ev.stopPropagation(); ev.preventDefault();
     var q = b.getAttribute('data-ge').split(',').map(Number), o = arrel.Gruix.punt(q[0], q[1]); if (!o || !o.popup) { return; }
     if (q[2]) { o.z = q[2]; }   // l'altitud que ja diu la fitxa; o.alt és la de la graella del mapa, amb què es calcula
-    var p = o.popup, cont = p.getElement().querySelector('.leaflet-popup-content'), vell = document.createElement('div'), mides = [p.options.maxWidth, p.options.minWidth, p.options.maxHeight], el = document.createElement('div');
+    var p = o.popup, cont = p.getElement().querySelector('.leaflet-popup-content'), vell = document.createElement('div'), mides = [p.options.maxWidth, p.options.minWidth, p.options.maxHeight, p.options.autoPanPaddingTopLeft], el = document.createElement('div');
     while (cont.firstChild) { vell.appendChild(cont.firstChild); }
     p.options.maxWidth = 380; p.options.minWidth = Math.max(220, Math.min(360, o.ample - 70));
     // A l'ordinador la fitxa va dins del mapa: si no hi cap sencera, es desplaça per dins i no perd el títol
     o.full = !!p.getElement().closest('.fa-pop-envol');
-    if (!o.full) { p.options.maxHeight = Math.max(200, o.alcada - 70); }
+    if (!o.full) {
+      p.options.maxHeight = Math.max(200, o.alcada - 70);
+      // La fitxa de la zona, a l'esquerra del mapa, hi queda per sobre: el mapa es mou perquè no tapi aquesta, si hi ha prou lloc
+      var zona = document.getElementById('fitxa-zona'), rz = zona && zona.getBoundingClientRect(), marge = rz && rz.width ? rz.right - p.getElement().closest('.leaflet-container').getBoundingClientRect().left + 10 : 0;
+      if (marge > 0 && o.ample - marge > p.options.maxWidth + 60) { p.options.autoPanPaddingTopLeft = [marge, 16]; }
+    }
     p.setContent(el);
-    munta(el, o, function () { p.options.maxWidth = mides[0]; p.options.minWidth = mides[1]; p.options.maxHeight = mides[2]; p.setContent(vell); var x = vell.querySelector('[data-ge]'); if (x) { x.focus({ preventScroll: true }); } }, function () { if (el.isConnected) { p.update(); } });
+    munta(el, o, function () { p.options.maxWidth = mides[0]; p.options.minWidth = mides[1]; p.options.maxHeight = mides[2]; p.options.autoPanPaddingTopLeft = mides[3]; p.setContent(vell); var x = vell.querySelector('[data-ge]'); if (x) { x.focus({ preventScroll: true }); } }, function () { if (el.isConnected) { p.update(); } });
     p.update(); el.querySelector('.ge-torna').focus({ preventScroll: true });
   }, true);
 

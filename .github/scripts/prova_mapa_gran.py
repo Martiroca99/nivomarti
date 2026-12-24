@@ -149,6 +149,10 @@ def fitxa(base, dades, cas):
             errors.append('%s: triar un hivern tanca la fitxa o no el ressalta' % nom)
         else:
             fora = p.evaluate("document.getElementById('mapa-int').getBoundingClientRect().top - document.querySelector('.leaflet-popup').getBoundingClientRect().top")
+            tapat = p.evaluate("""() => { const z = document.getElementById('fitxa-zona').getBoundingClientRect(), f = document.querySelector('.leaflet-popup').getBoundingClientRect();
+              return z.width ? Math.min(z.right, f.right) - Math.max(z.left, f.left) : 0; }""")
+            if tapat > 1 and w >= 1200:
+                errors.append('%s: la fitxa de la zona tapa %d px de l\'evolució' % (nom, tapat))
             if fora > 1:
                 errors.append('%s: la fitxa surt %d px per dalt del mapa' % (nom, fora))
             p.click('.ge-torna')
