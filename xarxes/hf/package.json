@@ -1,0 +1,9 @@
+{
+  "name": "reels-hf",
+  "private": true,
+  "description": "Eines per muntar els reels de xarxes/reels-dia (HyperFrames, Apache-2.0, i GSAP)",
+  "dependencies": {
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.69"
+  }
+}
