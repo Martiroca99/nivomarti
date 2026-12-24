@@ -26,7 +26,9 @@ A) SEQUERA DE NEU (MODIS, superfície; NO és aigua)
    Per temporada: dies en S1 o pitjor i la tirada seguida més llarga. Temporada en curs: classe de l'últim dia amb
    dada i des de quan dura (mateixa classe) i des de quan dura la sequera (S1 o pitjor), si n'hi ha.
    Format compacte per pintar: una cadena per zona i temporada, un caràcter per dia
-   ('.' sense dada, '-' sense temporada, 'n' normal, '0'..'4' = S0..S4).
+   ('.' sense dada, '-' sense temporada, 'n' normal, '0'..'4' = S0..S4). Els dies de VIIRS (novembre-febrer des del
+   2024-25) la classe més alta és S3: del 2018-19 al 2023-24, un de cada tres rècords de VIIRS de novembre i desembre no
+   ho era amb MODIS.
 
 B) QUANT COSTA CADA GRAU (MODIS × ERA5-Land, temporades completes)
    Regressió OLS de dies_neu (resum.json; MODIS) contra t_hivern (mitjana desembre-febrer, ERA5-Land).
@@ -241,6 +243,7 @@ def sequera(temps, zones, completes, actual):
     res = {'temporades': {}, 'actual': {}}
     for a in sorted(temps):
         ref_anys = [c for c in completes if c != a]
+        corr = temps[a]['modis'].get('correccio')     # hiverns amb VIIRS (clima_viirs.py)
         per_z = {}
         for z in zones:
             m = mob[(a, z)]
@@ -250,6 +253,8 @@ def sequera(temps, zones, completes, actual):
                 if d >= n_dies:          # cap classe més enllà de l'últim dia amb dada
                     codis.append('.'); pcts.append(None); meds.append(None); continue
                 c, p, md = classe(m[d], [mob[(r, z)][d] for r in ref_anys])
+                if c == '4' and corr and corr['des_de'] <= data_temporada(a, d) <= corr['fins']:
+                    c = '3'              # VIIRS contra una referència de MODIS: un rècord just no és segur
                 codis.append(c); pcts.append(p); meds.append(md)
             cad = ''.join(codis)
             # dies en S1 o pitjor i tirada més llarga

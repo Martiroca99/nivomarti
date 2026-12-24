@@ -1019,9 +1019,9 @@
         if (i >= 0 && cl[i] != null && cl[i] < 50) { span(tit, ' '); span(tit, textNuvols(tA, i), 'sem-font sem-avis'); }
         if (contradiu(tA, zona)) { span(tit, ' '); span(tit, 'En aquesta zona MODIS i Sentinel-2 diuen coses contràries: val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
         else if (ind.zones.some(function (z) { return contradiu(tA, z); })) { span(tit, ' '); span(tit, 'Aquesta temporada MODIS dona força més neu que Sentinel-2 en algunes zones: hi val la xifra de Sentinel-2.', 'sem-font sem-avis'); }
-        // VIIRS i MODIS s'assemblen, però no són iguals: un rècord just no es pot donar per segur (scripts/clima_viirs.py)
-        if (tA.modis.correccio && ind.zones.some(function (z) { return av[z] && av[z].classe === '4'; })) {
-          span(tit, ' '); span(tit, 'De novembre a febrer les dades són de VIIRS i no de MODIS: un rècord per pocs punts pot no ser-ho.', 'sem-font sem-avis');
+        // Amb VIIRS contra una referència de MODIS, un rècord just no és segur: indicadors_neu.py el deixa en «extrema»
+        if (tA.modis.correccio && ind.zones.some(function (z) { return av[z] && av[z].classe === '3' && av[z].percentil === 0; })) {
+          span(tit, ' '); span(tit, 'De novembre a febrer les dades són de VIIRS i no de MODIS: per això no es donen rècords de poca neu.', 'sem-font sem-avis');
         }
       }, function () {});
     }
