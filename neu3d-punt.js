@@ -107,22 +107,33 @@ export function creaPunt(c) {
     if (pop) { const p = pop; pop = null; p.remove(); }
     if (marca) { marca.remove(); marca = null; }
   }
-  // La fitxa creix quan arriben les dades: es torna a col·locar cada cop i, quan ja hi són totes, si queda tallada per dalt o per baix
-  // el mapa es mou un sol cop, el que cal
+  // La fitxa creix quan arriben les dades: es torna a col·locar cada cop i, quan ja hi són totes, si queda tallada
+  // el mapa es mou el que cal perquè es vegi sencera
   function encaixa(meu, ultima) {
     if (!pop) { return; }
     pop.setOffset(14);
     if (ultima) {
-      requestAnimationFrame(() => {
-        if (!pop || meu !== torn || mapa.isMoving()) { return; }
-        const f = pop.getElement().getBoundingClientRect(), m = mapa.getContainer().getBoundingClientRect();
-        const dy = f.top < m.top + 8 ? f.top - m.top - 8 : f.bottom > m.bottom - 8 ? f.bottom - m.bottom + 8 : 0;
-        // A la dreta hi ha els botons de zoom i de pantalla completa: la fitxa no els ha de tapar
-        const b = mapa.getContainer().querySelector('.maplibregl-ctrl-top-right'), r = b && b.getBoundingClientRect(), topa = r && r.width && f.top < r.bottom && f.right > r.left - 8;
-        const dx = topa ? f.right - r.left + 8 : 0, talla = (v) => Math.max(-160, Math.min(160, v));
-        if (Math.abs(dy) > 1 || dx > 1) { mapa.panBy([talla(dx), talla(dy)], { duration: c.reduit ? 0 : 300 }); }
-      });
+      requestAnimationFrame(() => mou(meu, 0));
+      // Si el relleu fi arriba més tard, la marca hi puja sola però la fitxa no: es torna a posar al seu lloc
+      mapa.once('idle', () => { if (pop && meu === torn) { pop.setOffset(14); } });
     }
+  }
+  // El relleu fa que el punt no caigui just on es demana: després del moviment es corregeix, com a molt dos cops
+  function mou(meu, cop) {
+    if (!pop || meu !== torn || mapa.isMoving()) { return; }
+    pop.setOffset(14);
+    if (cop > 2) { return; }
+    // On ha d'anar el punt perquè la fitxa hi càpiga sencera, a sobre o a sota (el que mogui menys el mapa), sense tapar
+    // els botons de zoom i de pantalla completa. MapLibre la posa a sota quan a sobre no hi cap
+    const m = mapa.getContainer().getBoundingClientRect(), f = pop.getElement().getBoundingClientRect(), p = marca.getElement().getBoundingClientRect(),
+      x = p.left + p.width / 2 - m.left, y = p.top + p.height / 2 - m.top, sobre = Math.max(y, f.height + 34), sota = Math.min(y, m.height - f.height - 34),
+      ty = f.height + 42 > m.height ? y : sobre - y <= y - sota ? sobre : sota, dalt = ty === sobre ? ty - f.height - 24 : ty + 14,
+      b = mapa.getContainer().querySelector('.maplibregl-ctrl-top-right'), r = b && b.getBoundingClientRect(), lim = r && r.width ? r.left - m.left - 8 : m.width,
+      dreta = x > m.width - f.width / 2 ? x : Math.max(x + f.width / 2, f.width), tx = r && dalt < r.bottom - m.top && dreta > lim ? lim - f.width / 2 : x;
+    if (Math.max(Math.abs(ty - y), Math.abs(tx - x)) <= (cop ? 6 : 1)) { return; }
+    mapa.once('moveend', () => { mapa.once('render', () => requestAnimationFrame(() => mou(meu, cop + 1))); mapa.triggerRepaint(); });
+    const opc = { duration: c.reduit ? 0 : cop ? 150 : 300 };
+    if (cop) { mapa.panBy([x - tx, y - ty], opc); } else { mapa.easeTo({ center: pop.getLngLat(), offset: [tx - m.width / 2, ty - m.height / 2], ...opc }); }
   }
   async function obre(ll) {
     c.tanca(); tanca();
