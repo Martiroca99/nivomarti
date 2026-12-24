@@ -133,7 +133,7 @@
     }
     @media (max-width: 480px) {
       /* Comparador d'una zona allargada (Cadí, Prepirineu): prou alt perquè el botó no tapi la data */
-      #comparador-neu { min-height: 112px; background: #0b1424; }
+      #comparador-neu { width: 100%; min-height: 112px; background: #0b1424; }   /* sense l'amplada, l'alçada mínima l'eixampla i surt de la pantalla */
       #comparador-neu img { object-fit: contain; }
     }
     @media (max-width: 360px) { .comp-tria-camp { grid-template-columns: 1fr; } }
@@ -983,7 +983,7 @@ h.classList.toggle('cel-fora', !es[0].isIntersecting);
 </footer>
 
 
-<script src="comu.js?v=190" defer></script>
+<script src="comu.js?v=191" defer></script>
 <script src="origen.js?v=9" defer></script>
 
 <script>
