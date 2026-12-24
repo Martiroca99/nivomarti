@@ -108,7 +108,7 @@ FILTRE = """(sel) => { const m = document.querySelector(sel); if (!m) { return n
   i.className = 'leaflet-tile'; i.setAttribute('src', 'x/topografic/x.png'); caixa.appendChild(i);
   const f = getComputedStyle(i).filter; i.remove(); return f; }"""
 MAPES = (('muntanya.html#pica-estats', ('#m-mapa', '#f-mapa', '#sim-mapa', '#al-mapa')), ('cims/pedraforca.html', ('#ll-mapa',)),
-         ('hidrologia.html', ('#c-mapa',)), ('sortida.html', ('body',)), ('index.html', ('#dd-mapa',)))
+         ('hidrologia.html', ('#c-mapa',)), ('sortida.html', ('body',)), ('index.html', ('#dd-foto',)))
 
 
 def mapes_de_nit(br, base, problemes):

@@ -16,7 +16,7 @@
       imatge: 'L\'última imatge clara de Sentinel-2 és {0}.', nuvols: 'El satèl·lit hi ha tornat a passar {0}, però els núvols no deixaven veure prou terreny: no és una fallada.',
       mirat: 'mirat {0}', imatgeDe: 'imatge {0}', lectura: 'lectura {0}', finsA: 'vàlid fins {0}', setmana: 'setmana {0}', el: 'el {0}', els: 'el {0}', i: ' i el ',
       dia: 'cada dia', set: 'cada setmana', mes: 'cada mes', dir: 'cada mitja hora', bpa: 'cada dia, a l\'hivern',
-      n: { neu: 'Superfície i cota de neu (Sentinel-2)', viirs: 'Cota dia a dia (VIIRS)', llocs: 'Cims, estacions i rutes', clima: 'Clima i tendències (MODIS i ERA5-Land)', aigua: 'Aigua a la neu', time: 'Mapes setmanals (timelapse)', cronica: 'Crònica setmanal', informe: 'Informe mensual', valida: 'Validació amb estacions', xema: 'Gruix a les estacions (Meteocat)', bpa: 'Perill d\'allaus (ICGC)' },
+      n: { neu: 'Superfície i cota de neu (Sentinel-2)', viirs: 'Imatge de cada dia (VIIRS)', llocs: 'Cims, estacions i rutes', clima: 'Clima i tendències (MODIS i ERA5-Land)', aigua: 'Aigua a la neu', time: 'Mapes setmanals (timelapse)', cronica: 'Crònica setmanal', informe: 'Informe mensual', valida: 'Validació amb estacions', xema: 'Gruix a les estacions (Meteocat)', bpa: 'Perill d\'allaus (ICGC)' },
       error: 'No s\'ha pogut comprovar l\'estat de les dades. Torna-ho a provar d\'aquí a una estona.',
       cAbans: 'Abans', cAra: 'Ara', cMotiu: 'Per què', cAbast: 'On', error1: 'Error', metode: 'Canvi de mètode', cMes: 'Mostra les {0} anteriors', cError: 'No s\'ha pogut carregar el registre. Torna-ho a provar d\'aquí a una estona.' },
     es: { dada: 'Dato', estat: 'Estado', ultima: 'Último dato', cada: 'Cuándo toca',
@@ -25,7 +25,7 @@
       imatge: 'La última imagen despejada de Sentinel-2 es {0}.', nuvols: 'El satélite ha vuelto a pasar {0}, pero las nubes no dejaban ver suficiente terreno: no es un fallo.',
       mirat: 'comprobado {0}', imatgeDe: 'imagen {0}', lectura: 'lectura {0}', finsA: 'válido hasta {0}', setmana: 'semana {0}', el: 'el {0}', els: 'el {0}', i: ' y el ',
       dia: 'cada día', set: 'cada semana', mes: 'cada mes', dir: 'cada media hora', bpa: 'cada día, en invierno',
-      n: { neu: 'Superficie y cota de nieve (Sentinel-2)', viirs: 'Cota día a día (VIIRS)', llocs: 'Cimas, estaciones y rutas', clima: 'Clima y tendencias (MODIS y ERA5-Land)', aigua: 'Agua en la nieve', time: 'Mapas semanales (timelapse)', cronica: 'Crónica semanal', informe: 'Informe mensual', valida: 'Validación con estaciones', xema: 'Espesor en las estaciones (Meteocat)', bpa: 'Peligro de aludes (ICGC)' },
+      n: { neu: 'Superficie y cota de nieve (Sentinel-2)', viirs: 'Imagen de cada día (VIIRS)', llocs: 'Cimas, estaciones y rutas', clima: 'Clima y tendencias (MODIS y ERA5-Land)', aigua: 'Agua en la nieve', time: 'Mapas semanales (timelapse)', cronica: 'Crónica semanal', informe: 'Informe mensual', valida: 'Validación con estaciones', xema: 'Espesor en las estaciones (Meteocat)', bpa: 'Peligro de aludes (ICGC)' },
       error: 'No se ha podido comprobar el estado de los datos. Vuelve a intentarlo dentro de un rato.',
       cAbans: 'Antes', cAra: 'Ahora', cMotiu: 'Por qué', cAbast: 'Dónde', error1: 'Error', metode: 'Cambio de método', cMes: 'Muestra las {0} anteriores', cError: 'No se ha podido cargar el registro. Vuelve a intentarlo dentro de un rato.' },
     en: { dada: 'Data', estat: 'Status', ultima: 'Latest data', cada: 'Expected',
@@ -34,7 +34,7 @@
       imatge: 'The latest clear Sentinel-2 image is {0}.', nuvols: 'The satellite passed over again {0}, but clouds hid too much of the ground: this is not a failure.',
       mirat: 'checked {0}', imatgeDe: 'image {0}', lectura: 'reading {0}', finsA: 'valid until {0}', setmana: 'week {0}', el: 'from {0}', els: 'on {0}', i: ' and ',
       dia: 'daily', set: 'weekly', mes: 'monthly', dir: 'every half hour', bpa: 'daily, in winter',
-      n: { neu: 'Snow cover and snow line (Sentinel-2)', viirs: 'Day-by-day snow line (VIIRS)', llocs: 'Peaks, resorts and routes', clima: 'Climate and trends (MODIS and ERA5-Land)', aigua: 'Water in the snow', time: 'Weekly maps (time-lapse)', cronica: 'Weekly report', informe: 'Monthly report', valida: 'Validation against stations', xema: 'Snow depth at stations (Meteocat)', bpa: 'Avalanche danger (ICGC)' },
+      n: { neu: 'Snow cover and snow line (Sentinel-2)', viirs: 'Daily image (VIIRS)', llocs: 'Peaks, resorts and routes', clima: 'Climate and trends (MODIS and ERA5-Land)', aigua: 'Water in the snow', time: 'Weekly maps (time-lapse)', cronica: 'Weekly report', informe: 'Monthly report', valida: 'Validation against stations', xema: 'Snow depth at stations (Meteocat)', bpa: 'Avalanche danger (ICGC)' },
       error: 'The data status could not be checked. Try again in a while.',
       cAbans: 'Before', cAra: 'Now', cMotiu: 'Why', cAbast: 'Where', error1: 'Error', metode: 'Method change', cMes: 'Show the {0} earlier ones', cError: 'The log could not be loaded. Try again in a while.' }
   }[LANG] || null;
