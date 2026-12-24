@@ -33,11 +33,25 @@ for (const c of require(path.join(arrel, 'qualitat/gruix/proves_24h.json'))) {
     if (!(d <= 0.05)) { mal++; console.error(`${c.dia} ${c.mode} ${e.codi}: gruix.js ${g.toFixed(2)} cm, calibració ${c.esperat[e.codi]} cm`); }
   }
 }
-// El canvi que s'escriu («≈ −10 cm») no pot quedar mai fora del marge que porta al costat («entre −9 i 0»)
-for (const [quin, c] of Object.entries(require(path.join(arrel, 'dades/gruix_canvi.json')))) {
-  for (const m of c.marges || []) { for (let v = m.p10; v <= m.p90; v += 0.5) {
-    if (G.fora5(m.p10, 'floor') > G.rodo5(v) || G.fora5(m.p90, 'ceil') < G.rodo5(v)) { mal++; console.error(`canvi ${quin}: ${v} cm s'escriu ${G.rodo5(v)}, fora de ${m.p10}…${m.p90}`); }
+// El canvi que s'escriu («≈ −10 cm») no pot quedar mai fora del marge que porta al costat («entre −9 i 0»), tampoc quan baixa o puja moltíssim:
+// fins al 24-12-2026, a un cim amb −75 cm en 7 dies hi deia «entre −45 i 0»
+const KC = require(path.join(arrel, 'dades/gruix_canvi.json'));
+for (const [quin, minim, pas] of [['dia', KC.dia.llindar, 5], ['set', KC.set.llindar, 5], ['dia', M.dia.llindar, 1], ['nova', M.dia.llindar, 1]]) {   // els cims, de 5 en 5; el mapa, d'1 en 1
+  for (let v = minim; v <= 400; v += 0.5) { for (const w of quin === 'nova' ? [v] : [v, -v]) {
+    const m = G.margeCanvi(KC[quin].marge, w), a = pas === 5 ? G.fora5(m.p10, 'floor') : Math.floor(m.p10), b = pas === 5 ? G.fora5(m.p90, 'ceil') : Math.ceil(m.p90), x = pas === 5 ? G.rodo5(w) : Math.round(w);
+    n++;
+    if (!(a <= x && x <= b && b - a >= pas)) { mal++; if (mal < 20) { console.error(`${quin}: ${w} cm s'escriu ${x}, fora de ${a}…${b}`); } }
   } }
+}
+// La xifra de les fitxes i de la crònica (xifraCanvi): ni puja més que el gruix d'ara (g1) ni baixa més que el que hi havia (g0), i la xifra ja limitada
+// queda dins del marge. Si g0 no se sap (null) no es limita res: no és el mateix que 0 cm
+for (const q of ['dia', 'set']) {
+  const c = KC[q];
+  for (const v of [-300, -75, -33.2, -c.llindar, -3, 0, 3, c.llindar, 26, 90, 300]) { for (const g1 of [0, 2.4, 18, 60, 400]) { for (const g0 of [null, 0, 2.9, 11.7, 48, 400]) {
+    const x = G.xifraCanvi(c, v, g1, g0), lim = Math.min(g1, g0 === null ? v : Math.max(-g0, v)), be = Math.abs(lim) < c.llindar ? x.v === null : x.v === G.rodo5(lim) && x.p10 <= x.v && x.v <= x.p90;
+    n++;
+    if (!be || (g0 === null && v < 0 && v <= -c.llindar && x.v !== G.rodo5(v))) { mal++; console.error('xifraCanvi', q, { v, g1, g0 }, x); }
+  } } }
 }
 // Historial per triar un dia passat (dades/gruix/dies/, scripts/gruix_dies.py): tantes dades com dies, i valors possibles
 const fs = require('fs'), dies = path.join(arrel, 'dades/gruix/dies');
@@ -52,11 +66,30 @@ for (const f of fs.readdirSync(dies)) {
     if (!V.est[c] || !V.est[c].fr || g.length > llarg || !g.every(v => v === null || (v >= 0 && v <= 500))) { mal++; console.error(f, c, 'dades franceses impossibles'); }
   }
 }
+// El mapa d'ara i el dels dies passats han de sortir de les mateixes estacions. Fins al 24-12-2026, Das hi era ara però no als dies passats:
+// calibra_gruix.py descartava les que tenien un índex d'orientació de 0,0, i gruix_dies.py en treu la llista
+const nostres = Object.keys(V.est).filter(c => !V.est[c].fr), sobren = Object.keys(M.nord).filter(c => !V.est[c]);
+const oblidades = nostres.filter(c => !(c in M.nord));
+if (oblidades.length || sobren.length) { mal++; console.error('estacions del càlcul que no són a gruix_model.json, o al revés:', oblidades, sobren); }
+const TANCADES = ['Z8'];   // la Bonaigua vella, substituïda per ZE
+let faltaven = nostres;   // una estació pot ser nova, però un cop hi és no pot faltar en una temporada de després
+for (const f of fs.readdirSync(dies).sort()) {
+  const H = JSON.parse(fs.readFileSync(path.join(dies, f))), falten = nostres.filter(c => !H.est[c] && !TANCADES.includes(c)), perdudes = falten.filter(c => !faltaven.includes(c));
+  if (perdudes.length || falten.includes('DP')) { mal++; console.error(f, 'hi falten estacions del càlcul', perdudes.length ? perdudes : ['DP']); }
+  faltaven = falten;
+}
+if (faltaven.length) { mal++; console.error('estacions que no surten a cap dia de la temporada en curs', faltaven); }
 // Cims i estacions d'esquí del laboratori (scripts/llocs.py): les coordenades, la zona i la neu vista a cada imatge setmanal
 const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))), llocs = Object.entries(L.llocs);
 if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
 for (const [id, l] of llocs) {
   if (!l.p.length || l.v.length !== L.imatges.length || !l.v.every(v => v.length === l.p.length) || !(l.lat > 42 && l.lat < 43 && l.alt > 1000)) { mal++; console.error('llocs.json', id, 'dades impossibles'); }
+}
+// Gruix d'un dia passat a cada lloc (gruixDia): el retall només pot treure neu, i amb poques lectures és null, no zero
+{
+  const H = JSON.parse(fs.readFileSync(path.join(dies, L.temporada + '.json'))), darrer = L.imatges[L.imatges.length - 1], f = G.gruixDia(V, H, L.imatges, darrer);
+  if (f) { for (const [id, l] of llocs) { const a = f(l), b = f({ lat: l.lat, lon: l.lon, p: l.p }); n++; if (!(a >= 0 && a <= b + 1e-9)) { mal++; console.error('gruixDia', id, a, b); } } }
+  if (G.gruixDia(V, { inici: H.inici, est: Object.fromEntries(Object.entries(H.est).slice(0, 5)) }, L.imatges, darrer) !== null) { mal++; console.error('gruixDia: amb 5 estacions ha de ser null'); }
 }
 // Canvi als cims (valida_canvi.js): sota el llindar no es dona cap número, i el llindar és més gran que l'error mitjà
 const K = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix_canvi.json')));
