@@ -66,6 +66,9 @@ jobs:
       # El mapa del gruix estimat es calcula al navegador: ha de donar el mateix que la calibració validada
       - name: Gruix estimat igual que la calibració
         run: node .github/scripts/prova_gruix.js
+      # La xifra d'un punt surt de les peces del relleu i el patró: han de dir el mateix que els fitxers sencers
+      - name: Peces del mapa de gruix al dia
+        run: python3 scripts/gruix_peces.py --comprova
       - name: GeoTIFF del gruix igual que el mapa
         run: node .github/scripts/prova_geotiff.js
       # L'aigua a la neu publicada ha de sortir de la calibració publicada
