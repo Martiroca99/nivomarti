@@ -56,6 +56,19 @@ for (const f of fs.readdirSync(dies)) {
     if (!V.est[c] || !V.est[c].fr || g.length > llarg || !g.every(v => v === null || (v >= 0 && v <= 500))) { mal++; console.error(f, c, 'dades franceses impossibles'); }
   }
 }
+// El mapa d'ara i el dels dies passats han de sortir de les mateixes estacions. Fins al 24-12-2026, Das hi era ara però no als dies passats:
+// calibra_gruix.py descartava les que tenien un índex d'orientació de 0,0, i gruix_dies.py en treu la llista
+const nostres = Object.keys(V.est).filter(c => !V.est[c].fr), sobren = Object.keys(M.nord).filter(c => !V.est[c]);
+const oblidades = nostres.filter(c => !(c in M.nord));
+if (oblidades.length || sobren.length) { mal++; console.error('estacions del càlcul que no són a gruix_model.json, o al revés:', oblidades, sobren); }
+const TANCADES = ['Z8'];   // la Bonaigua vella, substituïda per ZE
+let faltaven = nostres;   // una estació pot ser nova, però un cop hi és no pot faltar en una temporada de després
+for (const f of fs.readdirSync(dies).sort()) {
+  const H = JSON.parse(fs.readFileSync(path.join(dies, f))), falten = nostres.filter(c => !H.est[c] && !TANCADES.includes(c)), perdudes = falten.filter(c => !faltaven.includes(c));
+  if (perdudes.length || falten.includes('DP')) { mal++; console.error(f, 'hi falten estacions del càlcul', perdudes.length ? perdudes : ['DP']); }
+  faltaven = falten;
+}
+if (faltaven.length) { mal++; console.error('estacions que no surten a cap dia de la temporada en curs', faltaven); }
 // Cims i estacions d'esquí del laboratori (scripts/llocs.py): les coordenades, la zona i la neu vista a cada imatge setmanal
 const L = JSON.parse(fs.readFileSync(path.join(arrel, 'dades/gruix/llocs.json'))), llocs = Object.entries(L.llocs);
 if (llocs.length < 20 || !L.imatges.length) { mal++; console.error('llocs.json incomplet'); }
